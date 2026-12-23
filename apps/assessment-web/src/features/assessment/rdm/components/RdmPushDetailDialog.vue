@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { refusalSentence } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { AlertCircle } from '@lucide/vue'
@@ -90,7 +91,7 @@ const stepLabel = computed(() => {
             <dd class="mt-0.5 font-medium">{{ stepLabel }}</dd>
           </div>
           <div
-            v-if="row.lastPush?.message"
+            v-if="row.lastPush?.refusal"
             class="col-span-2"
           >
             <dt class="text-control text-muted-foreground">Keterangan</dt>
@@ -101,14 +102,14 @@ const stepLabel = computed(() => {
               >
                 <AlertCircle />
                 <AlertDescription class="whitespace-pre-wrap">
-                  {{ row.lastPush.message }}
+                  {{ refusalSentence(row.lastPush.refusal) }}
                 </AlertDescription>
               </Alert>
               <p
                 v-else
                 class="whitespace-pre-wrap text-muted-foreground"
               >
-                {{ row.lastPush.message }}
+                {{ refusalSentence(row.lastPush.refusal) }}
               </p>
             </dd>
           </div>

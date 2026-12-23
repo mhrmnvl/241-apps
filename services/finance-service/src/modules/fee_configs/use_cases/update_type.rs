@@ -22,14 +22,14 @@ pub(in crate::modules::fee_configs) async fn execute(
     let mut tx = state.pool.begin().await?;
     let existing = find_fee_type_by_id_for_update_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Jenis biaya tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("FEE_TYPE_NOT_FOUND"))?;
 
     let code = match req.code.as_deref() {
-        Some(raw) => validate_required_text(raw, "Kode jenis biaya", MAX_CODE_LEN)?,
+        Some(raw) => validate_required_text(raw, "feeTypeCode", MAX_CODE_LEN)?,
         None => existing.code.clone(),
     };
     let name = match req.name.as_deref() {
-        Some(raw) => validate_required_text(raw, "Nama jenis biaya", MAX_NAME_LEN)?,
+        Some(raw) => validate_required_text(raw, "feeTypeName", MAX_NAME_LEN)?,
         None => existing.name.clone(),
     };
     let default_amount = match req.default_amount {
@@ -41,10 +41,7 @@ pub(in crate::modules::fee_configs) async fn execute(
         validate_effective_refs_tx(&mut tx, &existing, &req).await?;
 
     if code != existing.code && find_fee_type_by_code(&mut *tx, &code).await?.is_some() {
-        return Err(AppError::Conflict {
-            code: None,
-            message: format!("Kode jenis biaya {code} sudah terdaftar"),
-        });
+        return Err(AppError::conflict("DUPLICATE_FEE_TYPE_CODE").with("code", &code));
     }
 
     let updated = update_fee_type_tx(

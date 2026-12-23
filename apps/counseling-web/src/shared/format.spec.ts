@@ -1,13 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
-import {
-  extractCounselingError,
-  formatRomanMonth,
-  formatTimeWib,
-  weekdayOrEmpty,
-} from './format'
+import { formatRomanMonth, formatTimeWib, weekdayOrEmpty } from './format'
 
-describe('counseling shared formatters and error translator', () => {
+describe('counseling shared formatters', () => {
   it('adds WIB to clock times and keeps free text', () => {
     expect(formatTimeWib('07:15')).toBe('07.15 WIB')
     expect(formatTimeWib('Bada Zuhur')).toBe('Bada Zuhur WIB')
@@ -23,31 +17,5 @@ describe('counseling shared formatters and error translator', () => {
   it('converts months 1..12 to Roman numerals', () => {
     expect(formatRomanMonth('2026-08-15')).toBe('VIII')
     expect(formatRomanMonth(null)).toBe('-')
-  })
-
-  it('translates domain error codes and HTTP status messages into Indonesian', () => {
-    const studentMissing = new ServiceRequestError(400, {
-      code: 'STUDENT_NOT_FOUND',
-      message: 'raw',
-    })
-    expect(extractCounselingError(studentMissing, 'fallback')).toBe(
-      'Data santri tidak ditemukan.',
-    )
-
-    const tooLarge = new ServiceRequestError(400, {
-      code: 'FILE_TOO_LARGE',
-      message: 'raw',
-    })
-    expect(extractCounselingError(tooLarge, 'fallback')).toContain('Ukuran')
-
-    const forbidden = new ServiceRequestError(403, {})
-    expect(extractCounselingError(forbidden, 'fallback')).toContain('izin')
-
-    const unauthorized = new ServiceRequestError(401, {
-      message: 'Unauthorized',
-    })
-    expect(extractCounselingError(unauthorized, 'fallback')).toContain(
-      'login kembali',
-    )
   })
 })

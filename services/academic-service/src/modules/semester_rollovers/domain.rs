@@ -69,9 +69,7 @@ pub(crate) fn validate_distinct_semesters(
     target_id: Uuid,
 ) -> Result<(), AppError> {
     if source_id == target_id {
-        return Err(AppError::bad_request(
-            "Semester asal dan semester tujuan harus berbeda",
-        ));
+        return Err(AppError::bad_request("SAME_SOURCE_AND_TARGET_SEMESTER"));
     }
     Ok(())
 }
@@ -81,14 +79,10 @@ pub(crate) fn validate_semester_pair(
     target: &SemesterRolloverRef,
 ) -> Result<(), AppError> {
     if source.academic_year_id != target.academic_year_id {
-        return Err(AppError::bad_request(
-            "Pindah semester hanya untuk tahun ajaran yang sama. Gunakan kenaikan kelas untuk pindah tahun ajaran.",
-        ));
+        return Err(AppError::bad_request("SEMESTER_ROLLOVER_SAME_YEAR_ONLY"));
     }
     if source.type_id == target.type_id {
-        return Err(AppError::bad_request(
-            "Semester asal dan semester tujuan harus berbeda jenis, misalnya Ganjil ke Genap",
-        ));
+        return Err(AppError::bad_request("SEMESTER_ROLLOVER_SAME_TYPE"));
     }
     Ok(())
 }
@@ -110,8 +104,8 @@ mod tests {
             Some(StatusCode::BAD_REQUEST)
         );
         assert_eq!(
-            err.map(|e| e.to_string()).as_deref(),
-            Some("Semester asal dan semester tujuan harus berbeda")
+            err.map(|e| e.into_refusal().code).as_deref(),
+            Some("SAME_SOURCE_AND_TARGET_SEMESTER")
         );
     }
 
@@ -146,10 +140,8 @@ mod tests {
             Some(StatusCode::BAD_REQUEST)
         );
         assert_eq!(
-            cross_err.map(|e| e.to_string()).as_deref(),
-            Some(
-                "Pindah semester hanya untuk tahun ajaran yang sama. Gunakan kenaikan kelas untuk pindah tahun ajaran."
-            )
+            cross_err.map(|e| e.into_refusal().code).as_deref(),
+            Some("SEMESTER_ROLLOVER_SAME_YEAR_ONLY")
         );
 
         let same_type_err = validate_semester_pair(&s1, &s_same_type).err();
@@ -160,8 +152,8 @@ mod tests {
             Some(StatusCode::BAD_REQUEST)
         );
         assert_eq!(
-            same_type_err.map(|e| e.to_string()).as_deref(),
-            Some("Semester asal dan semester tujuan harus berbeda jenis, misalnya Ganjil ke Genap")
+            same_type_err.map(|e| e.into_refusal().code).as_deref(),
+            Some("SEMESTER_ROLLOVER_SAME_TYPE")
         );
         assert!(validate_semester_pair(&s1, &s_valid).is_ok());
     }

@@ -1,3 +1,4 @@
+use platform_core::error::Refusal;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -66,8 +67,7 @@ pub struct BulkImportEmployeeRowResultDto {
     pub status: BulkImportRowStatus,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub username: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub error: Option<String>,
+    pub issues: Vec<Refusal>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub existing_id: Option<Uuid>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -80,39 +80,39 @@ impl BulkImportEmployeeRowResultDto {
         status: BulkImportRowStatus,
         dto: BulkImportEmployeeRowDto,
         existing_id: Option<Uuid>,
-        error: Option<String>,
+        issues: Vec<Refusal>,
     ) -> Self {
         let username = (!dto.username.is_empty()).then(|| dto.username.clone());
         Self {
             row,
             status,
             username,
-            error,
+            issues,
             existing_id,
             data: Some(dto),
         }
     }
 
     pub(crate) fn success(row: usize, dto: BulkImportEmployeeRowDto) -> Self {
-        Self::new(row, BulkImportRowStatus::Success, dto, None, None)
+        Self::new(row, BulkImportRowStatus::Success, dto, None, Vec::new())
     }
 
-    pub(crate) fn failed(row: usize, dto: BulkImportEmployeeRowDto, error: String) -> Self {
-        Self::new(row, BulkImportRowStatus::Failed, dto, None, Some(error))
+    pub(crate) fn failed(row: usize, dto: BulkImportEmployeeRowDto, issues: Vec<Refusal>) -> Self {
+        Self::new(row, BulkImportRowStatus::Failed, dto, None, issues)
     }
 
     pub(crate) fn conflict(
         row: usize,
         dto: BulkImportEmployeeRowDto,
         existing_id: Option<Uuid>,
-        error: String,
+        issue: Refusal,
     ) -> Self {
         Self::new(
             row,
             BulkImportRowStatus::Conflict,
             dto,
             existing_id,
-            Some(error),
+            vec![issue],
         )
     }
 }
@@ -153,7 +153,7 @@ pub struct ResolveBulkImportConflictsDto {
 #[serde(rename_all = "camelCase")]
 pub struct ResolveBulkImportErrorDto {
     pub existing_id: String,
-    pub error: String,
+    pub error: Refusal,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

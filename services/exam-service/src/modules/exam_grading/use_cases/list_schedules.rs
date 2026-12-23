@@ -2,9 +2,9 @@ use std::collections::HashMap;
 
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_grading::domain::GradingSchedule;
 use crate::modules::exam_grading::dtos::GradingScheduleQuery;
 use crate::modules::exam_grading::repo::sessions::counts_by_schedule;
@@ -18,17 +18,11 @@ use super::{PaginatedResult, read_scope};
 async fn hydrate_schedules(
     state: &ExamState,
     schedules: Vec<ExamSchedule>,
-) -> Result<Vec<GradingSchedule>, ExamError> {
+) -> Result<Vec<GradingSchedule>, AppError> {
     let classroom_ids: Vec<Uuid> = schedules.iter().map(|s| s.classroom_id).collect();
     let schedule_ids: Vec<Uuid> = schedules.iter().map(|s| s.id).collect();
     let (classrooms, counts) = tokio::try_join!(
-        async {
-            state
-                .academic
-                .classrooms_by_ids(&classroom_ids)
-                .await
-                .map_err(ExamError::from)
-        },
+        async { state.academic.classrooms_by_ids(&classroom_ids).await },
         counts_by_schedule(&state.pool, &schedule_ids),
     )?;
     let room_names: HashMap<Uuid, Option<String>> =
@@ -52,7 +46,7 @@ pub(crate) async fn list_grading_schedules(
     user: &AuthenticatedUser,
     query: GradingScheduleQuery,
     now: Timestamp,
-) -> Result<PaginatedResult<GradingSchedule>, ExamError> {
+) -> Result<PaginatedResult<GradingSchedule>, AppError> {
     let page = query.page.unwrap_or(1).max(1);
     let limit = query.limit.unwrap_or(10).clamp(1, 1000);
     let semester_id = match query.semester_id {

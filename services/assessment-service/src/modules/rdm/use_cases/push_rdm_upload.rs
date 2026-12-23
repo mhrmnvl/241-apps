@@ -1,10 +1,10 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use uuid::Uuid;
 
 use super::super::domain::{RDM_MAX_UNCOMPRESSED_BYTES, RdmKind, RosterStudent, match_students};
-use super::super::dtos_push::{RdmPushStatus, RdmPushStep};
+use super::super::dtos_push::RdmPushStep;
 use super::super::gateway::{RdmSession, RdmTemplateKind};
 use super::super::plan_sheets::{
     PlanRdmSheetsInput, PlannedRdmSheet, plan_rdm_sheets, snapshot_to_rdm_input,
@@ -79,26 +79,17 @@ async fn import_one_kind(
         )
         .await?;
     if res.imported + res.duplicates < sheet_count {
-        return Err(PushStop {
-            status: RdmPushStatus::Failed,
-            step: RdmPushStep::Import,
-            message: format!(
-                "RDM hanya menyimpan {} dari {sheet_count} sheet nilai {}",
-                res.imported + res.duplicates,
-                kind.label()
-            ),
-            differences: Vec::new(),
-        }
-        .into());
+        let refusal = Refusal::new("RDM_SHEETS_NOT_SAVED")
+            .with("saved", res.imported + res.duplicates)
+            .with("total", sheet_count)
+            .with("kind", kind.as_str());
+        return Err(PushStop::failed(RdmPushStep::Import, refusal).into());
     }
     if res.rejected > 0 {
-        return Err(PushStop {
-            status: RdmPushStatus::Failed,
-            step: RdmPushStep::Import,
-            message: format!("RDM menolak {} baris nilai {}", res.rejected, kind.label()),
-            differences: Vec::new(),
-        }
-        .into());
+        let refusal = Refusal::new("RDM_ROWS_REJECTED")
+            .with("count", res.rejected)
+            .with("kind", kind.as_str());
+        return Err(PushStop::failed(RdmPushStep::Import, refusal).into());
     }
     Ok(())
 }

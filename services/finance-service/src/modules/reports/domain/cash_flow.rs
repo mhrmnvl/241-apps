@@ -15,34 +15,20 @@ pub struct RawCashFlowAggregate {
     pub net: i64,
 }
 
-const fn source_label(source_type: JournalSourceType) -> &'static str {
-    match source_type {
-        JournalSourceType::OpeningBalance => "Saldo Awal Kas",
-        JournalSourceType::CashInflow => "Penerimaan Kas Lainnya",
-        JournalSourceType::CashOutflow => "Pengeluaran Kas Lainnya",
-        JournalSourceType::CashTransfer => "Mutasi Antar Kas/Bank",
-        JournalSourceType::FundTransfer => "Mutasi Antar Pos/Dana",
-        JournalSourceType::BillIssue => "Penerbitan Tagihan",
-        JournalSourceType::BillPayment => "Pembayaran Tagihan Santri",
-        JournalSourceType::BillWaiver => "Potongan Tagihan",
-        JournalSourceType::BillWriteoff => "Penghapusan Piutang",
-        JournalSourceType::SavingsDeposit => "Setoran Tabungan Santri",
-        JournalSourceType::SavingsWithdrawal => "Penarikan Tabungan Santri",
-        JournalSourceType::AdmissionImport => "Penerimaan Pendaftaran PPDB",
-        JournalSourceType::PayrollImport => "Pembayaran Gaji Pegawai",
-        JournalSourceType::ManualAdjustment => "Penyesuaian Kas Manual",
-        JournalSourceType::Reversal => "Koreksi / Jurnal Balik",
-    }
-}
-
-fn push_bucket(target: &mut BTreeMap<String, CashFlowItem>, code: String, label: String, amt: i64) {
+fn push_bucket(
+    target: &mut BTreeMap<String, CashFlowItem>,
+    code: String,
+    category_name: Option<String>,
+    row: &RawCashFlowAggregate,
+) {
     target
         .entry(code.clone())
-        .and_modify(|item| item.amount = item.amount.saturating_add(amt))
+        .and_modify(|item| item.amount = item.amount.saturating_add(row.net))
         .or_insert(CashFlowItem {
             code,
-            label,
-            amount: amt,
+            source_type: row.effective_source_type,
+            category_name,
+            amount: row.net,
         });
 }
 
@@ -114,34 +100,22 @@ fn classify_cash_flow_row(
         return;
     }
     let source_str = row.effective_source_type.as_str();
-    let fallback_label = source_label(row.effective_source_type);
     match row.effective_source_type {
         JournalSourceType::SavingsDeposit | JournalSourceType::SavingsWithdrawal => {
-            push_bucket(
-                financing,
-                source_str.to_owned(),
-                fallback_label.to_owned(),
-                row.net,
-            );
+            push_bucket(financing, source_str.to_owned(), None, row);
         }
         JournalSourceType::OpeningBalance
         | JournalSourceType::CashTransfer
         | JournalSourceType::FundTransfer => {
-            push_bucket(
-                adjustments,
-                source_str.to_owned(),
-                fallback_label.to_owned(),
-                row.net,
-            );
+            push_bucket(adjustments, source_str.to_owned(), None, row);
         }
         _ => {
             let code = row.category_code.as_deref().unwrap_or(source_str);
-            let label = row.category_name.as_deref().unwrap_or(fallback_label);
             push_bucket(
                 operating,
                 format!("{source_str}:{code}"),
-                label.to_owned(),
-                row.net,
+                row.category_name.clone(),
+                row,
             );
         }
     }
@@ -150,6 +124,20 @@ fn classify_cash_flow_row(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn aggregate(
+        source: JournalSourceType,
+        category: Option<(&str, &str)>,
+        net: i64,
+    ) -> RawCashFlowAggregate {
+        RawCashFlowAggregate {
+            effective_source_type: source,
+            category_id: None,
+            category_code: category.map(|(code, _)| code.to_owned()),
+            category_name: category.map(|(_, name)| name.to_owned()),
+            net,
+        }
+    }
 
     #[test]
     fn classifies_operating_financing_adjustments_and_reconciles() {
@@ -161,37 +149,30 @@ mod tests {
             None,
             500_000,
             &[
-                RawCashFlowAggregate {
-                    effective_source_type: JournalSourceType::CashInflow,
-                    category_id: None,
-                    category_code: Some("UANG_SPP".to_owned()),
-                    category_name: Some("Uang SPP".to_owned()),
-                    net: 400_000,
-                },
-                RawCashFlowAggregate {
-                    effective_source_type: JournalSourceType::CashOutflow,
-                    category_id: None,
-                    category_code: Some("TRANSPORT".to_owned()),
-                    category_name: Some("Transport".to_owned()),
-                    net: -150_000,
-                },
-                RawCashFlowAggregate {
-                    effective_source_type: JournalSourceType::SavingsDeposit,
-                    category_id: None,
-                    category_code: None,
-                    category_name: None,
-                    net: 100_000,
-                },
-                RawCashFlowAggregate {
-                    effective_source_type: JournalSourceType::OpeningBalance,
-                    category_id: None,
-                    category_code: None,
-                    category_name: None,
-                    net: 250_000,
-                },
+                aggregate(
+                    JournalSourceType::CashInflow,
+                    Some(("UANG_SPP", "Uang SPP")),
+                    400_000,
+                ),
+                aggregate(
+                    JournalSourceType::CashOutflow,
+                    Some(("TRANSPORT", "Transport")),
+                    -150_000,
+                ),
+                aggregate(JournalSourceType::SavingsDeposit, None, 100_000),
+                aggregate(JournalSourceType::OpeningBalance, None, 250_000),
             ],
         );
         assert_eq!(cf.net_operating, 250_000);
+        assert_eq!(
+            cf.operating_items[0].category_name.as_deref(),
+            Some("Uang SPP")
+        );
+        assert_eq!(
+            cf.financing_items[0].source_type,
+            JournalSourceType::SavingsDeposit
+        );
+        assert_eq!(cf.financing_items[0].category_name, None);
         assert_eq!(cf.net_investing, 0);
         assert_eq!(cf.investing_items, Vec::new());
         assert_eq!(cf.net_financing, 100_000);

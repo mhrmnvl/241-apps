@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { Filter } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -20,7 +21,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
-import { extractLibraryError } from '@/shared/format'
 import { FINE_STATUS_LABELS } from '@/shared/labels'
 import { createFineColumns } from '../components/fineColumns'
 import WaiveFineDialog from '../components/WaiveFineDialog.vue'
@@ -66,7 +66,7 @@ async function handleWaive(payload: { id: string; data: WaiveFineInput }) {
     await waiveMutation.mutateAsync(payload)
     waiveDialogOpen.value = false
   } catch (error: unknown) {
-    waiveError.value = extractLibraryError(error, 'Gagal membebaskan denda.')
+    waiveError.value = readServiceError(error, 'Gagal membebaskan denda.')
   }
 }
 

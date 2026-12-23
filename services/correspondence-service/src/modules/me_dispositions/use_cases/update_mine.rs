@@ -22,7 +22,7 @@ pub(crate) async fn execute(
     let (existing_status, existing_completed_at) =
         repo::lock_mine_state_for_update(&mut tx, id, assignee_user_id)
             .await?
-            .ok_or_else(|| AppError::not_found("Disposisi tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("DISPOSITION_NOT_FOUND"))?;
     let next_status = input.status.unwrap_or(existing_status);
     let next_completed_at =
         resolve_completed_at(existing_completed_at, next_status, Timestamp::now());

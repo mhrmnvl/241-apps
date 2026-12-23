@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
-import { extractAdminError } from '@/shared/api/errorMessage'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { userRoleApi } from '../api/userRoleApi'
 import type { RoleSummary, UserAccount } from '../types'
 
@@ -65,7 +65,7 @@ const assignMutation = useMutation({
     errorMessage.value = null
   },
   onError: (error: unknown) => {
-    errorMessage.value = extractAdminError(error, 'Gagal menetapkan role.')
+    errorMessage.value = readServiceError(error, 'Gagal menetapkan role.')
   },
 })
 
@@ -82,7 +82,7 @@ const unassignMutation = useMutation({
       errorMessage.value = 'Pengguna tidak memiliki role tersebut.'
       return
     }
-    errorMessage.value = extractAdminError(error, 'Gagal mencabut role.')
+    errorMessage.value = readServiceError(error, 'Gagal mencabut role.')
   },
 })
 

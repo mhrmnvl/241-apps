@@ -153,20 +153,18 @@ impl HttpGoogleOAuthClient {
             .await
             .map_err(|err| {
                 tracing::error!(error = %err, "google token exchange failed");
-                AppError::service_unavailable("Gagal menghubungi layanan Google OAuth")
+                AppError::service_unavailable("GOOGLE_UNREACHABLE")
             })?;
         if resp.status().is_server_error() {
-            return Err(AppError::service_unavailable(
-                "Layanan Google OAuth sedang bermasalah",
-            ));
+            return Err(AppError::service_unavailable("GOOGLE_SERVER_ERROR"));
         }
         if !resp.status().is_success() {
-            return Err(AppError::unauthorized("Kode otorisasi Google tidak valid"));
+            return Err(AppError::unauthorized("INVALID_GOOGLE_CODE"));
         }
         let body: TokenResponse = resp
             .json()
             .await
-            .map_err(|_| AppError::unauthorized("Respons token Google tidak valid"))?;
+            .map_err(|_| AppError::unauthorized("INVALID_GOOGLE_TOKEN"))?;
         Ok(body.access_token)
     }
 
@@ -180,19 +178,19 @@ impl HttpGoogleOAuthClient {
             .await
             .map_err(|err| {
                 tracing::error!(error = %err, "google userinfo fetch failed");
-                AppError::service_unavailable("Gagal membaca profil Google")
+                AppError::service_unavailable("GOOGLE_PROFILE_UNAVAILABLE")
             })?;
         if !resp.status().is_success() {
-            return Err(AppError::unauthorized("Gagal memverifikasi akun Google"));
+            return Err(AppError::unauthorized("GOOGLE_VERIFICATION_FAILED"));
         }
         let info: UserInfoResponse = resp
             .json()
             .await
-            .map_err(|_| AppError::unauthorized("Respons profil Google tidak valid"))?;
+            .map_err(|_| AppError::unauthorized("INVALID_GOOGLE_PROFILE"))?;
         let email = info
             .email
             .filter(|e| !e.trim().is_empty())
-            .ok_or_else(|| AppError::unauthorized("Akun Google Anda tidak memiliki email"))?;
+            .ok_or_else(|| AppError::unauthorized("GOOGLE_ACCOUNT_WITHOUT_EMAIL"))?;
         Ok(GoogleUserInfo {
             provider_user_id: info.sub,
             email,

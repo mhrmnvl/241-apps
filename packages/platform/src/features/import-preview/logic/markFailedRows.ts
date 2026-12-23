@@ -1,21 +1,22 @@
+import type { Refusal } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import type { ImportPreviewRow, ImportResolveDecision } from '../types'
 
 export function markFailedRows<TData extends object>(
   rows: ImportPreviewRow<TData>[],
   decisions: ImportResolveDecision<TData>[],
-  errors: { index: number; error: string }[],
+  errors: { index: number; error: Refusal }[],
 ): ImportPreviewRow<TData>[] {
-  const messageByData = new Map<TData, string>()
+  const refusalByData = new Map<TData, Refusal>()
   for (const { index, error } of errors) {
     const data = decisions[index]?.data
-    if (data !== undefined) messageByData.set(data, error)
+    if (data !== undefined) refusalByData.set(data, error)
   }
-  if (messageByData.size === 0) return rows
+  if (refusalByData.size === 0) return rows
 
   return rows.map((row) => {
-    const message = row.data ? messageByData.get(row.data) : undefined
-    return message === undefined
+    const refusal = row.data ? refusalByData.get(row.data) : undefined
+    return refusal === undefined
       ? row
-      : { ...row, status: 'FAILED' as const, error: message }
+      : { ...row, status: 'FAILED' as const, issues: [refusal] }
   })
 }

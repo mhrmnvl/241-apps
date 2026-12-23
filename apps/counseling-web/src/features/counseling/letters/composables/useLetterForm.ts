@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { computed, toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
@@ -8,7 +9,6 @@ import { casesService } from '@/features/counseling/cases/services/casesService'
 import { incidentsService } from '@/features/counseling/incidents/services/incidentsService'
 import { letterSettingsService } from '@/features/counseling/letter-settings/services/letterSettingsService'
 import { referencesApi } from '@/features/counseling/references/api/referencesApi'
-import { extractCounselingError } from '@/shared/format'
 import { lettersService } from '../services/lettersService'
 import type { CreateLetterInput, UpdateLetterInput } from '../types'
 
@@ -144,7 +144,7 @@ export function useLetterForm(
       })
     },
     onError: (err: unknown) => {
-      toast.error(extractCounselingError(err, 'Gagal membuat draf surat.'))
+      toast.error(readServiceError(err, 'Gagal membuat draf surat.'))
     },
   })
 
@@ -161,7 +161,7 @@ export function useLetterForm(
       ])
     },
     onError: (err: unknown) => {
-      toast.error(extractCounselingError(err, 'Gagal memperbarui draf surat.'))
+      toast.error(readServiceError(err, 'Gagal memperbarui draf surat.'))
     },
   })
 

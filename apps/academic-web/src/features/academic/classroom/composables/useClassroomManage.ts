@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import type { Ref } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -7,7 +8,6 @@ import { useAcademicYears } from '@/features/academic/academic-year'
 import { useGrades } from '@/features/academic/grade'
 import { semesterApi } from '@/features/academic/semester'
 import { employeeRosterApi } from '@/features/academic/shared/roster/rosterApi'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { classroomApi } from '../api/classroomApi'
 import { toClassroomUpdatePayload } from '../schemas/classroomSchemas'
 import type { ClassroomFormValues } from '../schemas/classroomSchemas'
@@ -179,9 +179,7 @@ export function useClassroomManage(classroomId: Ref<string>) {
       ])
       return true
     } catch (error: unknown) {
-      toast.error(
-        extractAcademicError(error, 'Gagal menyimpan struktur kelas.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menyimpan struktur kelas.'))
       return false
     } finally {
       isSavingStructure.value = false

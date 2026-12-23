@@ -58,7 +58,7 @@ pub(crate) async fn insert_tag(pool: &PgPool, tag: &ValidatedTag) -> Result<Post
     .bind(&tag.slug)
     .fetch_one(pool)
     .await
-    .map_err(|err| map_slug_conflict(err, "Tag dengan slug ini sudah ada"))?;
+    .map_err(map_slug_conflict)?;
     Ok(row.into())
 }
 

@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractInventoryError } from '@/shared/format'
 import {
   ASSETS_QUERY_KEY,
   ASSET_UNITS_QUERY_KEY,
@@ -48,14 +48,14 @@ export function useApprovals() {
       ])
     },
     onError: (error: unknown) => {
-      toast.error(extractInventoryError(error, 'Gagal memproses persetujuan.'))
+      toast.error(readServiceError(error, 'Gagal memproses persetujuan.'))
     },
   })
 
   const approvals = computed(() => listQuery.data.value ?? [])
   const loadError = computed(() =>
     listQuery.isError.value
-      ? extractInventoryError(
+      ? readServiceError(
           listQuery.error.value,
           'Gagal memuat daftar persetujuan peminjaman.',
         )

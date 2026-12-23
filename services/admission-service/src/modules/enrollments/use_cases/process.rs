@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -20,9 +20,7 @@ const MAX_BATCH_ENROLL: usize = 50;
 
 fn parse_batch_ids(raw: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
     if raw.is_empty() || raw.len() > MAX_BATCH_ENROLL {
-        return Err(AppError::bad_request(format!(
-            "Pilih 1 sampai {MAX_BATCH_ENROLL} pendaftar"
-        )));
+        return Err(AppError::bad_request("INVALID_SELECTION_SIZE").with("max", MAX_BATCH_ENROLL));
     }
     let mut seen = HashSet::with_capacity(raw.len());
     let mut ids = Vec::with_capacity(raw.len());
@@ -37,52 +35,41 @@ fn parse_batch_ids(raw: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
 fn parse_nisn_map(entries: Option<&[ProcessNisnInput]>) -> Result<HashMap<Uuid, String>, AppError> {
     let mut map = HashMap::new();
     for entry in entries.unwrap_or(&[]) {
-        let clean = require_trimmed_non_empty(
-            &entry.nisn,
-            20,
-            "NISN tidak boleh kosong",
-            "NISN maksimal 20 karakter",
-        )?;
+        let clean = require_trimmed_non_empty(&entry.nisn, 20, "nisn")?;
         map.insert(entry.application_id, clean);
     }
     Ok(map)
 }
 
-fn skipped(application_id: Uuid, reason: &str) -> ProcessEnrollmentItemDto {
+fn not_enrolled(
+    application_id: Uuid,
+    outcome: ProcessEnrollmentOutcome,
+    refusal: Refusal,
+) -> ProcessEnrollmentItemDto {
     ProcessEnrollmentItemDto {
         application_id,
-        outcome: ProcessEnrollmentOutcome::Skipped,
-        reason: Some(reason.to_owned()),
+        outcome,
+        refusal: Some(refusal),
     }
 }
 
-fn failed_enroll(application_id: Uuid, detail: &str, reason: String) -> ProcessEnrollmentItemDto {
-    tracing::error!(application_id = %application_id, error = %detail, "enrollment failed");
-    ProcessEnrollmentItemDto {
-        application_id,
-        outcome: ProcessEnrollmentOutcome::Failed,
-        reason: Some(reason),
-    }
+fn skipped(application_id: Uuid, refusal: Refusal) -> ProcessEnrollmentItemDto {
+    not_enrolled(application_id, ProcessEnrollmentOutcome::Skipped, refusal)
 }
 
 fn map_enroll_err(application_id: Uuid, err: AppError) -> ProcessEnrollmentItemDto {
-    match err {
-        AppError::BadRequest { message, .. } => skipped(application_id, &message),
-        AppError::Conflict { message, .. }
-        | AppError::Forbidden { message, .. }
-        | AppError::NotFound { message, .. }
-        | AppError::ServiceUnavailable { message } => {
-            failed_enroll(application_id, &message, message.clone())
-        }
-        other => {
-            let detail = other.to_string();
-            failed_enroll(
-                application_id,
-                &detail,
-                "Gagal memproses, coba lagi".to_owned(),
-            )
-        }
+    if let AppError::BadRequest(refusal) = err {
+        return skipped(application_id, refusal);
     }
+    tracing::error!(application_id = %application_id, error = %err, "enrollment failed");
+    let refusal = match err {
+        AppError::Conflict(refusal)
+        | AppError::Forbidden(refusal)
+        | AppError::NotFound(refusal)
+        | AppError::ServiceUnavailable(refusal) => refusal,
+        _ => Refusal::new("PROCESSING_FAILED"),
+    };
+    not_enrolled(application_id, ProcessEnrollmentOutcome::Failed, refusal)
 }
 
 struct EligibleProcessInput {
@@ -103,21 +90,27 @@ fn check_process_eligibility(
     ) {
         return Err(skipped(
             application_id,
-            "Pendaftar belum berstatus diterima",
+            Refusal::new("APPLICANT_NOT_ACCEPTED"),
         ));
     }
     let Some(nis) = normalize_optional_note(row.nis.as_deref()) else {
-        return Err(skipped(application_id, "NIS belum disusun"));
+        return Err(skipped(application_id, Refusal::new("NIS_NOT_COMPOSED")));
     };
     let Some(grade_id) = row.target_grade_id else {
-        return Err(skipped(application_id, "Tingkat kelas tujuan belum diisi"));
+        return Err(skipped(
+            application_id,
+            Refusal::new("FIELD_REQUIRED").with("field", "targetGrade"),
+        ));
     };
     let existing_nisn = normalize_optional_note(row.nisn.as_deref());
     let Some(nisn) = existing_nisn
         .clone()
         .or_else(|| typed_nisn.map(str::to_owned))
     else {
-        return Err(skipped(application_id, "NISN belum diisi"));
+        return Err(skipped(
+            application_id,
+            Refusal::new("FIELD_REQUIRED").with("field", "nisn"),
+        ));
     };
     Ok(EligibleProcessInput {
         nis,
@@ -136,7 +129,7 @@ async fn process_one(
 ) -> ProcessEnrollmentItemDto {
     let row = match repo::find_process_state(&state.pool, application_id).await {
         Ok(Some(r)) => r,
-        Ok(None) => return skipped(application_id, "Pendaftar tidak ditemukan"),
+        Ok(None) => return skipped(application_id, Refusal::new("APPLICANT_NOT_FOUND")),
         Err(err) => return map_enroll_err(application_id, err),
     };
     let ready = match check_process_eligibility(application_id, &row, typed_nisn) {
@@ -158,7 +151,7 @@ async fn process_one(
         Ok(_) => ProcessEnrollmentItemDto {
             application_id,
             outcome: ProcessEnrollmentOutcome::Enrolled,
-            reason: None,
+            refusal: None,
         },
         Err(err) => map_enroll_err(application_id, err),
     }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { AlertCircle, Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { ConfirmDialog, DataTable } from '@mts241alikhlash/ui'
@@ -12,7 +13,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { computed, ref } from 'vue'
-import { extractAdmissionError } from '@/shared/error'
 import { buildDownloadColumns } from '../components/DownloadColumns'
 import DownloadFormDialog from '../components/DownloadFormDialog.vue'
 import { useDownloadList } from '../composables/useDownloadList'
@@ -67,7 +67,7 @@ const columns = computed(() =>
 
 const loadError = computed(() =>
   downloadsQuery.isError.value
-    ? extractAdmissionError(
+    ? readServiceError(
         downloadsQuery.error.value,
         'Gagal memuat daftar berkas unduhan.',
       )

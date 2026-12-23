@@ -507,7 +507,7 @@ async fn create_loan_rejects_unit_whose_parent_asset_is_soft_deleted(pool: PgPoo
     )
     .await?;
     assert_eq!(st, StatusCode::BAD_REQUEST);
-    assert_eq!(body["code"], "UNIT_NOT_FOUND");
+    assert_eq!(body["code"], "PARENT_ASSET_DELETED");
     Ok(())
 }
 
@@ -589,7 +589,7 @@ async fn return_loan_persists_returned_condition_updates_unit_and_rejects_invali
     )
     .await?;
     assert_eq!(st_partial, StatusCode::BAD_REQUEST);
-    assert_eq!(body_partial["code"], "INVALID_RETURN_ITEMS");
+    assert_eq!(body_partial["code"], "RETURN_UNITS_INCOMPLETE");
 
     let (st_bad_cond, body_bad_cond) = send_json(
         &app,
@@ -611,7 +611,7 @@ async fn return_loan_persists_returned_condition_updates_unit_and_rejects_invali
     )
     .await?;
     assert_eq!(st_bad_cond, StatusCode::BAD_REQUEST);
-    assert_eq!(body_bad_cond["code"], "INVALID_REFERENCE");
+    assert_eq!(body_bad_cond["code"], "RETURN_CONDITION_NOT_FOUND");
 
     let (st_ret, body_ret) = send_json(
         &app,

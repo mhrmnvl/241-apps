@@ -54,9 +54,10 @@ pub struct UserStatsResponseDto {
 pub fn validate_username(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.len() < 3 || trimmed.len() > 50 {
-        return Err(AppError::bad_request(
-            "Username harus 3 sampai 50 karakter.",
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "username")
+            .with("min", 3)
+            .with("max", 50));
     }
     Ok(trimmed.to_owned())
 }

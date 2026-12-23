@@ -12,7 +12,7 @@ pub(super) async fn get_admission_file(
 ) -> Result<(ServableFile, StoredObject), AppError> {
     let file = repo::find_servable(&state.pool, file_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Berkas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))?;
     let object = state.storage.get(&file.storage_key).await?;
     Ok((file, object))
 }

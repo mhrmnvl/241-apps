@@ -27,18 +27,14 @@ pub async fn execute_refresh(
     let now = Timestamp::now();
     let claims = state.jwt.verify_refresh(refresh_token, now.as_second())?;
     let session_id = Uuid::parse_str(&claims.session_id)
-        .map_err(|_| AppError::unauthorized("Sesi Anda telah berakhir. Silakan login kembali."))?;
+        .map_err(|_| AppError::unauthorized("SESSION_EXPIRED"))?;
 
     let session = queries::find_session_with_user(&state.pool, session_id)
         .await?
         .filter(|s| is_usable(s, now))
-        .ok_or_else(|| {
-            AppError::unauthorized("Sesi Anda telah berakhir. Silakan login kembali.")
-        })?;
+        .ok_or_else(|| AppError::unauthorized("SESSION_EXPIRED"))?;
     if !session.user_is_active || session.user_deleted_at.is_some() {
-        return Err(AppError::unauthorized(
-            "Akun Anda dinonaktifkan. Hubungi administrator.",
-        ));
+        return Err(AppError::unauthorized("ACCOUNT_DISABLED"));
     }
 
     let incoming_hash = sha256_hex(refresh_token);
@@ -68,9 +64,7 @@ async fn handle_mismatch(
     if !just_replaced && !lost_rotation {
         commands::revoke_session(&state.pool, session.id).await?;
         tracing::warn!(session_id = %session.id, "token reuse detected; session revoked");
-        return Err(AppError::unauthorized(
-            "Sesi Anda dihentikan demi keamanan. Silakan login kembali.",
-        ));
+        return Err(AppError::unauthorized("SESSION_REVOKED"));
     }
     if just_replaced {
         return issue_access_only(state, session).await;

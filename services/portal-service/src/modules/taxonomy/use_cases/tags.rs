@@ -40,14 +40,14 @@ pub(crate) async fn update_tag(
     let name = validate_tag_rename(&input.name)?;
     let updated = repo::rename_tag(&state.pool, id, &name)
         .await?
-        .ok_or_else(|| AppError::not_found("Tag tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("TAG_NOT_FOUND"))?;
     state.public_cache.invalidate().await;
     Ok(updated)
 }
 
 pub(crate) async fn delete_tag(state: &PortalState, id: Uuid) -> Result<(), AppError> {
     if !repo::delete_tag(&state.pool, id).await? {
-        return Err(AppError::not_found("Tag tidak ditemukan"));
+        return Err(AppError::not_found("TAG_NOT_FOUND"));
     }
     state.public_cache.invalidate().await;
     Ok(())

@@ -13,7 +13,7 @@ pub(in crate::modules::announcements) async fn execute(
 ) -> Result<(), AppError> {
     let existing = repo::reader::find_active_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pengumuman tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ANNOUNCEMENT_NOT_FOUND"))?;
     repo::writer::soft_delete_announcement(&state.pool, id).await?;
 
     let actor_str = actor_id.to_string();

@@ -3,11 +3,10 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::dtos::{
     AccessCodeDto, CreateExamScheduleRequest, ExamScheduleDto, ExamScheduleQuery,
     UpdateExamScheduleRequest,
@@ -32,7 +31,7 @@ pub(crate) async fn handle_list_schedules(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Query(query): Query<ExamScheduleQuery>,
-) -> Result<PaginatedResponse<ExamScheduleDto>, ExamError> {
+) -> Result<PaginatedResponse<ExamScheduleDto>, AppError> {
     assert_permissions(&user, &["exam-schedules.read"])?;
     let page = use_cases::read::list_schedules(&state, &user, query).await?;
     Ok(PaginatedResponse::new(
@@ -63,7 +62,7 @@ pub(crate) async fn handle_create_schedule(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Json(req): Json<CreateExamScheduleRequest>,
-) -> Result<ApiResponse<ExamScheduleDto>, ExamError> {
+) -> Result<ApiResponse<ExamScheduleDto>, AppError> {
     assert_permissions(&user, &["exam-schedules.create"])?;
     let created = use_cases::create::create_schedule(&state, &user, req).await?;
     Ok(ApiResponse::created(ExamScheduleDto::from(created)))
@@ -86,7 +85,7 @@ pub(crate) async fn handle_get_schedule(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<ExamScheduleDto>, ExamError> {
+) -> Result<ApiResponse<ExamScheduleDto>, AppError> {
     assert_permissions(&user, &["exam-schedules.read"])?;
     let view = use_cases::read::get_schedule(&state, &user, id).await?;
     Ok(ApiResponse::ok(ExamScheduleDto::from(view)))
@@ -114,7 +113,7 @@ pub(crate) async fn handle_update_schedule(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<UpdateExamScheduleRequest>,
-) -> Result<ApiResponse<ExamScheduleDto>, ExamError> {
+) -> Result<ApiResponse<ExamScheduleDto>, AppError> {
     assert_permissions(&user, &["exam-schedules.update"])?;
     let updated = use_cases::mutate::update_schedule(&state, &user, id, req).await?;
     Ok(ApiResponse::ok(ExamScheduleDto::from(updated)))
@@ -138,7 +137,7 @@ pub(crate) async fn handle_cancel_schedule(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<StatusCode, ExamError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["exam-schedules.cancel"])?;
     use_cases::mutate::cancel_schedule(&state, &user, id).await?;
     Ok(StatusCode::NO_CONTENT)
@@ -163,7 +162,7 @@ pub(crate) async fn handle_get_access_code(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<AccessCodeDto>, ExamError> {
+) -> Result<ApiResponse<AccessCodeDto>, AppError> {
     assert_permissions(&user, &["exam-schedules.access-code"])?;
     let code = use_cases::access_code::get_access_code(&state, &user, id).await?;
     Ok(ApiResponse::ok(AccessCodeDto::from(code)))
@@ -187,7 +186,7 @@ pub(crate) async fn handle_rotate_access_code(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<AccessCodeDto>, ExamError> {
+) -> Result<ApiResponse<AccessCodeDto>, AppError> {
     assert_permissions(&user, &["exam-schedules.access-code"])?;
     let code = use_cases::access_code::rotate_access_code(&state, &user, id).await?;
     Ok(ApiResponse::ok(AccessCodeDto::from(code)))

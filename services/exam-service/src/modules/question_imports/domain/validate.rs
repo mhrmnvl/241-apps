@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
+use platform_core::error::Refusal;
 use regex::{Captures, Regex};
 
 use crate::modules::question_imports::domain::{ParsedQuestion, SheetIdentity, TEMPLATE_VERSION};
@@ -36,16 +37,16 @@ pub fn validate_identity(
     identity: &SheetIdentity,
     target_subject: &str,
     target_grade: i32,
-) -> Vec<String> {
-    let mut messages = Vec::new();
+) -> Vec<Refusal> {
+    let mut refusals = Vec::new();
     if identity.version != Some(TEMPLATE_VERSION) {
-        messages.push("Template lama. Unduh template baru.".to_owned());
+        refusals.push(Refusal::new("OLD_TEMPLATE"));
     }
     if identity.nik.trim().is_empty() {
-        messages.push("NIK guru wajib diisi".to_owned());
+        refusals.push(Refusal::new("FIELD_REQUIRED").with("field", "teacherNik"));
     }
     if identity.grade_level.is_none() {
-        messages.push("Tingkat kelas wajib diisi".to_owned());
+        refusals.push(Refusal::new("FIELD_REQUIRED").with("field", "classroomGrade"));
     }
     let subject_matches =
         identity.subject_name.trim().to_lowercase() == target_subject.trim().to_lowercase();
@@ -54,12 +55,15 @@ pub fn validate_identity(
         let grade_label = identity
             .grade_level
             .map_or_else(|| "-".to_owned(), |g| g.to_string());
-        messages.push(format!(
-            "File untuk {} tingkat {grade_label}, paket tujuan {target_subject} tingkat {target_grade}",
-            identity.subject_name.trim()
-        ));
+        refusals.push(
+            Refusal::new("FILE_FOR_OTHER_PACKAGE")
+                .with("fileSubject", identity.subject_name.trim())
+                .with("fileGrade", grade_label)
+                .with("packageSubject", target_subject)
+                .with("packageGrade", target_grade),
+        );
     }
-    messages
+    refusals
 }
 
 fn strip_tags(html: &str) -> String {
@@ -153,33 +157,34 @@ mod tests {
         v1.version = Some(1);
         assert_eq!(
             validate_identity(&v1, "Matematika", 8),
-            vec!["Template lama. Unduh template baru."]
+            [Refusal::new("OLD_TEMPLATE")]
         );
 
         let mut ci = sample_identity();
         ci.subject_name = "matematika ".to_owned();
-        assert_eq!(
-            validate_identity(&ci, "Matematika", 8),
-            Vec::<String>::new()
-        );
+        assert_eq!(validate_identity(&ci, "Matematika", 8), []);
 
         assert_eq!(
             validate_identity(&sample_identity(), "IPA", 7),
-            vec!["File untuk Matematika tingkat 8, paket tujuan IPA tingkat 7"]
+            [Refusal::new("FILE_FOR_OTHER_PACKAGE")
+                .with("fileSubject", "Matematika")
+                .with("fileGrade", "8")
+                .with("packageSubject", "IPA")
+                .with("packageGrade", 7)]
         );
 
         let mut no_nik = sample_identity();
         no_nik.nik = String::new();
         assert_eq!(
             validate_identity(&no_nik, "Matematika", 8),
-            vec!["NIK guru wajib diisi"]
+            [Refusal::new("FIELD_REQUIRED").with("field", "teacherNik")]
         );
 
         let mut no_grade = sample_identity();
         no_grade.grade_level = None;
         assert_eq!(
             validate_identity(&no_grade, "Matematika", 8),
-            vec!["Tingkat kelas wajib diisi"]
+            [Refusal::new("FIELD_REQUIRED").with("field", "classroomGrade")]
         );
     }
 

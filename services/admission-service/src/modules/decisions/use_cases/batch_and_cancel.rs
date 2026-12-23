@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use serde_json::json;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -22,9 +22,7 @@ const MAX_BATCH_ACCEPT: usize = 50;
 
 fn dedup_batch_ids(raw: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
     if raw.is_empty() || raw.len() > MAX_BATCH_ACCEPT {
-        return Err(AppError::bad_request(format!(
-            "Pilih 1 sampai {MAX_BATCH_ACCEPT} pendaftar"
-        )));
+        return Err(AppError::bad_request("INVALID_SELECTION_SIZE").with("max", MAX_BATCH_ACCEPT));
     }
     let mut seen = HashSet::with_capacity(raw.len());
     let mut unique = Vec::with_capacity(raw.len());
@@ -36,13 +34,12 @@ fn dedup_batch_ids(raw: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
     Ok(unique)
 }
 
-fn map_accept_error(err: &AppError, application_id: Uuid) -> String {
+fn accept_refusal(err: AppError, application_id: Uuid) -> Refusal {
     match err {
-        AppError::NotFound { .. } => "Pendaftar tidak ditemukan".to_owned(),
-        AppError::Conflict { .. } => "Status pendaftar sudah berubah".to_owned(),
+        AppError::NotFound(refusal) | AppError::Conflict(refusal) => refusal,
         other => {
             tracing::error!(application_id = %application_id, error = %other, "accept-many item failed");
-            "Gagal memproses, coba lagi".to_owned()
+            Refusal::new("PROCESSING_FAILED")
         }
     }
 }
@@ -54,7 +51,9 @@ pub(in crate::modules::decisions) async fn accept_many(
 ) -> Result<AcceptManyResponseDto, AppError> {
     let note = normalize_optional_note(req.note.as_deref());
     if note.as_deref().is_some_and(|n| n.chars().count() > 1000) {
-        return Err(AppError::bad_request("Catatan maksimal 1000 karakter"));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "note")
+            .with("max", 1000));
     }
     let ids = dedup_batch_ids(&req.application_ids)?;
     let mut results = Vec::with_capacity(ids.len());
@@ -63,12 +62,12 @@ pub(in crate::modules::decisions) async fn accept_many(
             Ok(_) => results.push(AcceptManyItemDto {
                 application_id: *application_id,
                 outcome: AcceptManyOutcome::Accepted,
-                reason: None,
+                refusal: None,
             }),
             Err(err) => results.push(AcceptManyItemDto {
                 application_id: *application_id,
                 outcome: AcceptManyOutcome::Skipped,
-                reason: Some(map_accept_error(&err, *application_id)),
+                refusal: Some(accept_refusal(err, *application_id)),
             }),
         }
     }
@@ -91,15 +90,11 @@ async fn run_cancel_acceptance_repo(
     reason: &str,
 ) -> Result<(), AppError> {
     match repo::cancel_acceptance(pool, application_id, reason).await? {
-        CancelAcceptanceOutcome::NotFound => Err(AppError::not_found("Pendaftar tidak ditemukan")),
-        CancelAcceptanceOutcome::AlreadyEnrollingOrEnrolled => Err(AppError::conflict(
-            "ENROLLMENT_ALREADY_STARTED",
-            "Penerimaan tidak bisa dibatalkan setelah proses daftar ulang dimulai",
-        )),
-        CancelAcceptanceOutcome::NotAccepted => Err(AppError::conflict(
-            "APPLICATION_NOT_ACCEPTED",
-            "Pendaftar tidak sedang berstatus diterima",
-        )),
+        CancelAcceptanceOutcome::NotFound => Err(AppError::not_found("APPLICANT_NOT_FOUND")),
+        CancelAcceptanceOutcome::AlreadyEnrollingOrEnrolled => {
+            Err(AppError::conflict("ENROLLMENT_ALREADY_STARTED"))
+        }
+        CancelAcceptanceOutcome::NotAccepted => Err(AppError::conflict("APPLICATION_NOT_ACCEPTED")),
         CancelAcceptanceOutcome::Cancelled => Ok(()),
     }
 }
@@ -110,12 +105,7 @@ pub(in crate::modules::decisions) async fn cancel_acceptance(
     admin_id: Uuid,
     req: CancelDecisionRequest,
 ) -> Result<DecisionOutcomeDto, AppError> {
-    let reason = require_trimmed_non_empty(
-        &req.reason,
-        1000,
-        "Alasan pembatalan wajib diisi",
-        "Alasan pembatalan maksimal 1000 karakter",
-    )?;
+    let reason = require_trimmed_non_empty(&req.reason, 1000, "cancelReason")?;
     run_cancel_acceptance_repo(&state.pool, application_id, &reason).await?;
     let actor = admin_id.to_string();
     let res_id = application_id.to_string();
@@ -143,11 +133,8 @@ async fn run_cancel_rejection_repo(
     reason: &str,
 ) -> Result<(), AppError> {
     match repo::cancel_rejection(pool, application_id, reason).await? {
-        CancelRejectionOutcome::NotFound => Err(AppError::not_found("Pendaftar tidak ditemukan")),
-        CancelRejectionOutcome::NotRejected => Err(AppError::conflict(
-            "APPLICATION_NOT_REJECTED",
-            "Pendaftar tidak sedang berstatus ditolak",
-        )),
+        CancelRejectionOutcome::NotFound => Err(AppError::not_found("APPLICANT_NOT_FOUND")),
+        CancelRejectionOutcome::NotRejected => Err(AppError::conflict("APPLICATION_NOT_REJECTED")),
         CancelRejectionOutcome::Cancelled => Ok(()),
     }
 }
@@ -158,12 +145,7 @@ pub(in crate::modules::decisions) async fn cancel_rejection(
     admin_id: Uuid,
     req: CancelDecisionRequest,
 ) -> Result<DecisionOutcomeDto, AppError> {
-    let reason = require_trimmed_non_empty(
-        &req.reason,
-        1000,
-        "Alasan pembatalan wajib diisi",
-        "Alasan pembatalan maksimal 1000 karakter",
-    )?;
+    let reason = require_trimmed_non_empty(&req.reason, 1000, "cancelReason")?;
     run_cancel_rejection_repo(&state.pool, application_id, &reason).await?;
     let verified = verification::verify_when_ready(state, application_id, Some(admin_id)).await;
     let actor = admin_id.to_string();

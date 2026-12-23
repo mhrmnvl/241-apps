@@ -116,7 +116,7 @@ pub(crate) async fn get_public_post(
     slug: &str,
 ) -> Result<PublicPostLookup, AppError> {
     let post_type = PostType::from_public_path(raw_type)
-        .ok_or_else(|| AppError::not_found("Konten tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("POST_NOT_FOUND"))?;
     let cache_key = format!("public:posts:detail:{}:{slug}", post_type.as_public_path());
     let resolved = state
         .public_cache
@@ -137,7 +137,7 @@ pub(crate) async fn get_public_post(
                 );
                 return Ok(CachedPostResolution::Redirect { location });
             }
-            Err(AppError::not_found("Konten tidak ditemukan"))
+            Err(AppError::not_found("POST_NOT_FOUND"))
         })
         .await?;
     Ok(match resolved {
@@ -152,7 +152,7 @@ pub(crate) async fn get_related_posts(
     slug: &str,
 ) -> Result<Vec<PostSummaryDto>, AppError> {
     let post_type = PostType::from_public_path(raw_type)
-        .ok_or_else(|| AppError::not_found("Konten tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("POST_NOT_FOUND"))?;
     let cache_key = format!("public:posts:related:{}:{slug}", post_type.as_public_path());
     state
         .public_cache
@@ -161,7 +161,7 @@ pub(crate) async fn get_related_posts(
             let anchor =
                 public_queries::find_public_post_by_slug(&state.pool, post_type, slug, now)
                     .await?
-                    .ok_or_else(|| AppError::not_found("Konten tidak ditemukan"))?;
+                    .ok_or_else(|| AppError::not_found("POST_NOT_FOUND"))?;
             let related = public_queries::find_related_public_posts(
                 &state.pool,
                 post_type,

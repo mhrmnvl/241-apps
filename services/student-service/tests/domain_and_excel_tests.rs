@@ -372,13 +372,12 @@ fn excel_parser_rejects_empty_non_zip_oversized_and_header_only_files() -> TestR
 
     let mut oversized = vec![0u8; MAX_IMPORT_FILE_BYTES + 1];
     oversized[..4].copy_from_slice(b"PK\x03\x04");
-    assert_bad_request(parse_students_xlsx(&oversized))?;
+    let refused = parse_students_xlsx(&oversized);
+    assert!(matches!(refused, Err(AppError::PayloadTooLarge(_))));
 
-    let header_only = build_header_only_xlsx(false)?;
-    assert_bad_request(parse_students_xlsx(&header_only))?;
+    assert_bad_request(parse_students_xlsx(&build_header_only_xlsx(false)?))?;
 
-    let whitespace_only = build_header_only_xlsx(true)?;
-    assert_bad_request(parse_students_xlsx(&whitespace_only))?;
+    assert_bad_request(parse_students_xlsx(&build_header_only_xlsx(true)?))?;
     Ok(())
 }
 

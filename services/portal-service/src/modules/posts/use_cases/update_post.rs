@@ -55,21 +55,15 @@ async fn lock_and_validate_update_tx(
 ) -> Result<PostRecord, AppError> {
     let existing = commands::lock_active_post_tx(tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Konten tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("POST_NOT_FOUND"))?;
     if existing.version != cmd.version {
-        return Err(AppError::conflict(
-            "CONFLICT_VERSION",
-            "Versi konten sudah berubah, silakan muat ulang",
-        ));
+        return Err(AppError::conflict("CONCURRENT_MODIFICATION"));
     }
     validate_type_specific_update(existing.post_type, &cmd.expires_at, &cmd.attachment_file_id)?;
     if let PatchField::Set(cid) = cmd.category_id
         && !commands::category_is_active_tx(tx, cid).await?
     {
-        return Err(AppError::bad_request_code(
-            "INVALID_CATEGORY",
-            "Kategori konten tidak ditemukan atau sudah dihapus",
-        ));
+        return Err(AppError::bad_request("POST_CATEGORY_NOT_FOUND"));
     }
     Ok(existing)
 }
@@ -102,7 +96,7 @@ async fn sync_post_relations_tx(
     .await?;
     commands::find_post_by_id_tx(tx, id)
         .await?
-        .ok_or_else(|| AppError::internal("Gagal memuat konten yang diperbarui"))
+        .ok_or_else(|| AppError::internal("updated post not found"))
 }
 
 async fn persist_post_update(
@@ -138,10 +132,7 @@ async fn persist_post_update(
     )
     .await?;
     if !updated_row {
-        return Err(AppError::conflict(
-            "CONFLICT_VERSION",
-            "Versi konten sudah berubah, silakan muat ulang",
-        ));
+        return Err(AppError::conflict("CONCURRENT_MODIFICATION"));
     }
     let reloaded = sync_post_relations_tx(
         &mut tx,

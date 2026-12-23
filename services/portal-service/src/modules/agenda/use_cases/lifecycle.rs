@@ -72,7 +72,7 @@ pub(crate) async fn archive_agenda(
 pub(crate) async fn delete_agenda(state: &PortalState, id: Uuid) -> Result<(), AppError> {
     let mut tx = state.pool.begin().await?;
     if !lifecycle_commands::soft_delete_agenda_tx(&mut tx, id, Timestamp::now()).await? {
-        return Err(AppError::not_found("Agenda tidak ditemukan"));
+        return Err(AppError::not_found("AGENDA_NOT_FOUND"));
     }
     tx.commit().await?;
     state.public_cache.invalidate().await;
@@ -86,9 +86,9 @@ pub(crate) async fn restore_agenda(
     let mut tx = state.pool.begin().await?;
     let deleted_at = lifecycle_commands::lock_agenda_deleted_state_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Agenda tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("AGENDA_NOT_FOUND"))?;
     if deleted_at.is_none() {
-        return Err(AppError::bad_request("Agenda tidak dalam status terhapus"));
+        return Err(AppError::bad_request("AGENDA_NOT_DELETED"));
     }
     let restored = lifecycle_commands::restore_agenda_tx(&mut tx, id, Timestamp::now()).await?;
     tx.commit().await?;

@@ -3,7 +3,6 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_offline::domain::{
     OFFLINE_NOTE_MAX, OfflineRosterRow, OfflineStudentState, offline_score_problem,
     offline_state_of,
@@ -14,13 +13,15 @@ use crate::state::ExamState;
 
 use super::roster::{OfflineAccess, load_offline_roster};
 
-fn resolve_note_patch(patch: NotePatch) -> Result<Option<String>, ExamError> {
+fn resolve_note_patch(patch: NotePatch) -> Result<Option<String>, AppError> {
     match patch {
         NotePatch::Keep => Ok(None),
         NotePatch::Set(val) => {
             let trimmed = val.as_deref().unwrap_or("").trim().to_owned();
             if trimmed.chars().count() > OFFLINE_NOTE_MAX {
-                return Err(ExamError::bad_request("Catatan maksimal 300 karakter"));
+                return Err(AppError::bad_request("FIELD_TOO_LONG")
+                    .with("field", "notes")
+                    .with("max", 300));
             }
             Ok(Some(trimmed))
         }
@@ -34,24 +35,19 @@ pub(crate) async fn save_offline_score(
     student_id: Uuid,
     req: SaveOfflineScoreRequest,
     now: Timestamp,
-) -> Result<OfflineRosterRow, ExamError> {
+) -> Result<OfflineRosterRow, AppError> {
     let actor_id = user.user_uuid()?;
     let roster = load_offline_roster(state, user, schedule_id, OfflineAccess::Write).await?;
     let Some(row) = roster.rows.into_iter().find(|r| r.student_id == student_id) else {
-        return Err(ExamError::not_found(
-            "Siswa tidak terdaftar di kelas ujian ini",
-        ));
+        return Err(AppError::not_found("STUDENT_NOT_IN_EXAM_CLASSROOM"));
     };
     if row.state == OfflineStudentState::Absent {
-        return Err(ExamError::Platform(AppError::Conflict {
-            code: None,
-            message: "Siswa tidak hadir, nilai tidak bisa diisi".to_owned(),
-        }));
+        return Err(AppError::conflict("STUDENT_ABSENT"));
     }
     if let Some(score) = req.raw_score
         && let Some(problem) = offline_score_problem(score, roster.activity.max_score)
     {
-        return Err(ExamError::bad_request(problem));
+        return Err(AppError::BadRequest(problem));
     }
     let note = resolve_note_patch(req.note)?;
     let saved = save_offline_result_atomic(

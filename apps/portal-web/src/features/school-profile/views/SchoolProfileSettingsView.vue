@@ -15,7 +15,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '@mts241alikhlash/ui/tabs'
-import { getPortalErrorMessage } from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import ProfileAboutTab from '../components/ProfileAboutTab.vue'
 import ProfileAccreditationTab from '../components/ProfileAccreditationTab.vue'
 import ProfileConfirmDialog from '../components/ProfileConfirmDialog.vue'
@@ -46,7 +46,7 @@ const {
 const profileState = computed(() => profileQuery.data.value ?? null)
 const loadError = computed(() =>
   profileQuery.isError.value
-    ? getPortalErrorMessage(
+    ? readServiceError(
         profileQuery.error.value,
         'Gagal memuat pengaturan profil madrasah.',
       )

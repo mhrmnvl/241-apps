@@ -1,3 +1,4 @@
+import { errorSentence } from './error-sentences'
 import {
   isServiceUnavailable,
   SERVICE_FAULT_MESSAGE,
@@ -25,13 +26,14 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''
 }
 
-function readFailure(error: unknown) {
+export function readFailure(error: unknown) {
   const source = record(error)
   const response = record(source.response)
-  const data = record(response.data)
-  const { message } = data
+  const body = record(response.data)
+  const { message } = body
   return {
-    code: text(source.code) || text(data.code),
+    code: text(source.code) || text(body.code),
+    data: record(body.data),
     status: typeof response.status === 'number' ? response.status : 0,
     message: (Array.isArray(message) ? message : [message])
       .map(text)
@@ -42,8 +44,10 @@ function readFailure(error: unknown) {
 
 export function createErrorReader(messages: Record<string, string> = {}) {
   return (error: unknown, fallback: string): string => {
-    const { code, status, message } = readFailure(error)
+    const { code, data, status, message } = readFailure(error)
     if (Object.hasOwn(messages, code)) return messages[code] ?? fallback
+    const sentence = errorSentence(code, data)
+    if (sentence) return sentence
     const isRefusal = status >= 400 && status < 500 && status !== 401
     if (isRefusal && message) return message
     if (isServiceUnavailable(error)) return serviceUnavailableMessage(error)

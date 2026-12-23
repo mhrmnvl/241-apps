@@ -44,7 +44,7 @@ pub async fn google(
         return resp;
     }
     let Some(client) = &state.google_oauth else {
-        return AppError::service_unavailable("Google OAuth belum dikonfigurasi").into_response();
+        return AppError::service_unavailable("GOOGLE_OAUTH_NOT_CONFIGURED").into_response();
     };
     let accounts = &state.config.sso_accounts_origin;
     let encoded = encode_oauth_state(accounts, OAuthIntent::Signin, OAuthRealm::Sso);

@@ -98,30 +98,29 @@ pub(crate) struct AssignCurriculumInput {
 fn validate_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Nama tingkat wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "gradeName"));
     }
     if trimmed.chars().count() > MAX_NAME_CHARS {
-        return Err(AppError::bad_request(format!(
-            "Nama tingkat maksimal {MAX_NAME_CHARS} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "gradeName")
+            .with("max", MAX_NAME_CHARS));
     }
     Ok(trimmed.to_owned())
 }
 
 fn validate_level(level: i32) -> Result<i32, AppError> {
     if !(MIN_LEVEL..=MAX_LEVEL).contains(&level) {
-        return Err(AppError::bad_request(
-            "Level tingkat harus berada pada rentang 1 sampai 15",
-        ));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "gradeLevel")
+            .with("min", 1)
+            .with("max", 15));
     }
     Ok(level)
 }
 
 pub(crate) fn validate_ids_batch(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
     if ids.len() > MAX_BY_IDS {
-        return Err(AppError::bad_request(format!(
-            "Maksimal {MAX_BY_IDS} ID tingkat per permintaan"
-        )));
+        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_BY_IDS));
     }
     let mut unique = Vec::with_capacity(ids.len());
     for &id in ids {

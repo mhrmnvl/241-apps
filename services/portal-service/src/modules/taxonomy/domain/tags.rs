@@ -52,19 +52,16 @@ pub(crate) struct ValidatedTag {
 }
 
 pub(crate) fn validate_tag_name_and_slug(raw: &str) -> Result<ValidatedTag, AppError> {
-    let name = validate_trimmed_len(raw, 2, 60, "Nama tag")?;
+    let name = validate_trimmed_len(raw, 2, 60, "tagName")?;
     let slug = cap_slug(to_slug(&name), MAX_TAG_SLUG_LEN);
     if slug.is_empty() {
-        return Err(AppError::bad_request_code(
-            "INVALID_SLUG",
-            "Slug tag tidak boleh kosong",
-        ));
+        return Err(AppError::bad_request("INVALID_SLUG"));
     }
     Ok(ValidatedTag { name, slug })
 }
 
 pub(crate) fn validate_tag_rename(raw: &str) -> Result<String, AppError> {
-    validate_trimmed_len(raw, 2, 60, "Nama tag")
+    validate_trimmed_len(raw, 2, 60, "tagName")
 }
 
 pub(crate) fn dedup_tags_for_resolve(names: &[String]) -> Result<Vec<ValidatedTag>, AppError> {

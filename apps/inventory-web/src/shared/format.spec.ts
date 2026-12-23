@@ -1,25 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
-import { blankToNull, blankToUndefined, extractInventoryError } from './format'
+import { blankToNull, blankToUndefined } from './format'
 
-const INVENTORY_ERROR_CODES = [
-  'APPROVAL_NOT_PENDING',
-  'CATEGORY_CYCLE',
-  'INVALID_REFERENCE',
-  'INVALID_RETURN_ITEMS',
-  'INVALID_UNIT_STATUS',
-  'INVALID_WORKFLOW_STEPS',
-  'LOAN_ALREADY_RETURNED',
-  'LOAN_NOT_RETURNABLE',
-  'NO_NEXT_APPROVER',
-  'PROTECTED_SYSTEM_STATUS',
-  'RESOURCE_IN_USE',
-  'UNIT_NOT_FOUND',
-  'UNIT_NOT_LENDABLE',
-  'UNIT_STATUS_LOCKED',
-] as const
-
-describe('inventory shared formatters and error translator', () => {
+describe('inventory shared formatters', () => {
   it('normalizes blank strings with blankToNull and blankToUndefined', () => {
     expect(blankToNull('  ')).toBeNull()
     expect(blankToNull('')).toBeNull()
@@ -34,45 +16,5 @@ describe('inventory shared formatters and error translator', () => {
     expect(blankToUndefined(undefined)).toBeUndefined()
     expect(blankToUndefined('abc')).toBe('abc')
     expect(blankToUndefined('  abc  ')).toBe('abc')
-  })
-
-  it('maps all 14 backend inventory error codes to Indonesian copy', () => {
-    for (const code of INVENTORY_ERROR_CODES) {
-      const error = new ServiceRequestError(400, { code, message: 'raw' })
-      const translated = extractInventoryError(error, 'fallback')
-      expect(translated, `missing translation for ${code}`).not.toBe('fallback')
-      expect(translated, `returned raw message for ${code}`).not.toBe('raw')
-      expect(translated.length).toBeGreaterThan(10)
-    }
-  })
-
-  it('handles 401 and 403 statuses, custom 4xx messages, and fallbacks', () => {
-    const forbidden = new ServiceRequestError(403, {})
-    expect(extractInventoryError(forbidden, 'fallback')).toContain('izin')
-
-    const unauthorized = new ServiceRequestError(401, {
-      message: 'Unauthorized',
-    })
-    expect(extractInventoryError(unauthorized, 'fallback')).toContain(
-      'login kembali',
-    )
-
-    const custom = new ServiceRequestError(400, {
-      message: 'Jumlah unit harus minimal 1',
-    })
-    expect(extractInventoryError(custom, 'fallback')).toBe(
-      'Jumlah unit harus minimal 1',
-    )
-
-    const joined = new ServiceRequestError(422, {
-      message: ['Nama wajib diisi', 'Kategori wajib dipilih'],
-    })
-    expect(extractInventoryError(joined, 'fallback')).toBe(
-      'Nama wajib diisi, Kategori wajib dipilih',
-    )
-
-    expect(extractInventoryError(new Error('unknown'), 'fallback')).toBe(
-      'fallback',
-    )
   })
 })

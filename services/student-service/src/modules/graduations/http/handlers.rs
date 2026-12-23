@@ -122,7 +122,7 @@ pub(crate) async fn handle_update_graduation(
     tag = "Graduations",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Kelulusan berhasil dihapus"),
+        (status = 204, description = "Graduation deleted"),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )

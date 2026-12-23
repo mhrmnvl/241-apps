@@ -12,7 +12,6 @@ use super::super::domain::{
     GalleryAlbumDto, GalleryAlbumListItemDto, PublishAlbumInput, UpdateAlbumInput,
 };
 use super::super::use_cases::{album_lifecycle, albums};
-use crate::shared::error::{PortalHttpError, UnprocessableEnvelope};
 use crate::state::PortalState;
 
 #[utoipa::path(
@@ -120,7 +119,7 @@ pub(crate) async fn handle_update_album(
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
-        (status = 422, body = UnprocessableEnvelope)
+        (status = 422, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_publish_album(
@@ -128,7 +127,7 @@ pub(crate) async fn handle_publish_album(
     State(state): State<PortalState>,
     Path(id): Path<Uuid>,
     Json(input): Json<PublishAlbumInput>,
-) -> Result<ApiResponse<GalleryAlbumDto>, PortalHttpError> {
+) -> Result<ApiResponse<GalleryAlbumDto>, AppError> {
     assert_permissions(&user, &["portal-albums.publish"])?;
     Ok(ApiResponse::ok(
         album_lifecycle::publish_album(&state, id, input).await?,
@@ -168,7 +167,7 @@ pub(crate) async fn handle_unpublish_album(
     tag = "Portal Gallery",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Album berhasil dihapus"),
+        (status = 204, description = "Album deleted"),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)

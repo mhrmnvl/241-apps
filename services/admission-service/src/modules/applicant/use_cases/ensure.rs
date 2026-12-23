@@ -53,7 +53,7 @@ pub async fn execute(
 
     let wave = find_active_wave(&state.pool, admission_today(&state.tz))
         .await?
-        .ok_or_else(|| AppError::conflict("NO_OPEN_WAVE", "Pendaftaran sedang tidak dibuka"))?;
+        .ok_or_else(|| AppError::conflict("NO_OPEN_WAVE"))?;
 
     let (created, app_id) = ensure_draft_application(
         &state.pool,
@@ -66,6 +66,6 @@ pub async fn execute(
 
     let detail = find_application_detail_by_id(&state.pool, lookup, app_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Formulir pendaftaran tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
     Ok((created, wrap_my_application(state, detail, created).await?))
 }

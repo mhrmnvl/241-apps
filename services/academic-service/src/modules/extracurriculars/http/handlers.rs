@@ -42,7 +42,7 @@ pub(crate) async fn handle_list_extracurriculars(
     tag = "Extracurriculars",
     request_body = SaveExtracurricularInput,
     responses(
-        (status = 204, description = "Ekstrakurikuler berhasil dibuat"),
+        (status = 204, description = "Extracurricular created"),
         (status = 400, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope)
     )
@@ -64,7 +64,7 @@ pub(crate) async fn handle_create_extracurricular(
     params(("id" = Uuid, Path)),
     request_body = SaveExtracurricularInput,
     responses(
-        (status = 204, description = "Ekstrakurikuler berhasil diperbarui"),
+        (status = 204, description = "Extracurricular updated"),
         (status = 400, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
@@ -87,7 +87,7 @@ pub(crate) async fn handle_update_extracurricular(
     tag = "Extracurriculars",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Ekstrakurikuler berhasil dihapus"),
+        (status = 204, description = "Extracurricular deleted"),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )

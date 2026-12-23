@@ -12,7 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { getPortalErrorMessage } from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { createTagColumns } from '../components/tagColumns'
 import TagFormDialog from '../components/TagFormDialog.vue'
 import { useTagMutations, useTagsQuery } from '../composables/useTaxonomy'
@@ -48,7 +48,7 @@ async function handleCreate(payload: CreateTagInput) {
     await createMutation.mutateAsync(payload)
     dialogOpen.value = false
   } catch (error: unknown) {
-    formError.value = getPortalErrorMessage(error, 'Gagal menambah tag.')
+    formError.value = readServiceError(error, 'Gagal menambah tag.')
   }
 }
 
@@ -58,7 +58,7 @@ async function handleUpdate(payload: { id: string; data: UpdateTagInput }) {
     await updateMutation.mutateAsync(payload)
     dialogOpen.value = false
   } catch (error: unknown) {
-    formError.value = getPortalErrorMessage(error, 'Gagal memperbarui tag.')
+    formError.value = readServiceError(error, 'Gagal memperbarui tag.')
   }
 }
 

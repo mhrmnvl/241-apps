@@ -130,18 +130,20 @@ pub(crate) struct ResolvedPassingScoreDto {
 
 fn validate_hours_per_week(value: i32) -> Result<i32, AppError> {
     if !(MIN_HOURS_PER_WEEK..=MAX_HOURS_PER_WEEK).contains(&value) {
-        return Err(AppError::bad_request(format!(
-            "Jam per minggu harus antara {MIN_HOURS_PER_WEEK} dan {MAX_HOURS_PER_WEEK}"
-        )));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "hoursPerWeek")
+            .with("min", MIN_HOURS_PER_WEEK)
+            .with("max", MAX_HOURS_PER_WEEK));
     }
     Ok(value)
 }
 
 fn validate_passing_score(value: i32) -> Result<i32, AppError> {
     if !(MIN_PASSING_SCORE..=MAX_PASSING_SCORE).contains(&value) {
-        return Err(AppError::bad_request(format!(
-            "KKM harus antara {MIN_PASSING_SCORE} dan {MAX_PASSING_SCORE}"
-        )));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "passingScore")
+            .with("min", MIN_PASSING_SCORE)
+            .with("max", MAX_PASSING_SCORE));
     }
     Ok(value)
 }
@@ -162,14 +164,10 @@ impl CreateCurriculumSubjectInput {
 impl BulkCreateCurriculumSubjectsInput {
     pub(crate) fn validate(self) -> Result<Vec<ValidatedCreateCurriculumSubject>, AppError> {
         if self.items.is_empty() {
-            return Err(AppError::bad_request(
-                "Daftar mata pelajaran kurikulum tidak boleh kosong",
-            ));
+            return Err(AppError::bad_request("NO_SUBJECT_SELECTED"));
         }
         if self.items.len() > MAX_BULK_ITEMS {
-            return Err(AppError::bad_request(format!(
-                "Maksimal {MAX_BULK_ITEMS} item per permintaan bulk"
-            )));
+            return Err(AppError::bad_request("TOO_MANY_ITEMS").with("max", MAX_BULK_ITEMS));
         }
         self.items
             .into_iter()
@@ -196,9 +194,7 @@ pub(crate) fn validate_passing_score_queries(
     queries: &[PassingScoreQuery],
 ) -> Result<Vec<PassingScoreQuery>, AppError> {
     if queries.len() > MAX_PASSING_SCORE_QUERIES {
-        return Err(AppError::bad_request(format!(
-            "Maksimal {MAX_PASSING_SCORE_QUERIES} kueri KKM per permintaan"
-        )));
+        return Err(AppError::bad_request("TOO_MANY_ITEMS").with("max", MAX_PASSING_SCORE_QUERIES));
     }
     let mut seen = HashSet::with_capacity(queries.len());
     let mut unique = Vec::with_capacity(queries.len());

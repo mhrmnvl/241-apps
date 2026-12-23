@@ -1,0 +1,54 @@
+name: rehearsal
+
+services:
+  postgres:
+    container_name: rehearsal-postgres
+    image: postgres:16-alpine
+    command: ['postgres', '-p', '${REHEARSAL_PG_PORT:?}', '-c', 'max_connections=300', '-c', 'fsync=off']
+    environment:
+      POSTGRES_USER: mts241
+      POSTGRES_PASSWORD: ${REHEARSAL_PG_PASSWORD:?}
+      PGPORT: ${REHEARSAL_PG_PORT:?}
+    ports:
+      - '127.0.0.1:${REHEARSAL_PG_PORT:?}:${REHEARSAL_PG_PORT:?}'
+    networks: [outside, old, new]
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'mts241']
+      interval: 2s
+      retries: 60
+
+  files:
+    container_name: rehearsal-files
+    image: chrislusf/seaweedfs:latest
+    command: ['server', '-s3', '-dir=/data']
+    stop_grace_period: 1s
+    networks: [old, new]
+    volumes:
+      - files:/data
+
+  door:
+    container_name: rehearsal-door
+    image: nginx:1.24-alpine
+    stop_grace_period: 1s
+    ports:
+      - '127.0.0.1:${REHEARSAL_DOOR_PORT:?}:8090'
+      - '127.0.0.1:${REHEARSAL_SITE_PORT:?}:443'
+    networks: [outside, old, new]
+    volumes:
+      - ${REHEARSAL_DIR:?}/door/conf.d:/etc/nginx/conf.d:ro
+      - ${REHEARSAL_DIR:?}/door/site:/etc/241-apps:ro
+
+networks:
+  outside:
+  old:
+    name: rehearsal-old
+    internal: true
+  new:
+    name: rehearsal-new
+    internal: true
+
+volumes:
+  postgres:
+  files:

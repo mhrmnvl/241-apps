@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, reactive, ref, watch, type Ref } from 'vue'
-import { extractFinanceError } from '../../shared/format'
 import type {
   CashierDepositItem,
   CashierDepositSourceItemPayload,
@@ -103,7 +103,7 @@ export function useUnremittedSelection(options: {
       depositNote.value = ''
       options.activeTab.value = 'deposits'
     } catch (error: unknown) {
-      createError.value = extractFinanceError(
+      createError.value = readServiceError(
         error,
         'Gagal membuat konsep setoran kasir.',
       )

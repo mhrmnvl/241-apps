@@ -185,11 +185,9 @@ pub fn any_region_name_changed(
 }
 
 fn incomplete_codes_err() -> AppError {
-    AppError::bad_request(
-        "Kode wilayah harus lengkap: provinsi, kabupaten/kota, kecamatan, dan desa/kelurahan",
-    )
+    AppError::bad_request("INCOMPLETE_REGION_CODES")
 }
 
 fn invalid_chain_err() -> AppError {
-    AppError::bad_request("Kode wilayah tidak valid atau tidak berurutan")
+    AppError::bad_request("REGION_CODES_MISMATCH")
 }

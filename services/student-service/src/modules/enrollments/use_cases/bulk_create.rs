@@ -11,7 +11,7 @@ pub(crate) async fn execute(
     input: BulkCreateEnrollmentInput,
 ) -> Result<BulkCreateResultDto, AppError> {
     if input.enrollments.is_empty() {
-        return Err(AppError::bad_request("Pilih minimal satu siswa"));
+        return Err(AppError::bad_request("NO_STUDENT_SELECTED"));
     }
     let rows: Vec<Placement> = input
         .enrollments
@@ -28,14 +28,8 @@ pub(crate) async fn execute(
     let outcome = place_in_tx(&mut tx, &rows, Some(&seats)).await?;
     tx.commit().await?;
 
-    let errors = outcome
-        .already_enrolled
-        .iter()
-        .map(|_| "Siswa sudah terdaftar di kelas pada semester ini".to_owned())
-        .collect();
     Ok(BulkCreateResultDto {
         created: outcome.placed.len(),
         skipped: outcome.already_enrolled.len(),
-        errors,
     })
 }

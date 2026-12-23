@@ -11,7 +11,7 @@ use uuid::Uuid;
 
 use super::domain::{PortalFileResponseDto, UploadFileForm, UploadFileQuery};
 use super::use_cases;
-use crate::shared::error::{FileInUseConflictEnvelope, FileUsageReference, PortalHttpError};
+use crate::shared::error::FileUsageReference;
 use crate::shared::upload::extract_single_file;
 use crate::shared::visibility::AppKey;
 use crate::state::PortalState;
@@ -23,7 +23,7 @@ use crate::state::PortalState;
         PortalFileResponseDto,
         AppKey,
         UploadFileForm,
-        FileInUseConflictEnvelope,
+        ErrorEnvelope,
         FileUsageReference,
     ))
 )]
@@ -63,12 +63,7 @@ pub(crate) async fn handle_upload_file(
     let actor_id = user.user_uuid()?;
     let multipart = Multipart::from_request(request, &state)
         .await
-        .map_err(|err| {
-            AppError::bad_request_code(
-                "INVALID_MULTIPART",
-                format!("Gagal membaca data multipart: {err}"),
-            )
-        })?;
+        .map_err(|_| AppError::bad_request("INVALID_MULTIPART"))?;
     let (file_name, bytes) = extract_single_file(multipart).await?;
     let created = use_cases::upload_portal_file(
         &state,
@@ -107,18 +102,18 @@ pub(crate) async fn handle_list_files(
     tag = "Files",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "File berhasil dihapus"),
+        (status = 204, description = "File deleted"),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
-        (status = 409, body = FileInUseConflictEnvelope)
+        (status = 409, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_delete_file(
     user: AuthenticatedUser,
     State(state): State<PortalState>,
     Path(id): Path<Uuid>,
-) -> Result<StatusCode, PortalHttpError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["files.delete"])?;
     use_cases::delete_file(&state, id).await?;
     Ok(StatusCode::NO_CONTENT)

@@ -25,7 +25,7 @@ pub(crate) async fn execute(
     if let (Some(from), Some(to)) = (input.from_date, input.to_date)
         && from > to
     {
-        return Err(AppError::bad_request("fromDate tidak boleh setelah toDate"));
+        return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
     }
     let as_of_date = resolve_as_of_date(input.as_of_date, &state.tz);
     let (account_res, student_res) = tokio::join!(
@@ -46,9 +46,7 @@ pub(crate) async fn execute(
         (false, Err(err)) => return Err(err),
     };
     if account.is_none() && student.is_none() {
-        return Err(AppError::not_found(
-            "Rekening tabungan santri tidak ditemukan",
-        ));
+        return Err(AppError::not_found("SAVINGS_ACCOUNT_NOT_FOUND"));
     }
 
     let transactions = match account.as_ref() {

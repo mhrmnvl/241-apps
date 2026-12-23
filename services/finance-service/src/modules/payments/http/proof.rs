@@ -11,7 +11,7 @@ use uuid::Uuid;
 use crate::modules::payments::dto::{StudentPaymentDto, UploadPaymentProofForm};
 use crate::modules::payments::use_cases;
 use crate::shared::http_headers::attachment_response;
-use crate::shared::proof_upload::{ProofUploadError, rejection_error, upload_error};
+use crate::shared::proof_upload::upload_error;
 use crate::state::FinanceState;
 
 #[utoipa::path(
@@ -61,10 +61,10 @@ pub(crate) async fn handle_upload_payment_proof(
     State(state): State<FinanceState>,
     Path(id): Path<Uuid>,
     multipart: Result<Multipart, MultipartRejection>,
-) -> Result<ApiResponse<StudentPaymentDto>, ProofUploadError> {
+) -> Result<ApiResponse<StudentPaymentDto>, AppError> {
     assert_permissions(&user, &["finance-payments.create"])?;
     let actor_id = user.user_uuid()?;
-    let multipart = multipart.map_err(|err| rejection_error(&err))?;
+    let multipart = multipart.map_err(upload_error)?;
     let file = read_single_file(multipart, "file", "proof")
         .await
         .map_err(upload_error)?;

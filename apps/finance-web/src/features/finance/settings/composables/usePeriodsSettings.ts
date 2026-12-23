@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
-import { extractFinanceError } from '../../shared/format'
 import type { PostOpeningBalancePayload } from '../../shared/types'
 import { accountsService } from '../services/accountsService'
 import { fundsService } from '../services/fundsService'
@@ -63,7 +63,7 @@ export function usePeriodsSettings() {
       })
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal menutup periode fiskal.'))
+      toast.error(readServiceError(error, 'Gagal menutup periode fiskal.'))
     },
   })
 
@@ -87,7 +87,7 @@ export function usePeriodsSettings() {
     },
     onError: (error: unknown) => {
       toast.error(
-        extractFinanceError(error, 'Gagal membuka kembali periode fiskal.'),
+        readServiceError(error, 'Gagal membuka kembali periode fiskal.'),
       )
     },
   })
@@ -107,7 +107,7 @@ export function usePeriodsSettings() {
       ])
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal memposting saldo awal.'))
+      toast.error(readServiceError(error, 'Gagal memposting saldo awal.'))
     },
   })
 

@@ -1072,7 +1072,6 @@ export interface components {
         ErrorEnvelope: {
             code?: string | null;
             data?: unknown;
-            error?: string | null;
             message: string;
             /** Format: int32 */
             statusCode: number;
@@ -1727,7 +1726,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Unit aset berhasil dihapus */
+            /** @description Asset unit deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -1996,7 +1995,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Aset inventaris berhasil dihapus */
+            /** @description Asset deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2270,7 +2269,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Kategori inventaris berhasil dihapus */
+            /** @description Category deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2479,7 +2478,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Kondisi inventaris berhasil dihapus */
+            /** @description Condition deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2758,7 +2757,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Sumber dana inventaris berhasil dihapus */
+            /** @description Funding source deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -3204,7 +3203,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Lokasi inventaris berhasil dihapus */
+            /** @description Location deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -3448,7 +3447,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Status inventaris berhasil dihapus */
+            /** @description Status deleted */
             204: {
                 headers: {
                     [name: string]: unknown;

@@ -66,12 +66,12 @@ pub struct FundSystemPatch<'a> {
 pub fn validate_required_text(raw: &str, label: &str, max_len: usize) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("{label} tidak boleh kosong")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -81,9 +81,9 @@ pub fn validate_description(raw: Option<&str>) -> Result<Option<String>, AppErro
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_DESCRIPTION_LEN {
-        return Err(AppError::bad_request(format!(
-            "Deskripsi maksimal {MAX_DESCRIPTION_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "description")
+            .with("max", MAX_DESCRIPTION_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -97,9 +97,9 @@ pub fn apply_description_patch(
         PatchField::Clear => Ok(None),
         PatchField::Set(value) => {
             if value.chars().count() > MAX_DESCRIPTION_LEN {
-                return Err(AppError::bad_request(format!(
-                    "Deskripsi maksimal {MAX_DESCRIPTION_LEN} karakter"
-                )));
+                return Err(AppError::bad_request("FIELD_TOO_LONG")
+                    .with("field", "description")
+                    .with("max", MAX_DESCRIPTION_LEN));
             }
             Ok(Some(value))
         }
@@ -108,7 +108,7 @@ pub fn apply_description_patch(
 
 pub fn validate_sort_order(sort_order: i32) -> Result<i32, AppError> {
     if sort_order < 0 {
-        return Err(AppError::bad_request("sortOrder tidak boleh negatif"));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "sequence"));
     }
     Ok(sort_order)
 }
@@ -125,33 +125,21 @@ pub fn assert_fund_mutable_on_system(
         || patch.restriction.is_some_and(|r| r != fund.restriction)
         || patch.is_active == Some(false);
     if structural_changed {
-        return Err(AppError::conflict(
-            "SYSTEM_FUND_IMMUTABLE",
-            format!(
-                "Dana sistem {} tidak boleh diubah kode, jenis, restriksi, atau dinonaktifkan",
-                fund.code
-            ),
-        ));
+        return Err(AppError::conflict("SYSTEM_FUND_IMMUTABLE").with("fundCode", &fund.code));
     }
     Ok(())
 }
 
 pub fn assert_system_fund_deletable(fund: &FundRow) -> Result<(), AppError> {
     if fund.is_system {
-        return Err(AppError::conflict(
-            "SYSTEM_FUND_IMMUTABLE",
-            format!("Dana sistem {} tidak dapat dihapus", fund.code),
-        ));
+        return Err(AppError::conflict("SYSTEM_FUND_NOT_DELETABLE").with("fundCode", &fund.code));
     }
     Ok(())
 }
 
 pub fn assert_usage_allows_fund_delete(usage: &FundUsage) -> Result<(), AppError> {
     if usage.any_used() {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Dana sudah digunakan dan tidak dapat dihapus; nonaktifkan saja".to_owned(),
-        });
+        return Err(AppError::conflict("FUND_IN_USE"));
     }
     Ok(())
 }
@@ -161,16 +149,10 @@ pub fn assert_category_coa_alignment(
     coa_type: AccountType,
 ) -> Result<(), AppError> {
     if direction == CategoryDirection::Inflow && coa_type != AccountType::Revenue {
-        return Err(AppError::bad_request_code(
-            "CATEGORY_COA_MISMATCH",
-            "Kategori transaksi INFLOW harus dipetakan ke akun COA REVENUE",
-        ));
+        return Err(AppError::bad_request("CATEGORY_COA_MISMATCH"));
     }
     if direction == CategoryDirection::Outflow && coa_type != AccountType::Expense {
-        return Err(AppError::bad_request_code(
-            "CATEGORY_COA_MISMATCH",
-            "Kategori transaksi OUTFLOW harus dipetakan ke akun COA EXPENSE",
-        ));
+        return Err(AppError::bad_request("CATEGORY_COA_MISMATCH"));
     }
     Ok(())
 }
@@ -223,19 +205,13 @@ mod tests {
         );
         assert!(matches!(
             err,
-            Err(AppError::Conflict {
-                code: Some(ref code),
-                ..
-            }) if code == "SYSTEM_FUND_IMMUTABLE"
+            Err(AppError::Conflict(ref refusal)) if refusal.code == "SYSTEM_FUND_IMMUTABLE"
         ));
 
         let del_err = assert_system_fund_deletable(&fund);
         assert!(matches!(
             del_err,
-            Err(AppError::Conflict {
-                code: Some(ref code),
-                ..
-            }) if code == "SYSTEM_FUND_IMMUTABLE"
+            Err(AppError::Conflict(ref refusal)) if refusal.code == "SYSTEM_FUND_NOT_DELETABLE"
         ));
     }
 
@@ -256,10 +232,7 @@ mod tests {
             let err = assert_category_coa_alignment(dir, acc_type);
             assert!(matches!(
                 err,
-                Err(AppError::BadRequest {
-                    code: Some(ref code),
-                    ..
-                }) if code == "CATEGORY_COA_MISMATCH"
+                Err(AppError::BadRequest(ref refusal)) if refusal.code == "CATEGORY_COA_MISMATCH"
             ));
         }
     }

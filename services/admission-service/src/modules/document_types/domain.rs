@@ -6,7 +6,6 @@ use uuid::Uuid;
 use crate::shared::enums::AdmissionDocumentRequirement;
 
 const MAX_CODE_LEN: usize = 30;
-const LIMIT_REQUIRED_MSG: &str = "Batas berkas susulan wajib diisi 1 sampai 12 bulan";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DocumentTypeRow {
@@ -89,21 +88,19 @@ pub(crate) fn resolve_late_due_months(
 ) -> Result<Option<i32>, AppError> {
     if requirement != AdmissionDocumentRequirement::Later {
         if months.is_some() {
-            return Err(AppError::bad_request(
-                "Batas hanya berlaku untuk berkas susulan",
-            ));
+            return Err(AppError::bad_request("DEADLINE_ONLY_FOR_LATE_DOCUMENTS"));
         }
         return Ok(None);
     }
     match months {
         Some(m) if (1..=12).contains(&m) => Ok(Some(m)),
-        _ => Err(AppError::bad_request(LIMIT_REQUIRED_MSG)),
+        _ => Err(AppError::bad_request("INVALID_LATE_DOCUMENT_MONTHS")),
     }
 }
 
 pub(crate) fn validate_reorder_ids(existing: &[Uuid], given: &[Uuid]) -> Result<(), AppError> {
     if given.is_empty() {
-        return Err(AppError::bad_request("Urutan jenis berkas tidak lengkap"));
+        return Err(AppError::bad_request("INCOMPLETE_ORDER"));
     }
     let existing_set: HashSet<Uuid> = existing.iter().copied().collect();
     let given_set: HashSet<Uuid> = given.iter().copied().collect();
@@ -111,7 +108,7 @@ pub(crate) fn validate_reorder_ids(existing: &[Uuid], given: &[Uuid]) -> Result<
         || given_set.len() != existing_set.len()
         || given.iter().any(|id| !existing_set.contains(id))
     {
-        return Err(AppError::bad_request("Urutan jenis berkas tidak lengkap"));
+        return Err(AppError::bad_request("INCOMPLETE_ORDER"));
     }
     Ok(())
 }

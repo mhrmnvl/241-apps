@@ -109,12 +109,9 @@ pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
         .fetch_one(pool)
         .await?;
         if in_use {
-            return Err(AppError::conflict(
-                "CATEGORY_IN_USE",
-                "Kategori masih dipakai oleh judul buku aktif",
-            ));
+            return Err(AppError::conflict("CATEGORY_HAS_TITLES"));
         }
-        return Err(AppError::not_found("Kategori buku tidak ditemukan"));
+        return Err(AppError::not_found("BOOK_CATEGORY_NOT_FOUND"));
     }
     Ok(())
 }

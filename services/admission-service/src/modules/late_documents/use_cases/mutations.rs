@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::storage::upload_guard::file_too_large;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -10,7 +11,7 @@ use crate::modules::late_documents::repo::{self, SaveLateDocumentDbInput};
 use crate::shared::audit::record_audit;
 use crate::shared::enums::AdmissionDocumentStatus;
 use crate::shared::http_utils::require_trimmed_non_empty;
-use crate::shared::upload::{UploadedFile, validate_admission_document};
+use crate::shared::upload::{MAX_UPLOAD_BYTES, UploadedFile, validate_admission_document};
 use crate::state::AdmissionState;
 
 async fn best_effort_delete_s3(state: &AdmissionState, key: &str) {
@@ -26,26 +27,20 @@ async fn validate_late_upload_target(
     file: (String, Vec<u8>),
 ) -> Result<(UploadedFile, i32, String), AppError> {
     let uploaded = validate_admission_document(&file.0, file.1)?;
-    let size_bytes = i32::try_from(uploaded.size_bytes)
-        .map_err(|_| AppError::bad_request("Ukuran berkas melebihi batas"))?;
+    let size_bytes =
+        i32::try_from(uploaded.size_bytes).map_err(|_| file_too_large(MAX_UPLOAD_BYTES))?;
     let pair = repo::find_pair(&state.pool, application_id, document_type_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Berkas susulan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("LATE_DOCUMENT_NOT_FOUND"))?;
     if !TRACKED_STATUSES.contains(&pair.application_status) {
-        return Err(AppError::conflict(
-            "LATE_DOCUMENT_NOT_TRACKED",
-            "Pendaftaran ini belum bisa menerima berkas susulan",
-        ));
+        return Err(AppError::conflict("LATE_DOCUMENT_NOT_TRACKED"));
     }
     if pair
         .document
         .as_ref()
         .is_some_and(|d| d.status == AdmissionDocumentStatus::Approved)
     {
-        return Err(AppError::conflict(
-            "LATE_DOCUMENT_APPROVED",
-            "Berkas sudah disetujui, tolak dulu bila perlu diganti",
-        ));
+        return Err(AppError::conflict("LATE_DOCUMENT_APPROVED"));
     }
     Ok((uploaded, size_bytes, pair.document_type.code))
 }
@@ -107,8 +102,7 @@ pub(in crate::modules::late_documents) async fn decide_late_document(
         DecideLateDocumentStatus::Rejected => Some(require_trimmed_non_empty(
             req.note.as_deref().unwrap_or_default(),
             500,
-            "Alasan penolakan berkas wajib diisi",
-            "Alasan penolakan maksimal 500 karakter",
+            "rejectReason",
         )?),
         DecideLateDocumentStatus::Approved => None,
     };

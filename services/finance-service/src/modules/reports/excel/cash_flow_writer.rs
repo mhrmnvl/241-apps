@@ -4,6 +4,7 @@ use rust_xlsxwriter::Workbook;
 use super::builder::SheetCursor;
 use crate::modules::reports::domain::{CashFlowItem, CashFlowReport};
 use crate::platform::identity_lookup::SchoolProfileRef;
+use crate::shared::enums::JournalSourceType;
 
 const CASH_FLOW_WIDTHS: [f64; 3] = [20.0, 42.0, 20.0];
 const CASH_FLOW_HEADERS: [&str; 3] = ["Kode", "Uraian Arus Kas", "Jumlah (Rp)"];
@@ -88,7 +89,31 @@ fn write_cash_flow_section(
 ) -> Result<(), AppError> {
     cur.write_heading(1, heading)?;
     for item in items {
-        cur.write_text_and_money_row(&[&item.code, &item.label], &[item.amount], false)?;
+        let label = item
+            .category_name
+            .as_deref()
+            .unwrap_or_else(|| source_label(item.source_type));
+        cur.write_text_and_money_row(&[&item.code, label], &[item.amount], false)?;
     }
     cur.write_text_and_money_row(&["", subtotal_label], &[subtotal], true)
+}
+
+const fn source_label(source_type: JournalSourceType) -> &'static str {
+    match source_type {
+        JournalSourceType::OpeningBalance => "Saldo Awal Kas",
+        JournalSourceType::CashInflow => "Penerimaan Kas Lainnya",
+        JournalSourceType::CashOutflow => "Pengeluaran Kas Lainnya",
+        JournalSourceType::CashTransfer => "Mutasi Antar Kas/Bank",
+        JournalSourceType::FundTransfer => "Mutasi Antar Pos/Dana",
+        JournalSourceType::BillIssue => "Penerbitan Tagihan",
+        JournalSourceType::BillPayment => "Pembayaran Tagihan Santri",
+        JournalSourceType::BillWaiver => "Potongan Tagihan",
+        JournalSourceType::BillWriteoff => "Penghapusan Piutang",
+        JournalSourceType::SavingsDeposit => "Setoran Tabungan Santri",
+        JournalSourceType::SavingsWithdrawal => "Penarikan Tabungan Santri",
+        JournalSourceType::AdmissionImport => "Penerimaan Pendaftaran PPDB",
+        JournalSourceType::PayrollImport => "Pembayaran Gaji Pegawai",
+        JournalSourceType::ManualAdjustment => "Penyesuaian Kas Manual",
+        JournalSourceType::Reversal => "Koreksi / Jurnal Balik",
+    }
 }

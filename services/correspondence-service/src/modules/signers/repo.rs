@@ -131,7 +131,7 @@ pub(super) async fn update(
     .bind(id)
     .fetch_optional(&mut *tx)
     .await?
-    .ok_or_else(|| AppError::not_found("Penandatangan tidak ditemukan"))?;
+    .ok_or_else(|| AppError::not_found("SIGNER_NOT_FOUND"))?;
     let (next_default, next_active) =
         resolve_signer_flags(cur_default, cur_active, input.is_default, input.is_active)?;
     if next_default && !cur_default {
@@ -173,7 +173,7 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(String, Stri
     .bind(id)
     .fetch_optional(pool)
     .await?
-    .ok_or_else(|| AppError::not_found("Penandatangan tidak ditemukan"))
+    .ok_or_else(|| AppError::not_found("SIGNER_NOT_FOUND"))
 }
 
 pub(super) async fn set_signature_key(
@@ -192,7 +192,7 @@ pub(super) async fn set_signature_key(
         .bind(new_key)
         .fetch_optional(pool)
         .await?
-        .ok_or_else(|| AppError::not_found("Penandatangan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("SIGNER_NOT_FOUND"))?;
     Ok((map_signer(&row)?, row.try_get("previous_key")?))
 }
 

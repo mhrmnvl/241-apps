@@ -151,7 +151,7 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     .execute(pool)
     .await?;
     if res.rows_affected() == 0 {
-        return Err(AppError::not_found("Rekening tidak ditemukan"));
+        return Err(AppError::not_found("BANK_ACCOUNT_NOT_FOUND"));
     }
     Ok(())
 }

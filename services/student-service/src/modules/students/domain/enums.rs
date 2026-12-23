@@ -39,9 +39,9 @@ impl StudentStatus {
             "TRANSFERRED" => Ok(Self::Transferred),
             "DROPPED" => Ok(Self::Dropped),
             "GRADUATED" => Ok(Self::Graduated),
-            _ => Err(AppError::bad_request(format!(
-                "Status siswa tidak valid: {raw}"
-            ))),
+            _ => Err(AppError::bad_request("FIELD_INVALID")
+                .with("field", "status")
+                .with("value", raw)),
         }
     }
 }

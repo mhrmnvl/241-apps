@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, type Ref } from 'vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { homeroomKeys } from '@/features/assessment/homeroom/queryKeys'
-import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 import { cocurricularApi } from '../api/cocurricularApi'
 import { cocurricularQueryKeys } from '../queryKeys'
 import type { CocurricularActivityValues } from '../schemas/cocurricularActivitySchema'
@@ -45,9 +45,7 @@ export function useCocurricularMutations(options: {
       toast.success('Nilai kokurikuler disimpan.')
     },
     onError: (error: unknown) => {
-      toast.error(
-        assessmentErrorMessage(error, 'Gagal menyimpan nilai kokurikuler.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menyimpan nilai kokurikuler.'))
     },
   })
 
@@ -65,7 +63,7 @@ export function useCocurricularMutations(options: {
           ),
     onSuccess: (next) => setDetailCache(next),
     onError: (error: unknown) => {
-      toast.error(assessmentErrorMessage(error, 'Gagal menyimpan kegiatan.'))
+      toast.error(readServiceError(error, 'Gagal menyimpan kegiatan.'))
     },
   })
 
@@ -78,7 +76,7 @@ export function useCocurricularMutations(options: {
       await queryClient.invalidateQueries({ queryKey: homeroomKeys.all })
     },
     onError: (error: unknown) => {
-      toast.error(assessmentErrorMessage(error, 'Gagal mengirim nilai.'))
+      toast.error(readServiceError(error, 'Gagal mengirim nilai.'))
     },
   })
 
@@ -94,9 +92,7 @@ export function useCocurricularMutations(options: {
       await queryClient.invalidateQueries({ queryKey: homeroomKeys.all })
     },
     onError: (error: unknown) => {
-      toast.error(
-        assessmentErrorMessage(error, 'Gagal mengirim nilai kokurikuler.'),
-      )
+      toast.error(readServiceError(error, 'Gagal mengirim nilai kokurikuler.'))
     },
   })
 
@@ -105,7 +101,7 @@ export function useCocurricularMutations(options: {
       setDetailCache(await cocurricularApi.deleteActivity(activity.id))
       toast.success('Kegiatan dihapus.')
     } catch (error: unknown) {
-      toast.error(assessmentErrorMessage(error, 'Gagal menghapus kegiatan.'))
+      toast.error(readServiceError(error, 'Gagal menghapus kegiatan.'))
       throw error
     }
   }

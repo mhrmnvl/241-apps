@@ -13,16 +13,14 @@ pub fn parse_report_type(raw: &str) -> Result<ReportType, AppError> {
         "cash-flow" => Ok(ReportType::CashFlow),
         "arrears" => Ok(ReportType::Arrears),
         "savings-recap" => Ok(ReportType::SavingsRecap),
-        _ => Err(AppError::bad_request("Jenis laporan tidak dikenal")),
+        _ => Err(AppError::bad_request("UNKNOWN_REPORT")),
     }
 }
 
 pub fn parse_export_format(raw: Option<&str>) -> Result<ExportFormat, AppError> {
     match raw.unwrap_or("xlsx") {
         "xlsx" => Ok(ExportFormat::Xlsx),
-        _ => Err(AppError::bad_request(
-            "Format ekspor tidak didukung. Gunakan xlsx.",
-        )),
+        _ => Err(AppError::bad_request("UNSUPPORTED_EXPORT_FORMAT")),
     }
 }
 

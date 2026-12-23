@@ -168,9 +168,7 @@ impl IdentityInner {
             return Ok(LookupDecision::Wait(existing.clone()));
         }
         if guard.in_flight.len() >= self.config.max_concurrent {
-            return Err(AppError::service_unavailable(
-                "Server sedang sibuk memeriksa akses. Coba lagi sebentar.",
-            ));
+            return Err(AppError::service_unavailable("ACCESS_CHECK_BUSY"));
         }
         let (tx, rx) = watch::channel(None);
         guard.in_flight.insert(key.to_owned(), rx.clone());
@@ -195,9 +193,7 @@ async fn wait_for_result(mut rx: IdentityWatchRx) -> IdentityFetchResult {
             return res;
         }
         if rx.changed().await.is_err() {
-            return Err(AppError::service_unavailable(
-                "Layanan akun sedang bermasalah sehingga akses Anda belum dapat diperiksa. Coba lagi sebentar.",
-            ));
+            return Err(AppError::service_unavailable("ACCESS_CHECK_FAILED"));
         }
     }
 }

@@ -37,10 +37,7 @@ async fn lock_and_validate_units(
 ) -> Result<Vec<LockedUnit>, AppError> {
     let locked = repo::loan_commands::lock_active_units(tx, unit_ids).await?;
     if locked.len() != unit_ids.len() {
-        return Err(AppError::bad_request_code(
-            "UNIT_NOT_FOUND",
-            "Satu atau lebih unit aset tidak ditemukan",
-        ));
+        return Err(AppError::bad_request("LOAN_UNITS_NOT_FOUND"));
     }
     let asset_ids: Vec<Uuid> = locked
         .iter()
@@ -49,10 +46,7 @@ async fn lock_and_validate_units(
         .into_iter()
         .collect();
     if !repo::loan_commands::all_assets_active(tx, &asset_ids).await? {
-        return Err(AppError::bad_request_code(
-            "UNIT_NOT_FOUND",
-            "Satu atau lebih aset induk telah dihapus",
-        ));
+        return Err(AppError::bad_request("PARENT_ASSET_DELETED"));
     }
     let status_ids: Vec<Uuid> = locked
         .iter()
@@ -61,10 +55,7 @@ async fn lock_and_validate_units(
         .into_iter()
         .collect();
     if !repo::loan_commands::all_statuses_lendable(tx, &status_ids).await? {
-        return Err(AppError::bad_request_code(
-            "UNIT_NOT_LENDABLE",
-            "Satu atau lebih unit tidak tersedia untuk dipinjam",
-        ));
+        return Err(AppError::bad_request("UNIT_NOT_LENDABLE"));
     }
     Ok(locked)
 }
@@ -172,7 +163,7 @@ pub(in crate::modules::circulation) async fn execute(
 ) -> Result<InventoryLoanDto, AppError> {
     let purpose = input.purpose.trim().to_owned();
     if purpose.is_empty() {
-        return Err(AppError::bad_request("Tujuan peminjaman wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "loanPurpose"));
     }
     validate_unique_unit_ids(&input.unit_ids)?;
     let today = today_jakarta(tz);

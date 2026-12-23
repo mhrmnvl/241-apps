@@ -162,9 +162,7 @@ pub(crate) async fn get_detail(
     let semester = resolve_homeroom_semester(state.academic.as_ref(), semester_id).await?;
     let access = access_of(state, user, classroom_id, semester.id).await?;
     if !access.can_read {
-        return Err(AppError::forbidden(
-            "Anda tidak memiliki akses ke kelas ini",
-        ));
+        return Err(AppError::forbidden("CLASS_ACCESS_DENIED"));
     }
     build_detail(state, user, access, classroom_id, semester.id, None).await
 }

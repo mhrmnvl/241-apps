@@ -93,12 +93,12 @@ pub(crate) struct ValidatedUpdateCurriculum {
 fn validate_curriculum_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Nama kurikulum tidak boleh kosong"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "curriculumName"));
     }
     if trimmed.chars().count() > MAX_CURRICULUM_NAME_CHARS {
-        return Err(AppError::bad_request(format!(
-            "Nama kurikulum maksimal {MAX_CURRICULUM_NAME_CHARS} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "curriculumName")
+            .with("max", MAX_CURRICULUM_NAME_CHARS));
     }
     Ok(trimmed.to_owned())
 }

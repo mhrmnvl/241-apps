@@ -85,7 +85,7 @@ pub(crate) async fn handle_get_attachment_content(
         .unwrap_or_else(|_| HeaderValue::from_static("application/octet-stream"));
     let disposition =
         HeaderValue::from_str(&format!("{disposition_kind}; filename=\"{safe_name}\""))
-            .map_err(|_| AppError::internal("Header disposisi lampiran tidak valid"))?;
+            .map_err(|_| AppError::internal("invalid attachment disposition header"))?;
 
     Ok((
         StatusCode::OK,

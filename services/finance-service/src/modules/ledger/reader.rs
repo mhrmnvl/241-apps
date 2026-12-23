@@ -116,10 +116,7 @@ pub(super) async fn assert_no_active_source_ref_tx(
     .fetch_one(&mut **tx)
     .await?;
     if exists {
-        return Err(AppError::conflict(
-            "DUPLICATE_SOURCE_REF",
-            format!("Jurnal dengan referensi {source_ref} sudah tercatat"),
-        ));
+        return Err(AppError::conflict("DUPLICATE_SOURCE_REF").with("sourceRef", source_ref));
     }
     Ok(())
 }
@@ -136,7 +133,7 @@ pub(super) async fn load_entry_with_lines_tx(
     .bind(id)
     .fetch_optional(&mut **tx)
     .await?
-    .ok_or_else(|| AppError::not_found("Entri jurnal tidak ditemukan"))?;
+    .ok_or_else(|| AppError::not_found("JOURNAL_NOT_FOUND"))?;
 
     let line_rows: Vec<LineRow> = sqlx::query_as(
         "SELECT id, line_order, account_id, fund_id, category_id, debit, credit, memo \

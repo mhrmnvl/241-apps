@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { examActivityApi } from '@/features/exam-activity/api/examActivityApi'
 import type { ExamActivityRecord } from '@/features/exam-activity/types'
-import { messageOf } from '@/features/exam-shared/messageOf'
 import { classroomApi } from '@/features/lookup/classroom'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { examPrintApi } from '../api/examPrintApi'
@@ -12,7 +12,7 @@ export type PrintOutcome<T> =
 
 const failure = <T>(err: unknown, fallback: string): PrintOutcome<T> => ({
   success: false,
-  error: messageOf(err, fallback),
+  error: readServiceError(err, fallback),
 })
 
 export const scheduleOfActivity = (

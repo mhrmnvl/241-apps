@@ -40,7 +40,7 @@ pub async fn list_copies_by_title(
 }
 
 pub async fn find_copy_by_code(pool: &PgPool, copy_code: &str) -> Result<BookCopy, AppError> {
-    let code = require_non_empty(copy_code, "Kode eksemplar")?;
+    let code = require_non_empty(copy_code, "copyCode")?;
     copy_repo::find_by_code(pool, &code).await
 }
 
@@ -50,7 +50,7 @@ pub async fn create_copy(
     mut input: CreateCopyInput,
 ) -> Result<BookCopy, AppError> {
     let _ = title_queries::find_by_id(pool, title_id).await?;
-    input.copy_code = require_non_empty(&input.copy_code, "Kode eksemplar")?;
+    input.copy_code = require_non_empty(&input.copy_code, "copyCode")?;
     input.notes = normalize_optional(input.notes);
     copy_repo::insert(pool, title_id, &input).await
 }
@@ -62,16 +62,10 @@ pub async fn update_copy(
 ) -> Result<BookCopy, AppError> {
     let existing = copy_repo::find_by_id(pool, id).await?;
     if existing.status == CopyStatus::Borrowed {
-        return Err(AppError::conflict(
-            "COPY_BORROWED",
-            "Eksemplar sedang dipinjam dan tidak dapat diubah",
-        ));
+        return Err(AppError::conflict("COPY_BORROWED"));
     }
     if input.status == Some(CopyStatus::Borrowed) {
-        return Err(AppError::bad_request_code(
-            "COPY_STATUS_MANAGED_BY_CIRCULATION",
-            "Status BORROWED hanya dikelola melalui sirkulasi peminjaman",
-        ));
+        return Err(AppError::bad_request("COPY_STATUS_MANAGED_BY_CIRCULATION"));
     }
     input.notes = input.notes.normalize();
     copy_repo::update(pool, id, &input).await
@@ -80,10 +74,7 @@ pub async fn update_copy(
 pub async fn delete_copy(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
     let copy = copy_repo::find_by_id(pool, id).await?;
     if copy.status == CopyStatus::Borrowed {
-        return Err(AppError::conflict(
-            "COPY_BORROWED",
-            "Eksemplar yang sedang dipinjam tidak dapat dihapus",
-        ));
+        return Err(AppError::conflict("COPY_BORROWED"));
     }
     copy_repo::soft_delete(pool, id).await
 }

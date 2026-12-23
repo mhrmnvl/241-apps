@@ -23,7 +23,9 @@ pub(super) fn serialize_decree_sections(
     sections
         .map(serde_json::to_value)
         .transpose()
-        .map_err(|err| AppError::internal(format!("Gagal serialisasi struktur SK: {err}")))
+        .map_err(|err| {
+            AppError::internal(format!("failed to serialize the decree structure: {err}"))
+        })
 }
 
 pub(super) fn map_template(row: &PgRow) -> Result<LetterTemplate, AppError> {

@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadCsv } from '@mts241alikhlash/web-shared/utils/download'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, type Ref } from 'vue'
@@ -6,7 +7,6 @@ import {
   CASH_TRANSACTION_STATUS_LABELS,
   CATEGORY_DIRECTION_LABELS,
 } from '../../shared/config'
-import { extractFinanceError } from '../../shared/format'
 import type {
   CashAccountItem,
   CashTransactionItem,
@@ -108,7 +108,7 @@ export function useTransactionsDialogs(options: {
       voidTarget.value = null
       detailOpen.value = false
     } catch (error: unknown) {
-      voidError.value = extractFinanceError(
+      voidError.value = readServiceError(
         error,
         'Gagal membatalkan transaksi kas.',
       )

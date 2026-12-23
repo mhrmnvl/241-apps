@@ -89,18 +89,8 @@ pub(crate) fn parse_usage_kind(raw: &str) -> Result<MediaUsageKind, AppError> {
         "ALBUM_PHOTO" => Ok(MediaUsageKind::AlbumPhoto),
         "PROFILE" => Ok(MediaUsageKind::Profile),
         other => Err(AppError::internal(format!(
-            "Jenis penggunaan media tidak dikenal: {other}"
+            "unknown media usage kind: {other}"
         ))),
-    }
-}
-
-pub(crate) fn format_usage_label(owner_type: MediaUsageOwnerType, title: &str) -> String {
-    match owner_type {
-        MediaUsageOwnerType::Post => format!("Konten \"{title}\""),
-        MediaUsageOwnerType::Agenda => format!("Agenda \"{title}\""),
-        MediaUsageOwnerType::Album => format!("Album \"{title}\""),
-        MediaUsageOwnerType::Page => format!("Halaman \"{title}\""),
-        MediaUsageOwnerType::Profile => "Profil Madrasah".to_owned(),
     }
 }
 
@@ -113,14 +103,16 @@ pub(crate) fn build_file_usage_references(
     for item in usages {
         if seen.insert((item.owner_type, item.owner_id)) {
             refs.push(FileUsageReference {
-                label: format_usage_label(item.owner_type, &item.title),
+                owner_type: item.owner_type,
+                title: item.title.clone(),
                 is_public: item.is_public,
             });
         }
     }
     if has_profile_draft {
         refs.push(FileUsageReference {
-            label: "Draf Profil Madrasah".to_owned(),
+            owner_type: MediaUsageOwnerType::Profile,
+            title: String::new(),
             is_public: false,
         });
     }

@@ -1,9 +1,9 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use platform_core::error::AppError;
 use quick_xml::Reader;
 use quick_xml::events::{BytesStart, Event};
 
-use crate::error::ExamError;
 use crate::modules::question_imports::docx_reader::UNREADABLE_DOCX;
 use crate::modules::question_imports::docx_reader::ooxml::{attr_by_local, find_part, local_name};
 
@@ -15,11 +15,11 @@ pub(super) struct NumberingInfo {
 }
 
 impl NumberingInfo {
-    pub(super) fn parse(parts: &BTreeMap<String, Vec<u8>>) -> Result<Self, ExamError> {
+    pub(super) fn parse(parts: &BTreeMap<String, Vec<u8>>) -> Result<Self, AppError> {
         let Some(raw) = find_part(parts, "word/numbering.xml") else {
             return Ok(Self::default());
         };
-        let xml = std::str::from_utf8(raw).map_err(|_| ExamError::bad_request(UNREADABLE_DOCX))?;
+        let xml = std::str::from_utf8(raw).map_err(|_| AppError::bad_request(UNREADABLE_DOCX))?;
         let mut reader = Reader::from_str(xml);
         let mut info = Self {
             has_file: true,
@@ -50,7 +50,7 @@ impl NumberingInfo {
                 },
                 Ok(Event::Eof) => break,
                 Ok(_) => {}
-                Err(_) => return Err(ExamError::bad_request(UNREADABLE_DOCX)),
+                Err(_) => return Err(AppError::bad_request(UNREADABLE_DOCX)),
             }
         }
         Ok(info)

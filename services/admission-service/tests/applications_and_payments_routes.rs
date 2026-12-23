@@ -1127,7 +1127,7 @@ async fn enroll_rejects_mismatched_nis_on_enrolling_retry_and_preserves_verified
     )
     .await?;
     assert_eq!(s_mismatch, StatusCode::CONFLICT);
-    assert_eq!(mismatch_json["code"], "NIS_CONFLICT");
+    assert_eq!(mismatch_json["code"], "NIS_FIXED");
     let kept_nis: Option<String> =
         sqlx::query_scalar("SELECT nis FROM admission_applications WHERE id = $1")
             .bind(app_enr)

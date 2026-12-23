@@ -1,5 +1,5 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
-import { extractCounselingError } from '@/shared/format'
 import { incidentsService } from '../services/incidentsService'
 import type {
   CreateIncidentInput,
@@ -65,7 +65,7 @@ export function useIncidentDialogs(mutations: IncidentDialogMutations) {
       editingViolation.value = detail
     } catch (err: unknown) {
       if (!violationOpen.value || serial !== editSerial) return
-      editLoadError.value = extractCounselingError(
+      editLoadError.value = readServiceError(
         err,
         'Gagal memuat detail pelanggaran.',
       )
@@ -88,7 +88,7 @@ export function useIncidentDialogs(mutations: IncidentDialogMutations) {
       violationOpen.value = false
       tardinessOpen.value = false
     } catch (err: unknown) {
-      formError.value = extractCounselingError(
+      formError.value = readServiceError(
         err,
         'Gagal menyimpan catatan insiden.',
       )
@@ -105,7 +105,7 @@ export function useIncidentDialogs(mutations: IncidentDialogMutations) {
       violationOpen.value = false
       tardinessOpen.value = false
     } catch (err: unknown) {
-      formError.value = extractCounselingError(
+      formError.value = readServiceError(
         err,
         'Gagal memperbarui catatan insiden.',
       )

@@ -1,9 +1,9 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { billsService } from '../../bills/services/billsService'
-import { extractFinanceError } from '../../shared/format'
 import type {
   AcademicYearRefItem,
   FeePackageItem,
@@ -132,7 +132,7 @@ export function useQuickIssueBill(
       callbacks.onClose()
     },
     onError: (error: unknown) => {
-      submitError.value = extractFinanceError(
+      submitError.value = readServiceError(
         error,
         'Gagal menerbitkan tagihan cepat.',
       )

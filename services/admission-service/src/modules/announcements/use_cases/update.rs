@@ -16,7 +16,7 @@ pub(in crate::modules::announcements) async fn execute(
 ) -> Result<AnnouncementDto, AppError> {
     let existing = repo::reader::find_active_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pengumuman tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ANNOUNCEMENT_NOT_FOUND"))?;
     let title = match req.title {
         Some(raw) => validate_title(&raw)?,
         None => existing.title,
@@ -30,10 +30,7 @@ pub(in crate::modules::announcements) async fn execute(
         PatchField::Clear => None,
         PatchField::Set(wid) => {
             if !repo::reader::wave_exists(&state.pool, wid).await? {
-                return Err(AppError::bad_request_code(
-                    "INVALID_REFERENCE",
-                    "Gelombang pendaftaran tidak ditemukan",
-                ));
+                return Err(AppError::bad_request("WAVE_NOT_FOUND"));
             }
             Some(wid)
         }

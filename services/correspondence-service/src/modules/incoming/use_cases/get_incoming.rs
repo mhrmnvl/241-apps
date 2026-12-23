@@ -11,5 +11,5 @@ pub(crate) async fn execute(
 ) -> Result<IncomingLetter, AppError> {
     repo::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Surat masuk tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("INCOMING_LETTER_NOT_FOUND"))
 }

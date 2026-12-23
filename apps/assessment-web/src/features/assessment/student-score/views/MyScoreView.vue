@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import {
   BackButton,
@@ -15,7 +16,6 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { toast } from 'vue-sonner'
-import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 import {
   createMyScoreSubjectColumns,
   groupMyScoresBySubject,
@@ -30,7 +30,7 @@ const selectedKey = ref<string | null>(null)
 
 watch(error, (err) => {
   if (err) {
-    toast.error(assessmentErrorMessage(err, 'Gagal memuat nilai Anda.'))
+    toast.error(readServiceError(err, 'Gagal memuat nilai Anda.'))
   }
 })
 

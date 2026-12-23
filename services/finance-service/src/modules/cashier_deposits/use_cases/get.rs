@@ -14,7 +14,7 @@ pub(in crate::modules::cashier_deposits) async fn execute(
 ) -> Result<CashierDepositDetailDto, AppError> {
     let deposit = reader::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Setoran kasir tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("DEPOSIT_NOT_FOUND"))?;
     let resolved = enrich_cashier_deposit(state, deposit).await?;
     let school = load_school_profile_fail_soft(state).await;
 

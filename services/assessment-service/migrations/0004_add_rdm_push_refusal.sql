@@ -1,0 +1,1 @@
+ALTER TABLE rdm_pushes ADD COLUMN refusal JSONB NULL;

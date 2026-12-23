@@ -157,7 +157,7 @@ pub(crate) async fn handle_update_semester_type(
     tag = "Semester Types",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Tipe semester berhasil dihapus"),
+        (status = 204, description = "Semester type deleted"),
         (status = 400, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)

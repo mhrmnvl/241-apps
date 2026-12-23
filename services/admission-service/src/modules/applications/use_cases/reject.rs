@@ -17,7 +17,7 @@ pub async fn reject_application(
 ) -> Result<ApplicationDetailDto, AppError> {
     let reason = raw_reason.trim();
     if reason.is_empty() {
-        return Err(AppError::bad_request("Alasan penolakan wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "rejectReason"));
     }
 
     set_rejected_tx(&state.pool, application_id, admin_id, reason, only_verified).await?;
@@ -36,5 +36,5 @@ pub async fn reject_application(
 
     load_admin_detail(state, application_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pendaftar tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("APPLICANT_NOT_FOUND"))
 }

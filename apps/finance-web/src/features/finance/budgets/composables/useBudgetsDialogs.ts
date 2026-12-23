@@ -1,5 +1,5 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
-import { extractFinanceError } from '../../shared/format'
 import type {
   BudgetPlanItem,
   CreateBudgetPlanPayload,
@@ -46,7 +46,7 @@ export function useBudgetsDialogs(deps: BudgetsDialogDeps) {
       await deps.createPlan(payload)
       formOpen.value = false
     } catch (error: unknown) {
-      formError.value = extractFinanceError(
+      formError.value = readServiceError(
         error,
         'Gagal membuat rencana anggaran.',
       )
@@ -59,7 +59,7 @@ export function useBudgetsDialogs(deps: BudgetsDialogDeps) {
       await deps.updatePlan({ id, payload })
       formOpen.value = false
     } catch (error: unknown) {
-      formError.value = extractFinanceError(
+      formError.value = readServiceError(
         error,
         'Gagal memperbarui rencana anggaran.',
       )

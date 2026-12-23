@@ -69,7 +69,7 @@ pub(crate) async fn lock_copy_by_code(
     .bind(copy_code)
     .fetch_optional(&mut **tx)
     .await?;
-    row.ok_or_else(|| AppError::not_found("Eksemplar buku tidak ditemukan"))
+    row.ok_or_else(|| AppError::not_found("BOOK_COPY_NOT_FOUND"))
 }
 
 pub(crate) async fn lock_loan_by_id(
@@ -86,7 +86,7 @@ pub(crate) async fn lock_loan_by_id(
     .fetch_optional(&mut **tx)
     .await?;
     row.map(LockedLoan::from)
-        .ok_or_else(|| AppError::not_found("Data peminjaman tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("BOOK_LOAN_NOT_FOUND"))
 }
 
 pub(crate) async fn count_active_loans(

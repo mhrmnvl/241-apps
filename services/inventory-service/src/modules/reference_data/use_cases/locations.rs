@@ -51,12 +51,12 @@ pub(in crate::modules::reference_data) async fn create(
     pool: &PgPool,
     mut input: CreateLocationInput,
 ) -> Result<InventoryLocationDto, AppError> {
-    input.code = require_trimmed_len("Kode lokasi", &input.code, 50)?;
-    input.name = require_trimmed_len("Nama lokasi", &input.name, 100)?;
-    input.building = optional_trimmed_len("Gedung", input.building, Some(100))?;
-    input.room = optional_trimmed_len("Ruangan", input.room, Some(100))?;
-    input.rack = optional_trimmed_len("Rak", input.rack, Some(50))?;
-    input.description = optional_trimmed_len("Deskripsi", input.description, None)?;
+    input.code = require_trimmed_len("locationCode", &input.code, 50)?;
+    input.name = require_trimmed_len("locationName", &input.name, 100)?;
+    input.building = optional_trimmed_len("building", input.building, Some(100))?;
+    input.room = optional_trimmed_len("room", input.room, Some(100))?;
+    input.rack = optional_trimmed_len("shelf", input.rack, Some(50))?;
+    input.description = optional_trimmed_len("description", input.description, None)?;
     repo::locations::insert(pool, &input).await
 }
 
@@ -68,17 +68,17 @@ pub(in crate::modules::reference_data) async fn update(
     input.code = input
         .code
         .as_deref()
-        .map(|raw| require_trimmed_len("Kode lokasi", raw, 50))
+        .map(|raw| require_trimmed_len("locationCode", raw, 50))
         .transpose()?;
     input.name = input
         .name
         .as_deref()
-        .map(|raw| require_trimmed_len("Nama lokasi", raw, 100))
+        .map(|raw| require_trimmed_len("locationName", raw, 100))
         .transpose()?;
-    input.building = patch_trimmed_len("Gedung", input.building, Some(100))?;
-    input.room = patch_trimmed_len("Ruangan", input.room, Some(100))?;
-    input.rack = patch_trimmed_len("Rak", input.rack, Some(50))?;
-    input.description = patch_trimmed_len("Deskripsi", input.description, None)?;
+    input.building = patch_trimmed_len("building", input.building, Some(100))?;
+    input.room = patch_trimmed_len("room", input.room, Some(100))?;
+    input.rack = patch_trimmed_len("shelf", input.rack, Some(50))?;
+    input.description = patch_trimmed_len("description", input.description, None)?;
     repo::locations::update(pool, id, &input).await
 }
 

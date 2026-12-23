@@ -10,7 +10,6 @@ use super::repo::{
     ClosePeriodParams, CloseTxOutcome, IncompletePage, commands as repo_commands,
     queries as repo_queries,
 };
-use crate::shared::error::PresenceHttpError;
 use crate::state::PresenceState;
 
 pub(super) async fn list(
@@ -35,22 +34,17 @@ pub(super) async fn is_closed_checked(
     })
 }
 
-fn already_closed_error() -> PresenceHttpError {
-    PresenceHttpError::App(AppError::conflict(
-        "PERIOD_ALREADY_CLOSED",
-        "Periode presensi sudah ditutup",
-    ))
+fn already_closed_error() -> AppError {
+    AppError::conflict("PERIOD_ALREADY_CLOSED")
 }
 
-async fn reject_incomplete(state: &PresenceState, page: IncompletePage) -> PresenceHttpError {
+async fn reject_incomplete(state: &PresenceState, page: IncompletePage) -> AppError {
     let user_ids: Vec<Uuid> = page.sample.iter().map(|row| row.user_id).collect();
     match state.profile_lookup.resolve_profiles(&user_ids).await {
-        Ok(profiles) => PresenceHttpError::period_incomplete(
-            "Masih terdapat data kehadiran yang belum lengkap pada periode ini",
-            build_incomplete_dtos(&page.sample, &profiles),
-            page.total,
-        ),
-        Err(err) => PresenceHttpError::App(err),
+        Ok(profiles) => AppError::conflict("INCOMPLETE_RECORDS")
+            .with("incomplete", build_incomplete_dtos(&page.sample, &profiles))
+            .with("total", page.total),
+        Err(err) => err,
     }
 }
 
@@ -59,7 +53,7 @@ pub(super) async fn close(
     actor_id: Uuid,
     year: i32,
     month: i32,
-) -> Result<AttendancePeriodDto, PresenceHttpError> {
+) -> Result<AttendancePeriodDto, AppError> {
     let (first, last) = validate_period(year, month)?;
     if repo_queries::find_status(&state.pool, year, month).await? == AttendancePeriodStatus::Closed
     {

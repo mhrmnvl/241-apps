@@ -1,10 +1,10 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { referencesApi } from '@/features/counseling/references/api/referencesApi'
-import { extractCounselingError } from '@/shared/format'
 import { letterSettingsService } from '../services/letterSettingsService'
 import type {
   CreateSignerInput,
@@ -67,9 +67,7 @@ export function useLetterSettings() {
       await invalidateSettings()
     },
     onError: (err: unknown) => {
-      toast.error(
-        extractCounselingError(err, 'Gagal menyimpan pengaturan surat.'),
-      )
+      toast.error(readServiceError(err, 'Gagal menyimpan pengaturan surat.'))
     },
   })
 
@@ -85,7 +83,7 @@ export function useLetterSettings() {
       await invalidateSettings()
     },
     onError: (err: unknown) => {
-      toast.error(extractCounselingError(err, 'Gagal mengunggah aset surat.'))
+      toast.error(readServiceError(err, 'Gagal mengunggah aset surat.'))
     },
   })
 
@@ -98,7 +96,7 @@ export function useLetterSettings() {
     },
     onError: (err: unknown) => {
       toast.error(
-        extractCounselingError(err, 'Gagal memperbarui counter nomor surat.'),
+        readServiceError(err, 'Gagal memperbarui counter nomor surat.'),
       )
     },
   })
@@ -111,9 +109,7 @@ export function useLetterSettings() {
       await invalidateSigners()
     },
     onError: (err: unknown) => {
-      toast.error(
-        extractCounselingError(err, 'Gagal menambahkan penandatangan.'),
-      )
+      toast.error(readServiceError(err, 'Gagal menambahkan penandatangan.'))
     },
   })
 
@@ -125,9 +121,7 @@ export function useLetterSettings() {
       await invalidateSigners()
     },
     onError: (err: unknown) => {
-      toast.error(
-        extractCounselingError(err, 'Gagal memperbarui penandatangan.'),
-      )
+      toast.error(readServiceError(err, 'Gagal memperbarui penandatangan.'))
     },
   })
 
@@ -138,7 +132,7 @@ export function useLetterSettings() {
       await invalidateSigners()
     },
     onError: (err: unknown) => {
-      toast.error(extractCounselingError(err, 'Gagal menghapus penandatangan.'))
+      toast.error(readServiceError(err, 'Gagal menghapus penandatangan.'))
     },
   })
 
@@ -150,7 +144,7 @@ export function useLetterSettings() {
       await invalidateSigners()
     },
     onError: (err: unknown) => {
-      toast.error(extractCounselingError(err, 'Gagal mengunggah tanda tangan.'))
+      toast.error(readServiceError(err, 'Gagal mengunggah tanda tangan.'))
     },
   })
 

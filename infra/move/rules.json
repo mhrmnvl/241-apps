@@ -1,0 +1,241 @@
+{
+  "academic": {
+    "migrations": [
+      "20261004000000_init",
+      "20261201140000_extracurriculars",
+      "20261202110000_student_achievements",
+      "20261202130000_grade_subject_layouts",
+      "20261202140000_school_identity"
+    ],
+    "startKeys": {
+      "academic_settings": "singleton",
+      "competition_fields": "lower(name)",
+      "competition_levels": "lower(name)",
+      "disability_types": "lower(name)",
+      "domiciles": "lower(name)",
+      "educations": "lower(name)",
+      "financing_sources": "lower(name)",
+      "income_ranges": "lower(name)",
+      "occupations": "lower(name)",
+      "parent_life_statuses": "lower(name)",
+      "parent_residences": "lower(name)",
+      "scholarship_categories": "lower(name)",
+      "scholarship_provider_types": "lower(name)",
+      "special_needs": "lower(name)",
+      "student_residences": "lower(name)",
+      "transportations": "lower(name)",
+      "travel_distances": "lower(name)",
+      "travel_times": "lower(name)"
+    },
+    "keepStart": [
+      "academic_settings"
+    ]
+  },
+  "admission": {
+    "migrations": [
+      "20261105000000_init"
+    ],
+    "defaults": {
+      "admission_landing_images.mime_type": "NestJS stores every landing image as WebP, which is the default"
+    },
+    "startKeys": {
+      "admission_document_types": "code"
+    }
+  },
+  "assessment": {
+    "migrations": [
+      "20261105000000_init",
+      "20261125041002_rdm_bridge",
+      "20261129120000_rapor_homeroom_data",
+      "20261130120000_persis_rapor_settings",
+      "20261201090000_rapor_format_rename",
+      "20261201120000_exam_score_period",
+      "20261201130000_extracurricular_scores",
+      "20261202090000_cocurricular_note",
+      "20261202100000_final_override",
+      "20261202120000_parent_note",
+      "20261202140000_rapor_print_place",
+      "20261202150000_rapor_scales_follow_kkm",
+      "20261203090000_report_card_rapor_snapshot",
+      "20261203120000_cocurricular_assessment",
+      "20261203130000_cocurricular_description_255",
+      "20261203140000_assessment_item_date",
+      "20261204100000_student_score_adjusted_score",
+      "20261206100000_score_submissions",
+      "20261211120000_assessment_item_exam_event",
+      "20261213100000_rdm_push",
+      "20261215120000_cocurricular_submissions"
+    ],
+    "skipTables": {
+      "rapor_format_subject_layouts": "moved to grade_subject_layouts in academic on 1 Dec 2026"
+    },
+    "skipColumns": {
+      "homeroom_records.parent_note": "not read by the NestJS code",
+      "rapor_format_settings.school_address": "not read by the NestJS code",
+      "rapor_format_settings.principal_name": "not read by the NestJS code",
+      "rapor_format_settings.principal_niat": "not read by the NestJS code",
+      "rapor_format_settings.homeroom_name": "not read by the NestJS code",
+      "rapor_format_settings.homeroom_niat": "not read by the NestJS code",
+      "rapor_format_settings.subject_scale": "not read by the NestJS code"
+    },
+    "defaults": {
+      "rdm_pushes.refusal": "empty for an old push: its reason stays in the column message"
+    },
+    "startKeys": {
+      "rdm_settings": null
+    }
+  },
+  "correspondence": {
+    "migrations": [
+      "20261207000000_init",
+      "20261207000100_signer_single_default_index",
+      "20261207010000_incoming_and_dispositions"
+    ],
+    "startKeys": {
+      "correspondence_settings": "key",
+      "letter_categories": "code",
+      "letter_templates": null
+    }
+  },
+  "exam": {
+    "migrations": [
+      "20261105000000_init",
+      "20261107000000_add_call_suspended_event",
+      "20261107000000_add_device_readiness_flags",
+      "20261107010000_add_exam_activity",
+      "20261107020000_seed_policy_presets",
+      "20261107030000_add_session_policy_and_gap_event",
+      "20261109000000_add_closed_by_admin_audit_action",
+      "20261111000000_exam_type_taxonomy",
+      "20261113000000_remove_proctor_camera",
+      "20261114000000_seb_configs",
+      "20261114010000_exam_client",
+      "20261118000000_add_reset_credentials_audit_action",
+      "20261118010000_add_room_report_attachment",
+      "20261118020000_add_exam_attendance_files",
+      "20261120090000_activity_package_optional",
+      "20261120100000_room_supervisor_slot_optional_users",
+      "20261127000000_offline_exams",
+      "20261127010000_offline_results_publication_status",
+      "20261128000000_backfill_preset_policy_keys",
+      "20261128010000_lock_scheduled_packages"
+    ],
+    "startKeys": {
+      "exam_policy_presets": "name"
+    }
+  },
+  "finance": {
+    "migrations": [
+      "20261204000000_init",
+      "20261204100000_stage2_bills_savings",
+      "20261204100100_stage2_bill_item_indexes",
+      "20261204200000_stage3_integrations_budgets",
+      "20261207044242_transfer_confirmations_and_cashier_deposits",
+      "20261207130000_cashier_deposit_multi_source"
+    ],
+    "startKeys": {
+      "accounts": "code",
+      "cash_accounts": "code",
+      "funds": "code",
+      "fee_types": "code",
+      "fee_packages": "code",
+      "transaction_categories": "(SELECT f.code FROM {schema}.funds f WHERE f.id = r.fund_id) || ' / ' || r.code",
+      "fee_package_items": "(SELECT p.code FROM {schema}.fee_packages p WHERE p.id = r.fee_package_id) || ' / ' || (SELECT t.code FROM {schema}.fee_types t WHERE t.id = r.fee_type_id)"
+    }
+  },
+  "hr": {
+    "migrations": [
+      "20261004000000_init"
+    ],
+    "startKeys": {
+      "employment_types": "lower(code)",
+      "position_categories": "lower(code)",
+      "positions": "lower(name)"
+    }
+  },
+  "identity": {
+    "migrations": [
+      "20261105000000_init"
+    ],
+    "skipTables": {
+      "auth_sessions": "everybody logs in again",
+      "password_reset_tokens": "everybody logs in again",
+      "sso_authorization_codes": "everybody logs in again"
+    },
+    "values": {
+      "users.username": {
+        "copy": "identifier",
+        "back": {
+          "identifier": "username"
+        }
+      }
+    },
+    "newTables": {
+      "login_lockouts": "starts empty: nobody is locked out"
+    },
+    "startKeys": {
+      "file_categories": "code",
+      "permissions": "code",
+      "roles": "code",
+      "blood_types": "name",
+      "religions": "name",
+      "role_permissions": "(SELECT x.code FROM {schema}.roles x WHERE x.id = r.role_id) || ' / ' || (SELECT p.code FROM {schema}.permissions p WHERE p.id = r.permission_id)"
+    },
+    "keepStart": [
+      "file_categories"
+    ]
+  },
+  "inventory": {
+    "migrations": [
+      "20261004000000_init"
+    ],
+    "values": {
+      "inventory_categories.depreciation_rate_bps": {
+        "copy": "depreciation_rate_percent * 100",
+        "back": {
+          "depreciation_rate_percent": "depreciation_rate_bps / 100.0"
+        }
+      }
+    },
+    "defaults": {
+      "inventory_assets.next_unit_seq": "filled by after/inventory.sql"
+    },
+    "newTables": {
+      "inventory_asset_counters": "starts empty: a number that an asset already has is passed over",
+      "inventory_loan_counters": "filled by after/inventory.sql"
+    },
+    "startKeys": {
+      "inventory_categories": "code",
+      "inventory_conditions": "code",
+      "inventory_funding_sources": "code",
+      "inventory_statuses": "code",
+      "inventory_transaction_types": "code"
+    }
+  },
+  "portal": {
+    "migrations": [
+      "20261004000000_init",
+      "20261204000000_add_portal_school_profile"
+    ],
+    "startKeys": {
+      "portal_homepage_sections": "key",
+      "portal_nav_items": null,
+      "portal_post_categories": "slug"
+    }
+  },
+  "presence": {
+    "migrations": [
+      "20261004000000_init"
+    ],
+    "startKeys": {
+      "leave_types": "code"
+    }
+  },
+  "student": {
+    "migrations": [
+      "20261004000000_init",
+      "20261109000000_student_participant_numbers",
+      "20261202160000_student_admission_biodata"
+    ]
+  }
+}

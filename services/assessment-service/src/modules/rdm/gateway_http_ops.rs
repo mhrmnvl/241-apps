@@ -29,9 +29,9 @@ pub(super) async fn login(
     let html = page
         .text()
         .await
-        .map_err(|_| RdmGatewayError::new(RdmStep::Login, "Halaman login RDM tidak dikenali"))?;
+        .map_err(|_| RdmGatewayError::new(RdmStep::Login, "RDM_REPLY_UNKNOWN"))?;
     let fields = parse_login_page(&html)
-        .ok_or_else(|| RdmGatewayError::new(RdmStep::Login, "Halaman login RDM tidak dikenali"))?;
+        .ok_or_else(|| RdmGatewayError::new(RdmStep::Login, "RDM_REPLY_UNKNOWN"))?;
     let mut form = Map::new();
     form.insert("csrf_token".to_owned(), json!(fields.csrf_token));
     form.insert("username".to_owned(), json!(username));
@@ -42,9 +42,13 @@ pub(super) async fn login(
         .post_form_outcome(RdmStep::Login, "login/dologin", &form, None)
         .await?
     {
-        JsonOutcome::Refused(msg) => Err(RdmGatewayError::auth(RdmStep::Login, msg)),
+        JsonOutcome::Refused(msg) => {
+            Err(RdmGatewayError::refused(RdmStep::Login, &msg).bad_login())
+        }
         JsonOutcome::Ok(v) if v.get("success").and_then(Value::as_bool) == Some(true) => Ok(()),
-        JsonOutcome::Ok(_) => Err(RdmGatewayError::auth(RdmStep::Login, "Login RDM gagal")),
+        JsonOutcome::Ok(_) => {
+            Err(RdmGatewayError::new(RdmStep::Login, "RDM_LOGIN_FAILED").bad_login())
+        }
     }
 }
 
@@ -60,7 +64,7 @@ pub(super) async fn classes(
         .cloned()
         .map(serde_json::from_value)
         .transpose()
-        .map_err(|_| RdmGatewayError::new(RdmStep::Classes, "Balasan RDM tidak dikenali"))?
+        .map_err(|_| RdmGatewayError::new(RdmStep::Classes, "RDM_REPLY_UNKNOWN"))?
         .unwrap_or_default();
     Ok(rows
         .into_iter()
@@ -106,13 +110,13 @@ pub(super) async fn template(
     if !ok {
         return Err(RdmGatewayError::new(
             RdmStep::Template,
-            "RDM tidak mengirim template Excel",
+            "RDM_TEMPLATE_MISSING",
         ));
     }
     resp.bytes()
         .await
         .map(|b| b.to_vec())
-        .map_err(|_| RdmGatewayError::new(RdmStep::Template, "RDM tidak dapat dihubungi"))
+        .map_err(|_| RdmGatewayError::new(RdmStep::Template, "RDM_UNREACHABLE"))
 }
 
 pub(super) async fn import_workbook(
@@ -142,7 +146,7 @@ pub(super) async fn import_workbook(
         .await?;
     let reply = match HttpRdmTransport::parse_json_outcome(RdmStep::Import, resp).await? {
         JsonOutcome::Ok(v) => v,
-        JsonOutcome::Refused(msg) => return Err(RdmGatewayError::new(RdmStep::Import, msg)),
+        JsonOutcome::Refused(msg) => return Err(RdmGatewayError::refused(RdmStep::Import, &msg)),
     };
     Ok(RdmImportResult {
         imported: json_usize(reply.get("sukses")),

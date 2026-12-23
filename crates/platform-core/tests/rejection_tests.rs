@@ -35,7 +35,7 @@ fn app() -> Router {
                 (
                     StatusCode::CONFLICT,
                     [(CONTENT_TYPE, "application/json")],
-                    r#"{"message":"Kode sudah digunakan"}"#,
+                    r#"{"message":"Code taken"}"#,
                 )
             }),
         )
@@ -64,60 +64,57 @@ async fn assert_enveloped(
     uri: &str,
     body: &str,
     status: StatusCode,
-    message: &str,
+    code: &str,
 ) -> TestResult {
     let (got, text) = send(method, uri, body).await?;
     assert_eq!(got, status, "{uri} {text}");
     let json: serde_json::Value = serde_json::from_str(&text)?;
     assert_eq!(json["statusCode"], status.as_u16());
-    assert_eq!(json["message"], message);
-    assert!(!text.contains("rahasia"), "{text}");
+    assert_eq!(json["code"], code);
+    assert!(!text.contains("secret"), "{text}");
     Ok(())
 }
 
 #[tokio::test]
-async fn framework_rejections_become_indonesian_envelopes() -> TestResult {
-    let invalid = "Permintaan tidak valid. Muat ulang halaman lalu coba lagi.";
-    let unreadable =
-        "Data yang dikirim belum lengkap atau formatnya salah. Periksa kembali isian Anda.";
+async fn framework_rejections_become_coded_envelopes() -> TestResult {
     assert_enveloped(
         "POST",
         "/items",
-        "{rahasia",
+        "{secret",
         StatusCode::BAD_REQUEST,
-        invalid,
+        "INVALID_REQUEST",
     )
     .await?;
     assert_enveloped(
         "POST",
         "/items",
-        r#"{"amount":"rahasia"}"#,
+        r#"{"amount":"secret"}"#,
         StatusCode::UNPROCESSABLE_ENTITY,
-        unreadable,
+        "INVALID_BODY",
     )
     .await?;
     assert_enveloped(
         "GET",
-        "/items/rahasia",
+        "/items/secret",
         "",
         StatusCode::BAD_REQUEST,
-        invalid,
+        "INVALID_REQUEST",
     )
     .await?;
     assert_enveloped(
         "GET",
-        "/items?amount=rahasia",
+        "/items?amount=secret",
         "",
         StatusCode::BAD_REQUEST,
-        invalid,
+        "INVALID_REQUEST",
     )
     .await?;
     assert_enveloped(
         "POST",
         "/items",
-        &"rahasia".repeat(20),
+        &"secret".repeat(20),
         StatusCode::PAYLOAD_TOO_LARGE,
-        "Data atau berkas yang dikirim terlalu besar.",
+        "PAYLOAD_TOO_LARGE",
     )
     .await
 }
@@ -128,7 +125,7 @@ async fn answers_of_the_service_stay_as_they_are() -> TestResult {
         send("GET", "/refused", "").await?,
         (
             StatusCode::CONFLICT,
-            r#"{"message":"Kode sudah digunakan"}"#.to_owned()
+            r#"{"message":"Code taken"}"#.to_owned()
         )
     );
     assert_eq!(

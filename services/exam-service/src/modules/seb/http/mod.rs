@@ -9,12 +9,11 @@ use axum::routing::{get, patch, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::seb::domain::{
     ActiveSebConfigDto, CheckSebRequest, CheckSebResponseDto, CreateSebConfigForm,
     GenerateSebConfigRequest, SebConfigDto, SebProof, UpdateSebConfigRequest, validate_seb_proof,
@@ -87,7 +86,7 @@ pub fn public_router() -> Router<ExamState> {
 pub(crate) async fn handle_list_seb_configs(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
-) -> Result<ApiResponse<Vec<SebConfigDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<SebConfigDto>>, AppError> {
     assert_permissions(&user, &["exam-settings.manage"])?;
     let rows = use_cases::list(&state).await?;
     Ok(ApiResponse::ok(
@@ -109,7 +108,7 @@ pub(crate) async fn handle_list_seb_configs(
 pub(crate) async fn handle_list_active_seb_configs(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
-) -> Result<ApiResponse<Vec<ActiveSebConfigDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<ActiveSebConfigDto>>, AppError> {
     assert_permissions(&user, &["exam-sessions.take"])?;
     let rows = use_cases::list_active(&state).await?;
     Ok(ApiResponse::ok(
@@ -134,7 +133,7 @@ pub(crate) async fn handle_check_seb(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Json(body): Json<CheckSebRequest>,
-) -> Result<ApiResponse<CheckSebResponseDto>, ExamError> {
+) -> Result<ApiResponse<CheckSebResponseDto>, AppError> {
     assert_permissions(&user, &["exam-settings.manage"])?;
     if let Some(ref proof) = body.seb {
         validate_seb_proof(proof)?;
@@ -158,7 +157,7 @@ pub(crate) async fn handle_check_seb(
 pub(crate) async fn handle_download_public_seb_file(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<Response, ExamError> {
+) -> Result<Response, AppError> {
     let (_, stored) = use_cases::read_active_file(&state, id).await?;
     let content_length = HeaderValue::from(stored.bytes.len());
     Ok((

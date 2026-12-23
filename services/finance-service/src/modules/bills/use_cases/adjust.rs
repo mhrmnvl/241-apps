@@ -25,7 +25,7 @@ pub(in crate::modules::bills) async fn execute(
     req: AdjustBillRequest,
     actor_id: Uuid,
 ) -> Result<StudentBillDto, AppError> {
-    let reason = validate_required_reason(&req.reason, "Alasan penyesuaian", MAX_REASON_LEN)?;
+    let reason = validate_required_reason(&req.reason, "adjustmentReason", MAX_REASON_LEN)?;
     let adjustment_date = req
         .adjustment_date
         .unwrap_or_else(|| today_jakarta(&state.tz));
@@ -65,7 +65,7 @@ async fn apply_adjustment_in_tx(
 ) -> Result<BillRow, AppError> {
     let bill = find_by_id_for_update_tx(tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Tagihan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("BILL_NOT_FOUND"))?;
     let item = assert_bill_adjustable(&bill, req.item_id, req.amount)?.clone();
     let journal_id =
         post_adjustment_journal_tx(tx, &bill, &item, req, reason, adjustment_date, actor_id)
@@ -121,7 +121,7 @@ async fn post_adjustment_journal_tx(
     let adj_coa = find_account_by_code_tx(&mut **tx, coa_code)
         .await?
         .ok_or_else(|| {
-            AppError::not_found(format!("Akun sistem COA {coa_code} tidak ditemukan"))
+            AppError::not_found("SYSTEM_ACCOUNT_NOT_FOUND").with("accountCode", coa_code)
         })?;
     let lines = build_bill_adjustment_journal_lines(&BillAdjustmentJournalInput {
         bill_number: &bill.bill_number,

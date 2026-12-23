@@ -26,7 +26,7 @@ pub(in crate::modules::transfers) async fn execute(
     let description = validate_transfer_basics(
         req.from_cash_account_id,
         req.to_cash_account_id,
-        "Akun kas asal dan tujuan harus berbeda",
+        "SAME_CASH_ACCOUNT",
         req.amount,
         &req.description,
     )?;
@@ -61,13 +61,13 @@ async fn create_in_tx(
 ) -> Result<CashTransferRecord, AppError> {
     let from = assert_active_cash_account(
         find_cash_account_by_id_tx(&mut **tx, req.from_cash_account_id).await?,
-        "Akun kas asal",
+        "SOURCE",
     )?;
     let to = assert_active_cash_account(
         find_cash_account_by_id_tx(&mut **tx, req.to_cash_account_id).await?,
-        "Akun kas tujuan",
+        "TARGET",
     )?;
-    let fund = assert_active_fund(find_fund_by_id_tx(&mut **tx, req.fund_id).await?, "Dana")?;
+    let fund = assert_active_fund(find_fund_by_id_tx(&mut **tx, req.fund_id).await?)?;
     let transfer_id = Uuid::new_v4();
     let lines = build_cash_transfer_journal_lines(
         from.coa_account_id,
@@ -134,10 +134,7 @@ async fn assert_fund_balance_sufficient_tx(
         .copied()
         .unwrap_or(0);
     if fund_balance < amount {
-        return Err(AppError::conflict(
-            "INSUFFICIENT_BALANCE",
-            "Saldo kas dana tidak mencukupi",
-        ));
+        return Err(AppError::conflict("FUND_BALANCE_INSUFFICIENT"));
     }
     Ok(())
 }

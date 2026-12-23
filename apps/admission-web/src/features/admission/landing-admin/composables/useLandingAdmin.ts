@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import type { LandingContent, LandingSectionKey } from '../../landing/types'
 import { admissionKeys } from '../../shared/queryKeys'
 import {
@@ -30,7 +30,7 @@ export function useLandingAdmin() {
       })
     },
     onError: (err: unknown) => {
-      toast.error(extractAdmissionError(err, 'Gagal menyimpan draf.'))
+      toast.error(readServiceError(err, 'Gagal menyimpan draf.'))
     },
   })
 
@@ -48,7 +48,7 @@ export function useLandingAdmin() {
       ])
     },
     onError: (err: unknown) => {
-      toast.error(extractAdmissionError(err, 'Gagal menerbitkan perubahan.'))
+      toast.error(readServiceError(err, 'Gagal menerbitkan perubahan.'))
     },
   })
 
@@ -61,7 +61,7 @@ export function useLandingAdmin() {
       })
     },
     onError: (err: unknown) => {
-      toast.error(extractAdmissionError(err, 'Gagal membuang perubahan.'))
+      toast.error(readServiceError(err, 'Gagal membuang perubahan.'))
     },
   })
 

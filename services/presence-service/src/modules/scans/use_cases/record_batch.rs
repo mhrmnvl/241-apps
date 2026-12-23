@@ -11,10 +11,7 @@ pub(crate) async fn execute(
     mut input: RecordBatchScansInput,
 ) -> Result<Vec<BatchScanResultDto>, AppError> {
     if input.scans.len() > MAX_SCAN_BATCH_SIZE {
-        return Err(AppError::bad_request_code(
-            "BATCH_TOO_LARGE",
-            format!("Maksimal {MAX_SCAN_BATCH_SIZE} pemindaian per batch"),
-        ));
+        return Err(AppError::bad_request("SCAN_BATCH_TOO_LARGE").with("max", MAX_SCAN_BATCH_SIZE));
     }
     if input.scans.is_empty() {
         return Ok(Vec::new());

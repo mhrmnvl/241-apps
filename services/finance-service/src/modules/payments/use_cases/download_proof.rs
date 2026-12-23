@@ -12,10 +12,10 @@ pub(in crate::modules::payments) async fn execute(
 ) -> Result<(PaymentProofFileRow, StoredObject), AppError> {
     let existing = reader::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pembayaran tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("PAYMENT_NOT_FOUND"))?;
     let proof = existing
         .proof_file
-        .ok_or_else(|| AppError::not_found("Berkas bukti tidak terlampir pada pembayaran ini"))?;
+        .ok_or_else(|| AppError::not_found("PROOF_NOT_ATTACHED"))?;
     let stored = state.storage.get(&proof.storage_key).await?;
     Ok((proof, stored))
 }

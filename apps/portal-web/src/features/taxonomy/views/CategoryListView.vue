@@ -12,7 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { getPortalErrorMessage } from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { createCategoryColumns } from '../components/categoryColumns'
 import CategoryFormDialog from '../components/CategoryFormDialog.vue'
 import {
@@ -55,7 +55,7 @@ async function handleCreate(payload: CreateCategoryInput) {
     await createMutation.mutateAsync(payload)
     dialogOpen.value = false
   } catch (error: unknown) {
-    formError.value = getPortalErrorMessage(error, 'Gagal menambah kategori.')
+    formError.value = readServiceError(error, 'Gagal menambah kategori.')
   }
 }
 
@@ -68,10 +68,7 @@ async function handleUpdate(payload: {
     await updateMutation.mutateAsync(payload)
     dialogOpen.value = false
   } catch (error: unknown) {
-    formError.value = getPortalErrorMessage(
-      error,
-      'Gagal memperbarui kategori.',
-    )
+    formError.value = readServiceError(error, 'Gagal memperbarui kategori.')
   }
 }
 

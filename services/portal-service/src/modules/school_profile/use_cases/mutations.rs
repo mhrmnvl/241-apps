@@ -13,20 +13,17 @@ use crate::shared::visibility::extract_editorial_file_ids;
 use crate::state::PortalState;
 
 fn no_draft_conflict() -> AppError {
-    AppError::conflict(
-        "NO_DRAFT",
-        "Tidak ada draf profil madrasah untuk dipublikasikan",
-    )
+    AppError::conflict("NO_DRAFT")
 }
 
 fn serialize_editorial(editorial: &SchoolProfileEditorialDto) -> Result<Value, AppError> {
     serde_json::to_value(editorial)
-        .map_err(|err| AppError::internal(format!("Gagal menserialisasi profil: {err}")))
+        .map_err(|err| AppError::internal(format!("failed to serialize the profile: {err}")))
 }
 
 fn validate_stored_draft(raw: Value) -> Result<Value, AppError> {
-    let parsed: SchoolProfileEditorialDto = serde_json::from_value(raw)
-        .map_err(|_| AppError::bad_request("Data draf profil madrasah tidak valid"))?;
+    let parsed: SchoolProfileEditorialDto =
+        serde_json::from_value(raw).map_err(|_| AppError::bad_request("INVALID_DRAFT"))?;
     let validated = validate_editorial(parsed)?;
     serialize_editorial(&validated)
 }

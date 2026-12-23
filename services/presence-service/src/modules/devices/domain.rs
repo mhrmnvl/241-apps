@@ -57,12 +57,10 @@ pub fn validate_device_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     let len = trimmed.chars().count();
     if !(MIN_DEVICE_NAME_LEN..=MAX_DEVICE_NAME_LEN).contains(&len) {
-        return Err(AppError::bad_request_code(
-            "INVALID_DEVICE_NAME",
-            format!(
-                "Nama perangkat harus antara {MIN_DEVICE_NAME_LEN} hingga {MAX_DEVICE_NAME_LEN} karakter"
-            ),
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "deviceName")
+            .with("min", MIN_DEVICE_NAME_LEN)
+            .with("max", MAX_DEVICE_NAME_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -76,10 +74,9 @@ pub fn validate_optional_location(raw: Option<String>) -> Result<Option<String>,
         return Ok(None);
     }
     if trimmed.chars().count() > MAX_DEVICE_LOCATION_LEN {
-        return Err(AppError::bad_request_code(
-            "INVALID_DEVICE_LOCATION",
-            format!("Lokasi perangkat maksimal {MAX_DEVICE_LOCATION_LEN} karakter"),
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "deviceLocation")
+            .with("max", MAX_DEVICE_LOCATION_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -89,10 +86,9 @@ pub fn validate_patch_location(raw: PatchField<String>) -> Result<PatchField<Str
     if let PatchField::Set(ref val) = normalized
         && val.chars().count() > MAX_DEVICE_LOCATION_LEN
     {
-        return Err(AppError::bad_request_code(
-            "INVALID_DEVICE_LOCATION",
-            format!("Lokasi perangkat maksimal {MAX_DEVICE_LOCATION_LEN} karakter"),
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "deviceLocation")
+            .with("max", MAX_DEVICE_LOCATION_LEN));
     }
     Ok(normalized)
 }

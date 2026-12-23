@@ -15,9 +15,6 @@ pub(crate) const PERM_HOMEROOM_MANAGE_ALL: &str = "homeroom-records.manage-all";
 pub(crate) const PERM_SCORES_MANAGE: &str = "student-scores.manage";
 pub(crate) const PERM_SCORES_UPDATE: &str = "student-scores.update";
 
-const HOMEROOM_REFUSED_MSG: &str =
-    "Hanya wali kelas dari kelas ini yang dapat membuka data wali kelas";
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum HomeroomScope {
     Read,
@@ -60,14 +57,14 @@ pub(crate) async fn ensure_homeroom_access(
     }
     let user_uuid = user.user_uuid()?;
     let Some(employee_id) = state.hr.find_employee_id_by_user_id(user_uuid).await? else {
-        return Err(AppError::forbidden(HOMEROOM_REFUSED_MSG));
+        return Err(AppError::forbidden("HOMEROOM_TEACHER_ONLY"));
     };
     let supervises = state
         .academic
         .supervises_classroom(employee_id, classroom_id, semester_id)
         .await?;
     if !supervises {
-        return Err(AppError::forbidden(HOMEROOM_REFUSED_MSG));
+        return Err(AppError::forbidden("HOMEROOM_TEACHER_ONLY"));
     }
     Ok(())
 }
@@ -84,9 +81,7 @@ pub(crate) async fn resolve_subject_assignment(
         .find_teaching_assignment_id(classroom_id, subject_id, semester.id)
         .await?
     else {
-        return Err(AppError::not_found(
-            "Belum ada pengampu mapel ini di kelas tersebut",
-        ));
+        return Err(AppError::not_found("SUBJECT_TEACHER_NOT_SET"));
     };
     Ok(SubjectAssignmentScope {
         semester_id: semester.id,
@@ -98,7 +93,6 @@ pub(crate) async fn assert_may_write_subject(
     state: &AssessmentState,
     user: &AuthenticatedUser,
     scope: SubjectAssignmentScope,
-    refusal: &str,
 ) -> Result<(), AppError> {
     if has_permission(user, PERM_SCORES_MANAGE) {
         return Ok(());
@@ -115,7 +109,7 @@ pub(crate) async fn assert_may_write_subject(
         None => Vec::new(),
     };
     if !taught.iter().any(|a| a.id == scope.teaching_assignment_id) {
-        return Err(AppError::forbidden(refusal));
+        return Err(AppError::forbidden("SUBJECT_TEACHER_ONLY"));
     }
     Ok(())
 }

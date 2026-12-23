@@ -35,7 +35,7 @@ async fn serve_spa_html(state: &PortalState, cache: &HtmlCache, raw_path: &str) 
             tracing::warn!(
                 error = %err,
                 path = %normalized,
-                "gagal memuat metadata SPA; menggunakan metadata bawaan"
+                "failed to load the SPA metadata; using the default metadata"
             );
             default_site_meta(&state.portal_base_url, &normalized)
         }
@@ -97,7 +97,7 @@ pub(crate) async fn handle_spa_fallback(
     let path = uri.path().to_owned();
     let decoded_path = decode_percent_lossy(&path);
     if is_api_path(&decoded_path) {
-        return AppError::not_found("Endpoint tidak ditemukan").into_response();
+        return AppError::not_found("ENDPOINT_NOT_FOUND").into_response();
     }
     if method != Method::GET && method != Method::HEAD {
         return StatusCode::METHOD_NOT_ALLOWED.into_response();

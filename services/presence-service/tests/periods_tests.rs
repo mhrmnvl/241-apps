@@ -456,9 +456,8 @@ async fn periods_close_rejects_incomplete_capped_at_10_with_true_total_and_wirem
     assert_eq!(status, StatusCode::CONFLICT);
     assert_eq!(body["statusCode"], 409);
     assert_eq!(body["code"], "INCOMPLETE_RECORDS");
-    assert!(body["data"].is_null());
-    assert_eq!(body["total"], 25);
-    let incomplete = body["incomplete"].as_array().ok_or("incomplete array")?;
+    assert_eq!(body["data"]["total"], 25);
+    let incomplete = body["data"]["incomplete"].as_array().ok_or("incomplete")?;
     assert_eq!(incomplete.len(), 10);
     for (idx, item) in incomplete.iter().enumerate() {
         let (exp_date, exp_user) = expected_first_ten[idx];
@@ -508,8 +507,8 @@ async fn periods_close_rejects_incomplete_capped_at_10_with_true_total_and_wirem
     )
     .await?;
     assert_eq!(s_partial, StatusCode::CONFLICT);
-    assert_eq!(b_partial["incomplete"][0]["displayName"], "Budi");
-    assert!(b_partial["incomplete"][1]["displayName"].is_null());
+    assert_eq!(b_partial["data"]["incomplete"][0]["displayName"], "Budi");
+    assert!(b_partial["data"]["incomplete"][1]["displayName"].is_null());
     Ok(())
 }
 
@@ -947,7 +946,7 @@ async fn periods_close_and_manual_create_never_leave_incomplete_in_closed_period
 
         match (close_status, create_status) {
             (StatusCode::OK, StatusCode::CONFLICT) => {
-                assert_eq!(create_body["code"], "PERIOD_CLOSED");
+                assert_eq!(create_body["code"], "ATTENDANCE_PERIOD_CLOSED");
                 assert!(period_closed);
                 assert!(stored.is_none());
             }

@@ -92,7 +92,7 @@ pub(crate) async fn lock_active_attachment_in_tx(
     .fetch_optional(&mut **tx)
     .await?;
     if found.is_none() {
-        return Err(AppError::not_found("Lampiran tidak ditemukan"));
+        return Err(AppError::not_found("ATTACHMENT_NOT_FOUND"));
     }
     Ok(())
 }

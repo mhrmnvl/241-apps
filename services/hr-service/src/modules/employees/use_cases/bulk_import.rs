@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use uuid::Uuid;
 
 use super::super::domain::{
@@ -41,14 +41,14 @@ impl SeenKeys {
         dto: &BulkImportEmployeeRowDto,
     ) -> Option<(&'static str, String, usize)> {
         [
-            ("NIP", dto.nip.as_deref(), &self.nip),
-            ("NUPTK", dto.nuptk.as_deref(), &self.nuptk),
-            ("NIK", Some(dto.nik.as_str()), &self.nik),
+            ("nip", dto.nip.as_deref(), &self.nip),
+            ("nuptk", dto.nuptk.as_deref(), &self.nuptk),
+            ("nik", Some(dto.nik.as_str()), &self.nik),
         ]
         .into_iter()
-        .find_map(|(label, raw, map)| {
+        .find_map(|(field, raw, map)| {
             let (val, first_row) = find_key(map, raw)?;
-            Some((label, val, first_row))
+            Some((field, val, first_row))
         })
     }
 
@@ -60,25 +60,38 @@ impl SeenKeys {
     }
 }
 
+fn registered_to_other_employee(field: &str, value: &str) -> Refusal {
+    Refusal::new("REGISTERED_TO_OTHER_EMPLOYEE")
+        .with("field", field)
+        .with("value", value.trim())
+}
+
+fn duplicate_in_file(field: &str, value: &str, first_row: usize) -> Refusal {
+    Refusal::new("DUPLICATE_IN_FILE")
+        .with("field", field)
+        .with("value", value)
+        .with("row", first_row)
+}
+
 async fn find_db_conflict(
     state: &HrState,
     dto: &BulkImportEmployeeRowDto,
     nik_owner_id: Option<Uuid>,
-) -> Result<Option<(Uuid, String)>, AppError> {
+) -> Result<Option<(Uuid, Refusal)>, AppError> {
     if let Some(nip) = normalize_optional(dto.nip.as_deref())
         && let Some(id) = repo::import_queries::find_id_by_nip(&state.pool, &nip).await?
     {
-        return Ok(Some((id, format!("NIP \"{nip}\""))));
+        return Ok(Some((id, registered_to_other_employee("nip", &nip))));
     }
     if let Some(nuptk) = normalize_optional(dto.nuptk.as_deref())
         && let Some(id) = repo::import_queries::find_id_by_nuptk(&state.pool, &nuptk).await?
     {
-        return Ok(Some((id, format!("NUPTK \"{nuptk}\""))));
+        return Ok(Some((id, registered_to_other_employee("nuptk", &nuptk))));
     }
     if let Some(owner_id) = nik_owner_id
         && let Some(id) = repo::import_queries::find_id_by_user_id(&state.pool, owner_id).await?
     {
-        return Ok(Some((id, format!("NIK \"{}\"", dto.nik.trim()))));
+        return Ok(Some((id, registered_to_other_employee("nik", &dto.nik))));
     }
     Ok(None)
 }
@@ -90,27 +103,33 @@ async fn evaluate_row(
     row_num: usize,
     dto: BulkImportEmployeeRowDto,
 ) -> Result<BulkImportEmployeeRowResultDto, AppError> {
-    let validation_errors = validate_import_row(&dto);
-    if !validation_errors.is_empty() {
-        let msg = validation_errors.join("; ");
-        return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, msg));
+    let issues = validate_import_row(&dto);
+    if !issues.is_empty() {
+        return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, issues));
     }
     let code = dto.employment_type_code.trim();
     if !et_map.contains_key(&code.to_lowercase()) {
-        let msg = format!("Status kepegawaian dengan kode \"{code}\" tidak ditemukan");
-        return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, msg));
+        let issue = Refusal::new("EMPLOYMENT_TYPE_CODE_NOT_FOUND")
+            .with("field", "employmentTypeCode")
+            .with("code", code);
+        return Ok(BulkImportEmployeeRowResultDto::failed(
+            row_num,
+            dto,
+            vec![issue],
+        ));
     }
     if let Some(first_row) = seen.find_username(&dto.username) {
-        let msg = format!(
-            "Username \"{}\" ganda di berkas ini (baris {first_row})",
-            dto.username
-        );
-        return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, msg));
+        let issue = duplicate_in_file("username", &dto.username, first_row);
+        return Ok(BulkImportEmployeeRowResultDto::failed(
+            row_num,
+            dto,
+            vec![issue],
+        ));
     }
-    if let Some((label, value, first_row)) = seen.find_conflict(&dto) {
-        let msg = format!("{label} \"{value}\" ganda di berkas ini (baris {first_row})");
+    if let Some((field, value, first_row)) = seen.find_conflict(&dto) {
+        let issue = duplicate_in_file(field, &value, first_row);
         return Ok(BulkImportEmployeeRowResultDto::conflict(
-            row_num, dto, None, msg,
+            row_num, dto, None, issue,
         ));
     }
     let result = evaluate_against_stores(state, row_num, dto).await?;
@@ -131,25 +150,28 @@ async fn evaluate_against_stores(
         .account_provisioning
         .lookup(Some(dto.username.trim()), Some(dto.nik.trim()))
         .await?;
-    if let Some((existing_id, label)) = find_db_conflict(state, &dto, lookup.nik_owner_id).await? {
-        let msg = format!("{label} sudah terdaftar pada pegawai lain");
+    if let Some((existing_id, issue)) = find_db_conflict(state, &dto, lookup.nik_owner_id).await? {
         return Ok(BulkImportEmployeeRowResultDto::conflict(
             row_num,
             dto,
             Some(existing_id),
-            msg,
+            issue,
         ));
     }
-    if lookup.username_taken {
-        let msg = format!(
-            "Username \"{}\" sudah terdaftar pada akun lain",
-            dto.username
-        );
-        return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, msg));
-    }
-    if lookup.nik_owner_id.is_some() {
-        let msg = format!("NIK \"{}\" sudah terdaftar pada akun lain", dto.nik);
-        return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, msg));
+    let taken = if lookup.username_taken {
+        Some(("username", &dto.username))
+    } else {
+        lookup.nik_owner_id.map(|_| ("nik", &dto.nik))
+    };
+    if let Some((field, value)) = taken {
+        let issue = Refusal::new("REGISTERED_TO_OTHER_ACCOUNT")
+            .with("field", field)
+            .with("value", value.trim());
+        return Ok(BulkImportEmployeeRowResultDto::failed(
+            row_num,
+            dto,
+            vec![issue],
+        ));
     }
     Ok(BulkImportEmployeeRowResultDto::success(row_num, dto))
 }

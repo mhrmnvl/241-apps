@@ -17,6 +17,17 @@ describe('createErrorReader', () => {
     ).toBe('Kode sudah digunakan.')
   })
 
+  it('uses the sentence of the catalog with the values of the body', () => {
+    const body = {
+      code: 'FILE_TOO_LARGE',
+      message: 'File too large',
+      data: { maxMb: 5 },
+    }
+    expect(read(new ServiceRequestError(413, body), 'Gagal.')).toBe(
+      'Ukuran berkas melebihi batas 5 MB.',
+    )
+  })
+
   it('ignores a code that is only an inherited property', () => {
     expect(fail(409, 'Nomor sudah dipakai.', 'toString')).toBe(
       'Nomor sudah dipakai.',

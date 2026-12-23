@@ -13,6 +13,6 @@ pub(crate) async fn execute(
     let storage_key = setting
         .as_ref()
         .and_then(|row| row.storage_key(slot))
-        .ok_or_else(|| AppError::not_found("Aset kop surat belum diunggah"))?;
+        .ok_or_else(|| AppError::not_found("LETTERHEAD_ASSET_NOT_UPLOADED"))?;
     state.storage.get(storage_key).await
 }

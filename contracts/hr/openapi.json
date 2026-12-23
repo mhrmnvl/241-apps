@@ -1733,18 +1733,18 @@
               }
             ]
           },
-          "error": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "existingId": {
             "format": "uuid",
             "type": [
               "string",
               "null"
             ]
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/Refusal"
+            },
+            "type": "array"
           },
           "row": {
             "minimum": 0,
@@ -1762,7 +1762,8 @@
         },
         "required": [
           "row",
-          "status"
+          "status",
+          "issues"
         ],
         "type": "object"
       },
@@ -2429,12 +2430,6 @@
             ]
           },
           "data": {},
-          "error": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "message": {
             "type": "string"
           },
@@ -2913,37 +2908,6 @@
         ],
         "type": "object"
       },
-      "PayrollUnprocessableEnvelope": {
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "data": {},
-          "employees": {
-            "items": {
-              "type": "string"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "code",
-          "message"
-        ],
-        "type": "object"
-      },
       "PayslipAttendance": {
         "properties": {
           "absentDays": {
@@ -3350,6 +3314,29 @@
         ],
         "type": "object"
       },
+      "Refusal": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ResolveBulkImportAction": {
         "enum": [
           "update",
@@ -3396,7 +3383,7 @@
       "ResolveBulkImportErrorDto": {
         "properties": {
           "error": {
-            "type": "string"
+            "$ref": "#/components/schemas/Refusal"
           },
           "existingId": {
             "type": "string"
@@ -3966,7 +3953,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Penugasan jabatan berhasil dihapus"
+            "description": "Position assignment deleted"
           },
           "400": {
             "content": {
@@ -4631,7 +4618,7 @@
             "content": {
               "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
             },
-            "description": "File Excel daftar pegawai (.xlsx)"
+            "description": "Employee list as an Excel file (.xlsx)"
           },
           "401": {
             "content": {
@@ -4674,7 +4661,7 @@
             "content": {
               "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
             },
-            "description": "Template Excel impor pegawai (.xlsx)"
+            "description": "Employee import template as an Excel file (.xlsx)"
           },
           "401": {
             "content": {
@@ -4864,7 +4851,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Pegawai berhasil dihapus"
+            "description": "Employee deleted"
           },
           "401": {
             "content": {
@@ -5433,7 +5420,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Jenis kepegawaian berhasil dihapus"
+            "description": "Employment type deleted"
           },
           "401": {
             "content": {
@@ -5757,7 +5744,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PayrollUnprocessableEnvelope"
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -6011,7 +5998,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PayrollUnprocessableEnvelope"
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -6169,7 +6156,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PayrollUnprocessableEnvelope"
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -6576,7 +6563,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PayrollUnprocessableEnvelope"
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -6894,7 +6881,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PayrollUnprocessableEnvelope"
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -7151,7 +7138,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Kategori jabatan berhasil dihapus"
+            "description": "Position category deleted"
           },
           "401": {
             "content": {
@@ -7509,7 +7496,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Jabatan berhasil dihapus"
+            "description": "Position deleted"
           },
           "401": {
             "content": {

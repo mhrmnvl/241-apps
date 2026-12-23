@@ -45,14 +45,14 @@ fn apply_query_pair(
             query.page = Some(
                 decoded
                     .parse::<i64>()
-                    .map_err(|_| AppError::bad_request("Parameter page tidak valid"))?,
+                    .map_err(|_| AppError::bad_request("INVALID_REQUEST"))?,
             );
         }
         "limit" if !decoded.is_empty() => {
             query.limit = Some(
                 decoded
                     .parse::<i64>()
-                    .map_err(|_| AppError::bad_request("Parameter limit tidak valid"))?,
+                    .map_err(|_| AppError::bad_request("INVALID_REQUEST"))?,
             );
         }
         "teachingAssignmentId" if !decoded.is_empty() => {
@@ -73,7 +73,7 @@ fn apply_query_pair(
 
 fn parse_uuid(raw: &str, field: &str) -> Result<Uuid, AppError> {
     raw.parse::<Uuid>()
-        .map_err(|_| AppError::bad_request(format!("Parameter {field} harus UUID valid")))
+        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", field))
 }
 
 fn parse_assessment_type(raw: &str) -> Result<AssessmentType, AppError> {
@@ -83,7 +83,7 @@ fn parse_assessment_type(raw: &str) -> Result<AssessmentType, AppError> {
         "FINAL" => Ok(AssessmentType::Final),
         "ASSIGNMENT" => Ok(AssessmentType::Assignment),
         "PRACTICAL" => Ok(AssessmentType::Practical),
-        _ => Err(AppError::bad_request("Parameter type tidak valid")),
+        _ => Err(AppError::bad_request("INVALID_REQUEST")),
     }
 }
 
@@ -99,9 +99,9 @@ fn decode_component(raw: &str) -> Result<String, AppError> {
             }
             b'%' if idx + 2 < bytes.len() => {
                 let hex = std::str::from_utf8(&bytes[idx + 1..idx + 3])
-                    .map_err(|_| AppError::bad_request("Parameter query tidak valid"))?;
+                    .map_err(|_| AppError::bad_request("INVALID_REQUEST"))?;
                 let byte = u8::from_str_radix(hex, 16)
-                    .map_err(|_| AppError::bad_request("Parameter query tidak valid"))?;
+                    .map_err(|_| AppError::bad_request("INVALID_REQUEST"))?;
                 out.push(byte);
                 idx += 3;
             }
@@ -111,5 +111,5 @@ fn decode_component(raw: &str) -> Result<String, AppError> {
             }
         }
     }
-    String::from_utf8(out).map_err(|_| AppError::bad_request("Parameter query tidak valid"))
+    String::from_utf8(out).map_err(|_| AppError::bad_request("INVALID_REQUEST"))
 }

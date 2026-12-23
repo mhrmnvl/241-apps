@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed } from 'vue'
 import type { ComputedRef } from 'vue'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import { admissionKeys } from '../../shared/queryKeys'
 import {
   createAnnouncement,
@@ -62,7 +62,7 @@ export function useAnnouncementList(
       )
     },
     onError: (err: unknown) => {
-      toast.error(extractAdmissionError(err, 'Gagal menyimpan pengumuman.'))
+      toast.error(readServiceError(err, 'Gagal menyimpan pengumuman.'))
     },
   })
 
@@ -73,7 +73,7 @@ export function useAnnouncementList(
       toast.success('Pengumuman berhasil diterbitkan.')
     },
     onError: (err: unknown) => {
-      toast.error(extractAdmissionError(err, 'Gagal menerbitkan pengumuman.'))
+      toast.error(readServiceError(err, 'Gagal menerbitkan pengumuman.'))
     },
   })
 
@@ -84,7 +84,7 @@ export function useAnnouncementList(
       toast.success('Pengumuman berhasil dihapus.')
     },
     onError: (err: unknown) => {
-      toast.error(extractAdmissionError(err, 'Gagal menghapus pengumuman.'))
+      toast.error(readServiceError(err, 'Gagal menghapus pengumuman.'))
     },
   })
 

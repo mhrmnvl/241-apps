@@ -115,27 +115,21 @@ pub fn format_unit_number(asset_number: &str, seq: i32) -> String {
 pub fn validate_quantity(qty: Option<i32>) -> Result<i32, AppError> {
     let val = qty.unwrap_or(1);
     if !(1..=500).contains(&val) {
-        return Err(AppError::bad_request(
-            "Jumlah unit harus berada di antara 1 dan 500",
-        ));
+        return Err(AppError::bad_request("UNIT_COUNT_OUT_OF_RANGE"));
     }
     Ok(val)
 }
 
 pub fn validate_non_negative_i64(field: &str, value: i64) -> Result<i64, AppError> {
     if value < 0 {
-        return Err(AppError::bad_request(format!(
-            "{field} tidak boleh bernilai negatif"
-        )));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", field));
     }
     Ok(value)
 }
 
 pub fn validate_non_negative_i32(field: &str, value: i32) -> Result<i32, AppError> {
     if value < 0 {
-        return Err(AppError::bad_request(format!(
-            "{field} tidak boleh bernilai negatif"
-        )));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", field));
     }
     Ok(value)
 }
@@ -170,7 +164,7 @@ pub fn parse_optional_uuid_filter(raw: Option<&str>) -> Result<Option<Uuid>, App
     }
     Uuid::parse_str(trimmed)
         .map(Some)
-        .map_err(|_| AppError::bad_request("Parameter filter UUID tidak valid"))
+        .map_err(|_| AppError::bad_request("INVALID_FILTER"))
 }
 
 #[cfg(test)]

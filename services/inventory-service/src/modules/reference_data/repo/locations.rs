@@ -106,7 +106,7 @@ pub(in crate::modules::reference_data) async fn update(
     .bind(input.description.value())
     .fetch_optional(pool)
     .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Lokasi inventaris tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("ASSET_LOCATION_NOT_FOUND"))?;
     Ok(InventoryLocationDto::from(row))
 }
 
@@ -121,7 +121,7 @@ pub(in crate::modules::reference_data) async fn delete(
         .map_err(map_pg_delete_err)?
         .rows_affected();
     if affected == 0 {
-        return Err(AppError::not_found("Lokasi inventaris tidak ditemukan"));
+        return Err(AppError::not_found("ASSET_LOCATION_NOT_FOUND"));
     }
     Ok(())
 }

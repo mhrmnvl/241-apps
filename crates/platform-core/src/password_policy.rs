@@ -1,6 +1,6 @@
 use unicode_normalization::UnicodeNormalization;
 
-use crate::error::AppError;
+use crate::error::{AppError, Refusal};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PasswordRuleError {
@@ -21,21 +21,17 @@ impl PasswordRuleError {
             Self::ContainsSchoolName => "PASSWORD_CONTAINS_SCHOOL_NAME",
         }
     }
+}
 
-    pub fn message(self) -> &'static str {
-        match self {
-            Self::TooShort => "Password minimal 12 karakter.",
-            Self::TooLong => "Password maksimal 128 karakter.",
-            Self::TooCommon => "Password terlalu umum. Pilih password lain.",
-            Self::ContainsUsername => "Password tidak boleh mengandung username.",
-            Self::ContainsSchoolName => "Password tidak boleh mengandung nama sekolah.",
-        }
+impl From<PasswordRuleError> for Refusal {
+    fn from(rule: PasswordRuleError) -> Self {
+        Self::new(rule.code()).with("field", "password")
     }
 }
 
 impl From<PasswordRuleError> for AppError {
     fn from(rule: PasswordRuleError) -> Self {
-        Self::bad_request_code(rule.code(), rule.message())
+        Self::BadRequest(rule.into())
     }
 }
 

@@ -25,19 +25,19 @@ const emit = defineEmits<{
 
 const fieldId = useId()
 const form = reactive({
-  pg: '20',
-  pgKompleks: '10',
-  benarSalah: '10',
-  isian: '0',
-  uraian: '5',
+  multipleChoice: '20',
+  multipleResponse: '10',
+  trueFalse: '10',
+  shortAnswer: '0',
+  essay: '5',
 })
 
 const FIELDS: { key: keyof TemplateCounts; label: string }[] = [
-  { key: 'pg', label: 'PG' },
-  { key: 'pgKompleks', label: 'PG Kompleks' },
-  { key: 'benarSalah', label: 'Benar/Salah' },
-  { key: 'isian', label: 'Isian' },
-  { key: 'uraian', label: 'Uraian' },
+  { key: 'multipleChoice', label: 'PG' },
+  { key: 'multipleResponse', label: 'PG Kompleks' },
+  { key: 'trueFalse', label: 'Benar/Salah' },
+  { key: 'shortAnswer', label: 'Isian' },
+  { key: 'essay', label: 'Uraian' },
 ]
 
 const isCount = (value: string) => /^\d+$/.test(value) && Number(value) <= 100
@@ -45,11 +45,11 @@ const valid = computed(() => FIELDS.every(({ key }) => isCount(form[key])))
 
 function download() {
   const counts: TemplateCounts = {
-    pg: Number(form.pg),
-    pgKompleks: Number(form.pgKompleks),
-    benarSalah: Number(form.benarSalah),
-    isian: Number(form.isian),
-    uraian: Number(form.uraian),
+    multipleChoice: Number(form.multipleChoice),
+    multipleResponse: Number(form.multipleResponse),
+    trueFalse: Number(form.trueFalse),
+    shortAnswer: Number(form.shortAnswer),
+    essay: Number(form.essay),
   }
   void examBankService.downloadTemplate('docx', { layout: 'vertical', counts })
   emit('update:open', false)

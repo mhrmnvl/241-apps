@@ -1,6 +1,6 @@
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_grading::domain::GradingSessionRow;
 use crate::modules::exam_grading::repo::sessions::publication_statuses;
 use crate::modules::exam_sessions::{ExamSession, ExamSessionStatus};
@@ -18,7 +18,7 @@ pub(crate) async fn hydrate_session_rows(
     state: &ExamState,
     entries: Vec<RowEntry>,
     semester_id: Uuid,
-) -> Result<Vec<GradingSessionRow>, ExamError> {
+) -> Result<Vec<GradingSessionRow>, AppError> {
     let student_ids: Vec<Uuid> = entries.iter().map(|e| e.student_id).collect();
     let session_ids: Vec<Uuid> = entries
         .iter()

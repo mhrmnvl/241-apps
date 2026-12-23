@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import {
@@ -14,7 +15,6 @@ import {
   TabsList,
   TabsTrigger,
 } from '@mts241alikhlash/ui/tabs'
-import { extractFinanceError } from '../../shared/format'
 import type {
   PayrollRunIntegrationItem,
   PostAdmissionPaymentsPayload,
@@ -70,7 +70,7 @@ async function handlePostPayroll(payload: PostPayrollRunPayload) {
     await postPayrollMutation.mutateAsync(payload)
     selectedPayrollRun.value = null
   } catch (error: unknown) {
-    payrollDialogError.value = extractFinanceError(
+    payrollDialogError.value = readServiceError(
       error,
       'Gagal memposting daftar gaji ke jurnal.',
     )

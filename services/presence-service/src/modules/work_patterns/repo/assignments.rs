@@ -80,9 +80,9 @@ pub(in crate::modules::work_patterns) async fn assign_pattern(
     work_pattern_id: Uuid,
     effective_from: Date,
 ) -> Result<WorkPatternAssignmentRow, AppError> {
-    let day_before = effective_from.yesterday().map_err(|_| {
-        AppError::bad_request_code("INVALID_DATE", "Tanggal effectiveFrom tidak valid")
-    })?;
+    let day_before = effective_from
+        .yesterday()
+        .map_err(|_| AppError::bad_request("INVALID_DATE"))?;
     let mut tx = pool.begin().await?;
     let pattern_name: Option<String> = sqlx::query_scalar(
         "SELECT name FROM work_patterns WHERE id = $1 AND deleted_at IS NULL FOR SHARE",
@@ -90,8 +90,7 @@ pub(in crate::modules::work_patterns) async fn assign_pattern(
     .bind(work_pattern_id)
     .fetch_optional(&mut *tx)
     .await?;
-    let pattern_name =
-        pattern_name.ok_or_else(|| AppError::not_found("Pola kerja tidak ditemukan"))?;
+    let pattern_name = pattern_name.ok_or_else(|| AppError::not_found("WORK_PATTERN_NOT_FOUND"))?;
 
     sqlx::query(
         "UPDATE work_pattern_assignments \

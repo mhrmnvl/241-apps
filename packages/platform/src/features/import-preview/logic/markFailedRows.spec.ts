@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 import type { ImportPreviewRow, ImportResolveDecision } from '../types'
 import { markFailedRows } from './markFailedRows'
 
+function refusal(code: string) {
+  return { code, message: code, data: {} }
+}
+
 interface Row {
   nis: string
 }
@@ -22,12 +26,12 @@ const decisions: ImportResolveDecision<Row>[] = [
 describe('markFailedRows', () => {
   it('marks the row the failed decision came from, and only that one', () => {
     const result = markFailedRows(rows, decisions, [
-      { index: 1, error: 'NIS "002" is already registered' },
+      { index: 1, error: refusal('STUDENT_NIS_EXISTS') },
     ])
 
     expect(result[0]).toBe(rows[0])
     expect(result[1]?.status).toBe('FAILED')
-    expect(result[1]?.error).toBe('NIS "002" is already registered')
+    expect(result[1]?.issues).toEqual([refusal('STUDENT_NIS_EXISTS')])
   })
 
   it('leaves the list untouched when nothing failed', () => {
@@ -35,20 +39,20 @@ describe('markFailedRows', () => {
   })
 
   it('ignores an out-of-range index rather than throwing', () => {
-    expect(markFailedRows(rows, decisions, [{ index: 9, error: 'boom' }])).toBe(
-      rows,
-    )
+    expect(
+      markFailedRows(rows, decisions, [{ index: 9, error: refusal('BOOM') }]),
+    ).toBe(rows)
   })
 
   it('marks multiple rows with offset indices across batches', () => {
     const result = markFailedRows(rows, decisions, [
-      { index: 0, error: 'first failed' },
-      { index: 1, error: 'second failed' },
+      { index: 0, error: refusal('FIRST') },
+      { index: 1, error: refusal('SECOND') },
     ])
 
-    expect(result.map((r) => r.error)).toEqual([
-      'first failed',
-      'second failed',
+    expect(result.map((row) => row.issues)).toEqual([
+      [refusal('FIRST')],
+      [refusal('SECOND')],
     ])
   })
 })

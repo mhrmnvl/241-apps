@@ -36,25 +36,24 @@ pub struct ValidatedUpload {
     pub original_name: String,
 }
 
+pub fn file_too_large(max_bytes: usize) -> AppError {
+    AppError::payload_too_large("FILE_TOO_LARGE").with("maxMb", max_bytes / (1024 * 1024))
+}
+
+pub fn invalid_file_type(allowed: &[&str]) -> AppError {
+    AppError::bad_request("INVALID_FILE_TYPE").with("allowed", allowed)
+}
+
 pub fn validate_upload(
     original_name: &str,
     bytes: Vec<u8>,
     policy: UploadPolicy,
 ) -> Result<ValidatedUpload, AppError> {
     if bytes.is_empty() {
-        return Err(AppError::bad_request_code(
-            "EMPTY_FILE",
-            "File upload tidak boleh kosong",
-        ));
+        return Err(AppError::bad_request("EMPTY_FILE"));
     }
     if bytes.len() > policy.max_bytes {
-        return Err(AppError::bad_request_code(
-            "FILE_TOO_LARGE",
-            format!(
-                "Ukuran file melebihi batas maksimal {} byte",
-                policy.max_bytes
-            ),
-        ));
+        return Err(file_too_large(policy.max_bytes));
     }
 
     let clean_base = extract_clean_basename(original_name);
@@ -88,7 +87,7 @@ fn detect_file_type(
     if allow_documents {
         return detect_document_type(bytes, clean_base);
     }
-    Err(invalid_file_type())
+    Err(invalid_file_type(&["JPG", "PNG", "WebP"]))
 }
 
 fn detect_document_type(
@@ -110,7 +109,9 @@ fn detect_document_type(
             return Ok((XLSX_MIME, "xlsx"));
         }
     }
-    Err(invalid_file_type())
+    Err(invalid_file_type(&[
+        "JPG", "PNG", "WebP", "PDF", "DOCX", "XLSX",
+    ]))
 }
 
 fn contains_bytes(haystack: &[u8], needle: &[u8]) -> bool {
@@ -118,13 +119,6 @@ fn contains_bytes(haystack: &[u8], needle: &[u8]) -> bool {
         && haystack
             .windows(needle.len())
             .any(|window| window == needle)
-}
-
-fn invalid_file_type() -> AppError {
-    AppError::bad_request_code(
-        "INVALID_FILE_TYPE",
-        "Tipe file tidak diizinkan atau tidak valid",
-    )
 }
 
 fn extract_clean_basename(original_name: &str) -> String {
@@ -271,7 +265,7 @@ mod tests {
         let large_err = validate_upload("photo.jpg", vec![0xFF, 0xD8, 0xFF, 0xE0], tiny_policy)
             .err()
             .ok_or("expected oversized error")?;
-        assert_eq!(large_err.status_code(), StatusCode::BAD_REQUEST);
+        assert_eq!(large_err.status_code(), StatusCode::PAYLOAD_TOO_LARGE);
 
         let pdf_err = validate_upload(
             "doc.pdf",

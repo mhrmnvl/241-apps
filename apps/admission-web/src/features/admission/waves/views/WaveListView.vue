@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
@@ -23,7 +24,6 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, ref, watch } from 'vue'
-import { extractAdmissionError } from '@/shared/error'
 import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import { useAcademicYears } from '../../shared/composables/useAcademicYears'
@@ -96,10 +96,7 @@ const columns = computed(() =>
 
 const loadError = computed(() =>
   wavesQuery.isError.value
-    ? extractAdmissionError(
-        wavesQuery.error.value,
-        'Gagal memuat daftar gelombang.',
-      )
+    ? readServiceError(wavesQuery.error.value, 'Gagal memuat daftar gelombang.')
     : null,
 )
 

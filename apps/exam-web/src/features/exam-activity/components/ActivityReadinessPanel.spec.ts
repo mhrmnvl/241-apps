@@ -2,7 +2,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent } from 'vue'
+import examErrors from '@mts241alikhlash/web-shared/errors/exam.json'
+import { addErrorSentences } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import ActivityReadinessPanel from './ActivityReadinessPanel.vue'
+
+addErrorSentences(examErrors)
 
 const { readiness } = vi.hoisted(() => ({ readiness: vi.fn() }))
 vi.mock('../api/examActivityApi', () => ({ examActivityApi: { readiness } }))
@@ -21,6 +25,8 @@ const stubs = {
   Button: button,
 }
 
+const refusal = (code: string, data = {}) => ({ code, message: code, data })
+
 const row = {
   activityId: 'a1',
   subjectName: 'Matematika',
@@ -28,8 +34,12 @@ const row = {
   startsAt: '2026-11-27T01:00:00.000Z',
   deliveryMode: 'ONLINE',
   checks: [
-    { key: 'PACKAGE', ok: true, detail: 'Paket terpasang' },
-    { key: 'SEATS', ok: false, detail: 'Kursi belum dibagi' },
+    { key: 'PACKAGE', ok: true, detail: refusal('PACKAGE_READY') },
+    {
+      key: 'SEATS',
+      ok: false,
+      detail: refusal('STUDENTS_WITHOUT_SEAT', { count: 3 }),
+    },
   ],
 }
 
@@ -65,10 +75,10 @@ describe('ActivityReadinessPanel', () => {
     const failing = wrapper.get('[data-check="SEATS"]')
     expect(ok.attributes('data-ok')).toBe('true')
     expect(ok.text()).toContain('Siap')
-    expect(ok.text()).toContain('Paket terpasang')
+    expect(ok.text()).toContain('Paket soal siap.')
     expect(failing.attributes('data-ok')).toBe('false')
     expect(failing.text()).toContain('Belum siap')
-    expect(failing.text()).toContain('Kursi belum dibagi')
+    expect(failing.text()).toContain('3 siswa belum punya kursi.')
     wrapper.unmount()
   })
 

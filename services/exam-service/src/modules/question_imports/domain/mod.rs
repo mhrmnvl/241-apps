@@ -3,13 +3,14 @@ pub mod inline_latex;
 pub mod validate;
 pub mod vertical_lines;
 
+use platform_core::error::Refusal;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::ToSchema;
 
 use crate::modules::questions::QuestionType;
 
-pub use content::{build_import_content, count_warnings, parse_jenis, parse_points};
+pub use content::{build_import_content, count_warnings, parse_points, parse_question_type};
 
 pub const IMPORT_MAX_QUESTIONS: usize = 500;
 pub const IMPORT_MAX_IMAGES: usize = 100;
@@ -39,7 +40,7 @@ pub struct ParsedQuestion {
 #[serde(rename_all = "camelCase")]
 pub struct ImportRowIssue {
     pub row: usize,
-    pub reason: String,
+    pub refusal: Refusal,
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -47,7 +48,7 @@ pub struct ImportSheet {
     pub identity: SheetIdentity,
     pub questions: Vec<ParsedQuestion>,
     pub errors: Vec<ImportRowIssue>,
-    pub warnings: Vec<String>,
+    pub warnings: Vec<Refusal>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]

@@ -151,7 +151,7 @@ impl ObjectStoragePort for NoopStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -182,7 +182,7 @@ impl ProfileLookupPort for FakeProfileLookup {
         user_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
         if self.fail_outage.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("identity down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         let mut out = HashMap::new();
         for &id in user_ids {
@@ -1121,7 +1121,7 @@ async fn assert_api_prefix_json_404(app: &Router) -> TestResult {
         let (st, hdrs, json) = send_json(app, method, uri, None, None).await?;
         assert_eq!(st, StatusCode::NOT_FOUND, "expected 404 for {uri}");
         assert_eq!(json["statusCode"], 404);
-        assert_eq!(json["message"], "Endpoint tidak ditemukan");
+        assert_eq!(json["code"], "ENDPOINT_NOT_FOUND");
         assert!(
             hdrs.get(CONTENT_TYPE.as_str())
                 .is_some_and(|v| v.contains("application/json")),

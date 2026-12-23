@@ -43,7 +43,7 @@ pub(crate) async fn execute(
     let validated = validate_image_upload(file_name, bytes)?;
     let _ = repo::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Penandatangan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("SIGNER_NOT_FOUND"))?;
     let new_key = format!(
         "correspondence/signatures/{id}-{}.{}",
         Uuid::new_v4(),

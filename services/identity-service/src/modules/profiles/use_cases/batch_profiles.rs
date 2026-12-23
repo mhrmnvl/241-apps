@@ -24,9 +24,7 @@ pub async fn names(
 
 fn bounded(user_ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
     if user_ids.is_empty() || user_ids.len() > MAX_BATCH {
-        return Err(AppError::bad_request(
-            "Jumlah userIds harus antara 1 sampai 200",
-        ));
+        return Err(AppError::bad_request("USER_COUNT_OUT_OF_RANGE").with("max", 200));
     }
     Ok(dedup_uuids(user_ids.iter().copied()))
 }

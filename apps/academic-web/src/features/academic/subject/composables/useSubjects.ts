@@ -1,9 +1,9 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import type { Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { subjectApi } from '../api/subjectApi'
 import {
   toSubjectCreatePayload,
@@ -70,9 +70,7 @@ export function useSubjects(search?: Ref<string>) {
       toast.success('Mata pelajaran berhasil dihapus.')
       return true
     } catch (error: unknown) {
-      toast.error(
-        extractAcademicError(error, 'Gagal menghapus mata pelajaran.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menghapus mata pelajaran.'))
       return false
     }
   }

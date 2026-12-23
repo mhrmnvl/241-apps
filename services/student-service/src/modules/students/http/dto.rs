@@ -45,7 +45,7 @@ pub(crate) fn parse_optional_uuid(
     };
     Uuid::parse_str(trimmed)
         .map(Some)
-        .map_err(|_| AppError::bad_request(format!("Parameter {label} bukan UUID yang valid")))
+        .map_err(|_| AppError::bad_request("INVALID_FILTER").with("field", label))
 }
 
 pub(crate) fn parse_optional_clamped_limit(
@@ -59,7 +59,7 @@ pub(crate) fn parse_optional_clamped_limit(
     };
     let parsed: i64 = trimmed
         .parse()
-        .map_err(|_| AppError::bad_request("Parameter limit tidak valid"))?;
+        .map_err(|_| AppError::bad_request("FIELD_INVALID").with("field", "limit"))?;
     let clamped = parsed.clamp(
         i64::try_from(min).unwrap_or(1),
         i64::try_from(max).unwrap_or(200),

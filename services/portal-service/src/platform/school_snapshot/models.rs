@@ -73,7 +73,7 @@ pub struct SchoolAcademicSubjectSnapshot {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SchoolAcademicSubjectGroupSnapshot {
-    pub label: String,
+    pub label: Option<String>,
     pub subjects: Vec<SchoolAcademicSubjectSnapshot>,
 }
 

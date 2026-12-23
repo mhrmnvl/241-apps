@@ -2,13 +2,13 @@ use std::collections::{HashMap, HashSet};
 
 use jiff::Timestamp;
 use platform_core::error::AppError;
+use platform_core::storage::upload_guard::invalid_file_type;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::domain::{FileRow, PortalFileResponseDto, is_allowed_image_mime, to_response_dto};
 use super::repo::{self, InsertFileParams};
 use crate::modules::media;
-use crate::shared::error::PortalHttpError;
 use crate::shared::upload::{build_storage_key, validate_portal_upload};
 use crate::shared::visibility::AppKey;
 use crate::state::PortalState;
@@ -37,7 +37,7 @@ pub async fn upload_portal_file(
 ) -> Result<PortalFileResponseDto, AppError> {
     let validated = validate_portal_upload(original_name, bytes, allow_pdf)?;
     let size_bytes = i32::try_from(validated.bytes.len())
-        .map_err(|_| AppError::bad_request("Ukuran file tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_FILE_SIZE"))?;
     let (resolved_category_id, category_name) = resolve_category(&state.pool, category_id).await?;
     let file_id = Uuid::new_v4();
     let filename = format!("{file_id}.{}", validated.extension);
@@ -95,21 +95,18 @@ pub(crate) async fn list_files(
     Ok(out)
 }
 
-pub(crate) async fn delete_file(state: &PortalState, id: Uuid) -> Result<(), PortalHttpError> {
+pub(crate) async fn delete_file(state: &PortalState, id: Uuid) -> Result<(), AppError> {
     let mut tx = state.pool.begin().await?;
     let file = repo::lock_active_file_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("File tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))?;
     let now = Timestamp::now();
     let references = media::find_file_references_tx(&mut tx, id, now).await?;
     if !references.is_empty() {
-        return Err(PortalHttpError::file_in_use(
-            "File masih digunakan dan tidak dapat dihapus",
-            references,
-        ));
+        return Err(AppError::conflict("FILE_IN_USE").with("references", references));
     }
     if !repo::soft_delete_file_tx(&mut tx, id, now).await? {
-        return Err(AppError::not_found("File tidak ditemukan").into());
+        return Err(AppError::not_found("FILE_NOT_FOUND"));
     }
     tx.commit().await?;
     if let Err(err) = state.storage.delete(&file.storage_key).await {
@@ -136,16 +133,10 @@ fn validate_image_mimes(unique: &[Uuid], found_rows: Vec<(Uuid, String)>) -> Res
     let found: HashMap<Uuid, String> = found_rows.into_iter().collect();
     for id in unique {
         let Some(mime) = found.get(id) else {
-            return Err(AppError::bad_request_code(
-                "INVALID_FILE",
-                "File tidak ditemukan atau sudah dihapus",
-            ));
+            return Err(AppError::bad_request("FILE_NOT_FOUND"));
         };
         if !is_allowed_image_mime(mime) {
-            return Err(AppError::bad_request_code(
-                "INVALID_FILE_TYPE",
-                "File harus berupa gambar (JPG, PNG, WebP, atau GIF)",
-            ));
+            return Err(invalid_file_type(&["JPG", "PNG", "WebP", "GIF"]));
         }
     }
     Ok(())
@@ -168,10 +159,7 @@ pub async fn assert_active_file_tx(
     id: Uuid,
 ) -> Result<(), AppError> {
     if !repo::lock_active_file_share_tx(tx, id).await? {
-        return Err(AppError::bad_request_code(
-            "INVALID_FILE",
-            "File tidak ditemukan atau sudah dihapus",
-        ));
+        return Err(AppError::bad_request("FILE_NOT_FOUND"));
     }
     Ok(())
 }
@@ -196,10 +184,7 @@ pub async fn assert_active_files_tx(
         .collect();
     for id in required_ids {
         if !active.contains(id) {
-            return Err(AppError::bad_request_code(
-                "INVALID_FILE",
-                "File tidak ditemukan atau sudah dihapus",
-            ));
+            return Err(AppError::bad_request("FILE_NOT_FOUND"));
         }
     }
     Ok(())

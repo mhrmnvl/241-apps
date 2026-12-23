@@ -56,7 +56,7 @@ pub(crate) async fn get_public_agenda(
             let now = Timestamp::now();
             let row = public_repo::find_public_agenda_by_slug(&state.pool, slug, now)
                 .await?
-                .ok_or_else(|| AppError::not_found("Agenda tidak ditemukan"))?;
+                .ok_or_else(|| AppError::not_found("AGENDA_NOT_FOUND"))?;
             Ok(to_summary_dto(row, now))
         })
         .await

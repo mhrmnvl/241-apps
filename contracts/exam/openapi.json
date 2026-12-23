@@ -101,7 +101,7 @@
       "ActivityReadinessCheckDto": {
         "properties": {
           "detail": {
-            "type": "string"
+            "$ref": "#/components/schemas/Refusal"
           },
           "key": {
             "$ref": "#/components/schemas/ReadinessKey"
@@ -1691,7 +1691,7 @@
               },
               "warnings": {
                 "items": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/Refusal"
                 },
                 "type": "array"
               }
@@ -2037,7 +2037,7 @@
               },
               "warnings": {
                 "items": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/Refusal"
                 },
                 "type": "array"
               }
@@ -5515,12 +5515,6 @@
             ]
           },
           "data": {},
-          "error": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "message": {
             "type": "string"
           },
@@ -7406,8 +7400,8 @@
       },
       "ImportErrorDto": {
         "properties": {
-          "reason": {
-            "type": "string"
+          "refusal": {
+            "$ref": "#/components/schemas/Refusal"
           },
           "row": {
             "minimum": 0,
@@ -7416,7 +7410,7 @@
         },
         "required": [
           "row",
-          "reason"
+          "refusal"
         ],
         "type": "object"
       },
@@ -7495,7 +7489,7 @@
           },
           "warnings": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/Refusal"
             },
             "type": "array"
           }
@@ -7943,8 +7937,8 @@
               "null"
             ]
           },
-          "reason": {
-            "type": "string"
+          "refusal": {
+            "$ref": "#/components/schemas/Refusal"
           },
           "row": {
             "minimum": 0,
@@ -7953,7 +7947,7 @@
         },
         "required": [
           "row",
-          "reason"
+          "refusal"
         ],
         "type": "object"
       },
@@ -8007,8 +8001,8 @@
       },
       "OfflineImportSkipReason": {
         "enum": [
-          "KOSONG",
-          "TIDAK_HADIR"
+          "EMPTY",
+          "ABSENT"
         ],
         "type": "string"
       },
@@ -9064,7 +9058,7 @@
           },
           "warnings": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/Refusal"
             },
             "type": "array"
           }
@@ -9627,6 +9621,29 @@
           "allowLateEntry",
           "deadline",
           "finalizeAt"
+        ],
+        "type": "object"
+      },
+      "Refusal": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "data"
         ],
         "type": "object"
       },
@@ -14805,7 +14822,7 @@
           },
           {
             "in": "query",
-            "name": "pg",
+            "name": "multipleChoice",
             "required": false,
             "schema": {
               "format": "int64",
@@ -14816,7 +14833,7 @@
           },
           {
             "in": "query",
-            "name": "pgKompleks",
+            "name": "multipleResponse",
             "required": false,
             "schema": {
               "format": "int64",
@@ -14827,7 +14844,7 @@
           },
           {
             "in": "query",
-            "name": "benarSalah",
+            "name": "trueFalse",
             "required": false,
             "schema": {
               "format": "int64",
@@ -14838,7 +14855,7 @@
           },
           {
             "in": "query",
-            "name": "isian",
+            "name": "shortAnswer",
             "required": false,
             "schema": {
               "format": "int64",
@@ -14849,7 +14866,7 @@
           },
           {
             "in": "query",
-            "name": "uraian",
+            "name": "essay",
             "required": false,
             "schema": {
               "format": "int64",

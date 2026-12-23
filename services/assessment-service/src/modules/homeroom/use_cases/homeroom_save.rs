@@ -46,9 +46,7 @@ pub(crate) async fn save_homeroom_data(
         .iter()
         .any(|s| !enrolled.contains(&s.enrollment_id))
     {
-        return Err(AppError::bad_request(
-            "Ada siswa yang tidak terdaftar di kelas ini pada semester ini. Muat ulang halaman.",
-        ));
+        return Err(AppError::bad_request("STUDENT_NOT_IN_CLASS"));
     }
     homeroom_records::upsert_many_tx(&state.pool, &students).await?;
     Ok(SaveHomeroomDataResponse {
@@ -73,9 +71,7 @@ pub(crate) async fn lock_classroom(
     .await?;
     let result = publish_bulk::publish_class(state, user, classroom_id, semester.id).await?;
     if result.published == 0 && result.already_published == 0 {
-        return Err(AppError::bad_request(
-            "Belum ada nilai yang terkirim untuk dikunci",
-        ));
+        return Err(AppError::bad_request("NO_SENT_SCORES"));
     }
     Ok(ClassroomLockResultDto {
         locked: true,

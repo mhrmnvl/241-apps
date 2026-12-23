@@ -16,10 +16,7 @@ pub(in crate::modules::announcements) async fn execute(
     if let Some(wave_id) = req.wave_id
         && !repo::reader::wave_exists(&state.pool, wave_id).await?
     {
-        return Err(AppError::bad_request_code(
-            "INVALID_REFERENCE",
-            "Gelombang pendaftaran tidak ditemukan",
-        ));
+        return Err(AppError::bad_request("WAVE_NOT_FOUND"));
     }
     let is_published = req.is_published.unwrap_or(false);
     let published_at = is_published.then(jiff::Timestamp::now);

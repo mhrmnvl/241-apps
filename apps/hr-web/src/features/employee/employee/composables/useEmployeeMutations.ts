@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { addressApi } from '@mts241alikhlash/platform/address'
 import { lookupKeys } from '@/features/lookup/composables/useLookups'
-import { extractErrorMessage } from '@/shared/api/errorMessage'
 import { employeeApi } from '../api/employeeApi'
 import type {
   CreateEmployeeWithRelationsInput,
@@ -69,7 +69,7 @@ export function useEmployeeMutations() {
         try {
           await addressApi.createAddressForUser(userId, input.address)
         } catch (error: unknown) {
-          warnings.push(extractErrorMessage(error, 'Alamat gagal disimpan.'))
+          warnings.push(readServiceError(error, 'Alamat gagal disimpan.'))
         }
       }
 
@@ -82,7 +82,7 @@ export function useEmployeeMutations() {
           })
         } catch (error: unknown) {
           warnings.push(
-            extractErrorMessage(error, 'Sebagian jabatan gagal disimpan.'),
+            readServiceError(error, 'Sebagian jabatan gagal disimpan.'),
           )
         }
       }

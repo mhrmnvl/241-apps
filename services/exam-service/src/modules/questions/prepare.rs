@@ -1,9 +1,9 @@
 use std::sync::OnceLock;
 
+use platform_core::error::AppError;
 use regex::Regex;
 use serde_json::Value;
 
-use crate::error::ExamError;
 use crate::modules::questions::content::{
     Choice, EssayContent, MultipleChoiceContent, MultipleResponseContent, QuestionContent,
     QuestionType,
@@ -35,9 +35,12 @@ pub fn has_html_content(html: &str) -> bool {
 pub const MIN_POINTS: f64 = 0.25;
 pub const MAX_POINTS: f64 = 100.0;
 
-pub fn assert_valid_points(points: f64) -> Result<(), ExamError> {
+pub fn assert_valid_points(points: f64) -> Result<(), AppError> {
     if !points.is_finite() || !(MIN_POINTS..=MAX_POINTS).contains(&points) {
-        return Err(ExamError::bad_request("Poin harus antara 0,25 dan 100"));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "points")
+            .with("min", 0.25)
+            .with("max", 100));
     }
     Ok(())
 }
@@ -64,13 +67,13 @@ pub fn to_plain_summary(html: &str, limit: usize) -> String {
     out
 }
 
-pub(crate) fn sanitize_choices(choices: Vec<Choice>) -> Result<Vec<Choice>, ExamError> {
+pub(crate) fn sanitize_choices(choices: Vec<Choice>) -> Result<Vec<Choice>, AppError> {
     choices
         .into_iter()
         .map(|choice| {
             let html = sanitize_question_html(&choice.html);
             if !has_html_content(&html) {
-                return Err(ExamError::bad_request("Isi pilihan jawaban wajib diisi"));
+                return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "choiceText"));
             }
             Ok(Choice {
                 key: choice.key,
@@ -84,10 +87,10 @@ pub fn prepare_question(
     q_type: QuestionType,
     body_html: &str,
     content: &Value,
-) -> Result<PreparedQuestion, ExamError> {
+) -> Result<PreparedQuestion, AppError> {
     let body = sanitize_question_html(body_html);
     if !has_html_content(&body) {
-        return Err(ExamError::bad_request("Isi soal wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "questionText"));
     }
     let validated = validate_question_content(q_type, content)?;
     let sanitized = match validated {

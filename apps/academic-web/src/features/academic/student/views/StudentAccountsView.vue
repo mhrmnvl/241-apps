@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { DataTable, SearchInput } from '@mts241alikhlash/ui'
@@ -11,7 +12,6 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { watchDebounced } from '@vueuse/core'
 import { toast } from 'vue-sonner'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import StudentFilterDialog from '../components/StudentFilterDialog.vue'
 import { createStudentAccountColumns } from '../components/studentAccountColumns'
 import { useStudents } from '../composables/useStudents'
@@ -59,7 +59,7 @@ const columns = computed(() =>
           )
         } catch (err) {
           toast.error(
-            extractAcademicError(err, 'Gagal mengubah status akun siswa.'),
+            readServiceError(err, 'Gagal mengubah status akun siswa.'),
           )
         }
       },
@@ -70,7 +70,7 @@ const columns = computed(() =>
           toast.success('Akun siswa berhasil dihapus.')
           closeAlert()
         } catch (err) {
-          toast.error(extractAcademicError(err, 'Gagal menghapus akun siswa.'))
+          toast.error(readServiceError(err, 'Gagal menghapus akun siswa.'))
         } finally {
           setLoading(false)
         }

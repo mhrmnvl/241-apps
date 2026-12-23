@@ -32,7 +32,7 @@ pub(crate) async fn handle_list_public_navigation(
     params(("slug" = String, Path)),
     responses(
         (status = 200, body = ApiResponse<PublicPageDto>),
-        (status = 301, description = "Redirect permanen ke slug halaman terbaru"),
+        (status = 301, description = "Permanent redirect to the latest page slug"),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -44,7 +44,7 @@ pub(crate) async fn handle_get_public_page(
         PublicPageLookup::Found(dto) => Ok(ApiResponse::ok(*dto).into_response()),
         PublicPageLookup::Redirect(location) => {
             let header = HeaderValue::from_str(&location)
-                .map_err(|_| AppError::internal("Location redirect tidak valid"))?;
+                .map_err(|_| AppError::internal("invalid Location redirect"))?;
             Ok((StatusCode::MOVED_PERMANENTLY, [(LOCATION, header)]).into_response())
         }
     }

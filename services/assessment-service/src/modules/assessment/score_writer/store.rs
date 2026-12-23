@@ -49,7 +49,7 @@ pub(super) async fn load_item_tx(
     .bind(item_id)
     .fetch_optional(&mut **tx)
     .await?
-    .ok_or_else(|| AppError::not_found("Komponen penilaian tidak ditemukan"))
+    .ok_or_else(|| AppError::not_found("ASSESSMENT_NOT_FOUND"))
 }
 
 pub(super) async fn load_stored_tx(

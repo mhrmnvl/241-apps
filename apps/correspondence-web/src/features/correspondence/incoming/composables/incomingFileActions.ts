@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { toast } from 'vue-sonner'
-import { extractCorrespondenceError } from '@/shared/api/errorMessage'
 import { incomingService } from '../services/incomingService'
 import type { IncomingLetter, SaveIncomingLetterResult } from '../types'
 
@@ -18,7 +18,7 @@ export async function saveIncomingWithOptionalScan(
     const uploadError =
       error instanceof Error
         ? error
-        : new Error(extractCorrespondenceError(error, fallback))
+        : new Error(readServiceError(error, fallback))
     return { letter: saved, uploadError }
   }
 }
@@ -32,8 +32,6 @@ export async function downloadIncomingFileWithToast(
       letter.fileOriginalName?.trim() || `surat-masuk-${letter.id}`
     downloadBlob(blob, filename)
   } catch (error: unknown) {
-    toast.error(
-      extractCorrespondenceError(error, 'Gagal mengunduh berkas scan.'),
-    )
+    toast.error(readServiceError(error, 'Gagal mengunduh berkas scan.'))
   }
 }

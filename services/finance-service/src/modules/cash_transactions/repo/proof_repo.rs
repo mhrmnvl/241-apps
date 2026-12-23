@@ -64,7 +64,9 @@ pub(in crate::modules::cash_transactions) async fn attach_proof_file_tx(
 
     let transaction = find_by_id(&mut **tx, transaction_id)
         .await?
-        .ok_or_else(|| AppError::internal("Transaksi kas gagal dimuat setelah unggah bukti"))?;
+        .ok_or_else(|| {
+            AppError::internal("Cash transaction could not be loaded after the proof upload")
+        })?;
     Ok(AttachProofResult {
         transaction,
         replaced_storage_key,

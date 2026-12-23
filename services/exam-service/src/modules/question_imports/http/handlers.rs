@@ -11,11 +11,10 @@ use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::question_imports::dtos::{
     ImportPreviewDto, ImportPreviewForm, ImportQuestionsForm, ImportResultDto, ImportTemplateQuery,
 };
@@ -24,32 +23,20 @@ use crate::shared::multipart::extract_file_and_fields;
 use crate::shared::upload_magic::IMPORT_MAX_BYTES;
 use crate::state::ExamState;
 
-const FILE_TOO_LARGE_MSG: &str = "Ukuran berkas maksimal 10 MB";
-const FILE_REQUIRED_MSG: &str = "Berkas wajib dilampirkan";
-
-fn map_multipart_rejection(err: &MultipartRejection) -> ExamError {
-    if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
-        return ExamError::payload_too_large(FILE_TOO_LARGE_MSG);
-    }
-    ExamError::bad_request_code(
-        "INVALID_MULTIPART",
-        format!("Data multipart tidak valid: {err}"),
-    )
-}
-
-fn parse_package_id(fields: &HashMap<String, String>) -> Result<Uuid, ExamError> {
+fn parse_package_id(fields: &HashMap<String, String>) -> Result<Uuid, AppError> {
     let raw = fields.get("packageId").map_or("", String::as_str).trim();
-    Uuid::parse_str(raw).map_err(|_| ExamError::bad_request("packageId tidak valid"))
+    Uuid::parse_str(raw)
+        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", "packageId"))
 }
 
-fn parse_confirm_duplicates(fields: &HashMap<String, String>) -> Result<bool, ExamError> {
+fn parse_confirm_duplicates(fields: &HashMap<String, String>) -> Result<bool, AppError> {
     let Some(raw) = fields.get("confirmDuplicates") else {
         return Ok(false);
     };
     match raw.trim().to_ascii_lowercase().as_str() {
         "" | "false" | "0" => Ok(false),
         "true" | "1" => Ok(true),
-        _ => Err(ExamError::bad_request("confirmDuplicates tidak valid")),
+        _ => Err(AppError::bad_request("INVALID_REQUEST").with("field", "confirmDuplicates")),
     }
 }
 
@@ -96,10 +83,10 @@ impl From<ImportResult> for ImportResultDto {
 pub(crate) async fn handle_download_template(
     user: AuthenticatedUser,
     query: Result<Query<ImportTemplateQuery>, QueryRejection>,
-) -> Result<Response, ExamError> {
+) -> Result<Response, AppError> {
     assert_permissions(&user, &["exam-questions.create"])?;
     let Query(params) =
-        query.map_err(|_| ExamError::bad_request("Parameter template tidak valid"))?;
+        query.map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", "template"))?;
     let counts = params.resolve_counts()?;
     let tpl = use_cases::get_template(params.format.into(), params.layout.map(Into::into), counts)
         .await?;
@@ -140,16 +127,9 @@ pub(crate) async fn handle_import_questions(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     multipart: Result<Multipart, MultipartRejection>,
-) -> Result<ApiResponse<ImportResultDto>, ExamError> {
+) -> Result<ApiResponse<ImportResultDto>, AppError> {
     assert_permissions(&user, &["exam-questions.create"])?;
-    let multipart = multipart.map_err(|err| map_multipart_rejection(&err))?;
-    let (file, fields) = extract_file_and_fields(
-        multipart,
-        IMPORT_MAX_BYTES,
-        FILE_TOO_LARGE_MSG,
-        FILE_REQUIRED_MSG,
-    )
-    .await?;
+    let (file, fields) = extract_file_and_fields(multipart, IMPORT_MAX_BYTES).await?;
     let package_id = parse_package_id(&fields)?;
     let confirm_duplicates = parse_confirm_duplicates(&fields)?;
     let result = use_cases::execute_import(
@@ -185,16 +165,9 @@ pub(crate) async fn handle_preview_import(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     multipart: Result<Multipart, MultipartRejection>,
-) -> Result<ApiResponse<ImportPreviewDto>, ExamError> {
+) -> Result<ApiResponse<ImportPreviewDto>, AppError> {
     assert_permissions(&user, &["exam-questions.create"])?;
-    let multipart = multipart.map_err(|err| map_multipart_rejection(&err))?;
-    let (file, fields) = extract_file_and_fields(
-        multipart,
-        IMPORT_MAX_BYTES,
-        FILE_TOO_LARGE_MSG,
-        FILE_REQUIRED_MSG,
-    )
-    .await?;
+    let (file, fields) = extract_file_and_fields(multipart, IMPORT_MAX_BYTES).await?;
     let package_id = parse_package_id(&fields)?;
     let preview = use_cases::preview_import(
         &state,

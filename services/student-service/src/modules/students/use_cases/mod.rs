@@ -36,19 +36,13 @@ pub(crate) async fn ensure_unique_nis_nisn(
         && let Some(found) = queries::find_id_by_nis(pool, nis_val).await?
         && exclude_id != Some(found)
     {
-        return Err(AppError::conflict(
-            "STUDENT_NIS_EXISTS",
-            format!("NIS \"{nis_val}\" sudah terdaftar"),
-        ));
+        return Err(AppError::conflict("STUDENT_NIS_EXISTS").with("nis", nis_val));
     }
     if let Some(nisn_val) = nisn.filter(|v| !v.is_empty())
         && let Some(found) = queries::find_id_by_nisn(pool, nisn_val).await?
         && exclude_id != Some(found)
     {
-        return Err(AppError::conflict(
-            "STUDENT_NISN_EXISTS",
-            format!("NISN \"{nisn_val}\" sudah terdaftar"),
-        ));
+        return Err(AppError::conflict("STUDENT_NISN_EXISTS").with("nisn", nisn_val));
     }
     Ok(())
 }

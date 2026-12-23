@@ -19,6 +19,7 @@ const CASHBOOK_HEADERS: [&str; 8] = [
 ];
 
 const FUND_CASHBOOK_WIDTHS: [f64; 6] = [16.0, 28.0, 14.0, 18.0, 18.0, 18.0];
+const UNCATEGORIZED_LABEL: &str = "Mutasi Tanpa Kategori (Transfer / Saldo Awal)";
 const FUND_CASHBOOK_HEADERS: [&str; 6] = [
     "Kode Kategori",
     "Nama Kategori",
@@ -103,7 +104,7 @@ pub(super) fn write_fund_cashbook_sheet(
         cur.write_text_and_money_row(
             &[
                 item.category_code.as_deref().unwrap_or("-"),
-                &item.category_name,
+                item.category_name.as_deref().unwrap_or(UNCATEGORIZED_LABEL),
                 item.direction.map_or("TRANSFER", CategoryDirection::as_str),
             ],
             &[item.debit, item.credit, item.net],

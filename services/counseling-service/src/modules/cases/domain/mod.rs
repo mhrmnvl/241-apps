@@ -52,9 +52,9 @@ pub(crate) fn resolve_closed_on_patch(
 
 pub(super) fn check_len(value: &str, label: &str, max_chars: usize) -> Result<(), AppError> {
     if value.chars().count() > max_chars {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_chars} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_chars));
     }
     Ok(())
 }
@@ -66,7 +66,7 @@ pub(super) fn require_text(
 ) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("{label} wajib diisi")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     if let Some(limit) = max_chars {
         check_len(trimmed, label, limit)?;
@@ -89,7 +89,7 @@ pub(super) fn validate_hh_mm(raw: &str) -> Result<String, AppError> {
             && m.parse::<u8>().is_ok_and(|v| v <= 59)
     });
     ok.then(|| t.to_owned())
-        .ok_or_else(|| AppError::bad_request("Format waktu harus HH:mm (00:00 sampai 23:59)"))
+        .ok_or_else(|| AppError::bad_request("INVALID_TIME"))
 }
 
 #[cfg(test)]

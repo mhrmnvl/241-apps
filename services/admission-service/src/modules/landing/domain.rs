@@ -42,7 +42,7 @@ impl LandingSectionKey {
             "faq" => Ok(Self::Faq),
             "stories" => Ok(Self::Stories),
             "closing" => Ok(Self::Closing),
-            _ => Err(AppError::bad_request("Bagian halaman depan tidak dikenal")),
+            _ => Err(AppError::bad_request("UNKNOWN_LANDING_SECTION")),
         }
     }
 }
@@ -61,9 +61,7 @@ impl LandingImagePurpose {
         match raw.trim() {
             "poster" => Ok(Self::Poster),
             "photo" => Ok(Self::Photo),
-            _ => Err(AppError::bad_request(
-                "Tujuan gambar harus poster atau photo",
-            )),
+            _ => Err(AppError::bad_request("INVALID_REQUEST").with("field", "purpose")),
         }
     }
 }

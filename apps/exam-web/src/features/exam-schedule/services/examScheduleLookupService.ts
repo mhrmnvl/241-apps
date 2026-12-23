@@ -1,10 +1,10 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { toast } from 'vue-sonner'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 import { examEventService } from '@/features/exam-event/services/examEventService'
 import type { ExamEvent } from '@/features/exam-event/types'
 import { examPackageApi } from '@/features/exam-package/api/examPackageApi'
 import type { ExamPackageSummary } from '@/features/exam-package/types'
-import { messageOf } from '@/features/exam-shared/messageOf'
 import { classroomApi, type Classroom } from '@/features/lookup/classroom'
 import { semesterApi } from '@/features/lookup/semester'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
@@ -82,7 +82,7 @@ export const examScheduleLookupService = {
     } catch (err: unknown) {
       return {
         success: false,
-        error: messageOf(err, 'Gagal memuat daftar sesi.'),
+        error: readServiceError(err, 'Gagal memuat daftar sesi.'),
       }
     }
   },
@@ -93,7 +93,7 @@ export const examScheduleLookupService = {
       toast.success('Sesi dilepas. Siswa bisa masuk lagi dengan token.')
       return true
     } catch (err: unknown) {
-      toast.error(messageOf(err, 'Gagal melepas sesi.'))
+      toast.error(readServiceError(err, 'Gagal melepas sesi.'))
       return false
     }
   },
@@ -104,7 +104,7 @@ export const examScheduleLookupService = {
       toast.success('Sesi direset. Siswa mulai dari awal dengan token baru.')
       return true
     } catch (err: unknown) {
-      toast.error(messageOf(err, 'Gagal mereset sesi.'))
+      toast.error(readServiceError(err, 'Gagal mereset sesi.'))
       return false
     }
   },
@@ -113,7 +113,7 @@ export const examScheduleLookupService = {
     try {
       return await examScheduleApi.getSessionAuditLogs(sessionId)
     } catch (err: unknown) {
-      toast.error(messageOf(err, 'Gagal memuat riwayat sesi.'))
+      toast.error(readServiceError(err, 'Gagal memuat riwayat sesi.'))
       return []
     }
   },

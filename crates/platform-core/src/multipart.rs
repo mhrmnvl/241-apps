@@ -1,8 +1,11 @@
 use std::collections::HashMap;
 
 use axum::extract::Multipart;
-use axum::extract::multipart::{Field, MultipartError};
+use axum::extract::multipart::{Field, MultipartError, MultipartRejection};
 use axum::http::StatusCode;
+
+use crate::error::AppError;
+use crate::storage::upload_guard::file_too_large;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UploadedFile {
@@ -16,6 +19,30 @@ pub enum MultipartFailure {
     Duplicate,
     TooLarge,
     Invalid(String),
+}
+
+impl MultipartFailure {
+    pub fn into_error(self, max_bytes: usize) -> AppError {
+        match self {
+            Self::Missing => AppError::bad_request("EMPTY_FILE"),
+            Self::Duplicate => AppError::bad_request("MULTIPLE_FILES"),
+            Self::TooLarge => file_too_large(max_bytes),
+            Self::Invalid(detail) => {
+                tracing::warn!(detail = %detail, "unreadable multipart body");
+                AppError::bad_request("INVALID_MULTIPART")
+            }
+        }
+    }
+}
+
+impl From<MultipartRejection> for MultipartFailure {
+    fn from(err: MultipartRejection) -> Self {
+        if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
+            Self::TooLarge
+        } else {
+            Self::Invalid(err.to_string())
+        }
+    }
 }
 
 impl From<MultipartError> for MultipartFailure {

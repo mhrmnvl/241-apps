@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
@@ -9,7 +10,6 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { toast } from 'vue-sonner'
-import { extractCounselingError } from '@/shared/format'
 import { ethicsService } from '../services/ethicsService'
 import type {
   CreateEthicsRuleInput,
@@ -79,7 +79,7 @@ export function useEthicsRules() {
     },
     onError: (error: unknown) => {
       toast.error(
-        extractCounselingError(error, 'Gagal menambahkan aturan kode etik.'),
+        readServiceError(error, 'Gagal menambahkan aturan kode etik.'),
       )
     },
   })
@@ -93,7 +93,7 @@ export function useEthicsRules() {
     },
     onError: (error: unknown) => {
       toast.error(
-        extractCounselingError(error, 'Gagal memperbarui aturan kode etik.'),
+        readServiceError(error, 'Gagal memperbarui aturan kode etik.'),
       )
     },
   })
@@ -105,9 +105,7 @@ export function useEthicsRules() {
       await invalidate()
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractCounselingError(error, 'Gagal menghapus aturan kode etik.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menghapus aturan kode etik.'))
     },
   })
 

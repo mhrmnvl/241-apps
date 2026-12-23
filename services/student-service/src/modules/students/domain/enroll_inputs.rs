@@ -116,7 +116,7 @@ impl EnrollProfileInput {
         let _ = self.religion_id;
         Ok(ValidatedEnrollProfile {
             name: validate_required_text(&self.name, MAX_NAME_LEN, "Nama")?,
-            nik: validate_required_text(&self.nik, MAX_NIK_LEN, "NIK")?,
+            nik: validate_required_text(&self.nik, MAX_NIK_LEN, "nik")?,
             gender: self.gender,
             birth_place: validate_required_text(
                 &self.birth_place,
@@ -125,7 +125,7 @@ impl EnrollProfileInput {
             )?,
             birth_date: require_date(&self.birth_date)?,
             email: validate_optional_text(self.email, MAX_EMAIL_LEN, "Email")?,
-            phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "Nomor telepon")?,
+            phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "phone")?,
         })
     }
 }
@@ -133,16 +133,16 @@ impl EnrollProfileInput {
 impl EnrollParentInput {
     fn validate(self) -> Result<ValidatedParentInput, AppError> {
         Ok(ValidatedParentInput {
-            name: validate_required_text(&self.name, MAX_NAME_LEN, "Nama orang tua")?,
-            nik: validate_required_text(&self.nik, MAX_NIK_LEN, "NIK orang tua")?,
+            name: validate_required_text(&self.name, MAX_NAME_LEN, "parentName")?,
+            nik: validate_required_text(&self.nik, MAX_NIK_LEN, "parentNik")?,
             birth_place: validate_required_text(
                 &self.birth_place,
                 MAX_BIRTH_PLACE_LEN,
-                "Tempat lahir orang tua",
+                "parentBirthPlace",
             )?,
             birth_date: require_date(&self.birth_date)?,
-            email: validate_optional_text(self.email, MAX_EMAIL_LEN, "Email orang tua")?,
-            phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "Telepon orang tua")?,
+            email: validate_optional_text(self.email, MAX_EMAIL_LEN, "parentEmail")?,
+            phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "parentPhone")?,
             occupation_id: self.occupation_id,
             education_id: self.education_id,
             income: self.income,
@@ -163,29 +163,29 @@ impl EnrollExistingAccountInput {
         Ok(ValidatedEnrollStudent {
             application_id: self.application_id,
             user_id: self.user_id,
-            nis: validate_required_text(&self.nis, MAX_NIS_LEN, "NIS")?,
-            nisn: validate_required_text(&self.nisn, MAX_NIS_LEN, "NISN")?,
+            nis: validate_required_text(&self.nis, MAX_NIS_LEN, "nis")?,
+            nisn: validate_required_text(&self.nisn, MAX_NIS_LEN, "nisn")?,
             grade_id: self.grade_id,
             classroom_id: self.classroom_id,
             profile: self.profile.validate()?,
             parents,
             address: self.address.map(validate_address).transpose()?,
-            child_order: validate_optional_range(self.child_order, 1, 30, "Anak ke-")?,
-            sibling_count: validate_optional_range(self.sibling_count, 0, 30, "Jumlah saudara")?,
+            child_order: validate_optional_range(self.child_order, 1, 30, "childOrder")?,
+            sibling_count: validate_optional_range(self.sibling_count, 0, 30, "siblingCount")?,
             previous_school_name: validate_optional_text(
                 self.previous_school_name,
                 MAX_PREV_SCHOOL_NAME_LEN,
-                "Nama sekolah asal",
+                "previousSchoolName",
             )?,
             previous_school_npsn: validate_optional_text(
                 self.previous_school_npsn,
                 MAX_PREV_SCHOOL_NPSN_LEN,
-                "NPSN sekolah asal",
+                "previousSchoolNpsn",
             )?,
             previous_school_address: validate_optional_text(
                 self.previous_school_address,
                 MAX_PREV_SCHOOL_ADDR_LEN,
-                "Alamat sekolah asal",
+                "previousSchoolAddress",
             )?,
         })
     }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -18,7 +19,6 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import { toast } from 'vue-sonner'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import StudentGraduationFormDialog from '../components/StudentGraduationFormDialog.vue'
 import { createStudentGraduationColumns } from '../components/studentGraduationColumns'
 import { useStudentGraduations } from '../composables/useStudentGraduations'
@@ -80,9 +80,7 @@ const columns = computed(() =>
         toast.success('Data kelulusan berhasil dihapus.')
         closeAlert()
       } catch (err) {
-        toast.error(
-          extractAcademicError(err, 'Gagal menghapus data kelulusan.'),
-        )
+        toast.error(readServiceError(err, 'Gagal menghapus data kelulusan.'))
       } finally {
         setLoading(false)
       }
@@ -110,10 +108,7 @@ async function handleSave(payload: CreateStudentGraduationPayload) {
     }
     isModalOpen.value = false
   } catch (err) {
-    formError.value = extractAcademicError(
-      err,
-      'Gagal menyimpan data kelulusan.',
-    )
+    formError.value = readServiceError(err, 'Gagal menyimpan data kelulusan.')
   }
 }
 

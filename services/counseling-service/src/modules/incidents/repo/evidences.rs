@@ -95,7 +95,7 @@ pub(in crate::modules::incidents) async fn insert_evidence_with_lock(
     .fetch_optional(&mut *tx)
     .await?;
     if active_incident.is_none() {
-        return Err(AppError::not_found("Catatan insiden tidak ditemukan"));
+        return Err(AppError::not_found("INCIDENT_NOT_FOUND"));
     }
 
     crate::modules::attachments::lock_active_attachment_in_tx(&mut tx, attachment.id).await?;
@@ -142,7 +142,7 @@ pub(in crate::modules::incidents) async fn delete_evidence_returning_attachment(
     .bind(incident_id)
     .fetch_optional(pool)
     .await?;
-    attachment_id.ok_or_else(|| AppError::not_found("Bukti insiden tidak ditemukan"))
+    attachment_id.ok_or_else(|| AppError::not_found("INCIDENT_EVIDENCE_NOT_FOUND"))
 }
 
 #[cfg(test)]
@@ -199,7 +199,7 @@ mod tests {
                 .await
                 .get(key)
                 .cloned()
-                .ok_or_else(|| AppError::not_found("missing object"))
+                .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
         }
 
         async fn delete(&self, key: &str) -> Result<(), AppError> {

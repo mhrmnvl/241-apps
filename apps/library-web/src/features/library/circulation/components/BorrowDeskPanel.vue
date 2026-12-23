@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref, watch } from 'vue'
 import { useForm } from '@mts241alikhlash/ui/form'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -13,7 +14,6 @@ import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import type { BookCopy } from '@/features/library/catalog/types'
 import type { BorrowerSearchItem } from '@/shared/api/referencesApi'
-import { extractLibraryError } from '@/shared/format'
 import { borrowDeskSchema } from '../schemas/circulationSchemas'
 import type { BorrowCopyInput, BorrowerType } from '../types'
 import BorrowerPickerFields from './BorrowerPickerFields.vue'
@@ -68,7 +68,7 @@ async function checkCopy() {
   try {
     previewCopy.value = await props.lookupCopy(code)
   } catch (error: unknown) {
-    lookupError.value = extractLibraryError(error, 'Eksemplar tidak ditemukan.')
+    lookupError.value = readServiceError(error, 'Eksemplar tidak ditemukan.')
   } finally {
     checkingCopy.value = false
   }

@@ -1,18 +1,17 @@
 use std::collections::HashSet;
 
+use platform_core::error::AppError;
 use serde_json::{Map, Value};
 
-use crate::error::ExamError;
 use crate::modules::questions::{AnswerPayload, ChoiceKey, QuestionContent, QuestionType};
 
 pub const MAX_ANSWER_TEXT: usize = 20_000;
-const INVALID_SHAPE_MESSAGE: &str = "Bentuk jawaban tidak sesuai dengan jenis soal";
 
-fn bad_shape() -> ExamError {
-    ExamError::bad_request(INVALID_SHAPE_MESSAGE)
+fn bad_shape() -> AppError {
+    AppError::bad_request("ANSWER_SHAPE_MISMATCH")
 }
 
-fn only_key<'a>(obj: &'a Map<String, Value>, name: &str) -> Result<&'a Value, ExamError> {
+fn only_key<'a>(obj: &'a Map<String, Value>, name: &str) -> Result<&'a Value, AppError> {
     if obj.len() != 1 {
         return Err(bad_shape());
     }
@@ -29,10 +28,7 @@ fn allowed_choice_keys(content: &QuestionContent) -> HashSet<ChoiceKey> {
     }
 }
 
-fn parse_multi_keys(
-    raw: &Value,
-    allowed: &HashSet<ChoiceKey>,
-) -> Result<Vec<ChoiceKey>, ExamError> {
+fn parse_multi_keys(raw: &Value, allowed: &HashSet<ChoiceKey>) -> Result<Vec<ChoiceKey>, AppError> {
     let arr = raw.as_array().ok_or_else(bad_shape)?;
     let mut keys = Vec::with_capacity(arr.len());
     let mut seen = HashSet::with_capacity(arr.len());
@@ -54,7 +50,7 @@ pub fn assert_answer_shape(
     q_type: QuestionType,
     content: &QuestionContent,
     answer: &Value,
-) -> Result<AnswerPayload, ExamError> {
+) -> Result<AnswerPayload, AppError> {
     let obj = answer.as_object().ok_or_else(bad_shape)?;
     match q_type {
         QuestionType::MultipleChoice => {
@@ -139,7 +135,7 @@ mod tests {
     }
 
     #[test]
-    fn accepts_valid_choice_and_boolean_shapes() -> Result<(), ExamError> {
+    fn accepts_valid_choice_and_boolean_shapes() -> Result<(), AppError> {
         assert_eq!(
             assert_answer_shape(QuestionType::MultipleChoice, &mc(), &json!({"key": "B"}))?,
             AnswerPayload::Key { key: ChoiceKey::B }
@@ -169,7 +165,7 @@ mod tests {
     }
 
     #[test]
-    fn accepts_valid_short_answer_and_essay_shapes() -> Result<(), ExamError> {
+    fn accepts_valid_short_answer_and_essay_shapes() -> Result<(), AppError> {
         let sa = QuestionContent::ShortAnswer(ShortAnswerContent {
             answer: ShortAnswerAnswer {
                 accepted: vec!["x".to_owned()],
@@ -225,12 +221,12 @@ mod tests {
         for (q_type, content, payload) in cases {
             let err = assert_answer_shape(q_type, &content, &payload).err();
             assert_eq!(
-                err.as_ref().map(ExamError::status_code),
+                err.as_ref().map(AppError::status_code),
                 Some(StatusCode::BAD_REQUEST)
             );
             assert_eq!(
-                err.as_ref().map(ToString::to_string).as_deref(),
-                Some("Bentuk jawaban tidak sesuai dengan jenis soal")
+                err.map(|e| e.into_refusal().code).as_deref(),
+                Some("ANSWER_SHAPE_MISMATCH")
             );
         }
     }

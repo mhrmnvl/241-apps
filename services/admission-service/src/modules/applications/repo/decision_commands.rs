@@ -3,9 +3,7 @@ use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
 use crate::modules::notifications::create_notification_in_tx;
-use crate::shared::enums::{
-    APPLICATION_CHANGED_MESSAGE, AdmissionNotificationType, AdmissionPaymentStatus, AdmissionStatus,
-};
+use crate::shared::enums::{AdmissionNotificationType, AdmissionPaymentStatus, AdmissionStatus};
 
 #[derive(Debug, FromRow)]
 struct LockedDecisionRow {
@@ -14,7 +12,7 @@ struct LockedDecisionRow {
 }
 
 fn app_changed_err() -> AppError {
-    AppError::conflict("APPLICATION_CHANGED", APPLICATION_CHANGED_MESSAGE)
+    AppError::conflict("APPLICATION_CHANGED")
 }
 
 async fn ensure_active_exists(pool: &PgPool, application_id: Uuid) -> Result<(), AppError> {
@@ -25,7 +23,7 @@ async fn ensure_active_exists(pool: &PgPool, application_id: Uuid) -> Result<(),
     .fetch_one(pool)
     .await?;
     if !exists {
-        return Err(AppError::not_found("Pendaftar tidak ditemukan"));
+        return Err(AppError::not_found("APPLICANT_NOT_FOUND"));
     }
     Ok(())
 }

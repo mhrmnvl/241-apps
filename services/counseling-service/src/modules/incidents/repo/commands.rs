@@ -150,8 +150,7 @@ pub(in crate::modules::incidents) async fn update(
     .bind(input.status.map(IncidentStatus::as_db))
     .fetch_optional(pool)
     .await?;
-    let updated_id =
-        updated_id.ok_or_else(|| AppError::not_found("Catatan insiden tidak ditemukan"))?;
+    let updated_id = updated_id.ok_or_else(|| AppError::not_found("INCIDENT_NOT_FOUND"))?;
     find_by_id(pool, updated_id).await
 }
 
@@ -169,7 +168,7 @@ pub(in crate::modules::incidents) async fn soft_delete(
     .await?
     .rows_affected();
     if affected == 0 {
-        return Err(AppError::not_found("Catatan insiden tidak ditemukan"));
+        return Err(AppError::not_found("INCIDENT_NOT_FOUND"));
     }
     Ok(())
 }

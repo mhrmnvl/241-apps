@@ -151,7 +151,7 @@ export function useOfflineScoreEntry(scheduleId: Ref<string>) {
     if (result.code === SCORE_PUBLISHED_CODE && row) {
       drafts[studentId].score = scoreText(row.rawScore)
       if (drafts[studentId].note !== (row.note ?? '')) {
-        message = `${result.error}. ${NOTE_UNSAVED}`
+        message = `${result.error} ${NOTE_UNSAVED}`
       }
     }
     setState(studentId, 'error', message)

@@ -16,7 +16,11 @@ vi.mock('@mts241alikhlash/platform/auth', () => ({
   },
 }))
 
+import identityErrors from '@mts241alikhlash/web-shared/errors/identity.json'
+import { addErrorSentences } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { accountLoginService, continueTarget } from './accountLoginService'
+
+addErrorSentences(identityErrors)
 
 describe('accountLoginService', () => {
   afterEach(() => {
@@ -48,38 +52,35 @@ describe('accountLoginService', () => {
     })
   })
 
-  it('maps 401, 403, 429, and network failures to Indonesian messages', async () => {
-    postMock.mockResolvedValueOnce({
-      response: new Response(null, { status: 401 }),
-    })
-    expect(await accountLoginService.signIn('admin', 'wrong')).toBe(
-      'Nama pengguna atau kata sandi salah.',
-    )
-
-    postMock.mockResolvedValueOnce({
-      response: new Response(null, { status: 403 }),
-    })
-    expect(await accountLoginService.signIn('ppdb', 'secret')).toBe(
+  it.each([
+    [401, { code: 'INVALID_CREDENTIALS' }, 'Username atau password salah.'],
+    [
+      403,
+      { code: 'APPLICANTS_USE_ADMISSION_LOGIN' },
       'Akun pendaftar masuk lewat aplikasi PPDB.',
-    )
-
-    postMock.mockResolvedValueOnce({
-      response: new Response(null, { status: 429 }),
-    })
-    expect(await accountLoginService.signIn('admin', 'secret')).toBe(
+    ],
+    [
+      429,
+      { code: 'ACCOUNT_LOCKED', data: { minutes: 15 } },
+      'Terlalu banyak percobaan login. Coba lagi dalam 15 menit.',
+    ],
+    [
+      429,
+      { code: 'TOO_MANY_REQUESTS' },
       'Terlalu banyak percobaan. Coba lagi sebentar lagi.',
-    )
-
-    const message = 'Terlalu banyak percobaan login. Coba lagi dalam 15 menit.'
+    ],
+  ])('explains a %i refusal', async (status, error, sentence) => {
     postMock.mockResolvedValueOnce({
-      response: new Response(null, { status: 429 }),
-      error: { code: 'ACCOUNT_LOCKED', message },
+      response: new Response(null, { status }),
+      error,
     })
-    expect(await accountLoginService.signIn('admin', 'secret')).toBe(message)
+    expect(await accountLoginService.signIn('admin', 'secret')).toBe(sentence)
+  })
 
+  it('says the server cannot be reached when the network is down', async () => {
     postMock.mockRejectedValueOnce(new TypeError('network down'))
     expect(await accountLoginService.signIn('admin', 'secret')).toBe(
-      'Layanan masuk sedang tidak tersedia.',
+      'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.',
     )
   })
 

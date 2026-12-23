@@ -1,5 +1,5 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
-import { extractFinanceError } from '../../shared/format'
 import type {
   CashTransferItem,
   CreateCashTransferPayload,
@@ -57,7 +57,7 @@ export function useTransfersDialogs(actions: {
       await actions.createCashTransfer(payload)
       cashDialogOpen.value = false
     } catch (error: unknown) {
-      cashFormError.value = extractFinanceError(
+      cashFormError.value = readServiceError(
         error,
         'Gagal menyimpan pindah kas.',
       )
@@ -70,7 +70,7 @@ export function useTransfersDialogs(actions: {
       await actions.createFundTransfer(payload)
       fundDialogOpen.value = false
     } catch (error: unknown) {
-      fundFormError.value = extractFinanceError(
+      fundFormError.value = readServiceError(
         error,
         'Gagal menyimpan pindah pos.',
       )
@@ -96,10 +96,7 @@ export function useTransfersDialogs(actions: {
       }
       voidTarget.value = null
     } catch (error: unknown) {
-      voidError.value = extractFinanceError(
-        error,
-        'Gagal membatalkan transfer.',
-      )
+      voidError.value = readServiceError(error, 'Gagal membatalkan transfer.')
     }
   }
 

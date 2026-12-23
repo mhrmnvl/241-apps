@@ -23,11 +23,9 @@ where
 {
     let sem_year_id = queries::find_semester_academic_year_id(exec, semester_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Semester tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("SEMESTER_NOT_FOUND"))?;
     if sem_year_id != academic_year_id {
-        return Err(AppError::bad_request(
-            "Semester tidak termasuk dalam tahun ajaran yang dipilih",
-        ));
+        return Err(AppError::bad_request("SEMESTER_NOT_IN_ACADEMIC_YEAR"));
     }
     Ok(())
 }
@@ -40,10 +38,10 @@ where
         return Ok(());
     }
     let expected = i64::try_from(classroom_ids.len())
-        .map_err(|_| AppError::bad_request("Daftar kelas terlalu banyak"))?;
+        .map_err(|_| AppError::bad_request("TOO_MANY_CLASSROOMS_LISTED"))?;
     let found = queries::count_existing_classrooms(exec, classroom_ids).await?;
     if found != expected {
-        return Err(AppError::not_found("Kelas tidak ditemukan"));
+        return Err(AppError::not_found("CLASSROOM_NOT_FOUND"));
     }
     Ok(())
 }
@@ -82,14 +80,12 @@ async fn validate_update_references(
 ) -> Result<(), AppError> {
     let year_changed = resolved.academic_year_id != current.academic_year_id;
     if year_changed && !queries::academic_year_exists(&mut **tx, resolved.academic_year_id).await? {
-        return Err(AppError::not_found("Tahun ajaran tidak ditemukan"));
+        return Err(AppError::not_found("ACADEMIC_YEAR_NOT_FOUND"));
     }
     if resolved.type_id != current.type_id
         && !queries::calendar_type_exists(&mut **tx, resolved.type_id).await?
     {
-        return Err(AppError::not_found(
-            "Tipe kalender akademik tidak ditemukan",
-        ));
+        return Err(AppError::not_found("CALENDAR_TYPE_NOT_FOUND"));
     }
     if (semester_changed || year_changed)
         && let Some(semester_id) = resolved.semester_id
@@ -121,12 +117,10 @@ pub(crate) async fn create(
 ) -> Result<AcademicCalendarDto, AppError> {
     let validated = input.validate()?;
     if !queries::academic_year_exists(pool, validated.academic_year_id).await? {
-        return Err(AppError::not_found("Tahun ajaran tidak ditemukan"));
+        return Err(AppError::not_found("ACADEMIC_YEAR_NOT_FOUND"));
     }
     if !queries::calendar_type_exists(pool, validated.type_id).await? {
-        return Err(AppError::not_found(
-            "Tipe kalender akademik tidak ditemukan",
-        ));
+        return Err(AppError::not_found("CALENDAR_TYPE_NOT_FOUND"));
     }
     if let Some(semester_id) = validated.semester_id {
         validate_semester_year(pool, semester_id, validated.academic_year_id).await?;

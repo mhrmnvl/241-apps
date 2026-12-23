@@ -27,10 +27,7 @@ fn map_insert_error(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
     {
-        return AppError::conflict(
-            "EMPLOYMENT_TYPE_CODE_EXISTS",
-            "Kode jenis kepegawaian sudah digunakan",
-        );
+        return AppError::conflict("EMPLOYMENT_TYPE_CODE_EXISTS");
     }
     AppError::from(err)
 }
@@ -82,7 +79,7 @@ pub(super) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<EmploymentType
     .await?;
 
     row.map(EmploymentTypeDto::from)
-        .ok_or_else(|| AppError::not_found("Jenis kepegawaian tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("EMPLOYMENT_TYPE_NOT_FOUND"))
 }
 
 pub(super) async fn insert(
@@ -121,7 +118,7 @@ pub(super) async fn update_name(
     .await?;
 
     row.map(EmploymentTypeDto::from)
-        .ok_or_else(|| AppError::not_found("Jenis kepegawaian tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("EMPLOYMENT_TYPE_NOT_FOUND"))
 }
 
 pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
@@ -133,7 +130,7 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     .fetch_optional(&mut *tx)
     .await?;
     if locked.is_none() {
-        return Err(AppError::not_found("Jenis kepegawaian tidak ditemukan"));
+        return Err(AppError::not_found("EMPLOYMENT_TYPE_NOT_FOUND"));
     }
     let in_use: bool = sqlx::query_scalar(
         "SELECT EXISTS(
@@ -145,10 +142,7 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     .fetch_one(&mut *tx)
     .await?;
     if in_use {
-        return Err(AppError::conflict(
-            "EMPLOYMENT_TYPE_IN_USE",
-            "Jenis kepegawaian masih digunakan oleh pegawai aktif",
-        ));
+        return Err(AppError::conflict("EMPLOYMENT_TYPE_IN_USE"));
     }
     sqlx::query("UPDATE employment_types SET deleted_at = now() WHERE id = $1")
         .bind(id)

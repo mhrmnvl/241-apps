@@ -1,10 +1,9 @@
 use std::fmt;
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
-
-use crate::error::ExamError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -29,13 +28,13 @@ impl fmt::Display for ExamScheduleStatus {
 }
 
 impl FromStr for ExamScheduleStatus {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "SCHEDULED" => Ok(Self::Scheduled),
             "CANCELLED" => Ok(Self::Cancelled),
-            _ => Err(ExamError::internal(format!("invalid schedule status: {s}"))),
+            _ => Err(AppError::internal(format!("invalid schedule status: {s}"))),
         }
     }
 }
@@ -57,13 +56,13 @@ impl ExamScheduleKind {
 }
 
 impl FromStr for ExamScheduleKind {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "REGULAR" => Ok(Self::Regular),
             "MAKEUP" => Ok(Self::Makeup),
-            _ => Err(ExamError::internal(format!("invalid schedule kind: {s}"))),
+            _ => Err(AppError::internal(format!("invalid schedule kind: {s}"))),
         }
     }
 }
@@ -89,7 +88,7 @@ impl MakeupReason {
 }
 
 impl FromStr for MakeupReason {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
@@ -97,7 +96,7 @@ impl FromStr for MakeupReason {
             "PERMITTED" => Ok(Self::Permitted),
             "ABSENT" => Ok(Self::Absent),
             "OTHER" => Ok(Self::Other),
-            _ => Err(ExamError::internal(format!("invalid makeup reason: {s}"))),
+            _ => Err(AppError::internal(format!("invalid makeup reason: {s}"))),
         }
     }
 }
@@ -128,7 +127,7 @@ pub enum SittingStatus {
 }
 
 impl FromStr for SittingStatus {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
@@ -136,7 +135,7 @@ impl FromStr for SittingStatus {
             "SUBMITTED" => Ok(Self::Submitted),
             "EXPIRED" => Ok(Self::Expired),
             "GRADED" => Ok(Self::Graded),
-            _ => Err(ExamError::internal(format!("invalid session status: {s}"))),
+            _ => Err(AppError::internal(format!("invalid session status: {s}"))),
         }
     }
 }

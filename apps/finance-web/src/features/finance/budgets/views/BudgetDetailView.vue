@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
@@ -6,7 +7,6 @@ import { Button } from '@mts241alikhlash/ui/button'
 import { Card, CardContent, CardFooter } from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { usePrintReport } from '../../shared/composables/usePrintReport'
-import { extractFinanceError } from '../../shared/format'
 import type { UpdateBudgetPlanPayload } from '../../shared/types'
 import BudgetApproveDialog from '../components/BudgetApproveDialog.vue'
 import BudgetDetailHeader from '../components/BudgetDetailHeader.vue'
@@ -82,7 +82,7 @@ async function handleUpdate(id: string, payload: UpdateBudgetPlanPayload) {
     await updateMutation.mutateAsync(payload)
     editOpen.value = false
   } catch (error: unknown) {
-    editError.value = extractFinanceError(
+    editError.value = readServiceError(
       error,
       'Gagal memperbarui rencana anggaran.',
     )

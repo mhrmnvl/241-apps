@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -5,7 +6,6 @@ import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
-import { extractFinanceError } from '../../shared/format'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import type {
   DateRangeValue,
@@ -103,7 +103,7 @@ export function useJournals() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal memposting jurnal manual.'))
+      toast.error(readServiceError(error, 'Gagal memposting jurnal manual.'))
     },
   })
 
@@ -122,7 +122,7 @@ export function useJournals() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal membalik jurnal.'))
+      toast.error(readServiceError(error, 'Gagal membalik jurnal.'))
     },
   })
 

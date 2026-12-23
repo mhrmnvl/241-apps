@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractAdminError } from '@/shared/api/errorMessage'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { rolesApi } from '../api/rolesApi'
 import type { CreateRolePayload, RoleUsage, UpdateRolePayload } from '../types'
 
@@ -33,7 +33,7 @@ export function useRoles(options: { loadList?: boolean } = {}) {
       toast.success('Berhasil menghapus role')
     },
     onError: (error: unknown) => {
-      toast.error(extractAdminError(error, 'Gagal menghapus role.'))
+      toast.error(readServiceError(error, 'Gagal menghapus role.'))
     },
   })
 

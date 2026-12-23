@@ -108,7 +108,7 @@ pub async fn allocate_cash_posting_coa_tx(
             .fetch_optional(&mut **tx)
             .await?;
     let Some(header_id) = header_id else {
-        return Err(AppError::not_found("Akun induk COA 1100 tidak ditemukan"));
+        return Err(AppError::not_found("CASH_PARENT_ACCOUNT_NOT_FOUND"));
     };
 
     let used_rows: Vec<String> =
@@ -120,10 +120,7 @@ pub async fn allocate_cash_posting_coa_tx(
         .map(|num| num.to_string())
         .find(|candidate| !used.contains(candidate))
     else {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Tidak ada kode COA 11xx yang tersedia di bawah 1100".to_owned(),
-        });
+        return Err(AppError::conflict("NO_FREE_CASH_ACCOUNT_CODE"));
     };
 
     let sql = format!(

@@ -42,10 +42,7 @@ pub(crate) fn resolve_gate_pass_patch(
             GatePassStatus::Out | GatePassStatus::Completed
         )
     {
-        return Err(AppError::conflict(
-            "INVALID_STATUS_TRANSITION",
-            "Arah izin tidak dapat diubah pada status saat ini",
-        ));
+        return Err(AppError::conflict("GATE_PASS_DIRECTION_LOCKED"));
     }
     let next_status = input.status.unwrap_or_else(|| {
         if next_dir == current_direction {
@@ -60,15 +57,10 @@ pub(crate) fn resolve_gate_pass_patch(
         PatchField::Set(_) => true,
     };
     if next_status == GatePassStatus::Returned && !has_actual {
-        return Err(AppError::bad_request(
-            "Jam kembali aktual (HH:mm) wajib diisi untuk status RETURNED",
-        ));
+        return Err(AppError::bad_request("RETURN_TIME_REQUIRED"));
     }
     if !is_transition_allowed(current_status, next_dir, next_status) {
-        return Err(AppError::conflict(
-            "INVALID_STATUS_TRANSITION",
-            "Perubahan status izin keluar tidak diizinkan",
-        ));
+        return Err(AppError::conflict("INVALID_GATE_PASS_STATUS"));
     }
     Ok((next_dir, next_status))
 }

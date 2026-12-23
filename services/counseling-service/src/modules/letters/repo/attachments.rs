@@ -38,13 +38,10 @@ pub(super) async fn lock_draft_letter_for_attachment(
     .bind(letter_id)
     .fetch_optional(&mut **tx)
     .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Surat tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("LETTER_NOT_FOUND"))?;
     let status = LetterStatus::from_db(&row.status)?;
     if !status.can_edit_draft() {
-        return Err(AppError::conflict(
-            "LETTER_NOT_DRAFT",
-            "Lampiran hanya dapat diubah pada surat berstatus DRAFT",
-        ));
+        return Err(AppError::conflict("LETTER_NOT_DRAFT"));
     }
     Ok(row)
 }
@@ -65,7 +62,7 @@ async fn load_and_verify_evidence_scope(
     .bind(incident_evidence_id)
     .fetch_optional(&mut **tx)
     .await?;
-    let ev = ev.ok_or_else(|| AppError::not_found("Bukti insiden tidak ditemukan"))?;
+    let ev = ev.ok_or_else(|| AppError::not_found("INCIDENT_EVIDENCE_NOT_FOUND"))?;
     let kind = LetterSubjectKind::from_db(&draft.subject_kind)?;
     let mut allowed = Vec::new();
     if kind == LetterSubjectKind::Student {
@@ -73,10 +70,7 @@ async fn load_and_verify_evidence_scope(
         allowed.extend(list_subject_student_ids_in_tx(tx, letter_id).await?);
     }
     if !allowed.contains(&ev.student_id) {
-        return Err(AppError::bad_request_code(
-            "CROSS_STUDENT_EVIDENCE",
-            "Bukti insiden bukan milik santri pada surat ini",
-        ));
+        return Err(AppError::bad_request("CROSS_STUDENT_EVIDENCE"));
     }
     Ok(ev)
 }

@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::domain::{
     ExamPackageDetail, ExamPackageStatus, PackageEdit, PackageQuestionNote, PackageReviewAction,
 };
@@ -27,7 +27,7 @@ pub(crate) struct NewReviewInput {
 pub(crate) async fn create_package(
     pool: &PgPool,
     input: &NewExamPackageInput,
-) -> Result<ExamPackageDetail, ExamError> {
+) -> Result<ExamPackageDetail, AppError> {
     let row: PackageRow = sqlx::query_as(
         "INSERT INTO exam_packages (title, subject_id, grade_id, created_by_id)
          VALUES ($1, $2, $3, $4)
@@ -50,7 +50,7 @@ pub(crate) async fn create_with_questions(
     pool: &PgPool,
     input: &NewExamPackageInput,
     questions: &[NewQuestionInput],
-) -> Result<ExamPackageDetail, ExamError> {
+) -> Result<ExamPackageDetail, AppError> {
     let mut tx = pool.begin().await?;
     let package_id: Uuid = sqlx::query_scalar(
         "INSERT INTO exam_packages (title, subject_id, grade_id, created_by_id)
@@ -74,7 +74,7 @@ pub(crate) async fn rename_package(
     id: Uuid,
     edit: PackageEdit,
     title: &str,
-) -> Result<Option<ExamPackageDetail>, ExamError> {
+) -> Result<Option<ExamPackageDetail>, AppError> {
     let mut tx = pool.begin().await?;
     if !lock_and_claim(&mut tx, id, edit).await? {
         tx.rollback().await?;
@@ -90,7 +90,7 @@ pub(crate) async fn rename_package(
     Ok(Some(detail))
 }
 
-pub(crate) async fn soft_delete_unscheduled(pool: &PgPool, id: Uuid) -> Result<bool, ExamError> {
+pub(crate) async fn soft_delete_unscheduled(pool: &PgPool, id: Uuid) -> Result<bool, AppError> {
     let result = sqlx::query(
         "UPDATE exam_packages
          SET deleted_at = NOW(), updated_at = NOW()
@@ -109,7 +109,7 @@ async fn record_status_and_review(
     id: Uuid,
     to: ExamPackageStatus,
     review: &NewReviewInput,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     sqlx::query(
         "UPDATE exam_packages
          SET status = $2,
@@ -122,7 +122,7 @@ async fn record_status_and_review(
     .execute(&mut **tx)
     .await?;
     let notes_json = serde_json::to_value(&review.question_notes)
-        .map_err(|err| ExamError::internal(format!("serialize review notes: {err}")))?;
+        .map_err(|err| AppError::internal(format!("serialize review notes: {err}")))?;
     sqlx::query(
         "INSERT INTO exam_package_reviews (package_id, action, by_user_id, note, question_notes)
          VALUES ($1, $2, $3, $4, $5)",
@@ -143,7 +143,7 @@ pub(crate) async fn transition_status(
     from_statuses: &[ExamPackageStatus],
     to: ExamPackageStatus,
     review: &NewReviewInput,
-) -> Result<bool, ExamError> {
+) -> Result<bool, AppError> {
     let mut tx = pool.begin().await?;
     let current: Option<String> = sqlx::query_scalar(
         "SELECT status FROM exam_packages WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",

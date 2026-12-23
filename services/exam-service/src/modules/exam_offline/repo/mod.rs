@@ -4,10 +4,10 @@ pub(crate) mod seats;
 
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_offline::domain::{OfflinePublicationStatus, OfflineResult};
 
 pub(crate) const RESULT_COLS: &str = "id, schedule_id, student_id, raw_score, note, entered_by_id,
@@ -32,7 +32,7 @@ pub(crate) struct OfflineResultRow {
 }
 
 impl TryFrom<OfflineResultRow> for OfflineResult {
-    type Error = ExamError;
+    type Error = AppError;
 
     fn try_from(r: OfflineResultRow) -> Result<Self, Self::Error> {
         let publication_status = r

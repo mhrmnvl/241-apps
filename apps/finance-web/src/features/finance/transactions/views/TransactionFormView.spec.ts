@@ -503,7 +503,7 @@ describe('TransactionFormView', () => {
     locked.wrapper.unmount()
   })
 
-  it('suppresses error toast on Indonesian Rust OVER_BUDGET_CONFIRMATION_REQUIRED, shows confirmation dialog, and retries with confirmOverBudget', async () => {
+  it('suppresses the error toast on OVER_BUDGET_CONFIRMATION_REQUIRED, shows confirmation dialog, and retries with confirmOverBudget', async () => {
     held.codes = [
       'finance-transactions.read',
       'finance-transactions.create',
@@ -515,8 +515,13 @@ describe('TransactionFormView', () => {
         response: {
           data: {
             code: 'OVER_BUDGET_CONFIRMATION_REQUIRED',
-            message:
-              'Pengeluaran melebihi pagu RAPBM (rencana: 800000, realisasi: 300000, proyeksi: 1299000, selisih: 499000). Konfirmasi dengan confirmOverBudget: true untuk melanjutkan.',
+            message: 'Over budget confirmation required',
+            data: {
+              planned: 800000,
+              realized: 300000,
+              projected: 1299000,
+              overage: 499000,
+            },
           },
         },
       })

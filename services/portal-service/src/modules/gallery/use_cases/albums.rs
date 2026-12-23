@@ -19,10 +19,7 @@ use crate::shared::slug::to_unique_slug;
 use crate::state::PortalState;
 
 pub(super) fn version_conflict() -> AppError {
-    AppError::conflict(
-        "CONFLICT_VERSION",
-        "Versi album sudah berubah, silakan muat ulang",
-    )
+    AppError::conflict("CONCURRENT_MODIFICATION")
 }
 
 pub(super) async fn lock_and_check_version_tx(
@@ -32,7 +29,7 @@ pub(super) async fn lock_and_check_version_tx(
 ) -> Result<AlbumRecord, AppError> {
     let existing = album_repo::lock_active_album_tx(tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Album tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ALBUM_NOT_FOUND"))?;
     if existing.version != expected_version {
         return Err(version_conflict());
     }
@@ -63,7 +60,7 @@ pub(crate) async fn get_admin_album(
 ) -> Result<GalleryAlbumDetailDto, AppError> {
     let album = album_repo::find_active_album_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Album tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ALBUM_NOT_FOUND"))?;
     let photos = photo_repo::find_album_photos(&state.pool, id, 200).await?;
     let dto = to_album_dto(album);
     Ok(GalleryAlbumDetailDto {

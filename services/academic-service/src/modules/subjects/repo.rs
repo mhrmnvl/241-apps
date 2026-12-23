@@ -52,7 +52,7 @@ pub(crate) async fn find_record_by_id(
             .fetch_optional(pool)
             .await?;
     row.map(SubjectRow::into_record)
-        .ok_or_else(|| AppError::not_found("Mata pelajaran tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("SUBJECT_NOT_FOUND"))
 }
 
 pub(crate) async fn list_paged(
@@ -186,7 +186,7 @@ pub(crate) async fn update(
     .fetch_optional(pool)
     .await?;
     row.map(SubjectRow::into_record)
-        .ok_or_else(|| AppError::not_found("Mata pelajaran tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("SUBJECT_NOT_FOUND"))
 }
 
 pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
@@ -197,7 +197,7 @@ pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     .fetch_optional(pool)
     .await?;
     if deleted.is_none() {
-        return Err(AppError::not_found("Mata pelajaran tidak ditemukan"));
+        return Err(AppError::not_found("SUBJECT_NOT_FOUND"));
     }
     Ok(())
 }

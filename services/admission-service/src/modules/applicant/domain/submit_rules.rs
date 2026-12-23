@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use platform_core::error::Refusal;
 use uuid::Uuid;
 
 use super::dto_detail::ApplicationDetailDto;
@@ -11,32 +12,32 @@ fn has_text(val: Option<&str>) -> bool {
     val.is_some_and(|s| !s.trim().is_empty())
 }
 
-fn missing_student_fields(app: &ApplicationDetailDto) -> Vec<String> {
+fn missing_student_fields(app: &ApplicationDetailDto) -> Vec<&'static str> {
     let checks = [
-        (!app.full_name.trim().is_empty(), "Nama lengkap"),
-        (app.gender.is_some(), "Jenis kelamin"),
-        (has_text(app.birth_place.as_deref()), "Tempat lahir"),
-        (app.birth_date.is_some(), "Tanggal lahir"),
-        (has_text(app.nik.as_deref()), "NIK"),
-        (app.religion_id.is_some(), "Agama"),
-        (has_text(app.street.as_deref()), "Alamat (jalan)"),
-        (has_text(app.rt.as_deref()), "RT"),
-        (has_text(app.rw.as_deref()), "RW"),
-        (app.student_residence_id.is_some(), "Status tempat tinggal"),
-        (app.travel_distance_id.is_some(), "Jarak tempat tinggal"),
-        (app.travel_time_id.is_some(), "Waktu tempuh"),
-        (app.transportation_id.is_some(), "Transportasi"),
-        (app.financing_source_id.is_some(), "Yang membiayai sekolah"),
+        (!app.full_name.trim().is_empty(), "fullName"),
+        (app.gender.is_some(), "gender"),
+        (has_text(app.birth_place.as_deref()), "birthPlace"),
+        (app.birth_date.is_some(), "birthDate"),
+        (has_text(app.nik.as_deref()), "nik"),
+        (app.religion_id.is_some(), "religion"),
+        (has_text(app.street.as_deref()), "street"),
+        (has_text(app.rt.as_deref()), "rt"),
+        (has_text(app.rw.as_deref()), "rw"),
+        (app.student_residence_id.is_some(), "studentResidence"),
+        (app.travel_distance_id.is_some(), "travelDistance"),
+        (app.travel_time_id.is_some(), "travelTime"),
+        (app.transportation_id.is_some(), "transportation"),
+        (app.financing_source_id.is_some(), "financingSource"),
         (
             has_text(app.previous_school_name.as_deref()),
-            "Nama sekolah asal",
+            "previousSchoolName",
         ),
-        (app.graduation_year.is_some(), "Tahun lulus"),
+        (app.graduation_year.is_some(), "graduationYear"),
     ];
-    let mut missing: Vec<String> = checks
+    let mut missing: Vec<&'static str> = checks
         .into_iter()
-        .filter(|(ok, _)| !*ok)
-        .map(|(_, label)| label.to_owned())
+        .filter(|(present, _)| !present)
+        .map(|(_, field)| field)
         .collect();
 
     if !has_text(app.province_code.as_deref())
@@ -44,25 +45,25 @@ fn missing_student_fields(app: &ApplicationDetailDto) -> Vec<String> {
         || !has_text(app.district_code.as_deref())
         || !has_text(app.village_code.as_deref())
     {
-        missing.push("Wilayah alamat (provinsi s.d. desa/kelurahan)".to_owned());
+        missing.push("region");
     }
     missing
 }
 
-pub fn missing_submission_fields(
+pub fn submission_problems(
     app: &ApplicationDetailDto,
     life_status_names: &HashMap<Uuid, String>,
     required_doc_types: &[DocumentTypeRow],
-) -> Vec<String> {
+) -> Vec<Refusal> {
     let mut missing = missing_student_fields(app);
-    for (rel, data_label, status_label) in [
-        (ParentRelation::Father, "Data ayah", "Status ayah"),
-        (ParentRelation::Mother, "Data ibu", "Status ibu"),
+    for (rel, parent_field, status_field) in [
+        (ParentRelation::Father, "father", "fatherStatus"),
+        (ParentRelation::Mother, "mother", "motherStatus"),
     ] {
         match app.parents.iter().find(|p| p.relation == rel) {
-            None => missing.push(data_label.to_owned()),
+            None => missing.push(parent_field),
             Some(parent) if parent.life_status_id.is_none() => {
-                missing.push(status_label.to_owned());
+                missing.push(status_field);
             }
             Some(_) => {}
         }
@@ -85,9 +86,26 @@ pub fn missing_submission_fields(
             is_primary: p.is_primary,
         })
         .collect();
-    missing.extend(parent_gaps(&facts, app.nik.as_deref(), |id| {
+    let gaps = parent_gaps(&facts, app.nik.as_deref(), |id| {
         id.and_then(|uid| life_status_names.get(&uid).map(String::as_str))
-    }));
+    });
+    missing.extend(gaps.missing);
+
+    let mut problems = Vec::new();
+    if !missing.is_empty() {
+        problems.push(Refusal::new("FIELDS_MISSING").with("field", missing));
+    }
+    problems.extend(gaps.problems);
+    problems.extend(document_problems(app, required_doc_types));
+    problems
+}
+
+fn document_problems(
+    app: &ApplicationDetailDto,
+    required_doc_types: &[DocumentTypeRow],
+) -> Vec<Refusal> {
+    let mut not_uploaded = Vec::new();
+    let mut rejected = Vec::new();
 
     for doc_type in required_doc_types {
         match app
@@ -95,14 +113,22 @@ pub fn missing_submission_fields(
             .iter()
             .find(|d| d.document_type_id == doc_type.id)
         {
-            None => missing.push(format!("Berkas {}", doc_type.name)),
+            None => not_uploaded.push(doc_type.name.as_str()),
             Some(doc) if doc.status == AdmissionDocumentStatus::Rejected => {
-                missing.push(format!("Berkas {} (ditolak, unggah ulang)", doc_type.name));
+                rejected.push(doc_type.name.as_str());
             }
             Some(_) => {}
         }
     }
-    missing
+
+    let mut problems = Vec::new();
+    if !not_uploaded.is_empty() {
+        problems.push(Refusal::new("DOCUMENTS_MISSING").with("documents", not_uploaded));
+    }
+    if !rejected.is_empty() {
+        problems.push(Refusal::new("DOCUMENTS_REJECTED").with("documents", rejected));
+    }
+    problems
 }
 
 #[cfg(test)]
@@ -275,15 +301,30 @@ mod tests {
         let (req_doc, rejected_doc) = rejected_doc_fixture(app.id);
         app.documents.push(rejected_doc);
 
-        let gaps = missing_submission_fields(&app, &HashMap::new(), &[req_doc]);
-        assert!(gaps.contains(&"NIK".to_owned()));
-        assert!(gaps.iter().any(|g| g.contains("Wilayah alamat")));
-        assert!(gaps.contains(&"Data ayah".to_owned()));
-        assert!(gaps.contains(&"Data ibu".to_owned()));
-        assert!(gaps.contains(&"Berkas Pas Foto (ditolak, unggah ulang)".to_owned()));
+        let missing = |fields: &[&str]| Refusal::new("FIELDS_MISSING").with("field", fields);
+        assert_eq!(
+            submission_problems(&app, &HashMap::new(), &[req_doc]),
+            [
+                missing(&["nik", "region", "father", "mother", "guardian"]),
+                Refusal::new("DOCUMENTS_REJECTED").with("documents", ["Pas Foto"]),
+            ]
+        );
 
         app.parents.push(father_stub(app.id));
-        let gaps2 = missing_submission_fields(&app, &HashMap::new(), &[]);
-        assert!(gaps2.contains(&"Status ayah".to_owned()));
+        let with_father = submission_problems(&app, &HashMap::new(), &[]);
+        assert_eq!(
+            with_father[0],
+            missing(&[
+                "nik",
+                "region",
+                "fatherStatus",
+                "mother",
+                "guardianNik",
+                "guardianBirthPlace",
+                "guardianBirthDate",
+                "guardianOccupation",
+                "guardianPhone",
+            ])
+        );
     }
 }

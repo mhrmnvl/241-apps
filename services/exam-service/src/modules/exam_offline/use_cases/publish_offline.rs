@@ -1,7 +1,7 @@
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_offline::domain::{
     OFFLINE_PUBLISH_BATCH, OFFLINE_PUBLISH_MAX_ROUNDS, OfflineResult,
 };
@@ -11,7 +11,7 @@ use crate::state::ExamState;
 
 use super::publish_payload::{PrepareError, build_offline_payload};
 
-const TRANSIENT_PREPARE_MSG: &str = "Data nilai tidak bisa dilengkapi, coba lagi nanti";
+const TRANSIENT_PREPARE_MSG: &str = "score data could not be completed";
 
 async fn record_failure(
     state: &ExamState,
@@ -71,7 +71,7 @@ async fn publish_one(state: &ExamState, result: &OfflineResult, now: Timestamp) 
 pub async fn publish_pending_offline_scores(
     state: &ExamState,
     now: Timestamp,
-) -> Result<usize, ExamError> {
+) -> Result<usize, AppError> {
     let at = crate::shared::trunc_micros(now);
     let mut seen: Vec<Uuid> = Vec::new();
     let mut attempted = 0_usize;

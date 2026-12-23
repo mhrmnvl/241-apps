@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref, useId, watch } from 'vue'
 import { Loader2 } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -14,7 +15,6 @@ import {
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import { toast } from 'vue-sonner'
 import type { EmployeeRosterItem } from '@/features/academic/shared/roster/rosterApi'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { extracurricularApi } from '../api/extracurricularApi'
 import { extracurricularFormSchema } from '../schemas/extracurricularSchema'
 import type { Extracurricular, ScheduleDraft } from '../types'
@@ -131,7 +131,7 @@ async function submit() {
     emit('saved')
     open.value = false
   } catch (err) {
-    toast.error(extractAcademicError(err, 'Gagal menyimpan ekstrakurikuler.'))
+    toast.error(readServiceError(err, 'Gagal menyimpan ekstrakurikuler.'))
   } finally {
     saving.value = false
   }

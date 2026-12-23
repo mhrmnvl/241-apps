@@ -78,7 +78,7 @@ async fn execute_deposit_tx(
         .account
         .current_balance
         .checked_add(req.amount)
-        .ok_or_else(|| AppError::bad_request("Saldo tabungan melebihi batas Rupiah"))?;
+        .ok_or_else(|| AppError::bad_request("AMOUNT_TOO_LARGE"))?;
 
     let created = writer::record_transaction_and_recalculate_tx(
         &mut tx,

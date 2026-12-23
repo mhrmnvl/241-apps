@@ -125,7 +125,7 @@ async fn resolve_waiver_coa_tx(
     let account = find_account_by_code_tx(&mut **tx, "4901")
         .await?
         .ok_or_else(|| {
-            AppError::not_found("Akun sistem potongan pendapatan 4901 tidak ditemukan")
+            AppError::not_found("SYSTEM_ACCOUNT_NOT_FOUND").with("accountCode", "4901")
         })?;
     *cached = Some(account.id);
     Ok(account.id)

@@ -19,9 +19,7 @@ pub async fn religions_by_ids(
     ids: &[Uuid],
 ) -> Result<Vec<ReligionResponseDto>, AppError> {
     if ids.len() > MAX_ID_BATCH {
-        return Err(AppError::bad_request(
-            "Maksimal 200 ID dalam satu permintaan",
-        ));
+        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", 200));
     }
     queries::find_religions_by_ids(pool, ids).await
 }
@@ -31,9 +29,7 @@ pub async fn blood_types_by_ids(
     ids: &[Uuid],
 ) -> Result<Vec<BloodTypeResponseDto>, AppError> {
     if ids.len() > MAX_ID_BATCH {
-        return Err(AppError::bad_request(
-            "Maksimal 200 ID dalam satu permintaan",
-        ));
+        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", 200));
     }
     queries::find_blood_types_by_ids(pool, ids).await
 }
@@ -43,17 +39,13 @@ pub async fn regions_by_codes(
     codes: &[String],
 ) -> Result<Vec<RegionNodeResponseDto>, AppError> {
     if codes.len() > MAX_REGION_CODES {
-        return Err(AppError::bad_request(
-            "Maksimal 50 kode wilayah dalam satu permintaan",
-        ));
+        return Err(AppError::bad_request("TOO_MANY_REGION_CODES").with("max", 50));
     }
     let mut clean = Vec::with_capacity(codes.len());
     for raw in codes {
         let code = raw.trim();
         if !is_valid_region_code(code) {
-            return Err(AppError::bad_request(format!(
-                "Kode wilayah {code} tidak valid"
-            )));
+            return Err(AppError::bad_request("INVALID_REGION_CODE").with("code", code));
         }
         clean.push(code.to_owned());
     }

@@ -173,7 +173,7 @@ pub async fn sync_exam_score_to_assessment(
             classroom_id = %input.classroom_id,
             subject_id = %input.subject_id,
             semester_id = %input.semester_id,
-            "no teaching assignment for exam score; keeping out of rapor"
+            "no teaching assignment for the exam score; leaving it out of the report card"
         );
         return Ok(false);
     };

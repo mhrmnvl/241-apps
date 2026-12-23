@@ -29,7 +29,7 @@ Review repeated semester and assignment selection in `useTeachingSidebarMenu.ts`
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | No published cards                                       | Authorized grade edits may proceed.                                                                                                                                                |
 | First card published                                     | Commit a complete snapshot and activate the class lock together. A failed publication leaves no new lock.                                                                          |
-| Partially published                                      | Reject grade changes for every pupil, including unpublished pupils, with the existing `409 CLASSROOM_LOCKED` conflict. Allow further authorized publications from the same inputs. |
+| Partially published                                      | Reject grade changes for every pupil, including unpublished pupils, with the existing `409 CLASS_LOCKED` conflict. Allow further authorized publications from the same inputs. |
 | One card withdrawn                                       | Keep the class locked while any card remains published. Never change a sibling's published values.                                                                                 |
 | Last card withdrawn or authorized whole-class withdrawal | Reopen grading only after a successful commit. Recalculate before exposing current draft results or republishing.                                                                  |
 

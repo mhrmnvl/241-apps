@@ -18,18 +18,18 @@ pub(crate) async fn execute(
     input: UpdateFundRequest,
 ) -> Result<FundDto, AppError> {
     let Some(existing) = fund_repo::find_fund_by_id_tx(&state.pool, id).await? else {
-        return Err(AppError::not_found("Dana tidak ditemukan"));
+        return Err(AppError::not_found("FUND_NOT_FOUND"));
     };
 
     let code = input
         .code
         .as_deref()
-        .map(|raw| validate_required_text(raw, "Kode dana", MAX_FUND_CODE_LEN))
+        .map(|raw| validate_required_text(raw, "fundCode", MAX_FUND_CODE_LEN))
         .transpose()?;
     let name = input
         .name
         .as_deref()
-        .map(|raw| validate_required_text(raw, "Nama dana", MAX_FUND_NAME_LEN))
+        .map(|raw| validate_required_text(raw, "fundName", MAX_FUND_NAME_LEN))
         .transpose()?;
     let sort_order = input.sort_order.map(validate_sort_order).transpose()?;
 
@@ -76,18 +76,13 @@ async fn assert_fund_update_rules(
         },
     )?;
     if !existing.is_system && input.kind == Some(FundKind::Savings) {
-        return Err(AppError::bad_request(
-            "Dana operasional tidak dapat diubah menjadi SAVINGS",
-        ));
+        return Err(AppError::bad_request("SAVINGS_FUND_RESERVED"));
     }
     if let Some(code) = next_code
         && code != existing.code
         && fund_repo::find_fund_by_code_tx(pool, code).await?.is_some()
     {
-        return Err(AppError::Conflict {
-            code: None,
-            message: format!("Kode dana {code} sudah terdaftar"),
-        });
+        return Err(AppError::conflict("DUPLICATE_FUND_CODE").with("code", code));
     }
     assert_restriction_change_allowed(pool, existing, input.restriction).await
 }
@@ -105,10 +100,7 @@ async fn assert_restriction_change_allowed(
     }
     let usage = fund_repo::get_usage(pool, existing.id).await?;
     if usage.has_journal_lines {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Restriksi dana yang sudah memiliki jurnal tidak dapat diubah".to_owned(),
-        });
+        return Err(AppError::conflict("FUND_RESTRICTION_FIXED"));
     }
     Ok(())
 }

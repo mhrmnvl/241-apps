@@ -113,14 +113,14 @@ pub struct ProfileSummaryResponseDto {
 
 pub fn require_date(raw: &str) -> Result<Date, AppError> {
     parse_flexible_date(raw)
-        .ok_or_else(|| AppError::bad_request("Format tanggal lahir tidak valid"))
+        .ok_or_else(|| AppError::bad_request("FIELD_INVALID").with("field", "birthDate"))
 }
 
 pub fn validate_gender(raw: &str) -> Result<&'static str, AppError> {
     match raw {
         "MALE" => Ok("MALE"),
         "FEMALE" => Ok("FEMALE"),
-        _ => Err(AppError::bad_request("Jenis kelamin tidak valid")),
+        _ => Err(AppError::bad_request("FIELD_INVALID").with("field", "gender")),
     }
 }
 
@@ -130,6 +130,6 @@ pub fn validate_marital_status(raw: &str) -> Result<&'static str, AppError> {
         "MARRIED" => Ok("MARRIED"),
         "DIVORCED" => Ok("DIVORCED"),
         "WIDOWED" => Ok("WIDOWED"),
-        _ => Err(AppError::bad_request("Status pernikahan tidak valid")),
+        _ => Err(AppError::bad_request("FIELD_INVALID").with("field", "maritalStatus")),
     }
 }

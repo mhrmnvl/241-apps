@@ -17,7 +17,7 @@ pub(crate) async fn reject(
     let reason = validate_decision_reason(&input.reason)?;
     let preloaded = find_request_with_type(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pengajuan cuti/izin tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("LEAVE_REQUEST_NOT_FOUND"))?;
     let profiles = state
         .profile_lookup
         .resolve_profiles(&[preloaded.request.requester_id, approver_id])
@@ -26,17 +26,12 @@ pub(crate) async fn reject(
     let mut tx = state.pool.begin().await?;
     let locked = lock_request_for_update_in_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pengajuan cuti/izin tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("LEAVE_REQUEST_NOT_FOUND"))?;
     if locked.status != LeaveRequestStatus::Pending {
-        return Err(AppError::conflict(
-            "REQUEST_ALREADY_DECIDED",
-            "Pengajuan cuti/izin sudah diputuskan sebelumnya",
-        ));
+        return Err(AppError::conflict("REQUEST_ALREADY_DECIDED"));
     }
     if locked.requester_id == approver_id {
-        return Err(AppError::forbidden(
-            "Tidak dapat menolak pengajuan cuti/izin milik sendiri",
-        ));
+        return Err(AppError::forbidden("OWN_LEAVE_REJECTION"));
     }
     let updated = update_decision_in_tx(
         &mut tx,
@@ -65,7 +60,7 @@ pub(crate) async fn withdraw(
 ) -> Result<LeaveRequestDto, AppError> {
     let preloaded = find_request_with_type(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pengajuan cuti/izin tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("LEAVE_REQUEST_NOT_FOUND"))?;
     let mut lookup_ids = vec![preloaded.request.requester_id];
     if let Some(aid) = preloaded.request.approver_id {
         lookup_ids.push(aid);
@@ -75,17 +70,12 @@ pub(crate) async fn withdraw(
     let mut tx = state.pool.begin().await?;
     let locked = lock_request_for_update_in_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pengajuan cuti/izin tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("LEAVE_REQUEST_NOT_FOUND"))?;
     if locked.requester_id != actor_id {
-        return Err(AppError::forbidden(
-            "Anda hanya dapat menarik pengajuan cuti/izin milik sendiri",
-        ));
+        return Err(AppError::forbidden("NOT_OWN_LEAVE_REQUEST"));
     }
     if locked.status != LeaveRequestStatus::Pending {
-        return Err(AppError::conflict(
-            "REQUEST_ALREADY_DECIDED",
-            "Pengajuan cuti/izin sudah diputuskan sebelumnya",
-        ));
+        return Err(AppError::conflict("REQUEST_ALREADY_DECIDED"));
     }
     let updated = update_decision_in_tx(
         &mut tx,

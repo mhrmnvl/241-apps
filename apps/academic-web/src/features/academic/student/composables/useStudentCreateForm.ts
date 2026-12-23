@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -15,7 +16,6 @@ import {
   useDynamicEntryList,
   useMultiStepForm,
 } from '@mts241alikhlash/platform/multi-step-form'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { studentApi } from '../api/studentApi'
 import { studentCreateSchema } from '../schemas/studentSchemas'
 import type { StudentWizardParent } from '../types'
@@ -180,7 +180,7 @@ export function useStudentCreateForm() {
       )
     } catch (err) {
       toast.error(
-        extractAcademicError(
+        readServiceError(
           err,
           'Gagal menyimpan data siswa. Periksa kembali isian Anda.',
         ),

@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
+use crate::modules::dashboard::domain::PayerGroup;
 use crate::shared::enums::{CashAccountType, FundKind, FundRestriction};
 
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
@@ -67,7 +68,8 @@ pub struct DashboardDailyReceiptsDto {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct DashboardClassActivityRecapDto {
-    pub class_label: String,
+    pub payer_group: PayerGroup,
+    pub class_label: Option<String>,
     pub grade_level: Option<i32>,
     pub fee_type_id: Uuid,
     pub fee_type_code: String,

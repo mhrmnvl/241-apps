@@ -18,12 +18,12 @@ const MAX_ASSIGNEE_SNAPSHOT_CHARS: usize = 150;
 fn require_trimmed(raw: &str, label: &str, max_len: usize) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("{label} wajib diisi")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -31,7 +31,7 @@ fn require_trimmed(raw: &str, label: &str, max_len: usize) -> Result<String, App
 fn require_non_blank(raw: &str, label: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("{label} wajib diisi")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     Ok(trimmed.to_owned())
 }
@@ -74,13 +74,13 @@ pub(crate) fn validate_create_incoming(
         agenda_year,
         origin_letter_number: require_trimmed(
             &input.origin_letter_number,
-            "Nomor surat asal",
+            "originLetterNumber",
             MAX_ORIGIN_NUMBER_CHARS,
         )?,
         letter_date: input.letter_date,
         received_date,
-        sender_name: require_trimmed(&input.sender_name, "Pengirim", MAX_SENDER_NAME_CHARS)?,
-        subject: require_trimmed(&input.subject, "Perihal", MAX_SUBJECT_CHARS)?,
+        sender_name: require_trimmed(&input.sender_name, "sender", MAX_SENDER_NAME_CHARS)?,
+        subject: require_trimmed(&input.subject, "subject", MAX_SUBJECT_CHARS)?,
         urgency: input.urgency.unwrap_or_default(),
         summary: normalize_optional_text(input.summary),
     })
@@ -92,17 +92,17 @@ pub(crate) fn validate_update_incoming(
     Ok(ValidatedUpdateIncoming {
         origin_letter_number: input
             .origin_letter_number
-            .map(|v| require_trimmed(&v, "Nomor surat asal", MAX_ORIGIN_NUMBER_CHARS))
+            .map(|v| require_trimmed(&v, "originLetterNumber", MAX_ORIGIN_NUMBER_CHARS))
             .transpose()?,
         letter_date: input.letter_date,
         received_date: input.received_date,
         sender_name: input
             .sender_name
-            .map(|v| require_trimmed(&v, "Pengirim", MAX_SENDER_NAME_CHARS))
+            .map(|v| require_trimmed(&v, "sender", MAX_SENDER_NAME_CHARS))
             .transpose()?,
         subject: input
             .subject
-            .map(|v| require_trimmed(&v, "Perihal", MAX_SUBJECT_CHARS))
+            .map(|v| require_trimmed(&v, "subject", MAX_SUBJECT_CHARS))
             .transpose()?,
         urgency: input.urgency,
         summary: input.summary.normalize(),
@@ -110,7 +110,7 @@ pub(crate) fn validate_update_incoming(
 }
 
 pub(crate) fn validate_create_disposition_instruction(raw: &str) -> Result<String, AppError> {
-    require_non_blank(raw, "Instruksi disposisi")
+    require_non_blank(raw, "dispositionInstruction")
 }
 
 pub(crate) fn validate_update_disposition(
@@ -119,7 +119,7 @@ pub(crate) fn validate_update_disposition(
     Ok(ValidatedUpdateDisposition {
         instruction: input
             .instruction
-            .map(|v| require_non_blank(&v, "Instruksi disposisi"))
+            .map(|v| require_non_blank(&v, "dispositionInstruction"))
             .transpose()?,
         due_date: input.due_date,
         status: input.status,
@@ -137,12 +137,7 @@ pub(crate) fn resolve_assignee_snapshot(
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .or_else(|| fallback_name.map(str::trim).filter(|s| !s.is_empty()))
-        .ok_or_else(|| {
-            AppError::bad_request_code(
-                "ASSIGNEE_NAME_REQUIRED",
-                "Nama penerima disposisi wajib diisi",
-            )
-        })?;
+        .ok_or_else(|| AppError::bad_request("ASSIGNEE_NAME_REQUIRED"))?;
     let name: String = chosen_name
         .chars()
         .take(MAX_ASSIGNEE_SNAPSHOT_CHARS)

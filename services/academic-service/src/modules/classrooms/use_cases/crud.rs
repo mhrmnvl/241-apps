@@ -40,18 +40,15 @@ pub(crate) async fn create(
 ) -> Result<ClassroomDto, AppError> {
     let validated = input.validate()?;
     if !queries::academic_year_exists(pool, validated.academic_year_id).await? {
-        return Err(AppError::not_found("Tahun ajaran tidak ditemukan"));
+        return Err(AppError::not_found("ACADEMIC_YEAR_NOT_FOUND"));
     }
     if !queries::grade_exists(pool, validated.grade_id).await? {
-        return Err(AppError::not_found("Tingkat tidak ditemukan"));
+        return Err(AppError::not_found("GRADE_NOT_FOUND"));
     }
     if queries::has_duplicate_year_code(pool, validated.academic_year_id, &validated.code, None)
         .await?
     {
-        return Err(AppError::conflict(
-            "DUPLICATE_RECORD",
-            "Kode kelas sudah digunakan pada tahun ajaran ini",
-        ));
+        return Err(AppError::conflict("DUPLICATE_CLASSROOM_CODE"));
     }
     commands::insert(pool, &validated).await
 }
@@ -75,21 +72,18 @@ async fn validate_update_guards(
             queries::count_teaching_assignments(&state.pool, current.id),
         )?;
         if enrollments > 0 || assignments > 0 {
-            return Err(AppError::conflict(
-                "CLASSROOM_HAS_DEPENDENTS",
-                "Kelas sudah memiliki pendaftaran siswa atau penugasan mengajar aktif sehingga tahun ajaran dan tingkat tidak dapat diubah",
-            ));
+            return Err(AppError::conflict("CLASSROOM_HAS_DEPENDENTS"));
         }
     }
     if let Some(year_id) = validated.academic_year_id
         && !queries::academic_year_exists(&state.pool, year_id).await?
     {
-        return Err(AppError::not_found("Tahun ajaran tidak ditemukan"));
+        return Err(AppError::not_found("ACADEMIC_YEAR_NOT_FOUND"));
     }
     if let Some(grade_id) = validated.grade_id
         && !queries::grade_exists(&state.pool, grade_id).await?
     {
-        return Err(AppError::not_found("Tingkat tidak ditemukan"));
+        return Err(AppError::not_found("GRADE_NOT_FOUND"));
     }
     let target_year = validated
         .academic_year_id
@@ -99,10 +93,7 @@ async fn validate_update_guards(
         && queries::has_duplicate_year_code(&state.pool, target_year, target_code, Some(current.id))
             .await?
     {
-        return Err(AppError::conflict(
-            "DUPLICATE_RECORD",
-            "Kode kelas sudah digunakan pada tahun ajaran ini",
-        ));
+        return Err(AppError::conflict("DUPLICATE_CLASSROOM_CODE"));
     }
     Ok(())
 }

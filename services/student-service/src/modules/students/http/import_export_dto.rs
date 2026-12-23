@@ -1,3 +1,4 @@
+use platform_core::error::Refusal;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -81,8 +82,7 @@ pub struct BulkImportRowResultDto {
     pub status: BulkImportRowStatus,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub username: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error: Option<String>,
+    pub issues: Vec<Refusal>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub existing_id: Option<Uuid>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -126,7 +126,7 @@ pub struct ResolveBulkImportConflictsDto {
 pub struct ResolveBulkImportErrorDto {
     pub index: usize,
     pub existing_id: String,
-    pub error: String,
+    pub error: Refusal,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

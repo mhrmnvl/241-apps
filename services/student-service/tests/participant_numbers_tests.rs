@@ -9,8 +9,7 @@ use axum::http::{Method, Request, StatusCode};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use student_service::modules::participant_numbers::domain::{
-    ExistingParticipantNumber, IssuanceCandidate, ParticipantNumberDomainError, build_prefix,
-    plan_issuance,
+    ExistingParticipantNumber, IssuanceCandidate, build_prefix, plan_issuance,
 };
 use student_service::modules::participant_numbers::{ParticipantNumbersApi, router};
 use student_service::modules::students::router as students_router;
@@ -207,22 +206,15 @@ async fn fetch_numbers_map(
 fn domain_build_prefix_validates_year_and_sequence() -> TestResult {
     assert_eq!(build_prefix(Some("2026/2027"), 1)?, "241-261-");
     assert_eq!(build_prefix(Some("2005/2006"), 2)?, "241-052-");
-    assert_eq!(
-        build_prefix(None, 1),
-        Err(ParticipantNumberDomainError::InvalidAcademicYearName)
-    );
-    assert_eq!(
-        build_prefix(Some("202/203"), 1),
-        Err(ParticipantNumberDomainError::InvalidAcademicYearName)
-    );
-    assert_eq!(
-        build_prefix(Some("2026/2027"), 0),
-        Err(ParticipantNumberDomainError::InvalidSequence(0))
-    );
-    assert_eq!(
-        build_prefix(Some("2026/2027"), 10),
-        Err(ParticipantNumberDomainError::InvalidSequence(10))
-    );
+    for (year, sequence, code) in [
+        (None, 1, "INVALID_ACADEMIC_YEAR_NAME"),
+        (Some("202/203"), 1, "INVALID_ACADEMIC_YEAR_NAME"),
+        (Some("2026/2027"), 0, "INVALID_SEMESTER_SEQUENCE"),
+        (Some("2026/2027"), 10, "INVALID_SEMESTER_SEQUENCE"),
+    ] {
+        let refused = build_prefix(year, sequence).err().ok_or("expected 422")?;
+        assert_eq!(refused.into_refusal().code, code);
+    }
     Ok(())
 }
 
@@ -487,7 +479,12 @@ async fn issue_returns_404_when_semester_missing_and_422_on_invalid_year_or_sequ
     .await?;
     assert_eq!(unavailable_status, StatusCode::SERVICE_UNAVAILABLE);
 
-    for invalid_sem in [null_year_sem, bad_year_sem, zero_seq_sem, high_seq_sem] {
+    for (invalid_sem, code) in [
+        (null_year_sem, "INVALID_ACADEMIC_YEAR_NAME"),
+        (bad_year_sem, "INVALID_ACADEMIC_YEAR_NAME"),
+        (zero_seq_sem, "INVALID_SEMESTER_SEQUENCE"),
+        (high_seq_sem, "INVALID_SEMESTER_SEQUENCE"),
+    ] {
         let (status, body) = send_json(
             &app,
             Method::POST,
@@ -499,7 +496,7 @@ async fn issue_returns_404_when_semester_missing_and_422_on_invalid_year_or_sequ
         .await?;
         assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
         assert_eq!(body["statusCode"], 422);
-        assert_eq!(body["code"], "INVALID_SEMESTER_METADATA");
+        assert_eq!(body["code"], code);
         assert!(body["message"].as_str().is_some_and(|m| !m.is_empty()));
         assert!(body["data"].is_null());
     }

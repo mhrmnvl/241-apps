@@ -1,3 +1,4 @@
+use platform_core::error::Refusal;
 use std::fmt;
 use std::str::FromStr;
 
@@ -41,7 +42,7 @@ impl FromStr for EnrollmentTab {
             "ready" => Ok(Self::Ready),
             "held" => Ok(Self::Held),
             "done" => Ok(Self::Done),
-            _ => Err("Tab daftar ulang harus ready, held, atau done"),
+            _ => Err("tab must be ready, held, or done"),
         }
     }
 }
@@ -134,7 +135,7 @@ pub struct ProcessEnrollmentItemDto {
     pub application_id: Uuid,
     pub outcome: ProcessEnrollmentOutcome,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub reason: Option<String>,
+    pub refusal: Option<Refusal>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

@@ -48,7 +48,7 @@ impl ObjectStoragePort for NoopStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -784,7 +784,7 @@ async fn offline_endpoints_cover_all_6_ops_and_legacy_conflict_and_limit_codes(
     )
     .await?;
     assert_eq!(st, StatusCode::PAYLOAD_TOO_LARGE);
-    assert_eq!(err_413["message"], "Ukuran berkas maksimal 1 MB");
+    assert_eq!(err_413["code"], "FILE_TOO_LARGE");
 
     let (st, pub_ok) = req_json(
         &app,
@@ -905,7 +905,7 @@ async fn publish_pending_offline_scores_handles_sent_retry_failed_and_absences(
         .await?;
     assert_eq!(citra_st.as_deref(), Some("FAILED"));
     assert_eq!(budi_st.as_deref(), Some("FAILED"));
-    assert_eq!(budi_err.as_deref(), Some("Siswa tidak hadir"));
+    assert_eq!(budi_err.as_deref(), Some("student was absent"));
 
     assert_eq!(
         publish_pending_offline_scores(&state, t1 + SignedDuration::from_mins(1)).await?,

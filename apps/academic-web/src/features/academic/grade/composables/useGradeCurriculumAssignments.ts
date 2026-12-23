@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
@@ -11,7 +12,6 @@ import {
   CURRICULA_QUERY_KEY,
   curriculumApi,
 } from '@/features/academic/curriculum'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { gradeAcademicYearApi } from '../api/gradeAcademicYearApi'
 import { GRADE_ACADEMIC_YEARS_QUERY_KEY } from '../composables/useGrades'
 import type { GradeAcademicYear } from '../types'
@@ -125,7 +125,7 @@ export function useGradeCurriculumAssignments(
       })
     } catch (error: unknown) {
       toast.error(
-        extractAcademicError(
+        readServiceError(
           error,
           target === NO_CURRICULUM
             ? 'Gagal menghapus penetapan kurikulum.'

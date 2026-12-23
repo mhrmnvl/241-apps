@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 
 use crate::modules::students::http::import_export_dto::{
     BulkImportRowResultDto, BulkImportRowStatus,
@@ -25,16 +25,17 @@ pub(crate) async fn fail_taken_accounts(
                 nik: Some(row.nik.trim().to_owned()),
             })
             .await?;
-        let (label, value) = if lookup.username_taken {
-            ("Username", &row.username)
+        let (field, value) = if lookup.username_taken {
+            ("username", &row.username)
         } else if lookup.nik_owner_id.is_some() {
-            ("NIK", &row.nik)
+            ("nik", &row.nik)
         } else {
             continue;
         };
-        result.error = Some(format!(
-            "{label} \"{value}\" sudah terdaftar pada akun lain"
-        ));
+        let issue = Refusal::new("REGISTERED_TO_OTHER_ACCOUNT")
+            .with("field", field)
+            .with("value", value);
+        result.issues = vec![issue];
         result.status = BulkImportRowStatus::Failed;
     }
     Ok(())

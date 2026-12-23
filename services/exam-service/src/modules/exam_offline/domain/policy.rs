@@ -1,3 +1,4 @@
+use platform_core::error::Refusal;
 use unicode_normalization::UnicodeNormalization;
 
 use crate::modules::exam_activities::ExamOfflineKind;
@@ -29,12 +30,17 @@ pub const fn offline_kind_label(kind: ExamOfflineKind) -> &'static str {
     }
 }
 
-pub fn offline_score_problem(value: f64, max_score: f64) -> Option<String> {
+pub fn offline_score_problem(value: f64, max_score: f64) -> Option<Refusal> {
     if !value.is_finite() || value < 0.0 || value > max_score {
-        return Some(format!("Nilai harus antara 0 dan {max_score}"));
+        return Some(
+            Refusal::new("FIELD_OUT_OF_RANGE")
+                .with("field", "score")
+                .with("min", 0)
+                .with("max", max_score),
+        );
     }
     if (value * 100.0 - (value * 100.0).round()).abs() > 1e-9 {
-        return Some("Nilai paling banyak dua angka di belakang koma".to_owned());
+        return Some(Refusal::new("SCORE_TOO_PRECISE"));
     }
     None
 }

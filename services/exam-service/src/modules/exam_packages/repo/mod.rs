@@ -6,11 +6,11 @@ pub(crate) mod reorder;
 pub(crate) mod rescore;
 mod rescore_session;
 
+use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::{FromRow, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::domain::{
     ExamPackage, ExamPackageDetail, ExamPackageStatus, PackageEdit, PackageItem,
 };
@@ -41,7 +41,7 @@ pub(crate) struct PackageItemRow {
     pub(crate) override_content: Option<Value>,
 }
 
-pub(crate) fn map_package(row: PackageRow) -> Result<ExamPackage, ExamError> {
+pub(crate) fn map_package(row: PackageRow) -> Result<ExamPackage, AppError> {
     Ok(ExamPackage {
         id: row.id,
         title: row.title,
@@ -56,7 +56,7 @@ pub(crate) fn map_package(row: PackageRow) -> Result<ExamPackage, ExamError> {
     })
 }
 
-pub(crate) fn map_item(row: PackageItemRow) -> Result<PackageItem, ExamError> {
+pub(crate) fn map_item(row: PackageItemRow) -> Result<PackageItem, AppError> {
     Ok(PackageItem {
         id: row.id,
         question_id: row.question_id,
@@ -71,7 +71,7 @@ pub(crate) async fn lock_and_claim(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     edit: PackageEdit,
-) -> Result<bool, ExamError> {
+) -> Result<bool, AppError> {
     let status: Option<String> = sqlx::query_scalar(
         "SELECT status FROM exam_packages WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
     )
@@ -92,7 +92,7 @@ pub(crate) async fn lock_and_claim(
 pub(crate) async fn fetch_detail_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
-) -> Result<ExamPackageDetail, ExamError> {
+) -> Result<ExamPackageDetail, AppError> {
     let pkg: PackageRow = sqlx::query_as(
         "SELECT id, title, subject_id, grade_id, status, locked_at,
                 created_by_id, created_at, updated_at, deleted_at
@@ -126,9 +126,9 @@ async fn insert_single_question(
     package_id: Uuid,
     question: &NewQuestionInput,
     position: i32,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let content_json = serde_json::to_value(&question.content)
-        .map_err(|err| ExamError::internal(format!("serialize question content: {err}")))?;
+        .map_err(|err| AppError::internal(format!("serialize question content: {err}")))?;
     let question_id: Uuid = sqlx::query_scalar(
         "INSERT INTO questions (
             package_id, subject_id, grade_id, author_employee_id, type,
@@ -173,7 +173,7 @@ pub(crate) async fn insert_questions_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     package_id: Uuid,
     questions: &[NewQuestionInput],
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let mut position: i32 = sqlx::query_scalar(
         "SELECT COALESCE(MAX(position), 0) FROM exam_package_items WHERE package_id = $1",
     )

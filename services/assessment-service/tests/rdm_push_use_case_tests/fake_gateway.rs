@@ -141,7 +141,7 @@ impl RdmSession for FakeRdmSession {
             .templates
             .get(&kind)
             .cloned()
-            .ok_or_else(|| RdmGatewayError::new(RdmStep::Template, "missing fake template"))
+            .ok_or_else(|| RdmGatewayError::new(RdmStep::Template, "RDM_TEMPLATE_MISSING"))
     }
 
     async fn import_workbook(
@@ -168,7 +168,7 @@ impl RdmSession for FakeRdmSession {
         let mut st = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
         st.rows_queue
             .pop_front()
-            .ok_or_else(|| RdmGatewayError::new(RdmStep::Rows, "no queued rows"))
+            .ok_or_else(|| RdmGatewayError::new(RdmStep::Rows, "RDM_REPLY_UNKNOWN"))
     }
 
     async fn send(

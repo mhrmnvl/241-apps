@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use uuid::Uuid;
 
 use super::super::domain::{RDM_MAX_UNCOMPRESSED_BYTES, RdmKind, detect_rdm_kind, match_students};
@@ -87,7 +87,7 @@ fn build_fill_response(
     original_file_name: &str,
     file_bytes: &[u8],
     kind: RdmKind,
-    warning: Option<String>,
+    warning: Option<Refusal>,
     match_res: super::super::domain::StudentMatchResult,
     eligible: &[&RdmPlanItem],
     planned: Vec<PlannedRdmSheet>,

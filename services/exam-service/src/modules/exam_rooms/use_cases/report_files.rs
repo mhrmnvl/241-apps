@@ -1,9 +1,10 @@
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
+use platform_core::storage::upload_guard::file_too_large;
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::ExamRoom;
 use crate::modules::exam_rooms::domain::attendance_scope::{
     truncate_original_name, validate_report_upload,
@@ -14,13 +15,12 @@ use crate::modules::exam_rooms::dtos::RoomReportDto;
 use crate::modules::exam_rooms::repo;
 use crate::shared::multipart::UploadedFilePart;
 use crate::shared::teacher_scope::has_permission;
+use crate::shared::upload_magic::REPORT_FILE_MAX_BYTES;
 use crate::state::ExamState;
 
 use super::report_context::{load_editable_context, load_report_context, report_audit_reason};
 use super::report_view::get_room_report;
 use super::{PERM_MANAGE_ALL, audit_mirror};
-
-const MISSING_REPORT_FILE_MSG: &str = "Berkas berita acara wajib diunggah";
 
 pub(crate) struct DownloadedReportFile {
     pub(crate) bytes: Vec<u8>,
@@ -39,10 +39,10 @@ async fn upload_report_attachment(
     file: UploadedFilePart,
     actor_id: Uuid,
     now: Timestamp,
-) -> Result<ExamRoomReportAttachment, ExamError> {
-    let detected = validate_report_upload(&file.bytes, MISSING_REPORT_FILE_MSG)?;
-    let size_bytes = i32::try_from(file.bytes.len())
-        .map_err(|_| ExamError::payload_too_large("Ukuran berkas maksimal 10 MB"))?;
+) -> Result<ExamRoomReportAttachment, AppError> {
+    let detected = validate_report_upload(&file.bytes)?;
+    let size_bytes =
+        i32::try_from(file.bytes.len()).map_err(|_| file_too_large(REPORT_FILE_MAX_BYTES))?;
     let storage_key = format!("exam/room-reports/{}", Uuid::new_v4());
     state
         .storage
@@ -65,7 +65,7 @@ pub(crate) async fn submit_room_report(
     slot_id: Uuid,
     file: UploadedFilePart,
     now: Timestamp,
-) -> Result<RoomReportDto, ExamError> {
+) -> Result<RoomReportDto, AppError> {
     let ctx = load_editable_context(&state.pool, user, room_id, slot_id, now).await?;
     let actor_id = user.user_uuid()?;
     let attachment = upload_report_attachment(state, file, actor_id, now).await?;
@@ -116,12 +116,9 @@ pub(crate) async fn replace_room_report_file(
     slot_id: Uuid,
     file: UploadedFilePart,
     now: Timestamp,
-) -> Result<RoomReportDto, ExamError> {
+) -> Result<RoomReportDto, AppError> {
     if !has_permission(user, PERM_MANAGE_ALL) {
-        return Err(ExamError::forbidden_code(
-            "REPORT_FILE_FORBIDDEN",
-            "Hanya koordinator yang boleh mengganti berkas berita acara",
-        ));
+        return Err(AppError::forbidden("REPORT_FILE_FORBIDDEN"));
     }
     let ctx = load_report_context(&state.pool, user, room_id, slot_id).await?;
     assert_replaceable_status(ctx.report.status)?;
@@ -171,12 +168,12 @@ pub(crate) async fn download_room_report_file(
     user: &AuthenticatedUser,
     room_id: Uuid,
     slot_id: Uuid,
-) -> Result<DownloadedReportFile, ExamError> {
+) -> Result<DownloadedReportFile, AppError> {
     let ctx = load_report_context(&state.pool, user, room_id, slot_id).await?;
     let attachment = ctx
         .report
         .attachment
-        .ok_or_else(|| ExamError::not_found("Berkas berita acara belum diunggah"))?;
+        .ok_or_else(|| AppError::not_found("REPORT_FILE_NOT_UPLOADED"))?;
     let stored = state.storage.get(&attachment.storage_key).await?;
     Ok(DownloadedReportFile {
         bytes: stored.bytes,

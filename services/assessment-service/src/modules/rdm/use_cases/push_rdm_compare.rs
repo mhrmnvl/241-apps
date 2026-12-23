@@ -1,9 +1,10 @@
 use std::collections::{HashMap, HashSet};
 
+use platform_core::error::Refusal;
 use uuid::Uuid;
 
 use super::super::domain::{RosterStudent, StudentMatchRow, match_students};
-use super::super::dtos_push::{RdmPushDifferenceDto, RdmPushStatus, RdmPushStep};
+use super::super::dtos_push::{RdmPushDifferenceDto, RdmPushStep};
 use super::super::gateway::{RdmReportRow, RdmSession};
 use super::push_rdm_helpers::{ManualOverride, PushFailure, PushStop};
 use crate::platform::academic_lookup::TeachingAssignmentDetail;
@@ -77,12 +78,8 @@ pub(super) fn compare_report_scores(
     let matched = match_students(&match_rows, &students);
     if !matched.missing.is_empty() {
         let names: Vec<&str> = matched.missing.iter().map(|s| s.name.as_str()).collect();
-        return Err(PushStop {
-            status: RdmPushStatus::Failed,
-            step: RdmPushStep::Compare,
-            message: format!("Siswa tidak ada di rapor RDM: {}", names.join(", ")),
-            differences: Vec::new(),
-        });
+        let refusal = Refusal::new("RDM_STUDENTS_NOT_IN_REPORT").with("students", names);
+        return Err(PushStop::failed(RdmPushStep::Compare, refusal));
     }
     let name_of: HashMap<Uuid, &str> = students
         .iter()
@@ -129,16 +126,8 @@ async fn verify_manual_readback(
         .collect();
     if !lost.is_empty() {
         lost.sort_unstable();
-        return Err(PushStop {
-            status: RdmPushStatus::Failed,
-            step: RdmPushStep::Send,
-            message: format!(
-                "RDM tidak menyimpan nilai akhir manual untuk: {}",
-                lost.join(", ")
-            ),
-            differences: Vec::new(),
-        }
-        .into());
+        let refusal = Refusal::new("RDM_MANUAL_SCORES_LOST").with("students", lost);
+        return Err(PushStop::failed(RdmPushStep::Send, refusal).into());
     }
     Ok(())
 }
@@ -153,14 +142,10 @@ pub(super) async fn send_and_verify(
 ) -> Result<(), PushFailure> {
     let (differences, manual) = compare_report_scores(after_rows, snapshot, detail, roster)?;
     if !differences.is_empty() {
+        let refusal = Refusal::new("RDM_SCORES_DIFFER").with("count", differences.len());
         return Err(PushStop {
-            status: RdmPushStatus::Failed,
-            step: RdmPushStep::Compare,
-            message: format!(
-                "Nilai rapor di RDM berbeda dengan aplikasi untuk {} siswa",
-                differences.len()
-            ),
             differences,
+            ..PushStop::failed(RdmPushStep::Compare, refusal)
         }
         .into());
     }

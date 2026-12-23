@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { toast } from 'vue-sonner'
-import { messageOf } from '@/features/exam-shared/messageOf'
 import { examRoomApi } from '../api/examRoomApi'
 import type {
   RoomMonitorMeta,
@@ -27,7 +27,7 @@ export interface RosterPage {
 
 const failure = <T>(err: unknown, fallback: string): Outcome<T> => ({
   success: false,
-  error: messageOf(err, fallback),
+  error: readServiceError(err, fallback),
 })
 
 export const examRoomMonitorService = {
@@ -100,7 +100,7 @@ export const examRoomMonitorService = {
       toast.success('Perangkat siswa dilepas.')
       return true
     } catch (err: unknown) {
-      toast.error(messageOf(err, 'Gagal melepas perangkat.'))
+      toast.error(readServiceError(err, 'Gagal melepas perangkat.'))
       return false
     }
   },
@@ -111,7 +111,7 @@ export const examRoomMonitorService = {
       toast.success('Sesi dibuka kembali dengan jawaban tersimpan.')
       return true
     } catch (err: unknown) {
-      toast.error(messageOf(err, 'Gagal membuka kembali sesi.'))
+      toast.error(readServiceError(err, 'Gagal membuka kembali sesi.'))
       return false
     }
   },
@@ -122,7 +122,7 @@ export const examRoomMonitorService = {
       toast.success('Sesi direset. Siswa mulai dari awal.')
       return true
     } catch (err: unknown) {
-      toast.error(messageOf(err, 'Gagal mereset sesi.'))
+      toast.error(readServiceError(err, 'Gagal mereset sesi.'))
       return false
     }
   },
@@ -137,7 +137,7 @@ export const examRoomMonitorService = {
       toast.success(`Waktu ditambah ${minutes} menit.`)
       return true
     } catch (err: unknown) {
-      toast.error(messageOf(err, 'Gagal menambah waktu.'))
+      toast.error(readServiceError(err, 'Gagal menambah waktu.'))
       return false
     }
   },
@@ -152,7 +152,7 @@ export const examRoomMonitorService = {
       toast.success('Siswa diizinkan masuk terlambat.')
       return true
     } catch (err: unknown) {
-      toast.error(messageOf(err, 'Gagal mengizinkan masuk terlambat.'))
+      toast.error(readServiceError(err, 'Gagal mengizinkan masuk terlambat.'))
       return false
     }
   },

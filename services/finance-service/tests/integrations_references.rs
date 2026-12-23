@@ -121,7 +121,7 @@ impl ObjectStoragePort for NoopStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found("not found"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -422,11 +422,11 @@ async fn assert_admission_bad_posts(
     p_pend: Uuid,
     p_zero: Uuid,
 ) -> TestResult {
-    for ids_payload in [
-        json!([]),
-        json!([p_ok, p_ok]),
-        json!([p_pend]),
-        json!([p_zero]),
+    for (ids_payload, code) in [
+        (json!([]), "NO_ADMISSION_PAYMENT_SELECTED"),
+        (json!([p_ok, p_ok]), "DUPLICATE_ADMISSION_PAYMENT"),
+        (json!([p_pend]), "ADMISSION_PAYMENT_NOT_VERIFIED"),
+        (json!([p_zero]), "ADMISSION_PAYMENT_NOT_POSITIVE"),
     ] {
         let (st, body) = send_json(
             app,
@@ -441,7 +441,7 @@ async fn assert_admission_bad_posts(
         )
         .await?;
         assert_eq!(st, StatusCode::BAD_REQUEST);
-        assert_eq!(body["code"], "INVALID_ADMISSION_PAYMENT");
+        assert_eq!(body["code"], code);
     }
     let (st_404, _) = send_json(
         app,
@@ -511,7 +511,7 @@ async fn assert_admission_audit_and_dup(h: &Harness, payload: Value) -> TestResu
     )
     .await?;
     assert_eq!(dup_st, StatusCode::CONFLICT);
-    assert_eq!(dup_body["code"], "ALREADY_IMPORTED");
+    assert_eq!(dup_body["code"], "ADMISSION_PAYMENT_ALREADY_IMPORTED");
     Ok(())
 }
 
@@ -709,7 +709,7 @@ async fn admission_unconfigured_503_permissions_and_race(pool: PgPool) -> TestRe
     );
     assert_eq!(
         (if s1 == StatusCode::CONFLICT { b1 } else { b2 })["code"],
-        "ALREADY_IMPORTED"
+        "ADMISSION_PAYMENT_ALREADY_IMPORTED"
     );
     Ok(())
 }
@@ -842,7 +842,7 @@ async fn assert_payroll_validation_errors(
     )
     .await?;
     assert_eq!(st_sav, StatusCode::CONFLICT);
-    assert_eq!(b_sav["code"], "SAVINGS_TRANSFER_FORBIDDEN");
+    assert_eq!(b_sav["code"], "PAYROLL_USES_SAVINGS_FUND");
     assert_payroll_balance_and_alloc_errors(app, ids, run_orig).await
 }
 
@@ -862,17 +862,20 @@ async fn assert_payroll_balance_and_alloc_errors(
     )
     .await?;
     assert_eq!(st_insuff, StatusCode::CONFLICT);
-    assert_eq!(b_insuff["code"], "INSUFFICIENT_BALANCE");
-    for bad in [
-        json!({ "payrollRunId": run_orig, "cashAccountId": ids.cash_account_id, "transactionDate": "2026-12-04", "allocations": [] }),
-        json!({ "payrollRunId": run_orig, "cashAccountId": ids.cash_account_id, "transactionDate": "2026-12-04", "allocations": [{ "fundId": ids.fund_spp, "amount": 0 }] }),
-        json!({ "payrollRunId": run_orig, "cashAccountId": ids.cash_account_id, "transactionDate": "2026-12-04", "allocations": [{ "fundId": ids.fund_spp, "amount": 500_000 }, { "fundId": ids.fund_spp, "amount": 500_000 }] }),
-        json!({ "payrollRunId": run_orig, "cashAccountId": ids.cash_account_id, "transactionDate": "2026-12-04", "allocations": [{ "fundId": ids.fund_spp, "amount": 900_000 }] }),
-        json!({ "payrollRunId": run_orig, "cashAccountId": ids.cash_account_id, "transactionDate": "2026-12-04", "allocations": [{ "fundId": ids.fund_spp, "amount": 1_000_000 }], "recoveryAccountCode": "4109" }),
+    assert_eq!(b_insuff["code"], "FUND_BALANCE_INSUFFICIENT");
+    let half = json!({ "fundId": ids.fund_spp, "amount": 500_000 });
+    let one = |amount: i64| json!([{ "fundId": ids.fund_spp, "amount": amount }]);
+    for (allocations, recovery, code) in [
+        (json!([]), None, "NO_PAYROLL_ALLOCATION"),
+        (one(0), None, "PAYROLL_ALLOCATION_NOT_POSITIVE"),
+        (json!([half, half]), None, "DUPLICATE_PAYROLL_ALLOCATION"),
+        (one(900_000), None, "PAYROLL_ALLOCATION_TOTAL_MISMATCH"),
+        (one(1_000_000), Some("4109"), "RECOVERY_ACCOUNT_NOT_ALLOWED"),
     ] {
+        let bad = json!({ "payrollRunId": run_orig, "cashAccountId": ids.cash_account_id, "transactionDate": "2026-12-04", "allocations": allocations, "recoveryAccountCode": recovery });
         let (st, body) = post_payroll(app, bad).await?;
         assert_eq!(st, StatusCode::BAD_REQUEST);
-        assert_eq!(body["code"], "INVALID_PAYROLL_ALLOCATION");
+        assert_eq!(body["code"], code);
     }
     Ok(())
 }
@@ -956,7 +959,7 @@ async fn assert_superseded_and_zero_delta(
     )
     .await?;
     assert_eq!(st_z, StatusCode::BAD_REQUEST);
-    assert_eq!(b_z["code"], "INVALID_PAYROLL_ALLOCATION");
+    assert_eq!(b_z["code"], "PAYROLL_HAS_NO_DIFFERENCE");
     Ok(())
 }
 
@@ -979,7 +982,7 @@ async fn assert_adjustment_post_and_replay(
 
     let (st_replay, b_replay) = post_payroll(app, adj_body).await?;
     assert_eq!(st_replay, StatusCode::CONFLICT);
-    assert_eq!(b_replay["code"], "ALREADY_IMPORTED");
+    assert_eq!(b_replay["code"], "PAYROLL_RUN_ALREADY_IMPORTED");
     Ok(())
 }
 
@@ -1092,7 +1095,12 @@ async fn assert_invalid_recovery_contras(
     ids: &SeedIds,
     run_neg2: Uuid,
 ) -> TestResult {
-    for (fund_id, code) in [(ids.fund_spp, "1201"), (ids.fund_bos, "4109")] {
+    let (bad, missing) = (StatusCode::BAD_REQUEST, StatusCode::NOT_FOUND);
+    for (fund_id, account, status, code) in [
+        (ids.fund_spp, "1201", bad, "RECOVERY_ACCOUNT_NOT_POSTABLE"),
+        (ids.fund_bos, "4109", bad, "PAYROLL_FUND_HAS_NO_CATEGORY"),
+        (ids.fund_spp, "9999", missing, "RECOVERY_ACCOUNT_NOT_FOUND"),
+    ] {
         let (st, body) = post_payroll(
             app,
             json!({
@@ -1100,25 +1108,13 @@ async fn assert_invalid_recovery_contras(
                 "cashAccountId": ids.cash_account_id,
                 "transactionDate": "2026-12-06",
                 "allocations": [{ "fundId": fund_id, "amount": 150_000 }],
-                "recoveryAccountCode": code
+                "recoveryAccountCode": account
             }),
         )
         .await?;
-        assert_eq!(st, StatusCode::BAD_REQUEST);
-        assert_eq!(body["code"], "INVALID_PAYROLL_ALLOCATION");
+        assert_eq!(st, status);
+        assert_eq!(body["code"], code);
     }
-    let (st_404, _) = post_payroll(
-        app,
-        json!({
-            "payrollRunId": run_neg2,
-            "cashAccountId": ids.cash_account_id,
-            "transactionDate": "2026-12-06",
-            "allocations": [{ "fundId": ids.fund_spp, "amount": 150_000 }],
-            "recoveryAccountCode": "9999"
-        }),
-    )
-    .await?;
-    assert_eq!(st_404, StatusCode::NOT_FOUND);
     Ok(())
 }
 
@@ -1239,7 +1235,7 @@ async fn payroll_permissions_concurrency_race_and_bulk_timeout(pool: PgPool) -> 
     );
     assert_eq!(
         (if s1 == StatusCode::CONFLICT { b1 } else { b2 })["code"],
-        "ALREADY_IMPORTED"
+        "PAYROLL_RUN_ALREADY_IMPORTED"
     );
 
     assert_bulk_router_timeout(pool, &ids).await

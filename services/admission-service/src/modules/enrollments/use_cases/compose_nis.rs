@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -14,8 +14,6 @@ use crate::platform::student_enrollment::StudentEnrollmentPort;
 use crate::shared::audit::record_audit;
 use crate::shared::enums::AdmissionStatus;
 use crate::state::AdmissionState;
-
-const STUDENT_FAILURE: &str = "Gagal memperbarui NIS di data santri";
 
 struct SyncTarget {
     application_id: Uuid,
@@ -106,7 +104,7 @@ async fn sync_student_nis_two_pass(
         .filter(|t| failed_ids.contains(&t.application_id))
         .map(|t| NisFailureDto {
             application_id: t.application_id,
-            reason: STUDENT_FAILURE.to_owned(),
+            refusal: Refusal::new("STUDENT_NIS_NOT_UPDATED"),
         })
         .collect()
 }
@@ -117,10 +115,7 @@ fn collect_write_changes(
     expected_changes: i64,
 ) -> Result<Vec<(Uuid, String)>, AppError> {
     if plan.changes != expected_changes {
-        return Err(AppError::conflict(
-            "NIS_PLAN_CHANGED",
-            "Hasil susun NIS berubah, lihat pratinjau lagi",
-        ));
+        return Err(AppError::conflict("NIS_PLAN_CHANGED"));
     }
     let by_id: HashMap<Uuid, AdmissionStatus> = candidates
         .iter()
@@ -131,10 +126,7 @@ fn collect_write_changes(
             && by_id.get(&a.application_id) == Some(&AdmissionStatus::Enrolling)
     });
     if held_changes {
-        return Err(AppError::conflict(
-            "ENROLLING_NIS_CHANGED",
-            "Ada pendaftar Tertahan yang NIS-nya akan berubah, selesaikan dulu",
-        ));
+        return Err(AppError::conflict("ENROLLING_NIS_CHANGED"));
     }
     Ok(plan
         .assignments
@@ -151,7 +143,7 @@ pub(in crate::modules::enrollments) async fn compose_nis(
     req: ComposeNisRequest,
 ) -> Result<NisComposeDto, AppError> {
     if req.expected_changes < 0 {
-        return Err(AppError::bad_request("expectedChanges tidak boleh negatif"));
+        return Err(AppError::bad_request("INVALID_REQUEST").with("field", "expectedChanges"));
     }
     let (_, year_code) = fetch_year_and_code(state, req.academic_year_id).await?;
     let tx_result = repo::execute_nis_compose_tx(&state.pool, req.academic_year_id, |c, locked| {
@@ -225,7 +217,7 @@ mod tests {
                 .lock()
                 .is_ok_and(|list| list.iter().any(|x| x == nis));
             if should_fail {
-                Err(AppError::service_unavailable("boom"))
+                Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
             } else {
                 Ok(())
             }

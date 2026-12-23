@@ -19,7 +19,7 @@ pub(in crate::modules::cash_transactions) async fn execute(
     let mut tx = state.pool.begin().await?;
     let existing = find_by_id_for_update_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Transaksi kas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("CASH_TRANSACTION_NOT_FOUND"))?;
     assert_submittable_status(existing.direction, existing.status)?;
 
     load_and_validate_refs_tx(

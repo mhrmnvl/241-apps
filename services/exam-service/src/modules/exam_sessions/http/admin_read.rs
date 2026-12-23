@@ -1,11 +1,10 @@
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::dtos::{
     AuditLogDto, ScheduleSessionDto, ScheduleSessionsQuery, SessionTimelineEntryDto,
 };
@@ -37,7 +36,7 @@ pub(crate) async fn handle_list_schedule_sessions(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Query(query): Query<ScheduleSessionsQuery>,
-) -> Result<PaginatedResponse<ScheduleSessionDto>, ExamError> {
+) -> Result<PaginatedResponse<ScheduleSessionDto>, AppError> {
     assert_permissions(&user, &["exam-sessions.read"])?;
     let page = use_cases::admin_read::list_schedule_sessions(&state, &user, id, query).await?;
     Ok(PaginatedResponse::new(
@@ -62,7 +61,7 @@ pub(crate) async fn handle_list_session_audit_logs(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<Vec<AuditLogDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<AuditLogDto>>, AppError> {
     assert_any_permission(&user, VIEW_PERMS)?;
     let logs = use_cases::admin_read::list_session_audit_logs(&state, &user, id).await?;
     Ok(ApiResponse::ok(
@@ -87,7 +86,7 @@ pub(crate) async fn handle_get_session_timeline(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<Vec<SessionTimelineEntryDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<SessionTimelineEntryDto>>, AppError> {
     assert_any_permission(&user, VIEW_PERMS)?;
     let rows = use_cases::admin_read::get_session_timeline(&state, &user, id).await?;
     Ok(ApiResponse::ok(

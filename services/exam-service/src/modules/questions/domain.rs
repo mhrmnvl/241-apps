@@ -1,9 +1,9 @@
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::questions::content::{ChoiceKey, QuestionContent, QuestionType};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, ToSchema)]
@@ -24,12 +24,12 @@ impl ItemResolution {
         }
     }
 
-    pub fn parse_db(raw: &str) -> Result<Self, ExamError> {
+    pub fn parse_db(raw: &str) -> Result<Self, AppError> {
         match raw {
             "NORMAL" => Ok(Self::Normal),
             "BONUS_ALL" => Ok(Self::BonusAll),
             "KEY_OVERRIDE" => Ok(Self::KeyOverride),
-            other => Err(ExamError::internal(format!(
+            other => Err(AppError::internal(format!(
                 "invalid item resolution: {other}"
             ))),
         }

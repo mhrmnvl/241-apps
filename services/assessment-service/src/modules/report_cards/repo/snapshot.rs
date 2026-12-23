@@ -4,6 +4,7 @@ use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use crate::shared::rapor_builder::read_stored_rapor;
 use crate::shared::rapor_types::{
     PrintedAbsenceDto, PrintedAchievementDto, PrintedCocurricularDto, PrintedExtracurricularDto,
     PrintedPersonalityDto,
@@ -38,7 +39,7 @@ pub(crate) async fn find_snapshot_by_id(
     .bind(id)
     .fetch_optional(pool)
     .await?;
-    Ok(row
-        .and_then(|found| found.rapor_snapshot)
-        .and_then(|value| serde_json::from_value::<ReportCardSnapshotSections>(value).ok()))
+    row.and_then(|found| found.rapor_snapshot)
+        .map(|stored| read_stored_rapor(id, stored))
+        .transpose()
 }

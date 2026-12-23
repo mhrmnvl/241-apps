@@ -1,10 +1,10 @@
 use std::collections::{BTreeMap, HashMap};
 
+use platform_core::error::AppError;
 use quick_xml::Reader;
 use quick_xml::escape::resolve_xml_entity;
 use quick_xml::events::{BytesRef, BytesStart, Event};
 
-use crate::error::ExamError;
 use crate::modules::question_imports::docx_reader::UNREADABLE_DOCX;
 
 pub(super) fn local_name(full: &str) -> &str {
@@ -104,11 +104,11 @@ pub(super) fn find_part<'a>(parts: &'a BTreeMap<String, Vec<u8>>, path: &str) ->
 
 pub(super) fn parse_image_rels(
     parts: &BTreeMap<String, Vec<u8>>,
-) -> Result<HashMap<String, String>, ExamError> {
+) -> Result<HashMap<String, String>, AppError> {
     let Some(raw) = find_part(parts, "word/_rels/document.xml.rels") else {
         return Ok(HashMap::new());
     };
-    let xml = std::str::from_utf8(raw).map_err(|_| ExamError::bad_request(UNREADABLE_DOCX))?;
+    let xml = std::str::from_utf8(raw).map_err(|_| AppError::bad_request(UNREADABLE_DOCX))?;
     let mut reader = Reader::from_str(xml);
     let mut rels = HashMap::new();
     loop {
@@ -131,7 +131,7 @@ pub(super) fn parse_image_rels(
             }
             Ok(Event::Eof) => break,
             Ok(_) => {}
-            Err(_) => return Err(ExamError::bad_request(UNREADABLE_DOCX)),
+            Err(_) => return Err(AppError::bad_request(UNREADABLE_DOCX)),
         }
     }
     Ok(rels)

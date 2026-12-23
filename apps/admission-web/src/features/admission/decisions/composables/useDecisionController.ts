@@ -1,3 +1,4 @@
+import { refusalSentence } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { computed, ref, type Ref } from 'vue'
 import type {
   AcceptManySummary,
@@ -69,7 +70,7 @@ export function useDecisionController(
           .filter((item) => item.outcome !== 'ACCEPTED')
           .map((item) => ({
             name: names.get(item.applicationId) ?? item.applicationId,
-            reason: item.reason ?? 'Dilewati',
+            reason: item.refusal ? refusalSentence(item.refusal) : 'Dilewati',
           })),
       }
       actionKind.value = null

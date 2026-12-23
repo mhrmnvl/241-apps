@@ -40,7 +40,7 @@ pub async fn check_outflow_tx(
     .await?;
     let projected_amount = realized_before
         .checked_add(amount)
-        .ok_or_else(|| AppError::bad_request("Nominal proyeksi realisasi melebihi batas"))?;
+        .ok_or_else(|| AppError::bad_request("AMOUNT_TOO_LARGE"))?;
     let exceeded = projected_amount > line.planned_amount;
     let overage = if exceeded {
         projected_amount.saturating_sub(line.planned_amount)

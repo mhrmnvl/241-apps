@@ -8,7 +8,7 @@ import type {
 defineProps<{
   isExtracurricularTab: boolean
   activeGrade: SchoolAcademicGrade | null
-  filteredSubjectGroups: SchoolAcademicSubjectGroup[]
+  filteredSubjectGroups: (SchoolAcademicSubjectGroup & { label: string })[]
   filteredExtracurriculars: SchoolAcademicExtracurricular[]
   keyword: string
 }>()

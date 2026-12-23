@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { DatePicker } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -29,7 +30,6 @@ import {
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { toast } from 'vue-sonner'
 import type { Grade } from '@/features/academic/grade'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { studentApi } from '../api/studentApi'
 import {
   BIODATA_TEXT_FIELDS,
@@ -71,7 +71,7 @@ watch(
       form.resetForm({ values: toStudentBiodataValues(student) })
       loaded.value = true
     } catch (err) {
-      toast.error(extractAcademicError(err, 'Gagal memuat biodata siswa.'))
+      toast.error(readServiceError(err, 'Gagal memuat biodata siswa.'))
       open.value = false
     }
   },
@@ -90,7 +90,7 @@ const onSubmit = form.handleSubmit(async (values) => {
     emit('reload')
     open.value = false
   } catch (err) {
-    toast.error(extractAcademicError(err, 'Gagal menyimpan biodata siswa.'))
+    toast.error(readServiceError(err, 'Gagal menyimpan biodata siswa.'))
   } finally {
     isSaving.value = false
   }

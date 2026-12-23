@@ -49,7 +49,7 @@ impl ObjectStoragePort for NoopStorage {
         Ok(())
     }
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
         Ok(())
@@ -986,7 +986,7 @@ async fn review_workflow_submit_return_approve_and_audit(pool: PgPool) -> TestRe
     )
     .await?;
     assert_eq!(status, StatusCode::CONFLICT);
-    assert_eq!(empty_err["message"], "Paket belum berisi soal");
+    assert_eq!(empty_err["code"], "EMPTY_PACKAGE");
 
     let (_, added) = send_json(
         &app,
@@ -1266,7 +1266,7 @@ async fn adjust_key_rescores_finished_sessions_requeues_publications_and_audits(
     )
     .await?;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(bad_reason["code"], "REASON_REQUIRED");
+    assert_eq!(bad_reason["code"], "REASON_TOO_SHORT");
 
     let (status, _) = send_json(
         &app,

@@ -16,7 +16,7 @@ pub(in crate::modules::applications) async fn execute(
 ) -> Result<ApplicationDetailDto, AppError> {
     let note = raw_note.trim();
     if note.is_empty() {
-        return Err(AppError::bad_request("Catatan revisi wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "revisionNote"));
     }
 
     set_revision_needed_tx(&state.pool, application_id, note).await?;
@@ -35,5 +35,5 @@ pub(in crate::modules::applications) async fn execute(
 
     load_admin_detail(state, application_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pendaftar tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("APPLICANT_NOT_FOUND"))
 }

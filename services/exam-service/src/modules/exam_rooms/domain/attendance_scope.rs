@@ -3,12 +3,13 @@ use std::str::FromStr;
 use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
+use platform_core::error::AppError;
+use platform_core::storage::upload_guard::{file_too_large, invalid_file_type};
 use platform_core::time::jakarta_tz;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::shared::upload_magic::{DetectedReportFile, REPORT_FILE_MAX_BYTES, detect_report_file};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -38,14 +39,14 @@ impl AttendanceKind {
 }
 
 impl FromStr for AttendanceKind {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "STUDENT" => Ok(Self::Student),
             "SUPERVISOR" => Ok(Self::Supervisor),
             "TECHNICIAN" => Ok(Self::Technician),
-            _ => Err(ExamError::bad_request("Jenis daftar hadir tidak valid")),
+            _ => Err(AppError::bad_request("FIELD_INVALID").with("field", "attendanceFileKind")),
         }
     }
 }
@@ -169,18 +170,14 @@ pub fn report_file_name(room_code: &str, uploaded_at: Timestamp, extension: &str
     format!("berita-acara-{code}-{stamp}.{extension}")
 }
 
-pub fn validate_report_upload(
-    bytes: &[u8],
-    missing_message: &str,
-) -> Result<DetectedReportFile, ExamError> {
+pub fn validate_report_upload(bytes: &[u8]) -> Result<DetectedReportFile, AppError> {
     if bytes.is_empty() {
-        return Err(ExamError::bad_request(missing_message));
+        return Err(AppError::bad_request("EMPTY_FILE"));
     }
     if bytes.len() > REPORT_FILE_MAX_BYTES {
-        return Err(ExamError::payload_too_large("Ukuran berkas maksimal 10 MB"));
+        return Err(file_too_large(REPORT_FILE_MAX_BYTES));
     }
-    detect_report_file(bytes)
-        .ok_or_else(|| ExamError::bad_request("Berkas harus PDF, JPG, atau PNG"))
+    detect_report_file(bytes).ok_or_else(|| invalid_file_type(&["PDF", "JPG", "PNG"]))
 }
 
 pub fn truncate_original_name(name: &str) -> String {
@@ -305,38 +302,37 @@ mod tests {
 
     #[test]
     fn validates_report_upload_magic_bytes_and_10mb_limit() {
-        let pdf = validate_report_upload(b"%PDF-1.7 body", "Wajib").ok();
+        let pdf = validate_report_upload(b"%PDF-1.7 body").ok();
         assert_eq!(
             pdf.map(|d| (d.mime_type, d.extension)),
             Some((ReportFileMime::Pdf, "pdf"))
         );
 
-        let jpg = validate_report_upload(&[0xFF, 0xD8, 0xFF, 0xE0], "Wajib").ok();
+        let jpg = validate_report_upload(&[0xFF, 0xD8, 0xFF, 0xE0]).ok();
         assert_eq!(
             jpg.map(|d| (d.mime_type, d.extension)),
             Some((ReportFileMime::Jpeg, "jpg"))
         );
 
-        let png = validate_report_upload(&[0x89, 0x50, 0x4E, 0x47, 0x0D], "Wajib").ok();
+        let png = validate_report_upload(&[0x89, 0x50, 0x4E, 0x47, 0x0D]).ok();
         assert_eq!(
             png.map(|d| (d.mime_type, d.extension)),
             Some((ReportFileMime::Png, "png"))
         );
 
-        let empty_err = validate_report_upload(b"", "Berkas wajib").err();
+        let empty_err = validate_report_upload(b"").err();
         assert_eq!(
             empty_err.map(|e| e.status_code()),
             Some(StatusCode::BAD_REQUEST)
         );
 
-        let fake_err = validate_report_upload(b"MZ evil.exe", "Berkas wajib").err();
+        let fake_err = validate_report_upload(b"MZ evil.exe").err();
         assert_eq!(
             fake_err.map(|e| e.status_code()),
             Some(StatusCode::BAD_REQUEST)
         );
 
-        let webp_err =
-            validate_report_upload(b"RIFF\x24\x00\x00\x00WEBPVP8 ", "Berkas wajib").err();
+        let webp_err = validate_report_upload(b"RIFF\x24\x00\x00\x00WEBPVP8 ").err();
         assert_eq!(
             webp_err.map(|e| e.status_code()),
             Some(StatusCode::BAD_REQUEST)
@@ -344,11 +340,11 @@ mod tests {
 
         let mut exact_max = vec![0_u8; REPORT_FILE_MAX_BYTES];
         exact_max[..5].copy_from_slice(b"%PDF-");
-        assert!(validate_report_upload(&exact_max, "Berkas wajib").is_ok());
+        assert!(validate_report_upload(&exact_max).is_ok());
 
         let mut too_big = vec![0_u8; REPORT_FILE_MAX_BYTES + 1];
         too_big[..5].copy_from_slice(b"%PDF-");
-        let big_err = validate_report_upload(&too_big, "Berkas wajib").err();
+        let big_err = validate_report_upload(&too_big).err();
         assert_eq!(
             big_err.map(|e| e.status_code()),
             Some(StatusCode::PAYLOAD_TOO_LARGE)

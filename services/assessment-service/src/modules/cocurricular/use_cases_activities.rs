@@ -17,13 +17,13 @@ use crate::shared::signers::resolve_homeroom_semester;
 use crate::state::AssessmentState;
 
 fn denied() -> AppError {
-    AppError::forbidden("Hanya guru yang ditugaskan di kelas ini yang dapat mengisi kokurikuler")
+    AppError::forbidden("COCURRICULAR_TEACHER_ONLY")
 }
 
 async fn find_activity(state: &AssessmentState, id: Uuid) -> Result<ActivityRow, AppError> {
     repo::find_active_activity(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Kegiatan tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("COCURRICULAR_ACTIVITY_NOT_FOUND"))
 }
 
 async fn assert_can_edit(
@@ -37,9 +37,7 @@ async fn assert_can_edit(
     }
     let caller_id = user.user_uuid()?;
     if !access.manage_all && activity.created_by_user_id != caller_id {
-        return Err(AppError::forbidden(
-            "Hanya pembuat kegiatan yang dapat mengubah atau menghapusnya",
-        ));
+        return Err(AppError::forbidden("ACTIVITY_OWNER_ONLY"));
     }
     Ok(access)
 }

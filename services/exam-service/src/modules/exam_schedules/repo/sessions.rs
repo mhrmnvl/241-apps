@@ -1,3 +1,4 @@
+use platform_core::error::AppError;
 use platform_core::ids::dedup_uuids;
 use std::collections::HashSet;
 use std::str::FromStr;
@@ -5,7 +6,6 @@ use std::str::FromStr;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::domain::{MakeupReason, Sitting, SittingStatus};
 
 pub(crate) struct StudentSittingRow {
@@ -36,7 +36,7 @@ struct AbsenceDbRow {
     note: Option<String>,
 }
 
-pub(crate) async fn has_sessions(pool: &PgPool, schedule_id: Uuid) -> Result<bool, ExamError> {
+pub(crate) async fn has_sessions(pool: &PgPool, schedule_id: Uuid) -> Result<bool, AppError> {
     let exists: bool =
         sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM exam_sessions WHERE schedule_id = $1)")
             .bind(schedule_id)
@@ -48,7 +48,7 @@ pub(crate) async fn has_sessions(pool: &PgPool, schedule_id: Uuid) -> Result<boo
 pub(crate) async fn ids_with_sessions(
     pool: &PgPool,
     schedule_ids: &[Uuid],
-) -> Result<HashSet<Uuid>, ExamError> {
+) -> Result<HashSet<Uuid>, AppError> {
     let unique = dedup_uuids(schedule_ids.iter().copied());
     if unique.is_empty() {
         return Ok(HashSet::new());
@@ -66,7 +66,7 @@ pub(crate) async fn list_sittings_for_students(
     pool: &PgPool,
     schedule_ids: &[Uuid],
     student_ids: &[Uuid],
-) -> Result<Vec<StudentSittingRow>, ExamError> {
+) -> Result<Vec<StudentSittingRow>, AppError> {
     let unique_schedules = dedup_uuids(schedule_ids.iter().copied());
     let unique_students = dedup_uuids(student_ids.iter().copied());
     if unique_schedules.is_empty() || unique_students.is_empty() {
@@ -104,7 +104,7 @@ pub(crate) async fn list_absences_by_schedule_students(
     pool: &PgPool,
     schedule_id: Uuid,
     student_ids: &[Uuid],
-) -> Result<Vec<ReportedAbsenceRow>, ExamError> {
+) -> Result<Vec<ReportedAbsenceRow>, AppError> {
     let unique = dedup_uuids(student_ids.iter().copied());
     if unique.is_empty() {
         return Ok(Vec::new());

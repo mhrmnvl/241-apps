@@ -16,7 +16,7 @@ pub async fn execute(
 ) -> Result<OpenedCentralSession, AppError> {
     let user = verify_credentials_with_upgrade(state, &dto.login, &dto.password).await?;
     if !is_staff(&user.role_codes) {
-        return Err(AppError::forbidden("Pendaftar masuk lewat PPDB"));
+        return Err(AppError::forbidden("APPLICANTS_USE_ADMISSION_LOGIN"));
     }
     open_central_session(state, user.id, user_agent, ip_address).await
 }

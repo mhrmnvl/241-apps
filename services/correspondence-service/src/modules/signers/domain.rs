@@ -64,10 +64,7 @@ pub struct UpdateSignerInput {
 
 pub fn assert_default_requires_active(is_default: bool, is_active: bool) -> Result<(), AppError> {
     if is_default && !is_active {
-        return Err(AppError::bad_request_code(
-            "SIGNER_INACTIVE_DEFAULT",
-            "Penandatangan tidak aktif tidak dapat dijadikan default",
-        ));
+        return Err(AppError::bad_request("SIGNER_INACTIVE_DEFAULT"));
     }
     Ok(())
 }
@@ -92,12 +89,12 @@ pub fn resolve_signer_flags(
 fn require_trimmed(raw: &str, label: &str, max_len: usize) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("{label} wajib diisi")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -111,15 +108,17 @@ fn trim_optional_nip(raw: Option<String>) -> Result<Option<String>, AppError> {
         return Ok(None);
     }
     if trimmed.chars().count() > 50 {
-        return Err(AppError::bad_request("NIP maksimal 50 karakter"));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "nip")
+            .with("max", 50));
     }
     Ok(Some(trimmed.to_owned()))
 }
 
 impl CreateSignerInput {
     pub(crate) fn validate(self) -> Result<ValidatedCreateSigner, AppError> {
-        let name = require_trimmed(&self.name, "Nama penandatangan", 150)?;
-        let title = require_trimmed(&self.title, "Jabatan penandatangan", 150)?;
+        let name = require_trimmed(&self.name, "signerName", 150)?;
+        let title = require_trimmed(&self.title, "signerTitle", 150)?;
         let nip = trim_optional_nip(self.nip)?;
         let is_default = self.is_default.unwrap_or(false);
         let is_active = self.is_active.unwrap_or(true);
@@ -139,16 +138,18 @@ impl CreateSignerInput {
 impl UpdateSignerInput {
     pub fn validate(mut self) -> Result<Self, AppError> {
         if let Some(raw) = self.name {
-            self.name = Some(require_trimmed(&raw, "Nama penandatangan", 150)?);
+            self.name = Some(require_trimmed(&raw, "signerName", 150)?);
         }
         if let Some(raw) = self.title {
-            self.title = Some(require_trimmed(&raw, "Jabatan penandatangan", 150)?);
+            self.title = Some(require_trimmed(&raw, "signerTitle", 150)?);
         }
         self.nip = self.nip.normalize();
         if let PatchField::Set(ref value) = self.nip
             && value.chars().count() > 50
         {
-            return Err(AppError::bad_request("NIP maksimal 50 karakter"));
+            return Err(AppError::bad_request("FIELD_TOO_LONG")
+                .with("field", "nip")
+                .with("max", 50));
         }
         if self.is_active == Some(false) && self.is_default == Some(true) {
             assert_default_requires_active(true, false)?;

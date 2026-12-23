@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { ReferenceListCard } from '@/features/shared/reference-crud'
-import { extractErrorMessage } from '@/shared/api/errorMessage'
 import { useEmploymentTypes } from '../composables/useEmploymentTypes'
 
 const { can } = useRoleGuard()
@@ -20,7 +20,7 @@ const items = computed(() => listQuery.data.value?.data ?? [])
 const totalItems = computed(() => listQuery.data.value?.meta.total ?? 0)
 const errorMessage = computed(() =>
   listQuery.isError.value
-    ? extractErrorMessage(
+    ? readServiceError(
         listQuery.error.value,
         'Gagal memuat status kepegawaian.',
       )

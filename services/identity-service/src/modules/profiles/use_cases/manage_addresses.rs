@@ -13,7 +13,7 @@ use crate::modules::reference_data::repo as ref_repo;
 async fn require_profile_id(pool: &PgPool, user_id: Uuid) -> Result<Uuid, AppError> {
     address_repo::find_profile_id_by_user_id(pool, user_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Profil akun tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("PROFILE_NOT_FOUND"))
 }
 
 pub async fn list(
@@ -73,7 +73,7 @@ pub async fn update(
     let profile_id = require_profile_id(pool, user_id).await?;
     let cur = address_repo::find_for_profile(pool, address_id, profile_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Alamat tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ADDRESS_NOT_FOUND"))?;
     let refs = [
         &dto.province_code,
         &dto.regency_code,
@@ -115,7 +115,7 @@ pub async fn remove(pool: &PgPool, user_id: Uuid, address_id: Uuid) -> Result<()
         .await?
         .is_none()
     {
-        return Err(AppError::not_found("Alamat tidak ditemukan"));
+        return Err(AppError::not_found("ADDRESS_NOT_FOUND"));
     }
     address_repo::soft_delete(pool, address_id).await
 }

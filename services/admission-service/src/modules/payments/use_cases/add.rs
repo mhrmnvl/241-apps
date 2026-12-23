@@ -12,10 +12,7 @@ pub(in crate::modules::payments) async fn execute(
     input: UploadPaymentProofInput,
 ) -> Result<PaymentDecisionDto, AppError> {
     if input.file.is_none() {
-        return Err(AppError::bad_request_code(
-            "EMPTY_FILE",
-            "Bukti pembayaran wajib diunggah",
-        ));
+        return Err(AppError::bad_request("PAYMENT_PROOF_REQUIRED"));
     }
     let application_id = input.application_id;
     let admin_id = input.uploaded_by;

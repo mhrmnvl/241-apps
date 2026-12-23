@@ -23,7 +23,7 @@ pub(crate) struct ReportCardListFilter {
 }
 
 fn not_found() -> AppError {
-    AppError::not_found("Rapor tidak ditemukan")
+    AppError::not_found("REPORT_CARD_NOT_FOUND")
 }
 
 pub(crate) async fn get_averages(

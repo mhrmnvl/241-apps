@@ -109,22 +109,13 @@ pub(crate) fn map_student_conflict(err: sqlx::Error, nis: &str, nisn: &str) -> A
     {
         match db_err.constraint() {
             Some("students_nis_active_key") => {
-                return AppError::conflict(
-                    "STUDENT_NIS_EXISTS",
-                    format!("NIS \"{nis}\" sudah terdaftar"),
-                );
+                return AppError::conflict("STUDENT_NIS_EXISTS").with("nis", nis);
             }
             Some("students_nisn_active_key") => {
-                return AppError::conflict(
-                    "STUDENT_NISN_EXISTS",
-                    format!("NISN \"{nisn}\" sudah terdaftar"),
-                );
+                return AppError::conflict("STUDENT_NISN_EXISTS").with("nisn", nisn);
             }
             Some("students_user_id_key") => {
-                return AppError::conflict(
-                    "STUDENT_USER_EXISTS",
-                    "Akun pengguna sudah terhubung ke data siswa",
-                );
+                return AppError::conflict("STUDENT_USER_EXISTS");
             }
             _ => {}
         }
@@ -137,7 +128,7 @@ fn map_parent_conflict(err: sqlx::Error, nik: &str) -> AppError {
         && db_err.code().as_deref() == Some("23505")
         && db_err.constraint() == Some("parents_nik_active_key")
     {
-        return AppError::conflict("DUPLICATE_NIK", format!("NIK \"{nik}\" sudah terdaftar"));
+        return AppError::conflict("DUPLICATE_NIK").with("nik", nik);
     }
     AppError::from(err)
 }

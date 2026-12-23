@@ -1,9 +1,9 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import type { Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { gradeApi } from '../api/gradeApi'
 import {
   toGradeCreatePayload,
@@ -71,7 +71,7 @@ export function useGrades(search?: Ref<string>) {
       toast.success('Tingkat kelas berhasil dihapus.')
       return true
     } catch (error: unknown) {
-      toast.error(extractAcademicError(error, 'Gagal menghapus tingkat kelas.'))
+      toast.error(readServiceError(error, 'Gagal menghapus tingkat kelas.'))
       return false
     }
   }

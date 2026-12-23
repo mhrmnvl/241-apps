@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import { admissionKeys } from '../../shared/queryKeys'
 import {
   createBankAccount,
@@ -41,7 +41,7 @@ export function useBankAccountList() {
       )
     },
     onError: (err: unknown) => {
-      toast.error(extractAdmissionError(err, 'Gagal menyimpan rekening.'))
+      toast.error(readServiceError(err, 'Gagal menyimpan rekening.'))
     },
   })
 
@@ -52,7 +52,7 @@ export function useBankAccountList() {
       toast.success('Rekening berhasil dihapus.')
     },
     onError: (err: unknown) => {
-      toast.error(extractAdmissionError(err, 'Gagal menghapus rekening.'))
+      toast.error(readServiceError(err, 'Gagal menghapus rekening.'))
     },
   })
 

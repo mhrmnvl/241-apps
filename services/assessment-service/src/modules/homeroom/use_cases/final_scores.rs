@@ -172,7 +172,7 @@ pub(crate) async fn get_subject_final_score(
         .subjects
         .into_iter()
         .find(|s| s.subject_id == subject_id)
-        .ok_or_else(|| AppError::not_found("Mata pelajaran tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("SUBJECT_NOT_FOUND"))?;
     Ok(SubjectFinalScorePrintDto {
         classroom_id: class_scores.classroom_id,
         semester_id: class_scores.semester_id,

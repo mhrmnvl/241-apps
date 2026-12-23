@@ -9,8 +9,6 @@ use super::types::{
 };
 use crate::shared::enums::{CategoryDirection, CategoryScope, JournalSourceType, JournalStatus};
 
-const UNCATEGORIZED_LABEL: &str = "Mutasi Tanpa Kategori (Transfer / Saldo Awal)";
-
 #[derive(Debug, Clone)]
 pub struct RawCashbookLine {
     pub journal_entry_id: Uuid,
@@ -151,10 +149,7 @@ fn aggregate_category_breakdown(entries: &[CashbookEntry]) -> Vec<FundCashbookCa
             .or_insert_with(|| FundCashbookCategoryBreakdown {
                 category_id: entry.category_id,
                 category_code: entry.category_code.clone(),
-                category_name: entry
-                    .category_name
-                    .clone()
-                    .unwrap_or_else(|| UNCATEGORIZED_LABEL.to_owned()),
+                category_name: entry.category_name.clone(),
                 direction: entry.category_direction,
                 scope: entry.category_scope,
                 debit: entry.debit,

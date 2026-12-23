@@ -26,7 +26,7 @@ pub(super) async fn resolve_student_strict(
 ) -> Result<StudentRef, AppError> {
     find_optional_student_strict(state, user_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Santri tidak ditemukan untuk userId tersebut"))
+        .ok_or_else(|| AppError::not_found("STUDENT_NOT_FOUND"))
 }
 
 pub(super) async fn find_optional_student_strict(

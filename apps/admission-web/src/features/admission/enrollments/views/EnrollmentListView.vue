@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { DataTable, FilterDialog, SearchInput } from '@mts241alikhlash/ui'
 import { Card, CardContent, CardFooter } from '@mts241alikhlash/ui/card'
@@ -11,7 +12,6 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { extractAdmissionError } from '@/shared/error'
 import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import WaveFilterSelect from '../../shared/components/WaveFilterSelect.vue'
@@ -89,7 +89,7 @@ const columns = computed(() =>
 
 const loadError = computed(() =>
   service.queueQuery.isError.value
-    ? extractAdmissionError(
+    ? readServiceError(
         service.queueQuery.error.value,
         'Gagal memuat antrean daftar ulang.',
       )

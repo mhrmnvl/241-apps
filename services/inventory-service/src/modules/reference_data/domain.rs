@@ -118,23 +118,19 @@ pub fn default_true() -> bool {
 
 pub fn percent_to_bps(percent: f64) -> Result<i16, AppError> {
     if !percent.is_finite() || !(0.0..=100.0).contains(&percent) {
-        return Err(AppError::bad_request(
-            "Persentase penyusutan harus berada di antara 0 dan 100",
-        ));
+        return Err(AppError::bad_request("DEPRECIATION_OUT_OF_RANGE"));
     }
     let scaled = percent * 100.0;
     let rounded = scaled.round();
     if (scaled - rounded).abs() > 1e-9 {
-        return Err(AppError::bad_request(
-            "Persentase penyusutan maksimal 2 angka di belakang koma",
-        ));
+        return Err(AppError::bad_request("DEPRECIATION_TOO_PRECISE"));
     }
     if rounded == 0.0 {
         return Ok(0);
     }
     format!("{rounded:.0}")
         .parse::<i16>()
-        .map_err(|_| AppError::bad_request("Persentase penyusutan tidak valid"))
+        .map_err(|_| AppError::bad_request("INVALID_DEPRECIATION"))
 }
 
 pub fn bps_to_percent(bps: i16) -> f64 {
@@ -144,12 +140,12 @@ pub fn bps_to_percent(bps: i16) -> f64 {
 pub fn require_trimmed_len(field: &str, raw: &str, max_len: usize) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("{field} wajib diisi")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", field));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request(format!(
-            "{field} maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", field)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -169,9 +165,9 @@ pub fn optional_trimmed_len(
     if let Some(limit) = max_len
         && trimmed.chars().count() > limit
     {
-        return Err(AppError::bad_request(format!(
-            "{field} maksimal {limit} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", field)
+            .with("max", limit));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -186,9 +182,9 @@ pub fn patch_trimmed_len(
         && let Some(limit) = max_len
         && val.chars().count() > limit
     {
-        return Err(AppError::bad_request(format!(
-            "{field} maksimal {limit} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", field)
+            .with("max", limit));
     }
     Ok(normalized)
 }

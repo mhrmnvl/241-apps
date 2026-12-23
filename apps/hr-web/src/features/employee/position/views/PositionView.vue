@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref } from 'vue'
 import { Plus } from '@lucide/vue'
@@ -13,7 +14,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { extractErrorMessage } from '@/shared/api/errorMessage'
 import { createPositionColumns } from '../components/positionColumns'
 import PositionFormDialog from '../components/PositionFormDialog.vue'
 import { usePositions } from '../composables/usePositions'
@@ -41,7 +41,7 @@ const isSaving = computed(
 )
 const loadError = computed(() =>
   listQuery.isError.value
-    ? extractErrorMessage(listQuery.error.value, 'Gagal memuat data jabatan.')
+    ? readServiceError(listQuery.error.value, 'Gagal memuat data jabatan.')
     : null,
 )
 
@@ -72,10 +72,7 @@ async function handleSubmit(payload: CreatePositionInput) {
     }
     dialogOpen.value = false
   } catch (error: unknown) {
-    formError.value = extractErrorMessage(
-      error,
-      'Gagal menyimpan data jabatan.',
-    )
+    formError.value = readServiceError(error, 'Gagal menyimpan data jabatan.')
   }
 }
 
@@ -86,7 +83,7 @@ async function handleDelete(item: Position, callbacks: DeleteActionCallbacks) {
     toast.success('Data jabatan berhasil dihapus.')
     callbacks.closeAlert()
   } catch (error: unknown) {
-    toast.error(extractErrorMessage(error, 'Gagal menghapus data jabatan.'))
+    toast.error(readServiceError(error, 'Gagal menghapus data jabatan.'))
   } finally {
     callbacks.setLoading(false)
   }

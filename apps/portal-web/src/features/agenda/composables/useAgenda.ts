@@ -1,7 +1,7 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { getPortalErrorMessage } from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { agendaApi } from '../api/agendaApi'
 import type {
   AgendaListQuery,
@@ -107,7 +107,7 @@ export function useAgendaMutations() {
       toast.success('Agenda dikembalikan ke draf.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal menarik agenda.'))
+      toast.error(readServiceError(err, 'Gagal menarik agenda.'))
     },
   })
 
@@ -118,7 +118,7 @@ export function useAgendaMutations() {
       toast.success('Agenda dihapus.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal menghapus agenda.'))
+      toast.error(readServiceError(err, 'Gagal menghapus agenda.'))
     },
   })
 

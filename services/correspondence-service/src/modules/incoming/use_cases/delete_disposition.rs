@@ -14,7 +14,7 @@ pub(crate) async fn execute(
 ) -> Result<(), AppError> {
     let actor_id = user.user_uuid()?;
     if !repo::soft_delete_disposition(&state.pool, id, actor_id).await? {
-        return Err(AppError::not_found("Disposisi tidak ditemukan"));
+        return Err(AppError::not_found("DISPOSITION_NOT_FOUND"));
     }
     write_disposition_audit(
         state,

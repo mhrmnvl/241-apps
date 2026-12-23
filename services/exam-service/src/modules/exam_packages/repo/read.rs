@@ -1,9 +1,9 @@
+use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::{Executor, FromRow, PgPool, Postgres};
 use std::collections::HashMap;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::domain::{
     ExamPackageDetail, ExamPackageStatus, PackageQuestionNote, PackageReview, PackageReviewAction,
 };
@@ -35,7 +35,7 @@ struct PaperSourceRow {
     override_content: Option<Value>,
 }
 
-fn map_paper_source(row: PaperSourceRow) -> Result<PaperSource, ExamError> {
+fn map_paper_source(row: PaperSourceRow) -> Result<PaperSource, AppError> {
     let question_type = QuestionType::parse_db(&row.question_type)?;
     let content = QuestionContent::from_db_value(question_type, row.content)?;
     let resolution = ItemResolution::parse_db(&row.resolution)?;
@@ -58,7 +58,7 @@ fn map_paper_source(row: PaperSourceRow) -> Result<PaperSource, ExamError> {
 pub(crate) async fn load_paper_sources<'e, E>(
     executor: E,
     package_id: Uuid,
-) -> Result<Vec<PaperSource>, ExamError>
+) -> Result<Vec<PaperSource>, AppError>
 where
     E: Executor<'e, Database = Postgres>,
 {
@@ -81,7 +81,7 @@ where
 pub(crate) async fn find_by_id(
     pool: &PgPool,
     id: Uuid,
-) -> Result<Option<ExamPackageDetail>, ExamError> {
+) -> Result<Option<ExamPackageDetail>, AppError> {
     let pkg: Option<PackageRow> = sqlx::query_as(
         "SELECT id, title, subject_id, grade_id, status, locked_at,
                 created_by_id, created_at, updated_at, deleted_at
@@ -113,7 +113,7 @@ pub(crate) async fn find_by_id(
 pub(crate) async fn find_by_ids(
     pool: &PgPool,
     ids: &[Uuid],
-) -> Result<Vec<ExamPackageDetail>, ExamError> {
+) -> Result<Vec<ExamPackageDetail>, AppError> {
     if ids.is_empty() {
         return Ok(Vec::new());
     }
@@ -155,7 +155,7 @@ pub(crate) async fn find_by_ids(
 pub(crate) async fn find_status(
     pool: &PgPool,
     id: Uuid,
-) -> Result<Option<ExamPackageStatus>, ExamError> {
+) -> Result<Option<ExamPackageStatus>, AppError> {
     let status: Option<String> =
         sqlx::query_scalar("SELECT status FROM exam_packages WHERE id = $1 AND deleted_at IS NULL")
             .bind(id)
@@ -170,7 +170,7 @@ pub(crate) async fn find_status(
 pub(crate) async fn list_reviews(
     pool: &PgPool,
     package_id: Uuid,
-) -> Result<Vec<PackageReview>, ExamError> {
+) -> Result<Vec<PackageReview>, AppError> {
     let rows: Vec<ReviewRow> = sqlx::query_as(
         "SELECT id, package_id, action, by_user_id, note, question_notes, created_at
          FROM exam_package_reviews WHERE package_id = $1 ORDER BY created_at ASC, id ASC",
@@ -182,7 +182,7 @@ pub(crate) async fn list_reviews(
         .map(|row| {
             let question_notes: Vec<PackageQuestionNote> =
                 serde_json::from_value(row.question_notes).map_err(|err| {
-                    ExamError::internal(format!("corrupt package review notes: {err}"))
+                    AppError::internal(format!("corrupt package review notes: {err}"))
                 })?;
             Ok(PackageReview {
                 id: row.id,
@@ -197,7 +197,7 @@ pub(crate) async fn list_reviews(
         .collect()
 }
 
-pub(crate) async fn has_schedules(pool: &PgPool, package_id: Uuid) -> Result<bool, ExamError> {
+pub(crate) async fn has_schedules(pool: &PgPool, package_id: Uuid) -> Result<bool, AppError> {
     let count: i64 =
         sqlx::query_scalar("SELECT COUNT(*) FROM exam_schedules WHERE package_id = $1")
             .bind(package_id)

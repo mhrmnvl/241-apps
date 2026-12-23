@@ -43,7 +43,7 @@ pub(in crate::modules::cases) async fn insert_session(
     .fetch_optional(&mut *tx)
     .await?;
     if active_case.is_none() {
-        return Err(AppError::not_found("Kasus konseling tidak ditemukan"));
+        return Err(AppError::not_found("COUNSELING_CASE_NOT_FOUND"));
     }
 
     let sql = format!(
@@ -120,7 +120,7 @@ pub(in crate::modules::cases) async fn update_session(
     .bind(input.counselor_user_id)
     .fetch_optional(pool)
     .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Catatan sesi konseling tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("COUNSELING_SESSION_NOT_FOUND"))?;
     SessionRecord::try_from(row)
 }
 
@@ -145,9 +145,7 @@ pub(in crate::modules::cases) async fn soft_delete_session(
     .await?
     .rows_affected();
     if affected == 0 {
-        return Err(AppError::not_found(
-            "Catatan sesi konseling tidak ditemukan",
-        ));
+        return Err(AppError::not_found("COUNSELING_SESSION_NOT_FOUND"));
     }
     Ok(())
 }

@@ -37,8 +37,8 @@ pub(in crate::modules::reference_data) async fn create(
     pool: &PgPool,
     input: CreateConditionInput,
 ) -> Result<InventoryConditionDto, AppError> {
-    let code = require_trimmed_len("Kode kondisi", &input.code, 50)?;
-    let name = require_trimmed_len("Nama kondisi", &input.name, 50)?;
+    let code = require_trimmed_len("conditionCode", &input.code, 50)?;
+    let name = require_trimmed_len("conditionName", &input.name, 50)?;
     repo::conditions::insert(pool, &code, &name, input.is_usable).await
 }
 
@@ -50,12 +50,12 @@ pub(in crate::modules::reference_data) async fn update(
     let code = input
         .code
         .as_deref()
-        .map(|raw| require_trimmed_len("Kode kondisi", raw, 50))
+        .map(|raw| require_trimmed_len("conditionCode", raw, 50))
         .transpose()?;
     let name = input
         .name
         .as_deref()
-        .map(|raw| require_trimmed_len("Nama kondisi", raw, 50))
+        .map(|raw| require_trimmed_len("conditionName", raw, 50))
         .transpose()?;
     repo::conditions::update(pool, id, code.as_deref(), name.as_deref(), input.is_usable).await
 }

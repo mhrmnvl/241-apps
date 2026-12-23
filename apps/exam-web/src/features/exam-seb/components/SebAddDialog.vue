@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import * as z from 'zod'
@@ -20,7 +21,6 @@ import {
   useForm,
 } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
-import { messageOf } from '@/features/exam-shared/messageOf'
 import { examSebApi, type SebConfig } from '../api/examSebApi'
 
 const open = defineModel<boolean>('open', { required: true })
@@ -63,7 +63,7 @@ const submit = handleSubmit(async (form) => {
     open.value = false
     toast.success(`Konfigurasi ${created.name} disimpan.`)
   } catch (err: unknown) {
-    serverError.value = messageOf(err, 'Konfigurasi gagal disimpan.')
+    serverError.value = readServiceError(err, 'Konfigurasi gagal disimpan.')
   }
 })
 </script>

@@ -8,7 +8,7 @@ fn map_write_err(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
     {
-        return AppError::bad_request("Nama ekstrakurikuler sudah ada");
+        return AppError::bad_request("DUPLICATE_EXTRACURRICULAR_NAME");
     }
     AppError::from(err)
 }
@@ -31,7 +31,7 @@ async fn assert_name_free_in_tx(
     .fetch_one(&mut **tx)
     .await?;
     if clash {
-        return Err(AppError::bad_request("Nama ekstrakurikuler sudah ada"));
+        return Err(AppError::bad_request("DUPLICATE_EXTRACURRICULAR_NAME"));
     }
     Ok(())
 }
@@ -102,7 +102,7 @@ pub(crate) async fn update_tx(
     .fetch_optional(&mut *tx)
     .await?;
     if locked.is_none() {
-        return Err(AppError::not_found("Ekstrakurikuler tidak ditemukan"));
+        return Err(AppError::not_found("EXTRACURRICULAR_NOT_FOUND"));
     }
 
     assert_name_free_in_tx(&mut tx, &input.name, Some(id)).await?;
@@ -142,7 +142,7 @@ pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     .await?
     .rows_affected();
     if affected == 0 {
-        return Err(AppError::not_found("Ekstrakurikuler tidak ditemukan"));
+        return Err(AppError::not_found("EXTRACURRICULAR_NOT_FOUND"));
     }
     Ok(())
 }

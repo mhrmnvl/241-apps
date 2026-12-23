@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
+use platform_core::error::AppError;
 use unicode_normalization::UnicodeNormalization;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::questions::content::{
     ChoiceKey, QuestionContent, QuestionType, ShortAnswerAnswer,
 };
@@ -170,13 +170,12 @@ pub fn compute_session_result(
     }
 }
 
-pub fn assert_recovery_reason(reason: Option<&str>) -> Result<String, ExamError> {
+pub fn assert_recovery_reason(reason: Option<&str>) -> Result<String, AppError> {
     let trimmed = reason.unwrap_or("").trim();
     if trimmed.chars().count() < MIN_RECOVERY_REASON_LENGTH {
-        return Err(ExamError::bad_request_code(
-            "REASON_REQUIRED",
-            "Alasan tindakan wajib diisi minimal 5 karakter",
-        ));
+        return Err(
+            AppError::bad_request("REASON_TOO_SHORT").with("min", MIN_RECOVERY_REASON_LENGTH)
+        );
     }
     Ok(trimmed.chars().take(MAX_REASON_LENGTH).collect())
 }
@@ -535,10 +534,9 @@ mod tests {
     #[test]
     fn recovery_reason_requires_five_trimmed_chars_and_caps_at_300() {
         let err = assert_recovery_reason(Some("  abc ")).err();
-        assert!(matches!(err, Some(ExamError::Platform(_))));
         assert_eq!(
-            err.as_ref().map(ToString::to_string).as_deref(),
-            Some("Alasan tindakan wajib diisi minimal 5 karakter")
+            err.map(|e| e.into_refusal().code).as_deref(),
+            Some("REASON_TOO_SHORT")
         );
 
         let long = "a".repeat(350);

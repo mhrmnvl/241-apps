@@ -1,9 +1,9 @@
-use platform_core::multipart::{MultipartFailure, read_file_and_fields};
 use std::collections::HashMap;
 
 use axum::extract::Multipart;
-
-use crate::error::ExamError;
+use axum::extract::multipart::MultipartRejection;
+use platform_core::error::AppError;
+use platform_core::multipart::{MultipartFailure, read_file_and_fields};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UploadedFilePart {
@@ -11,52 +11,34 @@ pub struct UploadedFilePart {
     pub bytes: Vec<u8>,
 }
 
-fn upload_error(
-    failure: MultipartFailure,
-    too_large_message: &str,
-    missing_message: &str,
-) -> ExamError {
-    match failure {
-        MultipartFailure::TooLarge => ExamError::payload_too_large(too_large_message),
-        MultipartFailure::Invalid(err) => ExamError::bad_request_code(
-            "INVALID_MULTIPART",
-            format!("Gagal membaca data multipart: {err}"),
-        ),
-        MultipartFailure::Missing => ExamError::bad_request(missing_message),
-        MultipartFailure::Duplicate => ExamError::bad_request_code(
-            "INVALID_MULTIPART",
-            "Hanya satu berkas yang diizinkan per unggahan",
-        ),
-    }
-}
-
-pub async fn extract_single_file(
-    multipart: Multipart,
+async fn read_parts(
+    multipart: Result<Multipart, MultipartRejection>,
     max_bytes: usize,
-    too_large_message: &str,
-    missing_message: &str,
-) -> Result<UploadedFilePart, ExamError> {
-    let (file, _) =
-        extract_file_and_fields(multipart, max_bytes, too_large_message, missing_message).await?;
-    Ok(file)
-}
-
-pub async fn extract_file_and_fields(
-    multipart: Multipart,
-    max_bytes: usize,
-    too_large_message: &str,
-    missing_message: &str,
-) -> Result<(UploadedFilePart, HashMap<String, String>), ExamError> {
-    let fail = |failure| upload_error(failure, too_large_message, missing_message);
-    let (file, fields) = read_file_and_fields(multipart, "file", "upload", max_bytes)
-        .await
-        .map_err(fail)?;
-    let file = file.ok_or_else(|| fail(MultipartFailure::Missing))?;
+) -> Result<(UploadedFilePart, HashMap<String, String>), MultipartFailure> {
+    let (file, fields) = read_file_and_fields(multipart?, "file", "upload", max_bytes).await?;
+    let file = file.ok_or(MultipartFailure::Missing)?;
     let part = UploadedFilePart {
         file_name: file.name,
         bytes: file.bytes,
     };
     Ok((part, fields))
+}
+
+pub async fn extract_single_file(
+    multipart: Result<Multipart, MultipartRejection>,
+    max_bytes: usize,
+) -> Result<UploadedFilePart, AppError> {
+    let (file, _) = extract_file_and_fields(multipart, max_bytes).await?;
+    Ok(file)
+}
+
+pub async fn extract_file_and_fields(
+    multipart: Result<Multipart, MultipartRejection>,
+    max_bytes: usize,
+) -> Result<(UploadedFilePart, HashMap<String, String>), AppError> {
+    read_parts(multipart, max_bytes)
+        .await
+        .map_err(|failure| failure.into_error(max_bytes))
 }
 
 #[cfg(test)]
@@ -93,14 +75,10 @@ mod tests {
         out
     }
 
-    async fn upload_handler(multipart: Multipart) -> Result<axum::Json<Value>, ExamError> {
-        let (file, fields) = extract_file_and_fields(
-            multipart,
-            8,
-            "Ukuran berkas maksimal 1 MB",
-            "Berkas wajib dilampirkan",
-        )
-        .await?;
+    async fn upload_handler(
+        multipart: Result<Multipart, MultipartRejection>,
+    ) -> Result<axum::Json<Value>, AppError> {
+        let (file, fields) = extract_file_and_fields(multipart, 8).await?;
         Ok(axum::Json(json!({
             "fileName": file.file_name,
             "size": file.bytes.len(),
@@ -142,11 +120,11 @@ mod tests {
 
         let (status, body) = send(&[("packageId", None, b"pkg-1")]).await?;
         assert_eq!(status, StatusCode::BAD_REQUEST);
-        assert_eq!(body["message"], "Berkas wajib dilampirkan");
+        assert_eq!(body["code"], "EMPTY_FILE");
 
         let (status, body) = send(&[("file", Some("big.png"), b"0123456789")]).await?;
         assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
-        assert_eq!(body["message"], "Ukuran berkas maksimal 1 MB");
+        assert_eq!(body["code"], "FILE_TOO_LARGE");
 
         let (status, body) = send(&[
             ("file", Some("big.png"), b"0123456789"),
@@ -154,7 +132,7 @@ mod tests {
         ])
         .await?;
         assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
-        assert_eq!(body["message"], "Ukuran berkas maksimal 1 MB");
+        assert_eq!(body["code"], "FILE_TOO_LARGE");
 
         let (status, _) = send(&[
             ("file", Some("a.png"), b"12"),

@@ -5,13 +5,19 @@ import type {
 } from '@mts241alikhlash/finance-api'
 import { createApiClient as createIdentityClient } from '@mts241alikhlash/identity-api'
 import type { paths as IdentityPaths } from '@mts241alikhlash/identity-api'
+import identityErrors from '@mts241alikhlash/web-shared/errors/identity.json'
+import financeErrors from '@mts241alikhlash/web-shared/errors/finance.json'
 import { createServiceClient } from '@mts241alikhlash/web-shared/utils/service-client'
 
-export const financeClient =
-  createServiceClient<FinancePaths>(createFinanceClient)
+export const financeClient = createServiceClient<FinancePaths>(
+  createFinanceClient,
+  financeErrors,
+)
 
-export const identityClient =
-  createServiceClient<IdentityPaths>(createIdentityClient)
+export const identityClient = createServiceClient<IdentityPaths>(
+  createIdentityClient,
+  identityErrors,
+)
 
 export function uploadProofFormData(file: File): {
   body: { file: string }

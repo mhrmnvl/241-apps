@@ -47,9 +47,9 @@ impl UpdateStudentGraduationInput {
             PatchField::Clear => PatchField::Clear,
             PatchField::Set(val) => {
                 if val.chars().count() > MAX_CERTIFICATE_NO_LEN {
-                    return Err(AppError::bad_request(format!(
-                        "certificateNo maksimal {MAX_CERTIFICATE_NO_LEN} karakter"
-                    )));
+                    return Err(AppError::bad_request("FIELD_TOO_LONG")
+                        .with("field", "certificateNo")
+                        .with("max", MAX_CERTIFICATE_NO_LEN));
                 }
                 PatchField::Set(val)
             }
@@ -66,14 +66,12 @@ impl UpdateStudentGraduationInput {
 impl BulkGraduateInput {
     pub(crate) fn validate(self) -> Result<ValidatedBulkGraduate, AppError> {
         if self.students.is_empty() || self.students.len() > MAX_BULK_STUDENTS {
-            return Err(AppError::bad_request(format!(
-                "students harus berisi 1 sampai {MAX_BULK_STUDENTS} siswa"
-            )));
+            return Err(
+                AppError::bad_request("STUDENT_COUNT_OUT_OF_RANGE").with("max", MAX_BULK_STUDENTS)
+            );
         }
         if self.held.len() > MAX_BULK_HELD {
-            return Err(AppError::bad_request(format!(
-                "held maksimal {MAX_BULK_HELD} siswa"
-            )));
+            return Err(AppError::bad_request("TOO_MANY_HELD_STUDENTS").with("max", MAX_BULK_HELD));
         }
         let graduation_date = self
             .graduation_date
@@ -97,9 +95,7 @@ fn validate_bulk_students(
     let mut out = Vec::with_capacity(items.len());
     for item in items {
         if !seen.insert(item.student_id) {
-            return Err(AppError::bad_request(
-                "Ada siswa yang dipilih lebih dari sekali",
-            ));
+            return Err(AppError::bad_request("DUPLICATE_STUDENT_SELECTION"));
         }
         let certificate_no = normalize_optional_limited(
             item.certificate_no,
@@ -123,21 +119,18 @@ fn validate_bulk_holds(
     let mut out = Vec::with_capacity(items.len());
     for item in items {
         if !seen.insert(item.student_id) {
-            return Err(AppError::bad_request(
-                "Ada siswa yang tercantum lebih dari sekali di daftar tidak lulus",
-            ));
+            return Err(AppError::bad_request("DUPLICATE_HELD_STUDENT"));
         }
         if student_ids.contains(&item.student_id) {
-            return Err(AppError::bad_request(
-                "Ada siswa yang tercantum sebagai lulus dan tidak lulus sekaligus",
-            ));
+            return Err(AppError::bad_request("STUDENT_BOTH_GRADUATED_AND_HELD"));
         }
         let reason = item.reason.trim();
         let len = reason.chars().count();
         if len == 0 || len > MAX_HOLD_REASON_LEN {
-            return Err(AppError::bad_request(format!(
-                "reason harus berisi 1 sampai {MAX_HOLD_REASON_LEN} karakter"
-            )));
+            return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+                .with("field", "reason")
+                .with("min", 1)
+                .with("max", MAX_HOLD_REASON_LEN));
         }
         out.push(ValidatedBulkHold {
             student_id: item.student_id,
@@ -167,9 +160,9 @@ fn normalize_optional_limited(
         return Ok(None);
     };
     if value.chars().count() > max_len {
-        return Err(AppError::bad_request(format!(
-            "{field} maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", field)
+            .with("max", max_len));
     }
     Ok(Some(value))
 }

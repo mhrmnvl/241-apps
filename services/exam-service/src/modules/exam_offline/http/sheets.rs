@@ -9,11 +9,10 @@ use axum::response::{IntoResponse, Response};
 use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_offline::domain::{OFFLINE_IMPORT_MAX_BYTES, SCORE_SHEET_MIME};
 use crate::modules::exam_offline::dtos::{OfflineImportForm, OfflineImportResultDto};
 use crate::modules::exam_offline::use_cases;
@@ -21,19 +20,6 @@ use crate::shared::multipart::extract_single_file;
 use crate::state::ExamState;
 
 use super::{GRADE_PERMS, READ_PERMS};
-
-const FILE_TOO_LARGE_MSG: &str = "Ukuran berkas maksimal 1 MB";
-const FILE_REQUIRED_MSG: &str = "Berkas wajib dilampirkan";
-
-fn map_multipart_rejection(err: &MultipartRejection) -> ExamError {
-    if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
-        return ExamError::payload_too_large(FILE_TOO_LARGE_MSG);
-    }
-    ExamError::bad_request_code(
-        "INVALID_MULTIPART",
-        format!("Data multipart tidak valid: {err}"),
-    )
-}
 
 #[utoipa::path(
     post,
@@ -57,16 +43,9 @@ pub(crate) async fn handle_import_scores(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     multipart: Result<Multipart, MultipartRejection>,
-) -> Result<ApiResponse<OfflineImportResultDto>, ExamError> {
+) -> Result<ApiResponse<OfflineImportResultDto>, AppError> {
     assert_any_permission(&user, GRADE_PERMS)?;
-    let multipart = multipart.map_err(|err| map_multipart_rejection(&err))?;
-    let file = extract_single_file(
-        multipart,
-        OFFLINE_IMPORT_MAX_BYTES,
-        FILE_TOO_LARGE_MSG,
-        FILE_REQUIRED_MSG,
-    )
-    .await?;
+    let file = extract_single_file(multipart, OFFLINE_IMPORT_MAX_BYTES).await?;
     let result =
         use_cases::import_scores::import_offline_scores(&state, &user, id, file, Timestamp::now())
             .await?;
@@ -91,7 +70,7 @@ pub(crate) async fn handle_download_sheet(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<Response, ExamError> {
+) -> Result<Response, AppError> {
     assert_any_permission(&user, READ_PERMS)?;
     let sheet = use_cases::build_sheet::build_score_sheet(&state, &user, id).await?;
     let disposition =

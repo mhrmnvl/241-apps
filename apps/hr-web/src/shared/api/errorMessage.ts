@@ -1,4 +1,4 @@
-import { createErrorReader } from '@mts241alikhlash/web-shared/utils/error-reader'
+import { readFailure } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/request-error'
 
@@ -7,8 +7,6 @@ export interface IncompleteRecord {
   displayName: string | null
   date: string
 }
-
-export const extractErrorMessage = createErrorReader()
 
 export function notifyHrError(error: unknown, fallback: string): void {
   notifyError(error, fallback)
@@ -25,29 +23,14 @@ export function isHttpStatus(error: unknown, status: number): boolean {
   return false
 }
 
-function errorBodyObject(error: unknown): Record<string, unknown> | null {
-  if (error instanceof ServiceRequestError) {
-    return error.response.data as Record<string, unknown>
-  }
-  if (error && typeof error === 'object' && 'response' in error) {
-    const data = (error as { response?: { data?: unknown } }).response?.data
-    if (data && typeof data === 'object') {
-      return data as Record<string, unknown>
-    }
-  }
-  return null
-}
-
 export function extractUnconfiguredEmployees(error: unknown): string[] {
-  const body = errorBodyObject(error)
-  const raw = body?.employees
+  const raw = readFailure(error).data.employees
   if (!Array.isArray(raw)) return []
   return raw.filter((item): item is string => typeof item === 'string')
 }
 
 export function extractIncompleteRecords(error: unknown): IncompleteRecord[] {
-  const body = errorBodyObject(error)
-  const raw = body?.incomplete
+  const raw = readFailure(error).data.incomplete
   if (!Array.isArray(raw)) return []
   return raw
     .filter(

@@ -6,10 +6,22 @@ Applies to every HTTP handler, response DTO, and emitted OpenAPI contract in `co
 
 - All JSON payloads use `camelCase` (`#[serde(rename_all = "camelCase")]`).
 - All API enum values and error `code` fields use `SCREAMING_SNAKE_CASE`.
-- Success responses use `{ "statusCode": 200, "message": "Success", "data": ... }`.
-- Paginated responses use `{ "statusCode": 200, "message": "Success", "data": [...], "meta": { "total": 0, "page": 1, "limit": 20 } }`.
-- Error responses use `{ "statusCode": 4xx, "code": "OPTIONAL_CODE", "message": "...", "data": null }`; 5xx responses return `{ "statusCode": 500, "message": "Internal server error", "error": "Internal Server Error", "data": null }`.
-- Write `message` in US English. Give each refusal that a user can read its own stable `code`; the web owns the Indonesian sentence for it.
+- Success is `{ "statusCode": 200, "message": "Success", "data": ... }`.
+- A list that can grow is paged and adds `"meta": { "page": 1, "limit": 20, "total": 0 }`. Numbers a screen needs besides the rows, such as `counts` or `summary`, also go into `meta`.
+- An error is `{ "statusCode": 409, "code": "CLASS_FULL", "message": "Class full", "data": { "name": "VII-A" } }` and nothing else. `data` holds the values of the refusal, or `null`. A 5xx answer has the same four fields and never tells the cause.
+- DELETE, and an action without a result, answer 204 without a body.
+- Write `message` in US English. Give each refusal that a user can read its own stable `code`; the web owns the Indonesian sentence for it in `packages/web-shared/src/errors/<service>.json`, or in `platform.json` when several services raise the code. `scripts/check-error-codes.py` fails on a code without a sentence, a sentence nobody raises and a value the sentence needs but the service does not give.
+
+## Paths and keys
+
+- The key in a path is the UUID. The exceptions are a closed list:
+  - `slug` on public portal pages, and `{year}/{month}` of a period.
+  - Fixed names: `slot`, `type`, `key`, `kind`, `reportType`, `borrowerType`, `typeCode`.
+  - Codes that a person or a scanner enters: class code and grade level in the student import, region code, role code, and `copyCode` of a library book. Turn such a code into an ID once, at the entrance.
+- A class code repeats every academic year (`classrooms_year_code_active_key`), so it is never a key between services.
+- One record is `/<resource>/{id}`. A record by its owner is `/<resource>/by-<owner>/{<owner>Id}`. Many records at once are `POST /<resource>/by-ids`. Never call once per row.
+
+Endpoints older than these rules keep their shape until the planned contract cleanup. New and changed endpoints follow them.
 
 ## Pagination and Sorting
 

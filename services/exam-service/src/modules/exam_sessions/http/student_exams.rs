@@ -4,11 +4,10 @@ use axum::http::HeaderMap;
 use jiff::Timestamp;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::client_gate::platform_from_headers;
 use crate::modules::exam_sessions::dtos::{MyExamDto, StartSessionRequest, StartedSessionDto};
 use crate::modules::exam_sessions::use_cases;
@@ -28,7 +27,7 @@ use crate::state::ExamState;
 pub(crate) async fn handle_list_my_exams(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
-) -> Result<ApiResponse<Vec<MyExamDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<MyExamDto>>, AppError> {
     assert_permissions(&user, &["exam-sessions.take"])?;
     let user_id = user.user_uuid()?;
     let exams = use_cases::list_my_exams::list_my_exams(&state, user_id, Timestamp::now()).await?;
@@ -58,7 +57,7 @@ pub(crate) async fn handle_start_session(
     State(state): State<ExamState>,
     Path(schedule_id): Path<Uuid>,
     Json(req): Json<StartSessionRequest>,
-) -> Result<ApiResponse<StartedSessionDto>, ExamError> {
+) -> Result<ApiResponse<StartedSessionDto>, AppError> {
     assert_permissions(&user, &["exam-sessions.take"])?;
     let user_id = user.user_uuid()?;
     let platform = platform_from_headers(&headers);

@@ -20,7 +20,6 @@ use crate::shared::enums::{
 pub const MAX_NOTE_LEN: usize = 1000;
 pub const MAX_REJECTION_REASON_LEN: usize = 500;
 pub const MAX_SEARCH_LEN: usize = 100;
-pub const FALLBACK_STUDENT_NAME: &str = "Santri";
 pub const DEFAULT_SCHOOL_NAME: &str = "MTs Persis 241 Al-Ikhlash";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -35,7 +34,7 @@ pub struct UnremittedCashReceiptRow {
     pub source_id: Uuid,
     pub document_number: String,
     pub transaction_date: Date,
-    pub description: String,
+    pub description: Option<String>,
     pub counterparty_user_id: Option<Uuid>,
     pub counterparty_name: String,
     pub counterparty_code: String,
@@ -69,7 +68,7 @@ pub struct CashierDepositItemRow {
     pub source_id: Uuid,
     pub document_number: String,
     pub transaction_date: Date,
-    pub description: String,
+    pub description: Option<String>,
     pub counterparty_user_id: Option<Uuid>,
     pub counterparty_name: String,
     pub counterparty_code: String,

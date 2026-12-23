@@ -1,7 +1,7 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { getPortalErrorMessage } from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { pageApi } from '../api/pageApi'
 import type {
   CreatePageInput,
@@ -88,7 +88,7 @@ export function usePageMutations() {
       toast.success('Halaman ditarik dari publikasi.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal menarik halaman.'))
+      toast.error(readServiceError(err, 'Gagal menarik halaman.'))
     },
   })
 
@@ -99,7 +99,7 @@ export function usePageMutations() {
       toast.success('Halaman dihapus.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal menghapus halaman.'))
+      toast.error(readServiceError(err, 'Gagal menghapus halaman.'))
     },
   })
 

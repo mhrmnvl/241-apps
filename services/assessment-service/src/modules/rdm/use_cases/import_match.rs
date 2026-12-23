@@ -3,8 +3,7 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 
 use super::super::domain::{
-    NAME_CONFLICT_MESSAGE, RDM_MAX_MATERIAL_LENGTH, RDM_MAX_NAME_LENGTH, RdmKind, RdmSetting,
-    same_name,
+    RDM_MAX_MATERIAL_LENGTH, RDM_MAX_NAME_LENGTH, RdmKind, RdmSetting, same_name,
 };
 use super::super::plan_select::build_sas_count_error_for_names;
 use super::super::repo::RdmItemRow;
@@ -48,19 +47,16 @@ pub(super) fn validate_active_sheets(sheets: &[ActiveSheet]) -> Result<(), AppEr
             && group.len() > 1
         {
             let names: Vec<&str> = group.iter().map(|s| s.sheet.sheet_name.as_str()).collect();
-            return Err(AppError::bad_request(format!(
-                "Nama penilaian ganda di file: {} ({})",
-                group[0].resolved_name,
-                names.join(", ")
-            )));
+            return Err(AppError::bad_request("DUPLICATE_NAMES_IN_FILE")
+                .with("name", &group[0].resolved_name)
+                .with("sheets", names));
         }
     }
     for sheet in sheets {
         if sheet.resolved_name.chars().count() > RDM_MAX_NAME_LENGTH {
-            return Err(AppError::bad_request(format!(
-                "Nama penilaian pada sheet \"{}\" maksimal {RDM_MAX_NAME_LENGTH} karakter",
-                sheet.sheet.sheet_name
-            )));
+            return Err(AppError::bad_request("ASSESSMENT_NAME_TOO_LONG_IN_SHEET")
+                .with("sheet", &sheet.sheet.sheet_name)
+                .with("max", RDM_MAX_NAME_LENGTH));
         }
         if sheet
             .sheet
@@ -68,10 +64,9 @@ pub(super) fn validate_active_sheets(sheets: &[ActiveSheet]) -> Result<(), AppEr
             .as_deref()
             .is_some_and(|m| m.chars().count() > RDM_MAX_MATERIAL_LENGTH)
         {
-            return Err(AppError::bad_request(format!(
-                "Materi pada sheet \"{}\" maksimal {RDM_MAX_MATERIAL_LENGTH} karakter",
-                sheet.sheet.sheet_name
-            )));
+            return Err(AppError::bad_request("MATERIAL_TOO_LONG_IN_SHEET")
+                .with("sheet", &sheet.sheet.sheet_name)
+                .with("max", RDM_MAX_MATERIAL_LENGTH));
         }
     }
     Ok(())
@@ -91,7 +86,7 @@ fn match_one_sheet<'a>(
         RdmKind::Sas => {
             let sas_item = sas_items.first().copied();
             if sas_item.is_none() && has_name_clash {
-                return Err(AppError::bad_request(NAME_CONFLICT_MESSAGE));
+                return Err(AppError::bad_request("ASSESSMENT_NAME_TAKEN"));
             }
             Ok(sas_item)
         }
@@ -102,14 +97,12 @@ fn match_one_sheet<'a>(
                 .filter(|i| same_name(&i.name, &active.resolved_name))
                 .collect();
             if hits.len() > 1 {
-                return Err(AppError::bad_request(format!(
-                    "Nama penilaian ganda: {}",
-                    active.resolved_name
-                )));
+                return Err(AppError::bad_request("DUPLICATE_ASSESSMENT_NAMES")
+                    .with("names", [&active.resolved_name]));
             }
             let hit = hits.first().copied();
             if hit.is_none() && has_name_clash {
-                return Err(AppError::bad_request(NAME_CONFLICT_MESSAGE));
+                return Err(AppError::bad_request("ASSESSMENT_NAME_TAKEN"));
             }
             Ok(hit)
         }
@@ -124,9 +117,10 @@ pub(super) fn match_existing_items<'a>(
 ) -> Result<(AssessmentType, HashMap<String, Option<&'a RdmItemRow>>), AppError> {
     let create_type = match kind {
         RdmKind::Sas => setting.sas_type,
-        RdmKind::Sumatif => *setting.sumatif_types.first().ok_or_else(|| {
-            AppError::bad_request("Pengaturan RDM belum memiliki jenis penilaian sumatif")
-        })?,
+        RdmKind::Sumatif => *setting
+            .sumatif_types
+            .first()
+            .ok_or_else(|| AppError::bad_request("SUMMATIVE_TYPE_NOT_CONFIGURED"))?,
     };
     let sumatif_set: HashSet<AssessmentType> = setting.sumatif_types.iter().copied().collect();
     let mut sas_items = Vec::new();

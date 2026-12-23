@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { TriangleAlert } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { BackButton } from '@mts241alikhlash/ui'
@@ -14,7 +15,6 @@ import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { extractAdmissionError } from '@/shared/error'
 import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import ApplicationTimelineCard from '../../shared/components/ApplicationTimelineCard.vue'
 import FilePreviewDialog from '../../shared/components/FilePreviewDialog.vue'
@@ -63,7 +63,7 @@ const dialogDocId = ref<string | null>(null)
 
 const loadError = computed(() =>
   detailQuery.isError.value
-    ? extractAdmissionError(
+    ? readServiceError(
         detailQuery.error.value,
         'Gagal memuat detail pendaftar.',
       )

@@ -12,7 +12,7 @@ pub(super) async fn load_report(
     id: Uuid,
 ) -> Result<BudgetRealizationReport, AppError> {
     let Some(plan) = plan_repo::find_by_id_pool(pool, id).await? else {
-        return Err(AppError::not_found("Rencana anggaran tidak ditemukan"));
+        return Err(AppError::not_found("BUDGET_PLAN_NOT_FOUND"));
     };
     let aggregates =
         realization_repo::read_cash_realization(pool, plan.start_date, plan.end_date).await?;

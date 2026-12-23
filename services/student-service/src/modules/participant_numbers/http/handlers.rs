@@ -12,7 +12,6 @@ use crate::modules::participant_numbers::domain::{
     ParticipantNumberDto, ParticipantNumberEntryDto,
 };
 use crate::modules::participant_numbers::http::dto::{ParticipantNumberQuery, parse_optional_uuid};
-use crate::modules::participant_numbers::use_cases::issue::IssueParticipantNumbersError;
 use crate::modules::participant_numbers::use_cases::{get, issue, lookup};
 use crate::state::StudentState;
 
@@ -99,7 +98,7 @@ pub(crate) async fn handle_issue_participant_numbers(
     _token: ProvisioningToken,
     State(state): State<StudentState>,
     Json(input): Json<IssueParticipantNumbersInput>,
-) -> Result<ApiResponse<IssueParticipantNumbersResult>, IssueParticipantNumbersError> {
+) -> Result<ApiResponse<IssueParticipantNumbersResult>, AppError> {
     let result = issue::execute(&state, input.semester_id).await?;
     Ok(ApiResponse::ok(result))
 }

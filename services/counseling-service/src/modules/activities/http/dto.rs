@@ -11,6 +11,7 @@ use crate::modules::activities::domain::{
     ActivityCategory, ActivityDocType, ActivitySortBy, ActivityStatus,
 };
 use crate::modules::activities::use_cases::documents::UploadActivityDocumentCommand;
+use crate::modules::attachments::upload_error;
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
@@ -56,22 +57,6 @@ pub(crate) struct UploadActivityDocumentForm {
     pub sort_order: Option<i32>,
 }
 
-fn upload_error(failure: impl Into<MultipartFailure>) -> AppError {
-    match failure.into() {
-        MultipartFailure::TooLarge => AppError::bad_request_code(
-            "FILE_TOO_LARGE",
-            "Ukuran file melebihi batas maksimal 10 MiB",
-        ),
-        MultipartFailure::Invalid(err) => {
-            AppError::bad_request(format!("Gagal membaca data multipart: {err}"))
-        }
-        MultipartFailure::Missing => AppError::bad_request("File dokumen wajib diunggah"),
-        MultipartFailure::Duplicate => {
-            AppError::bad_request("Hanya satu file dokumen yang diizinkan per unggahan")
-        }
-    }
-}
-
 async fn read_text_field(field: Field<'_>) -> Result<String, AppError> {
     field.text().await.map_err(upload_error)
 }
@@ -83,7 +68,7 @@ fn parse_sort_order(raw: &str) -> Result<i32, AppError> {
     }
     trimmed
         .parse::<i32>()
-        .map_err(|_| AppError::bad_request("sortOrder harus berupa bilangan bulat"))
+        .map_err(|_| AppError::bad_request("FIELD_INVALID").with("field", "sortOrder"))
 }
 
 pub(super) async fn parse_upload_activity_document_form(
@@ -99,9 +84,7 @@ pub(super) async fn parse_upload_activity_document_form(
         match field.name() {
             Some("file") => {
                 if file_data.is_some() {
-                    return Err(AppError::bad_request(
-                        "Hanya satu file dokumen yang diizinkan per unggahan",
-                    ));
+                    return Err(AppError::bad_request("MULTIPLE_FILES"));
                 }
                 file_data = Some(
                     read_file_field(field, "upload")
@@ -125,8 +108,10 @@ pub(super) async fn parse_upload_activity_document_form(
         name: file_name,
         bytes,
     } = file_data.ok_or_else(|| upload_error(MultipartFailure::Missing))?;
-    let doc_type = doc_type.ok_or_else(|| AppError::bad_request("docType wajib diisi"))?;
-    let title = title.ok_or_else(|| AppError::bad_request("Judul dokumen wajib diisi"))?;
+    let doc_type = doc_type
+        .ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "documentType"))?;
+    let title = title
+        .ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "documentTitle"))?;
     Ok(UploadActivityDocumentCommand {
         file_name,
         bytes,

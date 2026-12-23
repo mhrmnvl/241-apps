@@ -57,7 +57,7 @@ pub(super) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<EthicsRule, Ap
         .bind(id)
         .fetch_optional(pool)
         .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Aturan kode etik tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("ETHICS_RULE_NOT_FOUND"))?;
     EthicsRule::try_from(row)
 }
 
@@ -167,7 +167,7 @@ pub(super) async fn update(
         .bind(input.sort_order)
         .fetch_optional(pool)
         .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Aturan kode etik tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("ETHICS_RULE_NOT_FOUND"))?;
     EthicsRule::try_from(row)
 }
 
@@ -182,7 +182,7 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     .await?
     .rows_affected();
     if affected == 0 {
-        return Err(AppError::not_found("Aturan kode etik tidak ditemukan"));
+        return Err(AppError::not_found("ETHICS_RULE_NOT_FOUND"));
     }
     Ok(())
 }
@@ -230,7 +230,7 @@ mod tests {
         assert_eq!(dup_err.status_code(), StatusCode::CONFLICT);
         assert!(matches!(
             dup_err,
-            AppError::Conflict { code: Some(ref c), .. } if c == "DUPLICATE_RECORD"
+            AppError::Conflict(ref refusal) if refusal.code == "DUPLICATE_RECORD"
         ));
 
         soft_delete(&pool, created.id).await?;

@@ -8,10 +8,10 @@ pub async fn record_audit_log<'c>(
     dto: &IngestAuditLogDto,
 ) -> Result<AuditLogEntryResponseDto, AppError> {
     if dto.action.trim().is_empty() || dto.resource.trim().is_empty() {
-        return Err(AppError::bad_request("action dan resource wajib diisi"));
+        return Err(AppError::bad_request("INVALID_AUDIT_ENTRY"));
     }
     if dto.action.len() > 100 || dto.resource.len() > 100 {
-        return Err(AppError::bad_request("action/resource terlalu panjang"));
+        return Err(AppError::bad_request("INVALID_AUDIT_ENTRY"));
     }
     repo::insert_audit_log(pool, dto).await
 }

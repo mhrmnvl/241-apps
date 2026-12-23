@@ -103,7 +103,7 @@ pub(crate) async fn handle_update_tag(
     tag = "Portal Tags",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Tag berhasil dihapus"),
+        (status = 204, description = "Tag deleted"),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)

@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractLibraryError } from '@/shared/format'
 import { BORROWER_TYPE_LABELS } from '@/shared/labels'
 import { policyService } from '../services/policyService'
 import type { BorrowerType, UpdatePolicyInput } from '../types'
@@ -29,7 +29,7 @@ export function usePolicies() {
       await queryClient.invalidateQueries({ queryKey: ['library', 'policies'] })
     },
     onError: (error: unknown) => {
-      toast.error(extractLibraryError(error, 'Gagal memperbarui kebijakan.'))
+      toast.error(readServiceError(error, 'Gagal memperbarui kebijakan.'))
     },
   })
 

@@ -11,8 +11,6 @@ use crate::shared::active_period::resolve_active_semester_id;
 use crate::shared::person_refs::resolve_employee_refs;
 use crate::state::AcademicState;
 
-const NOT_FOUND_ERR: &str = "Jadwal tidak ditemukan";
-
 pub(super) async fn enrich_many(
     state: &AcademicState,
     rows: Vec<ScheduleRow>,
@@ -43,7 +41,7 @@ pub(super) async fn enrich_one(
         .await?
         .into_iter()
         .next()
-        .ok_or_else(|| AppError::not_found(NOT_FOUND_ERR))
+        .ok_or_else(|| AppError::not_found("SCHEDULE_NOT_FOUND"))
 }
 
 async fn enrich_my_pair(
@@ -153,6 +151,6 @@ pub(crate) async fn list_by_classroom(
 pub(crate) async fn get_by_id(state: &AcademicState, id: Uuid) -> Result<ScheduleDto, AppError> {
     let row = schedule_queries::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found(NOT_FOUND_ERR))?;
+        .ok_or_else(|| AppError::not_found("SCHEDULE_NOT_FOUND"))?;
     enrich_one(state, row).await
 }

@@ -56,13 +56,13 @@ pub fn validate_fee_type_refs(
         receivable_coa,
         AccountType::Asset,
         check_active.receivable_coa,
-        "Akun COA piutang",
+        "RECEIVABLE",
     )?;
     validate_coa_ref(
         revenue_coa,
         AccountType::Revenue,
         check_active.revenue_coa,
-        "Akun COA pendapatan",
+        "REVENUE",
     )?;
     Ok(())
 }
@@ -71,18 +71,12 @@ fn validate_fund_ref(
     fund: Option<&FundRow>,
     check_active: ActiveCheck,
 ) -> Result<&FundRow, AppError> {
-    let fund = fund.ok_or_else(|| AppError::not_found("Dana tidak ditemukan"))?;
+    let fund = fund.ok_or_else(|| AppError::not_found("FUND_NOT_FOUND"))?;
     if fund.kind == FundKind::Savings {
-        return Err(AppError::bad_request_code(
-            "INVALID_FEE_CONFIGURATION",
-            "Jenis biaya tidak boleh merujuk pada dana TABUNGAN",
-        ));
+        return Err(AppError::bad_request("FEE_TYPE_USES_SAVINGS_FUND"));
     }
     if check_active.is_enforced() && !fund.is_active {
-        return Err(AppError::bad_request_code(
-            "INVALID_FEE_CONFIGURATION",
-            "Dana sedang tidak aktif",
-        ));
+        return Err(AppError::bad_request("FUND_INACTIVE"));
     }
     Ok(fund)
 }
@@ -92,24 +86,15 @@ fn validate_category_ref(
     fund_id: Uuid,
     check_active: ActiveCheck,
 ) -> Result<(), AppError> {
-    let cat = category.ok_or_else(|| AppError::not_found("Kategori transaksi tidak ditemukan"))?;
+    let cat = category.ok_or_else(|| AppError::not_found("CATEGORY_NOT_FOUND"))?;
     if cat.fund_id != fund_id {
-        return Err(AppError::bad_request_code(
-            "INVALID_FEE_CONFIGURATION",
-            "Kategori transaksi tidak termasuk pada dana yang dipilih",
-        ));
+        return Err(AppError::bad_request("CATEGORY_NOT_IN_FUND"));
     }
     if cat.direction != CategoryDirection::Inflow {
-        return Err(AppError::bad_request_code(
-            "INVALID_FEE_CONFIGURATION",
-            "Jenis biaya harus merujuk pada kategori transaksi INFLOW",
-        ));
+        return Err(AppError::bad_request("FEE_CATEGORY_NOT_INFLOW"));
     }
     if check_active.is_enforced() && !cat.is_active {
-        return Err(AppError::bad_request_code(
-            "INVALID_FEE_CONFIGURATION",
-            "Kategori transaksi sedang tidak aktif",
-        ));
+        return Err(AppError::bad_request("CATEGORY_INACTIVE"));
     }
     Ok(())
 }
@@ -118,20 +103,17 @@ fn validate_coa_ref(
     account: Option<&AccountRow>,
     expected_type: AccountType,
     check_active: ActiveCheck,
-    label: &str,
+    role: &str,
 ) -> Result<(), AppError> {
-    let acc = account.ok_or_else(|| AppError::not_found(format!("{label} tidak ditemukan")))?;
+    let acc = account
+        .ok_or_else(|| AppError::not_found("FEE_ACCOUNT_NOT_FOUND").with("accountRole", role))?;
     if acc.account_type != expected_type
         || !acc.is_posting
         || (check_active.is_enforced() && !acc.is_active)
     {
-        return Err(AppError::bad_request_code(
-            "INVALID_FEE_CONFIGURATION",
-            format!(
-                "{label} harus berupa akun posting {} yang aktif",
-                expected_type.as_str()
-            ),
-        ));
+        return Err(AppError::bad_request("FEE_ACCOUNT_NOT_POSTABLE")
+            .with("accountRole", role)
+            .with("accountType", expected_type.as_str()));
     }
     Ok(())
 }

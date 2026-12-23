@@ -41,7 +41,7 @@ pub(super) async fn resolve_identity(
                 .and_then(|c| clean_opt(Some(c.name)))
         });
         let student_nis = clean_opt(Some(student.nis));
-        let fallback_name = student_nis.clone().unwrap_or_else(|| "Santri".to_owned());
+        let fallback_name = student_nis.clone().unwrap_or_default();
         return Ok(ResolvedIdentity {
             student_user_id: Some(student.user_id),
             student_nis,
@@ -49,11 +49,11 @@ pub(super) async fn resolve_identity(
             classroom_name,
         });
     }
-    let snap = snapshot.ok_or_else(|| AppError::not_found("Data santri tidak ditemukan"))?;
+    let snap = snapshot.ok_or_else(|| AppError::not_found("STUDENT_NOT_FOUND"))?;
     Ok(ResolvedIdentity {
         student_user_id: snap.student_user_id,
         student_nis: clean_opt(snap.student_nis),
-        fallback_name: clean_opt(Some(snap.student_name)).unwrap_or_else(|| "Santri".to_owned()),
+        fallback_name: clean_opt(Some(snap.student_name)).unwrap_or_default(),
         classroom_name: clean_opt(snap.classroom_name),
     })
 }

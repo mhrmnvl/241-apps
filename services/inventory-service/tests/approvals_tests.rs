@@ -272,7 +272,7 @@ async fn create_workflow_deactivates_previous_active_and_role_usage_ignores_inac
     )
     .await?;
     assert_eq!(st_bad, StatusCode::BAD_REQUEST);
-    assert_eq!(body_bad["code"], "INVALID_WORKFLOW_STEPS");
+    assert_eq!(body_bad["code"], "MANDATORY_STEP_AFTER_OPTIONAL");
 
     let (st_a, body_a) = send_json(
         &h.app,

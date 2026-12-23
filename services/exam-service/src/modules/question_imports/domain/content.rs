@@ -1,32 +1,38 @@
 use std::collections::HashSet;
 
+use platform_core::error::Refusal;
 use serde_json::{Value, json};
 
 use crate::modules::question_imports::domain::TypeCounts;
 use crate::modules::question_imports::domain::inline_latex::text_to_html;
 use crate::modules::questions::{Choice, QuestionType};
 
-pub fn count_warnings(counts: &TypeCounts) -> Vec<String> {
-    let entries = [
-        (QuestionType::MultipleChoice, "PG"),
-        (QuestionType::MultipleResponse, "PG Kompleks"),
-        (QuestionType::TrueFalse, "Benar/Salah"),
-        (QuestionType::ShortAnswer, "Isian"),
-        (QuestionType::Essay, "Uraian"),
+pub fn count_warnings(counts: &TypeCounts) -> Vec<Refusal> {
+    let types = [
+        QuestionType::MultipleChoice,
+        QuestionType::MultipleResponse,
+        QuestionType::TrueFalse,
+        QuestionType::ShortAnswer,
+        QuestionType::Essay,
     ];
     let mut warnings = Vec::new();
-    for (q_type, label) in entries {
+    for q_type in types {
         let standard = TypeCounts::STANDARD.get(q_type);
         let actual = counts.get(q_type);
         if standard == 0 || actual == standard {
             continue;
         }
-        warnings.push(format!("{label} {actual} dari {standard}"));
+        warnings.push(
+            Refusal::new("QUESTION_COUNT_DIFFERS")
+                .with("importSection", q_type)
+                .with("actual", actual)
+                .with("standard", standard),
+        );
     }
     warnings
 }
 
-pub fn parse_jenis(raw: &str) -> Option<QuestionType> {
+pub fn parse_question_type(raw: &str) -> Option<QuestionType> {
     match raw.trim().to_lowercase().as_str() {
         "pg" => Some(QuestionType::MultipleChoice),
         "pg kompleks" => Some(QuestionType::MultipleResponse),
@@ -37,7 +43,7 @@ pub fn parse_jenis(raw: &str) -> Option<QuestionType> {
     }
 }
 
-pub fn parse_points(text: &str) -> Result<f64, String> {
+pub fn parse_points(text: &str) -> Result<f64, Refusal> {
     let trimmed = text.trim();
     if trimmed.is_empty() {
         return Ok(1.0);
@@ -45,9 +51,9 @@ pub fn parse_points(text: &str) -> Result<f64, String> {
     let normalized = trimmed.replace(',', ".");
     let parsed = normalized
         .parse::<f64>()
-        .map_err(|_| "Poin harus berupa angka".to_owned())?;
+        .map_err(|_| Refusal::new("POINTS_NOT_A_NUMBER"))?;
     if !parsed.is_finite() {
-        return Err("Poin harus berupa angka".to_owned());
+        return Err(Refusal::new("POINTS_NOT_A_NUMBER"));
     }
     Ok(parsed)
 }
@@ -57,7 +63,7 @@ pub fn build_import_content(
     choices: &[Choice],
     key: &str,
     ignore_harakat: bool,
-) -> Result<Value, String> {
+) -> Result<Value, Refusal> {
     let key = key.trim();
     match q_type {
         QuestionType::MultipleChoice => Ok(json!({
@@ -80,7 +86,7 @@ pub fn build_import_content(
         QuestionType::TrueFalse => match key.to_lowercase().as_str() {
             "benar" | "true" | "ya" => Ok(json!({ "answer": { "value": true } })),
             "salah" | "false" | "tidak" => Ok(json!({ "answer": { "value": false } })),
-            _ => Err("Kunci harus Benar atau Salah".to_owned()),
+            _ => Err(Refusal::new("ANSWER_KEY_NOT_TRUE_FALSE")),
         },
         QuestionType::ShortAnswer => {
             let accepted: Vec<String> = key
@@ -115,54 +121,76 @@ mod tests {
     use super::*;
     use crate::modules::questions::ChoiceKey;
 
+    fn differs(q_type: QuestionType, actual: usize, standard: usize) -> Refusal {
+        Refusal::new("QUESTION_COUNT_DIFFERS")
+            .with("importSection", q_type)
+            .with("actual", actual)
+            .with("standard", standard)
+    }
+
     #[test]
     fn count_warnings_matches_school_standard_counts() {
-        assert_eq!(count_warnings(&TypeCounts::STANDARD), Vec::<String>::new());
+        assert_eq!(count_warnings(&TypeCounts::STANDARD), []);
         let below = TypeCounts {
             multiple_choice: 18,
             ..TypeCounts::STANDARD
         };
-        assert_eq!(count_warnings(&below), vec!["PG 18 dari 20"]);
+        assert_eq!(
+            count_warnings(&below),
+            vec![differs(QuestionType::MultipleChoice, 18, 20)]
+        );
 
         let above = TypeCounts {
             multiple_choice: 25,
             ..TypeCounts::STANDARD
         };
-        assert_eq!(count_warnings(&above), vec!["PG 25 dari 20"]);
+        assert_eq!(
+            count_warnings(&above),
+            vec![differs(QuestionType::MultipleChoice, 25, 20)]
+        );
 
-        let isian = TypeCounts {
+        let short_answers = TypeCounts {
             short_answer: 3,
             ..TypeCounts::STANDARD
         };
-        assert_eq!(count_warnings(&isian), Vec::<String>::new());
+        assert_eq!(count_warnings(&short_answers), []);
 
         assert_eq!(
             count_warnings(&TypeCounts::default()),
             vec![
-                "PG 0 dari 20",
-                "PG Kompleks 0 dari 10",
-                "Benar/Salah 0 dari 10",
-                "Uraian 0 dari 5",
+                differs(QuestionType::MultipleChoice, 0, 20),
+                differs(QuestionType::MultipleResponse, 0, 10),
+                differs(QuestionType::TrueFalse, 0, 10),
+                differs(QuestionType::Essay, 0, 5),
             ]
         );
     }
 
     #[test]
-    fn parses_jenis_and_points() {
-        assert_eq!(parse_jenis("PG"), Some(QuestionType::MultipleChoice));
+    fn parses_question_types_and_points() {
         assert_eq!(
-            parse_jenis("pg kompleks"),
+            parse_question_type("PG"),
+            Some(QuestionType::MultipleChoice)
+        );
+        assert_eq!(
+            parse_question_type("pg kompleks"),
             Some(QuestionType::MultipleResponse)
         );
-        assert_eq!(parse_jenis("Benar/Salah"), Some(QuestionType::TrueFalse));
-        assert_eq!(parse_jenis("isian"), Some(QuestionType::ShortAnswer));
-        assert_eq!(parse_jenis("URAIAN"), Some(QuestionType::Essay));
-        assert_eq!(parse_jenis("Pilgan"), None);
+        assert_eq!(
+            parse_question_type("Benar/Salah"),
+            Some(QuestionType::TrueFalse)
+        );
+        assert_eq!(
+            parse_question_type("isian"),
+            Some(QuestionType::ShortAnswer)
+        );
+        assert_eq!(parse_question_type("URAIAN"), Some(QuestionType::Essay));
+        assert_eq!(parse_question_type("Pilgan"), None);
         assert_eq!(parse_points(""), Ok(1.0));
         assert_eq!(parse_points("1,5"), Ok(1.5));
         assert_eq!(
             parse_points("abc"),
-            Err("Poin harus berupa angka".to_owned())
+            Err(Refusal::new("POINTS_NOT_A_NUMBER"))
         );
     }
 
@@ -202,7 +230,7 @@ mod tests {
         );
         assert_eq!(
             build_import_content(QuestionType::TrueFalse, &[], "mungkin", false),
-            Err("Kunci harus Benar atau Salah".to_owned())
+            Err(Refusal::new("ANSWER_KEY_NOT_TRUE_FALSE"))
         );
     }
 

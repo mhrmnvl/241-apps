@@ -87,7 +87,7 @@ pub(in crate::modules::cases) async fn update_case(
     .bind(id)
     .fetch_optional(&mut *tx)
     .await?;
-    let current = current.ok_or_else(|| AppError::not_found("Kasus konseling tidak ditemukan"))?;
+    let current = current.ok_or_else(|| AppError::not_found("COUNSELING_CASE_NOT_FOUND"))?;
     let current_status = CaseStatus::from_db(&current.status)?;
     let closed_patch = resolve_closed_on_patch(
         current_status,
@@ -146,7 +146,7 @@ pub(in crate::modules::cases) async fn soft_delete_case(
     .await?
     .rows_affected();
     if affected == 0 {
-        return Err(AppError::not_found("Kasus konseling tidak ditemukan"));
+        return Err(AppError::not_found("COUNSELING_CASE_NOT_FOUND"));
     }
     Ok(())
 }

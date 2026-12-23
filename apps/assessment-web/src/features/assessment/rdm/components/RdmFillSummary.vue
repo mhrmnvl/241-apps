@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { AlertTriangle, CheckCircle2, Info } from '@lucide/vue'
+import { refusalSentence } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import {
   Table,
@@ -29,7 +30,7 @@ defineProps<{
   >
     <AlertTriangle class="size-4" />
     <AlertDescription class="text-warning">
-      {{ result.summary.classSubjectWarning }}
+      {{ refusalSentence(result.summary.classSubjectWarning) }}
     </AlertDescription>
   </Alert>
 

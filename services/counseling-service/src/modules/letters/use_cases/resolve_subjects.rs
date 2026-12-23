@@ -69,10 +69,7 @@ async fn resolve_student_subjects(
     let basic_map: HashMap<Uuid, StudentBasicRef> = basic.into_iter().map(|s| (s.id, s)).collect();
     for sid in &ids {
         if !basic_map.contains_key(sid) {
-            return Err(AppError::bad_request_code(
-                "STUDENT_NOT_FOUND",
-                "Salah satu data santri subjek tidak ditemukan",
-            ));
+            return Err(AppError::bad_request("STUDENT_NOT_FOUND"));
         }
     }
     let dir_map = directory_classroom_map(state).await?;
@@ -83,7 +80,7 @@ async fn resolve_student_subjects(
     for (idx, item) in inputs.iter().enumerate() {
         let sid = item
             .student_id
-            .ok_or_else(|| AppError::bad_request("studentId wajib diisi untuk subjek santri"))?;
+            .ok_or_else(|| AppError::bad_request("STUDENT_REQUIRED"))?;
         rows.push(build_student_subject_row(
             idx,
             item,
@@ -151,7 +148,7 @@ pub(super) async fn resolve_create_subjects(
     }
     let sid = input
         .student_id
-        .ok_or_else(|| AppError::bad_request_code("STUDENT_REQUIRED", "studentId wajib diisi"))?;
+        .ok_or_else(|| AppError::bad_request("STUDENT_REQUIRED"))?;
     let st = resolve_single_student(state, sid).await?;
     let parent_name = input.parent_name.clone().or(st.parent_name_default);
     let recipient_name = input.recipient_name.clone().or_else(|| {

@@ -43,33 +43,33 @@ fn validate_input(input: UpdateAssetInput) -> Result<UpdateAssetParams, AppError
     let name = input
         .name
         .as_deref()
-        .map(|raw| require_trimmed_len("Nama aset", raw, 150))
+        .map(|raw| require_trimmed_len("assetName", raw, 150))
         .transpose()?;
     let asset_number = input
         .asset_number
         .as_deref()
-        .map(|raw| require_trimmed_len("Nomor aset", raw, 80))
+        .map(|raw| require_trimmed_len("assetNumber", raw, 80))
         .transpose()?;
     let purchase_price = input
         .purchase_price
-        .map(|val| validate_non_negative_i64("Harga pembelian", val))
+        .map(|val| validate_non_negative_i64("purchasePrice", val))
         .transpose()?;
     let useful_life_months = input
         .useful_life_months
-        .map(|val| validate_non_negative_i32("Masa manfaat", val))
+        .map(|val| validate_non_negative_i32("usefulLife", val))
         .transpose()?;
     Ok(UpdateAssetParams {
         name,
         category_id: input.category_id,
         asset_number,
-        brand: patch_trimmed_len("Merek", input.brand, Some(100))?,
-        model: patch_trimmed_len("Model", input.model, Some(100))?,
+        brand: patch_trimmed_len("assetBrand", input.brand, Some(100))?,
+        model: patch_trimmed_len("assetModel", input.model, Some(100))?,
         purchase_date: input.purchase_date,
         purchase_price,
         useful_life_months,
         funding_source_id: input.funding_source_id,
-        image_url: patch_trimmed_len("URL gambar", input.image_url, None)?,
-        notes: patch_trimmed_len("Catatan", input.notes, None)?,
+        image_url: patch_trimmed_len("imageUrl", input.image_url, None)?,
+        notes: patch_trimmed_len("notes", input.notes, None)?,
     })
 }
 
@@ -88,11 +88,11 @@ pub(in crate::modules::assets) async fn execute(
     }
     let updated = repo::asset_commands::update_asset(&mut tx, id, &params).await?;
     if !updated {
-        return Err(AppError::not_found("Aset inventaris tidak ditemukan"));
+        return Err(AppError::not_found("ASSET_NOT_FOUND"));
     }
     let dto = repo::asset_queries::get_asset(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Aset inventaris tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ASSET_NOT_FOUND"))?;
     tx.commit().await?;
     Ok(dto)
 }

@@ -1,9 +1,9 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { semesterApi } from '@/features/lookup/semester'
-import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 import { extracurricularApi } from '../api/extracurricularApi'
 import { extracurricularQueryKeys } from '../queryKeys'
 import type { ExtracurricularScore } from '../types'
@@ -161,7 +161,7 @@ export function useExtracurricularScores(
     },
     onError: (error: unknown) => {
       toast.error(
-        assessmentErrorMessage(error, 'Gagal menyimpan nilai ekstrakurikuler.'),
+        readServiceError(error, 'Gagal menyimpan nilai ekstrakurikuler.'),
       )
     },
   })

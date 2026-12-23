@@ -36,10 +36,7 @@ pub(in crate::modules::document_types) async fn create_document_type(
     if let Err(sqlx::Error::Database(ref db_err)) = res
         && db_err.code().as_deref() == Some("23505")
     {
-        return Err(AppError::conflict(
-            "DUPLICATE_DOCUMENT_TYPE",
-            "Nama jenis berkas sudah ada",
-        ));
+        return Err(AppError::conflict("DUPLICATE_DOCUMENT_TYPE"));
     }
     res?;
     find_by_id(pool, id)
@@ -72,7 +69,7 @@ pub(in crate::modules::document_types) async fn update_document_type(
 
     find_by_id(pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Jenis berkas tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("DOCUMENT_TYPE_NOT_FOUND"))
 }
 
 pub(in crate::modules::document_types) async fn reorder_document_types(
@@ -105,14 +102,11 @@ pub(in crate::modules::document_types) async fn delete_document_type(
         .await;
     match res {
         Ok(done) if done.rows_affected() == 0 => {
-            Err(AppError::not_found("Jenis berkas tidak ditemukan"))
+            Err(AppError::not_found("DOCUMENT_TYPE_NOT_FOUND"))
         }
         Ok(_) => Ok(()),
         Err(sqlx::Error::Database(ref db_err)) if db_err.code().as_deref() == Some("23503") => {
-            Err(AppError::conflict(
-                "DOCUMENT_TYPE_IN_USE",
-                "Jenis berkas sudah dipakai, nonaktifkan saja",
-            ))
+            Err(AppError::conflict("DOCUMENT_TYPE_IN_USE"))
         }
         Err(err) => Err(AppError::from(err)),
     }

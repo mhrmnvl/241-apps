@@ -79,7 +79,7 @@ fn map_row(row: BillPaymentUnremittedRow) -> UnremittedCashReceiptRow {
         source_id: row.id,
         document_number: row.receipt_number,
         transaction_date: row.payment_date.to_jiff(),
-        description: "Pembayaran Tagihan".to_owned(),
+        description: None,
         counterparty_user_id: Some(row.payer_user_id),
         counterparty_name: row.payer_name.unwrap_or_default(),
         counterparty_code: row.payer_code.unwrap_or_default(),

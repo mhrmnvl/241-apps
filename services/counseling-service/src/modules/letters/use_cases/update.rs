@@ -77,10 +77,7 @@ pub(crate) async fn execute(
 ) -> Result<LetterDetailDto, AppError> {
     let existing = repo::queries::find_letter_by_id(&state.pool, id).await?;
     if !existing.status.can_edit_draft() {
-        return Err(AppError::conflict(
-            "LETTER_NOT_DRAFT",
-            "Hanya surat berstatus DRAFT yang dapat diubah",
-        ));
+        return Err(AppError::conflict("LETTER_NOT_DRAFT"));
     }
     let (validated, warning_level) = input.validate(existing.letter_type)?;
     let mut patch = build_empty_patch(&validated, warning_level)?;

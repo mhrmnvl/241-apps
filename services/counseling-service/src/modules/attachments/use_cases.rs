@@ -1,6 +1,7 @@
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::multipart::MultipartFailure;
 use platform_core::storage::{UploadPolicy, validate_upload};
 use uuid::Uuid;
 
@@ -12,6 +13,12 @@ pub(super) struct AuthorizedAttachmentContent {
     pub original_name: String,
     pub mime_type: String,
     pub bytes: Vec<u8>,
+}
+
+pub(crate) fn upload_error(failure: impl Into<MultipartFailure>) -> AppError {
+    failure
+        .into()
+        .into_error(UploadPolicy::evidence().max_bytes)
 }
 
 fn build_storage_key(category_prefix: &str, id: Uuid, extension: &str) -> String {
@@ -47,7 +54,7 @@ pub(crate) async fn store_attachment(
     let id = Uuid::new_v4();
     let storage_key = build_storage_key(category_prefix, id, validated.extension);
     let size_bytes = i64::try_from(validated.bytes.len())
-        .map_err(|_| AppError::bad_request_code("FILE_TOO_LARGE", "Ukuran file tidak valid"))?;
+        .map_err(|_| AppError::internal("attachment size overflow"))?;
 
     state
         .storage
@@ -114,11 +121,9 @@ pub(super) async fn load_authorized_content(
     )?;
     let record = repo::find_active_by_id(&state.pool, attachment_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Lampiran tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ATTACHMENT_NOT_FOUND"))?;
     if !can_read_attachment(state, user, &record).await? {
-        return Err(AppError::forbidden(
-            "Anda tidak memiliki izin untuk mengakses lampiran ini",
-        ));
+        return Err(AppError::forbidden("ATTACHMENT_ACCESS_DENIED"));
     }
     let stored = state.storage.get(&record.storage_key).await?;
     Ok(AuthorizedAttachmentContent {
@@ -191,13 +196,13 @@ mod tests {
                 .await
                 .get(key)
                 .cloned()
-                .ok_or_else(|| AppError::not_found("missing object"))
+                .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
         }
 
         async fn delete(&self, key: &str) -> Result<(), AppError> {
             self.delete_calls.fetch_add(1, Ordering::SeqCst);
             if self.fail_delete.load(Ordering::SeqCst) {
-                return Err(AppError::service_unavailable("s3 delete outage"));
+                return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
             }
             self.objects.lock().await.remove(key);
             Ok(())

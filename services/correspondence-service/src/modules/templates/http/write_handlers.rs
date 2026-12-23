@@ -67,7 +67,7 @@ pub(crate) async fn handle_update_template(
     tag = "Correspondence Templates",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Template surat berhasil dihapus"),
+        (status = 204, description = "Letter template deleted"),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )

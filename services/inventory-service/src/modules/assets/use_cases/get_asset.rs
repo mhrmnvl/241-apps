@@ -12,5 +12,5 @@ pub(in crate::modules::assets) async fn execute(
     let mut conn = pool.acquire().await?;
     repo::asset_queries::get_asset(&mut conn, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Aset inventaris tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("ASSET_NOT_FOUND"))
 }

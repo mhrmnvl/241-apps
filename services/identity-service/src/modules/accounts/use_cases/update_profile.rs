@@ -12,7 +12,7 @@ pub async fn execute(
     dto: &UpdateAccountProfileDto,
 ) -> Result<AccountProfileResponseDto, AppError> {
     if !queries::user_exists(pool, user_id).await? {
-        return Err(AppError::not_found("Akun tidak ditemukan"));
+        return Err(AppError::not_found("ACCOUNT_NOT_FOUND"));
     }
     let existing = queries::find_account_profile(pool, user_id).await?;
     let (name, nik, gender, birth_place, birth_date, email, phone) = match existing {
@@ -71,11 +71,7 @@ fn merge_existing(
 }
 
 fn require_new_profile(dto: &UpdateAccountProfileDto) -> Result<MergedProfile, AppError> {
-    let missing = || {
-        AppError::bad_request(
-            "Akun ini belum memiliki profil. Isi nama, NIK, jenis kelamin, tempat lahir, dan tanggal lahir untuk membuatnya.",
-        )
-    };
+    let missing = || AppError::bad_request("PROFILE_REQUIRED");
     let name = dto
         .name
         .as_deref()

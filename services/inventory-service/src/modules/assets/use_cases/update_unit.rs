@@ -37,23 +37,20 @@ pub(in crate::modules::assets) async fn execute(
         status_id: input.status_id,
         location_id: input.location_id,
         custodian_id: input.custodian_id,
-        barcode: patch_trimmed_len("Barcode", input.barcode, Some(100))?,
-        notes: patch_trimmed_len("Catatan", input.notes, None)?,
+        barcode: patch_trimmed_len("barcode", input.barcode, Some(100))?,
+        notes: patch_trimmed_len("notes", input.notes, None)?,
     };
 
     let mut tx = pool.begin().await?;
     let current = repo::unit_commands::lock_unit_for_mutation(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Unit aset tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("UNIT_NOT_FOUND"))?;
 
     if let Some(new_status_id) = params.status_id
         && new_status_id != current.status_id
     {
         if is_locked_unit_status_key(current.status_key) {
-            return Err(AppError::conflict(
-                "UNIT_STATUS_LOCKED",
-                "Status unit yang sedang dipinjam atau menunggu persetujuan tidak dapat diubah",
-            ));
+            return Err(AppError::conflict("UNIT_STATUS_LOCKED"));
         }
         repo::ensure_assignable_unit_status(&mut tx, new_status_id).await?;
     }
@@ -67,7 +64,7 @@ pub(in crate::modules::assets) async fn execute(
     repo::unit_commands::update_unit(&mut tx, id, &params).await?;
     let dto = repo::unit_queries::get_unit(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Unit aset tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("UNIT_NOT_FOUND"))?;
     tx.commit().await?;
     Ok(dto)
 }

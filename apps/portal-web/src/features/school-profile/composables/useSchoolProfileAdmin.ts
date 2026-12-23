@@ -1,10 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { landingKeys } from '@/features/landing'
-import {
-  getPortalErrorMessage,
-  isConflictError,
-} from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
+import { isConflictError } from '@/shared/api/errorParser'
 import { schoolProfileAdminApi } from '../api/schoolProfileAdminApi'
 import type { AdminSchoolProfile, SchoolProfileEditorial } from '../types'
 
@@ -42,7 +40,7 @@ export function useSchoolProfileMutations() {
     },
     onError: (error) => {
       toast.error(
-        getPortalErrorMessage(error, 'Gagal menyimpan draf profil madrasah'),
+        readServiceError(error, 'Gagal menyimpan draf profil madrasah'),
       )
     },
   })
@@ -57,9 +55,7 @@ export function useSchoolProfileMutations() {
       })
     },
     onError: async (error) => {
-      toast.error(
-        getPortalErrorMessage(error, 'Gagal menerbitkan profil madrasah'),
-      )
+      toast.error(readServiceError(error, 'Gagal menerbitkan profil madrasah'))
       if (isConflictError(error)) {
         await queryClient.invalidateQueries({
           queryKey: schoolProfileKeys.admin(),
@@ -75,14 +71,14 @@ export function useSchoolProfileMutations() {
       toast.success('Perubahan draf dibuang')
     },
     onError: (error) => {
-      toast.error(getPortalErrorMessage(error, 'Gagal membuang perubahan draf'))
+      toast.error(readServiceError(error, 'Gagal membuang perubahan draf'))
     },
   })
 
   const uploadImageMutation = useMutation({
     mutationFn: (file: File) => schoolProfileAdminApi.uploadImage(file),
     onError: (error) => {
-      toast.error(getPortalErrorMessage(error, 'Gagal mengunggah gambar'))
+      toast.error(readServiceError(error, 'Gagal mengunggah gambar'))
     },
   })
 

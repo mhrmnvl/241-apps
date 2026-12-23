@@ -146,7 +146,7 @@ impl ObjectStoragePort for InMemoryStorage {
         guard
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found("missing object"))
+            .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {
@@ -485,7 +485,7 @@ async fn pages_crud_publish_slug_history_301_visibility_guard_and_body_media(
     )
     .await?;
     assert_eq!(st_conflict, StatusCode::CONFLICT);
-    assert_eq!(conflict_body["code"], "CONFLICT_VERSION");
+    assert_eq!(conflict_body["code"], "CONCURRENT_MODIFICATION");
 
     let (st_pub1, _, pub1) = send_json(
         &h.app,
@@ -1459,7 +1459,7 @@ async fn school_profile_image_upload_and_admin_media_stream(pool: PgPool) -> Tes
             res["data"]["storageKey"]
                 .as_str()
                 .unwrap_or("")
-                .starts_with("portal/files/Umum/")
+                .starts_with("portal/files/general/")
         );
     }
 

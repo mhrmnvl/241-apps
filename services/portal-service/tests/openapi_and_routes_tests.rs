@@ -240,9 +240,6 @@ fn assert_base_schemas_and_oneof(schemas: &Map<String, Value>) -> TestResult {
         "HealthResponse",
         "HealthInfo",
         "HealthStatusDetail",
-        "UnprocessableEnvelope",
-        "FileInUseConflictEnvelope",
-        "CategoryInUseConflictEnvelope",
         "FileUsageReference",
     ] {
         assert!(schemas.contains_key(base), "missing base schema {base}");
@@ -364,7 +361,7 @@ impl ObjectStoragePort for NoopStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {

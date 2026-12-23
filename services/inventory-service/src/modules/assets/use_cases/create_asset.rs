@@ -54,24 +54,24 @@ struct ValidatedInput {
 
 fn validate_input(input: CreateAssetInput) -> Result<ValidatedInput, AppError> {
     Ok(ValidatedInput {
-        name: require_trimmed_len("Nama aset", &input.name, 150)?,
+        name: require_trimmed_len("assetName", &input.name, 150)?,
         quantity: validate_quantity(input.quantity)?,
         category_id: input.category_id,
-        brand: optional_trimmed_len("Merek", input.brand, Some(100))?,
-        model: optional_trimmed_len("Model", input.model, Some(100))?,
-        barcode: optional_trimmed_len("Barcode", input.barcode, Some(100))?,
-        asset_number: optional_trimmed_len("Nomor aset", input.asset_number, Some(80))?,
+        brand: optional_trimmed_len("assetBrand", input.brand, Some(100))?,
+        model: optional_trimmed_len("assetModel", input.model, Some(100))?,
+        barcode: optional_trimmed_len("barcode", input.barcode, Some(100))?,
+        asset_number: optional_trimmed_len("assetNumber", input.asset_number, Some(80))?,
         purchase_date: input.purchase_date,
-        purchase_price: validate_non_negative_i64("Harga pembelian", input.purchase_price)?,
+        purchase_price: validate_non_negative_i64("purchasePrice", input.purchase_price)?,
         useful_life_months: validate_non_negative_i32(
-            "Masa manfaat",
+            "usefulLife",
             input.useful_life_months.unwrap_or(0),
         )?,
         funding_source_id: input.funding_source_id,
         location_id: input.location_id,
         status_id: input.status_id,
         condition_id: input.condition_id,
-        notes: optional_trimmed_len("Catatan", input.notes, None)?,
+        notes: optional_trimmed_len("notes", input.notes, None)?,
     })
 }
 

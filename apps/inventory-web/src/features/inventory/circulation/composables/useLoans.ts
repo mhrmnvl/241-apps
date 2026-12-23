@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
@@ -7,7 +8,6 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { toast } from 'vue-sonner'
-import { extractInventoryError } from '@/shared/format'
 import {
   ASSETS_QUERY_KEY,
   ASSET_UNITS_QUERY_KEY,
@@ -66,7 +66,7 @@ export function useLoans() {
       ])
     },
     onError: (error: unknown) => {
-      toast.error(extractInventoryError(error, 'Gagal memproses pengembalian.'))
+      toast.error(readServiceError(error, 'Gagal memproses pengembalian.'))
     },
   })
 
@@ -74,10 +74,7 @@ export function useLoans() {
   const totalItems = computed(() => listQuery.data.value?.meta.total ?? 0)
   const loadError = computed(() =>
     listQuery.isError.value
-      ? extractInventoryError(
-          listQuery.error.value,
-          'Gagal memuat data peminjaman.',
-        )
+      ? readServiceError(listQuery.error.value, 'Gagal memuat data peminjaman.')
       : null,
   )
 

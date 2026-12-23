@@ -26,7 +26,7 @@ impl IncomingLetterUrgency {
             "IMPORTANT" => Ok(Self::Important),
             "URGENT" => Ok(Self::Urgent),
             other => Err(AppError::internal(format!(
-                "Nilai urgensi surat masuk tidak dikenal di database: {other}"
+                "unknown incoming letter urgency in the database: {other}"
             ))),
         }
     }
@@ -55,7 +55,7 @@ impl DispositionStatus {
             "IN_PROGRESS" => Ok(Self::InProgress),
             "DONE" => Ok(Self::Done),
             other => Err(AppError::internal(format!(
-                "Nilai status disposisi tidak dikenal di database: {other}"
+                "unknown disposition status in the database: {other}"
             ))),
         }
     }

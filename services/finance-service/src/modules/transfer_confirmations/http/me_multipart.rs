@@ -8,7 +8,7 @@ use crate::modules::transfer_confirmations::domain::TransferConfirmationItemInpu
 use crate::modules::transfer_confirmations::dto::TransferConfirmationItemInputDto;
 use crate::modules::transfer_confirmations::use_cases::create_me::CreateMeConfirmationInput;
 use crate::shared::date::parse_accounting_date;
-use crate::shared::proof_upload::{ProofUploadError, upload_error};
+use crate::shared::proof_upload::upload_error;
 
 #[derive(Default)]
 struct RawConfirmationParts {
@@ -22,7 +22,7 @@ struct RawConfirmationParts {
 pub(super) async fn extract_confirmation_multipart(
     payer_user_id: Uuid,
     mut multipart: Multipart,
-) -> Result<CreateMeConfirmationInput, ProofUploadError> {
+) -> Result<CreateMeConfirmationInput, AppError> {
     let mut parts = RawConfirmationParts::default();
     while let Some(field) = multipart.next_field().await.map_err(upload_error)? {
         consume_field(&mut parts, field).await?;
@@ -30,10 +30,7 @@ pub(super) async fn extract_confirmation_multipart(
     build_input(payer_user_id, parts)
 }
 
-async fn consume_field(
-    parts: &mut RawConfirmationParts,
-    field: Field<'_>,
-) -> Result<(), ProofUploadError> {
+async fn consume_field(parts: &mut RawConfirmationParts, field: Field<'_>) -> Result<(), AppError> {
     let Some(name) = field.name().map(str::to_owned) else {
         return Ok(());
     };
@@ -52,10 +49,7 @@ async fn consume_field(
         }
         "file" => {
             if parts.file.is_some() {
-                return Err(ProofUploadError::App(AppError::bad_request_code(
-                    "INVALID_PROOF_FILE",
-                    "Hanya satu berkas bukti yang diizinkan",
-                )));
+                return Err(AppError::bad_request("MULTIPLE_FILES"));
             }
             parts.file = Some(
                 read_file_field(field, "proof")
@@ -71,25 +65,25 @@ async fn consume_field(
 fn build_input(
     payer_user_id: Uuid,
     parts: RawConfirmationParts,
-) -> Result<CreateMeConfirmationInput, ProofUploadError> {
-    let raw_account = parts
-        .target_cash_account_id
-        .ok_or_else(|| AppError::bad_request("targetCashAccountId wajib diisi"))?;
+) -> Result<CreateMeConfirmationInput, AppError> {
+    let raw_account = parts.target_cash_account_id.ok_or_else(|| {
+        AppError::bad_request("FIELD_REQUIRED").with("field", "targetCashAccount")
+    })?;
     let target_cash_account_id: Uuid = raw_account
         .trim()
         .parse()
-        .map_err(|_| AppError::bad_request("targetCashAccountId harus berupa UUID yang valid"))?;
+        .map_err(|_| AppError::bad_request("FIELD_INVALID").with("field", "targetCashAccount"))?;
 
     let raw_date = parts
         .transfer_date
-        .ok_or_else(|| AppError::bad_request("transferDate wajib diisi"))?;
+        .ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "transferDate"))?;
     let transfer_date = parse_accounting_date(&raw_date)?;
 
     let raw_items = parts
         .items_json
-        .ok_or_else(|| AppError::bad_request("items wajib diisi"))?;
-    let parsed_items: Vec<TransferConfirmationItemInputDto> = serde_json::from_str(&raw_items)
-        .map_err(|err| AppError::bad_request(format!("Format JSON items tidak valid: {err}")))?;
+        .ok_or_else(|| AppError::bad_request("NO_BILL_ITEM_SELECTED"))?;
+    let parsed_items: Vec<TransferConfirmationItemInputDto> =
+        serde_json::from_str(&raw_items).map_err(|_| AppError::bad_request("INVALID_BODY"))?;
     let items = parsed_items
         .into_iter()
         .map(|item| TransferConfirmationItemInput {
@@ -102,12 +96,9 @@ fn build_input(
     let UploadedFile {
         name: file_name,
         bytes: file_bytes,
-    } = parts.file.ok_or_else(|| {
-        ProofUploadError::App(AppError::bad_request_code(
-            "INVALID_PROOF_FILE",
-            "Berkas bukti wajib dilampirkan",
-        ))
-    })?;
+    } = parts
+        .file
+        .ok_or_else(|| AppError::bad_request("EMPTY_FILE"))?;
 
     Ok(CreateMeConfirmationInput {
         payer_user_id,
@@ -120,6 +111,6 @@ fn build_input(
     })
 }
 
-async fn read_text_field(field: Field<'_>) -> Result<String, ProofUploadError> {
+async fn read_text_field(field: Field<'_>) -> Result<String, AppError> {
     field.text().await.map_err(upload_error)
 }

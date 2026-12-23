@@ -29,8 +29,8 @@ pub async fn create_category(
     pool: &PgPool,
     input: CreateCategoryInput,
 ) -> Result<BookCategory, AppError> {
-    let code = require_non_empty(&input.code, "Kode kategori")?;
-    let name = require_non_empty(&input.name, "Nama kategori")?;
+    let code = require_non_empty(&input.code, "categoryCode")?;
+    let name = require_non_empty(&input.name, "categoryName")?;
     category_repo::insert(pool, &code, &name).await
 }
 
@@ -42,12 +42,12 @@ pub async fn update_category(
     let code = input
         .code
         .as_deref()
-        .map(|value| require_non_empty(value, "Kode kategori"))
+        .map(|value| require_non_empty(value, "categoryCode"))
         .transpose()?;
     let name = input
         .name
         .as_deref()
-        .map(|value| require_non_empty(value, "Nama kategori"))
+        .map(|value| require_non_empty(value, "categoryName"))
         .transpose()?;
     category_repo::update(pool, id, code.as_deref(), name.as_deref()).await
 }

@@ -19,7 +19,7 @@ pub struct SsoExchangeOutput {
 }
 
 fn invalid_code() -> AppError {
-    AppError::bad_request("Kode masuk tidak valid")
+    AppError::bad_request("INVALID_SIGN_IN_CODE")
 }
 
 pub async fn execute(

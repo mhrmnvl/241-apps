@@ -85,7 +85,7 @@ impl MockIdentityPort {
 impl IdentityPort for MockIdentityPort {
     async fn resolve(&self, access_token: &str) -> Result<Option<Identity>, AppError> {
         if self.fail_503.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("identity unavailable"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self.tokens.get(access_token).cloned())
     }
@@ -115,7 +115,7 @@ impl MockAuditLogClient {
 impl AuditLogClient for MockAuditLogClient {
     async fn create(&self, entry: AuditLogEntry) -> Result<(), AppError> {
         if self.fail_503.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("audit log unavailable"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         self.entries.write().await.push(entry);
         Ok(())

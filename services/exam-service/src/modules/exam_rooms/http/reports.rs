@@ -3,11 +3,10 @@ use axum::extract::{Path, State};
 use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::dtos::{
     RecordRoomAbsenceRequest, RecordRoomFieldNoteRequest, RoomReportDto, UpdateRoomReportRequest,
 };
@@ -44,7 +43,7 @@ pub(crate) async fn handle_get_room_report(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path((room_id, slot_id)): Path<(Uuid, Uuid)>,
-) -> Result<ApiResponse<RoomReportDto>, ExamError> {
+) -> Result<ApiResponse<RoomReportDto>, AppError> {
     assert_any_permission(&user, ROOM_VIEW_PERMS)?;
     let report = use_cases::report_view::get_room_report(&state, &user, room_id, slot_id).await?;
     Ok(ApiResponse::ok(report))
@@ -71,7 +70,7 @@ pub(crate) async fn handle_save_room_report(
     State(state): State<ExamState>,
     Path((room_id, slot_id)): Path<(Uuid, Uuid)>,
     Json(req): Json<UpdateRoomReportRequest>,
-) -> Result<ApiResponse<RoomReportDto>, ExamError> {
+) -> Result<ApiResponse<RoomReportDto>, AppError> {
     assert_any_permission(&user, ROOM_WRITE_PERMS)?;
     let report = use_cases::report_write::save_room_report(
         &state,
@@ -106,7 +105,7 @@ pub(crate) async fn handle_record_room_absence(
     State(state): State<ExamState>,
     Path((room_id, slot_id)): Path<(Uuid, Uuid)>,
     Json(req): Json<RecordRoomAbsenceRequest>,
-) -> Result<ApiResponse<RoomReportDto>, ExamError> {
+) -> Result<ApiResponse<RoomReportDto>, AppError> {
     assert_any_permission(&user, ROOM_WRITE_PERMS)?;
     let report = use_cases::report_entries::record_room_absence(
         &state,
@@ -141,7 +140,7 @@ pub(crate) async fn handle_record_room_field_note(
     State(state): State<ExamState>,
     Path((room_id, slot_id)): Path<(Uuid, Uuid)>,
     Json(req): Json<RecordRoomFieldNoteRequest>,
-) -> Result<ApiResponse<RoomReportDto>, ExamError> {
+) -> Result<ApiResponse<RoomReportDto>, AppError> {
     assert_any_permission(&user, ROOM_WRITE_PERMS)?;
     let report = use_cases::report_entries::record_room_field_note(
         &state,
@@ -173,7 +172,7 @@ pub(crate) async fn handle_verify_room_report(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path((room_id, slot_id)): Path<(Uuid, Uuid)>,
-) -> Result<ApiResponse<RoomReportDto>, ExamError> {
+) -> Result<ApiResponse<RoomReportDto>, AppError> {
     let report = use_cases::report_write::verify_room_report(
         &state,
         &user,

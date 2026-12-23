@@ -1,5 +1,5 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref, type Ref } from 'vue'
-import { extractFinanceError } from '../../shared/format'
 import type {
   CreateCategoryPayload,
   CreateFundPayload,
@@ -54,7 +54,7 @@ export function useFundsDialogs(deps: FundsDialogDeps) {
       await deps.createFund(payload)
       fundDialogOpen.value = false
     } catch (error: unknown) {
-      fundFormError.value = extractFinanceError(error, 'Gagal menyimpan pos.')
+      fundFormError.value = readServiceError(error, 'Gagal menyimpan pos.')
     }
   }
 
@@ -67,7 +67,7 @@ export function useFundsDialogs(deps: FundsDialogDeps) {
       await deps.updateFund({ id: payload.id, payload: payload.data })
       fundDialogOpen.value = false
     } catch (error: unknown) {
-      fundFormError.value = extractFinanceError(error, 'Gagal memperbarui pos.')
+      fundFormError.value = readServiceError(error, 'Gagal memperbarui pos.')
     }
   }
 
@@ -96,7 +96,7 @@ export function useFundsDialogs(deps: FundsDialogDeps) {
       })
       categoryDialogOpen.value = false
     } catch (error: unknown) {
-      categoryFormError.value = extractFinanceError(
+      categoryFormError.value = readServiceError(
         error,
         'Gagal menyimpan kategori.',
       )
@@ -117,7 +117,7 @@ export function useFundsDialogs(deps: FundsDialogDeps) {
       })
       categoryDialogOpen.value = false
     } catch (error: unknown) {
-      categoryFormError.value = extractFinanceError(
+      categoryFormError.value = readServiceError(
         error,
         'Gagal memperbarui kategori.',
       )

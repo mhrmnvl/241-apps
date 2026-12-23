@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::seat_generate::SeatGender;
 use crate::state::ExamState;
 
@@ -15,7 +15,7 @@ pub(crate) struct StudentDirectoryEntry {
 pub(crate) async fn resolve_student_directory(
     state: &ExamState,
     student_ids: &[Uuid],
-) -> Result<HashMap<Uuid, StudentDirectoryEntry>, ExamError> {
+) -> Result<HashMap<Uuid, StudentDirectoryEntry>, AppError> {
     if student_ids.is_empty() {
         return Ok(HashMap::new());
     }
@@ -58,7 +58,7 @@ pub(crate) async fn resolve_student_directory(
 pub(crate) async fn resolve_classroom_levels(
     state: &ExamState,
     classroom_ids: &[Uuid],
-) -> Result<HashMap<Uuid, i32>, ExamError> {
+) -> Result<HashMap<Uuid, i32>, AppError> {
     if classroom_ids.is_empty() {
         return Ok(HashMap::new());
     }

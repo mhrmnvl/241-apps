@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -5,7 +6,6 @@ import { classroomApi } from '@/features/academic/classroom'
 import { subjectApi } from '@/features/academic/subject'
 import { timeSlotApi, WEEK_DAYS } from '@/features/academic/time-slot'
 import type { Day } from '@/features/academic/time-slot'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { lessonApi } from '../api/lessonApi'
 import { isLessonSlot, toEditorTimeSlot } from '../types'
 import type {
@@ -93,7 +93,7 @@ export function useLessonEditor(classroomId: string) {
       }
       schedule.value = fresh
     } catch (error: unknown) {
-      toast.error(extractAcademicError(error, 'Gagal memuat jadwal kelas.'))
+      toast.error(readServiceError(error, 'Gagal memuat jadwal kelas.'))
       schedule.value = emptyScheduleRecord()
     } finally {
       loading.value = false
@@ -193,7 +193,7 @@ export function useLessonEditor(classroomId: string) {
       toast.success('Jadwal berhasil disimpan.')
       return true
     } catch (error: unknown) {
-      toast.error(extractAcademicError(error, 'Gagal menyimpan jadwal.'))
+      toast.error(readServiceError(error, 'Gagal menyimpan jadwal.'))
       return false
     } finally {
       isSaving.value[day] = false

@@ -1,10 +1,10 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
-import { extractFinanceError } from '../../shared/format'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import type {
   PostAdmissionPaymentsPayload,
@@ -82,9 +82,7 @@ export function useIntegrations() {
       ])
     },
     onError: (error) => {
-      toast.error(
-        extractFinanceError(error, 'Gagal memposting pembayaran PPDB.'),
-      )
+      toast.error(readServiceError(error, 'Gagal memposting pembayaran PPDB.'))
     },
   })
 
@@ -100,7 +98,7 @@ export function useIntegrations() {
       ])
     },
     onError: (error) => {
-      toast.error(extractFinanceError(error, 'Gagal memposting daftar gaji.'))
+      toast.error(readServiceError(error, 'Gagal memposting daftar gaji.'))
     },
   })
 

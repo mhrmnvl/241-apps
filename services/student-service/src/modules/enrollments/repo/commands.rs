@@ -3,10 +3,7 @@ use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 pub(crate) fn duplicate_enrollment() -> AppError {
-    AppError::conflict(
-        "DUPLICATE_ENROLLMENT",
-        "Siswa sudah terdaftar di kelas pada semester ini",
-    )
+    AppError::conflict("DUPLICATE_ENROLLMENT")
 }
 
 pub(super) fn map_enrollment_db_err(err: sqlx::Error) -> AppError {
@@ -16,7 +13,7 @@ pub(super) fn map_enrollment_db_err(err: sqlx::Error) -> AppError {
                 return duplicate_enrollment();
             }
             (Some("23503"), Some("student_enrollments_student_id_fkey")) => {
-                return AppError::not_found("Siswa tidak ditemukan");
+                return AppError::not_found("STUDENT_NOT_FOUND");
             }
             _ => {}
         }

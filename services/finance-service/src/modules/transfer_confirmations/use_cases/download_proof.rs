@@ -15,7 +15,7 @@ pub(in crate::modules::transfer_confirmations) async fn execute(
         Some(uid) => reader::find_by_id_for_payer(&state.pool, id, uid).await?,
         None => reader::find_by_id(&state.pool, id).await?,
     }
-    .ok_or_else(|| AppError::not_found("Konfirmasi transfer tidak ditemukan"))?;
+    .ok_or_else(|| AppError::not_found("TRANSFER_CONFIRMATION_NOT_FOUND"))?;
 
     let stored = state.storage.get(&record.proof_file.storage_key).await?;
     Ok((record.proof_file, stored))

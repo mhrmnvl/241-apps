@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import {
   compareGrades,
   gradeLevel,
@@ -9,7 +10,6 @@ import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { useSemestersQuery } from '@/features/lookup/semester'
 import { rdmApi } from '../api/rdmApi'
 import { rdmKeys } from '../queryKeys'
-import { rdmErrorMessage } from '../utils/rdmDownload'
 
 const POLL_MS = 3000
 function gradeOfClass(className: string): string {
@@ -144,14 +144,14 @@ export function useRdmPushAll() {
       activeBatchId.value = res.batchId
     },
     onError: (err) => {
-      actionError.value = rdmErrorMessage(err, 'Gagal memulai kirim ke RDM.')
+      actionError.value = readServiceError(err, 'Gagal memulai kirim ke RDM.')
     },
   })
 
   const error = computed(() => {
     if (actionError.value) return actionError.value
     if (statusQuery.error.value) {
-      return rdmErrorMessage(
+      return readServiceError(
         statusQuery.error.value,
         'Gagal memuat status kirim ke RDM.',
       )

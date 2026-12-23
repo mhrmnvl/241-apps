@@ -2,11 +2,8 @@ import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { useRoute, useRouter } from 'vue-router'
 import { useForm } from '@mts241alikhlash/ui/form'
-import {
-  getPortalErrorMessage,
-  isConflictError,
-  parseMissingFields,
-} from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
+import { isConflictError, parseMissingFields } from '@/shared/api/errorParser'
 import { albumFormSchema } from '../schemas/gallerySchema'
 import type { AlbumStatus, GalleryPhotoAdmin } from '../types'
 import { useAlbumPhotoActions } from './useAlbumPhotoActions'
@@ -112,7 +109,7 @@ export function useAlbumForm() {
         }
       } catch (error: unknown) {
         if (isConflictError(error)) conflictDetected.value = true
-        toast.error(getPortalErrorMessage(error, 'Gagal menyimpan album.'))
+        toast.error(readServiceError(error, 'Gagal menyimpan album.'))
       }
     })
     await submit()
@@ -145,7 +142,7 @@ export function useAlbumForm() {
         return
       }
       if (isConflictError(error)) conflictDetected.value = true
-      toast.error(getPortalErrorMessage(error, 'Gagal menerbitkan album.'))
+      toast.error(readServiceError(error, 'Gagal menerbitkan album.'))
     }
   }
 

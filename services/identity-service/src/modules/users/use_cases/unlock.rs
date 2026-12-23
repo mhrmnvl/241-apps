@@ -8,7 +8,7 @@ pub async fn execute(pool: &PgPool, caller: Uuid, id: Uuid) -> Result<(), AppErr
     if repo::is_user_break_glass(pool, id).await?
         && !repo::is_user_break_glass(pool, caller).await?
     {
-        return Err(AppError::forbidden("Akun darurat tidak dapat diubah"));
+        return Err(AppError::forbidden("EMERGENCY_ACCOUNT_NOT_EDITABLE"));
     }
     super::get_user::execute(pool, id).await?;
     let mut tx = pool.begin().await?;

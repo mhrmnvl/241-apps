@@ -1,7 +1,6 @@
 use axum::Json;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
-use axum::response::{IntoResponse, Response};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
@@ -15,47 +14,8 @@ use super::super::dtos_push::{
 use super::super::use_cases::list_rdm_push_status::list_status;
 use super::super::use_cases::push_rdm::{ActingAs, PushRdmInput, push_rdm};
 use super::super::use_cases::push_rdm_all::start_push_all;
-use super::super::use_cases::rdm_account::{SaveAccountError, get_account, save_account};
+use super::super::use_cases::rdm_account::{get_account, save_account};
 use crate::state::AssessmentState;
-
-pub(super) enum RdmAccountHttpError {
-    App(AppError),
-    BadGateway(String),
-}
-
-impl From<AppError> for RdmAccountHttpError {
-    fn from(value: AppError) -> Self {
-        Self::App(value)
-    }
-}
-
-impl From<SaveAccountError> for RdmAccountHttpError {
-    fn from(value: SaveAccountError) -> Self {
-        match value {
-            SaveAccountError::App(err) => Self::App(err),
-            SaveAccountError::BadGateway(msg) => Self::BadGateway(msg),
-        }
-    }
-}
-
-impl IntoResponse for RdmAccountHttpError {
-    fn into_response(self) -> Response {
-        match self {
-            Self::App(err) => err.into_response(),
-            Self::BadGateway(message) => (
-                StatusCode::BAD_GATEWAY,
-                Json(ErrorEnvelope {
-                    status_code: StatusCode::BAD_GATEWAY.as_u16(),
-                    code: None,
-                    message,
-                    error: Some("Bad Gateway".to_owned()),
-                    data: None,
-                }),
-            )
-                .into_response(),
-        }
-    }
-}
 
 #[utoipa::path(
     get,
@@ -87,7 +47,6 @@ pub(super) async fn handle_get_rdm_account(
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
-        (status = 502, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -95,7 +54,7 @@ pub(super) async fn handle_save_rdm_account(
     user: AuthenticatedUser,
     State(state): State<AssessmentState>,
     Json(body): Json<SaveRdmAccountRequest>,
-) -> Result<ApiResponse<RdmAccountResponseDto>, RdmAccountHttpError> {
+) -> Result<ApiResponse<RdmAccountResponseDto>, AppError> {
     assert_permissions(&user, &["assessment-items.rdm"])?;
     let user_id = user.user_uuid()?;
     Ok(ApiResponse::ok(save_account(&state, user_id, body).await?))

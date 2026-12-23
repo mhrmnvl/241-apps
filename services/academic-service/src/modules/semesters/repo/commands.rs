@@ -18,7 +18,7 @@ struct ActivationTargetRow {
 async fn ensure_year_active_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     academic_year_id: Uuid,
-    inactive_msg: &str,
+    inactive_code: &str,
 ) -> Result<(), AppError> {
     let active: Option<bool> = sqlx::query_scalar(
         "SELECT is_active FROM academic_years WHERE id = $1 AND deleted_at IS NULL",
@@ -27,8 +27,8 @@ async fn ensure_year_active_in_tx(
     .fetch_optional(&mut **tx)
     .await?;
     match active {
-        None => Err(AppError::not_found("Tahun ajaran tidak ditemukan")),
-        Some(false) => Err(AppError::bad_request(inactive_msg)),
+        None => Err(AppError::not_found("ACADEMIC_YEAR_NOT_FOUND")),
+        Some(false) => Err(AppError::bad_request(inactive_code)),
         Some(true) => Ok(()),
     }
 }
@@ -56,12 +56,7 @@ pub(crate) async fn insert_active_tx(
 ) -> Result<SemesterDto, AppError> {
     let mut tx = pool.begin().await?;
     acquire_active_period_lock(&mut tx).await?;
-    ensure_year_active_in_tx(
-        &mut tx,
-        input.academic_year_id,
-        "Tidak dapat mengaktifkan semester pada tahun ajaran yang tidak aktif",
-    )
-    .await?;
+    ensure_year_active_in_tx(&mut tx, input.academic_year_id, "SEMESTER_YEAR_NOT_ACTIVE").await?;
     sqlx::query(
         "UPDATE semesters SET is_active = false WHERE is_active = true AND deleted_at IS NULL",
     )
@@ -97,13 +92,8 @@ pub(crate) async fn update_tx(
         .bind(id)
         .fetch_optional(&mut *tx)
         .await?;
-        if is_active.ok_or_else(|| AppError::not_found("Semester tidak ditemukan"))? {
-            ensure_year_active_in_tx(
-                &mut tx,
-                year_id,
-                "Semester aktif tidak dapat dipindahkan ke tahun ajaran yang tidak aktif",
-            )
-            .await?;
+        if is_active.ok_or_else(|| AppError::not_found("SEMESTER_NOT_FOUND"))? {
+            ensure_year_active_in_tx(&mut tx, year_id, "ACTIVE_SEMESTER_NEEDS_ACTIVE_YEAR").await?;
         }
     }
     let updated_id: Option<Uuid> = sqlx::query_scalar(
@@ -123,7 +113,7 @@ pub(crate) async fn update_tx(
     .bind(input.end_date.value().copied().map(ToSqlx::to_sqlx))
     .fetch_optional(&mut *tx)
     .await?;
-    let updated_id = updated_id.ok_or_else(|| AppError::not_found("Semester tidak ditemukan"))?;
+    let updated_id = updated_id.ok_or_else(|| AppError::not_found("SEMESTER_NOT_FOUND"))?;
     let dto = fetch_detail_in_tx(&mut tx, updated_id).await?;
     tx.commit().await?;
     Ok(dto)
@@ -140,12 +130,10 @@ pub(crate) async fn activate_tx(pool: &PgPool, id: Uuid) -> Result<SemesterDto, 
     .bind(id)
     .fetch_optional(&mut *tx)
     .await?;
-    let target = target.ok_or_else(|| AppError::not_found("Semester tidak ditemukan"))?;
+    let target = target.ok_or_else(|| AppError::not_found("SEMESTER_NOT_FOUND"))?;
     if !target.is_active {
         if !target.year_alive || !target.year_is_active {
-            return Err(AppError::bad_request(
-                "Tidak dapat mengaktifkan semester pada tahun ajaran yang tidak aktif",
-            ));
+            return Err(AppError::bad_request("SEMESTER_YEAR_NOT_ACTIVE"));
         }
         sqlx::query(
             "UPDATE semesters SET is_active = false
@@ -187,10 +175,8 @@ pub(crate) async fn soft_delete_tx(pool: &PgPool, id: Uuid) -> Result<(), AppErr
             .bind(id)
             .fetch_optional(&mut *tx)
             .await?;
-    if active.ok_or_else(|| AppError::not_found("Semester tidak ditemukan"))? {
-        return Err(AppError::bad_request(
-            "Tidak dapat menghapus semester yang sedang aktif",
-        ));
+    if active.ok_or_else(|| AppError::not_found("SEMESTER_NOT_FOUND"))? {
+        return Err(AppError::bad_request("SEMESTER_ACTIVE"));
     }
     sqlx::query("UPDATE semesters SET deleted_at = now() WHERE id = $1 AND deleted_at IS NULL")
         .bind(id)

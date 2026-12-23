@@ -503,10 +503,7 @@ async fn assert_delete_blocked_by_active_or_usage(
         )
         .await?;
     assert_eq!(del_enrolled, StatusCode::BAD_REQUEST);
-    assert_eq!(
-        del_enr_body["message"],
-        json!("Tahun ajaran masih memiliki data pendaftaran siswa")
-    );
+    assert_eq!(del_enr_body["code"], json!("ACADEMIC_YEAR_HAS_ENROLLMENTS"));
 
     app.student_lookup.set_semester_enrollments(sem_b, 0).await;
     let ta_id = seed_teaching_assignment(pool, year_b, sem_b).await?;
@@ -520,8 +517,8 @@ async fn assert_delete_blocked_by_active_or_usage(
         .await?;
     assert_eq!(del_ta, StatusCode::BAD_REQUEST);
     assert_eq!(
-        del_ta_body["message"],
-        json!("Tahun ajaran masih memiliki penugasan mengajar aktif")
+        del_ta_body["code"],
+        json!("ACADEMIC_YEAR_HAS_TEACHING_ASSIGNMENTS")
     );
     Ok(ta_id)
 }
@@ -568,20 +565,14 @@ async fn assert_deactivate_only_active_and_enrollments(
     let (deact_only, only_body) = app.bearer(Method::PATCH, path_a, "ay", None).await?;
     assert_eq!(deact_only, StatusCode::BAD_REQUEST);
     assert_eq!(app.student_lookup.call_count(), before_only + 1);
-    assert_eq!(
-        only_body["message"],
-        json!("Tidak dapat menonaktifkan satu-satunya tahun ajaran yang aktif")
-    );
+    assert_eq!(only_body["code"], json!("LAST_ACTIVE_ACADEMIC_YEAR"));
 
     app.student_lookup.set_semester_enrollments(sem_a, 5).await;
     let before_enr = app.student_lookup.call_count();
     let (deact_enr, enr_body) = app.bearer(Method::PATCH, path_a, "ay", None).await?;
     assert_eq!(deact_enr, StatusCode::BAD_REQUEST);
     assert_eq!(app.student_lookup.call_count(), before_enr + 1);
-    assert_eq!(
-        enr_body["message"],
-        json!("Tahun ajaran masih memiliki data pendaftaran siswa")
-    );
+    assert_eq!(enr_body["code"], json!("ACADEMIC_YEAR_HAS_ENROLLMENTS"));
     app.student_lookup.set_semester_enrollments(sem_a, 0).await;
     Ok(())
 }

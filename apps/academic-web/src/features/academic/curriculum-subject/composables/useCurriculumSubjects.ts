@@ -1,10 +1,10 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import type { Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { curriculumApi } from '@/features/academic/curriculum'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { curriculumSubjectApi } from '../api/curriculumSubjectApi'
 import { toCurriculumSubjectUpdatePayload } from '../schemas/curriculumSubjectSchema'
 import type { CurriculumSubjectFormValues } from '../schemas/curriculumSubjectSchema'
@@ -116,10 +116,7 @@ export function useCurriculumSubjects(
       return true
     } catch (error: unknown) {
       toast.error(
-        extractAcademicError(
-          error,
-          'Gagal menambahkan mata pelajaran kurikulum.',
-        ),
+        readServiceError(error, 'Gagal menambahkan mata pelajaran kurikulum.'),
       )
       return false
     }
@@ -132,10 +129,7 @@ export function useCurriculumSubjects(
       return true
     } catch (error: unknown) {
       toast.error(
-        extractAcademicError(
-          error,
-          'Gagal menghapus mata pelajaran kurikulum.',
-        ),
+        readServiceError(error, 'Gagal menghapus mata pelajaran kurikulum.'),
       )
       return false
     }

@@ -8,10 +8,14 @@ import { toast } from 'vue-sonner'
 import { useAuthStore } from '@mts241alikhlash/platform/auth'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
+import portalErrors from '@mts241alikhlash/web-shared/errors/portal.json'
+import { addErrorSentences } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 import { makeTestUser } from '@/__tests__/fixtures'
 import { taxonomyApi } from '../api/taxonomyApi'
 import CategoryListView from './CategoryListView.vue'
+
+addErrorSentences(portalErrors)
 
 vi.mock('../api/taxonomyApi', () => ({
   taxonomyApi: {
@@ -85,13 +89,12 @@ describe('CategoryListView', () => {
     expect(wrapper.text()).toContain('Prestasi')
   })
 
-  it('shows Indonesian CATEGORY_IN_USE toast from top-level 409 count and sampleTitles', async () => {
+  it('shows the Indonesian CATEGORY_IN_USE sentence with its count and titles', async () => {
     const conflictBody: Record<string, unknown> = {
       statusCode: 409,
       code: 'CATEGORY_IN_USE',
       message: 'Category is in use',
-      count: 2,
-      sampleTitles: ['Judul A', 'Judul B'],
+      data: { count: 2, sampleTitles: ['Judul A', 'Judul B'] },
     }
     vi.mocked(taxonomyApi.deleteCategory).mockRejectedValue(
       new ServiceRequestError(409, conflictBody, 'CATEGORY_IN_USE'),
@@ -119,7 +122,7 @@ describe('CategoryListView', () => {
     expect(taxonomyApi.deleteCategory).toHaveBeenCalledWith('cat-1')
     expect(closeAlert).not.toHaveBeenCalled()
     expect(toast.error).toHaveBeenCalledWith(
-      'Kategori masih dipakai oleh 2 konten. Contoh: Judul A, Judul B. Nonaktifkan kategori ini jika tidak ingin dipakai lagi.',
+      'Kategori masih dipakai oleh 2 konten, misalnya Judul A, Judul B. Nonaktifkan kategori ini jika tidak ingin dipakai lagi.',
     )
   })
 })

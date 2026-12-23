@@ -1,6 +1,9 @@
+import {
+  readFailure,
+  readServiceError,
+} from '@mts241alikhlash/web-shared/utils/error-reader'
 import { toast } from 'vue-sonner'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
-import { messageOf, statusOf } from '../utils/messageOf'
 import { examBankApi } from '@/features/exam-bank/api/examBankApi'
 import { subjectApi } from '@/features/lookup/subject'
 import { examPackageApi } from '../api/examPackageApi'
@@ -33,8 +36,8 @@ async function change(
   } catch (err: unknown) {
     return {
       success: false,
-      error: messageOf(err, fallback),
-      status: statusOf(err),
+      error: readServiceError(err, fallback),
+      status: readFailure(err).status,
     }
   }
 }
@@ -60,7 +63,7 @@ export const examPackageService = {
       toast.success('Paket disalin sebagai draf baru.')
       return copy
     } catch (err: unknown) {
-      toast.error(messageOf(err, 'Gagal menyalin paket.'))
+      toast.error(readServiceError(err, 'Gagal menyalin paket.'))
       return null
     }
   },
@@ -71,7 +74,7 @@ export const examPackageService = {
       toast.success('Paket dihapus.')
       return true
     } catch (err: unknown) {
-      toast.error(messageOf(err, 'Gagal menghapus paket.'))
+      toast.error(readServiceError(err, 'Gagal menghapus paket.'))
       return false
     }
   },
@@ -80,7 +83,7 @@ export const examPackageService = {
     try {
       return (await examPackageApi.getPackage(id)) ?? null
     } catch (err: unknown) {
-      const status = statusOf(err)
+      const status = readFailure(err).status
       if (status === 404 || status === 400) return null
       notifyError(err, 'Gagal memuat paket.')
       throw err
@@ -161,7 +164,7 @@ export const examPackageService = {
     } catch (err: unknown) {
       return {
         success: false,
-        error: messageOf(err, 'Gagal menyimpan ralat kunci.'),
+        error: readServiceError(err, 'Gagal menyimpan ralat kunci.'),
       }
     }
   },
@@ -174,7 +177,7 @@ export const examPackageService = {
       const question = await examPackageApi.getPackageQuestion(id, questionId)
       return question ?? null
     } catch (err: unknown) {
-      if (statusOf(err) === 404) return null
+      if (readFailure(err).status === 404) return null
       notifyError(err, 'Gagal memuat soal.')
       throw err
     }

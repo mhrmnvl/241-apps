@@ -6,7 +6,7 @@ use crate::modules::sessions::repo;
 
 pub async fn execute(pool: &PgPool, user_id: Uuid) -> Result<(), AppError> {
     if !repo::user_exists(pool, user_id).await? {
-        return Err(AppError::not_found("Pengguna tidak ditemukan"));
+        return Err(AppError::not_found("USER_NOT_FOUND"));
     }
     repo::revoke_all_for_user(pool, user_id).await
 }

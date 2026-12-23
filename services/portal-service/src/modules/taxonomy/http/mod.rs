@@ -2,13 +2,13 @@ mod categories;
 mod tags;
 
 use axum::Router;
+use platform_core::error::ErrorEnvelope;
 use utoipa::OpenApi;
 
 use super::domain::{
     CreateCategoryInput, CreateTagInput, PostCategoryDto, PostCategoryRefDto, PostTagDto,
     PostTagRefDto, PublicPostCategoryDto, UpdateCategoryInput, UpdateTagInput,
 };
-use crate::shared::error::CategoryInUseConflictEnvelope;
 use crate::state::PortalState;
 
 #[derive(OpenApi)]
@@ -35,7 +35,7 @@ use crate::state::PortalState;
         PostTagRefDto,
         CreateTagInput,
         UpdateTagInput,
-        CategoryInUseConflictEnvelope,
+        ErrorEnvelope,
     ))
 )]
 pub(crate) struct TaxonomyApi;

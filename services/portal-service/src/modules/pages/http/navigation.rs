@@ -60,7 +60,7 @@ pub(crate) async fn handle_create_nav_item(
     tag = "Portal Navigation",
     request_body = ReorderNavItemsInput,
     responses(
-        (status = 204, description = "Urutan navigasi diperbarui"),
+        (status = 204, description = "Navigation order updated"),
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope)
@@ -108,7 +108,7 @@ pub(crate) async fn handle_update_nav_item(
     tag = "Portal Navigation",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Item navigasi dihapus"),
+        (status = 204, description = "Navigation item deleted"),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)

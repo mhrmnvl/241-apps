@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { AlertCircle, Loader2, Save } from '@lucide/vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -18,7 +19,6 @@ import {
   assessmentItemApi,
   type AssessmentItem,
 } from '@/features/assessment/assessment-item'
-import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 import {
   initialTeachingItemValues,
   teachingItemSchema,
@@ -92,7 +92,7 @@ const onSubmit = handleSubmit(async (values) => {
     emit('saved', saved)
     open.value = false
   } catch (err) {
-    formError.value = assessmentErrorMessage(err, 'Gagal menyimpan penilaian.')
+    formError.value = readServiceError(err, 'Gagal menyimpan penilaian.')
   } finally {
     saving.value = false
   }

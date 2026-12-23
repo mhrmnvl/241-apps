@@ -67,7 +67,7 @@ impl ObjectStoragePort for InMemoryStorage {
             .await
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found("Objek penyimpanan tidak ditemukan"))
+            .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {
@@ -385,7 +385,7 @@ async fn auth_fail_closed_503_401_403_and_super_admin_sign_digital(pool: PgPool)
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn dashboard_rejects_read_own_only_user_with_403(pool: PgPool) -> TestResult {
+async fn dashboard_opens_for_read_own_and_refuses_others(pool: PgPool) -> TestResult {
     let mock = MockServer::start().await;
     mount_identity(
         &mock,
@@ -397,21 +397,17 @@ async fn dashboard_rejects_read_own_only_user_with_403(pool: PgPool) -> TestResu
     .await;
     mount_identity(
         &mock,
-        "tok-letters-read",
+        "tok-settings-read",
         Uuid::new_v4(),
         &[],
-        &["correspondence-letters.read"],
+        &["correspondence-settings.read"],
     )
     .await;
 
-    let app = make_app(
-        pool,
-        &mock.uri(),
-        &mock.uri(),
-        Arc::new(InMemoryStorage::default()),
-    )?;
+    let (uri, files) = (mock.uri(), Arc::new(InMemoryStorage::default()));
+    let app = make_app(pool, &uri, &uri, files)?;
 
-    let (dash_403, _) = send_json(
+    let (dash_200, dash_body) = send_json(
         &app,
         Method::GET,
         "/correspondence/dashboard",
@@ -419,7 +415,8 @@ async fn dashboard_rejects_read_own_only_user_with_403(pool: PgPool) -> TestResu
         None,
     )
     .await?;
-    assert_eq!(dash_403, StatusCode::FORBIDDEN);
+    assert_eq!(dash_200, StatusCode::OK);
+    assert_eq!(dash_body["data"]["incomingCount"], 0);
 
     let (mine_200, mine_body) = send_json(
         &app,
@@ -432,16 +429,16 @@ async fn dashboard_rejects_read_own_only_user_with_403(pool: PgPool) -> TestResu
     assert_eq!(mine_200, StatusCode::OK);
     assert_eq!(mine_body["meta"]["total"], 0);
 
-    let (dash_200, dash_body) = send_json(
+    let (dash_403, refused) = send_json(
         &app,
         Method::GET,
         "/correspondence/dashboard",
-        Some("tok-letters-read"),
+        Some("tok-settings-read"),
         None,
     )
     .await?;
-    assert_eq!(dash_200, StatusCode::OK);
-    assert_eq!(dash_body["data"]["incomingCount"], 0);
+    assert_eq!(dash_403, StatusCode::FORBIDDEN);
+    assert_eq!(refused["code"], "FORBIDDEN");
     Ok(())
 }
 
@@ -499,7 +496,7 @@ async fn assert_upload_size_limits(app: &Router, file_uri: &str) -> TestResult {
         &pdf_over_5mb,
     )
     .await?;
-    assert_eq!(over_5mb_status, StatusCode::BAD_REQUEST);
+    assert_eq!(over_5mb_status, StatusCode::PAYLOAD_TOO_LARGE);
     assert_eq!(over_5mb_body["code"], "FILE_TOO_LARGE");
 
     let mut pdf_over_6mb = b"%PDF-1.4\n".to_vec();

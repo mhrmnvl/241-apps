@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::{ActivityStatus, ExamActivity, find_activities_by_ids};
 use crate::modules::exam_packages::{ExamPackageDetail, find_packages_by_ids};
 use crate::modules::exam_schedules::{
@@ -22,7 +22,7 @@ async fn can_sit_makeup(
     makeup: &ExamSchedule,
     original: Option<&ExamSchedule>,
     student_id: Uuid,
-) -> Result<bool, ExamError> {
+) -> Result<bool, AppError> {
     let Some(orig) = original else {
         return Ok(false);
     };
@@ -39,7 +39,7 @@ pub async fn filter_candidates(
     schedules: Vec<ExamSchedule>,
     origin_of: &HashMap<Uuid, ExamSchedule>,
     student_id: Uuid,
-) -> Result<Vec<ExamSchedule>, ExamError> {
+) -> Result<Vec<ExamSchedule>, AppError> {
     let mut out = Vec::with_capacity(schedules.len());
     for sched in schedules {
         if sched.kind == ExamScheduleKind::Makeup {
@@ -116,7 +116,7 @@ pub async fn load_planned(
     origin_of: &HashMap<Uuid, ExamSchedule>,
     session_of: &HashMap<Uuid, ExamSession>,
     now: Timestamp,
-) -> Result<Vec<PlannedExam>, ExamError> {
+) -> Result<Vec<PlannedExam>, AppError> {
     let pkg_ids: Vec<Uuid> = candidates
         .iter()
         .filter_map(|s| s.package_id)

@@ -28,12 +28,7 @@ pub(crate) fn download_storage_key(object_id: Uuid) -> String {
 }
 
 pub(crate) fn validate_title(raw: &str) -> Result<String, AppError> {
-    require_trimmed_non_empty(
-        raw,
-        MAX_TITLE_CHARS,
-        "Judul berkas wajib diisi",
-        "Judul berkas maksimal 100 karakter",
-    )
+    require_trimmed_non_empty(raw, MAX_TITLE_CHARS, "downloadTitle")
 }
 
 pub(crate) fn clean_description(raw: &str) -> Result<Option<String>, AppError> {
@@ -42,7 +37,9 @@ pub(crate) fn clean_description(raw: &str) -> Result<Option<String>, AppError> {
         return Ok(None);
     }
     if trimmed.chars().count() > MAX_DESCRIPTION_CHARS {
-        return Err(AppError::bad_request("Deskripsi maksimal 255 karakter"));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "description")
+            .with("max", 255));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -52,13 +49,13 @@ pub(crate) fn parse_is_active(raw: &str) -> Result<Option<bool>, AppError> {
         "" => Ok(None),
         "true" | "1" => Ok(Some(true)),
         "false" | "0" => Ok(Some(false)),
-        _ => Err(AppError::bad_request("Nilai isActive harus berupa boolean")),
+        _ => Err(AppError::bad_request("INVALID_REQUEST").with("field", "isActive")),
     }
 }
 
 pub(crate) fn validate_reorder_ids(existing: &[Uuid], given: &[Uuid]) -> Result<(), AppError> {
     if given.is_empty() {
-        return Err(AppError::bad_request("Urutan berkas tidak lengkap"));
+        return Err(AppError::bad_request("INCOMPLETE_ORDER"));
     }
     let existing_set: HashSet<Uuid> = existing.iter().copied().collect();
     let given_set: HashSet<Uuid> = given.iter().copied().collect();
@@ -66,7 +63,7 @@ pub(crate) fn validate_reorder_ids(existing: &[Uuid], given: &[Uuid]) -> Result<
         || given_set.len() != existing_set.len()
         || given.iter().any(|id| !existing_set.contains(id))
     {
-        return Err(AppError::bad_request("Urutan berkas tidak lengkap"));
+        return Err(AppError::bad_request("INCOMPLETE_ORDER"));
     }
     Ok(())
 }

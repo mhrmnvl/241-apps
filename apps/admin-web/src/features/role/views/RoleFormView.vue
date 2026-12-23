@@ -7,7 +7,7 @@ import { BackButton } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Card, CardHeader, CardTitle } from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { extractAdminError } from '@/shared/api/errorMessage'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { rolesApi } from '../api/rolesApi'
 import RoleForm from '../components/RoleForm.vue'
 import { useRoles } from '../composables/useRoles'
@@ -66,7 +66,7 @@ async function handleSaveRole(payload: CreateRolePayload | UpdateRolePayload) {
     }
     void router.push('/setting/role')
   } catch (error: unknown) {
-    formError.value = extractAdminError(error, 'Gagal menyimpan data role.')
+    formError.value = readServiceError(error, 'Gagal menyimpan data role.')
     toast.error(formError.value)
   }
 }

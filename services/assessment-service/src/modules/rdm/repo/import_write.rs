@@ -78,7 +78,7 @@ async fn update_item_tx(
     .execute(&mut **tx)
     .await?;
     if affected.rows_affected() == 0 {
-        return Err(AppError::not_found("Komponen penilaian tidak ditemukan"));
+        return Err(AppError::not_found("ASSESSMENT_NOT_FOUND"));
     }
     Ok(1)
 }

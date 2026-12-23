@@ -182,7 +182,7 @@ describe('PostFormView', () => {
       statusCode: 422,
       code: 'INCOMPLETE_CONTENT',
       message: 'Konten belum lengkap',
-      missingFields: ['summary', 'categoryId'],
+      data: { missingFields: ['summary', 'categoryId'] },
     }
     vi.mocked(postApi.publish).mockRejectedValue(
       new ServiceRequestError(422, missingBody, 'INCOMPLETE_CONTENT'),

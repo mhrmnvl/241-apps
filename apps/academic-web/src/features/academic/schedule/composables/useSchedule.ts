@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -7,7 +8,6 @@ import { lessonApi } from '@/features/academic/lesson'
 import type { ScheduleItem } from '@/features/academic/lesson'
 import { timeSlotApi } from '@/features/academic/time-slot'
 import type { TimeSlot } from '@/features/academic/time-slot'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { buildScheduleSheet } from '../logic/scheduleSheet'
 import { toScheduleLesson } from '../logic/toScheduleLesson'
 import { DAYS } from '../types'
@@ -136,7 +136,7 @@ export function useSchedule() {
       await loadTimeSlots(combined)
       lessons.value = combined.map(toScheduleLesson)
     } catch (error: unknown) {
-      toast.error(extractAcademicError(error, 'Gagal memuat jadwal Anda.'))
+      toast.error(readServiceError(error, 'Gagal memuat jadwal Anda.'))
     } finally {
       isLoadingSchedule.value = false
     }
@@ -152,7 +152,7 @@ export function useSchedule() {
       await loadTimeSlots(rows)
       lessons.value = rows.map(toScheduleLesson)
     } catch (error: unknown) {
-      toast.error(extractAcademicError(error, 'Gagal memuat jadwal pelajaran.'))
+      toast.error(readServiceError(error, 'Gagal memuat jadwal pelajaran.'))
     } finally {
       isLoadingSchedule.value = false
     }
@@ -172,7 +172,7 @@ export function useSchedule() {
         await fetchClassroomSchedule(queryId)
       }
     } catch (error: unknown) {
-      toast.error(extractAcademicError(error, 'Gagal memuat daftar kelas.'))
+      toast.error(readServiceError(error, 'Gagal memuat daftar kelas.'))
     } finally {
       isLoadingClassrooms.value = false
     }

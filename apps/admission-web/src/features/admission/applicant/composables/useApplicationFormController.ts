@@ -1,9 +1,9 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useQueryClient } from '@tanstack/vue-query'
 import { computed, onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import { isWaveClosed } from '@/shared/format'
 import { useFormOptions } from '../../shared/composables/useFormOptions'
 import { admissionKeys } from '../../shared/queryKeys'
@@ -155,7 +155,7 @@ export function useApplicationFormController(
     } catch (err: unknown) {
       if (!isNotFoundError(err)) {
         loadFailed.value = true
-        toast.error(extractAdmissionError(err, 'Gagal memuat formulir.'))
+        toast.error(readServiceError(err, 'Gagal memuat formulir.'))
       }
     } finally {
       loading.value = false
@@ -187,7 +187,7 @@ export function useApplicationFormController(
         await router.push('/registration')
       }
     } catch (err: unknown) {
-      toast.error(extractAdmissionError(err, 'Gagal mengirim formulir.'))
+      toast.error(readServiceError(err, 'Gagal mengirim formulir.'))
     } finally {
       isSubmitting.value = false
     }

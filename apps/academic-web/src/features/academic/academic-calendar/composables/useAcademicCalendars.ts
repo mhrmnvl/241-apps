@@ -1,9 +1,9 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { toTimeInput } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { academicCalendarApi } from '../api/academicCalendarApi'
 import type {
   CalendarCreatePayload,
@@ -68,7 +68,7 @@ export function useAcademicCalendarMutations() {
       toast.success('Kegiatan berhasil ditambahkan.')
       return true
     } catch (error: unknown) {
-      toast.error(extractAcademicError(error, 'Gagal menyimpan kegiatan.'))
+      toast.error(readServiceError(error, 'Gagal menyimpan kegiatan.'))
       return false
     }
   }
@@ -82,7 +82,7 @@ export function useAcademicCalendarMutations() {
       toast.success('Kegiatan berhasil diperbarui.')
       return true
     } catch (error: unknown) {
-      toast.error(extractAcademicError(error, 'Gagal menyimpan kegiatan.'))
+      toast.error(readServiceError(error, 'Gagal menyimpan kegiatan.'))
       return false
     }
   }
@@ -93,9 +93,7 @@ export function useAcademicCalendarMutations() {
       toast.success('Agenda kalender berhasil dihapus.')
       return true
     } catch (error: unknown) {
-      toast.error(
-        extractAcademicError(error, 'Gagal menghapus agenda kalender.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menghapus agenda kalender.'))
       return false
     }
   }
@@ -108,10 +106,7 @@ export function useAcademicCalendarMutations() {
       return true
     } catch (error: unknown) {
       toast.error(
-        extractAcademicError(
-          error,
-          'Terjadi kesalahan saat penghapusan massal.',
-        ),
+        readServiceError(error, 'Terjadi kesalahan saat penghapusan massal.'),
       )
       return false
     }
@@ -182,7 +177,7 @@ export function useAcademicCalendars() {
     isError: computed(() => query.isError.value),
     errorMessage: computed(() =>
       query.isError.value
-        ? extractAcademicError(
+        ? readServiceError(
             query.error.value,
             'Gagal memuat data kalender pendidikan.',
           )

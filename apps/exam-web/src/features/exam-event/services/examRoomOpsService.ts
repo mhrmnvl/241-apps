@@ -1,6 +1,9 @@
+import {
+  readFailure,
+  readServiceError,
+} from '@mts241alikhlash/web-shared/utils/error-reader'
 import { toast } from 'vue-sonner'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
-import { messageOf, statusOf } from '@/features/exam-shared/messageOf'
 import type { RoomReportSummary } from '@/features/exam-shared/reportHierarchy'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { examEventApi } from '../api/examEventApi'
@@ -17,7 +20,7 @@ import type { Outcome } from './examEventTypes'
 
 const failure = <T>(err: unknown, fallback: string): Outcome<T> => ({
   success: false,
-  error: messageOf(err, fallback),
+  error: readServiceError(err, fallback),
 })
 
 export const examRoomOpsService = {
@@ -89,7 +92,7 @@ export const examRoomOpsService = {
       toast.success(`Waktu ruangan ditambah ${minutes} menit.`)
       return true
     } catch (err: unknown) {
-      toast.error(messageOf(err, 'Gagal menambah waktu ruangan.'))
+      toast.error(readServiceError(err, 'Gagal menambah waktu ruangan.'))
       return false
     }
   },
@@ -155,7 +158,7 @@ export const examRoomOpsService = {
         .map((row) => ({ id: row.id, username: row.username }))
         .sort((a, b) => a.username.localeCompare(b.username))
     } catch (err: unknown) {
-      if (!quiet && statusOf(err) !== 403) {
+      if (!quiet && readFailure(err).status !== 403) {
         notifyError(err, 'Gagal memuat daftar petugas.')
       }
       return []

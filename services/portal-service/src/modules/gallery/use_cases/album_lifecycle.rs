@@ -10,25 +10,20 @@ use super::super::domain::{
 use super::super::repo::{album_lifecycle, photos as photo_repo};
 use super::albums::{lock_and_check_version_tx, version_conflict};
 use super::sync_album_media_tx;
-use crate::shared::error::PortalHttpError;
 use crate::state::PortalState;
 
 pub(crate) async fn publish_album(
     state: &PortalState,
     id: Uuid,
     input: PublishAlbumInput,
-) -> Result<GalleryAlbumDto, PortalHttpError> {
+) -> Result<GalleryAlbumDto, AppError> {
     let version = validate_version(input.version)?;
     let now = Timestamp::now();
     let mut tx = state.pool.begin().await?;
     let existing = lock_and_check_version_tx(&mut tx, id, version).await?;
     let photo_file_ids = photo_repo::find_album_photo_file_ids_tx(&mut tx, id).await?;
     if photo_file_ids.is_empty() {
-        return Err(PortalHttpError::unprocessable(
-            "INCOMPLETE_CONTENT",
-            "Album belum memiliki foto untuk dipublikasikan",
-            vec!["photos".to_owned()],
-        ));
+        return Err(AppError::unprocessable("INCOMPLETE_CONTENT").with("missingFields", ["photos"]));
     }
     let schedule = validate_schedule_time(input.scheduled_at, now)?;
     let updated = album_lifecycle::publish_album_tx(
@@ -67,7 +62,7 @@ pub(crate) async fn unpublish_album(
 pub(crate) async fn delete_album(state: &PortalState, id: Uuid) -> Result<(), AppError> {
     let mut tx = state.pool.begin().await?;
     if !album_lifecycle::soft_delete_album_tx(&mut tx, id, Timestamp::now()).await? {
-        return Err(AppError::not_found("Album tidak ditemukan"));
+        return Err(AppError::not_found("ALBUM_NOT_FOUND"));
     }
     tx.commit().await?;
     state.public_cache.invalidate().await;

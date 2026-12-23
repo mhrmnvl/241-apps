@@ -129,7 +129,6 @@ async fn wrong_or_missing_claim_is_rejected_before_linking_or_issuing_sessions(
             assert!(!response.headers().contains_key(SET_COOKIE));
             let body: Value = serde_json::from_slice(&to_bytes(response.into_body(), 4096).await?)?;
             assert_eq!(body["code"], "GOOGLE_DOMAIN_NOT_ALLOWED");
-            assert_eq!(body["message"], "Gunakan akun Google sekolah.");
         }
     }
     let count: i64 = sqlx::query_scalar("SELECT count(*) FROM users")

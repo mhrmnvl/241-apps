@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import type { Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractInventoryError } from '@/shared/format'
 import { assetService } from '../services/assetService'
 import { ASSETS_QUERY_KEY, ASSET_UNITS_QUERY_KEY } from './useAssets'
 import type {
@@ -40,7 +40,7 @@ export function useAssetMutations() {
       await invalidateAssets()
     },
     onError: (error: unknown) => {
-      toast.error(extractInventoryError(error, 'Gagal menambahkan data aset.'))
+      toast.error(readServiceError(error, 'Gagal menambahkan data aset.'))
     },
   })
 
@@ -52,7 +52,7 @@ export function useAssetMutations() {
       await invalidateAssets(variables.id)
     },
     onError: (error: unknown) => {
-      toast.error(extractInventoryError(error, 'Gagal memperbarui data aset.'))
+      toast.error(readServiceError(error, 'Gagal memperbarui data aset.'))
     },
   })
 
@@ -64,7 +64,7 @@ export function useAssetMutations() {
       await invalidateAssets(variables.assetId)
     },
     onError: (error: unknown) => {
-      toast.error(extractInventoryError(error, 'Gagal menambah unit.'))
+      toast.error(readServiceError(error, 'Gagal menambah unit.'))
     },
   })
 
@@ -82,7 +82,7 @@ export function useAssetMutations() {
       await invalidateAssets(variables.assetId)
     },
     onError: (error: unknown) => {
-      toast.error(extractInventoryError(error, 'Gagal memperbarui unit.'))
+      toast.error(readServiceError(error, 'Gagal memperbarui unit.'))
     },
   })
 
@@ -94,7 +94,7 @@ export function useAssetMutations() {
       await invalidateAssets(variables.assetId)
     },
     onError: (error: unknown) => {
-      toast.error(extractInventoryError(error, 'Gagal menghapus unit.'))
+      toast.error(readServiceError(error, 'Gagal menghapus unit.'))
     },
   })
 
@@ -116,7 +116,7 @@ export function useAssetDetail(assetId: Ref<string>) {
 
   const loadError = computed(() =>
     detailQuery.isError.value
-      ? extractInventoryError(
+      ? readServiceError(
           detailQuery.error.value,
           'Gagal memuat detail data aset.',
         )

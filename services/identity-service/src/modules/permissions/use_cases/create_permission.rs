@@ -10,8 +10,8 @@ pub async fn execute(
     pool: &PgPool,
     dto: &CreatePermissionDto,
 ) -> Result<PermissionItemResponseDto, AppError> {
-    let module = validate_segment("Modul", &dto.module)?;
-    let action = validate_segment("Aksi", &dto.action)?;
+    let module = validate_segment("module", &dto.module)?;
+    let action = validate_segment("action", &dto.action)?;
     let description = validate_description(dto.description.as_deref())?;
     let code = format!("{module}.{action}");
     repo::create_permission(pool, &module, &action, &code, description.as_deref()).await

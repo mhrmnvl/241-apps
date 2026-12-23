@@ -14,7 +14,7 @@ pub(crate) async fn list_members(
     semester_id: Uuid,
 ) -> Result<Vec<Uuid>, AppError> {
     if !queries::exists_active(pool, extracurricular_id).await? {
-        return Err(AppError::not_found("Ekstrakurikuler tidak ditemukan"));
+        return Err(AppError::not_found("EXTRACURRICULAR_NOT_FOUND"));
     }
     queries::list_members(pool, extracurricular_id, semester_id).await
 }
@@ -34,18 +34,14 @@ pub(crate) async fn sync_members(
         let supervisor_employee_id =
             queries::find_supervisor_employee_id(&state.pool, extracurricular_id)
                 .await?
-                .ok_or_else(|| AppError::not_found("Ekstrakurikuler tidak ditemukan"))?;
+                .ok_or_else(|| AppError::not_found("EXTRACURRICULAR_NOT_FOUND"))?;
         let user_id = user.user_uuid()?;
         let employee_id = state.hr_lookup.find_employee_id_by_user_id(user_id).await?;
         let Some(emp_id) = employee_id else {
-            return Err(AppError::forbidden(
-                "Hanya pembina ekstrakurikuler ini yang dapat mengubah anggotanya",
-            ));
+            return Err(AppError::forbidden("EXTRACURRICULAR_MEMBERS_COACH_ONLY"));
         };
         if supervisor_employee_id != Some(emp_id) {
-            return Err(AppError::forbidden(
-                "Hanya pembina ekstrakurikuler ini yang dapat mengubah anggotanya",
-            ));
+            return Err(AppError::forbidden("EXTRACURRICULAR_MEMBERS_COACH_ONLY"));
         }
         Some(emp_id)
     };

@@ -1,8 +1,8 @@
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::{
     ActivityEventRef, ActivityRuleCheck, ActivityTokenMode, assert_type_allowed,
 };
@@ -25,28 +25,24 @@ async fn load_classroom_and_semester(
     state: &ExamState,
     classroom_id: Uuid,
     package_grade_id: Uuid,
-) -> Result<(ActiveSemester, ClassroomRef), ExamError> {
+) -> Result<(ActiveSemester, ClassroomRef), AppError> {
     let semester = state
         .academic
         .active_semester()
         .await?
-        .ok_or_else(|| ExamError::conflict("NO_ACTIVE_SEMESTER", "Belum ada semester aktif"))?;
+        .ok_or_else(|| AppError::conflict("NO_ACTIVE_SEMESTER"))?;
     let classroom = state
         .academic
         .classrooms_by_ids(&[classroom_id])
         .await?
         .into_iter()
         .find(|c| c.id == classroom_id)
-        .ok_or_else(|| ExamError::not_found("Kelas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("CLASSROOM_NOT_FOUND"))?;
     if classroom.grade_id != package_grade_id {
-        return Err(ExamError::bad_request(
-            "Tingkat kelas tidak sama dengan tingkat paket",
-        ));
+        return Err(AppError::bad_request("CLASSROOM_GRADE_MISMATCH"));
     }
     if classroom.academic_year_id != semester.academic_year_id {
-        return Err(ExamError::bad_request(
-            "Kelas bukan kelas tahun ajaran aktif",
-        ));
+        return Err(AppError::bad_request("CLASSROOM_NOT_IN_ACTIVE_YEAR"));
     }
     Ok((semester, classroom))
 }
@@ -54,13 +50,13 @@ async fn load_classroom_and_semester(
 async fn load_optional_event(
     state: &ExamState,
     event_id: Option<Uuid>,
-) -> Result<Option<ActivityEventRef>, ExamError> {
+) -> Result<Option<ActivityEventRef>, AppError> {
     let Some(id) = event_id else {
         return Ok(None);
     };
     let found = repo::find_event_ref(&state.pool, id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Kegiatan ujian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_EVENT_NOT_FOUND"))?;
     Ok(Some(found))
 }
 
@@ -70,7 +66,7 @@ async fn authorize_create(
     req: &CreateExamScheduleRequest,
     subject_id: Uuid,
     semester_id: Uuid,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let event = load_optional_event(state, req.event_id).await?;
     assert_type_allowed(&ActivityRuleCheck {
         exam_type: req.exam_type,
@@ -101,7 +97,7 @@ pub(crate) async fn create_schedule(
     state: &ExamState,
     user: &AuthenticatedUser,
     req: CreateExamScheduleRequest,
-) -> Result<ExamSchedule, ExamError> {
+) -> Result<ExamSchedule, AppError> {
     validate_min_submit_minutes(req.min_submit_minutes)?;
     validate_schedule_window(ScheduleWindow {
         starts_at: req.starts_at,
@@ -112,7 +108,7 @@ pub(crate) async fn create_schedule(
 
     let pkg = find_package_detail(&state.pool, req.package_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     assert_can_schedule(pkg.package.status)?;
     let (semester, _) =
         load_classroom_and_semester(state, req.classroom_id, pkg.package.grade_id).await?;
@@ -134,5 +130,5 @@ pub(crate) async fn create_schedule(
         },
     )
     .await?;
-    created.ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))
+    created.ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))
 }

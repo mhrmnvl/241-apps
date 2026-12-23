@@ -134,14 +134,11 @@ pub(super) struct CategoryUpdateInput {
     pub is_active: Option<bool>,
 }
 
-pub(super) fn map_unique_error(err: sqlx::Error, message: String) -> AppError {
+pub(super) fn map_unique_error(err: sqlx::Error, duplicate: AppError) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
     {
-        return AppError::Conflict {
-            code: None,
-            message,
-        };
+        return duplicate;
     }
     AppError::from(err)
 }

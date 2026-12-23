@@ -12,7 +12,6 @@ use uuid::Uuid;
 use super::super::domain::{LeaveRequestStatus, ListLeaveRequestsFilter};
 use super::super::use_cases;
 use super::dto::{CreateLeaveRequestInput, LeaveRequestDto, RejectLeaveRequestInput};
-use crate::shared::error::{PresenceHttpError, PresenceUnprocessableEnvelope};
 use crate::state::PresenceState;
 
 #[derive(Debug, Default, Deserialize, IntoParams)]
@@ -110,14 +109,14 @@ pub(crate) async fn handle_get_my_leave_requests(
         (status = 201, body = ApiResponse<LeaveRequestDto>),
         (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
-        (status = 422, body = PresenceUnprocessableEnvelope), (status = 503, body = ErrorEnvelope)
+        (status = 422, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_submit_leave_request(
     user: AuthenticatedUser,
     State(state): State<PresenceState>,
     Json(input): Json<CreateLeaveRequestInput>,
-) -> Result<ApiResponse<LeaveRequestDto>, PresenceHttpError> {
+) -> Result<ApiResponse<LeaveRequestDto>, AppError> {
     assert_permissions(&user, &["leave-requests.create"])?;
     let requester_id = user.user_uuid()?;
     Ok(ApiResponse::created(
@@ -131,14 +130,14 @@ pub(crate) async fn handle_submit_leave_request(
         (status = 200, body = ApiResponse<LeaveRequestDto>),
         (status = 401, body = ErrorEnvelope), (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope),
-        (status = 422, body = PresenceUnprocessableEnvelope), (status = 503, body = ErrorEnvelope)
+        (status = 422, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_approve_leave_request(
     user: AuthenticatedUser,
     State(state): State<PresenceState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<LeaveRequestDto>, PresenceHttpError> {
+) -> Result<ApiResponse<LeaveRequestDto>, AppError> {
     assert_permissions(&user, &["leave-requests.approve"])?;
     let approver_id = user.user_uuid()?;
     Ok(ApiResponse::ok(

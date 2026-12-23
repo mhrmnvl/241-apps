@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::questions::content::{QuestionContent, QuestionType};
 use crate::modules::questions::domain::{
     PinnedQuestion, QuestionDetail, QuestionPin, QuestionVersion,
@@ -44,7 +44,7 @@ struct QuestionDetailRow {
     version_created_at: jiff_sqlx::Timestamp,
 }
 
-fn map_pinned(row: PinnedRow) -> Result<PinnedQuestion, ExamError> {
+fn map_pinned(row: PinnedRow) -> Result<PinnedQuestion, AppError> {
     let question_type = QuestionType::parse_db(&row.question_type)?;
     let content = QuestionContent::from_db_value(question_type, row.content)?;
     Ok(PinnedQuestion {
@@ -59,7 +59,7 @@ fn map_pinned(row: PinnedRow) -> Result<PinnedQuestion, ExamError> {
     })
 }
 
-fn map_detail(row: QuestionDetailRow) -> Result<QuestionDetail, ExamError> {
+fn map_detail(row: QuestionDetailRow) -> Result<QuestionDetail, AppError> {
     let question_type = QuestionType::parse_db(&row.question_type)?;
     let content = QuestionContent::from_db_value(question_type, row.content)?;
     Ok(QuestionDetail {
@@ -92,7 +92,7 @@ fn map_detail(row: QuestionDetailRow) -> Result<QuestionDetail, ExamError> {
 pub(crate) async fn find_pinned_versions(
     pool: &PgPool,
     pins: &[QuestionPin],
-) -> Result<Vec<PinnedQuestion>, ExamError> {
+) -> Result<Vec<PinnedQuestion>, AppError> {
     if pins.is_empty() {
         return Ok(Vec::new());
     }
@@ -117,7 +117,7 @@ pub(crate) async fn find_pinned_versions(
 pub(crate) async fn find_by_id(
     pool: &PgPool,
     id: Uuid,
-) -> Result<Option<QuestionDetail>, ExamError> {
+) -> Result<Option<QuestionDetail>, AppError> {
     let row: Option<QuestionDetailRow> = sqlx::query_as(
         "SELECT q.id, q.package_id, q.copied_from_question_id, q.copied_from_version,
                 q.subject_id, q.grade_id, q.author_employee_id, q.type AS question_type,

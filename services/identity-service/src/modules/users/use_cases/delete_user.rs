@@ -8,10 +8,10 @@ pub async fn execute(pool: &PgPool, caller_id: Uuid, id: Uuid) -> Result<(), App
     if repo::is_user_break_glass(pool, id).await?
         && !repo::is_user_break_glass(pool, caller_id).await?
     {
-        return Err(AppError::forbidden("Akun darurat tidak dapat dihapus"));
+        return Err(AppError::forbidden("EMERGENCY_ACCOUNT_NOT_DELETABLE"));
     }
     if !repo::soft_delete_user(pool, id).await? {
-        return Err(AppError::not_found("Pengguna tidak ditemukan"));
+        return Err(AppError::not_found("USER_NOT_FOUND"));
     }
     Ok(())
 }

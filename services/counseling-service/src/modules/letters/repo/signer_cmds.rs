@@ -28,8 +28,7 @@ pub(in crate::modules::letters) async fn update_signer(
     .bind(id)
     .fetch_optional(&mut *tx)
     .await?;
-    let current =
-        current.ok_or_else(|| AppError::not_found("Penandatangan surat tidak ditemukan"))?;
+    let current = current.ok_or_else(|| AppError::not_found("SIGNER_NOT_FOUND"))?;
     let target_slot = input.role_slot.unwrap_or(current.role_slot);
     let target_default = input.is_default.unwrap_or(current.is_default);
     if target_default {
@@ -82,7 +81,7 @@ pub(in crate::modules::letters) async fn soft_delete_signer(
     .fetch_optional(pool)
     .await?;
     row.map(|(att,)| att)
-        .ok_or_else(|| AppError::not_found("Penandatangan surat tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("SIGNER_NOT_FOUND"))
 }
 
 pub(in crate::modules::letters) async fn update_signer_signature(
@@ -100,8 +99,7 @@ pub(in crate::modules::letters) async fn update_signer_signature(
     .bind(id)
     .fetch_optional(&mut *tx)
     .await?;
-    let (old_sig,) =
-        current.ok_or_else(|| AppError::not_found("Penandatangan surat tidak ditemukan"))?;
+    let (old_sig,) = current.ok_or_else(|| AppError::not_found("SIGNER_NOT_FOUND"))?;
     lock_active_attachment_in_tx(&mut tx, attachment_id).await?;
     let sql = format!(
         "UPDATE counseling_signers

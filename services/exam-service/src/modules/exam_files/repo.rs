@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_files::domain::ExamFileRecord;
 
 #[derive(FromRow)]
@@ -41,7 +41,7 @@ pub(super) struct NewExamFile<'a> {
 pub(super) async fn insert(
     pool: &PgPool,
     input: &NewExamFile<'_>,
-) -> Result<ExamFileRecord, ExamError> {
+) -> Result<ExamFileRecord, AppError> {
     let row: ExamFileRow = sqlx::query_as(
         "INSERT INTO exam_files (id, storage_key, mime_type, size_bytes, original_name, uploaded_by_id) \
          VALUES ($1, $2, $3, $4, $5, $6) \
@@ -61,7 +61,7 @@ pub(super) async fn insert(
 pub(super) async fn find_by_id(
     pool: &PgPool,
     id: Uuid,
-) -> Result<Option<ExamFileRecord>, ExamError> {
+) -> Result<Option<ExamFileRecord>, AppError> {
     let row: Option<ExamFileRow> = sqlx::query_as(
         "SELECT id, storage_key, mime_type, size_bytes, original_name, uploaded_by_id, created_at \
          FROM exam_files \

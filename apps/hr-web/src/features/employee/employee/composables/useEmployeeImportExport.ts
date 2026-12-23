@@ -1,7 +1,9 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
+import { refusalSentence } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { ref, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { extractErrorMessage, notifyHrError } from '@/shared/api/errorMessage'
+import { notifyHrError } from '@/shared/api/errorMessage'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { employeeApi } from '../api/employeeApi'
 import type {
@@ -51,7 +53,7 @@ export function useEmployeeImportExport(options: {
       isConflictDialogOpen.value = true
     } catch (error: unknown) {
       toast.error(
-        extractErrorMessage(
+        readServiceError(
           error,
           'Terjadi kesalahan saat mengunggah file import.',
         ),
@@ -83,7 +85,10 @@ export function useEmployeeImportExport(options: {
       if (result.failed > 0) parts.push(`${result.failed} gagal`)
       const summary = `Selesai: ${parts.join(', ') || 'tidak ada perubahan'}.`
       if (result.failed > 0) {
-        toast.warning(summary, { description: result.errors[0]?.error })
+        const [first] = result.errors
+        toast.warning(summary, {
+          description: first && refusalSentence(first.error),
+        })
       } else {
         toast.success(summary)
       }

@@ -51,7 +51,7 @@ async fn execute_void_tx(
     let mut tx = state.pool.begin().await?;
     let payment = reader::find_by_id_for_update_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pembayaran tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("PAYMENT_NOT_FOUND"))?;
     assert_payment_voidable(&payment)?;
 
     let active_deposit = reader::find_active_deposit_for_payment_tx(&mut tx, payment.id).await?;

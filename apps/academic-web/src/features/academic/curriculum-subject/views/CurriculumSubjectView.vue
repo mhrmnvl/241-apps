@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -16,7 +17,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import AddCurriculumSubjectDialog from '../components/AddCurriculumSubjectDialog.vue'
 import CurriculumSubjectFormDialog from '../components/CurriculumSubjectFormDialog.vue'
 import { createCurriculumSubjectColumns } from '../components/curriculumSubjectColumns'
@@ -93,7 +93,7 @@ async function handleSaveEdit(values: CurriculumSubjectFormValues) {
     await saveCurriculumSubject(editingItem.value, values)
     isEditDialogOpen.value = false
   } catch (error: unknown) {
-    formError.value = extractAcademicError(
+    formError.value = readServiceError(
       error,
       'Gagal menyimpan mata pelajaran kurikulum.',
     )

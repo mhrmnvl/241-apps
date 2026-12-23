@@ -1,12 +1,13 @@
 use std::time::Duration;
 
 use async_trait::async_trait;
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
+use platform_core::service_client::read_refusal;
 use reqwest::StatusCode;
 use uuid::Uuid;
 
 use super::{EnrollStudentPayload, EnrollStudentResult, StudentEnrollmentPort};
-use crate::platform::{normalize_base_url, parse_data_envelope, parse_upstream_error};
+use crate::platform::{normalize_base_url, parse_data_envelope};
 
 pub struct HttpStudentEnrollment {
     http: reqwest::Client,
@@ -29,7 +30,7 @@ impl HttpStudentEnrollment {
     fn require_base_url(&self) -> Result<&str, AppError> {
         self.base_url
             .as_deref()
-            .ok_or_else(|| AppError::service_unavailable("STUDENT_SERVICE_URL belum dikonfigurasi"))
+            .ok_or_else(|| AppError::service_unavailable("STUDENT_SERVICE_NOT_CONFIGURED"))
     }
 
     async fn send_authed(
@@ -45,7 +46,7 @@ impl HttpStudentEnrollment {
             .await
             .map_err(|err| {
                 tracing::error!(path = %path, error = %err, "student-service unreachable");
-                AppError::service_unavailable("Layanan siswa sedang tidak dapat dihubungi")
+                AppError::service_unavailable("STUDENT_SERVICE_UNAVAILABLE")
             })?;
         let status = resp.status();
         if status.is_success() {
@@ -64,20 +65,16 @@ async fn map_student_error(status: StatusCode, resp: reqwest::Response, path: &s
             | StatusCode::CONFLICT
     ) {
         tracing::error!(path = %path, status = status.as_u16(), "student-service failed");
-        return AppError::service_unavailable("Layanan siswa mengembalikan respons gagal");
+        return AppError::service_unavailable("STUDENT_SERVICE_UNAVAILABLE");
     }
-    let (code, message) = parse_upstream_error(resp, "Permintaan ditolak oleh layanan siswa").await;
+    let refusal = read_refusal(resp)
+        .await
+        .unwrap_or_else(|| Refusal::new("STUDENT_SERVICE_REFUSED"));
     match status {
-        StatusCode::BAD_REQUEST => match code {
-            Some(err_code) => AppError::bad_request_code(err_code, message),
-            None => AppError::bad_request(message),
-        },
-        StatusCode::FORBIDDEN => AppError::forbidden(message),
-        StatusCode::NOT_FOUND => AppError::not_found(message),
-        StatusCode::CONFLICT => {
-            AppError::conflict(code.as_deref().unwrap_or("ENROLLMENT_CONFLICT"), message)
-        }
-        _ => AppError::service_unavailable("Layanan siswa mengembalikan respons gagal"),
+        StatusCode::BAD_REQUEST => AppError::BadRequest(refusal),
+        StatusCode::FORBIDDEN => AppError::Forbidden(refusal),
+        StatusCode::NOT_FOUND => AppError::NotFound(refusal),
+        _ => AppError::Conflict(refusal),
     }
 }
 
@@ -97,7 +94,7 @@ impl StudentEnrollmentPort for HttpStudentEnrollment {
                 bearer,
             )
             .await?;
-        parse_data_envelope(resp, path, "layanan siswa").await
+        parse_data_envelope(resp, path, "student").await
     }
 
     async fn update_nis(&self, student_id: Uuid, nis: &str, bearer: &str) -> Result<(), AppError> {

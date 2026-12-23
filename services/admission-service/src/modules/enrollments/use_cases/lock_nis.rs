@@ -13,7 +13,7 @@ pub(in crate::modules::enrollments) async fn lock_nis(
 ) -> Result<NisLockDto, AppError> {
     let locked_at = repo::lock_nis(&state.pool, req.academic_year_id, locked_by_id)
         .await?
-        .ok_or_else(|| AppError::conflict("NIS_LOCKED", "NIS tahun ajaran ini sudah dikunci"))?;
+        .ok_or_else(|| AppError::conflict("NIS_LOCKED"))?;
     let actor = locked_by_id.to_string();
     let ay_str = req.academic_year_id.to_string();
     record_audit(

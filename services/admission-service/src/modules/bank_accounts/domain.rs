@@ -17,36 +17,24 @@ pub struct BankAccountRow {
 }
 
 pub(super) fn validate_bank_name(raw: &str) -> Result<String, AppError> {
-    require_trimmed_non_empty(
-        raw,
-        100,
-        "Nama bank wajib diisi",
-        "Nama bank maksimal 100 karakter",
-    )
+    require_trimmed_non_empty(raw, 100, "bankName")
 }
 
 pub(super) fn validate_account_number(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if !(5..=30).contains(&trimmed.len()) || !trimmed.bytes().all(|b| b.is_ascii_digit()) {
-        return Err(AppError::bad_request(
-            "Nomor rekening harus 5 sampai 30 digit",
-        ));
+        return Err(AppError::bad_request("INVALID_ACCOUNT_NUMBER"));
     }
     Ok(trimmed.to_owned())
 }
 
 pub(super) fn validate_account_holder(raw: &str) -> Result<String, AppError> {
-    require_trimmed_non_empty(
-        raw,
-        100,
-        "Nama pemilik rekening wajib diisi",
-        "Nama pemilik rekening maksimal 100 karakter",
-    )
+    require_trimmed_non_empty(raw, 100, "accountHolder")
 }
 
 pub(super) fn validate_sort_order(value: i32) -> Result<i32, AppError> {
     if value < 0 {
-        return Err(AppError::bad_request("Urutan tidak boleh negatif"));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "sequence"));
     }
     Ok(value)
 }

@@ -25,9 +25,7 @@ pub async fn execute(
         || query.code_challenge.trim().is_empty()
         || query.state.trim().is_empty()
     {
-        return Err(AppError::bad_request(
-            "Aplikasi atau alamat kembali tidak terdaftar",
-        ));
+        return Err(AppError::bad_request("SSO_CLIENT_NOT_REGISTERED"));
     }
 
     let accounts = &state.config.sso_accounts_origin;
@@ -63,7 +61,7 @@ pub async fn execute(
     .await?;
 
     let mut location = reqwest::Url::parse(&query.redirect_uri)
-        .map_err(|_| AppError::bad_request("Aplikasi atau alamat kembali tidak terdaftar"))?;
+        .map_err(|_| AppError::bad_request("SSO_CLIENT_NOT_REGISTERED"))?;
     {
         let mut pairs = location.query_pairs_mut();
         pairs.append_pair("code", &code);

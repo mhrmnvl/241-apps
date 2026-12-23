@@ -1,9 +1,9 @@
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::{
     NewExamSessionAuditLog, SessionAuditAction, assert_recovery_reason, room_scope,
 };
@@ -18,7 +18,7 @@ pub(crate) async fn get_room_access_code(
     state: &ExamState,
     user: &AuthenticatedUser,
     room_id: Uuid,
-) -> Result<RoomAccessCodeDto, ExamError> {
+) -> Result<RoomAccessCodeDto, AppError> {
     let room = RoomAccessService::new(&state.pool)
         .assert_can_view(user, room_id)
         .await?;
@@ -40,7 +40,7 @@ pub(crate) async fn rotate_room_token(
     user: &AuthenticatedUser,
     room_id: Uuid,
     reason: &str,
-) -> Result<RoomAccessCodeDto, ExamError> {
+) -> Result<RoomAccessCodeDto, AppError> {
     RoomAccessService::new(&state.pool)
         .assert_can_act_as_technician(user, room_id)
         .await?;
@@ -57,7 +57,7 @@ pub(crate) async fn rotate_room_token(
     };
     let room = repo::rooms::rotate_room_token(&state.pool, room_id, &audit)
         .await?
-        .ok_or_else(|| ExamError::not_found("Ruangan ujian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_ROOM_NOT_FOUND"))?;
     audit_mirror(
         state,
         actor_id,

@@ -1,8 +1,8 @@
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use platform_core::storage::StoredObject;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_files::{ExamFileRecord, read_exam_file};
 use crate::modules::exam_sessions::domain::paper::{
     PaperOptions, build_paper, referenced_file_ids,
@@ -20,7 +20,7 @@ pub async fn get_paper(
     actor: &SessionActor,
     session_id: Uuid,
     now: Timestamp,
-) -> Result<SessionPaperDto, ExamError> {
+) -> Result<SessionPaperDto, AppError> {
     let session = load_readable(state, actor, session_id, now).await?;
     let (schedule, sources) =
         load_paper_sources_for_schedule(&state.pool, session.schedule_id).await?;
@@ -48,7 +48,7 @@ pub async fn list_saved_answers(
     actor: &SessionActor,
     session_id: Uuid,
     now: Timestamp,
-) -> Result<Vec<SavedAnswerDto>, ExamError> {
+) -> Result<Vec<SavedAnswerDto>, AppError> {
     let session = load_readable(state, actor, session_id, now).await?;
     let answers = repo::answers::list_answers(&state.pool, session.id).await?;
     Ok(answers
@@ -66,11 +66,11 @@ pub async fn get_session_file(
     session_id: Uuid,
     file_id: Uuid,
     now: Timestamp,
-) -> Result<(ExamFileRecord, StoredObject), ExamError> {
+) -> Result<(ExamFileRecord, StoredObject), AppError> {
     let session = load_readable(state, actor, session_id, now).await?;
     let (_, sources) = load_paper_sources_for_schedule(&state.pool, session.schedule_id).await?;
     if !referenced_file_ids(&sources).contains(&file_id) {
-        return Err(ExamError::not_found("Gambar tidak ditemukan"));
+        return Err(AppError::not_found("IMAGE_NOT_FOUND"));
     }
     read_exam_file(state, file_id).await
 }

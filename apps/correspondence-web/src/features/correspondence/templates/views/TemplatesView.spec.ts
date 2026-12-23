@@ -5,9 +5,13 @@ import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ActionCell } from '@mts241alikhlash/ui'
+import correspondenceErrors from '@mts241alikhlash/web-shared/errors/correspondence.json'
+import { addErrorSentences } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 import { templatesService } from '../services/templatesService'
 import TemplatesView from './TemplatesView.vue'
+
+addErrorSentences(correspondenceErrors)
 
 const held = vi.hoisted(() => ({ codes: [] as string[] }))
 
@@ -219,7 +223,8 @@ describe('TemplatesView', () => {
       new ServiceRequestError(409, {
         statusCode: 409,
         code: 'SEQUENCE_BELOW_USED',
-        message: 'Conflict',
+        message: 'Sequence below used',
+        data: { lastNumber: 5, maxUsed: 9 },
       }),
     )
 
@@ -245,7 +250,9 @@ describe('TemplatesView', () => {
 
     const dialog = wrapper.get('[data-testid="sequence-offset-dialog"]')
     const alert = dialog.get('[role="alert"]')
-    expect(alert.text()).toContain('tidak boleh lebih kecil')
+    expect(alert.text()).toContain(
+      'Nomor urut (5) tidak boleh lebih kecil dari nomor terpakai tertinggi (9).',
+    )
     wrapper.unmount()
   })
 

@@ -1,29 +1,10 @@
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::shared::policy::{ExamCategory, ExamType, category_of};
 
 use super::{ActivityTokenMode, ExamEventStatus};
-
-const ERR_EVENT_NOT_ALLOWED: &str = "Penilaian Harian dan Tugas tidak terhubung ke periode ujian.";
-const ERR_FINAL_ADMIN_ONLY: &str =
-    "Asesmen Sumatif Akhir Semester (ASAS) hanya dapat dibuat oleh tata usaha atau kurikulum.";
-const ERR_EXAM_ADMIN_ONLY: &str =
-    "Asesmen Sumatif Tengah Semester (ASTS) hanya dapat dibuat oleh panitia atau admin ujian.";
-const ERR_MIDTERM_OUTSIDE_EVENT: &str = "Asesmen Sumatif Tengah Semester (ASTS) oleh panitia memerlukan periode ASTS yang sedang aktif dan berada di dalam rentang waktunya.";
-const ERR_EVENT_REQUIRED: &str = "Kegiatan ujian wajib memilih periode ujian yang sejenis.";
-const ERR_EVENT_SEMESTER_MISMATCH: &str =
-    "Periode ujian harus berada di semester yang sama dengan kegiatan.";
-const ERR_EVENT_WINDOW_MISMATCH: &str =
-    "Jendela kegiatan ujian harus berada di dalam rentang waktu periode ujian.";
-const ERR_PRESET_LOCKED_EXAM: &str = "Preset kegiatan ujian terkunci ke jenis ujiannya.";
-const ERR_TOKEN_MODE_LOCKED: &str = "Kegiatan ujian wajib memakai token bergilir.";
-const ERR_PRESET_LOCKED_NON_EXAM: &str =
-    "Kegiatan non-ujian hanya dapat memakai preset Penilaian Harian atau Tugas.";
-const ERR_EVENT_TYPE_NOT_EXAM: &str = "Periode ujian hanya untuk Asesmen Sumatif Tengah Semester (ASTS) atau Asesmen Sumatif Akhir Semester (ASAS).";
-const ERR_EVENT_TYPE_LINKED: &str =
-    "Jenis periode tidak dapat diganti karena sudah ada kegiatan atau jadwal yang terhubung.";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ActivityEventRef {
@@ -54,12 +35,9 @@ pub const fn types_in_category(category: ExamCategory) -> &'static [&'static str
     }
 }
 
-fn assert_midterm_staff_window(input: &ActivityRuleCheck<'_>) -> Result<(), ExamError> {
+fn assert_midterm_staff_window(input: &ActivityRuleCheck<'_>) -> Result<(), AppError> {
     if !input.can_manage_events {
-        return Err(ExamError::forbidden_code(
-            "EXAM_ADMIN_ONLY",
-            ERR_EXAM_ADMIN_ONLY,
-        ));
+        return Err(AppError::forbidden("EXAM_ADMIN_ONLY"));
     }
     let valid = input.event.is_some_and(|ev| {
         ev.exam_type == ExamType::Midterm
@@ -67,45 +45,30 @@ fn assert_midterm_staff_window(input: &ActivityRuleCheck<'_>) -> Result<(), Exam
             && input.starts_at >= ev.starts_at
             && input.ends_at <= ev.ends_at
     });
-    valid.then_some(()).ok_or_else(|| {
-        ExamError::unprocessable_code("MIDTERM_OUTSIDE_EVENT", ERR_MIDTERM_OUTSIDE_EVENT)
-    })
+    valid
+        .then_some(())
+        .ok_or_else(|| AppError::unprocessable("MIDTERM_OUTSIDE_EVENT"))
 }
 
-fn assert_exam_event_match(input: &ActivityRuleCheck<'_>) -> Result<(), ExamError> {
+fn assert_exam_event_match(input: &ActivityRuleCheck<'_>) -> Result<(), AppError> {
     let Some(ev) = input.event.filter(|ev| ev.exam_type == input.exam_type) else {
-        return Err(ExamError::unprocessable_code(
-            "EVENT_REQUIRED",
-            ERR_EVENT_REQUIRED,
-        ));
+        return Err(AppError::unprocessable("EVENT_REQUIRED"));
     };
     if ev.semester_id != input.semester_id {
-        return Err(ExamError::unprocessable_code(
-            "EVENT_SEMESTER_MISMATCH",
-            ERR_EVENT_SEMESTER_MISMATCH,
-        ));
+        return Err(AppError::unprocessable("EVENT_SEMESTER_MISMATCH"));
     }
     if input.starts_at < ev.starts_at || input.ends_at > ev.ends_at {
-        return Err(ExamError::unprocessable_code(
-            "EVENT_WINDOW_MISMATCH",
-            ERR_EVENT_WINDOW_MISMATCH,
-        ));
+        return Err(AppError::unprocessable("EVENT_WINDOW_MISMATCH"));
     }
     Ok(())
 }
 
-pub fn assert_type_allowed(input: &ActivityRuleCheck<'_>) -> Result<(), ExamError> {
+pub fn assert_type_allowed(input: &ActivityRuleCheck<'_>) -> Result<(), AppError> {
     if category_of(input.exam_type) == ExamCategory::NonExam && input.event_id.is_some() {
-        return Err(ExamError::unprocessable_code(
-            "EVENT_NOT_ALLOWED",
-            ERR_EVENT_NOT_ALLOWED,
-        ));
+        return Err(AppError::unprocessable("EVENT_NOT_ALLOWED"));
     }
     if input.exam_type == ExamType::Final && !input.manage_all {
-        return Err(ExamError::forbidden_code(
-            "FINAL_ADMIN_ONLY",
-            ERR_FINAL_ADMIN_ONLY,
-        ));
+        return Err(AppError::forbidden("FINAL_ADMIN_ONLY"));
     }
     if input.exam_type == ExamType::Midterm && !input.manage_all {
         assert_midterm_staff_window(input)?;
@@ -116,36 +79,24 @@ pub fn assert_type_allowed(input: &ActivityRuleCheck<'_>) -> Result<(), ExamErro
     Ok(())
 }
 
-pub fn assert_activity_allowed(input: &ActivityRuleCheck<'_>) -> Result<(), ExamError> {
+pub fn assert_activity_allowed(input: &ActivityRuleCheck<'_>) -> Result<(), AppError> {
     assert_type_allowed(input)?;
     if category_of(input.exam_type) == ExamCategory::Exam {
         if input.preset_name != input.exam_type {
-            return Err(ExamError::unprocessable_code(
-                "PRESET_LOCKED",
-                ERR_PRESET_LOCKED_EXAM,
-            ));
+            return Err(AppError::unprocessable("PRESET_LOCKED"));
         }
         if input.token_mode != ActivityTokenMode::Rotating {
-            return Err(ExamError::unprocessable_code(
-                "TOKEN_MODE_LOCKED",
-                ERR_TOKEN_MODE_LOCKED,
-            ));
+            return Err(AppError::unprocessable("TOKEN_MODE_LOCKED"));
         }
     } else if category_of(input.preset_name) == ExamCategory::Exam {
-        return Err(ExamError::unprocessable_code(
-            "PRESET_LOCKED",
-            ERR_PRESET_LOCKED_NON_EXAM,
-        ));
+        return Err(AppError::unprocessable("EXAM_PRESET_NOT_ALLOWED"));
     }
     Ok(())
 }
 
-pub fn assert_exam_event_type(exam_type: ExamType) -> Result<(), ExamError> {
+pub fn assert_exam_event_type(exam_type: ExamType) -> Result<(), AppError> {
     if category_of(exam_type) != ExamCategory::Exam {
-        return Err(ExamError::unprocessable_code(
-            "EVENT_TYPE_NOT_EXAM",
-            ERR_EVENT_TYPE_NOT_EXAM,
-        ));
+        return Err(AppError::unprocessable("EVENT_TYPE_NOT_EXAM"));
     }
     Ok(())
 }
@@ -154,13 +105,10 @@ pub fn assert_event_type_change_allowed(
     current: ExamType,
     next: ExamType,
     is_linked: bool,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     assert_exam_event_type(next)?;
     if current != next && is_linked {
-        return Err(ExamError::unprocessable_code(
-            "EVENT_TYPE_LINKED",
-            ERR_EVENT_TYPE_LINKED,
-        ));
+        return Err(AppError::unprocessable("EVENT_TYPE_LINKED"));
     }
     Ok(())
 }
@@ -228,10 +176,7 @@ mod tests {
         midterm_daily.preset_name = ExamType::Daily;
         assert!(matches!(
             assert_activity_allowed(&midterm_daily),
-            Err(ExamError::Unprocessable {
-                code: Some("PRESET_LOCKED"),
-                ..
-            })
+            Err(AppError::Unprocessable(refusal)) if refusal.code == "PRESET_LOCKED"
         ));
 
         let mut final_ev = ev.clone();
@@ -242,10 +187,7 @@ mod tests {
         final_static.token_mode = ActivityTokenMode::Static;
         assert!(matches!(
             assert_activity_allowed(&final_static),
-            Err(ExamError::Unprocessable {
-                code: Some("TOKEN_MODE_LOCKED"),
-                ..
-            })
+            Err(AppError::Unprocessable(refusal)) if refusal.code == "TOKEN_MODE_LOCKED"
         ));
 
         let daily_midterm = ActivityRuleCheck {
@@ -262,10 +204,7 @@ mod tests {
         };
         assert!(matches!(
             assert_activity_allowed(&daily_midterm),
-            Err(ExamError::Unprocessable {
-                code: Some("PRESET_LOCKED"),
-                ..
-            })
+            Err(AppError::Unprocessable(refusal)) if refusal.code == "EXAM_PRESET_NOT_ALLOWED"
         ));
 
         let daily_assign = ActivityRuleCheck {
@@ -289,10 +228,7 @@ mod tests {
         final_non_admin.can_manage_events = true;
         assert!(matches!(
             assert_activity_allowed(&final_non_admin),
-            Err(ExamError::ForbiddenCode {
-                code: "FINAL_ADMIN_ONLY",
-                ..
-            })
+            Err(AppError::Forbidden(refusal)) if refusal.code == "FINAL_ADMIN_ONLY"
         ));
 
         let mut midterm_teacher = base_rule(sem, Some(&ev));
@@ -300,10 +236,7 @@ mod tests {
         midterm_teacher.can_manage_events = false;
         assert!(matches!(
             assert_activity_allowed(&midterm_teacher),
-            Err(ExamError::ForbiddenCode {
-                code: "EXAM_ADMIN_ONLY",
-                ..
-            })
+            Err(AppError::Forbidden(refusal)) if refusal.code == "EXAM_ADMIN_ONLY"
         ));
     }
 
@@ -318,10 +251,7 @@ mod tests {
         staff_draft.can_manage_events = true;
         assert!(matches!(
             assert_activity_allowed(&staff_draft),
-            Err(ExamError::Unprocessable {
-                code: Some("MIDTERM_OUTSIDE_EVENT"),
-                ..
-            })
+            Err(AppError::Unprocessable(refusal)) if refusal.code == "MIDTERM_OUTSIDE_EVENT"
         ));
 
         let mut staff_outside = base_rule(sem, Some(&ev));
@@ -330,10 +260,7 @@ mod tests {
         staff_outside.ends_at = ts(2026, 11, 10, 3, 1);
         assert!(matches!(
             assert_activity_allowed(&staff_outside),
-            Err(ExamError::Unprocessable {
-                code: Some("MIDTERM_OUTSIDE_EVENT"),
-                ..
-            })
+            Err(AppError::Unprocessable(refusal)) if refusal.code == "MIDTERM_OUTSIDE_EVENT"
         ));
 
         let mut staff_ok = base_rule(sem, Some(&ev));
@@ -351,10 +278,7 @@ mod tests {
         missing_ev.event_id = None;
         assert!(matches!(
             assert_activity_allowed(&missing_ev),
-            Err(ExamError::Unprocessable {
-                code: Some("EVENT_REQUIRED"),
-                ..
-            })
+            Err(AppError::Unprocessable(refusal)) if refusal.code == "EVENT_REQUIRED"
         ));
 
         let mut wrong_sem = ev.clone();
@@ -362,20 +286,14 @@ mod tests {
         let sem_mismatch = base_rule(sem, Some(&wrong_sem));
         assert!(matches!(
             assert_activity_allowed(&sem_mismatch),
-            Err(ExamError::Unprocessable {
-                code: Some("EVENT_SEMESTER_MISMATCH"),
-                ..
-            })
+            Err(AppError::Unprocessable(refusal)) if refusal.code == "EVENT_SEMESTER_MISMATCH"
         ));
 
         let mut win_mismatch = base_rule(sem, Some(&ev));
         win_mismatch.ends_at = ts(2026, 11, 10, 4, 0);
         assert!(matches!(
             assert_activity_allowed(&win_mismatch),
-            Err(ExamError::Unprocessable {
-                code: Some("EVENT_WINDOW_MISMATCH"),
-                ..
-            })
+            Err(AppError::Unprocessable(refusal)) if refusal.code == "EVENT_WINDOW_MISMATCH"
         ));
     }
 
@@ -397,25 +315,16 @@ mod tests {
         };
         assert!(matches!(
             assert_activity_allowed(&daily_with_ev),
-            Err(ExamError::Unprocessable {
-                code: Some("EVENT_NOT_ALLOWED"),
-                ..
-            })
+            Err(AppError::Unprocessable(refusal)) if refusal.code == "EVENT_NOT_ALLOWED"
         ));
         assert!(matches!(
             assert_exam_event_type(ExamType::Daily),
-            Err(ExamError::Unprocessable {
-                code: Some("EVENT_TYPE_NOT_EXAM"),
-                ..
-            })
+            Err(AppError::Unprocessable(refusal)) if refusal.code == "EVENT_TYPE_NOT_EXAM"
         ));
         assert!(assert_exam_event_type(ExamType::Midterm).is_ok());
         assert!(matches!(
             assert_event_type_change_allowed(ExamType::Midterm, ExamType::Final, true),
-            Err(ExamError::Unprocessable {
-                code: Some("EVENT_TYPE_LINKED"),
-                ..
-            })
+            Err(AppError::Unprocessable(refusal)) if refusal.code == "EVENT_TYPE_LINKED"
         ));
         assert!(
             assert_event_type_change_allowed(ExamType::Midterm, ExamType::Midterm, true).is_ok()

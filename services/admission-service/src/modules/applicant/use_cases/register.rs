@@ -21,7 +21,7 @@ async fn resolve_target_grade(
     let grade = grades
         .into_iter()
         .find(|g| g.id == id)
-        .ok_or_else(|| AppError::bad_request("Tingkat kelas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::bad_request("GRADE_NOT_FOUND"))?;
     Ok(Some((grade.id, grade.level)))
 }
 
@@ -31,10 +31,10 @@ async fn resolve_wave(state: &AdmissionState, wave_id: Option<Uuid>) -> Result<W
         Some(id) => find_open_wave(&state.pool, id, today).await?,
         None => find_active_wave(&state.pool, today).await?,
     }
-    .ok_or_else(|| AppError::bad_request("Pendaftaran sedang tidak dibuka"))?;
+    .ok_or_else(|| AppError::bad_request("NO_OPEN_WAVE"))?;
 
     if wave_id.is_some() && is_wave_full_by_id(&state.pool, wave.id).await? {
-        return Err(AppError::conflict("WAVE_FULL", "Gelombang penuh"));
+        return Err(AppError::conflict("WAVE_FULL"));
     }
     Ok(wave)
 }
@@ -105,10 +105,7 @@ pub async fn register_applicant(
     let username = input.email.trim().to_ascii_lowercase();
     let lookup = state.account_provisioning.lookup(&username).await?;
     if lookup.username_taken {
-        return Err(AppError::conflict(
-            "ACCOUNT_CONFLICT",
-            "Email sudah terdaftar. Silakan masuk.",
-        ));
+        return Err(AppError::conflict("EMAIL_ALREADY_REGISTERED"));
     }
 
     let password_hash = state.password_hasher.hash(&input.password).await?;

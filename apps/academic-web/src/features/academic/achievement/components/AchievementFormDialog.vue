@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, useId, watch } from 'vue'
 import { Loader2 } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -18,7 +19,6 @@ import {
   type Classroom,
   type ClassroomEnrollment,
 } from '@/features/academic/classroom'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { achievementApi } from '../api/achievementApi'
 import { achievementFormSchema } from '../schemas/achievementSchema'
 import type { Achievement, CompetitionRef } from '../types'
@@ -76,7 +76,7 @@ watch(
         semesterId: props.semesterId,
       })
     } catch (err) {
-      toast.error(extractAcademicError(err, 'Gagal memuat daftar siswa.'))
+      toast.error(readServiceError(err, 'Gagal memuat daftar siswa.'))
     }
   },
   { immediate: true },
@@ -123,7 +123,7 @@ async function submit() {
     emit('saved')
     open.value = false
   } catch (err) {
-    toast.error(extractAcademicError(err, 'Gagal menyimpan prestasi.'))
+    toast.error(readServiceError(err, 'Gagal menyimpan prestasi.'))
   } finally {
     saving.value = false
   }

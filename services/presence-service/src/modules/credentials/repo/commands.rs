@@ -47,15 +47,9 @@ fn map_insert_error(err: sqlx::Error) -> AppError {
         && db_err.code().as_deref() == Some("23505")
     {
         if db_err.constraint() == Some("presence_credentials_active_user_key") {
-            return AppError::conflict(
-                "ACTIVE_CREDENTIAL_EXISTS",
-                "Pengguna sudah memiliki kartu presensi aktif",
-            );
+            return AppError::conflict("ACTIVE_CREDENTIAL_EXISTS");
         }
-        return AppError::conflict(
-            "DUPLICATE_CREDENTIAL",
-            "Kode kartu presensi sudah digunakan",
-        );
+        return AppError::conflict("DUPLICATE_CREDENTIAL");
     }
     AppError::from(err)
 }
@@ -98,12 +92,9 @@ pub(in crate::modules::credentials) async fn revoke_active(
     .bind(id)
     .fetch_optional(&mut *tx)
     .await?;
-    let current = status.ok_or_else(|| AppError::not_found("Kartu presensi tidak ditemukan"))?;
+    let current = status.ok_or_else(|| AppError::not_found("CREDENTIAL_NOT_FOUND"))?;
     if current != CredentialStatus::Active.as_str() {
-        return Err(AppError::conflict(
-            "CREDENTIAL_INACTIVE",
-            "Hanya kartu presensi aktif yang dapat dicabut",
-        ));
+        return Err(AppError::conflict("CREDENTIAL_INACTIVE"));
     }
     let update_sql = format!(
         "UPDATE presence_credentials \
@@ -138,12 +129,9 @@ pub(in crate::modules::credentials) async fn replace_active(
     .bind(old_id)
     .fetch_optional(&mut *tx)
     .await?;
-    let old = locked.ok_or_else(|| AppError::not_found("Kartu presensi tidak ditemukan"))?;
+    let old = locked.ok_or_else(|| AppError::not_found("CREDENTIAL_NOT_FOUND"))?;
     if old.status != CredentialStatus::Active.as_str() {
-        return Err(AppError::conflict(
-            "CREDENTIAL_INACTIVE",
-            "Hanya kartu presensi aktif yang dapat diganti",
-        ));
+        return Err(AppError::conflict("CREDENTIAL_INACTIVE"));
     }
 
     sqlx::query(

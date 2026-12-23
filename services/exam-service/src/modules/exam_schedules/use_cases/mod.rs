@@ -13,9 +13,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::domain::{ExamSchedule, ExamScheduleKind};
 use crate::modules::exam_schedules::repo;
 use crate::shared::schedule_scope::{ScheduleScope, ScheduleScopeTarget};
@@ -36,7 +36,7 @@ pub(crate) struct StudentLabel {
 pub(crate) fn scope_for(
     state: &ExamState,
     user: &AuthenticatedUser,
-) -> Result<ScheduleScope, ExamError> {
+) -> Result<ScheduleScope, AppError> {
     ScheduleScope::for_user(Arc::clone(&state.hr), Arc::clone(&state.academic), user)
 }
 
@@ -55,10 +55,10 @@ pub(crate) async fn assert_manageable_schedule(
     state: &ExamState,
     user: &AuthenticatedUser,
     id: Uuid,
-) -> Result<ExamSchedule, ExamError> {
+) -> Result<ExamSchedule, AppError> {
     let existing = repo::read::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Jadwal tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_SCHEDULE_NOT_FOUND"))?;
     let mut scope = scope_for(state, user)?;
     scope
         .assert_can_manage_schedule(&scope_target(&existing))
@@ -69,7 +69,7 @@ pub(crate) async fn assert_manageable_schedule(
 pub(crate) async fn with_classroom_names(
     state: &ExamState,
     rows: Vec<ExamSchedule>,
-) -> Result<Vec<(ExamSchedule, Option<String>)>, ExamError> {
+) -> Result<Vec<(ExamSchedule, Option<String>)>, AppError> {
     let ids: Vec<Uuid> = rows.iter().map(|r| r.classroom_id).collect();
     let rooms = state.academic.classrooms_by_ids(&ids).await?;
     let by_id: HashMap<Uuid, Option<String>> = rooms.into_iter().map(|r| (r.id, r.name)).collect();
@@ -85,7 +85,7 @@ pub(crate) async fn with_classroom_names(
 pub(crate) async fn student_refs_by_ids(
     state: &ExamState,
     ids: &[Uuid],
-) -> Result<HashMap<Uuid, StudentLabel>, ExamError> {
+) -> Result<HashMap<Uuid, StudentLabel>, AppError> {
     if ids.is_empty() {
         return Ok(HashMap::new());
     }

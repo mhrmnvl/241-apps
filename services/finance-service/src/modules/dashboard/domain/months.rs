@@ -43,27 +43,27 @@ pub fn build_year_month_window(year: i32) -> Vec<MonthSlot> {
 pub fn month_slot_to_range(slots: &[MonthSlot]) -> Result<(Date, Date), AppError> {
     let first = slots
         .first()
-        .ok_or_else(|| AppError::bad_request("Rentang bulan dashboard tidak boleh kosong"))?;
+        .ok_or_else(|| AppError::bad_request("INVALID_PERIOD"))?;
     let last = slots
         .last()
-        .ok_or_else(|| AppError::bad_request("Rentang bulan dashboard tidak boleh kosong"))?;
+        .ok_or_else(|| AppError::bad_request("INVALID_PERIOD"))?;
     let first_year = i16::try_from(first.year)
-        .map_err(|_| AppError::internal("Tanggal awal bulan dashboard tidak valid"))?;
+        .map_err(|_| AppError::internal("Invalid first day of the dashboard month"))?;
     let first_month = i8::try_from(first.month_number)
-        .map_err(|_| AppError::internal("Tanggal awal bulan dashboard tidak valid"))?;
+        .map_err(|_| AppError::internal("Invalid first day of the dashboard month"))?;
     let from_date = Date::new(first_year, first_month, 1)
-        .map_err(|_| AppError::internal("Tanggal awal bulan dashboard tidak valid"))?;
+        .map_err(|_| AppError::internal("Invalid first day of the dashboard month"))?;
     let last_year = i16::try_from(last.year)
-        .map_err(|_| AppError::internal("Tanggal akhir bulan dashboard tidak valid"))?;
+        .map_err(|_| AppError::internal("Invalid last day of the dashboard month"))?;
     let last_month = i8::try_from(last.month_number)
-        .map_err(|_| AppError::internal("Tanggal akhir bulan dashboard tidak valid"))?;
+        .map_err(|_| AppError::internal("Invalid last day of the dashboard month"))?;
     let (next_year, next_month) = if last_month == 12 {
         (last_year + 1, 1)
     } else {
         (last_year, last_month + 1)
     };
     let to_exclusive_date = Date::new(next_year, next_month, 1)
-        .map_err(|_| AppError::internal("Tanggal akhir bulan dashboard tidak valid"))?;
+        .map_err(|_| AppError::internal("Invalid last day of the dashboard month"))?;
     Ok((from_date, to_exclusive_date))
 }
 

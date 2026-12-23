@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::seb::domain::{SebConfigRecord, UpdateSebConfigRequest, validate_seb_name};
 use crate::modules::seb::repo::{self, SebConfigPatch};
 use crate::modules::seb::use_cases::{audit_seb_mutation, delete_storage_best_effort};
@@ -12,7 +12,7 @@ pub(crate) async fn update(
     actor_id: Uuid,
     id: Uuid,
     request: UpdateSebConfigRequest,
-) -> Result<SebConfigRecord, ExamError> {
+) -> Result<SebConfigRecord, AppError> {
     let name = request.name.as_deref().map(validate_seb_name).transpose()?;
     let patch = SebConfigPatch {
         name,
@@ -20,7 +20,7 @@ pub(crate) async fn update(
     };
     let updated = repo::update(&state.pool, id, &patch)
         .await?
-        .ok_or_else(|| ExamError::not_found("Konfigurasi SEB tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("SEB_CONFIG_NOT_FOUND"))?;
     audit_seb_mutation(
         state,
         actor_id,
@@ -32,10 +32,10 @@ pub(crate) async fn update(
     Ok(updated)
 }
 
-pub(crate) async fn delete(state: &ExamState, actor_id: Uuid, id: Uuid) -> Result<(), ExamError> {
+pub(crate) async fn delete(state: &ExamState, actor_id: Uuid, id: Uuid) -> Result<(), AppError> {
     let deleted = repo::delete(&state.pool, id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Konfigurasi SEB tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("SEB_CONFIG_NOT_FOUND"))?;
     delete_storage_best_effort(state, &deleted.storage_key, "seb_config_delete").await;
     audit_seb_mutation(
         state,

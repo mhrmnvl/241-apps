@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
@@ -5,7 +6,6 @@ import {
   studentEnrollmentApi,
   type StudentEnrollment,
 } from '@/features/lookup/classroom'
-import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 import { extracurricularApi } from '../api/extracurricularApi'
 
 export function useExtracurricularMembers(options: {
@@ -88,7 +88,7 @@ export function useExtracurricularMembers(options: {
         memberIds.value = new Set(roster)
         enrollments.value = enrolled
       } catch (error: unknown) {
-        loadError.value = assessmentErrorMessage(
+        loadError.value = readServiceError(
           error,
           'Gagal memuat daftar anggota ekstrakurikuler.',
         )
@@ -135,7 +135,7 @@ export function useExtracurricularMembers(options: {
       options.onSaved()
       options.open.value = false
     } catch (error: unknown) {
-      toast.error(assessmentErrorMessage(error, 'Gagal menyimpan anggota.'))
+      toast.error(readServiceError(error, 'Gagal menyimpan anggota.'))
     } finally {
       saving.value = false
     }

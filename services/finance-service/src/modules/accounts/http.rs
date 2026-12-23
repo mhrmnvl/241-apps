@@ -134,7 +134,7 @@ pub(crate) async fn handle_update_account(
     tag = "Finance Accounts (COA)",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Akun berhasil dihapus"),
+        (status = 204, description = "Account deleted"),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),

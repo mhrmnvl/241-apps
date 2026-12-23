@@ -67,21 +67,15 @@ pub(in crate::modules::document_reviews) async fn get_detail(
     repo::find_context(&state.pool, application_id)
         .await?
         .filter(|d| d.status != AdmissionStatus::Draft)
-        .ok_or_else(|| AppError::not_found("Pendaftar tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("APPLICANT_NOT_FOUND"))
 }
 
 fn map_save_outcome(outcome: SaveDecisionOutcome) -> Result<ReviewDocumentDto, AppError> {
     match outcome {
         SaveDecisionOutcome::Saved(doc) => Ok(doc),
-        SaveDecisionOutcome::NotFound => Err(AppError::not_found("Berkas tidak ditemukan")),
-        SaveDecisionOutcome::LaterType => Err(AppError::conflict(
-            "LATE_DOCUMENT_SEPARATE",
-            "Berkas susulan diperiksa lewat menu Berkas Susulan",
-        )),
-        SaveDecisionOutcome::NotSubmitted => Err(AppError::conflict(
-            "APPLICATION_NOT_SUBMITTED",
-            "Keputusan berkas hanya bisa diubah selama pendaftaran menunggu pemeriksaan",
-        )),
+        SaveDecisionOutcome::NotFound => Err(AppError::not_found("FILE_NOT_FOUND")),
+        SaveDecisionOutcome::LaterType => Err(AppError::conflict("LATE_DOCUMENT_SEPARATE")),
+        SaveDecisionOutcome::NotSubmitted => Err(AppError::conflict("APPLICATION_NOT_SUBMITTED")),
     }
 }
 
@@ -96,8 +90,7 @@ pub(in crate::modules::document_reviews) async fn save_decision(
         SaveDocumentDecisionStatus::Rejected => Some(require_trimmed_non_empty(
             req.note.as_deref().unwrap_or_default(),
             1000,
-            "Alasan penolakan berkas wajib diisi",
-            "Catatan penolakan maksimal 1000 karakter",
+            "rejectReason",
         )?),
         SaveDocumentDecisionStatus::Approved => None,
     };

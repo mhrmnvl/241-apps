@@ -14,9 +14,7 @@ use platform_core::error::AppError;
 use serde_json::Value;
 use uuid::Uuid;
 
-use crate::modules::cashier_deposits::domain::{
-    CashierDepositRow, FALLBACK_STUDENT_NAME, UnremittedCashReceiptRow,
-};
+use crate::modules::cashier_deposits::domain::{CashierDepositRow, UnremittedCashReceiptRow};
 use crate::platform::student_lookup::{StudentLookupRef, StudentSearchQuery};
 use crate::shared::enums::CashierDepositSourceType;
 use crate::state::FinanceState;
@@ -128,7 +126,7 @@ pub(super) async fn enrich_cashier_deposit(
     enrich_cashier_deposits(state, vec![deposit])
         .await
         .pop()
-        .ok_or_else(|| AppError::internal("Setoran kasir gagal dimuat"))
+        .ok_or_else(|| AppError::internal("Cashier deposit could not be loaded"))
 }
 
 fn apply_student_counterparty(
@@ -136,13 +134,11 @@ fn apply_student_counterparty(
     name_slot: &mut String,
     code_slot: &mut String,
 ) {
-    let resolved_name = student
-        .and_then(|s| s.full_name.as_deref())
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .unwrap_or(FALLBACK_STUDENT_NAME);
-    resolved_name.clone_into(name_slot);
-    if let Some(s) = student {
-        code_slot.clone_from(&s.nis);
+    let Some(student) = student else {
+        return;
+    };
+    if let Some(name) = student.full_name.as_deref() {
+        name.trim().clone_into(name_slot);
     }
+    code_slot.clone_from(&student.nis);
 }

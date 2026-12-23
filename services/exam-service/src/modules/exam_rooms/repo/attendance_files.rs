@@ -1,10 +1,10 @@
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use serde_json::json;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::attendance_scope::{
     AttendanceFile, AttendanceKind, AttendanceScope, NewAttendanceFile, attendance_scope_key,
 };
@@ -33,7 +33,7 @@ struct AttendanceFileRow {
 }
 
 impl TryFrom<AttendanceFileRow> for AttendanceFile {
-    type Error = ExamError;
+    type Error = AppError;
 
     fn try_from(r: AttendanceFileRow) -> Result<Self, Self::Error> {
         Ok(Self {
@@ -57,7 +57,7 @@ async fn upsert_attendance_row_tx(
     conn: &mut PgConnection,
     input: &NewAttendanceFile,
     scope_key: &str,
-) -> Result<AttendanceFile, ExamError> {
+) -> Result<AttendanceFile, AppError> {
     let sql = format!(
         "INSERT INTO exam_attendance_files
          (event_id, kind, room_id, slot_id, day, scope_key, storage_key, mime_type,
@@ -93,7 +93,7 @@ async fn upsert_attendance_row_tx(
 pub(crate) async fn upsert_attendance_file_with_audit(
     pool: &PgPool,
     input: &NewAttendanceFile,
-) -> Result<(AttendanceFile, Option<AttendanceFile>), ExamError> {
+) -> Result<(AttendanceFile, Option<AttendanceFile>), AppError> {
     let scope_key = attendance_scope_key(&AttendanceScope {
         event_id: input.event_id,
         kind: input.kind,
@@ -142,7 +142,7 @@ pub(crate) async fn list_attendance_files(
     event_id: Uuid,
     kind: Option<AttendanceKind>,
     day: Option<&str>,
-) -> Result<Vec<AttendanceFile>, ExamError> {
+) -> Result<Vec<AttendanceFile>, AppError> {
     let sql = format!(
         "SELECT {COLS} FROM exam_attendance_files
          WHERE event_id = $1
@@ -163,7 +163,7 @@ pub(crate) async fn find_attendance_file_by_id(
     pool: &PgPool,
     event_id: Uuid,
     file_id: Uuid,
-) -> Result<Option<AttendanceFile>, ExamError> {
+) -> Result<Option<AttendanceFile>, AppError> {
     let sql = format!("SELECT {COLS} FROM exam_attendance_files WHERE id = $1 AND event_id = $2");
     let row: Option<AttendanceFileRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(file_id)

@@ -25,4 +25,5 @@ pub mod service;
 pub mod service_client;
 pub mod sql;
 pub mod storage;
+pub mod text;
 pub mod time;

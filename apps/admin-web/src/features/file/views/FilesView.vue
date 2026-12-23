@@ -12,15 +12,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import {
-  extractAdminError,
-  extractFileInUseReferences,
-} from '@/shared/api/errorMessage'
-import type { FileUsageReference } from '@/shared/api/errorMessage'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import FileListGrid from '../components/FileListGrid.vue'
 import FileUploadDropzone from '../components/FileUploadDropzone.vue'
 import { useFiles } from '../composables/useFiles'
-import type { FileItem } from '../types'
+import type { FileItem, FileUsageReference } from '../types'
+import { fileUsageReferences, usageLabel } from '../utils/fileUsage'
 
 const { can } = useRoleGuard()
 const canCreate = computed(() => can('files.create'))
@@ -57,7 +54,7 @@ async function handleUpload(file: File) {
     await uploadFile(file)
     toast.success('Berkas berhasil diunggah.')
   } catch (error: unknown) {
-    toast.error(extractAdminError(error, 'Gagal mengunggah berkas.'))
+    toast.error(readServiceError(error, 'Gagal mengunggah berkas.'))
   }
 }
 
@@ -67,12 +64,12 @@ async function handleDelete(file: FileItem) {
     await deleteFile(file.id)
     toast.success('Berkas berhasil dihapus.')
   } catch (error: unknown) {
-    const references = extractFileInUseReferences(error)
+    const references = fileUsageReferences(error)
     if (references.length > 0) {
       conflictFileName.value = file.originalName
       conflictReferences.value = references
     }
-    toast.error(extractAdminError(error, 'Gagal menghapus berkas.'))
+    toast.error(readServiceError(error, 'Gagal menghapus berkas.'))
   }
 }
 </script>
@@ -128,10 +125,10 @@ async function handleDelete(file: FileItem) {
         <ul class="list-disc space-y-1 pl-4">
           <li
             v-for="item in conflictReferences"
-            :key="item.label"
+            :key="usageLabel(item)"
             class="flex flex-wrap items-center gap-2"
           >
-            <span>{{ item.label }}</span>
+            <span>{{ usageLabel(item) }}</span>
             <Badge
               v-if="item.isPublic"
               variant="outline"

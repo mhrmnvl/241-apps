@@ -3,7 +3,7 @@ use std::hash::BuildHasher;
 
 use uuid::Uuid;
 
-use super::{DashboardBillItemRecapRow, DashboardClassActivityRecap};
+use super::{DashboardBillItemRecapRow, DashboardClassActivityRecap, PayerGroup};
 use crate::platform::academic_lookup::ClassroomRef;
 use crate::platform::student_lookup::{StudentLookupRef, StudentStatusFilter};
 use crate::shared::enums::PayerKind;
@@ -36,9 +36,30 @@ pub fn parse_grade_level_from_name(name: &str) -> Option<i32> {
 }
 
 struct ClassBucket {
-    class_label: String,
+    payer_group: PayerGroup,
+    class_label: Option<String>,
     grade_level: Option<i32>,
     sort_order: i32,
+}
+
+impl ClassBucket {
+    const fn group(payer_group: PayerGroup, sort_order: i32) -> Self {
+        Self {
+            payer_group,
+            class_label: None,
+            grade_level: None,
+            sort_order,
+        }
+    }
+
+    fn class(label: String, grade_level: Option<i32>) -> Self {
+        Self {
+            payer_group: PayerGroup::Class,
+            class_label: Some(label),
+            grade_level,
+            sort_order: grade_level.unwrap_or(500),
+        }
+    }
 }
 
 fn resolve_class_bucket<S1: BuildHasher, S2: BuildHasher>(
@@ -49,11 +70,7 @@ fn resolve_class_bucket<S1: BuildHasher, S2: BuildHasher>(
 ) -> ClassBucket {
     let student = students_by_user_id.get(&payer_user_id);
     if student.is_some_and(|s| s.status == StudentStatusFilter::Graduated) {
-        return ClassBucket {
-            class_label: "Alumni".to_owned(),
-            grade_level: None,
-            sort_order: 999,
-        };
+        return ClassBucket::group(PayerGroup::Alumni, 999);
     }
     if let Some(classroom) = classroom_by_user_id.get(&payer_user_id) {
         let label = classroom
@@ -66,11 +83,7 @@ fn resolve_class_bucket<S1: BuildHasher, S2: BuildHasher>(
         let grade_level = classroom
             .grade_level
             .or_else(|| parse_grade_level_from_name(&label));
-        return ClassBucket {
-            class_label: label,
-            grade_level,
-            sort_order: grade_level.unwrap_or(500),
-        };
+        return ClassBucket::class(label, grade_level);
     }
     if let Some(grade_name) = student
         .and_then(|s| s.grade_name.as_deref())
@@ -78,28 +91,17 @@ fn resolve_class_bucket<S1: BuildHasher, S2: BuildHasher>(
         .filter(|s| !s.is_empty())
     {
         let grade_level = parse_grade_level_from_name(grade_name);
-        return ClassBucket {
-            class_label: grade_name.to_owned(),
-            grade_level,
-            sort_order: grade_level.unwrap_or(500),
-        };
+        return ClassBucket::class(grade_name.to_owned(), grade_level);
     }
     if payer_kind == PayerKind::Applicant {
-        return ClassBucket {
-            class_label: "Pendaftar PSB".to_owned(),
-            grade_level: None,
-            sort_order: 900,
-        };
+        return ClassBucket::group(PayerGroup::Applicant, 900);
     }
-    ClassBucket {
-        class_label: "Lainnya".to_owned(),
-        grade_level: None,
-        sort_order: 950,
-    }
+    ClassBucket::group(PayerGroup::Other, 950)
 }
 
 struct MutableGroup {
-    class_label: String,
+    payer_group: PayerGroup,
+    class_label: Option<String>,
     grade_level: Option<i32>,
     sort_order: i32,
     fee_type_id: Uuid,
@@ -117,7 +119,7 @@ pub fn build_activity_recaps_by_class<S1: BuildHasher, S2: BuildHasher>(
     students_by_user_id: &HashMap<Uuid, StudentLookupRef, S1>,
     classroom_by_user_id: &HashMap<Uuid, ClassroomRef, S2>,
 ) -> Vec<DashboardClassActivityRecap> {
-    let mut groups: HashMap<(String, Uuid), MutableGroup> = HashMap::new();
+    let mut groups: HashMap<(PayerGroup, Option<String>, Uuid), MutableGroup> = HashMap::new();
     for row in rows {
         let bucket = resolve_class_bucket(
             row.payer_user_id,
@@ -125,8 +127,13 @@ pub fn build_activity_recaps_by_class<S1: BuildHasher, S2: BuildHasher>(
             students_by_user_id,
             classroom_by_user_id,
         );
-        let key = (bucket.class_label.clone(), row.fee_type_id);
+        let key = (
+            bucket.payer_group,
+            bucket.class_label.clone(),
+            row.fee_type_id,
+        );
         let group = groups.entry(key).or_insert_with(|| MutableGroup {
+            payer_group: bucket.payer_group,
             class_label: bucket.class_label,
             grade_level: bucket.grade_level,
             sort_order: bucket.sort_order,
@@ -165,6 +172,7 @@ fn finalize_group(group: MutableGroup) -> DashboardClassActivityRecap {
         0.0
     };
     DashboardClassActivityRecap {
+        payer_group: group.payer_group,
         class_label: group.class_label,
         grade_level: group.grade_level,
         fee_type_id: group.fee_type_id,

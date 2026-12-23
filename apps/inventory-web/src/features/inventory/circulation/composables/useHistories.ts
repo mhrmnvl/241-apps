@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import {
@@ -5,7 +6,6 @@ import {
   queryPageSize,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { extractInventoryError } from '@/shared/format'
 import { circulationService } from '../services/circulationService'
 import { HISTORIES_QUERY_KEY } from './useLoans'
 import type { HistoryListQuery } from '../types'
@@ -32,7 +32,7 @@ export function useHistories() {
   const totalItems = computed(() => listQuery.data.value?.meta.total ?? 0)
   const loadError = computed(() =>
     listQuery.isError.value
-      ? extractInventoryError(
+      ? readServiceError(
           listQuery.error.value,
           'Gagal memuat riwayat sirkulasi.',
         )

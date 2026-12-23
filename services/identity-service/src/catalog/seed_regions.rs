@@ -41,9 +41,7 @@ pub async fn seed_regions_from_reader<R: BufRead>(
 fn parse_tsv_line(line: &str) -> Result<RegionRow, AppError> {
     let parts: Vec<&str> = line.split('\t').collect();
     if parts.len() < 3 {
-        return Err(AppError::bad_request(
-            "Format baris wilayah TSV tidak valid",
-        ));
+        return Err(AppError::bad_request("INVALID_REGION_ROW"));
     }
     let parent_code = parts
         .get(3)

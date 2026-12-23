@@ -172,5 +172,5 @@ pub async fn unassign_role(
 }
 
 fn parse_caller_id(user: &AuthenticatedUser) -> Result<Uuid, AppError> {
-    Uuid::parse_str(&user.user_id).map_err(|_| AppError::unauthorized("ID pengguna tidak valid"))
+    Uuid::parse_str(&user.user_id).map_err(|_| AppError::unauthorized("INVALID_USER_ID"))
 }

@@ -87,10 +87,10 @@ impl StudentEnrollmentPort for StubEnrollment {
         _: &EnrollStudentPayload,
         _: &str,
     ) -> Result<EnrollStudentResult, AppError> {
-        Err(AppError::service_unavailable("stub"))
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
     async fn update_nis(&self, _: Uuid, _: &str, _: &str) -> Result<(), AppError> {
-        Err(AppError::service_unavailable("stub"))
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
 }
 
@@ -581,7 +581,7 @@ async fn register_deprovisions_account_when_wave_fills_mid_flight(pool: PgPool) 
 
     let (status, body) = handle.await??;
     assert_eq!(status, StatusCode::CONFLICT);
-    assert_eq!(body["message"], "Gelombang penuh");
+    assert_eq!(body["code"], "WAVE_FULL");
     server.verify().await;
     Ok(())
 }
@@ -620,7 +620,7 @@ async fn form_options_aggregates_all_17_lists_religions_and_active_bank_accounts
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({
                 "statusCode": 200,
                 "message": "Success",
-                "data": [{ "id": oid, "name": key.label(), "isActive": true }]
+                "data": [{ "id": oid, "name": key.slug(), "isActive": true }]
             })))
             .mount(&server)
             .await;

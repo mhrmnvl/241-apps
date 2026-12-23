@@ -13,7 +13,7 @@ pub(crate) async fn execute(
     is_active: bool,
 ) -> Result<FundDto, AppError> {
     let Some(existing) = fund_repo::find_fund_by_id_tx(&state.pool, id).await? else {
-        return Err(AppError::not_found("Dana tidak ditemukan"));
+        return Err(AppError::not_found("FUND_NOT_FOUND"));
     };
     assert_fund_mutable_on_system(
         &existing,

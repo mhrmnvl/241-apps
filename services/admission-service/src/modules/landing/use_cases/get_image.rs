@@ -12,7 +12,7 @@ pub(in crate::modules::landing) async fn execute(
 ) -> Result<(LandingImageRow, StoredObject), AppError> {
     let image = repo::images::find_image(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Gambar tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("IMAGE_NOT_FOUND"))?;
     let object = state.storage.get(&image.file_key).await?;
     Ok((image, object))
 }

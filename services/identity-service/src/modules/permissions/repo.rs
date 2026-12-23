@@ -79,10 +79,7 @@ pub async fn create_permission(
     .await;
     match row {
         Ok(p) => Ok(p.into()),
-        Err(err) if is_unique(&err) => Err(AppError::conflict(
-            "PERMISSION_CODE_EXISTS",
-            "Kode permission sudah terdaftar",
-        )),
+        Err(err) if is_unique(&err) => Err(AppError::conflict("PERMISSION_CODE_EXISTS")),
         Err(err) => Err(err.into()),
     }
 }
@@ -150,10 +147,7 @@ pub async fn assign_to_role(
         .await;
     match res {
         Ok(_) => Ok(()),
-        Err(err) if is_unique(&err) => Err(AppError::conflict(
-            "PERMISSION_ALREADY_ASSIGNED",
-            "Role sudah memiliki permission tersebut",
-        )),
+        Err(err) if is_unique(&err) => Err(AppError::conflict("PERMISSION_ALREADY_ASSIGNED")),
         Err(err) => Err(err.into()),
     }
 }

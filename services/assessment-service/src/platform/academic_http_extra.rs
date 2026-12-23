@@ -133,9 +133,7 @@ pub(super) async fn find_homeroom_supervisor(
         return Ok(None);
     };
     let Some(employee) = supervisor.employee else {
-        return Err(AppError::service_unavailable(
-            "Data wali kelas pada layanan akademik tidak lengkap",
-        ));
+        return Err(AppError::service_unavailable("HOMEROOM_DATA_INCOMPLETE"));
     };
     Ok(Some(HomeroomSupervisor {
         employee_id: supervisor.employee_id,

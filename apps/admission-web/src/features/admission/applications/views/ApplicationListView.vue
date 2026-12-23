@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useWaveOptions } from '../../waves/composables/useWaveOptions'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -20,7 +21,6 @@ import {
 import { useQuery } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { extractAdmissionError } from '@/shared/error'
 import { getActiveWaves } from '../../landing/api/landingPublicApi'
 import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
@@ -90,10 +90,7 @@ const columns = computed(() => buildApplicationColumns())
 
 const loadError = computed(() =>
   listQuery.isError.value
-    ? extractAdmissionError(
-        listQuery.error.value,
-        'Gagal memuat daftar pendaftar.',
-      )
+    ? readServiceError(listQuery.error.value, 'Gagal memuat daftar pendaftar.')
     : null,
 )
 

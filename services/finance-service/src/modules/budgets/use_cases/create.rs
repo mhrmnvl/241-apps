@@ -27,7 +27,7 @@ pub(crate) async fn execute(
         .iter()
         .any(|y| y.id == input.academic_year_id)
     {
-        return Err(AppError::not_found("Tahun ajaran tidak ditemukan"));
+        return Err(AppError::not_found("ACADEMIC_YEAR_NOT_FOUND"));
     }
 
     let mut tx = state.pool.begin().await?;

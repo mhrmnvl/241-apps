@@ -16,7 +16,6 @@ use crate::modules::payroll::assignments::find_effective_on;
 use crate::modules::payroll::domain::{
     ComposedPayslip, EffectiveAssignment, blank_presence_summary, compose_payslip, period_end,
 };
-use crate::modules::payroll::error::PayrollHttpError;
 use crate::platform::presence_lookup::MonthlyPresenceSummary;
 use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::HrState;
@@ -60,10 +59,8 @@ async fn resolve_assignments_by_user(
     user_ids: &[Uuid],
     year: i32,
     month: i32,
-) -> Result<HashMap<Uuid, Vec<EffectiveAssignment>>, PayrollHttpError> {
-    let month_u32 = u32::try_from(month).map_err(|_| {
-        AppError::bad_request_code("INVALID_PERIOD", "Bulan penggajian tidak valid")
-    })?;
+) -> Result<HashMap<Uuid, Vec<EffectiveAssignment>>, AppError> {
+    let month_u32 = u32::try_from(month).map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
     let on_date = period_end(year, month_u32)?;
     let assignments = find_effective_on(&state.pool, user_ids, on_date).await?;
     let mut by_user: HashMap<Uuid, Vec<EffectiveAssignment>> = HashMap::new();
@@ -76,11 +73,9 @@ async fn resolve_assignments_by_user(
         .map(|m| m.display_name.clone())
         .collect();
     if !unconfigured.is_empty() {
-        return Err(PayrollHttpError::unprocessable_with_employees(
-            "UNCONFIGURED_EMPLOYEES",
-            "Ada pegawai yang belum memiliki komponen gaji",
-            unconfigured,
-        ));
+        return Err(
+            AppError::unprocessable("UNCONFIGURED_EMPLOYEES").with("employees", unconfigured)
+        );
     }
     Ok(by_user)
 }
@@ -90,7 +85,7 @@ pub(super) async fn compose_for_roster(
     roster: &[ActiveRosterMember],
     year: i32,
     month: i32,
-) -> Result<ComposedRunData, PayrollHttpError> {
+) -> Result<ComposedRunData, AppError> {
     let roster_names: HashMap<Uuid, String> = roster
         .iter()
         .map(|m| (m.user_id, m.display_name.clone()))

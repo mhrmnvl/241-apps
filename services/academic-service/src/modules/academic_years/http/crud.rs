@@ -115,7 +115,7 @@ pub(crate) async fn handle_update_academic_year(
     tag = "Academic Years",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Tahun ajaran berhasil dihapus"),
+        (status = 204, description = "Academic year deleted"),
         (status = 400, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),

@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
@@ -9,7 +10,6 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { toast } from 'vue-sonner'
-import { extractCounselingError } from '@/shared/format'
 import { lettersService } from '../services/lettersService'
 import type { LetterSortBy, ListLettersQuery } from '../types'
 
@@ -89,7 +89,7 @@ export function useLetters() {
       })
     },
     onError: (err: unknown) => {
-      toast.error(extractCounselingError(err, 'Gagal menghapus draf surat.'))
+      toast.error(readServiceError(err, 'Gagal menghapus draf surat.'))
     },
   })
 

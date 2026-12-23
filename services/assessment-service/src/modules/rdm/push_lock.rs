@@ -3,8 +3,6 @@ use std::sync::Arc;
 use platform_core::error::AppError;
 use tokio::sync::Semaphore;
 
-pub const RDM_PUSH_BUSY_MESSAGE: &str = "Pengiriman ke RDM sedang berjalan";
-
 pub trait RdmPushLock: Send + Sync {
     fn try_acquire(&self) -> Result<Box<dyn Send + Sync + 'static>, AppError>;
 }
@@ -32,10 +30,7 @@ impl RdmPushLock for SingleFlightPushLock {
     fn try_acquire(&self) -> Result<Box<dyn Send + Sync + 'static>, AppError> {
         let permit = Arc::clone(&self.semaphore)
             .try_acquire_owned()
-            .map_err(|_| AppError::Conflict {
-                code: None,
-                message: RDM_PUSH_BUSY_MESSAGE.to_owned(),
-            })?;
+            .map_err(|_| AppError::conflict("RDM_PUSH_RUNNING"))?;
         Ok(Box::new(permit))
     }
 }

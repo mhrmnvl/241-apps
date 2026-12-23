@@ -51,13 +51,13 @@ pub fn resolve_occurred_at(now: Timestamp, claimed: Option<Timestamp>) -> ScanTi
     let future_limit = now + SignedDuration::from_secs(FUTURE_SCAN_TOLERANCE_SECONDS);
     if ts > future_limit {
         return ScanTimeVerdict::Rejected {
-            reason: "Waktu pemindaian melebihi batas toleransi waktu server".to_owned(),
+            reason: "SCAN_FROM_FUTURE".to_owned(),
         };
     }
     let oldest_allowed = now - SignedDuration::from_hours(MAX_OFFLINE_WINDOW_HOURS);
     if ts < oldest_allowed {
         return ScanTimeVerdict::Rejected {
-            reason: "Waktu pemindaian offline kedaluwarsa (melebihi batas 8 jam)".to_owned(),
+            reason: "SCAN_EXPIRED".to_owned(),
         };
     }
     ScanTimeVerdict::Accepted(ts)

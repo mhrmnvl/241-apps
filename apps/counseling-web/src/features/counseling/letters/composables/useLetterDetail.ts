@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractCounselingError } from '@/shared/format'
 import { lettersService } from '../services/lettersService'
 import type {
   LinkEvidenceInput,
@@ -39,7 +39,7 @@ export function useLetterDetail(letterId: MaybeRefOrGetter<string>) {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(extractCounselingError(err, 'Gagal menerbitkan surat.'))
+      toast.error(readServiceError(err, 'Gagal menerbitkan surat.'))
     },
   })
 
@@ -51,7 +51,7 @@ export function useLetterDetail(letterId: MaybeRefOrGetter<string>) {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(extractCounselingError(err, 'Gagal membatalkan surat.'))
+      toast.error(readServiceError(err, 'Gagal membatalkan surat.'))
     },
   })
 
@@ -64,7 +64,7 @@ export function useLetterDetail(letterId: MaybeRefOrGetter<string>) {
       })
     },
     onError: (err: unknown) => {
-      toast.error(extractCounselingError(err, 'Gagal menghapus draf surat.'))
+      toast.error(readServiceError(err, 'Gagal menghapus draf surat.'))
     },
   })
 
@@ -77,7 +77,7 @@ export function useLetterDetail(letterId: MaybeRefOrGetter<string>) {
     },
     onError: (err: unknown) => {
       toast.error(
-        extractCounselingError(err, 'Gagal mengunggah scan bertanda tangan.'),
+        readServiceError(err, 'Gagal mengunggah scan bertanda tangan.'),
       )
     },
   })
@@ -90,7 +90,7 @@ export function useLetterDetail(letterId: MaybeRefOrGetter<string>) {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(extractCounselingError(err, 'Gagal menautkan bukti insiden.'))
+      toast.error(readServiceError(err, 'Gagal menautkan bukti insiden.'))
     },
   })
 
@@ -102,7 +102,7 @@ export function useLetterDetail(letterId: MaybeRefOrGetter<string>) {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(extractCounselingError(err, 'Gagal mengunggah lampiran.'))
+      toast.error(readServiceError(err, 'Gagal mengunggah lampiran.'))
     },
   })
 
@@ -119,7 +119,7 @@ export function useLetterDetail(letterId: MaybeRefOrGetter<string>) {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(extractCounselingError(err, 'Gagal memperbarui lampiran.'))
+      toast.error(readServiceError(err, 'Gagal memperbarui lampiran.'))
     },
   })
 
@@ -131,7 +131,7 @@ export function useLetterDetail(letterId: MaybeRefOrGetter<string>) {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(extractCounselingError(err, 'Gagal menghapus lampiran.'))
+      toast.error(readServiceError(err, 'Gagal menghapus lampiran.'))
     },
   })
 

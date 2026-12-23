@@ -21,16 +21,13 @@ async fn check_late_document_type(
     .fetch_optional(&mut **tx)
     .await?;
     let Some((is_active, req_raw)) = doc_type else {
-        return Err(AppError::not_found("Berkas susulan tidak ditemukan"));
+        return Err(AppError::not_found("LATE_DOCUMENT_NOT_FOUND"));
     };
     let req = req_raw
         .parse::<AdmissionDocumentRequirement>()
         .map_err(|e| AppError::internal(e.to_string()))?;
     if !is_active || req != AdmissionDocumentRequirement::Later {
-        return Err(AppError::conflict(
-            "NOT_LATE_DOCUMENT",
-            "Jenis berkas ini tidak lagi aktif sebagai berkas susulan",
-        ));
+        return Err(AppError::conflict("NOT_LATE_DOCUMENT"));
     }
     Ok(())
 }
@@ -47,16 +44,13 @@ async fn check_upload_preconditions(
     .fetch_optional(&mut **tx)
     .await?;
     let Some(status_raw) = app_status_raw else {
-        return Err(AppError::not_found("Berkas susulan tidak ditemukan"));
+        return Err(AppError::not_found("LATE_DOCUMENT_NOT_FOUND"));
     };
     let app_status = status_raw
         .parse::<AdmissionStatus>()
         .map_err(|e| AppError::internal(e.to_string()))?;
     if !TRACKED_STATUSES.contains(&app_status) {
-        return Err(AppError::conflict(
-            "LATE_DOCUMENT_NOT_TRACKED",
-            "Pendaftaran ini belum bisa menerima berkas susulan",
-        ));
+        return Err(AppError::conflict("LATE_DOCUMENT_NOT_TRACKED"));
     }
     check_late_document_type(tx, document_type_id).await?;
     let existing_status: Option<String> = sqlx::query_scalar(
@@ -68,10 +62,7 @@ async fn check_upload_preconditions(
     .fetch_optional(&mut **tx)
     .await?;
     if existing_status.as_deref() == Some(AdmissionDocumentStatus::Approved.as_str()) {
-        return Err(AppError::conflict(
-            "LATE_DOCUMENT_APPROVED",
-            "Berkas sudah disetujui, tolak dulu bila perlu diganti",
-        ));
+        return Err(AppError::conflict("LATE_DOCUMENT_APPROVED"));
     }
     Ok(())
 }
@@ -141,16 +132,13 @@ pub(in crate::modules::late_documents) async fn decide_late_document_tx(
     .fetch_optional(&mut *tx)
     .await?;
     let Some((id, document_type_id, req_raw)) = found else {
-        return Err(AppError::not_found("Berkas tidak ditemukan"));
+        return Err(AppError::not_found("FILE_NOT_FOUND"));
     };
     let req = req_raw
         .parse::<AdmissionDocumentRequirement>()
         .map_err(|e| AppError::internal(e.to_string()))?;
     if req != AdmissionDocumentRequirement::Later {
-        return Err(AppError::conflict(
-            "NOT_LATE_DOCUMENT",
-            "Berkas ini diperiksa lewat Verifikasi Berkas",
-        ));
+        return Err(AppError::conflict("REQUIRES_DOCUMENT_REVIEW"));
     }
     let verified_at: jiff_sqlx::Timestamp = sqlx::query_scalar(
         "UPDATE admission_documents \

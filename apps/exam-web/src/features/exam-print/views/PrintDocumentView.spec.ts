@@ -2,7 +2,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, reactive } from 'vue'
+import examErrors from '@mts241alikhlash/web-shared/errors/exam.json'
+import { addErrorSentences } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import PrintDocumentView from './PrintDocumentView.vue'
+
+addErrorSentences(examErrors)
 
 const { loadAllEvents, loadPack, resetCredentials, push, permissions } =
   vi.hoisted(() => ({
@@ -115,7 +119,9 @@ const pack = {
     room('r1', 'R1', [student(1), student(2)]),
     room('r2', 'R2', [student(1)]),
   ],
-  warnings: ['1 siswa belum bernomor peserta'],
+  warnings: [
+    { code: 'STUDENTS_WITHOUT_NUMBER', message: 'x', data: { count: 1 } },
+  ],
 }
 
 beforeEach(() => {
@@ -166,7 +172,7 @@ describe('PrintDocumentView', () => {
     expect(wrapper.find('[data-testid="rows"]').text()).toBe('2')
     expect(wrapper.findAll('.print-room')).toHaveLength(2)
     expect(wrapper.text()).toContain('P1')
-    expect(wrapper.text()).toContain('1 siswa belum bernomor peserta')
+    expect(wrapper.text()).toContain('1 siswa belum punya nomor peserta.')
   })
 
   it('scopes printable rooms and table to the selected room at level 3', async () => {

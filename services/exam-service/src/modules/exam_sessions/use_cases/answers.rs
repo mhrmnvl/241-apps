@@ -1,12 +1,12 @@
 use std::collections::HashMap;
 
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::ExamSessionStatus;
 use crate::modules::exam_sessions::domain::answer_shape::assert_answer_shape;
-use crate::modules::exam_sessions::domain::session_times::{TIME_UP_MESSAGE, is_working_time_over};
+use crate::modules::exam_sessions::domain::session_times::is_working_time_over;
 use crate::modules::exam_sessions::dtos::{
     ConfirmedAnswerDto, SaveAnswerItemRequest, SaveAnswerRequest, SaveAnswersBatchRequest,
     SaveAnswersBatchResponseDto, SavedAnswerAckDto, SkippedAnswerItemDto,
@@ -22,29 +22,27 @@ use super::session_access::{SessionActor, load_writable};
 const MAX_BATCH_ANSWERS: usize = 250;
 const MAX_CLIENT_ID_LEN: usize = 64;
 
-fn validate_client_id(client_id: &str) -> Result<(), ExamError> {
+fn validate_client_id(client_id: &str) -> Result<(), AppError> {
     let len = client_id.chars().count();
     if len == 0 || len > MAX_CLIENT_ID_LEN {
-        return Err(ExamError::bad_request("clientId tidak valid"));
+        return Err(AppError::bad_request("INVALID_REQUEST").with("field", "clientId"));
     }
     Ok(())
 }
 
-fn validate_batch_request(req: &SaveAnswersBatchRequest) -> Result<(), ExamError> {
+fn validate_batch_request(req: &SaveAnswersBatchRequest) -> Result<(), AppError> {
     if req.answers.len() > MAX_BATCH_ANSWERS {
-        return Err(ExamError::bad_request("Maksimal 250 jawaban per batch"));
+        return Err(AppError::bad_request("TOO_MANY_ANSWERS").with("max", 250));
     }
     if let Some(level) = req.battery_level
         && !(0..=100).contains(&level)
     {
-        return Err(ExamError::bad_request("batteryLevel harus 0 sampai 100"));
+        return Err(AppError::bad_request("INVALID_REQUEST").with("field", "batteryLevel"));
     }
     if let Some(pending) = req.pending_local_count
         && pending < 0
     {
-        return Err(ExamError::bad_request(
-            "pendingLocalCount tidak boleh negatif",
-        ));
+        return Err(AppError::bad_request("INVALID_REQUEST").with("field", "pendingLocalCount"));
     }
     for item in &req.answers {
         validate_client_id(&item.client_id)?;
@@ -82,26 +80,20 @@ pub async fn save_answer(
     session_id: Uuid,
     req: SaveAnswerRequest,
     now: Timestamp,
-) -> Result<SavedAnswerAckDto, ExamError> {
+) -> Result<SavedAnswerAckDto, AppError> {
     validate_client_id(&req.client_id)?;
     let session = load_writable(state, actor, session_id, now).await?;
     if session.status != ExamSessionStatus::InProgress || now >= session.finalize_at {
-        return Err(ExamError::conflict(
-            "WINDOW_CLOSED",
-            "Waktu pengiriman jawaban sudah habis",
-        ));
+        return Err(AppError::conflict("WINDOW_CLOSED").with("windowState", "ANSWERS_CLOSED"));
     }
     if is_working_time_over(session.client, session.deadline, now) {
-        return Err(ExamError::conflict("TIME_UP", TIME_UP_MESSAGE));
+        return Err(AppError::conflict("TIME_UP"));
     }
     if let Some(replay) =
         repo::answers::find_answer_by_client_id(&state.pool, session.id, &req.client_id).await?
     {
         if replay.question_id != req.question_id {
-            return Err(ExamError::conflict(
-                "CONFLICT",
-                "Client id sudah dipakai untuk soal lain",
-            ));
+            return Err(AppError::conflict("CLIENT_ID_REUSED"));
         }
         return Ok(ack_from(replay));
     }
@@ -109,7 +101,7 @@ pub async fn save_answer(
     let source = sources
         .iter()
         .find(|s| s.question_id == req.question_id)
-        .ok_or_else(|| ExamError::bad_request("Soal bukan bagian dari ujian ini"))?;
+        .ok_or_else(|| AppError::bad_request("QUESTION_NOT_IN_EXAM"))?;
     let payload = assert_answer_shape(source.question_type, &source.content, &req.answer)?;
     let item = SaveAnswerItem {
         question_id: req.question_id,
@@ -119,9 +111,7 @@ pub async fn save_answer(
     };
     let saved = repo::answers::upsert_answer(&state.pool, session.id, &item)
         .await?
-        .ok_or_else(|| {
-            ExamError::conflict("WINDOW_CLOSED", "Waktu pengiriman jawaban sudah habis")
-        })?;
+        .ok_or_else(|| AppError::conflict("WINDOW_CLOSED").with("windowState", "ANSWERS_CLOSED"))?;
     Ok(ack_from(saved))
 }
 
@@ -129,13 +119,13 @@ fn validate_batch_items(
     latest: &[&SaveAnswerItemRequest],
     sources: &[PaperSource],
     received_after_deadline: bool,
-) -> Result<Vec<SaveAnswerItem>, ExamError> {
+) -> Result<Vec<SaveAnswerItem>, AppError> {
     let by_id: HashMap<Uuid, &PaperSource> = sources.iter().map(|s| (s.question_id, s)).collect();
     let mut validated = Vec::with_capacity(latest.len());
     for item in latest {
         let src = by_id
             .get(&item.question_id)
-            .ok_or_else(|| ExamError::bad_request("Soal bukan bagian dari ujian ini"))?;
+            .ok_or_else(|| AppError::bad_request("QUESTION_NOT_IN_EXAM"))?;
         let payload = assert_answer_shape(src.question_type, &src.content, &item.answer)?;
         validated.push(SaveAnswerItem {
             question_id: item.question_id,
@@ -154,17 +144,14 @@ pub async fn save_answers_batch(
     req: SaveAnswersBatchRequest,
     now: Timestamp,
     carried_by_submit: bool,
-) -> Result<SaveAnswersBatchResponseDto, ExamError> {
+) -> Result<SaveAnswersBatchResponseDto, AppError> {
     validate_batch_request(&req)?;
     let session = load_writable(state, actor, session_id, now).await?;
     if session.status != ExamSessionStatus::InProgress || now >= session.finalize_at {
-        return Err(ExamError::conflict(
-            "WINDOW_CLOSED",
-            "Waktu pengiriman jawaban sudah habis",
-        ));
+        return Err(AppError::conflict("WINDOW_CLOSED").with("windowState", "ANSWERS_CLOSED"));
     }
     if !carried_by_submit && is_working_time_over(session.client, session.deadline, now) {
-        return Err(ExamError::conflict("TIME_UP", TIME_UP_MESSAGE));
+        return Err(AppError::conflict("TIME_UP"));
     }
     let latest = dedup_latest(&req.answers);
     let (_, sources) = load_paper_sources_for_schedule(&state.pool, session.schedule_id).await?;

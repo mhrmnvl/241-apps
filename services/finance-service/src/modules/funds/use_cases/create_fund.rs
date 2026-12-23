@@ -14,12 +14,10 @@ pub(crate) async fn execute(
     input: CreateFundRequest,
 ) -> Result<FundDto, AppError> {
     if input.kind == Some(FundKind::Savings) {
-        return Err(AppError::bad_request(
-            "Tidak dapat membuat dana SAVINGS; hanya dana sistem TABUNGAN yang diperbolehkan",
-        ));
+        return Err(AppError::bad_request("SAVINGS_FUND_RESERVED"));
     }
-    let code = validate_required_text(&input.code, "Kode dana", MAX_FUND_CODE_LEN)?;
-    let name = validate_required_text(&input.name, "Nama dana", MAX_FUND_NAME_LEN)?;
+    let code = validate_required_text(&input.code, "fundCode", MAX_FUND_CODE_LEN)?;
+    let name = validate_required_text(&input.name, "fundName", MAX_FUND_NAME_LEN)?;
     let description = validate_description(input.description.as_deref())?;
     let sort_order = validate_sort_order(input.sort_order.unwrap_or(0))?;
 
@@ -27,10 +25,7 @@ pub(crate) async fn execute(
         .await?
         .is_some()
     {
-        return Err(AppError::Conflict {
-            code: None,
-            message: format!("Kode dana {code} sudah terdaftar"),
-        });
+        return Err(AppError::conflict("DUPLICATE_FUND_CODE").with("code", &code));
     }
 
     let created = fund_repo::create(

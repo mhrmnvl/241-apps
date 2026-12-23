@@ -2,11 +2,10 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::dtos::{
     CreateExamEventRequest, CreateExamRoomRequest, ExamEventDto, ExamEventQuery, ExamRoomDto,
     UpdateExamEventRequest,
@@ -49,7 +48,7 @@ pub(crate) async fn handle_list_events(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Query(query): Query<ExamEventQuery>,
-) -> Result<PaginatedResponse<ExamEventDto>, ExamError> {
+) -> Result<PaginatedResponse<ExamEventDto>, AppError> {
     assert_any_permission(&user, EVENT_LIST_PERMS)?;
     let page = use_cases::events::list_events(&state, &user, query).await?;
     Ok(PaginatedResponse::new(
@@ -78,7 +77,7 @@ pub(crate) async fn handle_create_event(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Json(req): Json<CreateExamEventRequest>,
-) -> Result<ApiResponse<ExamEventDto>, ExamError> {
+) -> Result<ApiResponse<ExamEventDto>, AppError> {
     assert_permissions(&user, &["exam-events.manage"])?;
     let created = use_cases::events::create_event(&state, &user, req).await?;
     Ok(ApiResponse::created(ExamEventDto::from(created)))
@@ -101,7 +100,7 @@ pub(crate) async fn handle_get_event(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<ExamEventDto>, ExamError> {
+) -> Result<ApiResponse<ExamEventDto>, AppError> {
     assert_any_permission(&user, EVENT_VIEW_PERMS)?;
     let found = use_cases::events::get_event_for_user(&state, &user, id).await?;
     Ok(ApiResponse::ok(ExamEventDto::from(found)))
@@ -128,7 +127,7 @@ pub(crate) async fn handle_update_event(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<UpdateExamEventRequest>,
-) -> Result<ApiResponse<ExamEventDto>, ExamError> {
+) -> Result<ApiResponse<ExamEventDto>, AppError> {
     assert_permissions(&user, &["exam-events.manage"])?;
     let updated = use_cases::events::update_event(&state, id, req).await?;
     Ok(ApiResponse::ok(ExamEventDto::from(updated)))
@@ -151,7 +150,7 @@ pub(crate) async fn handle_list_event_rooms(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<Vec<ExamRoomDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<ExamRoomDto>>, AppError> {
     assert_any_permission(&user, EVENT_VIEW_PERMS)?;
     let rooms = use_cases::rooms::list_rooms_for_user(&state, &user, id).await?;
     Ok(ApiResponse::ok(
@@ -180,7 +179,7 @@ pub(crate) async fn handle_create_room(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<CreateExamRoomRequest>,
-) -> Result<ApiResponse<ExamRoomDto>, ExamError> {
+) -> Result<ApiResponse<ExamRoomDto>, AppError> {
     assert_permissions(&user, &["exam-events.manage"])?;
     let room = use_cases::rooms::create_room(&state, id, req).await?;
     Ok(ApiResponse::created(ExamRoomDto::from(room)))

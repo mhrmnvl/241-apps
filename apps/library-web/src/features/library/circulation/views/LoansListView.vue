@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { Filter } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -17,7 +18,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { extractLibraryError } from '@/shared/format'
 import { createLoanColumns } from '../components/loanColumns'
 import LoanFilterBar from '../components/LoanFilterBar.vue'
 import MarkLostDialog from '../components/MarkLostDialog.vue'
@@ -75,10 +75,7 @@ async function handleReturn(payload: { id: string; data: ReturnLoanInput }) {
     await returnMutation.mutateAsync(payload)
     returnDialogOpen.value = false
   } catch (error: unknown) {
-    dialogError.value = extractLibraryError(
-      error,
-      'Gagal memproses pengembalian.',
-    )
+    dialogError.value = readServiceError(error, 'Gagal memproses pengembalian.')
   }
 }
 
@@ -88,10 +85,7 @@ async function handleMarkLost(payload: { id: string; data: MarkLostInput }) {
     await markLostMutation.mutateAsync(payload)
     lostDialogOpen.value = false
   } catch (error: unknown) {
-    dialogError.value = extractLibraryError(
-      error,
-      'Gagal menandai buku hilang.',
-    )
+    dialogError.value = readServiceError(error, 'Gagal menandai buku hilang.')
   }
 }
 

@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import { admissionKeys } from '../../shared/queryKeys'
 import {
   createDownload,
@@ -45,7 +45,7 @@ export function useDownloadList() {
       )
     },
     onError: (err: unknown) => {
-      toast.error(extractAdmissionError(err, 'Gagal menyimpan berkas unduhan.'))
+      toast.error(readServiceError(err, 'Gagal menyimpan berkas unduhan.'))
     },
   })
 
@@ -56,7 +56,7 @@ export function useDownloadList() {
       toast.success('Berkas unduhan berhasil dihapus.')
     },
     onError: (err: unknown) => {
-      toast.error(extractAdmissionError(err, 'Gagal menghapus berkas unduhan.'))
+      toast.error(readServiceError(err, 'Gagal menghapus berkas unduhan.'))
     },
   })
 
@@ -66,7 +66,7 @@ export function useDownloadList() {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(extractAdmissionError(err, 'Gagal mengubah urutan berkas.'))
+      toast.error(readServiceError(err, 'Gagal mengubah urutan berkas.'))
     },
   })
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { Plus } from '@lucide/vue'
@@ -13,7 +14,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import AcademicYearFormDialog from '../components/AcademicYearFormDialog.vue'
 import { createAcademicYearColumns } from '../components/academicYearColumns'
 import { useAcademicYears } from '../composables/useAcademicYears'
@@ -85,10 +85,7 @@ async function handleSubmit(values: AcademicYearFormValues) {
     await saveAcademicYear(editingItem.value, values)
     isFormOpen.value = false
   } catch (error: unknown) {
-    formError.value = extractAcademicError(
-      error,
-      'Gagal menyimpan tahun ajaran.',
-    )
+    formError.value = readServiceError(error, 'Gagal menyimpan tahun ajaran.')
   }
 }
 

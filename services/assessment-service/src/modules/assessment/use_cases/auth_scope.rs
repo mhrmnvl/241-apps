@@ -31,11 +31,10 @@ pub(crate) async fn ensure_can_manage_assignment(
     state: &AssessmentState,
     user: &AuthenticatedUser,
     teaching_assignment_id: Uuid,
-    forbidden_message: &str,
 ) -> Result<(), AppError> {
     if may_edit_assignment(state, user, teaching_assignment_id).await? {
         Ok(())
     } else {
-        Err(AppError::forbidden(forbidden_message))
+        Err(AppError::forbidden("SUBJECT_TEACHER_ONLY"))
     }
 }

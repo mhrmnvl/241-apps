@@ -6,8 +6,6 @@ use crate::platform::enrollment_lookup::EnrollmentLookupPort;
 use crate::state::AssessmentState;
 
 pub(crate) const CLASS_ROSTER_LIMIT: i64 = 2_000;
-const LOCKED_MSG: &str =
-    "Nilai kelas ini sudah dikunci. Buka kunci terlebih dahulu untuk mengubah nilai.";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ClassScope {
@@ -17,7 +15,7 @@ pub struct ClassScope {
 }
 
 pub(crate) fn class_locked() -> AppError {
-    AppError::conflict("CLASSROOM_LOCKED", LOCKED_MSG)
+    AppError::conflict("CLASS_LOCKED")
 }
 
 async fn has_published_card(

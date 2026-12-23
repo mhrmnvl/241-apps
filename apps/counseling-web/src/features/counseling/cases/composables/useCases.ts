@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
@@ -13,7 +14,6 @@ import {
   useEmployeesQuery,
   useSemestersQuery,
 } from '@/features/counseling/references/composables/useCounselingReferences'
-import { extractCounselingError } from '@/shared/format'
 import { casesService } from '../services/casesService'
 import type {
   CaseSortBy,
@@ -102,7 +102,7 @@ export function useCases() {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(extractCounselingError(err, 'Gagal membuka kasus konseling.'))
+      toast.error(readServiceError(err, 'Gagal membuka kasus konseling.'))
     },
   })
 
@@ -114,9 +114,7 @@ export function useCases() {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(
-        extractCounselingError(err, 'Gagal memperbarui kasus konseling.'),
-      )
+      toast.error(readServiceError(err, 'Gagal memperbarui kasus konseling.'))
     },
   })
 
@@ -127,9 +125,7 @@ export function useCases() {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(
-        extractCounselingError(err, 'Gagal menghapus kasus konseling.'),
-      )
+      toast.error(readServiceError(err, 'Gagal menghapus kasus konseling.'))
     },
   })
 

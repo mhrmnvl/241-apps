@@ -4,19 +4,19 @@ use std::collections::HashMap;
 use std::io::Cursor;
 
 use calamine::{Reader, Xlsx};
+use platform_core::error::{AppError, Refusal};
 
-use crate::error::ExamError;
 use crate::modules::question_imports::domain::inline_latex::text_to_html;
 use crate::modules::question_imports::domain::validate::identity_from_map;
 use crate::modules::question_imports::domain::{
     IMPORT_MAX_QUESTIONS, ImportRowIssue, ImportSheet, ParsedQuestion, SheetIdentity,
-    build_import_content, parse_jenis, parse_points,
+    build_import_content, parse_points, parse_question_type,
 };
 use crate::modules::question_imports::xlsx_guard::UNREADABLE_XLSX;
 use crate::modules::question_imports::xlsx_parser::sheet::read_sparse_sheet;
 use crate::modules::questions::{Choice, ChoiceKey};
 
-fn read_identity(book: &mut Xlsx<Cursor<&[u8]>>) -> Result<SheetIdentity, ExamError> {
+fn read_identity(book: &mut Xlsx<Cursor<&[u8]>>) -> Result<SheetIdentity, AppError> {
     if !book.sheet_names().iter().any(|n| n == "Identitas") {
         return Ok(SheetIdentity::default());
     }
@@ -49,13 +49,14 @@ fn parse_question_row(
     row_num: usize,
     cols: &HashMap<u32, String>,
     headers: &HashMap<String, u32>,
-) -> Result<Option<ParsedQuestion>, String> {
+) -> Result<Option<ParsedQuestion>, Refusal> {
     let type_name = cell_text(cols, headers, "jenis");
     let body = cell_text(cols, headers, "soal");
     if type_name.is_empty() && body.is_empty() {
         return Ok(None);
     }
-    let q_type = parse_jenis(type_name).ok_or_else(|| "Jenis soal tidak dikenal".to_owned())?;
+    let q_type =
+        parse_question_type(type_name).ok_or_else(|| Refusal::new("UNKNOWN_QUESTION_TYPE"))?;
     let mut choices = Vec::new();
     for (key, col_name) in [
         (ChoiceKey::A, "a"),
@@ -89,9 +90,9 @@ fn parse_question_row(
     }))
 }
 
-pub fn parse_excel_sheet(bytes: &[u8]) -> Result<ImportSheet, ExamError> {
+pub fn parse_excel_sheet(bytes: &[u8]) -> Result<ImportSheet, AppError> {
     let mut book: Xlsx<_> =
-        Xlsx::new(Cursor::new(bytes)).map_err(|_| ExamError::bad_request(UNREADABLE_XLSX))?;
+        Xlsx::new(Cursor::new(bytes)).map_err(|_| AppError::bad_request(UNREADABLE_XLSX))?;
     let mut result = ImportSheet {
         identity: read_identity(&mut book)?,
         questions: Vec::new(),
@@ -101,7 +102,7 @@ pub fn parse_excel_sheet(bytes: &[u8]) -> Result<ImportSheet, ExamError> {
     if !book.sheet_names().iter().any(|n| n == "Soal") {
         result.errors.push(ImportRowIssue {
             row: 0,
-            reason: "Lembar Soal tidak ditemukan".to_owned(),
+            refusal: Refusal::new("QUESTION_SHEET_NOT_FOUND"),
         });
         return Ok(result);
     }
@@ -113,9 +114,7 @@ pub fn parse_excel_sheet(bytes: &[u8]) -> Result<ImportSheet, ExamError> {
         }
     }
     if !headers.contains_key("jenis") || !headers.contains_key("soal") {
-        return Err(ExamError::bad_request(
-            "Kolom Jenis dan Soal tidak ditemukan",
-        ));
+        return Err(AppError::bad_request("QUESTION_COLUMNS_MISSING"));
     }
     let mut counted = 0_usize;
     for (&row_idx, cols) in rows.range(1..) {
@@ -126,16 +125,16 @@ pub fn parse_excel_sheet(bytes: &[u8]) -> Result<ImportSheet, ExamError> {
                 counted += 1;
                 result.questions.push(question);
             }
-            Err(reason) => {
+            Err(refusal) => {
                 counted += 1;
                 result.errors.push(ImportRowIssue {
                     row: row_num,
-                    reason,
+                    refusal,
                 });
             }
         }
         if counted > IMPORT_MAX_QUESTIONS {
-            return Err(ExamError::bad_request("Maksimal 500 soal per berkas"));
+            return Err(AppError::bad_request("TOO_MANY_QUESTIONS_IN_FILE").with("max", 500));
         }
     }
     Ok(result)
@@ -314,7 +313,7 @@ mod tests {
     }
 
     #[test]
-    fn reports_missing_sheets_headers_and_unknown_jenis() -> TestResult {
+    fn reports_missing_sheets_headers_and_unknown_type() -> TestResult {
         let mut no_soal = Workbook::new();
         write_identity(&mut no_soal, &[("Versi Template", "2")])?;
         let s = parse_excel_sheet(&no_soal.save_to_buffer()?)?;
@@ -322,14 +321,14 @@ mod tests {
             s.errors,
             vec![ImportRowIssue {
                 row: 0,
-                reason: "Lembar Soal tidak ditemukan".to_owned(),
+                refusal: Refusal::new("QUESTION_SHEET_NOT_FOUND"),
             }]
         );
 
         let no_id = build_wb(None, &HEADERS, &[&PG_ROW])?;
         assert_eq!(parse_excel_sheet(&no_id)?.identity.version, None);
 
-        let bad_jenis = build_wb(
+        let bad_type = build_wb(
             Some(&DEFAULT_ID),
             &HEADERS,
             &[&[
@@ -347,10 +346,10 @@ mod tests {
             ]],
         )?;
         assert_eq!(
-            parse_excel_sheet(&bad_jenis)?.errors,
+            parse_excel_sheet(&bad_type)?.errors,
             vec![ImportRowIssue {
                 row: 2,
-                reason: "Jenis soal tidak dikenal".to_owned(),
+                refusal: Refusal::new("UNKNOWN_QUESTION_TYPE"),
             }]
         );
         Ok(())
@@ -360,20 +359,24 @@ mod tests {
     fn rejects_missing_required_headers_corrupt_file_and_over_500_rows() -> TestResult {
         let bad_headers = build_wb(Some(&DEFAULT_ID), &["No", "Pertanyaan"], &[])?;
         assert_eq!(
-            parse_excel_sheet(&bad_headers).err().map(|e| e.to_string()),
-            Some("Kolom Jenis dan Soal tidak ditemukan".to_owned())
+            parse_excel_sheet(&bad_headers)
+                .err()
+                .map(|e| e.into_refusal().code),
+            Some("QUESTION_COLUMNS_MISSING".to_owned())
         );
         assert_eq!(
             parse_excel_sheet(b"bukan xlsx")
                 .err()
-                .map(|e| e.to_string()),
-            Some("Berkas Excel tidak bisa dibaca".to_owned())
+                .map(|e| e.into_refusal().code),
+            Some("INVALID_EXCEL_FILE".to_owned())
         );
         let many_rows: Vec<&[Option<&str>]> = (0..501).map(|_| PG_ROW.as_slice()).collect();
         let over = build_wb(Some(&DEFAULT_ID), &HEADERS, &many_rows)?;
         assert_eq!(
-            parse_excel_sheet(&over).err().map(|e| e.to_string()),
-            Some("Maksimal 500 soal per berkas".to_owned())
+            parse_excel_sheet(&over)
+                .err()
+                .map(|e| e.into_refusal().code),
+            Some("TOO_MANY_QUESTIONS_IN_FILE".to_owned())
         );
         Ok(())
     }
@@ -428,11 +431,11 @@ mod tests {
             vec![
                 ImportRowIssue {
                     row: 4,
-                    reason: "Jenis soal tidak dikenal".to_owned(),
+                    refusal: Refusal::new("UNKNOWN_QUESTION_TYPE"),
                 },
                 ImportRowIssue {
                     row: 5,
-                    reason: "Jenis soal tidak dikenal".to_owned(),
+                    refusal: Refusal::new("UNKNOWN_QUESTION_TYPE"),
                 },
             ]
         );
@@ -479,7 +482,7 @@ mod tests {
             assert_eq!(
                 parse_excel_sheet(&cursor.into_inner())
                     .err()
-                    .map(|e| e.to_string()),
+                    .map(|e| e.into_refusal().code),
                 Some(WIDE_MERGE.to_owned())
             );
         }

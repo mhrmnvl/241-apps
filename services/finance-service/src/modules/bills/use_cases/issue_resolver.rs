@@ -43,12 +43,12 @@ async fn resolve_student_payer(
         .student_lookup
         .find_student_id_by_user_id(payer_user_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Santri tidak ditemukan untuk payerUserId"))?;
+        .ok_or_else(|| AppError::not_found("STUDENT_NOT_FOUND"))?;
     let students = state.student_lookup.list_by_ids(&[student_id]).await?;
     let student = students
         .into_iter()
         .next()
-        .ok_or_else(|| AppError::not_found("Santri tidak ditemukan untuk payerUserId"))?;
+        .ok_or_else(|| AppError::not_found("STUDENT_NOT_FOUND"))?;
     let name = student
         .full_name
         .as_deref()
@@ -75,7 +75,7 @@ async fn resolve_applicant_payer(
     let app = apps
         .into_iter()
         .next()
-        .ok_or_else(|| AppError::not_found("Pendaftar PPDB tidak ditemukan untuk payerUserId"))?;
+        .ok_or_else(|| AppError::not_found("APPLICANT_NOT_FOUND"))?;
     let trimmed = app.full_name.trim();
     let name = if trimmed.is_empty() {
         app.registration_number.clone()
@@ -101,7 +101,7 @@ pub(super) async fn resolve_bill_items_tx(
     }
     let pkg_id = req
         .fee_package_id
-        .ok_or_else(|| AppError::bad_request("feePackageId wajib diisi"))?;
+        .ok_or_else(|| AppError::bad_request("FEE_PACKAGE_REQUIRED"))?;
     resolve_package_items_tx(tx, pkg_id).await
 }
 
@@ -114,12 +114,9 @@ async fn resolve_single_fee_type_tx(
 ) -> Result<ResolvedBillItems, AppError> {
     let ft = find_fee_type_by_id(&mut **tx, fee_type_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Jenis biaya tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("FEE_TYPE_NOT_FOUND"))?;
     if !ft.is_active {
-        return Err(AppError::bad_request_code(
-            "INVALID_FEE_CONFIGURATION",
-            format!("Jenis biaya {} sedang tidak aktif", ft.code),
-        ));
+        return Err(AppError::bad_request("FEE_TYPE_INACTIVE").with("feeTypeCode", &ft.code));
     }
     let amount = assert_positive_rupiah(override_amount.unwrap_or(ft.default_amount), "amount")?;
     let description = match (period_year, period_month) {
@@ -147,18 +144,12 @@ async fn resolve_package_items_tx(
 ) -> Result<ResolvedBillItems, AppError> {
     let pkg = find_package_by_id(&mut **tx, package_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Paket biaya tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("FEE_PACKAGE_NOT_FOUND"))?;
     if !pkg.is_active {
-        return Err(AppError::bad_request_code(
-            "INVALID_FEE_CONFIGURATION",
-            format!("Paket biaya {} sedang tidak aktif", pkg.code),
-        ));
+        return Err(AppError::bad_request("FEE_PACKAGE_INACTIVE").with("feePackageCode", &pkg.code));
     }
     if pkg.items.is_empty() {
-        return Err(AppError::bad_request_code(
-            "INVALID_FEE_CONFIGURATION",
-            "Paket biaya tidak memiliki item",
-        ));
+        return Err(AppError::bad_request("FEE_PACKAGE_EMPTY"));
     }
     let ft_ids: Vec<Uuid> = pkg.items.iter().map(|i| i.fee_type_id).collect();
     let fee_types = find_fee_types_by_ids(&mut **tx, &ft_ids).await?;
@@ -167,12 +158,9 @@ async fn resolve_package_items_tx(
     for pkg_item in &pkg.items {
         let ft = by_id
             .get(&pkg_item.fee_type_id)
-            .ok_or_else(|| AppError::not_found("Jenis biaya tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("FEE_TYPE_NOT_FOUND"))?;
         if !ft.is_active {
-            return Err(AppError::bad_request_code(
-                "INVALID_FEE_CONFIGURATION",
-                format!("Jenis biaya {} sedang tidak aktif", ft.code),
-            ));
+            return Err(AppError::bad_request("FEE_TYPE_INACTIVE").with("feeTypeCode", &ft.code));
         }
         assert_positive_rupiah(pkg_item.amount, "amount")?;
         items.push(BillIssuanceItemDraft {

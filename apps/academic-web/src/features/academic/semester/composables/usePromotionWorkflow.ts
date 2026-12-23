@@ -1,10 +1,10 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { useAcademicSetting } from '@/features/academic/academic-setting'
 import { useAcademicYears } from '@/features/academic/academic-year'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { semesterApi } from '../api/semesterApi'
 import { derivePromotionYears } from '../logic/derivePromotionYears'
 import {
@@ -94,10 +94,7 @@ export function usePromotionWorkflow() {
     (error) => {
       if (error) {
         toast.error(
-          extractAcademicError(
-            error,
-            'Gagal memuat rekomendasi kenaikan kelas.',
-          ),
+          readServiceError(error, 'Gagal memuat rekomendasi kenaikan kelas.'),
         )
       }
     },

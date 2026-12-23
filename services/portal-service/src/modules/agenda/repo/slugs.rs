@@ -63,10 +63,7 @@ pub(crate) async fn assert_explicit_slug_available_tx(
     .fetch_one(&mut **tx)
     .await?;
     if taken {
-        return Err(AppError::conflict(
-            "DUPLICATE_SLUG",
-            "Slug agenda sudah digunakan",
-        ));
+        return Err(AppError::conflict("DUPLICATE_SLUG"));
     }
     Ok(())
 }

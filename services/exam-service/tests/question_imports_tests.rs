@@ -76,7 +76,7 @@ impl ObjectStoragePort for CountingStorage {
             .await
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found("missing"))
+            .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {
@@ -504,6 +504,14 @@ fn build_docx_file(
     Ok(cursor.into_inner())
 }
 
+fn refusal_data<'a>(list: &'a Value, code: &str) -> Option<&'a Value> {
+    let mut refusals = list
+        .as_array()?
+        .iter()
+        .map(|x| x.get("refusal").unwrap_or(x));
+    refusals.find(|r| r["code"] == code).map(|r| &r["data"])
+}
+
 #[sqlx::test(migrations = "./migrations")]
 async fn template_endpoint_serves_xlsx_and_docx_layouts_with_validation(
     pool: PgPool,
@@ -571,7 +579,7 @@ async fn template_endpoint_serves_xlsx_and_docx_layouts_with_validation(
 
     let (status, headers, vert_bytes) = send_get(
         &app,
-        "/exam-imports/template?format=docx&layout=vertical&pg=2&pgKompleks=1&benarSalah=1&isian=1&uraian=1",
+        "/exam-imports/template?format=docx&layout=vertical&multipleChoice=2&multipleResponse=1&trueFalse=1&shortAnswer=1&essay=1",
         Some("tok-create"),
     )
     .await?;
@@ -598,7 +606,7 @@ async fn template_endpoint_serves_xlsx_and_docx_layouts_with_validation(
 
     let (status, _, _) = send_get(
         &app,
-        "/exam-imports/template?format=docx&pg=101",
+        "/exam-imports/template?format=docx&multipleChoice=101",
         Some("tok-create"),
     )
     .await?;
@@ -679,10 +687,9 @@ async fn preview_counts_warnings_errors_duplicates_and_uploads_zero_images(
     assert_eq!(preview["data"]["counts"]["MULTIPLE_CHOICE"], 1);
     assert_eq!(preview["data"]["counts"]["ESSAY"], 1);
     assert_eq!(preview["data"]["canSave"], true);
-    assert!(
-        preview["data"]["warnings"]
-            .as_array()
-            .is_some_and(|w| w.iter().any(|v| v == "PG 1 dari 20"))
+    assert_eq!(
+        refusal_data(&preview["data"]["warnings"], "QUESTION_COUNT_DIFFERS"),
+        Some(&json!({ "importSection": "MULTIPLE_CHOICE", "actual": 1, "standard": 20 }))
     );
     assert_eq!(storage.put_count(), 0);
 
@@ -727,10 +734,7 @@ async fn preview_counts_warnings_errors_duplicates_and_uploads_zero_images(
     .await?;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(v1_prev["data"]["canSave"], false);
-    assert!(v1_prev["data"]["errors"].as_array().is_some_and(|e| {
-        e.iter()
-            .any(|x| x["reason"] == "Template lama. Unduh template baru.")
-    }));
+    assert!(refusal_data(&v1_prev["data"]["errors"], "OLD_TEMPLATE").is_some());
 
     let mismatch_xlsx = build_xlsx(
         Some(XlsxId {
@@ -751,11 +755,13 @@ async fn preview_counts_warnings_errors_duplicates_and_uploads_zero_images(
     .await?;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(mis_prev["data"]["canSave"], false);
-    assert!(mis_prev["data"]["errors"].as_array().is_some_and(|e| {
-        e.iter().any(|x| {
-            x["reason"] == "File untuk Fisika tingkat 8, paket tujuan Matematika tingkat 7"
-        })
-    }));
+    assert_eq!(
+        refusal_data(&mis_prev["data"]["errors"], "FILE_FOR_OTHER_PACKAGE"),
+        Some(&json!({
+            "fileSubject": "Fisika", "fileGrade": "8",
+            "packageSubject": "Matematika", "packageGrade": 7
+        }))
+    );
 
     let unknown_nik_xlsx = build_xlsx(
         Some(XlsxId {
@@ -774,11 +780,7 @@ async fn preview_counts_warnings_errors_duplicates_and_uploads_zero_images(
     )
     .await?;
     assert_eq!(status, StatusCode::OK);
-    assert!(
-        unk_prev["data"]["errors"]
-            .as_array()
-            .is_some_and(|e| e.iter().any(|x| x["reason"] == "NIK guru tidak ditemukan"))
-    );
+    assert!(refusal_data(&unk_prev["data"]["errors"], "TEACHER_NIK_NOT_FOUND").is_some());
 
     let other_nik_xlsx = build_xlsx(
         Some(XlsxId {
@@ -797,7 +799,7 @@ async fn preview_counts_warnings_errors_duplicates_and_uploads_zero_images(
     )
     .await?;
     assert_eq!(status, StatusCode::FORBIDDEN);
-    assert_eq!(forbidden_body["message"], "NIK pada berkas bukan NIK Anda");
+    assert_eq!(forbidden_body["code"], "NIK_IN_FILE_NOT_YOURS");
 
     let merged_xlsx = build_xlsx(
         Some(XlsxId::default()),
@@ -872,10 +874,10 @@ async fn import_saves_atomically_enforces_duplicates_nik_limits_and_dedups_s3_im
     )
     .await?;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(
-        bad_resp["message"],
-        "Impor dibatalkan: baris 3: Kunci jawaban harus salah satu pilihan"
-    );
+    assert_eq!(bad_resp["code"], "IMPORT_HAS_ERRORS");
+    let refused = &bad_resp["data"]["importErrors"][0];
+    assert_eq!(refused["row"], 3);
+    assert_eq!(refused["refusal"]["code"], "ANSWER_KEY_NOT_A_CHOICE");
     assert_eq!(
         find_package_detail(&pool, pkg_id)
             .await?
@@ -916,7 +918,8 @@ async fn import_saves_atomically_enforces_duplicates_nik_limits_and_dedups_s3_im
     )
     .await?;
     assert_eq!(status, StatusCode::CONFLICT);
-    assert_eq!(dup_resp["message"], "Soal ganda ditemukan: baris 2");
+    assert_eq!(dup_resp["code"], "DUPLICATE_QUESTIONS");
+    assert_eq!(dup_resp["data"]["rows"], json!([2]));
 
     let (status, confirmed_resp) = send_multipart(
         &app,
@@ -1023,7 +1026,7 @@ async fn import_saves_atomically_enforces_duplicates_nik_limits_and_dedups_s3_im
     )
     .await?;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(gif_resp["message"], "Gambar harus JPG, PNG, atau WebP");
+    assert_eq!(gif_resp["code"], "INVALID_FILE_TYPE");
     assert_eq!(storage.put_count(), 1);
 
     let (status, ext_resp) = send_multipart(
@@ -1035,7 +1038,7 @@ async fn import_saves_atomically_enforces_duplicates_nik_limits_and_dedups_s3_im
     )
     .await?;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(ext_resp["message"], "Berkas harus .xlsx atau .docx");
+    assert_eq!(ext_resp["code"], "INVALID_FILE_TYPE");
 
     let (status, magic_resp) = send_multipart(
         &app,
@@ -1046,10 +1049,7 @@ async fn import_saves_atomically_enforces_duplicates_nik_limits_and_dedups_s3_im
     )
     .await?;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(
-        magic_resp["message"],
-        "Isi berkas tidak sesuai dengan jenisnya"
-    );
+    assert_eq!(magic_resp["code"], "FILE_CONTENT_MISMATCH");
 
     let oversized = vec![b'x'; 10 * 1024 * 1024 + 1];
     let (status, big_resp) = send_multipart(
@@ -1061,7 +1061,7 @@ async fn import_saves_atomically_enforces_duplicates_nik_limits_and_dedups_s3_im
     )
     .await?;
     assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
-    assert_eq!(big_resp["message"], "Ukuran berkas maksimal 10 MB");
+    assert_eq!(big_resp["code"], "FILE_TOO_LARGE");
 
     let pkg_fields = [("packageId", pkg_str.as_str())];
     let (bad_res, ok_res) = tokio::join!(
@@ -1137,10 +1137,11 @@ async fn rejects_submitted_package_invalid_points_and_over_100_unique_images(
     )
     .await?;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert!(
-        pts_body["message"]
-            .as_str()
-            .is_some_and(|m| m.contains("baris 3: Poin harus antara 0,25 dan 100"))
+    let refused = &pts_body["data"]["importErrors"][0];
+    assert_eq!(refused["row"], 3);
+    assert_eq!(
+        refused["refusal"]["data"],
+        json!({ "field": "points", "min": 0.25, "max": 100 })
     );
 
     let images: Vec<Vec<u8>> = (0..101_u16).map(sample_png).collect();
@@ -1164,7 +1165,7 @@ async fn rejects_submitted_package_invalid_points_and_over_100_unique_images(
     )
     .await?;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(img_body["message"], "Maksimal 100 gambar per berkas");
+    assert_eq!(img_body["code"], "TOO_MANY_IMAGES");
     assert_eq!(storage.put_count(), 0);
     Ok(())
 }

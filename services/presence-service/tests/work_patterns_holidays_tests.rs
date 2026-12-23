@@ -415,7 +415,7 @@ async fn replace_pattern_days_validates_and_atomically_replaces_all_seven_rows(
     )
     .await?;
     assert_eq!(bad_range_s, StatusCode::CONFLICT);
-    assert_eq!(bad_range_b["code"], "INVALID_TIME_RANGE");
+    assert_eq!(bad_range_b["code"], "WORKDAY_ENDS_BEFORE_START");
 
     let (ok_s, ok_b) = send_json(
         &harness.router,

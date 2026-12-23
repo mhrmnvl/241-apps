@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { computed, ref, watch } from 'vue'
 import { CalendarDays } from '@lucide/vue'
@@ -17,7 +18,7 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
-import { extractErrorMessage, isHttpStatus } from '@/shared/api/errorMessage'
+import { isHttpStatus } from '@/shared/api/errorMessage'
 import PayslipCard from '../components/PayslipCard.vue'
 import { useMyPayslip } from '../composables/usePayslips'
 
@@ -70,7 +71,7 @@ const notYetPublished = computed(
 
 const loadError = computed(() =>
   payslipQuery.isError.value && !notYetPublished.value
-    ? extractErrorMessage(payslipQuery.error.value, 'Gagal memuat slip gaji.')
+    ? readServiceError(payslipQuery.error.value, 'Gagal memuat slip gaji.')
     : null,
 )
 </script>

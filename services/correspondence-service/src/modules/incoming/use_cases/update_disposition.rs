@@ -22,7 +22,7 @@ pub(crate) async fn execute(
     let mut tx = state.pool.begin().await?;
     let existing = repo::lock_active_disposition_for_update(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Disposisi tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("DISPOSITION_NOT_FOUND"))?;
     let next_status = validated.status.unwrap_or(existing.status);
     let next_completed_at =
         resolve_completed_at(existing.completed_at, next_status, Timestamp::now());

@@ -81,7 +81,7 @@ pub(crate) fn parse_optional_letterhead_snapshot(
         None | Some(serde_json::Value::Null) => Ok(None),
         Some(other) => serde_json::from_value(other)
             .map(Some)
-            .map_err(|err| AppError::internal(format!("Snapshot kop surat tidak valid: {err}"))),
+            .map_err(|err| AppError::internal(format!("invalid letterhead snapshot: {err}"))),
     }
 }
 
@@ -90,8 +90,8 @@ pub(crate) fn parse_optional_signer_snapshot(
 ) -> Result<Option<SignerSnapshot>, AppError> {
     match val {
         None | Some(serde_json::Value::Null) => Ok(None),
-        Some(other) => serde_json::from_value(other).map(Some).map_err(|err| {
-            AppError::internal(format!("Snapshot penandatangan tidak valid: {err}"))
-        }),
+        Some(other) => serde_json::from_value(other)
+            .map(Some)
+            .map_err(|err| AppError::internal(format!("invalid signer snapshot: {err}"))),
     }
 }

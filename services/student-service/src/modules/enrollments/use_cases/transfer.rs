@@ -60,22 +60,17 @@ pub(crate) async fn transfer_raw(
         }
     }
 
-    Err(AppError::conflict(
-        "CONCURRENT_MODIFICATION",
-        "Data kelas siswa baru saja berubah. Muat ulang halaman lalu coba lagi.",
-    ))
+    Err(AppError::conflict("CONCURRENT_MODIFICATION"))
 }
 
 fn not_found() -> AppError {
-    AppError::not_found("Penempatan kelas tidak ditemukan")
+    AppError::not_found("ENROLLMENT_NOT_FOUND")
 }
 
 pub(super) fn require_active(raw_status: &str) -> Result<(), AppError> {
     let status = EnrollmentStatus::parse(raw_status)?;
     if status != EnrollmentStatus::Active {
-        return Err(AppError::bad_request(
-            "Hanya siswa yang masih aktif di kelas yang dapat dipindahkan",
-        ));
+        return Err(AppError::bad_request("ENROLLMENT_NOT_ACTIVE"));
     }
     Ok(())
 }

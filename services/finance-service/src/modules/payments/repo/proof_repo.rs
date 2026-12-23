@@ -62,7 +62,7 @@ pub(in crate::modules::payments) async fn attach_proof_file_tx(
 
     let payment = find_by_id_on_conn(&mut *tx, payment_id)
         .await?
-        .ok_or_else(|| AppError::internal("Pembayaran gagal dimuat setelah unggah bukti"))?;
+        .ok_or_else(|| AppError::internal("Payment could not be loaded after the proof upload"))?;
     Ok(AttachProofResult {
         payment,
         replaced_storage_key,

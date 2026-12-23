@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_grading::domain::{ScheduleSessionCounts, ScorePublicationStatus};
 use crate::modules::exam_sessions::{
     ExamAnswerRecord, ExamSession, ExamSessionStatus, session_status_str,
@@ -15,7 +15,7 @@ use super::{ANSWER_COLS, AnswerRow, SESSION_COLS, SessionRow};
 pub(crate) async fn find_session_by_id(
     pool: &PgPool,
     id: Uuid,
-) -> Result<Option<ExamSession>, ExamError> {
+) -> Result<Option<ExamSession>, AppError> {
     let sql = format!("SELECT {SESSION_COLS} FROM exam_sessions WHERE id = $1");
     let row: Option<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
@@ -27,7 +27,7 @@ pub(crate) async fn find_session_by_id(
 pub(crate) async fn counts_by_schedule(
     pool: &PgPool,
     schedule_ids: &[Uuid],
-) -> Result<HashMap<Uuid, ScheduleSessionCounts>, ExamError> {
+) -> Result<HashMap<Uuid, ScheduleSessionCounts>, AppError> {
     if schedule_ids.is_empty() {
         return Ok(HashMap::new());
     }
@@ -60,7 +60,7 @@ pub(crate) async fn find_page_by_schedules(
     status: Option<ExamSessionStatus>,
     limit: i64,
     offset: i64,
-) -> Result<(Vec<ExamSession>, i64), ExamError> {
+) -> Result<(Vec<ExamSession>, i64), AppError> {
     if schedule_ids.is_empty() {
         return Ok((Vec::new(), 0));
     }
@@ -101,7 +101,7 @@ pub(crate) async fn list_by_schedule_statuses(
     pool: &PgPool,
     schedule_id: Uuid,
     statuses: &[&str],
-) -> Result<Vec<ExamSession>, ExamError> {
+) -> Result<Vec<ExamSession>, AppError> {
     if statuses.is_empty() {
         return Ok(Vec::new());
     }
@@ -122,7 +122,7 @@ pub(crate) async fn list_by_schedule_statuses(
 pub(crate) async fn list_answers(
     pool: &PgPool,
     session_id: Uuid,
-) -> Result<Vec<ExamAnswerRecord>, ExamError> {
+) -> Result<Vec<ExamAnswerRecord>, AppError> {
     let sql = format!(
         "SELECT {ANSWER_COLS}
          FROM exam_answers
@@ -139,7 +139,7 @@ pub(crate) async fn list_answers(
 pub(crate) async fn list_answers_by_session_ids(
     pool: &PgPool,
     session_ids: &[Uuid],
-) -> Result<Vec<ExamAnswerRecord>, ExamError> {
+) -> Result<Vec<ExamAnswerRecord>, AppError> {
     if session_ids.is_empty() {
         return Ok(Vec::new());
     }
@@ -159,7 +159,7 @@ pub(crate) async fn list_answers_by_session_ids(
 pub(crate) async fn publication_statuses(
     pool: &PgPool,
     session_ids: &[Uuid],
-) -> Result<HashMap<Uuid, ScorePublicationStatus>, ExamError> {
+) -> Result<HashMap<Uuid, ScorePublicationStatus>, AppError> {
     if session_ids.is_empty() {
         return Ok(HashMap::new());
     }

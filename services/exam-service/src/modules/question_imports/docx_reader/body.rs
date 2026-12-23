@@ -1,9 +1,9 @@
 use std::collections::{BTreeMap, HashMap};
 
+use platform_core::error::AppError;
 use quick_xml::Reader;
 use quick_xml::events::{BytesStart, Event};
 
-use crate::error::ExamError;
 use crate::modules::question_imports::docx_reader::numbering::NumberingInfo;
 use crate::modules::question_imports::docx_reader::ooxml::{
     attr_by_local, decode_general_ref, find_part, is_skipped_container, is_word_tag, local_name,
@@ -28,7 +28,7 @@ struct BodyWalker<'a> {
 }
 
 impl BodyWalker<'_> {
-    fn on_start(&mut self, e: &BytesStart<'_>, empty: bool) -> Result<(), ExamError> {
+    fn on_start(&mut self, e: &BytesStart<'_>, empty: bool) -> Result<(), AppError> {
         let raw = e.name().into_inner();
         let local = local_name(raw);
         if self.skip_depth > 0 {
@@ -102,7 +102,7 @@ impl BodyWalker<'_> {
         }
     }
 
-    fn collect_image(&mut self, rel_id: Option<String>) -> Result<(), ExamError> {
+    fn collect_image(&mut self, rel_id: Option<String>) -> Result<(), AppError> {
         let Some(target) = rel_id.and_then(|rid| self.rels.get(&rid)) else {
             return Ok(());
         };
@@ -154,10 +154,10 @@ pub(super) fn parse_document_body(
     parts: &BTreeMap<String, Vec<u8>>,
     rels: &HashMap<String, String>,
     numbering: &NumberingInfo,
-) -> Result<DocxDocument, ExamError> {
+) -> Result<DocxDocument, AppError> {
     let raw = find_part(parts, "word/document.xml")
-        .ok_or_else(|| ExamError::bad_request(UNREADABLE_DOCX))?;
-    let xml = std::str::from_utf8(raw).map_err(|_| ExamError::bad_request(UNREADABLE_DOCX))?;
+        .ok_or_else(|| AppError::bad_request(UNREADABLE_DOCX))?;
+    let xml = std::str::from_utf8(raw).map_err(|_| AppError::bad_request(UNREADABLE_DOCX))?;
     let mut reader = Reader::from_str(xml);
     let mut walker = BodyWalker {
         parts,
@@ -193,7 +193,7 @@ pub(super) fn parse_document_body(
             }
             Ok(Event::Eof) => break,
             Ok(_) => {}
-            Err(_) => return Err(ExamError::bad_request(UNREADABLE_DOCX)),
+            Err(_) => return Err(AppError::bad_request(UNREADABLE_DOCX)),
         }
     }
     Ok(DocxDocument {

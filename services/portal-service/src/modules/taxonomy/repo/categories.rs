@@ -106,7 +106,7 @@ pub(crate) async fn insert_category(
     .bind(input.display_order)
     .fetch_one(pool)
     .await
-    .map_err(|err| map_slug_conflict(err, "Slug kategori sudah digunakan"))?;
+    .map_err(map_slug_conflict)?;
     Ok(to_category_dto(row))
 }
 
@@ -140,7 +140,7 @@ pub(crate) async fn update_category(
     .bind(input.display_order)
     .fetch_optional(pool)
     .await
-    .map_err(|err| map_slug_conflict(err, "Slug kategori sudah digunakan"))?;
+    .map_err(map_slug_conflict)?;
     Ok(row.map(to_category_dto))
 }
 
@@ -175,7 +175,7 @@ pub(crate) async fn count_and_sample_category_posts_tx(
          FROM portal_posts
          WHERE category_id = $1 AND deleted_at IS NULL
          ORDER BY updated_at DESC, id ASC
-         LIMIT 5",
+         LIMIT 3",
     )
     .bind(id)
     .fetch_all(&mut **tx)

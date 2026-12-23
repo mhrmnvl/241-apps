@@ -18,16 +18,13 @@ async fn pre_check_references(
     v: &ValidatedCreateEmployee,
 ) -> Result<(), AppError> {
     if !repo::queries::employment_type_exists(&state.pool, v.employment_type_id).await? {
-        return Err(AppError::not_found("Jenis kepegawaian tidak ditemukan"));
+        return Err(AppError::not_found("EMPLOYMENT_TYPE_NOT_FOUND"));
     }
     if let Some(pos_id) = v.position_id {
         match repo::queries::find_position_active(&state.pool, pos_id).await? {
-            None => return Err(AppError::not_found("Jabatan tidak ditemukan")),
+            None => return Err(AppError::not_found("POSITION_NOT_FOUND")),
             Some(false) => {
-                return Err(AppError::bad_request_code(
-                    "POSITION_INACTIVE",
-                    "Jabatan sudah tidak aktif dan tidak dapat ditugaskan",
-                ));
+                return Err(AppError::bad_request("POSITION_INACTIVE"));
             }
             Some(true) => {}
         }
@@ -42,34 +39,22 @@ async fn pre_check_local_uniqueness(
     if let Some(ref nip) = v.nip
         && repo::queries::nip_exists(&state.pool, nip, None).await?
     {
-        return Err(AppError::conflict(
-            "EMPLOYEE_NIP_EXISTS",
-            "NIP sudah terdaftar",
-        ));
+        return Err(AppError::conflict("EMPLOYEE_NIP_EXISTS"));
     }
     if let Some(ref nuptk) = v.nuptk
         && repo::queries::nuptk_exists(&state.pool, nuptk, None).await?
     {
-        return Err(AppError::conflict(
-            "EMPLOYEE_NUPTK_EXISTS",
-            "NUPTK sudah terdaftar",
-        ));
+        return Err(AppError::conflict("EMPLOYEE_NUPTK_EXISTS"));
     }
     Ok(())
 }
 
 fn check_account_lookup(lookup: &AccountLookupResult) -> Result<(), AppError> {
     if lookup.username_taken {
-        return Err(AppError::conflict(
-            "EMPLOYEE_USERNAME_EXISTS",
-            "Username sudah digunakan",
-        ));
+        return Err(AppError::conflict("EMPLOYEE_USERNAME_EXISTS"));
     }
     if lookup.nik_owner_id.is_some() {
-        return Err(AppError::conflict(
-            "EMPLOYEE_NIK_EXISTS",
-            "NIK sudah terdaftar",
-        ));
+        return Err(AppError::conflict("EMPLOYEE_NIK_EXISTS"));
     }
     Ok(())
 }

@@ -150,9 +150,7 @@ impl OfficerIds {
         .flatten()
         {
             if !seen.insert(id) {
-                return Err(AppError::bad_request(
-                    "Satu siswa tidak dapat memegang lebih dari satu jabatan dalam struktur kelas yang sama",
-                ));
+                return Err(AppError::bad_request("STUDENT_HOLDS_SEVERAL_POSITIONS"));
             }
         }
         Ok(self)

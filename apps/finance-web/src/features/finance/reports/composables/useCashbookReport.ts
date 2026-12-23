@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch } from 'vue'
 import { useMutation, useQuery } from '@tanstack/vue-query'
@@ -5,7 +6,6 @@ import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
-import { extractFinanceError } from '../../shared/format'
 import type { CashbookQuery, DateRangeValue } from '../../shared/types'
 import {
   defaultMonthDateRange,
@@ -58,7 +58,7 @@ export function useCashbookReport() {
       toast.success('Berkas Excel Buku Kas Umum berhasil diunduh.')
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal mengekspor Buku Kas Umum.'))
+      toast.error(readServiceError(error, 'Gagal mengekspor Buku Kas Umum.'))
     },
   })
 

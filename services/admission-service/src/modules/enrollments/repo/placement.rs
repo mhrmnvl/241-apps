@@ -136,8 +136,5 @@ pub(in crate::modules::enrollments) async fn set_placement(
             PlacementAttempt::RetryYear(next_ay) => ay_id = next_ay,
         }
     }
-    Err(AppError::conflict(
-        "APPLICATION_CHANGED",
-        "Gelombang pendaftar berubah, coba lagi",
-    ))
+    Err(AppError::conflict("APPLICATION_CHANGED"))
 }

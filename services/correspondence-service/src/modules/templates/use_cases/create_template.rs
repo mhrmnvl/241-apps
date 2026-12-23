@@ -16,7 +16,7 @@ pub(crate) async fn execute(
 ) -> Result<LetterTemplate, AppError> {
     categories::find_category_by_id(&state.pool, input.category_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Kategori surat tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("LETTER_CATEGORY_NOT_FOUND"))?;
     let validated = input.validate()?;
     let created = repo::create(&state.pool, actor_id, &validated).await?;
     safe_write_audit(

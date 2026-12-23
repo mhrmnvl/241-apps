@@ -1,38 +1,12 @@
 use std::collections::HashMap;
 
 use jiff::Timestamp;
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use sqlx::PgPool;
+use sqlx::types::Json;
 use uuid::Uuid;
 
 use super::super::dtos_push::{RdmPushStatus, RdmPushStep};
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RdmAccountRecord {
-    pub user_id: Uuid,
-    pub username: String,
-    pub password_ciphertext: String,
-    pub verified_at: Option<Timestamp>,
-}
-
-#[derive(sqlx::FromRow)]
-struct RdmAccountRow {
-    user_id: Uuid,
-    username: String,
-    password_ciphertext: String,
-    verified_at: Option<jiff_sqlx::Timestamp>,
-}
-
-impl From<RdmAccountRow> for RdmAccountRecord {
-    fn from(row: RdmAccountRow) -> Self {
-        Self {
-            user_id: row.user_id,
-            username: row.username,
-            password_ciphertext: row.password_ciphertext,
-            verified_at: row.verified_at.map(jiff_sqlx::Timestamp::to_jiff),
-        }
-    }
-}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RdmPushRecord {
@@ -42,7 +16,7 @@ pub struct RdmPushRecord {
     pub batch_id: Option<Uuid>,
     pub status: RdmPushStatus,
     pub step: Option<RdmPushStep>,
-    pub message: String,
+    pub refusal: Option<Refusal>,
     pub written: i32,
     pub created_at: Timestamp,
 }
@@ -54,7 +28,7 @@ pub struct RecordRdmPushInput {
     pub batch_id: Option<Uuid>,
     pub status: RdmPushStatus,
     pub step: Option<RdmPushStep>,
-    pub message: String,
+    pub refusal: Option<Refusal>,
     pub written: i32,
 }
 
@@ -67,6 +41,7 @@ struct RdmPushRow {
     status: String,
     step: Option<String>,
     message: Option<String>,
+    refusal: Option<Json<Refusal>>,
     written: i32,
     created_at: jiff_sqlx::Timestamp,
 }
@@ -84,80 +59,16 @@ impl TryFrom<RdmPushRow> for RdmPushRecord {
             batch_id: row.batch_id,
             status,
             step,
-            message: row.message.unwrap_or_default(),
+            refusal: row.refusal.map(|refusal| refusal.0).or_else(|| {
+                row.message.map(|message| Refusal {
+                    message,
+                    ..Refusal::default()
+                })
+            }),
             written: row.written,
             created_at: row.created_at.to_jiff(),
         })
     }
-}
-
-pub async fn find_account_by_user(
-    pool: &PgPool,
-    user_id: Uuid,
-) -> Result<Option<RdmAccountRecord>, AppError> {
-    let row = sqlx::query_as::<_, RdmAccountRow>(
-        "SELECT user_id, username, password_ciphertext, verified_at \
-         FROM rdm_accounts WHERE user_id = $1",
-    )
-    .bind(user_id)
-    .fetch_optional(pool)
-    .await?;
-    Ok(row.map(Into::into))
-}
-
-pub async fn find_accounts_by_users(
-    pool: &PgPool,
-    user_ids: &[Uuid],
-) -> Result<HashMap<Uuid, RdmAccountRecord>, AppError> {
-    if user_ids.is_empty() {
-        return Ok(HashMap::new());
-    }
-    let rows = sqlx::query_as::<_, RdmAccountRow>(
-        "SELECT user_id, username, password_ciphertext, verified_at \
-         FROM rdm_accounts WHERE user_id = ANY($1)",
-    )
-    .bind(user_ids)
-    .fetch_all(pool)
-    .await?;
-    Ok(rows
-        .into_iter()
-        .map(|row| (row.user_id, RdmAccountRecord::from(row)))
-        .collect())
-}
-
-pub async fn upsert_account(
-    pool: &PgPool,
-    user_id: Uuid,
-    username: &str,
-    password_ciphertext: &str,
-    verified_at: Timestamp,
-) -> Result<(), AppError> {
-    sqlx::query(
-        "INSERT INTO rdm_accounts (user_id, username, password_ciphertext, verified_at, updated_at) \
-         VALUES ($1, $2, $3, $4, NOW()) \
-         ON CONFLICT (user_id) DO UPDATE SET \
-             username = EXCLUDED.username, \
-             password_ciphertext = EXCLUDED.password_ciphertext, \
-             verified_at = EXCLUDED.verified_at, \
-             updated_at = NOW()",
-    )
-    .bind(user_id)
-    .bind(username)
-    .bind(password_ciphertext)
-    .bind(jiff_sqlx::Timestamp::from(verified_at))
-    .execute(pool)
-    .await?;
-    Ok(())
-}
-
-pub async fn mark_account_unverified(pool: &PgPool, user_id: Uuid) -> Result<(), AppError> {
-    sqlx::query(
-        "UPDATE rdm_accounts SET verified_at = NULL, updated_at = NOW() WHERE user_id = $1",
-    )
-    .bind(user_id)
-    .execute(pool)
-    .await?;
-    Ok(())
 }
 
 pub async fn record_push(
@@ -166,16 +77,16 @@ pub async fn record_push(
 ) -> Result<RdmPushRecord, AppError> {
     let row = sqlx::query_as::<_, RdmPushRow>(
         "INSERT INTO rdm_pushes \
-         (teaching_assignment_id, pushed_by_id, batch_id, status, step, message, written) \
+         (teaching_assignment_id, pushed_by_id, batch_id, status, step, refusal, written) \
          VALUES ($1, $2, $3, $4, $5, $6, $7) \
-         RETURNING id, teaching_assignment_id, pushed_by_id, batch_id, status, step, message, written, created_at",
+         RETURNING id, teaching_assignment_id, pushed_by_id, batch_id, status, step, message, refusal, written, created_at",
     )
     .bind(input.teaching_assignment_id)
     .bind(input.pushed_by_id)
     .bind(input.batch_id)
     .bind(input.status.as_str())
     .bind(input.step.map(RdmPushStep::as_str))
-    .bind(&input.message)
+    .bind(input.refusal.as_ref().map(Json))
     .bind(input.written)
     .fetch_one(pool)
     .await?;
@@ -191,7 +102,7 @@ pub async fn latest_pushes_for(
     }
     let rows = sqlx::query_as::<_, RdmPushRow>(
         "SELECT DISTINCT ON (teaching_assignment_id) \
-         id, teaching_assignment_id, pushed_by_id, batch_id, status, step, message, written, created_at \
+         id, teaching_assignment_id, pushed_by_id, batch_id, status, step, message, refusal, written, created_at \
          FROM rdm_pushes \
          WHERE teaching_assignment_id = ANY($1) \
          ORDER BY teaching_assignment_id, created_at DESC, id DESC",

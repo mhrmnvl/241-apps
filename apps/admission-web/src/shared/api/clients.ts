@@ -4,6 +4,10 @@ import { createApiClient as createAdmissionApiClient } from '@mts241alikhlash/ad
 import type { paths as AdmissionPaths } from '@mts241alikhlash/admission-api'
 import { createApiClient as createIdentityApiClient } from '@mts241alikhlash/identity-api'
 import type { paths as IdentityPaths } from '@mts241alikhlash/identity-api'
+import identityErrors from '@mts241alikhlash/web-shared/errors/identity.json'
+import studentErrors from '@mts241alikhlash/web-shared/errors/student.json'
+import admissionErrors from '@mts241alikhlash/web-shared/errors/admission.json'
+import academicErrors from '@mts241alikhlash/web-shared/errors/academic.json'
 import {
   createServiceClient,
   unwrap,
@@ -13,14 +17,17 @@ import {
 
 export const admissionClient = createServiceClient<AdmissionPaths>(
   createAdmissionApiClient,
+  { ...studentErrors, ...admissionErrors },
 )
 
 export const academicClient = createServiceClient<AcademicPaths>(
   createAcademicApiClient,
+  academicErrors,
 )
 
 export const identityClient = createServiceClient<IdentityPaths>(
   createIdentityApiClient,
+  identityErrors,
 )
 
 export function publicApiUrl(path: string): string {

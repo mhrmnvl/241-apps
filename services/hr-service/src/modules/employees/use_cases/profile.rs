@@ -15,14 +15,11 @@ pub(crate) async fn execute(
     let validated = validate_update_profile(input)?;
     let user_id = repo::queries::find_user_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pegawai tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EMPLOYEE_NOT_FOUND"))?;
     if let Some(ref nik) = validated.nik {
         let lookup = state.account_provisioning.lookup(None, Some(nik)).await?;
         if lookup.nik_owner_id.is_some_and(|owner| owner != user_id) {
-            return Err(AppError::conflict(
-                "EMPLOYEE_NIK_EXISTS",
-                "NIK sudah terdaftar",
-            ));
+            return Err(AppError::conflict("EMPLOYEE_NIK_EXISTS"));
         }
     }
     let profile = state

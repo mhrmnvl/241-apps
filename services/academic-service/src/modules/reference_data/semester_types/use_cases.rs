@@ -42,9 +42,7 @@ pub(super) async fn update(
 pub(super) async fn delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
     repo::find_by_id(pool, id).await?;
     if repo::has_active_semesters(pool, id).await? {
-        return Err(AppError::bad_request(
-            "Tipe semester masih digunakan oleh semester aktif",
-        ));
+        return Err(AppError::bad_request("SEMESTER_TYPE_IN_USE"));
     }
     repo::soft_delete(pool, id).await
 }
