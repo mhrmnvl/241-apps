@@ -74,12 +74,12 @@ async fn student_lookup_search_directory_and_by_ids() -> TestResult {
 }
 
 #[tokio::test]
-async fn student_lookup_biodata_parses_father_mother_and_guardian() -> TestResult {
+async fn student_lookup_personal_data_parses_father_mother_and_guardian() -> TestResult {
     let server = MockServer::start().await;
     let (student_id, user_id) = (Uuid::new_v4(), Uuid::new_v4());
 
     Mock::given(method("POST"))
-        .and(path("/students/biodata/by-ids"))
+        .and(path("/students/personal-data/by-ids"))
         .and(header("x-provisioning-token", "prov-token"))
         .and(body_json(json!({ "ids": [student_id] })))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
@@ -95,8 +95,8 @@ async fn student_lookup_biodata_parses_father_mother_and_guardian() -> TestResul
         .await;
 
     let adapter = HttpStudentLookup::new(make_client()?, server.uri());
-    assert_eq!(adapter.biodata_by_ids(&[]).await?, vec![]);
-    let rows = adapter.biodata_by_ids(&[student_id]).await?;
+    assert_eq!(adapter.personal_data_by_ids(&[]).await?, vec![]);
+    let rows = adapter.personal_data_by_ids(&[student_id]).await?;
     assert_eq!(rows.len(), 1);
     assert_eq!(
         rows[0].father.as_ref().map(|p| p.name.as_str()),
@@ -114,17 +114,17 @@ async fn student_lookup_biodata_parses_father_mother_and_guardian() -> TestResul
 }
 
 #[tokio::test]
-async fn student_lookup_biodata_fails_closed_with_503() -> TestResult {
+async fn student_lookup_personal_data_fails_closed_with_503() -> TestResult {
     let student_id = Uuid::new_v4();
     let err_server = MockServer::start().await;
     Mock::given(method("POST"))
-        .and(path("/students/biodata/by-ids"))
+        .and(path("/students/personal-data/by-ids"))
         .respond_with(ResponseTemplate::new(500))
         .mount(&err_server)
         .await;
     let failing = HttpStudentLookup::new(make_client()?, err_server.uri());
     let err = failing
-        .biodata_by_ids(&[student_id])
+        .personal_data_by_ids(&[student_id])
         .await
         .err()
         .ok_or("expected 503 on upstream 500")?;
@@ -132,13 +132,13 @@ async fn student_lookup_biodata_fails_closed_with_503() -> TestResult {
 
     let bad_json = MockServer::start().await;
     Mock::given(method("POST"))
-        .and(path("/students/biodata/by-ids"))
+        .and(path("/students/personal-data/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_string("{not-json"))
         .mount(&bad_json)
         .await;
     let bad = HttpStudentLookup::new(make_client()?, bad_json.uri());
     let err = bad
-        .biodata_by_ids(&[student_id])
+        .personal_data_by_ids(&[student_id])
         .await
         .err()
         .ok_or("expected 503 on malformed json")?;

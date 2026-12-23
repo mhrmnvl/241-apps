@@ -31,7 +31,6 @@ mod tests {
         handlers::handle_list_daily_records,
         handlers::handle_get_my_daily_records,
         handlers::handle_get_recap,
-        handlers::handle_export_recap,
         handlers::handle_get_daily_record,
         handlers::handle_create_daily_record,
         handlers::handle_update_daily_record,
@@ -43,7 +42,7 @@ mod tests {
     #[test]
     fn openapi_paths_and_params_compile_cleanly() {
         let doc = DailyRecordsApiDoc::openapi();
-        assert_eq!(doc.paths.paths.len(), 7);
+        assert_eq!(doc.paths.paths.len(), 6);
         assert!(doc.components.is_some());
         let list_params =
             ListDailyRecordsQuery::into_params(|| Some(utoipa::openapi::path::ParameterIn::Query));

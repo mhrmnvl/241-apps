@@ -226,7 +226,7 @@ async fn mount_student_mocks(server: &MockServer, ids: &TestIds) {
         .mount(server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/students/biodata/by-ids"))
+        .and(path("/students/personal-data/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
                 { "id": ids.student_a, "userId": ids.student_a_user, "father": { "name": "H. Ridwan", "occupation": "Wiraswasta" } },

@@ -128,7 +128,7 @@ describe('employee schemas, utils, and routes', () => {
     ])
     const filter = usePositionCategoryFilter(positions)
     expect(filter.categoryOptions.value).toHaveLength(2)
-    filter.kategori.value = 'c2'
+    filter.categoryId.value = 'c2'
     expect(filter.filteredPositions.value.map((p) => p.id)).toEqual(['p2'])
     expect(positionCategoryLabel('ACADEMIC', 'Fallback')).toBe('Akademik')
     expect(

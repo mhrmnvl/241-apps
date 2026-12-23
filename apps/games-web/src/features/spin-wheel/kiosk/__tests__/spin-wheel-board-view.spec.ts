@@ -70,9 +70,9 @@ describe('SpinWheelBoardView', () => {
     await nextTick()
     expect(wrapper.find('[data-testid="question-modal"]').exists()).toBe(true)
 
-    const rebutanBtn = wrapper.find('[data-testid="rebutan-win-team-1"]')
-    if (rebutanBtn.exists()) {
-      await rebutanBtn.trigger('click')
+    const buzzerBtn = wrapper.find('[data-testid="buzzer-win-team-1"]')
+    if (buzzerBtn.exists()) {
+      await buzzerBtn.trigger('click')
     } else {
       await wrapper.get('[data-testid="judge-correct-btn"]').trigger('click')
     }

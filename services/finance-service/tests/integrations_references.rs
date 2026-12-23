@@ -244,9 +244,9 @@ struct SeedIds {
     fund_ppdb: Uuid,
     fund_spp: Uuid,
     fund_bos: Uuid,
-    fund_tabungan: Uuid,
+    savings_fund: Uuid,
     cat_ppdb: Uuid,
-    cat_spp_gaji: Uuid,
+    cat_tuition_salary: Uuid,
     cat_spp_lainnya: Uuid,
     cat_bos_honor: Uuid,
 }
@@ -280,9 +280,9 @@ async fn seed_ids(pool: &PgPool) -> Result<SeedIds, Box<dyn std::error::Error>> 
         fund_ppdb,
         fund_spp,
         fund_bos,
-        fund_tabungan: scalar_uuid(pool, "SELECT id FROM funds WHERE code = 'TABUNGAN'").await?,
+        savings_fund: scalar_uuid(pool, "SELECT id FROM funds WHERE code = 'TABUNGAN'").await?,
         cat_ppdb: cat_uuid(pool, fund_ppdb, "PENDAFTARAN_PPDB").await?,
-        cat_spp_gaji: cat_uuid(pool, fund_spp, "GAJI_HONOR_PEGAWAI").await?,
+        cat_tuition_salary: cat_uuid(pool, fund_spp, "GAJI_HONOR_PEGAWAI").await?,
         cat_spp_lainnya: cat_uuid(pool, fund_spp, "PEMASUKAN_LAINNYA").await?,
         cat_bos_honor: cat_uuid(pool, fund_bos, "BELANJA_HONOR_BOS").await?,
     })
@@ -789,7 +789,7 @@ async fn payroll_positive_delta_superseded_and_validations(pool: PgPool) -> Test
     );
     assert_eq!(
         orig_body["data"]["journal"]["lines"][0]["categoryId"],
-        ids.cat_spp_gaji.to_string()
+        ids.cat_tuition_salary.to_string()
     );
     assert_eq!(
         orig_body["data"]["journal"]["lines"][2]["categoryId"],
@@ -837,7 +837,7 @@ async fn assert_payroll_validation_errors(
             "payrollRunId": run_orig,
             "cashAccountId": ids.cash_account_id,
             "transactionDate": "2026-12-04",
-            "allocations": [{ "fundId": ids.fund_tabungan, "amount": 1_000_000 }]
+            "allocations": [{ "fundId": ids.savings_fund, "amount": 1_000_000 }]
         }),
     )
     .await?;
@@ -1060,7 +1060,7 @@ async fn payroll_negative_delta_default_5101_and_revenue_recovery(pool: PgPool) 
     );
     assert_eq!(
         b_d["data"]["journal"]["lines"][1]["categoryId"],
-        ids.cat_spp_gaji.to_string()
+        ids.cat_tuition_salary.to_string()
     );
     drop(g2);
 

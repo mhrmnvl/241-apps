@@ -23,8 +23,8 @@ import { resolvePostCreatePath } from './studentRedirect'
 
 import {
   STEPS,
-  PROFIL_FIELDS,
-  AKADEMIK_FIELDS,
+  PROFILE_FIELDS,
+  ACADEMIC_FIELDS,
   isValidParent,
   type FieldName,
 } from './studentWizardSteps'
@@ -78,8 +78,8 @@ export function useStudentCreateForm() {
     steps: STEPS,
     validateField: (field) => validateField(field),
     gates: [
-      { fields: [...PROFIL_FIELDS], unlocksStep: 2 },
-      { fields: [...AKADEMIK_FIELDS], unlocksStep: 3 },
+      { fields: [...PROFILE_FIELDS], unlocksStep: 2 },
+      { fields: [...ACADEMIC_FIELDS], unlocksStep: 3 },
     ],
     onCancel: () => void router.push('/student'),
   })

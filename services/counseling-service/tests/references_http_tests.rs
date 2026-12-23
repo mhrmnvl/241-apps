@@ -194,7 +194,7 @@ async fn mount_student_mocks(server: &MockServer, ids: &RefTestIds) {
         .await;
 }
 
-async fn mount_student_biodata_mocks(server: &MockServer, ids: &RefTestIds) {
+async fn mount_student_personal_data_mocks(server: &MockServer, ids: &RefTestIds) {
     Mock::given(method("POST"))
         .and(path("/students/by-ids"))
         .and(body_json(json!({ "ids": [ids.student_id] })))
@@ -204,7 +204,7 @@ async fn mount_student_biodata_mocks(server: &MockServer, ids: &RefTestIds) {
         .mount(server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/students/biodata/by-ids"))
+        .and(path("/students/personal-data/by-ids"))
         .and(body_json(json!({ "ids": [ids.student_id] })))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
@@ -284,7 +284,7 @@ async fn references_require_permission_and_proxy_all_resources(pool: PgPool) -> 
     let ids = RefTestIds::generate();
     mount_tokens(&server, &ids).await;
     mount_student_mocks(&server, &ids).await;
-    mount_student_biodata_mocks(&server, &ids).await;
+    mount_student_personal_data_mocks(&server, &ids).await;
     mount_hr_and_profile_mocks(&server, &ids).await;
     let app = make_app(pool, &server.uri())?;
 
@@ -348,14 +348,14 @@ async fn references_require_permission_and_proxy_all_resources(pool: PgPool) -> 
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn student_context_aggregates_biodata_and_fails_closed_on_upstream_error(
+async fn student_context_aggregates_personal_data_and_fails_closed_on_upstream_error(
     pool: PgPool,
 ) -> TestResult {
     let server = MockServer::start().await;
     let ids = RefTestIds::generate();
     mount_tokens(&server, &ids).await;
     mount_student_mocks(&server, &ids).await;
-    mount_student_biodata_mocks(&server, &ids).await;
+    mount_student_personal_data_mocks(&server, &ids).await;
     mount_hr_and_profile_mocks(&server, &ids).await;
     let app = make_app(pool, &server.uri())?;
 
@@ -403,7 +403,7 @@ async fn student_context_aggregates_biodata_and_fails_closed_on_upstream_error(
         .mount(&server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/students/biodata/by-ids"))
+        .and(path("/students/personal-data/by-ids"))
         .respond_with(ResponseTemplate::new(502))
         .mount(&server)
         .await;

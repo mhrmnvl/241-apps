@@ -228,10 +228,10 @@ async fn assert_curriculum_detail_subjects(
     cur_active: Uuid,
 ) -> TestResult {
     let sub_math = insert_subject(pool, Some("MTK"), "Matematika", false).await?;
-    let sub_fiqih = insert_subject(pool, Some("FQH"), "Fiqih", false).await?;
+    let sub_fiqh = insert_subject(pool, Some("FQH"), "Fiqih", false).await?;
     let sub_removed = insert_subject(pool, Some("DEL"), "Terhapus", true).await?;
     let cs_math = insert_cs_raw(pool, cur_active, sub_math, 4, 78, false).await?;
-    let cs_fiqih = insert_cs_raw(pool, cur_active, sub_fiqih, 2, 75, false).await?;
+    let cs_fiqh = insert_cs_raw(pool, cur_active, sub_fiqh, 2, 75, false).await?;
     insert_cs_raw(pool, cur_active, sub_removed, 2, 75, false).await?;
 
     let (st_get, body_get) = app
@@ -247,12 +247,12 @@ async fn assert_curriculum_detail_subjects(
         body_get["data"]["curriculumSubjects"],
         json!([
             {
-                "id": cs_fiqih,
+                "id": cs_fiqh,
                 "curriculumId": cur_active,
-                "subjectId": sub_fiqih,
+                "subjectId": sub_fiqh,
                 "hoursPerWeek": 2,
                 "passingScore": 75,
-                "subject": { "id": sub_fiqih, "code": "FQH", "name": "Fiqih" }
+                "subject": { "id": sub_fiqh, "code": "FQH", "name": "Fiqih" }
             },
             {
                 "id": cs_math,

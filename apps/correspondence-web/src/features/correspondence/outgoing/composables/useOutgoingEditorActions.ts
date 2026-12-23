@@ -16,9 +16,9 @@ import {
 } from '../schemas/outgoingEditorHelpers'
 import type {
   LookupContext,
-  SiakadEmployeePayload,
-  SiakadEmployeesTablePayload,
-  SiakadStudentPayload,
+  DirectoryEmployeePayload,
+  DirectoryEmployeesTablePayload,
+  DirectoryStudentPayload,
 } from '../types'
 import { letterHijriDate } from '../utils/hijriDate'
 import {
@@ -95,7 +95,7 @@ export function createOutgoingEditorActions(deps: OutgoingEditorActionDeps) {
     }
   }
 
-  function handleApplyStudent(payload: SiakadStudentPayload): void {
+  function handleApplyStudent(payload: DirectoryStudentPayload): void {
     form.subjectEntityType = payload.entityType
     form.subjectEntityId = payload.entityId
     if (!form.recipientSummary.trim()) form.recipientSummary = payload.summary
@@ -106,7 +106,7 @@ export function createOutgoingEditorActions(deps: OutgoingEditorActionDeps) {
     toast.success(`Data santri ${payload.placeholders.nama_siswa} diterapkan.`)
   }
 
-  function handleApplyEmployee(payload: SiakadEmployeePayload): void {
+  function handleApplyEmployee(payload: DirectoryEmployeePayload): void {
     form.subjectEntityType = payload.entityType
     form.subjectEntityId = payload.entityId
     if (!form.recipientSummary.trim()) form.recipientSummary = payload.summary
@@ -120,7 +120,7 @@ export function createOutgoingEditorActions(deps: OutgoingEditorActionDeps) {
   }
 
   function handleApplyEmployeesTable(
-    payload: SiakadEmployeesTablePayload,
+    payload: DirectoryEmployeesTablePayload,
   ): void {
     if (!form.recipientSummary.trim()) form.recipientSummary = payload.summary
     const hasAppendixToken = /\{\{\s*tabel_pegawai\s*\}\}/.test(

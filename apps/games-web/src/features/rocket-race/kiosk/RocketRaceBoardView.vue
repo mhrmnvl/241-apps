@@ -53,7 +53,7 @@ const endDialogOpen = ref(false)
       :revealed="board.session.value.revealed"
       :selected-choice="board.session.value.selectedChoice"
       :resolved="board.session.value.resolved"
-      :rebutan-winner-pending="board.session.value.rebutanWinnerPending"
+      :buzzer-winner-pending="board.session.value.buzzerWinnerPending"
       :timer-enabled="board.session.value.config.timerSeconds > 0"
       :timer-total-seconds="board.session.value.config.timerSeconds"
       :seconds-left="board.timer.secondsLeft.value"
@@ -62,7 +62,7 @@ const endDialogOpen = ref(false)
       @reveal="board.onRevealAnswer"
       @judge-short="board.onJudgeShort"
       @select-choice="board.onSelectChoice"
-      @award-rebutan="board.onAwardRebutan"
+      @award-buzzer="board.onAwardBuzzer"
       @close-resolved="board.onCloseResolved"
       @toggle-timer="
         board.timer.running.value ? board.timer.pause() : board.timer.resume()

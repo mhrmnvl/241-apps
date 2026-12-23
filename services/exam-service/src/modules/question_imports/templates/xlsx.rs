@@ -35,19 +35,19 @@ fn write_questions_sheet(ws: &mut Worksheet) -> Result<(), XlsxError> {
     for (idx, q) in TEMPLATE_QUESTIONS.iter().enumerate() {
         let row = u32::try_from(idx + 1).unwrap_or(1);
         ws.write_number(row, 0, f64::from(q.no))?;
-        ws.write_string(row, 1, q.jenis)?;
-        ws.write_string(row, 2, q.soal)?;
+        ws.write_string(row, 1, q.kind)?;
+        ws.write_string(row, 2, q.question)?;
         for (c_idx, choice) in q.choices.iter().enumerate() {
             if let Some(val) = choice {
                 let col = u16::try_from(3 + c_idx).unwrap_or(3);
                 ws.write_string(row, col, *val)?;
             }
         }
-        ws.write_string(row, 8, q.kunci)?;
-        if let Some(harakat) = q.abaikan_harakat {
+        ws.write_string(row, 8, q.answer_key)?;
+        if let Some(harakat) = q.ignore_harakat {
             ws.write_string(row, 9, harakat)?;
         }
-        ws.write_number(row, 10, q.poin)?;
+        ws.write_number(row, 10, q.points)?;
     }
     ws.set_column_width(2, 48.0)?;
     Ok(())

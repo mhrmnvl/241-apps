@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { QuestionPack } from '@/features/question-bank/domain/types'
 import {
-  awardRocketRebutan,
+  awardRocketBuzzer,
   closeRocketResolved,
   createRocketRaceSession,
   judgeRocketShort,
@@ -88,8 +88,8 @@ describe('rocket-race engine', () => {
 
     const s2 = judgeRocketShort(s1, false)
     const s3 = selectRocketChoice(s2, 'B')
-    expect(s3.rebutanWinnerPending).toBe(true)
-    const s4 = awardRocketRebutan(s3, init.teams[1]?.id ?? null)
+    expect(s3.buzzerWinnerPending).toBe(true)
+    const s4 = awardRocketBuzzer(s3, init.teams[1]?.id ?? null)
     expect(s4.teams[1]?.steps).toBe(1)
   })
 })

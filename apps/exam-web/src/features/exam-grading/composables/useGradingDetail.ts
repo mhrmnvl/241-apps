@@ -18,8 +18,8 @@ export function useGradingDetail() {
   const { sectionPrefix } = useRouteCategory()
   const gradingBaseHref = computed(() => `${sectionPrefix.value}/grading`)
   const examTitle = computed(() =>
-    typeof route.query.judul === 'string' && route.query.judul !== ''
-      ? route.query.judul
+    typeof route.query.title === 'string' && route.query.title !== ''
+      ? route.query.title
       : 'Daftar Siswa',
   )
   const sessionsLocation = computed(() => ({

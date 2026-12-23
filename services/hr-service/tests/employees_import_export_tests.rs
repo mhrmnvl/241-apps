@@ -360,7 +360,7 @@ async fn export_returns_filtered_sorted_xlsx_with_13_columns(pool: PgPool) -> Te
 
     let pns_id = seeded_et_id(&pool, "PNS").await?;
     let gty_id = seeded_et_id(&pool, "GTY").await?;
-    let guru_pos = seeded_pos_id(&pool, "Guru").await?;
+    let teacher_pos = seeded_pos_id(&pool, "Guru").await?;
     let operator_pos = seeded_pos_id(&pool, "Operator").await?;
 
     let u_zaki = Uuid::new_v4();
@@ -371,7 +371,7 @@ async fn export_returns_filtered_sorted_xlsx_with_13_columns(pool: PgPool) -> Te
         insert_employee_row(&pool, u_zaki, Some("19800001"), Some("70001"), pns_id).await?;
     let e_budi = insert_employee_row(&pool, u_budi, Some("19800002"), None, pns_id).await?;
     let _e_citra = insert_employee_row(&pool, u_citra, None, Some("70003"), gty_id).await?;
-    insert_primary_position(&pool, e_zaki, guru_pos).await?;
+    insert_primary_position(&pool, e_zaki, teacher_pos).await?;
     insert_primary_position(&pool, e_budi, operator_pos).await?;
 
     Mock::given(method("POST"))

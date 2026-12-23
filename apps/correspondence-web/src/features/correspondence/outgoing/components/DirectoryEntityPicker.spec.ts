@@ -3,7 +3,7 @@ import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { outgoingService } from '../services/outgoingService'
-import SiakadEntityPicker from './SiakadEntityPicker.vue'
+import DirectoryEntityPicker from './DirectoryEntityPicker.vue'
 
 vi.mock('../services/outgoingService', () => ({
   outgoingService: {
@@ -16,7 +16,7 @@ function mountPicker(
   entitySource: 'NONE' | 'STUDENT' | 'EMPLOYEE' | 'EMPLOYEES_MULTI',
   disabled = false,
 ) {
-  return mount(SiakadEntityPicker, {
+  return mount(DirectoryEntityPicker, {
     props: { entitySource, disabled },
     global: {
       plugins: [
@@ -33,7 +33,7 @@ function mountPicker(
   })
 }
 
-describe('SiakadEntityPicker', () => {
+describe('DirectoryEntityPicker', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(outgoingService.searchStudents).mockResolvedValue({
@@ -59,7 +59,7 @@ describe('SiakadEntityPicker', () => {
     const wrapper = mountPicker('STUDENT')
     await flushPromises()
 
-    const banner = wrapper.get('[data-testid="siakad-degraded-alert"]')
+    const banner = wrapper.get('[data-testid="directory-degraded-alert"]')
     expect(banner.text()).toMatch(/terganggu|terbatas|manual/i)
     wrapper.unmount()
   })
@@ -89,13 +89,13 @@ describe('SiakadEntityPicker', () => {
     await flushPromises()
 
     await wrapper
-      .get('[data-testid="siakad-employee-toggle-emp-1"]')
+      .get('[data-testid="directory-employee-toggle-emp-1"]')
       .trigger('click')
     await wrapper
-      .get('[data-testid="siakad-employee-toggle-emp-2"]')
+      .get('[data-testid="directory-employee-toggle-emp-2"]')
       .trigger('click')
     await wrapper
-      .get('[data-testid="siakad-apply-employees-button"]')
+      .get('[data-testid="directory-apply-employees-button"]')
       .trigger('click')
 
     const emitted = wrapper.emitted('apply-employees-table')

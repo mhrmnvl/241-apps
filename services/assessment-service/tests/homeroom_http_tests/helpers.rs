@@ -345,7 +345,7 @@ fn route_people_enrollments(
     }
     if verb == "POST"
         && (path == "/addresses/by-user-ids"
-            || path == "/students/biodata/by-ids"
+            || path == "/students/personal-data/by-ids"
             || path == "/student-enrollments/search")
     {
         return Some(ok_json(&json!([])));

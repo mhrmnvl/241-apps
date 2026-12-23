@@ -493,7 +493,7 @@ async fn document_reviews_flow_covers_queue_detail_decide_send_and_verify(
     let wave_id = seed_wave(&pool, ay_id, "REV1").await?;
     let app_id = seed_app(&pool, wave_id, "REV1-0001", "Alya", "SUBMITTED", "VERIFIED").await?;
     let kk_id = seed_doc(&pool, app_id, "FAMILY_CARD", "PENDING").await?;
-    let akta_id = seed_doc(&pool, app_id, "BIRTH_CERTIFICATE", "PENDING").await?;
+    let birth_certificate_id = seed_doc(&pool, app_id, "BIRTH_CERTIFICATE", "PENDING").await?;
     let photo_id = seed_doc(&pool, app_id, "PHOTO", "PENDING").await?;
     let h = build_harness(pool.clone(), &upstream.uri(), None, None);
 
@@ -530,7 +530,7 @@ async fn document_reviews_flow_covers_queue_detail_decide_send_and_verify(
     .await?;
     assert_eq!(s_blk, StatusCode::CONFLICT);
 
-    for doc_id in [kk_id, akta_id, photo_id] {
+    for doc_id in [kk_id, birth_certificate_id, photo_id] {
         let (s_dec, _) = send_json(
             &h.router,
             Method::PATCH,

@@ -9,7 +9,7 @@ const holder =
 const ADMIN_ISTIQRA = holder('exam-events.manage', 'exam-grading.read')
 const CURRICULUM = holder('exam-schedules.manage-all', 'exam-grading.read-all')
 const SUPER_ADMIN = holder('exam-grading.manage-all')
-const GURU = holder(
+const TEACHER = holder(
   'exam-grading.grade',
   'exam-grading.read',
   'exam-schedules.manage',
@@ -25,8 +25,8 @@ describe('canManageMakeup', () => {
   })
 
   it('lets a teacher manage makeups of non-exam work only', () => {
-    expect(canManageMakeup('NON_EXAM', GURU)).toBe(true)
-    expect(canManageMakeup('EXAM', GURU)).toBe(false)
+    expect(canManageMakeup('NON_EXAM', TEACHER)).toBe(true)
+    expect(canManageMakeup('EXAM', TEACHER)).toBe(false)
   })
 
   it('refuses readers', () => {
@@ -37,7 +37,13 @@ describe('canManageMakeup', () => {
 
 describe('canReadMakeup', () => {
   it('accepts grading readers and the exam committee', () => {
-    for (const has of [ADMIN_ISTIQRA, CURRICULUM, SUPER_ADMIN, GURU, VIEWER]) {
+    for (const has of [
+      ADMIN_ISTIQRA,
+      CURRICULUM,
+      SUPER_ADMIN,
+      TEACHER,
+      VIEWER,
+    ]) {
       expect(canReadMakeup(has)).toBe(true)
     }
   })

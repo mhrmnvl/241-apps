@@ -8,7 +8,7 @@ export const STEPS = [
   { value: 5, title: 'Ringkasan' },
 ]
 
-export const PROFIL_FIELDS = [
+export const PROFILE_FIELDS = [
   'name',
   'nik',
   'gender',
@@ -18,7 +18,7 @@ export const PROFIL_FIELDS = [
   'phone',
 ] as const
 
-export const AKADEMIK_FIELDS = [
+export const ACADEMIC_FIELDS = [
   'nis',
   'nisn',
   'gradeId',
@@ -26,7 +26,7 @@ export const AKADEMIK_FIELDS = [
 ] as const
 
 export type FieldName =
-  (typeof PROFIL_FIELDS)[number] | (typeof AKADEMIK_FIELDS)[number]
+  (typeof PROFILE_FIELDS)[number] | (typeof ACADEMIC_FIELDS)[number]
 
 export function isValidParent(p: StudentWizardParent): boolean {
   return (

@@ -112,7 +112,7 @@ export function landOnSegment(
       revealed: false,
       selectedChoice: null,
       resolved: false,
-      rebutanWinnerPending: false,
+      buzzerWinnerPending: false,
     },
   }
 }
@@ -172,7 +172,7 @@ export function selectSpinChoice(
         ...session.activeModal,
         selectedChoice: choiceKey,
         resolved: true,
-        rebutanWinnerPending: isCorrect,
+        buzzerWinnerPending: isCorrect,
       },
       undoStack: isCorrect ? session.undoStack : pushSpinUndo(session),
     }
@@ -196,7 +196,7 @@ export function selectSpinChoice(
   }
 }
 
-export function awardRebutanWinner(
+export function awardBuzzerWinner(
   session: SpinWheelSession,
   teamId: string | null,
 ): SpinWheelSession {

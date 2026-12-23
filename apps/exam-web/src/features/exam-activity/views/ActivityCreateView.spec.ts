@@ -118,7 +118,7 @@ describe('ActivityCreateView', () => {
   })
 
   it('fixes the period of the page it was opened from', async () => {
-    routeState.query = { periode: 'ev-1' }
+    routeState.query = { event: 'ev-1' }
     const wrapper = mount(ActivityCreateView, { global: { stubs } })
     await flushPromises()
 

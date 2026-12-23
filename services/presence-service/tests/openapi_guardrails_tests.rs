@@ -17,7 +17,7 @@ use tower::ServiceExt as _;
 
 const HTTP_METHODS: [&str; 7] = ["get", "post", "put", "patch", "delete", "head", "options"];
 
-const EXPECTED_OPERATIONS: [(&str, &str); 57] = [
+const EXPECTED_OPERATIONS: [(&str, &str); 56] = [
     ("/health", "get"),
     ("/presence/devices", "get"),
     ("/presence/devices", "post"),
@@ -40,7 +40,6 @@ const EXPECTED_OPERATIONS: [(&str, &str); 57] = [
     ("/presence/daily-records", "post"),
     ("/presence/daily-records/me", "get"),
     ("/presence/daily-records/recap", "get"),
-    ("/presence/daily-records/recap/export", "get"),
     ("/presence/daily-records/{id}", "get"),
     ("/presence/daily-records/{id}", "patch"),
     ("/daily-presences/by-users", "post"),
@@ -203,7 +202,7 @@ fn count_operations(paths: &Map<String, Value>) -> Result<usize, Box<dyn std::er
 }
 
 #[test]
-fn openapi_document_contains_all_44_paths_and_57_operations() -> TestResult {
+fn openapi_document_contains_all_43_paths_and_56_operations() -> TestResult {
     let doc = build_openapi_document();
     assert_eq!(doc.info.title, "241 Presence Service API");
     assert_eq!(doc.info.version, env!("CARGO_PKG_VERSION"));
@@ -212,8 +211,8 @@ fn openapi_document_contains_all_44_paths_and_57_operations() -> TestResult {
     let paths = doc_json["paths"]
         .as_object()
         .ok_or("OpenAPI paths missing")?;
-    assert_eq!(paths.len(), 44);
-    assert_eq!(count_operations(paths)?, 57);
+    assert_eq!(paths.len(), 43);
+    assert_eq!(count_operations(paths)?, 56);
 
     for (route, verb) in EXPECTED_OPERATIONS {
         let item = paths

@@ -71,9 +71,9 @@ describe('groupExams', () => {
       exam({ id: 'c', status: 'UPCOMING' }),
       exam({ id: 'd', status: 'FINISHED' }),
     ])
-    expect(groups.BISA_DIKERJAKAN.map((row) => row.id)).toEqual(['a', 'b'])
-    expect(groups.AKAN_DATANG.map((row) => row.id)).toEqual(['c'])
-    expect(groups.SELESAI.map((row) => row.id)).toEqual(['d'])
+    expect(groups.OPEN.map((row) => row.id)).toEqual(['a', 'b'])
+    expect(groups.UPCOMING.map((row) => row.id)).toEqual(['c'])
+    expect(groups.FINISHED.map((row) => row.id)).toEqual(['d'])
   })
 })
 

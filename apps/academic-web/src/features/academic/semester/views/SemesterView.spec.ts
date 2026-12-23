@@ -62,7 +62,7 @@ const STUBS = {
   },
 }
 
-const GANJIL: Semester = {
+const ODD: Semester = {
   id: 'sem-odd',
   academicYearId: 'ay-2026',
   academicYear: { id: 'ay-2026', name: '2026/2027' },
@@ -72,7 +72,7 @@ const GANJIL: Semester = {
   _count: { enrollments: 120, teachingAssignments: 10 },
 }
 
-const GENAP: Semester = {
+const EVEN: Semester = {
   id: 'sem-even',
   academicYearId: 'ay-2026',
   academicYear: { id: 'ay-2026', name: '2026/2027' },
@@ -122,11 +122,11 @@ describe('SemesterView rollover suggestion guardrails', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.restoreAllMocks()
-    vi.spyOn(semesterApi, 'list').mockResolvedValue([GANJIL, GENAP])
+    vi.spyOn(semesterApi, 'list').mockResolvedValue([ODD, EVEN])
     vi.spyOn(academicYearApi, 'list').mockResolvedValue([])
     vi.spyOn(semesterTypeApi, 'list').mockResolvedValue([])
     vi.spyOn(semesterApi, 'activate').mockResolvedValue({
-      ...GENAP,
+      ...EVEN,
       isActive: true,
     })
   })
@@ -143,7 +143,7 @@ describe('SemesterView rollover suggestion guardrails', () => {
       }
     }[]
     const actionsCol = columns.find((col) => col.id === 'actions')
-    actionsCol?.cell?.({ row: { original: GENAP } }).props?.onManage?.()
+    actionsCol?.cell?.({ row: { original: EVEN } }).props?.onManage?.()
     await nextTick()
 
     await wrapper.find('[data-testid="confirm-activate"]').trigger('click')
@@ -178,7 +178,7 @@ describe('SemesterView rollover suggestion guardrails', () => {
       }
     }[]
     const actionsCol = columns.find((col) => col.id === 'actions')
-    actionsCol?.cell?.({ row: { original: GENAP } }).props?.onManage?.()
+    actionsCol?.cell?.({ row: { original: EVEN } }).props?.onManage?.()
     await nextTick()
 
     await wrapper.find('[data-testid="confirm-activate"]').trigger('click')

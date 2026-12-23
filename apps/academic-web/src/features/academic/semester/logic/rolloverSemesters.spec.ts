@@ -30,17 +30,12 @@ function createSemester(
 }
 
 describe('rolloverSemesters logic', () => {
-  const sem2024Ganjil = createSemester('s1', 'ay-2024', 'ODD')
-  const sem2024Genap = createSemester('s2', 'ay-2024', 'EVEN')
-  const sem2025Ganjil = createSemester('s3', 'ay-2025', 'ODD', true)
-  const sem2025Genap = createSemester('s4', 'ay-2025', 'EVEN')
+  const sem2024Odd = createSemester('s1', 'ay-2024', 'ODD')
+  const sem2024Even = createSemester('s2', 'ay-2024', 'EVEN')
+  const sem2025Odd = createSemester('s3', 'ay-2025', 'ODD', true)
+  const sem2025Even = createSemester('s4', 'ay-2025', 'EVEN')
 
-  const allSemesters = [
-    sem2024Ganjil,
-    sem2024Genap,
-    sem2025Ganjil,
-    sem2025Genap,
-  ]
+  const allSemesters = [sem2024Odd, sem2024Even, sem2025Odd, sem2025Even]
 
   describe('getRolloverSourceSemesters', () => {
     it('returns only ODD semesters', () => {
@@ -51,9 +46,7 @@ describe('rolloverSemesters logic', () => {
     })
 
     it('returns empty array when no ODD semester exists', () => {
-      expect(getRolloverSourceSemesters([sem2024Genap, sem2025Genap])).toEqual(
-        [],
-      )
+      expect(getRolloverSourceSemesters([sem2024Even, sem2025Even])).toEqual([])
     })
   })
 
@@ -80,9 +73,9 @@ describe('rolloverSemesters logic', () => {
     })
 
     it('returns empty array if selected academic year has no EVEN semester created yet', () => {
-      const orphanGanjil = createSemester('s5', 'ay-2026', 'ODD')
+      const orphanOdd = createSemester('s5', 'ay-2026', 'ODD')
       const targets = getRolloverTargetSemesters(
-        [...allSemesters, orphanGanjil],
+        [...allSemesters, orphanOdd],
         's5',
       )
       expect(targets).toEqual([])
@@ -97,8 +90,8 @@ describe('rolloverSemesters logic', () => {
     })
 
     it('finds the ODD sibling when an EVEN semester is the active one', () => {
-      const sem2024ActiveGenap = createSemester('s2', 'ay-2024', 'EVEN', true)
-      const list = [sem2024Ganjil, sem2024ActiveGenap]
+      const sem2024ActiveEven = createSemester('s2', 'ay-2024', 'EVEN', true)
+      const list = [sem2024Odd, sem2024ActiveEven]
       const pair = resolveDefaultRolloverPair(list)
       expect(pair.sourceSemesterId).toBe('s1')
       expect(pair.targetSemesterId).toBe('s2')
@@ -112,8 +105,8 @@ describe('rolloverSemesters logic', () => {
     })
 
     it('handles academic year without EVEN semester by leaving target empty', () => {
-      const orphanGanjil = createSemester('s5', 'ay-2026', 'ODD', true)
-      const pair = resolveDefaultRolloverPair([orphanGanjil])
+      const orphanOdd = createSemester('s5', 'ay-2026', 'ODD', true)
+      const pair = resolveDefaultRolloverPair([orphanOdd])
       expect(pair.sourceSemesterId).toBe('s5')
       expect(pair.targetSemesterId).toBe('')
     })

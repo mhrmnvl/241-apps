@@ -6,8 +6,7 @@ use crate::modules::attendance_periods::domain::{
 use crate::modules::attendance_periods::http as period_http;
 use crate::modules::daily_records::domain::{
     CorrectableField, DailyPresenceDto, MonthlyPresenceSummaryDto, PresenceDayStatus,
-    PresenceRecapDto, PresenceRecapExportRowDto, PresenceRecapRowDto, PresenceValueSource,
-    RecapPeriodDto,
+    PresenceRecapDto, PresenceRecapRowDto, PresenceValueSource, RecapPeriodDto,
 };
 use crate::modules::daily_records::http::dto::{
     CreateDailyPresenceInput, DailyPresenceDetailDto, DailyPresenceHolderDto,
@@ -25,7 +24,6 @@ use crate::modules::daily_records::http::internal::{
         dr_http::handle_list_daily_records,
         dr_http::handle_get_my_daily_records,
         dr_http::handle_get_recap,
-        dr_http::handle_export_recap,
         dr_http::handle_get_daily_record,
         dr_http::handle_create_daily_record,
         dr_http::handle_update_daily_record,
@@ -44,7 +42,6 @@ use crate::modules::daily_records::http::internal::{
         RecapPeriodDto,
         PresenceRecapRowDto,
         PresenceRecapDto,
-        PresenceRecapExportRowDto,
         DailyPresenceHolderDto,
         DailyPresenceListItemDto,
         PresenceActorDto,

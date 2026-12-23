@@ -518,12 +518,12 @@ async fn seed_fund_transfer_and_savings(
     pool: &PgPool,
     student_user: Uuid,
 ) -> TestResult {
-    let kas_id = lookup_id(pool, "cash_accounts", "KAS_TUNAI").await?;
+    let cash_id = lookup_id(pool, "cash_accounts", "KAS_TUNAI").await?;
     let fund_spp = lookup_id(pool, "funds", "SPP").await?;
     let fund_infaq = lookup_id(pool, "funds", "INFAQ").await?;
     let body = json!({
         "transferDate": "2026-12-05",
-        "cashAccountId": kas_id,
+        "cashAccountId": cash_id,
         "fromFundId": fund_spp,
         "toFundId": fund_infaq,
         "amount": 200_000,
@@ -545,7 +545,7 @@ async fn seed_fund_transfer_and_savings(
     ] {
         let payload = json!({
             "userId": student_user,
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "transactionDate": date,
             "amount": amount
         });

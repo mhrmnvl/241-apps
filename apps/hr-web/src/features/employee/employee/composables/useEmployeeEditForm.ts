@@ -28,7 +28,7 @@ export function useEmployeeEditForm(options: {
   const positionsQuery = useActivePositions()
   const employmentTypes = computed(() => employmentTypesQuery.data.value ?? [])
   const positions = computed(() => positionsQuery.data.value ?? [])
-  const { kategori, categoryOptions, filteredPositions } =
+  const { categoryId, categoryOptions, filteredPositions } =
     usePositionCategoryFilter(positions)
 
   const { handleSubmit, resetForm, setFieldValue } = useForm({
@@ -49,7 +49,7 @@ export function useEmployeeEditForm(options: {
       const primaryPos = data?.positions?.find((ep) => ep.isPrimary)
       originalPositionId.value = primaryPos?.position?.id ?? ''
       originalPositionLinkId.value = primaryPos?.id ?? null
-      kategori.value = primaryPos?.position?.category?.id ?? ''
+      categoryId.value = primaryPos?.position?.category?.id ?? ''
       resetForm({
         values: {
           nip: data?.nip ?? '',
@@ -84,12 +84,12 @@ export function useEmployeeEditForm(options: {
   return {
     showConfirmAlert,
     employmentTypes,
-    kategori,
+    categoryId,
     categoryOptions,
     filteredPositions,
     clearPosition: () => setFieldValue('positionId', ''),
     setCategory: (value: string) => {
-      kategori.value = value
+      categoryId.value = value
       setFieldValue('positionId', '')
     },
     requestConfirm,

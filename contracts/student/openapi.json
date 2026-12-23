@@ -1875,113 +1875,6 @@
         ],
         "type": "object"
       },
-      "ApiResponse_Vec_StudentBiodataDto": {
-        "properties": {
-          "data": {
-            "items": {
-              "properties": {
-                "admittedAt": {
-                  "format": "date",
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "admittedGradeName": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "childOrder": {
-                  "format": "int32",
-                  "type": [
-                    "integer",
-                    "null"
-                  ]
-                },
-                "familyStatus": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "father": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/StudentBiodataPartyDto"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "guardian": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/StudentBiodataPartyDto"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "id": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "mother": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/StudentBiodataPartyDto"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "parentContacts": {
-                  "items": {
-                    "$ref": "#/components/schemas/ParentContactDto"
-                  },
-                  "type": "array"
-                },
-                "previousSchoolName": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "userId": {
-                  "format": "uuid",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "id",
-                "userId",
-                "parentContacts"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
       "ApiResponse_Vec_StudentDirectoryItemDto": {
         "properties": {
           "data": {
@@ -2083,6 +1976,113 @@
                 "nis",
                 "nisn",
                 "status"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_Vec_StudentPersonalDataDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "admittedAt": {
+                  "format": "date",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "admittedGradeName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "childOrder": {
+                  "format": "int32",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "familyStatus": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "father": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/StudentPersonalDataPartyDto"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "guardian": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/StudentPersonalDataPartyDto"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "mother": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/StudentPersonalDataPartyDto"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "parentContacts": {
+                  "items": {
+                    "$ref": "#/components/schemas/ParentContactDto"
+                  },
+                  "type": "array"
+                },
+                "previousSchoolName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "userId": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "userId",
+                "parentContacts"
               ],
               "type": "object"
             },
@@ -5889,109 +5889,6 @@
         ],
         "type": "string"
       },
-      "StudentBiodataDto": {
-        "properties": {
-          "admittedAt": {
-            "format": "date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "admittedGradeName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "childOrder": {
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "familyStatus": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "father": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/StudentBiodataPartyDto"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "guardian": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/StudentBiodataPartyDto"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "mother": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/StudentBiodataPartyDto"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "parentContacts": {
-            "items": {
-              "$ref": "#/components/schemas/ParentContactDto"
-            },
-            "type": "array"
-          },
-          "previousSchoolName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "userId",
-          "parentContacts"
-        ],
-        "type": "object"
-      },
-      "StudentBiodataPartyDto": {
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "occupation": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "name"
-        ],
-        "type": "object"
-      },
       "StudentByUserDto": {
         "properties": {
           "status": {
@@ -6567,6 +6464,109 @@
         "properties": {
           "name": {
             "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "StudentPersonalDataDto": {
+        "properties": {
+          "admittedAt": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "admittedGradeName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "childOrder": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "familyStatus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "father": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StudentPersonalDataPartyDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "guardian": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StudentPersonalDataPartyDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "mother": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StudentPersonalDataPartyDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parentContacts": {
+            "items": {
+              "$ref": "#/components/schemas/ParentContactDto"
+            },
+            "type": "array"
+          },
+          "previousSchoolName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "parentContacts"
+        ],
+        "type": "object"
+      },
+      "StudentPersonalDataPartyDto": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "occupation": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -7614,7 +7614,7 @@
           },
           {
             "in": "query",
-            "name": "includeBiodata",
+            "name": "includePersonalData",
             "required": false,
             "schema": {
               "type": [
@@ -9405,53 +9405,6 @@
         ]
       }
     },
-    "/students/biodata/by-ids": {
-      "post": {
-        "operationId": "handle_biodata_by_ids",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StudentIdsInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_StudentBiodataDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Students"
-        ]
-      }
-    },
     "/students/bulk-import": {
       "post": {
         "operationId": "handle_bulk_import",
@@ -10238,6 +10191,53 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponse_Vec_ParticipantNumberEntryDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/students/personal-data/by-ids": {
+      "post": {
+        "operationId": "handle_personal_data_by_ids",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentIdsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_StudentPersonalDataDto"
                 }
               }
             }

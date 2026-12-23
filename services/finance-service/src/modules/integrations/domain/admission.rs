@@ -243,7 +243,7 @@ mod tests {
     fn picks_preferred_ppdb_category_and_validates_selection() -> TestResult {
         let fund_id = Uuid::new_v4();
         let now = Timestamp::now();
-        let gedung = CategoryRow {
+        let building = CategoryRow {
             id: Uuid::new_v4(),
             fund_id,
             code: "GEDUNG_PPDB".to_owned(),
@@ -255,13 +255,13 @@ mod tests {
             created_at: now,
             updated_at: now,
         };
-        let daftar = CategoryRow {
+        let registration = CategoryRow {
             id: Uuid::new_v4(),
             code: "PENDAFTARAN_PPDB".to_owned(),
-            ..gedung.clone()
+            ..building.clone()
         };
-        let picked = pick_default_ppdb_inflow_category(&[gedung, daftar.clone()], fund_id)?;
-        assert_eq!(picked.id, daftar.id);
+        let picked = pick_default_ppdb_inflow_category(&[building, registration.clone()], fund_id)?;
+        assert_eq!(picked.id, registration.id);
 
         let p1 = Uuid::new_v4();
         let p_zero = Uuid::new_v4();

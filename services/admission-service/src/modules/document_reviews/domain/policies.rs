@@ -125,15 +125,15 @@ mod tests {
     #[test]
     fn summarize_documents_counts_only_required_types() {
         let kk = Uuid::new_v4();
-        let akta = Uuid::new_v4();
-        let foto = Uuid::new_v4();
-        let surat = Uuid::new_v4();
+        let birth_certificate = Uuid::new_v4();
+        let photo = Uuid::new_v4();
+        let letter = Uuid::new_v4();
         let docs = vec![
             (kk, AdmissionDocumentStatus::Approved),
-            (akta, AdmissionDocumentStatus::Pending),
-            (surat, AdmissionDocumentStatus::Rejected),
+            (birth_certificate, AdmissionDocumentStatus::Pending),
+            (letter, AdmissionDocumentStatus::Rejected),
         ];
-        let summary = summarize_documents(&[kk, akta, foto], &docs);
+        let summary = summarize_documents(&[kk, birth_certificate, photo], &docs);
         assert_eq!(
             summary,
             DocumentSummaryDto {
@@ -146,7 +146,7 @@ mod tests {
         );
     }
 
-    fn sample_send_types(kk: Uuid, akta: Uuid, surat: Uuid) -> Vec<SendType> {
+    fn sample_send_types(kk: Uuid, birth_certificate: Uuid, letter: Uuid) -> Vec<SendType> {
         vec![
             SendType {
                 id: kk,
@@ -154,12 +154,12 @@ mod tests {
                 is_required: true,
             },
             SendType {
-                id: akta,
+                id: birth_certificate,
                 name: "Akta Kelahiran".to_owned(),
                 is_required: true,
             },
             SendType {
-                id: surat,
+                id: letter,
                 name: "Surat Prestasi".to_owned(),
                 is_required: false,
             },
@@ -168,15 +168,15 @@ mod tests {
 
     #[test]
     fn plan_send_approves_and_blocks_required_rules() {
-        let (kk, akta, surat) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
-        let types = sample_send_types(kk, akta, surat);
+        let (kk, birth_certificate, letter) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
+        let types = sample_send_types(kk, birth_certificate, letter);
         assert_eq!(
             plan_send(
                 &types,
                 &[
                     doc(kk, AdmissionDocumentStatus::Approved, None),
-                    doc(akta, AdmissionDocumentStatus::Approved, None),
-                    doc(surat, AdmissionDocumentStatus::Pending, None),
+                    doc(birth_certificate, AdmissionDocumentStatus::Approved, None),
+                    doc(letter, AdmissionDocumentStatus::Pending, None),
                 ],
                 None,
             ),
@@ -194,15 +194,15 @@ mod tests {
 
     #[test]
     fn plan_send_requests_revision_on_rejected_doc_or_data_note() {
-        let (kk, akta, surat) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
-        let types = sample_send_types(kk, akta, surat);
+        let (kk, birth_certificate, letter) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
+        let types = sample_send_types(kk, birth_certificate, letter);
         assert_eq!(
             plan_send(
                 &types,
                 &[
                     doc(kk, AdmissionDocumentStatus::Approved, None),
-                    doc(akta, AdmissionDocumentStatus::Approved, None),
-                    doc(surat, AdmissionDocumentStatus::Rejected, Some("Buram")),
+                    doc(birth_certificate, AdmissionDocumentStatus::Approved, None),
+                    doc(letter, AdmissionDocumentStatus::Rejected, Some("Buram")),
                 ],
                 None,
             ),
@@ -222,7 +222,7 @@ mod tests {
                 &types,
                 &[
                     doc(kk, AdmissionDocumentStatus::Rejected, Some("Buram")),
-                    doc(akta, AdmissionDocumentStatus::Approved, None),
+                    doc(birth_certificate, AdmissionDocumentStatus::Approved, None),
                 ],
                 Some("NIK ayah salah"),
             ),

@@ -13,6 +13,6 @@ pub use models::{
 };
 pub use summary::{
     DailySummaryRow, MonthlyPresenceSummaryDto, MonthlySummaryTotals, PresenceRecapDto,
-    PresenceRecapExportRowDto, PresenceRecapRowDto, RecapPeriodDto, compute_attendance_rate,
-    deduplicate_preserve_order, summarize_daily_rows,
+    PresenceRecapRowDto, RecapPeriodDto, compute_attendance_rate, deduplicate_preserve_order,
+    summarize_daily_rows,
 };

@@ -2621,19 +2621,6 @@ export interface components {
             /** Format: uuid */
             userId: string;
         };
-        StudentBiodataPartyRef: {
-            name: string;
-            occupation?: string | null;
-        };
-        StudentBiodataRef: {
-            father?: components["schemas"]["StudentBiodataPartyRef"] | null;
-            guardian?: components["schemas"]["StudentBiodataPartyRef"] | null;
-            /** Format: uuid */
-            id: string;
-            mother?: components["schemas"]["StudentBiodataPartyRef"] | null;
-            /** Format: uuid */
-            userId: string;
-        };
         StudentContextDto: {
             /** Format: uuid */
             classroomId?: string | null;
@@ -2684,6 +2671,19 @@ export interface components {
             /** Format: int64 */
             violationCount: number;
             warningHistory: components["schemas"]["StudentWarningHistoryItemDto"][];
+        };
+        StudentPersonalDataPartyRef: {
+            name: string;
+            occupation?: string | null;
+        };
+        StudentPersonalDataRef: {
+            father?: components["schemas"]["StudentPersonalDataPartyRef"] | null;
+            guardian?: components["schemas"]["StudentPersonalDataPartyRef"] | null;
+            /** Format: uuid */
+            id: string;
+            mother?: components["schemas"]["StudentPersonalDataPartyRef"] | null;
+            /** Format: uuid */
+            userId: string;
         };
         StudentProfileCaseDto: {
             assignedCounselorName?: string | null;

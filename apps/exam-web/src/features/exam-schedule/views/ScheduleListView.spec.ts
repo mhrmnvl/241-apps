@@ -32,7 +32,7 @@ vi.mock('vue-router', () => ({
   useRoute: () => ({
     meta: routeMeta,
     path: '/exam/schedules',
-    query: { hari: '2030-11-02' },
+    query: { day: '2030-11-02' },
   }),
 }))
 vi.mock('@mts241alikhlash/platform/auth', () => ({

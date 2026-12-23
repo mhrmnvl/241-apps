@@ -279,7 +279,7 @@ async fn other_services_get_only_parents_with_a_phone_as_contacts(pool: PgPool) 
     .bind(school.student)
     .execute(&pool)
     .await?;
-    let request = Request::post("/students/biodata/by-ids")
+    let request = Request::post("/students/personal-data/by-ids")
         .header("x-provisioning-token", common::PROVISIONING_TOKEN)
         .header("content-type", "application/json")
         .body(Body::from(json!({ "ids": [school.student] }).to_string()))?;

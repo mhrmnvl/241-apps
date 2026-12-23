@@ -484,7 +484,7 @@ mod tests {
     }
 
     #[test]
-    fn reports_unknown_section_and_orphan_kunci() -> TestResult {
+    fn reports_unknown_section_and_orphan_key() -> TestResult {
         let orphan = parse_word_sheet_direct(&build_docx(
             &[
                 para(&["Kunci: A"]),

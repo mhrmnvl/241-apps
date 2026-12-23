@@ -146,9 +146,9 @@ export function useRoomMonitorDetail() {
   })
   onUnmounted(() => monitor.stop())
 
-  const periodId = computed(() => paramText(route.query.periode))
-  const dayId = computed(() => paramText(route.query.hari))
-  const subjectId = computed(() => paramText(route.query.mapel))
+  const periodId = computed(() => paramText(route.query.event))
+  const dayId = computed(() => paramText(route.query.day))
+  const subjectId = computed(() => paramText(route.query.subject))
 
   const backTarget = computed(() => {
     const parts = [periodId.value, dayId.value, subjectId.value]

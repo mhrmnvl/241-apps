@@ -7,14 +7,14 @@ use uuid::Uuid;
 
 use crate::modules::students::domain::update_inputs::InternalSearchFilter;
 use crate::modules::students::domain::{
-    StudentBiodataDto, StudentByUserDto, StudentDirectoryItemDto, StudentIdsInput,
-    StudentInternalSearchItemDto, StudentPublicSummaryDto, StudentRefDto,
+    StudentByUserDto, StudentDirectoryItemDto, StudentIdsInput, StudentInternalSearchItemDto,
+    StudentPersonalDataDto, StudentPublicSummaryDto, StudentRefDto,
 };
 use crate::modules::students::http::dto::{
     parse_optional_limit, parse_optional_status, parse_optional_uuid,
 };
 use crate::modules::students::http::internal_dto::{DirectoryQuery, InternalSearchQuery};
-use crate::modules::students::use_cases::{biodata, internal_reads, internal_search};
+use crate::modules::students::use_cases::{internal_reads, internal_search, personal_data};
 use crate::state::StudentState;
 
 const INTERNAL_SEARCH_DEFAULT_LIMIT: usize = 50;
@@ -115,21 +115,23 @@ pub(crate) async fn handle_by_ids(
 
 #[utoipa::path(
     post,
-    path = "/students/biodata/by-ids",
+    path = "/students/personal-data/by-ids",
     tag = "Students",
     request_body = StudentIdsInput,
     responses(
-        (status = 200, body = ApiResponse<Vec<StudentBiodataDto>>),
+        (status = 200, body = ApiResponse<Vec<StudentPersonalDataDto>>),
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope)
     )
 )]
-pub(crate) async fn handle_biodata_by_ids(
+pub(crate) async fn handle_personal_data_by_ids(
     _token: ProvisioningToken,
     State(state): State<StudentState>,
     Json(input): Json<StudentIdsInput>,
-) -> Result<ApiResponse<Vec<StudentBiodataDto>>, AppError> {
-    Ok(ApiResponse::ok(biodata::execute(&state, &input).await?))
+) -> Result<ApiResponse<Vec<StudentPersonalDataDto>>, AppError> {
+    Ok(ApiResponse::ok(
+        personal_data::execute(&state, &input).await?,
+    ))
 }
 
 #[utoipa::path(

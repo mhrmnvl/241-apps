@@ -128,14 +128,14 @@ pub fn format_letterhead_address(addr: Option<&SchoolUnitAddressResponseDto>) ->
     } else {
         format!("Jl. {}", a.street.trim())
     };
-    let rtrw = if a.rt.trim().is_empty() || a.rw.trim().is_empty() {
+    let neighborhood = if a.rt.trim().is_empty() || a.rw.trim().is_empty() {
         String::new()
     } else {
         format!("RT {}/RW {}", a.rt.trim(), a.rw.trim())
     };
     let parts = [
         street,
-        rtrw,
+        neighborhood,
         a.village.trim().to_owned(),
         a.district.trim().to_owned(),
         a.city.trim().to_owned(),

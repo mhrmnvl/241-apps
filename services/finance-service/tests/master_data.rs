@@ -624,12 +624,12 @@ async fn cash_accounts_auto_allocation_concurrency_default_and_balances(
     .await?;
     assert_eq!(st_list, StatusCode::OK);
     let items = list_body["data"].as_array().ok_or("list not array")?;
-    let kas_tunai = items
+    let cash_on_hand = items
         .iter()
         .find(|row| row["code"] == "KAS_TUNAI")
         .ok_or("KAS_TUNAI missing")?;
-    assert_eq!(kas_tunai["balance"], 750_000);
-    assert_eq!(kas_tunai["isDefault"], false);
+    assert_eq!(cash_on_hand["balance"], 750_000);
+    assert_eq!(cash_on_hand["isDefault"], false);
 
     let (st_bound, _) = send_json(
         router,
@@ -656,14 +656,14 @@ async fn funds_system_guards_categories_coa_alignment_and_live_balances(
     let state = build_state(pool.clone(), master_data_identity(user_id))?;
     let router = build_router(state);
 
-    let tabungan_id: Uuid = sqlx::query_scalar("SELECT id FROM funds WHERE code = 'TABUNGAN'")
+    let savings_id: Uuid = sqlx::query_scalar("SELECT id FROM funds WHERE code = 'TABUNGAN'")
         .fetch_one(&pool)
         .await?;
 
     let (st_sys_edit, sys_edit_body) = send_json(
         router.clone(),
         Method::PATCH,
-        &format!("/finance-funds/{tabungan_id}"),
+        &format!("/finance-funds/{savings_id}"),
         Some("fund-manage"),
         Some(json!({ "restriction": "UNRESTRICTED" })),
     )
@@ -674,7 +674,7 @@ async fn funds_system_guards_categories_coa_alignment_and_live_balances(
     let (st_sys_status, sys_status_body) = send_json(
         router.clone(),
         Method::PATCH,
-        &format!("/finance-funds/{tabungan_id}/status"),
+        &format!("/finance-funds/{savings_id}/status"),
         Some("fund-manage"),
         Some(json!({ "isActive": false })),
     )
@@ -685,7 +685,7 @@ async fn funds_system_guards_categories_coa_alignment_and_live_balances(
     let (st_sys_del, sys_del_body) = send_json(
         router.clone(),
         Method::DELETE,
-        &format!("/finance-funds/{tabungan_id}"),
+        &format!("/finance-funds/{savings_id}"),
         Some("fund-manage"),
         None,
     )
@@ -696,7 +696,7 @@ async fn funds_system_guards_categories_coa_alignment_and_live_balances(
     let (st_sys_name, sys_name_body) = send_json(
         router.clone(),
         Method::PATCH,
-        &format!("/finance-funds/{tabungan_id}"),
+        &format!("/finance-funds/{savings_id}"),
         Some("fund-manage"),
         Some(json!({ "name": "Tabungan Santri Aktif" })),
     )
@@ -969,13 +969,13 @@ async fn cross_module_ports_expose_required_tx_and_bank_helpers(pool: PgPool) ->
     let allocated = allocate_cash_posting_coa_tx(&mut tx, "Bank Uji").await?;
     assert_eq!(allocated.code, "1102");
 
-    let kas_id: Uuid = sqlx::query_scalar("SELECT id FROM cash_accounts WHERE code = 'KAS_TUNAI'")
+    let cash_id: Uuid = sqlx::query_scalar("SELECT id FROM cash_accounts WHERE code = 'KAS_TUNAI'")
         .fetch_one(&mut *tx)
         .await?;
-    let kas_row = find_cash_account_by_id_tx(&mut *tx, kas_id)
+    let cash_row = find_cash_account_by_id_tx(&mut *tx, cash_id)
         .await?
         .ok_or("KAS_TUNAI not found")?;
-    assert_eq!(kas_row.account_type, CashAccountType::Cash);
+    assert_eq!(cash_row.account_type, CashAccountType::Cash);
 
     sqlx::query(
         "INSERT INTO cash_accounts (id, code, name, type, bank_name, account_number, account_holder, coa_account_id, is_default, is_active) \
@@ -993,7 +993,7 @@ async fn cross_module_ports_expose_required_tx_and_bank_helpers(pool: PgPool) ->
     let spp = find_fund_by_code_tx(&mut *tx, "SPP")
         .await?
         .ok_or("SPP missing")?;
-    let tabungan = find_fund_by_code_tx(&mut *tx, "TABUNGAN")
+    let savings = find_fund_by_code_tx(&mut *tx, "TABUNGAN")
         .await?
         .ok_or("TABUNGAN missing")?;
     let spp_by_id = find_fund_by_id_tx(&mut *tx, spp.id)
@@ -1001,7 +1001,7 @@ async fn cross_module_ports_expose_required_tx_and_bank_helpers(pool: PgPool) ->
         .ok_or("SPP by id missing")?;
     assert_eq!(spp_by_id.code, "SPP");
 
-    let found_funds = find_funds_by_ids_tx(&mut *tx, &[spp.id, tabungan.id]).await?;
+    let found_funds = find_funds_by_ids_tx(&mut *tx, &[spp.id, savings.id]).await?;
     assert_eq!(found_funds.len(), 2);
 
     let cats = list_active_categories_by_fund_ids_tx(&mut *tx, &[spp.id]).await?;
@@ -1397,7 +1397,7 @@ async fn metadata_patch_omitting_flags_does_not_clobber_default_or_status(
     let state = build_state(pool.clone(), master_data_identity(user_id))?;
     let router = build_router(state);
 
-    let kas_id: Uuid = sqlx::query_scalar("SELECT id FROM cash_accounts WHERE code = 'KAS_TUNAI'")
+    let cash_id: Uuid = sqlx::query_scalar("SELECT id FROM cash_accounts WHERE code = 'KAS_TUNAI'")
         .fetch_one(&pool)
         .await?;
     let (st_b, b_body) = send_json(
@@ -1415,12 +1415,12 @@ async fn metadata_patch_omitting_flags_does_not_clobber_default_or_status(
     assert_eq!(st_b, StatusCode::CREATED);
     let bank_id = b_body["data"]["id"].as_str().ok_or("missing bank id")?;
 
-    let kas_uri = format!("/finance-cash-accounts/{kas_id}");
+    let cash_uri = format!("/finance-cash-accounts/{cash_id}");
     let bank_uri = format!("/finance-cash-accounts/{bank_id}");
-    let patch_kas_meta = send_json(
+    let patch_cash_meta = send_json(
         router.clone(),
         Method::PATCH,
-        &kas_uri,
+        &cash_uri,
         Some("acc-manage"),
         Some(json!({ "name": "Kas Tunai Bendahara Renamed" })),
     );
@@ -1431,8 +1431,8 @@ async fn metadata_patch_omitting_flags_does_not_clobber_default_or_status(
         Some("acc-manage"),
         Some(json!({ "isDefault": true })),
     );
-    let (res_kas, res_bank) = tokio::join!(patch_kas_meta, promote_bank);
-    assert_eq!(res_kas?.0, StatusCode::OK);
+    let (res_cash, res_bank) = tokio::join!(patch_cash_meta, promote_bank);
+    assert_eq!(res_cash?.0, StatusCode::OK);
     assert_eq!(res_bank?.0, StatusCode::OK);
 
     let default_codes: Vec<String> = sqlx::query_scalar(

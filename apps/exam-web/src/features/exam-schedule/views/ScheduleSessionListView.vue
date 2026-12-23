@@ -30,8 +30,8 @@ const scheduleId = computed(() => String(route.params.scheduleId ?? ''))
 const { sectionPrefix } = useRouteCategory()
 const schedulesHref = computed(() => `${sectionPrefix.value}/schedules`)
 const title = computed(() =>
-  typeof route.query.judul === 'string' && route.query.judul !== ''
-    ? route.query.judul
+  typeof route.query.title === 'string' && route.query.title !== ''
+    ? route.query.title
     : 'Sesi Ujian',
 )
 
@@ -64,7 +64,7 @@ const canReadHistory = computed(
 const columns = computed(() =>
   buildSessionColumns({
     classroomName:
-      typeof route.query.kelas === 'string' ? route.query.kelas : null,
+      typeof route.query.classroom === 'string' ? route.query.classroom : null,
     canRelease: canRelease.value,
     onRelease: (session) => {
       recoverySession.value = session

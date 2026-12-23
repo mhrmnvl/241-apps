@@ -252,9 +252,9 @@ mod tests {
     fn build_grouped_fixture() -> RawAcademicPublicSummary {
         let (g7, g8) = (Uuid::new_v4(), Uuid::new_v4());
         let sub_math = subject(Some("MTK"), "Matematika");
-        let sub_fiqih = subject(Some("FQH"), "Fiqih");
-        let sub_indo = subject(None, "Bahasa Indonesia");
-        let sub_nahwu = subject(Some("NHW"), "Nahwu");
+        let sub_fiqh = subject(Some("FQH"), "Fiqih");
+        let sub_indonesian = subject(None, "Bahasa Indonesia");
+        let sub_grammar = subject(Some("NHW"), "Nahwu");
         let sub_stale = subject(Some("STL"), "Mapel Non Kurikulum");
         RawAcademicPublicSummary {
             academic_year: Some(year_2025()),
@@ -266,7 +266,7 @@ mod tests {
                     8,
                     Some(active_curriculum(
                         "Kurikulum Merdeka",
-                        &[&sub_math, &sub_nahwu],
+                        &[&sub_math, &sub_grammar],
                     )),
                 ),
                 grade_year(
@@ -275,7 +275,7 @@ mod tests {
                     7,
                     Some(active_curriculum(
                         "Kurikulum Merdeka",
-                        &[&sub_math, &sub_fiqih, &sub_indo],
+                        &[&sub_math, &sub_fiqh, &sub_indonesian],
                     )),
                 ),
             ],
@@ -283,11 +283,11 @@ mod tests {
                 layout(g7, sub_stale.id, Some("Peminatan"), 0),
                 layout(g7, Uuid::new_v4(), Some("Diniyah"), 1),
                 layout(g7, sub_math.id, None, 3),
-                layout(g7, sub_fiqih.id, Some("Diniyah"), 2),
+                layout(g7, sub_fiqh.id, Some("Diniyah"), 2),
                 layout(g8, sub_math.id, Some("  "), 1),
-                layout(g8, sub_nahwu.id, Some("Diniyah"), 2),
+                layout(g8, sub_grammar.id, Some("Diniyah"), 2),
             ],
-            active_subjects: vec![sub_math, sub_fiqih, sub_indo, sub_nahwu, sub_stale],
+            active_subjects: vec![sub_math, sub_fiqh, sub_indonesian, sub_grammar, sub_stale],
             classrooms: vec![
                 classroom("VIII-A", None, 8, "Kelas VIII"),
                 classroom("VII-B", Some("Tahfidz"), 7, "Kelas VII"),

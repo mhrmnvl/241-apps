@@ -13,7 +13,7 @@ use assessment_service::platform::academic_lookup::{
 use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
 use assessment_service::platform::hr_lookup::EmployeeNumbers;
 use assessment_service::platform::profile_lookup::ProfileSummary;
-use assessment_service::platform::student_identity::StudentBiodataSummary;
+use assessment_service::platform::student_identity::StudentPersonalDataSummary;
 use axum::Router;
 use axum::http::{Method, StatusCode};
 use jiff::civil::Date;
@@ -44,7 +44,7 @@ pub struct RaporWorld {
     pub subjects: HashMap<Uuid, SubjectNameRef>,
     pub enrollments: HashMap<Uuid, EnrollmentSummary>,
     pub student_by_user: HashMap<Uuid, Uuid>,
-    pub biodata: HashMap<Uuid, StudentBiodataSummary>,
+    pub biodata: HashMap<Uuid, StudentPersonalDataSummary>,
     pub employee_by_user: HashMap<Uuid, Uuid>,
     pub employee_numbers: HashMap<Uuid, EmployeeNumbers>,
     pub profiles: HashMap<Uuid, ProfileSummary>,
@@ -364,7 +364,7 @@ fn route_enrollments_search_and_students(
             &json!({ "studentId": world.student_by_user.get(&uid) }),
         ));
     }
-    if verb == "POST" && path == "/students/biodata/by-ids" {
+    if verb == "POST" && path == "/students/personal-data/by-ids" {
         let list: Vec<_> = extract_ids(body, "ids")
             .iter()
             .filter_map(|id| world.biodata.get(id).cloned())

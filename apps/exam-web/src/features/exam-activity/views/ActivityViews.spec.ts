@@ -300,7 +300,7 @@ describe('ActivityListView', () => {
   it('hides create, attach, and status actions on EXAM for read-only and teacher callers', async () => {
     routeState.meta.category = 'EXAM'
     routeState.path = '/exam/activities'
-    routeState.query = { periode: 'none' }
+    routeState.query = { event: 'none' }
     list.mockResolvedValue([sampleDetail({ id: 'act-1', packageId: null })])
 
     permissions.clear()

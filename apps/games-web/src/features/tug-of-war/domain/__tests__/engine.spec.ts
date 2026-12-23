@@ -54,7 +54,7 @@ describe('tug-of-war engine', () => {
     expect(p1.phase).toBe('PLAYING')
 
     const mcPicked = selectTugChoice(p1, 'A')
-    expect(mcPicked.rebutanPullPending).toBe(true)
+    expect(mcPicked.buzzerPullPending).toBe(true)
 
     const p2 = awardTugPull(mcPicked, 'LEFT')
     expect(p2.ropePosition).toBe(-2)

@@ -27,5 +27,5 @@ pub(crate) struct ActiveEnrollmentQuery {
 pub(crate) struct ByClassroomQuery {
     pub semester_id: Option<Uuid>,
     pub limit: Option<i64>,
-    pub include_biodata: Option<bool>,
+    pub include_personal_data: Option<bool>,
 }

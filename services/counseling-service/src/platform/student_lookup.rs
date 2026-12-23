@@ -55,7 +55,7 @@ pub struct StudentBasicRef {
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
-pub struct StudentBiodataPartyRef {
+pub struct StudentPersonalDataPartyRef {
     pub name: String,
     #[serde(default)]
     pub occupation: Option<String>,
@@ -63,15 +63,15 @@ pub struct StudentBiodataPartyRef {
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
-pub struct StudentBiodataRef {
+pub struct StudentPersonalDataRef {
     pub id: Uuid,
     pub user_id: Uuid,
     #[serde(default)]
-    pub father: Option<StudentBiodataPartyRef>,
+    pub father: Option<StudentPersonalDataPartyRef>,
     #[serde(default)]
-    pub mother: Option<StudentBiodataPartyRef>,
+    pub mother: Option<StudentPersonalDataPartyRef>,
     #[serde(default)]
-    pub guardian: Option<StudentBiodataPartyRef>,
+    pub guardian: Option<StudentPersonalDataPartyRef>,
 }
 
 #[async_trait]
@@ -79,7 +79,10 @@ pub trait StudentLookupPort: Send + Sync {
     async fn search(&self, query: StudentSearchQuery) -> Result<Vec<StudentSearchRef>, AppError>;
     async fn list_active_directory(&self) -> Result<Vec<StudentDirectoryRef>, AppError>;
     async fn by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentBasicRef>, AppError>;
-    async fn biodata_by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentBiodataRef>, AppError>;
+    async fn personal_data_by_ids(
+        &self,
+        ids: &[Uuid],
+    ) -> Result<Vec<StudentPersonalDataRef>, AppError>;
 }
 
 pub struct HttpStudentLookup {
@@ -146,8 +149,12 @@ impl StudentLookupPort for HttpStudentLookup {
         self.post_by_ids("/students/by-ids", ids).await
     }
 
-    async fn biodata_by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentBiodataRef>, AppError> {
-        self.post_by_ids("/students/biodata/by-ids", ids).await
+    async fn personal_data_by_ids(
+        &self,
+        ids: &[Uuid],
+    ) -> Result<Vec<StudentPersonalDataRef>, AppError> {
+        self.post_by_ids("/students/personal-data/by-ids", ids)
+            .await
     }
 }
 

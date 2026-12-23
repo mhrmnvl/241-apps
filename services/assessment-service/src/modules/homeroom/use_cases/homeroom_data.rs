@@ -62,7 +62,7 @@ async fn load_homeroom_students(
             &enrollment_ids,
         ),
         state.profiles.find_by_user_ids(&user_ids),
-        state.students.find_biodata_by_student_ids(&student_ids),
+        state.students.find_personal_data(&student_ids),
         is_classroom_locked(state, &enrollment_ids),
     )?;
     let prefill_ids = collect_prefill_ids(enrollments, &saved);

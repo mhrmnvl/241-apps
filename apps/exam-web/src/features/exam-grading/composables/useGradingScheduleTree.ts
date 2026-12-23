@@ -167,15 +167,15 @@ export function useGradingScheduleTree() {
     void router.push({
       path: `${baseHref.value}/${schedule.id}`,
       query: {
-        judul: subjectName(schedule),
+        title: subjectName(schedule),
         ...(isExam.value && eventParam.value
-          ? { periode: eventParam.value }
+          ? { event: eventParam.value }
           : {}),
         ...(isExam.value && subjectParam.value
-          ? { mapel: subjectParam.value }
+          ? { subject: subjectParam.value }
           : {}),
         ...(isExam.value && gradeParam.value
-          ? { tingkat: gradeParam.value }
+          ? { grade: gradeParam.value }
           : {}),
       },
     })

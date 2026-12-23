@@ -564,22 +564,6 @@ export interface paths {
         patch: operations["handle_toggle_active"];
         trace?: never;
     };
-    "/students/biodata/by-ids": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["handle_biodata_by_ids"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/students/bulk-import": {
         parameters: {
             query?: never;
@@ -814,6 +798,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["handle_lookup_participant_numbers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/personal-data/by-ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_personal_data_by_ids"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1321,28 +1321,6 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_Vec_StudentBiodataDto: {
-            data: {
-                /** Format: date */
-                admittedAt?: string | null;
-                admittedGradeName?: string | null;
-                /** Format: int32 */
-                childOrder?: number | null;
-                familyStatus?: string | null;
-                father?: components["schemas"]["StudentBiodataPartyDto"] | null;
-                guardian?: components["schemas"]["StudentBiodataPartyDto"] | null;
-                /** Format: uuid */
-                id: string;
-                mother?: components["schemas"]["StudentBiodataPartyDto"] | null;
-                parentContacts: components["schemas"]["ParentContactDto"][];
-                previousSchoolName?: string | null;
-                /** Format: uuid */
-                userId: string;
-            }[];
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
         ApiResponse_Vec_StudentDirectoryItemDto: {
             data: {
                 /** Format: uuid */
@@ -1369,6 +1347,28 @@ export interface components {
                 nis: string;
                 nisn: string;
                 status: components["schemas"]["StudentStatus"];
+                /** Format: uuid */
+                userId: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_StudentPersonalDataDto: {
+            data: {
+                /** Format: date */
+                admittedAt?: string | null;
+                admittedGradeName?: string | null;
+                /** Format: int32 */
+                childOrder?: number | null;
+                familyStatus?: string | null;
+                father?: components["schemas"]["StudentPersonalDataPartyDto"] | null;
+                guardian?: components["schemas"]["StudentPersonalDataPartyDto"] | null;
+                /** Format: uuid */
+                id: string;
+                mother?: components["schemas"]["StudentPersonalDataPartyDto"] | null;
+                parentContacts: components["schemas"]["ParentContactDto"][];
+                previousSchoolName?: string | null;
                 /** Format: uuid */
                 userId: string;
             }[];
@@ -2306,27 +2306,6 @@ export interface components {
         };
         /** @enum {string} */
         SortOrder: "asc" | "desc";
-        StudentBiodataDto: {
-            /** Format: date */
-            admittedAt?: string | null;
-            admittedGradeName?: string | null;
-            /** Format: int32 */
-            childOrder?: number | null;
-            familyStatus?: string | null;
-            father?: components["schemas"]["StudentBiodataPartyDto"] | null;
-            guardian?: components["schemas"]["StudentBiodataPartyDto"] | null;
-            /** Format: uuid */
-            id: string;
-            mother?: components["schemas"]["StudentBiodataPartyDto"] | null;
-            parentContacts: components["schemas"]["ParentContactDto"][];
-            previousSchoolName?: string | null;
-            /** Format: uuid */
-            userId: string;
-        };
-        StudentBiodataPartyDto: {
-            name: string;
-            occupation?: string | null;
-        };
         StudentByUserDto: {
             status?: components["schemas"]["StudentStatus"] | null;
             /** Format: uuid */
@@ -2472,6 +2451,27 @@ export interface components {
         };
         StudentParentStudentUserProfileDto: {
             name: string;
+        };
+        StudentPersonalDataDto: {
+            /** Format: date */
+            admittedAt?: string | null;
+            admittedGradeName?: string | null;
+            /** Format: int32 */
+            childOrder?: number | null;
+            familyStatus?: string | null;
+            father?: components["schemas"]["StudentPersonalDataPartyDto"] | null;
+            guardian?: components["schemas"]["StudentPersonalDataPartyDto"] | null;
+            /** Format: uuid */
+            id: string;
+            mother?: components["schemas"]["StudentPersonalDataPartyDto"] | null;
+            parentContacts: components["schemas"]["ParentContactDto"][];
+            previousSchoolName?: string | null;
+            /** Format: uuid */
+            userId: string;
+        };
+        StudentPersonalDataPartyDto: {
+            name: string;
+            occupation?: string | null;
         };
         StudentPublicSummaryDto: {
             /** Format: int64 */
@@ -3168,7 +3168,7 @@ export interface operations {
     handle_list_by_classroom: {
         parameters: {
             query?: {
-                includeBiodata?: boolean | null;
+                includePersonalData?: boolean | null;
                 limit?: number | null;
                 semesterId?: string | null;
             };
@@ -4508,45 +4508,6 @@ export interface operations {
             };
         };
     };
-    handle_biodata_by_ids: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StudentIdsInput"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_StudentBiodataDto"];
-                };
-            };
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
     handle_bulk_import: {
         parameters: {
             query?: never;
@@ -5144,6 +5105,45 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_Vec_ParticipantNumberEntryDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_personal_data_by_ids: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentIdsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_StudentPersonalDataDto"];
                 };
             };
             400: {

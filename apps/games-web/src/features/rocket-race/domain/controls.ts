@@ -100,7 +100,7 @@ export function undoRocketAction(
     revealed: false,
     selectedChoice: null,
     resolved: false,
-    rebutanWinnerPending: false,
+    buzzerWinnerPending: false,
     phase: last.phase,
     undoStack: session.undoStack.slice(0, -1),
   }

@@ -43,7 +43,7 @@ const emit = defineEmits<{
         size="xs"
         variant="outline"
         :disabled="disabled"
-        :data-testid="`siakad-select-employee-${emp.id}`"
+        :data-testid="`directory-select-employee-${emp.id}`"
         @click="emit('select', emp)"
       >
         <Check aria-hidden="true" />

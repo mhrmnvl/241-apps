@@ -82,7 +82,7 @@ pub struct StudentPublicSummaryDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct StudentBiodataPartyDto {
+pub struct StudentPersonalDataPartyDto {
     pub name: String,
     pub occupation: Option<String>,
 }
@@ -97,7 +97,7 @@ pub struct ParentContactDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct StudentBiodataDto {
+pub struct StudentPersonalDataDto {
     pub id: Uuid,
     pub user_id: Uuid,
     pub child_order: Option<i32>,
@@ -105,14 +105,14 @@ pub struct StudentBiodataDto {
     pub previous_school_name: Option<String>,
     pub admitted_at: Option<Date>,
     pub admitted_grade_name: Option<String>,
-    pub father: Option<StudentBiodataPartyDto>,
-    pub mother: Option<StudentBiodataPartyDto>,
-    pub guardian: Option<StudentBiodataPartyDto>,
+    pub father: Option<StudentPersonalDataPartyDto>,
+    pub mother: Option<StudentPersonalDataPartyDto>,
+    pub guardian: Option<StudentPersonalDataPartyDto>,
     pub parent_contacts: Vec<ParentContactDto>,
 }
 
 #[derive(Debug, Clone)]
-pub(crate) struct RawBiodataParent {
+pub(crate) struct RawPersonalDataParent {
     pub relation: String,
     pub is_primary: bool,
     pub name: String,
@@ -127,16 +127,16 @@ pub(crate) fn format_family_status_label(raw: Option<&str>) -> Option<String> {
     })
 }
 
-pub(crate) fn resolve_biodata_parties(
-    parents: &[RawBiodataParent],
+pub(crate) fn resolve_personal_data_parties(
+    parents: &[RawPersonalDataParent],
     occupations: &HashMap<Uuid, String>,
 ) -> (
-    Option<StudentBiodataPartyDto>,
-    Option<StudentBiodataPartyDto>,
-    Option<StudentBiodataPartyDto>,
+    Option<StudentPersonalDataPartyDto>,
+    Option<StudentPersonalDataPartyDto>,
+    Option<StudentPersonalDataPartyDto>,
 ) {
-    let to_party = |found: Option<&RawBiodataParent>| {
-        found.map(|item| StudentBiodataPartyDto {
+    let to_party = |found: Option<&RawPersonalDataParent>| {
+        found.map(|item| StudentPersonalDataPartyDto {
             name: item.name.clone(),
             occupation: occupations.get(&item.occupation_id).cloned(),
         })
@@ -153,7 +153,7 @@ pub(crate) fn resolve_biodata_parties(
 }
 
 pub(crate) fn parent_contacts(
-    parents: Vec<RawBiodataParent>,
+    parents: Vec<RawPersonalDataParent>,
 ) -> Result<Vec<ParentContactDto>, AppError> {
     parents
         .into_iter()

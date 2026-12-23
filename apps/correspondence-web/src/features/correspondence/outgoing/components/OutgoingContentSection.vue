@@ -11,11 +11,11 @@ import type {
   TemplateEntitySource,
 } from '@/features/correspondence/templates/types'
 import type {
-  SiakadEmployeePayload,
-  SiakadEmployeesTablePayload,
-  SiakadStudentPayload,
+  DirectoryEmployeePayload,
+  DirectoryEmployeesTablePayload,
+  DirectoryStudentPayload,
 } from '../types'
-import SiakadEntityPicker from './SiakadEntityPicker.vue'
+import DirectoryEntityPicker from './DirectoryEntityPicker.vue'
 
 defineProps<{
   layoutType: LetterLayoutType
@@ -29,9 +29,9 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
-  'apply-student': [payload: SiakadStudentPayload]
-  'apply-employee': [payload: SiakadEmployeePayload]
-  'apply-employees-table': [payload: SiakadEmployeesTablePayload]
+  'apply-student': [payload: DirectoryStudentPayload]
+  'apply-employee': [payload: DirectoryEmployeePayload]
+  'apply-employees-table': [payload: DirectoryEmployeesTablePayload]
   'picker-degraded': [value: boolean]
 }>()
 
@@ -45,7 +45,7 @@ const appendixHtml = defineModel<string>('appendixHtml', { required: true })
 </script>
 
 <template>
-  <SiakadEntityPicker
+  <DirectoryEntityPicker
     v-if="isEditable"
     :key="pickerKey"
     :entity-source="activeEntitySource"

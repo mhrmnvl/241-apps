@@ -32,7 +32,7 @@ export type StudentLookupItem = components['schemas']['StudentLookupItem']
 export type EmployeeLookupItem = components['schemas']['EmployeeLookupItem']
 export type LookupMeta = components['schemas']['LookupMeta']
 
-export type SiakadLookupMode = 'STUDENT' | 'EMPLOYEE' | 'EMPLOYEES_MULTI'
+export type DirectoryLookupMode = 'STUDENT' | 'EMPLOYEE' | 'EMPLOYEES_MULTI'
 
 export interface ListOutgoingLettersQuery {
   page?: number
@@ -78,21 +78,21 @@ export interface LetterPrintAssetUrls {
   signatureUrl?: string | null
 }
 
-export interface SiakadStudentPayload {
+export interface DirectoryStudentPayload {
   entityId: string
   entityType: 'STUDENT'
   placeholders: Record<string, string>
   summary: string
 }
 
-export interface SiakadEmployeePayload {
+export interface DirectoryEmployeePayload {
   entityId: string
   entityType: 'EMPLOYEE'
   placeholders: Record<string, string>
   summary: string
 }
 
-export interface SiakadEmployeesTablePayload {
+export interface DirectoryEmployeesTablePayload {
   rows: EmployeeTableRow[]
   tableHtml: string
   summary: string

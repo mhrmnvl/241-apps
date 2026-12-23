@@ -42,7 +42,7 @@ const {
   resetting,
   confirmingReset,
   printOpen,
-  cakupan,
+  coverage,
   target,
   semesterId,
   status,
@@ -190,7 +190,7 @@ const roomColumns = buildPrintRoomColumns({
     <PrintDocumentDialogs
       v-model:print-open="printOpen"
       v-model:confirming-reset="confirmingReset"
-      v-model:cakupan="cakupan"
+      v-model:coverage="coverage"
       v-model:target="target"
       :doc="doc"
       :title="definition.title"

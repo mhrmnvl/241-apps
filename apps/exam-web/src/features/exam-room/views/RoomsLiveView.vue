@@ -103,9 +103,9 @@ function openRoom(roomId: string) {
     query: {
       from: 'monitoring',
       ...(slot ? { slot } : {}),
-      ...(drill.eventId.value ? { periode: drill.eventId.value } : {}),
-      ...(drill.dayId.value ? { hari: drill.dayId.value } : {}),
-      ...(drill.subjectId.value ? { mapel: drill.subjectId.value } : {}),
+      ...(drill.eventId.value ? { event: drill.eventId.value } : {}),
+      ...(drill.dayId.value ? { day: drill.dayId.value } : {}),
+      ...(drill.subjectId.value ? { subject: drill.subjectId.value } : {}),
     },
   })
 }

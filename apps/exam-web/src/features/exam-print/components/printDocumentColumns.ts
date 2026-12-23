@@ -10,14 +10,14 @@ import { ALL_SCOPES } from '../composables/usePrintScope'
 import { gradeOf } from '../format'
 import type { PrintPackRoom } from '../types'
 
-export const CAKUPAN = {
+export const COVERAGES = {
   all: 'Semua dokumen',
   room: 'Per ruangan',
   class: 'Per kelas',
   grade: 'Per tingkat',
 } as const
 
-export type Cakupan = keyof typeof CAKUPAN
+export type Coverage = keyof typeof COVERAGES
 
 export function buildPrintScopes(rooms: PrintPackRoom[]): PrintScopeOption[] {
   const classes = [

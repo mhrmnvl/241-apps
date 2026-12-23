@@ -552,7 +552,7 @@ async fn dashboard_aggregates_balances_receipts_receivables_budget_series_and_fa
     )?;
     let app = build_router(state);
 
-    let kas_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
+    let cash_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
     let coa_1101 = lookup_id(&pool, "accounts", "1101").await?;
     let coa_4102 = lookup_id(&pool, "accounts", "4102").await?;
     let fund_spp = lookup_id(&pool, "funds", "SPP").await?;
@@ -589,7 +589,7 @@ async fn dashboard_aggregates_balances_receipts_receivables_budget_series_and_fa
         Some(json!({
             "direction": "INFLOW",
             "transactionDate": "2026-12-07",
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "fundId": fund_spp,
             "categoryId": cat_spp_in,
             "amount": 50_000,
@@ -607,7 +607,7 @@ async fn dashboard_aggregates_balances_receipts_receivables_budget_series_and_fa
         Some(json!({
             "direction": "INFLOW",
             "transactionDate": "2026-12-07",
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "fundId": fund_infaq,
             "categoryId": cat_infaq_in,
             "amount": 75_000,
@@ -626,7 +626,7 @@ async fn dashboard_aggregates_balances_receipts_receivables_budget_series_and_fa
         Some(json!({
             "direction": "INFLOW",
             "transactionDate": "2026-12-07",
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "fundId": fund_infaq,
             "categoryId": cat_infaq_in,
             "amount": 999_000,
@@ -654,7 +654,7 @@ async fn dashboard_aggregates_balances_receipts_receivables_budget_series_and_fa
         Some(json!({
             "direction": "OUTFLOW",
             "transactionDate": "2026-12-07",
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "fundId": fund_spp,
             "categoryId": cat_spp_out,
             "amount": 100_000,
@@ -778,7 +778,7 @@ async fn dashboard_aggregates_balances_receipts_receivables_budget_series_and_fa
         Some(json!({
             "paymentDate": "2026-12-07",
             "payerUserId": student_user,
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "paymentMethod": "CASH",
             "allocations": [{ "billId": stu_bill_id, "billItemId": stu_item_id, "amount": 150_000 }]
         })),
@@ -816,7 +816,7 @@ async fn dashboard_aggregates_balances_receipts_receivables_budget_series_and_fa
         Some(json!({
             "paymentDate": "2026-12-07",
             "payerUserId": applicant_user,
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "paymentMethod": "CASH",
             "allocations": [{ "billId": app_bill_id, "billItemId": app_item_id, "amount": 700_000 }]
         })),
@@ -851,7 +851,7 @@ async fn dashboard_aggregates_balances_receipts_receivables_budget_series_and_fa
         Some("admin"),
         Some(json!({
             "userId": student_user,
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "transactionDate": "2026-12-07",
             "amount": 125_000
         })),
@@ -865,7 +865,7 @@ async fn dashboard_aggregates_balances_receipts_receivables_budget_series_and_fa
         Some("admin"),
         Some(json!({
             "userId": student_user,
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "transactionDate": "2026-12-07",
             "amount": 100_000,
             "isOpeningBalance": true
@@ -1016,7 +1016,7 @@ async fn cashbook_fund_cashbook_gl_and_trial_balance_handle_reversals_accurately
     )?;
     let app = build_router(state);
 
-    let kas_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
+    let cash_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
     let coa_1101 = lookup_id(&pool, "accounts", "1101").await?;
     let coa_1209 = lookup_id(&pool, "accounts", "1209").await?;
     let fund_spp = lookup_id(&pool, "funds", "SPP").await?;
@@ -1047,7 +1047,7 @@ async fn cashbook_fund_cashbook_gl_and_trial_balance_handle_reversals_accurately
         Some(json!({
             "direction": "INFLOW",
             "transactionDate": "2026-12-03",
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "fundId": fund_spp,
             "categoryId": cat_spp_in,
             "amount": 500_000,
@@ -1065,7 +1065,7 @@ async fn cashbook_fund_cashbook_gl_and_trial_balance_handle_reversals_accurately
         Some(json!({
             "direction": "INFLOW",
             "transactionDate": "2026-12-04",
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "fundId": fund_spp,
             "categoryId": cat_spp_in,
             "amount": 300_000,
@@ -1093,7 +1093,7 @@ async fn cashbook_fund_cashbook_gl_and_trial_balance_handle_reversals_accurately
         Some(json!({
             "direction": "OUTFLOW",
             "transactionDate": "2026-12-08",
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "fundId": fund_spp,
             "categoryId": cat_spp_out,
             "amount": 200_000,
@@ -1108,7 +1108,7 @@ async fn cashbook_fund_cashbook_gl_and_trial_balance_handle_reversals_accurately
         &app,
         Method::GET,
         &format!(
-            "/finance-reports/cashbook?fromDate=2026-12-01&toDate=2026-12-31&cashAccountId={kas_id}"
+            "/finance-reports/cashbook?fromDate=2026-12-01&toDate=2026-12-31&cashAccountId={cash_id}"
         ),
         Some("rep"),
         None,
@@ -1241,7 +1241,7 @@ async fn isak35_activity_balance_sheet_and_cash_flow_reconcile_across_restrictio
     )?;
     let app = build_router(state);
 
-    let kas_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
+    let cash_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
     let coa_1101 = lookup_id(&pool, "accounts", "1101").await?;
     let fund_spp = lookup_id(&pool, "funds", "SPP").await?;
     let fund_infaq = lookup_id(&pool, "funds", "INFAQ").await?;
@@ -1314,7 +1314,7 @@ async fn isak35_activity_balance_sheet_and_cash_flow_reconcile_across_restrictio
         Some(json!({
             "paymentDate": "2026-12-03",
             "payerUserId": student_user,
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "paymentMethod": "CASH",
             "allocations": [{ "billId": bill_id, "billItemId": item_id, "amount": 500_000 }]
         })),
@@ -1330,7 +1330,7 @@ async fn isak35_activity_balance_sheet_and_cash_flow_reconcile_across_restrictio
         Some(json!({
             "direction": "INFLOW",
             "transactionDate": "2026-12-04",
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "fundId": fund_infaq,
             "categoryId": cat_infaq_in,
             "amount": 300_000,
@@ -1348,7 +1348,7 @@ async fn isak35_activity_balance_sheet_and_cash_flow_reconcile_across_restrictio
         Some(json!({
             "direction": "INFLOW",
             "transactionDate": "2026-12-04",
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "fundId": fund_spp,
             "categoryId": cat_spp_in,
             "amount": 400_000,
@@ -1376,7 +1376,7 @@ async fn isak35_activity_balance_sheet_and_cash_flow_reconcile_across_restrictio
         Some(json!({
             "direction": "OUTFLOW",
             "transactionDate": "2026-12-05",
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "fundId": fund_spp,
             "categoryId": cat_spp_out,
             "amount": 200_000,
@@ -1394,7 +1394,7 @@ async fn isak35_activity_balance_sheet_and_cash_flow_reconcile_across_restrictio
         Some("rep"),
         Some(json!({
             "transferDate": "2026-12-06",
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "fromFundId": fund_spp,
             "toFundId": fund_infaq,
             "amount": 250_000,
@@ -1411,7 +1411,7 @@ async fn isak35_activity_balance_sheet_and_cash_flow_reconcile_across_restrictio
         Some("rep"),
         Some(json!({
             "userId": student_user,
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "transactionDate": "2026-12-07",
             "amount": 120_000
         })),
@@ -1425,7 +1425,7 @@ async fn isak35_activity_balance_sheet_and_cash_flow_reconcile_across_restrictio
         Some("rep"),
         Some(json!({
             "userId": student_user,
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "transactionDate": "2026-12-08",
             "amount": 20_000
         })),
@@ -1625,7 +1625,7 @@ async fn arrears_student_bills_savings_recap_and_savings_card_reports_work_end_t
     )?;
     let app = build_router(state);
 
-    let kas_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
+    let cash_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
     let ft_spp = lookup_id(&pool, "fee_types", "SPP_BULANAN").await?;
     let ft_ppdb = lookup_id(&pool, "fee_types", "PPDB_GEDUNG").await?;
 
@@ -1661,7 +1661,7 @@ async fn arrears_student_bills_savings_recap_and_savings_card_reports_work_end_t
         Some(json!({
             "paymentDate": "2026-12-06",
             "payerUserId": student_user,
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "paymentMethod": "CASH",
             "allocations": [{ "billId": b_overdue_id, "billItemId": item_overdue, "amount": 50_000 }]
         })),
@@ -1678,7 +1678,7 @@ async fn arrears_student_bills_savings_recap_and_savings_card_reports_work_end_t
         Some(json!({
             "paymentDate": "2026-12-07",
             "payerUserId": student_user,
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "paymentMethod": "CASH",
             "allocations": [{ "billId": b_overdue_id, "billItemId": item_overdue, "amount": 25_000 }]
         })),
@@ -1834,7 +1834,7 @@ async fn arrears_student_bills_savings_recap_and_savings_card_reports_work_end_t
         Some("rep"),
         Some(json!({
             "userId": student_user,
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "transactionDate": "2026-12-02",
             "amount": 100_000,
             "isOpeningBalance": true
@@ -1849,7 +1849,7 @@ async fn arrears_student_bills_savings_recap_and_savings_card_reports_work_end_t
         Some("rep"),
         Some(json!({
             "userId": student_user,
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "transactionDate": "2026-12-03",
             "amount": 150_000
         })),
@@ -1873,7 +1873,7 @@ async fn arrears_student_bills_savings_recap_and_savings_card_reports_work_end_t
         Some("rep"),
         Some(json!({
             "userId": student_user,
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "transactionDate": "2026-12-08",
             "amount": 40_000
         })),
@@ -1995,13 +1995,13 @@ async fn dashboard_budget_absorption_and_payroll_recovery_routing(pool: PgPool) 
     )?;
     let app = build_router(state);
 
-    let kas_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
+    let cash_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
     let coa_1101 = lookup_id(&pool, "accounts", "1101").await?;
     let coa_4109 = lookup_id(&pool, "accounts", "4109").await?;
     let coa_5101 = lookup_id(&pool, "accounts", "5101").await?;
     let fund_spp = lookup_id(&pool, "funds", "SPP").await?;
     let cat_spp_out = lookup_cat_id(&pool, "SPP", "OPERASIONAL_UTILITAS").await?;
-    let cat_gaji = lookup_cat_id(&pool, "SPP", "GAJI_HONOR_PEGAWAI").await?;
+    let cat_salary = lookup_cat_id(&pool, "SPP", "GAJI_HONOR_PEGAWAI").await?;
     let cat_other_in = lookup_cat_id(&pool, "SPP", "PEMASUKAN_LAINNYA").await?;
 
     let (st, _) = send_req(
@@ -2030,7 +2030,7 @@ async fn dashboard_budget_absorption_and_payroll_recovery_routing(pool: PgPool) 
             "endDate": end_date,
             "lines": [
                 { "fundId": fund_spp, "categoryId": cat_spp_out, "plannedAmount": 100_000 },
-                { "fundId": fund_spp, "categoryId": cat_gaji, "plannedAmount": 200_000 }
+                { "fundId": fund_spp, "categoryId": cat_salary, "plannedAmount": 200_000 }
             ]
         })),
     )
@@ -2055,7 +2055,7 @@ async fn dashboard_budget_absorption_and_payroll_recovery_routing(pool: PgPool) 
         Some(json!({
             "direction": "OUTFLOW",
             "transactionDate": tx_date_str,
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "fundId": fund_spp,
             "categoryId": cat_spp_out,
             "amount": 150_000,
@@ -2084,7 +2084,7 @@ async fn dashboard_budget_absorption_and_payroll_recovery_routing(pool: PgPool) 
                 PostJournalLineInput {
                     account_id: coa_5101,
                     fund_id: Some(fund_spp),
-                    category_id: Some(cat_gaji),
+                    category_id: Some(cat_salary),
                     debit: 150_000,
                     credit: 0,
                     memo: None,
@@ -2220,7 +2220,7 @@ async fn cross_month_reversals_voided_reclassification_and_stage2_filters_fail_s
     )?;
     let app = build_router(state);
 
-    let kas_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
+    let cash_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
     let coa_1101 = lookup_id(&pool, "accounts", "1101").await?;
     let fund_spp = lookup_id(&pool, "funds", "SPP").await?;
     let fund_infaq = lookup_id(&pool, "funds", "INFAQ").await?;
@@ -2249,7 +2249,7 @@ async fn cross_month_reversals_voided_reclassification_and_stage2_filters_fail_s
         Some(json!({
             "direction": "INFLOW",
             "transactionDate": "2026-11-20",
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "fundId": fund_spp,
             "categoryId": cat_spp_in,
             "amount": 200_000,
@@ -2276,7 +2276,7 @@ async fn cross_month_reversals_voided_reclassification_and_stage2_filters_fail_s
         Some("rep"),
         Some(json!({
             "transferDate": "2026-12-10",
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "fromFundId": fund_spp,
             "toFundId": fund_infaq,
             "amount": 100_000,
@@ -2367,7 +2367,7 @@ async fn cross_month_reversals_voided_reclassification_and_stage2_filters_fail_s
         Some("rep"),
         Some(json!({
             "userId": student_user,
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "transactionDate": "2026-12-12",
             "amount": 80_000
         })),
@@ -2637,7 +2637,7 @@ async fn arrears_and_savings_recap_short_circuit_student_outage_without_fallback
         }),
     )?;
     let seed_app = build_router(seed_state);
-    let kas_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
+    let cash_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
     let ft_spp = lookup_id(&pool, "fee_types", "SPP_BULANAN").await?;
 
     for uid in [u1, u2] {
@@ -2666,7 +2666,7 @@ async fn arrears_and_savings_recap_short_circuit_student_outage_without_fallback
             Some("rep"),
             Some(json!({
                 "userId": uid,
-                "cashAccountId": kas_id,
+                "cashAccountId": cash_id,
                 "transactionDate": "2026-12-05",
                 "amount": 50_000
             })),
@@ -2798,7 +2798,7 @@ async fn arrears_and_savings_recap_resolve_clamped_students_via_bounded_fallback
         }),
     )?;
     let seed_app = build_router(seed_state);
-    let kas_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
+    let cash_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
     let ft_spp = lookup_id(&pool, "fee_types", "SPP_BULANAN").await?;
 
     for stu in students.iter().take(2) {
@@ -2829,7 +2829,7 @@ async fn arrears_and_savings_recap_resolve_clamped_students_via_bounded_fallback
             Some("rep"),
             Some(json!({
                 "userId": stu.user_id,
-                "cashAccountId": kas_id,
+                "cashAccountId": cash_id,
                 "transactionDate": "2026-12-05",
                 "amount": 25_000
             })),
@@ -3015,7 +3015,7 @@ async fn savings_card_propagates_503_when_account_missing_and_stays_fail_soft_wh
         }),
     )?;
     let seed_app = build_router(seed_state);
-    let kas_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
+    let cash_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
 
     let (st_dep, _) = send_req(
         &seed_app,
@@ -3024,7 +3024,7 @@ async fn savings_card_propagates_503_when_account_missing_and_stays_fail_soft_wh
         Some("rep"),
         Some(json!({
             "userId": existing_user,
-            "cashAccountId": kas_id,
+            "cashAccountId": cash_id,
             "transactionDate": "2026-12-10",
             "amount": 125_000
         })),

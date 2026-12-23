@@ -93,7 +93,7 @@ pub(crate) async fn handle_list_by_classroom(
             classroom_id,
             query.semester_id,
             query.limit,
-            query.include_biodata.unwrap_or(false),
+            query.include_personal_data.unwrap_or(false),
         )
         .await?,
     ))

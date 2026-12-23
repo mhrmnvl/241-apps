@@ -70,7 +70,7 @@ export function createTugOfWarSession(
     revealed: false,
     selectedChoice: null,
     resolved: false,
-    rebutanPullPending: false,
+    buzzerPullPending: false,
     phase: 'PLAYING',
     undoStack: [],
   }
@@ -93,7 +93,7 @@ function finishTurnStep(
     revealed: false,
     selectedChoice: null,
     resolved: false,
-    rebutanPullPending: false,
+    buzzerPullPending: false,
     phase: done ? 'FINISHED' : 'PLAYING',
     undoStack: withUndo ? pushUndo(session) : session.undoStack,
   }
@@ -130,7 +130,7 @@ export function selectTugChoice(
       ...session,
       selectedChoice: key,
       resolved: true,
-      rebutanPullPending: isCorrect,
+      buzzerPullPending: isCorrect,
       undoStack: isCorrect ? session.undoStack : pushUndo(session),
     }
   }
@@ -185,7 +185,7 @@ export function undoTugAction(session: TugOfWarSession): TugOfWarSession {
     revealed: false,
     selectedChoice: null,
     resolved: false,
-    rebutanPullPending: false,
+    buzzerPullPending: false,
     phase: last.phase,
     undoStack: session.undoStack.slice(0, -1),
   }

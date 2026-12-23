@@ -429,9 +429,9 @@ async fn extracurriculars_crud_schedules_and_rosters(pool: PgPool) -> TestResult
 struct MembersFixture {
     sem_id: Uuid,
     other_sem: Uuid,
-    ekskul_a: Uuid,
-    ekskul_b: Uuid,
-    ekskul_unassigned: Uuid,
+    extracurricular_a: Uuid,
+    extracurricular_b: Uuid,
+    extracurricular_unassigned: Uuid,
 }
 
 async fn grant_member_identities(app: &TestApp) -> (Uuid, Uuid) {
@@ -478,19 +478,19 @@ async fn setup_members_fixture(
     pool: &PgPool,
 ) -> Result<MembersFixture, sqlx::Error> {
     let (emp_a, emp_b) = grant_member_identities(app).await;
-    let ekskul_a: Uuid = sqlx::query_scalar(
+    let extracurricular_a: Uuid = sqlx::query_scalar(
         "INSERT INTO extracurriculars (name, supervisor_employee_id) VALUES ('Pramuka', $1) RETURNING id",
     )
     .bind(emp_a)
     .fetch_one(pool)
     .await?;
-    let ekskul_b: Uuid = sqlx::query_scalar(
+    let extracurricular_b: Uuid = sqlx::query_scalar(
         "INSERT INTO extracurriculars (name, supervisor_employee_id) VALUES ('PMR', $1) RETURNING id",
     )
     .bind(emp_b)
     .fetch_one(pool)
     .await?;
-    let ekskul_unassigned: Uuid = sqlx::query_scalar(
+    let extracurricular_unassigned: Uuid = sqlx::query_scalar(
         "INSERT INTO extracurriculars (name, supervisor_employee_id) VALUES ('KIR', NULL) RETURNING id",
     )
     .fetch_one(pool)
@@ -498,16 +498,16 @@ async fn setup_members_fixture(
     Ok(MembersFixture {
         sem_id: Uuid::new_v4(),
         other_sem: Uuid::new_v4(),
-        ekskul_a,
-        ekskul_b,
-        ekskul_unassigned,
+        extracurricular_a,
+        extracurricular_b,
+        extracurricular_unassigned,
     })
 }
 
 async fn assert_get_members_authz(app: &TestApp, fx: &MembersFixture) -> TestResult {
     let uri = format!(
         "/extracurriculars/{}/members?semesterId={}",
-        fx.ekskul_a, fx.sem_id
+        fx.extracurricular_a, fx.sem_id
     );
     let (s1, _) = send_json(&app.router, Method::GET, &uri, None, None, None).await?;
     let (s2, _) = app.bearer(Method::GET, &uri, "none", None).await?;
@@ -529,7 +529,7 @@ async fn assert_get_members_authz(app: &TestApp, fx: &MembersFixture) -> TestRes
 async fn assert_members_guards(app: &TestApp, fx: &MembersFixture) -> TestResult {
     let uri = format!(
         "/extracurriculars/{}/members?semesterId={}",
-        fx.ekskul_a, fx.sem_id
+        fx.extracurricular_a, fx.sem_id
     );
     let missing_uri = format!(
         "/extracurriculars/{}/members?semesterId={}",
@@ -582,11 +582,11 @@ async fn assert_manager_and_super_admin_skip_hr(
 ) -> Result<(Uuid, Uuid, Uuid), Box<dyn std::error::Error>> {
     let uri_a = format!(
         "/extracurriculars/{}/members?semesterId={}",
-        fx.ekskul_a, fx.sem_id
+        fx.extracurricular_a, fx.sem_id
     );
     let uri_other = format!(
         "/extracurriculars/{}/members?semesterId={}",
-        fx.ekskul_a, fx.other_sem
+        fx.extracurricular_a, fx.other_sem
     );
     let (e1, e2, e3, e_other) = (
         Uuid::new_v4(),
@@ -631,15 +631,15 @@ async fn assert_coach_own_and_denied_scopes(
 ) -> TestResult {
     let uri_a = format!(
         "/extracurriculars/{}/members?semesterId={}",
-        fx.ekskul_a, fx.sem_id
+        fx.extracurricular_a, fx.sem_id
     );
     let uri_b = format!(
         "/extracurriculars/{}/members?semesterId={}",
-        fx.ekskul_b, fx.sem_id
+        fx.extracurricular_b, fx.sem_id
     );
     let uri_u = format!(
         "/extracurriculars/{}/members?semesterId={}",
-        fx.ekskul_unassigned, fx.sem_id
+        fx.extracurricular_unassigned, fx.sem_id
     );
     let (st_own, b_own) = app
         .bearer(
@@ -683,7 +683,7 @@ async fn assert_coach_clearing_preserves_other_semester(
 ) -> TestResult {
     let uri_a = format!(
         "/extracurriculars/{}/members?semesterId={}",
-        fx.ekskul_a, fx.sem_id
+        fx.extracurricular_a, fx.sem_id
     );
     let (st_clear, b_clear) = app
         .bearer(
@@ -701,7 +701,7 @@ async fn assert_coach_clearing_preserves_other_semester(
             Method::GET,
             &format!(
                 "/extracurriculars/{}/members?semesterId={}",
-                fx.ekskul_a, fx.other_sem
+                fx.extracurricular_a, fx.other_sem
             ),
             "read-only",
             None,
@@ -715,7 +715,7 @@ async fn assert_coach_clearing_preserves_other_semester(
 async fn assert_hr_503_fail_closed(app: &TestApp, fx: &MembersFixture, e1: Uuid) -> TestResult {
     let uri_a = format!(
         "/extracurriculars/{}/members?semesterId={}",
-        fx.ekskul_a, fx.sem_id
+        fx.extracurricular_a, fx.sem_id
     );
     app.hr_lookup.set_fail_503(true);
     let (st_coach, _) = app

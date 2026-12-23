@@ -162,50 +162,6 @@ pub struct PresenceRecapDto {
     pub rows: Vec<PresenceRecapRowDto>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
-pub struct PresenceRecapExportRowDto {
-    #[serde(rename = "Nama")]
-    pub nama: String,
-    #[serde(rename = "Hadir")]
-    pub hadir: i32,
-    #[serde(rename = "Alpa")]
-    pub alpa: i32,
-    #[serde(rename = "Terlambat")]
-    pub terlambat: i32,
-    #[serde(rename = "Menit Terlambat")]
-    pub menit_terlambat: i32,
-    #[serde(rename = "Pulang Cepat")]
-    pub pulang_cepat: i32,
-    #[serde(rename = "Izin")]
-    pub izin: i32,
-    #[serde(rename = "Dinas Luar")]
-    pub dinas_luar: i32,
-    #[serde(rename = "Persentase Kehadiran")]
-    pub persentase_kehadiran: f64,
-}
-
-impl From<PresenceRecapRowDto> for PresenceRecapExportRowDto {
-    fn from(row: PresenceRecapRowDto) -> Self {
-        let nama = row
-            .display_name
-            .as_deref()
-            .filter(|name| !name.is_empty())
-            .unwrap_or("—")
-            .to_owned();
-        Self {
-            nama,
-            hadir: row.present_days,
-            alpa: row.absent_days,
-            terlambat: row.late_count,
-            menit_terlambat: row.late_minutes,
-            pulang_cepat: row.early_leave_count,
-            izin: row.leave_days,
-            dinas_luar: row.official_duty_days,
-            persentase_kehadiran: row.attendance_rate,
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

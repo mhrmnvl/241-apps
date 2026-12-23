@@ -32,6 +32,7 @@ This repository holds the next-generation monorepo for MTs Persis 241 Al-Ikhlash
 - **Zero comments, zero role branching, file size budget:** app `src/**/*.{ts,vue}` files have zero code comments, zero role-name branching (permission codes only), and at most 220 non-empty lines.
 
 ### Contracts, naming & gates
+- **English names:** names of files, functions, variables, types, API fields and tests are English in every package, and [GLOSSARY.md](GLOSSARY.md) gives the English word for each school term. `scripts/check-english-names.py` refuses an Indonesian name; data keys that must stay are listed per package in `scripts/english-names-baseline.json`.
 - **Naming conventions:** root markdown `UPPERCASE`; `docs/**` lowercase `kebab-case`; Cargo crates and web packages `kebab-case`; `.rs` files/modules/SQL `snake_case`; Rust/TS types `PascalCase`; HTTP JSON `camelCase`; API enums & error codes `SCREAMING_SNAKE_CASE`.
 - **Never edit generated files by hand:** edit DTOs/handlers and re-run `emit-openapi`, then `bun run api:generate`.
 - **Full gate before claiming done:** it runs on GitHub, not on your computer. The only rule for it is [testing: full gate](docs/standards/testing.md#full-gate).

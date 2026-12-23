@@ -8,11 +8,11 @@ use uuid::Uuid;
 
 use super::http_helpers::post_ids_chunked;
 
-const BIODATA_BATCH_LIMIT: usize = 500;
+const PERSONAL_DATA_BATCH_LIMIT: usize = 500;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct StudentBiodataParty {
+pub struct StudentPersonalDataParty {
     pub name: String,
     #[serde(default)]
     pub occupation: Option<String>,
@@ -28,7 +28,7 @@ pub struct ParentContactDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct StudentBiodataSummary {
+pub struct StudentPersonalDataSummary {
     pub id: Uuid,
     pub user_id: Uuid,
     #[serde(default)]
@@ -42,11 +42,11 @@ pub struct StudentBiodataSummary {
     #[serde(default)]
     pub admitted_grade_name: Option<String>,
     #[serde(default)]
-    pub father: Option<StudentBiodataParty>,
+    pub father: Option<StudentPersonalDataParty>,
     #[serde(default)]
-    pub mother: Option<StudentBiodataParty>,
+    pub mother: Option<StudentPersonalDataParty>,
     #[serde(default)]
-    pub guardian: Option<StudentBiodataParty>,
+    pub guardian: Option<StudentPersonalDataParty>,
     #[serde(default)]
     pub parent_contacts: Vec<ParentContactDto>,
 }
@@ -54,10 +54,10 @@ pub struct StudentBiodataSummary {
 #[async_trait]
 pub trait StudentIdentityPort: Send + Sync {
     async fn find_student_id_by_user_id(&self, user_id: Uuid) -> Result<Option<Uuid>, AppError>;
-    async fn find_biodata_by_student_ids(
+    async fn find_personal_data(
         &self,
         ids: &[Uuid],
-    ) -> Result<Vec<StudentBiodataSummary>, AppError>;
+    ) -> Result<Vec<StudentPersonalDataSummary>, AppError>;
 }
 
 #[derive(Deserialize)]
@@ -87,16 +87,16 @@ impl StudentIdentityPort for HttpStudentIdentity {
         Ok(resp.student_id)
     }
 
-    async fn find_biodata_by_student_ids(
+    async fn find_personal_data(
         &self,
         ids: &[Uuid],
-    ) -> Result<Vec<StudentBiodataSummary>, AppError> {
+    ) -> Result<Vec<StudentPersonalDataSummary>, AppError> {
         post_ids_chunked(
             &self.client,
             &self.base_url,
-            "/students/biodata/by-ids",
+            "/students/personal-data/by-ids",
             ids,
-            BIODATA_BATCH_LIMIT,
+            PERSONAL_DATA_BATCH_LIMIT,
         )
         .await
     }

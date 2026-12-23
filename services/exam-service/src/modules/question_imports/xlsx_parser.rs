@@ -314,9 +314,9 @@ mod tests {
 
     #[test]
     fn reports_missing_sheets_headers_and_unknown_type() -> TestResult {
-        let mut no_soal = Workbook::new();
-        write_identity(&mut no_soal, &[("Versi Template", "2")])?;
-        let s = parse_excel_sheet(&no_soal.save_to_buffer()?)?;
+        let mut without_question = Workbook::new();
+        write_identity(&mut without_question, &[("Versi Template", "2")])?;
+        let s = parse_excel_sheet(&without_question.save_to_buffer()?)?;
         assert_eq!(
             s.errors,
             vec![ImportRowIssue {

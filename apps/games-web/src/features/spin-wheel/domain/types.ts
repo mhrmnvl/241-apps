@@ -60,7 +60,7 @@ export const spinWheelModalSchema = z
       revealed: z.boolean(),
       selectedChoice: choiceKeySchema.nullable(),
       resolved: z.boolean(),
-      rebutanWinnerPending: z.boolean(),
+      buzzerWinnerPending: z.boolean(),
     }),
     z.object({
       kind: z.literal('SURPRISE'),

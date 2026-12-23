@@ -384,7 +384,7 @@ async fn academic_year_create_active_deactivates_old_year_and_old_semesters(
 
 async fn assert_active_year_and_semester_invariant(
     pool: &PgPool,
-    ganjil_type: Uuid,
+    odd_type: Uuid,
 ) -> Result<Uuid, Box<dyn std::error::Error>> {
     let active_years: Vec<Uuid> = sqlx::query_scalar(
         "SELECT id FROM academic_years WHERE is_active = true AND deleted_at IS NULL",
@@ -400,7 +400,7 @@ async fn assert_active_year_and_semester_invariant(
     .fetch_all(pool)
     .await?;
     assert_eq!(active_sems.len(), 1);
-    assert_eq!(active_sems[0], (winner, ganjil_type));
+    assert_eq!(active_sems[0], (winner, odd_type));
     Ok(winner)
 }
 
@@ -430,12 +430,12 @@ async fn academic_year_parallel_activate_keeps_single_active(pool: PgPool) -> Te
     let year_b = create_inactive_year(&app, "2026/2027", 2026).await?;
     let year_empty = create_inactive_year(&app, "2027/2028", 2027).await?;
 
-    let genap = insert_semester_type(&pool, "Genap", 2).await?;
-    let ganjil = insert_semester_type(&pool, "Ganjil", 1).await?;
-    insert_semester(&pool, year_a, genap, false).await?;
-    insert_semester(&pool, year_a, ganjil, false).await?;
-    insert_semester(&pool, year_b, genap, false).await?;
-    insert_semester(&pool, year_b, ganjil, false).await?;
+    let even = insert_semester_type(&pool, "Genap", 2).await?;
+    let odd = insert_semester_type(&pool, "Ganjil", 1).await?;
+    insert_semester(&pool, year_a, even, false).await?;
+    insert_semester(&pool, year_a, odd, false).await?;
+    insert_semester(&pool, year_b, even, false).await?;
+    insert_semester(&pool, year_b, odd, false).await?;
 
     let path_a = format!("/academic-years/{year_a}/activate");
     let path_b = format!("/academic-years/{year_b}/activate");
@@ -446,7 +446,7 @@ async fn academic_year_parallel_activate_keeps_single_active(pool: PgPool) -> Te
     assert_eq!(res_a?.0, StatusCode::OK);
     assert_eq!(res_b?.0, StatusCode::OK);
 
-    let winner = assert_active_year_and_semester_invariant(&pool, ganjil).await?;
+    let winner = assert_active_year_and_semester_invariant(&pool, odd).await?;
     let (idem_st, idem_body) = app
         .bearer(
             Method::PATCH,
@@ -624,9 +624,9 @@ async fn academic_year_delete_and_deactivate_block_on_enrollments_or_only_active
     let year_a = data_uuid(&body_a)?;
     let year_b = create_inactive_year(&app, "2026/2027", 2026).await?;
 
-    let ganjil = insert_semester_type(&pool, "Ganjil", 1).await?;
-    let sem_a = insert_semester(&pool, year_a, ganjil, true).await?;
-    let sem_b = insert_semester(&pool, year_b, ganjil, false).await?;
+    let odd = insert_semester_type(&pool, "Ganjil", 1).await?;
+    let sem_a = insert_semester(&pool, year_a, odd, true).await?;
+    let sem_b = insert_semester(&pool, year_b, odd, false).await?;
 
     assert_deactivate_guards(&app, year_a, year_b, sem_a).await?;
     let ta_id =
@@ -937,9 +937,9 @@ async fn assert_semester_types_list(app: &TestApp) -> TestResult {
 async fn assert_semester_types_update_and_delete_guard(
     app: &TestApp,
     pool: &PgPool,
-    ganjil_id: Uuid,
+    odd_id: Uuid,
 ) -> TestResult {
-    let path = format!("/semester-types/{ganjil_id}");
+    let path = format!("/semester-types/{odd_id}");
     let (get_st, get_body) = app.bearer(Method::GET, &path, "cal", None).await?;
     assert_eq!(get_st, StatusCode::OK);
     assert_eq!(get_body["data"]["sequence"], json!(1));
@@ -961,7 +961,7 @@ async fn assert_semester_types_update_and_delete_guard(
     )
     .fetch_one(pool)
     .await?;
-    let sem_id = insert_semester(pool, year_id, ganjil_id, false).await?;
+    let sem_id = insert_semester(pool, year_id, odd_id, false).await?;
 
     let (blocked_del, _) = app.bearer(Method::DELETE, &path, "cal", None).await?;
     assert_eq!(blocked_del, StatusCode::BAD_REQUEST);
@@ -993,9 +993,9 @@ async fn calendar_types_and_semester_types_crud_and_guards(pool: PgPool) -> Test
 
     let cal_id = assert_calendar_types_create_and_duplicates(&app).await?;
     assert_calendar_types_update_delete_recreate(&app, cal_id).await?;
-    let ganjil_id = assert_semester_types_create(&app).await?;
+    let odd_id = assert_semester_types_create(&app).await?;
     assert_semester_types_list(&app).await?;
-    assert_semester_types_update_and_delete_guard(&app, &pool, ganjil_id).await
+    assert_semester_types_update_and_delete_guard(&app, &pool, odd_id).await
 }
 
 #[test]

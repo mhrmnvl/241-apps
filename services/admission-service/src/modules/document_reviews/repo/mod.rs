@@ -186,7 +186,7 @@ mod tests {
         let app_id = seed_app(&pool, wave_id, "DR-010", "Ahmad", "SUBMITTED").await?;
         let rev_id = seed_app(&pool, wave_id, "DR-011", "Budi", "REVISION_NEEDED").await?;
         let kk_id = seed_doc(&pool, app_id, "FAMILY_CARD", "PENDING").await?;
-        let akta_id = seed_doc(&pool, app_id, "BIRTH_CERTIFICATE", "PENDING").await?;
+        let birth_certificate_id = seed_doc(&pool, app_id, "BIRTH_CERTIFICATE", "PENDING").await?;
         let photo_id = seed_doc(&pool, app_id, "PHOTO", "PENDING").await?;
         let late_id = seed_doc(&pool, app_id, "LATE_DOC", "PENDING").await?;
         let rev_doc = seed_doc(&pool, rev_id, "FAMILY_CARD", "PENDING").await?;
@@ -221,7 +221,7 @@ mod tests {
             SaveDecisionOutcome::NotSubmitted
         ));
 
-        for doc_id in [kk_id, akta_id, photo_id] {
+        for doc_id in [kk_id, birth_certificate_id, photo_id] {
             assert!(matches!(
                 save_decision(
                     &pool,

@@ -7,7 +7,7 @@ use uuid::Uuid;
 use crate::modules::letters::domain::{LetterType, SignerRoleSlot, truncate_chars};
 use crate::modules::letters::repo;
 use crate::modules::letters::use_cases::resolve_user_names;
-use crate::platform::student_lookup::StudentBiodataRef;
+use crate::platform::student_lookup::StudentPersonalDataRef;
 use crate::state::CounselingState;
 
 pub(super) struct ResolvedSingleStudent {
@@ -19,8 +19,8 @@ pub(super) struct ResolvedSingleStudent {
     pub parent_name_default: Option<String>,
 }
 
-fn pick_parent_name(biodata: Option<&StudentBiodataRef>) -> Option<String> {
-    let bio = biodata?;
+fn pick_parent_name(personal_data: Option<&StudentPersonalDataRef>) -> Option<String> {
+    let bio = personal_data?;
     [&bio.father, &bio.mother, &bio.guardian]
         .into_iter()
         .flatten()
@@ -72,8 +72,11 @@ pub(super) async fn resolve_single_student(
         .map(str::trim)
         .filter(|v| !v.is_empty())
         .unwrap_or(&student.nis);
-    let biodata = state.student_lookup.biodata_by_ids(&[student_id]).await?;
-    let parent_name_default = pick_parent_name(biodata.iter().find(|b| b.id == student_id));
+    let personal_data = state
+        .student_lookup
+        .personal_data_by_ids(&[student_id])
+        .await?;
+    let parent_name_default = pick_parent_name(personal_data.iter().find(|b| b.id == student_id));
     let nis = (!student.nis.trim().is_empty()).then(|| truncate_chars(student.nis.trim(), 30));
     Ok(ResolvedSingleStudent {
         student_id,

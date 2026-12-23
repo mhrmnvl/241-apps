@@ -168,7 +168,7 @@ impl EnrollmentLookupPort for HttpEnrollmentLookup {
         let params: Vec<String> = [
             semester_id.map(|sem| format!("semesterId={sem}")),
             limit.map(|val| format!("limit={val}")),
-            Some("includeBiodata=true".to_owned()),
+            Some("includePersonalData=true".to_owned()),
         ]
         .into_iter()
         .flatten()

@@ -10,8 +10,6 @@ export type PresenceDayStatus = components['schemas']['PresenceDayStatus']
 export type MyDailyPresence = components['schemas']['MyDailyPresenceDto']
 export type PresenceRecap = components['schemas']['PresenceRecapDto']
 export type PresenceRecapRow = components['schemas']['PresenceRecapRowDto']
-export type PresenceRecapExportRow =
-  components['schemas']['PresenceRecapExportRowDto']
 export type CreateDailyPresenceInput =
   components['schemas']['CreateDailyPresenceInput']
 export type UpdateDailyPresenceInput =

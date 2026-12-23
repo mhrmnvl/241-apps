@@ -1,14 +1,14 @@
-pub(crate) mod biodata_read;
 pub(crate) mod commands;
 pub(crate) mod enroll_commands;
 pub(crate) mod identity_read;
+pub(crate) mod personal_data_read;
 pub(crate) mod queries;
 pub(crate) mod update_commands;
 
 use sqlx::FromRow;
 use uuid::Uuid;
 
-use crate::modules::students::domain::biodata::RawBiodataParent;
+use crate::modules::students::domain::personal_data::RawPersonalDataParent;
 
 pub(crate) const STUDENT_SELECT_COLS: &str = "id, user_id, nis, nisn, status, grade_id, \
     child_order, sibling_count, family_status, \
@@ -40,7 +40,7 @@ pub(crate) struct StudentWithEnrollments {
 }
 
 #[derive(Debug, Clone, FromRow)]
-pub(crate) struct BiodataStudentRow {
+pub(crate) struct PersonalDataStudentRow {
     pub id: Uuid,
     pub user_id: Uuid,
     pub child_order: Option<i32>,
@@ -51,7 +51,7 @@ pub(crate) struct BiodataStudentRow {
 }
 
 #[derive(Debug, Clone)]
-pub(crate) struct BiodataWithParents {
-    pub student: BiodataStudentRow,
-    pub parents: Vec<RawBiodataParent>,
+pub(crate) struct PersonalDataWithParents {
+    pub student: PersonalDataStudentRow,
+    pub parents: Vec<RawPersonalDataParent>,
 }

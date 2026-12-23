@@ -14,12 +14,11 @@ use utoipa::OpenApi;
 use crate::modules::students::domain::{
     CreateStudentInput, CreateStudentWithRelationsInput, EnrollExistingAccountInput,
     EnrollExistingAccountResultDto, EnrollParentInput, EnrollProfileInput, FamilyStatus,
-    MyClassroomDto, ParentContactDto, ParentWithRelationInput, StudentBiodataDto,
-    StudentBiodataPartyDto, StudentByUserDto, StudentCreatedDto, StudentDirectoryItemDto,
-    StudentDto, StudentEnrollmentClassroomDto, StudentEnrollmentItemDto, StudentGradeDto,
-    StudentIdsInput, StudentInternalSearchItemDto, StudentPublicSummaryDto, StudentRefDto,
-    StudentSortKey, StudentStatus, StudentUserDto, StudentUserProfileDto, UpdateStudentInput,
-    UserGender,
+    MyClassroomDto, ParentContactDto, ParentWithRelationInput, StudentByUserDto, StudentCreatedDto,
+    StudentDirectoryItemDto, StudentDto, StudentEnrollmentClassroomDto, StudentEnrollmentItemDto,
+    StudentGradeDto, StudentIdsInput, StudentInternalSearchItemDto, StudentPersonalDataDto,
+    StudentPersonalDataPartyDto, StudentPublicSummaryDto, StudentRefDto, StudentSortKey,
+    StudentStatus, StudentUserDto, StudentUserProfileDto, UpdateStudentInput, UserGender,
 };
 use crate::modules::students::http::import_export_dto::{
     BulkImportResolveAction, BulkImportRowResultDto, BulkImportRowStatus, BulkImportStudentRowDto,
@@ -56,7 +55,7 @@ use crate::state::StudentState;
         internal_handlers::handle_public_summary,
         internal_handlers::handle_directory,
         internal_handlers::handle_by_ids,
-        internal_handlers::handle_biodata_by_ids,
+        internal_handlers::handle_personal_data_by_ids,
         internal_handlers::handle_by_user,
     ),
     components(schemas(
@@ -86,9 +85,9 @@ use crate::state::StudentState;
         StudentByUserDto,
         StudentInternalSearchItemDto,
         StudentPublicSummaryDto,
-        StudentBiodataPartyDto,
+        StudentPersonalDataPartyDto,
         ParentContactDto,
-        StudentBiodataDto,
+        StudentPersonalDataDto,
         AccountRecord,
         PersonAddressInput,
         SemesterContext,
@@ -193,8 +192,8 @@ fn internal_router() -> Router<StudentState> {
         )
         .route("/students/by-ids", post(internal_handlers::handle_by_ids))
         .route(
-            "/students/biodata/by-ids",
-            post(internal_handlers::handle_biodata_by_ids),
+            "/students/personal-data/by-ids",
+            post(internal_handlers::handle_personal_data_by_ids),
         )
         .route(
             "/students/by-user/{userId}",

@@ -38,7 +38,7 @@ const emit = defineEmits<{
         <Checkbox
           :model-value="Boolean(selectedEmployees[emp.id])"
           :disabled="disabled"
-          :data-testid="`siakad-employee-toggle-${emp.id}`"
+          :data-testid="`directory-employee-toggle-${emp.id}`"
           @update:model-value="() => emit('toggle', emp)"
         />
         <div class="min-w-0 flex-1">
@@ -55,7 +55,7 @@ const emit = defineEmits<{
         :model-value="selectedEmployees[emp.id]?.role ?? ''"
         placeholder="Tugas / Jabatan di kepanitiaan (opsional)"
         :disabled="disabled"
-        :data-testid="`siakad-employee-role-${emp.id}`"
+        :data-testid="`directory-employee-role-${emp.id}`"
         @update:model-value="(val) => emit('update-role', emp.id, val)"
       />
     </div>
@@ -69,7 +69,7 @@ const emit = defineEmits<{
       type="button"
       size="xs"
       :disabled="disabled || selectedCount === 0"
-      data-testid="siakad-apply-employees-button"
+      data-testid="directory-apply-employees-button"
       @click="emit('apply')"
     >
       Sisipkan Tabel Pegawai

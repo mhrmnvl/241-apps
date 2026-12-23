@@ -356,7 +356,7 @@ impl Default for XlsxId<'_> {
 fn build_xlsx(
     id: Option<XlsxId<'_>>,
     rows: &[Vec<Option<String>>],
-    merge_jenis_2_3: bool,
+    merge_type_2_3: bool,
 ) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
     let mut wb = Workbook::new();
     if let Some(meta) = id {
@@ -388,7 +388,7 @@ fn build_xlsx(
             }
         }
     }
-    if merge_jenis_2_3 {
+    if merge_type_2_3 {
         ws.merge_range(1, 1, 2, 1, "PG", &Format::new())?;
     }
     Ok(wb.save_to_buffer()?)

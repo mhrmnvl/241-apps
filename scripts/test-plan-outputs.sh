@@ -57,6 +57,7 @@ check "quoted name" pull_request true '["hr-web"]' false 'apps/hr-web/say "hi".t
 check "backslash name" pull_request true '["hr-web"]' false 'apps/hr-web/a\b.ts'
 check "line break in name" pull_request false '[]' false $'docs/a\napps/hr-web/b.md'
 check "clone check" pull_request true '[]' false scripts/check-clones.py
+check "names check" pull_request true '[]' false scripts/check-english-names.py
 check "gateway" pull_request false '[]' true infra/gateway/generate.js
 check "route map" pull_request true "$all" true packages/vite-config/service-routes.js
 check "image files" pull_request false '[]' true services/Dockerfile

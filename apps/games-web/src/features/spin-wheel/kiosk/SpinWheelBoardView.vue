@@ -9,7 +9,7 @@ import QuestionModal from '@/features/mystery-box/kiosk/QuestionModal.vue'
 import SurpriseModal from '@/features/mystery-box/kiosk/SurpriseModal.vue'
 import TeamScoreboard from '@/features/mystery-box/kiosk/TeamScoreboard.vue'
 import { useSpinWheelBoard } from '../composables/useSpinWheelBoard'
-import RebutanFooterBar from './RebutanFooterBar.vue'
+import BuzzerFooterBar from './BuzzerFooterBar.vue'
 import WheelCanvas from './WheelCanvas.vue'
 
 const props = defineProps<{
@@ -29,19 +29,19 @@ const modalBadgeLabel = computed(() => {
   return `Soal #${modal.questionIndex + 1}`
 })
 
-const isRebutanModal = computed(
+const isBuzzerModal = computed(
   () =>
     board.session.value?.activeModal?.kind === 'QUESTION' &&
     board.session.value.activeModal.segmentKind === 'REBUTAN',
 )
 
-const rebutanNeedsTeamPick = computed(() => {
+const buzzerNeedsTeamPick = computed(() => {
   const modal = board.session.value?.activeModal
   const q = board.activeQuestion.value
   if (modal?.kind !== 'QUESTION' || !q || modal.segmentKind !== 'REBUTAN')
     return false
   if (q.type === 'SHORT_ANSWER') return true
-  return modal.resolved && modal.rebutanWinnerPending
+  return modal.resolved && modal.buzzerWinnerPending
 })
 </script>
 
@@ -148,7 +148,7 @@ const rebutanNeedsTeamPick = computed(() => {
       :box-number="board.session.value.activeModal.questionIndex + 1"
       :badge-label="modalBadgeLabel"
       :team-label="
-        isRebutanModal
+        isBuzzerModal
           ? 'Rebutan · Semua Kelompok'
           : `Giliran: ${board.activeTeam.value?.name ?? ''}`
       "
@@ -175,21 +175,21 @@ const rebutanNeedsTeamPick = computed(() => {
       @reset-timer="board.timer.reset()"
     >
       <template
-        v-if="rebutanNeedsTeamPick"
+        v-if="buzzerNeedsTeamPick"
         #footer
       >
-        <RebutanFooterBar
+        <BuzzerFooterBar
           :teams="board.session.value.teams"
           :points="board.activePoints.value"
           @pick-team="
             board.activeQuestion.value.type === 'SHORT_ANSWER'
               ? board.onJudgeShort(true, $event)
-              : board.onAwardRebutan($event)
+              : board.onAwardBuzzer($event)
           "
           @pick-none="
             board.activeQuestion.value.type === 'SHORT_ANSWER'
               ? board.onJudgeShort(false)
-              : board.onAwardRebutan(null)
+              : board.onAwardBuzzer(null)
           "
         />
       </template>

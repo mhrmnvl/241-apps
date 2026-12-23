@@ -396,10 +396,10 @@ describe('OutgoingEditorView', () => {
     await flushPromises()
 
     await wrapper
-      .get('[data-testid="siakad-employee-toggle-emp-1"]')
+      .get('[data-testid="directory-employee-toggle-emp-1"]')
       .trigger('click')
     await wrapper
-      .get('[data-testid="siakad-apply-employees-button"]')
+      .get('[data-testid="directory-apply-employees-button"]')
       .trigger('click')
     await flushPromises()
 
@@ -522,14 +522,14 @@ describe('OutgoingEditorView', () => {
     expect(wrapper.find('[data-testid="letter-appendix"]').exists()).toBe(false)
 
     await wrapper
-      .get('[data-testid="siakad-mode-EMPLOYEES_MULTI"]')
+      .get('[data-testid="directory-mode-EMPLOYEES_MULTI"]')
       .trigger('click')
     await flushPromises()
     await wrapper
-      .get('[data-testid="siakad-employee-toggle-emp-1"]')
+      .get('[data-testid="directory-employee-toggle-emp-1"]')
       .trigger('click')
     await wrapper
-      .get('[data-testid="siakad-apply-employees-button"]')
+      .get('[data-testid="directory-apply-employees-button"]')
       .trigger('click')
     await flushPromises()
 
@@ -649,14 +649,14 @@ describe('OutgoingEditorView', () => {
     await flushPromises()
 
     await wrapper
-      .get('[data-testid="siakad-mode-EMPLOYEES_MULTI"]')
+      .get('[data-testid="directory-mode-EMPLOYEES_MULTI"]')
       .trigger('click')
     await flushPromises()
     await wrapper
-      .get('[data-testid="siakad-employee-toggle-emp-1"]')
+      .get('[data-testid="directory-employee-toggle-emp-1"]')
       .trigger('click')
     await wrapper
-      .get('[data-testid="siakad-apply-employees-button"]')
+      .get('[data-testid="directory-apply-employees-button"]')
       .trigger('click')
     await flushPromises()
 
@@ -710,7 +710,7 @@ describe('OutgoingEditorView', () => {
       issuedWrapper.find('[data-testid="save-draft-button"]').exists(),
     ).toBe(false)
     expect(
-      issuedWrapper.find('[data-testid="siakad-entity-picker"]').exists(),
+      issuedWrapper.find('[data-testid="directory-entity-picker"]').exists(),
     ).toBe(false)
     expect(
       issuedWrapper.find('[data-testid="open-print-view-button"]').exists(),
@@ -718,7 +718,7 @@ describe('OutgoingEditorView', () => {
     issuedWrapper.unmount()
   })
 
-  it('remounts SiakadEntityPicker cleanly when navigating between letters and /outgoing/new', async () => {
+  it('remounts DirectoryEntityPicker cleanly when navigating between letters and /outgoing/new', async () => {
     held.codes = [
       'correspondence-letters.read',
       'correspondence-letters.create',
@@ -735,7 +735,7 @@ describe('OutgoingEditorView', () => {
     await flushPromises()
 
     const searchInput = wrapper
-      .get('[data-testid="siakad-entity-picker"]')
+      .get('[data-testid="directory-entity-picker"]')
       .get('input[type="search"]')
     await searchInput.setValue('Zaid')
     expect((searchInput.element as HTMLInputElement).value).toBe('Zaid')
@@ -744,7 +744,7 @@ describe('OutgoingEditorView', () => {
     await flushPromises()
 
     const resetInput = wrapper
-      .get('[data-testid="siakad-entity-picker"]')
+      .get('[data-testid="directory-entity-picker"]')
       .get('input[type="search"]')
     expect((resetInput.element as HTMLInputElement).value).toBe('')
     wrapper.unmount()

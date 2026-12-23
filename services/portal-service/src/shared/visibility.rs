@@ -9,36 +9,38 @@ use uuid::Uuid;
 pub const PUBLIC_MEDIA_PATH: &str = "/portal/public/media";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum PostType {
-    Berita,
-    Artikel,
-    Pengumuman,
+    #[serde(rename = "BERITA")]
+    News,
+    #[serde(rename = "ARTIKEL")]
+    Article,
+    #[serde(rename = "PENGUMUMAN")]
+    Announcement,
 }
 
 impl PostType {
     pub fn from_public_path(raw: &str) -> Option<Self> {
         match raw.trim().to_ascii_lowercase().as_str() {
-            "berita" => Some(Self::Berita),
-            "artikel" => Some(Self::Artikel),
-            "pengumuman" => Some(Self::Pengumuman),
+            "berita" => Some(Self::News),
+            "artikel" => Some(Self::Article),
+            "pengumuman" => Some(Self::Announcement),
             _ => None,
         }
     }
 
     pub fn as_public_path(self) -> &'static str {
         match self {
-            Self::Berita => "berita",
-            Self::Artikel => "artikel",
-            Self::Pengumuman => "pengumuman",
+            Self::News => "berita",
+            Self::Article => "artikel",
+            Self::Announcement => "pengumuman",
         }
     }
 
     pub fn as_str(self) -> &'static str {
         match self {
-            Self::Berita => "BERITA",
-            Self::Artikel => "ARTIKEL",
-            Self::Pengumuman => "PENGUMUMAN",
+            Self::News => "BERITA",
+            Self::Article => "ARTIKEL",
+            Self::Announcement => "PENGUMUMAN",
         }
     }
 }

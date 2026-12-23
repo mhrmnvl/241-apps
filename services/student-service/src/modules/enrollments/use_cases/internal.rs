@@ -86,7 +86,7 @@ pub(crate) async fn list_by_classroom(
     classroom_id: Uuid,
     semester_id: Option<Uuid>,
     limit: Option<i64>,
-    include_biodata: bool,
+    include_personal_data: bool,
 ) -> Result<Vec<ActiveEnrollmentSummaryDto>, AppError> {
     let normalized_limit = limit
         .unwrap_or(DEFAULT_INTERNAL_LIMIT)
@@ -98,7 +98,7 @@ pub(crate) async fn list_by_classroom(
         normalized_limit,
     )
     .await?;
-    decorate_summaries(state, rows, include_biodata).await
+    decorate_summaries(state, rows, include_personal_data).await
 }
 
 pub(crate) async fn list_by_ids(

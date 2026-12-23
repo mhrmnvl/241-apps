@@ -224,12 +224,12 @@ mod tests {
             starts_at: ts(0, 0),
             ends_at: ts(2, 0),
         };
-        let indo = StubSched {
+        let indonesian = StubSched {
             name: "indonesia",
             starts_at: ts(2, 15),
             ends_at: ts(3, 30),
         };
-        let list = [quran, indo];
+        let list = [quran, indonesian];
 
         let running_second = schedule_to_show(
             &list,
