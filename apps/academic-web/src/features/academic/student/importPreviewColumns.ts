@@ -2,22 +2,20 @@ import { GENDER_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import type { ImportColumnDescriptor } from '@mts241alikhlash/platform/import-preview'
 
 export const studentImportColumns: ImportColumnDescriptor[] = [
-  { key: 'nis', header: 'NIS', align: 'center', messageLabel: 'NIS' },
-  { key: 'nisn', header: 'NISN', align: 'center', messageLabel: 'NISN' },
+  { key: 'nis', header: 'NIS', align: 'center' },
+  { key: 'nisn', header: 'NISN', align: 'center' },
   {
     key: 'name',
     header: 'Nama',
     align: 'left',
     errorAliases: ['name', 'nama'],
-    messageLabel: 'nama',
   },
-  { key: 'nik', header: 'NIK', align: 'center', messageLabel: 'NIK' },
+  { key: 'nik', header: 'NIK', align: 'center' },
   {
     key: 'gender',
     header: 'Jenis Kelamin',
     align: 'left',
     errorAliases: ['gender', 'jenis kelamin'],
-    messageLabel: 'jenis kelamin',
     valueMap: GENDER_LABELS,
   },
   {
@@ -25,22 +23,19 @@ export const studentImportColumns: ImportColumnDescriptor[] = [
     header: 'Tempat Lahir',
     align: 'left',
     errorAliases: ['birthPlace', 'tempat lahir'],
-    messageLabel: 'tempat lahir',
   },
   {
     key: 'birthDate',
     header: 'Tanggal Lahir',
     align: 'center',
     errorAliases: ['birthDate', 'tanggal lahir'],
-    messageLabel: 'tanggal lahir',
   },
-  { key: 'email', header: 'Email', align: 'left', messageLabel: 'email' },
+  { key: 'email', header: 'Email', align: 'left' },
   {
     key: 'phone',
     header: 'No. Telepon',
     align: 'center',
     errorAliases: ['phone', 'telepon', 'nomor telepon'],
-    messageLabel: 'nomor telepon',
   },
   {
     key: 'grade',
@@ -52,6 +47,6 @@ export const studentImportColumns: ImportColumnDescriptor[] = [
     key: 'classroomCode',
     header: 'Kelas',
     align: 'center',
-    errorAliases: ['classroom'],
+    errorAliases: ['kelas'],
   },
 ]

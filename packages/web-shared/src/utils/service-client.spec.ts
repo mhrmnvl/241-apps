@@ -10,7 +10,7 @@ import {
   unwrapBlob,
   unwrapPage,
 } from './service-client'
-import { getIndonesianErrorMessage } from './error-handler'
+import { readServiceError } from './error-reader'
 
 vi.mock('vue-sonner', () => ({ toast: { error: vi.fn() } }))
 vi.hoisted(() => vi.stubEnv('VITE_API_BASE_URL', 'http://api.test'))
@@ -213,7 +213,17 @@ describe('unwrap', () => {
     expect(err).toBeInstanceOf(ServiceRequestError)
     expect(err.code).toBe('PRESET_LOCKED')
     expect(err.response.status).toBe(422)
-    expect(getIndonesianErrorMessage(err, 'f')).not.toBe('f')
+    expect(readServiceError(err, 'f')).toBe('x')
+  })
+
+  it('never shows a plain-text answer', async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response('Failed to deserialize the JSON body', { status: 422 }),
+    )
+    const err: any = await unwrap(client().GET('/x')).catch((e: any) => e)
+    expect(readServiceError(err, 'f')).toBe(
+      'Data yang dikirim tidak dapat diproses. Periksa kembali isian Anda.',
+    )
   })
 
   it('maps network TypeError to ERR_NETWORK', async () => {
@@ -221,7 +231,7 @@ describe('unwrap', () => {
     const err: any = await unwrap(client().GET('/x')).catch((e: any) => e)
     expect(err).toBeInstanceOf(ServiceRequestError)
     expect(err.code).toBe('ERR_NETWORK')
-    expect(getIndonesianErrorMessage(err, 'f')).toMatch(/tidak/i)
+    expect(readServiceError(err, 'f')).toMatch(/tidak/i)
   })
 })
 

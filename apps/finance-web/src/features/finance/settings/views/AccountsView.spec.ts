@@ -270,7 +270,7 @@ describe('AccountsView', () => {
     vi.mocked(accountsApi.updateAccount).mockRejectedValueOnce({
       response: {
         status: 409,
-        data: { message: 'Account code already exists' },
+        data: { message: 'Kode akun sudah digunakan' },
       },
     })
 
@@ -293,7 +293,7 @@ describe('AccountsView', () => {
 
     expect(accountsApi.updateAccount).toHaveBeenCalledTimes(1)
     expect(dialog.get('[role="alert"]').text()).toContain(
-      'Data tersebut sudah terdaftar atau digunakan.',
+      'Kode akun sudah digunakan',
     )
     wrapper.unmount()
   })

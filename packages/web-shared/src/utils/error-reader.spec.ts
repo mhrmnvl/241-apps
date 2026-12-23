@@ -23,31 +23,14 @@ describe('createErrorReader', () => {
     )
   })
 
-  it('shows an Indonesian message from the server', () => {
-    expect(fail(422, ' Tanggal wajib diisi. ')).toBe('Tanggal wajib diisi.')
-  })
-
-  it.each([
-    'Invalid Excel file',
-    'Invalid Excel file format',
-    'Invalid Excel file: zip error at offset 12',
-    'Failed to read Excel worksheet',
-  ])('explains "%s" in Indonesian without parser detail', (message) => {
-    expect(fail(400, message)).toBe(
-      'Berkas Excel tidak dapat dibaca. Unggah berkas .xlsx yang valid.',
-    )
-  })
-
-  it('explains the refusals of a class graduation', () => {
-    expect(
-      fail(400, 'No active academic year; set one before graduating a cohort'),
-    ).toBe('Belum ada tahun ajaran aktif. Aktifkan tahun ajaran dahulu.')
-    for (const list of ['request', 'held list']) {
-      expect(fail(400, `Duplicate students in the ${list}`)).toBe(
-        'Ada siswa yang dipilih lebih dari sekali.',
+  it.each([400, 403, 404, 409, 413, 422, 429])(
+    'shows the sentence of the service for a %i',
+    (status) => {
+      expect(fail(status, ' Kelas VII-A sudah dikunci. ')).toBe(
+        'Kelas VII-A sudah dikunci.',
       )
-    }
-  })
+    },
+  )
 
   it('joins several messages and drops empty ones', () => {
     expect(fail(400, ['Nama wajib diisi', ' ', 'NIS wajib diisi'])).toBe(
@@ -55,37 +38,24 @@ describe('createErrorReader', () => {
     )
   })
 
-  it.each([
-    'Bad Request',
-    'conflict',
-    'Not Found',
-    'Unprocessable Entity',
-    'Request failed with status 409',
-  ])('falls back when the server only says %s', (text) => {
-    expect(fail(409, text)).toBe('Gagal menyimpan.')
-  })
-
-  it('translates a known English message', () => {
-    expect(fail(404, 'Announcement not found')).toBe(
-      'Data pengumuman tidak ditemukan.',
-    )
-  })
-
-  it('keeps the shared session and access messages', () => {
+  it('keeps the shared texts for an ended session and a server fault', () => {
     expect(fail(401, 'Token salah')).toBe(
       'Sesi Anda telah berakhir. Silakan login kembali.',
     )
-    expect(fail(403, 'Tidak boleh')).toBe(
-      'Anda tidak memiliki izin untuk melakukan aksi ini.',
+    expect(fail(500, 'select * from users')).toBe(
+      'Terjadi kesalahan pada server. Silakan coba lagi nanti.',
+    )
+    expect(fail(503, 'academic down')).toBe(
+      'Salah satu layanan sedang tidak berjalan, jadi data ini belum bisa ditampilkan.',
     )
   })
 
-  it('keeps the shared rate limit, size and server messages', () => {
-    expect(fail(429, 'Too Many Requests')).toBe(
+  it('uses the shared text of the status when the answer has no message', () => {
+    expect(fail(403)).toBe('Anda tidak memiliki izin untuk melakukan aksi ini.')
+    expect(fail(413)).toBe('Ukuran file terlalu besar.')
+    expect(fail(429)).toBe(
       'Terlalu banyak permintaan. Silakan tunggu beberapa saat.',
     )
-    expect(fail(413, 'Payload Too Large')).toBe('Ukuran file terlalu besar.')
-    expect(fail(500, 'select * from users')).not.toContain('select')
   })
 
   it('falls back for anything that is not a service error', () => {

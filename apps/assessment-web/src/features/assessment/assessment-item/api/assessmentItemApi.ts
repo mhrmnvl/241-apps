@@ -1,10 +1,5 @@
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
-import {
-  assessmentClient,
-  unwrap,
-  unwrapPage,
-  unwrapVoid,
-} from '@/shared/api/clients'
+import { assessmentClient, unwrap, unwrapPage } from '@/shared/api/clients'
 import type {
   AssessmentItem,
   AssessmentType,
@@ -45,7 +40,7 @@ export const assessmentItemApi = {
     ),
 
   delete: (id: string): Promise<void> =>
-    unwrapVoid(
+    unwrap(
       assessmentClient.DELETE('/assessment-items/{id}', {
         params: { path: { id } },
       }),

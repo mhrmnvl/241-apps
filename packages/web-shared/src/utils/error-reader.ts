@@ -1,8 +1,21 @@
-import { getIndonesianErrorMessage, translateKnownError } from './error-handler'
+import {
+  isServiceUnavailable,
+  SERVICE_FAULT_MESSAGE,
+  serviceUnavailableMessage,
+} from './service-error'
 
-const STATUS_TEXT =
-  /^(?:bad request|unauthorized|forbidden|not found|conflict|unprocessable entity|internal server error|request failed with status \d+)$/i
-const SHARED_STATUSES = new Set([401, 403, 408, 413, 429])
+const STATUS_MESSAGES: Record<number, string> = {
+  400: 'Permintaan tidak valid. Periksa kembali data yang Anda kirim.',
+  401: 'Sesi Anda telah berakhir. Silakan login kembali.',
+  403: 'Anda tidak memiliki izin untuk melakukan aksi ini.',
+  404: 'Data yang diminta tidak ditemukan.',
+  408: 'Permintaan melebihi batas waktu. Silakan coba lagi.',
+  409: 'Data tersebut sudah ada atau konflik dengan data lain.',
+  413: 'Ukuran file terlalu besar.',
+  422: 'Data yang dikirim tidak dapat diproses. Periksa kembali isian Anda.',
+  429: 'Terlalu banyak permintaan. Silakan tunggu beberapa saat.',
+  500: SERVICE_FAULT_MESSAGE,
+}
 
 function record(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null ? { ...value } : {}
@@ -16,10 +29,14 @@ function readFailure(error: unknown) {
   const source = record(error)
   const response = record(source.response)
   const data = record(response.data)
+  const { message } = data
   return {
     code: text(source.code) || text(data.code),
     status: typeof response.status === 'number' ? response.status : 0,
-    message: data.message,
+    message: (Array.isArray(message) ? message : [message])
+      .map(text)
+      .filter(Boolean)
+      .join(', '),
   }
 }
 
@@ -27,15 +44,11 @@ export function createErrorReader(messages: Record<string, string> = {}) {
   return (error: unknown, fallback: string): string => {
     const { code, status, message } = readFailure(error)
     if (Object.hasOwn(messages, code)) return messages[code] ?? fallback
-    if (status >= 400 && status < 500 && !SHARED_STATUSES.has(status)) {
-      if (Array.isArray(message)) {
-        const joined = message.map(text).filter(Boolean).join(', ')
-        return joined || fallback
-      }
-      const single = text(message)
-      if (STATUS_TEXT.test(single)) return fallback
-      if (single) return translateKnownError(single) ?? single
-    }
-    return getIndonesianErrorMessage(error, fallback)
+    const isRefusal = status >= 400 && status < 500 && status !== 401
+    if (isRefusal && message) return message
+    if (isServiceUnavailable(error)) return serviceUnavailableMessage(error)
+    return STATUS_MESSAGES[status] ?? fallback
   }
 }
+
+export const readServiceError = createErrorReader()

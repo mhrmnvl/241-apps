@@ -69,17 +69,17 @@ describe('messageOf', () => {
     ).toBe('Anda tidak bisa menyetujui paket yang Anda susun sendiri')
   })
 
-  it('does not show a validation list written for developers', () => {
-    const text = messageOf(failure(400, ['title must be a string']), 'Gagal')
-
-    expect(text).not.toContain('title must be')
+  it('joins several sentences of the service', () => {
+    expect(
+      messageOf(
+        failure(400, ['Judul wajib diisi', 'Durasi wajib diisi']),
+        'Gagal',
+      ),
+    ).toBe('Judul wajib diisi, Durasi wajib diisi')
   })
 
-  it('keeps the standard wording for a session, permission or outage problem', () => {
+  it('keeps the standard wording for a session or outage problem', () => {
     expect(messageOf(failure(401, 'Unauthorized'), 'Gagal')).toContain('login')
-    expect(messageOf(failure(403, 'Forbidden resource'), 'Gagal')).toContain(
-      'izin',
-    )
     expect(messageOf(failure(503, 'academic down'), 'Gagal')).not.toBe(
       'academic down',
     )

@@ -3,12 +3,12 @@ import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-c
 import { extractAcademicError } from './errorMessage'
 
 describe('extractAcademicError', () => {
-  it('translates known backend academic error messages to Indonesian', () => {
+  it('shows why the service refused a request', () => {
     const error = new ServiceRequestError(409, {
-      message: 'Academic year already exists',
+      message: 'Tahun ajaran "2026/2027" sudah terdaftar',
     })
     expect(extractAcademicError(error, 'Gagal menyimpan.')).toBe(
-      'Tahun ajaran dengan nama tersebut sudah terdaftar.',
+      'Tahun ajaran "2026/2027" sudah terdaftar',
     )
   })
 

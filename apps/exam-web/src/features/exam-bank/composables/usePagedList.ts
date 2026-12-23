@@ -1,6 +1,6 @@
 import { computed, type Ref } from 'vue'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 
 interface Page<T> {
   data?: T[]
@@ -33,7 +33,7 @@ export function usePagedList<T>(options: {
   const totalItems = computed(() => query.data.value?.meta?.total ?? 0)
   const listError = computed(() =>
     query.error.value
-      ? getIndonesianErrorMessage(query.error.value, options.errorMessage)
+      ? readServiceError(query.error.value, options.errorMessage)
       : null,
   )
 

@@ -104,6 +104,16 @@ describe('authService.loginUser', () => {
     ).rejects.toThrow(message)
   })
 
+  it('shows why a sign-in was refused on a 401', async () => {
+    const message = 'Username atau kata sandi salah.'
+    vi.mocked(authApi.login).mockRejectedValue(
+      new ServiceRequestError(401, { message }),
+    )
+    await expect(
+      authService.loginUser({ login: 'guru', password: 'x' }),
+    ).rejects.toThrow(message)
+  })
+
   it('shows the server message naming the right door on a 403', async () => {
     vi.mocked(authApi.login).mockRejectedValue(
       new ServiceRequestError(403, {

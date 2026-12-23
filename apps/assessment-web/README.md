@@ -14,7 +14,7 @@ Dev port `5179`.
 
 ## Rules specific to this package
 
-- All HTTP calls use `createServiceClient` in `src/shared/api/clients.ts` (`assessmentClient`, `academicClient`, `studentClient`), `uploadFormData`, `unwrap`, `unwrapVoid`, `unwrapPage`, and `fetchAllPages` (`limit <= 100` enforced by `academic-service` and `student-service`). Zero `axios`, `vee-validate`, `vue-i18n`, `@unovis/vue`, `@unovis/ts`, or `date-fns`.
+- All HTTP calls use `createServiceClient` in `src/shared/api/clients.ts` (`assessmentClient`, `academicClient`, `studentClient`), `uploadFormData`, `unwrap`, `unwrapPage`, and `fetchAllPages` (`limit <= 100` enforced by `academic-service` and `student-service`). Zero `axios`, `vee-validate`, `vue-i18n`, `@unovis/vue`, `@unovis/ts`, or `date-fns`.
 - Server state uses `@tanstack/vue-query`; `pinia` is retained solely for `@mts241alikhlash/platform`.
 - Forms use `@mts241alikhlash/ui/form` (`useForm`, `FloatingField`, Zod 4).
 - All 4 print documents (Nilai Akhir, Legger, Rapor Kelas, Rapor Siswa) render client-side via `src/shared/print/` in a standalone print tab (`openPrintTab`, `writeAndPrintHtml`, `closePrintTab`) with TypeScript DOM reflow pagination (`paginateRaporDocument`, zero inline `<script>`). Static print assets live in `public/{kop-surat.jpg,madrasah-cover-logo.png,madrasah-kop-logo.png}`.

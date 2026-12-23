@@ -1,36 +1,31 @@
 import { describe, expect, it } from 'vitest'
+import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/request-error'
 import { assessmentErrorMessage } from './errorMessage'
 
 describe('assessmentErrorMessage', () => {
-  const missingPrefixes = [
-    '/homeroom/classrooms',
-    '/final-scores/classrooms/c1',
-    '/cocurricular-scores/classrooms',
-    '/extracurricular-scores',
-    '/exam-scores',
-    '/exam-item-imports/titles',
-    '/report-card-formats/settings',
-  ]
+  it('shows why the service refused a score', () => {
+    const message = 'Nilai ini dilindungi karena diisi manual.'
+    expect(
+      assessmentErrorMessage(
+        new ServiceRequestError(409, { code: 'SCORE_PROTECTED', message }),
+        'Gagal menyimpan.',
+      ),
+    ).toBe(message)
+  })
 
-  it.each(missingPrefixes)(
-    'maps 503 outage on %s to Layanan Penilaian message',
-    (url) => {
-      const err = {
-        config: { url },
-        response: { status: 503 },
-      }
-      expect(assessmentErrorMessage(err, 'Gagal memuat.')).toBe(
-        'Layanan Penilaian sedang tidak berjalan, jadi data ini belum bisa ditampilkan.',
-      )
-    },
-  )
+  it('names an outage instead of the raw answer', () => {
+    expect(
+      assessmentErrorMessage(
+        new ServiceRequestError(503, { message: 'academic down' }),
+      ),
+    ).toBe(
+      'Salah satu layanan sedang tidak berjalan, jadi data ini belum bisa ditampilkan.',
+    )
+  })
 
-  it('falls back to standard Indonesian error handling for 400 errors', () => {
-    const err = {
-      response: { status: 400, data: { message: 'Validation failed' } },
-    }
-    expect(assessmentErrorMessage(err, 'Gagal menyimpan.')).toBe(
-      'Permintaan tidak valid. Periksa kembali data yang Anda kirim.',
+  it('uses its own fallback for an unknown failure', () => {
+    expect(assessmentErrorMessage(new Error('boom'))).toBe(
+      'Terjadi kesalahan. Silakan coba lagi.',
     )
   })
 })

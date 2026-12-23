@@ -1,7 +1,7 @@
 import { useAddressStore } from '../stores/addressStore'
 import { addressApi } from '../api/addressApi'
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { AddressSavePayload } from '../types'
 
 export const addressService = {
@@ -24,7 +24,7 @@ export const addressService = {
       return { success: true }
     } catch (err: unknown) {
       toast.error('Gagal memperbarui alamat', {
-        description: getIndonesianErrorMessage(
+        description: readServiceError(
           err,
           'Terjadi kesalahan saat menyimpan data.',
         ),
