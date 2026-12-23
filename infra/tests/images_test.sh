@@ -75,9 +75,11 @@ check_app() {
 }
 
 [[ $# -gt 0 ]] || { echo "usage: images_test.sh <image>..." >&2; exit 2; }
+tags="$(infra/scripts/image-tags.sh)"
 docker network create "$id" >/dev/null
 for name in "$@"; do
-  image="$prefix/$name:local"
+  variable="${name//-/_}"
+  image="$prefix/$name:$(sed -n "s/^${variable^^}_TAG=//p" <<<"$tags")"
   docker image inspect "$image" >/dev/null 2>&1 || fail "there is no image $image"
   case "$name" in
     *-service) check_service "$name" "$image" ;;
