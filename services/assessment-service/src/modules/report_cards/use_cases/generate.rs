@@ -24,7 +24,7 @@ use crate::shared::signers::resolve_default_passing_score;
 use crate::state::AssessmentState;
 
 const PUBLISHED_CONFLICT_MSG: &str =
-    "Report card is already published and cannot be regenerated. Unpublish it first.";
+    "Rapor sudah diterbitkan sehingga tidak dapat dibuat ulang. Batalkan penerbitannya dulu.";
 
 pub(crate) async fn calculate_and_apply_classroom_ranks(
     state: &AssessmentState,
@@ -82,9 +82,7 @@ pub(crate) async fn generate_report_card(
         .enrollments
         .find_summary(enrollment_id)
         .await?
-        .ok_or_else(|| {
-            AppError::not_found(format!("Enrollment with ID {enrollment_id} not found"))
-        })?;
+        .ok_or_else(|| AppError::not_found("Penempatan kelas siswa tidak ditemukan"))?;
     let existing = queries::find_by_enrollment_id(&state.pool, enrollment_id).await?;
     if existing.is_some_and(|card| card.is_published) {
         return Err(AppError::conflict(

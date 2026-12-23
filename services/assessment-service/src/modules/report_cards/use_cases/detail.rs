@@ -9,8 +9,8 @@ use crate::modules::report_cards::repo::{queries as repo, snapshot};
 use crate::shared::grading_query::get_attendance_status_counts;
 use crate::state::AssessmentState;
 
-fn not_found(id: Uuid) -> AppError {
-    AppError::not_found(format!("ReportCard with ID {id} not found"))
+fn not_found() -> AppError {
+    AppError::not_found("Rapor tidak ditemukan")
 }
 
 async fn assemble_detail(
@@ -42,7 +42,7 @@ pub(crate) async fn get_detail(
 ) -> Result<ReportCardDetailDto, AppError> {
     let row = repo::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| not_found(id))?;
+        .ok_or_else(not_found)?;
     assemble_detail(state, row).await
 }
 
@@ -53,17 +53,17 @@ pub(crate) async fn get_my_detail(
 ) -> Result<ReportCardDetailDto, AppError> {
     let user_uuid = user.user_uuid()?;
     let Some(student_id) = state.students.find_student_id_by_user_id(user_uuid).await? else {
-        return Err(not_found(id));
+        return Err(not_found());
     };
     let row = repo::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| not_found(id))?;
+        .ok_or_else(not_found)?;
     if !row.is_published {
-        return Err(not_found(id));
+        return Err(not_found());
     }
     let enrollment = state.enrollments.find_summary(row.enrollment_id).await?;
     if enrollment.is_none_or(|enr| enr.student_id != student_id) {
-        return Err(not_found(id));
+        return Err(not_found());
     }
     assemble_detail(state, row).await
 }

@@ -37,12 +37,12 @@ async fn ensure_import_scope(
     let ta = assignments
         .into_iter()
         .next()
-        .ok_or_else(|| AppError::not_found("Teaching assignment not found"))?;
+        .ok_or_else(|| AppError::not_found("Penugasan mengajar tidak ditemukan"))?;
     ensure_can_manage_assignment(
         state,
         user,
         teaching_assignment_id,
-        "You can only import exam scores into the classes you teach",
+        "Anda hanya bisa mengimpor nilai ujian ke kelas yang Anda ajar",
     )
     .await?;
     Ok(ta)
@@ -150,7 +150,7 @@ pub(crate) async fn apply_import(
     let loaded = load_import(state, teaching_assignment_id, exam_title, user).await?;
     if loaded.matched.is_empty() {
         return Err(AppError::bad_request(
-            "No score of this exam matches a student in the class",
+            "Tidak ada nilai ujian ini yang cocok dengan siswa di kelas",
         ));
     }
     let existing = find_exam_item(state, loaded.ta.id, &loaded.item_name, loaded.item_type).await?;

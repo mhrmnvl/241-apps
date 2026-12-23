@@ -47,7 +47,7 @@ pub(crate) async fn save_homeroom_data(
         .any(|s| !enrolled.contains(&s.enrollment_id))
     {
         return Err(AppError::bad_request(
-            "Every student must be enrolled in this class for this semester",
+            "Ada siswa yang tidak terdaftar di kelas ini pada semester ini. Muat ulang halaman.",
         ));
     }
     homeroom_records::upsert_many_tx(&state.pool, &students).await?;

@@ -56,14 +56,14 @@ pub(crate) fn format_achievement_note(
 fn validate_extracurricular(item: &HomeroomExtracurricularDto) -> Result<(), AppError> {
     if item.name.is_empty() || item.name.chars().count() > MAX_NAME_LEN {
         return Err(AppError::bad_request(
-            "Extracurricular name must be between 1 and 100 characters",
+            "Nama ekstrakurikuler harus 1 sampai 100 karakter",
         ));
     }
     if let Some(score) = item.score
         && (!score.is_finite() || !(0.0..=100.0).contains(&score))
     {
         return Err(AppError::bad_request(
-            "Extracurricular score must be between 0 and 100",
+            "Nilai ekstrakurikuler harus antara 0 dan 100",
         ));
     }
     if item
@@ -72,7 +72,7 @@ fn validate_extracurricular(item: &HomeroomExtracurricularDto) -> Result<(), App
         .is_some_and(|d| d.chars().count() > MAX_NOTE_LEN)
     {
         return Err(AppError::bad_request(
-            "Extracurricular description must be at most 500 characters",
+            "Deskripsi ekstrakurikuler maksimal 500 karakter",
         ));
     }
     Ok(())
@@ -85,7 +85,7 @@ fn validate_student_notes(student: &HomeroomStudentInput) -> Result<(), AppError
         .is_some_and(|n| n.chars().count() > MAX_NOTE_LEN)
     {
         return Err(AppError::bad_request(
-            "Homeroom note must be at most 500 characters",
+            "Catatan wali kelas maksimal 500 karakter",
         ));
     }
     if student
@@ -94,7 +94,7 @@ fn validate_student_notes(student: &HomeroomStudentInput) -> Result<(), AppError
         .is_some_and(|n| n.chars().count() > MAX_COCURRICULAR_NOTE_LEN)
     {
         return Err(AppError::bad_request(
-            "Cocurricular note must be at most 1000 characters",
+            "Catatan kokurikuler maksimal 1000 karakter",
         ));
     }
     if student
@@ -103,7 +103,7 @@ fn validate_student_notes(student: &HomeroomStudentInput) -> Result<(), AppError
         .is_some_and(|t| t.chars().count() > MAX_PROMOTION_TARGET_LEN)
     {
         return Err(AppError::bad_request(
-            "Promotion target must be at most 50 characters",
+            "Tujuan kenaikan kelas maksimal 50 karakter",
         ));
     }
     Ok(())
@@ -111,7 +111,9 @@ fn validate_student_notes(student: &HomeroomStudentInput) -> Result<(), AppError
 
 fn validate_student_fields(student: &HomeroomStudentInput) -> Result<(), AppError> {
     if student.extracurriculars.len() > MAX_EXTRACURRICULARS {
-        return Err(AppError::bad_request("At most 20 extracurricular entries"));
+        return Err(AppError::bad_request(
+            "Maksimal 20 ekstrakurikuler per siswa",
+        ));
     }
     for extra in &student.extracurriculars {
         validate_extracurricular(extra)?;
@@ -121,7 +123,9 @@ fn validate_student_fields(student: &HomeroomStudentInput) -> Result<(), AppErro
         .flatten()
     {
         if days < 0 {
-            return Err(AppError::bad_request("Absence days cannot be negative"));
+            return Err(AppError::bad_request(
+                "Jumlah hari tidak hadir tidak boleh negatif",
+            ));
         }
     }
     validate_student_notes(student)
@@ -133,20 +137,22 @@ pub(crate) fn validate_homeroom_save_inputs(
 ) -> Result<(), AppError> {
     if students.len() > MAX_SAVE_STUDENTS {
         return Err(AppError::bad_request(
-            "At most 500 student records per request",
+            "Maksimal 500 siswa dalam satu penyimpanan",
         ));
     }
     let mut seen = HashSet::with_capacity(students.len());
     for student in students {
         if !seen.insert(student.enrollment_id) {
-            return Err(AppError::bad_request("Each student may appear only once"));
+            return Err(AppError::bad_request(
+                "Siswa yang sama tercantum lebih dari sekali",
+            ));
         }
         validate_student_fields(student)?;
         let sets_promotion =
             student.promotion_status.is_some() || student.promotion_target.is_some();
         if sets_promotion && !is_even_semester {
             return Err(AppError::bad_request(
-                "Kenaikan kelas can only be set in the even semester (Genap)",
+                "Kenaikan kelas hanya dapat diisi di semester Genap",
             ));
         }
     }

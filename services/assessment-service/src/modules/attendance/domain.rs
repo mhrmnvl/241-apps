@@ -70,7 +70,7 @@ pub(crate) fn validate_bulk_enrollment_ids(ids: &[Uuid]) -> Result<Vec<Uuid>, Ap
     for &id in ids {
         if !seen.insert(id) {
             return Err(AppError::bad_request(
-                "Duplicate enrollmentId in bulk attendance records",
+                "Siswa yang sama tercantum lebih dari sekali dalam presensi",
             ));
         }
     }

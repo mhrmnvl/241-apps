@@ -14,10 +14,11 @@ use crate::modules::report_cards::repo::queries;
 use crate::shared::rapor_builder::build_frozen_snapshots;
 use crate::state::AssessmentState;
 
-const MISSING_AVG_MSG: &str = "Cannot publish report card without calculated total average grades";
+const MISSING_AVG_MSG: &str =
+    "Rapor belum dapat diterbitkan karena rata-rata nilainya belum dihitung";
 
-fn not_found(id: Uuid) -> AppError {
-    AppError::not_found(format!("ReportCard with ID {id} not found"))
+fn not_found() -> AppError {
+    AppError::not_found("Rapor tidak ditemukan")
 }
 
 pub(super) fn audit_entry(
@@ -61,7 +62,7 @@ async fn publish_draft(
     }
     let class = find_class(state, enrollment_id)
         .await?
-        .ok_or_else(|| not_found(id))?;
+        .ok_or_else(not_found)?;
     let snapshot = build_frozen_snapshots(
         state,
         class.classroom_id,
@@ -73,7 +74,7 @@ async fn publish_draft(
     let row =
         commands_publish::set_published_with_snapshot(&state.pool, class, id, snapshot.as_ref())
             .await?
-            .ok_or_else(|| not_found(id))?;
+            .ok_or_else(not_found)?;
     safe_write_audit(
         state.audit_log.as_ref(),
         audit_entry(
@@ -94,14 +95,14 @@ pub(crate) async fn toggle_publish(
 ) -> Result<ReportCardDto, AppError> {
     let existing = queries::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| not_found(id))?;
+        .ok_or_else(not_found)?;
     if !existing.is_published {
         return publish_draft(state, user, id, existing.enrollment_id).await;
     }
     let class = find_class(state, existing.enrollment_id).await?;
     let row = commands_publish::set_unpublished_clear_snapshot(&state.pool, class, id)
         .await?
-        .ok_or_else(|| not_found(id))?;
+        .ok_or_else(not_found)?;
     safe_write_audit(
         state.audit_log.as_ref(),
         audit_entry(

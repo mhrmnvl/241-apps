@@ -12,7 +12,7 @@ use crate::shared::classroom_lock::load_class_scope;
 use crate::state::AssessmentState;
 
 const FORBIDDEN_ASSIGNED_MSG: &str =
-    "You can only grade the classes you teach or the class you supervise";
+    "Anda hanya dapat menilai kelas yang Anda ajar atau kelas yang Anda walikan";
 
 pub(crate) async fn bulk_upsert(
     state: &AssessmentState,
@@ -125,13 +125,13 @@ async fn execute_bulk_upsert(
     }
     let item = items::find_item_by_id(&state.pool, assessment_item_id)
         .await?
-        .ok_or_else(|| AppError::bad_request("Assessment item not found"))?;
+        .ok_or_else(|| AppError::bad_request("Komponen penilaian tidak ditemukan"))?;
     let assignments = state
         .academic
         .list_teaching_assignments(&[item.teaching_assignment_id])
         .await?;
     let ta = assignments.first().ok_or_else(|| {
-        AppError::bad_request("Teaching assignment for this assessment item could not be resolved")
+        AppError::bad_request("Penugasan mengajar untuk penilaian ini tidak ditemukan")
     })?;
     let class =
         load_class_scope(state.enrollments.as_ref(), ta.classroom_id, ta.semester_id).await?;

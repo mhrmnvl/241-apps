@@ -58,7 +58,7 @@ async fn find_roster(
         .await?
         .into_iter()
         .find(|roster| roster.id == id)
-        .ok_or_else(|| AppError::not_found("Extracurricular not found"))
+        .ok_or_else(|| AppError::not_found("Ekstrakurikuler tidak ditemukan"))
 }
 
 pub(crate) async fn list_summaries(

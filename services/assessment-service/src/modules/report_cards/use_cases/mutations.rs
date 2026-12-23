@@ -9,10 +9,10 @@ use crate::modules::report_cards::repo::{commands, commands_publish, queries};
 use crate::state::AssessmentState;
 
 const PUBLISHED_UPDATE_CONFLICT_MSG: &str =
-    "Report card is already published and cannot be updated. Unpublish it first.";
+    "Rapor sudah diterbitkan sehingga tidak dapat diubah. Batalkan penerbitannya dulu.";
 
-fn not_found(id: Uuid) -> AppError {
-    AppError::not_found(format!("ReportCard with ID {id} not found"))
+fn not_found() -> AppError {
+    AppError::not_found("Rapor tidak ditemukan")
 }
 
 pub(crate) async fn update_report_card(
@@ -22,7 +22,7 @@ pub(crate) async fn update_report_card(
 ) -> Result<ReportCardDto, AppError> {
     let existing = queries::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| not_found(id))?;
+        .ok_or_else(not_found)?;
     if existing.is_published {
         return Err(AppError::conflict(
             "REPORT_CARD_PUBLISHED",
@@ -33,17 +33,17 @@ pub(crate) async fn update_report_card(
         PatchField::Unchanged => existing,
         PatchField::Clear => commands::update_employee_note(&state.pool, id, None)
             .await?
-            .ok_or_else(|| not_found(id))?,
+            .ok_or_else(not_found)?,
         PatchField::Set(note) => commands::update_employee_note(&state.pool, id, Some(&note))
             .await?
-            .ok_or_else(|| not_found(id))?,
+            .ok_or_else(not_found)?,
     };
     decorate_one(state, updated).await
 }
 
 pub(crate) async fn delete_report_card(state: &AssessmentState, id: Uuid) -> Result<(), AppError> {
     if !commands_publish::soft_delete(&state.pool, id).await? {
-        return Err(not_found(id));
+        return Err(not_found());
     }
     Ok(())
 }

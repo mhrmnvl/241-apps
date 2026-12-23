@@ -16,7 +16,7 @@ pub(crate) const PERM_SCORES_MANAGE: &str = "student-scores.manage";
 pub(crate) const PERM_SCORES_UPDATE: &str = "student-scores.update";
 
 const HOMEROOM_REFUSED_MSG: &str =
-    "Only the homeroom teacher of this class can access its homeroom records";
+    "Hanya wali kelas dari kelas ini yang dapat membuka data wali kelas";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum HomeroomScope {
