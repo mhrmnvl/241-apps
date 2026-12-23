@@ -20,7 +20,7 @@ Dev port `5179`.
 - All 4 print documents (Nilai Akhir, Legger, Rapor Kelas, Rapor Siswa) render client-side via `src/shared/print/` in a standalone print tab (`openPrintTab`, `writeAndPrintHtml`, `closePrintTab`) with TypeScript DOM reflow pagination (`paginateRaporDocument`, zero inline `<script>`). Static print assets live in `public/{kop-surat.jpg,madrasah-cover-logo.png,madrasah-kop-logo.png}`.
 - Strict typing via `@mts241alikhlash/eslint-config`: zero `any`, `as unknown`, `as never`, `Promise<unknown>`, or unpermitted `unknown` params.
 - Follow the [app rules](AGENTS.md) and [workflow checks](docs/workflows.md). Automated checks cover non-test file sizes (`src/__tests__/file-size-budget.spec.ts`), code comments (`bun run check:comments`), UI overrides (`bun run check:ui`) and role-name branching (`src/__tests__/no-role-name-branching.spec.ts`).
-- Full validation gate: `bun run --filter assessment-web validate`.
+- Check of this app: `bun run --filter assessment-web validate`.
 
 ## Gotchas
 

@@ -20,9 +20,9 @@ Next-generation monorepo for MTs Persis 241 Al-Ikhlash: Rust microservices and B
 export PATH="$HOME/.cargo/bin:$HOME/.bun/bin:$PATH"
 bun install
 bun run api:generate
-export DATABASE_URL="postgresql://mts241:mts241@127.0.0.1:5433/postgres"
-bash scripts/gate.sh
 ```
+
+The checks and the [full gate](docs/standards/testing.md#full-gate) are described in the testing standard.
 
 See [local development](docs/guides/local-development.md) for running services and web apps locally.
 
