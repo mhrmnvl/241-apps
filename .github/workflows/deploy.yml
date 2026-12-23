@@ -125,6 +125,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.images != '[]'
     strategy:
+      fail-fast: false
       matrix:
         image: ${{ fromJSON(needs.plan.outputs.images) }}
     runs-on: ubuntu-24.04
