@@ -70,7 +70,7 @@ The server needs Docker with Compose, git, Python 3.8 or newer, nginx with a sit
 
 8. **Backups and monitoring.** See [backup and restore](backup-restore.md), [logging](logging.md) and [monitoring](monitoring.md).
 
-Then [deploy](deploy.md).
+Then [deploy](deploy.md). A second set of containers for trying things out is the [dev site](dev-site.md).
 
 ## Maintenance switch
 
