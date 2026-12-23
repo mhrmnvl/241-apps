@@ -2,8 +2,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::super::domain::{
-    EmployeeDto, ExportEmployeesFilter, attach_user, filter_and_sort_employees, to_export_row,
-    user_from_profile,
+    EmployeeDto, ExportEmployeesFilter, attach_profile, filter_and_sort_employees, to_export_row,
 };
 use super::super::repo;
 use crate::shared::excel::writer::{EmployeeExportRow, build_employees_export};
@@ -24,8 +23,8 @@ pub(crate) async fn execute(
     let dtos: Vec<EmployeeDto> = records
         .into_iter()
         .map(|rec| {
-            let user = profiles.remove(&rec.user_id).map(user_from_profile);
-            attach_user(rec, user)
+            let profile = profiles.remove(&rec.user_id);
+            attach_profile(rec, profile)
         })
         .collect();
     let sorted = filter_and_sort_employees(dtos, filter.search.as_deref(), filter.is_active);

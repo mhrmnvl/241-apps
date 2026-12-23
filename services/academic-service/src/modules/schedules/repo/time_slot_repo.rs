@@ -64,7 +64,7 @@ pub(crate) async fn list_all(pool: &PgPool) -> Result<Vec<TimeSlotDto>, AppError
     let sql = format!(
         "{TIME_SLOT_SELECT}
          WHERE ts.deleted_at IS NULL AND tst.deleted_at IS NULL
-         ORDER BY ts.\"order\" ASC, ts.id ASC"
+         ORDER BY ts.\"order\" ASC, ts.start_time ASC, ts.id ASC"
     );
     let rows: Vec<TimeSlotRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .fetch_all(pool)
@@ -89,16 +89,18 @@ pub(crate) async fn find_row_by_id(
 
 pub(crate) async fn order_exists(
     pool: &PgPool,
+    type_id: Uuid,
     order: i32,
     exclude_id: Option<Uuid>,
 ) -> Result<bool, AppError> {
     let found: bool = sqlx::query_scalar(
         "SELECT EXISTS(
             SELECT 1 FROM time_slots
-            WHERE \"order\" = $1 AND deleted_at IS NULL
-              AND ($2::uuid IS NULL OR id <> $2)
+            WHERE type_id = $1 AND \"order\" = $2 AND deleted_at IS NULL
+              AND ($3::uuid IS NULL OR id <> $3)
         )",
     )
+    .bind(type_id)
     .bind(order)
     .bind(exclude_id)
     .fetch_one(pool)

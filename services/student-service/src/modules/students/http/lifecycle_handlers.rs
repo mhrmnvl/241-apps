@@ -35,7 +35,9 @@ pub(crate) async fn handle_create_with_relations(
 ) -> Result<ApiResponse<StudentDto>, AppError> {
     assert_permissions(&user, &["students.create"])?;
     Ok(ApiResponse::created(
-        create_with_relations::execute(&state, input).await?,
+        create_with_relations::execute(&state, input)
+            .await?
+            .for_reader(&user),
     ))
 }
 

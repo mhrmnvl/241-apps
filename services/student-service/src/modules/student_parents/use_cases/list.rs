@@ -57,7 +57,7 @@ async fn list_with_search(
 
     let filtered: Vec<StudentParentRow> = rows
         .into_iter()
-        .filter(|row| matches_search(row, &profiles, &needle))
+        .filter(|row| matches_search(row, &profiles, &needle, filter.search_personal))
         .collect();
     let total = i64::try_from(filtered.len()).unwrap_or(i64::MAX);
 
@@ -73,6 +73,7 @@ fn matches_search(
     row: &StudentParentRow,
     profiles: &HashMap<Uuid, ProfileSummary>,
     needle: &str,
+    search_personal: bool,
 ) -> bool {
     let student_name_matches = profiles
         .get(&row.student_user_id)
@@ -82,5 +83,5 @@ fn matches_search(
         || row.student_nis.to_lowercase().contains(needle)
         || row.student_nisn.to_lowercase().contains(needle)
         || row.parent_name.to_lowercase().contains(needle)
-        || row.parent_nik.to_lowercase().contains(needle)
+        || (search_personal && row.parent_nik.to_lowercase().contains(needle))
 }

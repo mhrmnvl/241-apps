@@ -4,7 +4,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::students::domain::biodata::{
-    format_family_status_label, resolve_biodata_parties,
+    format_family_status_label, parent_contacts, resolve_biodata_parties,
 };
 use crate::modules::students::domain::{StudentBiodataDto, StudentIdsInput};
 use crate::modules::students::repo::biodata_read;
@@ -45,8 +45,7 @@ pub(crate) async fn execute(
     let occupation_names: HashMap<Uuid, String> =
         occupations.into_iter().map(|o| (o.id, o.name)).collect();
 
-    Ok(rows
-        .into_iter()
+    rows.into_iter()
         .map(|row| {
             let (father, mother, guardian) =
                 resolve_biodata_parties(&row.parents, &occupation_names);
@@ -54,7 +53,7 @@ pub(crate) async fn execute(
                 .student
                 .admitted_grade_id
                 .and_then(|gid| grade_names.get(&gid).cloned());
-            StudentBiodataDto {
+            Ok(StudentBiodataDto {
                 id: row.student.id,
                 user_id: row.student.user_id,
                 child_order: row.student.child_order,
@@ -65,7 +64,8 @@ pub(crate) async fn execute(
                 father,
                 mother,
                 guardian,
-            }
+                parent_contacts: parent_contacts(row.parents)?,
+            })
         })
-        .collect())
+        .collect()
 }

@@ -127,7 +127,7 @@ WITH generated AS (
   UNION ALL
   SELECT 'rejected' AS kind, 'CHECK (order >= 1)' AS query, 'time_slots' AS "table", row_id FROM (SELECT id::text AS row_id FROM "time_slots" WHERE (("order" >= 1)) IS FALSE) x
   UNION ALL
-  SELECT 'rejected' AS kind, 'unique (order) where deleted_at IS NULL' AS query, 'time_slots' AS "table", row_id FROM (SELECT id::text AS row_id, count(*) OVER (PARTITION BY "order") AS n FROM "time_slots" WHERE deleted_at IS NULL AND ("order") IS NOT NULL) x WHERE n > 1
+  SELECT 'rejected' AS kind, 'unique (type_id, order) where deleted_at IS NULL' AS query, 'time_slots' AS "table", row_id FROM (SELECT id::text AS row_id, count(*) OVER (PARTITION BY type_id, "order") AS n FROM "time_slots" WHERE deleted_at IS NULL AND (type_id) IS NOT NULL AND ("order") IS NOT NULL) x WHERE n > 1
   UNION ALL
   SELECT 'rejected' AS kind, 'CHECK (sort_order >= 0)' AS query, 'transportations' AS "table", row_id FROM (SELECT id::text AS row_id FROM "transportations" WHERE ((sort_order >= 0)) IS FALSE) x
   UNION ALL

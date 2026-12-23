@@ -797,13 +797,6 @@
                   }
                 ]
               },
-              "birthDate": {
-                "format": "date",
-                "type": "string"
-              },
-              "birthPlace": {
-                "type": "string"
-              },
               "education": {
                 "oneOf": [
                   {
@@ -816,12 +809,6 @@
               },
               "educationId": {
                 "format": "uuid",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "email": {
                 "type": [
                   "string",
                   "null"
@@ -844,9 +831,6 @@
               "name": {
                 "type": "string"
               },
-              "nik": {
-                "type": "string"
-              },
               "occupation": {
                 "oneOf": [
                   {
@@ -861,10 +845,14 @@
                 "format": "uuid",
                 "type": "string"
               },
-              "phone": {
-                "type": [
-                  "string",
-                  "null"
+              "personal": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PersonalDto"
+                  },
+                  {
+                    "type": "null"
+                  }
                 ]
               },
               "students": {
@@ -880,9 +868,6 @@
             "required": [
               "id",
               "name",
-              "nik",
-              "birthPlace",
-              "birthDate",
               "occupationId"
             ],
             "type": "object"
@@ -1346,6 +1331,16 @@
               },
               "nisn": {
                 "type": "string"
+              },
+              "personal": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PersonalDto"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "previousSchoolAddress": {
                 "type": [
@@ -1945,6 +1940,12 @@
                     }
                   ]
                 },
+                "parentContacts": {
+                  "items": {
+                    "$ref": "#/components/schemas/ParentContactDto"
+                  },
+                  "type": "array"
+                },
                 "previousSchoolName": {
                   "type": [
                     "string",
@@ -1958,7 +1959,8 @@
               },
               "required": [
                 "id",
-                "userId"
+                "userId",
+                "parentContacts"
               ],
               "type": "object"
             },
@@ -4591,13 +4593,6 @@
                     }
                   ]
                 },
-                "birthDate": {
-                  "format": "date",
-                  "type": "string"
-                },
-                "birthPlace": {
-                  "type": "string"
-                },
                 "education": {
                   "oneOf": [
                     {
@@ -4610,12 +4605,6 @@
                 },
                 "educationId": {
                   "format": "uuid",
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "email": {
                   "type": [
                     "string",
                     "null"
@@ -4638,9 +4627,6 @@
                 "name": {
                   "type": "string"
                 },
-                "nik": {
-                  "type": "string"
-                },
                 "occupation": {
                   "oneOf": [
                     {
@@ -4655,10 +4641,14 @@
                   "format": "uuid",
                   "type": "string"
                 },
-                "phone": {
-                  "type": [
-                    "string",
-                    "null"
+                "personal": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/PersonalDto"
+                    },
+                    {
+                      "type": "null"
+                    }
                   ]
                 },
                 "students": {
@@ -4674,9 +4664,6 @@
               "required": [
                 "id",
                 "name",
-                "nik",
-                "birthPlace",
-                "birthDate",
                 "occupationId"
               ],
               "type": "object"
@@ -4771,6 +4758,16 @@
                 },
                 "nisn": {
                   "type": "string"
+                },
+                "personal": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/PersonalDto"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 },
                 "previousSchoolAddress": {
                   "type": [
@@ -5034,6 +5031,25 @@
         ],
         "type": "object"
       },
+      "ParentContactDto": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "relation": {
+            "$ref": "#/components/schemas/ParentRelation"
+          }
+        },
+        "required": [
+          "relation",
+          "name",
+          "phone"
+        ],
+        "type": "object"
+      },
       "ParentCountDto": {
         "properties": {
           "studentParents": {
@@ -5058,13 +5074,6 @@
               }
             ]
           },
-          "birthDate": {
-            "format": "date",
-            "type": "string"
-          },
-          "birthPlace": {
-            "type": "string"
-          },
           "education": {
             "oneOf": [
               {
@@ -5077,12 +5086,6 @@
           },
           "educationId": {
             "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "email": {
             "type": [
               "string",
               "null"
@@ -5105,9 +5108,6 @@
           "name": {
             "type": "string"
           },
-          "nik": {
-            "type": "string"
-          },
           "occupation": {
             "oneOf": [
               {
@@ -5122,10 +5122,14 @@
             "format": "uuid",
             "type": "string"
           },
-          "phone": {
-            "type": [
-              "string",
-              "null"
+          "personal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PersonalDto"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "students": {
@@ -5141,9 +5145,6 @@
         "required": [
           "id",
           "name",
-          "nik",
-          "birthPlace",
-          "birthDate",
           "occupationId"
         ],
         "type": "object"
@@ -5335,6 +5336,37 @@
           "city",
           "province",
           "postalCode"
+        ],
+        "type": "object"
+      },
+      "PersonalDto": {
+        "properties": {
+          "birthDate": {
+            "type": "string"
+          },
+          "birthPlace": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nik": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "nik",
+          "birthPlace",
+          "birthDate"
         ],
         "type": "object"
       },
@@ -5919,6 +5951,12 @@
               }
             ]
           },
+          "parentContacts": {
+            "items": {
+              "$ref": "#/components/schemas/ParentContactDto"
+            },
+            "type": "array"
+          },
           "previousSchoolName": {
             "type": [
               "string",
@@ -5932,7 +5970,8 @@
         },
         "required": [
           "id",
-          "userId"
+          "userId",
+          "parentContacts"
         ],
         "type": "object"
       },
@@ -6108,6 +6147,16 @@
           },
           "nisn": {
             "type": "string"
+          },
+          "personal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PersonalDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "previousSchoolAddress": {
             "type": [
@@ -6401,13 +6450,6 @@
       },
       "StudentParentParentDto": {
         "properties": {
-          "birthDate": {
-            "format": "date",
-            "type": "string"
-          },
-          "birthPlace": {
-            "type": "string"
-          },
           "education": {
             "oneOf": [
               {
@@ -6425,20 +6467,11 @@
               "null"
             ]
           },
-          "email": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "id": {
             "format": "uuid",
             "type": "string"
           },
           "name": {
-            "type": "string"
-          },
-          "nik": {
             "type": "string"
           },
           "occupation": {
@@ -6455,19 +6488,20 @@
             "format": "uuid",
             "type": "string"
           },
-          "phone": {
-            "type": [
-              "string",
-              "null"
+          "personal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PersonalDto"
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         },
         "required": [
           "id",
           "name",
-          "nik",
-          "birthPlace",
-          "birthDate",
           "occupationId"
         ],
         "type": "object"
@@ -6632,24 +6666,6 @@
       },
       "StudentUserProfileDto": {
         "properties": {
-          "birthDate": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "birthPlace": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "email": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "gender": {
             "type": [
               "string",
@@ -6657,18 +6673,6 @@
             ]
           },
           "name": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "nik": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "phone": {
             "type": [
               "string",
               "null"

@@ -3,7 +3,7 @@ use platform_core::pagination::NormalizedPagination;
 use uuid::Uuid;
 
 use super::super::domain::{
-    EmployeeDto, ListEmployeesFilter, attach_user, filter_and_sort_employees, user_from_profile,
+    EmployeeDto, ListEmployeesFilter, attach_profile, filter_and_sort_employees,
 };
 use super::super::repo;
 use crate::state::HrState;
@@ -54,8 +54,8 @@ pub(crate) async fn execute(
     let dtos: Vec<EmployeeDto> = records
         .into_iter()
         .map(|rec| {
-            let user = profiles.remove(&rec.user_id).map(user_from_profile);
-            attach_user(rec, user)
+            let profile = profiles.remove(&rec.user_id);
+            attach_profile(rec, profile)
         })
         .collect();
 

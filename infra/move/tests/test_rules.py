@@ -138,6 +138,11 @@ class Rules(unittest.TestCase):
             WHERE r.code = 'ACADEMIC_ADMIN'""").strip().split("|")
         self.assertGreater(int(grants[0]), 1)
         self.assertEqual(grants[1], "1")
+        self.assertGreater(report["tables"]["role_permissions"]["added"], 1)
+        personal = support.psql(self.target, """SELECT r.code
+            FROM role_permissions g JOIN permissions p ON p.id = g.permission_id JOIN roles r ON r.id = g.role_id
+            WHERE p.code = 'students.read-personal' AND r.code IN ('ACADEMIC_ADMIN', 'TEACHER')""").split()
+        self.assertEqual(personal, ["ACADEMIC_ADMIN"])
 
 
 def add(db):

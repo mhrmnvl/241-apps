@@ -6,5 +6,6 @@ mod final_scores_load;
 mod final_scores_scope;
 pub(super) mod homeroom_data;
 pub(super) mod homeroom_save;
+mod homeroom_students;
 pub(super) mod legger;
 pub(super) mod mutations;

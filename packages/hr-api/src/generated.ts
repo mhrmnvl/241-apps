@@ -735,6 +735,7 @@ export interface components {
                 id: string;
                 nip?: string | null;
                 nuptk?: string | null;
+                personal?: components["schemas"]["PersonalDto"] | null;
                 positions: components["schemas"]["EmployeePositionDto"][];
                 user?: components["schemas"]["EmployeeUserDto"] | null;
                 /** Format: uuid */
@@ -1230,6 +1231,7 @@ export interface components {
             id: string;
             nip?: string | null;
             nuptk?: string | null;
+            personal?: components["schemas"]["PersonalDto"] | null;
             positions: components["schemas"]["EmployeePositionDto"][];
             user?: components["schemas"]["EmployeeUserDto"] | null;
             /** Format: uuid */
@@ -1260,14 +1262,8 @@ export interface components {
             positionId: string;
         };
         EmployeeProfileRefDto: {
-            /** Format: date */
-            birthDate: string;
-            birthPlace: string;
-            email?: string | null;
             gender: string;
             name: string;
-            nik: string;
-            phone?: string | null;
         };
         EmployeePublicLeadershipDto: {
             positionName: string;
@@ -1346,6 +1342,7 @@ export interface components {
                 id: string;
                 nip?: string | null;
                 nuptk?: string | null;
+                personal?: components["schemas"]["PersonalDto"] | null;
                 positions: components["schemas"]["EmployeePositionDto"][];
                 user?: components["schemas"]["EmployeeUserDto"] | null;
                 /** Format: uuid */
@@ -1521,6 +1518,14 @@ export interface components {
             id: string;
             /** Format: int64 */
             net: number;
+        };
+        PersonalDto: {
+            /** Format: date */
+            birthDate: string;
+            birthPlace: string;
+            email?: string | null;
+            nik: string;
+            phone?: string | null;
         };
         PositionCategoryDto: {
             code: string;

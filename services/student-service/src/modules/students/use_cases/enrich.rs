@@ -10,6 +10,7 @@ use crate::modules::students::domain::{
 use crate::modules::students::repo::StudentWithEnrollments;
 use crate::platform::academic_types::GradeSummary;
 use crate::platform::profile_lookup::ProfileSummary;
+use crate::shared::personal::PersonalDto;
 use crate::state::StudentState;
 
 pub(crate) async fn decorate_students(
@@ -103,7 +104,8 @@ fn to_student_dto(
         .as_deref()
         .map(FamilyStatus::parse)
         .transpose()?;
-    let user = profiles.get(&student.user_id).map_or_else(
+    let profile = profiles.get(&student.user_id);
+    let user = profile.map_or_else(
         || StudentUserDto {
             id: student.user_id,
             username: String::new(),
@@ -139,6 +141,7 @@ fn to_student_dto(
         admitted_at: student.admitted_at.map(jiff_sqlx::Date::to_jiff),
         admitted_grade_id: student.admitted_grade_id,
         user,
+        personal: profile.map(to_personal_dto),
         grade,
         enrollments,
     })
@@ -151,13 +154,18 @@ fn to_user_dto(profile: &ProfileSummary) -> StudentUserDto {
         is_active: profile.is_active,
         profile: Some(StudentUserProfileDto {
             name: Some(profile.name.clone()),
-            nik: Some(profile.nik.clone()),
             gender: Some(profile.gender.clone()),
-            birth_place: Some(profile.birth_place.clone()),
-            birth_date: Some(profile.birth_date.clone()),
-            email: profile.email.clone(),
-            phone: profile.phone.clone(),
         }),
+    }
+}
+
+fn to_personal_dto(profile: &ProfileSummary) -> PersonalDto {
+    PersonalDto {
+        nik: profile.nik.clone(),
+        birth_place: profile.birth_place.clone(),
+        birth_date: profile.birth_date.clone(),
+        email: profile.email.clone(),
+        phone: profile.phone.clone(),
     }
 }
 

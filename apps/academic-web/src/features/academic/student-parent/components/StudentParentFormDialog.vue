@@ -52,7 +52,7 @@ const studentOptions = computed<ComboboxOption[]>(() =>
 const parentOptions = computed<ComboboxOption[]>(() =>
   props.parents.map((p) => ({
     value: p.id,
-    label: `${p.name} (NIK: ${p.nik})`,
+    label: p.personal ? `${p.name} (NIK: ${p.personal.nik})` : p.name,
   })),
 )
 

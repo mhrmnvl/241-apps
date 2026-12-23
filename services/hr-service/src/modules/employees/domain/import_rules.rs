@@ -71,18 +71,19 @@ pub(crate) fn validate_resolve_request(
 
 pub(crate) fn to_export_row(dto: &EmployeeDto) -> EmployeeExportRow {
     let profile = dto.user.as_ref().and_then(|u| u.profile.as_ref());
+    let personal = dto.personal.as_ref();
     let primary_position = dto.positions.first().map(|p| p.position.name.clone());
     EmployeeExportRow {
         name: profile.map_or_else(String::new, |p| p.name.clone()),
-        nik: profile.map_or_else(String::new, |p| p.nik.clone()),
+        nik: personal.map_or_else(String::new, |p| p.nik.clone()),
         nip: dto.nip.clone(),
         nuptk: dto.nuptk.clone(),
         employment_type_name: dto.employment_type.name.clone(),
         gender: profile.map(|p| p.gender.clone()),
-        birth_place: profile.map_or_else(String::new, |p| p.birth_place.clone()),
-        birth_date: profile.map(|p| p.birth_date),
-        email: profile.and_then(|p| p.email.clone()),
-        phone: profile.and_then(|p| p.phone.clone()),
+        birth_place: personal.map_or_else(String::new, |p| p.birth_place.clone()),
+        birth_date: personal.map(|p| p.birth_date),
+        email: personal.and_then(|p| p.email.clone()),
+        phone: personal.and_then(|p| p.phone.clone()),
         primary_position,
         username: dto
             .user

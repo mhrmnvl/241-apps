@@ -14,11 +14,12 @@ use utoipa::OpenApi;
 use crate::modules::students::domain::{
     CreateStudentInput, CreateStudentWithRelationsInput, EnrollExistingAccountInput,
     EnrollExistingAccountResultDto, EnrollParentInput, EnrollProfileInput, FamilyStatus,
-    MyClassroomDto, ParentWithRelationInput, StudentBiodataDto, StudentBiodataPartyDto,
-    StudentByUserDto, StudentCreatedDto, StudentDirectoryItemDto, StudentDto,
-    StudentEnrollmentClassroomDto, StudentEnrollmentItemDto, StudentGradeDto, StudentIdsInput,
-    StudentInternalSearchItemDto, StudentPublicSummaryDto, StudentRefDto, StudentSortKey,
-    StudentStatus, StudentUserDto, StudentUserProfileDto, UpdateStudentInput, UserGender,
+    MyClassroomDto, ParentContactDto, ParentWithRelationInput, StudentBiodataDto,
+    StudentBiodataPartyDto, StudentByUserDto, StudentCreatedDto, StudentDirectoryItemDto,
+    StudentDto, StudentEnrollmentClassroomDto, StudentEnrollmentItemDto, StudentGradeDto,
+    StudentIdsInput, StudentInternalSearchItemDto, StudentPublicSummaryDto, StudentRefDto,
+    StudentSortKey, StudentStatus, StudentUserDto, StudentUserProfileDto, UpdateStudentInput,
+    UserGender,
 };
 use crate::modules::students::http::import_export_dto::{
     BulkImportResolveAction, BulkImportRowResultDto, BulkImportRowStatus, BulkImportStudentRowDto,
@@ -86,6 +87,7 @@ use crate::state::StudentState;
         StudentInternalSearchItemDto,
         StudentPublicSummaryDto,
         StudentBiodataPartyDto,
+        ParentContactDto,
         StudentBiodataDto,
         AccountRecord,
         PersonAddressInput,

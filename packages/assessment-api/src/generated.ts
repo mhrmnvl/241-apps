@@ -2541,6 +2541,7 @@ export interface components {
             homeroomNote?: string | null;
             moralConduct?: components["schemas"]["PredicateLetter"] | null;
             neatness?: components["schemas"]["PredicateLetter"] | null;
+            parentContacts: components["schemas"]["ParentContactDto"][];
             promotionStatus?: components["schemas"]["PromotionStatus"] | null;
             promotionTarget?: string | null;
             /** Format: int32 */
@@ -2797,6 +2798,11 @@ export interface components {
             page: number;
             /** Format: int64 */
             total: number;
+        };
+        ParentContactDto: {
+            name: string;
+            phone: string;
+            relation: string;
         };
         /** @enum {string} */
         PredicateLetter: "A" | "B" | "C" | "D";

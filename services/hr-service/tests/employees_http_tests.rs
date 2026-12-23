@@ -375,7 +375,7 @@ async fn create_employee_defaults_username_hashes_argon2id_and_assigns_primary(
     pool: PgPool,
 ) -> TestResult {
     let mock = MockServer::start().await;
-    mount_identity(&mock, &["employees.create"]).await;
+    mount_identity(&mock, &["employees.create", "employees.read-personal"]).await;
     let created_uid = Uuid::new_v4();
     let et_id = seeded_et_id(&pool, "PNS").await?;
     let guru_id = seeded_pos_id(&pool, "Guru").await?;
@@ -422,13 +422,10 @@ async fn create_employee_defaults_username_hashes_argon2id_and_assigns_primary(
     assert_eq!(body["data"]["employmentType"]["code"], "PNS");
     assert_eq!(body["data"]["user"]["username"], "198006152005011001");
     assert_eq!(body["data"]["user"]["profile"]["name"], "Budi Santoso");
-    assert_eq!(body["data"]["user"]["profile"]["birthPlace"], "Surabaya");
-    assert_eq!(body["data"]["user"]["profile"]["birthDate"], "1980-06-15");
-    assert_eq!(
-        body["data"]["user"]["profile"]["email"],
-        "budi@mts241.sch.id"
-    );
-    assert_eq!(body["data"]["user"]["profile"]["phone"], "081234567890");
+    assert_eq!(body["data"]["personal"]["birthPlace"], "Surabaya");
+    assert_eq!(body["data"]["personal"]["birthDate"], "1980-06-15");
+    assert_eq!(body["data"]["personal"]["email"], "budi@mts241.sch.id");
+    assert_eq!(body["data"]["personal"]["phone"], "081234567890");
     let positions = body["data"]["positions"].as_array().ok_or("positions")?;
     assert_eq!(positions.len(), 1);
     assert_eq!(positions[0]["isPrimary"], true);
@@ -1017,7 +1014,16 @@ async fn get_by_id_me_and_summary_respect_scoping_and_local_db_only(pool: PgPool
     let mock = MockServer::start().await;
     let me_uid = Uuid::new_v4();
     let other_uid = Uuid::new_v4();
-    mount_identity_for(&mock, me_uid, &["employees.read", "employees.read-own"]).await;
+    mount_identity_for(
+        &mock,
+        me_uid,
+        &[
+            "employees.read",
+            "employees.read-own",
+            "employees.read-personal",
+        ],
+    )
+    .await;
     let pns = seeded_et_id(&pool, "PNS").await?;
     let gty = seeded_et_id(&pool, "GTY").await?;
     let guru = seeded_pos_id(&pool, "Guru").await?;
@@ -1064,16 +1070,10 @@ async fn get_by_id_me_and_summary_respect_scoping_and_local_db_only(pool: PgPool
         Some(2)
     );
     assert_eq!(me_body["data"]["positions"][0]["isPrimary"], true);
-    assert_eq!(me_body["data"]["user"]["profile"]["birthPlace"], "Bandung");
-    assert_eq!(
-        me_body["data"]["user"]["profile"]["birthDate"],
-        "1985-04-10"
-    );
-    assert_eq!(
-        me_body["data"]["user"]["profile"]["email"],
-        "emp@mts241.sch.id"
-    );
-    assert_eq!(me_body["data"]["user"]["profile"]["phone"], "08123456789");
+    assert_eq!(me_body["data"]["personal"]["birthPlace"], "Bandung");
+    assert_eq!(me_body["data"]["personal"]["birthDate"], "1985-04-10");
+    assert_eq!(me_body["data"]["personal"]["email"], "emp@mts241.sch.id");
+    assert_eq!(me_body["data"]["personal"]["phone"], "08123456789");
 
     let (st_by_id, id_body) = send_json(
         &app,
@@ -1084,16 +1084,7 @@ async fn get_by_id_me_and_summary_respect_scoping_and_local_db_only(pool: PgPool
     )
     .await?;
     assert_eq!(st_by_id, StatusCode::OK);
-    assert_eq!(id_body["data"]["user"]["profile"]["birthPlace"], "Bandung");
-    assert_eq!(
-        id_body["data"]["user"]["profile"]["birthDate"],
-        "1985-04-10"
-    );
-    assert_eq!(
-        id_body["data"]["user"]["profile"]["email"],
-        "emp@mts241.sch.id"
-    );
-    assert_eq!(id_body["data"]["user"]["profile"]["phone"], "08123456789");
+    assert_eq!(id_body["data"]["personal"], me_body["data"]["personal"]);
     assert_eq!(
         id_body["data"]["positions"].as_array().map(Vec::len),
         Some(2)
@@ -1180,7 +1171,15 @@ async fn patch_employee_clears_nullable_fields_and_checks_active_uniqueness(
 #[sqlx::test(migrations = "./migrations")]
 async fn patch_profile_and_toggle_active_invalidate_profile_cache(pool: PgPool) -> TestResult {
     let mock = MockServer::start().await;
-    mount_identity(&mock, &["employees.read", "employees.update"]).await;
+    mount_identity(
+        &mock,
+        &[
+            "employees.read",
+            "employees.update",
+            "employees.read-personal",
+        ],
+    )
+    .await;
     let pns = seeded_et_id(&pool, "PNS").await?;
     let u1 = Uuid::new_v4();
     let e1 = insert_employee_row(&pool, u1, None, None, pns).await?;

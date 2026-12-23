@@ -86,6 +86,7 @@ describe('HomeroomDataView', () => {
               description: 'Baik',
             },
           ],
+          parentContacts: [],
           achievements: [],
           worshipConduct: 'A',
           moralConduct: 'A',

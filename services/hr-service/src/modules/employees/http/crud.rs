@@ -43,7 +43,13 @@ pub(crate) async fn handle_list_employees(
     let filter = ListEmployeesFilter::from(query);
     let res = use_cases::list::execute(&state, &filter, page).await?;
     Ok(PaginatedResponse::new(
-        res.items, res.total, page.page, page.limit,
+        res.items
+            .into_iter()
+            .map(|item| item.for_reader(&user))
+            .collect(),
+        res.total,
+        page.page,
+        page.limit,
     ))
 }
 
@@ -66,7 +72,9 @@ pub(crate) async fn handle_get_employee(
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<EmployeeDto>, AppError> {
     assert_permissions(&user, &["employees.read"])?;
-    Ok(ApiResponse::ok(use_cases::get::by_id(&state, id).await?))
+    Ok(ApiResponse::ok(
+        use_cases::get::by_id(&state, id).await?.for_reader(&user),
+    ))
 }
 
 #[utoipa::path(
@@ -91,7 +99,9 @@ pub(crate) async fn handle_create_employee(
 ) -> Result<ApiResponse<EmployeeDto>, AppError> {
     assert_permissions(&user, &["employees.create"])?;
     Ok(ApiResponse::created(
-        use_cases::create::execute(&state, input).await?,
+        use_cases::create::execute(&state, input)
+            .await?
+            .for_reader(&user),
     ))
 }
 
@@ -119,7 +129,9 @@ pub(crate) async fn handle_update_employee(
 ) -> Result<ApiResponse<EmployeeDto>, AppError> {
     assert_permissions(&user, &["employees.update"])?;
     Ok(ApiResponse::ok(
-        use_cases::update::execute(&state, id, input).await?,
+        use_cases::update::execute(&state, id, input)
+            .await?
+            .for_reader(&user),
     ))
 }
 

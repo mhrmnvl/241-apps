@@ -7,6 +7,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::enums::{FamilyStatus, StudentStatus};
+use crate::modules::student_parents::domain::ParentRelation;
 
 pub const MAX_IDS_BATCH: usize = 500;
 
@@ -88,6 +89,14 @@ pub struct StudentBiodataPartyDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
+pub struct ParentContactDto {
+    pub relation: ParentRelation,
+    pub name: String,
+    pub phone: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct StudentBiodataDto {
     pub id: Uuid,
     pub user_id: Uuid,
@@ -99,6 +108,7 @@ pub struct StudentBiodataDto {
     pub father: Option<StudentBiodataPartyDto>,
     pub mother: Option<StudentBiodataPartyDto>,
     pub guardian: Option<StudentBiodataPartyDto>,
+    pub parent_contacts: Vec<ParentContactDto>,
 }
 
 #[derive(Debug, Clone)]
@@ -106,6 +116,7 @@ pub(crate) struct RawBiodataParent {
     pub relation: String,
     pub is_primary: bool,
     pub name: String,
+    pub phone: Option<String>,
     pub occupation_id: Uuid,
 }
 
@@ -139,4 +150,22 @@ pub(crate) fn resolve_biodata_parties(
             .or_else(|| parents.iter().find(|p| p.relation == "GUARDIAN")),
     );
     (father, mother, guardian)
+}
+
+pub(crate) fn parent_contacts(
+    parents: Vec<RawBiodataParent>,
+) -> Result<Vec<ParentContactDto>, AppError> {
+    parents
+        .into_iter()
+        .filter_map(|parent| {
+            let phone = parent.phone.filter(|phone| !phone.trim().is_empty())?;
+            Some(
+                ParentRelation::parse(&parent.relation).map(|relation| ParentContactDto {
+                    relation,
+                    name: parent.name,
+                    phone,
+                }),
+            )
+        })
+        .collect()
 }

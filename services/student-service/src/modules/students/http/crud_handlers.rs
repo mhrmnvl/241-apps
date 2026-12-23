@@ -76,7 +76,9 @@ pub(crate) async fn handle_get_student(
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<StudentDto>, AppError> {
     assert_permissions(&user, &["students.read"])?;
-    Ok(ApiResponse::ok(get::execute(&state, id).await?))
+    Ok(ApiResponse::ok(
+        get::execute(&state, id).await?.for_reader(&user),
+    ))
 }
 
 #[utoipa::path(
@@ -122,7 +124,9 @@ pub(crate) async fn handle_update_student(
     Json(input): Json<UpdateStudentInput>,
 ) -> Result<ApiResponse<StudentDto>, AppError> {
     assert_permissions(&user, &["students.update"])?;
-    Ok(ApiResponse::ok(update::execute(&state, id, input).await?))
+    Ok(ApiResponse::ok(
+        update::execute(&state, id, input).await?.for_reader(&user),
+    ))
 }
 
 #[utoipa::path(

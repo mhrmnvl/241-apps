@@ -48,21 +48,22 @@ pub(crate) fn parse_optional_uuid(
         .map_err(|_| AppError::bad_request("INVALID_FILTER").with("field", label))
 }
 
-pub(crate) fn parse_optional_clamped_limit(
+pub(crate) fn parse_optional_limit(
     raw: Option<&str>,
     default: usize,
-    min: usize,
     max: usize,
 ) -> Result<usize, AppError> {
     let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
         return Ok(default);
     };
-    let parsed: i64 = trimmed
+    let limit: usize = trimmed
         .parse()
         .map_err(|_| AppError::bad_request("FIELD_INVALID").with("field", "limit"))?;
-    let clamped = parsed.clamp(
-        i64::try_from(min).unwrap_or(1),
-        i64::try_from(max).unwrap_or(200),
-    );
-    Ok(usize::try_from(clamped).unwrap_or(default))
+    if !(1..=max).contains(&limit) {
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "limit")
+            .with("min", 1)
+            .with("max", max));
+    }
+    Ok(limit)
 }

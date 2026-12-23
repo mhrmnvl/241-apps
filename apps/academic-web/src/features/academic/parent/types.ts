@@ -20,6 +20,7 @@ export interface ParentColumnActions {
     parent: Parent,
     callbacks: DeleteActionCallbacks,
   ) => void | Promise<void>
+  canReadPersonal: boolean
   showActions?: boolean
   canUpdate?: boolean
   canDelete?: boolean

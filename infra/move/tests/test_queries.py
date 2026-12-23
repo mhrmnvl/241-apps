@@ -57,6 +57,19 @@ class QueryFiles(unittest.TestCase):
         self.assertEqual([(r[0], r[-2], r[-1]) for r in found if "child_order" in r[1]],
                          [("rejected", "students", "00000000-0000-4000-8000-000000000001")])
 
+    def test_the_same_lesson_order_is_refused_only_within_one_type(self):
+        name = support.name("lesson_order")
+        self.addCleanup(support.drop, name)
+        apply(support.PG, name, support.old_migrations("academic"))
+        types = ["00000000-0000-4000-8000-00000000000{}".format(n) for n in (1, 2)]
+        slot = """INSERT INTO time_slots (id, name, start_time, end_time, "order", type_id)
+            VALUES (gen_random_uuid(), 'Jam', '07:00', '07:40', 2, '{}');"""
+        support.psql(name, "ALTER TABLE time_slots DISABLE TRIGGER ALL;" + "".join(map(slot.format, types)))
+        self.assertEqual(support.psql(name, read("academic")).strip(), "")
+        support.psql(name, slot.format(types[0]))
+        self.assertEqual({line.split("|")[-2] for line in support.psql(name, read("academic")).splitlines()},
+                         {"time_slots"})
+
 
 class Comparison(unittest.TestCase):
     def setUp(self):

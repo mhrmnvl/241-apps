@@ -3,14 +3,15 @@ use platform_core::time::today_jakarta;
 use uuid::Uuid;
 
 use super::super::domain::{
-    CreateEmployeeInput, EmployeeDto, EmployeeProfileRefDto, EmployeeRecord, EmployeeUserDto,
-    ValidatedCreateEmployee, attach_user, validate_create,
+    CreateEmployeeInput, EmployeeDto, EmployeeRecord, ValidatedCreateEmployee, attach_profile,
+    validate_create,
 };
 use super::super::repo;
 use super::super::repo::commands::InsertEmployeeParams;
 use crate::platform::account_provisioning::{
     AccountLookupResult, EMPLOYEE_ROLE_CODE, ProvisionAccountInput, ProvisionAccountProfileInput,
 };
+use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::HrState;
 
 async fn pre_check_references(
@@ -130,21 +131,19 @@ async fn execute_validated(
         .provision(build_provision_input(&v, password_hash))
         .await?;
     let record = insert_or_compensate(state, user_id, &v).await?;
-    let user = EmployeeUserDto {
-        id: user_id,
+    let profile = ProfileSummary {
+        user_id,
         username: v.username,
         is_active: true,
-        profile: Some(EmployeeProfileRefDto {
-            name: v.name,
-            nik: v.nik,
-            gender: v.gender,
-            birth_place: v.birth_place,
-            birth_date: v.birth_date,
-            email: v.email,
-            phone: v.phone,
-        }),
+        name: v.name,
+        nik: v.nik,
+        gender: v.gender,
+        birth_place: v.birth_place,
+        birth_date: v.birth_date,
+        email: v.email,
+        phone: v.phone,
     };
-    Ok(attach_user(record, Some(user)))
+    Ok(attach_profile(record, Some(profile)))
 }
 
 pub(crate) async fn execute(

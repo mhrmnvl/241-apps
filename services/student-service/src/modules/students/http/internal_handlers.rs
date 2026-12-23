@@ -11,15 +11,14 @@ use crate::modules::students::domain::{
     StudentInternalSearchItemDto, StudentPublicSummaryDto, StudentRefDto,
 };
 use crate::modules::students::http::dto::{
-    parse_optional_clamped_limit, parse_optional_status, parse_optional_uuid,
+    parse_optional_limit, parse_optional_status, parse_optional_uuid,
 };
 use crate::modules::students::http::internal_dto::{DirectoryQuery, InternalSearchQuery};
 use crate::modules::students::use_cases::{biodata, internal_reads, internal_search};
 use crate::state::StudentState;
 
 const INTERNAL_SEARCH_DEFAULT_LIMIT: usize = 50;
-const INTERNAL_SEARCH_MIN_LIMIT: usize = 1;
-const INTERNAL_SEARCH_MAX_LIMIT: usize = 200;
+const INTERNAL_SEARCH_MAX_LIMIT: usize = 1000;
 
 #[utoipa::path(
     get,
@@ -42,10 +41,9 @@ pub(crate) async fn handle_internal_search(
         status: parse_optional_status(query.status.as_deref())?,
         grade_id: parse_optional_uuid(query.grade_id.as_deref(), "gradeId")?,
         classroom_id: parse_optional_uuid(query.classroom_id.as_deref(), "classroomId")?,
-        limit: parse_optional_clamped_limit(
+        limit: parse_optional_limit(
             query.limit.as_deref(),
             INTERNAL_SEARCH_DEFAULT_LIMIT,
-            INTERNAL_SEARCH_MIN_LIMIT,
             INTERNAL_SEARCH_MAX_LIMIT,
         )?,
     };

@@ -1,8 +1,10 @@
-use jiff::civil::Date;
+use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
+
+use crate::shared::personal::{PersonalDto, may_read_personal};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
 pub enum IncomeRange {
@@ -72,11 +74,7 @@ pub struct ParentOccupationCountDto {
 pub struct ParentDto {
     pub id: Uuid,
     pub name: String,
-    pub nik: String,
-    pub birth_place: String,
-    pub birth_date: Date,
-    pub email: Option<String>,
-    pub phone: Option<String>,
+    pub personal: Option<PersonalDto>,
     pub occupation_id: Uuid,
     pub education_id: Option<Uuid>,
     pub income: Option<IncomeRange>,
@@ -86,4 +84,11 @@ pub struct ParentDto {
     pub students: Option<Vec<ParentStudentLinkDto>>,
     #[serde(rename = "_count", skip_serializing_if = "Option::is_none")]
     pub count: Option<ParentCountDto>,
+}
+
+impl ParentDto {
+    pub(crate) fn for_reader(mut self, user: &AuthenticatedUser) -> Self {
+        self.personal = self.personal.filter(|_| may_read_personal(user));
+        self
+    }
 }

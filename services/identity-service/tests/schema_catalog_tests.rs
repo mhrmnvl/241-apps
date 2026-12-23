@@ -33,9 +33,9 @@ async fn migration_seeds_lightweight_reference_rows_and_enforces_enum_checks(
 }
 
 #[test]
-fn catalog_merges_499_unique_permissions_34_roles_and_13_sso_apps() {
+fn catalog_merges_501_unique_permissions_34_roles_and_13_sso_apps() {
     let perms = catalog::system_permissions();
-    assert_eq!(perms.len(), 499);
+    assert_eq!(perms.len(), 501);
     assert_eq!(catalog::break_glass_role_code(), "SUPER_ADMIN");
     assert_eq!(catalog::applicant_role_code(), "APPLICANT");
     assert_eq!(catalog::native_exam_role_codes(), &["STUDENT", "TEACHER"]);
@@ -85,11 +85,116 @@ fn catalog_grants_rdm_push_all_only_to_operator_and_academic_admin() {
     assert!(!has_rdm_push_all("PRINCIPAL"));
 }
 
+#[test]
+fn every_role_that_asks_for_leave_reads_the_leave_types() {
+    let without: Vec<_> = catalog::default_roles()
+        .iter()
+        .filter(|role| role.grants.iter().any(|g| g == "leave-requests.create"))
+        .filter(|role| !role.grants.iter().any(|g| g == "leave-types.read"))
+        .map(|role| &role.code)
+        .collect();
+    assert!(without.is_empty(), "{without:?}");
+}
+
+#[test]
+fn only_office_roles_read_personal_data_by_default() {
+    let holders = |code: &str| -> Vec<&str> {
+        catalog::default_roles()
+            .iter()
+            .filter(|role| role.grants.iter().any(|grant| grant == code))
+            .map(|role| role.code.as_str())
+            .collect()
+    };
+    assert_eq!(
+        holders("students.read-personal"),
+        [
+            "ACADEMIC_ADMIN",
+            "OPERATOR",
+            "PRINCIPAL",
+            "STUDENT_AFFAIRS_STAFF",
+            "VICE_PRINCIPAL_STUDENT_AFFAIRS"
+        ]
+    );
+    assert_eq!(
+        holders("employees.read-personal"),
+        [
+            "HR_ADMIN",
+            "PAYROLL_ADMIN",
+            "OPERATOR",
+            "PRINCIPAL",
+            "HEAD_OF_ADMINISTRATION"
+        ]
+    );
+}
+
+async fn grants_of(pool: &PgPool, role: &str) -> Result<Vec<String>, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT p.code FROM role_permissions g
+         JOIN permissions p ON p.id = g.permission_id
+         JOIN roles r ON r.id = g.role_id
+         WHERE r.code = $1 ORDER BY p.code",
+    )
+    .bind(role)
+    .fetch_all(pool)
+    .await
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn a_new_permission_reaches_existing_default_roles_once(pool: PgPool) -> TestResult {
+    let new = ["students.read-personal", "employees.read-personal"];
+    catalog::sync::sync_catalog(&pool).await?;
+    sqlx::query("DELETE FROM permissions WHERE code = ANY($1)")
+        .bind(new.as_slice())
+        .execute(&pool)
+        .await?;
+    sqlx::query(
+        "DELETE FROM role_permissions g USING roles r, permissions p
+         WHERE r.id = g.role_id AND p.id = g.permission_id
+           AND r.code = 'OPERATOR' AND p.code = 'students.delete'",
+    )
+    .execute(&pool)
+    .await?;
+    sqlx::query(
+        "WITH made AS (
+             INSERT INTO roles (name, code, description, is_system, updated_at)
+             VALUES ('Panitia', 'COMMITTEE', 'Made by the school', false, now()) RETURNING id)
+         INSERT INTO role_permissions (role_id, permission_id)
+         SELECT made.id, p.id FROM made, permissions p WHERE p.code = 'students.read'",
+    )
+    .execute(&pool)
+    .await?;
+
+    catalog::sync::sync_catalog(&pool).await?;
+    let operator = grants_of(&pool, "OPERATOR").await?;
+    assert!(new.iter().all(|code| operator.iter().any(|g| g == code)));
+    assert!(!operator.iter().any(|g| g == "students.delete"));
+    for role in ["TEACHER", "HOMEROOM_TEACHER"] {
+        let grants = grants_of(&pool, role).await?;
+        assert_ne!(grants.len(), 0);
+        assert!(!grants.iter().any(|g| new.contains(&g.as_str())), "{role}");
+    }
+    assert_eq!(grants_of(&pool, "COMMITTEE").await?, ["students.read"]);
+
+    sqlx::query(
+        "DELETE FROM role_permissions g USING roles r, permissions p
+         WHERE r.id = g.role_id AND p.id = g.permission_id
+           AND r.code = 'PRINCIPAL' AND p.code = ANY($1)",
+    )
+    .bind(new.as_slice())
+    .execute(&pool)
+    .await?;
+    let again = catalog::sync::sync_catalog(&pool).await?;
+    assert_eq!(again.newly_granted_permissions, 0);
+    let principal = grants_of(&pool, "PRINCIPAL").await?;
+    assert!(!principal.iter().any(|g| new.contains(&g.as_str())));
+    Ok(())
+}
+
 #[sqlx::test(migrations = "./migrations")]
 async fn sync_catalog_seed_admin_and_seed_regions_are_idempotent(pool: PgPool) -> TestResult {
     let first = catalog::sync::sync_catalog(&pool).await?;
     let second = catalog::sync::sync_catalog(&pool).await?;
-    assert_eq!(first.total_permissions, 499);
+    assert_eq!(first.total_permissions, 501);
     assert_eq!(first.newly_created_roles, 34);
     assert_eq!(second.newly_created_roles, 0);
 

@@ -23,7 +23,7 @@ import { toast } from 'vue-sonner'
 import { createParentColumns } from '../components/parentColumns'
 import ParentFormDialog from '../components/ParentFormDialog.vue'
 import { useParents } from '../composables/useParents'
-import type { CreateParentPayload, Parent } from '../types'
+import type { CreateParentPayload, Parent, UpdateParentPayload } from '../types'
 
 const { can } = useRoleGuard()
 const {
@@ -65,6 +65,7 @@ const canManage = computed(() => can('parents.create') || can('parents.update'))
 
 const columns = computed(() =>
   createParentColumns({
+    canReadPersonal: can('students.read-personal'),
     showActions: can('parents.update') || can('parents.delete'),
     canUpdate: can('parents.update'),
     canDelete: can('parents.delete'),
@@ -87,20 +88,27 @@ const columns = computed(() =>
   }),
 )
 
-async function handleSave(payload: CreateParentPayload) {
+async function save(write: () => Promise<Parent>, message: string) {
   formError.value = null
   try {
-    if (editingItem.value) {
-      await updateParent({ id: editingItem.value.id, payload })
-      toast.success('Data orang tua berhasil diperbarui.')
-    } else {
-      await createParent(payload)
-      toast.success('Data orang tua berhasil ditambahkan.')
-    }
+    await write()
+    toast.success(message)
     isModalOpen.value = false
   } catch (err) {
     formError.value = readServiceError(err, 'Gagal menyimpan data orang tua.')
   }
+}
+
+const handleCreate = (payload: CreateParentPayload) =>
+  save(() => createParent(payload), 'Data orang tua berhasil ditambahkan.')
+
+function handleUpdate(payload: UpdateParentPayload) {
+  const id = editingItem.value?.id
+  if (!id) return
+  return save(
+    () => updateParent({ id, payload }),
+    'Data orang tua berhasil diperbarui.',
+  )
 }
 
 function handleOccupationFilter(value: string | null) {
@@ -189,7 +197,8 @@ watch(isModalOpen, (isOpen) => {
           :edit-data="editingItem"
           :occupations="occupations"
           :can-read-occupations="canReadOccupations"
-          @save="handleSave"
+          @create="handleCreate"
+          @update="handleUpdate"
         />
       </CardContent>
       <CardFooter plain />

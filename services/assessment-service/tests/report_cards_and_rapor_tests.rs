@@ -528,6 +528,12 @@ async fn rapor_data_parts_sampul_nilai_rapor_reconciliation_and_signers(
 }
 
 fn seed_identitas_crowd(fx: &mut ClassFixture) {
+    let party = |name: &str, occupation: Option<&str>| {
+        Some(StudentBiodataParty {
+            name: name.to_owned(),
+            occupation: occupation.map(str::to_owned),
+        })
+    };
     fx.world.biodata.insert(
         fx.stu_a,
         StudentBiodataSummary {
@@ -538,18 +544,10 @@ fn seed_identitas_crowd(fx: &mut ClassFixture) {
             previous_school_name: Some("SDN 1 Cibiru".to_owned()),
             admitted_at: Some(jiff::civil::date(2025, 7, 14)),
             admitted_grade_name: Some("Kelas 7".to_owned()),
-            father: Some(StudentBiodataParty {
-                name: "Bapak Ahmad".to_owned(),
-                occupation: Some("Guru".to_owned()),
-            }),
-            mother: Some(StudentBiodataParty {
-                name: "Ibu Ahmad".to_owned(),
-                occupation: None,
-            }),
-            guardian: Some(StudentBiodataParty {
-                name: "Paman Ahmad".to_owned(),
-                occupation: Some("Wiraswasta".to_owned()),
-            }),
+            father: party("Bapak Ahmad", Some("Guru")),
+            mother: party("Ibu Ahmad", None),
+            guardian: party("Paman Ahmad", Some("Wiraswasta")),
+            parent_contacts: Vec::new(),
         },
     );
     fx.world

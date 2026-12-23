@@ -9,7 +9,7 @@ pub mod update_inputs;
 pub(crate) mod validation;
 
 pub use biodata::{
-    MAX_IDS_BATCH, StudentBiodataDto, StudentBiodataPartyDto, StudentByUserDto,
+    MAX_IDS_BATCH, ParentContactDto, StudentBiodataDto, StudentBiodataPartyDto, StudentByUserDto,
     StudentDirectoryItemDto, StudentIdsInput, StudentInternalSearchItemDto, StudentIssueRef,
     StudentPublicSummaryDto, StudentRefDto,
 };

@@ -40,10 +40,10 @@ pub(crate) async fn execute(
 
 fn to_export_row(student: StudentDto) -> ExportStudentRow {
     let profile = student.user.profile;
-    let birth_date = profile
+    let personal = student.personal;
+    let birth_date = personal
         .as_ref()
-        .and_then(|p| p.birth_date.as_deref())
-        .map_or_default(format_birth_date);
+        .map_or_default(|p| format_birth_date(&p.birth_date));
     let classroom_code = student
         .enrollments
         .into_iter()
@@ -57,18 +57,12 @@ fn to_export_row(student: StudentDto) -> ExportStudentRow {
             .as_ref()
             .and_then(|p| p.name.clone())
             .unwrap_or_default(),
-        nik: profile
-            .as_ref()
-            .and_then(|p| p.nik.clone())
-            .unwrap_or_default(),
+        nik: personal.as_ref().map_or_default(|p| p.nik.clone()),
         gender: profile.as_ref().and_then(|p| p.gender.clone()),
-        birth_place: profile
-            .as_ref()
-            .and_then(|p| p.birth_place.clone())
-            .unwrap_or_default(),
+        birth_place: personal.as_ref().map_or_default(|p| p.birth_place.clone()),
         birth_date,
-        email: profile.as_ref().and_then(|p| p.email.clone()),
-        phone: profile.as_ref().and_then(|p| p.phone.clone()),
+        email: personal.as_ref().and_then(|p| p.email.clone()),
+        phone: personal.as_ref().and_then(|p| p.phone.clone()),
         grade_level: student.grade.map(|g| g.level),
         classroom_code,
         status: student.status.as_str().to_owned(),

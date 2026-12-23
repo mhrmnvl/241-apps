@@ -15,8 +15,8 @@ use platform_core::response::ApiResponse;
 use utoipa::ToSchema;
 
 use super::super::domain::{
-    BulkImportEmployeesResponseDto, ExportEmployeesFilter, ResolveBulkImportConflictsDto,
-    ResolveBulkImportResponseDto,
+    BulkImportEmployeesResponseDto, ExportEmployeesFilter, READ_PERSONAL,
+    ResolveBulkImportConflictsDto, ResolveBulkImportResponseDto,
 };
 use super::super::use_cases;
 use super::dto::ExportEmployeesQuery;
@@ -76,7 +76,7 @@ pub(crate) async fn handle_export_employees(
     State(state): State<HrState>,
     Query(query): Query<ExportEmployeesQuery>,
 ) -> Result<Response, AppError> {
-    assert_permissions(&user, &["employees.read"])?;
+    assert_permissions(&user, &["employees.read", READ_PERSONAL])?;
     let filter = ExportEmployeesFilter::from(query);
     let bytes = use_cases::export::execute(&state, &filter).await?;
     Ok(xlsx_response(bytes, "employees.xlsx"))

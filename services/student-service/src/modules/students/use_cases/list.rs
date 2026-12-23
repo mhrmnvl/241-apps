@@ -35,7 +35,15 @@ pub(crate) async fn execute(
     let items = if offset >= filtered.len() {
         Vec::new()
     } else {
-        filtered.into_iter().skip(offset).take(limit).collect()
+        filtered
+            .into_iter()
+            .skip(offset)
+            .take(limit)
+            .map(|item| StudentDto {
+                personal: None,
+                ..item
+            })
+            .collect()
     };
     Ok(ListStudentsResult { items, total })
 }

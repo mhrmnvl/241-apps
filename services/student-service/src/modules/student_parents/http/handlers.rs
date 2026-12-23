@@ -13,6 +13,7 @@ use crate::modules::student_parents::domain::{
 };
 use crate::modules::student_parents::http::dto::ListStudentParentsQuery;
 use crate::modules::student_parents::use_cases::{create, delete, get, list, update};
+use crate::shared::personal::may_read_personal;
 use crate::state::StudentState;
 
 #[utoipa::path(
@@ -42,10 +43,12 @@ pub(crate) async fn handle_list_student_parents(
         relation: query.relation,
         is_primary: query.is_primary,
         search: query.search,
+        search_personal: may_read_personal(&user),
     };
     let result = list::execute(&state, &filter, page).await?;
+    let items = result.items.into_iter().map(|item| item.for_reader(&user));
     Ok(PaginatedResponse::new(
-        result.items,
+        items.collect(),
         result.total,
         page.page,
         page.limit,
@@ -69,7 +72,9 @@ pub(crate) async fn handle_get_student_parent(
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<StudentParentDto>, AppError> {
     assert_permissions(&user, &["students.read"])?;
-    Ok(ApiResponse::ok(get::execute(&state, id).await?))
+    Ok(ApiResponse::ok(
+        get::execute(&state, id).await?.for_reader(&user),
+    ))
 }
 
 #[utoipa::path(
@@ -91,7 +96,9 @@ pub(crate) async fn handle_create_student_parent(
     Json(input): Json<CreateStudentParentInput>,
 ) -> Result<ApiResponse<StudentParentDto>, AppError> {
     assert_permissions(&user, &["students.create"])?;
-    Ok(ApiResponse::created(create::execute(&state, input).await?))
+    Ok(ApiResponse::created(
+        create::execute(&state, input).await?.for_reader(&user),
+    ))
 }
 
 #[utoipa::path(
@@ -114,7 +121,9 @@ pub(crate) async fn handle_update_student_parent(
     Json(input): Json<UpdateStudentParentInput>,
 ) -> Result<ApiResponse<StudentParentDto>, AppError> {
     assert_permissions(&user, &["students.update"])?;
-    Ok(ApiResponse::ok(update::execute(&state, id, input).await?))
+    Ok(ApiResponse::ok(
+        update::execute(&state, id, input).await?.for_reader(&user),
+    ))
 }
 
 #[utoipa::path(

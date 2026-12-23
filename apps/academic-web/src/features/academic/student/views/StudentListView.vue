@@ -182,6 +182,7 @@ function resetFilters() {
       v-model:open="importExport.isImportExportOpen.value"
       :is-processing="importExport.isImporting.value"
       :labels="studentImportExportLabels"
+      :hide-export="!can('students.read-personal')"
       @download-template="importExport.downloadTemplate"
       @export-data="importExport.exportData"
       @import-data="importExport.handleFileUpload"

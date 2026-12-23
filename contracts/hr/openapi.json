@@ -256,6 +256,16 @@
                   "null"
                 ]
               },
+              "personal": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PersonalDto"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "positions": {
                 "items": {
                   "$ref": "#/components/schemas/EmployeePositionDto"
@@ -2122,6 +2132,16 @@
               "null"
             ]
           },
+          "personal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PersonalDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "positions": {
             "items": {
               "$ref": "#/components/schemas/EmployeePositionDto"
@@ -2239,41 +2259,16 @@
       },
       "EmployeeProfileRefDto": {
         "properties": {
-          "birthDate": {
-            "format": "date",
-            "type": "string"
-          },
-          "birthPlace": {
-            "type": "string"
-          },
-          "email": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "gender": {
             "type": "string"
           },
           "name": {
             "type": "string"
-          },
-          "nik": {
-            "type": "string"
-          },
-          "phone": {
-            "type": [
-              "string",
-              "null"
-            ]
           }
         },
         "required": [
           "name",
-          "nik",
-          "gender",
-          "birthPlace",
-          "birthDate"
+          "gender"
         ],
         "type": "object"
       },
@@ -2541,6 +2536,16 @@
                   "type": [
                     "string",
                     "null"
+                  ]
+                },
+                "personal": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/PersonalDto"
+                    },
+                    {
+                      "type": "null"
+                    }
                   ]
                 },
                 "positions": {
@@ -3152,6 +3157,38 @@
           "gross",
           "deductions",
           "net"
+        ],
+        "type": "object"
+      },
+      "PersonalDto": {
+        "properties": {
+          "birthDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "birthPlace": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nik": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "nik",
+          "birthPlace",
+          "birthDate"
         ],
         "type": "object"
       },

@@ -10,9 +10,9 @@ use crate::modules::employees::domain::{
     BulkImportRowStatus, CreateEmployeeInput, EmployeeDirectoryDto, EmployeeDto, EmployeeExistsDto,
     EmployeeIdByUserDto, EmployeeIdsInput, EmployeeNumbersDto, EmployeeProfileRefDto,
     EmployeePublicLeadershipDto, EmployeePublicSummaryDto, EmployeeRefDto, EmployeeSummaryDto,
-    EmployeeUserDto, NamedTotalDto, ResolveBulkImportAction, ResolveBulkImportConflictDto,
-    ResolveBulkImportConflictsDto, ResolveBulkImportErrorDto, ResolveBulkImportResponseDto,
-    UpdateEmployeeInput, UpdateEmployeeProfileInput,
+    EmployeeUserDto, NamedTotalDto, PersonalDto, ResolveBulkImportAction,
+    ResolveBulkImportConflictDto, ResolveBulkImportConflictsDto, ResolveBulkImportErrorDto,
+    ResolveBulkImportResponseDto, UpdateEmployeeInput, UpdateEmployeeProfileInput,
 };
 use crate::modules::employees::http::{
     crud as emp_crud, import_export as emp_io, internal as emp_internal, me as emp_me,
@@ -88,6 +88,7 @@ use crate::platform::account_provisioning::{AccountProfile, AccountRecord};
         AccountRecord,
         AccountProfile,
         EmployeeProfileRefDto,
+        PersonalDto,
         EmployeeUserDto,
         EmployeeDto,
         NamedTotalDto,
