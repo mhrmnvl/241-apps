@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   Card,
@@ -20,7 +24,6 @@ import {
   JOURNAL_SOURCE_TYPE_LABELS,
   NORMAL_BALANCE_LABELS,
 } from '../../shared/config'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { GeneralLedgerAccount } from '../../shared/types'
 
 defineProps<{
@@ -92,7 +95,7 @@ defineProps<{
               "
             >
               <TableCell class="px-4 py-2 tabular-nums whitespace-nowrap">
-                {{ formatAccountingDate(entry.entryDate) }}
+                {{ formatDate(entry.entryDate) }}
               </TableCell>
               <TableCell class="px-4 py-2 tabular-nums whitespace-nowrap">
                 {{ entry.entryNumber }}

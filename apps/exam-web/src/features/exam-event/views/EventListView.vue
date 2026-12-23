@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, onMounted, ref, watch } from 'vue'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -31,7 +32,7 @@ const { hasPermission } = useAuthSession()
 const status = ref('ALL')
 const semesterId = ref('')
 const page = ref(1)
-const pageSize = ref(50)
+const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 const formOpen = ref(false)
 const editing = ref<ExamEvent | null>(null)
 
@@ -117,7 +118,6 @@ onMounted(refresh)
           :page="page"
           :page-size="pageSize"
           :total-items="totalItems"
-          :hide-pagination="totalItems <= 50"
           :is-loading="loading || filtersPending"
           item-label="periode ujian"
           :row-clickable="() => canManage"

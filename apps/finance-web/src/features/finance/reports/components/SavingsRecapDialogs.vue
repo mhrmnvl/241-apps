@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
+import { FilterDialog } from '@mts241alikhlash/ui'
 import SavingsCardDetailDialog from './SavingsCardDetailDialog.vue'
 import SavingsRecapFilterFields from './SavingsRecapFilterFields.vue'
 
@@ -23,7 +23,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <FinanceFilterDialog
+  <FilterDialog
     v-model:open="filterOpen"
     title="Filter Rekap Tabungan"
     description="Saring rekap tabungan berdasarkan tanggal posisi dan status rekening."
@@ -33,7 +33,7 @@ const emit = defineEmits<{
       v-model:as-of-date="asOfDate"
       v-model:active-status="activeStatus"
     />
-  </FinanceFilterDialog>
+  </FilterDialog>
 
   <SavingsCardDetailDialog
     v-model:open="cardDialogOpen"

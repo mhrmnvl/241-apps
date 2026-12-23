@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, SearchInput } from '@mts241alikhlash/ui'
+import {
+  ConfirmDialog,
+  DataTable,
+  FilterDialog,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -20,8 +25,6 @@ import {
 } from '@mts241alikhlash/ui/select'
 import { computed, ref, useId } from 'vue'
 import { extractAdmissionError } from '@/shared/error'
-import AdmissionConfirmDialog from '../../shared/components/AdmissionConfirmDialog.vue'
-import AdmissionFilterDialog from '../../shared/components/AdmissionFilterDialog.vue'
 import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import { buildBankAccountColumns } from '../components/BankAccountColumns'
@@ -178,11 +181,10 @@ async function confirmDelete(): Promise<void> {
       <CardFooter plain />
     </Card>
 
-    <AdmissionFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       title="Filter Rekening"
       description="Saring rekening berdasarkan status aktif."
-      :active-count="activeFilterCount"
       @reset="statusFilter = 'ALL'"
     >
       <FloatingLabelField
@@ -205,7 +207,7 @@ async function confirmDelete(): Promise<void> {
           </SelectContent>
         </Select>
       </FloatingLabelField>
-    </AdmissionFilterDialog>
+    </FilterDialog>
 
     <BankAccountFormDialog
       v-model:open="isFormOpen"
@@ -214,7 +216,7 @@ async function confirmDelete(): Promise<void> {
       @save="handleSave"
     />
 
-    <AdmissionConfirmDialog
+    <ConfirmDialog
       :open="pendingDelete !== null"
       title="Hapus rekening?"
       :description="`Rekening ${pendingDelete?.bankName ?? ''} (${pendingDelete?.accountNumber ?? ''}) akan dihapus permanen.`"

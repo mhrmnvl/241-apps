@@ -229,23 +229,17 @@ async fn mount_classroom_detail(
     grade_id: Uuid,
     academic_year_id: Uuid,
 ) {
-    Mock::given(method("GET"))
-        .and(path(format!("/classrooms/{classroom_id}/detail")))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "statusCode": 200,
-            "data": {
-                "id": classroom_id,
-                "code": "7A",
-                "name": "A",
-                "gradeId": grade_id,
-                "academicYearId": academic_year_id,
-                "capacity": 32,
-                "gradeLevel": 7,
-                "gradeName": "Kelas 7"
-            }
-        })))
-        .mount(server)
-        .await;
+    let room = json!({
+        "id": classroom_id,
+        "code": "7A",
+        "name": "A",
+        "gradeId": grade_id,
+        "academicYearId": academic_year_id,
+        "capacity": 32,
+        "gradeLevel": 7,
+        "gradeName": "Kelas 7"
+    });
+    mount_json_post(server, "/classrooms/by-ids", json!([room])).await;
 }
 
 #[sqlx::test(migrations = "./migrations")]
@@ -572,6 +566,7 @@ async fn enroll_calls_post_addresses_before_local_commit_and_handles_concurrent_
     let occ_id = Uuid::new_v4();
 
     mount_active_semester(&server, Uuid::new_v4(), Uuid::new_v4()).await;
+    mount_classroom_detail(&server, classroom_id, grade_id, Uuid::new_v4()).await;
     mount_enroll_identity_mocks(&server, user_a).await;
     Mock::given(method("POST"))
         .and(path("/addresses"))

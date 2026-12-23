@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDateTime,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, toRef } from 'vue'
 import { History } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -7,7 +11,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@mts241alikhlash/ui/popover'
-import { formatIndonesianDateTime, formatJakartaTime } from '@/shared/date'
 import { useDailyAttendanceDetail } from '../composables/useEmployeeAttendance'
 import { DAY_STATUS_LABEL } from '../labels'
 import type { PresenceCorrection, PresenceDayStatus } from '../types'
@@ -33,7 +36,7 @@ function display(
     return DAY_STATUS_LABEL[value as PresenceDayStatus] ?? value
   }
   if (field === 'checkInAt' || field === 'checkOutAt') {
-    return formatJakartaTime(value)
+    return formatTime(value)
   }
   return value
 }
@@ -75,7 +78,7 @@ function display(
           <p class="mt-1 italic">“{{ correction.reason }}”</p>
           <p class="text-xs text-muted-foreground">
             {{ correction.actor.displayName ?? 'Tidak diketahui' }} ·
-            {{ formatIndonesianDateTime(correction.createdAt) }}
+            {{ formatDateTime(correction.createdAt) }}
           </p>
         </li>
       </ol>

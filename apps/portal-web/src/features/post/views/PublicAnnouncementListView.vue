@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -9,7 +10,6 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import PagePagination from '@/shared/components/PagePagination.vue'
-import { formatDateWib } from '@/shared/format'
 import { usePublicPostsListQuery } from '../composables/usePublicPosts'
 
 const scope = useQueryState(
@@ -107,7 +107,7 @@ const limit = computed(() => postsQuery.data.value?.meta.limit ?? 12)
               {{ item.category.name }}
             </Badge>
             <span class="text-xs text-muted-foreground">
-              {{ formatDateWib(item.publishedAt) }}
+              {{ formatDate(item.publishedAt, 'long') }}
             </span>
           </div>
           <h2 class="mt-2 font-semibold leading-snug">{{ item.title }}</h2>

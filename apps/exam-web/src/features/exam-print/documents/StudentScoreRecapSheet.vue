@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import LetterheadKop from '@/features/exam-room/components/LetterheadKop.vue'
 import { useCardHeader } from '@/features/exam-room/components/cardHeader'
-import { formatScore } from '@/features/exam-grading/types'
 import type { GradingSheetStudent } from './gradingSheet'
 import {
   activeScoreColumns,
@@ -37,7 +37,7 @@ function cellScore(
   type: (typeof typeColumns.value)[number]['type'],
 ): string {
   const score = scoreOfType(student, type)
-  return score === null ? '-' : formatScore(score)
+  return score === null ? '-' : formatNumber(score)
 }
 </script>
 
@@ -103,7 +103,7 @@ function cellScore(
               :key="column.type"
               class="col-type"
             >
-              {{ column.label }} ({{ formatScore(column.maxPoints) }})
+              {{ column.label }} ({{ formatNumber(column.maxPoints) }})
             </th>
             <th class="col-total">Total Nilai</th>
           </tr>

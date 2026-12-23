@@ -1,16 +1,6 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { computed, watch } from 'vue'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { createReferenceTypedSchema } from '../schemas/referenceSchema'
@@ -71,85 +61,47 @@ const onSubmit = handleSubmit((values) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="isEdit ? `Ubah ${singularLabel}` : `Tambah ${singularLabel}`"
+    :description="`Isi data ${singularLabel.toLowerCase()}.`"
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
+    :error-message="errorMessage"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ isEdit ? `Ubah ${singularLabel}` : `Tambah ${singularLabel}` }}
-        </DialogTitle>
-        <DialogDescription>
-          Isi data {{ singularLabel.toLowerCase() }}.
-        </DialogDescription>
-      </DialogHeader>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="code"
+      :label="codeLabel"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          :maxlength="codeMaxLength"
+          :placeholder="codePlaceholder"
+          :disabled="submitting || isEdit"
+        />
+      </FormControl>
+    </FloatingField>
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-4">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="code"
-            :label="codeLabel"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                :maxlength="codeMaxLength"
-                :placeholder="codePlaceholder"
-                :disabled="submitting || isEdit"
-              />
-            </FormControl>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="name"
-            :label="nameLabel"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                maxlength="100"
-                :placeholder="namePlaceholder"
-                :disabled="submitting"
-              />
-            </FormControl>
-          </FloatingField>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="name"
+      :label="nameLabel"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          maxlength="100"
+          :placeholder="namePlaceholder"
+          :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>

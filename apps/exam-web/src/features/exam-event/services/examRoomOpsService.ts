@@ -2,7 +2,7 @@ import { toast } from 'vue-sonner'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 import { messageOf, statusOf } from '@/features/exam-shared/messageOf'
 import type { RoomReportSummary } from '@/features/exam-shared/reportHierarchy'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { examEventApi } from '../api/examEventApi'
 import { staffApi } from './staffApi'
 import type {

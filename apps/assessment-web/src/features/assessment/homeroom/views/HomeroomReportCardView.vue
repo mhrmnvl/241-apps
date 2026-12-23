@@ -96,7 +96,6 @@ useBreadcrumbs(() => [
           :is-loading="state.loading.value"
           item-label="siswa"
           hide-pagination
-          :page-size="500"
         >
           <template
             v-if="state.showFilters.value"

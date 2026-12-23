@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="TData extends RowData, TValue = unknown">
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import type {
   Cell,
   Column,
@@ -54,7 +55,7 @@ import {
   ChevronUp,
 } from '@lucide/vue'
 import SearchInput from './SearchInput.vue'
-import { gradeSortKey } from './gradeSortKey'
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 
 const props = withDefaults(
   defineProps<{
@@ -77,7 +78,7 @@ const props = withDefaults(
   }>(),
   {
     page: 1,
-    pageSize: 10,
+    pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
     mobile: 'table',
   },
 )
@@ -254,9 +255,9 @@ const gradeSortingFn: SortFn<DataTableFeatures, TData> = (
   right,
   columnId,
 ) =>
-  sortCollator.compare(
-    gradeSortKey(String(left.getValue(columnId) ?? '')),
-    gradeSortKey(String(right.getValue(columnId) ?? '')),
+  compareGrades(
+    String(left.getValue(columnId) ?? ''),
+    String(right.getValue(columnId) ?? ''),
   )
 
 const textSortingFn: SortFn<DataTableFeatures, TData> = (
@@ -437,7 +438,15 @@ const filterValue = computed(
     (columnFilters.value.find((f) => f.id === filterColumnKey.value)
       ?.value as string) ?? '',
 )
-const totalItemCount = computed(() => props.totalItems ?? props.data.length)
+const totalItemCount = computed(
+  () => props.totalItems ?? table.getFilteredRowModel().rows.length,
+)
+const pagerVisible = computed(
+  () =>
+    !props.hidePagination &&
+    (totalItemCount.value > PAGINATION.DEFAULT_PAGE_SIZE ||
+      totalItemCount.value > pagination.value.pageSize),
+)
 const itemLabel = computed(() => props.itemLabel ?? 'data')
 
 watch(
@@ -492,6 +501,15 @@ const setPageSize = (size: number) => {
   }
   emit('update:page-size', size)
 }
+
+watch(
+  () => [props.data, props.totalItems] as const,
+  ([rows, total]) => {
+    if (props.isLoading || rows.length > 0 || !total) return
+    const lastPage = Math.ceil(total / pagination.value.pageSize)
+    if (pagination.value.pageIndex >= lastPage) setPage(lastPage)
+  },
+)
 
 interface MobileMeta {
   mobile?: 'hide' | 'title'
@@ -619,12 +637,12 @@ defineExpose({ table })
         v-if="
           $slots['mobile-filter'] ||
           $slots['mobile-toolbar'] ||
-          (!hidePerPage && !hidePagination)
+          (!hidePerPage && pagerVisible)
         "
         class="flex items-center gap-2"
       >
         <div
-          v-if="!hidePerPage && !hidePagination"
+          v-if="!hidePerPage && pagerVisible"
           class="flex shrink-0 items-center gap-1.5"
         >
           <Select
@@ -638,7 +656,7 @@ defineExpose({ table })
             </SelectTrigger>
             <SelectContent>
               <SelectItem
-                v-for="size in [5, 10, 25, 50, 100]"
+                v-for="size in PAGINATION.PAGE_SIZE_OPTIONS"
                 :key="size"
                 :value="String(size)"
               >
@@ -993,7 +1011,7 @@ defineExpose({ table })
         <slot name="empty">Tidak ada data.</slot>
       </div>
       <div
-        v-if="!hidePagination && totalItemCount > 0"
+        v-if="pagerVisible"
         class="mt-2.5 flex items-center justify-between gap-2"
       >
         <p class="text-control text-muted-foreground">
@@ -1029,7 +1047,7 @@ defineExpose({ table })
     </div>
 
     <div
-      v-if="!hidePagination"
+      v-if="pagerVisible"
       :class="[
         'grid-cols-1 items-center gap-3 px-2 lg:grid-cols-[1fr_auto_1fr]',
         mobile === 'cards' ? 'hidden md:grid' : 'grid',
@@ -1050,7 +1068,7 @@ defineExpose({ table })
           </SelectTrigger>
           <SelectContent side="top">
             <SelectItem
-              v-for="size in [5, 10, 25, 50, 100]"
+              v-for="size in PAGINATION.PAGE_SIZE_OPTIONS"
               :key="size"
               :value="String(size)"
             >

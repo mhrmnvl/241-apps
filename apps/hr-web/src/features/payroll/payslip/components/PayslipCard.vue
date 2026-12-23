@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import {
+  formatMonthYear,
+  formatNumber,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   Table,
@@ -8,7 +13,6 @@ import {
   TableHeader,
   TableRow,
 } from '@mts241alikhlash/ui/table'
-import { formatCount, formatPeriod, formatRupiah } from '@/shared/money'
 import { ATTENDANCE_LABEL, type PayslipDetail } from '../types'
 
 defineProps<{ payslip: PayslipDetail }>()
@@ -21,7 +25,7 @@ defineProps<{ payslip: PayslipDetail }>()
         <slot name="leading" />
         <div>
           <h1 class="text-lg font-semibold">
-            Slip Gaji {{ formatPeriod(payslip.run.year, payslip.run.month) }}
+            Slip Gaji {{ formatMonthYear(payslip.run.year, payslip.run.month) }}
           </h1>
           <p class="text-sm text-muted-foreground">
             {{ payslip.employee.displayName ?? '-' }} ·
@@ -46,7 +50,7 @@ defineProps<{ payslip: PayslipDetail }>()
         >
           <p class="text-xs text-muted-foreground">{{ label }}</p>
           <p class="font-semibold">
-            {{ formatCount(payslip.attendance[key]) }}
+            {{ formatNumber(payslip.attendance[key]) }}
           </p>
         </div>
       </div>
@@ -87,7 +91,7 @@ defineProps<{ payslip: PayslipDetail }>()
                   line.driverCount !== null && line.driverCount !== undefined
                 "
               >
-                {{ formatCount(line.driverCount) }} ×
+                {{ formatNumber(line.driverCount) }} ×
                 {{ formatRupiah(line.rate) }}
               </template>
               <template v-else>Tetap</template>

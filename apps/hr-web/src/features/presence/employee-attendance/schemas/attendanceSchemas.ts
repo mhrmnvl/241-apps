@@ -1,6 +1,6 @@
+import { toTimeInput, toWibIso } from '@mts241alikhlash/web-shared/utils/format'
 import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import * as z from 'zod'
-import { extractJakartaTime, toJakartaIso } from '@/shared/date'
 import { DAY_STATUSES } from '../labels'
 import type {
   CreateDailyPresenceInput,
@@ -78,10 +78,10 @@ export function buildManualEntryPayload(
     status: values.status,
     reason: values.reason.trim(),
     ...(values.checkInAt
-      ? { checkInAt: toJakartaIso(values.date, values.checkInAt) }
+      ? { checkInAt: toWibIso(values.date, values.checkInAt) }
       : {}),
     ...(values.checkOutAt
-      ? { checkOutAt: toJakartaIso(values.date, values.checkOutAt) }
+      ? { checkOutAt: toWibIso(values.date, values.checkOutAt) }
       : {}),
   }
 }
@@ -93,16 +93,16 @@ export function buildCorrectionPayload(
   const payload: UpdateDailyPresenceInput = {
     reason: values.reason.trim(),
   }
-  const prevIn = extractJakartaTime(original.checkInAt)
-  const prevOut = extractJakartaTime(original.checkOutAt)
+  const prevIn = toTimeInput(original.checkInAt)
+  const prevOut = toTimeInput(original.checkOutAt)
   const nextIn = values.checkInAt?.trim() ?? ''
   const nextOut = values.checkOutAt?.trim() ?? ''
 
   if (nextIn !== prevIn) {
-    payload.checkInAt = nextIn ? toJakartaIso(original.date, nextIn) : null
+    payload.checkInAt = nextIn ? toWibIso(original.date, nextIn) : null
   }
   if (nextOut !== prevOut) {
-    payload.checkOutAt = nextOut ? toJakartaIso(original.date, nextOut) : null
+    payload.checkOutAt = nextOut ? toWibIso(original.date, nextOut) : null
   }
   if (values.status !== original.status) {
     payload.status = values.status

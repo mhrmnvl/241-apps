@@ -13,7 +13,7 @@ import type {
   OutgoingEditorForm,
   OutgoingLetter,
 } from '../types'
-import { toDateInputValue, tryFormatHijriDate } from '../utils/hijriDate'
+import { dateInputOrToday, letterHijriDate } from '../utils/hijriDate'
 import {
   substituteHtmlPlaceholders,
   substituteTextPlaceholders,
@@ -24,14 +24,14 @@ export function createDefaultEditorForm(
   defaultCity?: string,
   defaultSigner?: CorrespondenceSigner,
 ): OutgoingEditorForm {
-  const defaultDate = toDateInputValue(null)
+  const defaultDate = dateInputOrToday(null)
   return {
     categoryId: defaultCategory?.id ?? '',
     templateId: 'NONE',
     mode: 'COMPOSED',
     layoutType: defaultCategory?.defaultLayout ?? 'FORMAL_LETTER',
     letterDate: defaultDate,
-    hijriDateText: tryFormatHijriDate(defaultDate),
+    hijriDateText: letterHijriDate(defaultDate),
     hijriCustomized: false,
     city: defaultCity || 'Bandung',
     subject: '',
@@ -60,8 +60,8 @@ export function hydrateEditorForm(
   loaded: OutgoingLetter,
   signers: readonly CorrespondenceSigner[],
 ): OutgoingEditorForm {
-  const loadedDate = toDateInputValue(loaded.letterDate)
-  const syncedHijri = tryFormatHijriDate(loadedDate)
+  const loadedDate = dateInputOrToday(loaded.letterDate)
+  const syncedHijri = letterHijriDate(loadedDate)
   const trimmedHijri = loaded.hijriDateText?.trim() ?? ''
   const defaultActiveSigner =
     loaded.status === 'DRAFT' || loaded.status === 'RESERVED'

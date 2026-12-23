@@ -1,13 +1,10 @@
 use std::fmt;
 
 use jiff::Timestamp;
-use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
-
-use crate::shared::date::require_date;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -66,17 +63,6 @@ pub fn classroom_display_name(grade_name: Option<&str>, classroom_name: Option<&
 
 pub(crate) fn capacity_lock_key(classroom_id: Uuid, semester_id: Uuid) -> String {
     format!("enroll-cap:{classroom_id}:{semester_id}")
-}
-
-pub(crate) fn parse_ended_at(raw: &str) -> Result<Timestamp, AppError> {
-    let trimmed = raw.trim();
-    if let Ok(ts) = trimmed.parse::<Timestamp>() {
-        return Ok(ts);
-    }
-    let date = require_date(trimmed)?;
-    TimeZone::UTC
-        .to_timestamp(date.at(0, 0, 0, 0))
-        .map_err(|_| AppError::bad_request("Format tanggal tidak valid"))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

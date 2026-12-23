@@ -1,3 +1,9 @@
+import {
+  formatDate,
+  formatMonthYear,
+  formatRupiah,
+  toDateInput,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { describe, expect, it } from 'vitest'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 import {
@@ -5,14 +11,7 @@ import {
   extractFinanceErrorCode,
   extractOverBudgetDetails,
 } from './errorFormat'
-import {
-  computeDebitCreditTotals,
-  formatAccountingDate,
-  formatMonthLabel,
-  formatPercent,
-  formatRupiah,
-  toAccountingDateInput,
-} from './format'
+import { computeDebitCreditTotals, formatPercent } from './format'
 import { computeTotalPages } from './pagination'
 
 describe('finance shared formatters and error parsers', () => {
@@ -28,9 +27,9 @@ describe('finance shared formatters and error parsers', () => {
     expect(formatRupiah(null)).toBe('-')
     expect(formatPercent(87.5)).toBe('87,5%')
     expect(formatPercent(null)).toBe('-')
-    expect(formatMonthLabel(2026, 12)).toBe('Desember 2026')
-    expect(toAccountingDateInput('2026-12-12T00:00:00Z')).toBe('2026-12-12')
-    expect(formatAccountingDate('2026-12-12')).toContain('2026')
+    expect(formatMonthYear(2026, 12)).toBe('Desember 2026')
+    expect(toDateInput('2026-12-12T00:00:00Z')).toBe('2026-12-12')
+    expect(formatDate('2026-12-12')).toContain('2026')
     expect(
       computeDebitCreditTotals([
         { debit: 100000, credit: 0 },

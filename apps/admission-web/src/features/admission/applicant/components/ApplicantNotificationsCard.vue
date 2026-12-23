@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { Bell, CircleDashed } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -9,7 +10,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { ScrollArea } from '@mts241alikhlash/ui/scroll-area'
-import { formatDateTime } from '@/shared/format'
 import type { NotificationDto } from '../types'
 
 defineProps<{

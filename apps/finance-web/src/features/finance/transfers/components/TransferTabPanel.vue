@@ -5,10 +5,9 @@
 >
 import { computed, ref } from 'vue'
 import { Filter, Plus } from '@lucide/vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import { DataTable, DataTableEmpty, FilterDialog } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
 import type {
   CashAccountItem,
   CashTransferItem,
@@ -204,7 +203,7 @@ function resetFilters() {
       </template>
     </DataTable>
 
-    <FinanceFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       :title="`Filter ${title}`"
       :description="`Saring daftar ${itemLabel} berdasarkan status, akun kas, pos dana, dan tanggal.`"
@@ -218,6 +217,6 @@ function resetFilters() {
         :cash-accounts="cashAccounts"
         :funds="funds"
       />
-    </FinanceFilterDialog>
+    </FilterDialog>
   </div>
 </template>

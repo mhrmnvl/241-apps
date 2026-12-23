@@ -1,7 +1,8 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { clampPageLimit, extractInventoryError } from '@/shared/format'
+import { extractInventoryError } from '@/shared/format'
 import { usePersistentSelection } from '@/shared/selection'
 import { assetApi } from '../../assets/api/assetApi'
 import {
@@ -16,7 +17,7 @@ import type { CreateLoanInput } from '../types'
 export function useLoanCreate() {
   const queryClient = useQueryClient()
   const page = ref(1)
-  const pageSize = ref(20)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const search = ref('')
   const debouncedSearch = ref('')
 
@@ -37,7 +38,7 @@ export function useLoanCreate() {
 
   const queryParams = computed(() => ({
     page: page.value,
-    limit: clampPageLimit(pageSize.value),
+    limit: pageSize.value,
     lendable: true,
     search: debouncedSearch.value.trim() || undefined,
   }))

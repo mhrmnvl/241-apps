@@ -1,9 +1,9 @@
+import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Pencil } from '@lucide/vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import { formatJakartaTime } from '@/shared/date'
 import { DAY_STATUS_LABEL } from '../labels'
 import {
   hasAttendanceAnomaly,
@@ -51,13 +51,13 @@ export function createAttendanceColumns(
       id: 'checkInAt',
       header: 'Masuk',
       meta: { align: 'center' },
-      cell: ({ row }) => formatJakartaTime(row.original.checkInAt),
+      cell: ({ row }) => formatTime(row.original.checkInAt),
     },
     {
       id: 'checkOutAt',
       header: 'Pulang',
       meta: { align: 'center' },
-      cell: ({ row }) => formatJakartaTime(row.original.checkOutAt),
+      cell: ({ row }) => formatTime(row.original.checkOutAt),
     },
     {
       id: 'status',

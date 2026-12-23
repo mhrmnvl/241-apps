@@ -1,9 +1,8 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { Copy } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { type RowDeleteContext, runRowDelete } from '@/shared/api/rowDelete'
-import type { TableColumn } from '@/shared/table'
 import {
   ENTITY_SOURCE_LABELS,
   LAYOUT_TYPE_LABELS,
@@ -115,8 +114,7 @@ export function createTemplateColumns(
             },
           ],
           onEdit: () => handlers.onEdit(row.original),
-          onDelete: (ctx: RowDeleteContext) =>
-            runRowDelete(() => handlers.onDelete(row.original), ctx),
+          onDelete: confirmedDelete(() => handlers.onDelete(row.original)),
         }),
     })
   }

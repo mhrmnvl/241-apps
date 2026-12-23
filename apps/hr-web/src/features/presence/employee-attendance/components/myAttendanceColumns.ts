@@ -1,7 +1,10 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatIndonesianDate, formatJakartaTime } from '@/shared/date'
 import { DAY_STATUS_LABEL } from '../labels'
 import type { DailyPresence, PresenceDayStatus } from '../types'
 
@@ -22,20 +25,20 @@ export const myAttendanceColumns: DataTableColumnDef<DailyPresence>[] = [
     id: 'date',
     header: 'Tanggal',
     meta: { align: 'left' },
-    cell: ({ row }) => formatIndonesianDate(row.original.date),
+    cell: ({ row }) => formatDate(row.original.date, 'weekday'),
     accessorFn: (row) => row.date,
   },
   {
     id: 'checkInAt',
     header: 'Masuk',
     meta: { align: 'center' },
-    cell: ({ row }) => formatJakartaTime(row.original.checkInAt),
+    cell: ({ row }) => formatTime(row.original.checkInAt),
   },
   {
     id: 'checkOutAt',
     header: 'Pulang',
     meta: { align: 'center' },
-    cell: ({ row }) => formatJakartaTime(row.original.checkOutAt),
+    cell: ({ row }) => formatTime(row.original.checkOutAt),
   },
   {
     id: 'status',

@@ -1,9 +1,10 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { examEventService } from '@/features/exam-event/services/examEventService'
 import type { ExamEvent } from '@/features/exam-event/types'
-import { compareGrade } from '@/features/exam-shared/classroomName'
 import type { QuestionKeySubjectGroup } from '../components/questionKeyColumns'
 import {
   questionKeySheetService,
@@ -26,7 +27,7 @@ export function useQuestionKeyData() {
   const status = ref('ALL')
   const search = ref('')
   const page = ref(1)
-  const pageSize = ref(50)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const loadingEvents = ref(false)
   const loadingTargets = ref(false)
 
@@ -52,7 +53,7 @@ export function useQuestionKeyData() {
       .map((group) => ({
         ...group,
         grades: [...group.grades].sort((left, right) =>
-          compareGrade(left.gradeName, right.gradeName),
+          compareGrades(left.gradeName, right.gradeName),
         ),
       }))
       .sort((left, right) => left.subject.localeCompare(right.subject, 'id'))

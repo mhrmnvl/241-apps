@@ -38,7 +38,7 @@ const mountSheet = (
       subject: 'Matematika',
       classroom: 'Kelas 9-A',
       date: 'Senin, 23 November 2026',
-      timeRange: '07:00 - 08:15',
+      timeRange: '07.00 - 08.15',
       teacher: 'Afidah Dzuifa Husna, S. Pd.',
       students,
       ...extra,

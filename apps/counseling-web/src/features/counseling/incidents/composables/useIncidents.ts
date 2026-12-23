@@ -4,6 +4,7 @@ import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import {
   queryEnum,
   queryInt,
+  queryPageSize,
   querySort,
   queryString,
   useQueryState,
@@ -38,7 +39,7 @@ export function useIncidents() {
     queryEnum(['VIOLATION', 'TARDINESS'] as const, 'VIOLATION'),
   )
   const page = useQueryState('page', queryInt(1))
-  const pageSize = useQueryState('limit', queryInt(10))
+  const pageSize = useQueryState('limit', queryPageSize())
   const search = useQueryState('search', queryString(''))
   const classroomId = useQueryState('classroomId', queryString('ALL'))
   const semesterId = useQueryState('semesterId', queryString('ALL'))
@@ -107,7 +108,7 @@ export function useIncidents() {
   const schoolProfileQuery = useSchoolProfileQuery()
   const ethicsRulesQuery = useQuery({
     queryKey: ['counseling', 'ethics', 'active-options'],
-    queryFn: () => ethicsService.list({ isActive: true, limit: 100 }),
+    queryFn: () => ethicsService.listActive(),
     enabled: canLoadEthicsRules,
     staleTime: 5 * 60_000,
   })
@@ -182,7 +183,7 @@ export function useIncidents() {
     classrooms: computed(() => classroomsQuery.data.value ?? []),
     semesters: computed(() => semestersQuery.data.value ?? []),
     schoolProfile: computed(() => schoolProfileQuery.data.value ?? null),
-    ethicsRules: computed(() => ethicsRulesQuery.data.value?.data ?? []),
+    ethicsRules: computed(() => ethicsRulesQuery.data.value ?? []),
     createMutation,
     updateMutation,
     deleteMutation,

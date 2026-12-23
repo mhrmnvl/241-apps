@@ -131,7 +131,6 @@ const columns = computed(() =>
           :data="scope.filteredItems.value"
           :page="scope.page.value"
           :page-size="scope.pageSize.value"
-          :hide-pagination="scope.filteredItems.value.length <= 25"
           :is-loading="scope.relatedLoading.value || scope.itemsLoading.value"
           :item-label="itemNoun"
           :row-clickable="() => canGrade"

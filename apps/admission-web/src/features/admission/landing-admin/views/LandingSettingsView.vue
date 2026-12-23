@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -18,7 +19,6 @@ import {
 import { computed, reactive, ref } from 'vue'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { extractAdmissionError } from '@/shared/error'
-import { formatDate } from '@/shared/format'
 import { LANDING_DEFAULTS } from '../../landing/data/landingDefaults'
 import { LANDING_SECTION_KEYS } from '../../landing/types'
 import type { LandingContent, LandingSectionKey } from '../../landing/types'
@@ -71,7 +71,7 @@ const loadError = computed(() =>
 )
 const publishedLabel = computed(() =>
   overview.value?.publishedAt
-    ? `Terakhir terbit ${formatDate(overview.value.publishedAt)}`
+    ? `Terakhir terbit ${formatDate(overview.value.publishedAt, 'long')}`
     : 'Belum pernah diterbitkan',
 )
 

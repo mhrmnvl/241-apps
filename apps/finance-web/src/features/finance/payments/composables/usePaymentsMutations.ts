@@ -1,6 +1,7 @@
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { downloadBlobFile, extractFinanceError } from '../../shared/format'
+import { extractFinanceError } from '../../shared/format'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import type {
   CreatePaymentPayload,
@@ -98,7 +99,7 @@ export function usePaymentsMutations() {
       const blob = await paymentsService.downloadProof(payment.id)
       const fileName =
         payment.proofFile?.originalName ?? `${payment.receiptNumber}.pdf`
-      downloadBlobFile(blob, fileName)
+      downloadBlob(blob, fileName)
     } catch (error: unknown) {
       toast.error(extractFinanceError(error, 'Gagal mengunduh berkas bukti.'))
     }

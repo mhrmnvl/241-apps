@@ -81,26 +81,6 @@ pub(crate) struct StudentScoreRosterQuery {
     pub assessment_item_id: Uuid,
 }
 
-#[derive(Debug, Clone, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct CreateStudentScoreRequest {
-    pub enrollment_id: Uuid,
-    pub assessment_item_id: Uuid,
-    pub score: Option<f64>,
-    pub note: Option<String>,
-}
-
-#[derive(Debug, Clone, Default, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct UpdateStudentScoreRequest {
-    #[serde(default)]
-    #[schema(value_type = Option<f64>)]
-    pub score: PatchField<f64>,
-    #[serde(default)]
-    #[schema(value_type = Option<String>)]
-    pub note: PatchField<String>,
-}
-
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct BulkStudentScoreRecordRequest {

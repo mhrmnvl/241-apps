@@ -130,11 +130,3 @@ pub fn spawn_all(
         publish_offline_scores::spawn(state, period, shutdown_rx),
     ]
 }
-
-pub async fn join_all(handles: Vec<JoinHandle<()>>) {
-    for handle in handles {
-        if let Err(err) = handle.await {
-            tracing::error!(error = %err, "background job task terminated abnormally");
-        }
-    }
-}

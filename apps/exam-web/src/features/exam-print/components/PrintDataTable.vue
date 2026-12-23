@@ -42,7 +42,6 @@ function changePageSize(size: number) {
     :page-size="pageSize"
     :is-loading="loading"
     :item-label="itemLabel"
-    :hide-pagination="hidePagination ?? data.length <= 50"
     @row-click="emit('rowClick', $event)"
     @update:page="emit('update:page', $event)"
     @update:page-size="changePageSize"

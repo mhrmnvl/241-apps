@@ -22,35 +22,4 @@ export const identityClient =
 export const studentClient =
   createServiceClient<StudentPaths>(createStudentClient)
 
-export function uploadFormData(file: File): {
-  body: { file: string }
-  bodySerializer: () => FormData
-} {
-  const form = new FormData()
-  form.append('file', file)
-  return { body: { file: file.name }, bodySerializer: () => form }
-}
-
-export function uploadFormDataWithFields<
-  TFields extends Record<string, string | number | boolean | undefined>,
->(
-  file: File,
-  fields: TFields,
-): {
-  body: { file: string } & TFields
-  bodySerializer: () => FormData
-} {
-  const form = new FormData()
-  form.append('file', file)
-  for (const [key, value] of Object.entries(fields)) {
-    if (value !== undefined) {
-      form.append(key, String(value))
-    }
-  }
-  return {
-    body: { file: file.name, ...fields },
-    bodySerializer: () => form,
-  }
-}
-
 export { ServiceRequestError, unwrap, unwrapBlob, unwrapPage }

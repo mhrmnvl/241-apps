@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { GENDER_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import { ref, reactive, watch, onMounted, useId } from 'vue'
 import { Loader2 } from '@lucide/vue'
 import { Input } from '@mts241alikhlash/ui/input'
@@ -11,10 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import {
-  religionRefApi as religionApi,
-  bloodTypeRefApi as bloodTypeApi,
-} from '../api/profileReferenceApi'
+import { profileReferenceApi } from '../api/profileReferenceApi'
 import { DatePicker } from '@mts241alikhlash/ui'
 import type {
   ProfileDisplayData,
@@ -79,12 +77,12 @@ watch(
 
 onMounted(async () => {
   try {
-    const [religionRes, bloodTypeRes] = await Promise.all([
-      religionApi.getReligions({ limit: 100, isActive: true }),
-      bloodTypeApi.getBloodTypes({ limit: 100, isActive: true }),
+    const [religionRows, bloodTypeRows] = await Promise.all([
+      profileReferenceApi.getReligions(),
+      profileReferenceApi.getBloodTypes(),
     ])
-    religions.value = religionRes.data?.data ?? []
-    bloodTypes.value = bloodTypeRes.data?.data ?? []
+    religions.value = religionRows
+    bloodTypes.value = bloodTypeRows
   } catch (error) {
     console.error('Gagal memuat data master untuk profil:', error)
   }
@@ -229,8 +227,8 @@ function handleSubmit() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="MALE">Laki-laki</SelectItem>
-              <SelectItem value="FEMALE">Perempuan</SelectItem>
+              <SelectItem value="MALE">{{ GENDER_LABELS.MALE }}</SelectItem>
+              <SelectItem value="FEMALE">{{ GENDER_LABELS.FEMALE }}</SelectItem>
             </SelectContent>
           </Select>
         </FloatingLabelField>

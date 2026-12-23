@@ -134,7 +134,6 @@ async function confirmSend() {
         :is-loading="state.finalScoreQuery.isPending.value"
         item-label="siswa"
         hide-pagination
-        :page-size="500"
       >
         <template #filters>
           <Button @click="viewMode = 'sumatif'">

@@ -3,7 +3,6 @@ import DOMPurify from 'dompurify'
 import { describe, expect, it } from 'vitest'
 import {
   buildEmployeeTableHtml,
-  escapeLetterText,
   sanitizeLetterHtml,
   substituteHtmlPlaceholders,
   substituteTextPlaceholders,
@@ -48,11 +47,7 @@ describe('sanitizeLetterHtml', () => {
     expect(clean).not.toContain('<embed')
   })
 
-  it('escapes plain text and builds employee table HTML matching backend structure without double-escaping table tags', () => {
-    expect(escapeLetterText(`A & B <C> "D" 'E'`)).toBe(
-      'A &amp; B &lt;C&gt; &quot;D&quot; &#39;E&#39;',
-    )
-
+  it('builds an escaped employee table HTML matching backend structure without double-escaping table tags', () => {
     const tableHtml = buildEmployeeTableHtml([
       {
         name: 'Ustadz <Fulan>',

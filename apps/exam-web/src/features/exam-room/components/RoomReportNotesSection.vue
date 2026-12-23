@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { eventLabel, type RoomReport } from '../types'
 
 defineProps<{
@@ -11,11 +12,6 @@ defineProps<{
     technicianName: string | null
   }
 }>()
-
-const dateTimeFormat = new Intl.DateTimeFormat('id-ID', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-})
 </script>
 
 <template>
@@ -34,14 +30,14 @@ const dateTimeFormat = new Intl.DateTimeFormat('id-ID', {
           v-for="entry in report.auditLogs"
           :key="entry.id"
         >
-          {{ dateTimeFormat.format(new Date(entry.createdAt)) }}:
+          {{ formatDateTime(entry.createdAt) }}:
           {{ eventLabel(entry.action) }} — {{ entry.reason }}
         </li>
         <li
           v-for="note in report.fieldNotes"
           :key="note.id"
         >
-          {{ dateTimeFormat.format(new Date(note.recordedAt)) }}:
+          {{ formatDateTime(note.recordedAt) }}:
           {{ note.studentName ?? 'Siswa' }} ({{ note.category }}) —
           {{ note.note }}
         </li>

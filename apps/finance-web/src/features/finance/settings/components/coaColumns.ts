@@ -1,6 +1,6 @@
 import { h } from 'vue'
 import { Power } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { ACCOUNT_TYPE_LABELS, NORMAL_BALANCE_LABELS } from '../../shared/config'
 import type { AccountItem, TableColumn } from '../../shared/types'
@@ -110,22 +110,7 @@ export function createCoaColumns(
                 },
               ],
           onEdit: () => options.onEdit(row.original),
-          onDelete: async ({
-            closeAlert,
-            setLoading,
-          }: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => {
-            setLoading(true)
-            try {
-              await options.onDelete(row.original)
-              setLoading(false)
-              closeAlert()
-            } catch {
-              setLoading(false)
-            }
-          },
+          onDelete: confirmedDelete(() => options.onDelete(row.original)),
         }),
     },
   ]

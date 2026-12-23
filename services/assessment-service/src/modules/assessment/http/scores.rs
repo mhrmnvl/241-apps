@@ -1,16 +1,11 @@
-use axum::Json;
 use axum::extract::{Path, Query, State};
-use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
-use super::dtos::{
-    CreateStudentScoreRequest, StudentScoreQuery, StudentScoreRosterQuery,
-    UpdateStudentScoreRequest,
-};
+use super::dtos::{StudentScoreQuery, StudentScoreRosterQuery};
 use crate::modules::assessment::models_scores::{StudentScoreDto, StudentScoreRosterDto};
 use crate::modules::assessment::use_cases::scores::{self, StudentScoreListFilter};
 use crate::modules::assessment::use_cases::scores_roster;
@@ -120,82 +115,4 @@ pub(crate) async fn handle_get_score(
 ) -> Result<ApiResponse<StudentScoreDto>, AppError> {
     assert_permissions(&user, &["student-scores.read"])?;
     Ok(ApiResponse::ok(scores::get_score(&state, id).await?))
-}
-
-#[utoipa::path(
-    post,
-    path = "/student-scores",
-    tag = "Student Scores",
-    request_body = CreateStudentScoreRequest,
-    responses(
-        (status = 201, body = ApiResponse<StudentScoreDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
-    )
-)]
-pub(crate) async fn handle_create_score(
-    user: AuthenticatedUser,
-    State(state): State<AssessmentState>,
-    Json(body): Json<CreateStudentScoreRequest>,
-) -> Result<ApiResponse<StudentScoreDto>, AppError> {
-    assert_permissions(&user, &["student-scores.create"])?;
-    let row = scores::create_score(
-        &state,
-        body.enrollment_id,
-        body.assessment_item_id,
-        body.score,
-        body.note,
-    )
-    .await?;
-    Ok(ApiResponse::created(row))
-}
-
-#[utoipa::path(
-    patch,
-    path = "/student-scores/{id}",
-    tag = "Student Scores",
-    params(("id" = Uuid, Path)),
-    request_body = UpdateStudentScoreRequest,
-    responses(
-        (status = 200, body = ApiResponse<StudentScoreDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
-    )
-)]
-pub(crate) async fn handle_update_score(
-    user: AuthenticatedUser,
-    State(state): State<AssessmentState>,
-    Path(id): Path<Uuid>,
-    Json(body): Json<UpdateStudentScoreRequest>,
-) -> Result<ApiResponse<StudentScoreDto>, AppError> {
-    assert_permissions(&user, &["student-scores.update"])?;
-    Ok(ApiResponse::ok(
-        scores::update_score(&state, id, body.score, body.note).await?,
-    ))
-}
-
-#[utoipa::path(
-    delete,
-    path = "/student-scores/{id}",
-    tag = "Student Scores",
-    params(("id" = Uuid, Path)),
-    responses(
-        (status = 204, description = "Deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
-    )
-)]
-pub(crate) async fn handle_delete_score(
-    user: AuthenticatedUser,
-    State(state): State<AssessmentState>,
-    Path(id): Path<Uuid>,
-) -> Result<StatusCode, AppError> {
-    assert_permissions(&user, &["student-scores.delete"])?;
-    scores::delete_score(&state, id).await?;
-    Ok(StatusCode::NO_CONTENT)
 }

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   Card,
@@ -19,7 +23,6 @@ import {
   ADMISSION_PAYMENT_STATUS_LABELS,
   ADMISSION_PAYMENT_STATUS_VARIANTS,
 } from '../../shared/config'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { AdmissionPaymentIntegrationItem } from '../../shared/types'
 
 defineProps<{
@@ -135,7 +138,7 @@ function isPostable(item: AdmissionPaymentIntegrationItem): boolean {
                 </div>
               </TableCell>
               <TableCell class="tabular-nums">
-                {{ formatAccountingDate(item.transferDate ?? item.verifiedAt) }}
+                {{ formatDate(item.transferDate ?? item.verifiedAt) }}
               </TableCell>
               <TableCell class="text-right font-medium tabular-nums">
                 {{ formatRupiah(item.amount) }}

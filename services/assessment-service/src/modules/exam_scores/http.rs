@@ -77,7 +77,8 @@ pub(crate) fn router() -> Router<AssessmentState> {
     responses(
         (status = 200, body = ApiResponse<ExamScoreReceiptDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
+        (status = 401, body = ErrorEnvelope),
+        (status = 409, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_receive_exam_score(

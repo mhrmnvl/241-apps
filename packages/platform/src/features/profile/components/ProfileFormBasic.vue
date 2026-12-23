@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { GENDER_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import { DatePicker } from '@mts241alikhlash/ui'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
@@ -56,8 +57,8 @@ import {
           </SelectTrigger>
         </FormControl>
         <SelectContent>
-          <SelectItem value="MALE"> Laki-laki </SelectItem>
-          <SelectItem value="FEMALE"> Perempuan </SelectItem>
+          <SelectItem value="MALE">{{ GENDER_LABELS.MALE }}</SelectItem>
+          <SelectItem value="FEMALE">{{ GENDER_LABELS.FEMALE }}</SelectItem>
         </SelectContent>
       </Select>
     </FloatingField>

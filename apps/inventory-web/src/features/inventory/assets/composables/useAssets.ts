@@ -2,11 +2,12 @@ import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { toast } from 'vue-sonner'
-import { clampPageLimit, extractInventoryError } from '@/shared/format'
+import { extractInventoryError } from '@/shared/format'
 import { assetService } from '../services/assetService'
 import type { AssetListQuery } from '../types'
 
@@ -16,7 +17,7 @@ export const ASSET_UNITS_QUERY_KEY = ['inventory', 'asset-units'] as const
 export function useAssets() {
   const queryClient = useQueryClient()
   const page = useQueryState('page', queryInt(1))
-  const pageSize = useQueryState('limit', queryInt(10))
+  const pageSize = useQueryState('limit', queryPageSize())
   const keyword = useQueryState('keyword', queryString(''))
   const categoryId = useQueryState('categoryId', queryString('all'))
   const locationId = useQueryState('locationId', queryString('all'))
@@ -44,7 +45,7 @@ export function useAssets() {
 
   const queryParams = computed<AssetListQuery>(() => ({
     page: page.value,
-    limit: clampPageLimit(pageSize.value),
+    limit: pageSize.value,
     keyword: debouncedKeyword.value.trim() || undefined,
     categoryId: categoryId.value !== 'all' ? categoryId.value : undefined,
     locationId: locationId.value !== 'all' ? locationId.value : undefined,

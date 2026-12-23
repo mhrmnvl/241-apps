@@ -1,6 +1,9 @@
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { JOURNAL_SOURCE_TYPE_LABELS } from '../../shared/config'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { CashbookEntry, TableColumn } from '../../shared/types'
 
 export function createCashbookColumns(options?: {
@@ -31,14 +34,13 @@ export function createCashbookColumns(options?: {
       meta: {
         sortable: true,
         mobileLabel: 'Tanggal',
-        mobileValue: (row: CashbookEntry) =>
-          formatAccountingDate(row.entryDate),
+        mobileValue: (row: CashbookEntry) => formatDate(row.entryDate),
       },
       cell: ({ row }) =>
         h(
           'span',
           { class: 'tabular-nums whitespace-nowrap' },
-          formatAccountingDate(row.original.entryDate),
+          formatDate(row.original.entryDate),
         ),
     },
     {

@@ -8,7 +8,6 @@ import type {
 } from '../types'
 
 export const ALL_ROOMS_POLL_MS = 30_000
-const MONITOR_ALL = 100
 
 export interface LiveNote {
   id: string
@@ -45,11 +44,7 @@ export function useAllRoomsMonitor(options: AllRoomsMonitorOptions = {}) {
   async function loadRoom(room: RoomOverview): Promise<LiveRoom> {
     const slotId = options.slotByRoomTarget?.value.get(room.id)
     try {
-      const page = await examRoomService.loadMonitor(room.id, {
-        page: 1,
-        limit: MONITOR_ALL,
-        ...(slotId ? { slotId } : {}),
-      })
+      const page = await examRoomService.loadRoster(room.id, slotId ?? '')
       return { room, meta: page.meta, participants: page.data, failed: false }
     } catch {
       return { room, meta: null, participants: [], failed: true }

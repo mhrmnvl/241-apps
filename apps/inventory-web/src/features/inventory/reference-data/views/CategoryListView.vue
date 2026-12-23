@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import type {
+  DataTableColumnDef,
+  DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
 import { computed, h, ref } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { ActionCell } from '@mts241alikhlash/ui'
-import type { DataTableColumnDef, DeleteActionCallbacks } from '@/shared/table'
 import CategoryFormDialog from '../components/CategoryFormDialog.vue'
 import ReferenceListCard from '../components/ReferenceListCard.vue'
 import { useReferenceCrud } from '../composables/useReferenceCrud'

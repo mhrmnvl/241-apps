@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAssessmentContext } from '@/features/assessment/assessment-item'
@@ -20,7 +21,7 @@ export function useAssessmentWeightDrill() {
   const context = useAssessmentContext()
   const search = ref('')
   const page = ref(1)
-  const pageSize = ref(50)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const weightsLoading = ref(false)
   const weightsByAssignment = ref<Record<string, PartWeights>>({})
 

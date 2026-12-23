@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { Check, Eye, X } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -8,7 +12,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { formatDate, formatIDR } from '@/shared/format'
 import DetailItem from '../../shared/components/DetailItem.vue'
 import {
   PAYMENT_STATUS_LABELS,
@@ -61,11 +64,11 @@ const emit = defineEmits<{
         <div class="grid gap-3 sm:grid-cols-2">
           <DetailItem
             label="Nominal"
-            :value="formatIDR(payment.amount)"
+            :value="formatRupiah(payment.amount)"
           />
           <DetailItem
             label="Tanggal Transfer"
-            :value="formatDate(payment.transferDate)"
+            :value="formatDate(payment.transferDate, 'long')"
           />
           <DetailItem
             label="Bank Pengirim"

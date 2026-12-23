@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { examEventService } from '@/features/exam-event/services/examEventService'
@@ -31,7 +32,7 @@ export function usePrintDocumentData(doc: Ref<PrintDocumentKey>) {
   const status = ref('ALL')
   const search = ref('')
   const page = ref(1)
-  const pageSize = ref(50)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 
   const loading = computed(() => loadingEvents.value || loadingData.value)
   const eventId = computed(() => readRouteParam(route, 'eventId'))

@@ -1,16 +1,6 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { watch } from 'vue'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Label } from '@mts241alikhlash/ui/label'
@@ -73,121 +63,79 @@ const onSubmit = handleSubmit((submitted) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="editing ? `Ubah ${singularLabel}` : `Tambah ${singularLabel}`"
+    :description="`Lengkapi informasi ${singularLabel.toLowerCase()} di bawah ini.`"
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
+    :error-message="errorMessage"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ editing ? `Ubah ${singularLabel}` : `Tambah ${singularLabel}` }}
-        </DialogTitle>
-        <DialogDescription>
-          Lengkapi informasi {{ singularLabel.toLowerCase() }} di bawah ini.
-        </DialogDescription>
-      </DialogHeader>
-
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
+    <template
+      v-for="field in fields"
+      :key="field.key"
+    >
+      <FloatingField
+        v-if="field.kind === 'text'"
+        v-slot="{ componentField }"
+        :name="field.key"
+        :label="field.label"
+        :required="field.required"
       >
-        <DialogBody class="space-y-4">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
+        <FormControl>
+          <Input
+            v-bind="componentField"
+            :placeholder="field.placeholder ?? ''"
+            :maxlength="field.maxLength"
+            :disabled="
+              submitting || (Boolean(editing) && Boolean(field.readOnlyOnEdit))
+            "
+          />
+        </FormControl>
+      </FloatingField>
 
-          <template
-            v-for="field in fields"
-            :key="field.key"
-          >
-            <FloatingField
-              v-if="field.kind === 'text'"
-              v-slot="{ componentField }"
-              :name="field.key"
-              :label="field.label"
-              :required="field.required"
-            >
-              <FormControl>
-                <Input
-                  v-bind="componentField"
-                  :placeholder="field.placeholder ?? ''"
-                  :maxlength="field.maxLength"
-                  :disabled="
-                    submitting ||
-                    (Boolean(editing) && Boolean(field.readOnlyOnEdit))
-                  "
-                />
-              </FormControl>
-            </FloatingField>
-
-            <FloatingField
-              v-else-if="field.kind === 'number'"
-              v-slot="{ componentField }"
-              :name="field.key"
-              :label="field.label"
-              :required="field.required"
-            >
-              <FormControl>
-                <Input
-                  type="number"
-                  v-bind="componentField"
-                  :min="field.min"
-                  :max="field.max"
-                  :placeholder="field.placeholder ?? ''"
-                  :disabled="submitting"
-                />
-              </FormControl>
-              <p
-                v-if="field.hint"
-                class="mt-1 text-xs text-muted-foreground"
-              >
-                {{ field.hint }}
-              </p>
-            </FloatingField>
-
-            <div
-              v-else
-              class="flex items-center justify-between rounded-md border px-3 py-2"
-            >
-              <Label :for="`reference-field-${field.key}`">
-                {{ field.label }}
-              </Label>
-              <Switch
-                :id="`reference-field-${field.key}`"
-                :model-value="Boolean(values[field.key])"
-                :disabled="submitting"
-                @update:model-value="
-                  (val: boolean) => setFieldValue(field.key, val)
-                "
-              />
-            </div>
-          </template>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
+      <FloatingField
+        v-else-if="field.kind === 'number'"
+        v-slot="{ componentField }"
+        :name="field.key"
+        :label="field.label"
+        :required="field.required"
+      >
+        <FormControl>
+          <Input
+            type="number"
+            v-bind="componentField"
+            :min="field.min"
+            :max="field.max"
+            :placeholder="field.placeholder ?? ''"
+            :disabled="submitting"
+          />
+        </FormControl>
+        <p
+          v-if="field.hint"
+          class="mt-1 text-xs text-muted-foreground"
         >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+          {{ field.hint }}
+        </p>
+      </FloatingField>
+
+      <div
+        v-else
+        class="flex items-center justify-between rounded-md border px-3 py-2"
+      >
+        <Label :for="`reference-field-${field.key}`">
+          {{ field.label }}
+        </Label>
+        <Switch
+          :id="`reference-field-${field.key}`"
+          :model-value="Boolean(values[field.key])"
+          :disabled="submitting"
+          @update:model-value="(val: boolean) => setFieldValue(field.key, val)"
+        />
+      </div>
+    </template>
+  </FormDialog>
 </template>

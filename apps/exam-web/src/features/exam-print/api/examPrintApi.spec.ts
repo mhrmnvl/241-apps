@@ -38,6 +38,7 @@ describe('examPrintApi', () => {
         endsAt: '2026-11-14T00:00:00.000Z',
       },
       1,
+      100,
     )
     expect(GET).toHaveBeenCalledWith('/exam-schedules', {
       params: {

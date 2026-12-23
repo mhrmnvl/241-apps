@@ -1,29 +1,5 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import type { Attendance } from '../types'
-
-export const INDONESIAN_MONTHS = [
-  'Januari',
-  'Februari',
-  'Maret',
-  'April',
-  'Mei',
-  'Juni',
-  'Juli',
-  'Agustus',
-  'September',
-  'Oktober',
-  'November',
-  'Desember',
-] as const
-
-export const INDONESIAN_DAY_NAMES = [
-  'Senin',
-  'Selasa',
-  'Rabu',
-  'Kamis',
-  'Jumat',
-  'Sabtu',
-  'Minggu',
-] as const
 
 export interface CalendarDayCell {
   date: Date
@@ -52,7 +28,7 @@ export function buildCalendarDays(
   attendanceMap: Map<string, Attendance[]>,
   today: Date = new Date(),
 ): CalendarDayCell[] {
-  const todayKey = toDateKey(today)
+  const todayKey = todayWib(today)
   const firstDay = new Date(year, month, 1)
   const lastDay = new Date(year, month + 1, 0)
   const daysInMonth = lastDay.getDate()

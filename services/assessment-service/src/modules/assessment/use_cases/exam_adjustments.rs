@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::patch::PatchField;
 use uuid::Uuid;
 
 use super::auth_scope::{has_permission, may_edit_assignment};
@@ -12,8 +13,9 @@ use crate::modules::assessment::models_scores::{
     ExamScoreAdjustmentRowDto, ExamScoreAdjustmentsDto,
 };
 use crate::modules::assessment::repo::{adjustments, items, scores};
+use crate::modules::assessment::score_writer::ScoreRow;
 use crate::modules::exam_scores::find_stored_exam_period;
-use crate::shared::classroom_lock::ensure_classroom_unlocked;
+use crate::shared::classroom_lock::{CLASS_ROSTER_LIMIT, ClassScope};
 use crate::shared::exam_sync::{ExamItemCandidate, ExamPeriod, find_exam_item};
 use crate::shared::types::AssessmentType;
 use crate::state::AssessmentState;
@@ -135,26 +137,40 @@ pub(crate) async fn save_adjustments(
             "Hanya guru pengampu mapel ini di kelas ini yang dapat mengubah nilai",
         ));
     }
-    ensure_classroom_unlocked(state, scope.classroom_id, scope.semester_id).await?;
     let roster = state
         .enrollments
-        .list_by_classroom(scope.classroom_id, Some(scope.semester_id), None)
+        .list_by_classroom(
+            scope.classroom_id,
+            Some(scope.semester_id),
+            Some(CLASS_ROSTER_LIMIT),
+        )
         .await?;
+    let class = ClassScope {
+        classroom_id: scope.classroom_id,
+        semester_id: scope.semester_id,
+        roster: roster.iter().map(|enrollment| enrollment.id).collect(),
+    };
     let enr_by_student: HashMap<Uuid, Uuid> =
         roster.into_iter().map(|r| (r.student_id, r.id)).collect();
-    let rows: Vec<(Uuid, Option<f64>)> = entries
+    let rows: Vec<ScoreRow> = entries
         .iter()
         .map(|&(student_id, adjusted)| {
             let enr_id = enr_by_student
                 .get(&student_id)
                 .copied()
                 .ok_or_else(|| AppError::bad_request("Siswa bukan bagian dari kelas ini"))?;
-            Ok((enr_id, adjusted))
+            Ok(ScoreRow {
+                enrollment_id: enr_id,
+                score: PatchField::Unchanged,
+                adjusted_score: adjusted.map_or(PatchField::Clear, PatchField::Set),
+                note: PatchField::Unchanged,
+            })
         })
         .collect::<Result<Vec<_>, AppError>>()?;
     if rows.is_empty() {
         return Ok(());
     }
     let period = stored_period_of(state, &scope).await?;
-    adjustments::save_exam_adjustments_tx(&state.pool, ta_id, &period, user_uuid, &rows).await
+    adjustments::save_exam_adjustments_tx(&state.pool, &class, ta_id, &period, user_uuid, &rows)
+        .await
 }

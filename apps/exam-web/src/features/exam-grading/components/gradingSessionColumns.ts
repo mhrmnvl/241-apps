@@ -1,10 +1,11 @@
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { sessionStatusLabel } from '@/features/exam-schedule/types'
 import type { GradingSessionRow } from '../types'
-import { formatScore, publicationLabel } from '../types'
+import { publicationLabel } from '../types'
 
 const makeupText = (row: GradingSessionRow) => (row.makeup ? 'Susulan' : '-')
 const statusText = (row: GradingSessionRow) =>
@@ -21,7 +22,7 @@ const scoreText = (row: GradingSessionRow) =>
     ? '0'
     : row.rawScore == null || row.maxScore == null
       ? '-'
-      : `${formatScore(row.rawScore)} / ${formatScore(row.maxScore)}`
+      : `${formatNumber(row.rawScore)} / ${formatNumber(row.maxScore)}`
 
 export function buildGradingSessionColumns(options: {
   onOpen: (session: GradingSessionRow) => void

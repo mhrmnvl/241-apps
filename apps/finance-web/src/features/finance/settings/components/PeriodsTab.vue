@@ -74,7 +74,6 @@ const columns = computed(() =>
       :columns="columns"
       :data="monthRows"
       :is-loading="isLoading"
-      :page-size="12"
       hide-pagination
       hide-per-page
       item-label="periode fiskal"

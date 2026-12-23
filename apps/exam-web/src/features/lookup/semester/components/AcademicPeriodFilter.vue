@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { semesterApi } from '../api/semesterApi'
 import type { Semester } from '../types'
 

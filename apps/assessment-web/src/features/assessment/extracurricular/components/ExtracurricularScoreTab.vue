@@ -109,7 +109,6 @@ const memberColumns = computed(() =>
         :is-loading="loading"
         item-label="anggota"
         hide-pagination
-        :page-size="500"
       >
         <template #filters>
           <ExtracurricularScoreFilters

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -12,7 +13,6 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { toast } from 'vue-sonner'
-import type { DeleteActionCallbacks } from '@/shared/table'
 import { useInventoryMetadata } from '../../reference-data/composables/useInventoryMetadata'
 import AssetForm from '../components/AssetForm.vue'
 import AssetUnitsCard from '../components/AssetUnitsCard.vue'

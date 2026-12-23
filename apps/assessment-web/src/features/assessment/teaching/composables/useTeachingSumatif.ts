@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
@@ -26,7 +27,7 @@ export function useTeachingSumatif(
   const editingItem = ref<AssessmentItem | null>(null)
   const search = ref('')
   const page = ref(1)
-  const pageSize = ref(50)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 
   watch(teachingAssignmentId, () => {
     selectedItemId.value = null

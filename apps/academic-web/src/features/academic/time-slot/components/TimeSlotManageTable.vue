@@ -1,17 +1,8 @@
 <script setup lang="ts">
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { onMounted, ref } from 'vue'
 import { Loader2 } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import {
   Table,
   TableBody,
@@ -141,28 +132,13 @@ defineExpose({ addRow, saveAll, hasChanges, loading })
     </div>
   </div>
 
-  <AlertDialog
+  <ConfirmDialog
     :open="pendingDeleteIndex !== null"
+    title="Hapus Jam Pelajaran?"
+    description="Data jam pelajaran yang dihapus tidak dapat dikembalikan."
+    confirm-label="Hapus"
+    destructive
     @update:open="(value) => !value && (pendingDeleteIndex = null)"
-  >
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Hapus Jam Pelajaran?</AlertDialogTitle>
-        <AlertDialogDescription>
-          Data jam pelajaran yang dihapus tidak dapat dikembalikan.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel @click="pendingDeleteIndex = null">
-          Batal
-        </AlertDialogCancel>
-        <AlertDialogAction
-          class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-          @click="void confirmDelete()"
-        >
-          Hapus
-        </AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+    @confirm="void confirmDelete()"
+  />
 </template>

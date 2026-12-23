@@ -21,25 +21,6 @@ pub(crate) struct AttendanceQuery {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct CreateAttendanceRequest {
-    pub enrollment_id: Uuid,
-    pub schedule_id: Option<Uuid>,
-    pub date: String,
-    pub status: AttendanceStatus,
-    pub note: Option<String>,
-}
-
-#[derive(Debug, Clone, Default, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct UpdateAttendanceRequest {
-    pub status: Option<AttendanceStatus>,
-    #[serde(default)]
-    #[schema(value_type = Option<String>)]
-    pub note: PatchField<String>,
-}
-
-#[derive(Debug, Clone, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
 pub(crate) struct BulkAttendanceRecordRequest {
     pub enrollment_id: Uuid,
     pub status: AttendanceStatus,

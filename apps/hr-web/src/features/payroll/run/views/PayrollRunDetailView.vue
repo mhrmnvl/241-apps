@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatMonthYear,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -17,7 +21,6 @@ import {
   extractUnconfiguredEmployees,
   notifyHrError,
 } from '@/shared/api/errorMessage'
-import { formatPeriod, formatRupiah } from '@/shared/money'
 import PayrollRunTotals from '../components/PayrollRunTotals.vue'
 import RecalculateComparison from '../components/RecalculateComparison.vue'
 import RunWorkflowActions from '../components/RunWorkflowActions.vue'
@@ -92,7 +95,7 @@ async function handleApprove() {
 
 useBreadcrumbs(() => {
   const name = currentRun.value
-    ? formatPeriod(currentRun.value.year, currentRun.value.month)
+    ? formatMonthYear(currentRun.value.year, currentRun.value.month)
     : null
   if (!name) return null
   const trail = route.meta.breadcrumbs ?? []
@@ -115,10 +118,10 @@ useBreadcrumbs(() => {
           <div class="flex items-center gap-2">
             <BackButton
               label="Kembali ke daftar perhitungan"
-              @click="void router.push('/payroll/runs')"
+              @click="void router.push('/salary/runs')"
             />
             <h1 class="text-lg font-semibold">
-              {{ formatPeriod(currentRun.year, currentRun.month) }}
+              {{ formatMonthYear(currentRun.year, currentRun.month) }}
             </h1>
             <Badge
               :variant="

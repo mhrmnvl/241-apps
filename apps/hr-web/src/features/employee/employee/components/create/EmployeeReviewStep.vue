@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { AddressFormState } from '@/features/shared/multi-step-form'
+import type { AddressFormState } from '@mts241alikhlash/platform/multi-step-form'
 import type { EmployeePositionInput } from '../../types'
 
 const props = defineProps<{

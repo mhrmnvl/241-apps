@@ -68,6 +68,7 @@ describe('examScheduleService', () => {
             : status === 'LOCKED'
               ? [{ id: 'l', title: 'UAS Ganjil' }]
               : [{ id: 'd', title: 'Draf' }],
+        meta: { total: 1 },
       }),
     )
 

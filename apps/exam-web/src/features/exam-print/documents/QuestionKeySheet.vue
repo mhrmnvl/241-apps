@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import LetterheadKop from '@/features/exam-room/components/LetterheadKop.vue'
 import { useCardHeader } from '@/features/exam-room/components/cardHeader'
 import QuestionHtml from '@/features/exam-bank/components/QuestionHtml.vue'
 import { typeLabel } from '@/features/exam-bank/types'
-import { formatScore } from '@/features/exam-grading/types'
 import type { ExamPackagePrintItem } from '@/features/exam-package/types'
 import QuestionKeyAnswerCell from './QuestionKeyAnswerCell.vue'
 
@@ -79,7 +79,7 @@ const totalPoints = computed(() =>
                 <td class="sheet-colon">:</td>
                 <td class="sheet-value">
                   {{ items.length }} soal · Total nilai
-                  {{ formatScore(totalPoints) }}
+                  {{ formatNumber(totalPoints) }}
                 </td>
               </tr>
             </tbody>
@@ -113,7 +113,7 @@ const totalPoints = computed(() =>
                   </div>
                   <QuestionHtml :html="item.bodyHtml" />
                 </td>
-                <td class="col-points">{{ formatScore(item.points) }}</td>
+                <td class="col-points">{{ formatNumber(item.points) }}</td>
               </tr>
               <tr class="item-jawab">
                 <td class="col-no" />

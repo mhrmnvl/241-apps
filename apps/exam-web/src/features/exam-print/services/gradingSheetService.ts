@@ -8,7 +8,7 @@ import type {
 import type { ExamCategory } from '@/features/exam-shared/examType'
 import { participantNumberApi } from '@/features/exam-participant/api/participantNumberApi'
 import { teachingAssignmentApi } from '@/features/lookup/teaching-assignment'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import type { GradingSheetStudent } from '../documents/gradingSheet'
 
 export interface LoadedSheet {

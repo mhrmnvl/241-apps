@@ -19,7 +19,7 @@ describe('referenceApi', () => {
     vi.restoreAllMocks()
   })
 
-  it('calls academicClient GET /academic-years?limit=100 and returns data', async () => {
+  it('calls academicClient GET /academic-years and returns every row', async () => {
     const spy = vi.spyOn(academicClient, 'GET').mockResolvedValue({
       data: {
         data: [
@@ -37,7 +37,7 @@ describe('referenceApi', () => {
 
     const years = await getAcademicYears()
     expect(spy).toHaveBeenCalledWith('/academic-years', {
-      params: { query: { limit: 100 } },
+      params: { query: { page: 1, limit: 100 } },
     })
     expect(years).toHaveLength(1)
     expect(years[0]?.name).toBe('2026/2027')

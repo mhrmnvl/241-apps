@@ -1,8 +1,8 @@
+import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
 import { formatEntityName } from '@mts241alikhlash/web-shared/utils/utils'
-import type { DataTableColumnDef } from '@/shared/table'
 import type { ClassroomEnrollment } from '../types'
 
 const STATUS_LABELS: Record<string, string> = {

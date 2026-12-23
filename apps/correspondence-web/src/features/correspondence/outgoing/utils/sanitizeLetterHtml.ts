@@ -1,3 +1,4 @@
+import { escapeHtml } from '@mts241alikhlash/web-shared/utils/escape-html'
 import DOMPurify from 'dompurify'
 
 const ALLOWED_TAGS = [
@@ -55,14 +56,6 @@ const FORBID_ATTR = [
   'onfocus',
 ]
 
-const HTML_ESCAPE_MAP: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-}
-
 export interface EmployeeTableRow {
   name: string
   position: string
@@ -71,7 +64,7 @@ export interface EmployeeTableRow {
 
 export function sanitizeLetterHtml(html: string | null | undefined): string {
   if (!html) return ''
-  if (!DOMPurify.isSupported) return escapeLetterText(html)
+  if (!DOMPurify.isSupported) return escapeHtml(html)
   return DOMPurify.sanitize(html, {
     ALLOWED_TAGS,
     ALLOWED_ATTR,
@@ -80,10 +73,6 @@ export function sanitizeLetterHtml(html: string | null | undefined): string {
     ALLOW_DATA_ATTR: false,
     ALLOW_ARIA_ATTR: false,
   })
-}
-
-export function escapeLetterText(value: string): string {
-  return value.replace(/[&<>"']/g, (char) => HTML_ESCAPE_MAP[char] ?? char)
 }
 
 export function buildEmployeeTableHtml(
@@ -95,7 +84,7 @@ export function buildEmployeeTableHtml(
   const body = rows
     .map(
       (row, index) =>
-        `<tr><td>${index + 1}</td><td>${escapeLetterText(row.name)}</td><td>${escapeLetterText(row.position)}</td><td>${row.role?.trim() ? escapeLetterText(row.role.trim()) : '-'}</td></tr>`,
+        `<tr><td>${index + 1}</td><td>${escapeHtml(row.name)}</td><td>${escapeHtml(row.position)}</td><td>${row.role?.trim() ? escapeHtml(row.role.trim()) : '-'}</td></tr>`,
     )
     .join('')
   return `<table><thead><tr><th>No</th><th>Nama</th><th>Jabatan</th><th>Tugas</th></tr></thead><tbody>${body}</tbody></table>`
@@ -129,7 +118,7 @@ export function substituteHtmlPlaceholders(
       if (!Object.hasOwn(textValues, key)) {
         return match
       }
-      return escapeLetterText(textValues[key] ?? '')
+      return escapeHtml(textValues[key] ?? '')
     },
   )
 }

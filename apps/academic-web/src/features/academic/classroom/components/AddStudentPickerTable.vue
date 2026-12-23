@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { genderInitial } from '@mts241alikhlash/web-shared/constants/labels'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import {
@@ -23,12 +24,6 @@ const emit = defineEmits<{
   toggleAll: [checked: boolean]
   toggleOne: [id: string, checked: boolean]
 }>()
-
-function genderLabel(gender?: string | null): string {
-  if (gender === 'MALE') return 'L'
-  if (gender === 'FEMALE') return 'P'
-  return '-'
-}
 </script>
 
 <template>
@@ -94,7 +89,7 @@ function genderLabel(gender?: string | null): string {
               {{ formatEntityName(student.user.profile?.name ?? '-') }}
             </TableCell>
             <TableCell class="px-4">
-              {{ genderLabel(student.user.profile?.gender) }}
+              {{ genderInitial(student.user.profile?.gender) }}
             </TableCell>
           </TableRow>
         </template>

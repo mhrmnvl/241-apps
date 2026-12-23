@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDateTimeRange } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -29,17 +30,6 @@ const sections = computed(() =>
     }))
     .filter((section) => section.items.length > 0),
 )
-
-function windowLabel(exam: MyExam): string {
-  const format = new Intl.DateTimeFormat('id-ID', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-  return `${format.format(new Date(exam.startsAt))} – ${format.format(new Date(exam.endsAt))}`
-}
 
 function statusLabel(exam: MyExam): string {
   switch (exam.status) {
@@ -154,7 +144,8 @@ onMounted(load)
                 <div class="min-w-0 space-y-1">
                   <h3 class="font-semibold">{{ displayTitle(exam) }}</h3>
                   <p class="text-control text-muted-foreground">
-                    {{ windowLabel(exam) }} · {{ exam.durationMinutes }} menit
+                    {{ formatDateTimeRange(exam.startsAt, exam.endsAt) }} ·
+                    {{ exam.durationMinutes }} menit
                   </p>
                   <p class="text-control font-medium">
                     <span class="text-muted-foreground">Status</span>

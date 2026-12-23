@@ -1,8 +1,9 @@
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 import { subjectApi } from '@/features/lookup/subject'
 import { loadAssignments } from '@/features/lookup/teaching-assignment'
 import { messageOf } from '@/features/exam-shared/messageOf'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { examBankApi } from '../api/examBankApi'
 import { useExamBankStore } from '../stores/examBankStore'
 import type {
@@ -58,15 +59,12 @@ export const examBankService = {
   ): Promise<void> {
     try {
       const response = await examBankApi.downloadTemplate(format, options)
-      const url = URL.createObjectURL(response)
-      const link = document.createElement('a')
-      link.href = url
-      link.download =
+      downloadBlob(
+        response,
         options?.layout === 'vertical'
           ? 'template-soal-vertikal.docx'
-          : `template-soal.${format}`
-      link.click()
-      URL.revokeObjectURL(url)
+          : `template-soal.${format}`,
+      )
     } catch (err: unknown) {
       notifyError(err, 'Gagal mengunduh template.')
     }

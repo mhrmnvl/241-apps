@@ -1,3 +1,4 @@
+import { useWaveOptions } from '../../waves/composables/useWaveOptions'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
@@ -5,7 +6,6 @@ import { errorStatus, extractAdmissionError } from '@/shared/error'
 import { getGrades } from '../../shared/api/referenceApi'
 import { admissionKeys } from '../../shared/queryKeys'
 import type { AdmissionType } from '../../shared/types'
-import { listWaves } from '../../waves/api/waveApi'
 import {
   composeNis,
   getEnrollmentsQueue,
@@ -40,11 +40,7 @@ export function useEnrollmentList(params: Ref<EnrollmentQueueQuery>) {
     queryFn: () => getEnrollmentsQueue(params.value),
   })
 
-  const wavesQuery = useQuery({
-    queryKey: admissionKeys.waves.list({ limit: 100 }),
-    queryFn: () => listWaves({ limit: 100 }),
-    staleTime: 60_000,
-  })
+  const waves = useWaveOptions()
 
   const gradesQuery = useQuery({
     queryKey: admissionKeys.public.grades(),
@@ -52,7 +48,6 @@ export function useEnrollmentList(params: Ref<EnrollmentQueueQuery>) {
     staleTime: 300_000,
   })
 
-  const waves = computed(() => wavesQuery.data.value?.data ?? [])
   const grades = computed(() => gradesQuery.data.value ?? [])
 
   async function invalidateRelated(): Promise<void> {

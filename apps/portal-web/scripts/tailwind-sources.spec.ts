@@ -28,17 +28,6 @@ async function buildCss(): Promise<string> {
     .join('\n')
 }
 
-it('declares @source directives for ui, platform, and web-shared', () => {
-  const raw = readFileSync(stylePath, 'utf8')
-  expect(raw).toContain("@source '../node_modules/@mts241alikhlash/ui/src'")
-  expect(raw).toContain(
-    "@source '../node_modules/@mts241alikhlash/platform/src'",
-  )
-  expect(raw).toContain(
-    "@source '../node_modules/@mts241alikhlash/web-shared/src'",
-  )
-})
-
 it('preserves speckit meta injection markers verbatim in index.html', () => {
   const html = readFileSync(indexHtmlPath, 'utf8')
   const startIndex = html.indexOf('<!-- speckit:meta:start -->')

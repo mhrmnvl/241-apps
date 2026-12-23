@@ -1,5 +1,6 @@
+import { escapeHtml } from '@mts241alikhlash/web-shared/utils/escape-html'
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import type { components } from '@mts241alikhlash/assessment-api'
-import { escapeHtml } from './escapeHtml'
 import {
   PRINT_SERIF_FONT_FACE_CSS,
   PRINT_SERIF_FONT_FAMILY,
@@ -15,12 +16,6 @@ const PART_COLUMNS: readonly { key: 'sumatif' | 'sas'; label: string }[] = [
   { key: 'sumatif', label: 'Rerata Sumatif' },
   { key: 'sas', label: 'ASAS' },
 ]
-
-function formatNumber(value: number | null | undefined): string {
-  return value === null || value === undefined
-    ? '-'
-    : new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(value)
-}
 
 function infoCell(label: string, value: string): string {
   return `<td class="l">${label}</td><td class="s">:</td><td>${escapeHtml(value)}</td>`

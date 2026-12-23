@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { formatBytes } from '@mts241alikhlash/web-shared/utils/format'
 import { Download, FileText } from '@lucide/vue'
 import { publicApiUrl } from '@/shared/api/clients'
-import { formatFileSize } from '@/shared/format'
 import type { ActiveDownloadDto } from '../types'
 
 defineProps<{ downloads: ActiveDownloadDto[] }>()
@@ -51,7 +51,7 @@ function downloadHref(id: string): string {
                 {{ item.description }}
               </p>
               <p class="mt-2 text-xs text-slate-600">
-                PDF · {{ formatFileSize(item.sizeBytes) }}
+                PDF · {{ formatBytes(item.sizeBytes) }}
               </p>
             </div>
           </div>

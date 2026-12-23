@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { Copy, ExternalLink } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -21,12 +22,6 @@ const emit = defineEmits<{
   open: [roomId: string]
   copyToken: [code: string]
 }>()
-
-const shortClock = new Intl.DateTimeFormat('id-ID', {
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-})
 
 const subject = computed(() => {
   const counts = new Map<string, number>()
@@ -53,7 +48,7 @@ const remaining = computed(() => {
 const windowText = computed(() => {
   const examWindow = props.live.meta?.window
   if (examWindow == null) return '-'
-  return `${shortClock.format(Date.parse(examWindow.startsAt))} - ${shortClock.format(Date.parse(examWindow.endsAt))}`
+  return `${formatTime(examWindow.startsAt)} - ${formatTime(examWindow.endsAt)}`
 })
 
 const progressValue = computed(() => {

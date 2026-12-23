@@ -12,7 +12,7 @@ import EmployeeAttendanceView from './employee-attendance/views/EmployeeAttendan
 import MonthlyRecapView from './employee-attendance/views/MonthlyRecapView.vue'
 import MyAttendanceView from './employee-attendance/views/MyAttendanceView.vue'
 import type { DailyPresenceItem } from './employee-attendance/types'
-import { downloadCsv } from '@/shared/download'
+import { downloadCsv } from '@mts241alikhlash/web-shared/utils/download'
 
 const heldPermissions = new Set<string>()
 const listDayMock = vi.fn()
@@ -20,7 +20,7 @@ const getRecapMock = vi.fn()
 const exportRecapMock = vi.fn()
 const getMineMock = vi.fn()
 
-vi.mock('@/shared/download', () => ({
+vi.mock('@mts241alikhlash/web-shared/utils/download', () => ({
   downloadCsv: vi.fn(),
   downloadBlob: vi.fn(),
 }))
@@ -187,7 +187,7 @@ describe('Employee attendance views', () => {
     await flushPromises()
 
     expect(downloadCsv).toHaveBeenCalledTimes(1)
-    expect(vi.mocked(downloadCsv).mock.calls[0]?.[1]).toMatch(
+    expect(vi.mocked(downloadCsv).mock.calls[0]?.[0]).toMatch(
       /^rekap-kehadiran-\d{4}-\d+\.csv$/,
     )
   })

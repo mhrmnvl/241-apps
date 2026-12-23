@@ -1,3 +1,4 @@
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import type { FinalScoreStudentDto } from '@/features/assessment/final-score'
@@ -5,13 +6,6 @@ import type { FinalScoreStudentDto } from '@/features/assessment/final-score'
 export interface StudentOverviewRow extends FinalScoreStudentDto {
   id: string
   no: number
-}
-
-function fmt(value: number | null | undefined): string {
-  if (value === null || value === undefined) return '-'
-  return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(
-    value,
-  )
 }
 
 export function createTeachingAssessmentColumns(): DataTableColumnDef<StudentOverviewRow>[] {
@@ -42,14 +36,14 @@ export function createTeachingAssessmentColumns(): DataTableColumnDef<StudentOve
       header: 'Sumatif',
       size: 96,
       meta: { align: 'center', mobileLabel: 'Sumatif' },
-      cell: ({ row }) => fmt(row.original.sumatif),
+      cell: ({ row }) => formatNumber(row.original.sumatif),
     },
     {
       id: 'sas',
       header: 'ASAS',
       size: 96,
       meta: { align: 'center', mobileLabel: 'ASAS' },
-      cell: ({ row }) => fmt(row.original.sas),
+      cell: ({ row }) => formatNumber(row.original.sas),
     },
     {
       id: 'finalScore',
@@ -57,7 +51,7 @@ export function createTeachingAssessmentColumns(): DataTableColumnDef<StudentOve
       size: 104,
       meta: { align: 'center', mobileLabel: 'Nilai Akhir' },
       cell: ({ row }) =>
-        fmt(row.original.score ?? row.original.calculatedScore),
+        formatNumber(row.original.score ?? row.original.calculatedScore),
     },
     {
       id: 'predicate',

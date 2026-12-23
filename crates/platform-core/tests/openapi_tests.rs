@@ -32,3 +32,26 @@ fn check_fails_on_a_one_character_difference() -> TestResult {
     std::fs::remove_file(path)?;
     Ok(())
 }
+
+#[test]
+fn check_compares_the_path_given_after_the_flag() -> TestResult {
+    let dir = std::env::temp_dir().join(format!("contract-check-{}", std::process::id()));
+    std::fs::create_dir_all(&dir)?;
+    let contract = dir.join("contract.json");
+    let stale = dir.join("stale.json");
+    let write = ["emit".to_owned(), "--write".to_owned()];
+    emit_with(&write, doc(), &contract)?;
+    std::fs::write(&stale, "{}")?;
+    let check = |path: &std::path::Path| {
+        let args = [
+            "emit".to_owned(),
+            "--check".to_owned(),
+            path.display().to_string(),
+        ];
+        emit_with(&args, doc(), &contract)
+    };
+    assert!(check(&stale).is_err_and(|err| err.to_string().contains("stale.json")));
+    check(&contract)?;
+    std::fs::remove_dir_all(dir)?;
+    Ok(())
+}

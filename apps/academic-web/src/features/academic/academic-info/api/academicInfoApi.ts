@@ -1,6 +1,6 @@
 import type { components } from '@mts241alikhlash/academic-api'
 import { academicClient, unwrap, unwrapPage } from '@/shared/api/clients'
-import { fetchAllPages } from '@/shared/api/pagination'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 
 export type AcademicCalendarItem = components['schemas']['AcademicCalendarDto']
 export type MySchedulesResponse = components['schemas']['MySchedulesDto']

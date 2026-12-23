@@ -1,16 +1,6 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { watch } from 'vue'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import {
   type AcceptableValue,
@@ -95,121 +85,81 @@ const STATUS_OPTIONS = Object.entries(DISPOSITION_STATUS_LABELS) as [
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Ubah Status Disposisi"
+    description="Perbarui status tindak lanjut dan catatan penyelesaian disposisi atas nama penerima."
+    data-testid="disposition-status-dialog"
+    submit-label="Simpan Status"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
+    :error-message="errorMessage"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="md"
-      data-testid="disposition-status-dialog"
+    <dl
+      v-if="disposition"
+      class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
     >
-      <DialogHeader standard>
-        <DialogTitle>Ubah Status Disposisi</DialogTitle>
-        <DialogDescription>
-          Perbarui status tindak lanjut dan catatan penyelesaian disposisi atas
-          nama penerima.
-        </DialogDescription>
-      </DialogHeader>
-
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
+      <div class="flex flex-col gap-0.5">
+        <dt class="text-control text-muted-foreground">Penerima</dt>
+        <dd class="text-control font-medium text-foreground">
+          {{ disposition.assigneeNameSnapshot }}
+        </dd>
+      </div>
+      <div
+        v-if="disposition.assigneePositionSnapshot"
+        class="flex flex-col gap-0.5"
       >
-        <DialogBody class="space-y-3">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
+        <dt class="text-control text-muted-foreground">Jabatan</dt>
+        <dd class="text-control font-medium text-foreground">
+          {{ disposition.assigneePositionSnapshot }}
+        </dd>
+      </div>
+    </dl>
 
-          <dl
-            v-if="disposition"
-            class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
+    <FloatingField
+      v-slot="{ value }"
+      name="status"
+      label="Status Disposisi"
+      always-float
+      required
+    >
+      <Select
+        :model-value="value"
+        :disabled="submitting"
+        @update:model-value="handleStatusChange"
+      >
+        <FormControl>
+          <SelectTrigger class="w-full">
+            <SelectValue />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent>
+          <SelectItem
+            v-for="[key, label] in STATUS_OPTIONS"
+            :key="key"
+            :value="key"
           >
-            <div class="flex flex-col gap-0.5">
-              <dt class="text-control text-muted-foreground">Penerima</dt>
-              <dd class="text-control font-medium text-foreground">
-                {{ disposition.assigneeNameSnapshot }}
-              </dd>
-            </div>
-            <div
-              v-if="disposition.assigneePositionSnapshot"
-              class="flex flex-col gap-0.5"
-            >
-              <dt class="text-control text-muted-foreground">Jabatan</dt>
-              <dd class="text-control font-medium text-foreground">
-                {{ disposition.assigneePositionSnapshot }}
-              </dd>
-            </div>
-          </dl>
+            {{ label }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </FloatingField>
 
-          <FloatingField
-            v-slot="{ value }"
-            name="status"
-            label="Status Disposisi"
-            always-float
-            required
-          >
-            <Select
-              :model-value="value"
-              :disabled="submitting"
-              @update:model-value="handleStatusChange"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem
-                  v-for="[key, label] in STATUS_OPTIONS"
-                  :key="key"
-                  :value="key"
-                >
-                  {{ label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="completionNote"
-            label="Catatan Tindak Lanjut (Opsional)"
-            always-float
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                rows="3"
-                :disabled="submitting"
-              />
-            </FormControl>
-          </FloatingField>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan Status' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="completionNote"
+      label="Catatan Tindak Lanjut (Opsional)"
+      always-float
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          rows="3"
+          :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>

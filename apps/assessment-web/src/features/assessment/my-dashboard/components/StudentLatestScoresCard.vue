@@ -95,7 +95,6 @@ const columns: DataTableColumnDef<MyDashboardScore>[] = [
         :is-loading="loading"
         item-label="nilai"
         hide-pagination
-        :page-size="500"
       >
         <template #empty>
           <DataTableEmpty message="Belum ada nilai yang masuk." />

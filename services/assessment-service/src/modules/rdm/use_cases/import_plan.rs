@@ -4,12 +4,11 @@ use uuid::Uuid;
 
 use super::super::domain::{RDM_DEFAULT_MAX_SCORE, RosterStudent, StudentMatchRow, match_students};
 use super::super::dtos::{RdmImportAction, RdmImportRowIssueDto, RdmImportSheetPreviewDto};
-use super::super::repo::{
-    RdmImportCreatePlan, RdmImportScoreRecord, RdmImportUpdatePlan, RdmItemRow,
-};
+use super::super::repo::{RdmImportCreatePlan, RdmImportUpdatePlan, RdmItemRow};
 use super::super::workbook_reader::RdmParsedCellValue;
 use super::import_match::ActiveSheet;
 use super::import_scores::collect_sheet_scores;
+use crate::modules::assessment::score_writer::ScoreRow;
 use crate::shared::types::AssessmentType;
 
 pub(super) struct SheetPlanOutputs {
@@ -24,7 +23,7 @@ fn push_sheet_mutation(
     active: &ActiveSheet,
     existing: Option<&RdmItemRow>,
     create_type: AssessmentType,
-    scores: Vec<RdmImportScoreRecord>,
+    scores: Vec<ScoreRow>,
     out: &mut SheetPlanOutputs,
 ) {
     let sheet = &active.sheet;

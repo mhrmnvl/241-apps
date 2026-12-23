@@ -1,17 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { ChevronDown, ChevronUp, GripVertical, Trash2 } from '@lucide/vue'
-import { TooltipButton } from '@mts241alikhlash/ui'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
+import { ConfirmDialog, TooltipButton } from '@mts241alikhlash/ui'
 import { Switch } from '@mts241alikhlash/ui/switch'
 import type { NavItem, PortalPage } from '../types'
 
@@ -121,25 +111,13 @@ function confirmDelete() {
     </div>
   </div>
 
-  <AlertDialog
+  <ConfirmDialog
     :open="Boolean(pendingDelete)"
+    :title="`Hapus menu “${pendingDelete?.label ?? ''}”?`"
+    description="Tautan ini akan dihapus dari navigasi portal publik."
+    confirm-label="Hapus"
+    destructive
     @update:open="!$event && (pendingDelete = null)"
-  >
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>
-          Hapus menu "{{ pendingDelete?.label }}"?
-        </AlertDialogTitle>
-        <AlertDialogDescription>
-          Tautan ini akan dihapus dari navigasi portal publik.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel @click="pendingDelete = null">
-          Batal
-        </AlertDialogCancel>
-        <AlertDialogAction @click="confirmDelete">Hapus</AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+    @confirm="confirmDelete"
+  />
 </template>

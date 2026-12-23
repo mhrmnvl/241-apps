@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import {
   Select,
@@ -7,7 +8,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { todayJakartaIso } from '@/shared/format'
 import { LETTER_STATUS_LABELS, LETTER_TYPE_LABELS } from '@/shared/labels'
 import type { LetterStatus, LetterType } from '../types'
 
@@ -40,7 +40,7 @@ const statuses: readonly LetterStatus[] = [
 ]
 
 const yearOptions = computed(() => {
-  const current = Number(todayJakartaIso().slice(0, 4)) || 2026
+  const current = Number(todayWib().slice(0, 4)) || 2026
   return [current - 1, current, current + 1].map(String)
 })
 </script>

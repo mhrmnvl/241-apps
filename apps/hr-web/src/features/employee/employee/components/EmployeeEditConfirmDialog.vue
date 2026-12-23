@@ -1,14 +1,5 @@
 <script setup lang="ts">
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 
 defineProps<{ open: boolean }>()
 
@@ -16,26 +7,20 @@ const emit = defineEmits<{
   'update:open': [value: boolean]
   confirm: []
 }>()
+
+function accept() {
+  emit('update:open', false)
+  emit('confirm')
+}
 </script>
 
 <template>
-  <AlertDialog
+  <ConfirmDialog
     :open="open"
+    title="Konfirmasi Perubahan"
+    description="Apakah Anda yakin ingin menyimpan perubahan data guru ini?"
+    confirm-label="Ya, Simpan"
     @update:open="emit('update:open', $event)"
-  >
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Konfirmasi Perubahan</AlertDialogTitle>
-        <AlertDialogDescription>
-          Apakah Anda yakin ingin menyimpan perubahan data guru ini?
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel>Batal</AlertDialogCancel>
-        <AlertDialogAction @click="emit('confirm')">
-          Ya, Simpan
-        </AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+    @confirm="accept"
+  />
 </template>

@@ -12,7 +12,7 @@ import {
 defineProps<{
   currentMonth: string
   currentYear: string
-  months: string[]
+  months: readonly string[]
   years: string[]
 }>()
 

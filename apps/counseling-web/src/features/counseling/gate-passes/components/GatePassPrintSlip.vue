@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { Printer } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { SchoolProfileRef } from '@/features/counseling/references/types'
-import { formatLongDate, formatTimeHm } from '@/shared/format'
 import {
   GATE_PASS_DIRECTION_LABELS,
   GATE_PASS_REASON_LABELS,
@@ -21,7 +24,7 @@ const madrasahName = computed(
 )
 
 function hmLabel(raw: string | null | undefined): string {
-  const formatted = formatTimeHm(raw)
+  const formatted = formatTime(raw)
   return formatted === '-' ? '-' : `${formatted} WIB`
 }
 
@@ -85,7 +88,9 @@ function handlePrint() {
         </div>
         <div>
           <dt class="text-xs text-muted-foreground">Tanggal Izin</dt>
-          <dd class="font-medium">{{ formatLongDate(gatePass.passDate) }}</dd>
+          <dd class="font-medium">
+            {{ formatDate(gatePass.passDate, 'long') }}
+          </dd>
         </div>
         <div>
           <dt class="text-xs text-muted-foreground">Jenis &amp; Status</dt>

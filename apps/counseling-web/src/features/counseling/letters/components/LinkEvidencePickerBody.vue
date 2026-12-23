@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
@@ -17,7 +18,6 @@ import type {
   Incident,
   IncidentEvidence,
 } from '@/features/counseling/incidents/types'
-import { formatCounselingDate } from '@/shared/format'
 
 defineProps<{
   incidents: readonly Incident[]
@@ -88,7 +88,7 @@ const emit = defineEmits<{
           :key="inc.id"
           :value="inc.id"
         >
-          {{ formatCounselingDate(inc.occurredOn) }} · {{ inc.summary }} ({{
+          {{ formatDate(inc.occurredOn) }} · {{ inc.summary }} ({{
             inc.evidenceCount
           }}
           bukti)

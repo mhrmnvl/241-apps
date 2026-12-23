@@ -5,13 +5,13 @@ import { useAllRoomsMonitor } from './useAllRoomsMonitor'
 
 const {
   loadOverview,
-  loadMonitor,
+  loadRoster,
   loadSupervisors,
   loadReport,
   loadFieldNotes,
 } = vi.hoisted(() => ({
   loadOverview: vi.fn(),
-  loadMonitor: vi.fn(),
+  loadRoster: vi.fn(),
   loadSupervisors: vi.fn(),
   loadReport: vi.fn(),
   loadFieldNotes: vi.fn(),
@@ -19,7 +19,7 @@ const {
 vi.mock('../services/examRoomService', () => ({
   examRoomService: {
     loadOverview,
-    loadMonitor,
+    loadRoster,
     loadSupervisors,
     loadReport,
     loadFieldNotes,
@@ -78,7 +78,7 @@ describe('useAllRoomsMonitor', () => {
       success: true,
       data: [room('b', 'R10'), room('a', 'R2')],
     })
-    loadMonitor.mockResolvedValue(monitor())
+    loadRoster.mockResolvedValue(monitor())
     const scope = effectScope()
     const monitorState = scope.run(() => useAllRoomsMonitor())!
 
@@ -99,7 +99,7 @@ describe('useAllRoomsMonitor', () => {
 
   it('keeps a room that failed to load instead of dropping the whole page', async () => {
     loadOverview.mockResolvedValue({ success: true, data: [room('a', 'R1')] })
-    loadMonitor.mockRejectedValue(new Error('monitor-failed'))
+    loadRoster.mockRejectedValue(new Error('monitor-failed'))
     const scope = effectScope()
     const monitorState = scope.run(() => useAllRoomsMonitor())!
 
@@ -115,7 +115,7 @@ describe('useAllRoomsMonitor', () => {
       success: true,
       data: [room('a', 'R1')],
     })
-    loadMonitor.mockResolvedValue(monitor())
+    loadRoster.mockResolvedValue(monitor())
     const scope = effectScope()
     const monitorState = scope.run(() => useAllRoomsMonitor())!
     await monitorState.refresh()
@@ -136,7 +136,7 @@ describe('useAllRoomsMonitor', () => {
       success: true,
       data: [room('a', 'R1'), room('b', 'R2')],
     })
-    loadMonitor.mockResolvedValue(monitor())
+    loadRoster.mockResolvedValue(monitor())
     loadFieldNotes.mockResolvedValue({
       success: true,
       data: [
@@ -173,7 +173,7 @@ describe('useAllRoomsMonitor', () => {
 
   it('polls every 30 s, pauses while hidden and refreshes once when visible', async () => {
     loadOverview.mockResolvedValue({ success: true, data: [room('a', 'R1')] })
-    loadMonitor.mockResolvedValue(monitor())
+    loadRoster.mockResolvedValue(monitor())
     const scope = effectScope()
     const monitorState = scope.run(() => useAllRoomsMonitor())!
     monitorState.start()

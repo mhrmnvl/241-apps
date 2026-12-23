@@ -1,6 +1,8 @@
+import { escapeHtml } from '@mts241alikhlash/web-shared/utils/escape-html'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import type { components } from '@mts241alikhlash/assessment-api'
 import { arrangeNilaiSubjects } from '../arrangeRaporSubjects'
-import { dash, escapeHtml, formatPrintDate } from '../escapeHtml'
+import { dash } from '../dash'
 import { numberToIndonesianWords } from '../numberToIndonesianWords'
 
 export type RaporPrintDataDto = components['schemas']['RaporPrintDataDto']
@@ -53,7 +55,7 @@ export function signBlock(data: RaporPrintDataDto): string {
   const { settings } = data
   const place = escapeHtml(settings.printPlace ?? '……………')
   const date = settings.printDate
-    ? formatPrintDate(settings.printDate)
+    ? formatDate(settings.printDate, 'long')
     : '……………………'
   const principal = data.signers.principal
   return `<table class="sign two">

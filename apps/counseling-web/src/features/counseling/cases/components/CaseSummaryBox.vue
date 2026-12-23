@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { RouterLink } from 'vue-router'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatCounselingDate } from '@/shared/format'
 import {
   CASE_CATEGORY_LABELS,
   CASE_SOURCE_LABELS,
@@ -62,13 +62,13 @@ defineProps<{
       <div>
         <dt class="text-xs text-muted-foreground">Tanggal Buka</dt>
         <dd class="text-sm font-medium tabular-nums">
-          {{ formatCounselingDate(caseDetail.openedOn) }}
+          {{ formatDate(caseDetail.openedOn) }}
         </dd>
       </div>
       <div>
         <dt class="text-xs text-muted-foreground">Tanggal Tutup</dt>
         <dd class="text-sm font-medium tabular-nums">
-          {{ formatCounselingDate(caseDetail.closedOn) }}
+          {{ formatDate(caseDetail.closedOn) }}
         </dd>
       </div>
       <div>

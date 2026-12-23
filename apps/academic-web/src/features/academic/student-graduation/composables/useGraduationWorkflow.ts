@@ -1,9 +1,9 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { extractAcademicError } from '@/shared/api/errorMessage'
-import { formatIndonesianDate } from '@/shared/time'
 import { studentGraduationApi } from '../api/studentGraduationApi'
 import type {
   BulkGraduatePayload,
@@ -48,7 +48,7 @@ export function useGraduationWorkflow() {
 
   const formattedGraduationDate = computed(() =>
     graduationDate.value
-      ? formatIndonesianDate(graduationDate.value, 'long')
+      ? formatDate(graduationDate.value, 'long')
       : 'Belum diatur',
   )
 

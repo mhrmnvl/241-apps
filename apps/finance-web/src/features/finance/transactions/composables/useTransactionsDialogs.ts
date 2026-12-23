@@ -1,11 +1,12 @@
+import { downloadCsv } from '@mts241alikhlash/web-shared/utils/download'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   CASH_TRANSACTION_STATUS_LABELS,
   CATEGORY_DIRECTION_LABELS,
 } from '../../shared/config'
-import { downloadCsvExcel } from '../../shared/exportCsv'
-import { extractFinanceError, formatAccountingDate } from '../../shared/format'
+import { extractFinanceError } from '../../shared/format'
 import type {
   CashAccountItem,
   CashTransactionItem,
@@ -57,7 +58,7 @@ export function useTransactionsDialogs(options: {
   }
 
   function handleExportCsv() {
-    downloadCsvExcel(
+    downloadCsv(
       'transaksi-kas.csv',
       [
         'No. Dokumen',
@@ -71,7 +72,7 @@ export function useTransactionsDialogs(options: {
       ],
       options.transactions.value.map((tx) => [
         tx.documentNumber,
-        formatAccountingDate(tx.transactionDate),
+        formatDate(tx.transactionDate),
         CATEGORY_DIRECTION_LABELS[tx.direction],
         options.fundsById.value.get(tx.fundId)?.name ?? tx.fundId,
         options.cashAccountsById.value.get(tx.cashAccountId)?.name ??

@@ -1,3 +1,4 @@
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { computed, ref, watch, type Ref } from 'vue'
 import {
   keepPreviousData,
@@ -6,7 +7,7 @@ import {
   useQueryClient,
 } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { downloadBlobFile, extractFinanceError } from '../../shared/format'
+import { extractFinanceError } from '../../shared/format'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import { computeTotalPages } from '../../shared/pagination'
 import type {
@@ -139,7 +140,7 @@ export function useTransferConfirmations(canRead: Ref<boolean>) {
   async function handleDownloadProof(item: TransferConfirmationItem) {
     try {
       const blob = await transferConfirmationsService.downloadProof(item.id)
-      downloadBlobFile(blob, item.proofFile.originalName)
+      downloadBlob(blob, item.proofFile.originalName)
     } catch (error: unknown) {
       toast.error(
         extractFinanceError(error, 'Gagal mengunduh berkas bukti transfer.'),

@@ -45,19 +45,27 @@ async function runApp(app, script) {
 }
 
 function git(...args) {
-  const result = Bun.spawnSync(['git', '-c', 'core.quotePath=false', ...args])
+  const result = Bun.spawnSync(['git', ...args])
   if (result.exitCode !== 0) throw new Error(result.stderr.toString().trim())
-  return result.stdout.toString().trim()
+  return result.stdout.toString()
 }
 
 function changedPaths() {
-  const base = git('merge-base', 'main', 'HEAD')
+  const base = git('merge-base', 'main', 'HEAD').trim()
   return [
-    git('diff', '--name-only', '--no-renames', base),
-    git('ls-files', '--others', '--exclude-standard'),
+    git('diff', '-z', '--name-only', '--no-renames', base),
+    git('ls-files', '-z', '--others', '--exclude-standard'),
   ]
-    .join('\n')
-    .split('\n')
+    .join('')
+    .split('\0')
+}
+
+function concurrency(value) {
+  if (!value) return 2
+  if (/^[1-9]\d*$/.test(value)) return Number(value)
+  throw new Error(
+    `FE_APPS_CONCURRENCY must be a positive whole number, got "${value}"`,
+  )
 }
 
 function selectApps(names, changed) {
@@ -71,16 +79,13 @@ function selectApps(names, changed) {
 async function main([script, ...args]) {
   if (!script)
     throw new Error('usage: run-apps.mjs <script> [app...] [--changed]')
+  const limit = concurrency(process.env.FE_APPS_CONCURRENCY)
   const names = args.filter((arg) => arg !== '--changed')
   const apps = selectApps(names, args.includes('--changed'))
   if (apps.length === 0) {
     console.log('no affected apps')
     return 0
   }
-  const limit = Math.max(
-    1,
-    Number.parseInt(process.env.FE_APPS_CONCURRENCY, 10) || 2,
-  )
   const seconds = []
   const codes = await runPool(
     apps.map((app, index) => async () => {

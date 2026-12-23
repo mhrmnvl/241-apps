@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { formatDate, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { formatAccountingDate, todayIsoDate } from '../../shared/format'
 import { reportsService } from '../services/reportsService'
 
 defineProps<{
@@ -27,7 +27,7 @@ const codesLine = computed(() => {
   return parts.join(' | ')
 })
 
-const printedDate = computed(() => formatAccountingDate(todayIsoDate()))
+const printedDate = computed(() => formatDate(todayWib()))
 </script>
 
 <template>

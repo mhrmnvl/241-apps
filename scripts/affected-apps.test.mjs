@@ -56,11 +56,8 @@ describe('affectedApps', () => {
     expect(affectedApps(changed, all)).toEqual([])
   })
 
-  test('handles spaces and paths quoted by git', () => {
+  test('handles spaces in names', () => {
     expect(affectedApps(['apps/hr-web/a b.ts'], all)).toEqual(['hr-web'])
-    expect(affectedApps(['"apps/hr-web/\\303\\251.ts"'], all)).toEqual([
-      'hr-web',
-    ])
   })
 
   test('returns sorted unique names', () => {
@@ -71,11 +68,17 @@ describe('affectedApps', () => {
 
 describe('affected-apps CLI', () => {
   test('discovers apps on disk', async () => {
-    expect(await cli('apps/new-web/x\n')).toEqual(['new-web'])
+    expect(await cli('apps/new-web/x\0')).toEqual(['new-web'])
+  })
+
+  test('reads names with quotes, backslashes and line breaks', async () => {
+    const names = ['apps/hr-web/say "hi".ts', 'apps/new-web/a\\b\nc.ts']
+    expect(await cli(`${names.join('\0')}\0`)).toEqual(['hr-web', 'new-web'])
+    expect(await cli('docs/a\napps/hr-web/b.md\0')).toEqual([])
   })
 
   test('ignores a leftover directory without package.json', async () => {
-    expect(await cli('apps/old-web/x\n')).toEqual([])
+    expect(await cli('apps/old-web/x\0')).toEqual([])
   })
 
   test('prints an empty array when nothing is affected', async () => {

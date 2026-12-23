@@ -1,4 +1,5 @@
-import { portalClient, unwrap, uploadFormData } from '@/shared/api/clients'
+import { uploadFormData } from '@mts241alikhlash/web-shared/utils/upload-form-data'
+import { portalClient, unwrap } from '@/shared/api/clients'
 import type { FileItem } from '../types'
 
 export const fileApi = {

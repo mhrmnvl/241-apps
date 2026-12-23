@@ -1,7 +1,10 @@
+import {
+  formatRupiah,
+  todayWib,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useForm } from '@mts241alikhlash/ui/form'
-import { formatRupiah, todayIsoDate } from '../../shared/format'
 import type {
   CashAccountItem,
   StudentRefItem,
@@ -101,7 +104,7 @@ export function useWithdrawDialogForm(
     validationSchema,
     initialValues: {
       userId: props.fixedUserId ?? '',
-      transactionDate: todayIsoDate(),
+      transactionDate: todayWib(),
       cashAccountId: defaultCashAccountId.value,
       amount: 0,
       note: '',
@@ -123,7 +126,7 @@ export function useWithdrawDialogForm(
       resetForm({
         values: {
           userId: nextUserId,
-          transactionDate: todayIsoDate(),
+          transactionDate: todayWib(),
           cashAccountId: defaultCashAccountId.value,
           amount: 0,
           note: '',

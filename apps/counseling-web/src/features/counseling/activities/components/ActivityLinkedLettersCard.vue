@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { RouterLink } from 'vue-router'
 import { FilePlus2, FileText } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -16,7 +17,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@mts241alikhlash/ui/empty'
-import { formatCounselingDate } from '@/shared/format'
 import {
   LETTER_STATUS_LABELS,
   LETTER_STATUS_VARIANTS,
@@ -95,7 +95,7 @@ defineProps<{
             </div>
             <p class="text-xs text-muted-foreground tabular-nums">
               {{ letter.letterNumber || 'Draf belum bernomor' }} ·
-              {{ formatCounselingDate(letter.letterDate) }}
+              {{ formatDate(letter.letterDate) }}
             </p>
           </div>
           <Badge :variant="LETTER_STATUS_VARIANTS[letter.status]">

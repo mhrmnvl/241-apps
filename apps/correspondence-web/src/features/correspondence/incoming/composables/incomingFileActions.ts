@@ -1,5 +1,5 @@
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { toast } from 'vue-sonner'
-import { downloadArchiveBlob } from '@/features/correspondence/outgoing/composables/downloadArchive'
 import { extractCorrespondenceError } from '@/shared/api/errorMessage'
 import { incomingService } from '../services/incomingService'
 import type { IncomingLetter, SaveIncomingLetterResult } from '../types'
@@ -30,7 +30,7 @@ export async function downloadIncomingFileWithToast(
     const blob = await incomingService.downloadFile(letter.id)
     const filename =
       letter.fileOriginalName?.trim() || `surat-masuk-${letter.id}`
-    downloadArchiveBlob(blob, filename)
+    downloadBlob(blob, filename)
   } catch (error: unknown) {
     toast.error(
       extractCorrespondenceError(error, 'Gagal mengunduh berkas scan.'),

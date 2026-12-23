@@ -88,6 +88,7 @@ pub(crate) async fn handle_get_student(
         (status = 201, body = ApiResponse<StudentCreatedDto>),
         (status = 400, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]

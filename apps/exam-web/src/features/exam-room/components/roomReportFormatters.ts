@@ -1,4 +1,4 @@
-import { formatPrintTime } from '@/features/exam-shared/printFormat'
+import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
 import type { RoomReport } from '../types'
 
 const numberWords = [
@@ -35,15 +35,6 @@ export const spellNumber = (n: number): string => {
 
 export const capitalizeWords = (text: string) =>
   text.replace(/\b[a-z]/g, (c) => c.toUpperCase())
-
-export const reportClock = (iso: string) =>
-  new Intl.DateTimeFormat('id-ID', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  })
-    .format(new Date(iso))
-    .replace('.', ':')
 
 const offlineWords = { WRITTEN: 'tertulis', PRACTICAL: 'praktik' } as const
 const kindLabels = { WRITTEN: 'Written', PRACTICAL: 'Practical' } as const
@@ -82,8 +73,8 @@ export const buildReportLines = (schedules: RoomReport['schedules']) =>
     title: row.packageTitle ?? row.subjectName ?? '-',
     offline: row.deliveryMode === 'OFFLINE',
     kind: row.offlineKind == null ? null : kindLabels[row.offlineKind],
-    startsAt: formatPrintTime(row.startsAt),
-    endsAt: formatPrintTime(row.endsAt),
+    startsAt: formatTime(row.startsAt),
+    endsAt: formatTime(row.endsAt),
     registered: row.registeredCount,
     present: row.registeredCount - row.absentCount,
     absent: row.absentCount,

@@ -4,9 +4,13 @@ use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
+use crate::modules::enrollments::domain::{ClassSeats, FullClass, Placement};
+use crate::modules::enrollments::ensure::duplicate_enrollment;
+use crate::modules::enrollments::place::{find_full_classes_in_tx, place_in_tx};
 use crate::modules::promotions::domain::{
     PromotionAction, PromotionResultDto, PromotionStudentInput,
 };
+use crate::platform::academic_types::ClassroomDetail;
 
 #[derive(Debug, Clone, FromRow)]
 pub(crate) struct ActivePromotionEnrollmentRow {
@@ -61,116 +65,119 @@ pub(crate) async fn list_active_enrollments_for_semester(
     Ok(rows)
 }
 
+pub(crate) struct PromotionMoves<'a> {
+    pub source_semester_id: Uuid,
+    pub target_semester_id: Uuid,
+    pub students: &'a [PromotionStudentInput],
+}
+
+type Move<'a> = (Uuid, &'a PromotionStudentInput);
+
+impl PromotionMoves<'_> {
+    fn placements(&self, moves: &[Move<'_>]) -> Vec<Placement> {
+        moves
+            .iter()
+            .map(|(_, student)| Placement {
+                student_id: student.student_id,
+                classroom_id: student.target_classroom_id,
+                semester_id: self.target_semester_id,
+            })
+            .collect()
+    }
+}
+
+async fn lock_moves_in_tx<'a>(
+    tx: &mut Transaction<'_, Postgres>,
+    input: &PromotionMoves<'a>,
+) -> Result<Vec<Move<'a>>, AppError> {
+    let student_ids: Vec<Uuid> = input.students.iter().map(|row| row.student_id).collect();
+    let rows: Vec<(Uuid, Uuid, Uuid)> = sqlx::query_as(
+        "SELECT e.id, e.student_id, e.classroom_id \
+         FROM student_enrollments e \
+         JOIN students s ON s.id = e.student_id \
+         WHERE e.student_id = ANY($1) AND e.semester_id = $2 \
+           AND e.status = 'ACTIVE' AND e.deleted_at IS NULL \
+           AND s.status = 'ACTIVE' AND s.deleted_at IS NULL \
+           AND NOT EXISTS ( \
+             SELECT 1 FROM student_enrollments t \
+             WHERE t.student_id = e.student_id AND t.semester_id = $3 AND t.deleted_at IS NULL \
+           ) \
+         ORDER BY e.student_id \
+         FOR UPDATE OF e",
+    )
+    .bind(student_ids)
+    .bind(input.source_semester_id)
+    .bind(input.target_semester_id)
+    .fetch_all(&mut **tx)
+    .await?;
+    let mut movable: HashMap<(Uuid, Uuid), Uuid> = rows
+        .into_iter()
+        .map(|(id, student_id, classroom_id)| ((student_id, classroom_id), id))
+        .collect();
+    Ok(input
+        .students
+        .iter()
+        .filter_map(|student| {
+            let id = movable.remove(&(student.student_id, student.source_classroom_id))?;
+            Some((id, student))
+        })
+        .collect())
+}
+
+pub(crate) async fn preview_full_classes(
+    pool: &PgPool,
+    input: &PromotionMoves<'_>,
+    seats: &HashMap<Uuid, ClassSeats>,
+) -> Result<Vec<FullClass>, AppError> {
+    let mut tx = pool.begin().await?;
+    let moves = lock_moves_in_tx(&mut tx, input).await?;
+    let full = find_full_classes_in_tx(&mut tx, &input.placements(&moves), seats).await?;
+    tx.rollback().await?;
+    Ok(full)
+}
+
 pub(crate) async fn execute_promotion(
     pool: &PgPool,
-    source_semester_id: Uuid,
-    target_semester_id: Uuid,
-    students: &[PromotionStudentInput],
-    grade_id_by_classroom: &HashMap<Uuid, Uuid>,
+    input: &PromotionMoves<'_>,
+    classrooms: &HashMap<Uuid, ClassroomDetail>,
 ) -> Result<PromotionResultDto, AppError> {
-    let mut ordered: Vec<&PromotionStudentInput> = students.iter().collect();
-    ordered.sort_by_key(|student| student.student_id);
-
+    let seats: HashMap<Uuid, ClassSeats> = classrooms
+        .iter()
+        .map(|(&id, class)| (id, class.clone().into()))
+        .collect();
     let mut tx = pool.begin().await?;
-    let mut promoted = 0usize;
-    let mut repeated = 0usize;
-    let mut skipped = 0usize;
-
-    for student in ordered {
-        match move_student_in_tx(
-            &mut tx,
-            source_semester_id,
-            target_semester_id,
-            student,
-            grade_id_by_classroom,
-        )
-        .await?
-        {
-            MoveOutcome::Promoted => promoted += 1,
-            MoveOutcome::Repeated => repeated += 1,
-            MoveOutcome::Skipped => skipped += 1,
+    let moves = lock_moves_in_tx(&mut tx, input).await?;
+    let outcome = place_in_tx(&mut tx, &input.placements(&moves), Some(&seats)).await?;
+    if !outcome.already_enrolled.is_empty() {
+        return Err(duplicate_enrollment());
+    }
+    for (enrollment_id, student) in &moves {
+        close_source_in_tx(&mut tx, *enrollment_id, student).await?;
+        if let Some(class) = classrooms.get(&student.target_classroom_id) {
+            set_grade_in_tx(&mut tx, student.student_id, class.grade_id).await?;
         }
     }
-
     tx.commit().await?;
+    let promoted = moves
+        .iter()
+        .filter(|(_, student)| student.action == PromotionAction::Promote)
+        .count();
     Ok(PromotionResultDto {
         promoted,
-        repeated,
-        skipped,
+        repeated: moves.len() - promoted,
+        skipped: input.students.len() - moves.len(),
     })
 }
 
-enum MoveOutcome {
-    Promoted,
-    Repeated,
-    Skipped,
-}
-
-async fn move_student_in_tx(
-    tx: &mut Transaction<'_, Postgres>,
-    source_semester_id: Uuid,
-    target_semester_id: Uuid,
-    student: &PromotionStudentInput,
-    grade_id_by_classroom: &HashMap<Uuid, Uuid>,
-) -> Result<MoveOutcome, AppError> {
-    let source_enrollment: Option<Uuid> = sqlx::query_scalar(
-        "SELECT e.id \
-         FROM student_enrollments e \
-         JOIN students s ON s.id = e.student_id \
-         WHERE e.student_id = $1 AND e.semester_id = $2 AND e.classroom_id = $3 \
-           AND e.status = 'ACTIVE' AND e.deleted_at IS NULL \
-           AND s.status = 'ACTIVE' AND s.deleted_at IS NULL \
-         FOR UPDATE OF e",
-    )
-    .bind(student.student_id)
-    .bind(source_semester_id)
-    .bind(student.source_classroom_id)
-    .fetch_optional(&mut **tx)
-    .await?;
-
-    let Some(enrollment_id) = source_enrollment else {
-        return Ok(MoveOutcome::Skipped);
-    };
-
-    let already_in_target: bool = sqlx::query_scalar(
-        "SELECT EXISTS( \
-           SELECT 1 FROM student_enrollments \
-           WHERE student_id = $1 AND semester_id = $2 AND deleted_at IS NULL \
-         )",
-    )
-    .bind(student.student_id)
-    .bind(target_semester_id)
-    .fetch_one(&mut **tx)
-    .await?;
-
-    if already_in_target {
-        return Ok(MoveOutcome::Skipped);
-    }
-
-    apply_move_in_tx(
-        tx,
-        enrollment_id,
-        target_semester_id,
-        student,
-        grade_id_by_classroom
-            .get(&student.target_classroom_id)
-            .copied(),
-    )
-    .await
-}
-
-async fn apply_move_in_tx(
+async fn close_source_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     enrollment_id: Uuid,
-    target_semester_id: Uuid,
     student: &PromotionStudentInput,
-    target_grade_id: Option<Uuid>,
-) -> Result<MoveOutcome, AppError> {
-    let (new_status, outcome, note) = match student.action {
-        PromotionAction::Promote => ("PROMOTED", MoveOutcome::Promoted, None),
+) -> Result<(), AppError> {
+    let (status, note) = match student.action {
+        PromotionAction::Promote => ("PROMOTED", None),
         PromotionAction::Repeat => (
             "REPEATED",
-            MoveOutcome::Repeated,
             student
                 .decline_reason
                 .as_deref()
@@ -178,35 +185,28 @@ async fn apply_move_in_tx(
                 .filter(|value| !value.is_empty()),
         ),
     };
-
     sqlx::query(
         "UPDATE student_enrollments \
          SET status = $2, ended_at = now(), note = COALESCE($3, note) \
          WHERE id = $1",
     )
     .bind(enrollment_id)
-    .bind(new_status)
+    .bind(status)
     .bind(note)
     .execute(&mut **tx)
     .await?;
+    Ok(())
+}
 
-    sqlx::query(
-        "INSERT INTO student_enrollments (student_id, classroom_id, semester_id, status) \
-         VALUES ($1, $2, $3, 'ACTIVE')",
-    )
-    .bind(student.student_id)
-    .bind(student.target_classroom_id)
-    .bind(target_semester_id)
-    .execute(&mut **tx)
-    .await?;
-
-    if let Some(grade_id) = target_grade_id {
-        sqlx::query("UPDATE students SET grade_id = $2 WHERE id = $1 AND deleted_at IS NULL")
-            .bind(student.student_id)
-            .bind(grade_id)
-            .execute(&mut **tx)
-            .await?;
-    }
-
-    Ok(outcome)
+async fn set_grade_in_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    student_id: Uuid,
+    grade_id: Uuid,
+) -> Result<(), AppError> {
+    sqlx::query("UPDATE students SET grade_id = $2 WHERE id = $1 AND deleted_at IS NULL")
+        .bind(student_id)
+        .bind(grade_id)
+        .execute(&mut **tx)
+        .await?;
+    Ok(())
 }

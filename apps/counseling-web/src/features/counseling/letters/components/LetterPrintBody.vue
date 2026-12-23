@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
-import { formatLongDate, formatTimeWib, formatWeekdayId } from '@/shared/format'
+import { formatTimeWib, weekdayOrEmpty } from '@/shared/format'
 import type { LetterDetail } from '../types'
 import { formatWarningRoman, splitParagraphs } from '../utils/letterTemplates'
 import LetterPrintDispensationDetails from './LetterPrintDispensationDetails.vue'
@@ -78,10 +79,10 @@ const showSingleStudentIdentity = computed(
           <td class="border border-border px-3 py-1.5 font-semibold">
             {{
               letter.details.meetingDay ||
-              formatWeekdayId(letter.details.meetingDate)
-                ? `${letter.details.meetingDay || formatWeekdayId(letter.details.meetingDate)}, `
+              weekdayOrEmpty(letter.details.meetingDate)
+                ? `${letter.details.meetingDay || weekdayOrEmpty(letter.details.meetingDate)}, `
                 : ''
-            }}{{ formatLongDate(letter.details.meetingDate) }}
+            }}{{ formatDate(letter.details.meetingDate, 'long') }}
           </td>
         </tr>
         <tr>

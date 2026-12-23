@@ -1,3 +1,7 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import {
@@ -7,20 +11,6 @@ import {
 import type { ExamActivityDetail } from '../types'
 
 export type ActivityScheduleRow = ExamActivityDetail['schedules'][number]
-
-export const formatActivityDate = (iso: string): string =>
-  new Intl.DateTimeFormat('id-ID', {
-    timeZone: 'Asia/Jakarta',
-    dateStyle: 'long',
-  }).format(new Date(iso))
-
-export const formatActivityClock = (iso: string): string =>
-  new Intl.DateTimeFormat('id-ID', {
-    timeZone: 'Asia/Jakarta',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(new Date(iso))
 
 export const activityScheduleColumns: DataTableColumnDef<ActivityScheduleRow>[] =
   [
@@ -55,11 +45,10 @@ export const activityScheduleColumns: DataTableColumnDef<ActivityScheduleRow>[] 
       meta: {
         align: 'center',
         mobileLabel: 'Tanggal',
-        mobileValue: (row: ActivityScheduleRow) =>
-          formatActivityDate(row.startsAt),
+        mobileValue: (row: ActivityScheduleRow) => formatDate(row.startsAt),
         sortValue: (row: ActivityScheduleRow) => row.startsAt,
       },
-      cell: ({ row }) => formatActivityDate(row.original.startsAt),
+      cell: ({ row }) => formatDate(row.original.startsAt),
     },
     {
       id: 'start',
@@ -67,11 +56,10 @@ export const activityScheduleColumns: DataTableColumnDef<ActivityScheduleRow>[] 
       meta: {
         align: 'center',
         mobileLabel: 'Jam Mulai',
-        mobileValue: (row: ActivityScheduleRow) =>
-          formatActivityClock(row.startsAt),
+        mobileValue: (row: ActivityScheduleRow) => formatTime(row.startsAt),
         sortValue: (row: ActivityScheduleRow) => row.startsAt,
       },
-      cell: ({ row }) => formatActivityClock(row.original.startsAt),
+      cell: ({ row }) => formatTime(row.original.startsAt),
     },
     {
       id: 'end',
@@ -79,10 +67,9 @@ export const activityScheduleColumns: DataTableColumnDef<ActivityScheduleRow>[] 
       meta: {
         align: 'center',
         mobileLabel: 'Jam Selesai',
-        mobileValue: (row: ActivityScheduleRow) =>
-          formatActivityClock(row.endsAt),
+        mobileValue: (row: ActivityScheduleRow) => formatTime(row.endsAt),
         sortValue: (row: ActivityScheduleRow) => row.endsAt,
       },
-      cell: ({ row }) => formatActivityClock(row.original.endsAt),
+      cell: ({ row }) => formatTime(row.original.endsAt),
     },
   ]

@@ -60,5 +60,6 @@ describe('exam app shell', () => {
     title.value = 'Paket B'
     await flushPromises()
     expect(wrapper.text()).toContain('Paket B')
+    expect(wrapper.text()).not.toContain('Paket A')
   })
 })

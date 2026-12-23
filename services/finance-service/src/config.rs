@@ -25,12 +25,6 @@ pub struct FinanceConfig {
     pub bulk_request_timeout: Duration,
 }
 
-pub fn parse_optional_url(raw: Option<&str>) -> Option<String> {
-    raw.map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(str::to_owned)
-}
-
 pub fn clamp_bulk_timeout_secs(raw: u64) -> u64 {
     raw.clamp(MIN_BULK_REQUEST_TIMEOUT_SECS, MAX_BULK_REQUEST_TIMEOUT_SECS)
 }
@@ -83,15 +77,5 @@ mod tests {
         assert_eq!(clamp_bulk_timeout_secs(5), MIN_BULK_REQUEST_TIMEOUT_SECS);
         assert_eq!(clamp_bulk_timeout_secs(60), 60);
         assert_eq!(clamp_bulk_timeout_secs(900), MAX_BULK_REQUEST_TIMEOUT_SECS);
-    }
-
-    #[test]
-    fn parses_optional_url_trimming_blanks() {
-        assert_eq!(parse_optional_url(None), None);
-        assert_eq!(parse_optional_url(Some("   ")), None);
-        assert_eq!(
-            parse_optional_url(Some("  http://admission:4500/  ")),
-            Some("http://admission:4500/".to_owned())
-        );
     }
 }

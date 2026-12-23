@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h, nextTick, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import {
@@ -22,13 +27,8 @@ import {
   offlineKindLabel,
   type OfflineSchedule,
 } from '@/features/exam-offline/types'
-import {
-  formatDay,
-  formatTime,
-} from '@/features/exam-schedule/utils/formatWindow'
 import ScoreSheet from '../documents/ScoreSheet.vue'
 import type { ScoreSheetStudent } from '../documents/scoreSheet'
-import { formatPrintDate } from '../format'
 import { closePrintTab, openPrintTab, printStack } from '../printDocument'
 import { waitForPrintImages } from '../printImages'
 
@@ -39,7 +39,7 @@ interface LoadedSheet {
 
 const { schedules, loading, listError, refresh } = useOfflineSchedules()
 const page = ref(1)
-const pageSize = ref(50)
+const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 const printing = ref(false)
 const printList = ref<LoadedSheet[]>([])
 
@@ -107,7 +107,7 @@ const columns: DataTableColumnDef<OfflineSchedule>[] = [
   },
   text('classroom', 'Kelas', (row) => row.classroomName ?? '-'),
   text('kind', 'Jenis', (row) => offlineKindLabel(row.offlineKind)),
-  text('date', 'Tanggal', (row) => formatDay(row.startsAt)),
+  text('date', 'Tanggal', (row) => formatDate(row.startsAt)),
   text('start', 'Mulai', (row) => formatTime(row.startsAt)),
   text('end', 'Selesai', (row) => formatTime(row.endsAt)),
   {
@@ -170,7 +170,6 @@ function changePageSize(size: number) {
           :data="schedules"
           :page="page"
           :page-size="pageSize"
-          :hide-pagination="schedules.length <= 50"
           :is-loading="loading"
           item-label="kelas"
           @update:page="page = $event"
@@ -198,7 +197,7 @@ function changePageSize(size: number) {
           :max-score="sheet.schedule.maxScore"
           :exam-type="sheet.schedule.examType"
           :semester-id="sheet.schedule.semesterId"
-          :date="formatPrintDate(sheet.schedule.startsAt)"
+          :date="formatDate(sheet.schedule.startsAt, 'weekdayLong')"
           :starts-at="sheet.schedule.startsAt"
           :ends-at="sheet.schedule.endsAt"
           :students="sheet.students"

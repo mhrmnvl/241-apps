@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { DashboardCard } from '@mts241alikhlash/ui'
 import { useQuery } from '@tanstack/vue-query'
 import { dashboardApi } from '../api/dashboardApi'
-import DashboardCard from './DashboardCard.vue'
 
 const query = useQuery({
   queryKey: ['dashboard', 'employee-summary'],

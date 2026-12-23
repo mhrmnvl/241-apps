@@ -7,6 +7,7 @@ import type {
   EventUpdatePayload,
   ExamEvent,
 } from '../types'
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { fromInstant } from '@/features/exam-shared/instant'
 import type { ExamType } from '@/features/exam-shared/examType'
 
@@ -18,7 +19,7 @@ export function useEventForm(options: EventFormOptions) {
   const semesterId = options.mode === 'create' ? options.semesterId : ''
   const start = existing === null ? null : fromInstant(existing.startsAt)
   const end = existing === null ? null : fromInstant(existing.endsAt)
-  const today = new Date().toISOString().slice(0, 10)
+  const today = todayWib()
 
   const formSchema = toTypedSchema(
     z

@@ -75,7 +75,6 @@ useBreadcrumbs(() => [
           :pinned-columns="{ left: ['no', 'name'] }"
           item-label="siswa"
           hide-pagination
-          :page-size="500"
         >
           <template
             v-if="legger.showFilters.value"

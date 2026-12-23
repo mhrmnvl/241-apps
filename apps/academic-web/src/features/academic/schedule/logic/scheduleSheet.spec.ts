@@ -10,16 +10,16 @@ const DAYS: ScheduleDay[] = [
 const lessonSlot: ScheduleTimeSlot = {
   id: 'slot-1',
   name: 'Jam Ke-1',
-  startTime: '1970-01-01T07:30:00.000Z',
-  endTime: '1970-01-01T08:00:00.000Z',
+  startTime: '07:30',
+  endTime: '08:00',
   isLesson: true,
 }
 
 const ceremony: ScheduleTimeSlot = {
   id: 'slot-0',
   name: 'Upacara',
-  startTime: '1970-01-01T07:30:00.000Z',
-  endTime: '1970-01-01T08:30:00.000Z',
+  startTime: '07:30',
+  endTime: '08:30',
   isLesson: false,
   typeName: 'Ceremony',
   days: ['MONDAY'],
@@ -133,8 +133,8 @@ describe('buildScheduleSheet', () => {
       ...lessonSlot,
       id: 'slot-2',
       name: 'Jam Ke-2',
-      startTime: '1970-01-01T08:00:00.000Z',
-      endTime: '1970-01-01T08:30:00.000Z',
+      startTime: '08:00',
+      endTime: '08:30',
     }
 
     const sheet = buildScheduleSheet({
@@ -159,8 +159,8 @@ describe('buildScheduleSheet', () => {
     const breakSlot: ScheduleTimeSlot = {
       id: 'slot-break',
       name: 'Istirahat Pertama',
-      startTime: '1970-01-01T09:00:00.000Z',
-      endTime: '1970-01-01T09:15:00.000Z',
+      startTime: '09:00',
+      endTime: '09:15',
       isLesson: false,
       typeName: 'Break',
     }

@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { computed, h } from 'vue'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Input } from '@mts241alikhlash/ui/input'
-import type { DataTableColumnDef } from '@/shared/table'
 import type { LayoutRow } from '../layout/layoutRows'
 
 const props = defineProps<{

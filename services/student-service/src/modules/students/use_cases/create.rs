@@ -1,6 +1,6 @@
 use platform_core::error::AppError;
 
-use crate::modules::enrollments;
+use crate::modules::enrollments::ensure;
 use crate::modules::students::domain::{CreateStudentInput, StudentCreatedDto, StudentStatus};
 use crate::modules::students::repo::commands;
 use crate::modules::students::use_cases::{compensate_provisioned_account, ensure_unique_nis_nisn};
@@ -13,6 +13,8 @@ pub(crate) async fn execute(
 ) -> Result<StudentCreatedDto, AppError> {
     let data = input.validate()?;
     ensure_unique_nis_nisn(&state.pool, Some(&data.nis), Some(&data.nisn), None).await?;
+
+    let class = ensure::resolve(state, data.classroom_id).await?;
 
     let password_hash = state.password_hasher.hash(&data.password).await?;
     let provisioned = state
@@ -34,12 +36,14 @@ pub(crate) async fn execute(
         })
         .await?;
 
-    let student = match commands::create_student_tx(
+    let student = match commands::create_with_relations_tx(
         &state.pool,
         provisioned.id,
         &data.nis,
         &data.nisn,
         data.grade_id,
+        &[],
+        class.as_ref(),
     )
     .await
     {
@@ -49,10 +53,6 @@ pub(crate) async fn execute(
             return Err(err);
         }
     };
-
-    if let Some(classroom_id) = data.classroom_id {
-        enrollments::ensure_enrollment(state, student.id, classroom_id).await?;
-    }
 
     let status = StudentStatus::parse(&student.status)?;
     Ok(StudentCreatedDto {

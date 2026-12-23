@@ -48,13 +48,10 @@ pub async fn extract_file_and_fields(
     missing_message: &str,
 ) -> Result<(UploadedFilePart, HashMap<String, String>), ExamError> {
     let fail = |failure| upload_error(failure, too_large_message, missing_message);
-    let (file, fields) = read_file_and_fields(multipart, "file", "upload")
+    let (file, fields) = read_file_and_fields(multipart, "file", "upload", max_bytes)
         .await
         .map_err(fail)?;
     let file = file.ok_or_else(|| fail(MultipartFailure::Missing))?;
-    if file.bytes.len() > max_bytes {
-        return Err(fail(MultipartFailure::TooLarge));
-    }
     let part = UploadedFilePart {
         file_name: file.name,
         bytes: file.bytes,
@@ -148,6 +145,14 @@ mod tests {
         assert_eq!(body["message"], "Berkas wajib dilampirkan");
 
         let (status, body) = send(&[("file", Some("big.png"), b"0123456789")]).await?;
+        assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
+        assert_eq!(body["message"], "Ukuran berkas maksimal 1 MB");
+
+        let (status, body) = send(&[
+            ("file", Some("big.png"), b"0123456789"),
+            ("file", Some("b.png"), b"34"),
+        ])
+        .await?;
         assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
         assert_eq!(body["message"], "Ukuran berkas maksimal 1 MB");
 

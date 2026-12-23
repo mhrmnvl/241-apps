@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { Pencil, RefreshCw, Trash2 } from '@lucide/vue'
 import { BackButton } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
@@ -12,7 +13,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
-import { formatGregorianDate } from '@/features/correspondence/outgoing/utils/hijriDate'
 import {
   formatAgendaNumber,
   INCOMING_URGENCY_LABELS,
@@ -154,13 +154,13 @@ const emit = defineEmits<{
           <div class="flex flex-col gap-0.5">
             <dt class="text-control text-muted-foreground">Tanggal Surat</dt>
             <dd class="text-control font-medium text-foreground">
-              {{ formatGregorianDate(letter.letterDate) }}
+              {{ formatDate(letter.letterDate, 'long') }}
             </dd>
           </div>
           <div class="flex flex-col gap-0.5">
             <dt class="text-control text-muted-foreground">Tanggal Terima</dt>
             <dd class="text-control font-medium text-foreground">
-              {{ formatGregorianDate(letter.receivedDate) }}
+              {{ formatDate(letter.receivedDate, 'long') }}
             </dd>
           </div>
         </dl>

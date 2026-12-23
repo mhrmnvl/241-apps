@@ -1,17 +1,8 @@
 <script setup lang="ts">
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { computed, ref } from 'vue'
 import { CheckCircle2, Lock, RefreshCw, Send } from '@lucide/vue'
 import { useAuthStore, useRoleGuard } from '@mts241alikhlash/platform/auth'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { PayrollRun } from '../types'
 
@@ -101,20 +92,11 @@ function confirmApprove() {
     </p>
   </div>
 
-  <AlertDialog v-model:open="approveDialogOpen">
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Setujui Penggajian?</AlertDialogTitle>
-        <AlertDialogDescription>
-          Setelah disetujui, seluruh slip gaji pada run ini akan terkunci dan
-          diterbitkan ke pegawai. Koreksi berikutnya harus melalui run
-          penyesuaian.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel>Batal</AlertDialogCancel>
-        <AlertDialogAction @click="confirmApprove">Setujui</AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+  <ConfirmDialog
+    v-model:open="approveDialogOpen"
+    title="Setujui Penggajian?"
+    description="Setelah disetujui, seluruh slip gaji pada run ini akan terkunci dan diterbitkan ke pegawai. Koreksi berikutnya harus melalui run penyesuaian."
+    confirm-label="Setujui"
+    @confirm="confirmApprove"
+  />
 </template>

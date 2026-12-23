@@ -1,9 +1,12 @@
+import type {
+  DataTableColumnDef,
+  DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import type { Grade } from '@/features/academic/grade'
-import type { DataTableColumnDef } from '@/shared/table'
 import type { Student, StudentColumnActions, StudentSortBy } from '../types'
 
 export const STUDENT_SORT_BY: Record<string, StudentSortBy> = {
@@ -112,10 +115,8 @@ export function createStudentColumns(
           deleteDescription: `Yakin ingin menghapus data siswa "${student.user.profile?.name || ''}"? Tindakan ini tidak dapat dibatalkan.`,
           onView: () => actions.onViewDetail?.(student),
           onEdit: () => actions.onEdit?.(student),
-          onDelete: (callbacks: {
-            closeAlert: () => void
-            setLoading: (v: boolean) => void
-          }) => actions.onDelete?.(student, callbacks),
+          onDelete: (callbacks: DeleteActionCallbacks) =>
+            actions.onDelete?.(student, callbacks),
         })
       },
     })

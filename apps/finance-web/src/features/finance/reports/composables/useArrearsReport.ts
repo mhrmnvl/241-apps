@@ -1,10 +1,12 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { useRoute, type LocationQueryValue } from 'vue-router'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { fundsService } from '../../settings/services/fundsService'
-import { extractFinanceError, todayIsoDate } from '../../shared/format'
+import { extractFinanceError } from '../../shared/format'
 import { referencesService } from '../../shared/services/referencesService'
 import type {
   ArrearsPayerItem,
@@ -38,7 +40,7 @@ export function useArrearsReport() {
   )
 
   const page = ref(1)
-  const pageSize = ref(10)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const payerKindFilter = ref<'ALL' | ArrearsPayerItem['payerKind']>('ALL')
   const studentStatusFilter = ref<'ALL' | ArrearsStudentStatus>(
     parseInitialStudentStatus(route.query.studentStatus),
@@ -54,7 +56,7 @@ export function useArrearsReport() {
   const academicYearFilter = ref('ALL')
   const overdueOnlyFilter = ref<'ALL' | 'OVERDUE'>('ALL')
   const gradeFilter = ref('ALL')
-  const asOfDate = ref<string>(todayIsoDate())
+  const asOfDate = ref<string>(todayWib())
   const search = ref('')
 
   watch(
@@ -125,7 +127,7 @@ export function useArrearsReport() {
     academicYearFilter.value = 'ALL'
     overdueOnlyFilter.value = 'ALL'
     gradeFilter.value = 'ALL'
-    asOfDate.value = todayIsoDate()
+    asOfDate.value = todayWib()
     search.value = ''
     page.value = 1
   }
@@ -138,7 +140,7 @@ export function useArrearsReport() {
     if (academicYearFilter.value !== 'ALL') count += 1
     if (overdueOnlyFilter.value !== 'ALL') count += 1
     if (gradeFilter.value !== 'ALL') count += 1
-    if (asOfDate.value && asOfDate.value !== todayIsoDate()) count += 1
+    if (asOfDate.value && asOfDate.value !== todayWib()) count += 1
     return count
   })
 

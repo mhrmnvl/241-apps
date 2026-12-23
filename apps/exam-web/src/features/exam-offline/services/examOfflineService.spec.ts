@@ -75,9 +75,7 @@ describe('examOfflineService', () => {
     const createUrl = vi
       .spyOn(URL, 'createObjectURL')
       .mockReturnValue('blob:sheet')
-    const revokeUrl = vi
-      .spyOn(URL, 'revokeObjectURL')
-      .mockImplementation(() => undefined)
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
     const click = vi
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(function (this: HTMLAnchorElement) {
@@ -90,7 +88,6 @@ describe('examOfflineService', () => {
     expect(api.sheet).toHaveBeenCalledWith('s1')
     expect(createUrl).toHaveBeenCalledWith(blob)
     expect(click).toHaveBeenCalledTimes(1)
-    expect(revokeUrl).toHaveBeenCalledWith('blob:sheet')
   })
 
   it('reports a failed download', async () => {

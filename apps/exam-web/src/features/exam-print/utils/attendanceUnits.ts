@@ -1,4 +1,4 @@
-import { dayKeyOf } from '@/features/exam-schedule/utils/groupSchedules'
+import { toDateInput } from '@mts241alikhlash/web-shared/utils/format'
 import type { PrintPack, PrintSchedule } from '../types'
 
 export interface AttendanceStudent {
@@ -54,7 +54,7 @@ const subjectNode = (
   rooms: AttendanceRoom[],
 ): AttendanceSubject => ({
   id: key,
-  dayKey: dayKeyOf(items[0].startsAt),
+  dayKey: toDateInput(items[0].startsAt),
   subject,
   startsAt: items[0].startsAt,
   endsAt: items[0].endsAt,

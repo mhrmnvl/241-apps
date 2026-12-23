@@ -200,7 +200,7 @@ describe('MyDispositionsView', () => {
       .mockImplementation(() => undefined)
     vi.mocked(myDispositionsService.list).mockResolvedValue({
       data: [samplePendingDisposition, sampleDoneDisposition],
-      meta: { total: 2, page: 1, limit: 10 },
+      meta: { total: 2, page: 1, limit: 50 },
     })
   })
 
@@ -214,7 +214,7 @@ describe('MyDispositionsView', () => {
 
     expect(myDispositionsService.list).toHaveBeenCalledWith({
       page: 1,
-      limit: 10,
+      limit: 50,
       status: undefined,
       search: undefined,
     })
@@ -294,7 +294,7 @@ describe('MyDispositionsView', () => {
           },
         },
       ],
-      meta: { total: 1, page: 1, limit: 10 },
+      meta: { total: 1, page: 1, limit: 50 },
     })
 
     const { wrapper } = await mountView()
@@ -460,12 +460,12 @@ describe('MyDispositionsView', () => {
       expect.objectContaining({ page: 2 }),
     )
 
-    dataTable.vm.$emit('update:page-size', 50)
+    dataTable.vm.$emit('update:page-size', 25)
     await flushPromises()
-    expect(router.currentRoute.value.query.limit).toBe('50')
+    expect(router.currentRoute.value.query.limit).toBe('25')
     expect(router.currentRoute.value.query.page).toBeUndefined()
     expect(myDispositionsService.list).toHaveBeenLastCalledWith(
-      expect.objectContaining({ page: 1, limit: 50 }),
+      expect.objectContaining({ page: 1, limit: 25 }),
     )
     wrapper.unmount()
   })

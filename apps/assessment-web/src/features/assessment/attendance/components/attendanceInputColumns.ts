@@ -1,3 +1,4 @@
+import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -17,21 +18,14 @@ import {
 } from '../constants/attendanceStatus'
 import type { AttendanceInputRow, AttendanceStatus } from '../types'
 
-function gateTime(value: string): string {
-  return new Date(value).toLocaleTimeString('id-ID', {
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-}
-
 function gateText(row: AttendanceInputRow): string {
   if (row.needsDecision) return 'Perlu Keputusan'
   if (row.fromGate) {
     return row.gateCheckInAt
-      ? `Gerbang (${gateTime(row.gateCheckInAt)})`
+      ? `Gerbang (${formatTime(row.gateCheckInAt)})`
       : 'Gerbang'
   }
-  if (row.gateCheckInAt) return `Tap ${gateTime(row.gateCheckInAt)}`
+  if (row.gateCheckInAt) return `Tap ${formatTime(row.gateCheckInAt)}`
   return '-'
 }
 
@@ -107,7 +101,7 @@ export function createAttendanceInputColumns(
                 ? h(
                     'span',
                     { class: 'text-muted-foreground' },
-                    gateTime(r.gateCheckInAt),
+                    formatTime(r.gateCheckInAt),
                   )
                 : null,
             ],
@@ -117,7 +111,7 @@ export function createAttendanceInputColumns(
           return h(
             'span',
             { class: 'text-muted-foreground' },
-            `Tap ${gateTime(r.gateCheckInAt)}`,
+            `Tap ${formatTime(r.gateCheckInAt)}`,
           )
         }
         return h('span', { class: 'text-muted-foreground' }, '-')

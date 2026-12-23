@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { DashboardCard } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import DashboardCard from './DashboardCard.vue'
 
 const props = defineProps<{
   count?: number

@@ -1,7 +1,7 @@
+import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import type { DataTableColumnDef, DeleteActionCallbacks } from '@/shared/table'
 import type { ReferenceFieldDescriptor, ReferenceRecord } from '../types'
 
 export interface BuildReferenceColumnsOptions<T extends ReferenceRecord> {
@@ -91,19 +91,7 @@ export function buildReferenceColumns<T extends ReferenceRecord>(
           deleteTitle: `Hapus ${options.entityLabel.singular}?`,
           deleteDescription: `Apakah Anda yakin ingin menghapus ${displayName}? Tindakan ini tidak dapat dibatalkan.`,
           onEdit: () => options.onEdit(item),
-          onDelete: async ({
-            closeAlert,
-            setLoading,
-          }: DeleteActionCallbacks) => {
-            setLoading(true)
-            try {
-              await options.onDelete(item)
-              setLoading(false)
-              closeAlert()
-            } catch {
-              setLoading(false)
-            }
-          },
+          onDelete: confirmedDelete(() => options.onDelete(item)),
         })
       },
     })

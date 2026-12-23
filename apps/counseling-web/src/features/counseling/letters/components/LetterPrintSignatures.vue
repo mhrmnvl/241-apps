@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import AuthenticatedAssetImage from '@/shared/components/AuthenticatedAssetImage.vue'
-import { formatLongDate } from '@/shared/format'
 import type { LetterDetail } from '../types'
 
 const props = defineProps<{
@@ -40,7 +40,7 @@ const secondarySigner = computed(
         v-if="letter.includeStudentSignature"
         data-testid="student-signature-block"
       >
-        <p>{{ letter.city }}, {{ formatLongDate(letter.letterDate) }}</p>
+        <p>{{ letter.city }}, {{ formatDate(letter.letterDate, 'long') }}</p>
         <p>Yang Membuat Pernyataan,</p>
         <div class="h-16" />
         <p class="font-semibold underline underline-offset-4">
@@ -83,7 +83,7 @@ const secondarySigner = computed(
         v-if="primarySigner"
         class="relative"
       >
-        <p>{{ letter.city }}, {{ formatLongDate(letter.letterDate) }}</p>
+        <p>{{ letter.city }}, {{ formatDate(letter.letterDate, 'long') }}</p>
         <p>{{ primarySigner.title }}</p>
         <div class="relative flex h-20 items-center justify-center">
           <AuthenticatedAssetImage

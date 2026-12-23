@@ -1,0 +1,32 @@
+{
+  "name": "@mts241alikhlash/vite-config",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./service-routes": "./service-routes.js"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "service-routes.js"
+  ],
+  "scripts": {
+    "test": "bun test ."
+  },
+  "peerDependencies": {
+    "vite": "^8.0.0"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "catalog:",
+    "@vitejs/plugin-vue": "catalog:"
+  },
+  "devDependencies": {
+    "vite": "catalog:"
+  }
+}

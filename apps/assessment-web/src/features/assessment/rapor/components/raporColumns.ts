@@ -1,3 +1,4 @@
+import { genderInitial } from '@mts241alikhlash/web-shared/constants/labels'
 import { h } from 'vue'
 import { Eye, ToggleLeft, ToggleRight } from '@lucide/vue'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
@@ -67,7 +68,7 @@ export function buildRaporColumns(options: {
       accessorFn: (row) => studentOf(row)?.user?.profile?.gender ?? '',
       cell: ({ row }) => {
         const gender = studentOf(row.original)?.user?.profile?.gender
-        return gender === 'MALE' ? 'L' : gender === 'FEMALE' ? 'P' : '-'
+        return genderInitial(gender)
       },
     },
     {

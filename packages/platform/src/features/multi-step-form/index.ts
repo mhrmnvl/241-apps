@@ -1,0 +1,8 @@
+export { default as PersonFields } from './components/PersonFields.vue'
+export { default as AddressFields } from './components/AddressFields.vue'
+export { default as StepFormCard } from './components/StepFormCard.vue'
+export { useAddressSubform } from './composables/useAddressSubform'
+export { useDynamicEntryList } from './composables/useDynamicEntryList'
+export { useMultiStepForm } from './composables/useMultiStepForm'
+export type { UseMultiStepFormOptions } from './composables/useMultiStepForm'
+export type { AddressFormState, StepGate, WizardStep } from './types'

@@ -27,7 +27,20 @@ pub fn format_hh_mm(time: Time) -> String {
     time.strftime("%H:%M").to_string()
 }
 
+fn is_strict_iso_date(raw: &str) -> bool {
+    raw.len() == 10
+        && raw.bytes().enumerate().all(|(idx, byte)| match idx {
+            4 | 7 => byte == b'-',
+            _ => byte.is_ascii_digit(),
+        })
+}
+
 pub fn require_date(raw: &str) -> Result<Date, AppError> {
-    parse_flexible_date(raw)
-        .ok_or_else(|| AppError::bad_request("Format tanggal tidak valid, gunakan YYYY-MM-DD"))
+    parse_flexible_date(raw).ok_or_else(|| {
+        if is_strict_iso_date(raw.trim()) {
+            AppError::bad_request("Tanggal tidak valid")
+        } else {
+            AppError::bad_request("Format tanggal tidak valid, gunakan YYYY-MM-DD")
+        }
+    })
 }

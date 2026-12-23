@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { DatePicker, FileDropzone } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -10,7 +11,6 @@ import {
 } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { computed, ref, watch } from 'vue'
-import { jakartaToday } from '@/shared/format'
 import AdmissionField from '../../shared/components/AdmissionField.vue'
 import { useFormOptions } from '../../shared/composables/useFormOptions'
 import type { PreviewableFile } from '../../shared/types'
@@ -33,7 +33,7 @@ const props = defineProps<{
 const model = defineModel<PaymentForm>({ required: true })
 const formOptions = useFormOptions()
 const accounts = computed(() => formOptions.data.value?.bankAccounts ?? [])
-const today = jakartaToday()
+const today = todayWib()
 const fileError = ref<string | null>(null)
 
 const { values, validate, setValues, setFieldValue } = useForm({

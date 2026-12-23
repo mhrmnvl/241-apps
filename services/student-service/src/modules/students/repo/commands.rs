@@ -3,21 +3,9 @@ use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::{STUDENT_SELECT_COLS, StudentRow};
+use crate::modules::enrollments::ensure::{ClassTarget, ensure_in_tx};
 use crate::modules::parents::domain::IncomeRange;
 use crate::modules::students::domain::validation::ValidatedParentInput;
-
-pub(crate) async fn create_student_tx(
-    pool: &PgPool,
-    user_id: Uuid,
-    nis: &str,
-    nisn: &str,
-    grade_id: Option<Uuid>,
-) -> Result<StudentRow, AppError> {
-    let mut tx = pool.begin().await?;
-    let row = insert_basic_student(&mut tx, user_id, nis, nisn, grade_id).await?;
-    tx.commit().await?;
-    Ok(row)
-}
 
 pub(crate) async fn create_with_relations_tx(
     pool: &PgPool,
@@ -26,6 +14,7 @@ pub(crate) async fn create_with_relations_tx(
     nisn: &str,
     grade_id: Option<Uuid>,
     parents: &[ValidatedParentInput],
+    class: Option<&ClassTarget>,
 ) -> Result<StudentRow, AppError> {
     let mut tx = pool.begin().await?;
     let student = insert_basic_student(&mut tx, user_id, nis, nisn, grade_id).await?;
@@ -39,6 +28,9 @@ pub(crate) async fn create_with_relations_tx(
             parent.is_primary,
         )
         .await?;
+    }
+    if let Some(class) = class {
+        ensure_in_tx(&mut tx, class, student.id).await?;
     }
     tx.commit().await?;
     Ok(student)

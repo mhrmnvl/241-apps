@@ -1,0 +1,85 @@
+{
+  "web": 0,
+  "rust": 985,
+  "allow": [
+    {
+      "files": [
+        "apps/correspondence-web/src/features/correspondence/outgoing/components/ExternalUploadFields.vue",
+        "apps/correspondence-web/src/features/correspondence/settings/components/LetterheadIdentityCard.vue",
+        "apps/correspondence-web/src/features/correspondence/settings/components/SignerFormFields.vue",
+        "apps/correspondence-web/src/features/correspondence/templates/components/TemplateBasicFields.vue",
+        "apps/counseling-web/src/features/counseling/cases/components/CaseFormFields.vue",
+        "apps/library-web/src/features/library/catalog/components/CreateCopyFields.vue"
+      ],
+      "reason": "Form fields written with the shared form parts; each names its own fields."
+    },
+    {
+      "files": [
+        "apps/admission-web/src/features/admission/payments/views/AddPaymentView.vue",
+        "apps/assessment-web/src/features/assessment/student-score/views/StudentScoreGradingView.vue",
+        "apps/counseling-web/src/features/counseling/activities/views/ActivityDetailView.vue",
+        "apps/counseling-web/src/features/counseling/incidents/views/IncidentDetailView.vue",
+        "apps/exam-web/src/features/exam-activity/views/ActivityDetailView.vue"
+      ],
+      "reason": "Page frame made of the shared card and back button; each page has its own content."
+    },
+    {
+      "files": [
+        "apps/academic-web/src/features/academic/semester/components/PromotionDeclineDialog.vue",
+        "apps/assessment-web/src/features/assessment/student-score/components/StudentScoreConfirmDialog.vue",
+        "packages/ui/src/components/FilterDialog.vue"
+      ],
+      "reason": "Dialog frame made of the shared dialog parts; one asks for a reason, one confirms scores and one is the shared filter dialog."
+    },
+    {
+      "files": [
+        "apps/library-web/src/features/library/catalog/views/CategoriesView.vue",
+        "apps/portal-web/src/features/taxonomy/views/CategoryListView.vue"
+      ],
+      "reason": "Book categories and content categories are separate records with their own permissions and fields."
+    },
+    {
+      "files": [
+        "apps/counseling-web/src/features/counseling/gate-passes/components/GatePassSlipDialog.vue",
+        "apps/counseling-web/src/features/counseling/incidents/components/TardinessSlipDialog.vue",
+        "apps/exam-web/src/features/exam-print/components/PrintPreviewDialog.vue"
+      ],
+      "reason": "Print previews of different documents made of the shared dialog parts."
+    },
+    {
+      "files": [
+        "apps/academic-web/src/features/academic/parent/components/ParentFormFields.vue",
+        "packages/platform/src/features/profile/components/ProfileFormBasic.vue"
+      ],
+      "reason": "A parent and the signed-in person follow different schemas; only the shared form parts repeat."
+    },
+    {
+      "files": [
+        "apps/library-web/src/features/library/catalog/components/CategoryFormDialog.vue",
+        "apps/portal-web/src/features/taxonomy/components/CategoryFormDialog.vue"
+      ],
+      "reason": "Book categories and content categories are separate records with their own permissions and fields."
+    },
+    {
+      "files": [
+        "apps/correspondence-web/src/style.css",
+        "apps/finance-web/src/style.css"
+      ],
+      "reason": "Print rules for letters and for reports; paper margins, fonts and page breaks differ."
+    },
+    {
+      "files": [
+        "apps/assessment-web/src/features/assessment/attendance/components/AttendanceDrillTable.vue",
+        "apps/exam-web/src/features/exam-offline/components/offlineScheduleColumns.ts"
+      ],
+      "reason": "Action column made of the shared action cell; each opens its own page."
+    },
+    {
+      "files": [
+        "apps/academic-web/src/features/academic/student/importPreviewColumns.ts",
+        "apps/hr-web/src/features/employee/employee/importPreviewColumns.ts"
+      ],
+      "reason": "Columns follow the order of each service's own import template."
+    }
+  ]
+}

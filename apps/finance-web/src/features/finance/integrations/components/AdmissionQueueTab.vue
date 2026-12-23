@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watchEffect } from 'vue'
 import { AlertTriangle } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import { todayIsoDate } from '../../shared/format'
 import type {
   AdmissionPaymentIntegrationItem,
   CashAccountItem,
@@ -28,7 +28,7 @@ const emit = defineEmits<{
 }>()
 
 const cashAccountId = ref('')
-const transactionDate = ref(todayIsoDate())
+const transactionDate = ref(todayWib())
 const selectedIds = ref<string[]>([])
 
 const activeCashAccounts = computed(() =>

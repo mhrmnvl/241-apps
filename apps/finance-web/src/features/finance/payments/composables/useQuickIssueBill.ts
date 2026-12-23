@@ -1,8 +1,9 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { billsService } from '../../bills/services/billsService'
-import { extractFinanceError, todayIsoDate } from '../../shared/format'
+import { extractFinanceError } from '../../shared/format'
 import type {
   AcademicYearRefItem,
   FeePackageItem,
@@ -33,9 +34,9 @@ export function useQuickIssueBill(
   const feePackageId = ref('')
   const academicYearId = ref('')
   const semesterId = ref('NONE')
-  const periodMonth = ref(String(Number(todayIsoDate().slice(5, 7))))
-  const periodYear = ref(Number(todayIsoDate().slice(0, 4)))
-  const issueDate = ref(todayIsoDate())
+  const periodMonth = ref(String(Number(todayWib().slice(5, 7))))
+  const periodYear = ref(Number(todayWib().slice(0, 4)))
+  const issueDate = ref(todayWib())
   const amount = ref(0)
   const note = ref('')
   const submitError = ref<string | null>(null)
@@ -74,7 +75,7 @@ export function useQuickIssueBill(
     () => props.open,
     (isOpen) => {
       if (!isOpen) return
-      const today = todayIsoDate()
+      const today = todayWib()
       mode.value = 'FEE_TYPE'
       feeTypeId.value = ''
       feePackageId.value = ''
@@ -181,7 +182,7 @@ export function useQuickIssueBill(
           isSemester && semesterId.value !== 'NONE' ? semesterId.value : null,
         periodYear: isMonthly ? parsedYear : null,
         periodMonth: isMonthly ? Number(periodMonth.value) : null,
-        issueDate: issueDate.value || todayIsoDate(),
+        issueDate: issueDate.value || todayWib(),
         dueDate: null,
         isOpeningBalance: false,
         note: note.value.trim() || null,
@@ -202,7 +203,7 @@ export function useQuickIssueBill(
       semesterId: null,
       periodYear: null,
       periodMonth: null,
-      issueDate: issueDate.value || todayIsoDate(),
+      issueDate: issueDate.value || todayWib(),
       dueDate: null,
       isOpeningBalance: false,
       note: note.value.trim() || null,

@@ -3,11 +3,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import {
-  type QueryCodec,
   queryEnum,
   queryInt,
+  queryPageSize,
   querySort,
   queryString,
+  type QueryCodec,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { extractCorrespondenceError } from '@/shared/api/errorMessage'
@@ -60,7 +61,7 @@ export function useIncomingLetters() {
 
   const currentYear = new Date().getFullYear()
   const page = useQueryState('page', queryInt(1))
-  const pageSize = useQueryState('limit', queryInt(10))
+  const pageSize = useQueryState('limit', queryPageSize())
   const yearFilter = useQueryState('year', yearCodec)
   const urgencyFilter = useQueryState(
     'urgency',

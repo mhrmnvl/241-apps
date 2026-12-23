@@ -1,7 +1,10 @@
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { CheckCircle2, XCircle } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type {
   CashTransactionItem,
   FundItem,
@@ -31,13 +34,13 @@ export function createApprovalColumns(options: {
         sortable: true,
         mobileLabel: 'Tanggal',
         mobileValue: (row: CashTransactionItem) =>
-          formatAccountingDate(row.transactionDate),
+          formatDate(row.transactionDate),
       },
       cell: ({ row }) =>
         h(
           'span',
           { class: 'tabular-nums whitespace-nowrap' },
-          formatAccountingDate(row.original.transactionDate),
+          formatDate(row.original.transactionDate),
         ),
     },
     {

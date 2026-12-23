@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { genderInitial } from '@mts241alikhlash/web-shared/constants/labels'
 import { computed, h } from 'vue'
 import { Filter } from '@lucide/vue'
 import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
@@ -87,9 +88,7 @@ const columns = computed<DataTableColumnDef<HomeroomStudentRow>[]>(() => [
   },
   textCol('nis', 'NIS', (row) => row.studentNis ?? '-'),
   textCol('nisn', 'NISN', (row) => row.studentNisn ?? '-'),
-  textCol('gender', 'L/P', (row) =>
-    row.gender === 'MALE' ? 'L' : row.gender === 'FEMALE' ? 'P' : '-',
-  ),
+  textCol('gender', 'L/P', (row) => genderInitial(row.gender)),
   textCol('completeness', 'Kelengkapan', (row) => {
     const { done, total } = completeness(row)
     return done === total ? 'Lengkap' : `${done} dari ${total} terisi`

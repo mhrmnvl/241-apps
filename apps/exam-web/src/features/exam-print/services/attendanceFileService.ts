@@ -1,3 +1,4 @@
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { toast } from 'vue-sonner'
 import { messageOf } from '@/features/exam-shared/messageOf'
 import type { Outcome } from '@/features/exam-room/services/examRoomService'
@@ -55,12 +56,7 @@ export const attendanceFileService = {
   ): Promise<void> {
     try {
       const blob = await attendanceFileApi.download(eventId, file.id)
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = file.originalName
-      link.click()
-      URL.revokeObjectURL(url)
+      downloadBlob(blob, file.originalName)
     } catch (err: unknown) {
       toast.error(messageOf(err, 'Gagal mengunduh berkas daftar hadir.'))
     }

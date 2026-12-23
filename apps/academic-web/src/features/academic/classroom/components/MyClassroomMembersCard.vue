@@ -56,7 +56,6 @@ defineProps<{
         item-label="siswa"
         hide-per-page
         hide-pagination
-        :page-size="500"
       />
     </CardContent>
   </Card>

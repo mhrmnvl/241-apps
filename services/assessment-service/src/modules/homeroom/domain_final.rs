@@ -20,8 +20,8 @@ pub(crate) fn validate_manual_scores(scores: &[ManualScoreInput]) -> Result<(), 
         ));
     }
     for entry in scores {
-        if let Some(score) = entry.score
-            && (!score.is_finite() || !(0.0..=100.0).contains(&score))
+        if let Some(score) = entry.score.value()
+            && (!score.is_finite() || !(0.0..=100.0).contains(score))
         {
             return Err(AppError::bad_request(
                 "Manual score must be between 0 and 100",
@@ -47,6 +47,8 @@ pub(crate) fn has_unsent_changes(
 
 #[cfg(test)]
 mod tests {
+    use platform_core::patch::PatchField;
+
     use super::*;
 
     #[test]
@@ -55,21 +57,21 @@ mod tests {
         assert!(
             validate_manual_scores(&[ManualScoreInput {
                 enrollment_id: id,
-                score: Some(100.0),
+                score: PatchField::Set(100.0),
             }])
             .is_ok()
         );
         assert!(
             validate_manual_scores(&[ManualScoreInput {
                 enrollment_id: id,
-                score: Some(100.5),
+                score: PatchField::Set(100.5),
             }])
             .is_err()
         );
         assert!(
             validate_manual_scores(&[ManualScoreInput {
                 enrollment_id: id,
-                score: Some(-1.0),
+                score: PatchField::Set(-1.0),
             }])
             .is_err()
         );

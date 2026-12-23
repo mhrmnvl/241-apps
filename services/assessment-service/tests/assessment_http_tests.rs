@@ -88,7 +88,7 @@ fn seed_world() -> (FixtureIds, PlatformWorld) {
     (ids, world)
 }
 
-const EXPECTED_OPENAPI_OPS: [(&str, &str); 21] = [
+const EXPECTED_OPENAPI_OPS: [(&str, &str); 18] = [
     ("/paths/~1assessment-items/get", "GET /assessment-items"),
     ("/paths/~1assessment-items/post", "POST /assessment-items"),
     (
@@ -106,7 +106,6 @@ const EXPECTED_OPENAPI_OPS: [(&str, &str); 21] = [
     ("/paths/~1assessment-weights/get", "GET /assessment-weights"),
     ("/paths/~1assessment-weights/put", "PUT /assessment-weights"),
     ("/paths/~1student-scores/get", "GET /student-scores"),
-    ("/paths/~1student-scores/post", "POST /student-scores"),
     ("/paths/~1student-scores~1me/get", "GET /student-scores/me"),
     (
         "/paths/~1student-scores~1roster/get",
@@ -115,14 +114,6 @@ const EXPECTED_OPENAPI_OPS: [(&str, &str); 21] = [
     (
         "/paths/~1student-scores~1{id}/get",
         "GET /student-scores/{id}",
-    ),
-    (
-        "/paths/~1student-scores~1{id}/patch",
-        "PATCH /student-scores/{id}",
-    ),
-    (
-        "/paths/~1student-scores~1{id}/delete",
-        "DELETE /student-scores/{id}",
     ),
     (
         "/paths/~1student-scores~1bulk/post",
@@ -155,7 +146,7 @@ const EXPECTED_OPENAPI_OPS: [(&str, &str); 21] = [
 ];
 
 #[test]
-fn openapi_registers_all_21_assessment_operations() -> TestResult {
+fn openapi_registers_all_18_assessment_operations() -> TestResult {
     let doc = build_openapi_document();
     let json = serde_json::to_value(&doc)?;
     for (pointer, label) in EXPECTED_OPENAPI_OPS {
@@ -548,66 +539,57 @@ async fn setup_scores_ctx(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn student_scores_crud_restore_and_me_isolation(pool: PgPool) -> TestResult {
-    let (ctx, _, enr_1, _, stu_2, _, item_id) = setup_scores_ctx(pool).await?;
+async fn single_score_writes_are_gone_and_me_is_isolated(pool: PgPool) -> TestResult {
+    let (ctx, fx, enr_1, _, stu_2, _, item_id) = setup_scores_ctx(pool).await?;
+    let single = json!({ "enrollmentId": enr_1, "assessmentItemId": item_id, "score": 82 });
     assert_eq!(
-        post(
-            &ctx,
-            "/student-scores",
-            "t1",
-            json!({ "enrollmentId": enr_1, "assessmentItemId": item_id, "score": 101 })
-        )
-        .await?
-        .0,
-        StatusCode::BAD_REQUEST
+        post(&ctx, "/student-scores", "t1", single).await?.0,
+        StatusCode::METHOD_NOT_ALLOWED
     );
-    let (st_c, created) = post(
-        &ctx,
-        "/student-scores",
-        "t1",
-        json!({ "enrollmentId": enr_1, "assessmentItemId": item_id, "score": 82, "note": "Baik" }),
-    )
-    .await?;
-    assert_eq!(st_c, StatusCode::CREATED);
-    let score_id = created["data"]["id"].as_str().ok_or("score id")?;
+    let stored: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM student_scores")
+        .fetch_one(&ctx.pool)
+        .await?;
+    assert_eq!(stored, 0);
+
+    let bulk = json!({ "assessmentItemId": item_id, "records": [{ "enrollmentId": enr_1, "score": 82, "note": "Baik" }] });
     assert_eq!(
-        post(
-            &ctx,
-            "/student-scores",
-            "t1",
-            json!({ "enrollmentId": enr_1, "assessmentItemId": item_id, "score": 90 })
-        )
-        .await?
-        .0,
-        StatusCode::CONFLICT
-    );
-    assert_eq!(
-        del(&ctx, &format!("/student-scores/{score_id}"), "t1")
+        post(&ctx, "/student-scores/assigned/bulk", "t1", bulk)
             .await?
             .0,
-        StatusCode::NO_CONTENT
+        StatusCode::CREATED
     );
-    let (st_r, restored) = post(
+    let score_id: Uuid = sqlx::query_scalar("SELECT id FROM student_scores")
+        .fetch_one(&ctx.pool)
+        .await?;
+    let uri = format!("/student-scores/{score_id}");
+    assert_eq!(
+        patch(&ctx, &uri, "t1", json!({ "score": 12 })).await?.0,
+        StatusCode::METHOD_NOT_ALLOWED
+    );
+    assert_eq!(
+        del(&ctx, &uri, "t1").await?.0,
+        StatusCode::METHOD_NOT_ALLOWED
+    );
+    let (st_kept, kept) = get(&ctx, &uri, "t1").await?;
+    assert_eq!(
+        (st_kept, kept["data"]["score"].as_f64()),
+        (StatusCode::OK, Some(82.0))
+    );
+
+    let (_, other_item) = post(
         &ctx,
-        "/student-scores",
-        "t1",
-        json!({ "enrollmentId": enr_1, "assessmentItemId": item_id, "score": 85 }),
+        "/assessment-items",
+        "mgr",
+        json!({ "teachingAssignmentId": fx.ta_2, "name": "UH Kelas Lain", "type": "DAILY" }),
     )
     .await?;
-    assert_eq!(st_r, StatusCode::CREATED);
-    assert_eq!(restored["data"]["score"], 85.0);
-    let (st_p, patched) = patch(
-        &ctx,
-        &format!(
-            "/student-scores/{}",
-            restored["data"]["id"].as_str().ok_or("id")?
-        ),
-        "t1",
-        json!({ "score": 88 }),
-    )
-    .await?;
-    assert_eq!(st_p, StatusCode::OK);
-    assert_eq!(patched["data"]["score"], 88.0);
+    let foreign = json!({ "assessmentItemId": other_item["data"]["id"], "records": [{ "enrollmentId": enr_1, "score": 90 }] });
+    assert_eq!(
+        post(&ctx, "/student-scores/assigned/bulk", "t1", foreign)
+            .await?
+            .0,
+        StatusCode::FORBIDDEN
+    );
     let (st_me, me) = get(
         &ctx,
         &format!("/student-scores/me?studentId={stu_2}"),
@@ -1007,16 +989,11 @@ async fn setup_other_semester_scores_ctx(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn student_scores_single_and_bulk_reject_same_classroom_different_semester_enrollment(
+async fn student_scores_bulk_reject_same_classroom_different_semester_enrollment(
     pool: PgPool,
 ) -> TestResult {
     let (ctx, enr_same, enr_other, item_id) = setup_other_semester_scores_ctx(pool).await?;
-    let single_bad = json!({ "enrollmentId": enr_other, "assessmentItemId": item_id, "score": 80 });
     let bulk_bad = json!({ "assessmentItemId": item_id, "records": [{ "enrollmentId": enr_other, "score": 80 }] });
-    assert_eq!(
-        post(&ctx, "/student-scores", "t1", single_bad).await?.0,
-        StatusCode::BAD_REQUEST
-    );
     for (uri, token) in [
         ("/student-scores/bulk", "mgr"),
         ("/student-scores/assigned/bulk", "t1"),
@@ -1028,12 +1005,7 @@ async fn student_scores_single_and_bulk_reject_same_classroom_different_semester
         );
     }
 
-    let single_ok = json!({ "enrollmentId": enr_same, "assessmentItemId": item_id, "score": 85 });
     let bulk_ok = json!({ "assessmentItemId": item_id, "records": [{ "enrollmentId": enr_same, "score": 90 }] });
-    assert_eq!(
-        post(&ctx, "/student-scores", "t1", single_ok).await?.0,
-        StatusCode::CREATED
-    );
     assert_eq!(
         post(&ctx, "/student-scores/bulk", "mgr", bulk_ok).await?.0,
         StatusCode::CREATED

@@ -1,10 +1,14 @@
 <script setup lang="ts">
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { ref } from 'vue'
 import { Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  FilterDialog,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import CounselingFilterDialog from '@/shared/components/CounselingFilterDialog.vue'
-import type { TableColumn } from '@/shared/table'
 import type { LetterStatus, LetterSummary, LetterType } from '../types'
 import LettersFilterControls from './LettersFilterControls.vue'
 
@@ -99,7 +103,7 @@ const filterOpen = ref(false)
     </template>
   </DataTable>
 
-  <CounselingFilterDialog
+  <FilterDialog
     v-model:open="filterOpen"
     title="Filter Surat Internal"
     description="Saring daftar surat berdasarkan jenis, status, dan tahun."
@@ -114,5 +118,5 @@ const filterOpen = ref(false)
       @update:status="emit('update:status', $event)"
       @update:letter-year="emit('update:letterYear', $event)"
     />
-  </CounselingFilterDialog>
+  </FilterDialog>
 </template>

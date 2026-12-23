@@ -1,4 +1,5 @@
 use jiff::Timestamp;
+use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -95,12 +96,13 @@ pub(crate) struct SubjectFinalScorePrintDto {
     pub subject: FinalScoreSubjectDto,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Deserialize, ToSchema)]
+#[derive(Debug, Clone, PartialEq, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ManualScoreInput {
     pub enrollment_id: Uuid,
     #[serde(default)]
-    pub score: Option<f64>,
+    #[schema(value_type = Option<f64>)]
+    pub score: PatchField<f64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, ToSchema)]

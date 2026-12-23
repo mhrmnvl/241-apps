@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { CreditCard, MessageCircle, Printer, RefreshCw } from '@lucide/vue'
@@ -21,7 +22,6 @@ import {
 } from '@mts241alikhlash/ui/empty'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { usePrintReport } from '../../shared/composables/usePrintReport'
-import { formatRupiah } from '../../shared/format'
 import type {
   StudentBillItem,
   StudentBillsReportQuery,

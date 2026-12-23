@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { CheckCircle2, Pencil, Settings2 } from '@lucide/vue'
@@ -35,14 +36,6 @@ const loadError = computed(() =>
     ? rdmErrorMessage(accountQuery.error.value, 'Gagal memuat akun RDM.')
     : null,
 )
-
-function formatVerifiedAt(iso: string | null | undefined): string {
-  if (!iso) return '-'
-  return new Intl.DateTimeFormat('id-ID', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(iso))
-}
 </script>
 
 <template>
@@ -141,7 +134,7 @@ function formatVerifiedAt(iso: string | null | undefined): string {
             Terakhir Diverifikasi
           </dt>
           <dd class="mt-1">
-            {{ formatVerifiedAt(account?.verifiedAt) }}
+            {{ formatDateTime(account?.verifiedAt) }}
           </dd>
         </div>
       </dl>

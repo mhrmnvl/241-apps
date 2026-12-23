@@ -1,3 +1,4 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import type {
   EmployeeLookupItem,
   SiakadEmployeePayload,
@@ -5,7 +6,6 @@ import type {
   SiakadStudentPayload,
   StudentLookupItem,
 } from '../types'
-import { formatGregorianDate } from './hijriDate'
 import {
   buildEmployeeTableHtml,
   type EmployeeTableRow,
@@ -35,7 +35,7 @@ export function formatStudentBirthInfo(
   birthPlace?: string | null,
   birthDate?: string | null,
 ): string {
-  const formattedDate = birthDate ? formatGregorianDate(birthDate) : ''
+  const formattedDate = birthDate ? formatDate(birthDate, 'long') : ''
   if (birthPlace && formattedDate) return `${birthPlace}, ${formattedDate}`
   if (birthPlace) return birthPlace
   if (formattedDate) return formattedDate

@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { DashboardCard } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import type { LoanDashboardSummary } from '../types'
-import DashboardCard from './DashboardCard.vue'
 
 const props = defineProps<{
   data?: LoanDashboardSummary

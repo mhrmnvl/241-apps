@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { Tags } from '@lucide/vue'
 import {
   Card,
@@ -25,7 +26,6 @@ import {
   CATEGORY_DIRECTION_LABELS,
   CATEGORY_SCOPE_LABELS,
 } from '../../shared/config'
-import { formatRupiah } from '../../shared/format'
 import type { FundCashbookCategoryBreakdown } from '../../shared/types'
 
 defineProps<{

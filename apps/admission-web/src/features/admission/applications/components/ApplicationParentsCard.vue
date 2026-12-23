@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   Card,
@@ -6,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { formatDate, presentValue } from '@/shared/format'
+import { presentValue } from '@/shared/format'
 import DetailItem from '../../shared/components/DetailItem.vue'
 import { useFormOptions } from '../../shared/composables/useFormOptions'
 import { RELATION_LABELS } from '../../shared/constants'
@@ -81,7 +82,7 @@ function optionName(
             label="Tempat, Tanggal Lahir"
             :value="
               parent.birthPlace && parent.birthDate
-                ? `${parent.birthPlace}, ${formatDate(parent.birthDate)}`
+                ? `${parent.birthPlace}, ${formatDate(parent.birthDate, 'long')}`
                 : 'Belum diisi'
             "
           />

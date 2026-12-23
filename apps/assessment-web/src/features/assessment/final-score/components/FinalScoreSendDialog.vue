@@ -1,14 +1,5 @@
 <script setup lang="ts">
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 
 defineProps<{
   subjectName?: string
@@ -20,28 +11,13 @@ const emit = defineEmits<{ confirm: [] }>()
 </script>
 
 <template>
-  <AlertDialog
+  <ConfirmDialog
     :open="open"
+    title="Kirim nilai ke wali kelas?"
+    :description="`Nilai ${subjectName} saat ini akan dipakai wali kelas untuk nilai akhir, legger, dan rapor. Perubahan setelah ini baru terlihat oleh wali kelas setelah Anda mengirim lagi.`"
+    :confirm-label="sending ? 'Mengirim...' : 'Ya, Kirim'"
+    :busy="sending"
     @update:open="open = $event"
-  >
-    <AlertDialogContent class="border bg-card ring-0">
-      <AlertDialogHeader>
-        <AlertDialogTitle>Kirim nilai ke wali kelas?</AlertDialogTitle>
-        <AlertDialogDescription>
-          Nilai {{ subjectName }} saat ini akan dipakai wali kelas untuk nilai
-          akhir, legger, dan rapor. Perubahan setelah ini baru terlihat oleh
-          wali kelas setelah Anda mengirim lagi.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel :disabled="sending">Batal</AlertDialogCancel>
-        <AlertDialogAction
-          :disabled="sending"
-          @click="emit('confirm')"
-        >
-          {{ sending ? 'Mengirim...' : 'Ya, Kirim' }}
-        </AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+    @confirm="emit('confirm')"
+  />
 </template>

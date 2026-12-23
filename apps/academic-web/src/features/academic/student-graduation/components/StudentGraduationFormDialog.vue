@@ -1,16 +1,7 @@
 <script setup lang="ts">
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import type { ComboboxOption } from '@mts241alikhlash/ui'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -187,18 +178,11 @@ function confirmSave() {
     </DialogContent>
   </Dialog>
 
-  <AlertDialog v-model:open="showConfirmAlert">
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Simpan Perubahan?</AlertDialogTitle>
-        <AlertDialogDescription>
-          Apakah Anda yakin ingin menyimpan perubahan pada data kelulusan ini?
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel>Batal</AlertDialogCancel>
-        <AlertDialogAction @click="confirmSave">Simpan</AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+  <ConfirmDialog
+    v-model:open="showConfirmAlert"
+    title="Simpan Perubahan?"
+    description="Apakah Anda yakin ingin menyimpan perubahan pada data kelulusan ini?"
+    confirm-label="Simpan"
+    @confirm="confirmSave"
+  />
 </template>

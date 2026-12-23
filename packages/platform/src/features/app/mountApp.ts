@@ -1,0 +1,29 @@
+import { AppRoot } from '@mts241alikhlash/ui'
+import { VueQueryPlugin } from '@tanstack/vue-query'
+import { createPinia } from 'pinia'
+import { createApp } from 'vue'
+import type { App, Component } from 'vue'
+import type { Router } from 'vue-router'
+import { authService, configureAuth } from '../auth'
+import { queryClient } from '../reference-data'
+
+interface MountOptions {
+  router: Router
+  auth: Parameters<typeof configureAuth>[0]
+  setup?: (app: App) => void
+}
+
+export async function mountApp({
+  router,
+  auth,
+  setup,
+}: MountOptions): Promise<void> {
+  configureAuth(auth)
+  await authService.restoreSession().catch((error) => console.error(error))
+
+  const app = createApp(AppRoot as Component)
+  app.config.errorHandler = (error) => console.error(error)
+  app.use(createPinia()).use(VueQueryPlugin, { queryClient })
+  setup?.(app)
+  app.use(router).mount('#app')
+}

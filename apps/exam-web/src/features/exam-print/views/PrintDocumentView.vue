@@ -19,7 +19,6 @@ import PrintEventFilters from '../components/PrintEventFilters.vue'
 import { usePrintDocumentView } from '../composables/usePrintDocumentView'
 import PrintParticipantDocument from '../documents/PrintParticipantDocument.vue'
 import type { PrintDocumentKey } from '../types'
-import { formatEventDate } from '../utils/printViewHelpers'
 
 const props = defineProps<{ doc: PrintDocumentKey }>()
 
@@ -61,7 +60,6 @@ const {
 } = usePrintDocumentView(toRef(props, 'doc'))
 
 const eventColumns = buildPrintEventColumns({
-  formatDate: formatEventDate,
   onView: (event) => goTo(event.id),
   onPrint: (event) => void printEvent(event),
 })

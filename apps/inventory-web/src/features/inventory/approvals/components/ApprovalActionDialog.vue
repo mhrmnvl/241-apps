@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { Check, X } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -14,7 +15,6 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Label } from '@mts241alikhlash/ui/label'
-import { formatInventoryDate } from '@/shared/format'
 import { buildApprovalActionInput } from '../schemas/approvalSchemas'
 import type {
   ApprovalDecision,
@@ -101,7 +101,7 @@ function submitAction(action: ApprovalDecision) {
           <div class="flex justify-between gap-2">
             <span class="text-muted-foreground">Batas Kembali</span>
             <span class="font-medium">
-              {{ formatInventoryDate(approval.details.expectedReturnDate) }}
+              {{ formatDate(approval.details.expectedReturnDate) }}
             </span>
           </div>
           <div class="space-y-1">

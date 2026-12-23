@@ -13,6 +13,7 @@ use crate::modules::enrollments::domain::{EnrollmentDto, ListEnrollmentsFilter};
 use crate::state::StudentState;
 
 pub use http::EnrollmentsApi;
+pub(crate) use use_cases::{ensure, place};
 
 pub fn router() -> Router<StudentState> {
     http::router()
@@ -20,14 +21,6 @@ pub fn router() -> Router<StudentState> {
 
 pub fn bulk_router() -> Router<StudentState> {
     http::bulk_router()
-}
-
-pub async fn ensure_enrollment(
-    state: &StudentState,
-    student_id: Uuid,
-    classroom_id: Uuid,
-) -> Result<(), AppError> {
-    use_cases::ensure::execute(state, student_id, classroom_id).await
 }
 
 pub async fn find_active_semester_for_student(

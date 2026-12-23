@@ -4953,33 +4953,6 @@
         ],
         "type": "object"
       },
-      "CreateScheduleInput": {
-        "properties": {
-          "day": {
-            "$ref": "#/components/schemas/Day"
-          },
-          "room": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "teachingAssignmentId": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "timeSlotId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "teachingAssignmentId",
-          "timeSlotId",
-          "day"
-        ],
-        "type": "object"
-      },
       "CreateSemesterInput": {
         "properties": {
           "academicYearId": {
@@ -8991,41 +8964,6 @@
             ]
           },
           "name": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "type": "object"
-      },
-      "UpdateScheduleInput": {
-        "properties": {
-          "day": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Day"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "room": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "teachingAssignmentId": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "timeSlotId": {
-            "format": "uuid",
             "type": [
               "string",
               "null"
@@ -19401,69 +19339,6 @@
         "tags": [
           "Schedules"
         ]
-      },
-      "post": {
-        "operationId": "handle_create_schedule",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateScheduleInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_ScheduleDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Schedules"
-        ]
       }
     },
     "/schedules/by-ids": {
@@ -19764,46 +19639,6 @@
       }
     },
     "/schedules/{id}": {
-      "delete": {
-        "operationId": "handle_delete_schedule",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Jadwal berhasil dihapus"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Schedules"
-        ]
-      },
       "get": {
         "operationId": "handle_get_schedule",
         "parameters": [
@@ -19837,89 +19672,6 @@
             }
           },
           "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Schedules"
-        ]
-      },
-      "patch": {
-        "operationId": "handle_update_schedule",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateScheduleInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_ScheduleDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "409": {
             "content": {
               "application/json": {
                 "schema": {

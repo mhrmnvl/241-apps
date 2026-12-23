@@ -1,14 +1,9 @@
 <script setup lang="ts">
+import { ConfirmDialog } from '@mts241alikhlash/ui'
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
+import { formatBytes } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { Download, FileText, Trash2 } from '@lucide/vue'
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
@@ -16,7 +11,7 @@ import { Label } from '@mts241alikhlash/ui/label'
 import { toast } from 'vue-sonner'
 import { counselingClient, unwrapBlob } from '@/shared/api/clients'
 import AuthenticatedAssetImage from '@/shared/components/AuthenticatedAssetImage.vue'
-import { extractCounselingError, formatBytes } from '@/shared/format'
+import { extractCounselingError } from '@/shared/format'
 import type { LetterAttachment } from '../types'
 
 const props = defineProps<{
@@ -49,14 +44,7 @@ async function handleDownload() {
         parseAs: 'blob',
       }),
     )
-    const objectUrl = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = objectUrl
-    link.download = props.item.attachment.originalName
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    URL.revokeObjectURL(objectUrl)
+    downloadBlob(blob, props.item.attachment.originalName)
   } catch (err: unknown) {
     toast.error(extractCounselingError(err, 'Gagal mengunduh lampiran.'))
   } finally {
@@ -162,31 +150,13 @@ function confirmDelete() {
       </Button>
     </div>
 
-    <AlertDialog v-model:open="confirmOpen">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Hapus lampiran surat?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Lampiran "{{ item.label }}" akan dilepas dari surat ini.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            @click="confirmOpen = false"
-          >
-            Batal
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            @click="confirmDelete"
-          >
-            Hapus
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      v-model:open="confirmOpen"
+      title="Hapus lampiran surat?"
+      :description="`Lampiran “${item.label}” akan dilepas dari surat ini.`"
+      confirm-label="Hapus"
+      destructive
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

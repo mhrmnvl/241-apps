@@ -38,7 +38,13 @@ pub(crate) async fn upsert_exam_score(
         exam_type: stored.exam_type,
         score: stored.score,
     };
-    sync_exam_score_to_assessment(&state.pool, state.academic.as_ref(), &sync_input).await?;
+    sync_exam_score_to_assessment(
+        &state.pool,
+        state.academic.as_ref(),
+        state.enrollments.as_ref(),
+        &sync_input,
+    )
+    .await?;
     Ok(ExamScoreReceiptDto {
         id: stored.id,
         exam_session_id: stored.exam_session_id,

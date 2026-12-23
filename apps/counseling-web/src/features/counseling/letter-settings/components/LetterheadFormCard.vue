@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { useForm } from '@mts241alikhlash/ui/form'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -8,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { formatRomanMonth, todayJakartaIso } from '@/shared/format'
+import { formatRomanMonth } from '@/shared/format'
 import {
   letterSettingsFormSchema,
   toUpdateLetterSettingsInput,
@@ -75,7 +76,7 @@ watch(
 )
 
 const previewNumber = computed(() => {
-  const today = todayJakartaIso()
+  const today = todayWib()
   const year = today.slice(0, 4)
   const roman = formatRomanMonth(today)
   return (values.numberPattern || '{seq}/{inst}/{code}/{romanMonth}/{year}')

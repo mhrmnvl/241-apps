@@ -1,6 +1,6 @@
 import { h } from 'vue'
 import { Printer } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { Incident } from '../types'
 
@@ -49,22 +49,7 @@ export function renderIncidentActions(
           deleteDescription: `Catatan untuk ${row.studentNameSnapshot} akan dihapus dari daftar aktif.`,
           onView: () => handlers.onView(row),
           onEdit: () => handlers.onEdit(row),
-          onDelete: async ({
-            closeAlert,
-            setLoading,
-          }: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => {
-            setLoading(true)
-            try {
-              await handlers.onDelete(row)
-              setLoading(false)
-              closeAlert()
-            } catch {
-              setLoading(false)
-            }
-          },
+          onDelete: confirmedDelete(() => handlers.onDelete(row)),
         })
       : null
 

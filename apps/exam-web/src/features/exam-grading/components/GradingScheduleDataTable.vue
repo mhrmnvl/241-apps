@@ -40,7 +40,6 @@ function changePageSize(size: number) {
     :page="page"
     :page-size="pageSize"
     :total-items="totalItems"
-    :hide-pagination="(totalItems ?? data.length) <= 50"
     :pinned-columns="pinnedColumns"
     :is-loading="loading"
     :item-label="itemLabel"

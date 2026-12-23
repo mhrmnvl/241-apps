@@ -1,15 +1,6 @@
 <script setup lang="ts">
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { Plus, Wand2 } from '@lucide/vue'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -151,29 +142,16 @@ const {
       @saved="onSaved"
     />
 
-    <AlertDialog
+    <ConfirmDialog
       :open="deleteTarget !== null"
+      title="Hapus konfigurasi?"
+      description="Berkas .seb dan kuncinya dihapus. Siswa yang memakai konfigurasi ini tidak bisa lagi memulai ujian dari Safe Exam Browser tersebut."
+      confirm-label="Hapus"
+      :busy="deleting"
+      destructive
+      data-test="seb-delete-confirm"
       @update:open="(value: boolean) => !value && (deleteTarget = null)"
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Hapus konfigurasi?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Berkas .seb dan kuncinya dihapus. Siswa yang memakai konfigurasi ini
-            tidak bisa lagi memulai ujian dari Safe Exam Browser tersebut.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Batal</AlertDialogCancel>
-          <AlertDialogAction
-            :disabled="deleting"
-            data-test="seb-delete-confirm"
-            @click="confirmDelete"
-          >
-            Hapus
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

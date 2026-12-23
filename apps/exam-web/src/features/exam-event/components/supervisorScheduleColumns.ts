@@ -1,3 +1,7 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -6,19 +10,6 @@ import type {
   RoomReportSummary,
   SubjectGroup,
 } from '@/features/exam-shared/reportHierarchy'
-
-const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' })
-const timeFormat = new Intl.DateTimeFormat('id-ID', {
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-})
-
-export const formatScheduleDate = (iso: string): string =>
-  dateFormat.format(new Date(iso))
-
-export const formatScheduleClock = (iso: string): string =>
-  timeFormat.format(new Date(iso))
 
 const slotKey = (row: RoomReportSummary) => `${row.roomId}-${row.slotId}`
 
@@ -50,9 +41,9 @@ export function buildSupervisorDayColumns(
       header: 'Tanggal',
       meta: {
         mobile: 'title',
-        mobileValue: (row: DayGroup) => formatScheduleDate(row.startsAt),
+        mobileValue: (row: DayGroup) => formatDate(row.startsAt),
       },
-      cell: ({ row }) => formatScheduleDate(row.original.startsAt),
+      cell: ({ row }) => formatDate(row.original.startsAt),
     },
     {
       id: 'subjects',
@@ -109,20 +100,20 @@ export function buildSupervisorSubjectColumns(
       header: 'Jam Mulai',
       meta: {
         align: 'center',
-        mobileValue: (row: SubjectGroup) => formatScheduleClock(row.startsAt),
+        mobileValue: (row: SubjectGroup) => formatTime(row.startsAt),
         sortValue: (row: SubjectGroup) => row.startsAt,
       },
-      cell: ({ row }) => formatScheduleClock(row.original.startsAt),
+      cell: ({ row }) => formatTime(row.original.startsAt),
     },
     {
       id: 'end',
       header: 'Jam Selesai',
       meta: {
         align: 'center',
-        mobileValue: (row: SubjectGroup) => formatScheduleClock(row.endsAt),
+        mobileValue: (row: SubjectGroup) => formatTime(row.endsAt),
         sortValue: (row: SubjectGroup) => row.endsAt,
       },
-      cell: ({ row }) => formatScheduleClock(row.original.endsAt),
+      cell: ({ row }) => formatTime(row.original.endsAt),
     },
     {
       id: 'rooms',
@@ -173,22 +164,20 @@ export function buildSupervisorRoomColumns(
       header: 'Jam Mulai',
       meta: {
         align: 'center',
-        mobileValue: (row: RoomReportSummary) =>
-          formatScheduleClock(row.startsAt),
+        mobileValue: (row: RoomReportSummary) => formatTime(row.startsAt),
         sortValue: (row: RoomReportSummary) => row.startsAt,
       },
-      cell: ({ row }) => formatScheduleClock(row.original.startsAt),
+      cell: ({ row }) => formatTime(row.original.startsAt),
     },
     {
       id: 'end',
       header: 'Jam Selesai',
       meta: {
         align: 'center',
-        mobileValue: (row: RoomReportSummary) =>
-          formatScheduleClock(row.endsAt),
+        mobileValue: (row: RoomReportSummary) => formatTime(row.endsAt),
         sortValue: (row: RoomReportSummary) => row.endsAt,
       },
-      cell: ({ row }) => formatScheduleClock(row.original.endsAt),
+      cell: ({ row }) => formatTime(row.original.endsAt),
     },
     {
       id: 'supervisor',

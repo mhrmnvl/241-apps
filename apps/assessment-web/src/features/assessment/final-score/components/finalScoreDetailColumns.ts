@@ -1,3 +1,4 @@
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ChevronDown, ChevronUp } from '@lucide/vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
@@ -18,11 +19,6 @@ export interface FinalScoreDetailSection {
   typeWeight: number
   items: FinalScoreItemDto[]
 }
-
-export const fmtDetailScore = (value: number | null | undefined) =>
-  value === null || value === undefined
-    ? '-'
-    : new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(value)
 
 export interface DetailColumnsContext {
   isExpanded: (section: FinalScoreDetailSection) => boolean
@@ -89,8 +85,8 @@ export function buildFinalScoreDetailColumns(
       cell: ({ row }) => row.original.label,
     },
     centerCol('count', 'Jumlah Penilaian', (row) => row.items.length),
-    centerCol('average', 'Rata-rata', (row) => fmtDetailScore(row.average)),
-    centerCol('typeWeight', 'Bobot', (row) => fmtDetailScore(row.typeWeight)),
+    centerCol('average', 'Rata-rata', (row) => formatNumber(row.average)),
+    centerCol('typeWeight', 'Bobot', (row) => formatNumber(row.typeWeight)),
     centerCol('working', 'Perhitungan Rata-rata', ctx.averageWorking),
     {
       id: 'contribution',
@@ -100,13 +96,13 @@ export function buildFinalScoreDetailColumns(
         align: 'center',
         mobileLabel: 'Nilai Akhir',
         mobileValue: (row: FinalScoreDetailSection) =>
-          fmtDetailScore(ctx.contribution(row)),
+          formatNumber(ctx.contribution(row)),
       },
       cell: ({ row }) =>
         h(TooltipProvider, { delayDuration: 200 }, () =>
           h(Tooltip, null, () => [
             h(TooltipTrigger, { asChild: true }, () =>
-              h('span', fmtDetailScore(ctx.contribution(row.original))),
+              h('span', formatNumber(ctx.contribution(row.original))),
             ),
             h(TooltipContent, { side: 'top' }, () =>
               ctx.contributionFormula(row.original),

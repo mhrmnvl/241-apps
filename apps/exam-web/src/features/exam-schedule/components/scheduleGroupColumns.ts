@@ -1,3 +1,7 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import type { ExamEvent } from '@/features/exam-event/types'
@@ -12,20 +16,6 @@ const manageCell = (open: () => void) =>
     hideDelete: true,
     onManage: open,
   })
-
-const clock = (iso: string): string =>
-  new Intl.DateTimeFormat('id-ID', {
-    timeZone: 'Asia/Jakarta',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(new Date(iso))
-
-const fullDate = (iso: string): string =>
-  new Intl.DateTimeFormat('id-ID', {
-    timeZone: 'Asia/Jakarta',
-    dateStyle: 'full',
-  }).format(new Date(iso))
 
 export function buildPeriodColumns(options: {
   eventOf: (id: string) => ExamEvent | undefined
@@ -103,10 +93,10 @@ export function buildDayColumns(options: {
       header: 'Hari, Tanggal',
       meta: {
         mobile: 'title',
-        mobileValue: (row: DayGroup) => fullDate(row.startsAt),
+        mobileValue: (row: DayGroup) => formatDate(row.startsAt, 'weekdayLong'),
         sortValue: (row: DayGroup) => row.startsAt,
       },
-      cell: ({ row }) => fullDate(row.original.startsAt),
+      cell: ({ row }) => formatDate(row.original.startsAt, 'weekdayLong'),
     },
     {
       id: 'start',
@@ -114,10 +104,10 @@ export function buildDayColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Jam Mulai',
-        mobileValue: (row: DayGroup) => clock(row.startsAt),
+        mobileValue: (row: DayGroup) => formatTime(row.startsAt),
         sortValue: (row: DayGroup) => row.startsAt,
       },
-      cell: ({ row }) => clock(row.original.startsAt),
+      cell: ({ row }) => formatTime(row.original.startsAt),
     },
     {
       id: 'end',
@@ -125,10 +115,10 @@ export function buildDayColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Jam Selesai',
-        mobileValue: (row: DayGroup) => clock(row.endsAt),
+        mobileValue: (row: DayGroup) => formatTime(row.endsAt),
         sortValue: (row: DayGroup) => row.endsAt,
       },
-      cell: ({ row }) => clock(row.original.endsAt),
+      cell: ({ row }) => formatTime(row.original.endsAt),
     },
     {
       id: 'subjects',

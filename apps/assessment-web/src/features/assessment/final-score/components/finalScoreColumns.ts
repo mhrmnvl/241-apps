@@ -1,14 +1,10 @@
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Input } from '@mts241alikhlash/ui/input'
 import ManualScoreMark from '@/shared/components/ManualScoreMark.vue'
 import type { FinalScoreStudentDto, FinalScoreStudentRow } from '../types'
-
-const fmt = (value: number | null | undefined) =>
-  value === null || value === undefined
-    ? '-'
-    : new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(value)
 
 const center = (
   id: string,
@@ -39,7 +35,7 @@ export function buildFinalScoreColumns(
 ): DataTableColumnDef<FinalScoreStudentRow>[] {
   const typeColumns = PART_COLUMNS.filter(([key]) =>
     options.rows.some((row) => row[key] !== null && row[key] !== undefined),
-  ).map(([key, header]) => center(key, header, (row) => fmt(row[key])))
+  ).map(([key, header]) => center(key, header, (row) => formatNumber(row[key])))
 
   return [
     {
@@ -69,8 +65,8 @@ export function buildFinalScoreColumns(
         mobileLabel: 'Nilai Akhir',
         mobileValue: (row: FinalScoreStudentRow) =>
           row.manualScore === null || row.manualScore === undefined
-            ? fmt(row.score)
-            : `${fmt(row.score)} (diubah)`,
+            ? formatNumber(row.score)
+            : `${formatNumber(row.score)} (diubah)`,
       },
       cell: ({ row }) => {
         const student = row.original
@@ -80,7 +76,7 @@ export function buildFinalScoreColumns(
             inputmode: 'numeric',
             maxlength: 5,
             class: 'mx-auto w-20 text-center',
-            placeholder: fmt(student.calculatedScore ?? student.score),
+            placeholder: formatNumber(student.calculatedScore ?? student.score),
             'aria-label': `Nilai ubah ${student.studentName ?? ''}`,
             'data-row-click-ignore': '',
             'onUpdate:modelValue': (v: string | number) => {
@@ -89,11 +85,11 @@ export function buildFinalScoreColumns(
           })
         }
         if (student.manualScore === null || student.manualScore === undefined) {
-          return fmt(student.score)
+          return formatNumber(student.score)
         }
         return h(ManualScoreMark, {
-          score: fmt(student.score),
-          original: fmt(student.calculatedScore ?? null),
+          score: formatNumber(student.score),
+          original: formatNumber(student.calculatedScore ?? null),
         })
       },
     },

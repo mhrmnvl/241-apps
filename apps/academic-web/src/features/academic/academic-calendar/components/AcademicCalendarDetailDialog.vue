@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDateRange } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { Pencil } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -28,8 +29,7 @@ const emit = defineEmits<{
   edit: [event: CalendarEventData]
 }>()
 
-const { formatHourRange, formatDateRange, formatEventType } =
-  useCalendarFormat()
+const { formatHourRange, formatEventType } = useCalendarFormat()
 
 const eventTypeLabel = computed(() => {
   if (!props.event) return 'Agenda'
@@ -40,7 +40,7 @@ const eventTypeLabel = computed(() => {
 
 const dateRangeLabel = computed(() => {
   if (!props.event) return '-'
-  return formatDateRange(props.event.startDate, props.event.endDate)
+  return formatDateRange(props.event.startDate, props.event.endDate, 'long')
 })
 
 const timeRangeLabel = computed(() => {

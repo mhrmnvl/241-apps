@@ -10,7 +10,7 @@ export function useMyRapors() {
   })
 
   const rapors = computed(() => query.data.value?.data ?? [])
-  const summary = computed(() => query.data.value?.meta.summary ?? null)
+  const summary = computed(() => query.data.value?.meta?.summary ?? null)
 
   return {
     rapors,

@@ -131,7 +131,6 @@ const emit = defineEmits<{
           hide-per-page
           :columns="noteColumns"
           :data="notes"
-          :page-size="1000"
           :total-items="notes.length"
           item-label="catatan"
         >

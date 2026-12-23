@@ -1,15 +1,6 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import type { WorkPatternAssignment } from '../types'
-
-function formatDate(value: string): string {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
-}
 
 export function createCurrentAssignmentColumns(): DataTableColumnDef<WorkPatternAssignment>[] {
   return [
@@ -60,8 +51,7 @@ export function createHistoryAssignmentColumns(): DataTableColumnDef<WorkPattern
       id: 'effectiveTo',
       header: 'Tgl Selesai',
       meta: { align: 'center' },
-      cell: ({ row }) =>
-        row.original.effectiveTo ? formatDate(row.original.effectiveTo) : '-',
+      cell: ({ row }) => formatDate(row.original.effectiveTo),
     },
   ]
 }

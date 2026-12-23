@@ -1,16 +1,6 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
 import { Label } from '@mts241alikhlash/ui/label'
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
@@ -107,118 +97,75 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="editing ? 'Ubah Template Surat' : 'Tambah Template Surat'"
+    description="Atur kategori, tata letak, placeholder entitas, redaksi isi surat, serta lampiran opsional template."
+    size="xl"
+    data-testid="template-editor-dialog"
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
+    :error-message="combinedError"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="xl"
-      data-testid="template-editor-dialog"
+    <TemplateBasicFields
+      :categories="categoryOptions"
+      :disabled="submitting"
+      @category-change="handleCategoryChange"
+    />
+
+    <TemplateToggleGrid
+      :values="values"
+      :disabled="submitting"
+      @toggle="(field, value) => setFieldValue(field, value)"
+    />
+
+    <div
+      v-if="values.layoutType === 'FORMAL_LETTER' && values.showRecipientBlock"
+      class="space-y-2"
     >
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ editing ? 'Ubah Template Surat' : 'Tambah Template Surat' }}
-        </DialogTitle>
-        <DialogDescription>
-          Atur kategori, tata letak, placeholder entitas, redaksi isi surat,
-          serta lampiran opsional template.
-        </DialogDescription>
-      </DialogHeader>
+      <Label>Blok Tujuan Default (Opsional)</Label>
+      <RichTextEditor
+        v-model="content.defaultRecipientHtml"
+        label="Blok Tujuan Default"
+        min-height-class="min-h-20"
+        :placeholders="activePlaceholders"
+        :disabled="submitting"
+      />
+    </div>
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-4">
-          <Alert
-            v-if="combinedError"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ combinedError }}</AlertDescription>
-          </Alert>
+    <div
+      v-if="values.layoutType === 'FORMAL_LETTER'"
+      class="space-y-2"
+    >
+      <Label>Isi Template Surat</Label>
+      <RichTextEditor
+        v-model="content.bodyHtml"
+        label="Isi Template Surat"
+        :placeholders="activePlaceholders"
+        :disabled="submitting"
+      />
+    </div>
 
-          <TemplateBasicFields
-            :categories="categoryOptions"
-            :disabled="submitting"
-            @category-change="handleCategoryChange"
-          />
+    <div
+      v-else
+      class="space-y-2"
+    >
+      <Label>Struktur Surat Keputusan (SK)</Label>
+      <DecreeSectionsEditor
+        v-model="content.decreeSections"
+        :placeholders="activePlaceholders"
+        :disabled="submitting"
+      />
+    </div>
 
-          <TemplateToggleGrid
-            :values="values"
-            :disabled="submitting"
-            @toggle="(field, value) => setFieldValue(field, value)"
-          />
-
-          <div
-            v-if="
-              values.layoutType === 'FORMAL_LETTER' && values.showRecipientBlock
-            "
-            class="space-y-2"
-          >
-            <Label>Blok Tujuan Default (Opsional)</Label>
-            <RichTextEditor
-              v-model="content.defaultRecipientHtml"
-              label="Blok Tujuan Default"
-              min-height-class="min-h-20"
-              :placeholders="activePlaceholders"
-              :disabled="submitting"
-            />
-          </div>
-
-          <div
-            v-if="values.layoutType === 'FORMAL_LETTER'"
-            class="space-y-2"
-          >
-            <Label>Isi Template Surat</Label>
-            <RichTextEditor
-              v-model="content.bodyHtml"
-              label="Isi Template Surat"
-              :placeholders="activePlaceholders"
-              :disabled="submitting"
-            />
-          </div>
-
-          <div
-            v-else
-            class="space-y-2"
-          >
-            <Label>Struktur Surat Keputusan (SK)</Label>
-            <DecreeSectionsEditor
-              v-model="content.decreeSections"
-              :placeholders="activePlaceholders"
-              :disabled="submitting"
-            />
-          </div>
-
-          <TemplateAppendixSection
-            v-if="values.hasAppendix"
-            v-model:appendix-html="content.appendixHtml"
-            :placeholders="activePlaceholders"
-            :disabled="submitting"
-          />
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <TemplateAppendixSection
+      v-if="values.hasAppendix"
+      v-model:appendix-html="content.appendixHtml"
+      :placeholders="activePlaceholders"
+      :disabled="submitting"
+    />
+  </FormDialog>
 </template>

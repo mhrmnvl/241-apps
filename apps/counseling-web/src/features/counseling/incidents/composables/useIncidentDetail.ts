@@ -29,7 +29,7 @@ export function useIncidentDetail(incidentId: MaybeRefOrGetter<string>) {
   const schoolProfileQuery = useSchoolProfileQuery()
   const ethicsRulesQuery = useQuery({
     queryKey: ['counseling', 'ethics', 'active-options'],
-    queryFn: () => ethicsService.list({ isActive: true, limit: 100 }),
+    queryFn: () => ethicsService.listActive(),
     enabled: canLoadEthicsRules,
     staleTime: 5 * 60_000,
   })
@@ -89,7 +89,7 @@ export function useIncidentDetail(incidentId: MaybeRefOrGetter<string>) {
     isError: detailQuery.isError,
     refetch: detailQuery.refetch,
     schoolProfile: computed(() => schoolProfileQuery.data.value ?? null),
-    ethicsRules: computed(() => ethicsRulesQuery.data.value?.data ?? []),
+    ethicsRules: computed(() => ethicsRulesQuery.data.value ?? []),
     updateMutation,
     uploadEvidenceMutation,
     deleteEvidenceMutation,

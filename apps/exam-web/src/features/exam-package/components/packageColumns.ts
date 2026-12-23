@@ -1,5 +1,9 @@
 import { h } from 'vue'
-import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
+import {
+  ActionCell,
+  type DataTableColumnDef,
+  type DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { CalendarClock, Copy, History, Send, SquarePen } from '@lucide/vue'
 import type { ExamPackageStatus, ExamPackageSummary } from '../types'
@@ -22,7 +26,7 @@ export interface PackageColumnOptions {
   onCopy: (pkg: ExamPackageSummary) => void | Promise<void>
   onDelete: (
     pkg: ExamPackageSummary,
-    controls: { closeAlert: () => void; setLoading: (state: boolean) => void },
+    controls: DeleteActionCallbacks,
   ) => void | Promise<void>
 }
 
@@ -180,10 +184,7 @@ export function buildPackageColumns(
               : []),
           ],
           onView: () => options.onOpen(row.original),
-          onDelete: (controls: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => {
+          onDelete: (controls: DeleteActionCallbacks) => {
             void options.onDelete(row.original, controls)
           },
         }),

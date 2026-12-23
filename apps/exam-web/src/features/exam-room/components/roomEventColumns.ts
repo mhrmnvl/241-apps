@@ -1,3 +1,4 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -7,14 +8,6 @@ import {
   type ExamEvent,
 } from '@/features/exam-event/types'
 import { examTypeLabel } from '@/features/exam-schedule/types'
-
-const dateFormat = new Intl.DateTimeFormat('id-ID', {
-  timeZone: 'Asia/Jakarta',
-  dateStyle: 'long',
-})
-
-const formatEventDate = (iso: string): string =>
-  dateFormat.format(new Date(iso))
 
 export function buildRoomEventColumns(options: {
   onOpen: (event: ExamEvent) => void
@@ -46,10 +39,10 @@ export function buildRoomEventColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Tanggal Mulai',
-        mobileValue: (row: ExamEvent) => formatEventDate(row.startsAt),
+        mobileValue: (row: ExamEvent) => formatDate(row.startsAt),
         sortValue: (row: ExamEvent) => row.startsAt,
       },
-      cell: ({ row }) => formatEventDate(row.original.startsAt),
+      cell: ({ row }) => formatDate(row.original.startsAt),
     },
     {
       id: 'endDate',
@@ -57,10 +50,10 @@ export function buildRoomEventColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Tanggal Selesai',
-        mobileValue: (row: ExamEvent) => formatEventDate(row.endsAt),
+        mobileValue: (row: ExamEvent) => formatDate(row.endsAt),
         sortValue: (row: ExamEvent) => row.endsAt,
       },
-      cell: ({ row }) => formatEventDate(row.original.endsAt),
+      cell: ({ row }) => formatDate(row.original.endsAt),
     },
     {
       id: 'status',

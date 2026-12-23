@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import {
   Card,
@@ -13,7 +14,6 @@ import {
   TabsList,
   TabsTrigger,
 } from '@mts241alikhlash/ui/tabs'
-import { formatAccountingDate } from '../../shared/format'
 import ActivityReportTab from '../components/ActivityReportTab.vue'
 import BalanceSheetTab from '../components/BalanceSheetTab.vue'
 import CashFlowTab from '../components/CashFlowTab.vue'
@@ -61,9 +61,9 @@ const printTitle = computed(() => TAB_TITLES[activeTab.value])
 
 const printSubtitle = computed(() => {
   if (activeTab.value === 'balance-sheet') {
-    return `Per tanggal ${formatAccountingDate(asOfDate.value)}`
+    return `Per tanggal ${formatDate(asOfDate.value)}`
   }
-  return `Periode ${formatAccountingDate(dateRange.value.start)} s.d. ${formatAccountingDate(dateRange.value.end)}`
+  return `Periode ${formatDate(dateRange.value.start)} s.d. ${formatDate(dateRange.value.end)}`
 })
 
 const printFundLabel = computed(() => {

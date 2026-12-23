@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { Eye, FileText, Info, TriangleAlert } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Card, CardContent } from '@mts241alikhlash/ui/card'
-import { formatDate, standardDocumentFileName } from '@/shared/format'
+import { standardDocumentFileName } from '@/shared/format'
 import {
   DOCUMENT_STATUS_LABELS,
   DOCUMENT_STATUS_VARIANTS,
@@ -54,7 +55,7 @@ const emit = defineEmits<{
         <span>{{ review.waveName }}</span>
         <template v-if="review.submittedAt">
           <span>·</span>
-          <span>Dikirim {{ formatDate(review.submittedAt) }}</span>
+          <span>Dikirim {{ formatDate(review.submittedAt, 'long') }}</span>
         </template>
       </div>
     </div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { FileText } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -7,7 +8,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { formatIDR } from '@/shared/format'
 import type { PreviewableFile } from '../../shared/types'
 import type { ApplicationReviewDto } from '../types'
 
@@ -104,7 +104,7 @@ const emit = defineEmits<{ preview: [file: PreviewableFile] }>()
                 {{ item.providerName ?? '-' }}
                 <span v-if="item.kipNumber">· KIP {{ item.kipNumber }}</span>
                 <span v-if="item.amount != null">
-                  · {{ formatIDR(item.amount) }}
+                  · {{ formatRupiah(item.amount) }}
                 </span>
               </p>
             </div>

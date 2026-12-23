@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
   queryEnum,
   queryInt,
+  queryPageSize,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { toast } from 'vue-sonner'
@@ -20,7 +21,7 @@ const FINE_STATUS_FILTER: readonly (FineStatus | 'ALL')[] = [
 export function useFines() {
   const queryClient = useQueryClient()
   const page = useQueryState('page', queryInt(1))
-  const pageSize = useQueryState('limit', queryInt(10))
+  const pageSize = useQueryState('limit', queryPageSize())
   const status = useQueryState(
     'status',
     queryEnum(FINE_STATUS_FILTER, 'UNPAID'),

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
+import { FilterDialog } from '@mts241alikhlash/ui'
 import ReceiptPrintDialog from '../../shared/components/ReceiptPrintDialog.vue'
 import VoidReasonDialog from '../../shared/components/VoidReasonDialog.vue'
 import type {
@@ -52,7 +52,7 @@ const dateRange = defineModel<DateRangeValue>('dateRange', { required: true })
 </script>
 
 <template>
-  <FinanceFilterDialog
+  <FilterDialog
     v-model:open="filterOpen"
     title="Filter Pembayaran Loket"
     description="Saring daftar pembayaran berdasarkan pembayar, akun kas, status, dan rentang tanggal."
@@ -69,7 +69,7 @@ const dateRange = defineModel<DateRangeValue>('dateRange', { required: true })
       :students="students"
       :applicants="applicants"
     />
-  </FinanceFilterDialog>
+  </FilterDialog>
 
   <ReceiptPrintDialog
     v-model:open="receiptOpen"

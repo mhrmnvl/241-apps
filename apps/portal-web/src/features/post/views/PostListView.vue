@@ -16,10 +16,10 @@ import {
 import {
   queryBoolean,
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import PagePagination from '@/shared/components/PagePagination.vue'
 import { createPostColumns } from '../components/postColumns'
 import { usePostMutations, usePostsListQuery } from '../composables/usePosts'
 import {
@@ -37,6 +37,7 @@ const heading = computed(() => POST_TYPE_LABELS[postType.value])
 const canCreate = computed(() => can('portal-posts.create'))
 
 const page = useQueryState('page', queryInt(1))
+const pageSize = useQueryState('limit', queryPageSize())
 const search = useQueryState('search', queryString(''))
 const includeDeleted = useQueryState('includeDeleted', queryBoolean(false))
 
@@ -44,7 +45,7 @@ const postsQuery = usePostsListQuery(
   computed(() => ({
     type: postType.value,
     page: page.value,
-    limit: 10,
+    limit: pageSize.value,
     search: search.value.trim() || undefined,
     includeDeleted: includeDeleted.value,
   })),
@@ -60,7 +61,6 @@ const {
 
 const items = computed(() => postsQuery.data.value?.data ?? [])
 const total = computed(() => postsQuery.data.value?.meta.total ?? 0)
-const limit = computed(() => postsQuery.data.value?.meta.limit ?? 10)
 
 const columns = computed(() =>
   createPostColumns({
@@ -168,9 +168,17 @@ const columns = computed(() =>
           :columns="columns"
           :data="items"
           :is-loading="postsQuery.isPending.value"
-          hide-pagination
-          hide-per-page
+          :total-items="total"
+          :page="page"
+          :page-size="pageSize"
           :item-label="heading.toLowerCase()"
+          @update:page="page = $event"
+          @update:page-size="
+            (size) => {
+              page = 1
+              pageSize = size
+            }
+          "
         >
           <template #empty>
             <DataTableEmpty
@@ -182,13 +190,6 @@ const columns = computed(() =>
             />
           </template>
         </DataTable>
-
-        <PagePagination
-          :page="page"
-          :total="total"
-          :limit="limit"
-          @update:page="page = $event"
-        />
       </CardContent>
       <CardFooter plain />
     </Card>

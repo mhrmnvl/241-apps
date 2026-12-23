@@ -1,10 +1,9 @@
 use platform_core::error::AppError;
-use uuid::Uuid;
 
-use crate::modules::enrollments;
+use crate::modules::enrollments::ensure;
 use crate::modules::students::domain::create_inputs::ValidatedCreateWithRelations;
 use crate::modules::students::domain::{CreateStudentWithRelationsInput, StudentDto};
-use crate::modules::students::repo::{StudentRow, StudentWithEnrollments, commands, queries};
+use crate::modules::students::repo::{commands, queries};
 use crate::modules::students::use_cases::enrich::decorate_one;
 use crate::modules::students::use_cases::{compensate_provisioned_account, ensure_unique_nis_nisn};
 use crate::platform::account_provisioning::{ProvisionAccountInput, ProvisionAccountProfileInput};
@@ -23,6 +22,8 @@ pub(crate) async fn execute(
     )
     .await?;
 
+    let class = ensure::resolve(state, data.student.classroom_id).await?;
+
     let password_hash = state.password_hasher.hash(&data.student.password).await?;
     let provision_input = build_provision_input(&data, password_hash);
     let provisioned = state
@@ -37,6 +38,7 @@ pub(crate) async fn execute(
         &data.student.nisn,
         data.student.grade_id,
         &data.parents,
+        class.as_ref(),
     )
     .await
     {
@@ -47,26 +49,11 @@ pub(crate) async fn execute(
         }
     };
 
-    let row = attach_optional_enrollment(state, student, data.student.classroom_id).await?;
+    let row = queries::attach_enrollments(&state.pool, vec![student])
+        .await?
+        .pop()
+        .ok_or_else(|| AppError::internal("missing created student row"))?;
     decorate_one(state, row).await
-}
-
-async fn attach_optional_enrollment(
-    state: &StudentState,
-    student: StudentRow,
-    classroom_id: Option<Uuid>,
-) -> Result<StudentWithEnrollments, AppError> {
-    if let Some(cid) = classroom_id {
-        enrollments::ensure_enrollment(state, student.id, cid).await?;
-        let mut attached = queries::attach_enrollments(&state.pool, vec![student]).await?;
-        return attached
-            .pop()
-            .ok_or_else(|| AppError::internal("missing created student row"));
-    }
-    Ok(StudentWithEnrollments {
-        student,
-        enrollment_classroom_ids: Vec::new(),
-    })
 }
 
 fn build_provision_input(

@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { examTypeLabel } from '@/features/exam-shared/examType'
 import { activityStatusLabel, type ExamActivityDetail } from '../types'
-import {
-  formatActivityClock,
-  formatActivityDate,
-} from './activityDetailColumns'
 import DeliveryBadge from './DeliveryBadge.vue'
 
 defineProps<{
@@ -50,17 +50,17 @@ defineProps<{
     </div>
     <div class="flex flex-col gap-0.5">
       <dt class="text-control text-muted-foreground">Tanggal Mulai</dt>
-      <dd class="font-medium">{{ formatActivityDate(detail.startsAt) }}</dd>
+      <dd class="font-medium">{{ formatDate(detail.startsAt, 'long') }}</dd>
     </div>
     <div class="flex flex-col gap-0.5">
       <dt class="text-control text-muted-foreground">Tanggal Selesai</dt>
-      <dd class="font-medium">{{ formatActivityDate(detail.endsAt) }}</dd>
+      <dd class="font-medium">{{ formatDate(detail.endsAt, 'long') }}</dd>
     </div>
     <div class="flex flex-col gap-0.5">
       <dt class="text-control text-muted-foreground">Jam</dt>
       <dd class="font-medium">
-        {{ formatActivityClock(detail.startsAt) }} -
-        {{ formatActivityClock(detail.endsAt) }}
+        {{ formatTime(detail.startsAt) }} -
+        {{ formatTime(detail.endsAt) }}
       </dd>
     </div>
     <div class="flex flex-col gap-0.5">

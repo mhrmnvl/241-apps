@@ -1,3 +1,4 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import type { SchoolIdentity } from '@mts241alikhlash/platform/profile'
 import { useAuthStore } from '@mts241alikhlash/platform/auth'
 import {
@@ -7,8 +8,7 @@ import {
   unwrap,
   unwrapPage,
 } from '@/shared/api/clients'
-import { fetchAllPages } from '@/shared/api/pagination'
-import { formatIndonesianDate } from '@/shared/time'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 
 async function soft<T>(request: Promise<T>): Promise<T | null> {
   try {
@@ -74,7 +74,7 @@ export async function schoolIdentityProvider({
   ]
 
   const formattedHireDate = primary?.hireDate
-    ? formatIndonesianDate(primary.hireDate, 'long')
+    ? formatDate(primary.hireDate, 'long')
     : undefined
 
   return {

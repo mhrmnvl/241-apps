@@ -3,18 +3,8 @@ import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
-import { Button, buttonVariants } from '@mts241alikhlash/ui/button'
+import { ConfirmDialog, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
   CardContent,
@@ -130,28 +120,15 @@ const tableColumns = computed(() =>
           @request-delete="requestDelete"
         />
 
-        <AlertDialog v-model:open="deleteDialogOpen">
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Hapus Pola Kerja?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Apakah Anda yakin ingin menghapus pola kerja "<span
-                  class="font-medium text-foreground"
-                  >{{ deletingPattern?.name }}</span
-                >"?
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Batal</AlertDialogCancel>
-              <AlertDialogAction
-                :class="buttonVariants({ variant: 'destructive' })"
-                @click="void confirmDelete()"
-              >
-                Hapus
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <ConfirmDialog
+          v-model:open="deleteDialogOpen"
+          title="Hapus Pola Kerja?"
+          :description="`Apakah Anda yakin ingin menghapus pola kerja “${deletingPattern?.name ?? ''}”?`"
+          confirm-label="Hapus"
+          :busy="deletePatternMutation.isPending.value"
+          destructive
+          @confirm="void confirmDelete()"
+        />
       </CardContent>
     </Card>
   </div>

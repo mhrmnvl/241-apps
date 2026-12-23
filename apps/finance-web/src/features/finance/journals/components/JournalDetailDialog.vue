@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { RotateCcw } from '@lucide/vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -19,10 +20,7 @@ import {
   JOURNAL_STATUS_LABELS,
   SUBLEDGER_REVERSAL_BLOCKED_SOURCES,
 } from '../../shared/config'
-import {
-  computeDebitCreditTotals,
-  formatAccountingDate,
-} from '../../shared/format'
+import { computeDebitCreditTotals } from '../../shared/format'
 import type {
   AccountItem,
   FundItem,
@@ -101,7 +99,7 @@ const totals = computed(() =>
             <div class="flex flex-col gap-0.5">
               <dt class="text-control text-muted-foreground">Tanggal</dt>
               <dd class="font-medium tabular-nums">
-                {{ formatAccountingDate(entry.entryDate) }}
+                {{ formatDate(entry.entryDate) }}
               </dd>
             </div>
             <div class="flex flex-col gap-0.5">

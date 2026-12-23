@@ -3,7 +3,12 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Filter, Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  FilterDialog,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -13,7 +18,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import LibraryFilterDialog from '@/shared/components/LibraryFilterDialog.vue'
 import { extractLibraryError } from '@/shared/format'
 import CatalogFilterControls from '../components/CatalogFilterControls.vue'
 import { createTitleColumns } from '../components/titleColumns'
@@ -50,12 +54,7 @@ const formError = ref<string | null>(null)
 function openDetail(item: BookTitle) {
   void router.push(`/catalog/${item.id}`)
 }
-function openCreate() {
-  editing.value = null
-  formError.value = null
-  dialogOpen.value = true
-}
-function openEdit(item: BookTitle) {
+function openForm(item: BookTitle | null) {
   editing.value = item
   formError.value = null
   dialogOpen.value = true
@@ -92,7 +91,7 @@ const columns = computed(() =>
   createTitleColumns({
     canManage: canManage.value,
     onView: openDetail,
-    onEdit: openEdit,
+    onEdit: openForm,
     onDelete: (item) => deleteMutation.mutateAsync(item.id),
   }),
 )
@@ -110,7 +109,7 @@ const columns = computed(() =>
           v-if="canManage"
           type="button"
           data-testid="add-title-button"
-          @click="openCreate"
+          @click="openForm(null)"
         >
           <Plus aria-hidden="true" />
           Tambah
@@ -201,7 +200,7 @@ const columns = computed(() =>
       <CardFooter plain />
     </Card>
 
-    <LibraryFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       title="Filter Katalog"
       description="Saring daftar katalog menurut kategori dan ketersediaan."
@@ -214,7 +213,7 @@ const columns = computed(() =>
         checkbox-id="available-only-mobile"
         full-width
       />
-    </LibraryFilterDialog>
+    </FilterDialog>
 
     <TitleFormDialog
       v-if="canManage"

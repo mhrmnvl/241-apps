@@ -5,8 +5,6 @@ import {
 import { examClient } from '@/shared/api/clients'
 import type { PrintPack } from '../types'
 
-export const SCHEDULE_PAGE_LIMIT = 100
-
 export const examPrintApi = {
   getPrintPack: (eventId: string, roomId?: string) =>
     unwrap(
@@ -23,13 +21,13 @@ export const examPrintApi = {
       }),
     ),
 
-  getSchedules: (event: PrintPack['event'], page: number) =>
+  getSchedules: (event: PrintPack['event'], page: number, limit: number) =>
     unwrapPage(
       examClient.GET('/exam-schedules', {
         params: {
           query: {
             page,
-            limit: SCHEDULE_PAGE_LIMIT,
+            limit,
             status: 'SCHEDULED',
             from: event.startsAt,
             to: event.endsAt,

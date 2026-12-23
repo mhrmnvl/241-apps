@@ -2,10 +2,11 @@ import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import {
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { clampPageLimit, extractInventoryError } from '@/shared/format'
+import { extractInventoryError } from '@/shared/format'
 import { usePersistentSelection } from '@/shared/selection'
 import { assetService } from '../services/assetService'
 import { ASSETS_QUERY_KEY } from './useAssets'
@@ -13,7 +14,7 @@ import type { AssetListQuery, InventoryAsset, LabelUnit } from '../types'
 
 export function useAssetLabelPrint() {
   const page = useQueryState('page', queryInt(1))
-  const pageSize = useQueryState('limit', queryInt(20))
+  const pageSize = useQueryState('limit', queryPageSize())
   const keyword = useQueryState('keyword', queryString(''))
   const categoryId = useQueryState('categoryId', queryString('all'))
 
@@ -35,7 +36,7 @@ export function useAssetLabelPrint() {
 
   const queryParams = computed<AssetListQuery>(() => ({
     page: page.value,
-    limit: clampPageLimit(pageSize.value),
+    limit: pageSize.value,
     keyword: debouncedKeyword.value.trim() || undefined,
     categoryId: categoryId.value !== 'all' ? categoryId.value : undefined,
   }))

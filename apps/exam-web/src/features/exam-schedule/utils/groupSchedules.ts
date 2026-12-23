@@ -1,18 +1,7 @@
+import { toDateInput } from '@mts241alikhlash/web-shared/utils/format'
 import type { ExamSchedule } from '../types'
 
 export const NO_PERIOD = 'none'
-
-const TZ = 'Asia/Jakarta'
-
-const dayKeyFormat = new Intl.DateTimeFormat('en-CA', {
-  timeZone: TZ,
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-})
-
-export const dayKeyOf = (iso: string): string =>
-  dayKeyFormat.format(new Date(iso))
 
 export const periodKeyOf = (schedule: ExamSchedule): string =>
   schedule.eventId ?? NO_PERIOD
@@ -40,7 +29,7 @@ export function groupPeriods(schedules: ExamSchedule[]): PeriodGroup[] {
   }
   return [...byPeriod].map(([id, rows]) => ({
     id,
-    dayCount: new Set(rows.map((row) => dayKeyOf(row.startsAt))).size,
+    dayCount: new Set(rows.map((row) => toDateInput(row.startsAt))).size,
     scheduleCount: rows.length,
   }))
 }
@@ -48,7 +37,7 @@ export function groupPeriods(schedules: ExamSchedule[]): PeriodGroup[] {
 export function groupDays(schedules: ExamSchedule[]): DayGroup[] {
   const byDay = new Map<string, ExamSchedule[]>()
   for (const item of schedules) {
-    const key = dayKeyOf(item.startsAt)
+    const key = toDateInput(item.startsAt)
     byDay.set(key, [...(byDay.get(key) ?? []), item])
   }
   return [...byDay]

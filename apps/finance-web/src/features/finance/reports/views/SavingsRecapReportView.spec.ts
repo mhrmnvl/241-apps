@@ -69,7 +69,7 @@ const stubs = {
   DatePicker: datePickerStub,
 }
 
-const sampleRecapItems = Array.from({ length: 11 }, (_, idx) => ({
+const sampleRecapItems = Array.from({ length: 60 }, (_, idx) => ({
   accountId: `sav-${idx + 1}`,
   userId: `user-${idx + 1}`,
   studentId: `stu-${idx + 1}`,

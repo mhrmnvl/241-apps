@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
@@ -6,7 +10,6 @@ import {
   CASH_TRANSACTION_STATUS_VARIANTS,
   CATEGORY_DIRECTION_LABELS,
 } from '../../shared/config'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type {
   CashAccountItem,
   CashTransactionItem,
@@ -33,7 +36,7 @@ defineProps<{
     <div class="flex flex-col gap-0.5">
       <dt class="text-control text-muted-foreground">Tanggal</dt>
       <dd class="font-medium tabular-nums">
-        {{ formatAccountingDate(transaction.transactionDate) }}
+        {{ formatDate(transaction.transactionDate) }}
       </dd>
     </div>
     <div class="flex flex-col gap-0.5">

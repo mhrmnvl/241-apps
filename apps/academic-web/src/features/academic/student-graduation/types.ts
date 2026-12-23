@@ -1,3 +1,4 @@
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import type { components } from '@mts241alikhlash/student-api'
 
 export type StudentGraduation = components['schemas']['StudentGraduationDto']
@@ -44,6 +45,6 @@ export interface StudentGraduationColumnActions {
   onEdit: (item: StudentGraduation) => void
   onDelete: (
     item: StudentGraduation,
-    callbacks: { closeAlert: () => void; setLoading: (v: boolean) => void },
+    callbacks: DeleteActionCallbacks,
   ) => Promise<void>
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { Button } from '@mts241alikhlash/ui/button'
-import { formatRupiah } from '../../shared/format'
 
 defineProps<{
   currentBalance: number | null

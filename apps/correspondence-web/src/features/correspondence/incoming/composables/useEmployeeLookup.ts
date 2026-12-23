@@ -33,7 +33,7 @@ export function useEmployeeLookup(
     queryFn: () =>
       incomingService.searchEmployees({
         search: debouncedSearch.value.trim() || undefined,
-        limit: 30,
+        limit: 20,
       }),
     enabled,
   })

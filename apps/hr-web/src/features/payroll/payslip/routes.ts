@@ -2,7 +2,7 @@ import type { RouteRecordRaw } from 'vue-router'
 
 export const payslipRoutes: RouteRecordRaw[] = [
   {
-    path: '/payroll/my-payslip',
+    path: '/salary/my-payslip',
     name: 'MyPayslip',
     component: () => import('./views/MyPayslipView.vue'),
     meta: {
@@ -16,7 +16,7 @@ export const payslipRoutes: RouteRecordRaw[] = [
     },
   },
   {
-    path: '/payroll/payslips/:id',
+    path: '/salary/payslips/:id',
     name: 'PayslipDetail',
     component: () => import('./views/PayslipDetailView.vue'),
     meta: {
@@ -25,7 +25,7 @@ export const payslipRoutes: RouteRecordRaw[] = [
       requiredPermission: 'payroll-payslips.read',
       breadcrumbs: [
         { title: 'Beranda', href: '/dashboard' },
-        { title: 'Perhitungan Gaji', href: '/payroll/runs' },
+        { title: 'Perhitungan Gaji', href: '/salary/runs' },
         { title: 'Slip Gaji' },
       ],
     },

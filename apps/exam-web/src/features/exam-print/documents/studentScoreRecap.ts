@@ -1,5 +1,5 @@
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import {
-  formatScore,
   type GradingItem,
   type GradingSchedule,
 } from '@/features/exam-grading/types'
@@ -78,5 +78,5 @@ export function studentTotalScore(student: GradingSheetStudent): {
 
 export function formatTotalScore(student: GradingSheetStudent): string {
   const { raw, max } = studentTotalScore(student)
-  return `${raw === null ? '-' : formatScore(raw)} / ${formatScore(max)}`
+  return `${raw === null ? '-' : formatNumber(raw)} / ${formatNumber(max)}`
 }

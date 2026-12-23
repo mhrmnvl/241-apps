@@ -1,6 +1,6 @@
+import { weekdayOrEmpty } from '@/shared/format'
 import { watch } from 'vue'
 import type { Ref } from 'vue'
-import { formatWeekdayId } from '@/shared/format'
 import type { CaseDetail } from '@/features/counseling/cases/types'
 import type { IncidentDetail } from '@/features/counseling/incidents/types'
 import type { LetterSettings } from '@/features/counseling/letter-settings/types'
@@ -141,7 +141,7 @@ export function useLetterFormSync(deps: SyncDeps) {
   watch(
     () => deps.values.meetingDate,
     (next) => {
-      const nextDay = formatWeekdayId(next)
+      const nextDay = weekdayOrEmpty(next)
       if (deps.values.meetingDay !== nextDay) {
         deps.setFieldValue('meetingDay', nextDay)
       }

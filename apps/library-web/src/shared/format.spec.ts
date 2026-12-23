@@ -1,15 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
-import { extractLibraryError, formatLibraryDate, formatRupiah } from './format'
+import { extractLibraryError } from './format'
 
 describe('library shared formatters and error translator', () => {
-  it('formats rupiah and dates cleanly', () => {
-    expect(formatRupiah(15000)).toContain('15.000')
-    expect(formatRupiah(null)).toBe('-')
-    expect(formatLibraryDate('2026-12-08')).toContain('2026')
-    expect(formatLibraryDate(null)).toBe('-')
-  })
-
   it('translates domain error codes from ServiceRequestError', () => {
     const quotaErr = new ServiceRequestError(409, {
       code: 'LOAN_QUOTA_EXCEEDED',
@@ -47,8 +40,6 @@ describe('library shared formatters and error translator', () => {
     )
 
     const notFound = new ServiceRequestError(404, { message: 'Not found' })
-    expect(extractLibraryError(notFound, 'fallback')).toContain(
-      'tidak ditemukan',
-    )
+    expect(extractLibraryError(notFound, 'fallback')).toBe('fallback')
   })
 })

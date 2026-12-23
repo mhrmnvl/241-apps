@@ -47,7 +47,7 @@ export function useSiakadLookup(
     queryFn: () =>
       outgoingService.searchEmployees({
         search: debouncedSearch.value.trim() || undefined,
-        limit: 30,
+        limit: 20,
       }),
     enabled: computed(
       () => mode.value === 'EMPLOYEE' || mode.value === 'EMPLOYEES_MULTI',

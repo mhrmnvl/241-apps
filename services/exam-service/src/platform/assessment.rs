@@ -64,7 +64,7 @@ impl ScorePublisherPort for HttpScorePublisher {
             return PublishOutcome::Sent;
         }
         let code = status.as_u16();
-        if code == 429 || status.is_server_error() {
+        if matches!(code, 409 | 429) || status.is_server_error() {
             return PublishOutcome::Retry(format!("assessment-service answered {code}"));
         }
         PublishOutcome::Rejected(format!("assessment-service refused with {code}"))

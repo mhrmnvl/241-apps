@@ -137,6 +137,7 @@ pub fn compute_preview(input: &PromotionInput) -> Result<PromotionPreviewDto, Ap
         total_students: input.students.len(),
         promoted_count,
         repeated_count,
+        full_classes: Vec::new(),
     })
 }
 

@@ -1,3 +1,4 @@
+pub(crate) mod academic_refs;
 pub(crate) mod biodata;
 pub(crate) mod bulk_import;
 pub(crate) mod create;
@@ -9,6 +10,7 @@ pub(crate) mod export_students;
 pub(crate) mod get;
 pub(crate) mod get_me;
 pub(crate) mod get_my_classroom;
+pub(crate) mod import_accounts;
 pub(crate) mod import_template;
 pub(crate) mod internal_reads;
 pub(crate) mod internal_search;

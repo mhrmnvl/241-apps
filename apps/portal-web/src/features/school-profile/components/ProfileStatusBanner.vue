@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -19,12 +20,7 @@ const emit = defineEmits<{
 const publishedLabel = computed(() => {
   const iso = props.profile.publishedAt
   if (!iso) return 'Belum pernah diterbitkan'
-  const parsed = new Date(iso)
-  if (Number.isNaN(parsed.getTime())) return `Terakhir terbit ${iso}`
-  return `Terakhir terbit ${new Intl.DateTimeFormat('id-ID', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(parsed)}`
+  return `Terakhir terbit ${formatDateTime(iso)}`
 })
 
 const badgeVariant = computed(() => {

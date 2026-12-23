@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { AlertCircle, CheckCircle2 } from '@lucide/vue'
-import { formatRupiah } from '../../shared/format'
 
 defineProps<{
   totalDebit: number
@@ -42,9 +42,7 @@ defineProps<{
         {{
           isBalanced
             ? 'Seimbang'
-            : `Belum Seimbang (Selisih ${formatRupiah(
-                Math.abs(totalDebit - totalCredit),
-              )})`
+            : `Belum Seimbang (Selisih ${formatRupiah(Math.abs(totalDebit - totalCredit))})`
         }}
       </span>
     </div>

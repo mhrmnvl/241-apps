@@ -1,6 +1,6 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
-import type { TableColumn } from '@/shared/table'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import type { BookCategory } from '../types'
 
 export interface CategoryColumnHandlers {
@@ -37,22 +37,7 @@ export function createCategoryColumns(
           deleteDescription:
             'Kategori yang masih dipakai judul buku aktif tidak dapat dihapus.',
           onEdit: () => handlers.onEdit(row.original),
-          onDelete: async ({
-            closeAlert,
-            setLoading,
-          }: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => {
-            setLoading(true)
-            try {
-              await handlers.onDelete(row.original)
-              setLoading(false)
-              closeAlert()
-            } catch {
-              setLoading(false)
-            }
-          },
+          onDelete: confirmedDelete(() => handlers.onDelete(row.original)),
         }),
     },
   ]

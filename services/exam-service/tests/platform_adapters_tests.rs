@@ -417,6 +417,7 @@ async fn assessment_score_publisher_classifies_statuses_and_network_error() -> T
         (429_u16, "retry"),
         (500_u16, "retry"),
         (503_u16, "retry"),
+        (409_u16, "retry"),
         (400_u16, "rejected"),
         (422_u16, "rejected"),
     ] {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
 import { Trash2 } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -11,7 +12,6 @@ import {
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import { TableCell, TableRow } from '@mts241alikhlash/ui/table'
 import { formatEntityName } from '@mts241alikhlash/web-shared/utils/utils'
-import { extractHHMM } from '@/shared/time'
 import type {
   BatchScheduleLesson,
   LessonEditorSubject,
@@ -62,8 +62,8 @@ function asString(value: AcceptableValue): string {
             :key="ts.id"
             :value="ts.id"
           >
-            {{ formatEntityName(ts.name) }} ({{ extractHHMM(ts.startTime) }}–{{
-              extractHHMM(ts.endTime)
+            {{ formatEntityName(ts.name) }} ({{ formatTime(ts.startTime) }}–{{
+              formatTime(ts.endTime)
             }})
           </SelectItem>
         </SelectContent>

@@ -1,9 +1,12 @@
+import {
+  formatMonthYear,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Eye } from '@lucide/vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import { formatPeriod, formatRupiah } from '@/shared/money'
 import { RUN_KIND_LABEL, RUN_STATUS_LABEL, type PayrollRun } from '../types'
 
 export function createPayrollRunColumns(
@@ -17,7 +20,7 @@ export function createPayrollRunColumns(
       cell: ({ row }) => {
         const run = row.original
         return h('div', { class: 'font-medium' }, [
-          formatPeriod(run.year, run.month),
+          formatMonthYear(run.year, run.month),
           run.sequence > 1
             ? h(
                 'span',

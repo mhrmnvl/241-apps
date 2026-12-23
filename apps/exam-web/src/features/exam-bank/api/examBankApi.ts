@@ -1,14 +1,10 @@
+import { uploadFormData } from '@mts241alikhlash/web-shared/utils/upload-form-data'
 import {
   unwrap,
   unwrapBlob,
   unwrapPage,
 } from '@mts241alikhlash/web-shared/utils/service-client'
-import {
-  academicClient,
-  examClient,
-  uploadFormData,
-  uploadFormDataWithFields,
-} from '@/shared/api/clients'
+import { academicClient, examClient } from '@/shared/api/clients'
 import type { TemplateFormat, TemplateOptions } from '../types'
 
 export const examBankApi = {
@@ -42,7 +38,7 @@ export const examBankApi = {
     unwrap(
       examClient.POST(
         '/exam-imports/preview',
-        uploadFormDataWithFields(body.file, { packageId: body.packageId }),
+        uploadFormData(body.file, { packageId: body.packageId }),
       ),
     ),
 
@@ -54,7 +50,7 @@ export const examBankApi = {
     unwrap(
       examClient.POST(
         '/exam-imports',
-        uploadFormDataWithFields(body.file, {
+        uploadFormData(body.file, {
           packageId: body.packageId,
           confirmDuplicates: body.confirmDuplicates,
         }),

@@ -1,5 +1,5 @@
+import { toTimeInput } from '@mts241alikhlash/web-shared/utils/format'
 import { z } from 'zod'
-import { extractHHMM } from '@/shared/time'
 import type {
   CalendarCreatePayload,
   CalendarEventData,
@@ -81,8 +81,8 @@ export function initialCalendarFormValues(
       typeId: event.typeId,
       startDate: event.startDate.slice(0, 10),
       endDate: event.endDate.slice(0, 10),
-      startTime: extractHHMM(event.startTime),
-      endTime: extractHHMM(event.endTime),
+      startTime: toTimeInput(event.startTime),
+      endTime: toTimeInput(event.endTime),
       academicYearId: event.academicYearId,
     }
   }
@@ -103,8 +103,8 @@ export function toCreateCalendarPayload(
   values: CalendarFormValues,
   fallbackAcademicYearId: string,
 ): CalendarCreatePayload {
-  const startTime = extractHHMM(values.startTime) || null
-  const endTime = extractHHMM(values.endTime) || null
+  const startTime = toTimeInput(values.startTime) || null
+  const endTime = toTimeInput(values.endTime) || null
   return {
     academicYearId: values.academicYearId.trim() || fallbackAcademicYearId,
     title: values.title.trim(),
@@ -120,8 +120,8 @@ export function toCreateCalendarPayload(
 export function toUpdateCalendarPayload(
   values: CalendarFormValues,
 ): CalendarUpdatePayload {
-  const startTime = extractHHMM(values.startTime) || null
-  const endTime = extractHHMM(values.endTime) || null
+  const startTime = toTimeInput(values.startTime) || null
+  const endTime = toTimeInput(values.endTime) || null
   const academicYearId = values.academicYearId.trim()
   return {
     title: values.title.trim(),

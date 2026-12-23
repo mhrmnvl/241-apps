@@ -7,6 +7,7 @@ import {
   queryBoolean,
   queryEnum,
   queryInt,
+  queryPageSize,
   querySort,
   queryString,
   useQueryState,
@@ -50,6 +51,20 @@ async function mountWithRoute(initialUrl: string) {
   const wrapper = mount(Host, { global: { plugins: [router] } })
   return { wrapper, router, state }
 }
+
+describe('queryPageSize', () => {
+  it('starts at 50 and never asks for more than 100 rows', () => {
+    const codec = queryPageSize()
+    expect(codec.defaultValue).toBe(50)
+    expect(codec.parse(null)).toBe(50)
+    expect(codec.parse('10')).toBe(10)
+    expect(codec.parse('100')).toBe(100)
+    expect(codec.parse('101')).toBe(50)
+    expect(codec.parse('0')).toBe(50)
+    expect(codec.serialize(50)).toBeUndefined()
+    expect(codec.serialize(10)).toBe('10')
+  })
+})
 
 describe('useQueryState', () => {
   it('hydrates valid query params and falls back safely on invalid values', async () => {

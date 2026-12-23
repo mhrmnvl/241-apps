@@ -1,15 +1,6 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { computed, watch } from 'vue'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
@@ -81,127 +72,97 @@ const onSubmit = handleSubmit((values) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="isEdit ? 'Ubah Lokasi' : 'Tambah Lokasi'"
+    description="Isi data lokasi penempatan aset."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="isSaving"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ isEdit ? 'Ubah Lokasi' : 'Tambah Lokasi' }}
-        </DialogTitle>
-        <DialogDescription>Isi data lokasi penempatan aset.</DialogDescription>
-      </DialogHeader>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="code"
+      label="Kode Lokasi"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          :disabled="isSaving || isEdit"
+        />
+      </FormControl>
+    </FloatingField>
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
+    <FloatingField
+      v-slot="{ componentField }"
+      name="name"
+      label="Nama Lokasi"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          :disabled="isSaving"
+        />
+      </FormControl>
+    </FloatingField>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <FloatingField
+        v-slot="{ componentField }"
+        name="building"
+        label="Gedung"
       >
-        <DialogBody class="space-y-4">
-          <FloatingField
-            v-slot="{ componentField }"
-            name="code"
-            label="Kode Lokasi"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                :disabled="isSaving || isEdit"
-              />
-            </FormControl>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="name"
-            label="Nama Lokasi"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                :disabled="isSaving"
-              />
-            </FormControl>
-          </FloatingField>
-
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FloatingField
-              v-slot="{ componentField }"
-              name="building"
-              label="Gedung"
-            >
-              <FormControl>
-                <Input
-                  v-bind="componentField"
-                  :disabled="isSaving"
-                />
-              </FormControl>
-            </FloatingField>
-
-            <FloatingField
-              v-slot="{ componentField }"
-              name="room"
-              label="Ruangan"
-            >
-              <FormControl>
-                <Input
-                  v-bind="componentField"
-                  :disabled="isSaving"
-                />
-              </FormControl>
-            </FloatingField>
-          </div>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="rack"
-            label="Rak (Opsional)"
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                :disabled="isSaving"
-              />
-            </FormControl>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="description"
-            label="Keterangan / Deskripsi"
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                rows="3"
-                :disabled="isSaving"
-              />
-            </FormControl>
-          </FloatingField>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
+        <FormControl>
+          <Input
+            v-bind="componentField"
             :disabled="isSaving"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
+          />
+        </FormControl>
+      </FloatingField>
+
+      <FloatingField
+        v-slot="{ componentField }"
+        name="room"
+        label="Ruangan"
+      >
+        <FormControl>
+          <Input
+            v-bind="componentField"
             :disabled="isSaving"
-          >
-            {{ isSaving ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+          />
+        </FormControl>
+      </FloatingField>
+    </div>
+
+    <FloatingField
+      v-slot="{ componentField }"
+      name="rack"
+      label="Rak (Opsional)"
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          :disabled="isSaving"
+        />
+      </FormControl>
+    </FloatingField>
+
+    <FloatingField
+      v-slot="{ componentField }"
+      name="description"
+      label="Keterangan / Deskripsi"
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          rows="3"
+          :disabled="isSaving"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>

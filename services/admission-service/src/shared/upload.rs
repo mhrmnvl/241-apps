@@ -62,7 +62,7 @@ pub fn map_multipart_rejection(err: &MultipartRejection) -> AppError {
 }
 
 pub async fn extract_multipart_parts(multipart: Multipart) -> Result<MultipartParts, AppError> {
-    let (file, fields) = read_file_and_fields(multipart, "file", "upload")
+    let (file, fields) = read_file_and_fields(multipart, "file", "upload", usize::MAX)
         .await
         .map_err(upload_error)?;
     Ok(MultipartParts {

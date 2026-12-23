@@ -65,8 +65,8 @@ describe('report action cells', () => {
   })
 
   it('day and subject levels disable Serahkan with nothing in DRAFT', () => {
-    const [draftDay] = groupReports([report('DRAFT')], 'Asia/Jakarta')
-    const [lockedDay] = groupReports([report('VERIFIED')], 'Asia/Jakarta')
+    const [draftDay] = groupReports([report('DRAFT')])
+    const [lockedDay] = groupReports([report('VERIFIED')])
     const dayColumns = buildDayColumns(handlers())
     expect(actionProps(dayColumns, draftDay).items[1].disabled).toBe(false)
     expect(actionProps(dayColumns, lockedDay).items[1].disabled).toBe(true)

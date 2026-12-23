@@ -143,7 +143,7 @@ describe('AuditLogsView', () => {
     const { wrapper } = await mountView()
 
     expect(clientMocks.get).toHaveBeenCalledWith('/audit-logs', {
-      params: { query: { page: 1, limit: 10 } },
+      params: { query: { page: 1, limit: 50 } },
     })
     const tableText = wrapper.get('table').text()
     expect(tableText).toContain('550e8400…')
@@ -177,7 +177,7 @@ describe('AuditLogsView', () => {
     expect(router.currentRoute.value.query.resource).toBeUndefined()
     expect(router.currentRoute.value.query.action).toBeUndefined()
     expect(clientMocks.get).toHaveBeenLastCalledWith('/audit-logs', {
-      params: { query: { page: 1, limit: 10 } },
+      params: { query: { page: 1, limit: 50 } },
     })
   })
 
@@ -198,7 +198,7 @@ describe('AuditLogsView', () => {
       params: {
         query: {
           page: 1,
-          limit: 10,
+          limit: 50,
           resource: 'students',
           action: 'delete',
         },

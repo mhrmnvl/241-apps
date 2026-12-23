@@ -1,3 +1,7 @@
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
@@ -12,10 +16,6 @@ import {
   SAVINGS_TX_TYPE_LABELS,
   SAVINGS_TX_TYPE_VARIANTS,
 } from '@/features/finance/shared/config'
-import {
-  formatAccountingDate,
-  formatRupiah,
-} from '@/features/finance/shared/format'
 import type {
   StudentSavingsTransactionItem,
   TableColumn,
@@ -56,13 +56,13 @@ export function createMySavingsColumns(): TableColumn<StudentSavingsTransactionI
         sortable: true,
         mobileLabel: 'Tanggal',
         mobileValue: (row: StudentSavingsTransactionItem) =>
-          formatAccountingDate(row.transactionDate),
+          formatDate(row.transactionDate),
       },
       cell: ({ row }) =>
         h(
           'span',
           { class: 'tabular-nums whitespace-nowrap' },
-          formatAccountingDate(row.original.transactionDate),
+          formatDate(row.original.transactionDate),
         ),
     },
     {

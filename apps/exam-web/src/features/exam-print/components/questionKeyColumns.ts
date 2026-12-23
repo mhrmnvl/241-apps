@@ -1,8 +1,11 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Printer } from '@lucide/vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
-import { formatPrintDate, formatPrintTime } from '../format'
 import type { QuestionKeyTarget } from '../services/questionKeySheetService'
 
 export interface QuestionKeySubjectGroup {
@@ -80,10 +83,11 @@ export function buildQuestionKeyGradeColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Hari, Tanggal',
-        mobileValue: (row: QuestionKeyTarget) => formatPrintDate(row.startsAt),
+        mobileValue: (row: QuestionKeyTarget) =>
+          formatDate(row.startsAt, 'weekdayLong'),
         sortValue: (row: QuestionKeyTarget) => row.startsAt,
       },
-      cell: ({ row }) => formatPrintDate(row.original.startsAt),
+      cell: ({ row }) => formatDate(row.original.startsAt, 'weekdayLong'),
     },
     {
       id: 'start',
@@ -91,10 +95,10 @@ export function buildQuestionKeyGradeColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Jam Mulai',
-        mobileValue: (row: QuestionKeyTarget) => formatPrintTime(row.startsAt),
+        mobileValue: (row: QuestionKeyTarget) => formatTime(row.startsAt),
         sortValue: (row: QuestionKeyTarget) => row.startsAt,
       },
-      cell: ({ row }) => formatPrintTime(row.original.startsAt),
+      cell: ({ row }) => formatTime(row.original.startsAt),
     },
     {
       id: 'end',
@@ -102,10 +106,10 @@ export function buildQuestionKeyGradeColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Jam Selesai',
-        mobileValue: (row: QuestionKeyTarget) => formatPrintTime(row.endsAt),
+        mobileValue: (row: QuestionKeyTarget) => formatTime(row.endsAt),
         sortValue: (row: QuestionKeyTarget) => row.endsAt,
       },
-      cell: ({ row }) => formatPrintTime(row.original.endsAt),
+      cell: ({ row }) => formatTime(row.original.endsAt),
     },
     {
       id: 'actions',

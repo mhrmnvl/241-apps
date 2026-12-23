@@ -1,7 +1,7 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
 import { h } from 'vue'
-import { formatDate } from '@/shared/format'
 import type { DecisionActionKind, DecisionRowDto, DecisionTab } from '../types'
 
 interface BuildDecisionColumnsOptions {

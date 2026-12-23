@@ -1,8 +1,11 @@
+import type {
+  DataTableColumnDef,
+  DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import type { Grade } from '@/features/academic/grade'
-import type { DataTableColumnDef } from '@/shared/table'
 import type { Student, StudentColumnActions } from '../types'
 import { resolveStudentGradeName, sortableOnServer } from './studentColumns'
 
@@ -69,10 +72,8 @@ export function createStudentAccountColumns(
           onManage: () => {
             void actions.onToggleActive?.(student, !isActive)
           },
-          onDelete: (callbacks: {
-            closeAlert: () => void
-            setLoading: (v: boolean) => void
-          }) => actions.onDelete?.(student, callbacks),
+          onDelete: (callbacks: DeleteActionCallbacks) =>
+            actions.onDelete?.(student, callbacks),
         })
       },
     })

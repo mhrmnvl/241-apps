@@ -69,7 +69,7 @@ describe('ReligionListView', () => {
     ]
     vi.mocked(religionApi.list).mockResolvedValue({
       data: [{ id: 'rel-1', name: 'Islam', isActive: true }],
-      meta: { total: 1, page: 2, limit: 10 },
+      meta: { total: 1, page: 2, limit: 50 },
     })
   })
 
@@ -78,7 +78,7 @@ describe('ReligionListView', () => {
 
     expect(religionApi.list).toHaveBeenCalledWith({
       page: 2,
-      limit: 10,
+      limit: 50,
       search: 'islam',
       isActive: undefined,
     })

@@ -1,10 +1,10 @@
-import { h } from 'vue'
-import { Badge } from '@mts241alikhlash/ui/badge'
-import { createExternalSelectColumn } from '@/shared/table'
 import type {
   DataTableColumnDef,
   ExternalSelectColumnOptions,
-} from '@/shared/table'
+} from '@mts241alikhlash/ui'
+import { createExternalSelectColumn } from '@mts241alikhlash/ui'
+import { h } from 'vue'
+import { Badge } from '@mts241alikhlash/ui/badge'
 import type { InventoryAssetUnit } from '../../assets/types'
 import type { InventoryMetadata } from '../../reference-data/types'
 

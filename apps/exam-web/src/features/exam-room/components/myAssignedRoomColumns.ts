@@ -1,20 +1,19 @@
+import {
+  formatDate,
+  formatWeekday,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import type { RoomSlotPhase } from './roomOverviewColumns'
 import {
-  formatAssignedDate,
-  formatAssignedDay,
   formatAssignedTime,
   type MyAssignedRoomRow,
 } from './myAssignedRoomRows'
 
 export {
   buildMyAssignedRoomRows,
-  formatAssignedDate,
-  formatAssignedDay,
   formatAssignedTime,
-  localDayKey,
   pickDefaultAssignedDay,
   type MyAssignedRoomRow,
 } from './myAssignedRoomRows'
@@ -79,10 +78,9 @@ export function buildMyAssignedRoomColumns(
       meta: {
         align: 'center',
         mobileLabel: 'Hari',
-        mobileValue: (row: MyAssignedRoomRow) =>
-          formatAssignedDay(row.startsAt),
+        mobileValue: (row: MyAssignedRoomRow) => formatWeekday(row.startsAt),
       },
-      cell: ({ row }) => formatAssignedDay(row.original.startsAt),
+      cell: ({ row }) => formatWeekday(row.original.startsAt),
     },
     {
       id: 'date',
@@ -91,14 +89,13 @@ export function buildMyAssignedRoomColumns(
       meta: {
         align: 'center',
         mobileLabel: 'Tanggal',
-        mobileValue: (row: MyAssignedRoomRow) =>
-          formatAssignedDate(row.startsAt),
+        mobileValue: (row: MyAssignedRoomRow) => formatDate(row.startsAt),
       },
       cell: ({ row }) =>
         h(
           'span',
           { class: 'whitespace-nowrap tabular-nums' },
-          formatAssignedDate(row.original.startsAt),
+          formatDate(row.original.startsAt),
         ),
     },
     {
