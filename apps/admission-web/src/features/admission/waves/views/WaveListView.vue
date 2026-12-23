@@ -215,6 +215,7 @@ async function confirmDelete(): Promise<void> {
       title="Hapus gelombang?"
       :description="`Gelombang &quot;${pendingDelete?.name ?? ''}&quot; akan dihapus permanen.`"
       confirm-label="Hapus"
+      destructive
       :busy="isDeleting"
       @update:open="!$event && (pendingDelete = null)"
       @confirm="confirmDelete"

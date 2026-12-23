@@ -220,6 +220,7 @@ async function confirmPendingAction(): Promise<void> {
           : 'Pengumuman ini akan dihapus permanen.'
       "
       :confirm-label="pendingAction?.kind === 'publish' ? 'Terbitkan' : 'Hapus'"
+      :destructive="pendingAction?.kind !== 'publish'"
       :busy="isActing"
       @update:open="!$event && (pendingAction = null)"
       @confirm="confirmPendingAction"

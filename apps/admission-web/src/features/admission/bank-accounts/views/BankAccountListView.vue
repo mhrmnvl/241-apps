@@ -221,6 +221,7 @@ async function confirmDelete(): Promise<void> {
       title="Hapus rekening?"
       :description="`Rekening ${pendingDelete?.bankName ?? ''} (${pendingDelete?.accountNumber ?? ''}) akan dihapus permanen.`"
       confirm-label="Hapus"
+      destructive
       :busy="isDeleting"
       @update:open="!$event && (pendingDelete = null)"
       @confirm="confirmDelete"
