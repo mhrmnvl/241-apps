@@ -11,7 +11,7 @@ fn map_wave_write_err(err: sqlx::Error, code: &str) -> AppError {
     {
         return AppError::conflict(
             "DUPLICATE_CODE",
-            format!("Admission wave code '{code}' is already in use"),
+            format!("Kode gelombang \"{code}\" sudah digunakan"),
         );
     }
     AppError::from(err)
@@ -85,7 +85,7 @@ pub(in crate::modules::waves) async fn soft_delete_wave(
     .fetch_optional(&mut *tx)
     .await?;
     if locked.is_none() {
-        return Err(AppError::not_found("Admission wave not found"));
+        return Err(AppError::not_found("Gelombang pendaftaran tidak ditemukan"));
     }
 
     let has_applicants: bool = sqlx::query_scalar(
@@ -100,7 +100,7 @@ pub(in crate::modules::waves) async fn soft_delete_wave(
     if has_applicants {
         return Err(AppError::conflict(
             "WAVE_HAS_APPLICANTS",
-            "An admission wave with applicants cannot be deleted. Deactivate it instead.",
+            "Gelombang yang sudah memiliki pendaftar tidak dapat dihapus. Nonaktifkan saja.",
         ));
     }
 

@@ -16,7 +16,7 @@ pub(in crate::modules::announcements) async fn execute(
 ) -> Result<AnnouncementDto, AppError> {
     let existing = repo::reader::find_active_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Announcement not found"))?;
+        .ok_or_else(|| AppError::not_found("Pengumuman tidak ditemukan"))?;
     let title = match req.title {
         Some(raw) => validate_title(&raw)?,
         None => existing.title,

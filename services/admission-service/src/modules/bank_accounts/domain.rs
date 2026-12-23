@@ -29,7 +29,7 @@ pub(super) fn validate_account_number(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if !(5..=30).contains(&trimmed.len()) || !trimmed.bytes().all(|b| b.is_ascii_digit()) {
         return Err(AppError::bad_request(
-            "accountNumber must be 5 to 30 digits",
+            "Nomor rekening harus 5 sampai 30 digit",
         ));
     }
     Ok(trimmed.to_owned())
