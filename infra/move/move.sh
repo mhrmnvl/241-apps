@@ -176,10 +176,11 @@ last_backup() {
 
 check_images() {
   local name names failed=0
-  names=$(docker compose -p "$new_project" -f "$infra/compose/compose.yaml" config --images) && [[ -n $names ]] || {
+  names=$(docker compose -p "$new_project" -f "$infra/compose/compose.yaml" config --images) || names=""
+  if [[ -z $names ]]; then
     echo "the list of images cannot be read"
     return 1
-  }
+  fi
   while read -r name; do
     if ! docker image inspect "$name" >/dev/null 2>&1; then
       echo "missing image: $name"
