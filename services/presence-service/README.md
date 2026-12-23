@@ -26,7 +26,3 @@ Port `3400` locally; database `presence` (14 tables, idempotent 8-row baseline s
 - `distroless/cc` has no shell or `curl`; container health checks run `presence-service --healthcheck`.
 - Regenerate `contracts/presence/openapi.json` via `cargo run -p presence-service --bin presence-emit-openapi -- --write contracts/presence/openapi.json` after any DTO or route change.
 - `COOKIE_SECURE` defaults to `true` when `APP_ENV=production` or `NODE_ENV=production` and `false` otherwise.
-
-## Open work
-
-- `presence-web` / `hr-web` consumer integration and production VPS registration (`services.json`, `compose.yaml`, `lock.json`) are deferred until full cutover.

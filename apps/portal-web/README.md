@@ -22,8 +22,7 @@ Run via `bun run --filter portal-web <script>`:
 - `test` / `test:watch` — run Vitest
 - `check:comments` — enforce zero code comments across `src/`, `scripts/`, and root configs
 - `check:ui` — enforce card override and `FloatingField` UI standards
-- `routes:check` / `routes:emit` — validate or emit the routing manifest from `packages/vite-config/service-routes.js`
-- `validate` — run `check:comments`, `check:ui`, `lint`, `typecheck`, `test`, `build`, and `routes:check`
+- `validate` — run `check:comments`, `check:ui`, `lint`, `typecheck`, `test`, and `build`
 
 ## Rules specific to this package
 

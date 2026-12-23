@@ -26,9 +26,13 @@ This section is the only place that says where and when the full gate runs. Othe
 - **Proof:** the check `ci-ok` passed on the last commit of the pull request. Nothing else allows a merge into `dev`.
 - **On your computer:** focused checks for what you changed, not the full gate. For a service `cargo clippy -p <service> --all-targets -- -D warnings` and `cargo nextest run -p <service>`; for a web app `bun run --filter <app> validate`; for a script its own tests.
 - **When it fails:** fix the cause on the same branch and push again. Run a failed job again without a change only when the cause is outside the code, and write down which cause.
-- **What runs:** a pull request runs the jobs for the changed paths. A push to `dev` runs all jobs. Only a commit of `dev` on which all jobs passed may be released.
-- **Which checks:** [gate.sh](../../scripts/gate.sh) and the script `fe:validate` in `package.json` hold the list. The workflow runs the same checks in parallel jobs. Change the list there, not in a document.
-- **Without GitHub Actions:** if it is not available, `bash scripts/gate.sh` with both stages on the exact commit and exit code 0 is the replacement. Say so in the report.
+- **What runs:** a pull request runs the jobs for the changed paths. A push to `dev` or to a branch `hotfix/...` runs all jobs. Only a commit on which such a run passed may be released, and the workflow Deploy checks that.
+- **Which checks:** these files hold the list, and the workflow only calls them, side by side. Change the list there, not in a document.
+  - Rust: [gate.sh](../../scripts/gate.sh) with the stages `lint`, `test` and `contracts`.
+  - Web: `fe:shared` in `package.json` and the script `validate` of each app.
+  - Server files: [infra/tests/run.sh](../../infra/tests/run.sh) and the tests in `infra/backup/tests`.
+  - The move to production: [infra/move/tests/run.sh](../../infra/move/tests/run.sh). `server_test.sh` in the same folder needs a computer with its own Docker inside a container; run it by hand after a change to `move.sh`, `deploy.sh` or `infra/host`.
+- **Without GitHub Actions:** if it is not available, `bash scripts/gate.sh` without a stage runs all of Rust and web. Together with the two `run.sh` above, on the exact commit and with exit code 0, it is the replacement. Say so in the report.
 - **Before a push:** the repository is public. No secrets, no server address, no data of real people.
 
 ## What the checks cover
@@ -53,6 +57,6 @@ Files that were already over the test limit are frozen at their current size in 
 
 ## Completion record
 
-Run focused suites first. Use a migrated disposable database for service tests. Then the [full gate](#full-gate) must pass before you claim completion. Report the run and the jobs that did not run. When you run `gate.sh` yourself, it uses nextest, cargo-deny and cargo-machete only when they are installed, and `SKIP_FE=1` covers only Rust: report missing tools and skipped stages.
+Run focused suites first. Use a migrated disposable database for service tests. Then the [full gate](#full-gate) must pass before you claim completion. Report the run and the jobs that did not run. When you run `gate.sh` yourself, it uses nextest, cargo-deny and cargo-machete only when they are installed: report missing tools and the stages that you did not run.
 
 Record revision and local changes, changed invariant, test names and counts, commands and exit results, unexpected network activity, skipped checks, remaining risks and recovery. Validate new or changed documentation links and examples separately. Confirm that advice marked as automated has a real check and a failure case. For proposed exceptions record the exact scope, justification, compensating check, decision owner and removal condition. Existing hard rules remain in force.

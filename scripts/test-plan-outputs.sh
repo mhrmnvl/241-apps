@@ -24,8 +24,8 @@ base="$(git rev-parse HEAD)"
 failed=0
 
 check() {
-  local name="$1" event="$2" run_fe="$3" fe_apps="$4" file
-  shift 4
+  local name="$1" event="$2" run_fe="$3" fe_apps="$4" run_infra="$5" file
+  shift 5
   git checkout -q -B case "$base"
   for file in "$@"; do
     mkdir -p "$(dirname "$file")"
@@ -35,28 +35,36 @@ check() {
   git_t commit -qm change --allow-empty
   : > "$work.out"
   EVENT="$event" BASE_SHA="$base" GITHUB_OUTPUT="$work.out" bash -eo pipefail -c "$step"
-  local got_fe got_apps
+  local got_fe got_apps got_infra
   got_fe="$(sed -n 's/^run_fe=//p' "$work.out")"
   got_apps="$(sed -n 's/^fe_apps=//p' "$work.out")"
-  if [ "$got_fe" = "$run_fe" ] && [ "$got_apps" = "$fe_apps" ]; then
+  got_infra="$(sed -n 's/^run_infra=//p' "$work.out")"
+  if [ "$got_fe" = "$run_fe" ] && [ "$got_apps" = "$fe_apps" ] && [ "$got_infra" = "$run_infra" ]; then
     echo "ok $name"
   else
-    echo "FAIL $name: run_fe=$got_fe fe_apps=$got_apps" >&2
+    echo "FAIL $name: run_fe=$got_fe fe_apps=$got_apps run_infra=$got_infra" >&2
     failed=1
   fi
 }
 
 all='["hr-web","library-web"]'
-check "one app" pull_request true '["hr-web"]' apps/hr-web/y
-check "shared package" pull_request true "$all" packages/ui/a.vue
-check "backend only" pull_request false '[]' services/hr-service/src/a.rs
-check "lockfile only" pull_request true "$all" bun.lock
-check "non-ascii path" pull_request true '["hr-web"]' apps/hr-web/é.ts
-check "quoted name" pull_request true '["hr-web"]' 'apps/hr-web/say "hi".ts'
-check "backslash name" pull_request true '["hr-web"]' 'apps/hr-web/a\b.ts'
-check "line break in name" pull_request false '[]' $'docs/a\napps/hr-web/b.md'
-check "clone check" pull_request true '[]' scripts/check-clones.py
-check "push to main" push true "$all" services/hr-service/src/a.rs
+check "one app" pull_request true '["hr-web"]' false apps/hr-web/y
+check "shared package" pull_request true "$all" false packages/ui/a.vue
+check "backend only" pull_request false '[]' false services/hr-service/src/a.rs
+check "lockfile only" pull_request true "$all" false bun.lock
+check "non-ascii path" pull_request true '["hr-web"]' false apps/hr-web/é.ts
+check "quoted name" pull_request true '["hr-web"]' false 'apps/hr-web/say "hi".ts'
+check "backslash name" pull_request true '["hr-web"]' false 'apps/hr-web/a\b.ts'
+check "line break in name" pull_request false '[]' false $'docs/a\napps/hr-web/b.md'
+check "clone check" pull_request true '[]' false scripts/check-clones.py
+check "gateway" pull_request false '[]' true infra/gateway/generate.js
+check "route map" pull_request true "$all" true packages/vite-config/service-routes.js
+check "image files" pull_request false '[]' true services/Dockerfile
+check "web server settings" pull_request true '[]' true apps/nginx.conf
+check "settings example" pull_request false '[]' true services/hr-service/.env.example
+check "database change" pull_request false '[]' true services/hr-service/migrations/0002_x.sql
+check "deploy workflow" pull_request false '[]' true .github/workflows/deploy.yml
+check "push to dev" push true "$all" true services/hr-service/src/a.rs
 
 git checkout -q -B case "$base"
 git mv apps/hr-web/x apps/library-web/moved

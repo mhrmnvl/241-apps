@@ -1,0 +1,12 @@
+academic.mts241alikhlash.sch.id /health/academic
+admission.mts241alikhlash.sch.id /health/admission
+assessment.mts241alikhlash.sch.id /health/assessment
+correspondence.mts241alikhlash.sch.id /health/correspondence
+exam.mts241alikhlash.sch.id /health/exam
+finance.mts241alikhlash.sch.id /health/finance
+academic.mts241alikhlash.sch.id /health/hr
+academic.mts241alikhlash.sch.id /health/identity
+admin.mts241alikhlash.sch.id /health/inventory
+accounts.mts241alikhlash.sch.id /health/portal
+hr.mts241alikhlash.sch.id /health/presence
+academic.mts241alikhlash.sch.id /health/student

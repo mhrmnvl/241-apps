@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.test GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.test
+export STATE="$tmp/state" IMAGE_PREFIX=registry.test/school
+code="$tmp/code"
+real_path="$PATH"
+
+commit() {
+  git -C "$code" add .
+  git -C "$code" commit -q -m "$1"
+  git -C "$code" rev-parse HEAD
+}
+
+deploy() {
+  : >"$STATE/calls"
+  env "$@" PATH="$tmp/bin:$real_path" bash "$code/infra/scripts/deploy.sh" >"$tmp/out" 2>&1
+}
+
+passes() {
+  deploy "$@" || fail "the deploy failed: $(<"$tmp/out")"
+}
+
+fails() {
+  local message="$1"
+  shift
+  if deploy "$@"; then fail "the deploy passed with $*"; fi
+  grep -q "$message" "$tmp/out" || fail "no '$message' with $*: $(<"$tmp/out")"
+}
+
+ref() {
+  git -C "$code" rev-parse --verify --quiet "refs/deploy/$1" || echo none
+}
+
+tags() {
+  bash "$code/infra/scripts/image-tags.sh" | sed "s|.*=|$IMAGE_PREFIX/any:|"
+}
+
+steps() {
+  sed -nE 's/^compose .*(pull|--migrate|up|ps -a)( .*)?$/\1/p; s/^curl .*/curl/p; s/^image rm.*/remove/p' "$STATE/calls" | uniq | paste -sd' '
+}
+
+mkdir -p "$tmp/bin" "$STATE" "$code"/{crates,services/identity-service,apps/exam-web,packages/vite-config,infra/scripts,infra/compose,infra/gateway}
+cat >"$tmp/bin/docker" <<'STUB'
+#!/usr/bin/env bash
+if [[ "$1" == compose ]]; then
+  echo "$* [${IDENTITY_SERVICE_TAG:-}]" >>"$STATE/calls"
+else
+  echo "$*" >>"$STATE/calls"
+fi
+if [[ -n "${BROKEN_SETTINGS:-}" && "$1" == compose && "$*" != *" pull "* ]]; then
+  echo "unterminated quoted value 'made-up-secret" >&2
+  exit 1
+fi
+if [[ -n "${FAIL_ON:-}" && "$*" == *"$FAIL_ON"* ]]; then exit 1; fi
+case "$1 ${2:-}" in
+  "info "*) echo / ;;
+  "ps "*) if [[ -n "${HOLDER:-}" ]]; then printf 'holder\t127.0.0.1:8082->8080/tcp\n'; fi ;;
+  "inspect "*) echo "$HOLDER" ;;
+  "image ls") cat "$STATE/images" ;;
+  "image rm")
+    grep -vxF "$3" "$STATE/images" >"$STATE/left" || true
+    mv "$STATE/left" "$STATE/images"
+    ;;
+esac
+STUB
+cat >"$tmp/bin/curl" <<'STUB'
+#!/usr/bin/env bash
+echo "curl $*" >>"$STATE/calls"
+[[ -z "${FAIL_HEALTH:-}" || "$*" != *"$FAIL_HEALTH"* ]]
+STUB
+cat >"$tmp/bin/df" <<'STUB'
+#!/usr/bin/env bash
+printf 'Avail\n%s\n' "${FREE_KB:-99999999}"
+STUB
+cat >"$tmp/bin/ss" <<'STUB'
+#!/usr/bin/env bash
+echo "${LISTENS:-}"
+STUB
+chmod +x "$tmp/bin"/*
+
+cp infra/scripts/{deploy,image-tags}.sh "$code/infra/scripts/"
+cp infra/compose/compose.yaml "$code/infra/compose/"
+cp infra/gateway/health-checks.txt "$code/infra/gateway/"
+for file in Cargo.toml Cargo.lock rust-toolchain.toml crates/x services/Dockerfile services/identity-service/x .dockerignore \
+  package.json bun.lock bunfig.toml packages/vite-config/x apps/exam-web/x apps/Dockerfile apps/nginx.conf infra/hosts.json; do
+  echo one >"$code/$file"
+done
+git init -q -b main "$code"
+first="$(commit first)"
+tags >"$tmp/first"
+: >"$STATE/images"
+
+fails "less than 5 GB" FREE_KB=5000000
+expect "calls with a full disk" "$(steps)" ""
+fails "holder, which is not part of 241-apps-platform" HOLDER=241-apps
+expect "calls with a foreign container" "$(steps)" ""
+fails "8082 is used by another program" LISTENS="LISTEN 0 511 127.0.0.1:8082"
+fails "settings files cannot be read" BROKEN_SETTINGS=1
+expect "calls with broken settings" "$(steps)" ""
+if grep -q made-up "$tmp/out"; then fail "a value of a settings file is in the log"; fi
+passes HOLDER=241-apps-platform LISTENS="LISTEN 0 511 127.0.0.1:8082"
+
+passes
+expect "order" "$(steps)" "pull --migrate up curl"
+expect "pull" "$(grep -c -- 'pull --policy missing' "$STATE/calls")" 1
+expect "migrations" "$(sed -n 's/^compose .* run --rm --no-deps \([a-z]*\)-service --migrate .*/\1/p' "$STATE/calls" | paste -sd' ')" \
+  "identity $(sed -nE 's/^  ([a-z]+)-service:$/\1/p' infra/compose/compose.yaml | sed 1d | paste -sd' ')"
+grep -q -- 'up -d --wait --wait-timeout 300 --remove-orphans' "$STATE/calls" || fail "up has other options"
+expect "health checks" "$(grep -c '^curl' "$STATE/calls")" "$(wc -l <infra/gateway/health-checks.txt)"
+while read -r host path; do
+  grep -q "^curl .*Host: $host http://127.0.0.1:8082$path\$" "$STATE/calls" || fail "$host$path was not checked"
+done <infra/gateway/health-checks.txt
+grep '^compose' "$STATE/calls" | grep -qvF "[$(bash "$code/infra/scripts/image-tags.sh" | sed -n 's/IDENTITY_SERVICE_TAG=//p')]" && fail "a call without the tags of the commit"
+expect "current" "$(ref current)" "$first"
+expect "previous" "$(ref previous)" none
+
+for file in services/identity-service/x apps/exam-web/x infra/gateway/x; do echo two >"$code/$file"; done
+second="$(commit second)"
+tags >"$tmp/second"
+fails "failed: pull" FAIL_ON="pull"
+expect "after a failing pull" "$(steps)" "pull ps -a"
+fails "failed: migrate hr" FAIL_ON="hr-service --migrate"
+expect "after a failing migration" "$(steps)" "pull --migrate ps -a"
+fails "failed: start" FAIL_ON="up -d"
+expect "after a failing start" "$(steps)" "pull --migrate up ps -a"
+fails "failed: health" FAIL_HEALTH=/health/student
+expect "after a failing health check" "$(steps)" "pull --migrate up curl ps -a"
+grep -q "docker logs" "$tmp/out" || fail "no hint to read the logs"
+expect "current after failures" "$(ref current)" "$first"
+passes
+expect "current" "$(ref current)" "$second"
+expect "previous" "$(ref previous)" "$first"
+passes
+expect "previous after the same deploy again" "$(ref previous)" "$first"
+
+for file in services/identity-service/x apps/exam-web/x infra/gateway/x; do echo three >"$code/$file"; done
+sed -i 's/Cargo.lock rust-toolchain.toml/Cargo.lock/' "$code/infra/scripts/image-tags.sh"
+commit third >/dev/null
+tags >"$tmp/third"
+sort -u "$tmp/first" "$tmp/second" "$tmp/third" >"$STATE/images"
+{
+  echo "$IMAGE_PREFIX/exam-web:<none>"
+  echo "$IMAGE_PREFIX/exam-web:latest"
+  echo "elsewhere.test/exam-web:0123456789abcdef"
+} | tee "$tmp/others" >>"$STATE/images"
+before="$(<"$STATE/images")"
+passes FAIL_ON="image rm"
+expect "images after a failing removal" "$(<"$STATE/images")" "$before"
+passes
+expect "previous" "$(ref previous)" "$second"
+expect "images that stay" "$(sort "$STATE/images")" "$(sort -u "$tmp/second" "$tmp/third" "$tmp/others")"
+
+echo PASS

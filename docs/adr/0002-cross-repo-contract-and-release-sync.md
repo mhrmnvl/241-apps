@@ -1,5 +1,7 @@
 # 0002: Cross-Repo Contract and Release Sync
 
+Replaced by [0003](0003-one-repository-deploy-by-commit.md).
+
 ## Context
 
 Web apps (`packages/*-api`), `identity-service`, the nginx gateway, and `infra/deployment/lock.json` live in `mts241alikhlash/241-apps`, while Rust services live in this pure-Rust repository.

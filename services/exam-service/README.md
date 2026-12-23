@@ -28,7 +28,3 @@ Port `4100` locally; database `exam` (27 tables, idempotent baseline seeds for 4
 - `distroless/cc` has no shell or `curl`; container health checks run `exam-service --healthcheck`.
 - `EXAM_ACCESS_CODE_SECRET` must be at least 32 characters and `FRONTEND_URL` must list one or more valid `http(s)` origins (used for both CORS and `SebVerifier` origin checks).
 - Regenerate `contracts/exam/openapi.json` via `cargo run -p exam-service --bin exam-emit-openapi -- --write` and `packages/exam-api` via `bun run api:generate` after any DTO or route change.
-
-## Open work
-
-- `exam-web` frontend migration and production VPS registration (`infra/services.json`, `compose.yaml`, `lock.json`) are deferred until cutover.

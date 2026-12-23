@@ -56,8 +56,10 @@ for db in $MOVE_DATABASES; do
   echo dump >"$day/$MOVE_DB_PREFIX$db.dump.age"
 done
 [[ ! -e $FAKE/empty_backup ]] || : >"$day/$MOVE_DB_PREFIX$(cat "$FAKE/empty_backup").dump.age"
-[[ ! -e $FAKE/late ]] || "$REAL_DOCKER" exec "$MOVE_TEST_CONTAINER" psql -U mts241 -d "${MOVE_DB_PREFIX}exam" \
-  -c "SET application_name = 'late'" -c 'SELECT pg_sleep(600)' >/dev/null 2>&1 </dev/null 9>&- &
+{
+  [[ ! -e $FAKE/late ]] || "$REAL_DOCKER" exec "$MOVE_TEST_CONTAINER" psql -U mts241 -d "${MOVE_DB_PREFIX}exam" \
+    -c "SET application_name = 'late'" -c 'SELECT pg_sleep(600)'
+} >/dev/null 2>&1 </dev/null 9>&- &
 until [[ ! -e $FAKE/late ]] || "$REAL_DOCKER" exec "$MOVE_TEST_CONTAINER" psql -U mts241 -d postgres -At \
   -c "SELECT 1 FROM pg_stat_activity WHERE application_name = 'late' AND datname = '${MOVE_DB_PREFIX}exam'" | grep -q 1; do sleep 0.2; done
 SCRIPT

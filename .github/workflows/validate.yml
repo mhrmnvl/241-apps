@@ -3,7 +3,7 @@ name: Validate
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [dev, 'hotfix/**']
 
 permissions: {}
 
@@ -30,6 +30,7 @@ jobs:
       run_rust: ${{ steps.plan.outputs.run_rust }}
       run_fe: ${{ steps.plan.outputs.run_fe }}
       fe_apps: ${{ steps.plan.outputs.fe_apps }}
+      run_infra: ${{ steps.plan.outputs.run_infra }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -46,6 +47,7 @@ jobs:
           if [ "$EVENT" != "pull_request" ]; then
             echo "run_rust=true" >> "$GITHUB_OUTPUT"
             echo "run_fe=true" >> "$GITHUB_OUTPUT"
+            echo "run_infra=true" >> "$GITHUB_OUTPUT"
             fe_apps="$(bun scripts/affected-apps.mjs --all)"
             echo "fe_apps=$fe_apps" >> "$GITHUB_OUTPUT"
             exit 0
@@ -54,12 +56,17 @@ jobs:
           git diff -z --name-only --no-renames "$BASE_SHA...HEAD" > "$changed"
           run_rust=false
           run_fe=false
+          run_infra=false
           if grep -zEq '^(crates/|services/|contracts/|Cargo\.toml|Cargo\.lock|clippy\.toml|deny\.toml|rust-toolchain\.toml|scripts/(gate\.sh|.*guardrails.*|.*error.codes.*)|\.github/workflows/validate\.yml)' "$changed"; then
             run_rust=true
           fi
           if grep -zEq '^(apps/|packages/|contracts/|package\.json|bun\.lock|bunfig\.toml|\.prettierrc|\.prettierignore|scripts/(.*\.mjs|.*clone.*|.*error.codes.*|gate\.sh)|\.github/workflows/validate\.yml)' "$changed"; then
             run_fe=true
           fi
+          if grep -zEq '^(infra/|packages/vite-config/|services/Dockerfile$|services/[^/]+/migrations/|services/[^/]+/\.env\.example$|apps/Dockerfile$|apps/nginx\.conf$|\.dockerignore$|\.github/workflows/)' "$changed"; then
+            run_infra=true
+          fi
+          echo "run_infra=$run_infra" >> "$GITHUB_OUTPUT"
           echo "run_rust=$run_rust" >> "$GITHUB_OUTPUT"
           echo "run_fe=$run_fe" >> "$GITHUB_OUTPUT"
           fe_apps="$(bun scripts/affected-apps.mjs < "$changed")"
@@ -68,6 +75,10 @@ jobs:
   rust-gate:
     needs: plan
     if: needs.plan.outputs.run_rust == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: [lint, test, contracts]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -92,18 +103,21 @@ jobs:
       - name: Install the repository Rust toolchain
         run: rustup toolchain install --no-self-update
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: ${{ matrix.stage }}
+          save-if: ${{ github.ref == 'refs/heads/dev' }}
       - name: Install mold linker
         run: sudo apt-get update -qq && sudo apt-get install -y -qq mold
       - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f # v2
         with:
           tool: cargo-nextest,cargo-deny,cargo-machete
-      - name: Run Rust workspace gate
+      - name: Run the stage
         env:
           DATABASE_URL: postgresql://mts241:mts241@127.0.0.1:5433/postgres
-          SKIP_FE: "1"
+          STAGE: ${{ matrix.stage }}
           RUSTFLAGS: -C link-arg=-fuse-ld=mold
           CARGO_PROFILE_DEV_DEBUG: line-tables-only
-        run: bash scripts/gate.sh
+        run: bash scripts/gate.sh "$STAGE"
 
   fe-shared:
     needs: plan
@@ -124,14 +138,8 @@ jobs:
           key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
       - name: Install frontend dependencies
         run: bun install --frozen-lockfile
-      - name: Check generated API clients
-        run: bun run api:check
-      - name: Check formatting
-        run: bun run format:check
-      - name: Check shared packages
-        run: bun run fe:check
-      - name: Test shared packages and scripts
-        run: bun run fe:test
+      - name: Check and test everything outside the apps
+        run: bun run fe:shared
 
   fe-app:
     needs: plan
@@ -161,9 +169,64 @@ jobs:
           APP: ${{ matrix.app }}
         run: bun run --filter "$APP" validate
 
+  infra:
+    needs: plan
+    if: needs.plan.outputs.run_infra == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+      - name: Test the infra files
+        run: bash infra/tests/run.sh
+      - name: Install the backup tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age rclone
+      - name: Test the backup scripts
+        env:
+          PG_CONTAINER: backup-postgres
+        run: |
+          docker run -d --name "$PG_CONTAINER" -e POSTGRES_USER=mts241 -e POSTGRES_PASSWORD=mts241 postgres:16-alpine
+          until docker exec "$PG_CONTAINER" pg_isready -h 127.0.0.1 -U mts241 -d postgres; do sleep 1; done
+          for test in infra/backup/tests/*_test.sh; do bash "$test"; done
+
+  move:
+    needs: plan
+    if: needs.plan.outputs.run_infra == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Get the NestJS schemas that the move starts from
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: mts241alikhlash/241-apps
+          ref: deploy-2026-12-16-5511faf
+          path: old
+          persist-credentials: false
+      - name: Install age
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+      - name: Test the move
+        env:
+          OLD_REPO: ${{ github.workspace }}/old
+          MOVE_TEST_CONTAINER: move-postgres
+        run: |
+          docker run -d --name "$MOVE_TEST_CONTAINER" -p 127.0.0.1:5433:5432 -e POSTGRES_USER=mts241 -e POSTGRES_PASSWORD=mts241 postgres:16-alpine
+          until docker exec "$MOVE_TEST_CONTAINER" pg_isready -h 127.0.0.1 -U mts241 -d postgres; do sleep 1; done
+          bash infra/move/tests/run.sh
+
   ci-ok:
     if: always()
-    needs: [commit-title, plan, rust-gate, fe-shared, fe-app]
+    needs: [commit-title, plan, rust-gate, fe-shared, fe-app, infra, move]
     runs-on: ubuntu-24.04
     permissions: {}
     steps:

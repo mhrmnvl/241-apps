@@ -24,7 +24,3 @@ Port `3000` locally; database `identity` (21 tables).
 - Run `identity-service --migrate` before starting on a fresh database (runs SQL migrations + idempotent permission/role catalog sync).
 - Additional CLI flags: `--seed-admin` (requires `SEED_ADMIN_PASSWORD >= 12`), `--seed-regions` (imports `data/regions.tsv`), and `--healthcheck` (used by `distroless/cc` container health checks).
 - Regenerate `contracts/identity/openapi.json` via `cargo run -p identity-service --bin identity-emit-openapi -- --write contracts/identity/openapi.json` after any DTO or route change.
-
-## Open work
-
-- Production VPS registration (`services.json`, `compose.yaml`, `lock.json`) is deferred until full cutover.

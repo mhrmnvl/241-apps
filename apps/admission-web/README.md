@@ -14,7 +14,7 @@ Aplikasi Penerimaan Santri Baru (PSB) MTs Persis 241 Al-Ikhlash: halaman depan p
 
 - Modul fitur berada di `src/features/admission/` terbagi per domain (`shared`, `auth`, `landing`, `landing-admin`, `applicant`, `applications`, `waves`, `bank-accounts`, `document-types`, `downloads`, `announcements`, `document-reviews`, `decisions`, `enrollments`, `late-documents`, `payments`, `stats`).
 - Server state dikelola oleh `@tanstack/vue-query`, filter/tab/paginasi halaman di URL query via `useQueryState`, state auth/profil global di Pinia (`@mts241alikhlash/platform`), dan state dialog lokal di `ref()`.
-- Perintah Bun utama (`bun run --filter admission-web <script>`): `dev` (port `5175`), `build`, `lint`, `typecheck`, `test`, `check:comments`, `check:ui`, `routes:emit`, `routes:check`, dan `validate`.
+- Perintah Bun utama (`bun run --filter admission-web <script>`): `dev` (port `5175`), `build`, `lint`, `typecheck`, `test`, `check:comments`, `check:ui`, dan `validate`.
 
 ## Rules specific to this package
 

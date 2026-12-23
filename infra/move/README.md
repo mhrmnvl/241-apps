@@ -65,12 +65,28 @@ Then `measure` for the memory limits and `browser` for the test list below. `dow
 
 ## Rehearsal 2, on the laptop
 
-`move.sh` from `check` to `open`, with `back` in between, on real rows and with the real deploy files. It is not prepared here, because it needs `infra/host/maintenance.sh`, `infra/scripts/deploy.sh` and `infra/compose/compose.yaml` on `main`. Until then the whole day is tested only with stand-ins for these files.
+`move.sh` from `check` to `open`, with `back` in between, on real rows and with the real images. This is still to do; it needs the images of all services.
+
+The same day with made-up rows runs without them:
+
+```bash
+infra/move/tests/server_test.sh
+```
+
+It builds a container that is set up like the server, with its own Docker, PostgreSQL 16, nginx, the user `deploy` and the steps of `docs/guides/server.md`. There it runs the real scripts of `infra/move`, `infra/scripts`, `infra/host` and `infra/backup` as root: the whole day, back once, the day again until `open`, and then the next deploy as `deploy`. Stand-ins are the images of the services and web apps, the old containers, `systemctl`, the offsite copy (a local folder), Cloudflare and the certificate. `SERVER_TEST_REAL=<image>` uses a real identity image instead of its stand-in. The container is privileged, so run it only on a laptop. It needs about 3 GB of disk and 5 to 10 minutes.
 
 ## Before the day
 
 1. All conditions of the design are met, and `main` holds the last migrations. Make the queries again and look at the difference: `python3 infra/move/compare_schemas.py --write-queries infra/move/queries`.
-2. On the server, as root, inside `tmux`, in `/opt/241-apps`:
+2. Put the commit that goes live in `/opt/241-apps`. Use Git there only as `deploy`; for root Git refuses the folder. `move.sh` runs as root and starts `image-tags.sh` and `deploy.sh` as the owner of the folder by itself.
+
+```bash
+sudo -u deploy git -C /opt/241-apps fetch --prune origin
+sudo -u deploy git -C /opt/241-apps checkout --detach <commit>
+```
+
+3. Write the settings files, see `docs/guides/server.md`. The old identity file has no `RESEND_API_KEY` and no `RESEND_FROM_EMAIL`. Write the files with `--without RESEND_API_KEY,RESEND_FROM_EMAIL`, then add both lines to `/etc/241-apps/services/identity-service.env`. Until they are there, `check` reports them as `MISSING` and stops.
+4. As root, inside `tmux`, in `/opt/241-apps`:
 
 ```bash
 infra/move/move.sh status
@@ -84,7 +100,7 @@ Also read these lines of `check`; they do not stop it:
 - `note:` names rows that are copied but need a person, for example an account with a password that the new system does not know.
 - `last backup:` shows what `241-apps-backup.service` runs. It must be `/usr/local/lib/241-apps/backup/backup.sh`. The old system has a service with the same name that runs `/usr/local/sbin/241-apps-backup`, without encryption and without an offsite copy. Install the new service first; `copy` stops otherwise.
 
-3. In the evening, with the old system running: `infra/move/move.sh trial`. It copies one database after the other to `<name>_trial`, starts the new service on it, asks `/health` and drops the copy. The table at the end shows the seconds for each database. Each new service listens on a random port of the server for some seconds, so the firewall must be closed for all other ports.
+5. In the evening, with the old system running: `infra/move/move.sh trial`. It copies one database after the other to `<name>_trial`, starts the new service on it, asks `/health` and drops the copy. The table at the end shows the seconds for each database. Each new service listens on a random port of the server for some seconds, so the firewall must be closed for all other ports.
 
 ## The day
 
