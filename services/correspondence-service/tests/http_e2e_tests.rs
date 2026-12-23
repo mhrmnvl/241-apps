@@ -404,12 +404,8 @@ async fn dashboard_opens_for_read_own_and_refuses_others(pool: PgPool) -> TestRe
     )
     .await;
 
-    let app = make_app(
-        pool,
-        &mock.uri(),
-        &mock.uri(),
-        Arc::new(InMemoryStorage::default()),
-    )?;
+    let (uri, files) = (mock.uri(), Arc::new(InMemoryStorage::default()));
+    let app = make_app(pool, &uri, &uri, files)?;
 
     let (dash_200, dash_body) = send_json(
         &app,
@@ -433,7 +429,7 @@ async fn dashboard_opens_for_read_own_and_refuses_others(pool: PgPool) -> TestRe
     assert_eq!(mine_200, StatusCode::OK);
     assert_eq!(mine_body["meta"]["total"], 0);
 
-    let (dash_403, _) = send_json(
+    let (dash_403, refused) = send_json(
         &app,
         Method::GET,
         "/correspondence/dashboard",
@@ -442,6 +438,7 @@ async fn dashboard_opens_for_read_own_and_refuses_others(pool: PgPool) -> TestRe
     )
     .await?;
     assert_eq!(dash_403, StatusCode::FORBIDDEN);
+    assert_eq!(refused["code"], "FORBIDDEN");
     Ok(())
 }
 

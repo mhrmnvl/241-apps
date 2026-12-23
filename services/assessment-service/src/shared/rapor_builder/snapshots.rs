@@ -20,7 +20,7 @@ struct PublishedSnapshotRow {
 pub fn read_stored_rapor<T: DeserializeOwned>(card_id: Uuid, stored: Value) -> Result<T, AppError> {
     serde_json::from_value(stored).map_err(|_| {
         AppError::internal(format!(
-            "stored rapor of report card {card_id} cannot be read"
+            "the stored copy of report card {card_id} cannot be read"
         ))
     })
 }

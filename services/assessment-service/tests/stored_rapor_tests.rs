@@ -157,9 +157,11 @@ async fn unreadable_stored_rapor_is_an_error_that_names_only_the_card(pool: PgPo
     for (path, token) in paths.iter().zip(["admin", "admin", "student"]) {
         let log = LogLines::default();
         let guard = log.capture();
-        let (status, _) = get(&ctx.app, path, Some(token)).await?;
+        let (status, body) = get(&ctx.app, path, Some(token)).await?;
         drop(guard);
         assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{path}");
+        assert_eq!(body["code"], "INTERNAL_SERVER_ERROR");
+        assert!(body["data"].is_null(), "{body}");
         let lines = log.text();
         assert!(lines.contains(&card_id.to_string()), "{lines}");
         assert!(!lines.contains("Siti Rahasia"), "{lines}");
