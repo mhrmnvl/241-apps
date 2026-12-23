@@ -175,3 +175,8 @@ test('Bun has one version', () => {
   ]
   expect(new Set(uses)).toEqual(new Set([version]))
 })
+
+test('services give the memory of a password hash back', () => {
+  const settings = read('services/Dockerfile').split(/^FROM /m).at(-1)
+  expect(settings).toContain('\nENV MALLOC_MMAP_THRESHOLD_=131072\n')
+})

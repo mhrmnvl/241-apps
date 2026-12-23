@@ -135,3 +135,5 @@ sudo sh -c "sed -i '/^PROVISIONING_SERVICE_TOKEN=/d' /etc/241-apps/services/*.en
 ## Memory
 
 Each service may use 128 MB, each web app 32 MB and the gateway 64 MB. The limits are in `infra/compose/compose.yaml`. Look at the use with `docker stats --no-stream`. A container that needs more is stopped by the system and started again. `docker inspect --format '{{.RestartCount}}' <name>` shows how often that happened, and `sudo journalctl -k --grep 'out of memory'` shows why.
+
+A password hash needs 19 MB for a moment. Without `MALLOC_MMAP_THRESHOLD_` in `services/Dockerfile` the memory allocator keeps such blocks after use, and a service then reaches its limit after about 20 new accounts. Keep that setting.
