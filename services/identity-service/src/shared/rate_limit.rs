@@ -49,9 +49,10 @@ impl RateLimiter {
         &self,
         headers: &HeaderMap,
         peer_ip: Option<IpAddr>,
+        endpoint: &str,
     ) -> Result<(), Response> {
         let ip = self.client_ip(headers, peer_ip);
-        let key = format!("def|{ip}");
+        let key = format!("def|{ip}|{endpoint}");
         self.check_key(&key, self.default_ttl, self.default_limit)
     }
 
