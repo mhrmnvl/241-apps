@@ -169,7 +169,7 @@ impl IdentityInner {
         }
         if guard.in_flight.len() >= self.config.max_concurrent {
             return Err(AppError::service_unavailable(
-                "Identity verification capacity exceeded.",
+                "Server sedang sibuk memeriksa akses. Coba lagi sebentar.",
             ));
         }
         let (tx, rx) = watch::channel(None);
@@ -196,7 +196,7 @@ async fn wait_for_result(mut rx: IdentityWatchRx) -> IdentityFetchResult {
         }
         if rx.changed().await.is_err() {
             return Err(AppError::service_unavailable(
-                "The identity service could not answer, so this request cannot be authorized.",
+                "Layanan akun sedang bermasalah sehingga akses Anda belum dapat diperiksa. Coba lagi sebentar.",
             ));
         }
     }
