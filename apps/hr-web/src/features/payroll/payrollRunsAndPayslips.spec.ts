@@ -263,8 +263,8 @@ describe('Payroll run workflow and detail', () => {
       response: {
         status: 422,
         data: {
-          message: 'Unconfigured',
-          employees: ['Budi Santoso', 'Siti Aminah'],
+          code: 'UNCONFIGURED_EMPLOYEES',
+          data: { employees: ['Budi Santoso', 'Siti Aminah'] },
         },
       },
     })
