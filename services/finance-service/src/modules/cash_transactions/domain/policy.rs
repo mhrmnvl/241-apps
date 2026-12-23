@@ -12,12 +12,10 @@ use crate::shared::money::assert_positive_rupiah;
 pub fn normalize_description(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Deskripsi transaksi wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "transactionDescription"));
     }
     if trimmed.chars().count() > MAX_DESCRIPTION_LEN {
-        return Err(AppError::bad_request(format!(
-            "Deskripsi transaksi maksimal {MAX_DESCRIPTION_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "transactionDescription").with("max", MAX_DESCRIPTION_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -27,9 +25,7 @@ pub fn normalize_counterparty(raw: Option<&str>) -> Result<Option<String>, AppEr
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_COUNTERPARTY_LEN {
-        return Err(AppError::bad_request(format!(
-            "Pihak terkait maksimal {MAX_COUNTERPARTY_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "counterparty").with("max", MAX_COUNTERPARTY_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -48,12 +44,10 @@ pub fn apply_counterparty_patch(
 pub fn normalize_reason(raw: &str, label: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("{label} wajib diisi")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
     }
     if trimmed.chars().count() > MAX_REASON_LEN {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {MAX_REASON_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", MAX_REASON_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -65,37 +59,30 @@ pub fn validate_cash_tx_refs(input: CashTxRefsInput<'_>) -> Result<ValidatedCash
 
     let cash_account = input
         .cash_account
-        .ok_or_else(|| AppError::not_found("Akun kas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("CASH_ACCOUNT_NOT_FOUND"))?;
     if !cash_account.is_active {
-        return Err(AppError::bad_request("Akun kas tidak aktif"));
+        return Err(AppError::bad_request("CASH_ACCOUNT_INACTIVE"));
     }
     let fund = input
         .fund
-        .ok_or_else(|| AppError::not_found("Dana tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("FUND_NOT_FOUND"))?;
     if fund.kind == FundKind::Savings {
-        return Err(AppError::conflict(
-            "SAVINGS_TRANSFER_FORBIDDEN",
-            "Transaksi kas harian tidak boleh menggunakan dana tabungan (SAVINGS)",
-        ));
+        return Err(AppError::conflict("SAVINGS_TRANSFER_FORBIDDEN"));
     }
     if !fund.is_active {
-        return Err(AppError::bad_request("Dana tidak aktif"));
+        return Err(AppError::bad_request("FUND_INACTIVE"));
     }
     let category = input
         .category
-        .ok_or_else(|| AppError::not_found("Kategori transaksi tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("CATEGORY_NOT_FOUND"))?;
     if category.fund_id != fund.id {
-        return Err(AppError::bad_request(
-            "Kategori transaksi tidak sesuai dengan dana yang dipilih",
-        ));
+        return Err(AppError::bad_request("CATEGORY_NOT_IN_FUND"));
     }
     if !category.is_active {
-        return Err(AppError::bad_request("Kategori transaksi tidak aktif"));
+        return Err(AppError::bad_request("CATEGORY_INACTIVE"));
     }
     if category.direction != input.direction {
-        return Err(AppError::bad_request(
-            "Arah kategori transaksi tidak sesuai dengan arah transaksi",
-        ));
+        return Err(AppError::bad_request("CATEGORY_DIRECTION_MISMATCH"));
     }
     Ok(ValidatedCashTxRefs {
         cash_account,

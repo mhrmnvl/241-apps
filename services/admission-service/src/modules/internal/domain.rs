@@ -51,9 +51,7 @@ pub(crate) struct InternalPaymentsFilter {
 
 pub(crate) fn validate_by_users_request(req: &InternalByUsersRequest) -> Result<(), AppError> {
     if req.user_ids.len() > MAX_BY_USERS_IDS {
-        return Err(AppError::bad_request(format!(
-            "Maksimal {MAX_BY_USERS_IDS} userId per permintaan"
-        )));
+        return Err(AppError::bad_request("TOO_MANY_USER_IDS").with("max", MAX_BY_USERS_IDS));
     }
     Ok(())
 }

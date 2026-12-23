@@ -9,6 +9,6 @@ use crate::state::StudentState;
 pub(crate) async fn execute(state: &StudentState, id: Uuid) -> Result<EnrollmentDto, AppError> {
     let row = queries::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Penempatan kelas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ENROLLMENT_NOT_FOUND"))?;
     decorate_one(state, row).await
 }

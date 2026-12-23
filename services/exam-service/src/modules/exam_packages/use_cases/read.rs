@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
+use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::domain::{
     ExamPackagePrintView, ExamPackageSummary, ExamPackageView, PackageItemView, PackagePrintItem,
     question_marker,
@@ -34,13 +34,13 @@ pub(crate) async fn list_packages(
     state: &ExamState,
     user: &AuthenticatedUser,
     query: ExamPackageQuery,
-) -> Result<PaginatedPackages, ExamError> {
+) -> Result<PaginatedPackages, AppError> {
     if query
         .search
         .as_deref()
         .is_some_and(|s| s.chars().count() > MAX_SEARCH_LENGTH)
     {
-        return Err(ExamError::bad_request("Pencarian maksimal 100 karakter"));
+        return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", 100));
     }
     let page = query.page.unwrap_or(1).max(1);
     let limit = query
@@ -75,10 +75,10 @@ pub(crate) async fn get_package(
     state: &ExamState,
     user: &AuthenticatedUser,
     id: Uuid,
-) -> Result<ExamPackageView, ExamError> {
+) -> Result<ExamPackageView, AppError> {
     let found = repo::read::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     ensure_visible(&found.package, user)?;
 
     let pins: Vec<QuestionPin> = found
@@ -100,7 +100,7 @@ pub(crate) async fn get_package(
     for item in found.items {
         let row = by_key
             .get(&(item.question_id, item.question_version))
-            .ok_or_else(|| ExamError::not_found("Versi soal pada paket tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("QUESTION_VERSION_NOT_FOUND"))?;
         items.push(PackageItemView {
             question_id: item.question_id,
             question_version: item.question_version,
@@ -122,10 +122,10 @@ pub(crate) async fn get_package_print(
     state: &ExamState,
     user: &AuthenticatedUser,
     id: Uuid,
-) -> Result<ExamPackagePrintView, ExamError> {
+) -> Result<ExamPackagePrintView, AppError> {
     let found = repo::read::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     ensure_visible(&found.package, user)?;
 
     let pins: Vec<QuestionPin> = found
@@ -146,7 +146,7 @@ pub(crate) async fn get_package_print(
     for item in found.items {
         let row = by_key
             .get(&(item.question_id, item.question_version))
-            .ok_or_else(|| ExamError::not_found("Versi soal pada paket tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("QUESTION_VERSION_NOT_FOUND"))?;
         let content = match (item.resolution, item.override_content.as_ref()) {
             (ItemResolution::KeyOverride, Some(patch)) => apply_key_override(&row.content, patch),
             _ => row.content.clone(),
@@ -173,15 +173,15 @@ pub(crate) async fn get_package_question(
     user: &AuthenticatedUser,
     package_id: Uuid,
     question_id: Uuid,
-) -> Result<QuestionDetail, ExamError> {
+) -> Result<QuestionDetail, AppError> {
     let pkg = repo::read::find_by_id(&state.pool, package_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     ensure_visible(&pkg.package, user)?;
 
     let question = find_question_by_id(&state.pool, question_id).await?;
     match question {
         Some(q) if q.package_id == package_id => Ok(q),
-        _ => Err(ExamError::not_found("Soal tidak ditemukan di paket ini")),
+        _ => Err(AppError::not_found("QUESTION_NOT_IN_PACKAGE")),
     }
 }

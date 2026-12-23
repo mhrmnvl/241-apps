@@ -1,5 +1,5 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { toast } from 'vue-sonner'
-import { messageOf } from '@/features/exam-shared/messageOf'
 import { examScheduleApi } from '../api/examScheduleApi'
 import type {
   Absentee,
@@ -42,7 +42,7 @@ export const examScheduleService = {
     } catch (err: unknown) {
       return {
         success: false,
-        error: messageOf(err, 'Gagal menyimpan jadwal.'),
+        error: readServiceError(err, 'Gagal menyimpan jadwal.'),
       }
     }
   },
@@ -53,7 +53,7 @@ export const examScheduleService = {
     } catch (err: unknown) {
       return {
         success: false,
-        error: messageOf(err, 'Gagal memuat siswa yang belum mengerjakan.'),
+        error: readServiceError(err, 'Gagal memuat siswa yang belum mengerjakan.'),
       }
     }
   },
@@ -70,7 +70,7 @@ export const examScheduleService = {
     } catch (err: unknown) {
       return {
         success: false,
-        error: messageOf(err, 'Gagal membuat ujian susulan.'),
+        error: readServiceError(err, 'Gagal membuat ujian susulan.'),
       }
     }
   },
@@ -81,7 +81,7 @@ export const examScheduleService = {
     } catch (err: unknown) {
       return {
         success: false,
-        error: messageOf(err, 'Gagal memuat peserta susulan.'),
+        error: readServiceError(err, 'Gagal memuat peserta susulan.'),
       }
     }
   },
@@ -96,7 +96,7 @@ export const examScheduleService = {
     } catch (err: unknown) {
       return {
         success: false,
-        error: messageOf(err, 'Gagal menambah peserta susulan.'),
+        error: readServiceError(err, 'Gagal menambah peserta susulan.'),
       }
     }
   },
@@ -111,7 +111,7 @@ export const examScheduleService = {
     } catch (err: unknown) {
       return {
         success: false,
-        error: messageOf(err, 'Gagal menghapus peserta susulan.'),
+        error: readServiceError(err, 'Gagal menghapus peserta susulan.'),
       }
     }
   },
@@ -122,7 +122,7 @@ export const examScheduleService = {
       toast.success('Jadwal dibatalkan.')
       return true
     } catch (err: unknown) {
-      toast.error(messageOf(err, 'Gagal membatalkan jadwal.'))
+      toast.error(readServiceError(err, 'Gagal membatalkan jadwal.'))
       return false
     }
   },
@@ -133,7 +133,7 @@ export const examScheduleService = {
     } catch (err: unknown) {
       return {
         success: false,
-        error: messageOf(err, 'Gagal memuat token ujian.'),
+        error: readServiceError(err, 'Gagal memuat token ujian.'),
       }
     }
   },
@@ -144,7 +144,7 @@ export const examScheduleService = {
     } catch (err: unknown) {
       return {
         success: false,
-        error: messageOf(err, 'Gagal mengganti token ujian.'),
+        error: readServiceError(err, 'Gagal mengganti token ujian.'),
       }
     }
   },

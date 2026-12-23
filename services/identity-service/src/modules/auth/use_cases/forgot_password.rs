@@ -10,7 +10,7 @@ use crate::modules::auth::session_policy::{is_applicant, is_staff};
 use crate::shared::sha256_hex;
 use crate::state::IdentityState;
 
-const GENERIC_MSG: &str = "Jika akun Anda terdaftar, email instruksi reset password telah dikirim.";
+const GENERIC_MSG: &str = "If the account is registered, password reset instructions have been sent by email.";
 
 pub async fn execute(
     state: &IdentityState,

@@ -5,47 +5,42 @@ use uuid::Uuid;
 
 use super::inputs::ValidatedPostUpdate;
 use super::mappers::PostRecord;
-use crate::shared::error::PortalHttpError;
 use crate::shared::visibility::ContentStatus;
 
 pub(crate) fn validate_version(version: i32) -> Result<i32, AppError> {
     if version < 0 {
-        return Err(AppError::bad_request("Versi konten tidak valid"));
+        return Err(AppError::bad_request("INVALID_REQUEST"));
     }
     Ok(version)
 }
 
-pub(crate) fn validate_publish_completeness(row: &PostRecord) -> Result<(), PortalHttpError> {
+pub(crate) fn validate_publish_completeness(row: &PostRecord) -> Result<(), AppError> {
     let mut missing = Vec::new();
     if row.title.trim().is_empty() {
-        missing.push("title".to_owned());
+        missing.push("title");
     }
     if row.summary.trim().is_empty() {
-        missing.push("summary".to_owned());
+        missing.push("summary");
     }
     if row.body.trim().is_empty() {
-        missing.push("body".to_owned());
+        missing.push("body");
     }
     if row.category.is_none() {
-        missing.push("categoryId".to_owned());
+        missing.push("categoryId");
     }
     if row.cover_file_id.is_none() {
-        missing.push("coverFileId".to_owned());
+        missing.push("coverFileId");
     } else if row
         .cover_alt_text
         .as_deref()
         .is_none_or(|s| s.trim().is_empty())
     {
-        missing.push("coverAltText".to_owned());
+        missing.push("coverAltText");
     }
     if missing.is_empty() {
         return Ok(());
     }
-    Err(PortalHttpError::unprocessable(
-        "INCOMPLETE_CONTENT",
-        "Konten belum lengkap untuk dipublikasikan",
-        missing,
-    ))
+    Err(AppError::unprocessable("INCOMPLETE_CONTENT").with("missingFields", missing))
 }
 
 pub(crate) struct PublishSchedule {
@@ -61,9 +56,7 @@ pub(crate) fn validate_schedule_time(
     match scheduled_at {
         Some(target) => {
             if target <= now {
-                return Err(AppError::bad_request(
-                    "Waktu jadwal publikasi harus lebih besar dari waktu sekarang",
-                ));
+                return Err(AppError::bad_request("PUBLISH_TIME_IN_PAST"));
             }
             Ok(PublishSchedule {
                 status: ContentStatus::Scheduled,
@@ -84,12 +77,10 @@ pub(crate) fn validate_restore_window(
     now: Timestamp,
 ) -> Result<(), AppError> {
     let Some(deleted_ts) = deleted_at else {
-        return Err(AppError::bad_request("Konten tidak dalam status terhapus"));
+        return Err(AppError::bad_request("POST_NOT_DELETED"));
     };
     if now.duration_since(deleted_ts) > SignedDuration::from_hours(24 * 30) {
-        return Err(AppError::bad_request(
-            "Konten yang dihapus lebih dari 30 hari tidak dapat dipulihkan",
-        ));
+        return Err(AppError::bad_request("POST_RESTORE_EXPIRED"));
     }
     Ok(())
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
@@ -26,7 +27,6 @@ import {
 } from '../components/packageSubjectColumns'
 import { examPackageService } from '../services/examPackageService'
 import { useExamPackageStore } from '../stores/examPackageStore'
-import { messageOf } from '../utils/messageOf'
 
 const router = useRouter()
 const { hasPermission } = useAuthSession()
@@ -83,7 +83,7 @@ const filteredRows = computed(() => {
 
 const loadError = computed(() =>
   summaryQuery.error.value
-    ? messageOf(summaryQuery.error.value, 'Gagal memuat daftar paket soal.')
+    ? readServiceError(summaryQuery.error.value, 'Gagal memuat daftar paket soal.')
     : null,
 )
 

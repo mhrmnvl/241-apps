@@ -1,41 +1,29 @@
-use crate::error::ExamError;
+use platform_core::error::AppError;
 
-pub fn map_pg_conflict(err: sqlx::Error) -> ExamError {
+pub fn map_pg_conflict(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err {
         if db_err.code().as_deref() == Some("23505") {
             let constraint = db_err.constraint().unwrap_or_default();
             if constraint.contains("_code") {
-                return ExamError::conflict(
-                    "DUPLICATE_ROOM_CODE",
-                    "Kode ruangan sudah dipakai di kegiatan ini",
-                );
+                return AppError::conflict("DUPLICATE_ROOM_CODE");
             }
             if constraint.contains("seat_number") {
-                return ExamError::conflict(
-                    "SEAT_ALREADY_TAKEN",
-                    "Nomor kursi sudah terpakai di ruangan ini",
-                );
+                return AppError::conflict("SEAT_ALREADY_TAKEN");
             }
             if constraint.contains("student_id") {
-                return ExamError::conflict(
-                    "SEAT_ALREADY_TAKEN",
-                    "Siswa sudah menempati kursi di kegiatan ini",
-                );
+                return AppError::conflict("STUDENT_ALREADY_SEATED");
             }
-            return ExamError::conflict(
-                "EXAM_ROOM_CONFLICT",
-                "Data ruangan ujian bentrok dengan baris yang sudah ada",
-            );
+            return AppError::conflict("EXAM_ROOM_CONFLICT");
         }
         if db_err.code().as_deref() == Some("23503") {
             let constraint = db_err.constraint().unwrap_or_default();
             if constraint.contains("event_id") {
-                return ExamError::not_found("Kegiatan ujian tidak ditemukan");
+                return AppError::not_found("EXAM_EVENT_NOT_FOUND");
             }
             if constraint.contains("room_id") {
-                return ExamError::not_found("Ruangan ujian tidak ditemukan");
+                return AppError::not_found("EXAM_ROOM_NOT_FOUND");
             }
         }
     }
-    ExamError::from(err)
+    AppError::from(err)
 }

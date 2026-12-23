@@ -1,6 +1,7 @@
 use std::fmt;
 
 use async_trait::async_trait;
+use platform_core::error::Refusal;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RdmStep {
@@ -92,31 +93,35 @@ pub struct RdmImportResult {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RdmGatewayError {
     pub step: RdmStep,
-    pub message: String,
+    pub refusal: Refusal,
     pub auth: bool,
 }
 
 impl RdmGatewayError {
-    pub fn new(step: RdmStep, message: impl Into<String>) -> Self {
+    pub fn new(step: RdmStep, code: &str) -> Self {
+        Self::from_refusal(step, Refusal::new(code))
+    }
+
+    pub fn from_refusal(step: RdmStep, refusal: Refusal) -> Self {
         Self {
             step,
-            message: message.into(),
+            refusal,
             auth: false,
         }
     }
 
-    pub fn auth(step: RdmStep, message: impl Into<String>) -> Self {
-        Self {
-            step,
-            message: message.into(),
-            auth: true,
-        }
+    pub fn refused(step: RdmStep, detail: &str) -> Self {
+        Self::from_refusal(step, Refusal::new("RDM_REFUSED").with("detail", detail))
+    }
+
+    pub fn bad_login(self) -> Self {
+        Self { auth: true, ..self }
     }
 }
 
 impl fmt::Display for RdmGatewayError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}", self.message)
+        write!(f, "{}", self.refusal.message)
     }
 }
 
@@ -173,7 +178,7 @@ impl RdmGateway for UnconfiguredRdmGateway {
     ) -> Result<Box<dyn RdmSession>, RdmGatewayError> {
         Err(RdmGatewayError::new(
             RdmStep::Login,
-            "Integrasi RDM belum dikonfigurasi",
+            "RDM_NOT_CONFIGURED",
         ))
     }
 }

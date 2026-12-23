@@ -19,9 +19,7 @@ use crate::modules::transfer_confirmations::repo::{
     CreateConfirmationRepoInput, NewConfirmationItemRepoInput, NewProofRepoInput, writer,
 };
 use crate::shared::enums::DocPrefix;
-use crate::shared::proof_upload::{
-    ProofUploadError, build_proof_storage_key, validate_proof_upload,
-};
+use crate::shared::proof_upload::{build_proof_storage_key, validate_proof_upload};
 use crate::state::FinanceState;
 
 pub(in crate::modules::transfer_confirmations) struct CreateMeConfirmationInput {
@@ -37,21 +35,17 @@ pub(in crate::modules::transfer_confirmations) struct CreateMeConfirmationInput 
 pub(in crate::modules::transfer_confirmations) async fn execute(
     state: &FinanceState,
     mut input: CreateMeConfirmationInput,
-) -> Result<TransferConfirmationDto, ProofUploadError> {
+) -> Result<TransferConfirmationDto, AppError> {
     validate_create_items(&input.items)?;
     let note = validate_optional_note(input.note.as_deref())?;
     let file_bytes = std::mem::take(&mut input.file_bytes);
     let validated_proof = validate_proof_upload(&input.file_name, file_bytes)?;
     let size_bytes = i32::try_from(validated_proof.size_bytes)
-        .map_err(|_| AppError::bad_request("Ukuran berkas bukti tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_FILE_SIZE"))?;
 
     let cash_account =
         find_cash_account_by_id_tx(&state.pool, input.target_cash_account_id).await?;
-    let bank = validate_target_bank_account(
-        cash_account,
-        "Rekening bank tujuan tidak ditemukan",
-        "Konfirmasi transfer hanya boleh ditujukan ke rekening bank",
-    )?;
+    let bank = validate_target_bank_account(cash_account)?;
     let total_amount = load_and_validate_bills(state, input.payer_user_id, &input.items).await?;
 
     let proof_id = Uuid::new_v4();
@@ -93,7 +87,7 @@ async fn upload_and_persist(
     state: &FinanceState,
     repo_input: CreateConfirmationRepoInput,
     proof_bytes: Vec<u8>,
-) -> Result<TransferConfirmationRow, ProofUploadError> {
+) -> Result<TransferConfirmationRow, AppError> {
     let storage_key = repo_input.proof_file.storage_key.clone();
     state
         .storage
@@ -103,7 +97,7 @@ async fn upload_and_persist(
         Ok(row) => Ok(row),
         Err(err) => {
             delete_object_safely(state.storage.as_ref(), &storage_key).await;
-            Err(err.into())
+            Err(err)
         }
     }
 }

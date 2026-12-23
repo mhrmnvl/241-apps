@@ -1,3 +1,4 @@
+use platform_core::error::AppError;
 use platform_core::ids::dedup_uuids;
 use std::collections::HashMap;
 use std::str::FromStr;
@@ -5,7 +6,6 @@ use std::str::FromStr;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::domain::{
     ActivityEventRef, ActivityScheduleSummary, ExamActivity, ExamEventStatus, types_in_category,
 };
@@ -41,7 +41,7 @@ struct ActivityClassroomRow {
 pub(crate) async fn find_event_ref(
     pool: &PgPool,
     event_id: Uuid,
-) -> Result<Option<ActivityEventRef>, ExamError> {
+) -> Result<Option<ActivityEventRef>, AppError> {
     let row: Option<EventRefRow> = sqlx::query_as(
         "SELECT semester_id, type, status, starts_at, ends_at FROM exam_events WHERE id = $1",
     )
@@ -52,7 +52,7 @@ pub(crate) async fn find_event_ref(
         Ok(ActivityEventRef {
             semester_id: r.semester_id,
             exam_type: ExamType::from_str(&r.exam_type)
-                .map_err(|err| ExamError::internal(format!("corrupt event type: {err}")))?,
+                .map_err(|err| AppError::internal(format!("corrupt event type: {err}")))?,
             status: ExamEventStatus::from_str(&r.status)?,
             starts_at: r.starts_at.to_jiff(),
             ends_at: r.ends_at.to_jiff(),
@@ -64,11 +64,11 @@ pub(crate) async fn find_event_ref(
 pub(crate) async fn find_package_status(
     pool: &PgPool,
     package_id: Uuid,
-) -> Result<Option<ExamPackageStatus>, ExamError> {
+) -> Result<Option<ExamPackageStatus>, AppError> {
     crate::modules::exam_packages::find_package_status(pool, package_id).await
 }
 
-pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ExamActivity>, ExamError> {
+pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ExamActivity>, AppError> {
     let sql = format!("SELECT {ACTIVITY_COLS} FROM exam_activities WHERE id = $1");
     let row: Option<ActivityRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
@@ -80,7 +80,7 @@ pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ExamAct
 pub(crate) async fn find_by_ids(
     pool: &PgPool,
     ids: &[Uuid],
-) -> Result<Vec<ExamActivity>, ExamError> {
+) -> Result<Vec<ExamActivity>, AppError> {
     let unique = dedup_uuids(ids.iter().copied());
     if unique.is_empty() {
         return Ok(Vec::new());
@@ -97,7 +97,7 @@ pub(crate) async fn list_by_semester(
     pool: &PgPool,
     semester_id: Uuid,
     category: Option<ExamCategory>,
-) -> Result<Vec<ExamActivity>, ExamError> {
+) -> Result<Vec<ExamActivity>, AppError> {
     let rows: Vec<ActivityRow> = if let Some(cat) = category {
         let types: Vec<&str> = types_in_category(cat).to_vec();
         let sql = format!(
@@ -127,7 +127,7 @@ pub(crate) async fn list_by_semester(
 pub(crate) async fn list_schedules(
     pool: &PgPool,
     activity_id: Uuid,
-) -> Result<Vec<ActivityScheduleSummary>, ExamError> {
+) -> Result<Vec<ActivityScheduleSummary>, AppError> {
     let rows: Vec<ScheduleSummaryRow> = sqlx::query_as(
         "SELECT id, classroom_id, starts_at, ends_at
          FROM exam_schedules
@@ -151,7 +151,7 @@ pub(crate) async fn list_schedules(
 pub(crate) async fn list_schedule_classrooms_by_activities(
     pool: &PgPool,
     activity_ids: &[Uuid],
-) -> Result<HashMap<Uuid, Vec<Uuid>>, ExamError> {
+) -> Result<HashMap<Uuid, Vec<Uuid>>, AppError> {
     let unique = dedup_uuids(activity_ids.iter().copied());
     if unique.is_empty() {
         return Ok(HashMap::new());

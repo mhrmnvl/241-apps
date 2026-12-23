@@ -42,7 +42,7 @@ async fn lock_signer_snapshot_in_tx(
     .fetch_optional(&mut **tx)
     .await?;
     let signer = signer.ok_or_else(|| {
-        AppError::bad_request_code("SIGNER_NOT_FOUND", "Penandatangan surat tidak ditemukan")
+        AppError::bad_request("SIGNER_NOT_FOUND")
     })?;
     if let Some(sig_att_id) = signer.signature_attachment_id {
         lock_active_attachment_in_tx(tx, sig_att_id).await?;

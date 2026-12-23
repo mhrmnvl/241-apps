@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
@@ -6,10 +7,7 @@ import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
-import {
-  extractFinanceError,
-  extractFinanceErrorCode,
-} from '../../shared/format'
+import { readOverBudget } from '../../shared/overBudget'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import type {
   CashTransactionItem,
@@ -108,13 +106,9 @@ export function useApprovals() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      if (
-        extractFinanceErrorCode(error) === 'OVER_BUDGET_CONFIRMATION_REQUIRED'
-      ) {
-        return
-      }
+      if (readOverBudget(error)) return
       toast.error(
-        extractFinanceError(error, 'Gagal menyetujui pengajuan pengeluaran.'),
+        readServiceError(error, 'Gagal menyetujui pengajuan pengeluaran.'),
       )
     },
   })
@@ -133,7 +127,7 @@ export function useApprovals() {
     },
     onError: (error: unknown) => {
       toast.error(
-        extractFinanceError(error, 'Gagal menolak pengajuan pengeluaran.'),
+        readServiceError(error, 'Gagal menolak pengajuan pengeluaran.'),
       )
     },
   })
@@ -144,7 +138,7 @@ export function useApprovals() {
       const fileName = tx.proofFile?.originalName ?? `${tx.documentNumber}.pdf`
       downloadBlob(blob, fileName)
     } catch (error: unknown) {
-      toast.error(extractFinanceError(error, 'Gagal mengunduh berkas bukti.'))
+      toast.error(readServiceError(error, 'Gagal mengunduh berkas bukti.'))
     }
   }
 

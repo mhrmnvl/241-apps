@@ -18,10 +18,7 @@ pub(crate) fn map_graduation_db_err(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
     {
-        return AppError::conflict(
-            "DUPLICATE_GRADUATION",
-            "Siswa sudah memiliki data kelulusan",
-        );
+        return AppError::conflict("DUPLICATE_GRADUATION");
     }
     AppError::from(err)
 }
@@ -37,7 +34,7 @@ pub(crate) async fn ensure_student_exists_in_tx(
     .fetch_one(&mut **tx)
     .await?;
     if !exists {
-        return Err(AppError::not_found("Siswa tidak ditemukan"));
+        return Err(AppError::not_found("STUDENT_NOT_FOUND"));
     }
     Ok(())
 }

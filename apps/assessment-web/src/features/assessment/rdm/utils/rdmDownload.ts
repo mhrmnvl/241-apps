@@ -1,6 +1,4 @@
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
-import { ServiceRequestError } from '@/shared/api/clients'
-import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 
 const XLSX_MIME =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -50,23 +48,4 @@ export function parseAttachmentFilename(
   if (bareMatch?.[1]) return bareMatch[1].trim()
 
   return fallback
-}
-
-export function rdmErrorMessage(err: unknown, fallback: string): string {
-  if (
-    err instanceof ServiceRequestError &&
-    [400, 403, 409, 502, 503].includes(err.response.status)
-  ) {
-    const raw = err.response.data.message
-    const formatted = Array.isArray(raw)
-      ? raw
-          .map((item) => item.trim())
-          .filter(Boolean)
-          .join(', ')
-      : typeof raw === 'string'
-        ? raw.trim()
-        : ''
-    if (formatted.length > 0) return formatted
-  }
-  return assessmentErrorMessage(err, fallback)
 }

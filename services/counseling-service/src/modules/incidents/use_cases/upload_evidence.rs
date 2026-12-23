@@ -25,7 +25,7 @@ pub(crate) async fn execute(
 ) -> Result<IncidentEvidenceDto, AppError> {
     let caption = trim_opt(cmd.caption);
     if let Some(ref value) = caption {
-        check_len(value, "Keterangan bukti", 255)?;
+        check_len(value, "evidenceCaption", 255)?;
     }
     repo::queries::ensure_active_incident_exists(&state.pool, incident_id).await?;
     let attachment = store_attachment(

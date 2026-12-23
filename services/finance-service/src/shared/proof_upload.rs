@@ -1,9 +1,6 @@
-use axum::Json;
-use axum::extract::multipart::MultipartRejection;
-use axum::http::StatusCode;
-use axum::response::{IntoResponse, Response};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::multipart::MultipartFailure;
+use platform_core::storage::upload_guard::{file_too_large, invalid_file_type};
 use uuid::Uuid;
 
 pub const MAX_PROOF_BYTES: usize = 5 * 1024 * 1024;
@@ -18,69 +15,18 @@ pub struct ValidatedProof {
     pub bytes: Vec<u8>,
 }
 
-#[derive(Debug)]
-pub enum ProofUploadError {
-    PayloadTooLarge(String),
-    App(AppError),
-}
-
-impl ProofUploadError {
-    pub fn status_code(&self) -> StatusCode {
-        match self {
-            Self::PayloadTooLarge(_) => StatusCode::PAYLOAD_TOO_LARGE,
-            Self::App(err) => err.status_code(),
-        }
-    }
-}
-
-impl From<AppError> for ProofUploadError {
-    fn from(value: AppError) -> Self {
-        Self::App(value)
-    }
-}
-
-impl IntoResponse for ProofUploadError {
-    fn into_response(self) -> Response {
-        match self {
-            Self::PayloadTooLarge(message) => payload_too_large_response(message),
-            Self::App(err) => err.into_response(),
-        }
-    }
-}
-
-pub fn payload_too_large_response(message: impl Into<String>) -> Response {
-    let status = StatusCode::PAYLOAD_TOO_LARGE;
-    let body = ErrorEnvelope {
-        status_code: status.as_u16(),
-        code: Some("PAYLOAD_TOO_LARGE".to_owned()),
-        message: message.into(),
-        error: None,
-        data: None,
-    };
-    (status, Json(body)).into_response()
-}
-
 pub fn validate_proof_upload(
     original_name: &str,
     bytes: Vec<u8>,
-) -> Result<ValidatedProof, ProofUploadError> {
+) -> Result<ValidatedProof, AppError> {
     if bytes.is_empty() {
-        return Err(ProofUploadError::App(AppError::bad_request_code(
-            "INVALID_PROOF_FILE",
-            "Berkas bukti wajib dilampirkan",
-        )));
+        return Err(AppError::bad_request("EMPTY_FILE"));
     }
     if bytes.len() > MAX_PROOF_BYTES {
-        return Err(ProofUploadError::PayloadTooLarge(
-            "Ukuran berkas bukti maksimal 5 MB".to_owned(),
-        ));
+        return Err(file_too_large(MAX_PROOF_BYTES));
     }
-    let (mime_type, extension) = detect_proof_magic(&bytes).ok_or_else(|| {
-        ProofUploadError::App(AppError::bad_request_code(
-            "INVALID_PROOF_FILE",
-            "Berkas bukti harus PDF, JPG, atau PNG",
-        ))
-    })?;
+    let (mime_type, extension) =
+        detect_proof_magic(&bytes).ok_or_else(|| invalid_file_type(&["PDF", "JPG", "PNG"]))?;
     let sanitized = sanitize_filename(original_name, extension);
     let size_bytes = bytes.len();
     Ok(ValidatedProof {
@@ -145,54 +91,17 @@ fn sanitize_filename(raw: &str, extension: &str) -> String {
     format!("{clean_stem}{suffix}")
 }
 
-pub(crate) fn upload_error(failure: impl Into<MultipartFailure>) -> ProofUploadError {
-    match failure.into() {
-        MultipartFailure::TooLarge => {
-            ProofUploadError::PayloadTooLarge("Ukuran berkas bukti maksimal 5 MB".to_owned())
-        }
-        MultipartFailure::Invalid(err) => ProofUploadError::App(AppError::bad_request_code(
-            "INVALID_PROOF_FILE",
-            format!("Gagal membaca data multipart: {err}"),
-        )),
-        MultipartFailure::Missing => ProofUploadError::App(AppError::bad_request_code(
-            "INVALID_PROOF_FILE",
-            "Berkas bukti wajib dilampirkan",
-        )),
-        MultipartFailure::Duplicate => ProofUploadError::App(AppError::bad_request_code(
-            "INVALID_PROOF_FILE",
-            "Hanya satu berkas bukti yang diizinkan",
-        )),
-    }
-}
-
-pub(crate) fn rejection_error(err: &MultipartRejection) -> ProofUploadError {
-    if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
-        return ProofUploadError::PayloadTooLarge("Ukuran berkas bukti maksimal 5 MB".to_owned());
-    }
-    ProofUploadError::App(AppError::bad_request_code(
-        "INVALID_PROOF_FILE",
-        format!("Data multipart tidak valid: {err}"),
-    ))
+pub(crate) fn upload_error(failure: impl Into<MultipartFailure>) -> AppError {
+    failure.into().into_error(MAX_PROOF_BYTES)
 }
 
 #[cfg(test)]
 mod tests {
-    use axum::body::to_bytes;
-    use serde_json::Value;
+    use axum::http::StatusCode;
 
     use super::*;
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
-
-    async fn error_response(
-        err: ProofUploadError,
-    ) -> Result<(StatusCode, Value), Box<dyn std::error::Error>> {
-        let resp = err.into_response();
-        let status = resp.status();
-        let raw = to_bytes(resp.into_body(), usize::MAX).await?;
-        let json: Value = serde_json::from_slice(&raw)?;
-        Ok((status, json))
-    }
 
     #[test]
     fn accepts_pdf_jpg_and_png_and_builds_storage_key() -> TestResult {
@@ -217,37 +126,49 @@ mod tests {
         Ok(())
     }
 
-    #[tokio::test]
-    async fn rejects_webp_docx_html_empty_and_oversized_files() -> TestResult {
-        let cases: &[(&str, Vec<u8>)] = &[
-            ("img.webp", b"RIFF\x24\x00\x00\x00WEBPVP8 ".to_vec()),
+    #[test]
+    fn rejects_webp_docx_html_empty_and_oversized_files() -> TestResult {
+        let mut oversized = b"%PDF-1.7\n".to_vec();
+        oversized.resize(MAX_PROOF_BYTES + 1, 0);
+        let cases: Vec<(&str, Vec<u8>, StatusCode, &str)> = vec![
+            (
+                "img.webp",
+                b"RIFF\x24\x00\x00\x00WEBPVP8 ".to_vec(),
+                StatusCode::BAD_REQUEST,
+                "INVALID_FILE_TYPE",
+            ),
             (
                 "doc.docx",
                 b"PK\x03\x04[Content_Types].xmlword/document.xmlPK\x05\x06".to_vec(),
+                StatusCode::BAD_REQUEST,
+                "INVALID_FILE_TYPE",
             ),
             (
                 "xss.html",
                 b"<html><script>alert(1)</script></html>".to_vec(),
+                StatusCode::BAD_REQUEST,
+                "INVALID_FILE_TYPE",
             ),
-            ("empty.pdf", Vec::new()),
+            (
+                "empty.pdf",
+                Vec::new(),
+                StatusCode::BAD_REQUEST,
+                "EMPTY_FILE",
+            ),
+            (
+                "huge.pdf",
+                oversized,
+                StatusCode::PAYLOAD_TOO_LARGE,
+                "FILE_TOO_LARGE",
+            ),
         ];
-        for (name, bytes) in cases {
-            let err = validate_proof_upload(name, bytes.clone())
+        for (name, bytes, status, code) in cases {
+            let err = validate_proof_upload(name, bytes)
                 .err()
                 .ok_or("expected rejection")?;
-            let (status, body) = error_response(err).await?;
-            assert_eq!(status, StatusCode::BAD_REQUEST);
-            assert_eq!(body["code"], "INVALID_PROOF_FILE");
+            assert_eq!(err.status_code(), status, "{name}");
+            assert_eq!(err.into_refusal().code, code, "{name}");
         }
-
-        let mut oversized = b"%PDF-1.7\n".to_vec();
-        oversized.resize(MAX_PROOF_BYTES + 1, 0);
-        let err = validate_proof_upload("huge.pdf", oversized)
-            .err()
-            .ok_or("expected 413 rejection")?;
-        let (status, body) = error_response(err).await?;
-        assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
-        assert_eq!(body["statusCode"], 413);
         Ok(())
     }
 

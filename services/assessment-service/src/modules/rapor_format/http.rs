@@ -76,7 +76,7 @@ pub(crate) fn bulk_router() -> Router<AssessmentState> {
 #[utoipa::path(
     get,
     path = "/report-card-formats/settings",
-    tag = "Rapor Format",
+    tag = "Report Card Format",
     responses(
         (status = 200, body = ApiResponse<RaporFormatSettingsDto>),
         (status = 401, body = ErrorEnvelope),
@@ -94,7 +94,7 @@ pub(crate) async fn handle_get_settings(
 #[utoipa::path(
     put,
     path = "/report-card-formats/settings",
-    tag = "Rapor Format",
+    tag = "Report Card Format",
     request_body = SaveRaporFormatSettingsRequest,
     responses(
         (status = 200, body = ApiResponse<RaporFormatSettingsDto>),
@@ -117,7 +117,7 @@ pub(crate) async fn handle_save_settings(
 #[utoipa::path(
     get,
     path = "/report-card-formats/classrooms/{classroomId}/data",
-    tag = "Rapor Format",
+    tag = "Report Card Format",
     params(("classroomId" = Uuid, Path), RaporFormatQuery),
     responses(
         (status = 200, body = ApiResponse<RaporPrintDataDto>),
@@ -144,7 +144,7 @@ pub(crate) async fn handle_classroom_data(
 #[utoipa::path(
     get,
     path = "/report-card-formats/classrooms/{classroomId}/enrollments/{enrollmentId}/data",
-    tag = "Rapor Format",
+    tag = "Report Card Format",
     params(("classroomId" = Uuid, Path), ("enrollmentId" = Uuid, Path), RaporFormatQuery),
     responses(
         (status = 200, body = ApiResponse<RaporPrintDataDto>),

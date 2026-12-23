@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { toTimeInput } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { timeSlotApi } from '../api/timeSlotApi'
 import {
   addMinutes,
@@ -87,7 +87,7 @@ export function useTimeSlotManager() {
       types.value = typeList
     } catch (error: unknown) {
       toast.error(
-        extractAcademicError(error, 'Gagal memuat data jam pelajaran.'),
+        readServiceError(error, 'Gagal memuat data jam pelajaran.'),
       )
     } finally {
       loading.value = false
@@ -161,7 +161,7 @@ export function useTimeSlotManager() {
       toast.success('Jam pelajaran dihapus.')
       return { success: true }
     } catch (error: unknown) {
-      toast.error(extractAcademicError(error, 'Gagal menghapus jam pelajaran.'))
+      toast.error(readServiceError(error, 'Gagal menghapus jam pelajaran.'))
       return { success: false }
     }
   }
@@ -186,7 +186,7 @@ export function useTimeSlotManager() {
       return { success: true }
     } catch (error: unknown) {
       toast.error(
-        extractAcademicError(error, 'Gagal menyimpan beberapa jam pelajaran.'),
+        readServiceError(error, 'Gagal menyimpan beberapa jam pelajaran.'),
       )
       await load()
       return { success: false }

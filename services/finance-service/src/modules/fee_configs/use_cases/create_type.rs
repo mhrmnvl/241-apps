@@ -16,8 +16,8 @@ pub(in crate::modules::fee_configs) async fn execute(
     state: &FinanceState,
     req: CreateFeeTypeRequest,
 ) -> Result<FeeTypeDto, AppError> {
-    let code = validate_required_text(&req.code, "Kode jenis biaya", MAX_CODE_LEN)?;
-    let name = validate_required_text(&req.name, "Nama jenis biaya", MAX_NAME_LEN)?;
+    let code = validate_required_text(&req.code, "feeTypeCode", MAX_CODE_LEN)?;
+    let name = validate_required_text(&req.name, "feeTypeName", MAX_NAME_LEN)?;
     let default_amount = assert_non_negative_rupiah(req.default_amount, "defaultAmount")?;
 
     let (fund, category, receivable_coa, revenue_coa, duplicate) = tokio::try_join!(
@@ -37,10 +37,7 @@ pub(in crate::modules::fee_configs) async fn execute(
     )?;
 
     if duplicate.is_some() {
-        return Err(AppError::Conflict {
-            code: None,
-            message: format!("Kode jenis biaya {code} sudah terdaftar"),
-        });
+        return Err(AppError::conflict("DUPLICATE_FEE_TYPE_CODE").with("code", &code));
     }
 
     let created = insert_fee_type(

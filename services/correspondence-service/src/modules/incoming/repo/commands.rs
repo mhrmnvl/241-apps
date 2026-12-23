@@ -139,7 +139,7 @@ pub(in crate::modules::incoming) async fn set_incoming_file(
     .fetch_optional(&mut *tx)
     .await?;
     let previous_key =
-        previous.ok_or_else(|| AppError::not_found("Surat masuk tidak ditemukan"))?;
+        previous.ok_or_else(|| AppError::not_found("INCOMING_LETTER_NOT_FOUND"))?;
     let sql = format!(
         "UPDATE incoming_letters
          SET file_storage_key = $3,

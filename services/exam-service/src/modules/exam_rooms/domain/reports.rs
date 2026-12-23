@@ -1,11 +1,11 @@
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::MakeupReason;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -27,14 +27,14 @@ impl RoomReportStatus {
 }
 
 impl FromStr for RoomReportStatus {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "DRAFT" => Ok(Self::Draft),
             "SUBMITTED" => Ok(Self::Submitted),
             "VERIFIED" => Ok(Self::Verified),
-            _ => Err(ExamError::internal(format!("invalid report status: {s}"))),
+            _ => Err(AppError::internal(format!("invalid report status: {s}"))),
         }
     }
 }
@@ -58,14 +58,14 @@ impl RoomExecutionCondition {
 }
 
 impl FromStr for RoomExecutionCondition {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "SMOOTH" => Ok(Self::Smooth),
             "TECHNICAL_ISSUE" => Ok(Self::TechnicalIssue),
             "DISCIPLINARY_NOTE" => Ok(Self::DisciplinaryNote),
-            _ => Err(ExamError::bad_request("Kondisi pelaksanaan tidak valid")),
+            _ => Err(AppError::bad_request("FIELD_INVALID").with("field", "examCondition")),
         }
     }
 }

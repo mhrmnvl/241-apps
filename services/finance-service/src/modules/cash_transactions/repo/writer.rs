@@ -181,5 +181,5 @@ async fn reload_tx(
 ) -> Result<CashTransactionRecord, AppError> {
     find_by_id(&mut **tx, id)
         .await?
-        .ok_or_else(|| AppError::internal("Transaksi kas gagal dimuat setelah pembaruan"))
+        .ok_or_else(|| AppError::internal("Cash transaction could not be loaded after the update"))
 }

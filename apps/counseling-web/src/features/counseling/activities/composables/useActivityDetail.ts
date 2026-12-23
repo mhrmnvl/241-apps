@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -7,7 +8,6 @@ import {
   useEmployeesQuery,
   useSemestersQuery,
 } from '@/features/counseling/references/composables/useCounselingReferences'
-import { extractCounselingError } from '@/shared/format'
 import { activitiesService } from '../services/activitiesService'
 import type { UpdateActivityInput, UploadActivityDocumentInput } from '../types'
 
@@ -53,9 +53,7 @@ export function useActivityDetail(activityId: MaybeRefOrGetter<string>) {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(
-        extractCounselingError(err, 'Gagal memperbarui data kegiatan.'),
-      )
+      toast.error(readServiceError(err, 'Gagal memperbarui data kegiatan.'))
     },
   })
 
@@ -67,7 +65,7 @@ export function useActivityDetail(activityId: MaybeRefOrGetter<string>) {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(extractCounselingError(err, 'Gagal mengunggah dokumen.'))
+      toast.error(readServiceError(err, 'Gagal mengunggah dokumen.'))
     },
   })
 
@@ -79,7 +77,7 @@ export function useActivityDetail(activityId: MaybeRefOrGetter<string>) {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(extractCounselingError(err, 'Gagal menghapus dokumen.'))
+      toast.error(readServiceError(err, 'Gagal menghapus dokumen.'))
     },
   })
 

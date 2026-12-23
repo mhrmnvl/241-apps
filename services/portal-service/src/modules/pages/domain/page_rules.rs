@@ -12,9 +12,7 @@ fn validate_required_text(raw: &str, max_len: usize, label: &str) -> Result<Stri
     let trimmed = raw.trim();
     let count = trimmed.chars().count();
     if count == 0 || count > max_len {
-        return Err(AppError::bad_request(format!(
-            "{label} wajib diisi maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("min", 1).with("field", &label).with("max", &max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -32,9 +30,7 @@ fn validate_optional_text(
         return Ok(None);
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -48,9 +44,7 @@ fn validate_patch_text(
     if let PatchField::Set(ref value) = normalized
         && value.chars().count() > max_len
     {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
     }
     Ok(normalized)
 }
@@ -58,7 +52,7 @@ fn validate_patch_text(
 fn validate_body_html(raw: &str) -> Result<String, AppError> {
     let sanitized = sanitize_html(raw);
     if sanitized.trim().is_empty() {
-        return Err(AppError::bad_request("Isi halaman tidak boleh kosong"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "pageBody"));
     }
     Ok(sanitized)
 }
@@ -66,33 +60,25 @@ fn validate_body_html(raw: &str) -> Result<String, AppError> {
 fn validate_explicit_slug(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.chars().count() > MAX_PAGE_SLUG_LEN {
-        return Err(AppError::bad_request_code(
-            "INVALID_SLUG",
-            "Slug halaman maksimal 220 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "slug").with("max", MAX_PAGE_SLUG_LEN));
     }
     let slug = to_slug(trimmed);
     if slug.is_empty() || slug.len() > MAX_PAGE_SLUG_LEN {
-        return Err(AppError::bad_request_code(
-            "INVALID_SLUG",
-            "Slug halaman tidak valid",
-        ));
+        return Err(AppError::bad_request("INVALID_SLUG"));
     }
     Ok(slug)
 }
 
 pub(crate) fn validate_version(version: i32) -> Result<i32, AppError> {
     if version < 0 {
-        return Err(AppError::bad_request("Versi halaman tidak valid"));
+        return Err(AppError::bad_request("INVALID_REQUEST"));
     }
     Ok(version)
 }
 
 pub(crate) fn validate_publish_ready(row: &PageRecord) -> Result<(), AppError> {
     if row.title.trim().is_empty() || row.body.trim().is_empty() {
-        return Err(AppError::bad_request(
-            "Judul dan isi halaman wajib diisi sebelum dipublikasikan",
-        ));
+        return Err(AppError::bad_request("PAGE_TITLE_AND_BODY_REQUIRED"));
     }
     Ok(())
 }
@@ -131,18 +117,15 @@ pub(crate) fn merge_page_update(
 
 impl CreatePageInput {
     pub(crate) fn validate(self) -> Result<ValidatedPageCreate, AppError> {
-        let title = validate_required_text(&self.title, 200, "Judul halaman")?;
+        let title = validate_required_text(&self.title, 200, "pageTitle")?;
         let base_slug = to_slug(&title);
         if base_slug.is_empty() {
-            return Err(AppError::bad_request_code(
-                "INVALID_SLUG",
-                "Slug halaman tidak boleh kosong",
-            ));
+            return Err(AppError::bad_request("INVALID_SLUG"));
         }
         let body = validate_body_html(&self.body)?;
-        let meta_title = validate_optional_text(self.meta_title, 200, "Meta title")?;
+        let meta_title = validate_optional_text(self.meta_title, 200, "metaTitle")?;
         let meta_description =
-            validate_optional_text(self.meta_description, 300, "Meta description")?;
+            validate_optional_text(self.meta_description, 300, "metaDescription")?;
         Ok(ValidatedPageCreate {
             title,
             base_slug,
@@ -157,7 +140,7 @@ impl UpdatePageInput {
     pub(crate) fn validate(self) -> Result<ValidatedPageUpdate, AppError> {
         let version = validate_version(self.version)?;
         let title = match self.title {
-            Some(raw) => Some(validate_required_text(&raw, 200, "Judul halaman")?),
+            Some(raw) => Some(validate_required_text(&raw, 200, "pageTitle")?),
             None => None,
         };
         let slug = match self.slug {
@@ -173,8 +156,8 @@ impl UpdatePageInput {
             title,
             slug,
             body,
-            meta_title: validate_patch_text(self.meta_title, 200, "Meta title")?,
-            meta_description: validate_patch_text(self.meta_description, 300, "Meta description")?,
+            meta_title: validate_patch_text(self.meta_title, 200, "metaTitle")?,
+            meta_description: validate_patch_text(self.meta_description, 300, "metaDescription")?,
         })
     }
 }

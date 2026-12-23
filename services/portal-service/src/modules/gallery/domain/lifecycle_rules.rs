@@ -9,7 +9,7 @@ use crate::shared::visibility::ContentStatus;
 
 pub(crate) fn validate_version(version: i32) -> Result<i32, AppError> {
     if version < 0 {
-        return Err(AppError::bad_request("Versi album tidak valid"));
+        return Err(AppError::bad_request("INVALID_REQUEST"));
     }
     Ok(version)
 }
@@ -27,9 +27,7 @@ pub(crate) fn validate_schedule_time(
     match scheduled_at {
         Some(target) => {
             if target <= now {
-                return Err(AppError::bad_request(
-                    "Waktu jadwal publikasi harus lebih besar dari waktu sekarang",
-                ));
+                return Err(AppError::bad_request("PUBLISH_TIME_IN_PAST"));
             }
             Ok(PublishSchedule {
                 status: ContentStatus::Scheduled,
@@ -73,10 +71,10 @@ pub(crate) fn validate_reorder_ids(
     let existing_set: HashSet<Uuid> = existing_ids.iter().copied().collect();
     for &id in photo_ids {
         if !seen.insert(id) {
-            return Err(AppError::bad_request("Terdapat ID foto duplikat"));
+            return Err(AppError::bad_request("DUPLICATE_PHOTO_IDS"));
         }
         if !existing_set.contains(&id) {
-            return Err(AppError::bad_request("Foto tidak ditemukan pada album ini"));
+            return Err(AppError::bad_request("PHOTO_NOT_IN_ALBUM"));
         }
     }
     Ok(())

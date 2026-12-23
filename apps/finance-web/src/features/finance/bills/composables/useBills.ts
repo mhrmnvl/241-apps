@@ -1,9 +1,9 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
-import { extractFinanceError } from '../../shared/format'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import type {
   BulkSppPayload,
@@ -108,7 +108,7 @@ export function useBills() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal menerbitkan tagihan.'))
+      toast.error(readServiceError(error, 'Gagal menerbitkan tagihan.'))
     },
   })
 
@@ -122,7 +122,7 @@ export function useBills() {
     },
     onError: (error: unknown) => {
       toast.error(
-        extractFinanceError(error, 'Gagal membuat tagihan SPP massal.'),
+        readServiceError(error, 'Gagal membuat tagihan SPP massal.'),
       )
     },
   })

@@ -171,7 +171,6 @@ mod tests {
     use crate::modules::academic_public::dtos::{
         RawActiveAcademicYear, RawCurriculumSubject, RawGradeCurriculum, RawGradeRef,
     };
-    use crate::modules::academic_public::subject_groups::DEFAULT_SUBJECT_GROUP_LABEL;
 
     fn subject(code: Option<&str>, name: &str) -> RawActiveSubject {
         RawActiveSubject {
@@ -354,11 +353,8 @@ mod tests {
             vec!["VII-A", "VII-B (Tahfidz)", "VIII-A"]
         );
         assert_eq!(result.subject_count, 4);
-        assert_eq!(result.grades[0].subject_groups[0].label, "Diniyah");
-        assert_eq!(
-            result.grades[0].subject_groups[1].label,
-            DEFAULT_SUBJECT_GROUP_LABEL
-        );
+        assert_eq!(result.grades[0].subject_groups[0].label.as_deref(), Some("Diniyah"));
+        assert_eq!(result.grades[0].subject_groups[1].label, None);
         assert_eq!(
             result.grades[0].subject_groups[1].subjects[0].name,
             "Matematika"
@@ -367,11 +363,8 @@ mod tests {
             result.grades[0].subject_groups[1].subjects[1].name,
             "Bahasa Indonesia"
         );
-        assert_eq!(
-            result.grades[1].subject_groups[0].label,
-            DEFAULT_SUBJECT_GROUP_LABEL
-        );
-        assert_eq!(result.grades[1].subject_groups[1].label, "Diniyah");
+        assert_eq!(result.grades[1].subject_groups[0].label, None);
+        assert_eq!(result.grades[1].subject_groups[1].label.as_deref(), Some("Diniyah"));
     }
 
     #[test]
@@ -393,10 +386,7 @@ mod tests {
 
         assert_eq!(result.subject_count, 2);
         assert_eq!(result.grades[0].subject_groups.len(), 1);
-        assert_eq!(
-            result.grades[0].subject_groups[0].label,
-            DEFAULT_SUBJECT_GROUP_LABEL
-        );
+        assert_eq!(result.grades[0].subject_groups[0].label, None);
         assert_eq!(
             result.grades[0].subject_groups[0].subjects[0].name,
             "Aqidah Akhlak"
@@ -429,10 +419,7 @@ mod tests {
             Some("Kurikulum Merdeka")
         );
         assert_eq!(result.grades[0].curriculum_name, None);
-        assert_eq!(
-            result.grades[0].subject_groups[0].label,
-            DEFAULT_SUBJECT_GROUP_LABEL
-        );
+        assert_eq!(result.grades[0].subject_groups[0].label, None);
         assert_eq!(result.subject_count, 1);
     }
 

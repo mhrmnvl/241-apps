@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractInventoryError } from '@/shared/format'
 import { approvalService } from '../services/approvalService'
 import { WORKFLOW_TARGET_ENTITY } from '../schemas/approvalSchemas'
 import type { CreateWorkflowInput } from '../types'
@@ -24,9 +24,7 @@ export function useWorkflows() {
       await queryClient.invalidateQueries({ queryKey: WORKFLOWS_QUERY_KEY })
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractInventoryError(error, 'Gagal menyimpan alur persetujuan.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menyimpan alur persetujuan.'))
     },
   })
 
@@ -39,7 +37,7 @@ export function useWorkflows() {
   )
   const loadError = computed(() =>
     listQuery.isError.value
-      ? extractInventoryError(
+      ? readServiceError(
           listQuery.error.value,
           'Gagal memuat daftar alur kerja persetujuan.',
         )

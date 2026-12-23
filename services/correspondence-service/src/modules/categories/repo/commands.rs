@@ -15,10 +15,7 @@ fn map_unique_code_err(err: sqlx::Error, code: &str) -> AppError {
         && db_err.code().as_deref() == Some("23505")
         && db_err.constraint() == Some(CODE_ACTIVE_CONSTRAINT)
     {
-        return AppError::conflict(
-            "CATEGORY_CODE_EXISTS",
-            format!("Kode kategori \"{code}\" sudah digunakan"),
-        );
+        return AppError::conflict("CATEGORY_CODE_EXISTS").with("code", &code);
     }
     AppError::from(err)
 }
@@ -44,12 +41,7 @@ async fn max_used_sequence(
 
 fn ensure_sequence_not_below_used(last_number: i32, max_used: i32) -> Result<(), AppError> {
     if last_number < max_used {
-        return Err(AppError::conflict(
-            "SEQUENCE_BELOW_USED",
-            format!(
-                "Nomor urut ({last_number}) tidak boleh lebih kecil dari nomor terpakai tertinggi ({max_used})"
-            ),
-        ));
+        return Err(AppError::conflict("SEQUENCE_BELOW_USED").with("lastNumber", &last_number).with("maxUsed", &max_used));
     }
     Ok(())
 }
@@ -114,7 +106,7 @@ pub(in crate::modules::categories) async fn update(
         .fetch_optional(pool)
         .await
         .map_err(|err| map_unique_code_err(err, input.code.as_deref().unwrap_or_default()))?
-        .ok_or_else(|| AppError::not_found("Kategori surat tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("LETTER_CATEGORY_NOT_FOUND"))?;
     map_category(&row)
 }
 
@@ -131,7 +123,7 @@ pub(in crate::modules::categories) async fn soft_delete(
     .bind(id)
     .fetch_optional(pool)
     .await?
-    .ok_or_else(|| AppError::not_found("Kategori surat tidak ditemukan"))
+    .ok_or_else(|| AppError::not_found("LETTER_CATEGORY_NOT_FOUND"))
 }
 
 pub(in crate::modules::categories) async fn set_sequence(
@@ -147,7 +139,7 @@ pub(in crate::modules::categories) async fn set_sequence(
     .bind(category_id)
     .fetch_optional(&mut *tx)
     .await?
-    .ok_or_else(|| AppError::not_found("Kategori surat tidak ditemukan"))?;
+    .ok_or_else(|| AppError::not_found("LETTER_CATEGORY_NOT_FOUND"))?;
     let max_used = max_used_sequence(&mut tx, category_id, year).await?;
     ensure_sequence_not_below_used(last_number, max_used)?;
     let saved: i32 = sqlx::query_scalar(

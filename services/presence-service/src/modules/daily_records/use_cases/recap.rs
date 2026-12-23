@@ -56,10 +56,10 @@ pub(crate) async fn execute(
     filter: RecapFilter,
 ) -> Result<PresenceRecapDto, AppError> {
     let year = filter.year.ok_or_else(|| {
-        AppError::bad_request_code("INVALID_PERIOD", "Parameter year wajib diisi")
+        AppError::bad_request("FIELD_REQUIRED").with("field", "year")
     })?;
     let month = filter.month.ok_or_else(|| {
-        AppError::bad_request_code("INVALID_PERIOD", "Parameter month wajib diisi")
+        AppError::bad_request("FIELD_REQUIRED").with("field", "month")
     })?;
     let (first, last, month_u32) = super::parse_period_bounds(year, month)?;
     let subject_type = filter.subject_type.unwrap_or(PresenceSubjectType::Employee);

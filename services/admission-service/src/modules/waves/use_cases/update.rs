@@ -18,19 +18,13 @@ fn merge_update_input(
     let name = match req.name {
         Some(raw) => require_trimmed_non_empty(
             &raw,
-            100,
-            "Nama gelombang wajib diisi",
-            "Nama gelombang maksimal 100 karakter",
-        )?,
+            100, "waveName")?,
         None => existing.name,
     };
     let code = match req.code {
         Some(raw) => require_trimmed_non_empty(
             &raw,
-            30,
-            "Kode gelombang wajib diisi",
-            "Kode gelombang maksimal 30 karakter",
-        )?,
+            30, "waveCode")?,
         None => existing.code,
     };
     let start_date = match req.start_date.as_deref() {
@@ -85,7 +79,7 @@ pub(in crate::modules::waves) async fn execute(
 ) -> Result<WaveDto, AppError> {
     let (existing, _) = repo::reader::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Gelombang pendaftaran tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("WAVE_NOT_FOUND"))?;
     let existing_code = existing.code.clone();
     let input = merge_update_input(existing, req)?;
     if input.code != existing_code
@@ -93,10 +87,7 @@ pub(in crate::modules::waves) async fn execute(
             .await?
             .is_some()
     {
-        return Err(AppError::conflict(
-            "DUPLICATE_CODE",
-            format!("Kode gelombang \"{}\" sudah digunakan", input.code),
-        ));
+        return Err(AppError::conflict("DUPLICATE_WAVE_CODE").with("waveCode", &input.code));
     }
     let ay_map = academic_year_map(state, &[input.academic_year_id]).await?;
     let academic_year = ay_map.get(&input.academic_year_id).cloned();

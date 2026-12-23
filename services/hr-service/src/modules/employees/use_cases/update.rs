@@ -18,28 +18,22 @@ pub(crate) async fn validate_and_check(
         .await?
         .is_none()
     {
-        return Err(AppError::not_found("Pegawai tidak ditemukan"));
+        return Err(AppError::not_found("EMPLOYEE_NOT_FOUND"));
     }
     if let Some(et_id) = validated.employment_type_id
         && !repo::queries::employment_type_exists(&state.pool, et_id).await?
     {
-        return Err(AppError::not_found("Jenis kepegawaian tidak ditemukan"));
+        return Err(AppError::not_found("EMPLOYMENT_TYPE_NOT_FOUND"));
     }
     if let Some(nip) = validated.nip.value()
         && repo::queries::nip_exists(&state.pool, nip, Some(id)).await?
     {
-        return Err(AppError::conflict(
-            "EMPLOYEE_NIP_EXISTS",
-            "NIP sudah terdaftar",
-        ));
+        return Err(AppError::conflict("EMPLOYEE_NIP_EXISTS"));
     }
     if let Some(nuptk) = validated.nuptk.value()
         && repo::queries::nuptk_exists(&state.pool, nuptk, Some(id)).await?
     {
-        return Err(AppError::conflict(
-            "EMPLOYEE_NUPTK_EXISTS",
-            "NUPTK sudah terdaftar",
-        ));
+        return Err(AppError::conflict("EMPLOYEE_NUPTK_EXISTS"));
     }
     Ok(validated)
 }

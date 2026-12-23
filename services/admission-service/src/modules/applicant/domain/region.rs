@@ -26,8 +26,7 @@ pub struct ResolvedRegion {
 
 struct StepSpec {
     level: RegionLevel,
-    parent_label: Option<&'static str>,
-    not_under: Option<&'static str>,
+    parent: Option<RegionLevel>,
 }
 
 type StepOutcome<'a> = (Option<String>, Option<String>, Option<&'a RegionRef>);
@@ -35,23 +34,19 @@ type StepOutcome<'a> = (Option<String>, Option<String>, Option<&'a RegionRef>);
 const STEPS: [StepSpec; 4] = [
     StepSpec {
         level: RegionLevel::Province,
-        parent_label: None,
-        not_under: None,
+        parent: None,
     },
     StepSpec {
         level: RegionLevel::Regency,
-        parent_label: Some("provinsi"),
-        not_under: Some("Kabupaten/Kota tidak berada di provinsi yang dipilih"),
+        parent: Some(RegionLevel::Province),
     },
     StepSpec {
         level: RegionLevel::District,
-        parent_label: Some("kabupaten/kota"),
-        not_under: Some("Kecamatan tidak berada di kabupaten/kota yang dipilih"),
+        parent: Some(RegionLevel::Regency),
     },
     StepSpec {
         level: RegionLevel::Village,
-        parent_label: Some("kecamatan"),
-        not_under: Some("Desa/Kelurahan tidak berada di kecamatan yang dipilih"),
+        parent: Some(RegionLevel::District),
     },
 ];
 
@@ -77,25 +72,24 @@ fn resolve_step<'a>(
     let Some(code_str) = code else {
         return Ok((None, None, None));
     };
-    if let Some(parent_label) = step.parent_label
+    if let Some(parent) = step.parent
         && !has_prev
     {
-        return Err(AppError::bad_request(format!(
-            "Pilih {parent_label} terlebih dahulu"
-        )));
+        return Err(AppError::bad_request("PARENT_REGION_REQUIRED").with("parentRegion", parent.as_str()));
     }
     let row = by_code
         .get(code_str)
         .copied()
-        .ok_or_else(|| AppError::bad_request(format!("Kode wilayah tidak dikenal: {code_str}")))?;
+        .ok_or_else(|| AppError::bad_request("UNKNOWN_REGION").with("regionCode", &code_str))?;
     if row.level != step.level {
-        return Err(AppError::bad_request("Tingkat wilayah tidak sesuai"));
+        return Err(AppError::bad_request("REGION_LEVEL_MISMATCH"));
     }
     if let Some(parent) = prev
         && row.parent_code.as_deref() != Some(parent.code.as_str())
     {
-        let msg = step.not_under.unwrap_or("Wilayah tidak sesuai induknya");
-        return Err(AppError::bad_request(msg));
+        return Err(AppError::bad_request("REGION_OUTSIDE_PARENT")
+            .with("region", step.level.as_str())
+            .with("parentRegion", parent.level.as_str()));
     }
     Ok((Some(code_str.to_owned()), Some(row.name.clone()), Some(row)))
 }

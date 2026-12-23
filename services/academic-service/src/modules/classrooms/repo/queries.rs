@@ -22,7 +22,7 @@ pub(crate) async fn find_by_id_optional(
 pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<ClassroomDto, AppError> {
     find_by_id_optional(pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Kelas tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("CLASSROOM_NOT_FOUND"))
 }
 
 pub(crate) async fn list_paged(

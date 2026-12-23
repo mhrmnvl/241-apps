@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { AlertTriangle, CheckCircle2 } from '@lucide/vue'
+import { refusalSentence } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { DataTable, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import type { RdmPushDifferenceDto, RdmPushResponseDto } from '../types'
@@ -39,7 +40,8 @@ const stepLabel = (step: string | null | undefined) =>
   >
     <AlertTriangle class="size-4" />
     <AlertDescription>
-      {{ stepLabel(result.step) }}: {{ result.message }}
+      {{ stepLabel(result.step) }}:
+      {{ result.refusal && refusalSentence(result.refusal) }}
     </AlertDescription>
   </Alert>
   <Alert

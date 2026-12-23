@@ -1,7 +1,8 @@
 pub mod docx;
 pub mod xlsx;
 
-use crate::error::ExamError;
+use platform_core::error::AppError;
+
 use crate::modules::question_imports::domain::TypeCounts;
 
 pub const DOCX_CONTENT_TYPE: &str =
@@ -127,10 +128,10 @@ pub fn build_template(
     format: TemplateFormat,
     layout: Option<TemplateLayout>,
     counts: TypeCounts,
-) -> Result<ImportTemplate, ExamError> {
+) -> Result<ImportTemplate, AppError> {
     if layout == Some(TemplateLayout::Vertical) {
         if format != TemplateFormat::Docx {
-            return Err(ExamError::bad_request("Susunan vertikal hanya untuk Word"));
+            return Err(AppError::bad_request("VERTICAL_LAYOUT_NEEDS_WORD"));
         }
         return Ok(ImportTemplate {
             bytes: docx::build_vertical_docx_template(counts)?,

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { AlertCircle, BookOpen, HeartHandshake, Trophy } from '@lucide/vue'
@@ -17,7 +18,6 @@ import {
   TabsList,
   TabsTrigger,
 } from '@mts241alikhlash/ui/tabs'
-import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 import { raporApi } from '../api/raporApi'
 import { raporKeys } from '../queryKeys'
 import type { ReportCardDto } from '../types'
@@ -55,7 +55,7 @@ const rankText = computed(() => {
 })
 const errorMessage = computed(() =>
   detailQuery.error.value
-    ? assessmentErrorMessage(
+    ? readServiceError(
         detailQuery.error.value,
         'Gagal memuat rincian rapor.',
       )

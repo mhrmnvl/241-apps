@@ -21,7 +21,7 @@ pub(in crate::modules::letters) async fn get_settings(
     let row: Option<LetterSettingsRecord> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .fetch_optional(pool)
         .await?;
-    row.ok_or_else(|| AppError::not_found("Pengaturan kop surat tidak ditemukan"))
+    row.ok_or_else(|| AppError::not_found("LETTER_SETTINGS_NOT_FOUND"))
 }
 
 pub(in crate::modules::letters) async fn update_settings(
@@ -62,7 +62,7 @@ pub(in crate::modules::letters) async fn update_settings(
         .bind(actor_uuid)
         .fetch_optional(pool)
         .await?;
-    row.ok_or_else(|| AppError::not_found("Pengaturan kop surat tidak ditemukan"))
+    row.ok_or_else(|| AppError::not_found("LETTER_SETTINGS_NOT_FOUND"))
 }
 
 pub(in crate::modules::letters) async fn update_asset(
@@ -81,7 +81,7 @@ pub(in crate::modules::letters) async fn update_asset(
     .fetch_optional(&mut *tx)
     .await?;
     let (old_logo, old_stamp) =
-        current.ok_or_else(|| AppError::not_found("Pengaturan kop surat tidak ditemukan"))?;
+        current.ok_or_else(|| AppError::not_found("LETTER_SETTINGS_NOT_FOUND"))?;
     lock_active_attachment_in_tx(&mut tx, attachment_id).await?;
     let (column, old_id) = match kind {
         LetterAssetKind::Logo => ("logo_attachment_id", old_logo),

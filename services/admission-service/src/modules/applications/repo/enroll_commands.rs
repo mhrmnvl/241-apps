@@ -2,7 +2,7 @@ use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::shared::enums::{APPLICATION_CHANGED_MESSAGE, AdmissionStatus};
+use crate::shared::enums::{AdmissionStatus};
 
 const MAX_YEAR_RETRY: usize = 5;
 
@@ -12,7 +12,7 @@ enum EnrollAttempt {
 }
 
 fn app_changed_err() -> AppError {
-    AppError::conflict("APPLICATION_CHANGED", APPLICATION_CHANGED_MESSAGE)
+    AppError::conflict("APPLICATION_CHANGED")
 }
 
 async fn fetch_app_academic_year(
@@ -65,7 +65,7 @@ async fn transition_accepted_to_enrolling(
         Ok(done) if done.rows_affected() == 1 => Ok(()),
         Ok(_) => Err(app_changed_err()),
         Err(sqlx::Error::Database(ref db_err)) if db_err.code().as_deref() == Some("23505") => Err(
-            AppError::conflict("NIS_CONFLICT", "NIS sudah digunakan pendaftar lain"),
+            AppError::conflict("NIS_CONFLICT"),
         ),
         Err(err) => Err(AppError::from(err)),
     }
@@ -78,13 +78,10 @@ fn resolve_enrolling_retry_nis(
     if let Some(provided) = req_nis
         && locked_nis != Some(provided)
     {
-        return Err(AppError::conflict(
-            "NIS_CONFLICT",
-            "NIS tidak dapat diubah setelah proses daftar ulang dimulai",
-        ));
+        return Err(AppError::conflict("NIS_FIXED"));
     }
     locked_nis
-        .ok_or_else(|| AppError::bad_request("NIS belum disusun"))
+        .ok_or_else(|| AppError::bad_request("NIS_NOT_COMPOSED"))
         .map(str::to_owned)
 }
 
@@ -99,7 +96,7 @@ async fn apply_enroll_status_in_tx(
         AdmissionStatus::Accepted => {
             let target = req_nis
                 .or(locked_nis)
-                .ok_or_else(|| AppError::bad_request("NIS belum disusun"))?;
+                .ok_or_else(|| AppError::bad_request("NIS_NOT_COMPOSED"))?;
             transition_accepted_to_enrolling(tx, application_id, target).await?;
             Ok(target.to_owned())
         }
@@ -152,7 +149,7 @@ pub(in crate::modules::applications) async fn begin_enroll_tx(
     requested_nis: Option<&str>,
 ) -> Result<String, AppError> {
     let Some(mut ay_id) = fetch_app_academic_year(pool, application_id).await? else {
-        return Err(AppError::not_found("Pendaftar tidak ditemukan"));
+        return Err(AppError::not_found("APPLICANT_NOT_FOUND"));
     };
     for _ in 0..MAX_YEAR_RETRY {
         match try_begin_enroll_in_tx(pool, ay_id, application_id, requested_nis).await? {
@@ -267,7 +264,7 @@ mod tests {
         let dup = begin_enroll_tx(&pool, other_id, Some("262707001")).await;
         assert!(matches!(
             dup,
-            Err(AppError::Conflict { code: Some(ref c), .. }) if c == "NIS_CONFLICT"
+            Err(AppError::Conflict(ref refusal)) if refusal.code == "NIS_CONFLICT"
         ));
 
         let s1 = Uuid::new_v4();

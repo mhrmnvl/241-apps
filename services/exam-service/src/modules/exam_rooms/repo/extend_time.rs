@@ -1,12 +1,12 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use jiff::{SignedDuration, Timestamp};
 use serde_json::json;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::{
     ExamSessionStatus, MAX_PAST_END_MINUTES, NewExamSessionAuditLog, RecoverySession,
     SessionAuditAction, assert_total_extra_minutes, past_end_limit,
@@ -35,7 +35,7 @@ struct SessionRow {
 }
 
 impl TryFrom<SessionRow> for RecoverySession {
-    type Error = ExamError;
+    type Error = AppError;
 
     fn try_from(r: SessionRow) -> Result<Self, Self::Error> {
         Ok(Self {
@@ -62,15 +62,12 @@ fn validate_running_extensions(
     sessions: &[RecoverySession],
     schedule_ends: &HashMap<Uuid, Timestamp>,
     added_minutes: i32,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let delta = SignedDuration::from_mins(i64::from(added_minutes));
     for session in sessions {
         assert_total_extra_minutes(session.extra_minutes + added_minutes)?;
         let Some(&ends_at) = schedule_ends.get(&session.schedule_id) else {
-            return Err(ExamError::conflict(
-                "SCHEDULE_NOT_FOUND",
-                "Jadwal ujian tidak ditemukan",
-            ));
+            return Err(AppError::conflict("EXAM_SCHEDULE_NOT_FOUND"));
         };
         let limit = past_end_limit(ends_at);
         if session.deadline + delta > limit {
@@ -82,12 +79,7 @@ fn validate_running_extensions(
             let seat_label = session
                 .seat_number
                 .map_or_else(|| "-".to_owned(), |n| n.to_string());
-            return Err(ExamError::conflict(
-                "EXTEND_TIME_PAST_LIMIT",
-                format!(
-                    "Tambahan waktu melewati batas {MAX_PAST_END_MINUTES} menit setelah jam selesai ujian (kursi {seat_label}, sisa {left} menit)"
-                ),
-            ));
+            return Err(AppError::conflict("SEAT_EXTEND_TIME_PAST_LIMIT").with("maxMinutes", MAX_PAST_END_MINUTES).with("seatLabel", &seat_label).with("minutesLeft", &left));
         }
     }
     Ok(())
@@ -100,7 +92,7 @@ async fn extend_one_session_tx(
     added_minutes: i32,
     actor_id: Uuid,
     reason: &str,
-) -> Result<RecoverySession, ExamError> {
+) -> Result<RecoverySession, AppError> {
     let delta = SignedDuration::from_mins(i64::from(added_minutes));
     let next_row: SessionRow = sqlx::query_as(
         "UPDATE exam_sessions
@@ -139,7 +131,7 @@ pub(crate) async fn extend_room_time_atomic(
     added_minutes: i32,
     actor_id: Uuid,
     reason: &str,
-) -> Result<Vec<RecoverySession>, ExamError> {
+) -> Result<Vec<RecoverySession>, AppError> {
     let mut tx = pool.begin().await?;
     acquire_xact_lock(&mut tx, &format!("exam:room:extend:{room_id}")).await?;
     let rows: Vec<SessionRow> = sqlx::query_as(

@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, nextTick, reactive, ref } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import type {
   ApplicationDetailDto,
   FormApplicationRecord,
@@ -78,7 +78,7 @@ export function useApplicationStepSave(options: UseApplicationStepSaveOptions) {
       return true
     } catch (err: unknown) {
       saveFailed.value = true
-      toast.error(extractAdmissionError(err, 'Gagal menyimpan formulir.'))
+      toast.error(readServiceError(err, 'Gagal menyimpan formulir.'))
       return false
     } finally {
       savePending.value = false

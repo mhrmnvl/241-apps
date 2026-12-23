@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -13,7 +14,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
-import { extractLibraryError } from '@/shared/format'
 import { BORROWER_TYPE_LABELS } from '@/shared/labels'
 import PolicyFormDialog from '../components/PolicyFormDialog.vue'
 import { usePolicies } from '../composables/usePolicies'
@@ -45,7 +45,7 @@ async function handleSave(payload: {
     })
     dialogOpen.value = false
   } catch (error: unknown) {
-    formError.value = extractLibraryError(error, 'Gagal memperbarui kebijakan.')
+    formError.value = readServiceError(error, 'Gagal memperbarui kebijakan.')
   }
 }
 </script>

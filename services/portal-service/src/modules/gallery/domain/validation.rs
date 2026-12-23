@@ -16,9 +16,7 @@ fn validate_required_text(raw: &str, max_len: usize, label: &str) -> Result<Stri
     let trimmed = raw.trim();
     let count = trimmed.chars().count();
     if count == 0 || count > max_len {
-        return Err(AppError::bad_request(format!(
-            "{label} wajib diisi maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("min", 1).with("field", &label).with("max", &max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -38,48 +36,37 @@ fn validate_optional_text(
     if let Some(limit) = max_len
         && trimmed.chars().count() > limit
     {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {limit} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &limit));
     }
     Ok(Some(trimmed.to_owned()))
 }
 
 fn require_date(raw: &str) -> Result<Date, AppError> {
     parse_flexible_date(raw).ok_or_else(|| {
-        AppError::bad_request("Format eventDate harus YYYY-MM-DD atau timestamp RFC3339")
+        AppError::bad_request("FIELD_INVALID").with("field", "eventDate")
     })
 }
 
 fn validate_explicit_slug(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.chars().count() > MAX_ALBUM_SLUG_LEN {
-        return Err(AppError::bad_request_code(
-            "INVALID_SLUG",
-            "Slug album maksimal 220 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "slug").with("max", MAX_ALBUM_SLUG_LEN));
     }
     let slug = to_slug(trimmed);
     if slug.is_empty() || slug.len() > MAX_ALBUM_SLUG_LEN {
-        return Err(AppError::bad_request_code(
-            "INVALID_SLUG",
-            "Slug album tidak valid",
-        ));
+        return Err(AppError::bad_request("INVALID_SLUG"));
     }
     Ok(slug)
 }
 
 impl CreateAlbumInput {
     pub(crate) fn validate(self) -> Result<ValidatedAlbumCreate, AppError> {
-        let title = validate_required_text(&self.title, 200, "Judul album")?;
+        let title = validate_required_text(&self.title, 200, "albumTitle")?;
         let base_slug = to_slug(&title);
         if base_slug.is_empty() {
-            return Err(AppError::bad_request_code(
-                "INVALID_SLUG",
-                "Slug album tidak boleh kosong",
-            ));
+            return Err(AppError::bad_request("INVALID_SLUG"));
         }
-        let description = validate_optional_text(self.description, None, "Deskripsi album")?;
+        let description = validate_optional_text(self.description, None, "albumDescription")?;
         let event_date = require_date(&self.event_date)?;
         Ok(ValidatedAlbumCreate {
             title,
@@ -95,7 +82,7 @@ impl UpdateAlbumInput {
     pub(crate) fn validate(self) -> Result<ValidatedAlbumUpdate, AppError> {
         let version = validate_version(self.version)?;
         let title = match self.title {
-            Some(raw) => Some(validate_required_text(&raw, 200, "Judul album")?),
+            Some(raw) => Some(validate_required_text(&raw, 200, "albumTitle")?),
             None => None,
         };
         let slug = match self.slug {
@@ -119,8 +106,8 @@ impl UpdateAlbumInput {
 
 impl AddAlbumPhotoInput {
     pub(crate) fn validate(self) -> Result<ValidatedAlbumPhotoAdd, AppError> {
-        let alt_text = validate_required_text(&self.alt_text, 300, "Teks alternatif foto")?;
-        let caption = validate_optional_text(self.caption, Some(300), "Keterangan foto")?;
+        let alt_text = validate_required_text(&self.alt_text, 300, "photoAltText")?;
+        let caption = validate_optional_text(self.caption, Some(300), "photoCaption")?;
         Ok(ValidatedAlbumPhotoAdd {
             file_id: self.file_id,
             caption,
@@ -135,12 +122,10 @@ impl UpdateAlbumPhotoInput {
         if let PatchField::Set(ref text) = caption
             && text.chars().count() > 300
         {
-            return Err(AppError::bad_request(
-                "Keterangan foto maksimal 300 karakter",
-            ));
+            return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "photoCaption").with("max", 300));
         }
         let alt_text = match self.alt_text {
-            Some(raw) => Some(validate_required_text(&raw, 300, "Teks alternatif foto")?),
+            Some(raw) => Some(validate_required_text(&raw, 300, "photoAltText")?),
             None => None,
         };
         Ok(ValidatedAlbumPhotoUpdate { caption, alt_text })

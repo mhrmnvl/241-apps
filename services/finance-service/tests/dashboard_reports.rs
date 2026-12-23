@@ -80,7 +80,7 @@ impl ObjectStoragePort for StubStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found("missing"))
+        Err(AppError::not_found_text("missing"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -115,28 +115,28 @@ struct StubAcademicLookup {
 impl AcademicLookupPort for StubAcademicLookup {
     async fn active_academic_year(&self) -> Result<Option<AcademicYearRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("academic down"));
+            return Err(AppError::service_unavailable_text("academic down"));
         }
         Ok(self.active_year.clone())
     }
 
     async fn list_academic_years(&self) -> Result<Vec<AcademicYearRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("academic down"));
+            return Err(AppError::service_unavailable_text("academic down"));
         }
         Ok(self.active_year.clone().into_iter().collect())
     }
 
     async fn list_semesters(&self) -> Result<Vec<SemesterRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("academic down"));
+            return Err(AppError::service_unavailable_text("academic down"));
         }
         Ok(self.semesters.clone())
     }
 
     async fn list_grades(&self) -> Result<Vec<GradeRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("academic down"));
+            return Err(AppError::service_unavailable_text("academic down"));
         }
         Ok(Vec::new())
     }
@@ -146,7 +146,7 @@ impl AcademicLookupPort for StubAcademicLookup {
         query: &ClassroomListQuery,
     ) -> Result<Vec<ClassroomRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("academic down"));
+            return Err(AppError::service_unavailable_text("academic down"));
         }
         Ok(self
             .classrooms
@@ -174,7 +174,7 @@ impl StudentLookupPort for StubStudentLookup {
         query: &StudentSearchQuery,
     ) -> Result<Vec<StudentLookupRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("student down"));
+            return Err(AppError::service_unavailable_text("student down"));
         }
         let needle = query.search.as_deref().map(str::to_ascii_lowercase);
         Ok(self
@@ -197,7 +197,7 @@ impl StudentLookupPort for StubStudentLookup {
 
     async fn find_student_id_by_user_id(&self, user_id: Uuid) -> Result<Option<Uuid>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("student down"));
+            return Err(AppError::service_unavailable_text("student down"));
         }
         Ok(self
             .students
@@ -208,7 +208,7 @@ impl StudentLookupPort for StubStudentLookup {
 
     async fn list_by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("student down"));
+            return Err(AppError::service_unavailable_text("student down"));
         }
         Ok(self
             .students
@@ -228,7 +228,7 @@ impl StudentLookupPort for StubStudentLookup {
         query: &EnrollmentSearchQuery,
     ) -> Result<Vec<StudentEnrollmentRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("student down"));
+            return Err(AppError::service_unavailable_text("student down"));
         }
         Ok(self
             .enrollments
@@ -251,7 +251,7 @@ impl AdmissionLookupPort for StubAdmissionLookup {
         _query: &AdmissionSearchQuery,
     ) -> Result<Vec<AdmissionApplicationRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("admission down"));
+            return Err(AppError::service_unavailable_text("admission down"));
         }
         Ok(self.apps.clone())
     }
@@ -261,7 +261,7 @@ impl AdmissionLookupPort for StubAdmissionLookup {
         user_ids: &[Uuid],
     ) -> Result<Vec<AdmissionApplicationRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("admission down"));
+            return Err(AppError::service_unavailable_text("admission down"));
         }
         Ok(self
             .apps
@@ -2494,7 +2494,7 @@ impl StudentLookupPort for CountingStudentLookup {
     ) -> Result<Vec<StudentLookupRef>, AppError> {
         self.counters.search_calls.fetch_add(1, Ordering::SeqCst);
         if self.fail_search {
-            return Err(AppError::service_unavailable("student search down"));
+            return Err(AppError::service_unavailable_text("student search down"));
         }
         let needle = query.search.as_deref().map(str::to_ascii_lowercase);
         let mut rows: Vec<StudentLookupRef> = self
@@ -2545,7 +2545,7 @@ impl StudentLookupPort for CountingStudentLookup {
             .in_flight_by_user
             .fetch_sub(1, Ordering::SeqCst);
         if self.fail_by_user {
-            return Err(AppError::service_unavailable("student by-user down"));
+            return Err(AppError::service_unavailable_text("student by-user down"));
         }
         Ok(self
             .students
@@ -2557,7 +2557,7 @@ impl StudentLookupPort for CountingStudentLookup {
     async fn list_by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentRef>, AppError> {
         self.counters.by_ids_calls.fetch_add(1, Ordering::SeqCst);
         if self.fail_by_ids {
-            return Err(AppError::service_unavailable("student list_by_ids down"));
+            return Err(AppError::service_unavailable_text("student list_by_ids down"));
         }
         Ok(self
             .students

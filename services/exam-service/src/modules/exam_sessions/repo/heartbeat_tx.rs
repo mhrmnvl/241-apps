@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::absence_gap::{
     evaluate_absence_gap, violation_limit_of,
 };
@@ -44,7 +44,7 @@ async fn record_gap_event_tx(
     seconds: i64,
     counts_as_violation: bool,
     now: Timestamp,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let cid = Uuid::new_v4().to_string();
     let detail = format!("Hilang {seconds} detik");
     sqlx::query(
@@ -66,7 +66,7 @@ pub async fn heartbeat_tx(
     pool: &PgPool,
     session_id: Uuid,
     now: Timestamp,
-) -> Result<Option<ExamSession>, ExamError> {
+) -> Result<Option<ExamSession>, AppError> {
     let mut tx = pool.begin().await?;
     let Some(cur) = lock_session_tx(&mut tx, session_id).await? else {
         return Ok(None);

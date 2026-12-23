@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { toast } from 'vue-sonner'
-import { messageOf } from '@/features/exam-shared/messageOf'
 import { examRoomApi } from '../api/examRoomApi'
 import type {
   Letterhead,
@@ -15,7 +15,7 @@ import type { Outcome } from './examRoomMonitorService'
 
 const failure = <T>(err: unknown, fallback: string): Outcome<T> => ({
   success: false,
-  error: messageOf(err, fallback),
+  error: readServiceError(err, fallback),
 })
 
 export const examRoomReportService = {
@@ -138,7 +138,7 @@ export const examRoomReportService = {
       const blob = await examRoomApi.downloadReportFile(roomId, slotId)
       downloadBlob(blob, fileName ?? 'berita-acara')
     } catch (err: unknown) {
-      toast.error(messageOf(err, 'Gagal mengunduh berkas berita acara.'))
+      toast.error(readServiceError(err, 'Gagal mengunduh berkas berita acara.'))
     }
   },
 

@@ -27,28 +27,28 @@ fn resolve_enroll_fields(
 ) -> Result<ResolvedEnrollFields, AppError> {
     let req_nis = req.nis.as_deref().map(str::trim).filter(|s| !s.is_empty());
     if req_nis.is_some_and(|s| s.chars().count() > 20) {
-        return Err(AppError::bad_request("NIS maksimal 20 karakter"));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "nis").with("max", 20));
     }
     let fallback_nis = app.nis.as_deref().map(str::trim).filter(|s| !s.is_empty());
     let nis = req_nis
         .or(fallback_nis)
         .map(str::to_owned)
-        .ok_or_else(|| AppError::bad_request("NIS belum disusun"))?;
+        .ok_or_else(|| AppError::bad_request("NIS_NOT_COMPOSED"))?;
 
     let req_nisn = req.nisn.as_deref().map(str::trim).filter(|s| !s.is_empty());
     if req_nisn.is_some_and(|s| s.chars().count() > 20) {
-        return Err(AppError::bad_request("NISN maksimal 20 karakter"));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "nisn").with("max", 20));
     }
     let fallback_nisn = app.nisn.as_deref().map(str::trim).filter(|s| !s.is_empty());
     let nisn = req_nisn
         .or(fallback_nisn)
         .map(str::to_owned)
-        .ok_or_else(|| AppError::bad_request("NISN belum diisi"))?;
+        .ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "nisn"))?;
 
     let grade_id = req
         .grade_id
         .or(app.target_grade_id)
-        .ok_or_else(|| AppError::bad_request("Tingkat kelas tujuan belum diisi"))?;
+        .ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "targetGrade"))?;
 
     Ok(ResolvedEnrollFields {
         nis,
@@ -99,7 +99,7 @@ pub async fn enroll_applicant(
     let app =
         find_application_detail_by_id(&state.pool, state.reference_lookup.as_ref(), application_id)
             .await?
-            .ok_or_else(|| AppError::not_found("Pendaftar tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("APPLICANT_NOT_FOUND"))?;
     assert_transition(app.status, AdmissionStatus::Enrolling)?;
 
     let resolved = resolve_enroll_fields(&app, &req)?;
@@ -121,7 +121,7 @@ pub async fn enroll_applicant(
 
     let updated = load_admin_detail(state, app.id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pendaftar tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("APPLICANT_NOT_FOUND"))?;
     Ok(EnrolledApplicationDto {
         application: updated,
         student: EnrolledStudentSummaryDto {

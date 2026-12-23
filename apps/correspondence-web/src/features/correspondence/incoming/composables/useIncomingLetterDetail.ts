@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, type ComputedRef, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
-import { extractCorrespondenceError } from '@/shared/api/errorMessage'
 import { useAuthenticatedAsset } from '@mts241alikhlash/web-shared/composables/useAuthenticatedAsset'
 import { incomingService } from '../services/incomingService'
 import type {
@@ -112,9 +112,7 @@ export function useIncomingLetterDetail(letterId: ComputedRef<string>) {
       toast.success('Berkas scan surat masuk berhasil diunggah.')
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractCorrespondenceError(error, 'Gagal mengunggah berkas scan.'),
-      )
+      toast.error(readServiceError(error, 'Gagal mengunggah berkas scan.'))
     },
   })
 
@@ -125,9 +123,7 @@ export function useIncomingLetterDetail(letterId: ComputedRef<string>) {
       toast.success('Surat masuk berhasil dihapus.')
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractCorrespondenceError(error, 'Gagal menghapus surat masuk.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menghapus surat masuk.'))
     },
   })
 
@@ -159,9 +155,7 @@ export function useIncomingLetterDetail(letterId: ComputedRef<string>) {
       toast.success('Disposisi berhasil dihapus.')
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractCorrespondenceError(error, 'Gagal menghapus disposisi.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menghapus disposisi.'))
     },
   })
 

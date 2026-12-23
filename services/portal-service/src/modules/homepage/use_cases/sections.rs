@@ -19,7 +19,7 @@ pub(crate) async fn update_section(
     input.validate()?;
     let trimmed_key = key.trim();
     if trimmed_key.is_empty() {
-        return Err(AppError::not_found("Seksi beranda tidak ditemukan"));
+        return Err(AppError::not_found("HOMEPAGE_SECTION_NOT_FOUND"));
     }
     let updated = repo::update_section(
         &state.pool,
@@ -29,7 +29,7 @@ pub(crate) async fn update_section(
         input.display_order,
     )
     .await?
-    .ok_or_else(|| AppError::not_found("Seksi beranda tidak ditemukan"))?;
+    .ok_or_else(|| AppError::not_found("HOMEPAGE_SECTION_NOT_FOUND"))?;
     state.public_cache.invalidate().await;
     Ok(to_setting_dto(updated))
 }

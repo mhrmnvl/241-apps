@@ -12,7 +12,7 @@ pub(crate) async fn execute(
 ) -> Result<EmployeeAccountStatusDto, AppError> {
     let user_id = repo::queries::find_user_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pegawai tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EMPLOYEE_NOT_FOUND"))?;
     let account = state
         .account_provisioning
         .set_active(user_id, is_active)

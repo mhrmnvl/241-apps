@@ -4,7 +4,8 @@ use axum::http::header::{CACHE_CONTROL, CONTENT_LENGTH, CONTENT_TYPE, X_CONTENT_
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use platform_core::error::AppError;
-use platform_core::multipart::{MultipartFailure, read_single_file};
+use platform_core::multipart::read_single_file;
+use platform_core::storage::upload_guard::invalid_file_type;
 use platform_core::storage::{UploadPolicy, ValidatedUpload, validate_upload};
 
 use super::visibility::AppKey;
@@ -16,29 +17,10 @@ const MAX_FILENAME_LEN: usize = 128;
 
 pub type ValidatedPortalUpload = ValidatedUpload;
 
-fn upload_error(failure: impl Into<MultipartFailure>) -> AppError {
-    match failure.into() {
-        MultipartFailure::TooLarge => {
-            AppError::bad_request_code("FILE_TOO_LARGE", "Ukuran file melebihi batas maksimal 5 MB")
-        }
-        MultipartFailure::Invalid(err) => AppError::bad_request_code(
-            "INVALID_MULTIPART",
-            format!("Gagal membaca data multipart: {err}"),
-        ),
-        MultipartFailure::Missing => {
-            AppError::bad_request_code("EMPTY_FILE", "File upload wajib diisi")
-        }
-        MultipartFailure::Duplicate => AppError::bad_request_code(
-            "INVALID_MULTIPART",
-            "Hanya satu file yang diizinkan per unggahan",
-        ),
-    }
-}
-
 pub async fn extract_single_file(multipart: Multipart) -> Result<(String, Vec<u8>), AppError> {
     let file = read_single_file(multipart, "file", "upload")
         .await
-        .map_err(upload_error)?;
+        .map_err(|failure| failure.into_error(MAX_UPLOAD_BYTES))?;
     Ok((file.name, file.bytes))
 }
 
@@ -73,10 +55,7 @@ pub fn validate_portal_upload(
     ) {
         Ok(validated)
     } else {
-        Err(AppError::bad_request_code(
-            "INVALID_FILE_TYPE",
-            "Tipe file harus JPG, PNG, WebP, GIF, atau PDF",
-        ))
+        Err(invalid_file_type(&["JPG", "PNG", "WebP", "GIF", "PDF"]))
     }
 }
 
@@ -135,7 +114,7 @@ fn sanitize_segment(raw: &str, fallback: &str) -> String {
 
 pub fn build_storage_key(app_key: AppKey, category_name: Option<&str>, filename: &str) -> String {
     let folder =
-        category_name.map_or_else(|| "Umum".to_owned(), |name| sanitize_segment(name, "Umum"));
+        category_name.map_or_else(|| "general".to_owned(), |name| sanitize_segment(name, "general"));
     let leaf = filename
         .split(['/', '\\'])
         .next_back()

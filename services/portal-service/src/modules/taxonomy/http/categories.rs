@@ -12,7 +12,6 @@ use super::super::domain::{
     CreateCategoryInput, PostCategoryDto, PublicPostCategoryDto, UpdateCategoryInput,
 };
 use super::super::use_cases::categories as use_cases;
-use crate::shared::error::{CategoryInUseConflictEnvelope, PortalHttpError};
 use crate::state::PortalState;
 
 pub(crate) fn router() -> Router<PortalState> {
@@ -106,18 +105,18 @@ pub(crate) async fn handle_update_category(
     tag = "Portal Categories",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Kategori berhasil dihapus"),
+        (status = 204, description = "Category deleted"),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
-        (status = 409, body = CategoryInUseConflictEnvelope)
+        (status = 409, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_delete_category(
     user: AuthenticatedUser,
     State(state): State<PortalState>,
     Path(id): Path<Uuid>,
-) -> Result<StatusCode, PortalHttpError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["portal-categories.delete"])?;
     use_cases::delete_category(&state, id).await?;
     Ok(StatusCode::NO_CONTENT)

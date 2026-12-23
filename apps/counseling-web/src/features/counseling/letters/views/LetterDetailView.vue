@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
@@ -20,7 +21,6 @@ import {
   TabsTrigger,
 } from '@mts241alikhlash/ui/tabs'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { extractCounselingError } from '@/shared/format'
 import CounselingLetterPrintDocument from '../components/CounselingLetterPrintDocument.vue'
 import LetterDetailActions from '../components/LetterDetailActions.vue'
 import LetterDetailDialogs from '../components/LetterDetailDialogs.vue'
@@ -81,7 +81,7 @@ async function handleVoid(voidReason: string) {
     await voidMutation.mutateAsync({ voidReason })
     voidOpen.value = false
   } catch (err: unknown) {
-    voidError.value = extractCounselingError(err, 'Gagal membatalkan surat.')
+    voidError.value = readServiceError(err, 'Gagal membatalkan surat.')
   }
 }
 </script>

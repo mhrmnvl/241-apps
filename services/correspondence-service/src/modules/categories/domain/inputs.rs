@@ -57,12 +57,10 @@ pub struct SetCategorySequenceInput {
 fn require_trimmed(raw: &str, label: &str, max_len: usize) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("{label} wajib diisi")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -80,9 +78,7 @@ fn optional_trimmed(
         return Ok(None);
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -96,31 +92,27 @@ fn validate_patch_text(
     if let PatchField::Set(ref value) = normalized
         && value.chars().count() > max_len
     {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
     }
     Ok(normalized)
 }
 
 fn validate_range(value: i32, min: i32, max: i32, label: &str) -> Result<i32, AppError> {
     if !(min..=max).contains(&value) {
-        return Err(AppError::bad_request(format!(
-            "{label} harus antara {min} hingga {max}"
-        )));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", &label).with("min", &min).with("max", &max));
     }
     Ok(value)
 }
 
 impl CreateCategoryInput {
     pub(crate) fn validate(self) -> Result<ValidatedCreateCategory, AppError> {
-        let name = require_trimmed(&self.name, "Nama kategori", 100)?;
-        let code = require_trimmed(&self.code, "Kode kategori", 30)?;
-        let number_pattern = optional_trimmed(self.number_pattern, "Pola nomor surat", 120)?;
+        let name = require_trimmed(&self.name, "categoryName", 100)?;
+        let code = require_trimmed(&self.code, "categoryCode", 30)?;
+        let number_pattern = optional_trimmed(self.number_pattern, "numberPattern", 120)?;
         let sequence_padding =
-            validate_range(self.sequence_padding.unwrap_or(3), 1, 8, "Padding nomor")?;
-        let description = optional_trimmed(self.description, "Deskripsi kategori", 300)?;
-        let sort_order = validate_range(self.sort_order.unwrap_or(0), 0, 9999, "Urutan kategori")?;
+            validate_range(self.sequence_padding.unwrap_or(3), 1, 8, "numberPadding")?;
+        let description = optional_trimmed(self.description, "categoryDescription", 300)?;
+        let sort_order = validate_range(self.sort_order.unwrap_or(0), 0, 9999, "categoryOrder")?;
         Ok(ValidatedCreateCategory {
             name,
             code,
@@ -137,18 +129,18 @@ impl CreateCategoryInput {
 impl UpdateCategoryInput {
     pub(crate) fn validate(mut self) -> Result<Self, AppError> {
         if let Some(raw) = self.name {
-            self.name = Some(require_trimmed(&raw, "Nama kategori", 100)?);
+            self.name = Some(require_trimmed(&raw, "categoryName", 100)?);
         }
         if let Some(raw) = self.code {
-            self.code = Some(require_trimmed(&raw, "Kode kategori", 30)?);
+            self.code = Some(require_trimmed(&raw, "categoryCode", 30)?);
         }
-        self.number_pattern = validate_patch_text(self.number_pattern, "Pola nomor surat", 120)?;
+        self.number_pattern = validate_patch_text(self.number_pattern, "numberPattern", 120)?;
         if let Some(padding) = self.sequence_padding {
-            self.sequence_padding = Some(validate_range(padding, 1, 8, "Padding nomor")?);
+            self.sequence_padding = Some(validate_range(padding, 1, 8, "numberPadding")?);
         }
-        self.description = validate_patch_text(self.description, "Deskripsi kategori", 300)?;
+        self.description = validate_patch_text(self.description, "categoryDescription", 300)?;
         if let Some(order) = self.sort_order {
-            self.sort_order = Some(validate_range(order, 0, 9999, "Urutan kategori")?);
+            self.sort_order = Some(validate_range(order, 0, 9999, "categoryOrder")?);
         }
         Ok(self)
     }
@@ -157,7 +149,7 @@ impl UpdateCategoryInput {
 impl SetCategorySequenceInput {
     pub(crate) fn validate(self, default_year: i32) -> Result<(i32, i32), AppError> {
         let year = validate_year(self.year.unwrap_or(default_year))?;
-        let last_number = validate_range(self.last_number, 0, 999_999, "Nomor urut terakhir")?;
+        let last_number = validate_range(self.last_number, 0, 999_999, "lastSequence")?;
         Ok((year, last_number))
     }
 }

@@ -42,13 +42,7 @@ pub fn assert_directly_reversible(
     entry_number: &str,
 ) -> Result<(), AppError> {
     if let Some(endpoint) = resolve_subledger_void_endpoint(source_type, source_id, entry_number) {
-        return Err(AppError::Conflict {
-            code: None,
-            message: format!(
-                "Jurnal dari {} tidak dapat dibalik langsung; gunakan {endpoint}",
-                source_type.as_str()
-            ),
-        });
+        return Err(AppError::conflict("JOURNAL_NOT_DIRECTLY_REVERSIBLE").with("sourceType", &source_type.as_str()).with("voidEndpoint", &endpoint));
     }
     Ok(())
 }

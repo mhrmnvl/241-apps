@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import {
@@ -6,7 +7,6 @@ import {
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { extractInventoryError } from '@/shared/format'
 import { usePersistentSelection } from '@/shared/selection'
 import { assetService } from '../services/assetService'
 import { ASSETS_QUERY_KEY } from './useAssets'
@@ -56,7 +56,7 @@ export function useAssetLabelPrint() {
   const totalItems = computed(() => listQuery.data.value?.meta.total ?? 0)
   const loadError = computed(() =>
     listQuery.isError.value
-      ? extractInventoryError(
+      ? readServiceError(
           listQuery.error.value,
           'Gagal memuat daftar aset untuk cetak label.',
         )

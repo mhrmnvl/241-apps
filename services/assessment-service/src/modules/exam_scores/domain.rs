@@ -84,26 +84,24 @@ pub(crate) struct ExamScoreDto {
     pub graded_at: Timestamp,
 }
 
-fn check_optional_len(value: Option<&str>, max: usize, msg: &str) -> Result<(), AppError> {
+fn check_optional_len(value: Option<&str>, max: usize, field: &str) -> Result<(), AppError> {
     if let Some(text) = value
         && text.chars().count() > max
     {
-        return Err(AppError::bad_request(msg));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", field).with("max", max));
     }
     Ok(())
 }
 
 fn validate_numbers(raw_score: f64, max_score: f64, score: f64) -> Result<(), AppError> {
     if !raw_score.is_finite() || raw_score < 0.0 {
-        return Err(AppError::bad_request("Nilai mentah tidak boleh negatif"));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "rawScore"));
     }
     if !max_score.is_finite() || max_score < 0.0 {
-        return Err(AppError::bad_request("Nilai maksimal tidak boleh negatif"));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "maxScore"));
     }
     if !score.is_finite() || !(0.0..=100.0).contains(&score) {
-        return Err(AppError::bad_request(
-            "Nilai ujian harus antara 0 sampai 100",
-        ));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "examScore").with("min", 0).with("max", 100));
     }
     Ok(())
 }
@@ -114,29 +112,27 @@ pub(crate) fn validate_receive_exam_score(
     validate_numbers(input.raw_score, input.max_score, input.score)?;
     if input.exam_title.trim().is_empty() || input.exam_title.chars().count() > MAX_EXAM_TITLE_CHARS
     {
-        return Err(AppError::bad_request(
-            "Judul ujian harus 1 sampai 200 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "examTitle").with("min", 1).with("max", 200));
     }
     check_optional_len(
         input.student_name.as_deref(),
         MAX_STUDENT_NAME_CHARS,
-        "Nama santri maksimal 200 karakter",
+        "studentName",
     )?;
     check_optional_len(
         input.student_nis.as_deref(),
         MAX_STUDENT_NIS_CHARS,
-        "NIS santri maksimal 50 karakter",
+        "studentNumber",
     )?;
     check_optional_len(
         input.event_name.as_deref(),
         MAX_EVENT_NAME_CHARS,
-        "Nama kegiatan ujian maksimal 150 karakter",
+        "examEventName",
     )?;
     check_optional_len(
         input.exam_type.as_deref(),
         MAX_EXAM_TYPE_CHARS,
-        "Tipe ujian maksimal 20 karakter",
+        "examType",
     )?;
     Ok(ValidatedExamScore {
         exam_session_id: input.exam_session_id,

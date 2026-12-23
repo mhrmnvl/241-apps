@@ -174,7 +174,7 @@ impl ObjectStoragePort for MemoryStorage {
         guard
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found("Objek bukti tidak ditemukan"))
+            .ok_or_else(|| AppError::not_found_text("Objek bukti tidak ditemukan"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {
@@ -505,7 +505,7 @@ fn domain_cash_tx_refs_and_journal_lines() -> TestResult {
     });
     assert!(matches!(
         savings_err,
-        Err(AppError::Conflict { code: Some(ref c), .. }) if c == "SAVINGS_TRANSFER_FORBIDDEN"
+        Err(AppError::Conflict(ref refusal)) if refusal.code == "SAVINGS_TRANSFER_FORBIDDEN"
     ));
 
     let valid = validate_cash_tx_refs(CashTxRefsInput {
@@ -587,7 +587,7 @@ fn domain_cash_tx_deposit_and_budget_guards() -> TestResult {
     let budget_err = assert_over_budget_confirmed(&exceeded_check, false);
     assert!(matches!(
         budget_err,
-        Err(AppError::Conflict { code: Some(ref c), .. }) if c == "OVER_BUDGET_CONFIRMATION_REQUIRED"
+        Err(AppError::Conflict(ref refusal)) if refusal.code == "OVER_BUDGET_CONFIRMATION_REQUIRED"
     ));
     assert!(assert_over_budget_confirmed(&exceeded_check, true).is_ok());
     let meta = over_budget_audit_fields(Some(&exceeded_check))
@@ -610,7 +610,7 @@ fn domain_transfer_validation_and_lines() -> TestResult {
     let sav_err = assert_operational_funds_for_transfer(Some(savings), Some(spp.clone()));
     assert!(matches!(
         sav_err,
-        Err(AppError::Conflict { code: Some(ref c), .. }) if c == "SAVINGS_TRANSFER_FORBIDDEN"
+        Err(AppError::Conflict(ref refusal)) if refusal.code == "SAVINGS_TRANSFER_FORBIDDEN"
     ));
 
     let cash_lines =

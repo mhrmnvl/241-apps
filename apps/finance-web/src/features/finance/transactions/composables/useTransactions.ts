@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
@@ -6,7 +7,6 @@ import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
-import { extractFinanceError } from '../../shared/format'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import type {
   CashTransactionItem,
@@ -103,7 +103,7 @@ export function useTransactions() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal mengajukan transaksi kas.'))
+      toast.error(readServiceError(error, 'Gagal mengajukan transaksi kas.'))
     },
   })
 
@@ -117,7 +117,7 @@ export function useTransactions() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal mengunggah berkas bukti.'))
+      toast.error(readServiceError(error, 'Gagal mengunggah berkas bukti.'))
     },
   })
 
@@ -137,7 +137,7 @@ export function useTransactions() {
     },
     onError: (error: unknown) => {
       toast.error(
-        extractFinanceError(error, 'Gagal membatalkan transaksi kas.'),
+        readServiceError(error, 'Gagal membatalkan transaksi kas.'),
       )
     },
   })
@@ -148,7 +148,7 @@ export function useTransactions() {
       const fileName = tx.proofFile?.originalName ?? `${tx.documentNumber}.pdf`
       downloadBlob(blob, fileName)
     } catch (error: unknown) {
-      toast.error(extractFinanceError(error, 'Gagal mengunduh berkas bukti.'))
+      toast.error(readServiceError(error, 'Gagal mengunduh berkas bukti.'))
     }
   }
 

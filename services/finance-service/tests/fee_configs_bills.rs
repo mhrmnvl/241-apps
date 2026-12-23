@@ -101,7 +101,7 @@ impl ObjectStoragePort for StubStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found("missing"))
+        Err(AppError::not_found_text("missing"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -384,10 +384,7 @@ fn domain_concession_rule_validation() -> TestResult {
         let err = assert_valid_concession_rule(dtype, val, from, to);
         assert!(matches!(
             err,
-            Err(AppError::BadRequest {
-                code: Some(ref c),
-                ..
-            }) if c == "INVALID_FEE_CONFIGURATION"
+            Err(AppError::BadRequest(ref refusal)) if refusal.code == "INVALID_FEE_CONFIGURATION"
         ));
     }
     Ok(())

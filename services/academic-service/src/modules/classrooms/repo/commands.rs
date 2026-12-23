@@ -68,7 +68,7 @@ pub(crate) async fn update(
     .bind(input.is_active)
     .fetch_optional(pool)
     .await?;
-    let updated_id = updated.ok_or_else(|| AppError::not_found("Kelas tidak ditemukan"))?;
+    let updated_id = updated.ok_or_else(|| AppError::not_found("CLASSROOM_NOT_FOUND"))?;
     queries::find_by_id(pool, updated_id).await
 }
 
@@ -80,7 +80,7 @@ pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     .fetch_optional(pool)
     .await?;
     if deleted.is_none() {
-        return Err(AppError::not_found("Kelas tidak ditemukan"));
+        return Err(AppError::not_found("CLASSROOM_NOT_FOUND"));
     }
     Ok(())
 }

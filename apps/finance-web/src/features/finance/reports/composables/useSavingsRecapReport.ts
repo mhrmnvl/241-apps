@@ -1,10 +1,10 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
-import { extractFinanceError } from '../../shared/format'
 import type { SavingsRecapReportQuery } from '../../shared/types'
 import { reportsService } from '../services/reportsService'
 
@@ -43,7 +43,7 @@ export function useSavingsRecapReport() {
     },
     onError: (error: unknown) => {
       toast.error(
-        extractFinanceError(error, 'Gagal mengekspor Rekap Tabungan.'),
+        readServiceError(error, 'Gagal mengekspor Rekap Tabungan.'),
       )
     },
   })

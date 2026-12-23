@@ -19,7 +19,7 @@ pub(crate) async fn update_raw(
         .await?
         .is_none()
     {
-        return Err(AppError::not_found("Data siswa tidak ditemukan"));
+        return Err(AppError::not_found("STUDENT_NOT_FOUND"));
     }
 
     ensure_unique_nis_nisn(
@@ -36,7 +36,7 @@ pub(crate) async fn update_raw(
     }
     let updated = update_commands::update(&mut *tx, id, &data)
         .await?
-        .ok_or_else(|| AppError::not_found("Data siswa tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("STUDENT_NOT_FOUND"))?;
     tx.commit().await?;
     Ok(updated)
 }

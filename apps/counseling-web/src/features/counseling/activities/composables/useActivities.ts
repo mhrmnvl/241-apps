@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
@@ -14,7 +15,6 @@ import {
   useEmployeesQuery,
   useSemestersQuery,
 } from '@/features/counseling/references/composables/useCounselingReferences'
-import { extractCounselingError } from '@/shared/format'
 import { activitiesService } from '../services/activitiesService'
 import type {
   ActivitySortBy,
@@ -109,7 +109,7 @@ export function useActivities() {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(extractCounselingError(err, 'Gagal menyimpan kegiatan baru.'))
+      toast.error(readServiceError(err, 'Gagal menyimpan kegiatan baru.'))
     },
   })
 
@@ -126,9 +126,7 @@ export function useActivities() {
       ])
     },
     onError: (err: unknown) => {
-      toast.error(
-        extractCounselingError(err, 'Gagal memperbarui data kegiatan.'),
-      )
+      toast.error(readServiceError(err, 'Gagal memperbarui data kegiatan.'))
     },
   })
 
@@ -139,9 +137,7 @@ export function useActivities() {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(
-        extractCounselingError(err, 'Gagal menghapus arsip kegiatan.'),
-      )
+      toast.error(readServiceError(err, 'Gagal menghapus arsip kegiatan.'))
     },
   })
 

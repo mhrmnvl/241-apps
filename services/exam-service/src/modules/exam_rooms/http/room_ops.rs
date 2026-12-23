@@ -2,11 +2,10 @@ use axum::Json;
 use axum::extract::{Path, State};
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::dtos::{
     AssignSupervisorRequest, ExtendRoomTimeRequest, RecoveryReasonRequest, RecoverySessionDto,
     SeatFlagDto, SubstituteSupervisorRequest, SupervisorSlotDto,
@@ -43,7 +42,7 @@ pub(crate) async fn handle_allow_late_entry(
     State(state): State<ExamState>,
     Path((room_id, student_id)): Path<(Uuid, Uuid)>,
     Json(req): Json<RecoveryReasonRequest>,
-) -> Result<ApiResponse<SeatFlagDto>, ExamError> {
+) -> Result<ApiResponse<SeatFlagDto>, AppError> {
     assert_any_permission(&user, ROOM_TECH_PERMS)?;
     let flag =
         use_cases::recovery::allow_late_entry(&state, &user, room_id, student_id, &req.reason)
@@ -68,7 +67,7 @@ pub(crate) async fn handle_list_supervisors(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(room_id): Path<Uuid>,
-) -> Result<ApiResponse<Vec<SupervisorSlotDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<SupervisorSlotDto>>, AppError> {
     assert_any_permission(&user, ROOM_VIEW_PERMS)?;
     let slots = use_cases::supervisors::list_supervisors(&state, &user, room_id).await?;
     Ok(ApiResponse::ok(
@@ -97,7 +96,7 @@ pub(crate) async fn handle_assign_supervisor(
     State(state): State<ExamState>,
     Path(room_id): Path<Uuid>,
     Json(req): Json<AssignSupervisorRequest>,
-) -> Result<ApiResponse<SupervisorSlotDto>, ExamError> {
+) -> Result<ApiResponse<SupervisorSlotDto>, AppError> {
     assert_permissions(&user, &["exam-events.manage"])?;
     let slot = use_cases::supervisors::assign_supervisor(&state, &user, room_id, req).await?;
     Ok(ApiResponse::created(SupervisorSlotDto::from(slot)))
@@ -123,7 +122,7 @@ pub(crate) async fn handle_substitute_supervisor(
     State(state): State<ExamState>,
     Path((room_id, slot_id)): Path<(Uuid, Uuid)>,
     Json(req): Json<SubstituteSupervisorRequest>,
-) -> Result<ApiResponse<SupervisorSlotDto>, ExamError> {
+) -> Result<ApiResponse<SupervisorSlotDto>, AppError> {
     assert_any_permission(&user, ROOM_TECH_PERMS)?;
     let slot =
         use_cases::supervisors::substitute_supervisor(&state, &user, room_id, slot_id, req).await?;
@@ -151,7 +150,7 @@ pub(crate) async fn handle_extend_room_time(
     State(state): State<ExamState>,
     Path(room_id): Path<Uuid>,
     Json(req): Json<ExtendRoomTimeRequest>,
-) -> Result<ApiResponse<Vec<RecoverySessionDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<RecoverySessionDto>>, AppError> {
     assert_any_permission(&user, ROOM_TECH_PERMS)?;
     let sessions = use_cases::recovery::extend_room_time(&state, &user, room_id, req).await?;
     Ok(ApiResponse::ok(

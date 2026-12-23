@@ -16,24 +16,15 @@ pub(super) struct WriteContext {
 }
 
 pub(super) fn deleted_score() -> AppError {
-    AppError::conflict(
-        "SCORE_DELETED",
-        "Ada nilai yang sudah dihapus di penilaian ini. Tidak ada nilai yang disimpan.",
-    )
+    AppError::conflict("SCORE_DELETED")
 }
 
 fn protected_score() -> AppError {
-    AppError::conflict(
-        "SCORE_PROTECTED",
-        "Ada nilai yang sudah dikoreksi atau berasal dari ujian. Tidak ada nilai yang disimpan.",
-    )
+    AppError::conflict("SCORE_PROTECTED")
 }
 
 fn manual_final_review() -> AppError {
-    AppError::conflict(
-        "MANUAL_FINAL_REVIEW_REQUIRED",
-        "Nilai akhir manual ini memiliki nilai ubah yang perlu ditinjau. Tidak ada nilai yang disimpan.",
-    )
+    AppError::conflict("MANUAL_FINAL_REVIEW_REQUIRED")
 }
 
 fn same_score(left: Option<f64>, right: Option<f64>) -> bool {
@@ -125,14 +116,10 @@ pub(super) fn validate_rows(
     let mut seen = HashSet::with_capacity(rows.len());
     for row in rows {
         if !seen.insert(row.enrollment_id) {
-            return Err(AppError::bad_request(
-                "Setiap santri hanya boleh muncul sekali dalam satu permintaan",
-            ));
+            return Err(AppError::bad_request("DUPLICATE_STUDENT"));
         }
         if !roster.contains(&row.enrollment_id) {
-            return Err(AppError::bad_request(
-                "Sebagian santri bukan anggota aktif kelas dan semester penilaian ini",
-            ));
+            return Err(AppError::bad_request("STUDENT_NOT_IN_CLASS"));
         }
         assert_score_in_range(row.score.value().copied(), max_score)?;
         assert_score_in_range(row.adjusted_score.value().copied(), max_score)?;

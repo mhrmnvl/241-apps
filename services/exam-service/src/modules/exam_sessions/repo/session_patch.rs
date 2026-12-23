@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::{
     ExamClient, ExamSession, ExamSessionStatus, session_status_str,
 };
@@ -55,7 +55,7 @@ pub struct SessionPatch {
 pub async fn lock_session_tx(
     conn: &mut PgConnection,
     session_id: Uuid,
-) -> Result<Option<ExamSession>, ExamError> {
+) -> Result<Option<ExamSession>, AppError> {
     let sql = format!("SELECT {SESSION_COLS} FROM exam_sessions WHERE id = $1 FOR UPDATE");
     let row: Option<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(session_id)
@@ -68,7 +68,7 @@ pub async fn update_session_with_patch(
     conn: &mut PgConnection,
     cur: &ExamSession,
     p: &SessionPatch,
-) -> Result<ExamSession, ExamError> {
+) -> Result<ExamSession, AppError> {
     let sql = format!(
         "UPDATE exam_sessions
          SET device_id = $2, status = $3, submitted_at = $4, graded_at = $5,

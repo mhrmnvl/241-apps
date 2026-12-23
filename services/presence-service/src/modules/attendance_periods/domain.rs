@@ -9,7 +9,6 @@ use uuid::Uuid;
 
 use crate::platform::profile_lookup::ProfileSummary;
 use crate::shared::date::month_bounds;
-use crate::shared::error::IncompleteRecordDto;
 
 pub const MIN_YEAR: i32 = 2000;
 pub const MAX_YEAR: i32 = 2100;
@@ -68,10 +67,7 @@ pub(super) struct IncompleteRecord {
 
 pub(super) fn validate_year(year: i32) -> Result<i32, AppError> {
     if !(MIN_YEAR..=MAX_YEAR).contains(&year) {
-        return Err(AppError::bad_request_code(
-            "INVALID_YEAR",
-            format!("Tahun harus antara {MIN_YEAR} hingga {MAX_YEAR}"),
-        ));
+        return Err(AppError::bad_request("YEAR_OUT_OF_RANGE").with("min", MIN_YEAR).with("max", MAX_YEAR));
     }
     Ok(year)
 }
@@ -92,6 +88,14 @@ pub(super) fn deduplicate_months(months: &[(i32, i32)]) -> (Vec<i32>, Vec<i32>) 
         }
     }
     (years, month_nums)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct IncompleteRecordDto {
+    pub user_id: Uuid,
+    pub display_name: Option<String>,
+    pub date: Date,
 }
 
 pub(super) fn build_incomplete_dtos(

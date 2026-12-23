@@ -12,9 +12,7 @@ pub async fn execute(state: &IdentityState, dto: &ResetPasswordDto) -> Result<()
         queries::find_active_password_reset_token(&state.pool, &token_hash, Timestamp::now())
             .await?
             .ok_or_else(|| {
-                AppError::bad_request(
-                    "Tautan reset password tidak valid atau sudah kedaluwarsa. Minta tautan baru.",
-                )
+                AppError::bad_request("INVALID_RESET_TOKEN")
             })?;
 
     platform_core::password_policy::check_password(&dto.new_password, Some(&username))?;
@@ -22,9 +20,7 @@ pub async fn execute(state: &IdentityState, dto: &ResetPasswordDto) -> Result<()
     if !commands::consume_reset_token_and_update_password(&state.pool, token_id, user_id, &new_hash)
         .await?
     {
-        return Err(AppError::bad_request(
-            "Tautan reset password tidak valid atau sudah kedaluwarsa. Minta tautan baru.",
-        ));
+        return Err(AppError::bad_request("INVALID_RESET_TOKEN"));
     }
     Ok(())
 }

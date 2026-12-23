@@ -141,9 +141,7 @@ impl StudentLookupPort for HttpStudentLookup {
     ) -> Result<Vec<StudentEnrollmentRef>, AppError> {
         if query.student_id.is_none() && query.classroom_id.is_none() && query.semester_id.is_none()
         {
-            return Err(AppError::bad_request(
-                "Minimal salah satu dari studentId, classroomId, atau semesterId wajib diisi",
-            ));
+            return Err(AppError::bad_request("PAYER_FILTER_REQUIRED"));
         }
         let mut rows: Vec<StudentEnrollmentRef> = self
             .client

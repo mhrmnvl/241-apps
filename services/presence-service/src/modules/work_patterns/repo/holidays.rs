@@ -97,7 +97,7 @@ pub(in crate::modules::work_patterns) async fn update_holiday(
         .fetch_optional(pool)
         .await?;
     row.map(NonWorkingDayDto::from)
-        .ok_or_else(|| AppError::not_found("Hari libur tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("HOLIDAY_NOT_FOUND"))
 }
 
 pub(in crate::modules::work_patterns) async fn soft_delete_holiday(
@@ -113,7 +113,7 @@ pub(in crate::modules::work_patterns) async fn soft_delete_holiday(
         .fetch_optional(pool)
         .await?;
     row.map(NonWorkingDayDto::from)
-        .ok_or_else(|| AppError::not_found("Hari libur tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("HOLIDAY_NOT_FOUND"))
 }
 
 pub(in crate::modules::work_patterns) async fn is_non_working_day(

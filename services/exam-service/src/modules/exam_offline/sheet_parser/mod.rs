@@ -1,7 +1,9 @@
 mod csv;
 mod xlsx;
 
-use crate::error::ExamError;
+use platform_core::error::AppError;
+use platform_core::storage::upload_guard::invalid_file_type;
+
 use crate::modules::exam_offline::domain::OFFLINE_IMPORT_MAX_ROWS;
 
 const HEADER_SCAN: usize = 10;
@@ -9,9 +11,10 @@ const MAX_HEADER_COLS: usize = 30;
 const ZIP_SIGNATURE: &[u8; 4] = &[0x50, 0x4b, 0x03, 0x04];
 
 pub(super) const RAW_ROW_LIMIT: usize = 10_000;
-pub(super) const TOO_MANY_ROWS: &str = "Maksimal 500 baris per berkas";
 
-const MISMATCH_MSG: &str = "Isi berkas tidak sesuai dengan jenisnya";
+pub(super) fn too_many_rows() -> AppError {
+    AppError::bad_request("TOO_MANY_ROWS").with("max", OFFLINE_IMPORT_MAX_ROWS)
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ScoreSheetRow {
@@ -41,7 +44,7 @@ fn header_key(value: &str) -> String {
         .collect()
 }
 
-fn find_header(table: &dyn Table) -> Result<HeaderCols, ExamError> {
+fn find_header(table: &dyn Table) -> Result<HeaderCols, AppError> {
     let limit = HEADER_SCAN.min(table.row_count());
     for row in 1..=limit {
         let (mut number, mut score, mut note) = (None, None, None);
@@ -63,12 +66,10 @@ fn find_header(table: &dyn Table) -> Result<HeaderCols, ExamError> {
             });
         }
     }
-    Err(ExamError::bad_request(
-        "Kolom No. Peserta dan Score tidak ditemukan",
-    ))
+    Err(AppError::bad_request("SCORE_COLUMNS_MISSING"))
 }
 
-fn extract_rows(table: &dyn Table) -> Result<Vec<ScoreSheetRow>, ExamError> {
+fn extract_rows(table: &dyn Table) -> Result<Vec<ScoreSheetRow>, AppError> {
     let header = find_header(table)?;
     let mut rows = Vec::new();
     for row in (header.row + 1)..=table.row_count() {
@@ -88,13 +89,13 @@ fn extract_rows(table: &dyn Table) -> Result<Vec<ScoreSheetRow>, ExamError> {
             note,
         });
         if rows.len() > OFFLINE_IMPORT_MAX_ROWS {
-            return Err(ExamError::bad_request(TOO_MANY_ROWS));
+            return Err(too_many_rows());
         }
     }
     Ok(rows)
 }
 
-pub fn is_xlsx_upload(original_name: &str) -> Result<bool, ExamError> {
+pub fn is_xlsx_upload(original_name: &str) -> Result<bool, AppError> {
     let ext = std::path::Path::new(original_name)
         .extension()
         .and_then(|e| e.to_str());
@@ -103,18 +104,18 @@ pub fn is_xlsx_upload(original_name: &str) -> Result<bool, ExamError> {
     } else if ext.is_some_and(|e| e.eq_ignore_ascii_case("csv")) {
         Ok(false)
     } else {
-        Err(ExamError::bad_request("Berkas harus .xlsx atau .csv"))
+        Err(invalid_file_type(&[".xlsx", ".csv"]))
     }
 }
 
 pub fn parse_score_sheet(
     bytes: &[u8],
     original_name: &str,
-) -> Result<Vec<ScoreSheetRow>, ExamError> {
+) -> Result<Vec<ScoreSheetRow>, AppError> {
     let expects_xlsx = is_xlsx_upload(original_name)?;
     let zipped = bytes.starts_with(ZIP_SIGNATURE);
     if zipped != expects_xlsx {
-        return Err(ExamError::bad_request(MISMATCH_MSG));
+        return Err(AppError::bad_request("FILE_CONTENT_MISMATCH"));
     }
     if zipped {
         let table = xlsx::read_xlsx(bytes)?;

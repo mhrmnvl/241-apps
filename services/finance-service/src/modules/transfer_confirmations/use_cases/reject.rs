@@ -24,7 +24,7 @@ pub(in crate::modules::transfer_confirmations) async fn execute(
     let mut tx = state.pool.begin().await?;
     let locked = reader::find_by_id_for_update_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Konfirmasi transfer tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("TRANSFER_CONFIRMATION_NOT_FOUND"))?;
     assert_pending_status(locked.status)?;
     let rejected =
         writer::mark_rejected_tx(&mut tx, locked.id, &reason, actor_id, Timestamp::now()).await?;

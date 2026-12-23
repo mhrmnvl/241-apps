@@ -1,9 +1,9 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
-import { extractCounselingError } from '@/shared/format'
 import { casesService } from '../services/casesService'
 import type { CreateSessionInput, UpdateSessionInput } from '../types'
 
@@ -53,10 +53,7 @@ export function useCaseSessionMutations(caseId: MaybeRefOrGetter<string>) {
     },
     onError: (err: unknown) => {
       toast.error(
-        extractCounselingError(
-          err,
-          'Gagal menambahkan catatan sesi konseling.',
-        ),
+        readServiceError(err, 'Gagal menambahkan catatan sesi konseling.'),
       )
     },
   })
@@ -75,10 +72,7 @@ export function useCaseSessionMutations(caseId: MaybeRefOrGetter<string>) {
     },
     onError: (err: unknown) => {
       toast.error(
-        extractCounselingError(
-          err,
-          'Gagal memperbarui catatan sesi konseling.',
-        ),
+        readServiceError(err, 'Gagal memperbarui catatan sesi konseling.'),
       )
     },
   })
@@ -92,7 +86,7 @@ export function useCaseSessionMutations(caseId: MaybeRefOrGetter<string>) {
     },
     onError: (err: unknown) => {
       toast.error(
-        extractCounselingError(err, 'Gagal menghapus catatan sesi konseling.'),
+        readServiceError(err, 'Gagal menghapus catatan sesi konseling.'),
       )
     },
   })

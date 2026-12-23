@@ -60,7 +60,7 @@ async fn resolve_student_snapshot(
         .into_iter()
         .find(|s| s.id == student_id)
         .ok_or_else(|| {
-            AppError::bad_request_code("STUDENT_NOT_FOUND", "Data santri tidak ditemukan")
+            AppError::bad_request("STUDENT_NOT_FOUND")
         })?;
     let directory = state.student_lookup.list_active_directory().await?;
     let classroom_id = directory

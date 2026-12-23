@@ -1,9 +1,9 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import type { TeachingAssignment } from '@/features/lookup/teaching-assignment'
-import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 import { assessmentItemApi } from '../api/assessmentItemApi'
 import {
   assessmentItemSchema,
@@ -150,7 +150,7 @@ export function useAssessmentItemForm(options: {
         }
         form.resetForm()
       } catch (err) {
-        formError.value = assessmentErrorMessage(
+        formError.value = readServiceError(
           err,
           'Gagal menyimpan data tugas.',
         )

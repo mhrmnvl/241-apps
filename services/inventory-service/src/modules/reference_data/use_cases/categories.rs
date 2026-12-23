@@ -42,16 +42,13 @@ pub(in crate::modules::reference_data) async fn create(
     pool: &PgPool,
     input: CreateCategoryInput,
 ) -> Result<InventoryCategoryDto, AppError> {
-    let code = require_trimmed_len("Kode kategori", &input.code, 50)?;
-    let name = require_trimmed_len("Nama kategori", &input.name, 100)?;
+    let code = require_trimmed_len("categoryCode", &input.code, 50)?;
+    let name = require_trimmed_len("categoryName", &input.name, 100)?;
     let bps = percent_to_bps(input.depreciation_rate_percent)?;
     if let Some(parent_id) = input.parent_id
         && !repo::categories::exists(pool, parent_id).await?
     {
-        return Err(AppError::bad_request_code(
-            "INVALID_REFERENCE",
-            "Kategori induk tidak ditemukan",
-        ));
+        return Err(AppError::bad_request("PARENT_CATEGORY_NOT_FOUND"));
     }
     repo::categories::insert(pool, &code, &name, input.parent_id, bps).await
 }
@@ -64,12 +61,12 @@ pub(in crate::modules::reference_data) async fn update(
     let code = input
         .code
         .as_deref()
-        .map(|raw| require_trimmed_len("Kode kategori", raw, 50))
+        .map(|raw| require_trimmed_len("categoryCode", raw, 50))
         .transpose()?;
     let name = input
         .name
         .as_deref()
-        .map(|raw| require_trimmed_len("Nama kategori", raw, 100))
+        .map(|raw| require_trimmed_len("categoryName", raw, 100))
         .transpose()?;
     let bps = input
         .depreciation_rate_percent

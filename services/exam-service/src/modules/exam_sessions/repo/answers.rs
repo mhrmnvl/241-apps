@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
+use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::ExamAnswerRecord;
 use crate::modules::questions::AnswerPayload;
 
@@ -21,7 +21,7 @@ pub async fn find_answer_by_client_id(
     pool: &PgPool,
     session_id: Uuid,
     client_id: &str,
-) -> Result<Option<ExamAnswerRecord>, ExamError> {
+) -> Result<Option<ExamAnswerRecord>, AppError> {
     let sql =
         format!("SELECT {ANSWER_COLS} FROM exam_answers WHERE session_id = $1 AND client_id = $2");
     let row: Option<AnswerRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
@@ -35,7 +35,7 @@ pub async fn find_answer_by_client_id(
 pub async fn list_answers(
     pool: &PgPool,
     session_id: Uuid,
-) -> Result<Vec<ExamAnswerRecord>, ExamError> {
+) -> Result<Vec<ExamAnswerRecord>, AppError> {
     let sql = format!(
         "SELECT {ANSWER_COLS} FROM exam_answers WHERE session_id = $1 ORDER BY created_at ASC, id ASC"
     );
@@ -46,7 +46,7 @@ pub async fn list_answers(
     rows.into_iter().map(TryInto::try_into).collect()
 }
 
-pub async fn count_answers(pool: &PgPool, session_id: Uuid) -> Result<i64, ExamError> {
+pub async fn count_answers(pool: &PgPool, session_id: Uuid) -> Result<i64, AppError> {
     let count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM exam_answers WHERE session_id = $1")
         .bind(session_id)
         .fetch_one(pool)
@@ -57,7 +57,7 @@ pub async fn count_answers(pool: &PgPool, session_id: Uuid) -> Result<i64, ExamE
 pub async fn count_answers_by_sessions(
     pool: &PgPool,
     session_ids: &[Uuid],
-) -> Result<HashMap<Uuid, i64>, ExamError> {
+) -> Result<HashMap<Uuid, i64>, AppError> {
     if session_ids.is_empty() {
         return Ok(HashMap::new());
     }
@@ -102,7 +102,7 @@ pub async fn upsert_answer(
     pool: &PgPool,
     session_id: Uuid,
     item: &SaveAnswerItem,
-) -> Result<Option<ExamAnswerRecord>, ExamError> {
+) -> Result<Option<ExamAnswerRecord>, AppError> {
     let mut tx = pool.begin().await?;
     let status: Option<String> =
         sqlx::query_scalar("SELECT status FROM exam_sessions WHERE id = $1 FOR UPDATE")
@@ -125,13 +125,10 @@ pub async fn upsert_answer(
                 if existing.question_id == item.question_id {
                     return Ok(Some(existing));
                 }
-                return Err(ExamError::conflict(
-                    "CONFLICT",
-                    "Client id sudah dipakai untuk soal lain",
-                ));
+                return Err(AppError::conflict("CLIENT_ID_REUSED"));
             }
-            Err(ExamError::from(err))
+            Err(AppError::from(err))
         }
-        Err(err) => Err(ExamError::from(err)),
+        Err(err) => Err(AppError::from(err)),
     }
 }

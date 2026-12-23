@@ -3,7 +3,6 @@ use uuid::Uuid;
 
 use super::repo::{self, AssignmentRecord, InsertAssignmentParams};
 use super::{CreateSalaryAssignmentInput, SalaryAssignmentDto, SalaryAssignmentHolderDto};
-use crate::modules::payroll::error::PayrollHttpError;
 use crate::shared::date::require_date;
 use crate::state::HrState;
 
@@ -64,10 +63,10 @@ pub(super) async fn create(
     state: &HrState,
     input: CreateSalaryAssignmentInput,
     created_by: Uuid,
-) -> Result<SalaryAssignmentDto, PayrollHttpError> {
+) -> Result<SalaryAssignmentDto, AppError> {
     let effective_from = require_date(&input.effective_from)?;
     let day_before = effective_from.yesterday().map_err(|_| {
-        AppError::bad_request_code("INVALID_DATE", "Tanggal mulai berlaku tidak valid")
+        AppError::bad_request("FIELD_INVALID").with("field", "effectiveDate")
     })?;
     let record = repo::insert(
         &state.pool,

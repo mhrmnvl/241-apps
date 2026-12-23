@@ -26,13 +26,13 @@ pub(crate) fn roman_month(month: u32) -> Result<&'static str, AppError> {
         10 => Ok("X"),
         11 => Ok("XI"),
         12 => Ok("XII"),
-        _ => Err(AppError::bad_request("Bulan surat tidak valid")),
+        _ => Err(AppError::bad_request("INVALID_LETTER_MONTH")),
     }
 }
 
 pub(crate) fn format_letter_number(params: &LetterNumberParams<'_>) -> Result<String, AppError> {
     if params.sequence_number <= 0 {
-        return Err(AppError::bad_request("Nomor urut surat harus positif"));
+        return Err(AppError::bad_request("FIELD_NOT_POSITIVE").with("field", "letterNumber"));
     }
     let seq = format!("{:03}", params.sequence_number);
     let roman = roman_month(u32::try_from(params.letter_date.month()).unwrap_or(0))?;

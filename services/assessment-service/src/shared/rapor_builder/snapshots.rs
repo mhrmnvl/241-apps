@@ -57,7 +57,7 @@ pub async fn apply_published_snapshots(
 
 fn strip_biodata(student: &PrintedStudentDto) -> Result<Value, AppError> {
     let mut val = serde_json::to_value(student)
-        .map_err(|err| AppError::internal(format!("serialize rapor snapshot: {err}")))?;
+        .map_err(|err| AppError::internal(format!("serialize the report card snapshot: {err}")))?;
     if let Some(obj) = val.as_object_mut() {
         obj.remove("biodata");
     }

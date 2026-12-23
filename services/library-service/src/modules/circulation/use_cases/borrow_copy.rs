@@ -37,13 +37,10 @@ async fn verify_borrower(
                 .find_by_user_id(borrower_user_id)
                 .await?
                 .ok_or_else(|| {
-                    AppError::bad_request_code("BORROWER_NOT_FOUND", "Data santri tidak ditemukan")
+                    AppError::bad_request("BORROWER_NOT_FOUND")
                 })?;
             if student.status != "ACTIVE" {
-                return Err(AppError::conflict(
-                    "BORROWER_NOT_ACTIVE",
-                    "Hanya santri berstatus aktif yang dapat meminjam buku",
-                ));
+                return Err(AppError::conflict("BORROWER_NOT_ACTIVE"));
             }
             Ok(())
         }
@@ -52,7 +49,7 @@ async fn verify_borrower(
                 .find_by_user_id(borrower_user_id)
                 .await?
                 .ok_or_else(|| {
-                    AppError::bad_request_code("BORROWER_NOT_FOUND", "Data pegawai tidak ditemukan")
+                    AppError::bad_request("BORROWER_NOT_FOUND")
                 })?;
             Ok(())
         }
@@ -67,24 +64,15 @@ async fn check_borrower_eligibility(
 ) -> Result<(), AppError> {
     let active_count = locks::count_active_loans(tx, borrower_user_id).await?;
     if active_count >= i64::from(policy.max_active_loans) {
-        return Err(AppError::conflict(
-            "LOAN_QUOTA_EXCEEDED",
-            "Batas maksimal peminjaman aktif sudah tercapai",
-        ));
+        return Err(AppError::conflict("LOAN_QUOTA_EXCEEDED"));
     }
     if policy.block_borrow_on_overdue
         && locks::has_overdue_loan(tx, borrower_user_id, today).await?
     {
-        return Err(AppError::conflict(
-            "BORROWER_HAS_OVERDUE",
-            "Peminjam masih memiliki pinjaman terlambat",
-        ));
+        return Err(AppError::conflict("BORROWER_HAS_OVERDUE"));
     }
     if policy.block_borrow_on_unpaid_fine && locks::has_unpaid_fine(tx, borrower_user_id).await? {
-        return Err(AppError::conflict(
-            "BORROWER_HAS_UNPAID_FINE",
-            "Peminjam masih memiliki denda yang belum lunas",
-        ));
+        return Err(AppError::conflict("BORROWER_HAS_UNPAID_FINE"));
     }
     Ok(())
 }
@@ -97,7 +85,7 @@ pub async fn borrow_copy(
     issued_by: Uuid,
     input: BorrowCopyInput,
 ) -> Result<BookLoan, AppError> {
-    let copy_code = require_non_empty(&input.copy_code, "Kode eksemplar")?;
+    let copy_code = require_non_empty(&input.copy_code, "copyCode")?;
     let notes = normalize_optional(input.notes);
     verify_borrower(
         students,
@@ -114,10 +102,7 @@ pub async fn borrow_copy(
     locks::lock_borrower(&mut tx, input.borrower_user_id).await?;
     let locked = locks::lock_copy_by_code(&mut tx, &copy_code).await?;
     if locked.status != CopyStatus::Available.as_db() {
-        return Err(AppError::conflict(
-            "COPY_NOT_AVAILABLE",
-            "Eksemplar tidak tersedia untuk dipinjam",
-        ));
+        return Err(AppError::conflict("COPY_NOT_AVAILABLE"));
     }
     check_borrower_eligibility(&mut tx, input.borrower_user_id, &policy, today).await?;
 

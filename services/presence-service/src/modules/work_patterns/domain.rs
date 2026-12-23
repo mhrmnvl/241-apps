@@ -115,43 +115,26 @@ pub(super) fn validate_trimmed_len(
     let trimmed = raw.trim();
     let len = trimmed.chars().count();
     if !(min_len..=max_len).contains(&len) {
-        return Err(AppError::bad_request_code(
-            code,
-            format!("{label} harus antara {min_len} hingga {max_len} karakter"),
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", &label).with("min", &min_len).with("max", &max_len));
     }
     Ok(trimmed.to_owned())
 }
 
 pub(super) fn validate_grace_minutes(minutes: i32) -> Result<i32, AppError> {
     if !(MIN_GRACE_MINUTES..=MAX_GRACE_MINUTES).contains(&minutes) {
-        return Err(AppError::bad_request_code(
-            "INVALID_GRACE_MINUTES",
-            format!(
-                "Toleransi keterlambatan harus {MIN_GRACE_MINUTES}..={MAX_GRACE_MINUTES} menit"
-            ),
-        ));
+        return Err(AppError::bad_request("GRACE_MINUTES_OUT_OF_RANGE").with("min", MIN_GRACE_MINUTES).with("max", MAX_GRACE_MINUTES));
     }
     Ok(minutes)
 }
 
 fn validate_single_day(day: &ValidatedDayInput, seen: &mut HashSet<i32>) -> Result<(), AppError> {
     if !(0..=6).contains(&day.weekday) || !seen.insert(day.weekday) {
-        return Err(AppError::conflict(
-            "INVALID_WEEKDAYS",
-            "Setiap weekday 0..=6 harus muncul tepat satu kali",
-        ));
+        return Err(AppError::conflict("INVALID_WEEKDAYS"));
     }
     let start_min = parse_hhmm(&day.start_time)?;
     let end_min = parse_hhmm(&day.end_time)?;
     if day.is_working_day && end_min <= start_min {
-        return Err(AppError::conflict(
-            "INVALID_TIME_RANGE",
-            format!(
-                "Weekday {}: jam selesai harus lebih besar dari jam mulai",
-                day.weekday
-            ),
-        ));
+        return Err(AppError::conflict("WORKDAY_ENDS_BEFORE_START").with("weekday", &day.weekday));
     }
     Ok(())
 }
@@ -160,10 +143,7 @@ pub(super) fn validate_pattern_days(
     mut days: Vec<ValidatedDayInput>,
 ) -> Result<Vec<ValidatedDayInput>, AppError> {
     if days.len() != 7 {
-        return Err(AppError::conflict(
-            "INVALID_WEEKDAYS",
-            "Harus menyertakan tepat 7 hari kerja (0..=6)",
-        ));
+        return Err(AppError::conflict("INVALID_WEEKDAYS"));
     }
     let mut seen = HashSet::with_capacity(7);
     for day in &days {

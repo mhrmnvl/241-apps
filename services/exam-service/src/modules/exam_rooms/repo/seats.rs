@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::{AssignSeatInput, ExamRoomSeat, map_pg_conflict};
 use crate::modules::exam_rooms::seat_generate::assert_can_replace_seats;
 
@@ -38,7 +38,7 @@ pub(crate) async fn find_seat(
     pool: &PgPool,
     event_id: Uuid,
     student_id: Uuid,
-) -> Result<Option<ExamRoomSeat>, ExamError> {
+) -> Result<Option<ExamRoomSeat>, AppError> {
     let row: Option<SeatRow> = sqlx::query_as(
         "SELECT id, room_id, event_id, student_id, classroom_id, seat_number, allow_late_entry, created_at
          FROM exam_room_seats WHERE event_id = $1 AND student_id = $2",
@@ -53,7 +53,7 @@ pub(crate) async fn find_seat(
 pub(crate) async fn list_seats_by_room(
     pool: &PgPool,
     room_id: Uuid,
-) -> Result<Vec<ExamRoomSeat>, ExamError> {
+) -> Result<Vec<ExamRoomSeat>, AppError> {
     let rows: Vec<SeatRow> = sqlx::query_as(
         "SELECT id, room_id, event_id, student_id, classroom_id, seat_number, allow_late_entry, created_at
          FROM exam_room_seats WHERE room_id = $1
@@ -68,7 +68,7 @@ pub(crate) async fn list_seats_by_room(
 pub(crate) async fn list_seats_by_event(
     pool: &PgPool,
     event_id: Uuid,
-) -> Result<Vec<ExamRoomSeat>, ExamError> {
+) -> Result<Vec<ExamRoomSeat>, AppError> {
     let rows: Vec<SeatRow> = sqlx::query_as(
         "SELECT id, room_id, event_id, student_id, classroom_id, seat_number, allow_late_entry, created_at
          FROM exam_room_seats WHERE event_id = $1
@@ -83,7 +83,7 @@ pub(crate) async fn list_seats_by_event(
 pub(crate) async fn insert_seat_tx(
     conn: &mut PgConnection,
     input: &AssignSeatInput,
-) -> Result<ExamRoomSeat, ExamError> {
+) -> Result<ExamRoomSeat, AppError> {
     let row: SeatRow = sqlx::query_as(
         "INSERT INTO exam_room_seats (room_id, event_id, student_id, classroom_id, seat_number)
          VALUES ($1, $2, $3, $4, $5)
@@ -105,7 +105,7 @@ pub(crate) async fn assign_seats_atomic(
     event_id: Uuid,
     room_id: Uuid,
     inputs: &[AssignSeatInput],
-) -> Result<Vec<ExamRoomSeat>, ExamError> {
+) -> Result<Vec<ExamRoomSeat>, AppError> {
     if inputs.is_empty() {
         return Ok(Vec::new());
     }
@@ -117,7 +117,7 @@ pub(crate) async fn assign_seats_atomic(
             .fetch_optional(&mut *tx)
             .await?;
     let Some((room_name, capacity)) = room_info else {
-        return Err(ExamError::not_found("Ruangan ujian tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_ROOM_NOT_FOUND"));
     };
     let taken: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM exam_room_seats WHERE room_id = $1")
         .bind(room_id)
@@ -125,10 +125,7 @@ pub(crate) async fn assign_seats_atomic(
         .await?;
     let added = i64::try_from(inputs.len()).unwrap_or(i64::MAX);
     if taken.saturating_add(added) > i64::from(capacity) {
-        return Err(ExamError::conflict(
-            "ROOM_CAPACITY_EXCEEDED",
-            format!("Kapasitas {room_name} hanya {capacity} kursi"),
-        ));
+        return Err(AppError::conflict("ROOM_CAPACITY_EXCEEDED").with("roomName", &room_name).with("capacity", &capacity));
     }
     let mut created = Vec::with_capacity(inputs.len());
     for input in inputs {
@@ -144,7 +141,7 @@ pub(crate) async fn replace_seats_checked(
     room_ids: &[Uuid],
     seats: &[AssignSeatInput],
     replace_existing: bool,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let mut tx = pool.begin().await?;
     acquire_xact_lock(&mut tx, &format!("exam:event:seats:{event_id}")).await?;
     let existing: i64 =

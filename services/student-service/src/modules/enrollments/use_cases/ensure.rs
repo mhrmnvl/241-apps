@@ -41,10 +41,7 @@ pub(crate) async fn resolve(
         .find_active_semester()
         .await?
         .ok_or_else(|| {
-            AppError::conflict(
-                "NO_ACTIVE_SEMESTER",
-                "Tidak ada semester aktif untuk pendaftaran kelas",
-            )
+            AppError::conflict("NO_ACTIVE_SEMESTER")
         })?;
     Ok(Some(ClassTarget {
         classroom_id,

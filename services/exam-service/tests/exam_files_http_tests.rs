@@ -61,7 +61,7 @@ impl ObjectStoragePort for InMemoryStorage {
             .await
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found("missing object"))
+            .ok_or_else(|| AppError::not_found_text("missing object"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {

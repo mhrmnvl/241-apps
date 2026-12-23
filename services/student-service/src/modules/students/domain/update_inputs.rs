@@ -70,8 +70,8 @@ pub(crate) struct ValidatedUpdateStudent {
 
 impl UpdateStudentInput {
     pub(crate) fn validate(self) -> Result<ValidatedUpdateStudent, AppError> {
-        let nis = validate_optional_code(self.nis, MAX_NIS_LEN, "NIS")?;
-        let nisn = validate_optional_code(self.nisn, MAX_NIS_LEN, "NISN")?;
+        let nis = validate_optional_code(self.nis, MAX_NIS_LEN, "nis")?;
+        let nisn = validate_optional_code(self.nisn, MAX_NIS_LEN, "nisn")?;
         let admitted_at = match self.admitted_at.normalize() {
             PatchField::Unchanged => PatchField::Unchanged,
             PatchField::Clear => PatchField::Clear,
@@ -82,23 +82,23 @@ impl UpdateStudentInput {
             nisn,
             status: self.status,
             grade_id: self.grade_id,
-            child_order: validate_patch_range(self.child_order, 1, 30, "Anak ke-")?,
-            sibling_count: validate_patch_range(self.sibling_count, 0, 30, "Jumlah saudara")?,
+            child_order: validate_patch_range(self.child_order, 1, 30, "childOrder")?,
+            sibling_count: validate_patch_range(self.sibling_count, 0, 30, "siblingCount")?,
             family_status: self.family_status,
             previous_school_name: validate_patch_text(
                 self.previous_school_name,
                 MAX_PREV_SCHOOL_NAME_LEN,
-                "Nama sekolah asal",
+                "previousSchoolName",
             )?,
             previous_school_npsn: validate_patch_text(
                 self.previous_school_npsn,
                 MAX_PREV_SCHOOL_NPSN_LEN,
-                "NPSN sekolah asal",
+                "previousSchoolNpsn",
             )?,
             previous_school_address: validate_patch_text(
                 self.previous_school_address,
                 MAX_PREV_SCHOOL_ADDR_LEN,
-                "Alamat sekolah asal",
+                "previousSchoolAddress",
             )?,
             admitted_at,
             admitted_grade_id: self.admitted_grade_id,
@@ -116,9 +116,7 @@ fn validate_optional_code(
     };
     let trimmed = value.trim();
     if trimmed.chars().count() > max {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max));
     }
     Ok(Some(trimmed.to_owned()))
 }

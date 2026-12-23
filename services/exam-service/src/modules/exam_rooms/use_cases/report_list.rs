@@ -1,10 +1,10 @@
 use std::collections::{HashMap, HashSet};
 
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::monitor::ExamRoomActivityRef;
 use crate::modules::exam_rooms::domain::reports::ExamRoomReport;
 use crate::modules::exam_rooms::domain::{ExamRoom, ExamRoomSeat, ExamRoomSupervisor};
@@ -26,7 +26,7 @@ async fn load_event_schedules_and_activities(
         HashMap<Uuid, Vec<ExamSchedule>>,
         HashMap<Uuid, Vec<ExamRoomActivityRef>>,
     ),
-    ExamError,
+    AppError,
 > {
     let mut bounds: HashMap<Uuid, (Timestamp, Timestamp)> = HashMap::new();
     for r in rows {
@@ -96,7 +96,7 @@ async fn load_slot_rows(
     state: &ExamState,
     user: &AuthenticatedUser,
     rooms: Vec<ExamRoom>,
-) -> Result<Vec<SlotRow>, ExamError> {
+) -> Result<Vec<SlotRow>, AppError> {
     let uid = user.user_uuid()?;
     let room_ids: Vec<Uuid> = rooms.iter().map(|r| r.id).collect();
     let (all_slots, all_seats) = tokio::try_join!(
@@ -112,7 +112,7 @@ async fn load_slot_rows(
                 .academic
                 .classrooms_by_ids(&class_ids)
                 .await
-                .map_err(ExamError::from)
+                .map_err(AppError::from)
         },
     )?;
     let slots_by_room = group_by(all_slots, |s| s.room_id);
@@ -133,7 +133,7 @@ pub(crate) async fn list_room_reports(
     state: &ExamState,
     user: &AuthenticatedUser,
     event_id: Option<Uuid>,
-) -> Result<Vec<RoomReportSummaryDto>, ExamError> {
+) -> Result<Vec<RoomReportSummaryDto>, AppError> {
     let mut rooms = visible_rooms(&state.pool, user).await?;
     if let Some(target) = event_id {
         rooms.retain(|r| r.event_id == target);

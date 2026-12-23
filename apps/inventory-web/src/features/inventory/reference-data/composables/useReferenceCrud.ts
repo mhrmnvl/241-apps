@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
@@ -5,7 +6,6 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { toast } from 'vue-sonner'
-import { extractInventoryError } from '@/shared/format'
 import { METADATA_QUERY_KEY } from './useInventoryMetadata'
 
 interface ReferenceCrudConfig<TItem, TCreate, TUpdate> {
@@ -65,7 +65,7 @@ export function useReferenceCrud<TItem, TCreate, TUpdate>(
     },
     onError: (error: unknown) => {
       toast.error(
-        extractInventoryError(error, `Gagal menambahkan data ${config.noun}.`),
+        readServiceError(error, `Gagal menambahkan data ${config.noun}.`),
       )
     },
   })
@@ -79,7 +79,7 @@ export function useReferenceCrud<TItem, TCreate, TUpdate>(
     },
     onError: (error: unknown) => {
       toast.error(
-        extractInventoryError(error, `Gagal memperbarui data ${config.noun}.`),
+        readServiceError(error, `Gagal memperbarui data ${config.noun}.`),
       )
     },
   })
@@ -92,7 +92,7 @@ export function useReferenceCrud<TItem, TCreate, TUpdate>(
     },
     onError: (error: unknown) => {
       toast.error(
-        extractInventoryError(error, `Gagal menghapus data ${config.noun}.`),
+        readServiceError(error, `Gagal menghapus data ${config.noun}.`),
       )
     },
   })
@@ -103,7 +103,7 @@ export function useReferenceCrud<TItem, TCreate, TUpdate>(
   )
   const loadError = computed(() =>
     listQuery.isError.value
-      ? extractInventoryError(
+      ? readServiceError(
           listQuery.error.value,
           `Gagal memuat data ${config.noun}.`,
         )

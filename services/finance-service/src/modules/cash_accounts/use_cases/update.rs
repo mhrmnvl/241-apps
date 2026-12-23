@@ -16,7 +16,7 @@ pub(crate) async fn execute(
     input: UpdateCashAccountRequest,
 ) -> Result<CashAccountDto, AppError> {
     let Some(existing) = repo::find_cash_account_by_id_tx(&state.pool, id).await? else {
-        return Err(AppError::not_found("Akun kas tidak ditemukan"));
+        return Err(AppError::not_found("CASH_ACCOUNT_NOT_FOUND"));
     };
     let current_code = existing.code.clone();
     let set_default = input.is_default == Some(true);
@@ -27,10 +27,7 @@ pub(crate) async fn execute(
             .await?
             .is_some()
     {
-        return Err(AppError::Conflict {
-            code: None,
-            message: format!("Kode akun kas {} sudah terdaftar", repo_input.code),
-        });
+        return Err(AppError::conflict("DUPLICATE_CASH_ACCOUNT_CODE").with("cashAccountCode", &repo_input.code));
     }
 
     let mut tx = state.pool.begin().await?;
@@ -59,19 +56,19 @@ fn build_update_input(
     let bank_name = apply_optional_text_patch(
         existing.bank_name,
         input.bank_name,
-        "Nama bank",
+        "bankName",
         MAX_BANK_NAME_LEN,
     )?;
     let account_number = apply_optional_text_patch(
         existing.account_number,
         input.account_number,
-        "Nomor rekening",
+        "accountNumber",
         MAX_ACCOUNT_NUMBER_LEN,
     )?;
     let account_holder = apply_optional_text_patch(
         existing.account_holder,
         input.account_holder,
-        "Nama pemilik rekening",
+        "accountHolder",
         MAX_ACCOUNT_HOLDER_LEN,
     )?;
     Ok(UpdateCashAccountRepoInput {

@@ -2,11 +2,10 @@ use axum::extract::{Path, Query, RawQuery, State};
 use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::dtos::{
     RoomFieldNoteDto, RoomMonitorQuery, RoomMonitorResponseDto, RoomOverviewDto, RoomOverviewQuery,
     RoomReportListQuery, RoomReportSummaryDto,
@@ -21,7 +20,7 @@ const ROOM_VIEW_PERMS: &[&str] = &[
     "exam-rooms.manage-all",
 ];
 
-fn parse_slot_ids_query(raw: Option<&str>) -> Result<Option<Vec<Uuid>>, ExamError> {
+fn parse_slot_ids_query(raw: Option<&str>) -> Result<Option<Vec<Uuid>>, AppError> {
     let Some(qs) = raw else {
         return Ok(None);
     };
@@ -38,7 +37,7 @@ fn parse_slot_ids_query(raw: Option<&str>) -> Result<Option<Vec<Uuid>>, ExamErro
         let decoded = v.replace("%2C", ",").replace("%2c", ",");
         for item in decoded.split(',').filter(|s| !s.is_empty()) {
             let id = Uuid::parse_str(item)
-                .map_err(|_| ExamError::bad_request("Parameter slotIds harus berupa UUID"))?;
+                .map_err(|_| AppError::bad_request("INVALID_FILTER").with("filter", "slotIds"))?;
             values.push(id);
         }
     }
@@ -46,9 +45,7 @@ fn parse_slot_ids_query(raw: Option<&str>) -> Result<Option<Vec<Uuid>>, ExamErro
         return Ok(None);
     }
     if values.len() > 100 {
-        return Err(ExamError::bad_request(
-            "Maksimal 100 slotIds per permintaan",
-        ));
+        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", 100));
     }
     Ok(Some(values))
 }
@@ -69,7 +66,7 @@ pub(crate) async fn handle_list_rooms_overview(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Query(query): Query<RoomOverviewQuery>,
-) -> Result<ApiResponse<Vec<RoomOverviewDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<RoomOverviewDto>>, AppError> {
     assert_any_permission(&user, ROOM_VIEW_PERMS)?;
     let rows =
         use_cases::overview::list_rooms_overview(&state, &user, query.event_id, Timestamp::now())
@@ -96,7 +93,7 @@ pub(crate) async fn handle_list_field_notes(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     RawQuery(raw_query): RawQuery,
-) -> Result<ApiResponse<Vec<RoomFieldNoteDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<RoomFieldNoteDto>>, AppError> {
     assert_any_permission(&user, ROOM_VIEW_PERMS)?;
     let slot_ids = parse_slot_ids_query(raw_query.as_deref())?;
     let rows =
@@ -120,7 +117,7 @@ pub(crate) async fn handle_list_room_reports(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Query(query): Query<RoomReportListQuery>,
-) -> Result<ApiResponse<Vec<RoomReportSummaryDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<RoomReportSummaryDto>>, AppError> {
     assert_any_permission(&user, ROOM_VIEW_PERMS)?;
     let rows = use_cases::report_list::list_room_reports(&state, &user, query.event_id).await?;
     Ok(ApiResponse::ok(rows))
@@ -144,7 +141,7 @@ pub(crate) async fn handle_room_monitor(
     State(state): State<ExamState>,
     Path(room_id): Path<Uuid>,
     Query(query): Query<RoomMonitorQuery>,
-) -> Result<RoomMonitorResponseDto, ExamError> {
+) -> Result<RoomMonitorResponseDto, AppError> {
     assert_any_permission(&user, ROOM_VIEW_PERMS)?;
     use_cases::monitor::get_room_monitor(&state, &user, room_id, query, Timestamp::now()).await
 }

@@ -82,7 +82,7 @@ pub(crate) async fn handle_list_credentials(
 
 #[utoipa::path(
     get, path = "/presence/credentials/print", tag = "Credentials",
-    params(("userIds" = String, Query, description = "Daftar UUID pengguna dipisah koma atau parameter berulang (1..=200)")),
+    params(("userIds" = String, Query, description = "Comma separated user UUIDs or a repeated parameter (1..=200)")),
     responses(
         (status = 200, body = ApiResponse<Vec<CredentialWithCodeDto>>),
         (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),

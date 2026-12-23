@@ -120,7 +120,7 @@ pub(crate) async fn handle_update_category(
     tag = "Inventory Reference Data",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Kategori inventaris berhasil dihapus"),
+        (status = 204, description = "Category deleted"),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),

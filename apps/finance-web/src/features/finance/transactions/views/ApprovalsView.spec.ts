@@ -308,22 +308,27 @@ describe('ApprovalsView', () => {
     wrapper.unmount()
   })
 
-  it('suppresses toast on Indonesian Rust OVER_BUDGET_CONFIRMATION_REQUIRED, shows budget details, and resets overBudgetTarget when retry fails with another error', async () => {
+  it('suppresses the toast on OVER_BUDGET_CONFIRMATION_REQUIRED, shows budget details, and resets overBudgetTarget when retry fails with another error', async () => {
     vi.mocked(transactionsApi.approve)
       .mockRejectedValueOnce({
         response: {
           data: {
             code: 'OVER_BUDGET_CONFIRMATION_REQUIRED',
-            message:
-              'Pengeluaran melebihi pagu RAPBM (rencana: 500000, realisasi: 450000, proyeksi: 775000, selisih: 275000). Konfirmasi dengan confirmOverBudget: true untuk melanjutkan.',
+            message: 'Over budget confirmation required',
+            data: {
+              planned: 500000,
+              realized: 450000,
+              projected: 775000,
+              overage: 275000,
+            },
           },
         },
       })
       .mockRejectedValueOnce({
         response: {
           data: {
-            code: 'INSUFFICIENT_BALANCE',
-            message: 'Saldo kurang',
+            code: 'FUND_BALANCE_INSUFFICIENT',
+            message: 'Fund balance insufficient',
           },
         },
       })

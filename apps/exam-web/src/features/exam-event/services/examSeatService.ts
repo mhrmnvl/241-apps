@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
-import { messageOf } from '@/features/exam-shared/messageOf'
 import { studentEnrollmentApi } from '@/features/lookup/classroom'
 import type { StudentEnrollment } from '@/features/lookup/classroom'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
@@ -39,7 +39,7 @@ export interface CandidateStudent {
 
 const failure = <T>(err: unknown, fallback: string): Outcome<T> => ({
   success: false,
-  error: messageOf(err, fallback),
+  error: readServiceError(err, fallback),
 })
 
 const toCandidate = (row: StudentEnrollment): CandidateStudent => ({
@@ -169,7 +169,7 @@ export const examSeatService = {
       const code = err instanceof ServiceRequestError ? err.code : undefined
       return {
         success: false,
-        error: messageOf(err, 'Gagal membuat kursi.'),
+        error: readServiceError(err, 'Gagal membuat kursi.'),
         code,
       }
     }

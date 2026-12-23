@@ -60,12 +60,10 @@ pub(crate) struct ValidatedAchievement {
 pub(crate) fn validate_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Nama prestasi wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "achievementName"));
     }
     if trimmed.chars().count() > MAX_NAME_CHARS {
-        return Err(AppError::bad_request(format!(
-            "Nama prestasi maksimal {MAX_NAME_CHARS} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "achievementName").with("max", MAX_NAME_CHARS));
     }
     Ok(trimmed.to_owned())
 }
@@ -79,9 +77,7 @@ pub(crate) fn validate_rank(raw: Option<String>) -> Result<Option<String>, AppEr
         return Ok(None);
     }
     if trimmed.chars().count() > MAX_RANK_CHARS {
-        return Err(AppError::bad_request(format!(
-            "Peringkat prestasi maksimal {MAX_RANK_CHARS} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "achievementRank").with("max", MAX_RANK_CHARS));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -99,9 +95,7 @@ pub(crate) fn parse_optional_date(raw: Option<String>) -> Result<Option<Date>, A
 
 pub(crate) fn validate_enrollment_ids(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
     if ids.len() > MAX_ENROLLMENT_IDS {
-        return Err(AppError::bad_request(format!(
-            "Maksimal {MAX_ENROLLMENT_IDS} pendaftaran per permintaan"
-        )));
+        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_ENROLLMENT_IDS));
     }
     let mut seen = HashSet::with_capacity(ids.len());
     let mut unique = Vec::with_capacity(ids.len());

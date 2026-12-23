@@ -61,7 +61,7 @@ pub(in crate::modules::announcements) async fn update_announcement(
 
     find_active_by_id(pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pengumuman tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("ANNOUNCEMENT_NOT_FOUND"))
 }
 
 pub(in crate::modules::announcements) async fn publish_announcement_in_tx(
@@ -77,12 +77,12 @@ pub(in crate::modules::announcements) async fn publish_announcement_in_tx(
     .execute(&mut **tx)
     .await?;
     if res.rows_affected() == 0 {
-        return Err(AppError::not_found("Pengumuman tidak ditemukan"));
+        return Err(AppError::not_found("ANNOUNCEMENT_NOT_FOUND"));
     }
 
     find_active_by_id(&mut **tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pengumuman tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("ANNOUNCEMENT_NOT_FOUND"))
 }
 
 #[cfg(test)]
@@ -109,7 +109,7 @@ pub(in crate::modules::announcements) async fn soft_delete_announcement(
     .execute(pool)
     .await?;
     if res.rows_affected() == 0 {
-        return Err(AppError::not_found("Announcement not found"));
+        return Err(AppError::not_found("ANNOUNCEMENT_NOT_FOUND"));
     }
     Ok(())
 }

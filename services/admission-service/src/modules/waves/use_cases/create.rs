@@ -13,16 +13,10 @@ use crate::state::AdmissionState;
 fn build_create_input(req: CreateWaveRequest) -> Result<WaveRepoInput, AppError> {
     let name = require_trimmed_non_empty(
         &req.name,
-        100,
-        "Nama gelombang wajib diisi",
-        "Nama gelombang maksimal 100 karakter",
-    )?;
+        100, "waveName")?;
     let code = require_trimmed_non_empty(
         &req.code,
-        30,
-        "Kode gelombang wajib diisi",
-        "Kode gelombang maksimal 30 karakter",
-    )?;
+        30, "waveCode")?;
     let start_date = require_date(&req.start_date)?;
     let end_date = require_date(&req.end_date)?;
     validate_wave_dates(start_date, end_date)?;
@@ -68,10 +62,7 @@ pub(in crate::modules::waves) async fn execute(
         .await?
         .is_some()
     {
-        return Err(AppError::conflict(
-            "DUPLICATE_CODE",
-            format!("Kode gelombang \"{}\" sudah digunakan", input.code),
-        ));
+        return Err(AppError::conflict("DUPLICATE_WAVE_CODE").with("waveCode", &input.code));
     }
     let ay_map = academic_year_map(state, &[input.academic_year_id]).await?;
     let academic_year = ay_map.get(&input.academic_year_id).cloned();

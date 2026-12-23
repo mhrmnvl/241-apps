@@ -1,12 +1,13 @@
 pub(super) mod builder;
 pub(super) mod verifier;
 
+use platform_core::error::AppError;
+use platform_core::storage::upload_guard::{file_too_large, invalid_file_type};
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::shared::upload_magic::SEB_CONFIG_MAX_BYTES;
 
 pub use verifier::{SebProof, SebVerification};
@@ -121,73 +122,61 @@ pub(super) fn build_seb_storage_key(id: Uuid) -> String {
     format!("seb-configs/{id}.seb")
 }
 
-pub(super) fn validate_seb_name(name: &str) -> Result<String, ExamError> {
+pub(super) fn validate_seb_name(name: &str) -> Result<String, AppError> {
     if name.trim().is_empty() {
-        return Err(ExamError::bad_request("Nama konfigurasi wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "configName"));
     }
     if name.chars().count() > MAX_SEB_NAME_LEN {
-        return Err(ExamError::bad_request(
-            "Nama konfigurasi maksimal 100 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "configName").with("max", 100));
     }
     Ok(name.to_owned())
 }
 
-pub(super) fn validate_config_key(raw: &str) -> Result<String, ExamError> {
+pub(super) fn validate_config_key(raw: &str) -> Result<String, AppError> {
     let key = raw.to_ascii_lowercase();
     let valid = key.len() == 64 && key.bytes().all(|b| b.is_ascii_hexdigit());
     if !valid {
-        return Err(ExamError::bad_request(
-            "Config Key harus 64 karakter heksadesimal",
-        ));
+        return Err(AppError::bad_request("INVALID_CONFIG_KEY"));
     }
     Ok(key)
 }
 
-pub(super) fn validate_seb_filename(name: &str) -> Result<(), ExamError> {
+pub(super) fn validate_seb_filename(name: &str) -> Result<(), AppError> {
     if !name.to_ascii_lowercase().ends_with(".seb") {
-        return Err(ExamError::bad_request(
-            "Berkas konfigurasi harus berakhiran .seb",
-        ));
+        return Err(invalid_file_type(&[".seb"]));
     }
     Ok(())
 }
 
-pub(super) fn validate_seb_file_bytes(bytes: &[u8]) -> Result<(), ExamError> {
+pub(super) fn validate_seb_file_bytes(bytes: &[u8]) -> Result<(), AppError> {
     if bytes.is_empty() {
-        return Err(ExamError::bad_request(
-            "Berkas konfigurasi tidak boleh kosong",
-        ));
+        return Err(AppError::bad_request("EMPTY_FILE"));
     }
     if bytes.len() > SEB_CONFIG_MAX_BYTES {
-        return Err(ExamError::payload_too_large("Ukuran berkas maksimal 1 MB"));
+        return Err(file_too_large(SEB_CONFIG_MAX_BYTES));
     }
     Ok(())
 }
 
-pub(super) fn validate_quit_password(password: Option<&str>) -> Result<Option<String>, ExamError> {
+pub(super) fn validate_quit_password(password: Option<&str>) -> Result<Option<String>, AppError> {
     let Some(pw) = password else {
         return Ok(None);
     };
     let len = pw.chars().count();
     if !(MIN_QUIT_PASSWORD_LEN..=MAX_QUIT_PASSWORD_LEN).contains(&len) {
-        return Err(ExamError::bad_request(
-            "Kata sandi keluar harus antara 6 hingga 100 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "quitPassword").with("min", 6).with("max", 100));
     }
     Ok(Some(pw.to_owned()))
 }
 
-pub(super) fn validate_seb_proof(proof: &SebProof) -> Result<(), ExamError> {
+pub(super) fn validate_seb_proof(proof: &SebProof) -> Result<(), AppError> {
     let key_valid = proof.config_key_hash.len() == 64
         && proof.config_key_hash.bytes().all(|b| b.is_ascii_hexdigit());
     if !key_valid {
-        return Err(ExamError::bad_request(
-            "Config Key Hash harus 64 karakter heksadesimal",
-        ));
+        return Err(AppError::bad_request("INVALID_CONFIG_KEY_HASH"));
     }
     if proof.page_url.is_empty() || proof.page_url.chars().count() > MAX_PAGE_URL_LEN {
-        return Err(ExamError::bad_request("URL halaman tidak valid"));
+        return Err(AppError::bad_request("FIELD_INVALID").with("field", "pageUrl"));
     }
     Ok(())
 }
@@ -195,12 +184,10 @@ pub(super) fn validate_seb_proof(proof: &SebProof) -> Result<(), ExamError> {
 pub(super) fn validate_origin<'a>(
     origin: Option<&'a str>,
     allowed_origins: &[String],
-) -> Result<&'a str, ExamError> {
+) -> Result<&'a str, AppError> {
     match origin {
         Some(value) if allowed_origins.iter().any(|allowed| allowed == value) => Ok(value),
-        _ => Err(ExamError::bad_request(
-            "Buat konfigurasi dari aplikasi ujian",
-        )),
+        _ => Err(AppError::bad_request("CONFIG_ORIGIN_NOT_ALLOWED")),
     }
 }
 
@@ -212,7 +199,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn validates_config_key_hex64_and_lowercases() -> Result<(), ExamError> {
+    fn validates_config_key_hex64_and_lowercases() -> Result<(), AppError> {
         let upper = "A".repeat(64);
         assert_eq!(validate_config_key(&upper)?, "a".repeat(64));
 
@@ -232,7 +219,7 @@ mod tests {
     }
 
     #[test]
-    fn validates_filename_size_and_name() -> Result<(), ExamError> {
+    fn validates_filename_size_and_name() -> Result<(), AppError> {
         validate_seb_filename("lab.seb")?;
         validate_seb_filename("LAB.SEB")?;
         assert_eq!(
@@ -269,7 +256,7 @@ mod tests {
     }
 
     #[test]
-    fn validates_quit_password_origin_proof_and_storage_key() -> Result<(), ExamError> {
+    fn validates_quit_password_origin_proof_and_storage_key() -> Result<(), AppError> {
         assert_eq!(validate_quit_password(None)?, None);
         assert_eq!(
             validate_quit_password(Some("123456"))?,

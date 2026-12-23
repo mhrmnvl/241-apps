@@ -49,7 +49,7 @@ impl CreateParentInput {
     pub(crate) fn validate(self) -> Result<ValidatedCreateParent, AppError> {
         Ok(ValidatedCreateParent {
             name: validate_required_text(&self.name, MAX_NAME_LEN, "Nama")?,
-            nik: validate_required_text(&self.nik, MAX_NIK_LEN, "NIK")?,
+            nik: validate_required_text(&self.nik, MAX_NIK_LEN, "nik")?,
             birth_place: validate_required_text(
                 &self.birth_place,
                 MAX_BIRTH_PLACE_LEN,
@@ -57,7 +57,7 @@ impl CreateParentInput {
             )?,
             birth_date: require_date(&self.birth_date)?,
             email: validate_optional_text(self.email, MAX_EMAIL_LEN, "Email")?,
-            phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "Nomor telepon")?,
+            phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "phone")?,
             occupation_id: self.occupation_id,
             education_id: self.education_id,
             income: self.income,
@@ -108,7 +108,7 @@ impl UpdateParentInput {
             .transpose()?;
         let nik = self
             .nik
-            .map(|raw| validate_required_text(&raw, MAX_NIK_LEN, "NIK"))
+            .map(|raw| validate_required_text(&raw, MAX_NIK_LEN, "nik"))
             .transpose()?;
         let birth_place = self
             .birth_place
@@ -121,7 +121,7 @@ impl UpdateParentInput {
             birth_place,
             birth_date,
             email: validate_patch_text(self.email, MAX_EMAIL_LEN, "Email")?,
-            phone: validate_patch_text(self.phone, MAX_PHONE_LEN, "Nomor telepon")?,
+            phone: validate_patch_text(self.phone, MAX_PHONE_LEN, "phone")?,
             occupation_id: self.occupation_id,
             education_id: self.education_id,
             income: self.income,
@@ -139,9 +139,7 @@ fn validate_required_text(raw: &str, max: usize, label: &str) -> Result<String, 
     let trimmed = raw.trim();
     let len = trimmed.chars().count();
     if len == 0 || len > max {
-        return Err(AppError::bad_request(format!(
-            "{label} harus berisi 1 sampai {max} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("min", 1).with("field", &label).with("max", &max));
     }
     Ok(trimmed.to_owned())
 }
@@ -159,9 +157,7 @@ fn validate_optional_text(
                 return Ok(None);
             }
             if trimmed.chars().count() > max {
-                return Err(AppError::bad_request(format!(
-                    "{label} maksimal {max} karakter"
-                )));
+                return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max));
             }
             Ok(Some(trimmed.to_owned()))
         }
@@ -178,9 +174,7 @@ fn validate_patch_text(
         PatchField::Clear => Ok(PatchField::Clear),
         PatchField::Set(value) => {
             if value.chars().count() > max {
-                return Err(AppError::bad_request(format!(
-                    "{label} maksimal {max} karakter"
-                )));
+                return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max));
             }
             Ok(PatchField::Set(value))
         }

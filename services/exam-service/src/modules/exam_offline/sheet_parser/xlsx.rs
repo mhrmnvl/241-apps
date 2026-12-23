@@ -1,38 +1,38 @@
 use std::collections::{BTreeMap, HashMap};
 use std::io::Cursor;
 
+use platform_core::error::AppError;
 use calamine::{DataRef, Reader, Xlsx};
 use platform_core::time::excel_serial_to_iso_datetime;
 
-use crate::error::ExamError;
 use crate::modules::exam_offline::domain::{OFFLINE_IMPORT_MAX_BYTES, SCORE_SHEET_NAME};
 use crate::shared::archive_guard::{ArchiveLimits, DEFAULT_XML_BUDGET};
 use crate::shared::xlsx_guard::{
     CountedPartLimit, UNREADABLE_XLSX, XlsxGuardConfig, sanitize_xlsx,
 };
 
-use super::{RAW_ROW_LIMIT, TOO_MANY_ROWS, Table};
+use super::{RAW_ROW_LIMIT, Table, too_many_rows};
 
 const MAX_SHEET_ELEMENTS: usize = 60_000;
-const OFFLINE_TOO_BIG: &str = "Berkas terlalu besar untuk diimpor";
+const OFFLINE_TOO_BIG: &str = "IMPORT_FILE_TOO_LARGE";
 
 const OFFLINE_LIMITS: ArchiveLimits = ArchiveLimits {
     part_bytes: OFFLINE_IMPORT_MAX_BYTES as u64,
     total_bytes: 4 * OFFLINE_IMPORT_MAX_BYTES as u64,
     max_sheets: 3,
-    message: OFFLINE_TOO_BIG,
+    code: OFFLINE_TOO_BIG,
 };
 
 const OFFLINE_COUNTED_PARTS: &[CountedPartLimit<'static>] = &[
     CountedPartLimit {
         part: "xl/sharedStrings.xml",
         max_elements: 150_000,
-        message: OFFLINE_TOO_BIG,
+        code: OFFLINE_TOO_BIG,
     },
     CountedPartLimit {
         part: "xl/styles.xml",
         max_elements: 20_000,
-        message: OFFLINE_TOO_BIG,
+        code: OFFLINE_TOO_BIG,
     },
 ];
 
@@ -68,21 +68,21 @@ struct OfflineSheetTally {
     rows: usize,
 }
 
-fn tally_offline_sheet(local: &str, tally: &mut OfflineSheetTally) -> Result<(), ExamError> {
+fn tally_offline_sheet(local: &str, tally: &mut OfflineSheetTally) -> Result<(), AppError> {
     tally.elements += 1;
     if local == "row" {
         tally.rows += 1;
         if tally.rows > RAW_ROW_LIMIT {
-            return Err(ExamError::bad_request(TOO_MANY_ROWS));
+            return Err(too_many_rows());
         }
     }
     if tally.elements > MAX_SHEET_ELEMENTS {
-        return Err(ExamError::bad_request(TOO_MANY_ROWS));
+        return Err(too_many_rows());
     }
     Ok(())
 }
 
-fn prepare_offline_xlsx(bytes: &[u8]) -> Result<Vec<u8>, ExamError> {
+fn prepare_offline_xlsx(bytes: &[u8]) -> Result<Vec<u8>, AppError> {
     let mut tally = OfflineSheetTally::default();
     sanitize_xlsx(bytes, &OFFLINE_XLSX_CONFIG, |local, _| {
         tally_offline_sheet(local, &mut tally)
@@ -140,10 +140,10 @@ impl Table for XlsxTable {
     }
 }
 
-pub(super) fn read_xlsx(bytes: &[u8]) -> Result<XlsxTable, ExamError> {
+pub(super) fn read_xlsx(bytes: &[u8]) -> Result<XlsxTable, AppError> {
     let cleaned = prepare_offline_xlsx(bytes)?;
     let mut book: Xlsx<_> = Xlsx::new(Cursor::new(cleaned.as_slice()))
-        .map_err(|_| ExamError::bad_request(UNREADABLE_XLSX))?;
+        .map_err(|_| AppError::bad_request(UNREADABLE_XLSX))?;
     let names = book.sheet_names();
     let sheet_name = if names.iter().any(|n| n == SCORE_SHEET_NAME) {
         SCORE_SHEET_NAME.to_owned()
@@ -151,23 +151,23 @@ pub(super) fn read_xlsx(bytes: &[u8]) -> Result<XlsxTable, ExamError> {
         names
             .into_iter()
             .next()
-            .ok_or_else(|| ExamError::bad_request("Berkas Excel tidak berisi lembar"))?
+            .ok_or_else(|| AppError::bad_request("EMPTY_SPREADSHEET"))?
     };
     let mut reader = book
         .worksheet_cells_reader(&sheet_name)
-        .map_err(|_| ExamError::bad_request(UNREADABLE_XLSX))?;
+        .map_err(|_| AppError::bad_request(UNREADABLE_XLSX))?;
     let mut rows: BTreeMap<u32, HashMap<u32, String>> = BTreeMap::new();
     let mut max_row: usize = 0;
     while let Some(cell) = reader
         .next_cell()
-        .map_err(|_| ExamError::bad_request(UNREADABLE_XLSX))?
+        .map_err(|_| AppError::bad_request(UNREADABLE_XLSX))?
     {
         let text = data_ref_to_string(cell.get_value());
         if !text.is_empty() {
             let (r, c) = cell.get_position();
             let one_based = usize::try_from(r).unwrap_or(usize::MAX).saturating_add(1);
             if one_based > RAW_ROW_LIMIT {
-                return Err(ExamError::bad_request(TOO_MANY_ROWS));
+                return Err(too_many_rows());
             }
             max_row = max_row.max(one_based);
             rows.entry(r).or_default().insert(c, text);

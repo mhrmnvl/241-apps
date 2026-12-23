@@ -19,7 +19,7 @@ pub(in crate::modules::fee_configs) async fn execute(
     req: CreateStudentFeeConcessionRequest,
     actor_id: Uuid,
 ) -> Result<StudentFeeConcessionDto, AppError> {
-    let reason = validate_required_text(&req.reason, "Alasan potongan", MAX_REASON_LEN)?;
+    let reason = validate_required_text(&req.reason, "concessionReason", MAX_REASON_LEN)?;
     assert_valid_concession_rule(
         req.discount_type,
         req.discount_value,
@@ -63,19 +63,14 @@ async fn validate_target_fee_and_user(
         find_fee_type_by_id(&state.pool, fee_type_id),
         state.student_lookup.find_student_id_by_user_id(user_id),
     )?;
-    let fee_type = fee_type.ok_or_else(|| AppError::not_found("Jenis biaya tidak ditemukan"))?;
+    let fee_type = fee_type.ok_or_else(|| AppError::not_found("FEE_TYPE_NOT_FOUND"))?;
     if !fee_type.is_active {
-        return Err(AppError::bad_request_code(
-            "INVALID_FEE_CONFIGURATION",
-            format!("Jenis biaya {} sedang tidak aktif", fee_type.code),
-        ));
+        return Err(AppError::bad_request("FEE_TYPE_INACTIVE").with("feeTypeCode", &fee_type.code));
     }
     if student_id.is_none() {
         let applications = state.admission_lookup.find_by_user_ids(&[user_id]).await?;
         if applications.is_empty() {
-            return Err(AppError::not_found(
-                "Santri atau pendaftar PPDB tidak ditemukan",
-            ));
+            return Err(AppError::not_found("STUDENT_OR_APPLICANT_NOT_FOUND"));
         }
     }
     Ok(())

@@ -124,7 +124,7 @@ pub(crate) async fn handle_update_category(
     tag = "Correspondence Categories",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Kategori surat berhasil dihapus"),
+        (status = 204, description = "Letter category deleted"),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )

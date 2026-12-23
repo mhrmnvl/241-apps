@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use axum::http::HeaderMap;
 use jiff::{SignedDuration, Timestamp};
 
-use crate::error::ExamError;
 
 pub const WEB_CLIENT_HEADER: &str = "x-client-platform";
 pub const WEB_CLIENT_VALUE: &str = "web";
@@ -35,13 +35,13 @@ pub fn platform_from_headers(headers: &HeaderMap) -> ClientPlatform {
     }
 }
 
-pub fn parse_device_id_header(headers: &HeaderMap) -> Result<String, ExamError> {
+pub fn parse_device_id_header(headers: &HeaderMap) -> Result<String, AppError> {
     let value = headers
         .get(DEVICE_ID_HEADER)
         .and_then(|v| v.to_str().ok())
-        .ok_or_else(|| ExamError::bad_request("Header X-Device-Id wajib diisi"))?;
+        .ok_or_else(|| AppError::bad_request("DEVICE_ID_REQUIRED"))?;
     if value.trim().is_empty() || value.len() > MAX_DEVICE_ID_LEN {
-        return Err(ExamError::bad_request("Header X-Device-Id wajib diisi"));
+        return Err(AppError::bad_request("DEVICE_ID_REQUIRED"));
     }
     Ok(value.to_owned())
 }
@@ -50,31 +50,22 @@ pub fn assert_client_verified(
     platform: ClientPlatform,
     seb_verified: bool,
     allow_web: bool,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     if platform == ClientPlatform::Web && !allow_web {
-        return Err(ExamError::forbidden_code(
-            "WEB_NOT_ALLOWED",
-            "Ujian ini hanya dapat dibuka lewat aplikasi.",
-        ));
+        return Err(AppError::forbidden("WEB_NOT_ALLOWED"));
     }
     if platform == ClientPlatform::Web && !seb_verified {
-        return Err(ExamError::forbidden_code(
-            "SEB_REQUIRED",
-            "Buka ujian lewat Safe Exam Browser dengan konfigurasi sekolah.",
-        ));
+        return Err(AppError::forbidden("SEB_REQUIRED"));
     }
     Ok(())
 }
 
-pub fn assert_not_late(input: LateGateInput) -> Result<(), ExamError> {
+pub fn assert_not_late(input: LateGateInput) -> Result<(), AppError> {
     let late_from = input.schedule_starts_at
         + SignedDuration::from_mins(i64::from(input.late_tolerance_minutes));
     let reference = input.started_at.unwrap_or(input.now);
     if reference > late_from && !input.allow_late_entry {
-        return Err(ExamError::forbidden_code(
-            "LATE_ENTRY_FORBIDDEN",
-            "Anda melewati batas toleransi keterlambatan, hubungi Pengawas/Teknisi Ruangan",
-        ));
+        return Err(AppError::forbidden("LATE_ENTRY_FORBIDDEN"));
     }
     Ok(())
 }
@@ -121,7 +112,7 @@ mod tests {
         let web_denied = assert_client_verified(ClientPlatform::Web, true, false).err();
         assert!(matches!(
             web_denied,
-            Some(ExamError::ForbiddenCode {
+            Some(AppError::ForbiddenCode {
                 code: "WEB_NOT_ALLOWED",
                 ..
             })
@@ -130,7 +121,7 @@ mod tests {
         let seb_missing = assert_client_verified(ClientPlatform::Web, false, true).err();
         assert!(matches!(
             seb_missing,
-            Some(ExamError::ForbiddenCode {
+            Some(AppError::ForbiddenCode {
                 code: "SEB_REQUIRED",
                 ..
             })
@@ -161,7 +152,7 @@ mod tests {
         .err();
         assert!(matches!(
             err,
-            Some(ExamError::ForbiddenCode {
+            Some(AppError::ForbiddenCode {
                 code: "LATE_ENTRY_FORBIDDEN",
                 ..
             })

@@ -2,19 +2,19 @@ use std::collections::BTreeMap;
 use std::io::{Cursor, Read, Write};
 use std::sync::OnceLock;
 
+use platform_core::error::AppError;
 use regex::Regex;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
-use crate::error::ExamError;
 
 pub const MAX_ENTRIES: usize = 1_000;
 pub const MAX_EXPANDED_BYTES: u64 = 60 * 1024 * 1024;
 pub const MAX_XML_BYTES: u64 = 20 * 1024 * 1024;
 
-pub const TOO_BIG: &str = "Isi berkas terlalu besar setelah diekstrak";
-pub const TOO_MANY_ENTRIES: &str = "Berkas berisi terlalu banyak bagian";
-pub const INVALID_ARCHIVE: &str = "Isi berkas tidak sesuai dengan jenisnya";
+pub const TOO_BIG: &str = "EXPANDED_FILE_TOO_LARGE";
+pub const TOO_MANY_ENTRIES: &str = "TOO_MANY_FILE_PARTS";
+pub const INVALID_ARCHIVE: &str = "FILE_CONTENT_MISMATCH";
 
 const READ_CHUNK_BYTES: usize = 16 * 1024;
 static WORKSHEET_RE: OnceLock<Option<Regex>> = OnceLock::new();
@@ -31,7 +31,7 @@ pub struct ArchiveLimits {
     pub part_bytes: u64,
     pub total_bytes: u64,
     pub max_sheets: usize,
-    pub message: &'static str,
+    pub code: &'static str,
 }
 
 pub fn is_xml_entry(name: &str) -> bool {
@@ -60,27 +60,27 @@ fn is_worksheet_like(name: &str) -> bool {
 fn open_checked<'a>(
     bytes: &'a [u8],
     limits: Option<&ArchiveLimits>,
-) -> Result<ZipArchive<Cursor<&'a [u8]>>, ExamError> {
+) -> Result<ZipArchive<Cursor<&'a [u8]>>, AppError> {
     let mut archive =
-        ZipArchive::new(Cursor::new(bytes)).map_err(|_| ExamError::bad_request(INVALID_ARCHIVE))?;
+        ZipArchive::new(Cursor::new(bytes)).map_err(|_| AppError::bad_request(INVALID_ARCHIVE))?;
     if archive.len() > MAX_ENTRIES {
-        return Err(ExamError::bad_request(TOO_MANY_ENTRIES));
+        return Err(AppError::bad_request(TOO_MANY_ENTRIES));
     }
     let total_limit = limits.map_or(MAX_EXPANDED_BYTES, |lim| lim.total_bytes);
-    let too_big_msg = limits.map_or(TOO_BIG, |lim| lim.message);
+    let too_big_code = limits.map_or(TOO_BIG, |lim| lim.code);
     let mut declared: u64 = 0;
     let mut sheets: usize = 0;
     for idx in 0..archive.len() {
         let raw = archive
             .by_index_raw(idx)
-            .map_err(|_| ExamError::bad_request(INVALID_ARCHIVE))?;
+            .map_err(|_| AppError::bad_request(INVALID_ARCHIVE))?;
         declared = declared.saturating_add(raw.size());
         if declared > total_limit {
-            return Err(ExamError::bad_request(too_big_msg));
+            return Err(AppError::bad_request(too_big_code));
         }
         let name = raw
             .name()
-            .map_err(|_| ExamError::bad_request(INVALID_ARCHIVE))?;
+            .map_err(|_| AppError::bad_request(INVALID_ARCHIVE))?;
         if limits.is_some() && is_worksheet_like(&name) {
             sheets += 1;
         }
@@ -88,7 +88,7 @@ fn open_checked<'a>(
     if let Some(lim) = limits
         && sheets > lim.max_sheets
     {
-        return Err(ExamError::bad_request(lim.message));
+        return Err(AppError::bad_request(lim.code));
     }
     Ok(archive)
 }
@@ -97,8 +97,8 @@ fn read_within(
     reader: &mut dyn Read,
     limit: u64,
     keep: bool,
-    too_big_msg: &str,
-) -> Result<(u64, Option<Vec<u8>>), ExamError> {
+    too_big_code: &str,
+) -> Result<(u64, Option<Vec<u8>>), AppError> {
     let mut buf = [0_u8; READ_CHUNK_BYTES];
     let mut seen: u64 = 0;
     let mut collected = keep.then(Vec::new);
@@ -110,16 +110,16 @@ fn read_within(
                     .to_string()
                     .contains("larger than its declared uncompressed size") =>
             {
-                return Err(ExamError::bad_request(too_big_msg));
+                return Err(AppError::bad_request(too_big_code));
             }
-            Err(_) => return Err(ExamError::bad_request(INVALID_ARCHIVE)),
+            Err(_) => return Err(AppError::bad_request(INVALID_ARCHIVE)),
         };
         if n == 0 {
             break;
         }
         seen = seen.saturating_add(u64::try_from(n).unwrap_or(u64::MAX));
         if seen > limit {
-            return Err(ExamError::bad_request(too_big_msg));
+            return Err(AppError::bad_request(too_big_code));
         }
         if let Some(ref mut out) = collected {
             out.extend_from_slice(&buf[..n]);
@@ -133,26 +133,26 @@ pub fn inflate_archive<F>(
     xml: &XmlBudget,
     keep: F,
     limits: Option<&ArchiveLimits>,
-) -> Result<BTreeMap<String, Vec<u8>>, ExamError>
+) -> Result<BTreeMap<String, Vec<u8>>, AppError>
 where
     F: Fn(&str) -> bool,
 {
     let mut archive = open_checked(bytes, limits)?;
     let total = limits.map_or(MAX_EXPANDED_BYTES, |lim| lim.total_bytes);
-    let too_big_msg = limits.map_or(TOO_BIG, |lim| lim.message);
+    let too_big_code = limits.map_or(TOO_BIG, |lim| lim.code);
     let mut files = BTreeMap::new();
     let mut expanded: u64 = 0;
     let mut xml_expanded: u64 = 0;
     for idx in 0..archive.len() {
         let mut entry = archive
             .by_index(idx)
-            .map_err(|_| ExamError::bad_request(INVALID_ARCHIVE))?;
+            .map_err(|_| AppError::bad_request(INVALID_ARCHIVE))?;
         if entry.is_dir() {
             continue;
         }
         let name = entry
             .name()
-            .map_err(|_| ExamError::bad_request(INVALID_ARCHIVE))?
+            .map_err(|_| AppError::bad_request(INVALID_ARCHIVE))?
             .into_owned();
         let counted = (xml.is_xml)(&name);
         let remaining = total.saturating_sub(expanded);
@@ -164,7 +164,7 @@ where
             remaining
         };
         let limit = limits.map_or(budget, |lim| budget.min(lim.part_bytes));
-        let (seen, data) = read_within(&mut entry, limit, keep(&name), too_big_msg)?;
+        let (seen, data) = read_within(&mut entry, limit, keep(&name), too_big_code)?;
         expanded = expanded.saturating_add(seen);
         if counted {
             xml_expanded = xml_expanded.saturating_add(seen);
@@ -176,7 +176,7 @@ where
     Ok(files)
 }
 
-pub fn rebuild_archive(files: &BTreeMap<String, Vec<u8>>) -> Result<Vec<u8>, ExamError> {
+pub fn rebuild_archive(files: &BTreeMap<String, Vec<u8>>) -> Result<Vec<u8>, AppError> {
     let mut cursor = Cursor::new(Vec::new());
     {
         let mut writer = ZipWriter::new(&mut cursor);
@@ -184,19 +184,19 @@ pub fn rebuild_archive(files: &BTreeMap<String, Vec<u8>>) -> Result<Vec<u8>, Exa
         for (name, content) in files {
             writer
                 .start_file(name, opts)
-                .map_err(|err| ExamError::internal(format!("rebuild zip entry: {err}")))?;
+                .map_err(|err| AppError::internal(format!("rebuild zip entry: {err}")))?;
             writer
                 .write_all(content)
-                .map_err(|err| ExamError::internal(format!("rebuild zip write: {err}")))?;
+                .map_err(|err| AppError::internal(format!("rebuild zip write: {err}")))?;
         }
         writer
             .finish()
-            .map_err(|err| ExamError::internal(format!("rebuild zip finish: {err}")))?;
+            .map_err(|err| AppError::internal(format!("rebuild zip finish: {err}")))?;
     }
     Ok(cursor.into_inner())
 }
 
-pub fn assert_safe_archive(bytes: &[u8]) -> Result<(), ExamError> {
+pub fn assert_safe_archive(bytes: &[u8]) -> Result<(), AppError> {
     let _ = inflate_archive(bytes, &DEFAULT_XML_BUDGET, |_| false, None)?;
     Ok(())
 }
@@ -204,7 +204,7 @@ pub fn assert_safe_archive(bytes: &[u8]) -> Result<(), ExamError> {
 pub fn normalize_archive(
     bytes: &[u8],
     limits: Option<&ArchiveLimits>,
-) -> Result<Vec<u8>, ExamError> {
+) -> Result<Vec<u8>, AppError> {
     let files = inflate_archive(bytes, &DEFAULT_XML_BUDGET, |_| true, limits)?;
     rebuild_archive(&files)
 }

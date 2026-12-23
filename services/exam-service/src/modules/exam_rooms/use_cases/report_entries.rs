@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::report_rules::{
     validate_absence_note, validate_field_note,
 };
@@ -22,12 +22,12 @@ async fn assert_absence_target(
     ctx: &ReportContext,
     student_id: Uuid,
     schedule_id: Uuid,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let seats = repo::seats::list_seats_by_room(&state.pool, ctx.room.id).await?;
     let seat = seats
         .iter()
         .find(|s| s.student_id == student_id)
-        .ok_or_else(|| ExamError::not_found("Siswa tidak terdaftar di ruangan ini"))?;
+        .ok_or_else(|| AppError::not_found("STUDENT_NOT_IN_ROOM"))?;
     let schedules = list_schedules_for_event_window(
         &state.pool,
         ctx.room.event_id,
@@ -38,11 +38,9 @@ async fn assert_absence_target(
     let schedule = schedules
         .iter()
         .find(|s| s.id == schedule_id)
-        .ok_or_else(|| ExamError::not_found("Jadwal tidak berjalan pada jam ini"))?;
+        .ok_or_else(|| AppError::not_found("SCHEDULE_NOT_AT_THIS_TIME"))?;
     if schedule.classroom_id != seat.classroom_id {
-        return Err(ExamError::not_found(
-            "Jadwal tidak berjalan untuk kelas siswa ini",
-        ));
+        return Err(AppError::not_found("SCHEDULE_NOT_FOR_STUDENT_CLASSROOM"));
     }
     if repo::monitor_sessions::session_exists_for_schedule_student(
         &state.pool,
@@ -51,10 +49,7 @@ async fn assert_absence_target(
     )
     .await?
     {
-        return Err(ExamError::conflict(
-            "SESSION_ALREADY_STARTED",
-            "Siswa sudah memulai ujian ini",
-        ));
+        return Err(AppError::conflict("SESSION_ALREADY_STARTED"));
     }
     Ok(())
 }
@@ -66,7 +61,7 @@ pub(crate) async fn record_room_absence(
     slot_id: Uuid,
     req: RecordRoomAbsenceRequest,
     now: Timestamp,
-) -> Result<RoomReportDto, ExamError> {
+) -> Result<RoomReportDto, AppError> {
     if let Some(ref note) = req.note {
         validate_absence_note(note)?;
     }
@@ -95,20 +90,18 @@ pub(crate) async fn record_room_field_note(
     slot_id: Uuid,
     req: RecordRoomFieldNoteRequest,
     now: Timestamp,
-) -> Result<RoomReportDto, ExamError> {
+) -> Result<RoomReportDto, AppError> {
     validate_field_note(&req.category, &req.note)?;
     let ctx = load_editable_context(&state.pool, user, room_id, slot_id, now).await?;
     let seats = repo::seats::list_seats_by_room(&state.pool, ctx.room.id).await?;
     if !seats.iter().any(|s| s.student_id == req.student_id) {
-        return Err(ExamError::not_found("Siswa tidak terdaftar di ruangan ini"));
+        return Err(AppError::not_found("STUDENT_NOT_IN_ROOM"));
     }
     if let Some(session_id) = req.session_id {
         let sess_room =
             repo::monitor_sessions::find_session_room_id(&state.pool, session_id).await?;
         if sess_room != Some(Some(ctx.room.id)) {
-            return Err(ExamError::not_found(
-                "Sesi ujian tidak ditemukan di ruangan ini",
-            ));
+            return Err(AppError::not_found("SESSION_NOT_IN_ROOM"));
         }
     }
     let actor_id = user.user_uuid()?;

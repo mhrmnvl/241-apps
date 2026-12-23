@@ -59,12 +59,12 @@ fn object_url(config: &S3StorageConfig, key: &str) -> Result<reqwest::Url, AppEr
     let bucket = config.bucket.trim_matches('/');
     let key = encode_s3_key(key);
     if key.is_empty() {
-        return Err(AppError::bad_request("Key objek S3 tidak boleh kosong"));
+        return Err(AppError::bad_request("OBJECT_KEY_REQUIRED"));
     }
     let raw = if bucket.is_empty() {
         format!("{endpoint}/{key}")
     } else {
         format!("{endpoint}/{}/{key}", encode_s3_key(bucket))
     };
-    reqwest::Url::parse(&raw).map_err(|_| AppError::internal("Konfigurasi endpoint S3 tidak valid"))
+    reqwest::Url::parse(&raw).map_err(|_| AppError::internal("invalid S3 endpoint"))
 }

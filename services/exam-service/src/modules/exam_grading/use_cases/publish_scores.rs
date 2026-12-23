@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_grading::domain::{
     MAX_PUBLISH_ROUNDS, PUBLISH_BATCH, format_schedule_title,
 };
@@ -15,7 +15,7 @@ use crate::state::ExamState;
 
 use super::{StudentLabel, student_refs_by_ids};
 
-const TRANSIENT_PREPARE_MSG: &str = "Data nilai tidak bisa dilengkapi, coba lagi nanti";
+const TRANSIENT_PREPARE_MSG: &str = "score data could not be completed";
 
 enum PrepareError {
     Permanent(&'static str),
@@ -47,7 +47,7 @@ async fn resolve_enrollment_id(
         .map_err(|err| PrepareError::Transient(err.to_string()))?
         .map(|e| e.id)
         .ok_or(PrepareError::Permanent(
-            "Pendaftaran siswa di semester ini tidak ditemukan",
+            "student enrollment not found in this semester",
         ))
 }
 
@@ -59,7 +59,7 @@ async fn build_payload(
     let schedule = find_schedule_by_id(&state.pool, session.schedule_id)
         .await
         .map_err(|err| PrepareError::Transient(err.to_string()))?
-        .ok_or(PrepareError::Permanent("Jadwal ujian tidak ditemukan"))?;
+        .ok_or(PrepareError::Permanent("exam schedule not found"))?;
     let enrollment_id = resolve_enrollment_id(state, session, schedule.semester_id).await?;
     let classrooms = state
         .academic
@@ -69,7 +69,7 @@ async fn build_payload(
     let classroom = classrooms
         .into_iter()
         .next()
-        .ok_or(PrepareError::Permanent("Kelas tidak ditemukan"))?;
+        .ok_or(PrepareError::Permanent("classroom not found"))?;
     let student = best_effort_student_label(state, session.student_id).await;
     let raw_score = session.raw_score.unwrap_or(0.0);
     let max_score = session.max_score.unwrap_or(0.0);
@@ -159,7 +159,7 @@ async fn publish_one(state: &ExamState, session_id: Uuid, now: Timestamp) {
     let loaded = find_session_by_id(&state.pool, session_id)
         .await
         .map_err(|err| PrepareError::Transient(err.to_string()))
-        .and_then(|opt| opt.ok_or(PrepareError::Permanent("Sesi ujian tidak ditemukan")));
+        .and_then(|opt| opt.ok_or(PrepareError::Permanent("exam session not found")));
     let session = match loaded {
         Ok(s) => s,
         Err(err) => {
@@ -182,7 +182,7 @@ async fn publish_one(state: &ExamState, session_id: Uuid, now: Timestamp) {
     apply_outcome(state, session_id, now, graded_at, outcome).await;
 }
 
-pub async fn publish_pending_scores(state: &ExamState, now: Timestamp) -> Result<usize, ExamError> {
+pub async fn publish_pending_scores(state: &ExamState, now: Timestamp) -> Result<usize, AppError> {
     let at = crate::shared::trunc_micros(now);
     let mut seen: Vec<Uuid> = Vec::new();
     let mut attempted = 0_usize;

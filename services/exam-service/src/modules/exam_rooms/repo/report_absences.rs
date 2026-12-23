@@ -1,9 +1,9 @@
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::report_rules::report_locked_error;
 use crate::modules::exam_rooms::domain::reports::{
     ExamRoomReportAbsence, NewExamRoomReportAbsence,
@@ -23,7 +23,7 @@ struct AbsenceRow {
 }
 
 impl TryFrom<AbsenceRow> for ExamRoomReportAbsence {
-    type Error = ExamError;
+    type Error = AppError;
 
     fn try_from(r: AbsenceRow) -> Result<Self, Self::Error> {
         Ok(Self {
@@ -42,7 +42,7 @@ impl TryFrom<AbsenceRow> for ExamRoomReportAbsence {
 pub(crate) async fn assert_draft_report_tx(
     conn: &mut sqlx::PgConnection,
     report_id: Uuid,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let status: Option<String> =
         sqlx::query_scalar("SELECT status FROM exam_room_reports WHERE id = $1 FOR UPDATE")
             .bind(report_id)
@@ -57,7 +57,7 @@ pub(crate) async fn assert_draft_report_tx(
 pub(crate) async fn record_absence(
     pool: &PgPool,
     input: &NewExamRoomReportAbsence,
-) -> Result<ExamRoomReportAbsence, ExamError> {
+) -> Result<ExamRoomReportAbsence, AppError> {
     let mut tx = pool.begin().await?;
     assert_draft_report_tx(&mut tx, input.report_id).await?;
     let row: AbsenceRow = sqlx::query_as(
@@ -86,7 +86,7 @@ pub(crate) async fn record_absence(
 pub(crate) async fn list_absences_by_report(
     pool: &PgPool,
     report_id: Uuid,
-) -> Result<Vec<ExamRoomReportAbsence>, ExamError> {
+) -> Result<Vec<ExamRoomReportAbsence>, AppError> {
     let rows: Vec<AbsenceRow> = sqlx::query_as(
         "SELECT id, report_id, student_id, schedule_id, reason, note, recorded_by, updated_at
          FROM exam_room_report_absences WHERE report_id = $1
@@ -102,7 +102,7 @@ pub(crate) async fn list_absences_by_schedule_student(
     pool: &PgPool,
     schedule_id: Uuid,
     student_id: Uuid,
-) -> Result<Vec<ExamRoomReportAbsence>, ExamError> {
+) -> Result<Vec<ExamRoomReportAbsence>, AppError> {
     let rows: Vec<AbsenceRow> = sqlx::query_as(
         "SELECT id, report_id, student_id, schedule_id, reason, note, recorded_by, updated_at
          FROM exam_room_report_absences
@@ -120,7 +120,7 @@ pub(crate) async fn list_absences_by_schedule_students(
     pool: &PgPool,
     schedule_id: Uuid,
     student_ids: &[Uuid],
-) -> Result<Vec<ExamRoomReportAbsence>, ExamError> {
+) -> Result<Vec<ExamRoomReportAbsence>, AppError> {
     if student_ids.is_empty() {
         return Ok(Vec::new());
     }

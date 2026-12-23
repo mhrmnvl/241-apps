@@ -134,10 +134,7 @@ async fn resolve_contra_and_categories_tx(
     categories: &[CategoryRow],
 ) -> Result<(AccountRow, Vec<PayrollLineAllocation>), AppError> {
     if !is_negative && recovery_code.is_some() {
-        return Err(AppError::bad_request_code(
-            "INVALID_PAYROLL_ALLOCATION",
-            "recoveryAccountCode hanya diperbolehkan saat deltaNet payroll bernilai negatif",
-        ));
+        return Err(AppError::bad_request("RECOVERY_ACCOUNT_NOT_ALLOWED"));
     }
     let contra_code = if is_negative {
         recovery_code.unwrap_or(PAYROLL_EXPENSE_COA_CODE)
@@ -190,10 +187,7 @@ async fn post_payroll_journal_tx(
     .map_err(|err| {
         map_duplicate_source_ref(
             err,
-            format!(
-                "Payroll run {} sudah diimpor sebelumnya",
-                params.target_run.id
-            ),
+            AppError::conflict("PAYROLL_RUN_ALREADY_IMPORTED").with("payrollRunId", params.target_run.id),
         )
     })
 }

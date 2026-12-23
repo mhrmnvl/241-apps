@@ -147,7 +147,7 @@ async fn keep_writable_rows_tx<'a>(
         return Err(if known.contains(&row.enrollment_id) {
             class_locked()
         } else {
-            AppError::bad_request("Sebagian santri tidak lagi aktif di semester ini")
+            AppError::bad_request("STUDENT_NOT_ACTIVE_THIS_SEMESTER")
         });
     }
     Ok(writable)

@@ -15,15 +15,13 @@ const MAX_MANUAL_SCORES: usize = 200;
 
 pub(crate) fn validate_manual_scores(scores: &[ManualScoreInput]) -> Result<(), AppError> {
     if scores.len() > MAX_MANUAL_SCORES {
-        return Err(AppError::bad_request(
-            "Maksimal 200 nilai dalam satu penyimpanan",
-        ));
+        return Err(AppError::bad_request("TOO_MANY_ROWS").with("max", 200));
     }
     for entry in scores {
         if let Some(score) = entry.score.value()
             && (!score.is_finite() || !(0.0..=100.0).contains(score))
         {
-            return Err(AppError::bad_request("Nilai manual harus antara 0 dan 100"));
+            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "manualScore").with("min", 0).with("max", 100));
         }
     }
     Ok(())

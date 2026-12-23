@@ -28,10 +28,7 @@ pub(crate) async fn bulk_import(
 ) -> Result<NonWorkingDayImportDto, AppError> {
     let total = input.days.len();
     if total > MAX_BULK_HOLIDAYS {
-        return Err(AppError::bad_request_code(
-            "TOO_MANY_ITEMS",
-            format!("Maksimal {MAX_BULK_HOLIDAYS} hari libur per permintaan"),
-        ));
+        return Err(AppError::bad_request("TOO_MANY_HOLIDAYS").with("max", MAX_BULK_HOLIDAYS));
     }
     let mut validated = Vec::with_capacity(total);
     for item in input.days {
@@ -41,7 +38,7 @@ pub(crate) async fn bulk_import(
             1,
             MAX_HOLIDAY_NAME_LEN,
             "INVALID_HOLIDAY_NAME",
-            "Nama hari libur",
+            "holidayName",
         )?;
         validated.push(ValidatedHolidayInput {
             date,
@@ -67,7 +64,7 @@ pub(crate) async fn update(
         MIN_HOLIDAY_UPDATE_NAME_LEN,
         MAX_HOLIDAY_NAME_LEN,
         "INVALID_HOLIDAY_NAME",
-        "Nama hari libur",
+        "holidayName",
     )?;
     repo::holidays::update_holiday(pool, id, &name).await
 }

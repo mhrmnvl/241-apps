@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_offline::domain::score_sheet_filename;
 use crate::modules::exam_offline::sheet_builder::{ScoreSheetBuildInput, build_score_sheet_xlsx};
 use crate::state::ExamState;
@@ -17,7 +17,7 @@ pub(crate) async fn build_score_sheet(
     state: &ExamState,
     user: &AuthenticatedUser,
     schedule_id: Uuid,
-) -> Result<BuiltScoreSheet, ExamError> {
+) -> Result<BuiltScoreSheet, AppError> {
     let roster = load_offline_roster(state, user, schedule_id, OfflineAccess::Read).await?;
     let subject_ids: Vec<Uuid> = roster.schedule.subject_id.into_iter().collect();
     let classroom_ids = [roster.schedule.classroom_id];
@@ -27,14 +27,14 @@ pub(crate) async fn build_score_sheet(
                 .academic
                 .subjects_by_ids(&subject_ids)
                 .await
-                .map_err(ExamError::from)
+                .map_err(AppError::from)
         },
         async {
             state
                 .academic
                 .classrooms_by_ids(&classroom_ids)
                 .await
-                .map_err(ExamError::from)
+                .map_err(AppError::from)
         },
     )?;
     let subject_name = subjects
@@ -61,7 +61,7 @@ pub(crate) async fn build_score_sheet(
         })
     })
     .await
-    .map_err(|err| ExamError::internal(format!("score sheet builder task failed: {err}")))??;
+    .map_err(|err| AppError::internal(format!("score sheet builder task failed: {err}")))??;
 
     Ok(BuiltScoreSheet { filename, bytes })
 }

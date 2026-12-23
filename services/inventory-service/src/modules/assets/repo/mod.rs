@@ -20,7 +20,7 @@ pub(super) async fn fetch_category_code(
             .fetch_optional(conn)
             .await?;
     code.ok_or_else(|| {
-        AppError::bad_request_code("INVALID_REFERENCE", "Kategori inventaris tidak ditemukan")
+        AppError::bad_request("ASSET_CATEGORY_NOT_FOUND")
     })
 }
 
@@ -34,10 +34,7 @@ pub(super) async fn ensure_condition_exists(
             .fetch_one(conn)
             .await?;
     if !found {
-        return Err(AppError::bad_request_code(
-            "INVALID_REFERENCE",
-            "Kondisi inventaris tidak ditemukan",
-        ));
+        return Err(AppError::bad_request("ASSET_CONDITION_NOT_FOUND"));
     }
     Ok(())
 }
@@ -52,10 +49,7 @@ pub(super) async fn ensure_location_exists(
             .fetch_one(conn)
             .await?;
     if !found {
-        return Err(AppError::bad_request_code(
-            "INVALID_REFERENCE",
-            "Lokasi inventaris tidak ditemukan",
-        ));
+        return Err(AppError::bad_request("ASSET_LOCATION_NOT_FOUND"));
     }
     Ok(())
 }
@@ -70,10 +64,7 @@ pub(super) async fn ensure_funding_source_exists(
             .fetch_one(conn)
             .await?;
     if !found {
-        return Err(AppError::bad_request_code(
-            "INVALID_REFERENCE",
-            "Sumber dana inventaris tidak ditemukan",
-        ));
+        return Err(AppError::bad_request("FUNDING_SOURCE_NOT_FOUND"));
     }
     Ok(())
 }
@@ -88,20 +79,14 @@ pub(super) async fn ensure_assignable_unit_status(
             .fetch_optional(conn)
             .await?;
     let Some((raw_key,)) = row else {
-        return Err(AppError::bad_request_code(
-            "INVALID_REFERENCE",
-            "Status inventaris tidak ditemukan",
-        ));
+        return Err(AppError::bad_request("ASSET_STATUS_NOT_FOUND"));
     };
     let parsed_key = raw_key
         .as_deref()
         .map(InventoryStatusKey::from_db)
         .transpose()?;
     if is_loan_managed_status_key(parsed_key) {
-        return Err(AppError::bad_request_code(
-            "INVALID_UNIT_STATUS",
-            "Status pinjaman tidak dapat dipilih secara manual",
-        ));
+        return Err(AppError::bad_request("INVALID_UNIT_STATUS"));
     }
     Ok(())
 }

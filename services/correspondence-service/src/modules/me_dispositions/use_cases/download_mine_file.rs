@@ -14,11 +14,11 @@ pub(crate) async fn execute(
     let assignee_user_id = user.user_uuid()?;
     let disposition = repo::find_mine_by_id(&state.pool, id, assignee_user_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Disposisi tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("DISPOSITION_NOT_FOUND"))?;
     let storage_key = disposition
         .incoming_letter
         .file_storage_key
-        .ok_or_else(|| AppError::not_found("File surat masuk belum diunggah"))?;
+        .ok_or_else(|| AppError::not_found("INCOMING_SCAN_NOT_UPLOADED"))?;
     let object = state.storage.get(&storage_key).await?;
     let original_name = disposition
         .incoming_letter

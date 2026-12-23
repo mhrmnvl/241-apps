@@ -13,9 +13,9 @@ static CHOICE_MARKER_RE: OnceLock<Option<Regex>> = OnceLock::new();
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VerticalLabel {
-    Kunci,
-    AbaikanHarakat,
-    Poin,
+    AnswerKey,
+    IgnoreHarakat,
+    Points,
 }
 
 pub fn section_type(line: &str) -> Option<QuestionType> {
@@ -47,9 +47,9 @@ pub fn read_label(line: &str) -> Option<(VerticalLabel, String)> {
         .get_or_init(|| Regex::new(r"(?i)^\s*(kunci|abaikan harakat|poin)\s*:\s*(.*?)\s*$").ok());
     let caps = re.as_ref()?.captures(line)?;
     let label = match caps.get(1)?.as_str().to_lowercase().as_str() {
-        "kunci" => VerticalLabel::Kunci,
-        "abaikan harakat" => VerticalLabel::AbaikanHarakat,
-        "poin" => VerticalLabel::Poin,
+        "kunci" => VerticalLabel::AnswerKey,
+        "abaikan harakat" => VerticalLabel::IgnoreHarakat,
+        "poin" => VerticalLabel::Points,
         _ => return None,
     };
     let value = caps.get(2)?.as_str().to_owned();
@@ -108,15 +108,15 @@ mod tests {
         assert_eq!(section_type("Bagian lain"), None);
         assert_eq!(
             read_label("Kunci:A"),
-            Some((VerticalLabel::Kunci, "A".to_owned()))
+            Some((VerticalLabel::AnswerKey, "A".to_owned()))
         );
         assert_eq!(
             read_label("Abaikan harakat: ya"),
-            Some((VerticalLabel::AbaikanHarakat, "ya".to_owned()))
+            Some((VerticalLabel::IgnoreHarakat, "ya".to_owned()))
         );
         assert_eq!(
             read_label("poin : 1,5"),
-            Some((VerticalLabel::Poin, "1,5".to_owned()))
+            Some((VerticalLabel::Points, "1,5".to_owned()))
         );
         assert_eq!(read_label("Jawaban: A"), None);
     }

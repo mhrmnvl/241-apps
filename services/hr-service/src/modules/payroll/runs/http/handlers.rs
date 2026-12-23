@@ -7,9 +7,7 @@ use platform_core::response::ApiResponse;
 
 use super::dto::{CreatePayrollRunInput, PayrollRunDto, PayrollRunQuery, parse_run_query};
 use crate::modules::payroll::audit::assert_payroll_permission;
-use crate::modules::payroll::error::{
-    PayrollHttpError, PayrollUnprocessableEnvelope, parse_json_body, parse_uuid_param,
-};
+use crate::modules::payroll::error::{parse_json_body, parse_uuid_param};
 use crate::modules::payroll::runs::use_cases;
 use crate::state::HrState;
 
@@ -91,7 +89,7 @@ pub(crate) async fn handle_get_run(
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
-        (status = 422, body = PayrollUnprocessableEnvelope),
+        (status = 422, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -101,7 +99,7 @@ pub(crate) async fn handle_create_run(
     uri: OriginalUri,
     method: Method,
     body: Bytes,
-) -> Result<ApiResponse<PayrollRunDto>, PayrollHttpError> {
+) -> Result<ApiResponse<PayrollRunDto>, AppError> {
     assert_payroll_permission(
         state.audit_log.as_ref(),
         &user,

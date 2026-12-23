@@ -1,9 +1,9 @@
+use platform_core::error::AppError;
 use jiff::{SignedDuration, Timestamp};
 use serde_json::json;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::domain::{ActivityStatus, AutoStatusReason, ExamActivity};
 
 use super::{ACTIVITY_COLS, ActivityRow, write_audit_tx};
@@ -13,7 +13,7 @@ const MAX_LEAD_MINUTES: i64 = 60;
 pub(crate) async fn find_due_for_advance(
     pool: &PgPool,
     now: Timestamp,
-) -> Result<Vec<ExamActivity>, ExamError> {
+) -> Result<Vec<ExamActivity>, AppError> {
     let sql = format!(
         "SELECT {ACTIVITY_COLS} FROM exam_activities
          WHERE auto_status = TRUE
@@ -39,7 +39,7 @@ pub(crate) async fn find_due_for_advance(
                 tracing::error!(
                     activity_id = %id,
                     error = %err,
-                    "Kebijakan kegiatan tidak valid, dilewati"
+                    "invalid activity policy skipped"
                 );
             }
         }
@@ -55,7 +55,7 @@ pub(crate) async fn update_status_if(
     actor_id: Uuid,
     reason: AutoStatusReason,
     require_no_regular_in_progress: bool,
-) -> Result<bool, ExamError> {
+) -> Result<bool, AppError> {
     let mut tx = pool.begin().await?;
     let sql = if require_no_regular_in_progress {
         "UPDATE exam_activities SET status = $3, updated_at = NOW()

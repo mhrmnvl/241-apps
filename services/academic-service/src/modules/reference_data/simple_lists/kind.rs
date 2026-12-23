@@ -7,12 +7,11 @@ struct SimpleListMeta {
     perm_update: &'static str,
     perm_delete: &'static str,
     label: &'static str,
-    name: &'static str,
     tag: &'static str,
 }
 
 macro_rules! define_simple_lists {
-    ($( $variant:ident => ($table:literal, $path:literal, $label:literal, $tag:literal, $name:literal) ),+ $(,)?) => {
+    ($( $variant:ident => ($table:literal, $path:literal, $label:literal, $tag:literal) ),+ $(,)?) => {
         #[derive(Copy, Clone, Debug, PartialEq, Eq)]
         pub(crate) enum SimpleListKind {
             $( $variant, )+
@@ -32,7 +31,6 @@ macro_rules! define_simple_lists {
                             perm_update: concat!($path, ".update"),
                             perm_delete: concat!($path, ".delete"),
                             label: $label,
-                            name: $name,
                             tag: $tag,
                         },
                     )+
@@ -43,23 +41,23 @@ macro_rules! define_simple_lists {
 }
 
 define_simple_lists! {
-    Occupation => ("occupations", "occupations", "Occupation", "Occupations", "Pekerjaan"),
-    Education => ("educations", "educations", "Education", "Educations", "Pendidikan"),
-    IncomeRange => ("income_ranges", "income-ranges", "Income range", "Income ranges", "Rentang penghasilan"),
-    FinancingSource => ("financing_sources", "financing-sources", "Financing source", "Financing sources", "Pembiaya sekolah"),
-    DisabilityType => ("disability_types", "disability-types", "Disability type", "Disability types", "Jenis disabilitas"),
-    SpecialNeed => ("special_needs", "special-needs", "Special need", "Special needs", "Kebutuhan khusus"),
-    StudentResidence => ("student_residences", "student-residences", "Student residence", "Student residences", "Tempat tinggal siswa"),
-    ParentResidence => ("parent_residences", "parent-residences", "Parent residence", "Parent residences", "Tempat tinggal orang tua"),
-    Transportation => ("transportations", "transportations", "Transportation", "Transportations", "Transportasi"),
-    TravelDistance => ("travel_distances", "travel-distances", "Travel distance", "Travel distances", "Jarak tempat tinggal"),
-    TravelTime => ("travel_times", "travel-times", "Travel time", "Travel times", "Waktu tempuh"),
-    ParentLifeStatus => ("parent_life_statuses", "parent-life-statuses", "Parent life status", "Parent life statuses", "Status orang tua"),
-    Domicile => ("domiciles", "domiciles", "Domicile", "Domiciles", "Domisili"),
-    ScholarshipCategory => ("scholarship_categories", "scholarship-categories", "Scholarship category", "Scholarship categories", "Kategori beasiswa"),
-    ScholarshipProviderType => ("scholarship_provider_types", "scholarship-provider-types", "Scholarship provider type", "Scholarship provider types", "Instansi pemberi beasiswa"),
-    CompetitionField => ("competition_fields", "competition-fields", "Competition field", "Competition fields", "Bidang lomba"),
-    CompetitionLevel => ("competition_levels", "competition-levels", "Competition level", "Competition levels", "Tingkat lomba"),
+    Occupation => ("occupations", "occupations", "Occupation", "Occupations"),
+    Education => ("educations", "educations", "Education", "Educations"),
+    IncomeRange => ("income_ranges", "income-ranges", "Income range", "Income ranges"),
+    FinancingSource => ("financing_sources", "financing-sources", "Financing source", "Financing sources"),
+    DisabilityType => ("disability_types", "disability-types", "Disability type", "Disability types"),
+    SpecialNeed => ("special_needs", "special-needs", "Special need", "Special needs"),
+    StudentResidence => ("student_residences", "student-residences", "Student residence", "Student residences"),
+    ParentResidence => ("parent_residences", "parent-residences", "Parent residence", "Parent residences"),
+    Transportation => ("transportations", "transportations", "Transportation", "Transportations"),
+    TravelDistance => ("travel_distances", "travel-distances", "Travel distance", "Travel distances"),
+    TravelTime => ("travel_times", "travel-times", "Travel time", "Travel times"),
+    ParentLifeStatus => ("parent_life_statuses", "parent-life-statuses", "Parent life status", "Parent life statuses"),
+    Domicile => ("domiciles", "domiciles", "Domicile", "Domiciles"),
+    ScholarshipCategory => ("scholarship_categories", "scholarship-categories", "Scholarship category", "Scholarship categories"),
+    ScholarshipProviderType => ("scholarship_provider_types", "scholarship-provider-types", "Scholarship provider type", "Scholarship provider types"),
+    CompetitionField => ("competition_fields", "competition-fields", "Competition field", "Competition fields"),
+    CompetitionLevel => ("competition_levels", "competition-levels", "Competition level", "Competition levels"),
 }
 
 impl SimpleListKind {
@@ -93,10 +91,6 @@ impl SimpleListKind {
 
     pub(crate) const fn label(self) -> &'static str {
         self.meta().label
-    }
-
-    pub(crate) const fn name(self) -> &'static str {
-        self.meta().name
     }
 
     pub(crate) const fn tag(self) -> &'static str {

@@ -33,7 +33,6 @@ use presence_service::shared::device_auth::{
     AuthenticatedDevice, DEVICE_TOKEN_COOKIE, build_clear_device_cookie, build_device_cookie,
     extract_bearer_token, hash_device_token, issue_device_token, verify_device_token,
 };
-use presence_service::shared::error::{IncompleteRecordDto, PresenceHttpError};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -236,61 +235,6 @@ fn device_cookies_set_expected_attributes_and_secure_flag() -> TestResult {
     assert!(cleared_secure.contains("Max-Age=0"));
     assert!(cleared_secure.contains("Path=/presence/scans"));
     assert!(cleared_secure.contains("; Secure"));
-    Ok(())
-}
-
-#[tokio::test]
-async fn presence_http_error_renders_422_and_409_envelopes() -> TestResult {
-    let err_422 = PresenceHttpError::unprocessable("NO_WORKING_DAYS", "Tidak ada hari kerja");
-    assert_eq!(err_422.status_code(), StatusCode::UNPROCESSABLE_ENTITY);
-    let resp_422 = err_422.into_response();
-    assert_eq!(resp_422.status(), StatusCode::UNPROCESSABLE_ENTITY);
-    let body_422: Value =
-        serde_json::from_slice(&to_bytes(resp_422.into_body(), 64 * 1024).await?)?;
-    assert_eq!(
-        body_422,
-        json!({
-            "statusCode": 422,
-            "code": "NO_WORKING_DAYS",
-            "message": "Tidak ada hari kerja",
-            "data": null
-        })
-    );
-
-    let uid = Uuid::new_v4();
-    let err_409 = PresenceHttpError::period_incomplete(
-        "Ada catatan belum lengkap",
-        vec![IncompleteRecordDto {
-            user_id: uid,
-            display_name: Some("Budi".to_owned()),
-            date: d(2026, 8, 10)?,
-        }],
-        25,
-    );
-    let resp_409 = err_409.into_response();
-    assert_eq!(resp_409.status(), StatusCode::CONFLICT);
-    let body_409: Value =
-        serde_json::from_slice(&to_bytes(resp_409.into_body(), 64 * 1024).await?)?;
-    assert_eq!(
-        body_409,
-        json!({
-            "statusCode": 409,
-            "code": "INCOMPLETE_RECORDS",
-            "message": "Ada catatan belum lengkap",
-            "incomplete": [{
-                "userId": uid,
-                "displayName": "Budi",
-                "date": "2026-08-10"
-            }],
-            "total": 25,
-            "data": null
-        })
-    );
-
-    let from_app = PresenceHttpError::from(AppError::not_found("missing"));
-    assert_eq!(from_app.status_code(), StatusCode::NOT_FOUND);
-    let from_sqlx = PresenceHttpError::from(sqlx::Error::RowNotFound);
-    assert_eq!(from_sqlx.status_code(), StatusCode::NOT_FOUND);
     Ok(())
 }
 

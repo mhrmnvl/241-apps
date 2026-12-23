@@ -59,7 +59,7 @@ pub(super) async fn get_my_notifications(
 ) -> Result<QueueResponse<NotificationDto, NotificationListMeta>, AppError> {
     let application_id = repo::find_application_id_by_user(pool, user_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Formulir pendaftaran tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
     let (rows, unread_count) = repo::find_notifications(pool, application_id).await?;
     let items = rows.into_iter().map(NotificationDto::from).collect();
     Ok(QueueResponse::new(
@@ -75,7 +75,7 @@ pub(super) async fn mark_one_read(
 ) -> Result<NotificationDto, AppError> {
     let existing = repo::find_my_notification(pool, user_id, notification_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Notifikasi tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("NOTIFICATION_NOT_FOUND"))?;
     let read_at = existing.read_at.unwrap_or_else(jiff::Timestamp::now);
     let updated = repo::mark_notification_read(pool, existing.id, read_at).await?;
     Ok(NotificationDto::from(updated))

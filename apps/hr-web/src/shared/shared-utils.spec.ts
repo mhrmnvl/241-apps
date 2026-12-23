@@ -82,14 +82,18 @@ describe('shared utilities and API helpers', () => {
 
     const payrollErr = new ServiceRequestError(422, {
       message: 'Unconfigured',
-      employees: ['Budi', 'Siti'],
-    } as Record<string, unknown>)
+      data: { employees: ['Budi', 'Siti'] },
+    })
     expect(extractUnconfiguredEmployees(payrollErr)).toEqual(['Budi', 'Siti'])
 
     const periodErr = new ServiceRequestError(409, {
       message: 'Incomplete',
-      incomplete: [{ userId: 'u1', displayName: 'Ahmad', date: '2026-04-02' }],
-    } as Record<string, unknown>)
+      data: {
+        incomplete: [
+          { userId: 'u1', displayName: 'Ahmad', date: '2026-04-02' },
+        ],
+      },
+    })
     expect(extractIncompleteRecords(periodErr)).toHaveLength(1)
   })
 })

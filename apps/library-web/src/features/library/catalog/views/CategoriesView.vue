@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { Plus } from '@lucide/vue'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
@@ -11,7 +12,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { extractLibraryError } from '@/shared/format'
 import { createCategoryColumns } from '../components/categoryColumns'
 import CategoryFormDialog from '../components/CategoryFormDialog.vue'
 import { useCategories } from '../composables/useCategories'
@@ -53,7 +53,7 @@ async function handleCreate(payload: CreateCategoryInput) {
     await createMutation.mutateAsync(payload)
     dialogOpen.value = false
   } catch (error: unknown) {
-    formError.value = extractLibraryError(error, 'Gagal menyimpan kategori.')
+    formError.value = readServiceError(error, 'Gagal menyimpan kategori.')
   }
 }
 
@@ -66,7 +66,7 @@ async function handleUpdate(payload: {
     await updateMutation.mutateAsync(payload)
     dialogOpen.value = false
   } catch (error: unknown) {
-    formError.value = extractLibraryError(error, 'Gagal memperbarui kategori.')
+    formError.value = readServiceError(error, 'Gagal memperbarui kategori.')
   }
 }
 

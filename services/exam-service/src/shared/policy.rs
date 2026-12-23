@@ -1,11 +1,11 @@
 use std::fmt;
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use utoipa::ToSchema;
 
-use crate::error::ExamError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -34,7 +34,7 @@ impl fmt::Display for ExamType {
 }
 
 impl FromStr for ExamType {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
@@ -42,7 +42,7 @@ impl FromStr for ExamType {
             "ASSIGNMENT" => Ok(Self::Assignment),
             "MIDTERM" => Ok(Self::Midterm),
             "FINAL" => Ok(Self::Final),
-            _ => Err(ExamError::bad_request("Tipe ujian tidak valid")),
+            _ => Err(AppError::bad_request("UNKNOWN_EXAM_TYPE")),
         }
     }
 }
@@ -124,28 +124,28 @@ fn read_int(
     min: i32,
     max: i32,
     fb: i32,
-) -> Result<i32, ExamError> {
+) -> Result<i32, AppError> {
     let Some(raw) = src.get(k).filter(|v| !v.is_null()) else {
         return Ok(fb);
     };
     let Some(num) = raw.as_i64() else {
-        return Err(ExamError::bad_request(format!("{k} harus bilangan bulat")));
+        return Err(AppError::bad_request("FIELD_INVALID").with("field", &k));
     };
     i32::try_from(num)
         .ok()
         .filter(|&v| v >= min && v <= max)
-        .ok_or_else(|| ExamError::bad_request(format!("{k} harus {min} sampai {max}")))
+        .ok_or_else(|| AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", &k).with("min", &min).with("max", &max))
 }
 
-fn read_bool(src: &Map<String, Value>, k: &str, fb: bool) -> Result<bool, ExamError> {
+fn read_bool(src: &Map<String, Value>, k: &str, fb: bool) -> Result<bool, AppError> {
     let Some(raw) = src.get(k).filter(|v| !v.is_null()) else {
         return Ok(fb);
     };
     raw.as_bool()
-        .ok_or_else(|| ExamError::bad_request(format!("{k} harus true atau false")))
+        .ok_or_else(|| AppError::bad_request("FIELD_INVALID").with("field", &k))
 }
 
-pub fn parse_policy(value: &Value, b: ExamPolicy) -> Result<ExamPolicy, ExamError> {
+pub fn parse_policy(value: &Value, b: ExamPolicy) -> Result<ExamPolicy, AppError> {
     let empty = Map::new();
     let s = value.as_object().unwrap_or(&empty);
     let p = ExamPolicy {
@@ -189,9 +189,7 @@ pub fn parse_policy(value: &Value, b: ExamPolicy) -> Result<ExamPolicy, ExamErro
         allow_web: read_bool(s, "allowWeb", b.allow_web)?,
     };
     if p.gap_token_ms < p.gap_recorded_ms {
-        return Err(ExamError::bad_request(
-            "gapTokenMs tidak boleh lebih kecil dari gapRecordedMs",
-        ));
+        return Err(AppError::bad_request("ABSENCE_GAPS_OUT_OF_ORDER"));
     }
     Ok(p)
 }
@@ -207,7 +205,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn parses_full_and_partial_policy_with_defaults() -> Result<(), ExamError> {
+    fn parses_full_and_partial_policy_with_defaults() -> Result<(), AppError> {
         let base = default_policy(ExamType::Midterm);
         assert_eq!(parse_policy(&json!({}), base)?, base);
         assert_eq!(parse_policy(&json!(null), base)?, base);

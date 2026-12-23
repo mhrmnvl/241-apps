@@ -25,7 +25,7 @@ pub(crate) async fn create(
         MIN_PATTERN_NAME_LEN,
         MAX_PATTERN_NAME_LEN,
         "INVALID_PATTERN_NAME",
-        "Nama pola kerja",
+        "workPatternName",
     )?;
     let grace_minutes = validate_grace_minutes(input.grace_minutes)?;
     let is_default = input.is_default.unwrap_or(false);
@@ -46,7 +46,7 @@ pub(crate) async fn update(
                 MIN_PATTERN_NAME_LEN,
                 MAX_PATTERN_NAME_LEN,
                 "INVALID_PATTERN_NAME",
-                "Nama pola kerja",
+                "workPatternName",
             )
         })
         .transpose()?;

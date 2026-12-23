@@ -98,9 +98,7 @@ impl PresenceLookupPort for HttpPresenceLookup {
             .await?;
         if rows.iter().any(|row| !row.has_valid_counts()) {
             tracing::error!("presence monthly summary contained negative count");
-            return Err(AppError::service_unavailable(
-                "Respons layanan presensi tidak valid",
-            ));
+            return Err(AppError::service_unavailable("PRESENCE_UNAVAILABLE"));
         }
         Ok(rows)
     }

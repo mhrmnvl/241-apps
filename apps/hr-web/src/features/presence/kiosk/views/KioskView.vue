@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { errorSentence } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { CloudOff, Loader2, ScanLine } from '@lucide/vue'
 import { useScanQueue } from '../composables/useScanQueue'
@@ -86,7 +87,8 @@ const headline = computed(() => {
   if (lastQueued.value) return 'Tersimpan – menunggu koneksi'
   if (duplicate.value) return 'Sudah tercatat'
   if (rejected.value) {
-    return lastResult.value.rejectionReason ?? 'Kartu ditolak'
+    const reason = lastResult.value.rejectionReason ?? 'Kartu ditolak'
+    return errorSentence(reason, {}) ?? reason
   }
   return lastResult.value.direction === 'CHECK_OUT' ? 'Pulang' : 'Masuk'
 })

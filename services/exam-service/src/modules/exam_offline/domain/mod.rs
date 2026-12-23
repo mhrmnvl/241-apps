@@ -4,11 +4,11 @@ mod policy;
 use std::str::FromStr;
 
 use jiff::Timestamp;
+use platform_core::error::{AppError, Refusal};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::ExamOfflineKind;
 use crate::shared::policy::ExamType;
 
@@ -39,14 +39,14 @@ impl OfflinePublicationStatus {
 }
 
 impl FromStr for OfflinePublicationStatus {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "PENDING" => Ok(Self::Pending),
             "SENT" => Ok(Self::Sent),
             "FAILED" => Ok(Self::Failed),
-            other => Err(ExamError::internal(format!(
+            other => Err(AppError::internal(format!(
                 "invalid offline publication status: {other}"
             ))),
         }
@@ -64,8 +64,8 @@ pub enum OfflineStudentState {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum OfflineImportSkipReason {
-    Kosong,
-    TidakHadir,
+    Empty,
+    Absent,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -119,7 +119,7 @@ pub struct OfflineScheduleRow {
 pub struct OfflineImportRejection {
     pub row: usize,
     pub participant_number: Option<String>,
-    pub reason: String,
+    pub refusal: Refusal,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

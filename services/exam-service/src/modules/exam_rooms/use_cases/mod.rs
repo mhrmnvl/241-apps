@@ -25,12 +25,12 @@ pub(crate) mod room_visibility;
 pub(crate) mod rooms;
 pub(crate) mod supervisors;
 
+use platform_core::error::AppError;
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
 use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::reports::ExamRoomReportAbsence;
 use crate::modules::exam_rooms::domain::{
     ExamRoom, ExamRoomSeat, ExamSessionAuditLog, NewExamSessionAuditLog,
@@ -48,18 +48,18 @@ pub async fn find_seat(
     pool: &PgPool,
     event_id: Uuid,
     student_id: Uuid,
-) -> Result<Option<ExamRoomSeat>, ExamError> {
+) -> Result<Option<ExamRoomSeat>, AppError> {
     repo::seats::find_seat(pool, event_id, student_id).await
 }
 
-pub async fn find_room_by_id(pool: &PgPool, room_id: Uuid) -> Result<Option<ExamRoom>, ExamError> {
+pub async fn find_room_by_id(pool: &PgPool, room_id: Uuid) -> Result<Option<ExamRoom>, AppError> {
     repo::rooms::find_room_by_id(pool, room_id).await
 }
 
 pub async fn write_session_audit_log(
     pool: &PgPool,
     input: &NewExamSessionAuditLog,
-) -> Result<ExamSessionAuditLog, ExamError> {
+) -> Result<ExamSessionAuditLog, AppError> {
     repo::audit::write_audit_log(pool, input).await
 }
 
@@ -67,7 +67,7 @@ pub async fn list_absences_by_schedule_student(
     pool: &PgPool,
     schedule_id: Uuid,
     student_id: Uuid,
-) -> Result<Vec<ExamRoomReportAbsence>, ExamError> {
+) -> Result<Vec<ExamRoomReportAbsence>, AppError> {
     repo::report_absences::list_absences_by_schedule_student(pool, schedule_id, student_id).await
 }
 
@@ -75,7 +75,7 @@ pub async fn list_absences_by_schedule_students(
     pool: &PgPool,
     schedule_id: Uuid,
     student_ids: &[Uuid],
-) -> Result<Vec<ExamRoomReportAbsence>, ExamError> {
+) -> Result<Vec<ExamRoomReportAbsence>, AppError> {
     repo::report_absences::list_absences_by_schedule_students(pool, schedule_id, student_ids).await
 }
 

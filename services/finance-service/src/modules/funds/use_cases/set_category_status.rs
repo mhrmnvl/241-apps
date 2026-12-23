@@ -16,19 +16,17 @@ pub(crate) async fn execute(
         .await?
         .is_none()
     {
-        return Err(AppError::not_found("Dana tidak ditemukan"));
+        return Err(AppError::not_found("FUND_NOT_FOUND"));
     }
     let Some(existing) =
         category_repo::find_by_id_in_fund(&state.pool, category_id, fund_id).await?
     else {
-        return Err(AppError::not_found("Kategori transaksi tidak ditemukan"));
+        return Err(AppError::not_found("CATEGORY_NOT_FOUND"));
     };
     if is_active {
         let coa = find_account_by_id_tx(&state.pool, existing.coa_account_id).await?;
         if coa.is_none_or(|account| !account.is_active) {
-            return Err(AppError::bad_request(
-                "Kategori tidak dapat diaktifkan karena akun COA tidak aktif atau tidak ditemukan",
-            ));
+            return Err(AppError::bad_request("CATEGORY_ACCOUNT_INACTIVE"));
         }
     }
     let updated = category_repo::set_status(&state.pool, existing.id, is_active).await?;

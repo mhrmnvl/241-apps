@@ -85,7 +85,7 @@ pub(super) async fn resolve_credential_and_person(
             &state.pool,
             (device_id, None, code, client_event_id, occurred_at),
             ScanOutcome::RejectedUnknown,
-            "Kartu tidak terdaftar",
+            "CARD_NOT_REGISTERED",
         )
         .await?;
         return Ok(ValidatedCredential::Rejected(dto));
@@ -95,7 +95,7 @@ pub(super) async fn resolve_credential_and_person(
             &state.pool,
             (device_id, Some(cred.id), code, client_event_id, occurred_at),
             ScanOutcome::RejectedRevoked,
-            "Kartu sudah dicabut atau diganti",
+            "CARD_REVOKED",
         )
         .await?;
         return Ok(ValidatedCredential::Rejected(dto));
@@ -109,7 +109,7 @@ pub(super) async fn resolve_credential_and_person(
             &state.pool,
             (device_id, Some(cred.id), code, client_event_id, occurred_at),
             ScanOutcome::RejectedInactive,
-            "Pemegang kartu tidak aktif atau tidak ditemukan",
+            "CARD_HOLDER_INACTIVE",
         )
         .await?;
         return Ok(ValidatedCredential::Rejected(dto));

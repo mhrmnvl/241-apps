@@ -122,13 +122,13 @@ struct StubPlatform;
 #[async_trait]
 impl AccountProvisioningPort for StubPlatform {
     async fn provision(&self, _: &ProvisionAccountInput) -> Result<ProvisionedAccount, AppError> {
-        Err(AppError::service_unavailable("stub"))
+        Err(AppError::service_unavailable_text("stub"))
     }
     async fn deprovision(&self, _: Uuid) -> Result<(), AppError> {
         Ok(())
     }
     async fn lookup(&self, _: &str) -> Result<AccountLookupResult, AppError> {
-        Err(AppError::service_unavailable("stub"))
+        Err(AppError::service_unavailable_text("stub"))
     }
     async fn find_summary(&self, _: Uuid) -> Result<Option<AccountSummary>, AppError> {
         Ok(None)
@@ -187,10 +187,10 @@ impl StudentEnrollmentPort for StubPlatform {
         _: &EnrollStudentPayload,
         _: &str,
     ) -> Result<EnrollStudentResult, AppError> {
-        Err(AppError::service_unavailable("stub"))
+        Err(AppError::service_unavailable_text("stub"))
     }
     async fn update_nis(&self, _: Uuid, _: &str, _: &str) -> Result<(), AppError> {
-        Err(AppError::service_unavailable("stub"))
+        Err(AppError::service_unavailable_text("stub"))
     }
 }
 

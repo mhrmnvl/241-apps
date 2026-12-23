@@ -14,7 +14,7 @@ pub(crate) async fn execute(
         .find_active_academic_year()
         .await?
         .ok_or_else(|| {
-            AppError::bad_request("Belum ada tahun ajaran aktif. Aktifkan tahun ajaran dahulu.")
+            AppError::bad_request("NO_ACTIVE_ACADEMIC_YEAR")
         })?;
     let result = commands::bulk_graduate(&state.pool, active_year.id, &validated).await?;
     tracing::info!(

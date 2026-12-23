@@ -65,14 +65,14 @@ pub(crate) struct ValidatedCreateStudent {
 impl CreateStudentInput {
     pub(crate) fn validate(self) -> Result<ValidatedCreateStudent, AppError> {
         let name = validate_required_text(&self.name, MAX_NAME_LEN, "Nama")?;
-        let nis = validate_code_allow_empty(self.nis, MAX_NIS_LEN, "NIS")?;
-        let nisn = validate_code_allow_empty(self.nisn, MAX_NIS_LEN, "NISN")?;
+        let nis = validate_code_allow_empty(self.nis, MAX_NIS_LEN, "nis")?;
+        let nisn = validate_code_allow_empty(self.nisn, MAX_NIS_LEN, "nisn")?;
         let username = resolve_username(self.username, &nis, &name)?;
         Ok(ValidatedCreateStudent {
             password: resolve_password(self.password, &username)?,
             username,
             name,
-            nik: validate_required_text(&self.nik, MAX_NIK_LEN, "NIK")?,
+            nik: validate_required_text(&self.nik, MAX_NIK_LEN, "nik")?,
             gender: self.gender,
             birth_place: validate_required_text(
                 &self.birth_place,
@@ -81,7 +81,7 @@ impl CreateStudentInput {
             )?,
             birth_date: require_date(&self.birth_date)?,
             email: validate_optional_text(self.email, MAX_EMAIL_LEN, "Email")?,
-            phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "Nomor telepon")?,
+            phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "phone")?,
             grade_id: self.grade_id,
             classroom_id: self.classroom_id,
             nis,
@@ -115,16 +115,16 @@ pub struct ParentWithRelationInput {
 impl ParentWithRelationInput {
     pub(crate) fn validate(self) -> Result<ValidatedParentInput, AppError> {
         Ok(ValidatedParentInput {
-            name: validate_required_text(&self.name, MAX_NAME_LEN, "Nama orang tua")?,
-            nik: validate_required_text(&self.nik, MAX_NIK_LEN, "NIK orang tua")?,
+            name: validate_required_text(&self.name, MAX_NAME_LEN, "parentName")?,
+            nik: validate_required_text(&self.nik, MAX_NIK_LEN, "parentNik")?,
             birth_place: validate_required_text(
                 &self.birth_place,
                 MAX_BIRTH_PLACE_LEN,
-                "Tempat lahir orang tua",
+                "parentBirthPlace",
             )?,
             birth_date: require_date(&self.birth_date)?,
-            email: validate_optional_text(self.email, MAX_EMAIL_LEN, "Email orang tua")?,
-            phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "Telepon orang tua")?,
+            email: validate_optional_text(self.email, MAX_EMAIL_LEN, "parentEmail")?,
+            phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "parentPhone")?,
             occupation_id: self.occupation_id,
             education_id: self.education_id,
             income: self.income,
@@ -213,7 +213,7 @@ fn student_password_uses_resolved_username_and_policy() -> Result<(), Box<dyn st
             "birthPlace": "Bandung", "birthDate": "2010-01-01", "nis": "12abc"
         }))?;
         assert!(
-            matches!(input.validate(), Err(AppError::BadRequest {code: Some(code), ..}) if code.starts_with("PASSWORD_"))
+            matches!(input.validate(), Err(AppError::BadRequest(refusal)) if refusal.code.starts_with("PASSWORD_"))
         );
     }
     Ok(())

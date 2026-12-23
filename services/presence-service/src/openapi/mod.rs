@@ -12,9 +12,6 @@ use utoipa::openapi::response::{ResponseBuilder, ResponsesBuilder};
 use utoipa::openapi::schema::Ref;
 use utoipa::openapi::{OpenApi as OpenApiDoc, RefOr};
 
-use crate::shared::error::{
-    IncompleteRecordDto, PeriodIncompleteEnvelope, PresenceUnprocessableEnvelope,
-};
 
 #[derive(OpenApi)]
 #[openapi(
@@ -25,9 +22,6 @@ use crate::shared::error::{
         HealthResponse,
         HealthInfo,
         HealthStatusDetail,
-        IncompleteRecordDto,
-        PresenceUnprocessableEnvelope,
-        PeriodIncompleteEnvelope,
     ))
 )]
 pub struct PresenceOpenApi;

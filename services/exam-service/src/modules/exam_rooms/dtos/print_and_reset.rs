@@ -1,4 +1,5 @@
 use jiff::Timestamp;
+use platform_core::error::Refusal;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -61,7 +62,7 @@ pub struct PrintPackEventDto {
 pub struct PrintPackDto {
     pub event: PrintPackEventDto,
     pub rooms: Vec<PrintPackRoomDto>,
-    pub warnings: Vec<String>,
+    pub warnings: Vec<Refusal>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]

@@ -1,12 +1,5 @@
 import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 
-export {
-  extractFinanceError,
-  extractFinanceErrorCode,
-  extractOverBudgetDetails,
-} from './errorFormat'
-export type { OverBudgetDetails } from './errorFormat'
-
 export function isOperationalFund(fund: {
   kind: string
   code: string

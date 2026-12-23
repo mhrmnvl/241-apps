@@ -9,11 +9,10 @@ use axum::response::{IntoResponse, Response};
 use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::attendance_scope::report_file_name;
 use crate::modules::exam_rooms::dtos::{ReportFileUploadForm, RoomReportDto};
 use crate::modules::exam_rooms::use_cases;
@@ -23,8 +22,6 @@ use crate::shared::teacher_scope::has_permission;
 use crate::shared::upload_magic::{REPORT_FILE_MAX_BYTES, extension_of_mime};
 use crate::state::ExamState;
 
-const REPORT_TOO_LARGE_MSG: &str = "Ukuran berkas maksimal 10 MB";
-const REPORT_REQUIRED_MSG: &str = "Berkas berita acara wajib diunggah";
 
 const ROOM_VIEW_PERMS: &[&str] = &[
     "exam-rooms.supervise",
@@ -34,16 +31,6 @@ const ROOM_VIEW_PERMS: &[&str] = &[
 ];
 
 const ROOM_SUBMIT_PERMS: &[&str] = &["exam-rooms.supervise", "exam-rooms.manage-all"];
-
-pub(crate) fn map_upload_rejection(err: &MultipartRejection) -> ExamError {
-    if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
-        return ExamError::payload_too_large(REPORT_TOO_LARGE_MSG);
-    }
-    ExamError::bad_request_code(
-        "INVALID_MULTIPART",
-        format!("Data multipart tidak valid: {err}"),
-    )
-}
 
 pub(crate) fn attachment_response(bytes: Vec<u8>, mime_type: &str, filename: &str) -> Response {
     let content_type = HeaderValue::from_str(mime_type)
@@ -87,16 +74,9 @@ pub(crate) async fn handle_submit_room_report(
     State(state): State<ExamState>,
     Path((room_id, slot_id)): Path<(Uuid, Uuid)>,
     multipart: Result<Multipart, MultipartRejection>,
-) -> Result<ApiResponse<RoomReportDto>, ExamError> {
+) -> Result<ApiResponse<RoomReportDto>, AppError> {
     assert_any_permission(&user, ROOM_SUBMIT_PERMS)?;
-    let multipart = multipart.map_err(|err| map_upload_rejection(&err))?;
-    let file = extract_single_file(
-        multipart,
-        REPORT_FILE_MAX_BYTES,
-        REPORT_TOO_LARGE_MSG,
-        REPORT_REQUIRED_MSG,
-    )
-    .await?;
+    let file = extract_single_file(multipart, REPORT_FILE_MAX_BYTES).await?;
     let report = use_cases::report_files::submit_room_report(
         &state,
         &user,
@@ -131,21 +111,11 @@ pub(crate) async fn handle_replace_room_report_file(
     State(state): State<ExamState>,
     Path((room_id, slot_id)): Path<(Uuid, Uuid)>,
     multipart: Result<Multipart, MultipartRejection>,
-) -> Result<ApiResponse<RoomReportDto>, ExamError> {
+) -> Result<ApiResponse<RoomReportDto>, AppError> {
     if !has_permission(&user, PERM_MANAGE_ALL) {
-        return Err(ExamError::forbidden_code(
-            "REPORT_FILE_FORBIDDEN",
-            "Hanya koordinator yang boleh mengganti berkas berita acara",
-        ));
+        return Err(AppError::forbidden("REPORT_FILE_FORBIDDEN"));
     }
-    let multipart = multipart.map_err(|err| map_upload_rejection(&err))?;
-    let file = extract_single_file(
-        multipart,
-        REPORT_FILE_MAX_BYTES,
-        REPORT_TOO_LARGE_MSG,
-        REPORT_REQUIRED_MSG,
-    )
-    .await?;
+    let file = extract_single_file(multipart, REPORT_FILE_MAX_BYTES).await?;
     let report = use_cases::report_files::replace_room_report_file(
         &state,
         &user,
@@ -175,7 +145,7 @@ pub(crate) async fn handle_download_room_report_file(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path((room_id, slot_id)): Path<(Uuid, Uuid)>,
-) -> Result<Response, ExamError> {
+) -> Result<Response, AppError> {
     assert_any_permission(&user, ROOM_VIEW_PERMS)?;
     let downloaded =
         use_cases::report_files::download_room_report_file(&state, &user, room_id, slot_id).await?;

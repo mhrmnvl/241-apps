@@ -30,7 +30,7 @@ pub(in crate::modules::cashier_deposits) async fn create_draft_tx(
     insert_items_tx(tx, input.id, &input.items).await?;
     find_by_id_on_conn(&mut *tx, input.id)
         .await?
-        .ok_or_else(|| AppError::internal("Setoran kasir gagal dimuat setelah dibuat"))
+        .ok_or_else(|| AppError::internal("Cashier deposit could not be loaded after creation"))
 }
 
 pub(in crate::modules::cashier_deposits) async fn update_draft_tx(
@@ -65,7 +65,7 @@ pub(in crate::modules::cashier_deposits) async fn update_draft_tx(
     insert_items_tx(tx, input.id, &input.items).await?;
     find_by_id_on_conn(&mut *tx, input.id)
         .await?
-        .ok_or_else(|| AppError::internal("Setoran kasir gagal dimuat setelah diperbarui"))
+        .ok_or_else(|| AppError::internal("Cashier deposit could not be loaded after the update"))
 }
 
 pub(in crate::modules::cashier_deposits) async fn mark_submitted_tx(
@@ -87,7 +87,7 @@ pub(in crate::modules::cashier_deposits) async fn mark_submitted_tx(
 
     find_by_id_on_conn(&mut *tx, id)
         .await?
-        .ok_or_else(|| AppError::internal("Setoran kasir gagal dimuat setelah diajukan"))
+        .ok_or_else(|| AppError::internal("Cashier deposit could not be loaded after submission"))
 }
 
 pub(in crate::modules::cashier_deposits) async fn mark_received_tx(
@@ -109,7 +109,7 @@ pub(in crate::modules::cashier_deposits) async fn mark_received_tx(
 
     find_by_id_on_conn(&mut *tx, id)
         .await?
-        .ok_or_else(|| AppError::internal("Setoran kasir gagal dimuat setelah diterima"))
+        .ok_or_else(|| AppError::internal("Cashier deposit could not be loaded after receipt"))
 }
 
 pub(in crate::modules::cashier_deposits) async fn mark_rejected_tx(
@@ -142,7 +142,7 @@ pub(in crate::modules::cashier_deposits) async fn mark_rejected_tx(
 
     find_by_id_on_conn(&mut *tx, id)
         .await?
-        .ok_or_else(|| AppError::internal("Setoran kasir gagal dimuat setelah ditolak"))
+        .ok_or_else(|| AppError::internal("Cashier deposit could not be loaded after rejection"))
 }
 
 async fn insert_items_tx(
@@ -188,11 +188,7 @@ fn map_deposit_conflict(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
     {
-        return AppError::Conflict {
-            code: None,
-            message: "Salah satu penerimaan tunai sudah terdaftar pada setoran aktif lain"
-                .to_owned(),
-        };
+        return AppError::conflict("RECEIPTS_ALREADY_DEPOSITED");
     }
     AppError::from(err)
 }

@@ -1,8 +1,9 @@
 use std::collections::HashMap;
 
 use jiff::Timestamp;
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use sqlx::PgPool;
+use sqlx::types::Json;
 use uuid::Uuid;
 
 use super::super::dtos_push::{RdmPushStatus, RdmPushStep};
@@ -42,7 +43,7 @@ pub struct RdmPushRecord {
     pub batch_id: Option<Uuid>,
     pub status: RdmPushStatus,
     pub step: Option<RdmPushStep>,
-    pub message: String,
+    pub refusal: Option<Refusal>,
     pub written: i32,
     pub created_at: Timestamp,
 }
@@ -54,7 +55,7 @@ pub struct RecordRdmPushInput {
     pub batch_id: Option<Uuid>,
     pub status: RdmPushStatus,
     pub step: Option<RdmPushStep>,
-    pub message: String,
+    pub refusal: Option<Refusal>,
     pub written: i32,
 }
 
@@ -67,6 +68,7 @@ struct RdmPushRow {
     status: String,
     step: Option<String>,
     message: Option<String>,
+    refusal: Option<Json<Refusal>>,
     written: i32,
     created_at: jiff_sqlx::Timestamp,
 }
@@ -84,7 +86,12 @@ impl TryFrom<RdmPushRow> for RdmPushRecord {
             batch_id: row.batch_id,
             status,
             step,
-            message: row.message.unwrap_or_default(),
+            refusal: row.refusal.map(|refusal| refusal.0).or_else(|| {
+                row.message.map(|message| Refusal {
+                    message,
+                    ..Refusal::default()
+                })
+            }),
             written: row.written,
             created_at: row.created_at.to_jiff(),
         })
@@ -166,16 +173,16 @@ pub async fn record_push(
 ) -> Result<RdmPushRecord, AppError> {
     let row = sqlx::query_as::<_, RdmPushRow>(
         "INSERT INTO rdm_pushes \
-         (teaching_assignment_id, pushed_by_id, batch_id, status, step, message, written) \
+         (teaching_assignment_id, pushed_by_id, batch_id, status, step, refusal, written) \
          VALUES ($1, $2, $3, $4, $5, $6, $7) \
-         RETURNING id, teaching_assignment_id, pushed_by_id, batch_id, status, step, message, written, created_at",
+         RETURNING id, teaching_assignment_id, pushed_by_id, batch_id, status, step, message, refusal, written, created_at",
     )
     .bind(input.teaching_assignment_id)
     .bind(input.pushed_by_id)
     .bind(input.batch_id)
     .bind(input.status.as_str())
     .bind(input.step.map(RdmPushStep::as_str))
-    .bind(&input.message)
+    .bind(input.refusal.as_ref().map(Json))
     .bind(input.written)
     .fetch_one(pool)
     .await?;
@@ -191,7 +198,7 @@ pub async fn latest_pushes_for(
     }
     let rows = sqlx::query_as::<_, RdmPushRow>(
         "SELECT DISTINCT ON (teaching_assignment_id) \
-         id, teaching_assignment_id, pushed_by_id, batch_id, status, step, message, written, created_at \
+         id, teaching_assignment_id, pushed_by_id, batch_id, status, step, message, refusal, written, created_at \
          FROM rdm_pushes \
          WHERE teaching_assignment_id = ANY($1) \
          ORDER BY teaching_assignment_id, created_at DESC, id DESC",

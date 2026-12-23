@@ -1,9 +1,9 @@
 use std::collections::{BTreeMap, HashMap};
 
+use platform_core::error::AppError;
 use quick_xml::Reader;
 use quick_xml::events::{BytesStart, Event};
 
-use crate::error::ExamError;
 
 use super::{UNREADABLE_XLSX, is_worksheet, strip_leading_slash};
 
@@ -14,8 +14,8 @@ struct RelEntry {
     external: bool,
 }
 
-fn bad() -> ExamError {
-    ExamError::bad_request(UNREADABLE_XLSX)
+fn bad() -> AppError {
+    AppError::bad_request(UNREADABLE_XLSX)
 }
 
 fn local_name(full: &str) -> &str {
@@ -53,8 +53,8 @@ fn resolve_internal(base_dir: &str, rel: &RelEntry) -> Option<String> {
 
 fn visit_open_tags(
     part: &[u8],
-    mut on_tag: impl FnMut(&BytesStart<'_>) -> Result<(), ExamError>,
-) -> Result<(), ExamError> {
+    mut on_tag: impl FnMut(&BytesStart<'_>) -> Result<(), AppError>,
+) -> Result<(), AppError> {
     let xml = std::str::from_utf8(part).map_err(|_| bad())?;
     let mut reader = Reader::from_str(xml);
     let (mut depth, mut roots) = (0_usize, 0_usize);
@@ -78,7 +78,7 @@ fn visit_open_tags(
     (depth == 0 && roots == 1).then_some(()).ok_or_else(bad)
 }
 
-fn parse_rel_attrs(e: &BytesStart<'_>) -> Result<RelEntry, ExamError> {
+fn parse_rel_attrs(e: &BytesStart<'_>) -> Result<RelEntry, AppError> {
     let (mut id, mut kind, mut target, mut external) =
         (String::new(), String::new(), String::new(), false);
     for attr in e.attributes() {
@@ -105,7 +105,7 @@ fn parse_rel_attrs(e: &BytesStart<'_>) -> Result<RelEntry, ExamError> {
     })
 }
 
-fn parse_rels(part: &[u8]) -> Result<Vec<RelEntry>, ExamError> {
+fn parse_rels(part: &[u8]) -> Result<Vec<RelEntry>, AppError> {
     let mut out = Vec::new();
     visit_open_tags(part, |e| {
         if local_name(e.name().into_inner()) == "Relationship" {
@@ -116,14 +116,14 @@ fn parse_rels(part: &[u8]) -> Result<Vec<RelEntry>, ExamError> {
     Ok(out)
 }
 
-fn validate_sheet_rel(files: &BTreeMap<String, Vec<u8>>, rel: &RelEntry) -> Result<(), ExamError> {
+fn validate_sheet_rel(files: &BTreeMap<String, Vec<u8>>, rel: &RelEntry) -> Result<(), AppError> {
     let resolved = resolve_internal("xl/", rel).ok_or_else(bad)?;
     (is_worksheet(&resolved) && has_part(files, &resolved))
         .then_some(())
         .ok_or_else(bad)
 }
 
-fn validate_root_rels(files: &BTreeMap<String, Vec<u8>>) -> Result<(), ExamError> {
+fn validate_root_rels(files: &BTreeMap<String, Vec<u8>>) -> Result<(), AppError> {
     let mut found_book = false;
     for (name, data) in files {
         if strip_leading_slash(name) != "_rels/.rels" {
@@ -147,7 +147,7 @@ fn validate_root_rels(files: &BTreeMap<String, Vec<u8>>) -> Result<(), ExamError
 fn validate_workbook_rel(
     files: &BTreeMap<String, Vec<u8>>,
     rel: &RelEntry,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     match rel.kind.as_str() {
         "worksheet" | "chartsheet" | "dialogsheet" | "xlmacrosheet" | "xlintlmacrosheet"
         | "macrosheet" => validate_sheet_rel(files, rel),
@@ -161,7 +161,7 @@ fn validate_workbook_rel(
     }
 }
 
-fn sheet_rel_id(e: &BytesStart<'_>) -> Result<Option<String>, ExamError> {
+fn sheet_rel_id(e: &BytesStart<'_>) -> Result<Option<String>, AppError> {
     let mut fallback = None;
     for attr in e.attributes() {
         let attr = attr.map_err(|_| bad())?;
@@ -178,7 +178,7 @@ fn sheet_rel_id(e: &BytesStart<'_>) -> Result<Option<String>, ExamError> {
     Ok(fallback)
 }
 
-pub(super) fn validate_package_rels(files: &BTreeMap<String, Vec<u8>>) -> Result<(), ExamError> {
+pub(super) fn validate_package_rels(files: &BTreeMap<String, Vec<u8>>) -> Result<(), AppError> {
     validate_root_rels(files)?;
     let mut rel_map = HashMap::new();
     for (name, data) in files {

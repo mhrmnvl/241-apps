@@ -3,12 +3,11 @@ use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use axum::Json;
 use axum::extract::{ConnectInfo, FromRequestParts};
 use axum::http::request::Parts;
-use axum::http::{HeaderMap, HeaderValue, StatusCode};
+use axum::http::{HeaderMap, HeaderValue};
 use axum::response::{IntoResponse, Response};
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::AppError;
 
 pub const MAX_ENTRIES: usize = 10_000;
 
@@ -116,14 +115,7 @@ fn evict_entries(map: &mut HashMap<String, WindowEntry>, now: Instant, max_entri
 }
 
 fn too_many_requests_response(retry_after_secs: u64) -> Response {
-    let body = ErrorEnvelope {
-        status_code: StatusCode::TOO_MANY_REQUESTS.as_u16(),
-        code: Some("TOO_MANY_REQUESTS".to_owned()),
-        message: "Terlalu banyak percobaan pendaftaran. Coba lagi sebentar lagi.".to_owned(),
-        error: None,
-        data: None,
-    };
-    let mut resp = (StatusCode::TOO_MANY_REQUESTS, Json(body)).into_response();
+    let mut resp = AppError::too_many_requests("TOO_MANY_REQUESTS").into_response();
     if let Ok(val) = HeaderValue::from_str(&retry_after_secs.to_string()) {
         resp.headers_mut().insert("retry-after", val);
     }

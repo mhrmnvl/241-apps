@@ -130,9 +130,7 @@ fn build_empty_account_response(
     pagination: NormalizedPagination,
 ) -> Result<StudentSavingsTransactionListResponse, AppError> {
     let Some(student) = student else {
-        return Err(AppError::not_found(
-            "Rekening tabungan santri tidak ditemukan",
-        ));
+        return Err(AppError::not_found("SAVINGS_ACCOUNT_NOT_FOUND"));
     };
     Ok(StudentSavingsTransactionListResponse::ok(
         Vec::new(),

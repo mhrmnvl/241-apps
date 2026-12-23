@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::{ExamSession, SessionAuditAction};
 
 pub use super::session_patch::{PatchNullable, SessionPatch};
@@ -31,7 +31,7 @@ async fn apply_effects_tx(
     conn: &mut PgConnection,
     session_id: Uuid,
     effects: RecoveryEffects,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     if effects.delete_answers {
         sqlx::query("DELETE FROM exam_answers WHERE session_id = $1")
             .bind(session_id)
@@ -62,9 +62,9 @@ pub async fn recover_one_atomic<F>(
     build: F,
     audit: &RecoveryAuditHeader,
     effects: RecoveryEffects,
-) -> Result<Option<(ExamSession, Value)>, ExamError>
+) -> Result<Option<(ExamSession, Value)>, AppError>
 where
-    F: FnOnce(&ExamSession, i64) -> Result<RecoveryBuild, ExamError>,
+    F: FnOnce(&ExamSession, i64) -> Result<RecoveryBuild, AppError>,
 {
     let mut tx = pool.begin().await?;
     let Some(current) = lock_session_tx(&mut tx, session_id).await? else {

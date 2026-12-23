@@ -94,7 +94,7 @@ pub(super) async fn find_letter_attachment_by_id(
     .bind(entry_id)
     .fetch_optional(pool)
     .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Lampiran surat tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("LETTER_ATTACHMENT_NOT_FOUND"))?;
     LetterAttachmentRecord::try_from(row)
 }
 
@@ -159,7 +159,7 @@ pub(in crate::modules::letters) async fn update_letter_attachment(
     .bind(input.sort_order)
     .fetch_optional(&mut *tx)
     .await?;
-    updated.ok_or_else(|| AppError::not_found("Lampiran surat tidak ditemukan"))?;
+    updated.ok_or_else(|| AppError::not_found("LETTER_ATTACHMENT_NOT_FOUND"))?;
     tx.commit().await?;
     find_letter_attachment_by_id(pool, entry_id).await
 }
@@ -181,7 +181,7 @@ pub(in crate::modules::letters) async fn delete_letter_attachment(
     .fetch_optional(&mut *tx)
     .await?;
     let attachment_id =
-        attachment_id.ok_or_else(|| AppError::not_found("Lampiran surat tidak ditemukan"))?;
+        attachment_id.ok_or_else(|| AppError::not_found("LETTER_ATTACHMENT_NOT_FOUND"))?;
     tx.commit().await?;
     Ok(attachment_id)
 }

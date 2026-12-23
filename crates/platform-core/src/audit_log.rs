@@ -60,9 +60,7 @@ impl AuditLogClient for HttpAuditLogClient {
             .await
             .map_err(|err| {
                 tracing::error!(error = %err, "identity-service audit request failed");
-                AppError::service_unavailable(
-                    "Layanan akun tidak dapat dihubungi sehingga catatan audit tidak tersimpan.",
-                )
+                AppError::service_unavailable("AUDIT_LOG_UNREACHABLE")
             })?;
 
         if !resp.status().is_success() {
@@ -70,9 +68,7 @@ impl AuditLogClient for HttpAuditLogClient {
                 status = resp.status().as_u16(),
                 "identity-service rejected /audit-logs"
             );
-            return Err(AppError::service_unavailable(
-                "Layanan akun tidak dapat menyimpan catatan audit ini.",
-            ));
+            return Err(AppError::service_unavailable("AUDIT_LOG_REJECTED"));
         }
         Ok(())
     }

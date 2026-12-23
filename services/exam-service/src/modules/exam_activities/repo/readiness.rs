@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
+use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 
 #[derive(Debug, Clone, FromRow)]
 pub(crate) struct EventRoomRow {
@@ -41,7 +41,7 @@ pub(crate) struct EventRoomsSnapshot {
 pub(crate) async fn load_event_rooms(
     pool: &PgPool,
     event_id: Uuid,
-) -> Result<EventRoomsSnapshot, ExamError> {
+) -> Result<EventRoomsSnapshot, AppError> {
     let rooms: Vec<EventRoomRow> = sqlx::query_as(
         "SELECT id, name, technician_user_id FROM exam_rooms
          WHERE event_id = $1 ORDER BY code ASC, id ASC",

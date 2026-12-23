@@ -39,7 +39,7 @@ pub async fn google_start(
         return resp;
     }
     let (Some(client), Some(g_cfg)) = (&state.google_oauth, &state.config.google_oauth) else {
-        return AppError::service_unavailable("Google OAuth belum dikonfigurasi").into_response();
+        return AppError::service_unavailable("GOOGLE_OAUTH_NOT_CONFIGURED").into_response();
     };
     let intent = if query.intent.as_deref() == Some("signup") {
         OAuthIntent::Signup
@@ -79,7 +79,7 @@ pub async fn google_callback(
         return resp;
     }
     let (Some(client), Some(g_cfg)) = (&state.google_oauth, &state.config.google_oauth) else {
-        return AppError::service_unavailable("Google OAuth belum dikonfigurasi").into_response();
+        return AppError::service_unavailable("GOOGLE_OAUTH_NOT_CONFIGURED").into_response();
     };
     let decoded = decode_oauth_state(query.state.as_deref());
     let Some(code) = query.code.as_deref().filter(|c| !c.is_empty()) else {
@@ -89,7 +89,7 @@ pub async fn google_callback(
                 None,
             );
         }
-        return AppError::unauthorized("Kode otorisasi Google tidak ditemukan").into_response();
+        return AppError::unauthorized("GOOGLE_CODE_MISSING").into_response();
     };
 
     let cb_override = (decoded.realm == OAuthRealm::Sso)

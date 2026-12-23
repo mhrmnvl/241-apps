@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::{AppError, Refusal};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::domain::{
     ActivityReadiness, ExamDeliveryMode, NamedActivity, ReadinessCheck, ReadinessKey,
     parse_jakarta_day_range,
@@ -22,7 +22,7 @@ async fn load_grade_students(
     semester_id: Uuid,
     grade_rooms: &[Uuid],
     roster_cache: &mut HashMap<Uuid, Vec<Uuid>>,
-) -> Result<HashSet<Uuid>, ExamError> {
+) -> Result<HashSet<Uuid>, AppError> {
     let mut students = HashSet::new();
     for &cid in grade_rooms {
         if let Some(ids) = roster_cache.get(&cid) {
@@ -46,14 +46,14 @@ async fn load_cached_event<'a>(
     state: &ExamState,
     event_id: Uuid,
     event_cache: &'a mut HashMap<Uuid, EventRoomsSnapshot>,
-) -> Result<&'a EventRoomsSnapshot, ExamError> {
+) -> Result<&'a EventRoomsSnapshot, AppError> {
     if let std::collections::hash_map::Entry::Vacant(slot) = event_cache.entry(event_id) {
         let loaded = repo::readiness::load_event_rooms(&state.pool, event_id).await?;
         slot.insert(loaded);
     }
     event_cache
         .get(&event_id)
-        .ok_or_else(|| ExamError::internal("missing cached event snapshot"))
+        .ok_or_else(|| AppError::internal("missing cached event snapshot"))
 }
 
 async fn build_checks(
@@ -63,7 +63,7 @@ async fn build_checks(
     grade_classrooms: &[Uuid],
     roster_cache: &mut HashMap<Uuid, Vec<Uuid>>,
     event_cache: &mut HashMap<Uuid, EventRoomsSnapshot>,
-) -> Result<Vec<ReadinessCheck>, ExamError> {
+) -> Result<Vec<ReadinessCheck>, AppError> {
     let activity = &row.activity;
     let mut checks = Vec::new();
     if activity.delivery_mode == ExamDeliveryMode::Online {
@@ -90,10 +90,7 @@ async fn build_checks(
     checks.push(ReadinessCheck {
         key: ReadinessKey::LateTolerance,
         ok: true,
-        detail: format!(
-            "Toleransi terlambat {} menit",
-            activity.policy.late_tolerance_minutes
-        ),
+        detail: Refusal::new("LATE_TOLERANCE").with("minutes", activity.policy.late_tolerance_minutes),
     });
     Ok(checks)
 }
@@ -105,7 +102,7 @@ async fn evaluate_row(
     classrooms: &[ClassroomRef],
     roster_cache: &mut HashMap<Uuid, Vec<Uuid>>,
     event_cache: &mut HashMap<Uuid, EventRoomsSnapshot>,
-) -> Result<ActivityReadiness, ExamError> {
+) -> Result<ActivityReadiness, AppError> {
     let grade_rooms: Vec<Uuid> = classrooms
         .iter()
         .filter(|c| c.grade_id == row.activity.grade_id)
@@ -134,7 +131,7 @@ pub(crate) async fn get_activity_readiness(
     state: &ExamState,
     user: &AuthenticatedUser,
     query: ActivityReadinessQuery,
-) -> Result<Vec<ActivityReadiness>, ExamError> {
+) -> Result<Vec<ActivityReadiness>, AppError> {
     let (from, to_exclusive) = parse_jakarta_day_range(&query.date, &state.tz)?;
     let Some((semester, named)) = list_named_with_semester(state, user, None).await? else {
         return Ok(Vec::new());

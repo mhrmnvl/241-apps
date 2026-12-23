@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { Plus } from '@lucide/vue'
@@ -27,7 +28,6 @@ import {
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import TeachingAssignmentFormDialog from '../components/TeachingAssignmentFormDialog.vue'
 import { createTeachingAssignmentColumns } from '../components/teachingAssignmentColumns'
 import { useTeachingAssignments } from '../composables/useTeachingAssignments'
@@ -96,7 +96,7 @@ async function handleSubmit(values: TeachingAssignmentFormValues) {
     await state.saveTeachingAssignment(editingItem.value, values)
     isFormOpen.value = false
   } catch (error: unknown) {
-    formError.value = extractAcademicError(
+    formError.value = readServiceError(
       error,
       'Gagal menyimpan penugasan mengajar.',
     )

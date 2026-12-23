@@ -86,9 +86,7 @@ pub async fn batch_addresses(
     Json(dto): Json<BatchAddressLookupDto>,
 ) -> Result<ApiResponse<Vec<AddressesForUserDto>>, AppError> {
     if dto.user_ids.len() > MAX_BATCH_USERS {
-        return Err(AppError::bad_request(
-            "Maksimal 200 pengguna dalam satu permintaan",
-        ));
+        return Err(AppError::bad_request("TOO_MANY_USER_IDS").with("max", 200));
     }
     let rows = batch_repo::find_addresses_by_user_ids(&state.pool, &dto.user_ids).await?;
     let data = rows

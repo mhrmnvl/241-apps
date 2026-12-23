@@ -36,10 +36,7 @@ pub fn verify_option_checks(
             };
             let row = found.get(&(key, id));
             if row.is_none_or(|opt| !opt.is_active && Some(id) != previous) {
-                return Err(AppError::bad_request(format!(
-                    "Pilihan tidak dikenal atau tidak aktif: {}",
-                    key.label()
-                )));
+                return Err(AppError::bad_request("INVALID_OPTION").with("optionList", key.slug()));
             }
         }
     }

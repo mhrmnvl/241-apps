@@ -132,7 +132,7 @@ pub(crate) async fn set_teachers(
     let unique = dedup_teacher_ids(&employee_ids)?;
     for &employee_id in &unique {
         if !state.hr.employee_exists(employee_id).await? {
-            return Err(AppError::bad_request("Guru tidak ditemukan"));
+            return Err(AppError::bad_request("TEACHER_NOT_FOUND"));
         }
     }
     repo_activities::replace_teachers_tx(&state.pool, classroom_id, semester.id, &unique).await?;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { Filter, Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -17,7 +18,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { extractCounselingError } from '@/shared/format'
 import EthicsFilterControls from '../components/EthicsFilterControls.vue'
 import EthicsRuleFormDialog from '../components/EthicsRuleFormDialog.vue'
 import { createEthicsColumns } from '../components/ethicsColumns'
@@ -75,7 +75,7 @@ async function handleCreate(payload: CreateEthicsRuleInput) {
     await createMutation.mutateAsync(payload)
     dialogOpen.value = false
   } catch (error: unknown) {
-    formError.value = extractCounselingError(
+    formError.value = readServiceError(
       error,
       'Gagal menambahkan aturan kode etik.',
     )
@@ -91,7 +91,7 @@ async function handleUpdate(payload: {
     await updateMutation.mutateAsync(payload)
     dialogOpen.value = false
   } catch (error: unknown) {
-    formError.value = extractCounselingError(
+    formError.value = readServiceError(
       error,
       'Gagal memperbarui aturan kode etik.',
     )

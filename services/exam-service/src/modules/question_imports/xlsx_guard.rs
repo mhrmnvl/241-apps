@@ -1,8 +1,8 @@
 use std::sync::OnceLock;
 
+use platform_core::error::AppError;
 use regex::Regex;
 
-use crate::error::ExamError;
 use crate::shared::archive_guard::{TOO_BIG, XmlBudget};
 pub use crate::shared::xlsx_guard::UNREADABLE_XLSX;
 use crate::shared::xlsx_guard::{
@@ -20,12 +20,11 @@ const MAX_SHEET_ELEMENTS: usize = 60_000;
 const MAX_MERGED_CELLS: usize = 5_000;
 const MAX_MERGE_ROW: usize = 2_000;
 
-pub const TOO_MANY_SHEETS: &str = "Berkas berisi terlalu banyak lembar";
-pub const WIDE_MERGE: &str =
-    "Sel gabungan di berkas Excel terlalu luas. Pisahkan sel gabungan lalu unggah lagi";
-pub const TOO_MANY_CELLS: &str = "Berkas Excel berisi terlalu banyak sel atau baris";
-pub const TOO_MANY_STRINGS: &str = "Berkas Excel berisi terlalu banyak teks";
-pub const TOO_MANY_STYLES: &str = "Berkas Excel berisi terlalu banyak gaya sel";
+pub const TOO_MANY_SHEETS: &str = "TOO_MANY_WORKSHEETS";
+pub const WIDE_MERGE: &str = "MERGED_CELLS_TOO_WIDE";
+pub const TOO_MANY_CELLS: &str = "TOO_MANY_CELLS";
+pub const TOO_MANY_STRINGS: &str = "TOO_MANY_STRINGS";
+pub const TOO_MANY_STYLES: &str = "TOO_MANY_CELL_STYLES";
 
 const SHEET_LAYOUT: &[&str] = &[
     "cols",
@@ -54,12 +53,12 @@ const COUNTED_PARTS: &[CountedPartLimit<'static>] = &[
     CountedPartLimit {
         part: "xl/sharedStrings.xml",
         max_elements: MAX_STRING_ELEMENTS,
-        message: TOO_MANY_STRINGS,
+        code: TOO_MANY_STRINGS,
     },
     CountedPartLimit {
         part: "xl/styles.xml",
         max_elements: MAX_STYLE_ELEMENTS,
-        message: TOO_MANY_STYLES,
+        code: TOO_MANY_STYLES,
     },
 ];
 
@@ -109,23 +108,23 @@ const QUESTION_XLSX_CONFIG: XlsxGuardConfig<'static> = XlsxGuardConfig {
     book_layout_drop: BOOK_LAYOUT,
 };
 
-fn merged_area(ref_str: &str) -> Result<usize, ExamError> {
+fn merged_area(ref_str: &str) -> Result<usize, AppError> {
     let re =
         MERGE_REF_RE.get_or_init(|| Regex::new(r"^([A-Z])(\d{1,4})(?::([A-Z])(\d{1,4}))?$").ok());
     let Some(caps) = re.as_ref().and_then(|r| r.captures(ref_str)) else {
-        return Err(ExamError::bad_request(WIDE_MERGE));
+        return Err(AppError::bad_request(WIDE_MERGE));
     };
     let from_col = caps[1].as_bytes()[0];
     let from_row: usize = caps[2]
         .parse()
-        .map_err(|_| ExamError::bad_request(WIDE_MERGE))?;
+        .map_err(|_| AppError::bad_request(WIDE_MERGE))?;
     let to_col = caps.get(3).map_or(from_col, |m| m.as_str().as_bytes()[0]);
     let to_row: usize = caps
         .get(4)
         .map_or(Ok(from_row), |m| m.as_str().parse())
-        .map_err(|_| ExamError::bad_request(WIDE_MERGE))?;
+        .map_err(|_| AppError::bad_request(WIDE_MERGE))?;
     if from_row.min(to_row) < 1 || from_row.max(to_row) > MAX_MERGE_ROW {
-        return Err(ExamError::bad_request(WIDE_MERGE));
+        return Err(AppError::bad_request(WIDE_MERGE));
     }
     Ok((usize::from(from_col.abs_diff(to_col)) + 1) * (from_row.abs_diff(to_row) + 1))
 }
@@ -134,7 +133,7 @@ fn tally_sheet_open(
     local: &str,
     merge_ref: Option<&str>,
     tally: &mut SheetTally,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     tally.elements += 1;
     match local {
         "c" => tally.cells += 1,
@@ -143,15 +142,15 @@ fn tally_sheet_open(
         _ => {}
     }
     if tally.elements > MAX_SHEET_ELEMENTS || tally.cells > MAX_CELLS || tally.rows > MAX_ROWS {
-        return Err(ExamError::bad_request(TOO_MANY_CELLS));
+        return Err(AppError::bad_request(TOO_MANY_CELLS));
     }
     if tally.merged > MAX_MERGED_CELLS {
-        return Err(ExamError::bad_request(WIDE_MERGE));
+        return Err(AppError::bad_request(WIDE_MERGE));
     }
     Ok(())
 }
 
-pub fn prepare_xlsx(bytes: &[u8]) -> Result<Vec<u8>, ExamError> {
+pub fn prepare_xlsx(bytes: &[u8]) -> Result<Vec<u8>, AppError> {
     let mut tally = SheetTally::default();
     sanitize_xlsx(bytes, &QUESTION_XLSX_CONFIG, |local, mref| {
         tally_sheet_open(local, mref, &mut tally)

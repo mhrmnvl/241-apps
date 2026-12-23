@@ -19,7 +19,7 @@ fn resolve_update_hijri(
     patch: PatchField<String>,
 ) -> Result<PatchField<String>, AppError> {
     if !matches!(patch, PatchField::Unchanged) {
-        return validate_patch_text(patch, "Tanggal Hijriah", 80);
+        return validate_patch_text(patch, "hijriDate", 80);
     }
     if let Some(new_date) = requested_date
         && new_date != existing_date
@@ -63,38 +63,26 @@ fn validate_update_locks(
         existing.status,
         OutgoingLetterStatus::Issued | OutgoingLetterStatus::Void
     ) {
-        return Err(AppError::conflict(
-            "LETTER_IMMUTABLE",
-            "Surat yang sudah diterbitkan atau dibatalkan tidak dapat diubah",
-        ));
+        return Err(AppError::conflict("LETTER_IMMUTABLE"));
     }
     if existing.status == OutgoingLetterStatus::Reserved {
         if input
             .category_id
             .is_some_and(|cid| cid != existing.category_id)
         {
-            return Err(AppError::conflict(
-                "LETTER_CATEGORY_LOCKED",
-                "Kategori surat tidak dapat diubah setelah nomor dipesan",
-            ));
+            return Err(AppError::conflict("LETTER_CATEGORY_LOCKED"));
         }
         if input
             .letter_date
             .is_some_and(|date| i32::from(date.year()) != existing.letter_year)
         {
-            return Err(AppError::conflict(
-                "LETTER_YEAR_LOCKED",
-                "Tahun surat tidak dapat diubah setelah nomor dipesan",
-            ));
+            return Err(AppError::conflict("LETTER_YEAR_LOCKED"));
         }
     }
     if input.mode == Some(OutgoingLetterMode::ReservedOnly)
         && existing.mode != OutgoingLetterMode::ReservedOnly
     {
-        return Err(AppError::bad_request_code(
-            "LETTER_MODE_INVALID",
-            "Mode surat tidak dapat diubah menjadi RESERVED_ONLY",
-        ));
+        return Err(AppError::bad_request("LETTER_NOT_RESERVABLE"));
     }
     Ok(())
 }
@@ -107,11 +95,11 @@ fn validate_update_subject(
         return Ok(None);
     };
     if status == OutgoingLetterStatus::Draft {
-        return Ok(Some(require_trimmed(&value, "Perihal surat", 300)?));
+        return Ok(Some(require_trimmed(&value, "letterSubject", 300)?));
     }
     let trimmed = value.trim();
     if trimmed.chars().count() > 300 {
-        return Err(AppError::bad_request("Perihal surat maksimal 300 karakter"));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "letterSubject").with("max", 300));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -138,12 +126,12 @@ impl UpdateOutgoingLetterInput {
             resolve_update_dates(existing.letter_date, self.letter_date, self.hijri_date_text)?;
         let city = self
             .city
-            .map(|raw| require_trimmed(&raw, "Kota", 80))
+            .map(|raw| require_trimmed(&raw, "letterCity", 80))
             .transpose()?;
         let subject = validate_update_subject(existing.status, self.subject)?;
         let attachment_label = self
             .attachment_label
-            .map(|raw| require_trimmed(&raw, "Label lampiran", 100))
+            .map(|raw| require_trimmed(&raw, "attachmentLabel", 100))
             .transpose()?;
         let decree_sections =
             resolve_update_decree(existing.layout_type, self.layout_type, self.decree_sections)?;
@@ -159,7 +147,7 @@ impl UpdateOutgoingLetterInput {
             subject,
             recipient_summary: validate_patch_text(
                 self.recipient_summary,
-                "Ringkasan penerima",
+                "recipientSummary",
                 255,
             )?,
             attachment_label,
@@ -171,12 +159,12 @@ impl UpdateOutgoingLetterInput {
             body_html: sanitize_patch_html(self.body_html),
             decree_sections,
             has_appendix: self.has_appendix,
-            appendix_title: validate_patch_text(self.appendix_title, "Judul lampiran", 255)?,
+            appendix_title: validate_patch_text(self.appendix_title, "attachmentTitle", 255)?,
             appendix_html: sanitize_patch_html(self.appendix_html),
             signer_id: self.signer_id,
             use_digital_signature: self.use_digital_signature,
             use_digital_stamp: self.use_digital_stamp,
-            subject_entity_type: validate_patch_text(self.subject_entity_type, "Tipe entitas", 20)?,
+            subject_entity_type: validate_patch_text(self.subject_entity_type, "entityType", 20)?,
             subject_entity_id: self.subject_entity_id,
             notes: self.notes.normalize(),
         })

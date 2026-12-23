@@ -62,9 +62,7 @@ pub struct AssignRoleDto {
 pub fn validate_role_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() || trimmed.len() > 100 {
-        return Err(AppError::bad_request(
-            "Nama role harus 1 sampai 100 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "roleName").with("min", 1).with("max", 100));
     }
     Ok(trimmed.to_owned())
 }
@@ -72,9 +70,7 @@ pub fn validate_role_name(raw: &str) -> Result<String, AppError> {
 pub fn validate_role_code(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() || trimmed.len() > 50 {
-        return Err(AppError::bad_request(
-            "Kode role harus 1 sampai 50 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "roleCode").with("min", 1).with("max", 50));
     }
     Ok(trimmed.to_owned())
 }

@@ -4,11 +4,10 @@ use axum::http::{HeaderValue, header};
 use axum::response::{IntoResponse, Response};
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::dtos::{
     GenerateRoomSlotsResponseDto, GenerateSeatsRequest, GenerateSeatsResponseDto, PrintPackDto,
     PrintPackQuery, ResetCredentialsDto, ResetCredentialsRequest,
@@ -34,7 +33,7 @@ pub(crate) async fn handle_get_print_pack(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Query(query): Query<PrintPackQuery>,
-) -> Result<ApiResponse<PrintPackDto>, ExamError> {
+) -> Result<ApiResponse<PrintPackDto>, AppError> {
     assert_any_permission(&user, &["exam-events.manage", "exam-events.read"])?;
     let pack = use_cases::print_pack::get_print_pack(&state, id, query.room_id).await?;
     Ok(ApiResponse::ok(pack))
@@ -61,7 +60,7 @@ pub(crate) async fn handle_reset_credentials(
     Path(id): Path<Uuid>,
     Query(query): Query<PrintPackQuery>,
     Json(req): Json<ResetCredentialsRequest>,
-) -> Result<Response, ExamError> {
+) -> Result<Response, AppError> {
     assert_permissions(&user, &["exam-events.manage"])?;
     let result = use_cases::reset_credentials::reset_event_credentials(
         &state,
@@ -99,7 +98,7 @@ pub(crate) async fn handle_generate_seats(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<GenerateSeatsRequest>,
-) -> Result<ApiResponse<GenerateSeatsResponseDto>, ExamError> {
+) -> Result<ApiResponse<GenerateSeatsResponseDto>, AppError> {
     assert_permissions(&user, &["exam-events.manage"])?;
     let result = use_cases::generate_seats::generate_seats(&state, id, req).await?;
     Ok(ApiResponse::ok(result))
@@ -122,7 +121,7 @@ pub(crate) async fn handle_generate_supervisor_slots(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<GenerateRoomSlotsResponseDto>, ExamError> {
+) -> Result<ApiResponse<GenerateRoomSlotsResponseDto>, AppError> {
     assert_permissions(&user, &["exam-events.manage"])?;
     let result = use_cases::supervisors::generate_supervisor_slots(&state, id).await?;
     Ok(ApiResponse::ok(result))

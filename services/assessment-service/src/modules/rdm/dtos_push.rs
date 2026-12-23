@@ -1,7 +1,7 @@
 use std::fmt;
 
 use jiff::Timestamp;
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -171,7 +171,7 @@ pub struct RdmPushDifferenceDto {
 pub struct RdmPushResponseDto {
     pub status: RdmPushStatus,
     pub step: Option<RdmPushStep>,
-    pub message: String,
+    pub refusal: Option<Refusal>,
     pub written: usize,
     pub unsent_changes: bool,
     pub differences: Vec<RdmPushDifferenceDto>,
@@ -182,7 +182,7 @@ pub struct RdmPushResponseDto {
 pub struct RdmLastPushDto {
     pub status: RdmPushStatus,
     pub step: Option<RdmPushStep>,
-    pub message: String,
+    pub refusal: Option<Refusal>,
     pub batch_id: Option<Uuid>,
     pub created_at: Timestamp,
 }

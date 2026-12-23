@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractFinanceError } from '../../shared/format'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import type {
   CreatePaymentPayload,
@@ -39,7 +39,7 @@ export function usePaymentsMutations() {
         }
       } catch (uploadError: unknown) {
         await invalidateAll()
-        const detail = extractFinanceError(
+        const detail = readServiceError(
           uploadError,
           'Silakan unggah ulang dari daftar pembayaran.',
         )
@@ -56,7 +56,7 @@ export function usePaymentsMutations() {
     },
     onError: (error: unknown) => {
       toast.error(
-        extractFinanceError(error, 'Gagal mencatat pembayaran loket.'),
+        readServiceError(error, 'Gagal mencatat pembayaran loket.'),
       )
     },
   })
@@ -71,7 +71,7 @@ export function usePaymentsMutations() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal mengunggah berkas bukti.'))
+      toast.error(readServiceError(error, 'Gagal mengunggah berkas bukti.'))
     },
   })
 
@@ -89,7 +89,7 @@ export function usePaymentsMutations() {
     },
     onError: (error: unknown) => {
       toast.error(
-        extractFinanceError(error, 'Gagal membatalkan pembayaran loket.'),
+        readServiceError(error, 'Gagal membatalkan pembayaran loket.'),
       )
     },
   })
@@ -101,7 +101,7 @@ export function usePaymentsMutations() {
         payment.proofFile?.originalName ?? `${payment.receiptNumber}.pdf`
       downloadBlob(blob, fileName)
     } catch (error: unknown) {
-      toast.error(extractFinanceError(error, 'Gagal mengunduh berkas bukti.'))
+      toast.error(readServiceError(error, 'Gagal mengunduh berkas bukti.'))
     }
   }
 

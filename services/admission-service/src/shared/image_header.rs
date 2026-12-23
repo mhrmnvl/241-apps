@@ -10,10 +10,7 @@ pub struct ImageDimensions {
 }
 
 fn invalid_image() -> AppError {
-    AppError::bad_request_code(
-        "INVALID_IMAGE",
-        "Gambar rusak, tidak terbaca, atau melebihi batas resolusi",
-    )
+    AppError::bad_request("INVALID_IMAGE")
 }
 
 fn validate_dimensions(width: u32, height: u32) -> Result<ImageDimensions, AppError> {

@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { getPortalErrorMessage } from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { hasNextPage } from '@/shared/api/pagination'
 import { galleryApi } from '../api/galleryApi'
 import type {
@@ -112,7 +112,7 @@ export function useGalleryMutations() {
       toast.success('Foto ditambahkan.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal menambahkan foto.'))
+      toast.error(readServiceError(err, 'Gagal menambahkan foto.'))
     },
   })
 
@@ -131,7 +131,7 @@ export function useGalleryMutations() {
     },
     onError: (err: unknown) => {
       toast.error(
-        getPortalErrorMessage(err, 'Gagal menyimpan keterangan foto.'),
+        readServiceError(err, 'Gagal menyimpan keterangan foto.'),
       )
     },
   })
@@ -143,7 +143,7 @@ export function useGalleryMutations() {
       await invalidateGalleryQueries(queryClient)
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal mengurutkan foto.'))
+      toast.error(readServiceError(err, 'Gagal mengurutkan foto.'))
     },
   })
 
@@ -155,7 +155,7 @@ export function useGalleryMutations() {
       toast.success('Foto dihapus.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal menghapus foto.'))
+      toast.error(readServiceError(err, 'Gagal menghapus foto.'))
     },
   })
 
@@ -176,7 +176,7 @@ export function useGalleryMutations() {
       toast.success('Album dikembalikan ke draf.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal menarik album.'))
+      toast.error(readServiceError(err, 'Gagal menarik album.'))
     },
   })
 
@@ -187,7 +187,7 @@ export function useGalleryMutations() {
       toast.success('Album dihapus.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal menghapus album.'))
+      toast.error(readServiceError(err, 'Gagal menghapus album.'))
     },
   })
 

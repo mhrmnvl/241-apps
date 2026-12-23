@@ -78,7 +78,7 @@ defineProps<{
           <TableBody>
             <TableRow
               v-for="(item, index) in categoryBreakdown"
-              :key="item.categoryId ?? item.categoryName"
+              :key="item.categoryId ?? 'uncategorized'"
               :class="
                 index % 2 === 0
                   ? 'bg-card hover:bg-table-stripe-hover'
@@ -86,7 +86,10 @@ defineProps<{
               "
             >
               <TableCell class="px-4 py-2 font-medium">
-                {{ item.categoryName }}
+                {{
+                  item.categoryName ??
+                  'Mutasi Tanpa Kategori (Transfer / Saldo Awal)'
+                }}
               </TableCell>
               <TableCell class="px-4 py-2">
                 {{

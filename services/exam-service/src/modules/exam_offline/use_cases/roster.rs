@@ -1,10 +1,10 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
+use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::{ExamActivity, ExamDeliveryMode, find_activity_by_id};
 use crate::modules::exam_offline::domain::{
     OfflineResult, OfflineRosterRow, OfflineStudentState, compare_roster_rows, offline_state_of,
@@ -37,7 +37,7 @@ pub(crate) async fn authorize_offline_schedule(
     user: &AuthenticatedUser,
     schedule_id: Uuid,
     access: OfflineAccess,
-) -> Result<(ExamSchedule, ExamActivity), ExamError> {
+) -> Result<(ExamSchedule, ExamActivity), AppError> {
     let schedule = find_schedule_by_id(&state.pool, schedule_id).await?;
     let mut scope = match access {
         OfflineAccess::Read => {
@@ -49,33 +49,27 @@ pub(crate) async fn authorize_offline_schedule(
         }
     };
     let Some(schedule) = schedule else {
-        return Err(ExamError::not_found("Jadwal tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_SCHEDULE_NOT_FOUND"));
     };
     let subject_id = schedule.subject_id.unwrap_or_else(Uuid::nil);
     if !scope
         .allows(subject_id, schedule.classroom_id, schedule.semester_id)
         .await?
     {
-        return Err(ExamError::not_found("Jadwal tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_SCHEDULE_NOT_FOUND"));
     }
     if schedule.delivery_mode != ExamDeliveryMode::Offline {
-        return Err(ExamError::conflict(
-            "SCHEDULE_NOT_OFFLINE",
-            "Jadwal ini bukan ujian offline",
-        ));
+        return Err(AppError::conflict("SCHEDULE_NOT_OFFLINE"));
     }
     if access == OfflineAccess::Write && schedule.status == ExamScheduleStatus::Cancelled {
-        return Err(ExamError::conflict(
-            "SCHEDULE_CANCELLED",
-            "Jadwal ujian sudah dibatalkan",
-        ));
+        return Err(AppError::conflict("SCHEDULE_CANCELLED"));
     }
     let activity = match schedule.activity_id {
         Some(act_id) => find_activity_by_id(&state.pool, act_id).await?,
         None => None,
     };
     let Some(activity) = activity else {
-        return Err(ExamError::not_found("Kegiatan ujian tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_ACTIVITY_NOT_FOUND"));
     };
     Ok((schedule, activity))
 }
@@ -126,7 +120,7 @@ pub(crate) async fn load_offline_roster(
     user: &AuthenticatedUser,
     schedule_id: Uuid,
     access: OfflineAccess,
-) -> Result<OfflineRoster, ExamError> {
+) -> Result<OfflineRoster, AppError> {
     let (schedule, activity) = authorize_offline_schedule(state, user, schedule_id, access).await?;
     let seats = match schedule.event_id {
         Some(event_id) => list_seats_by_event(&state.pool, event_id).await?,

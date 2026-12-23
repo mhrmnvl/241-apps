@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { AlertCircle, LayoutDashboard } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -24,7 +25,6 @@ import {
   TabsList,
   TabsTrigger,
 } from '@mts241alikhlash/ui/tabs'
-import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 import EmployeeDashboard from '../components/EmployeeDashboard.vue'
 import InstitutionDashboard from '../components/InstitutionDashboard.vue'
 import StudentDashboard from '../components/StudentDashboard.vue'
@@ -43,7 +43,7 @@ const dashboard = computed(() => query.data.value ?? null)
 const loading = computed(() => query.isLoading.value)
 const loadError = computed(() =>
   query.error.value
-    ? assessmentErrorMessage(query.error.value, 'Gagal memuat dashboard.')
+    ? readServiceError(query.error.value, 'Gagal memuat dashboard.')
     : null,
 )
 

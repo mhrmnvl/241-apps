@@ -45,10 +45,7 @@ async fn finish_revision_send(
     data_note: Option<&str>,
 ) -> Result<DocumentReviewSendDto, AppError> {
     if !repo::mark_revision_needed(&state.pool, application_id, data_note).await? {
-        return Err(AppError::conflict(
-            "APPLICATION_CHANGED",
-            "Pendaftaran berubah saat Anda bekerja, muat ulang dan coba lagi",
-        ));
+        return Err(AppError::conflict("APPLICATION_CHANGED"));
     }
     let actor = admin_id.to_string();
     let res_id = application_id.to_string();
@@ -74,10 +71,7 @@ async fn finish_approved_send(
     admin_id: Uuid,
 ) -> Result<DocumentReviewSendDto, AppError> {
     if !repo::record_approval(&state.pool, application_id).await? {
-        return Err(AppError::conflict(
-            "REVIEW_ALREADY_SENT",
-            "Hasil pemeriksaan sudah dikirim atau berkas berubah, muat ulang dan coba lagi",
-        ));
+        return Err(AppError::conflict("REVIEW_ALREADY_SENT"));
     }
     let verified = verification::verify_when_ready(state, application_id, Some(admin_id)).await;
     let actor = admin_id.to_string();
@@ -113,21 +107,15 @@ pub(in crate::modules::document_reviews) async fn send_review(
         .as_deref()
         .is_some_and(|n| n.chars().count() > 2000)
     {
-        return Err(AppError::bad_request("Catatan data maksimal 2000 karakter"));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "dataNote").with("max", 2000));
     }
     let context = get_detail(state, application_id).await?;
     if context.status != AdmissionStatus::Submitted {
-        return Err(AppError::conflict(
-            "APPLICATION_NOT_SUBMITTED",
-            "Hasil pemeriksaan hanya bisa dikirim selama pendaftaran menunggu pemeriksaan",
-        ));
+        return Err(AppError::conflict("APPLICATION_NOT_SUBMITTED"));
     }
     let clean_data_note = normalize_optional_note(req.data_note.as_deref());
     match build_plan(&context, clean_data_note.as_deref()) {
-        SendPlan::Blocked => Err(AppError::conflict(
-            "DOCUMENTS_UNDECIDED",
-            "Masih ada berkas wajib yang belum diputuskan atau belum diunggah",
-        )),
+        SendPlan::Blocked => Err(AppError::conflict("DOCUMENTS_UNDECIDED")),
         SendPlan::Revision { .. } => {
             finish_revision_send(state, application_id, admin_id, clean_data_note.as_deref()).await
         }

@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { extractCorrespondenceError } from '@/shared/api/errorMessage'
 import type {
   CreateIncomingLetterPayload,
   IncomingLetter,
@@ -39,7 +39,7 @@ export function useIncomingListDialogs(list: IncomingListStore) {
     try {
       const result = await save(uploadFile)
       if (result.uploadError) {
-        const message = extractCorrespondenceError(
+        const message = readServiceError(
           result.uploadError,
           messages.uploadFail,
         )
@@ -55,7 +55,7 @@ export function useIncomingListDialogs(list: IncomingListStore) {
           : messages.success,
       )
     } catch (error: unknown) {
-      formError.value = extractCorrespondenceError(error, messages.fail)
+      formError.value = readServiceError(error, messages.fail)
     }
   }
 

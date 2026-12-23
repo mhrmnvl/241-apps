@@ -1,13 +1,12 @@
 use std::collections::HashSet;
 
+use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::domain::{
-    ExamPackageDetail, ExamPackageStatus, MAX_PACKAGE_QUESTIONS, PACKAGE_CHANGED_MESSAGE,
-    PackageQuestionNote, PackageReviewAction, assert_can_change, assert_can_review,
+    ExamPackageDetail, ExamPackageStatus, MAX_PACKAGE_QUESTIONS, PackageQuestionNote, PackageReviewAction, assert_can_change, assert_can_review,
     assert_can_submit, assert_not_own_review,
 };
 use crate::modules::exam_packages::dtos::{
@@ -21,12 +20,12 @@ use crate::state::ExamState;
 
 const MAX_NOTE_LENGTH: usize = 1000;
 
-fn normalize_optional_note(note: Option<String>) -> Result<Option<String>, ExamError> {
+fn normalize_optional_note(note: Option<String>) -> Result<Option<String>, AppError> {
     let Some(raw) = note else {
         return Ok(None);
     };
     if raw.chars().count() > MAX_NOTE_LENGTH {
-        return Err(ExamError::bad_request("Catatan maksimal 1000 karakter"));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", 1000));
     }
     let trimmed = raw.trim();
     Ok((!trimmed.is_empty()).then(|| trimmed.to_owned()))
@@ -35,23 +34,19 @@ fn normalize_optional_note(note: Option<String>) -> Result<Option<String>, ExamE
 fn validate_question_notes(
     pkg: &ExamPackageDetail,
     raw_notes: Vec<PackageQuestionNoteRequest>,
-) -> Result<Vec<PackageQuestionNote>, ExamError> {
+) -> Result<Vec<PackageQuestionNote>, AppError> {
     if raw_notes.len() > MAX_PACKAGE_QUESTIONS {
-        return Err(ExamError::bad_request("Jumlah catatan soal melebihi batas"));
+        return Err(AppError::bad_request("TOO_MANY_QUESTION_NOTES"));
     }
     let in_package: HashSet<Uuid> = pkg.items.iter().map(|i| i.question_id).collect();
     let mut notes = Vec::with_capacity(raw_notes.len());
     for entry in raw_notes {
         if !in_package.contains(&entry.question_id) {
-            return Err(ExamError::bad_request(
-                "Catatan soal harus untuk soal di paket ini",
-            ));
+            return Err(AppError::bad_request("NOTE_QUESTION_NOT_IN_PACKAGE"));
         }
         let q_note = entry.note.trim();
         if q_note.is_empty() || q_note.chars().count() > MAX_NOTE_LENGTH {
-            return Err(ExamError::bad_request(
-                "Catatan soal harus antara 1 sampai 1000 karakter",
-            ));
+            return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "questionNote").with("min", 1).with("max", 1000));
         }
         notes.push(PackageQuestionNote {
             question_id: entry.question_id,
@@ -65,10 +60,10 @@ pub(crate) async fn submit_package(
     state: &ExamState,
     user: &AuthenticatedUser,
     id: Uuid,
-) -> Result<ExamPackageDetail, ExamError> {
+) -> Result<ExamPackageDetail, AppError> {
     let pkg = repo::read::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     let scope = TeacherScope::for_user(&*state.hr, &*state.academic, user).await?;
     scope.assert_covers(pkg.package.subject_id, pkg.package.grade_id)?;
     let user_id = user.user_uuid()?;
@@ -89,14 +84,11 @@ pub(crate) async fn submit_package(
     )
     .await?;
     if !moved {
-        return Err(ExamError::conflict(
-            "PACKAGE_CONFLICT",
-            PACKAGE_CHANGED_MESSAGE,
-        ));
+        return Err(AppError::conflict("PACKAGE_CONFLICT"));
     }
     repo::read::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))
 }
 
 pub(crate) async fn approve_package(
@@ -104,11 +96,11 @@ pub(crate) async fn approve_package(
     user: &AuthenticatedUser,
     id: Uuid,
     req: ApproveExamPackageRequest,
-) -> Result<ExamPackageDetail, ExamError> {
+) -> Result<ExamPackageDetail, AppError> {
     let note = normalize_optional_note(req.note)?;
     let pkg = repo::read::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     assert_can_review(pkg.package.status)?;
     let user_id = user.user_uuid()?;
     assert_not_own_review(pkg.package.created_by_id, user_id)?;
@@ -132,14 +124,11 @@ pub(crate) async fn approve_package(
     )
     .await?;
     if !moved {
-        return Err(ExamError::conflict(
-            "PACKAGE_CONFLICT",
-            PACKAGE_CHANGED_MESSAGE,
-        ));
+        return Err(AppError::conflict("PACKAGE_CONFLICT"));
     }
     let updated = repo::read::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     audit_package_action(
         state,
         user_id,
@@ -156,17 +145,17 @@ pub(crate) async fn return_package(
     user: &AuthenticatedUser,
     id: Uuid,
     req: ReturnExamPackageRequest,
-) -> Result<ExamPackageDetail, ExamError> {
+) -> Result<ExamPackageDetail, AppError> {
     let text = req.note.trim();
     if text.is_empty() {
-        return Err(ExamError::bad_request("Catatan pengembalian wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "returnNote"));
     }
     if text.chars().count() > MAX_NOTE_LENGTH {
-        return Err(ExamError::bad_request("Catatan maksimal 1000 karakter"));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", 1000));
     }
     let pkg = repo::read::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     assert_can_review(pkg.package.status)?;
     let notes = validate_question_notes(&pkg, req.question_notes)?;
     let user_id = user.user_uuid()?;
@@ -185,14 +174,11 @@ pub(crate) async fn return_package(
     )
     .await?;
     if !moved {
-        return Err(ExamError::conflict(
-            "PACKAGE_CONFLICT",
-            PACKAGE_CHANGED_MESSAGE,
-        ));
+        return Err(AppError::conflict("PACKAGE_CONFLICT"));
     }
     let updated = repo::read::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     audit_package_action(
         state,
         user_id,

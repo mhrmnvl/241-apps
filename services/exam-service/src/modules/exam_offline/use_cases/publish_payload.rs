@@ -37,11 +37,11 @@ async fn load_publish_context(
 ) -> Result<OfflinePublishContext, PrepareError> {
     let raw_score = result
         .raw_score
-        .ok_or(PrepareError::Permanent("Nilai kosong"))?;
+        .ok_or(PrepareError::Permanent("score is empty"))?;
     let schedule = find_schedule_by_id(&state.pool, result.schedule_id)
         .await
         .map_err(|err| PrepareError::Transient(err.to_string()))?
-        .ok_or(PrepareError::Permanent("Jadwal ujian tidak ditemukan"))?;
+        .ok_or(PrepareError::Permanent("exam schedule not found"))?;
     let activity = match schedule.activity_id {
         Some(act_id) => find_activity_by_id(&state.pool, act_id)
             .await
@@ -53,14 +53,14 @@ async fn load_publish_context(
         activity.as_ref().and_then(|a| a.offline_kind),
     ) else {
         return Err(PrepareError::Permanent(
-            "Kegiatan ujian offline tidak ditemukan",
+            "offline exam activity not found",
         ));
     };
     let absences = list_absences_by_schedule_student(&state.pool, schedule.id, result.student_id)
         .await
         .map_err(|err| PrepareError::Transient(err.to_string()))?;
     if !absences.is_empty() {
-        return Err(PrepareError::Permanent("Siswa tidak hadir"));
+        return Err(PrepareError::Permanent("student was absent"));
     }
     Ok(OfflinePublishContext {
         schedule,
@@ -85,12 +85,12 @@ async fn resolve_academic_refs(
     let grade_id = classrooms
         .into_iter()
         .next()
-        .ok_or(PrepareError::Permanent("Kelas tidak ditemukan"))?
+        .ok_or(PrepareError::Permanent("classroom not found"))?
         .grade_id;
     let subject_name = subjects
         .into_iter()
         .next()
-        .ok_or(PrepareError::Permanent("Mata pelajaran tidak ditemukan"))?
+        .ok_or(PrepareError::Permanent("subject not found"))?
         .name;
     Ok((grade_id, subject_name))
 }
@@ -106,7 +106,7 @@ pub(super) async fn build_offline_payload(
         .await
         .map_err(|err| PrepareError::Transient(err.to_string()))?
         .ok_or(PrepareError::Permanent(
-            "Pendaftaran siswa di semester ini tidak ditemukan",
+            "student enrollment not found in this semester",
         ))?;
     let subject_id = ctx.schedule.subject_id.unwrap_or_else(Uuid::nil);
     let (grade_id, subject_name) =

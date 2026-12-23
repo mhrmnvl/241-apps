@@ -1,15 +1,15 @@
+use platform_core::error::AppError;
 use quick_xml::events::{BytesStart, Event};
 use quick_xml::{Reader, Writer};
 
-use crate::error::ExamError;
 
 use super::UNREADABLE_XLSX;
 
-fn bad() -> ExamError {
-    ExamError::bad_request(UNREADABLE_XLSX)
+fn bad() -> AppError {
+    AppError::bad_request(UNREADABLE_XLSX)
 }
 
-fn local_name_str<'a>(e: &'a BytesStart<'a>) -> Result<&'a str, ExamError> {
+fn local_name_str<'a>(e: &'a BytesStart<'a>) -> Result<&'a str, AppError> {
     let full: &str = e.name().into_inner();
     if full
         .bytes()
@@ -20,7 +20,7 @@ fn local_name_str<'a>(e: &'a BytesStart<'a>) -> Result<&'a str, ExamError> {
     Ok(full.rsplit_once(':').map_or(full, |(_, local)| local))
 }
 
-fn validate_attrs(e: &BytesStart<'_>) -> Result<Option<String>, ExamError> {
+fn validate_attrs(e: &BytesStart<'_>) -> Result<Option<String>, AppError> {
     let mut merge_ref = None;
     for attr in e.attributes() {
         let attr = attr.map_err(|_| bad())?;
@@ -38,8 +38,8 @@ fn validate_attrs(e: &BytesStart<'_>) -> Result<Option<String>, ExamError> {
 
 pub(super) fn assert_well_formed(
     part: &[u8],
-    mut on_open: impl FnMut(&str, Option<&str>) -> Result<(), ExamError>,
-) -> Result<(), ExamError> {
+    mut on_open: impl FnMut(&str, Option<&str>) -> Result<(), AppError>,
+) -> Result<(), AppError> {
     let xml = std::str::from_utf8(part).map_err(|_| bad())?;
     let mut reader = Reader::from_str(xml);
     let (mut depth, mut roots) = (0_usize, 0_usize);
@@ -67,7 +67,7 @@ pub(super) fn assert_well_formed(
     (depth == 0 && roots == 1).then_some(()).ok_or_else(bad)
 }
 
-pub(super) fn strip_layout(part: &[u8], drop_names: &[&str]) -> Result<Vec<u8>, ExamError> {
+pub(super) fn strip_layout(part: &[u8], drop_names: &[&str]) -> Result<Vec<u8>, AppError> {
     let xml = std::str::from_utf8(part).map_err(|_| bad())?;
     let mut reader = Reader::from_str(xml);
     let mut writer = Writer::new(Vec::with_capacity(part.len()));

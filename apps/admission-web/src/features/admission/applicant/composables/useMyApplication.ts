@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed } from 'vue'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import { admissionKeys } from '../../shared/queryKeys'
 import {
   getApplicantAnnouncements,
@@ -58,7 +58,7 @@ export function useMyApplicationDashboard() {
       })
     },
     onError: (err: unknown) => {
-      toast.error(extractAdmissionError(err, 'Gagal menandai notifikasi.'))
+      toast.error(readServiceError(err, 'Gagal menandai notifikasi.'))
     },
   })
 

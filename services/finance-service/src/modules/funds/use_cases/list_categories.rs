@@ -14,7 +14,7 @@ pub(crate) async fn execute(
         .await?
         .is_none()
     {
-        return Err(AppError::not_found("Dana tidak ditemukan"));
+        return Err(AppError::not_found("FUND_NOT_FOUND"));
     }
     let rows = category_repo::find_all_by_fund(
         &state.pool,

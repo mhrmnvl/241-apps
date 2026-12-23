@@ -165,7 +165,7 @@ pub(crate) async fn execute(
         None
     };
     if basic.is_none() && snapshot.is_none() {
-        return Err(AppError::not_found("Data santri tidak ditemukan"));
+        return Err(AppError::not_found("STUDENT_NOT_FOUND"));
     }
 
     let ctx = resolve_semester_context(&semesters, requested_semester_id);

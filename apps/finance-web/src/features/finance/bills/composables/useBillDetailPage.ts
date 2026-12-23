@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { extractFinanceError } from '../../shared/format'
 import type { AdjustBillPayload } from '../../shared/types'
 import {
   createBillAdjustmentColumns,
@@ -104,7 +104,7 @@ export function useBillDetailPage() {
       })
       adjustDialogOpen.value = false
     } catch (error: unknown) {
-      adjustError.value = extractFinanceError(
+      adjustError.value = readServiceError(
         error,
         'Gagal menyimpan koreksi tagihan.',
       )
@@ -124,7 +124,7 @@ export function useBillDetailPage() {
       })
       voidDialogOpen.value = false
     } catch (error: unknown) {
-      voidError.value = extractFinanceError(error, 'Gagal membatalkan tagihan.')
+      voidError.value = readServiceError(error, 'Gagal membatalkan tagihan.')
     }
   }
 

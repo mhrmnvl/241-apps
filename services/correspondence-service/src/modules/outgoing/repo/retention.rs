@@ -14,12 +14,9 @@ pub(in crate::modules::outgoing) async fn set_archive_file(
     let mut tx = pool.begin().await?;
     let existing = lock_by_id_for_update(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Surat keluar tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("OUTGOING_LETTER_NOT_FOUND"))?;
     if existing.status == OutgoingLetterStatus::Void {
-        return Err(AppError::conflict(
-            "LETTER_STATUS_INVALID",
-            "File arsip tidak dapat diunggah untuk surat yang sudah dibatalkan",
-        ));
+        return Err(AppError::conflict("LETTER_CANCELLED"));
     }
     let previous_key = existing.archive_file_storage_key;
     let sql = format!(

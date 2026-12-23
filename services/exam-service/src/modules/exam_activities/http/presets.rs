@@ -2,10 +2,9 @@ use axum::Json;
 use axum::extract::{Path, State};
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::dtos::{ExamPolicyPresetDto, UpdateActivityPolicyRequest};
 use crate::modules::exam_activities::use_cases;
 use crate::shared::policy::ExamType;
@@ -32,7 +31,7 @@ const PRESET_READ_PERMS: &[&str] = &[
 pub(crate) async fn handle_list_presets(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
-) -> Result<ApiResponse<Vec<ExamPolicyPresetDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<ExamPolicyPresetDto>>, AppError> {
     assert_any_permission(&user, PRESET_READ_PERMS)?;
     let presets = use_cases::list_presets(&state).await?;
     Ok(ApiResponse::ok(
@@ -60,7 +59,7 @@ pub(crate) async fn handle_update_preset(
     State(state): State<ExamState>,
     Path(exam_type): Path<String>,
     Json(req): Json<UpdateActivityPolicyRequest>,
-) -> Result<ApiResponse<ExamPolicyPresetDto>, ExamError> {
+) -> Result<ApiResponse<ExamPolicyPresetDto>, AppError> {
     assert_permissions(&user, &["exam-settings.manage"])?;
     let actor_id = user.user_uuid()?;
     let updated = use_cases::update_preset(&state, actor_id, &exam_type, req).await?;

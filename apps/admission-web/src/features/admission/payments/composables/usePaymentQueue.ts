@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed } from 'vue'
 import type { ComputedRef } from 'vue'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import { admissionKeys } from '../../shared/queryKeys'
 import {
   cancelQueuePayment,
@@ -57,7 +57,7 @@ export function usePaymentQueue(queryParams: ComputedRef<PaymentQueueQuery>) {
     },
     onError: (err: unknown) => {
       toast.error(
-        extractAdmissionError(err, 'Gagal memproses status pembayaran.'),
+        readServiceError(err, 'Gagal memproses status pembayaran.'),
       )
     },
   })
@@ -71,7 +71,7 @@ export function usePaymentQueue(queryParams: ComputedRef<PaymentQueueQuery>) {
     },
     onError: (err: unknown) => {
       toast.error(
-        extractAdmissionError(err, 'Gagal membatalkan verifikasi pembayaran.'),
+        readServiceError(err, 'Gagal membatalkan verifikasi pembayaran.'),
       )
     },
   })

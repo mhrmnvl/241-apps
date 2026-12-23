@@ -46,9 +46,7 @@ fn validate_parent_label(raw: Option<String>) -> Result<Option<String>, AppError
         return Ok(None);
     }
     if trimmed.chars().count() > MAX_PARENT_LABEL_CHARS {
-        return Err(AppError::bad_request(format!(
-            "Label grup maksimal {MAX_PARENT_LABEL_CHARS} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "subjectGroupLabel").with("max", MAX_PARENT_LABEL_CHARS));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -56,20 +54,16 @@ fn validate_parent_label(raw: Option<String>) -> Result<Option<String>, AppError
 impl ReplaceSubjectLayoutInput {
     pub(crate) fn validate(self) -> Result<Vec<ValidatedSubjectLayoutEntry>, AppError> {
         if self.entries.len() > MAX_ENTRIES {
-            return Err(AppError::bad_request(format!(
-                "Maksimal {MAX_ENTRIES} entri tata letak mapel per permintaan"
-            )));
+            return Err(AppError::bad_request("TOO_MANY_ITEMS").with("max", MAX_ENTRIES));
         }
         let mut seen = HashSet::with_capacity(self.entries.len());
         let mut validated = Vec::with_capacity(self.entries.len());
         for entry in self.entries {
             if !seen.insert(entry.subject_id) {
-                return Err(AppError::bad_request(
-                    "Mapel tidak boleh tercantum dua kali",
-                ));
+                return Err(AppError::bad_request("DUPLICATE_SUBJECT"));
             }
             if entry.sort_order < 0 {
-                return Err(AppError::bad_request("Urutan mapel tidak boleh negatif"));
+                return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "subjectOrder"));
             }
             validated.push(ValidatedSubjectLayoutEntry {
                 subject_id: entry.subject_id,

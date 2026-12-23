@@ -87,10 +87,10 @@ impl StudentEnrollmentPort for StubEnrollment {
         _: &EnrollStudentPayload,
         _: &str,
     ) -> Result<EnrollStudentResult, AppError> {
-        Err(AppError::service_unavailable("stub"))
+        Err(AppError::service_unavailable_text("stub"))
     }
     async fn update_nis(&self, _: Uuid, _: &str, _: &str) -> Result<(), AppError> {
-        Err(AppError::service_unavailable("stub"))
+        Err(AppError::service_unavailable_text("stub"))
     }
 }
 

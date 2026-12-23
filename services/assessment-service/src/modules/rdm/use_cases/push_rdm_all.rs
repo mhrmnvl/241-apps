@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use uuid::Uuid;
 
 use super::super::cipher::RdmCredentialCipher;
@@ -9,10 +9,10 @@ use super::push_rdm_helpers::list_rdm_targets;
 use super::rdm_account::require_cipher;
 use crate::state::AssessmentState;
 
-fn error_message_for_record(err: &AppError) -> String {
+fn refusal_for_record(err: AppError) -> Refusal {
     match err {
-        AppError::Internal { .. } => "Pengiriman ke RDM gagal".to_owned(),
-        other => other.to_string(),
+        AppError::Internal { .. } => Refusal::new("RDM_PUSH_FAILED"),
+        other => other.into_refusal(),
     }
 }
 
@@ -52,7 +52,7 @@ pub async fn run_push_all(
                     batch_id: Some(batch_id),
                     status,
                     step: None,
-                    message: error_message_for_record(&err),
+                    refusal: Some(refusal_for_record(err)),
                     written: 0,
                 },
             )

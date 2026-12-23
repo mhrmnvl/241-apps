@@ -133,14 +133,11 @@ impl TryFrom<ConcessionDbRow> for ConcessionRow {
     }
 }
 
-pub(super) fn map_unique_code_error(err: sqlx::Error, entity_label: &str, code: &str) -> AppError {
+pub(super) fn map_unique_error(err: sqlx::Error, duplicate: AppError) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
     {
-        return AppError::Conflict {
-            code: None,
-            message: format!("Kode {entity_label} {code} sudah terdaftar"),
-        };
+        return duplicate;
     }
     AppError::from(err)
 }

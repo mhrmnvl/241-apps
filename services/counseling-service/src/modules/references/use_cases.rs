@@ -92,7 +92,7 @@ pub(super) async fn get_student_context(
     let student = students
         .into_iter()
         .find(|s| s.id == student_id)
-        .ok_or_else(|| AppError::not_found("Data santri tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("STUDENT_NOT_FOUND"))?;
     let user_ids = [student.user_id];
     let (biodata, names, directory, classrooms) = tokio::try_join!(
         state.student_lookup.biodata_by_ids(&student_ids),

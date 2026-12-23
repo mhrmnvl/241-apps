@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::{find_room_by_id, room_scope};
 use crate::modules::exam_schedules::{code_scope_of_schedule, find_schedule_by_id};
 use crate::modules::exam_sessions::domain::absence_gap::ABSENCE_LOCK_MS;
@@ -16,16 +16,14 @@ use crate::state::ExamState;
 
 use super::{finalize, lifecycle_gate};
 
-fn validate_resume_input(req: &ResumeSessionRequest) -> Result<(), ExamError> {
+fn validate_resume_input(req: &ResumeSessionRequest) -> Result<(), AppError> {
     let code_len = req.access_code.chars().count();
     let dev_len = req.device_id.chars().count();
     if !(4..=12).contains(&code_len) {
-        return Err(ExamError::bad_request(
-            "Token ujian harus 4 sampai 12 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "examToken").with("min", 4).with("max", 12));
     }
     if req.device_id.trim().is_empty() || dev_len > 100 {
-        return Err(ExamError::bad_request("deviceId wajib diisi"));
+        return Err(AppError::bad_request("DEVICE_ID_REQUIRED"));
     }
     Ok(())
 }
@@ -35,7 +33,7 @@ async fn code_matches(
     session: &ExamSession,
     given: &str,
     now: Timestamp,
-) -> Result<bool, ExamError> {
+) -> Result<bool, AppError> {
     if let Some(room_id) = session.room_id
         && let Some(room) = find_room_by_id(&state.pool, room_id).await?
     {
@@ -51,7 +49,7 @@ async fn code_matches(
     let schedule = find_schedule_by_id(&state.pool, session.schedule_id)
         .await?
         .ok_or_else(|| {
-            ExamError::not_found_code("SCHEDULE_GONE", "Jadwal ujian tidak ditemukan")
+            AppError::not_found("SCHEDULE_GONE")
         })?;
     let scope = code_scope_of_schedule(&schedule, now);
     Ok(verify_access_code(
@@ -69,7 +67,7 @@ async fn verify_resume_client(
     session: &ExamSession,
     platform: ClientPlatform,
     seb: Option<&crate::modules::seb::SebProof>,
-) -> Result<ExamClient, ExamError> {
+) -> Result<ExamClient, AppError> {
     let seb_verified = if platform == ClientPlatform::Web {
         verify_seb_proof(state, seb).await?.verified
     } else {
@@ -86,18 +84,12 @@ async fn verify_resume_client(
     })
 }
 
-fn precheck_resume(session: &ExamSession, device_id: &str) -> Result<(), ExamError> {
+fn precheck_resume(session: &ExamSession, device_id: &str) -> Result<(), AppError> {
     if session.locked_by_violation {
-        return Err(ExamError::forbidden_code(
-            "SESSION_LOCKED_BY_VIOLATION",
-            "Sesi terkunci karena pelanggaran. Hubungi Teknisi Ruangan",
-        ));
+        return Err(AppError::forbidden("SESSION_LOCKED_BY_VIOLATION"));
     }
     if session.device_id.as_deref().is_some_and(|b| b != device_id) {
-        return Err(ExamError::conflict(
-            "REBIND",
-            "Sesi aktif di perangkat lain. Minta pengawas melepas sesi",
-        ));
+        return Err(AppError::conflict("SESSION_ON_OTHER_DEVICE"));
     }
     Ok(())
 }
@@ -109,19 +101,16 @@ pub async fn resume_exam_session(
     platform: ClientPlatform,
     req: ResumeSessionRequest,
     now: Timestamp,
-) -> Result<ResumeSessionResponseDto, ExamError> {
+) -> Result<ResumeSessionResponseDto, AppError> {
     validate_resume_input(&req)?;
     let found = repo::sessions::find_by_id(&state.pool, session_id)
         .await?
         .filter(|s| s.user_id == user_id)
-        .ok_or_else(|| ExamError::not_found_code("SESSION_LOST", "Sesi ujian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("SESSION_LOST").with("sessionLoss", "NOT_FOUND"))?;
     lifecycle_gate::assert_session_open(state, &found, now, None).await?;
     let session = finalize::finalize_if_due(state, found, now).await?;
     if session.status != ExamSessionStatus::InProgress {
-        return Err(ExamError::conflict(
-            "CONFLICT",
-            "Sesi ujian sudah dikumpulkan",
-        ));
+        return Err(AppError::conflict("EXAM_ALREADY_SUBMITTED"));
     }
     let absent_expired = session
         .absent_since

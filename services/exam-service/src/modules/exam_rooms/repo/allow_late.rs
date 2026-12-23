@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use serde_json::json;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::{NewExamSessionAuditLog, SessionAuditAction};
 
 use super::audit::insert_audit_tx;
@@ -20,7 +20,7 @@ async fn apply_late_for_session_tx(
     active: Option<(Uuid, Uuid, Uuid)>,
     actor_id: Uuid,
     reason: &str,
-) -> Result<Option<Uuid>, ExamError> {
+) -> Result<Option<Uuid>, AppError> {
     if let Some((session_id, schedule_id, user_id)) = active {
         sqlx::query(
             "UPDATE exam_sessions SET allow_late_entry = TRUE, updated_at = NOW() WHERE id = $1",
@@ -70,7 +70,7 @@ pub(crate) async fn allow_late_entry_atomic(
     student_id: Uuid,
     actor_id: Uuid,
     reason: &str,
-) -> Result<AllowLateOutcome, ExamError> {
+) -> Result<AllowLateOutcome, AppError> {
     let mut tx = pool.begin().await?;
     let seat_row: Option<(Uuid, i32)> = sqlx::query_as(
         "SELECT id, seat_number FROM exam_room_seats
@@ -82,7 +82,7 @@ pub(crate) async fn allow_late_entry_atomic(
     .fetch_optional(&mut *tx)
     .await?;
     let Some((seat_id, seat_number)) = seat_row else {
-        return Err(ExamError::not_found("Siswa tidak terdaftar di ruangan ini"));
+        return Err(AppError::not_found("STUDENT_NOT_IN_ROOM"));
     };
     let active: Option<(Uuid, Uuid, Uuid)> = sqlx::query_as(
         "SELECT id, schedule_id, user_id FROM exam_sessions

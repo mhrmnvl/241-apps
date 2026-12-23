@@ -15,9 +15,7 @@ fn validate_required_text(raw: &str, max_len: usize, label: &str) -> Result<Stri
     let trimmed = raw.trim();
     let count = trimmed.chars().count();
     if count == 0 || count > max_len {
-        return Err(AppError::bad_request(format!(
-            "{label} wajib diisi maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("min", 1).with("field", &label).with("max", &max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -25,7 +23,7 @@ fn validate_required_text(raw: &str, max_len: usize, label: &str) -> Result<Stri
 fn validate_description_html(raw: &str) -> Result<String, AppError> {
     let sanitized = sanitize_html(raw);
     if sanitized.trim().is_empty() {
-        return Err(AppError::bad_request("Deskripsi agenda tidak boleh kosong"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "agendaDescription"));
     }
     Ok(sanitized)
 }
@@ -33,17 +31,11 @@ fn validate_description_html(raw: &str) -> Result<String, AppError> {
 fn validate_explicit_slug(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.chars().count() > MAX_AGENDA_SLUG_LEN {
-        return Err(AppError::bad_request_code(
-            "INVALID_SLUG",
-            "Slug agenda maksimal 220 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "slug").with("max", MAX_AGENDA_SLUG_LEN));
     }
     let slug = to_slug(trimmed);
     if slug.is_empty() || slug.len() > MAX_AGENDA_SLUG_LEN {
-        return Err(AppError::bad_request_code(
-            "INVALID_SLUG",
-            "Slug agenda tidak valid",
-        ));
+        return Err(AppError::bad_request("INVALID_SLUG"));
     }
     Ok(slug)
 }
@@ -53,16 +45,14 @@ pub(crate) fn validate_time_range(
     end_time: Timestamp,
 ) -> Result<(), AppError> {
     if end_time <= start_time {
-        return Err(AppError::bad_request(
-            "Waktu selesai harus lebih besar dari waktu mulai",
-        ));
+        return Err(AppError::bad_request("END_TIME_BEFORE_START"));
     }
     Ok(())
 }
 
 pub(crate) fn validate_version(version: i32) -> Result<i32, AppError> {
     if version < 0 {
-        return Err(AppError::bad_request("Versi agenda tidak valid"));
+        return Err(AppError::bad_request("INVALID_REQUEST"));
     }
     Ok(version)
 }
@@ -80,9 +70,7 @@ pub(crate) fn validate_schedule_time(
     match scheduled_at {
         Some(target) => {
             if target <= now {
-                return Err(AppError::bad_request(
-                    "Waktu jadwal publikasi harus lebih besar dari waktu sekarang",
-                ));
+                return Err(AppError::bad_request("PUBLISH_TIME_IN_PAST"));
             }
             Ok(PublishSchedule {
                 status: ContentStatus::Scheduled,
@@ -120,17 +108,14 @@ pub(crate) fn apply_patch<T>(current: Option<T>, patch: PatchField<T>) -> Option
 
 impl CreateAgendaInput {
     pub(crate) fn validate(self) -> Result<ValidatedAgendaCreate, AppError> {
-        let title = validate_required_text(&self.title, 200, "Judul agenda")?;
+        let title = validate_required_text(&self.title, 200, "agendaTitle")?;
         let base_slug = to_slug(&title);
         if base_slug.is_empty() {
-            return Err(AppError::bad_request_code(
-                "INVALID_SLUG",
-                "Slug agenda tidak boleh kosong",
-            ));
+            return Err(AppError::bad_request("INVALID_SLUG"));
         }
         let description = validate_description_html(&self.description)?;
         validate_time_range(self.start_time, self.end_time)?;
-        let location = validate_required_text(&self.location, 200, "Lokasi agenda")?;
+        let location = validate_required_text(&self.location, 200, "agendaLocation")?;
         Ok(ValidatedAgendaCreate {
             title,
             base_slug,
@@ -147,7 +132,7 @@ impl UpdateAgendaInput {
     pub(crate) fn validate(self) -> Result<ValidatedAgendaUpdate, AppError> {
         let version = validate_version(self.version)?;
         let title = match self.title {
-            Some(raw) => Some(validate_required_text(&raw, 200, "Judul agenda")?),
+            Some(raw) => Some(validate_required_text(&raw, 200, "agendaTitle")?),
             None => None,
         };
         let slug = match self.slug {
@@ -159,7 +144,7 @@ impl UpdateAgendaInput {
             None => None,
         };
         let location = match self.location {
-            Some(raw) => Some(validate_required_text(&raw, 200, "Lokasi agenda")?),
+            Some(raw) => Some(validate_required_text(&raw, 200, "agendaLocation")?),
             None => None,
         };
         Ok(ValidatedAgendaUpdate {

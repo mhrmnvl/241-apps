@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::ExamSession;
 
 use super::{SESSION_COLS, SessionRow};
@@ -19,7 +19,7 @@ pub async fn list_by_student_and_schedules(
     pool: &PgPool,
     student_id: Uuid,
     schedule_ids: &[Uuid],
-) -> Result<Vec<ExamSession>, ExamError> {
+) -> Result<Vec<ExamSession>, AppError> {
     if schedule_ids.is_empty() {
         return Ok(Vec::new());
     }
@@ -40,7 +40,7 @@ pub async fn find_page_by_schedule(
     schedule_id: Uuid,
     limit: i64,
     offset: i64,
-) -> Result<(Vec<ExamSession>, i64), ExamError> {
+) -> Result<(Vec<ExamSession>, i64), AppError> {
     let sql = format!(
         "SELECT {SESSION_COLS} FROM exam_sessions
          WHERE schedule_id = $1
@@ -70,7 +70,7 @@ pub async fn find_due_ids(
     now: Timestamp,
     limit: i64,
     exclude_ids: &[Uuid],
-) -> Result<Vec<Uuid>, ExamError> {
+) -> Result<Vec<Uuid>, AppError> {
     let ids: Vec<Uuid> = sqlx::query_scalar(
         "SELECT id FROM exam_sessions
          WHERE status = 'IN_PROGRESS'
@@ -90,7 +90,7 @@ pub async fn find_due_ids(
 pub async fn find_in_progress_ids_by_activity(
     pool: &PgPool,
     activity_id: Uuid,
-) -> Result<Vec<Uuid>, ExamError> {
+) -> Result<Vec<Uuid>, AppError> {
     let ids: Vec<Uuid> = sqlx::query_scalar(
         "SELECT s.id
          FROM exam_sessions s
@@ -110,7 +110,7 @@ pub async fn find_seat_with_room(
     pool: &PgPool,
     event_id: Uuid,
     student_id: Uuid,
-) -> Result<Option<StudentSeatInfo>, ExamError> {
+) -> Result<Option<StudentSeatInfo>, AppError> {
     let row: Option<StudentSeatInfo> = sqlx::query_as(
         "SELECT r.name AS room_name, s.seat_number
          FROM exam_room_seats s
@@ -127,7 +127,7 @@ pub async fn find_seat_with_room(
 pub async fn find_event_names_by_ids(
     pool: &PgPool,
     event_ids: &[Uuid],
-) -> Result<HashMap<Uuid, String>, ExamError> {
+) -> Result<HashMap<Uuid, String>, AppError> {
     if event_ids.is_empty() {
         return Ok(HashMap::new());
     }

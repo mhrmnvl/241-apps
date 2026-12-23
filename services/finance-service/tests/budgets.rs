@@ -106,7 +106,7 @@ impl ObjectStoragePort for StubStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found("missing"))
+        Err(AppError::not_found_text("missing"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -348,7 +348,9 @@ fn assert_err_code<T>(
     if let Some(app_err) = err {
         assert_eq!(app_err.status_code(), expected_status);
         let actual_code = match &app_err {
-            AppError::BadRequest { code, .. } | AppError::Conflict { code, .. } => code.as_deref(),
+            AppError::BadRequest(refusal) | AppError::Conflict(refusal) => {
+                Some(refusal.code.as_str())
+            }
             _ => None,
         };
         assert_eq!(actual_code, expected_code);
@@ -1422,10 +1424,10 @@ async fn http_validation_fail_closed_academic_and_fail_soft_export_profile(
     )]));
     let audit = Arc::new(RecordingAudit::default());
     let failing_academic = Arc::new(StubAcademicLookup {
-        years: Err(AppError::service_unavailable("academic down")),
+        years: Err(AppError::service_unavailable_text("academic down")),
     });
     let failing_id_lookup = Arc::new(StubIdentityLookup {
-        profile: Err(AppError::service_unavailable("identity down")),
+        profile: Err(AppError::service_unavailable_text("identity down")),
     });
     let fund_spp = lookup_fund_id(&pool, "SPP").await?;
     let cat_spp_out = lookup_category_id(&pool, "SPP", "OPERASIONAL_UTILITAS").await?;

@@ -6,6 +6,7 @@ import {
   handleRefreshFailure,
   refreshAccessToken,
 } from './auth-session'
+import { addErrorSentences, type ErrorSentences } from './error-sentences'
 import { ServiceRequestError } from './request-error'
 import type { ServiceErrorBody } from './request-error'
 
@@ -35,7 +36,9 @@ function isAuthPath(url: string): boolean {
 
 export function createServiceClient<Paths extends {}>(
   create: (options: ApiClientOptions) => Client<Paths>,
+  sentences: ErrorSentences = {},
 ): Client<Paths> {
+  addErrorSentences(sentences)
   const clones = new Map<string, Request>()
   const client = create({ baseUrl: API_BASE_URL })
 

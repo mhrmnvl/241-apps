@@ -4,6 +4,7 @@ mod public;
 
 use axum::Router;
 use axum::routing::{get, patch, post};
+use platform_core::error::ErrorEnvelope;
 use utoipa::OpenApi;
 
 use super::domain::{
@@ -12,7 +13,6 @@ use super::domain::{
     GalleryPhotoDto, PublicGalleryAlbumDetailDto, PublicGalleryPhotosDto, PublishAlbumInput,
     ReorderAlbumPhotosInput, UpdateAlbumInput, UpdateAlbumPhotoInput,
 };
-use crate::shared::error::UnprocessableEnvelope;
 use crate::shared::visibility::ContentStatus;
 use crate::state::PortalState;
 
@@ -50,7 +50,7 @@ use crate::state::PortalState;
         PublishAlbumInput,
         AlbumVersionInput,
         ContentStatus,
-        UnprocessableEnvelope,
+        ErrorEnvelope,
     ))
 )]
 pub(crate) struct GalleryApi;

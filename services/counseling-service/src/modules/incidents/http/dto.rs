@@ -8,6 +8,7 @@ use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
+use crate::modules::attachments::upload_error;
 use crate::modules::ethics::EthicsSeverity;
 use crate::modules::incidents::domain::{IncidentKind, IncidentSortBy, IncidentStatus};
 use crate::modules::incidents::use_cases::upload_evidence::UploadEvidenceCommand;
@@ -51,22 +52,6 @@ pub(crate) struct UploadEvidenceForm {
     pub sort_order: Option<i32>,
 }
 
-fn upload_error(failure: impl Into<MultipartFailure>) -> AppError {
-    match failure.into() {
-        MultipartFailure::TooLarge => AppError::bad_request_code(
-            "FILE_TOO_LARGE",
-            "Ukuran file melebihi batas maksimal 10 MiB",
-        ),
-        MultipartFailure::Invalid(err) => {
-            AppError::bad_request(format!("Gagal membaca data multipart: {err}"))
-        }
-        MultipartFailure::Missing => AppError::bad_request("File bukti wajib diunggah"),
-        MultipartFailure::Duplicate => {
-            AppError::bad_request("Hanya satu file bukti yang diizinkan per unggahan")
-        }
-    }
-}
-
 async fn read_text_field(field: Field<'_>) -> Result<String, AppError> {
     field.text().await.map_err(upload_error)
 }
@@ -78,7 +63,7 @@ fn parse_sort_order(raw: &str) -> Result<i32, AppError> {
     }
     trimmed
         .parse::<i32>()
-        .map_err(|_| AppError::bad_request("sortOrder harus berupa bilangan bulat"))
+        .map_err(|_| AppError::bad_request("FIELD_INVALID").with("field", "sortOrder"))
 }
 
 pub(super) async fn parse_upload_evidence_form(
@@ -92,9 +77,7 @@ pub(super) async fn parse_upload_evidence_form(
         match field.name() {
             Some("file") => {
                 if file_data.is_some() {
-                    return Err(AppError::bad_request(
-                        "Hanya satu file bukti yang diizinkan per unggahan",
-                    ));
+                    return Err(AppError::bad_request("MULTIPLE_FILES"));
                 }
                 file_data = Some(
                     read_file_field(field, "upload")

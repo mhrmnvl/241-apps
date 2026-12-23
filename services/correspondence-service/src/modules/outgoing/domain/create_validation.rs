@@ -38,7 +38,7 @@ fn resolve_create_decree_sections(
 
 fn resolve_city(raw: Option<String>, default_city: &str) -> Result<String, AppError> {
     match raw {
-        Some(value) => require_trimmed(&value, "Kota", 80),
+        Some(value) => require_trimmed(&value, "letterCity", 80),
         None => Ok(default_city.to_owned()),
     }
 }
@@ -51,7 +51,7 @@ fn resolve_date_and_hijri(
 ) -> Result<(Date, i32, Option<String>), AppError> {
     let letter_date = resolve_letter_date(requested_date, now, tz);
     let letter_year = validate_year(i32::from(letter_date.year()))?;
-    let hijri_date_text = optional_trimmed(requested_hijri, "Tanggal Hijriah", 80)?
+    let hijri_date_text = optional_trimmed(requested_hijri, "hijriDate", 80)?
         .or_else(|| format_hijri_date(letter_date));
     Ok((letter_date, letter_year, hijri_date_text))
 }
@@ -69,9 +69,9 @@ impl CreateOutgoingLetterInput {
         let (letter_date, letter_year, hijri_date_text) =
             resolve_date_and_hijri(self.letter_date, self.hijri_date_text, now, tz)?;
         let city = resolve_city(self.city, default_city)?;
-        let subject = require_trimmed(self.subject.as_deref().unwrap_or(""), "Perihal surat", 300)?;
+        let subject = require_trimmed(self.subject.as_deref().unwrap_or(""), "letterSubject", 300)?;
         let attachment_label = match self.attachment_label {
-            Some(raw) => require_trimmed(&raw, "Label lampiran", 100)?,
+            Some(raw) => require_trimmed(&raw, "attachmentLabel", 100)?,
             None => "-".to_owned(),
         };
         let issue_immediately = self.issue_immediately.unwrap_or(false);
@@ -91,7 +91,7 @@ impl CreateOutgoingLetterInput {
             hijri_date_text,
             city,
             subject,
-            recipient_summary: optional_trimmed(self.recipient_summary, "Ringkasan penerima", 255)?,
+            recipient_summary: optional_trimmed(self.recipient_summary, "recipientSummary", 255)?,
             attachment_label,
             show_recipient_block: self.show_recipient_block.unwrap_or(true),
             recipient_html: sanitize_optional_html(self.recipient_html.as_deref()),
@@ -101,12 +101,12 @@ impl CreateOutgoingLetterInput {
             body_html: sanitize_optional_html(self.body_html.as_deref()),
             decree_sections,
             has_appendix: self.has_appendix.unwrap_or(false),
-            appendix_title: optional_trimmed(self.appendix_title, "Judul lampiran", 255)?,
+            appendix_title: optional_trimmed(self.appendix_title, "attachmentTitle", 255)?,
             appendix_html: sanitize_optional_html(self.appendix_html.as_deref()),
             signer_id: self.signer_id,
             use_digital_signature: self.use_digital_signature.unwrap_or(false),
             use_digital_stamp: self.use_digital_stamp.unwrap_or(false),
-            subject_entity_type: optional_trimmed(self.subject_entity_type, "Tipe entitas", 20)?,
+            subject_entity_type: optional_trimmed(self.subject_entity_type, "entityType", 20)?,
             subject_entity_id: self.subject_entity_id,
             notes: optional_trimmed_notes(self.notes),
             issue_immediately,
@@ -127,7 +127,7 @@ impl ReserveOutgoingLetterInput {
         let city = resolve_city(self.city, default_city)?;
         let subject = self.subject.map_or_default(|raw| raw.trim().to_owned());
         if subject.chars().count() > 300 {
-            return Err(AppError::bad_request("Perihal surat maksimal 300 karakter"));
+            return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "letterSubject").with("max", 300));
         }
         Ok(ValidatedReserveOutgoing {
             category_id: self.category_id,
@@ -138,7 +138,7 @@ impl ReserveOutgoingLetterInput {
             hijri_date_text,
             city,
             subject,
-            recipient_summary: optional_trimmed(self.recipient_summary, "Ringkasan penerima", 255)?,
+            recipient_summary: optional_trimmed(self.recipient_summary, "recipientSummary", 255)?,
             notes: optional_trimmed_notes(self.notes),
         })
     }

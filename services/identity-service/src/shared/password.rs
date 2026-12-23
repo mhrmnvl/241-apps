@@ -96,10 +96,7 @@ pub fn validate_provisioned_hash(hash: &str) -> Result<(), AppError> {
     if is_valid_bcrypt_format(hash) {
         return Ok(());
     }
-    Err(AppError::bad_request_code(
-        "INVALID_PASSWORD_HASH",
-        "Format hash kata sandi tidak valid",
-    ))
+    Err(AppError::bad_request("INVALID_PASSWORD_HASH"))
 }
 
 pub fn random_readable_password() -> String {

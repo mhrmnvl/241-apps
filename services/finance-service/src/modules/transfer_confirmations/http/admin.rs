@@ -125,5 +125,5 @@ fn parse_optional_approve_body(
         return Ok(ApproveTransferConfirmationRequest::default());
     }
     serde_json::from_slice(body)
-        .map_err(|err| AppError::bad_request(format!("Body JSON tidak valid: {err}")))
+        .map_err(|_| AppError::bad_request("INVALID_BODY"))
 }

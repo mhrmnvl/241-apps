@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::absence_gap::ABSENCE_LOCK_MS;
 use crate::modules::exam_sessions::domain::{ExamClient, ExamSession, ExamSessionStatus};
 
@@ -34,13 +34,13 @@ pub async fn resume_or_bind_device_tx(
     client: ExamClient,
     device_id: &str,
     now: Timestamp,
-) -> Result<ExamSession, ExamError> {
+) -> Result<ExamSession, AppError> {
     let mut tx = pool.begin().await?;
     let cur = lock_session_tx(&mut tx, session_id)
         .await?
-        .ok_or_else(|| ExamError::conflict("CONFLICT", "Ujian sudah dikumpulkan"))?;
+        .ok_or_else(|| AppError::conflict("EXAM_ALREADY_SUBMITTED"))?;
     if cur.status != ExamSessionStatus::InProgress {
-        return Err(ExamError::conflict("CONFLICT", "Ujian sudah dikumpulkan"));
+        return Err(AppError::conflict("EXAM_ALREADY_SUBMITTED"));
     }
     if cur.device_id.as_deref() == Some(device_id) {
         if !cur.requires_token_reentry && cur.client == client {
@@ -53,10 +53,7 @@ pub async fn resume_or_bind_device_tx(
         return Ok(updated);
     }
     if cur.device_id.is_some() {
-        return Err(ExamError::conflict(
-            "CONFLICT",
-            "Sesi aktif di perangkat lain. Minta pengawas melepas sesi",
-        ));
+        return Err(AppError::conflict("SESSION_ON_OTHER_DEVICE"));
     }
     let patch = SessionPatch {
         device_id: PatchNullable::Set(device_id.to_owned()),
@@ -72,18 +69,12 @@ fn assert_resumable_unlocked(
     cur: &ExamSession,
     device_id: &str,
     code_ok: bool,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     if cur.device_id.as_deref().is_some_and(|b| b != device_id) {
-        return Err(ExamError::conflict(
-            "REBIND",
-            "Sesi aktif di perangkat lain. Minta pengawas melepas sesi",
-        ));
+        return Err(AppError::conflict("SESSION_ON_OTHER_DEVICE"));
     }
     if !code_ok {
-        return Err(ExamError::forbidden_code(
-            "TOKEN_REENTRY_REQUIRED",
-            "Token ujian salah",
-        ));
+        return Err(AppError::forbidden("WRONG_EXAM_TOKEN"));
     }
     Ok(())
 }
@@ -95,22 +86,16 @@ pub async fn resume_session_tx(
     client: ExamClient,
     code_ok: bool,
     now: Timestamp,
-) -> Result<ExamSession, ExamError> {
+) -> Result<ExamSession, AppError> {
     let mut tx = pool.begin().await?;
     let cur = lock_session_tx(&mut tx, session_id)
         .await?
-        .ok_or_else(|| ExamError::not_found_code("SESSION_LOST", "Sesi ujian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("SESSION_LOST").with("sessionLoss", "NOT_FOUND"))?;
     if cur.status != ExamSessionStatus::InProgress {
-        return Err(ExamError::conflict(
-            "CONFLICT",
-            "Sesi ujian sudah dikumpulkan",
-        ));
+        return Err(AppError::conflict("EXAM_ALREADY_SUBMITTED"));
     }
     if cur.locked_by_violation {
-        return Err(ExamError::forbidden_code(
-            "SESSION_LOCKED_BY_VIOLATION",
-            "Sesi terkunci karena pelanggaran. Hubungi Teknisi Ruangan",
-        ));
+        return Err(AppError::forbidden("SESSION_LOCKED_BY_VIOLATION"));
     }
     if let Some(absent_since) = cur.absent_since
         && now.duration_since(absent_since).as_millis() >= i128::from(ABSENCE_LOCK_MS)
@@ -121,10 +106,7 @@ pub async fn resume_session_tx(
         };
         let _ = update_session_with_patch(&mut tx, &cur, &lock_patch).await?;
         tx.commit().await?;
-        return Err(ExamError::forbidden_code(
-            "SESSION_LOCKED_BY_ABSENCE",
-            "Sesi terkunci karena meninggalkan ujian lebih dari 5 menit. Hubungi Teknisi Ruangan",
-        ));
+        return Err(AppError::forbidden("SESSION_LOCKED_BY_ABSENCE"));
     }
     assert_resumable_unlocked(&cur, device_id, code_ok)?;
     let patch = SessionPatch {

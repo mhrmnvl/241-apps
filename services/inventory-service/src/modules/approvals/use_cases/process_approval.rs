@@ -27,16 +27,13 @@ async fn lock_and_verify_pending(
 ) -> Result<LockedInstance, AppError> {
     let instance = repo::approval_commands::lock_instance(tx, instance_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Permintaan persetujuan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("APPROVAL_REQUEST_NOT_FOUND"))?;
     let loan_pending_id = repo::fetch_system_status_id(tx, InventoryStatusKey::LoanPending).await?;
     let logged =
         repo::approval_commands::step_log_exists(tx, instance.id, instance.current_step_sequence)
             .await?;
     if instance.status_id != loan_pending_id || logged {
-        return Err(AppError::bad_request_code(
-            "APPROVAL_NOT_PENDING",
-            "Permintaan persetujuan sudah tidak dalam status menunggu",
-        ));
+        return Err(AppError::bad_request("APPROVAL_NOT_PENDING"));
     }
     Ok(instance)
 }
@@ -157,7 +154,7 @@ async fn process_in_tx(
         .iter()
         .any(|s| s.step_sequence == instance.current_step_sequence)
     {
-        return Err(AppError::bad_request("Tahap persetujuan aktif tidak valid"));
+        return Err(AppError::bad_request("INVALID_APPROVAL_STEP"));
     }
     let next_step = workflow
         .steps
@@ -167,7 +164,7 @@ async fn process_in_tx(
         Some(
             repo::loan_consequence_repo::lock_loan(tx, instance.reference_id)
                 .await?
-                .ok_or_else(|| AppError::not_found("Data peminjaman tidak ditemukan"))?,
+                .ok_or_else(|| AppError::not_found("ASSET_LOAN_NOT_FOUND"))?,
         )
     } else {
         None
@@ -197,7 +194,7 @@ pub(in crate::modules::approvals) async fn execute(
     caller_id: Uuid,
     mut input: ApproveActionInput,
 ) -> Result<ApprovalProcessResultDto, AppError> {
-    let note = optional_trimmed_len("Catatan persetujuan", input.note.take(), None)?;
+    let note = optional_trimmed_len("approvalNote", input.note.take(), None)?;
     let mut tx = pool.begin().await?;
     let result = process_in_tx(&mut tx, instance_id, caller_id, &input, note.as_deref()).await?;
     tx.commit().await?;

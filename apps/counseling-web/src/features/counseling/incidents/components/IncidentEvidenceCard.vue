@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { computed, ref } from 'vue'
@@ -8,7 +9,6 @@ import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { toast } from 'vue-sonner'
 import { counselingClient, unwrapBlob } from '@/shared/api/clients'
 import { useCounselingAttachment } from '@/shared/api/useCounselingAttachment'
-import { extractCounselingError } from '@/shared/format'
 import type { IncidentEvidence } from '../types'
 
 const props = defineProps<{
@@ -53,7 +53,7 @@ async function handleDownload() {
     )
     downloadBlob(blob, props.evidence.attachment.originalName)
   } catch (err: unknown) {
-    toast.error(extractCounselingError(err, 'Gagal mengunduh berkas bukti.'))
+    toast.error(readServiceError(err, 'Gagal mengunduh berkas bukti.'))
   } finally {
     downloading.value = false
   }

@@ -85,7 +85,7 @@ impl ObjectStoragePort for StubStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found("missing"))
+        Err(AppError::not_found_text("missing"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {

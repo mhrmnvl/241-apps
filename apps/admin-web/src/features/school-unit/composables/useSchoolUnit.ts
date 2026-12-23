@@ -2,9 +2,9 @@ import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import {
-  extractAdminError,
-  isSchoolUnitNotSetUpError,
-} from '@/shared/api/errorMessage'
+  readFailure,
+  readServiceError,
+} from '@mts241alikhlash/web-shared/utils/error-reader'
 import { schoolUnitApi } from '../api/schoolUnitApi'
 import type {
   CreateAddressPayload,
@@ -13,6 +13,10 @@ import type {
   SchoolUnitProfile,
 } from '../types'
 import { toSchoolUnitAddress, toSchoolUnitProfile } from '../utils'
+
+function isSchoolUnitNotSetUpError(error: unknown): boolean {
+  return readFailure(error).code === 'SCHOOL_UNIT_NOT_SET_UP'
+}
 
 export function useSchoolUnit() {
   const queryClient = useQueryClient()
@@ -62,13 +66,13 @@ export function useSchoolUnit() {
 
   const loadError = computed<string | null>(() => {
     if (unitQuery.isError.value) {
-      return extractAdminError(
+      return readServiceError(
         unitQuery.error.value,
         'Gagal memuat data unit sekolah dari backend.',
       )
     }
     if (addressQuery.isError.value) {
-      return extractAdminError(
+      return readServiceError(
         addressQuery.error.value,
         'Gagal memuat alamat unit sekolah.',
       )
@@ -88,7 +92,7 @@ export function useSchoolUnit() {
     },
     onError: (error: unknown) => {
       toast.error(
-        extractAdminError(error, 'Gagal menyimpan informasi unit sekolah.'),
+        readServiceError(error, 'Gagal menyimpan informasi unit sekolah.'),
       )
     },
   })
@@ -106,7 +110,7 @@ export function useSchoolUnit() {
     },
     onError: (error: unknown) => {
       toast.error(
-        extractAdminError(error, 'Gagal menyimpan alamat unit sekolah.'),
+        readServiceError(error, 'Gagal menyimpan alamat unit sekolah.'),
       )
     },
   })

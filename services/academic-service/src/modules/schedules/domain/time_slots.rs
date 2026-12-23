@@ -64,23 +64,21 @@ pub(crate) struct ValidatedUpdateTimeSlot {
 
 fn validate_order(order: i32) -> Result<i32, AppError> {
     if order < 1 {
-        return Err(AppError::bad_request("Urutan jam pelajaran minimal 1"));
+        return Err(AppError::bad_request("FIELD_NOT_POSITIVE").with("field", "timeSlotOrder"));
     }
     Ok(order)
 }
 
 pub(crate) fn validate_time_range(start: Time, end: Time) -> Result<(), AppError> {
     if end <= start {
-        return Err(AppError::bad_request(
-            "Waktu selesai harus lebih besar dari waktu mulai",
-        ));
+        return Err(AppError::bad_request("END_TIME_BEFORE_START"));
     }
     Ok(())
 }
 
 impl CreateTimeSlotInput {
     pub(crate) fn validate(self) -> Result<ValidatedCreateTimeSlot, AppError> {
-        let name = validate_non_empty(&self.name, MAX_NAME_CHARS, "Nama jam pelajaran")?;
+        let name = validate_non_empty(&self.name, MAX_NAME_CHARS, "timeSlotName")?;
         let start_time = parse_hh_mm(&self.start_time)?;
         let end_time = parse_hh_mm(&self.end_time)?;
         validate_time_range(start_time, end_time)?;
@@ -101,7 +99,7 @@ impl UpdateTimeSlotInput {
             name: self
                 .name
                 .as_deref()
-                .map(|v| validate_non_empty(v, MAX_NAME_CHARS, "Nama jam pelajaran"))
+                .map(|v| validate_non_empty(v, MAX_NAME_CHARS, "timeSlotName"))
                 .transpose()?,
             start_time: self.start_time.as_deref().map(parse_hh_mm).transpose()?,
             end_time: self.end_time.as_deref().map(parse_hh_mm).transpose()?,

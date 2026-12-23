@@ -7,7 +7,7 @@ use uuid::Uuid;
 use super::auth_scope::ensure_can_manage_assignment;
 use super::decorate::decorate_items;
 use crate::modules::assessment::domain::{
-    ITEM_NAME_CONFLICT_MSG, ValidatedCreateItem, ValidatedUpdateItem, parse_optional_date,
+    ValidatedCreateItem, ValidatedUpdateItem, parse_optional_date,
     parse_patch_date, validate_item_max_score, validate_item_name, validate_item_weight,
     validate_kktp, validate_material, validate_patch_kktp, validate_patch_material,
 };
@@ -63,7 +63,7 @@ pub(crate) async fn get_item(
 ) -> Result<AssessmentItemDto, AppError> {
     let row = items::find_item_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Komponen penilaian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ASSESSMENT_NOT_FOUND"))?;
     decorate_items(state, vec![row])
         .await?
         .into_iter()
@@ -79,16 +79,14 @@ pub(crate) async fn create_item(
     ensure_can_manage_assignment(
         state,
         user,
-        cmd.teaching_assignment_id,
-        "Anda hanya bisa menambah komponen penilaian di kelas yang Anda ajar",
-    )
+        cmd.teaching_assignment_id)
     .await?;
     if !state
         .academic
         .teaching_assignment_exists(cmd.teaching_assignment_id)
         .await?
     {
-        return Err(AppError::bad_request("Penugasan mengajar tidak ditemukan"));
+        return Err(AppError::bad_request("TEACHING_ASSIGNMENT_NOT_FOUND"));
     }
     ensure_assignment_unlocked(state, cmd.teaching_assignment_id).await?;
     let validated = ValidatedCreateItem {
@@ -109,7 +107,7 @@ pub(crate) async fn create_item(
     )
     .await?
     {
-        return Err(AppError::bad_request(ITEM_NAME_CONFLICT_MSG));
+        return Err(AppError::bad_request("ASSESSMENT_NAME_TAKEN"));
     }
     let row = items_commands::create_item(&state.pool, &validated).await?;
     decorate_items(state, vec![row])
@@ -127,13 +125,11 @@ pub(crate) async fn update_item(
 ) -> Result<AssessmentItemDto, AppError> {
     let existing = items::find_item_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Komponen penilaian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ASSESSMENT_NOT_FOUND"))?;
     ensure_can_manage_assignment(
         state,
         user,
-        existing.teaching_assignment_id,
-        "Anda hanya bisa mengubah komponen penilaian di kelas yang Anda ajar",
-    )
+        existing.teaching_assignment_id)
     .await?;
     ensure_assignment_unlocked(state, existing.teaching_assignment_id).await?;
     let name = cmd.name.as_deref().map(validate_item_name).transpose()?;
@@ -146,7 +142,7 @@ pub(crate) async fn update_item(
         )
         .await?
     {
-        return Err(AppError::bad_request(ITEM_NAME_CONFLICT_MSG));
+        return Err(AppError::bad_request("ASSESSMENT_NAME_TAKEN"));
     }
     let validated = ValidatedUpdateItem {
         name,
@@ -159,7 +155,7 @@ pub(crate) async fn update_item(
     };
     let updated = items_commands::update_item(&state.pool, id, &validated)
         .await?
-        .ok_or_else(|| AppError::not_found("Komponen penilaian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ASSESSMENT_NOT_FOUND"))?;
     decorate_items(state, vec![updated])
         .await?
         .into_iter()
@@ -174,17 +170,15 @@ pub(crate) async fn delete_item(
 ) -> Result<(), AppError> {
     let existing = items::find_item_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Komponen penilaian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ASSESSMENT_NOT_FOUND"))?;
     ensure_can_manage_assignment(
         state,
         user,
-        existing.teaching_assignment_id,
-        "Anda hanya bisa menghapus komponen penilaian di kelas yang Anda ajar",
-    )
+        existing.teaching_assignment_id)
     .await?;
     ensure_assignment_unlocked(state, existing.teaching_assignment_id).await?;
     if !items_commands::soft_delete_item(&state.pool, id).await? {
-        return Err(AppError::not_found("Komponen penilaian tidak ditemukan"));
+        return Err(AppError::not_found("ASSESSMENT_NOT_FOUND"));
     }
     Ok(())
 }

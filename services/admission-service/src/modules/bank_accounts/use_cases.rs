@@ -62,7 +62,7 @@ pub(super) async fn update(
 ) -> Result<BankAccountDto, AppError> {
     let existing = repo::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Rekening tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("BANK_ACCOUNT_NOT_FOUND"))?;
     let bank_name = match req.bank_name {
         Some(raw) => validate_bank_name(&raw)?,
         None => existing.bank_name,
@@ -99,7 +99,7 @@ pub(super) async fn delete(
 ) -> Result<(), AppError> {
     let existing = repo::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Rekening tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("BANK_ACCOUNT_NOT_FOUND"))?;
     repo::soft_delete(&state.pool, id).await?;
     emit_audit(state, actor_id, "admission.bank_account.delete", &existing).await;
     Ok(())

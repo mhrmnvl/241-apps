@@ -55,13 +55,7 @@ async fn check_required_docs_approved(
             .filter(|t| missing.contains(&t.id))
             .map(|t| t.name.as_str())
             .collect();
-        return Err(AppError::conflict(
-            "DOCUMENTS_NOT_APPROVED",
-            format!(
-                "Semua berkas wajib harus disetujui terlebih dahulu: {}",
-                names.join(", ")
-            ),
-        ));
+        return Err(AppError::conflict("DOCUMENTS_NOT_APPROVED").with("documents", names.join(", ")));
     }
     Ok(())
 }
@@ -82,10 +76,7 @@ async fn check_payment_verified(
         })
         .transpose()?;
     if pay_status != Some(AdmissionPaymentStatus::Verified) {
-        return Err(AppError::conflict(
-            "PAYMENT_NOT_VERIFIED",
-            "Pembayaran harus diverifikasi terlebih dahulu",
-        ));
+        return Err(AppError::conflict("PAYMENT_NOT_VERIFIED"));
     }
     Ok(())
 }
@@ -103,7 +94,7 @@ pub(in crate::modules::applications) async fn set_verified_tx(
     .fetch_optional(&mut *tx)
     .await?;
     let status_str =
-        raw.ok_or_else(|| AppError::not_found("Formulir pendaftaran tidak ditemukan"))?;
+        raw.ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
     let status = status_str
         .parse::<AdmissionStatus>()
         .map_err(|e| AppError::internal(e.to_string()))?;

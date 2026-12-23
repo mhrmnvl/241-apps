@@ -82,10 +82,7 @@ pub(super) async fn close(
             .await?;
 
     if matches!(existing, Some((_, ref status)) if status == "CLOSED") {
-        return Err(AppError::conflict(
-            "PERIOD_CLOSED",
-            format!("Periode fiskal {year:04}-{month:02} sudah ditutup"),
-        ));
+        return Err(AppError::conflict("PERIOD_CLOSED").with("year", &year).with("month", &month));
     }
 
     let pending_count: i64 = sqlx::query_scalar(
@@ -100,10 +97,7 @@ pub(super) async fn close(
     .await?;
 
     if pending_count > 0 {
-        return Err(AppError::conflict(
-            "PENDING_APPROVAL_EXISTS",
-            "Tidak dapat menutup periode fiskal karena masih ada transaksi kas menunggu persetujuan",
-        ));
+        return Err(AppError::conflict("PENDING_APPROVAL_EXISTS"));
     }
 
     let row =
@@ -162,13 +156,10 @@ pub(super) async fn reopen(
             .await?;
 
     let Some((id, status)) = existing else {
-        return Err(AppError::not_found("Periode fiskal tidak ditemukan"));
+        return Err(AppError::not_found("FISCAL_PERIOD_NOT_FOUND"));
     };
     if status == "OPEN" {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Periode fiskal sudah terbuka".to_owned(),
-        });
+        return Err(AppError::conflict("FISCAL_PERIOD_ALREADY_OPEN"));
     }
 
     let sql = format!(

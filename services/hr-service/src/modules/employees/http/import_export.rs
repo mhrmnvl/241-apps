@@ -1,7 +1,6 @@
 use axum::Json;
 use axum::body::Body;
 use axum::extract::multipart::MultipartRejection;
-use axum::extract::rejection::JsonRejection;
 use axum::extract::{Multipart, Query, State};
 use axum::http::header::{
     CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS,
@@ -21,6 +20,7 @@ use super::super::domain::{
 };
 use super::super::use_cases;
 use super::dto::ExportEmployeesQuery;
+use crate::shared::excel::parser::MAX_IMPORT_BYTES;
 use crate::state::HrState;
 
 const XLSX_MIME: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -48,40 +48,10 @@ fn xlsx_response(bytes: Vec<u8>, filename: &str) -> Response {
         .into_response()
 }
 
-fn payload_too_large_response(message: String) -> Response {
-    let status = StatusCode::PAYLOAD_TOO_LARGE;
-    let body = ErrorEnvelope {
-        status_code: status.as_u16(),
-        code: Some("PAYLOAD_TOO_LARGE".to_owned()),
-        message,
-        error: None,
-        data: None,
-    };
-    (status, Json(body)).into_response()
-}
-
-fn upload_error(failure: impl Into<MultipartFailure>) -> AppError {
-    match failure.into() {
-        MultipartFailure::TooLarge => {
-            AppError::bad_request_code("FILE_TOO_LARGE", "Ukuran berkas Excel melebihi batas 5 MB")
-        }
-        MultipartFailure::Invalid(_) => AppError::bad_request_code(
-            "INVALID_MULTIPART",
-            "Berkas gagal diterima. Unggah ulang berkasnya.",
-        ),
-        MultipartFailure::Missing => {
-            AppError::bad_request_code("EMPTY_FILE", "Pilih berkas Excel yang akan diunggah")
-        }
-        MultipartFailure::Duplicate => {
-            AppError::bad_request_code("INVALID_MULTIPART", "Unggah satu berkas saja")
-        }
-    }
-}
-
 async fn extract_xlsx_file(multipart: Multipart) -> Result<Vec<u8>, AppError> {
     let file = read_single_file(multipart, "file", "upload")
         .await
-        .map_err(upload_error)?;
+        .map_err(|failure| failure.into_error(MAX_IMPORT_BYTES))?;
     Ok(file.bytes)
 }
 
@@ -93,7 +63,7 @@ async fn extract_xlsx_file(multipart: Multipart) -> Result<Vec<u8>, AppError> {
     responses(
         (
             status = 200,
-            description = "File Excel daftar pegawai (.xlsx)",
+            description = "Employee list as an Excel file (.xlsx)",
             content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         ),
         (status = 401, body = ErrorEnvelope),
@@ -119,7 +89,7 @@ pub(crate) async fn handle_export_employees(
     responses(
         (
             status = 200,
-            description = "Template Excel impor pegawai (.xlsx)",
+            description = "Employee import template as an Excel file (.xlsx)",
             content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         ),
         (status = 401, body = ErrorEnvelope),
@@ -132,7 +102,7 @@ pub(crate) async fn handle_import_template(
 ) -> Result<Response, AppError> {
     assert_permissions(&user, &["employees.read"])?;
     let bytes = use_cases::import_template::execute(&state).await?;
-    Ok(xlsx_response(bytes, "template_import_pegawai.xlsx"))
+    Ok(xlsx_response(bytes, "employee_import_template.xlsx"))
 }
 
 #[utoipa::path(
@@ -154,12 +124,7 @@ pub(crate) async fn handle_bulk_import(
     multipart: Result<Multipart, MultipartRejection>,
 ) -> Result<Response, AppError> {
     assert_permissions(&user, &["employees.create"])?;
-    let multipart = multipart.map_err(|_| {
-        AppError::bad_request_code(
-            "INVALID_MULTIPART",
-            "Berkas gagal diterima. Unggah ulang berkasnya.",
-        )
-    })?;
+    let multipart = multipart.map_err(|err| MultipartFailure::from(err).into_error(MAX_IMPORT_BYTES))?;
     let bytes = extract_xlsx_file(multipart).await?;
     let report = use_cases::bulk_import::execute(&state, &bytes).await?;
     let mut resp = ApiResponse::created(report).into_response();
@@ -184,16 +149,9 @@ pub(crate) async fn handle_bulk_import(
 pub(crate) async fn handle_resolve_bulk_import(
     user: AuthenticatedUser,
     State(state): State<HrState>,
-    body: Result<Json<ResolveBulkImportConflictsDto>, JsonRejection>,
-) -> Result<Response, AppError> {
+    Json(input): Json<ResolveBulkImportConflictsDto>,
+) -> Result<ApiResponse<ResolveBulkImportResponseDto>, AppError> {
     assert_permissions(&user, &["employees.create", "employees.update"])?;
-    let input = match body {
-        Ok(Json(input)) => input,
-        Err(err) if err.status() == StatusCode::PAYLOAD_TOO_LARGE => {
-            return Ok(payload_too_large_response(err.body_text()));
-        }
-        Err(err) => return Err(AppError::bad_request(err.body_text())),
-    };
     let report = use_cases::resolve_bulk_import::execute(&state, input).await?;
-    Ok(ApiResponse::created(report).into_response())
+    Ok(ApiResponse::created(report))
 }

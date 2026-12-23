@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { Copy, Plus } from '@lucide/vue'
@@ -13,7 +14,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import RolloverSemesterDialog from '../components/RolloverSemesterDialog.vue'
 import SemesterConfirmDialogs from '../components/SemesterConfirmDialogs.vue'
 import SemesterFormDialog from '../components/SemesterFormDialog.vue'
@@ -79,7 +79,7 @@ async function handleSubmit(values: SemesterFormValues) {
     await semesterState.saveSemester(editingItem.value, values)
     isFormOpen.value = false
   } catch (error: unknown) {
-    formError.value = extractAcademicError(error, 'Gagal menyimpan semester.')
+    formError.value = readServiceError(error, 'Gagal menyimpan semester.')
   }
 }
 

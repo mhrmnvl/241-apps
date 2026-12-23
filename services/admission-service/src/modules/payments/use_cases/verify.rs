@@ -20,24 +20,12 @@ fn clean_note(raw: Option<&str>) -> Option<String> {
 
 fn map_quota_failure(outcome: VerifyQuotaOutcome) -> Result<AdmissionPaymentDto, AppError> {
     match outcome {
-        VerifyQuotaOutcome::NotFound => Err(AppError::not_found("Data pembayaran tidak ditemukan")),
-        VerifyQuotaOutcome::NoProof => Err(AppError::conflict(
-            "NO_PAYMENT_PROOF",
-            "Bukti pembayaran belum diunggah",
-        )),
-        VerifyQuotaOutcome::WaveChanged => Err(AppError::conflict(
-            "WAVE_CHANGED",
-            "Gelombang pendaftar baru saja berubah, silakan ulangi verifikasi",
-        )),
-        VerifyQuotaOutcome::AlreadyVerified => Err(AppError::conflict(
-            "PAYMENT_ALREADY_VERIFIED",
-            "Pembayaran sudah diverifikasi",
-        )),
-        VerifyQuotaOutcome::InvalidStatus => Err(AppError::conflict(
-            "PAYMENT_NOT_PENDING",
-            "Status pembayaran sudah berubah, hanya pembayaran menunggu verifikasi yang dapat diverifikasi",
-        )),
-        VerifyQuotaOutcome::Full => Err(AppError::conflict("WAVE_FULL", "Gelombang penuh")),
+        VerifyQuotaOutcome::NotFound => Err(AppError::not_found("PAYMENT_NOT_FOUND")),
+        VerifyQuotaOutcome::NoProof => Err(AppError::conflict("NO_PAYMENT_PROOF")),
+        VerifyQuotaOutcome::WaveChanged => Err(AppError::conflict("WAVE_CHANGED")),
+        VerifyQuotaOutcome::AlreadyVerified => Err(AppError::conflict("PAYMENT_ALREADY_VERIFIED")),
+        VerifyQuotaOutcome::InvalidStatus => Err(AppError::conflict("PAYMENT_NOT_PENDING")),
+        VerifyQuotaOutcome::Full => Err(AppError::conflict("WAVE_FULL")),
         VerifyQuotaOutcome::Verified { payment, .. } => Ok(*payment),
     }
 }
@@ -50,10 +38,7 @@ async fn reject_flow(
     audit_action: &str,
 ) -> Result<AdmissionPaymentDto, AppError> {
     if summary.status == AdmissionPaymentStatus::Verified {
-        return Err(AppError::conflict(
-            "PAYMENT_ALREADY_VERIFIED",
-            "Pembayaran sudah diverifikasi, batalkan verifikasi terlebih dahulu",
-        ));
+        return Err(AppError::conflict("PAYMENT_VERIFICATION_ACTIVE"));
     }
     let updated = match reject_payment(
         &state.pool,
@@ -65,19 +50,13 @@ async fn reject_flow(
     .await?
     {
         RejectOutcome::NotFound => {
-            return Err(AppError::not_found("Data pembayaran tidak ditemukan"));
+            return Err(AppError::not_found("PAYMENT_NOT_FOUND"));
         }
         RejectOutcome::AlreadyVerified => {
-            return Err(AppError::conflict(
-                "PAYMENT_ALREADY_VERIFIED",
-                "Pembayaran sudah diverifikasi, batalkan verifikasi terlebih dahulu",
-            ));
+            return Err(AppError::conflict("PAYMENT_VERIFICATION_ACTIVE"));
         }
         RejectOutcome::InvalidStatus => {
-            return Err(AppError::conflict(
-                "PAYMENT_NOT_PENDING",
-                "Status pembayaran sudah berubah, hanya pembayaran menunggu verifikasi yang dapat ditolak",
-            ));
+            return Err(AppError::conflict("PAYMENT_NOT_PENDING"));
         }
         RejectOutcome::Rejected(payment) => *payment,
     };
@@ -140,19 +119,14 @@ pub(in crate::modules::payments) async fn verify_with_audit(
 ) -> Result<AdmissionPaymentDto, AppError> {
     let cleaned = clean_note(input.note.as_deref());
     if input.status == VerifyPaymentStatus::Rejected && cleaned.is_none() {
-        return Err(AppError::bad_request(
-            "Alasan penolakan pembayaran wajib diisi",
-        ));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "rejectReason"));
     }
 
     let summary = find_payment_summary(&state.pool, input.application_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Data pembayaran tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("PAYMENT_NOT_FOUND"))?;
     if summary.status == AdmissionPaymentStatus::Unpaid || summary.proof_file_id.is_none() {
-        return Err(AppError::conflict(
-            "NO_PAYMENT_PROOF",
-            "Bukti pembayaran belum diunggah",
-        ));
+        return Err(AppError::conflict("NO_PAYMENT_PROOF"));
     }
 
     if input.status == VerifyPaymentStatus::Rejected {

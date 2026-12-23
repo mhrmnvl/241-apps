@@ -1,12 +1,13 @@
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::storage::upload_guard::file_too_large;
 use serde_json::json;
 use uuid::Uuid;
 
 use crate::modules::incoming::domain::{IncomingFileMeta, IncomingLetter};
 use crate::modules::incoming::repo;
 use crate::modules::incoming::use_cases::write_incoming_audit;
-use crate::shared::upload::validate_archive_upload;
+use crate::shared::upload::{MAX_UPLOAD_BYTES, validate_archive_upload};
 use crate::state::CorrespondenceState;
 
 async fn delete_best_effort(state: &CorrespondenceState, key: &str, reason: &str) {
@@ -32,11 +33,9 @@ pub(crate) async fn execute(
 ) -> Result<IncomingLetter, AppError> {
     let actor_id = user.user_uuid()?;
     let validated = validate_archive_upload(file_name, bytes)?;
-    let size_bytes = i32::try_from(validated.bytes.len()).map_err(|_| {
-        AppError::bad_request_code("FILE_TOO_LARGE", "Ukuran file melebihi batas maksimal 5 MB")
-    })?;
+    let size_bytes = i32::try_from(validated.bytes.len()).map_err(|_| file_too_large(MAX_UPLOAD_BYTES))?;
     if !repo::exists_active(&state.pool, id).await? {
-        return Err(AppError::not_found("Surat masuk tidak ditemukan"));
+        return Err(AppError::not_found("INCOMING_LETTER_NOT_FOUND"));
     }
     let new_key = format!(
         "correspondence/incoming/{}.{}",

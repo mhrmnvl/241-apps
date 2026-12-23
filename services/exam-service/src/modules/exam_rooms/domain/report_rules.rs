@@ -1,4 +1,5 @@
-use crate::error::ExamError;
+
+use platform_core::error::AppError;
 
 use super::reports::RoomReportStatus;
 
@@ -7,32 +8,23 @@ pub const MAX_ABSENCE_NOTE_LENGTH: usize = 200;
 pub const MAX_FIELD_NOTE_CATEGORY_LENGTH: usize = 50;
 pub const MAX_FIELD_NOTE_LENGTH: usize = 300;
 
-pub fn report_locked_error() -> ExamError {
-    ExamError::conflict(
-        "REPORT_LOCKED",
-        "Berita acara sudah diserahkan dan tidak bisa diubah",
-    )
+pub fn report_locked_error() -> AppError {
+    AppError::conflict("REPORT_LOCKED")
 }
 
-pub fn report_not_submitted_error() -> ExamError {
-    ExamError::conflict(
-        "REPORT_NOT_SUBMITTED",
-        "Berita acara belum diserahkan pengawas",
-    )
+pub fn report_not_submitted_error() -> AppError {
+    AppError::conflict("REPORT_NOT_SUBMITTED")
 }
 
-pub fn assert_replaceable_status(status: RoomReportStatus) -> Result<(), ExamError> {
+pub fn assert_replaceable_status(status: RoomReportStatus) -> Result<(), AppError> {
     match status {
         RoomReportStatus::Submitted => Ok(()),
-        RoomReportStatus::Verified => Err(ExamError::conflict(
-            "REPORT_VERIFIED",
-            "Berita acara sudah diverifikasi dan berkasnya tidak bisa diganti",
-        )),
+        RoomReportStatus::Verified => Err(AppError::conflict("REPORT_VERIFIED")),
         RoomReportStatus::Draft => Err(report_not_submitted_error()),
     }
 }
 
-pub fn assert_verifiable_status(status: RoomReportStatus) -> Result<(), ExamError> {
+pub fn assert_verifiable_status(status: RoomReportStatus) -> Result<(), AppError> {
     if status == RoomReportStatus::Submitted {
         Ok(())
     } else {
@@ -40,36 +32,28 @@ pub fn assert_verifiable_status(status: RoomReportStatus) -> Result<(), ExamErro
     }
 }
 
-pub fn validate_incident_notes(notes: &str) -> Result<(), ExamError> {
+pub fn validate_incident_notes(notes: &str) -> Result<(), AppError> {
     if notes.chars().count() > MAX_INCIDENT_NOTES_LENGTH {
-        return Err(ExamError::bad_request(
-            "Catatan kejadian maksimal 2000 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "incidentNote").with("max", 2000));
     }
     Ok(())
 }
 
-pub fn validate_absence_note(note: &str) -> Result<(), ExamError> {
+pub fn validate_absence_note(note: &str) -> Result<(), AppError> {
     if note.chars().count() > MAX_ABSENCE_NOTE_LENGTH {
-        return Err(ExamError::bad_request(
-            "Catatan ketidakhadiran maksimal 200 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "absenceNote").with("max", 200));
     }
     Ok(())
 }
 
-pub fn validate_field_note(category: &str, note: &str) -> Result<(), ExamError> {
+pub fn validate_field_note(category: &str, note: &str) -> Result<(), AppError> {
     let cat_len = category.chars().count();
     if !(1..=MAX_FIELD_NOTE_CATEGORY_LENGTH).contains(&cat_len) {
-        return Err(ExamError::bad_request(
-            "Kategori catatan lapangan harus 1 sampai 50 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "fieldNoteCategory").with("min", 1).with("max", 50));
     }
     let note_len = note.chars().count();
     if !(1..=MAX_FIELD_NOTE_LENGTH).contains(&note_len) {
-        return Err(ExamError::bad_request(
-            "Catatan lapangan harus 1 sampai 300 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "fieldNote").with("min", 1).with("max", 300));
     }
     Ok(())
 }

@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use jiff::{SignedDuration, Timestamp};
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::access_attempt::{
     AttemptState, LOCK_MINUTES, MAX_FAILURES, is_locked,
 };
@@ -12,7 +12,7 @@ async fn increment_or_lock_tx(
     schedule_id: Uuid,
     student_id: Uuid,
     now: Timestamp,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let failures: i32 = sqlx::query_scalar(
         "INSERT INTO exam_access_attempts (schedule_id, student_id, failures, updated_at)
          VALUES ($1, $2, 1, NOW())
@@ -47,7 +47,7 @@ pub async fn verify_and_record_attempt<F>(
     student_id: Uuid,
     now: Timestamp,
     verify: F,
-) -> Result<(), ExamError>
+) -> Result<(), AppError>
 where
     F: FnOnce() -> bool,
 {
@@ -73,9 +73,7 @@ where
     });
     if is_locked(attempt, now) {
         tx.commit().await?;
-        return Err(ExamError::too_many_requests(
-            "Terlalu banyak percobaan. Coba lagi beberapa menit lagi",
-        ));
+        return Err(AppError::too_many_requests("TOO_MANY_REQUESTS"));
     }
     if verify() {
         if attempt.failures > 0 || attempt.locked_until.is_some() {
@@ -92,5 +90,5 @@ where
     }
     increment_or_lock_tx(&mut tx, schedule_id, student_id, now).await?;
     tx.commit().await?;
-    Err(ExamError::forbidden("Token ujian salah"))
+    Err(AppError::forbidden("WRONG_EXAM_TOKEN"))
 }

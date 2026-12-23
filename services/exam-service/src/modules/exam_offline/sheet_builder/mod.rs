@@ -1,6 +1,6 @@
+use platform_core::error::AppError;
 use rust_xlsxwriter::{Color, Format, FormatPattern, ProtectionOptions, Workbook, XlsxError};
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::ExamOfflineKind;
 use crate::modules::exam_offline::domain::{
     OfflineRosterRow, OfflineStudentState, SCORE_SHEET_ABSENT, SCORE_SHEET_HEADERS,
@@ -19,8 +19,8 @@ pub struct ScoreSheetBuildInput<'a> {
     pub rows: &'a [OfflineRosterRow],
 }
 
-fn map_xlsx_err(err: &XlsxError) -> ExamError {
-    ExamError::internal(format!("xlsx score sheet error: {err}"))
+fn map_xlsx_err(err: &XlsxError) -> AppError {
+    AppError::internal(format!("xlsx score sheet error: {err}"))
 }
 
 fn write_roster_row(
@@ -94,7 +94,7 @@ fn build_workbook(input: &ScoreSheetBuildInput<'_>) -> Result<Vec<u8>, XlsxError
     wb.save_to_buffer()
 }
 
-pub fn build_score_sheet_xlsx(input: &ScoreSheetBuildInput<'_>) -> Result<Vec<u8>, ExamError> {
+pub fn build_score_sheet_xlsx(input: &ScoreSheetBuildInput<'_>) -> Result<Vec<u8>, AppError> {
     build_workbook(input).map_err(|err| map_xlsx_err(&err))
 }
 

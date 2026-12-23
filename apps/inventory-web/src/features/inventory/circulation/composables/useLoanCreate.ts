@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractInventoryError } from '@/shared/format'
 import { usePersistentSelection } from '@/shared/selection'
 import { assetApi } from '../../assets/api/assetApi'
 import {
@@ -69,7 +69,7 @@ export function useLoanCreate() {
       ])
     },
     onError: (error: unknown) => {
-      toast.error(extractInventoryError(error, 'Gagal mengajukan peminjaman.'))
+      toast.error(readServiceError(error, 'Gagal mengajukan peminjaman.'))
     },
   })
 
@@ -77,7 +77,7 @@ export function useLoanCreate() {
   const totalItems = computed(() => unitsQuery.data.value?.meta.total ?? 0)
   const loadError = computed(() =>
     unitsQuery.isError.value
-      ? extractInventoryError(
+      ? readServiceError(
           unitsQuery.error.value,
           'Gagal memuat daftar unit tersedia. Pastikan akun Anda memiliki izin membaca data aset.',
         )

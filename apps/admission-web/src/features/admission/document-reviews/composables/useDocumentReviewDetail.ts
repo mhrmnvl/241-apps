@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import { admissionKeys } from '../../shared/queryKeys'
 import {
   getDocumentReviewDetail,
@@ -46,7 +46,7 @@ export function useDocumentReviewDetail(applicationId: Ref<string>) {
       return true
     } catch (err: unknown) {
       toast.error(
-        extractAdmissionError(err, 'Gagal menyimpan keputusan berkas.'),
+        readServiceError(err, 'Gagal menyimpan keputusan berkas.'),
       )
       return false
     } finally {
@@ -84,7 +84,7 @@ export function useDocumentReviewDetail(applicationId: Ref<string>) {
       return true
     } catch (err: unknown) {
       toast.error(
-        extractAdmissionError(err, 'Gagal mengirim hasil pemeriksaan.'),
+        readServiceError(err, 'Gagal mengirim hasil pemeriksaan.'),
       )
       await queryClient.invalidateQueries({
         queryKey: admissionKeys.documentReviews.detail(applicationId.value),

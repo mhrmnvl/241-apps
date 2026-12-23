@@ -3,9 +3,7 @@ use serde_json::Value;
 
 pub fn assert_positive_rupiah(amount: i64, field: &str) -> Result<i64, AppError> {
     if amount <= 0 {
-        return Err(AppError::bad_request(format!(
-            "{field} harus lebih besar dari nol"
-        )));
+        return Err(AppError::bad_request("FIELD_NOT_POSITIVE").with("field", &field));
     }
     Ok(amount)
 }
@@ -109,7 +107,7 @@ fn expand_scientific(unsigned: &str) -> Result<String, AppError> {
 }
 
 fn invalid_rupiah() -> AppError {
-    AppError::bad_request("Nominal Rupiah harus berupa bilangan bulat non-negatif")
+    AppError::bad_request("INVALID_RUPIAH_AMOUNT")
 }
 
 #[cfg(test)]

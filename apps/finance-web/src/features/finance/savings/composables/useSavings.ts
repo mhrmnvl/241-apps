@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
 import {
@@ -9,7 +10,6 @@ import {
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
-import { extractFinanceError } from '../../shared/format'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import { referencesService } from '../../shared/services/referencesService'
 import type {
@@ -95,7 +95,7 @@ export function useSavings() {
     },
     onError: (error: unknown) => {
       toast.error(
-        extractFinanceError(error, 'Gagal mencatat setoran tabungan.'),
+        readServiceError(error, 'Gagal mencatat setoran tabungan.'),
       )
     },
   })
@@ -109,7 +109,7 @@ export function useSavings() {
     },
     onError: (error: unknown) => {
       toast.error(
-        extractFinanceError(error, 'Gagal mencatat penarikan tabungan.'),
+        readServiceError(error, 'Gagal mencatat penarikan tabungan.'),
       )
     },
   })

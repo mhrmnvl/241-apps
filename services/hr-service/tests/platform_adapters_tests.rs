@@ -232,7 +232,7 @@ async fn account_provision_maps_409_to_conflict() -> TestResult {
             .ok_or("expected conflict")?;
         assert_status(&err, StatusCode::CONFLICT);
         assert!(
-            matches!(err, AppError::Conflict { ref code, .. } if code.as_deref() == expected_code),
+            matches!(err, AppError::Conflict(ref refusal) if refusal.code == expected_code),
             "unexpected conflict code: {err:?}"
         );
     }

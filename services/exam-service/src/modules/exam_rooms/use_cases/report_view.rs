@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
+use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::monitor::{ExamRoomActivityRef, MonitorSessionRecord};
 use crate::modules::exam_rooms::domain::reports::{ExamRoomFieldNote, ExamRoomReportAbsence};
 use crate::modules::exam_rooms::domain::{ExamRoomSeat, ExamSessionAuditLog};
@@ -36,7 +36,7 @@ struct ReportLookups {
     seated_by_grade: HashMap<Uuid, i64>,
 }
 
-async fn load_report_data(state: &ExamState, ctx: &ReportContext) -> Result<ReportData, ExamError> {
+async fn load_report_data(state: &ExamState, ctx: &ReportContext) -> Result<ReportData, AppError> {
     let (seats, sessions, overlapping, event_activities, absences, field_notes, all_audits) = tokio::try_join!(
         repo::seats::list_seats_by_room(&state.pool, ctx.room.id),
         repo::monitor_sessions::list_sessions_by_room(&state.pool, ctx.room.id),
@@ -66,7 +66,7 @@ async fn load_report_lookups(
     state: &ExamState,
     data: &ReportData,
     room_classes: &HashSet<Uuid>,
-) -> Result<ReportLookups, ExamError> {
+) -> Result<ReportLookups, AppError> {
     let class_ids: Vec<Uuid> = room_classes.iter().copied().collect();
     let student_ids: Vec<Uuid> = data
         .seats
@@ -81,7 +81,7 @@ async fn load_report_lookups(
                 .academic
                 .classrooms_by_ids(&class_ids)
                 .await
-                .map_err(ExamError::from)
+                .map_err(AppError::from)
         },)?;
     let class_names = class_rows.iter().map(|c| (c.id, c.name.clone())).collect();
     let class_grades: HashMap<Uuid, Uuid> = class_rows.iter().map(|c| (c.id, c.grade_id)).collect();
@@ -154,7 +154,7 @@ pub(crate) async fn get_room_report(
     user: &AuthenticatedUser,
     room_id: Uuid,
     slot_id: Uuid,
-) -> Result<RoomReportDto, ExamError> {
+) -> Result<RoomReportDto, AppError> {
     let ctx = load_report_context(&state.pool, user, room_id, slot_id).await?;
     let data = load_report_data(state, &ctx).await?;
     let room_classes: HashSet<Uuid> = data.seats.iter().map(|s| s.classroom_id).collect();

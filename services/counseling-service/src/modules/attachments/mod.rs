@@ -12,7 +12,7 @@ use uuid::Uuid;
 use crate::state::CounselingState;
 
 pub(crate) use repo::lock_active_attachment_in_tx;
-pub(crate) use use_cases::{delete_if_unreferenced, store_attachment};
+pub(crate) use use_cases::{delete_if_unreferenced, store_attachment, upload_error};
 
 pub(crate) fn router() -> Router<CounselingState> {
     http::router()

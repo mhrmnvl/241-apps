@@ -19,12 +19,12 @@ pub(crate) async fn execute(
     input: UpdateCategoryRequest,
 ) -> Result<TransactionCategoryDto, AppError> {
     let Some(fund) = fund_repo::find_fund_by_id_tx(&state.pool, fund_id).await? else {
-        return Err(AppError::not_found("Dana tidak ditemukan"));
+        return Err(AppError::not_found("FUND_NOT_FOUND"));
     };
     let Some(existing) =
         category_repo::find_by_id_in_fund(&state.pool, category_id, fund_id).await?
     else {
-        return Err(AppError::not_found("Kategori transaksi tidak ditemukan"));
+        return Err(AppError::not_found("CATEGORY_NOT_FOUND"));
     };
     let (code, name) = validate_text_fields(&input)?;
     let direction = input.direction.unwrap_or(existing.direction);
@@ -63,12 +63,12 @@ fn validate_text_fields(
     let code = input
         .code
         .as_deref()
-        .map(|raw| validate_required_text(raw, "Kode kategori", MAX_CATEGORY_CODE_LEN))
+        .map(|raw| validate_required_text(raw, "categoryCode", MAX_CATEGORY_CODE_LEN))
         .transpose()?;
     let name = input
         .name
         .as_deref()
-        .map(|raw| validate_required_text(raw, "Nama kategori", MAX_CATEGORY_NAME_LEN))
+        .map(|raw| validate_required_text(raw, "categoryName", MAX_CATEGORY_NAME_LEN))
         .transpose()?;
     Ok((code, name))
 }
@@ -87,10 +87,7 @@ async fn assert_code_available(
         .await?
         .is_some()
     {
-        return Err(AppError::Conflict {
-            code: None,
-            message: format!("Kode kategori {code} sudah terdaftar pada dana {fund_code}"),
-        });
+        return Err(AppError::conflict("DUPLICATE_CATEGORY_CODE").with("code", &code).with("fundCode", &fund_code));
     }
     Ok(())
 }
@@ -102,17 +99,13 @@ async fn validate_category_coa(
     require_active: bool,
 ) -> Result<(), AppError> {
     let Some(coa) = find_account_by_id_tx(pool, coa_account_id).await? else {
-        return Err(AppError::not_found("Akun COA tidak ditemukan"));
+        return Err(AppError::not_found("COA_ACCOUNT_NOT_FOUND"));
     };
     if !coa.is_posting {
-        return Err(AppError::bad_request(
-            "Akun COA kategori harus berupa akun posting",
-        ));
+        return Err(AppError::bad_request("CATEGORY_ACCOUNT_NOT_POSTABLE"));
     }
     if require_active && !coa.is_active {
-        return Err(AppError::bad_request(
-            "Akun COA kategori harus berupa akun posting aktif",
-        ));
+        return Err(AppError::bad_request("CATEGORY_ACCOUNT_NOT_POSTABLE"));
     }
     assert_category_coa_alignment(direction, coa.account_type)
 }

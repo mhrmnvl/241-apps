@@ -27,7 +27,7 @@ pub(in crate::modules::applications) async fn execute(
 ) -> Result<ApplicationReviewDto, AppError> {
     let application = load_admin_detail(state, application_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pendaftar tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("APPLICANT_NOT_FOUND"))?;
 
     let payment_verified = application
         .payment

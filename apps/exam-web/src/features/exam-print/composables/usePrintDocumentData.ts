@@ -1,3 +1,4 @@
+import { refusalSentence } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
@@ -56,7 +57,9 @@ export function usePrintDocumentData(doc: Ref<PrintDocumentKey>) {
       ? (rooms.value.find((room) => room.id === roomId.value) ?? null)
       : null,
   )
-  const warnings = computed(() => activePack.value?.warnings ?? [])
+  const warnings = computed(() =>
+    (activePack.value?.warnings ?? []).map(refusalSentence),
+  )
   const credentialsHeld = computed(() =>
     (pack.value?.rooms ?? []).some((room) =>
       room.students.some((student) => student.credential != null),

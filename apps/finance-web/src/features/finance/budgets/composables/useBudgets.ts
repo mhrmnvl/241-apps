@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import {
   keepPreviousData,
@@ -9,7 +10,7 @@ import { toast } from 'vue-sonner'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { fundsService } from '../../settings/services/fundsService'
 import { referencesService } from '../../shared/services/referencesService'
-import { extractFinanceError, isOperationalFund } from '../../shared/format'
+import { isOperationalFund } from '../../shared/format'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import type {
   BudgetPlanStatus,
@@ -106,7 +107,7 @@ export function useBudgets() {
       ])
     },
     onError: (error) => {
-      toast.error(extractFinanceError(error, 'Gagal membuat rencana anggaran.'))
+      toast.error(readServiceError(error, 'Gagal membuat rencana anggaran.'))
     },
   })
 
@@ -126,7 +127,7 @@ export function useBudgets() {
     },
     onError: (error) => {
       toast.error(
-        extractFinanceError(error, 'Gagal memperbarui rencana anggaran.'),
+        readServiceError(error, 'Gagal memperbarui rencana anggaran.'),
       )
     },
   })
@@ -140,7 +141,7 @@ export function useBudgets() {
       ])
     },
     onError: (error) => {
-      toast.error(extractFinanceError(error, 'Gagal menyetujui RAPBM.'))
+      toast.error(readServiceError(error, 'Gagal menyetujui RAPBM.'))
     },
   })
 
@@ -153,7 +154,7 @@ export function useBudgets() {
       ])
     },
     onError: (error) => {
-      toast.error(extractFinanceError(error, 'Gagal membuat revisi RAPBM.'))
+      toast.error(readServiceError(error, 'Gagal membuat revisi RAPBM.'))
     },
   })
 

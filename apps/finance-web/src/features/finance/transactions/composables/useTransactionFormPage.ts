@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
@@ -6,11 +7,9 @@ import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBread
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
 import {
-  extractFinanceError,
-  extractFinanceErrorCode,
-  extractOverBudgetDetails,
+  readOverBudget,
   type OverBudgetDetails,
-} from '../../shared/format'
+} from '../../shared/overBudget'
 import type {
   CreateCashTransactionPayload,
   UpdateCashTransactionPayload,
@@ -138,20 +137,14 @@ export function useTransactionFormPage() {
       overBudgetCreateState.value = null
       await router.push({ name: 'finance-transactions' })
     } catch (error: unknown) {
-      if (
-        extractFinanceErrorCode(error) === 'OVER_BUDGET_CONFIRMATION_REQUIRED'
-      ) {
-        overBudgetRequired.value = true
-        overBudgetCreateState.value = {
-          payload: payload.data,
-          proofFile: payload.proofFile,
-          details: extractOverBudgetDetails(error, payload.data.amount),
-        }
-      } else {
-        overBudgetRequired.value = false
-        overBudgetCreateState.value = null
+      const details = readOverBudget(error)
+      overBudgetRequired.value = details !== null
+      overBudgetCreateState.value = details && {
+        payload: payload.data,
+        proofFile: payload.proofFile,
+        details,
       }
-      formError.value = extractFinanceError(
+      formError.value = readServiceError(
         error,
         'Gagal menyimpan transaksi kas.',
       )
@@ -172,7 +165,7 @@ export function useTransactionFormPage() {
       await router.push({ name: 'finance-transactions' })
     } catch (error: unknown) {
       overBudgetCreateState.value = null
-      formError.value = extractFinanceError(
+      formError.value = readServiceError(
         error,
         'Gagal menyimpan transaksi kas.',
       )
@@ -193,7 +186,7 @@ export function useTransactionFormPage() {
       })
       await router.push({ name: 'finance-transactions' })
     } catch (error: unknown) {
-      formError.value = extractFinanceError(
+      formError.value = readServiceError(
         error,
         'Gagal memperbarui transaksi kas.',
       )

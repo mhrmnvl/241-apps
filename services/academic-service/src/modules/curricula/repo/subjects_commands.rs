@@ -41,7 +41,7 @@ pub(crate) async fn restore(
     .fetch_optional(pool)
     .await?;
     let restored_id =
-        restored.ok_or_else(|| AppError::not_found("Mata pelajaran kurikulum tidak ditemukan"))?;
+        restored.ok_or_else(|| AppError::not_found("CURRICULUM_SUBJECT_NOT_FOUND"))?;
     subjects_queries::find_by_id(pool, restored_id).await
 }
 
@@ -66,7 +66,7 @@ pub(crate) async fn update(
     .fetch_optional(pool)
     .await?;
     let updated_id =
-        updated.ok_or_else(|| AppError::not_found("Mata pelajaran kurikulum tidak ditemukan"))?;
+        updated.ok_or_else(|| AppError::not_found("CURRICULUM_SUBJECT_NOT_FOUND"))?;
     subjects_queries::find_by_id(pool, updated_id).await
 }
 
@@ -79,9 +79,7 @@ pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     .fetch_optional(pool)
     .await?;
     if deleted.is_none() {
-        return Err(AppError::not_found(
-            "Mata pelajaran kurikulum tidak ditemukan",
-        ));
+        return Err(AppError::not_found("CURRICULUM_SUBJECT_NOT_FOUND"));
     }
     Ok(())
 }

@@ -9,10 +9,7 @@ fn map_wave_write_err(err: sqlx::Error, code: &str) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
     {
-        return AppError::conflict(
-            "DUPLICATE_CODE",
-            format!("Kode gelombang \"{code}\" sudah digunakan"),
-        );
+        return AppError::conflict("DUPLICATE_WAVE_CODE").with("waveCode", &code);
     }
     AppError::from(err)
 }
@@ -85,7 +82,7 @@ pub(in crate::modules::waves) async fn soft_delete_wave(
     .fetch_optional(&mut *tx)
     .await?;
     if locked.is_none() {
-        return Err(AppError::not_found("Gelombang pendaftaran tidak ditemukan"));
+        return Err(AppError::not_found("WAVE_NOT_FOUND"));
     }
 
     let has_applicants: bool = sqlx::query_scalar(
@@ -98,10 +95,7 @@ pub(in crate::modules::waves) async fn soft_delete_wave(
     .fetch_one(&mut *tx)
     .await?;
     if has_applicants {
-        return Err(AppError::conflict(
-            "WAVE_HAS_APPLICANTS",
-            "Gelombang yang sudah memiliki pendaftar tidak dapat dihapus. Nonaktifkan saja.",
-        ));
+        return Err(AppError::conflict("WAVE_HAS_APPLICANTS"));
     }
 
     let sql = format!(

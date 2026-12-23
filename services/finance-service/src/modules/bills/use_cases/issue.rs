@@ -62,14 +62,10 @@ pub(in crate::modules::bills) async fn execute(
 
 fn validate_issue_request(req: &IssueBillRequest) -> Result<(), AppError> {
     if req.fee_type_id.is_some() == req.fee_package_id.is_some() {
-        return Err(AppError::bad_request(
-            "Isi tepat salah satu dari feeTypeId atau feePackageId",
-        ));
+        return Err(AppError::bad_request("FEE_TYPE_OR_PACKAGE_REQUIRED"));
     }
     if req.fee_package_id.is_some() && req.amount.is_some() {
-        return Err(AppError::bad_request(
-            "Nominal kustom hanya didukung untuk penerbitan dengan feeTypeId",
-        ));
+        return Err(AppError::bad_request("CUSTOM_AMOUNT_NEEDS_FEE_TYPE"));
     }
     if let Some(amt) = req.amount {
         assert_positive_rupiah(amt, "amount")?;

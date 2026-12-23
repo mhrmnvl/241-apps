@@ -14,5 +14,5 @@ pub(crate) async fn execute(
     let assignee_user_id = user.user_uuid()?;
     repo::find_mine_by_id(&state.pool, id, assignee_user_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Disposisi tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("DISPOSITION_NOT_FOUND"))
 }

@@ -2,7 +2,6 @@ use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::platform::academic::{AcademicLookupPort, TeachingPair};
 use crate::platform::hr::HrLookupPort;
 
@@ -20,7 +19,7 @@ pub enum TeacherScopeResult {
 }
 
 impl TeacherScopeResult {
-    pub fn assert_covers(&self, subject_id: Uuid, grade_id: Uuid) -> Result<(), ExamError> {
+    pub fn assert_covers(&self, subject_id: Uuid, grade_id: Uuid) -> Result<(), AppError> {
         let Self::Scoped(pairs) = self else {
             return Ok(());
         };
@@ -30,9 +29,7 @@ impl TeacherScopeResult {
         {
             Ok(())
         } else {
-            Err(ExamError::forbidden(
-                "Mapel dan tingkat ini bukan ampuan Anda",
-            ))
+            Err(AppError::forbidden("SUBJECT_AND_GRADE_NOT_YOURS"))
         }
     }
 }
@@ -44,7 +41,7 @@ impl TeacherScope {
         hr: &dyn HrLookupPort,
         academic: &dyn AcademicLookupPort,
         user: &AuthenticatedUser,
-    ) -> Result<TeacherScopeResult, ExamError> {
+    ) -> Result<TeacherScopeResult, AppError> {
         if has_permission(user, "exam-questions.manage-all") {
             return Ok(TeacherScopeResult::All);
         }
@@ -60,11 +57,11 @@ impl TeacherScope {
     pub async fn employee_id_of(
         hr: &dyn HrLookupPort,
         user: &AuthenticatedUser,
-    ) -> Result<Uuid, ExamError> {
+    ) -> Result<Uuid, AppError> {
         let user_id = user.user_uuid()?;
         hr.find_employee_id_by_user_id(user_id)
             .await?
-            .ok_or_else(|| ExamError::forbidden("Akun Anda belum terhubung ke data pegawai"))
+            .ok_or_else(|| AppError::forbidden("ACCOUNT_NOT_LINKED_TO_EMPLOYEE"))
     }
 }
 
@@ -244,7 +241,7 @@ mod tests {
         };
         assert!(matches!(
             scope.assert_can_manage_activity(&base, None).await,
-            Err(ExamError::ForbiddenCode {
+            Err(AppError::ForbiddenCode {
                 code: "FINAL_ADMIN_ONLY",
                 ..
             })
@@ -255,7 +252,7 @@ mod tests {
         };
         assert!(matches!(
             scope.assert_can_manage_activity(&midterm, None).await,
-            Err(ExamError::ForbiddenCode {
+            Err(AppError::ForbiddenCode {
                 code: "EXAM_ADMIN_ONLY",
                 ..
             })

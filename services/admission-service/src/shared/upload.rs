@@ -2,9 +2,8 @@ use platform_core::multipart::{MultipartFailure, read_file_and_fields};
 use std::collections::HashMap;
 
 use axum::extract::Multipart;
-use axum::extract::multipart::MultipartRejection;
-use axum::http::StatusCode;
 use platform_core::error::AppError;
+use platform_core::storage::upload_guard::invalid_file_type;
 use platform_core::storage::{UploadPolicy, ValidatedUpload, validate_upload};
 
 use crate::shared::image_header::{ImageDimensions, parse_image_dimensions};
@@ -22,43 +21,14 @@ pub struct UploadedFile {
     pub dimensions: Option<ImageDimensions>,
 }
 
-fn upload_error(failure: impl Into<MultipartFailure>) -> AppError {
-    match failure.into() {
-        MultipartFailure::TooLarge => AppError::bad_request_code(
-            "FILE_TOO_LARGE",
-            "Ukuran berkas melebihi batas maksimal 5 MB",
-        ),
-        MultipartFailure::Invalid(err) => AppError::bad_request_code(
-            "INVALID_MULTIPART",
-            format!("Gagal membaca data multipart: {err}"),
-        ),
-        MultipartFailure::Missing => {
-            AppError::bad_request_code("EMPTY_FILE", "Berkas unggahan wajib diisi")
-        }
-        MultipartFailure::Duplicate => AppError::bad_request_code(
-            "INVALID_MULTIPART",
-            "Hanya satu berkas yang diizinkan per unggahan",
-        ),
-    }
+pub fn upload_error(failure: impl Into<MultipartFailure>) -> AppError {
+    failure.into().into_error(MAX_UPLOAD_BYTES)
 }
 
 #[derive(Debug, Default)]
 pub struct MultipartParts {
     pub fields: HashMap<String, String>,
     pub file: Option<(String, Vec<u8>)>,
-}
-
-pub fn map_multipart_rejection(err: &MultipartRejection) -> AppError {
-    if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
-        return AppError::bad_request_code(
-            "FILE_TOO_LARGE",
-            "Ukuran berkas melebihi batas maksimal 5 MB",
-        );
-    }
-    AppError::bad_request_code(
-        "INVALID_MULTIPART",
-        format!("Data multipart tidak valid: {err}"),
-    )
 }
 
 pub async fn extract_multipart_parts(multipart: Multipart) -> Result<MultipartParts, AppError> {
@@ -111,10 +81,7 @@ pub fn validate_admission_document(
         _ => false,
     };
     if !valid_kind {
-        return Err(AppError::bad_request_code(
-            "INVALID_FILE_TYPE",
-            "Berkas harus JPG, PNG, atau PDF",
-        ));
+        return Err(invalid_file_type(&["JPG", "PNG", "PDF"]));
     }
     Ok(into_uploaded_file(validated, None))
 }
@@ -129,10 +96,7 @@ pub fn validate_pdf_upload(original_name: &str, bytes: Vec<u8>) -> Result<Upload
         },
     )?;
     if validated.mime_type != "application/pdf" {
-        return Err(AppError::bad_request_code(
-            "INVALID_FILE_TYPE",
-            "Berkas harus PDF dan maksimal 5 MB",
-        ));
+        return Err(invalid_file_type(&["PDF"]));
     }
     Ok(into_uploaded_file(validated, None))
 }

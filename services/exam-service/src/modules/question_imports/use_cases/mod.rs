@@ -3,10 +3,10 @@ mod images;
 mod parse;
 
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::{AppError, Refusal};
 use uuid::Uuid;
 
-use crate::error::ExamError;
-use crate::modules::exam_packages::{PACKAGE_CHANGED_MESSAGE, PackageEdit, add_questions_atomic};
+use crate::modules::exam_packages::{PackageEdit, add_questions_atomic};
 use crate::modules::question_imports::domain::{
     ImportRowIssue, SheetIdentity, TypeCounts, TypePoints, count_warnings,
 };
@@ -33,7 +33,7 @@ pub struct ImportPreview {
     pub total_points: f64,
     pub total: usize,
     pub errors: Vec<ImportRowIssue>,
-    pub warnings: Vec<String>,
+    pub warnings: Vec<Refusal>,
     pub duplicate_rows: Vec<usize>,
     pub can_save: bool,
 }
@@ -48,17 +48,17 @@ pub(crate) async fn get_template(
     format: TemplateFormat,
     layout: Option<TemplateLayout>,
     counts: TypeCounts,
-) -> Result<ImportTemplate, ExamError> {
+) -> Result<ImportTemplate, AppError> {
     tokio::task::spawn_blocking(move || build_template(format, layout, counts))
         .await
-        .map_err(|err| ExamError::internal(format!("template blocking task failed: {err}")))?
+        .map_err(|err| AppError::internal(format!("template blocking task failed: {err}")))?
 }
 
 pub(crate) async fn preview_import(
     state: &ExamState,
     user: &AuthenticatedUser,
     input: ImportInput,
-) -> Result<ImportPreview, ExamError> {
+) -> Result<ImportPreview, AppError> {
     let analysis = analyse_import(state, user, input, false).await?;
     let mut counts = TypeCounts::default();
     let mut points = TypePoints::default();
@@ -88,39 +88,23 @@ pub(crate) async fn preview_import(
 fn assert_ready_to_save(
     analysis: &ImportAnalysis,
     confirm_duplicates: bool,
-) -> Result<Uuid, ExamError> {
+) -> Result<Uuid, AppError> {
     if !analysis.errors.is_empty() {
-        let lines: Vec<String> = analysis
-            .errors
-            .iter()
-            .map(|e| format!("baris {}: {}", e.row, e.reason))
-            .collect();
-        return Err(ExamError::bad_request(format!(
-            "Impor dibatalkan: {}",
-            lines.join("; ")
-        )));
+        return Err(AppError::bad_request("IMPORT_HAS_ERRORS").with("importErrors", &analysis.errors));
     }
     if !analysis.duplicates.is_empty() && !confirm_duplicates {
-        let rows: Vec<String> = analysis
-            .duplicates
-            .iter()
-            .map(ToString::to_string)
-            .collect();
-        return Err(ExamError::conflict(
-            "DUPLICATE_QUESTIONS",
-            format!("Soal ganda ditemukan: baris {}", rows.join(", ")),
-        ));
+        return Err(AppError::conflict("DUPLICATE_QUESTIONS").with("rows", &analysis.duplicates));
     }
     analysis
         .author_employee_id
-        .ok_or_else(|| ExamError::bad_request("NIK guru tidak ditemukan"))
+        .ok_or_else(|| AppError::bad_request("TEACHER_NIK_NOT_FOUND"))
 }
 
 pub(crate) async fn execute_import(
     state: &ExamState,
     user: &AuthenticatedUser,
     input: ImportInput,
-) -> Result<ImportResult, ExamError> {
+) -> Result<ImportResult, AppError> {
     let confirm_duplicates = input.confirm_duplicates;
     let user_id = user.user_uuid()?;
     let mut analysis = analyse_import(state, user, input, true).await?;
@@ -155,7 +139,7 @@ pub(crate) async fn execute_import(
         &inputs,
     )
     .await?
-    .ok_or_else(|| ExamError::conflict("PACKAGE_CONFLICT", PACKAGE_CHANGED_MESSAGE))?;
+    .ok_or_else(|| AppError::conflict("PACKAGE_CONFLICT"))?;
     let start = updated.items.len().saturating_sub(added_len);
     let question_ids: Vec<Uuid> = updated.items[start..]
         .iter()

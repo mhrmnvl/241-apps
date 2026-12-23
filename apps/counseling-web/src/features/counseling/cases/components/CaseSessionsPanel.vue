@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { Lock, Plus } from '@lucide/vue'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
@@ -19,7 +20,6 @@ import {
 } from '@mts241alikhlash/ui/empty'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import type { EmployeeRef } from '@/features/counseling/references/types'
-import { extractCounselingError } from '@/shared/format'
 import {
   useCaseSessionMutations,
   useCaseSessionsQuery,
@@ -75,7 +75,7 @@ async function handleCreate(payload: CreateSessionInput) {
     await createMutation.mutateAsync(payload)
     dialogOpen.value = false
   } catch (err: unknown) {
-    formError.value = extractCounselingError(
+    formError.value = readServiceError(
       err,
       'Gagal menambahkan catatan sesi konseling.',
     )
@@ -91,7 +91,7 @@ async function handleUpdate(payload: {
     await updateMutation.mutateAsync(payload)
     dialogOpen.value = false
   } catch (err: unknown) {
-    formError.value = extractCounselingError(
+    formError.value = readServiceError(
       err,
       'Gagal memperbarui catatan sesi konseling.',
     )

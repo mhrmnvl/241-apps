@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -14,7 +15,6 @@ import {
 import { Button } from '@mts241alikhlash/ui/button'
 import { toast } from 'vue-sonner'
 import { counselingClient, unwrapBlob } from '@/shared/api/clients'
-import { extractCounselingError } from '@/shared/format'
 import type { LetterDetail } from '../types'
 import LetterConfirmDialogs from './LetterConfirmDialogs.vue'
 
@@ -61,7 +61,7 @@ async function downloadSignedArchive() {
     )
     downloadBlob(blob, props.letter.signedArchive.originalName)
   } catch (err: unknown) {
-    toast.error(extractCounselingError(err, 'Gagal mengunduh arsip scan.'))
+    toast.error(readServiceError(err, 'Gagal mengunduh arsip scan.'))
   } finally {
     downloadingScan.value = false
   }

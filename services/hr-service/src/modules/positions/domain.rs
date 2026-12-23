@@ -42,12 +42,10 @@ pub struct ListPositionsFilter {
 pub fn validate_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Nama jabatan wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "name"));
     }
     if trimmed.chars().count() > MAX_NAME_LEN {
-        return Err(AppError::bad_request(format!(
-            "Nama jabatan maksimal {MAX_NAME_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "name").with("max", MAX_NAME_LEN));
     }
     Ok(trimmed.to_owned())
 }

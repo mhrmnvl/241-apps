@@ -51,31 +51,27 @@ pub(crate) struct PagedSimpleList {
     pub total: i64,
 }
 
-fn validate_name(raw: &str, label: &str) -> Result<String, AppError> {
+fn validate_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("Nama {label} wajib diisi")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "name"));
     }
     if trimmed.chars().count() > MAX_NAME_CHARS {
-        return Err(AppError::bad_request(format!(
-            "Nama {label} maksimal {MAX_NAME_CHARS} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "name").with("max", MAX_NAME_CHARS));
     }
     Ok(trimmed.to_owned())
 }
 
 fn validate_sort_order(sort_order: i32) -> Result<i32, AppError> {
     if sort_order < 0 {
-        return Err(AppError::bad_request("Urutan tidak boleh kurang dari 0"));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "sequence"));
     }
     Ok(sort_order)
 }
 
 pub(crate) fn validate_ids_batch(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
     if ids.len() > MAX_BY_IDS {
-        return Err(AppError::bad_request(format!(
-            "Maksimal {MAX_BY_IDS} ID per permintaan"
-        )));
+        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_BY_IDS));
     }
     let mut unique = Vec::with_capacity(ids.len());
     for &id in ids {
@@ -87,8 +83,8 @@ pub(crate) fn validate_ids_batch(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
 }
 
 impl CreateSimpleListRequest {
-    pub(crate) fn validate(mut self, label: &str) -> Result<Self, AppError> {
-        self.name = validate_name(&self.name, label)?;
+    pub(crate) fn validate(mut self) -> Result<Self, AppError> {
+        self.name = validate_name(&self.name)?;
         self.sort_order = Some(validate_sort_order(self.sort_order.unwrap_or(0))?);
         self.is_active = Some(self.is_active.unwrap_or(true));
         Ok(self)
@@ -96,9 +92,9 @@ impl CreateSimpleListRequest {
 }
 
 impl UpdateSimpleListRequest {
-    pub(crate) fn validate(mut self, label: &str) -> Result<Self, AppError> {
+    pub(crate) fn validate(mut self) -> Result<Self, AppError> {
         if let Some(raw) = self.name {
-            self.name = Some(validate_name(&raw, label)?);
+            self.name = Some(validate_name(&raw)?);
         }
         self.sort_order = self.sort_order.map(validate_sort_order).transpose()?;
         Ok(self)

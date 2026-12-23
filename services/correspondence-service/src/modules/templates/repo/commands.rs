@@ -56,7 +56,7 @@ async fn lock_template_for_update(
     .bind(id)
     .fetch_optional(&mut **tx)
     .await?
-    .ok_or_else(|| AppError::not_found("Template surat tidak ditemukan"))?;
+    .ok_or_else(|| AppError::not_found("LETTER_TEMPLATE_NOT_FOUND"))?;
     let raw_layout: String = row.try_get("layout_type")?;
     let raw_decree: Option<serde_json::Value> = row.try_get("decree_sections")?;
     Ok((
@@ -164,5 +164,5 @@ pub(in crate::modules::templates) async fn soft_delete(
     .bind(id)
     .fetch_optional(pool)
     .await?
-    .ok_or_else(|| AppError::not_found("Template surat tidak ditemukan"))
+    .ok_or_else(|| AppError::not_found("LETTER_TEMPLATE_NOT_FOUND"))
 }

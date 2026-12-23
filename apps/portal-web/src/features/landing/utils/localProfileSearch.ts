@@ -1,4 +1,5 @@
 import type { LocalSearchHit, PublicSchoolProfile } from '../types'
+import { subjectGroupLabel } from './subjectGroupLabel'
 
 export function searchLocalProfile(
   profile: PublicSchoolProfile | null | undefined,
@@ -17,16 +18,17 @@ export function searchLocalProfile(
 
   for (const grade of profile.academic?.grades ?? []) {
     for (const group of grade.subjectGroups) {
+      const groupLabel = subjectGroupLabel(group)
       for (const subject of group.subjects) {
         const haystack =
-          `${subject.name} ${subject.code ?? ''} ${grade.name} ${group.label}`.toLowerCase()
+          `${subject.name} ${subject.code ?? ''} ${grade.name} ${groupLabel}`.toLowerCase()
         if (haystack.includes(needle)) {
           pushHit({
             id: `subj-${grade.id}-${subject.code ?? subject.name}`,
             title: subject.code
               ? `${subject.code} ${subject.name}`
               : subject.name,
-            category: `${grade.name} · ${group.label}`,
+            category: `${grade.name} · ${groupLabel}`,
             to: '/#kurikulum',
           })
         }

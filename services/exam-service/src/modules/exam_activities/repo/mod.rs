@@ -5,6 +5,7 @@ pub(crate) mod read;
 pub(crate) mod readiness;
 pub(crate) mod write;
 
+use platform_core::error::AppError;
 use platform_core::ids::dedup_uuids;
 use std::collections::HashSet;
 use std::str::FromStr;
@@ -13,7 +14,6 @@ use serde_json::Value;
 use sqlx::{FromRow, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::domain::{
     ActivityStatus, ActivityTokenMode, ExamActivity, ExamDeliveryMode, ExamOfflineKind,
 };
@@ -49,11 +49,11 @@ pub(super) struct ActivityRow {
 }
 
 impl ActivityRow {
-    pub(super) fn into_entity(self) -> Result<ExamActivity, ExamError> {
+    pub(super) fn into_entity(self) -> Result<ExamActivity, AppError> {
         let exam_type = ExamType::from_str(&self.exam_type)
-            .map_err(|err| ExamError::internal(format!("corrupt activity type: {err}")))?;
+            .map_err(|err| AppError::internal(format!("corrupt activity type: {err}")))?;
         let policy = parse_policy(&self.policy, default_policy(exam_type))
-            .map_err(|err| ExamError::internal(format!("corrupt activity policy: {err}")))?;
+            .map_err(|err| AppError::internal(format!("corrupt activity policy: {err}")))?;
         let offline_kind = self
             .offline_kind
             .as_deref()
@@ -88,7 +88,7 @@ pub(super) async fn missing_classrooms_tx(
     tx: &mut Transaction<'_, Postgres>,
     activity_id: Uuid,
     classroom_ids: &[Uuid],
-) -> Result<Vec<Uuid>, ExamError> {
+) -> Result<Vec<Uuid>, AppError> {
     let existing: Vec<Uuid> = sqlx::query_scalar(
         "SELECT classroom_id FROM exam_schedules WHERE activity_id = $1 AND kind = 'REGULAR'",
     )
@@ -107,7 +107,7 @@ pub(super) async fn create_schedules_tx(
     activity: &ExamActivity,
     package_id: Option<Uuid>,
     classroom_ids: &[Uuid],
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     if let Some(pid) = package_id {
         sqlx::query(
             "UPDATE exam_packages SET status = 'LOCKED', locked_at = NOW(), updated_at = NOW()
@@ -123,10 +123,7 @@ pub(super) async fn create_schedules_tx(
         .fetch_optional(&mut **tx)
         .await?;
         if locked.is_none() {
-            return Err(ExamError::conflict(
-                "PACKAGE_NOT_APPROVED",
-                "Paket belum disetujui dan tidak bisa dijadwalkan",
-            ));
+            return Err(AppError::conflict("PACKAGE_NOT_APPROVED"));
         }
     }
     let unique = dedup_uuids(classroom_ids.iter().copied());
@@ -164,7 +161,7 @@ pub(super) async fn write_audit_tx(
     action: &str,
     before: Option<Value>,
     after: Option<Value>,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     sqlx::query(
         "INSERT INTO exam_activity_audit_logs (activity_id, actor_id, action, before, after)
          VALUES ($1, $2, $3, $4, $5)",

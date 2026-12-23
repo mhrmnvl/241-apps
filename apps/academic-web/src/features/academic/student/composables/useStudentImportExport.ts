@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { ref, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
@@ -5,7 +6,6 @@ import {
   markFailedRows,
   type ImportResolveDecision,
 } from '@mts241alikhlash/platform/import-preview'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { studentApi } from '../api/studentApi'
 import type {
   BulkImportRowResult,
@@ -33,7 +33,7 @@ export function useStudentImportExport(options: {
       downloadBlob(blob, 'template_import_siswa.xlsx')
     } catch (err) {
       toast.error(
-        extractAcademicError(err, 'Gagal mengunduh template import siswa.'),
+        readServiceError(err, 'Gagal mengunduh template import siswa.'),
       )
     }
   }
@@ -50,7 +50,7 @@ export function useStudentImportExport(options: {
       const dateStr = new Date().toISOString().split('T')[0] ?? 'export'
       downloadBlob(blob, `Data_Siswa_${dateStr}.xlsx`)
     } catch (err) {
-      toast.error(extractAcademicError(err, 'Gagal mengekspor data siswa.'))
+      toast.error(readServiceError(err, 'Gagal mengekspor data siswa.'))
     }
   }
 
@@ -67,7 +67,7 @@ export function useStudentImportExport(options: {
       isConflictDialogOpen.value = true
     } catch (err) {
       toast.error(
-        extractAcademicError(
+        readServiceError(
           err,
           'Terjadi kesalahan saat mengunggah file import.',
         ),
@@ -109,7 +109,7 @@ export function useStudentImportExport(options: {
     } catch (err) {
       isResolvingConflicts.value = false
       toast.error(
-        extractAcademicError(err, 'Terjadi kesalahan saat memperbarui data.'),
+        readServiceError(err, 'Terjadi kesalahan saat memperbarui data.'),
         {
           description:
             sent > 0

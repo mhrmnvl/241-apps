@@ -15,10 +15,7 @@ use crate::shared::slug::to_unique_slug;
 use crate::state::PortalState;
 
 fn version_conflict() -> AppError {
-    AppError::conflict(
-        "CONFLICT_VERSION",
-        "Versi halaman sudah berubah, silakan muat ulang",
-    )
+    AppError::conflict("CONCURRENT_MODIFICATION")
 }
 
 async fn lock_and_check_version_tx(
@@ -28,7 +25,7 @@ async fn lock_and_check_version_tx(
 ) -> Result<PageRecord, AppError> {
     let existing = pages_repo::lock_active_page_tx(tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Halaman tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("PAGE_NOT_FOUND"))?;
     if existing.version != expected_version {
         return Err(version_conflict());
     }
@@ -46,7 +43,7 @@ pub(crate) async fn list_pages(
 pub(crate) async fn get_page(state: &PortalState, id: Uuid) -> Result<PortalPageDto, AppError> {
     let row = pages_repo::find_active_page_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Halaman tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("PAGE_NOT_FOUND"))?;
     Ok(to_portal_page_dto(row))
 }
 
@@ -176,7 +173,7 @@ pub(crate) async fn unpublish_page(
 pub(crate) async fn delete_page(state: &PortalState, id: Uuid) -> Result<(), AppError> {
     let mut tx = state.pool.begin().await?;
     if !pages_repo::soft_delete_page_tx(&mut tx, id, Timestamp::now()).await? {
-        return Err(AppError::not_found("Halaman tidak ditemukan"));
+        return Err(AppError::not_found("PAGE_NOT_FOUND"));
     }
     tx.commit().await?;
     state.public_cache.invalidate().await;

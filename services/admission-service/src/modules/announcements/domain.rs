@@ -28,16 +28,13 @@ pub(super) struct AnnouncementRow {
 pub(super) fn validate_title(raw: &str) -> Result<String, AppError> {
     require_trimmed_non_empty(
         raw,
-        200,
-        "Judul pengumuman wajib diisi",
-        "Judul pengumuman maksimal 200 karakter",
-    )
+        200, "announcementTitle")
 }
 
 pub(super) fn validate_content(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Isi pengumuman wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "announcementBody"));
     }
     Ok(trimmed.to_owned())
 }

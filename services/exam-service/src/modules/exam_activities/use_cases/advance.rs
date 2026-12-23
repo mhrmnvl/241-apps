@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use serde_json::json;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::domain::{
     ActivitySessionCloser, ActivityStatus, AdvanceDecision, AdvanceResult, AutoStatusReason,
     ExamActivity, ExamDeliveryMode, SYSTEM_ACTOR_ID, decide_advance,
@@ -13,7 +13,7 @@ use crate::state::ExamState;
 
 use super::audit_activity_mirror;
 
-async fn is_package_ready(state: &ExamState, activity: &ExamActivity) -> Result<bool, ExamError> {
+async fn is_package_ready(state: &ExamState, activity: &ExamActivity) -> Result<bool, AppError> {
     let Some(package_id) = activity.package_id else {
         return Ok(false);
     };
@@ -28,7 +28,7 @@ async fn try_open(
     state: &ExamState,
     activity: &ExamActivity,
     result: &mut AdvanceResult,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     if !is_package_ready(state, activity).await? {
         result.blocked.push(activity.id);
         return Ok(());
@@ -67,7 +67,7 @@ async fn try_close(
     activity: &ExamActivity,
     closer: &dyn ActivitySessionCloser,
     result: &mut AdvanceResult,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let active_online = activity.status == ActivityStatus::Active
         && activity.delivery_mode == ExamDeliveryMode::Online;
     let changed = repo::advance::update_status_if(
@@ -109,7 +109,7 @@ pub async fn advance_activity_statuses_with_closer(
     state: &ExamState,
     now: Timestamp,
     closer: &dyn ActivitySessionCloser,
-) -> Result<AdvanceResult, ExamError> {
+) -> Result<AdvanceResult, AppError> {
     let due = repo::advance::find_due_for_advance(&state.pool, now).await?;
     let mut result = AdvanceResult::default();
     for activity in &due {
@@ -122,7 +122,7 @@ pub async fn advance_activity_statuses_with_closer(
             tracing::error!(
                 activity_id = %activity.id,
                 error = %err,
-                "Gagal memajukan status kegiatan"
+                "failed to advance the activity status"
             );
         }
     }
@@ -132,7 +132,7 @@ pub async fn advance_activity_statuses_with_closer(
 pub async fn advance_activity_statuses(
     state: &ExamState,
     now: Timestamp,
-) -> Result<AdvanceResult, ExamError> {
+) -> Result<AdvanceResult, AppError> {
     let closer = ExamSessionsActivityCloser::new(state, now);
     advance_activity_statuses_with_closer(state, now, &closer).await
 }

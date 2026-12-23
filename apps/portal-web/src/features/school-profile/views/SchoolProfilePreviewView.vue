@@ -11,7 +11,7 @@ import {
 } from '@/features/landing'
 import '@/features/landing/styles/landing.css'
 import { usePublicNavigationQuery } from '@/features/page'
-import { getPortalErrorMessage } from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useProfileMediaUrls } from '../composables/useProfileMediaUrls'
 import {
   activeEditorial,
@@ -59,7 +59,7 @@ watch(
 
 const loadError = computed(() =>
   profileQuery.isError.value
-    ? getPortalErrorMessage(
+    ? readServiceError(
         profileQuery.error.value,
         'Gagal memuat pratinjau profil madrasah.',
       )

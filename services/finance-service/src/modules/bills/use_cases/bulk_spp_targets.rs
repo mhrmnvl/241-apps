@@ -18,18 +18,12 @@ pub(super) async fn load_and_validate_spp_fee_type(
 ) -> Result<FeeTypeRow, AppError> {
     let fee_type = find_fee_type_by_id(&state.pool, fee_type_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Jenis biaya tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("FEE_TYPE_NOT_FOUND"))?;
     if !fee_type.is_active {
-        return Err(AppError::bad_request_code(
-            "INVALID_FEE_CONFIGURATION",
-            format!("Jenis biaya {} sedang tidak aktif", fee_type.code),
-        ));
+        return Err(AppError::bad_request("FEE_TYPE_INACTIVE").with("feeTypeCode", &fee_type.code));
     }
     if fee_type.billing_cycle != BillingCycle::Monthly {
-        return Err(AppError::bad_request_code(
-            "INVALID_FEE_CONFIGURATION",
-            "Generate SPP massal memerlukan jenis biaya dengan siklus MONTHLY",
-        ));
+        return Err(AppError::bad_request("BULK_SPP_NEEDS_MONTHLY_FEE"));
     }
     assert_positive_rupiah(fee_type.default_amount, "defaultAmount")?;
     Ok(fee_type)
@@ -176,7 +170,7 @@ async fn resolve_from_explicit_user_ids(
             .find_student_id_by_user_id(user_id)
             .await?
             .ok_or_else(|| {
-                AppError::not_found(format!("Santri tidak ditemukan untuk userId {user_id}"))
+                AppError::not_found("STUDENT_NOT_FOUND").with("userId", &user_id)
             })?;
         student_ids.push(student_id);
     }
@@ -185,7 +179,7 @@ async fn resolve_from_explicit_user_ids(
     let mut targets = Vec::with_capacity(unique_user_ids.len());
     for user_id in unique_user_ids {
         let student = by_user.get(&user_id).ok_or_else(|| {
-            AppError::not_found(format!("Santri tidak ditemukan untuk userId {user_id}"))
+            AppError::not_found("STUDENT_NOT_FOUND").with("userId", &user_id)
         })?;
         let full_name = student
             .full_name

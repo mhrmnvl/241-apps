@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use serde_json::{Value, json};
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::domain::{
     ExamActivity, ExamOfflineKind, NewExamActivity, assert_can_attach_package,
 };
@@ -15,7 +15,7 @@ async fn insert_activity_tx(
     tx: &mut Transaction<'_, Postgres>,
     input: &NewExamActivity,
     policy_json: &Value,
-) -> Result<ExamActivity, ExamError> {
+) -> Result<ExamActivity, AppError> {
     let sql = format!(
         "INSERT INTO exam_activities (
             semester_id, event_id, grade_id, subject_id, package_id, type,
@@ -53,9 +53,9 @@ pub(crate) async fn create(
     input: &NewExamActivity,
     classroom_ids: &[Uuid],
     actor_id: Uuid,
-) -> Result<ExamActivity, ExamError> {
+) -> Result<ExamActivity, AppError> {
     let policy_json =
-        serde_json::to_value(input.policy).map_err(|e| ExamError::internal(e.to_string()))?;
+        serde_json::to_value(input.policy).map_err(|e| AppError::internal(e.to_string()))?;
     let mut tx = pool.begin().await?;
     let created = insert_activity_tx(&mut tx, input, &policy_json).await?;
     if input.package_id.is_some() {
@@ -86,7 +86,7 @@ pub(crate) async fn attach_package(
     package_id: Uuid,
     classroom_ids: &[Uuid],
     actor_id: Uuid,
-) -> Result<Option<ExamActivity>, ExamError> {
+) -> Result<Option<ExamActivity>, AppError> {
     let mut tx = pool.begin().await?;
     let lock_sql = format!("SELECT {ACTIVITY_COLS} FROM exam_activities WHERE id = $1 FOR UPDATE");
     let Some(before_row) = sqlx::query_as::<_, ActivityRow>(sqlx::AssertSqlSafe(lock_sql))
@@ -135,7 +135,7 @@ pub(crate) async fn assign_classrooms(
     pool: &PgPool,
     activity_id: Uuid,
     classroom_ids: &[Uuid],
-) -> Result<Option<()>, ExamError> {
+) -> Result<Option<()>, AppError> {
     let mut tx = pool.begin().await?;
     let lock_sql = format!("SELECT {ACTIVITY_COLS} FROM exam_activities WHERE id = $1 FOR UPDATE");
     let Some(row) = sqlx::query_as::<_, ActivityRow>(sqlx::AssertSqlSafe(lock_sql))

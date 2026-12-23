@@ -5,7 +5,6 @@ use uuid::Uuid;
 use super::{compose_for_roster, enrich_one_run, load_active_roster};
 use crate::modules::payroll::audit::{ACTION_RUN_CREATE, record_payroll_audit};
 use crate::modules::payroll::domain::PayrollRunKind;
-use crate::modules::payroll::error::PayrollHttpError;
 use crate::modules::payroll::runs::http::dto::{CreatePayrollRunInput, PayrollRunDto};
 use crate::modules::payroll::runs::repo::{self, CreateRunParams};
 use crate::state::HrState;
@@ -14,24 +13,15 @@ const MAX_NOTE_LEN: usize = 500;
 
 fn validate_create_input(input: &CreatePayrollRunInput) -> Result<(), AppError> {
     if !(2000..=2100).contains(&input.year) {
-        return Err(AppError::bad_request_code(
-            "INVALID_YEAR",
-            "Tahun harus antara 2000 dan 2100",
-        ));
+        return Err(AppError::bad_request("YEAR_OUT_OF_RANGE").with("min", 2000).with("max", 2100));
     }
     if !(1..=12).contains(&input.month) {
-        return Err(AppError::bad_request_code(
-            "INVALID_MONTH",
-            "Bulan harus antara 1 dan 12",
-        ));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "month").with("min", 1).with("max", 12));
     }
     if let Some(note) = &input.note
         && note.chars().count() > MAX_NOTE_LEN
     {
-        return Err(AppError::bad_request_code(
-            "NOTE_TOO_LONG",
-            "Catatan maksimal 500 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", 500));
     }
     Ok(())
 }
@@ -43,10 +33,7 @@ async fn check_period_and_kind(
     kind: PayrollRunKind,
 ) -> Result<(), AppError> {
     if !state.presence_lookup.is_period_closed(year, month).await? {
-        return Err(AppError::conflict(
-            "PERIOD_NOT_CLOSED",
-            "Periode kehadiran bulan ini belum ditutup",
-        ));
+        return Err(AppError::conflict("PERIOD_NOT_CLOSED"));
     }
     let has_original = repo::has_active_original(&state.pool, year, month).await?;
     repo::check_kind_availability(kind, has_original)
@@ -56,17 +43,14 @@ pub(crate) async fn execute(
     state: &HrState,
     input: CreatePayrollRunInput,
     created_by: Uuid,
-) -> Result<PayrollRunDto, PayrollHttpError> {
+) -> Result<PayrollRunDto, AppError> {
     validate_create_input(&input)?;
     let kind = input.kind.unwrap_or(PayrollRunKind::Original);
     check_period_and_kind(state, input.year, input.month, kind).await?;
 
     let roster = load_active_roster(state).await?;
     if roster.is_empty() {
-        return Err(PayrollHttpError::unprocessable(
-            "EMPTY_ROSTER",
-            "Tidak ada pegawai aktif pada periode ini",
-        ));
+        return Err(AppError::unprocessable("EMPTY_ROSTER"));
     }
 
     let composed = compose_for_roster(state, &roster, input.year, input.month).await?;

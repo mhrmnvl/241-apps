@@ -1,10 +1,10 @@
 use std::fmt;
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use crate::error::ExamError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -23,13 +23,13 @@ impl ActivityTokenMode {
 }
 
 impl FromStr for ActivityTokenMode {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "ROTATING" => Ok(Self::Rotating),
             "STATIC" => Ok(Self::Static),
-            _ => Err(ExamError::internal(format!("invalid token_mode: {s}"))),
+            _ => Err(AppError::internal(format!("invalid token_mode: {s}"))),
         }
     }
 }
@@ -61,7 +61,7 @@ impl fmt::Display for ActivityStatus {
 }
 
 impl FromStr for ActivityStatus {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
@@ -69,7 +69,7 @@ impl FromStr for ActivityStatus {
             "SCHEDULED" => Ok(Self::Scheduled),
             "ACTIVE" => Ok(Self::Active),
             "CLOSED" => Ok(Self::Closed),
-            _ => Err(ExamError::internal(format!("invalid activity status: {s}"))),
+            _ => Err(AppError::internal(format!("invalid activity status: {s}"))),
         }
     }
 }
@@ -91,13 +91,13 @@ impl ExamDeliveryMode {
 }
 
 impl FromStr for ExamDeliveryMode {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "ONLINE" => Ok(Self::Online),
             "OFFLINE" => Ok(Self::Offline),
-            _ => Err(ExamError::internal(format!("invalid delivery_mode: {s}"))),
+            _ => Err(AppError::internal(format!("invalid delivery_mode: {s}"))),
         }
     }
 }
@@ -119,13 +119,13 @@ impl ExamOfflineKind {
 }
 
 impl FromStr for ExamOfflineKind {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "WRITTEN" => Ok(Self::Written),
             "PRACTICAL" => Ok(Self::Practical),
-            _ => Err(ExamError::internal(format!("invalid offline_kind: {s}"))),
+            _ => Err(AppError::internal(format!("invalid offline_kind: {s}"))),
         }
     }
 }
@@ -139,14 +139,14 @@ pub enum ExamEventStatus {
 }
 
 impl FromStr for ExamEventStatus {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "DRAFT" => Ok(Self::Draft),
             "ACTIVE" => Ok(Self::Active),
             "COMPLETED" => Ok(Self::Completed),
-            _ => Err(ExamError::internal(format!("invalid event status: {s}"))),
+            _ => Err(AppError::internal(format!("invalid event status: {s}"))),
         }
     }
 }

@@ -5,11 +5,10 @@ use axum::response::Response;
 use jiff::Timestamp;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::client_gate::parse_device_id_header;
 use crate::modules::exam_sessions::dtos::{SavedAnswerDto, SessionPaperDto};
 use crate::modules::exam_sessions::use_cases;
@@ -39,7 +38,7 @@ pub(crate) async fn handle_get_questions(
     headers: HeaderMap,
     State(state): State<ExamState>,
     Path(session_id): Path<Uuid>,
-) -> Result<ApiResponse<SessionPaperDto>, ExamError> {
+) -> Result<ApiResponse<SessionPaperDto>, AppError> {
     assert_permissions(&user, &["exam-sessions.take"])?;
     let actor = SessionActor {
         user_id: user.user_uuid()?,
@@ -73,7 +72,7 @@ pub(crate) async fn handle_list_answers(
     headers: HeaderMap,
     State(state): State<ExamState>,
     Path(session_id): Path<Uuid>,
-) -> Result<ApiResponse<Vec<SavedAnswerDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<SavedAnswerDto>>, AppError> {
     assert_permissions(&user, &["exam-sessions.take"])?;
     let actor = SessionActor {
         user_id: user.user_uuid()?,
@@ -113,7 +112,7 @@ pub(crate) async fn handle_get_session_file(
     headers: HeaderMap,
     State(state): State<ExamState>,
     Path((session_id, file_id)): Path<(Uuid, Uuid)>,
-) -> Result<Response, ExamError> {
+) -> Result<Response, AppError> {
     assert_permissions(&user, &["exam-sessions.take"])?;
     let actor = SessionActor {
         user_id: user.user_uuid()?,
@@ -138,5 +137,5 @@ pub(crate) async fn handle_get_session_file(
         .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
         .header(header::CACHE_CONTROL, "private, max-age=86400")
         .body(Body::from(stored.bytes))
-        .map_err(|err| ExamError::internal(err.to_string()))
+        .map_err(|err| AppError::internal(err.to_string()))
 }

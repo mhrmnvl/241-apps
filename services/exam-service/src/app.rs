@@ -11,16 +11,17 @@ use axum::http::header::{
 use axum::http::{HeaderName, HeaderValue, Method, StatusCode};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
+use platform_core::error::AppError;
 use platform_core::health::health_router;
 use platform_core::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, DEFAULT_REQUEST_TIMEOUT_SECS, body_limit_layer, envelope_rejection,
 };
+use platform_core::storage::upload_guard::file_too_large;
 use tower_http::catch_panic::CatchPanicLayer;
 use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer};
 use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
 
-use crate::error::ExamError;
 use crate::modules;
 use crate::state::ExamState;
 
@@ -30,10 +31,7 @@ pub const UPLOAD_1MB_BODY_LIMIT_BYTES: usize = 2 * 1024 * 1024;
 pub const UPLOAD_2MB_BODY_LIMIT_BYTES: usize = 3 * 1024 * 1024;
 pub const UPLOAD_10MB_BODY_LIMIT_BYTES: usize = 11 * 1024 * 1024;
 
-const DEFAULT_TOO_LARGE_MSG: &str = "Ukuran permintaan melebihi batas maksimal";
-const UPLOAD_1MB_TOO_LARGE_MSG: &str = "Ukuran berkas maksimal 1 MB";
-const UPLOAD_2MB_TOO_LARGE_MSG: &str = "Ukuran gambar maksimal 2 MB";
-const UPLOAD_10MB_TOO_LARGE_MSG: &str = "Ukuran berkas maksimal 10 MB";
+const MB: usize = 1024 * 1024;
 
 const ALLOWED_CORS_METHODS: &str = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
 const ALLOWED_CORS_HEADERS: &str = concat!(
@@ -68,7 +66,7 @@ impl CorsOrigins {
 }
 
 async fn map_payload_too_large_mw(
-    State(too_large_msg): State<&'static str>,
+    State(max_file_bytes): State<Option<usize>>,
     req: Request,
     next: Next,
 ) -> Response {
@@ -84,14 +82,19 @@ async fn map_payload_too_large_mw(
     if is_json {
         return resp;
     }
-    ExamError::payload_too_large(too_large_msg).into_response()
+    max_file_bytes
+        .map_or_else(
+            || AppError::payload_too_large("PAYLOAD_TOO_LARGE"),
+            file_too_large,
+        )
+        .into_response()
 }
 
 fn with_limits<S>(
     router: Router<S>,
     body_limit: usize,
     timeout: Duration,
-    too_large_msg: &'static str,
+    max_file_bytes: Option<usize>,
 ) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -100,7 +103,7 @@ where
         .layer(DefaultBodyLimit::max(body_limit))
         .layer(body_limit_layer(body_limit))
         .layer(middleware::from_fn_with_state(
-            too_large_msg,
+            max_file_bytes,
             map_payload_too_large_mw,
         ))
         .layer(TimeoutLayer::with_status_code(
@@ -115,43 +118,43 @@ fn build_api_routes(standard_timeout: Duration, bulk_timeout: Duration) -> Route
             modules::public_router(),
             PUBLIC_BODY_LIMIT_BYTES,
             standard_timeout,
-            DEFAULT_TOO_LARGE_MSG,
+            None,
         ),
         (
             modules::standard_router(),
             DEFAULT_BODY_LIMIT_BYTES,
             standard_timeout,
-            DEFAULT_TOO_LARGE_MSG,
+            None,
         ),
         (
             modules::sync_bulk_router(),
             SYNC_BULK_BODY_LIMIT_BYTES,
             bulk_timeout,
-            DEFAULT_TOO_LARGE_MSG,
+            None,
         ),
         (
             modules::upload_1mb_router(),
             UPLOAD_1MB_BODY_LIMIT_BYTES,
             bulk_timeout,
-            UPLOAD_1MB_TOO_LARGE_MSG,
+            Some(MB),
         ),
         (
             modules::upload_2mb_router(),
             UPLOAD_2MB_BODY_LIMIT_BYTES,
             bulk_timeout,
-            UPLOAD_2MB_TOO_LARGE_MSG,
+            Some(2 * MB),
         ),
         (
             modules::upload_10mb_router(),
             UPLOAD_10MB_BODY_LIMIT_BYTES,
             bulk_timeout,
-            UPLOAD_10MB_TOO_LARGE_MSG,
+            Some(10 * MB),
         ),
     ];
     tiers
         .into_iter()
-        .fold(Router::new(), |acc, (sub, limit, timeout, msg)| {
-            acc.merge(with_limits(sub, limit, timeout, msg))
+        .fold(Router::new(), |acc, (sub, limit, timeout, max_file)| {
+            acc.merge(with_limits(sub, limit, timeout, max_file))
         })
 }
 
@@ -163,7 +166,7 @@ pub fn build_router(state: ExamState) -> Router {
         health_router(state.pool.clone()),
         PUBLIC_BODY_LIMIT_BYTES,
         standard_timeout,
-        DEFAULT_TOO_LARGE_MSG,
+        None,
     );
     let router = build_api_routes(standard_timeout, bulk_timeout)
         .with_state(state)

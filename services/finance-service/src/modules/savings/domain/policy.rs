@@ -12,9 +12,7 @@ pub fn validate_optional_note(raw: Option<&str>) -> Result<Option<String>, AppEr
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_NOTE_LEN {
-        return Err(AppError::bad_request(format!(
-            "Catatan maksimal {MAX_NOTE_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", MAX_NOTE_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -22,12 +20,10 @@ pub fn validate_optional_note(raw: Option<&str>) -> Result<Option<String>, AppEr
 pub fn validate_void_reason(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Alasan pembatalan wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "cancelReason"));
     }
     if trimmed.chars().count() > MAX_VOID_REASON_LEN {
-        return Err(AppError::bad_request(format!(
-            "Alasan pembatalan maksimal {MAX_VOID_REASON_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "cancelReason").with("max", MAX_VOID_REASON_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -37,9 +33,7 @@ pub fn validate_search_term(raw: Option<&str>) -> Result<Option<String>, AppErro
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_SEARCH_LEN {
-        return Err(AppError::bad_request(format!(
-            "Kata kunci pencarian maksimal {MAX_SEARCH_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", MAX_SEARCH_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -48,33 +42,27 @@ fn validate_common_refs(input: SavingsContextInput) -> Result<ValidatedSavingsRe
     assert_positive_rupiah(input.amount, "amount")?;
     let account = input
         .account
-        .ok_or_else(|| AppError::not_found("Rekening tabungan santri tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("SAVINGS_ACCOUNT_NOT_FOUND"))?;
     if !account.is_active {
-        return Err(AppError::bad_request(
-            "Rekening tabungan santri tidak aktif",
-        ));
+        return Err(AppError::bad_request("SAVINGS_ACCOUNT_INACTIVE"));
     }
     let cash_account = input
         .cash_account
-        .ok_or_else(|| AppError::not_found("Akun kas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("CASH_ACCOUNT_NOT_FOUND"))?;
     if !cash_account.is_active {
-        return Err(AppError::bad_request("Akun kas tidak aktif"));
+        return Err(AppError::bad_request("CASH_ACCOUNT_INACTIVE"));
     }
     let savings_fund = input
         .savings_fund
-        .ok_or_else(|| AppError::not_found("Dana sistem TABUNGAN tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("SAVINGS_FUND_NOT_FOUND"))?;
     if savings_fund.kind != FundKind::Savings || !savings_fund.is_active {
-        return Err(AppError::bad_request(
-            "Dana tabungan harus bertipe SAVINGS dan aktif",
-        ));
+        return Err(AppError::bad_request("SAVINGS_FUND_NOT_USABLE"));
     }
     let savings_liability_account = input
         .savings_liability_account
-        .ok_or_else(|| AppError::not_found("Akun COA kewajiban tabungan 2101 tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("SYSTEM_ACCOUNT_NOT_FOUND").with("accountCode", "2101"))?;
     if !savings_liability_account.is_active || !savings_liability_account.is_posting {
-        return Err(AppError::bad_request(
-            "Akun COA 2101 harus aktif dan bertipe posting",
-        ));
+        return Err(AppError::bad_request("SYSTEM_ACCOUNT_NOT_POSTABLE").with("accountCode", "2101"));
     }
     Ok(ValidatedSavingsRefs {
         account,
@@ -96,10 +84,7 @@ pub fn validate_savings_withdrawal_context(
     let amount = input.amount;
     let refs = validate_common_refs(input)?;
     if refs.account.current_balance < amount {
-        return Err(AppError::conflict(
-            "INSUFFICIENT_SAVINGS_BALANCE",
-            "Saldo tabungan santri tidak mencukupi",
-        ));
+        return Err(AppError::conflict("INSUFFICIENT_SAVINGS_BALANCE"));
     }
     Ok(refs)
 }
@@ -109,20 +94,14 @@ pub fn assert_savings_tx_voidable(
     account: &SavingsAccountRow,
 ) -> Result<(), AppError> {
     if tx.status == SavingsTxStatus::Voided {
-        return Err(AppError::conflict(
-            "SAVINGS_TX_ALREADY_VOIDED",
-            "Transaksi tabungan sudah dibatalkan",
-        ));
+        return Err(AppError::conflict("SAVINGS_TX_ALREADY_VOIDED"));
     }
     if matches!(
         tx.tx_type,
         SavingsTxType::Deposit | SavingsTxType::OpeningBalance
     ) && account.current_balance - tx.amount < 0
     {
-        return Err(AppError::conflict(
-            "INSUFFICIENT_SAVINGS_BALANCE",
-            "Pembatalan setoran menyebabkan saldo tabungan santri menjadi negatif",
-        ));
+        return Err(AppError::conflict("SAVINGS_VOID_BREAKS_BALANCE"));
     }
     Ok(())
 }
@@ -136,13 +115,7 @@ pub fn assert_not_in_locked_deposit(
             CashierDepositStatus::Submitted | CashierDepositStatus::Received
         )
     {
-        return Err(AppError::Conflict {
-            code: None,
-            message: format!(
-                "Transaksi tabungan sudah masuk setoran {} ({}) dan tidak dapat dibatalkan",
-                deposit.deposit_number, deposit.status
-            ),
-        });
+        return Err(AppError::conflict("SAVINGS_TX_DEPOSITED").with("depositNumber", &deposit.deposit_number).with("status", &deposit.status));
     }
     Ok(())
 }

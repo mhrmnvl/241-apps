@@ -1,9 +1,9 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::domain::{
     ActivitySessionCloser, ActivityStatus, ExamActivity, assert_status_transition_allowed,
 };
@@ -18,7 +18,7 @@ async fn assert_activity_manage_scope(
     state: &ExamState,
     user: &AuthenticatedUser,
     current: &ExamActivity,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let mut scope = scope_for(state, user)?;
     let classroom_ids = if scope.all_manage() {
         None
@@ -37,10 +37,10 @@ pub async fn update_activity_status_with_closer(
     activity_id: Uuid,
     status: ActivityStatus,
     closer: &dyn ActivitySessionCloser,
-) -> Result<ExamActivity, ExamError> {
+) -> Result<ExamActivity, AppError> {
     let current = repo::read::find_by_id(&state.pool, activity_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Kegiatan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_ACTIVITY_NOT_FOUND"))?;
     assert_activity_manage_scope(state, user, &current).await?;
     assert_status_transition_allowed(current.delivery_mode, current.package_id, status)?;
     let actor_id = user.user_uuid()?;
@@ -52,7 +52,7 @@ pub async fn update_activity_status_with_closer(
     let (before_status, updated) =
         repo::mutations::update_status(&state.pool, activity_id, status, actor_id)
             .await?
-            .ok_or_else(|| ExamError::not_found("Kegiatan tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("EXAM_ACTIVITY_NOT_FOUND"))?;
     audit_activity_mirror(
         state,
         Some(actor_id),
@@ -79,7 +79,7 @@ pub(crate) async fn update_activity_status(
     user: &AuthenticatedUser,
     activity_id: Uuid,
     status: ActivityStatus,
-) -> Result<ExamActivity, ExamError> {
+) -> Result<ExamActivity, AppError> {
     let closer = ExamSessionsActivityCloser::new(state, Timestamp::now());
     update_activity_status_with_closer(state, user, activity_id, status, &closer).await
 }
@@ -89,15 +89,15 @@ pub(crate) async fn update_auto_status(
     user: &AuthenticatedUser,
     activity_id: Uuid,
     auto_status: bool,
-) -> Result<ExamActivity, ExamError> {
+) -> Result<ExamActivity, AppError> {
     let current = repo::read::find_by_id(&state.pool, activity_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Kegiatan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_ACTIVITY_NOT_FOUND"))?;
     assert_activity_manage_scope(state, user, &current).await?;
     let actor_id = user.user_uuid()?;
     repo::mutations::update_auto_status(&state.pool, activity_id, auto_status, actor_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Kegiatan tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("EXAM_ACTIVITY_NOT_FOUND"))
 }
 
 pub(crate) async fn update_policy(
@@ -105,11 +105,11 @@ pub(crate) async fn update_policy(
     actor_id: Uuid,
     activity_id: Uuid,
     req: UpdateActivityPolicyRequest,
-) -> Result<ExamActivity, ExamError> {
-    let patch_val = serde_json::to_value(&req).map_err(|e| ExamError::internal(e.to_string()))?;
+) -> Result<ExamActivity, AppError> {
+    let patch_val = serde_json::to_value(&req).map_err(|e| AppError::internal(e.to_string()))?;
     let updated = repo::mutations::update_policy(&state.pool, activity_id, &patch_val, actor_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Kegiatan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_ACTIVITY_NOT_FOUND"))?;
     audit_activity_mirror(
         state,
         Some(actor_id),
@@ -128,10 +128,10 @@ pub(crate) async fn rotate_token(
     state: &ExamState,
     actor_id: Uuid,
     activity_id: Uuid,
-) -> Result<ExamActivity, ExamError> {
+) -> Result<ExamActivity, AppError> {
     let updated = repo::mutations::rotate_token(&state.pool, activity_id, actor_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Kegiatan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_ACTIVITY_NOT_FOUND"))?;
     audit_activity_mirror(
         state,
         Some(actor_id),

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
@@ -14,7 +15,6 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { extractCounselingError } from '@/shared/format'
 import IncidentDetailActions from '../components/IncidentDetailActions.vue'
 import IncidentDetailDialogs from '../components/IncidentDetailDialogs.vue'
 import IncidentEvidenceGallery from '../components/IncidentEvidenceGallery.vue'
@@ -66,7 +66,7 @@ async function handleUpdate(payload: {
     await updateMutation.mutateAsync(payload)
     editOpen.value = false
   } catch (err: unknown) {
-    editError.value = extractCounselingError(
+    editError.value = readServiceError(
       err,
       'Gagal memperbarui catatan insiden.',
     )

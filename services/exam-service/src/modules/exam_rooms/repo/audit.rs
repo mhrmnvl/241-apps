@@ -1,9 +1,9 @@
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::{
     ExamSessionAuditLog, NewExamSessionAuditLog, SessionAuditAction,
 };
@@ -22,7 +22,7 @@ struct AuditRow {
 }
 
 impl TryFrom<AuditRow> for ExamSessionAuditLog {
-    type Error = ExamError;
+    type Error = AppError;
 
     fn try_from(row: AuditRow) -> Result<Self, Self::Error> {
         Ok(Self {
@@ -42,7 +42,7 @@ impl TryFrom<AuditRow> for ExamSessionAuditLog {
 pub(crate) async fn insert_audit_tx(
     conn: &mut PgConnection,
     input: &NewExamSessionAuditLog,
-) -> Result<ExamSessionAuditLog, ExamError> {
+) -> Result<ExamSessionAuditLog, AppError> {
     let row: AuditRow = sqlx::query_as(
         "INSERT INTO exam_session_audit_logs
          (session_id, room_id, schedule_id, action, actor_id, reason, metadata)
@@ -64,7 +64,7 @@ pub(crate) async fn insert_audit_tx(
 pub(crate) async fn write_audit_log(
     pool: &PgPool,
     input: &NewExamSessionAuditLog,
-) -> Result<ExamSessionAuditLog, ExamError> {
+) -> Result<ExamSessionAuditLog, AppError> {
     let mut conn = pool.acquire().await?;
     insert_audit_tx(&mut conn, input).await
 }
@@ -72,7 +72,7 @@ pub(crate) async fn write_audit_log(
 pub(crate) async fn list_audit_logs_by_room(
     pool: &PgPool,
     room_id: Uuid,
-) -> Result<Vec<ExamSessionAuditLog>, ExamError> {
+) -> Result<Vec<ExamSessionAuditLog>, AppError> {
     let rows: Vec<AuditRow> = sqlx::query_as(
         "SELECT id, session_id, room_id, schedule_id, action, actor_id, reason, metadata, created_at
          FROM exam_session_audit_logs

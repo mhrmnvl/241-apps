@@ -159,9 +159,7 @@ fn adjust(enrollment_id: Uuid, adjusted_score: PatchField<f64>) -> ScoreRow {
 fn code_of(result: Result<usize, AppError>) -> String {
     match result {
         Ok(_) => "saved".to_owned(),
-        Err(AppError::Conflict {
-            code: Some(code), ..
-        }) => code,
+        Err(AppError::Conflict(refusal)) => refusal.code,
         Err(error) => error.to_string(),
     }
 }

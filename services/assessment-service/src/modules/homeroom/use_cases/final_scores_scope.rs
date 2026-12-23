@@ -12,8 +12,6 @@ use crate::modules::homeroom::dtos_final::FinalScoreSubjectDto;
 use crate::platform::academic_lookup::{PassingScoreQuery, TeachingAssignmentDetail};
 use crate::state::AssessmentState;
 
-const FINAL_SCORES_REFUSED_MSG: &str =
-    "Hanya wali kelas atau guru mata pelajaran kelas ini yang dapat melihat nilai akhirnya";
 
 pub(super) struct EditableScope(HashSet<Uuid>);
 
@@ -41,7 +39,7 @@ async fn resolve_taught_assignments(
     AppError,
 > {
     let Some(eid) = emp_id else {
-        return Err(AppError::forbidden(FINAL_SCORES_REFUSED_MSG));
+        return Err(AppError::forbidden("CLASS_TEACHERS_ONLY"));
     };
     if state
         .academic
@@ -58,7 +56,7 @@ async fn resolve_taught_assignments(
         .filter(|a| a.classroom_id == classroom_id)
         .collect();
     if list.is_empty() {
-        return Err(AppError::forbidden(FINAL_SCORES_REFUSED_MSG));
+        return Err(AppError::forbidden("CLASS_TEACHERS_ONLY"));
     }
     let map = list.iter().map(|a| (a.subject_id, a.clone())).collect();
     Ok((Some(map), Some(list)))

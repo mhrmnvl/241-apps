@@ -112,7 +112,7 @@ pub(crate) async fn handle_redirect_public_media(
     let _ = query.variant;
     let url = use_cases::resolve_public_media_url(&state, file_id, Timestamp::now()).await?;
     let location = HeaderValue::from_str(&url)
-        .map_err(|_| AppError::internal("URL media presigned tidak valid"))?;
+        .map_err(|_| AppError::internal("invalid presigned media URL"))?;
     Ok((
         StatusCode::FOUND,
         [

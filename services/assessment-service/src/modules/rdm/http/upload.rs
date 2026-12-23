@@ -1,43 +1,12 @@
-use axum::Json;
 use axum::extract::Multipart;
 use axum::extract::multipart::Field;
-use axum::http::StatusCode;
-use axum::response::{IntoResponse, Response};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::multipart::MultipartFailure;
+use platform_core::storage::upload_guard::{file_too_large, invalid_file_type};
 use uuid::Uuid;
 
 use super::super::domain::{RDM_MAX_UPLOAD_BYTES, RDM_OCTET_STREAM_MIME, RDM_XLSX_MIME};
 use super::super::domain_naming::has_xlsx_extension;
-
-pub(super) enum RdmUploadError {
-    App(AppError),
-    PayloadTooLarge,
-}
-
-impl From<AppError> for RdmUploadError {
-    fn from(value: AppError) -> Self {
-        Self::App(value)
-    }
-}
-
-impl IntoResponse for RdmUploadError {
-    fn into_response(self) -> Response {
-        match self {
-            Self::App(err) => err.into_response(),
-            Self::PayloadTooLarge => {
-                let body = ErrorEnvelope {
-                    status_code: StatusCode::PAYLOAD_TOO_LARGE.as_u16(),
-                    code: Some("PAYLOAD_TOO_LARGE".to_owned()),
-                    message: "Ukuran permintaan melebihi batas maksimal 3 MB".to_owned(),
-                    error: None,
-                    data: None,
-                };
-                (StatusCode::PAYLOAD_TOO_LARGE, Json(body)).into_response()
-            }
-        }
-    }
-}
 
 pub(super) struct ParsedRdmUpload {
     pub file_name: String,
@@ -46,42 +15,31 @@ pub(super) struct ParsedRdmUpload {
     pub item_ids: Option<Vec<Uuid>>,
 }
 
-fn upload_error(failure: impl Into<MultipartFailure>) -> RdmUploadError {
-    match failure.into() {
-        MultipartFailure::TooLarge => RdmUploadError::PayloadTooLarge,
-        MultipartFailure::Invalid(err) => RdmUploadError::App(AppError::bad_request(format!(
-            "Gagal membaca data multipart: {err}"
-        ))),
-        MultipartFailure::Missing => {
-            AppError::bad_request("File template RDM wajib dilampirkan").into()
-        }
-        MultipartFailure::Duplicate => {
-            AppError::bad_request("Hanya satu file yang diizinkan per unggahan").into()
-        }
-    }
+fn upload_error(failure: impl Into<MultipartFailure>) -> AppError {
+    failure.into().into_error(RDM_MAX_UPLOAD_BYTES)
 }
 
-async fn read_validated_xlsx(mut field: Field<'_>) -> Result<(String, Vec<u8>), RdmUploadError> {
+async fn read_validated_xlsx(mut field: Field<'_>) -> Result<(String, Vec<u8>), AppError> {
     let file_name = field.file_name().unwrap_or_default().to_owned();
     if !has_xlsx_extension(&file_name) {
-        return Err(AppError::bad_request("File harus berformat .xlsx").into());
+        return Err(invalid_file_type(&["XLSX"]));
     }
     let mime = field.content_type().unwrap_or(RDM_OCTET_STREAM_MIME);
     if mime != RDM_XLSX_MIME && mime != RDM_OCTET_STREAM_MIME {
-        return Err(AppError::bad_request("File harus berformat .xlsx").into());
+        return Err(invalid_file_type(&["XLSX"]));
     }
 
     let mut bytes = Vec::new();
     while let Some(chunk) = field.chunk().await.map_err(upload_error)? {
         if bytes.len().saturating_add(chunk.len()) > RDM_MAX_UPLOAD_BYTES {
-            return Err(AppError::bad_request("Ukuran file maksimal 2 MB").into());
+            return Err(file_too_large(RDM_MAX_UPLOAD_BYTES));
         }
         bytes.extend_from_slice(&chunk);
     }
     Ok((file_name, bytes))
 }
 
-async fn parse_uuid_field(field: Field<'_>, label: &str) -> Result<Option<Uuid>, RdmUploadError> {
+async fn parse_uuid_field(field: Field<'_>, label: &str) -> Result<Option<Uuid>, AppError> {
     let text = field.text().await.map_err(upload_error)?;
     let trimmed = text.trim();
     if trimmed.is_empty() {
@@ -89,7 +47,7 @@ async fn parse_uuid_field(field: Field<'_>, label: &str) -> Result<Option<Uuid>,
     }
     Uuid::parse_str(trimmed)
         .map(Some)
-        .map_err(|_| AppError::bad_request(format!("{label} harus berupa UUID yang valid")).into())
+        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", label))
 }
 
 fn choose_item_ids(plain: Vec<Uuid>, bracket: Vec<Uuid>) -> Option<Vec<Uuid>> {
@@ -105,7 +63,7 @@ fn choose_item_ids(plain: Vec<Uuid>, bracket: Vec<Uuid>) -> Option<Vec<Uuid>> {
 pub(super) async fn extract_rdm_upload(
     mut multipart: Multipart,
     accept_item_ids: bool,
-) -> Result<ParsedRdmUpload, RdmUploadError> {
+) -> Result<ParsedRdmUpload, AppError> {
     let mut file: Option<(String, Vec<u8>)> = None;
     let mut ta_id: Option<Uuid> = None;
     let mut plain_ids: Vec<Uuid> = Vec::new();
@@ -115,10 +73,7 @@ pub(super) async fn extract_rdm_upload(
         match field.name() {
             Some("file") => {
                 if file.is_some() {
-                    return Err(AppError::bad_request(
-                        "Hanya satu file yang diizinkan per unggahan",
-                    )
-                    .into());
+                    return Err(AppError::bad_request("INVALID_MULTIPART"));
                 }
                 file = Some(read_validated_xlsx(field).await?);
             }
@@ -140,9 +95,9 @@ pub(super) async fn extract_rdm_upload(
     }
 
     let (file_name, file_bytes) =
-        file.ok_or_else(|| AppError::bad_request("File template RDM wajib dilampirkan"))?;
+        file.ok_or_else(|| AppError::bad_request("EMPTY_FILE"))?;
     let teaching_assignment_id =
-        ta_id.ok_or_else(|| AppError::bad_request("teachingAssignmentId wajib diisi"))?;
+        ta_id.ok_or_else(|| AppError::bad_request("INVALID_REQUEST").with("field", "teachingAssignmentId"))?;
     Ok(ParsedRdmUpload {
         file_name,
         file_bytes,

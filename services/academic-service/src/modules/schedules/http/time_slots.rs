@@ -110,7 +110,7 @@ pub(crate) async fn handle_update_time_slot(
     tag = "Time Slots",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Jam pelajaran berhasil dihapus"),
+        (status = 204, description = "Time slot deleted"),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)

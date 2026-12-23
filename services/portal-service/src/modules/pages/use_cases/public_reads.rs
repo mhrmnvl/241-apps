@@ -57,7 +57,7 @@ pub(crate) async fn get_public_page(
                 let location = format!("/portal/public/pages/{current_slug}");
                 return Ok(CachedPageResolution::Redirect { location });
             }
-            Err(AppError::not_found("Halaman tidak ditemukan"))
+            Err(AppError::not_found("PAGE_NOT_FOUND"))
         })
         .await?;
     Ok(match resolved {

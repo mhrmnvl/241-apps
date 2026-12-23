@@ -48,30 +48,24 @@ pub(crate) struct PagedAcademicYears {
 fn validate_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Nama tahun ajaran wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "academicYearName"));
     }
     if trimmed.chars().count() > MAX_NAME_CHARS {
-        return Err(AppError::bad_request(format!(
-            "Nama tahun ajaran maksimal {MAX_NAME_CHARS} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "academicYearName").with("max", MAX_NAME_CHARS));
     }
     Ok(trimmed.to_owned())
 }
 
 fn validate_start_year(year: i32) -> Result<i32, AppError> {
     if !(MIN_START_YEAR..=MAX_START_YEAR).contains(&year) {
-        return Err(AppError::bad_request(
-            "Tahun mulai harus berada pada rentang 1900 sampai 2999",
-        ));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "startYear").with("min", MIN_START_YEAR).with("max", MAX_START_YEAR));
     }
     Ok(year)
 }
 
 pub(crate) fn validate_ids_batch(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
     if ids.len() > MAX_BY_IDS {
-        return Err(AppError::bad_request(format!(
-            "Maksimal {MAX_BY_IDS} ID tahun ajaran per permintaan"
-        )));
+        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_BY_IDS));
     }
     let mut unique = Vec::with_capacity(ids.len());
     for &id in ids {

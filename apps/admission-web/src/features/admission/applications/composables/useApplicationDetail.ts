@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed } from 'vue'
 import type { ComputedRef } from 'vue'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import { admissionKeys } from '../../shared/queryKeys'
 import {
   acceptApplication,
@@ -56,7 +56,7 @@ export function useApplicationDetail(applicationId: ComputedRef<string>) {
         toast.success(successMsg)
       },
       onError: (err: unknown) => {
-        toast.error(extractAdmissionError(err, errorMsg))
+        toast.error(readServiceError(err, errorMsg))
       },
     })
   }

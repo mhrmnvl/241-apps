@@ -24,24 +24,20 @@ pub(crate) async fn execute(
     if let (Some(as_of), Some(to)) = (input.as_of_date, input.to_date)
         && as_of != to
     {
-        return Err(AppError::bad_request(
-            "asOfDate dan toDate tidak boleh berbeda jika keduanya diisi",
-        ));
+        return Err(AppError::bad_request("CONFLICTING_END_DATES"));
     }
     let as_of_date = resolve_as_of_date(input.as_of_date.or(input.to_date), &state.tz);
     if let Some(from) = input.from_date
         && from > as_of_date
     {
-        return Err(AppError::bad_request(
-            "fromDate tidak boleh setelah asOfDate",
-        ));
+        return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
     }
 
     let fund = match input.fund_id {
         Some(id) => Some(
             find_fund_by_id_tx(&state.pool, id)
                 .await?
-                .ok_or_else(|| AppError::not_found("Dana tidak ditemukan"))?,
+                .ok_or_else(|| AppError::not_found("FUND_NOT_FOUND"))?,
         ),
         None => None,
     };

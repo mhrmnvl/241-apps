@@ -2,10 +2,8 @@ import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { useRoute, useRouter } from 'vue-router'
 import { useForm } from '@mts241alikhlash/ui/form'
-import {
-  getPortalErrorMessage,
-  isConflictError,
-} from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
+import { isConflictError } from '@/shared/api/errorParser'
 import { toIsoFromLocalInput, toLocalDateTimeInput } from '@/shared/format'
 import { agendaFormSchema } from '../schemas/agendaSchema'
 import type { AgendaStatus } from '../types'
@@ -108,7 +106,7 @@ export function useAgendaForm() {
         }
       } catch (error: unknown) {
         if (isConflictError(error)) conflictDetected.value = true
-        toast.error(getPortalErrorMessage(error, 'Gagal menyimpan agenda.'))
+        toast.error(readServiceError(error, 'Gagal menyimpan agenda.'))
       }
     })
     await submit()
@@ -127,7 +125,7 @@ export function useAgendaForm() {
       status.value = published.status
     } catch (error: unknown) {
       if (isConflictError(error)) conflictDetected.value = true
-      toast.error(getPortalErrorMessage(error, 'Gagal menerbitkan agenda.'))
+      toast.error(readServiceError(error, 'Gagal menerbitkan agenda.'))
     }
   }
 

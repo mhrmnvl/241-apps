@@ -125,7 +125,7 @@ fn parse_optional_semester_date(raw: Option<&str>) -> Result<Option<Date>, AppEr
     };
     require_date(trimmed)
         .map(Some)
-        .map_err(|_| AppError::service_unavailable("Respons layanan akademik tidak valid"))
+        .map_err(|_| AppError::service_unavailable("UPSTREAM_UNREADABLE"))
 }
 
 fn parse_semester_wire(row: SemesterWire) -> Result<ParsedSemester, AppError> {

@@ -20,10 +20,7 @@ pub(crate) async fn create_graduation(
     let mut tx = pool.begin().await?;
     ensure_student_exists_in_tx(&mut tx, input.student_id).await?;
     if has_live_graduation_in_tx(&mut tx, input.student_id).await? {
-        return Err(AppError::conflict(
-            "DUPLICATE_GRADUATION",
-            "Siswa sudah memiliki data kelulusan",
-        ));
+        return Err(AppError::conflict("DUPLICATE_GRADUATION"));
     }
     let id = graduate_student_in_tx(
         &mut tx,

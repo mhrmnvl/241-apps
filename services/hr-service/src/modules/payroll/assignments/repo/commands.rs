@@ -7,7 +7,6 @@ use uuid::Uuid;
 use super::super::SalaryAssignmentComponentDto;
 use super::queries::{AssignmentRecord, AssignmentRow, parse_component_meta};
 use crate::modules::payroll::domain::validate_assignment_value;
-use crate::modules::payroll::error::PayrollHttpError;
 
 pub(in super::super) struct InsertAssignmentParams {
     pub user_id: Uuid,
@@ -53,7 +52,7 @@ async fn lock_active_component(
     .bind(component_id)
     .fetch_optional(&mut **tx)
     .await?
-    .ok_or_else(|| AppError::not_found("Komponen gaji tidak ditemukan"))?;
+    .ok_or_else(|| AppError::not_found("SALARY_COMPONENT_NOT_FOUND"))?;
     let (comp_type, driver) = parse_component_meta(&row.comp_type, row.driver.as_deref())?;
     Ok(SalaryAssignmentComponentDto {
         id: row.id,
@@ -91,7 +90,7 @@ async fn lock_and_close_open_rows(
 pub(in super::super) async fn insert(
     pool: &PgPool,
     params: InsertAssignmentParams,
-) -> Result<AssignmentRecord, PayrollHttpError> {
+) -> Result<AssignmentRecord, AppError> {
     let mut tx = pool.begin().await?;
     let component = lock_active_component(&mut tx, params.component_id).await?;
     validate_assignment_value(component.driver.is_some(), params.amount, params.rate)?;
@@ -146,6 +145,6 @@ pub(in super::super) async fn soft_delete(
     .bind(id)
     .fetch_optional(pool)
     .await?;
-    row.ok_or_else(|| AppError::not_found("Penetapan gaji tidak ditemukan"))?
+    row.ok_or_else(|| AppError::not_found("SALARY_ASSIGNMENT_NOT_FOUND"))?
         .try_into()
 }

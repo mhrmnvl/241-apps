@@ -26,7 +26,7 @@ pub(in crate::modules::cashier_deposits) async fn execute(
     let mut tx = state.pool.begin().await?;
     let locked = reader::find_by_id_for_update_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Setoran kasir tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("DEPOSIT_NOT_FOUND"))?;
     assert_editable_status(locked.status)?;
 
     let candidates = lock_sources::lock_candidate_sources_tx(&mut tx, &items).await?;

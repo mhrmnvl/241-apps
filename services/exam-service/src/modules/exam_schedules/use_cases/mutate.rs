@@ -1,12 +1,12 @@
+use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::{
     ActivityEventRef, ActivityRuleCheck, ActivityTokenMode, assert_type_allowed,
 };
 use crate::modules::exam_schedules::domain::{
-    CANCELLED_MESSAGE, EXTEND_ONLY_MESSAGE, ExamSchedule, ExamScheduleKind, ExamScheduleStatus,
+    ExamSchedule, ExamScheduleKind, ExamScheduleStatus,
     ScheduleWindow, assert_post_session_patch_allowed, validate_min_submit_minutes,
     validate_schedule_window,
 };
@@ -19,20 +19,17 @@ use crate::state::ExamState;
 
 use super::assert_manageable_schedule;
 
-const HAS_SESSIONS_CANCEL_MESSAGE: &str = "Jadwal sudah punya sesi dan tidak bisa dibatalkan";
-const HAS_MAKEUPS_CANCEL_MESSAGE: &str =
-    "Jadwal sudah punya susulan aktif dan tidak bisa dibatalkan";
 
 async fn load_event(
     state: &ExamState,
     event_id: Option<Uuid>,
-) -> Result<Option<ActivityEventRef>, ExamError> {
+) -> Result<Option<ActivityEventRef>, AppError> {
     let Some(id) = event_id else {
         return Ok(None);
     };
     let found = repo::find_event_ref(&state.pool, id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Kegiatan ujian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_EVENT_NOT_FOUND"))?;
     Ok(Some(found))
 }
 
@@ -42,7 +39,7 @@ async fn validate_update(
     existing: &ExamSchedule,
     next: &ScheduleWindowFields,
     event: Option<&ActivityEventRef>,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     if repo::sessions::has_sessions(&state.pool, existing.id).await? {
         assert_post_session_patch_allowed(
             existing,
@@ -75,27 +72,17 @@ async fn validate_update(
     Ok(())
 }
 
-fn map_update_outcome(outcome: UpdateWindowOutcome) -> Result<ExamSchedule, ExamError> {
+fn map_update_outcome(outcome: UpdateWindowOutcome) -> Result<ExamSchedule, AppError> {
     match outcome {
         UpdateWindowOutcome::Updated(updated) => Ok(*updated),
-        UpdateWindowOutcome::NotFound => Err(ExamError::not_found("Jadwal tidak ditemukan")),
+        UpdateWindowOutcome::NotFound => Err(AppError::not_found("EXAM_SCHEDULE_NOT_FOUND")),
         UpdateWindowOutcome::Cancelled => {
-            Err(ExamError::conflict("SCHEDULE_CANCELLED", CANCELLED_MESSAGE))
+            Err(AppError::conflict("SCHEDULE_CANCELLED"))
         }
-        UpdateWindowOutcome::HasSessionsExtendOnly => Err(ExamError::conflict(
-            "SCHEDULE_HAS_SESSIONS",
-            EXTEND_ONLY_MESSAGE,
-        )),
-        UpdateWindowOutcome::MakeupTypeMismatch => Err(ExamError::bad_request(
-            "Jenis ujian susulan sama dengan ujian utama",
-        )),
-        UpdateWindowOutcome::MakeupStartsBeforeOriginal => Err(ExamError::bad_request(
-            "Susulan harus dimulai setelah ujian utama berakhir",
-        )),
-        UpdateWindowOutcome::OriginalOverlapsMakeup => Err(ExamError::conflict(
-            "MAKEUP_OVERLAP",
-            "Ujian utama tidak bisa diperpanjang melewati susulan",
-        )),
+        UpdateWindowOutcome::HasSessionsExtendOnly => Err(AppError::conflict("SCHEDULE_HAS_SESSIONS")),
+        UpdateWindowOutcome::MakeupTypeMismatch => Err(AppError::bad_request("MAKEUP_TYPE_FIXED")),
+        UpdateWindowOutcome::MakeupStartsBeforeOriginal => Err(AppError::bad_request("MAKEUP_BEFORE_ORIGINAL_ENDS")),
+        UpdateWindowOutcome::OriginalOverlapsMakeup => Err(AppError::conflict("MAKEUP_OVERLAP")),
     }
 }
 
@@ -104,11 +91,11 @@ pub(crate) async fn update_schedule(
     user: &AuthenticatedUser,
     id: Uuid,
     req: UpdateExamScheduleRequest,
-) -> Result<ExamSchedule, ExamError> {
+) -> Result<ExamSchedule, AppError> {
     validate_min_submit_minutes(req.min_submit_minutes)?;
     let existing = assert_manageable_schedule(state, user, id).await?;
     if existing.status != ExamScheduleStatus::Scheduled {
-        return Err(ExamError::conflict("SCHEDULE_CANCELLED", CANCELLED_MESSAGE));
+        return Err(AppError::conflict("SCHEDULE_CANCELLED"));
     }
     let event_id = match req.event_id {
         EventPatch::Keep => existing.event_id,
@@ -134,21 +121,15 @@ pub(crate) async fn cancel_schedule(
     state: &ExamState,
     user: &AuthenticatedUser,
     id: Uuid,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let _existing = assert_manageable_schedule(state, user, id).await?;
     match repo::write::cancel(&state.pool, id).await? {
         CancelOutcome::CancelledOk => Ok(()),
-        CancelOutcome::NotFound => Err(ExamError::not_found("Jadwal tidak ditemukan")),
+        CancelOutcome::NotFound => Err(AppError::not_found("EXAM_SCHEDULE_NOT_FOUND")),
         CancelOutcome::AlreadyCancelled => {
-            Err(ExamError::conflict("SCHEDULE_CANCELLED", CANCELLED_MESSAGE))
+            Err(AppError::conflict("SCHEDULE_CANCELLED"))
         }
-        CancelOutcome::HasSessions => Err(ExamError::conflict(
-            "SCHEDULE_HAS_SESSIONS",
-            HAS_SESSIONS_CANCEL_MESSAGE,
-        )),
-        CancelOutcome::HasLiveMakeups => Err(ExamError::conflict(
-            "SCHEDULE_HAS_MAKEUPS",
-            HAS_MAKEUPS_CANCEL_MESSAGE,
-        )),
+        CancelOutcome::HasSessions => Err(AppError::conflict("SCHEDULE_WITH_SESSIONS_NOT_CANCELLABLE")),
+        CancelOutcome::HasLiveMakeups => Err(AppError::conflict("SCHEDULE_HAS_MAKEUPS")),
     }
 }

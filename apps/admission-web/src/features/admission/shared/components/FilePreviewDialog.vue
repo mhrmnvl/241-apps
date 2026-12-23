@@ -15,7 +15,7 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import { Spinner } from '@mts241alikhlash/ui/spinner'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { extractAdmissionBlobError } from '@/shared/error'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { getFileBlob } from '../api/referenceApi'
 import type { PreviewableFile } from '../types'
 
@@ -67,7 +67,7 @@ async function loadPreview(): Promise<void> {
     objectUrl.value = URL.createObjectURL(blob)
   } catch (err: unknown) {
     if (currentReq !== requestId) return
-    error.value = await extractAdmissionBlobError(err, 'Gagal memuat berkas.')
+    error.value = readServiceError(err, 'Gagal memuat berkas.')
   } finally {
     if (currentReq === requestId) loading.value = false
   }
@@ -80,7 +80,7 @@ async function downloadFile(): Promise<void> {
     const blob = await getFileBlob(current.id, true)
     downloadBlob(blob, current.originalName)
   } catch (err: unknown) {
-    error.value = await extractAdmissionBlobError(
+    error.value = readServiceError(
       err,
       'Gagal mengunduh berkas.',
     )

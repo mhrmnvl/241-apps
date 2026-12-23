@@ -64,7 +64,7 @@ impl FromStr for LateDocumentStateFilter {
             "PENDING" => Ok(Self::Pending),
             "REJECTED" => Ok(Self::Rejected),
             "APPROVED" => Ok(Self::Approved),
-            _ => Err("Status berkas susulan harus OPEN, MISSING, PENDING, REJECTED, atau APPROVED"),
+            _ => Err("late document status must be OPEN, MISSING, PENDING, REJECTED, or APPROVED"),
         }
     }
 }

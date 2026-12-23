@@ -145,16 +145,12 @@ pub fn format_loan_number(jakarta_day: Date, seq: i32) -> String {
 
 pub fn validate_unique_unit_ids(ids: &[Uuid]) -> Result<(), AppError> {
     if ids.is_empty() {
-        return Err(AppError::bad_request(
-            "Minimal satu unit aset harus dipilih untuk dipinjam",
-        ));
+        return Err(AppError::bad_request("LOAN_UNITS_REQUIRED"));
     }
     let mut seen = HashSet::with_capacity(ids.len());
     for id in ids {
         if !seen.insert(*id) {
-            return Err(AppError::bad_request(
-                "Daftar unit aset tidak boleh mengandung duplikat",
-            ));
+            return Err(AppError::bad_request("DUPLICATE_LOAN_UNITS"));
         }
     }
     Ok(())
@@ -165,26 +161,17 @@ pub fn validate_return_item_coverage(
     provided: &[ReturnLoanItemInput],
 ) -> Result<(), AppError> {
     if provided.is_empty() {
-        return Err(AppError::bad_request_code(
-            "INVALID_RETURN_ITEMS",
-            "Daftar unit pengembalian wajib diisi",
-        ));
+        return Err(AppError::bad_request("RETURN_UNITS_REQUIRED"));
     }
     let mut provided_set = HashSet::with_capacity(provided.len());
     for item in provided {
         if !provided_set.insert(item.unit_id) {
-            return Err(AppError::bad_request_code(
-                "INVALID_RETURN_ITEMS",
-                "Daftar unit pengembalian tidak boleh mengandung duplikat",
-            ));
+            return Err(AppError::bad_request("DUPLICATE_RETURN_UNITS"));
         }
     }
     let expected_set: HashSet<Uuid> = expected.iter().copied().collect();
     if provided_set != expected_set {
-        return Err(AppError::bad_request_code(
-            "INVALID_RETURN_ITEMS",
-            "Daftar unit pengembalian harus mencakup seluruh unit pada pinjaman",
-        ));
+        return Err(AppError::bad_request("RETURN_UNITS_INCOMPLETE"));
     }
     Ok(())
 }
@@ -199,7 +186,7 @@ pub fn parse_optional_status_id(raw: Option<&str>) -> Result<Option<Uuid>, AppEr
     }
     Uuid::parse_str(trimmed)
         .map(Some)
-        .map_err(|_| AppError::bad_request("Parameter filter statusId tidak valid"))
+        .map_err(|_| AppError::bad_request("INVALID_FILTER"))
 }
 
 #[cfg(test)]
@@ -259,10 +246,7 @@ mod tests {
             assert!(
                 matches!(
                     err,
-                    Err(AppError::BadRequest {
-                        code: Some(ref c),
-                        ..
-                    }) if c == "INVALID_RETURN_ITEMS"
+                    Err(AppError::BadRequest(ref refusal)) if refusal.code == "INVALID_RETURN_ITEMS"
                 ),
                 "expected INVALID_RETURN_ITEMS"
             );

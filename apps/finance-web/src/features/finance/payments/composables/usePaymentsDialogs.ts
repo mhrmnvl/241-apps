@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadCsv } from '@mts241alikhlash/web-shared/utils/download'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { ref } from 'vue'
@@ -5,7 +6,6 @@ import {
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
 } from '../../shared/config'
-import { extractFinanceError } from '../../shared/format'
 import type {
   CashAccountItem,
   StudentPaymentItem,
@@ -93,7 +93,7 @@ export function usePaymentsDialogs(actions: {
       await actions.uploadProof(payload)
       uploadTarget.value = null
     } catch (error: unknown) {
-      uploadError.value = extractFinanceError(
+      uploadError.value = readServiceError(
         error,
         'Gagal mengunggah berkas bukti pembayaran.',
       )
@@ -107,7 +107,7 @@ export function usePaymentsDialogs(actions: {
       await actions.voidPayment({ id: voidTarget.value.id, payload })
       voidTarget.value = null
     } catch (error: unknown) {
-      voidError.value = extractFinanceError(
+      voidError.value = readServiceError(
         error,
         'Gagal membatalkan pembayaran loket.',
       )

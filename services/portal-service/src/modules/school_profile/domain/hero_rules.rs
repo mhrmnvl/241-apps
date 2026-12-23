@@ -9,23 +9,19 @@ fn validate_primary_cta_url(raw: &str) -> Result<String, AppError> {
         .bytes()
         .any(|b| matches!(b, b'\\' | b'\r' | b'\n' | b'\t') || b < 0x20 || b == 0x7f)
     {
-        return Err(AppError::bad_request(
-            "primaryCtaUrl mengandung karakter tidak valid",
-        ));
+        return Err(AppError::bad_request("INVALID_BUTTON_LINK"));
     }
     if trimmed.starts_with('/') {
         if trimmed.starts_with("//") {
-            return Err(AppError::bad_request("primaryCtaUrl relatif tidak valid"));
+            return Err(AppError::bad_request("INVALID_BUTTON_LINK"));
         }
         return Ok(trimmed);
     }
     let parsed = reqwest::Url::parse(&trimmed).map_err(|_| {
-        AppError::bad_request("primaryCtaUrl harus berupa URL atau path '/' yang valid")
+        AppError::bad_request("INVALID_BUTTON_LINK")
     })?;
     if !matches!(parsed.scheme(), "http" | "https") || parsed.host_str().is_none() {
-        return Err(AppError::bad_request(
-            "primaryCtaUrl harus menggunakan skema http/https atau path '/'",
-        ));
+        return Err(AppError::bad_request("INVALID_BUTTON_LINK"));
     }
     Ok(trimmed)
 }
@@ -57,31 +53,27 @@ fn validate_slide(slide: SchoolProfileHeroSlideDto) -> Result<SchoolProfileHeroS
         Some(raw) => {
             let trimmed = raw.trim();
             if !is_valid_built_in_hero_src(trimmed) {
-                return Err(AppError::bad_request(
-                    "builtInSrc harus berformat /hero/<nama>.<webp|png|jpg|jpeg|avif>",
-                ));
+                return Err(AppError::bad_request("INVALID_BUILT_IN_IMAGE"));
             }
             Some(trimmed.to_owned())
         }
         None => None,
     };
     if slide.file_id.is_none() && built_in_src.is_none() {
-        return Err(AppError::bad_request(
-            "Setiap slide wajib memiliki fileId atau builtInSrc",
-        ));
+        return Err(AppError::bad_request("SLIDE_IMAGE_REQUIRED"));
     }
     Ok(SchoolProfileHeroSlideDto {
         file_id: slide.file_id,
         built_in_src,
-        title: trim_bounds(&slide.title, 1, 100, "Judul slide")?,
-        caption: trim_bounds(&slide.caption, 0, 240, "Keterangan slide")?,
-        alt: trim_bounds(&slide.alt, 1, 200, "Teks alternatif slide")?,
+        title: trim_bounds(&slide.title, 1, 100, "slideTitle")?,
+        caption: trim_bounds(&slide.caption, 0, 240, "slideCaption")?,
+        alt: trim_bounds(&slide.alt, 1, 200, "slideAltText")?,
     })
 }
 
 pub(crate) fn validate_hero(hero: SchoolProfileHeroDto) -> Result<SchoolProfileHeroDto, AppError> {
     if hero.slides.len() > 10 {
-        return Err(AppError::bad_request("Maksimal 10 slide hero"));
+        return Err(AppError::bad_request("TOO_MANY_SLIDES").with("max", 10));
     }
     let slides = hero
         .slides
@@ -89,9 +81,9 @@ pub(crate) fn validate_hero(hero: SchoolProfileHeroDto) -> Result<SchoolProfileH
         .map(validate_slide)
         .collect::<Result<Vec<_>, _>>()?;
     Ok(SchoolProfileHeroDto {
-        headline: trim_bounds(&hero.headline, 1, 160, "Headline hero")?,
-        description: trim_bounds(&hero.description, 1, 400, "Deskripsi hero")?,
-        primary_cta_label: trim_bounds(&hero.primary_cta_label, 1, 60, "Label CTA utama")?,
+        headline: trim_bounds(&hero.headline, 1, 160, "heroHeadline")?,
+        description: trim_bounds(&hero.description, 1, 400, "heroDescription")?,
+        primary_cta_label: trim_bounds(&hero.primary_cta_label, 1, 60, "primaryCtaLabel")?,
         primary_cta_url: validate_primary_cta_url(&hero.primary_cta_url)?,
         slides,
     })

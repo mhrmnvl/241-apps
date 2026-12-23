@@ -96,7 +96,7 @@ pub(crate) async fn find_active_id_by_copy_code(
     .bind(copy_code)
     .fetch_optional(pool)
     .await?;
-    loan_id.ok_or_else(|| AppError::not_found("Tidak ada pinjaman aktif untuk kode eksemplar ini"))
+    loan_id.ok_or_else(|| AppError::not_found("COPY_HAS_NO_ACTIVE_LOAN"))
 }
 
 async fn count_filtered(

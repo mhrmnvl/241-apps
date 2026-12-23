@@ -17,10 +17,6 @@ use crate::shared::grading_query::find_latest_submissions;
 use crate::shared::submission_rows::{ScoreSubmissionRecord, SubmittedScoreRow, to_submitted_rows};
 use crate::state::AssessmentState;
 
-const MANUAL_REFUSED_MSG: &str =
-    "Hanya guru pengampu mapel ini di kelas ini yang dapat mengisi nilai manual";
-const SUBMIT_REFUSED_MSG: &str =
-    "Hanya guru pengampu mapel ini di kelas ini yang dapat mengirim nilai";
 
 fn merge_snapshot_rows(
     live_rows: &[ReportCardScoreRow],
@@ -48,7 +44,7 @@ pub(crate) async fn save_manual_scores(
 ) -> Result<(), AppError> {
     validate_manual_scores(&records)?;
     let scope = resolve_subject_assignment(state, classroom_id, subject_id, semester_id).await?;
-    assert_may_write_subject(state, user, scope, MANUAL_REFUSED_MSG).await?;
+    assert_may_write_subject(state, user, scope).await?;
     let class =
         load_class_scope(state.enrollments.as_ref(), classroom_id, scope.semester_id).await?;
     let rows: Vec<ScoreRow> = records
@@ -78,7 +74,7 @@ pub(crate) async fn submit_scores(
     semester_id: Option<Uuid>,
 ) -> Result<ScoreSubmissionResultDto, AppError> {
     let scope = resolve_subject_assignment(state, classroom_id, subject_id, semester_id).await?;
-    assert_may_write_subject(state, user, scope, SUBMIT_REFUSED_MSG).await?;
+    assert_may_write_subject(state, user, scope).await?;
     let enrollments = state
         .enrollments
         .list_by_classroom(
@@ -88,7 +84,7 @@ pub(crate) async fn submit_scores(
         )
         .await?;
     if enrollments.is_empty() {
-        return Err(AppError::bad_request("Belum ada siswa aktif di kelas ini"));
+        return Err(AppError::bad_request("CLASS_HAS_NO_STUDENTS"));
     }
     let active: HashSet<Uuid> = enrollments.iter().map(|e| e.id).collect();
     let enrollment_ids: Vec<Uuid> = enrollments.into_iter().map(|e| e.id).collect();

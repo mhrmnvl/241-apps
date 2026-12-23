@@ -63,7 +63,7 @@ impl ObjectStoragePort for MemoryStorage {
             .await
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found("object not found"))
+            .ok_or_else(|| AppError::not_found_text("object not found"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {

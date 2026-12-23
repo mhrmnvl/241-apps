@@ -22,15 +22,15 @@ fn map_unique_error(err: sqlx::Error) -> AppError {
     {
         return match db_err.constraint() {
             Some("employees_nip_active_key") => {
-                AppError::conflict("EMPLOYEE_NIP_EXISTS", "NIP sudah terdaftar")
+                AppError::conflict("EMPLOYEE_NIP_EXISTS")
             }
             Some("employees_nuptk_active_key") => {
-                AppError::conflict("EMPLOYEE_NUPTK_EXISTS", "NUPTK sudah terdaftar")
+                AppError::conflict("EMPLOYEE_NUPTK_EXISTS")
             }
             Some("employees_user_id_key") => {
-                AppError::conflict("EMPLOYEE_USER_EXISTS", "Akun pegawai sudah terdaftar")
+                AppError::conflict("EMPLOYEE_USER_EXISTS")
             }
-            _ => AppError::conflict("EMPLOYEE_CONFLICT", "Data pegawai sudah terdaftar"),
+            _ => AppError::conflict("EMPLOYEE_CONFLICT"),
         };
     }
     AppError::from(err)
@@ -47,7 +47,7 @@ async fn lock_employment_type(
     .fetch_optional(&mut **tx)
     .await?;
     if found.is_none() {
-        return Err(AppError::not_found("Jenis kepegawaian tidak ditemukan"));
+        return Err(AppError::not_found("EMPLOYMENT_TYPE_NOT_FOUND"));
     }
     Ok(())
 }
@@ -63,11 +63,8 @@ async fn lock_active_position(
     .fetch_optional(&mut **tx)
     .await?;
     match active {
-        None => Err(AppError::not_found("Jabatan tidak ditemukan")),
-        Some(false) => Err(AppError::bad_request_code(
-            "POSITION_INACTIVE",
-            "Jabatan sudah tidak aktif dan tidak dapat ditugaskan",
-        )),
+        None => Err(AppError::not_found("POSITION_NOT_FOUND")),
+        Some(false) => Err(AppError::bad_request("POSITION_INACTIVE")),
         Some(true) => Ok(()),
     }
 }
@@ -149,7 +146,7 @@ pub(in crate::modules::employees) async fn update(
     .await
     .map_err(map_unique_error)?;
     if updated_id.is_none() {
-        return Err(AppError::not_found("Pegawai tidak ditemukan"));
+        return Err(AppError::not_found("EMPLOYEE_NOT_FOUND"));
     }
     let record = fetch_record_in_tx(&mut tx, id).await?;
     tx.commit().await?;
@@ -168,7 +165,7 @@ pub(in crate::modules::employees) async fn soft_delete(
     .bind(id)
     .fetch_optional(pool)
     .await?;
-    user_id.ok_or_else(|| AppError::not_found("Pegawai tidak ditemukan"))
+    user_id.ok_or_else(|| AppError::not_found("EMPLOYEE_NOT_FOUND"))
 }
 
 pub(in crate::modules::employees) async fn restore_soft_deleted(

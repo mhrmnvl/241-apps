@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
@@ -14,7 +15,6 @@ import {
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { rdmApi } from '../api/rdmApi'
 import { rdmKeys } from '../queryKeys'
-import { rdmErrorMessage } from '../utils/rdmDownload'
 import RdmAccountDialog from './RdmAccountDialog.vue'
 
 const dialogOpen = ref(false)
@@ -33,7 +33,7 @@ const isVerified = computed(
 )
 const loadError = computed(() =>
   accountQuery.error.value
-    ? rdmErrorMessage(accountQuery.error.value, 'Gagal memuat akun RDM.')
+    ? readServiceError(accountQuery.error.value, 'Gagal memuat akun RDM.')
     : null,
 )
 </script>

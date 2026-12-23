@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::ExamSessionStatus;
 use crate::modules::exam_sessions::dtos::SessionHeartbeatDto;
 use crate::modules::exam_sessions::repo;
@@ -14,7 +14,7 @@ pub async fn session_heartbeat(
     actor: &SessionActor,
     session_id: Uuid,
     now: Timestamp,
-) -> Result<SessionHeartbeatDto, ExamError> {
+) -> Result<SessionHeartbeatDto, AppError> {
     let session = load_owned(state, actor, session_id, now).await?;
     let patched = if session.status == ExamSessionStatus::InProgress {
         repo::heartbeat_tx::heartbeat_tx(&state.pool, session.id, now)

@@ -17,10 +17,10 @@ pub(in crate::modules::fee_configs) async fn execute(
     state: &FinanceState,
     req: CreateFeePackageRequest,
 ) -> Result<FeePackageDto, AppError> {
-    let code = validate_required_text(&req.code, "Kode paket biaya", MAX_CODE_LEN)?;
-    let name = validate_required_text(&req.name, "Nama paket biaya", MAX_NAME_LEN)?;
+    let code = validate_required_text(&req.code, "feePackageCode", MAX_CODE_LEN)?;
+    let name = validate_required_text(&req.name, "feePackageName", MAX_NAME_LEN)?;
     let description =
-        validate_optional_text(req.description.as_deref(), "Deskripsi", MAX_DESCRIPTION_LEN)?;
+        validate_optional_text(req.description.as_deref(), "description", MAX_DESCRIPTION_LEN)?;
     let max_installment_semesters =
         assert_valid_max_installment_semesters(req.max_installment_semesters.unwrap_or(1))?;
     let drafts: Vec<PackageItemDraft> = req
@@ -41,10 +41,7 @@ pub(in crate::modules::fee_configs) async fn execute(
     )?;
     assert_package_fee_types_valid(&item_ids, &fee_types, true)?;
     if duplicate.is_some() {
-        return Err(AppError::Conflict {
-            code: None,
-            message: format!("Kode paket biaya {code} sudah terdaftar"),
-        });
+        return Err(AppError::conflict("DUPLICATE_FEE_PACKAGE_CODE").with("code", &code));
     }
 
     let mut tx = state.pool.begin().await?;

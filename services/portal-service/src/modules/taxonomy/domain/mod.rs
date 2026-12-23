@@ -29,9 +29,7 @@ pub(super) fn validate_trimmed_len(
     let trimmed = raw.trim();
     let count = trimmed.chars().count();
     if count < min || count > max {
-        return Err(AppError::bad_request(format!(
-            "{label} harus antara {min} hingga {max} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", &label).with("min", &min).with("max", &max));
     }
     Ok(trimmed.to_owned())
 }

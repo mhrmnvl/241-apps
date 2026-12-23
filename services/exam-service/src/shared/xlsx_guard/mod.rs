@@ -4,15 +4,15 @@ mod xml;
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
+use platform_core::error::AppError;
 use regex::Regex;
 
-use crate::error::ExamError;
 use crate::shared::archive_guard::{ArchiveLimits, XmlBudget, inflate_archive, rebuild_archive};
 
 use self::rels::validate_package_rels;
 use self::xml::{assert_well_formed, strip_layout};
 
-pub const UNREADABLE_XLSX: &str = "Berkas Excel tidak bisa dibaca";
+pub const UNREADABLE_XLSX: &str = "INVALID_EXCEL_FILE";
 
 static READ_AS_WS_RE: OnceLock<Option<Regex>> = OnceLock::new();
 static WS_RE: OnceLock<Option<Regex>> = OnceLock::new();
@@ -21,7 +21,7 @@ static KEPT_RE: OnceLock<Option<Regex>> = OnceLock::new();
 pub struct CountedPartLimit<'a> {
     pub part: &'a str,
     pub max_elements: usize,
-    pub message: &'a str,
+    pub code: &'a str,
 }
 
 pub struct XlsxGuardConfig<'a> {
@@ -70,14 +70,14 @@ pub fn is_kept_part(name: &str) -> bool {
 fn check_counted_part(
     files: &BTreeMap<String, Vec<u8>>,
     limit: &CountedPartLimit<'_>,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let mut count = 0_usize;
     for (name, bytes) in files {
         if strip_leading_slash(name) == limit.part {
             assert_well_formed(bytes, |_, _| {
                 count += 1;
                 if count > limit.max_elements {
-                    return Err(ExamError::bad_request(limit.message));
+                    return Err(AppError::bad_request(limit.code));
                 }
                 Ok(())
             })?;
@@ -90,7 +90,7 @@ fn strip_parts(
     files: &mut BTreeMap<String, Vec<u8>>,
     names: &[String],
     drop_names: &[&str],
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     for name in names {
         if let Some(data) = files.get(name) {
             let cleaned = strip_layout(data, drop_names)?;
@@ -104,20 +104,20 @@ fn check_sheet_limits(
     files: &BTreeMap<String, Vec<u8>>,
     sheets: &[String],
     config: &XlsxGuardConfig<'_>,
-) -> Result<(), ExamError> {
-    if let Some((max_sheets, msg)) = config.max_worksheets
+) -> Result<(), AppError> {
+    if let Some((max_sheets, code)) = config.max_worksheets
         && sheets.len() > max_sheets
     {
-        return Err(ExamError::bad_request(msg));
+        return Err(AppError::bad_request(code));
     }
-    if let Some((max_bytes, msg)) = config.max_worksheet_bytes {
+    if let Some((max_bytes, code)) = config.max_worksheet_bytes {
         let total_bytes: usize = sheets
             .iter()
             .filter_map(|n| files.get(n))
             .map(Vec::len)
             .sum();
         if total_bytes > max_bytes {
-            return Err(ExamError::bad_request(msg));
+            return Err(AppError::bad_request(code));
         }
     }
     Ok(())
@@ -126,8 +126,8 @@ fn check_sheet_limits(
 pub fn sanitize_xlsx(
     bytes: &[u8],
     config: &XlsxGuardConfig<'_>,
-    mut on_sheet_open: impl FnMut(&str, Option<&str>) -> Result<(), ExamError>,
-) -> Result<Vec<u8>, ExamError> {
+    mut on_sheet_open: impl FnMut(&str, Option<&str>) -> Result<(), AppError>,
+) -> Result<Vec<u8>, AppError> {
     let mut files = inflate_archive(
         bytes,
         config.xml_budget,
@@ -138,7 +138,7 @@ pub fn sanitize_xlsx(
         .keys()
         .any(|name| is_read_as_worksheet(name) && !is_worksheet(name))
     {
-        return Err(ExamError::bad_request(UNREADABLE_XLSX));
+        return Err(AppError::bad_request(UNREADABLE_XLSX));
     }
     let sheets: Vec<String> = files.keys().filter(|n| is_worksheet(n)).cloned().collect();
     check_sheet_limits(&files, &sheets, config)?;

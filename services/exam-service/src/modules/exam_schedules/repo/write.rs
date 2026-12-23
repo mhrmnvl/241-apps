@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::domain::ExamSchedule;
 use crate::shared::policy::ExamType;
 
@@ -34,7 +34,7 @@ pub(crate) enum CancelOutcome {
 pub(crate) async fn lock_package_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     package_id: Uuid,
-) -> Result<bool, ExamError> {
+) -> Result<bool, AppError> {
     sqlx::query(
         "UPDATE exam_packages
          SET status = 'LOCKED', locked_at = NOW(), updated_at = NOW()
@@ -55,7 +55,7 @@ pub(crate) async fn lock_package_in_tx(
 pub(crate) async fn create_and_lock_package(
     pool: &PgPool,
     input: &NewExamSchedule,
-) -> Result<Option<ExamSchedule>, ExamError> {
+) -> Result<Option<ExamSchedule>, AppError> {
     let mut tx = pool.begin().await?;
     if !lock_package_in_tx(&mut tx, input.package_id).await? {
         tx.rollback().await?;
@@ -87,7 +87,7 @@ pub(crate) async fn create_and_lock_package(
 async fn check_cancel_preconditions(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
-) -> Result<Option<CancelOutcome>, ExamError> {
+) -> Result<Option<CancelOutcome>, AppError> {
     let status: Option<String> =
         sqlx::query_scalar("SELECT status FROM exam_schedules WHERE id = $1")
             .bind(id)
@@ -122,7 +122,7 @@ async fn check_cancel_preconditions(
     Ok(None)
 }
 
-pub(crate) async fn cancel(pool: &PgPool, id: Uuid) -> Result<CancelOutcome, ExamError> {
+pub(crate) async fn cancel(pool: &PgPool, id: Uuid) -> Result<CancelOutcome, AppError> {
     let mut tx = pool.begin().await?;
     let family_id: Option<Uuid> =
         sqlx::query_scalar("SELECT COALESCE(makeup_of_id, id) FROM exam_schedules WHERE id = $1")
@@ -168,7 +168,7 @@ pub(crate) async fn cancel(pool: &PgPool, id: Uuid) -> Result<CancelOutcome, Exa
 pub(crate) async fn rotate_token(
     pool: &PgPool,
     id: Uuid,
-) -> Result<Option<ExamSchedule>, ExamError> {
+) -> Result<Option<ExamSchedule>, AppError> {
     let updated: Option<Uuid> = sqlx::query_scalar(
         "UPDATE exam_schedules
          SET token_rotation = token_rotation + 1, updated_at = NOW()

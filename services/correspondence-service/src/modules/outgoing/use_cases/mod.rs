@@ -42,18 +42,12 @@ pub(super) async fn resolve_signer_for_issuance(
 ) -> Result<Option<CorrespondenceSigner>, AppError> {
     if mode == OutgoingLetterMode::Composed {
         let id = signer_id.ok_or_else(|| {
-            AppError::bad_request_code(
-                "SIGNER_REQUIRED",
-                "Penandatangan aktif wajib dipilih sebelum menerbitkan surat",
-            )
+            AppError::bad_request("SIGNER_REQUIRED")
         })?;
         let signer = repo::find_active_signer_in_tx(tx, id)
             .await?
             .ok_or_else(|| {
-                AppError::bad_request_code(
-                    "SIGNER_REQUIRED",
-                    "Penandatangan aktif wajib dipilih sebelum menerbitkan surat",
-                )
+                AppError::bad_request("SIGNER_REQUIRED")
             })?;
         return Ok(Some(signer));
     }
@@ -61,7 +55,7 @@ pub(super) async fn resolve_signer_for_issuance(
         Some(id) => {
             let signer = repo::find_signer_in_tx(tx, id)
                 .await?
-                .ok_or_else(|| AppError::not_found("Penandatangan tidak ditemukan"))?;
+                .ok_or_else(|| AppError::not_found("SIGNER_NOT_FOUND"))?;
             Ok(signer.is_active.then_some(signer))
         }
         None => Ok(None),

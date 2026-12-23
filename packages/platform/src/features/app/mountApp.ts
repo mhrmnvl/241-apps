@@ -1,4 +1,6 @@
 import { AppRoot } from '@mts241alikhlash/ui'
+import identityErrors from '@mts241alikhlash/web-shared/errors/identity.json'
+import { addErrorSentences } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { VueQueryPlugin } from '@tanstack/vue-query'
 import { createPinia } from 'pinia'
 import { createApp } from 'vue'
@@ -18,6 +20,7 @@ export async function mountApp({
   auth,
   setup,
 }: MountOptions): Promise<void> {
+  addErrorSentences(identityErrors)
   configureAuth(auth)
   await authService.restoreSession().catch((error) => console.error(error))
 

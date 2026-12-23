@@ -69,9 +69,7 @@ pub(crate) fn validate_distinct_semesters(
     target_id: Uuid,
 ) -> Result<(), AppError> {
     if source_id == target_id {
-        return Err(AppError::bad_request(
-            "Semester asal dan semester tujuan harus berbeda",
-        ));
+        return Err(AppError::bad_request("SAME_SOURCE_AND_TARGET_SEMESTER"));
     }
     Ok(())
 }
@@ -81,14 +79,10 @@ pub(crate) fn validate_semester_pair(
     target: &SemesterRolloverRef,
 ) -> Result<(), AppError> {
     if source.academic_year_id != target.academic_year_id {
-        return Err(AppError::bad_request(
-            "Pindah semester hanya untuk tahun ajaran yang sama. Gunakan kenaikan kelas untuk pindah tahun ajaran.",
-        ));
+        return Err(AppError::bad_request("SEMESTER_ROLLOVER_SAME_YEAR_ONLY"));
     }
     if source.type_id == target.type_id {
-        return Err(AppError::bad_request(
-            "Semester asal dan semester tujuan harus berbeda jenis, misalnya Ganjil ke Genap",
-        ));
+        return Err(AppError::bad_request("SEMESTER_ROLLOVER_SAME_TYPE"));
     }
     Ok(())
 }

@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::attendance_scope::{
     AttendanceFile, AttendanceKind, NewAttendanceFile, is_calendar_day, truncate_original_name,
     validate_report_upload, wib_day,
@@ -14,7 +14,6 @@ use crate::state::ExamState;
 use super::audit_mirror;
 use super::report_files::discard_object;
 
-const MISSING_ATTENDANCE_FILE_MSG: &str = "Berkas daftar hadir wajib diunggah";
 
 pub(crate) struct AttendanceUploadInput {
     pub(crate) kind: AttendanceKind,
@@ -30,12 +29,12 @@ pub(crate) struct DownloadedAttendanceFile {
     pub(crate) room_code: Option<String>,
 }
 
-async fn assert_event_exists(state: &ExamState, event_id: Uuid) -> Result<(), ExamError> {
+async fn assert_event_exists(state: &ExamState, event_id: Uuid) -> Result<(), AppError> {
     if repo::events::find_event_by_id(&state.pool, event_id)
         .await?
         .is_none()
     {
-        return Err(ExamError::not_found("Acara ujian tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_EVENT_NOT_FOUND"));
     }
     Ok(())
 }
@@ -44,61 +43,53 @@ async fn validate_supervisor_day(
     state: &ExamState,
     event_id: Uuid,
     day: &str,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let rooms = repo::rooms::list_rooms_by_event(&state.pool, event_id).await?;
     let room_ids: Vec<Uuid> = rooms.into_iter().map(|r| r.id).collect();
     let slots = repo::supervisors::list_supervisors_for_rooms(&state.pool, &room_ids).await?;
     if slots.iter().any(|s| wib_day(s.starts_at) == day) {
         return Ok(());
     }
-    Err(ExamError::bad_request(
-        "Tidak ada jadwal pengawasan pada tanggal ini",
-    ))
+    Err(AppError::bad_request("NO_SUPERVISION_ON_DATE"))
 }
 
 async fn validate_scope(
     state: &ExamState,
     event_id: Uuid,
     input: &AttendanceUploadInput,
-) -> Result<(Option<Uuid>, Option<Uuid>), ExamError> {
+) -> Result<(Option<Uuid>, Option<Uuid>), AppError> {
     if !is_calendar_day(&input.day) {
-        return Err(ExamError::bad_request("Tanggal harus berformat YYYY-MM-DD"));
+        return Err(AppError::bad_request("INVALID_DATE"));
     }
     if input.kind == AttendanceKind::Supervisor {
         if input.room_id.is_some() || input.slot_id.is_some() {
-            return Err(ExamError::bad_request(
-                "Daftar hadir pengawas hanya per hari, tanpa ruang dan jam",
-            ));
+            return Err(AppError::bad_request("SUPERVISOR_ATTENDANCE_PER_DAY"));
         }
         validate_supervisor_day(state, event_id, &input.day).await?;
         return Ok((None, None));
     }
     let room_id = input
         .room_id
-        .ok_or_else(|| ExamError::bad_request("Ruang wajib diisi"))?;
+        .ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "room"))?;
     let room = repo::rooms::find_room_by_id(&state.pool, room_id)
         .await?
         .filter(|r| r.event_id == event_id)
-        .ok_or_else(|| ExamError::not_found("Ruang tidak ditemukan di acara ini"))?;
+        .ok_or_else(|| AppError::not_found("ROOM_NOT_IN_EVENT"))?;
     if input.kind == AttendanceKind::Technician {
         if input.slot_id.is_some() {
-            return Err(ExamError::bad_request(
-                "Daftar hadir teknisi hanya per ruang dan hari, tanpa jam",
-            ));
+            return Err(AppError::bad_request("TECHNICIAN_ATTENDANCE_PER_ROOM_DAY"));
         }
         return Ok((Some(room.id), None));
     }
     let slot_id = input
         .slot_id
-        .ok_or_else(|| ExamError::bad_request("Jam pengawasan wajib diisi"))?;
+        .ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "supervisionTime"))?;
     let slot = repo::supervisor_queries::find_supervisor_by_id(&state.pool, slot_id)
         .await?
         .filter(|s| s.room_id == room.id)
-        .ok_or_else(|| ExamError::not_found("Jadwal pengawasan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("SUPERVISION_SLOT_NOT_FOUND"))?;
     if wib_day(slot.starts_at) != input.day {
-        return Err(ExamError::bad_request(
-            "Tanggal tidak sesuai dengan jadwal pengawasan",
-        ));
+        return Err(AppError::bad_request("DATE_NOT_ON_SUPERVISION_SLOT"));
     }
     Ok((Some(room.id), Some(slot.id)))
 }
@@ -127,12 +118,12 @@ pub(crate) async fn upload_attendance_file(
     actor_id: Uuid,
     input: AttendanceUploadInput,
     now: Timestamp,
-) -> Result<AttendanceFile, ExamError> {
+) -> Result<AttendanceFile, AppError> {
     assert_event_exists(state, event_id).await?;
     let (room_id, slot_id) = validate_scope(state, event_id, &input).await?;
-    let detected = validate_report_upload(&input.file.bytes, MISSING_ATTENDANCE_FILE_MSG)?;
+    let detected = validate_report_upload(&input.file.bytes)?;
     let size_bytes = i32::try_from(input.file.bytes.len())
-        .map_err(|_| ExamError::payload_too_large("Ukuran berkas maksimal 10 MB"))?;
+        .map_err(|_| AppError::payload_too_large("Ukuran berkas maksimal 10 MB"))?;
     let storage_key = format!("exam/attendance/{}", Uuid::new_v4());
     state
         .storage
@@ -174,12 +165,12 @@ pub(crate) async fn list_attendance_files(
     event_id: Uuid,
     kind: Option<AttendanceKind>,
     day: Option<&str>,
-) -> Result<Vec<AttendanceFile>, ExamError> {
+) -> Result<Vec<AttendanceFile>, AppError> {
     assert_event_exists(state, event_id).await?;
     if let Some(d) = day
         && !is_calendar_day(d)
     {
-        return Err(ExamError::bad_request("Tanggal harus berformat YYYY-MM-DD"));
+        return Err(AppError::bad_request("INVALID_DATE"));
     }
     repo::attendance_files::list_attendance_files(&state.pool, event_id, kind, day).await
 }
@@ -188,10 +179,10 @@ pub(crate) async fn download_attendance_file(
     state: &ExamState,
     event_id: Uuid,
     file_id: Uuid,
-) -> Result<DownloadedAttendanceFile, ExamError> {
+) -> Result<DownloadedAttendanceFile, AppError> {
     let file = repo::attendance_files::find_attendance_file_by_id(&state.pool, event_id, file_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Berkas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))?;
     let room_code = match file.room_id {
         Some(rid) => repo::rooms::find_room_by_id(&state.pool, rid)
             .await?

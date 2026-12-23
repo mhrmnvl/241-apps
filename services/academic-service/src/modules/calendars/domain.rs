@@ -56,12 +56,10 @@ pub(crate) struct UpdateAcademicCalendarInput {
 pub(crate) fn validate_title(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Judul kalender akademik wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "calendarTitle"));
     }
     if trimmed.chars().count() > MAX_TITLE_CHARS {
-        return Err(AppError::bad_request(format!(
-            "Judul kalender akademik maksimal {MAX_TITLE_CHARS} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "calendarTitle").with("max", MAX_TITLE_CHARS));
     }
     Ok(trimmed.to_owned())
 }
@@ -79,9 +77,7 @@ pub(crate) fn normalize_optional_text(raw: Option<String>) -> Option<String> {
 
 pub(crate) fn validate_date_range(start_date: Date, end_date: Date) -> Result<(), AppError> {
     if end_date < start_date {
-        return Err(AppError::bad_request(
-            "Tanggal selesai tidak boleh sebelum tanggal mulai",
-        ));
+        return Err(AppError::bad_request("END_DATE_BEFORE_START"));
     }
     Ok(())
 }
@@ -93,25 +89,17 @@ pub(crate) fn validate_time_pair(
     match (start_time, end_time) {
         (None, None) => Ok(()),
         (Some(start), Some(end)) if end > start => Ok(()),
-        (Some(_), Some(_)) => Err(AppError::bad_request(
-            "Waktu selesai harus lebih besar dari waktu mulai",
-        )),
-        _ => Err(AppError::bad_request(
-            "Waktu mulai dan waktu selesai harus diisi berpasangan",
-        )),
+        (Some(_), Some(_)) => Err(AppError::bad_request("END_TIME_BEFORE_START")),
+        _ => Err(AppError::bad_request("START_AND_END_TIME_REQUIRED")),
     }
 }
 
 pub(crate) fn validate_bulk_delete_ids(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
     if ids.is_empty() {
-        return Err(AppError::bad_request(
-            "Daftar ID kalender akademik tidak boleh kosong",
-        ));
+        return Err(AppError::bad_request("NO_CALENDAR_ENTRY_SELECTED"));
     }
     if ids.len() > MAX_BULK_DELETE_IDS {
-        return Err(AppError::bad_request(format!(
-            "Maksimal {MAX_BULK_DELETE_IDS} ID kalender akademik per permintaan"
-        )));
+        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_BULK_DELETE_IDS));
     }
     Ok(dedup_uuids(ids.iter().copied()))
 }

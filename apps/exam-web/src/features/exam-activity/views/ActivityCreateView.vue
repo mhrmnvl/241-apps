@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -17,7 +18,6 @@ import { classroomApi } from '@/features/lookup/classroom'
 import { semesterApi } from '@/features/lookup/semester'
 import { subjectApi } from '@/features/lookup/subject'
 import { examPackageApi } from '@/features/exam-package/api/examPackageApi'
-import { messageOf } from '@/features/exam-package/utils/messageOf'
 import { examEventService } from '@/features/exam-event/services/examEventService'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import ActivityForm from '../components/ActivityForm.vue'
@@ -123,13 +123,13 @@ async function submit(payload: ActivityCreatePayload): Promise<void> {
         toast.success('Kegiatan disimpan dan jadwal kelas dibuat')
       } catch (err: unknown) {
         toast.error(
-          `Kegiatan sudah disimpan, tetapi kelas belum ditetapkan: ${messageOf(err, 'terjadi kesalahan')}. Gunakan Tetapkan kelas di halaman detail kegiatan.`,
+          `Kegiatan sudah disimpan, tetapi kelas belum ditetapkan. ${readServiceError(err, 'Terjadi kesalahan.')} Gunakan Tetapkan kelas di halaman detail kegiatan.`,
         )
       }
     }
     void router.push(`${sectionPrefix.value}/activities/${created.id}`)
   } catch (err: unknown) {
-    error.value = messageOf(err, 'Kegiatan gagal disimpan.')
+    error.value = readServiceError(err, 'Kegiatan gagal disimpan.')
     toast.error(error.value)
   } finally {
     submitting.value = false

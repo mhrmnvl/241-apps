@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 import { subjectApi } from '@/features/lookup/subject'
 import { loadAssignments } from '@/features/lookup/teaching-assignment'
-import { messageOf } from '@/features/exam-shared/messageOf'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { examBankApi } from '../api/examBankApi'
 import { useExamBankStore } from '../stores/examBankStore'
@@ -82,7 +82,7 @@ export const examBankService = {
     } catch (err: unknown) {
       return {
         success: false,
-        error: messageOf(err, 'Gagal membaca berkas soal.'),
+        error: readServiceError(err, 'Gagal membaca berkas soal.'),
       }
     }
   },
@@ -104,7 +104,7 @@ export const examBankService = {
     } catch (err: unknown) {
       return {
         success: false,
-        error: messageOf(err, 'Gagal mengimpor soal.'),
+        error: readServiceError(err, 'Gagal mengimpor soal.'),
       }
     }
   },

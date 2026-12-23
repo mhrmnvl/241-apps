@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { onMounted, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import {
@@ -5,7 +6,6 @@ import {
   examPolicySchema,
 } from '@/features/exam-shared/examPolicyFields'
 import { examTypeLabel, type ExamType } from '@/features/exam-shared/examType'
-import { messageOf } from '@/features/exam-shared/messageOf'
 import { examPresetApi, type ExamPolicyPreset } from '../api/examPresetApi'
 
 export type PresetNumberKey =
@@ -56,7 +56,7 @@ export function usePresetSettings() {
       presets.value = response
       remember(presets.value)
     } catch (err: unknown) {
-      error.value = messageOf(err, 'Gagal memuat daftar preset kebijakan.')
+      error.value = readServiceError(err, 'Gagal memuat daftar preset kebijakan.')
     } finally {
       loading.value = false
     }
@@ -112,7 +112,7 @@ export function usePresetSettings() {
     } catch (err: unknown) {
       const lastSaved = savedPolicies.get(preset.type)
       if (lastSaved !== undefined) Object.assign(preset.policy, lastSaved)
-      toast.error(messageOf(err, 'Gagal menyimpan preset kebijakan.'))
+      toast.error(readServiceError(err, 'Gagal menyimpan preset kebijakan.'))
     } finally {
       savingType.value = null
     }

@@ -131,7 +131,7 @@ pub(in crate::modules::funds) async fn create(
         .map_err(|err| {
             map_unique_error(
                 err,
-                format!("Kode kategori {} sudah terdaftar pada dana ini", input.code),
+                AppError::conflict("DUPLICATE_CATEGORY_CODE").with("code", &input.code),
             )
         })?;
     CategoryRow::try_from(row)
@@ -162,7 +162,7 @@ pub(in crate::modules::funds) async fn update(
         .map_err(|err| {
             map_unique_error(
                 err,
-                format!("Kode kategori {} sudah terdaftar pada dana ini", input.code),
+                AppError::conflict("DUPLICATE_CATEGORY_CODE").with("code", &input.code),
             )
         })?;
     CategoryRow::try_from(row)

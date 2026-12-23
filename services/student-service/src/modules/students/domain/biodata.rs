@@ -19,9 +19,7 @@ pub struct StudentIdsInput {
 impl StudentIdsInput {
     pub(crate) fn validate(&self) -> Result<(), AppError> {
         if self.ids.len() > MAX_IDS_BATCH {
-            return Err(AppError::bad_request(format!(
-                "Maksimal {MAX_IDS_BATCH} ID siswa per permintaan"
-            )));
+            return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_IDS_BATCH));
         }
         Ok(())
     }

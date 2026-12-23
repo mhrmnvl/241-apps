@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
 import type { Ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import type { PaymentForm, PaymentProofPayload } from '../types'
 
 export const MAX_FILE_SIZE = 5 * 1024 * 1024
@@ -69,7 +69,7 @@ export function useApplicationUploads(options: UseApplicationUploadsOptions) {
       toast.success('Berkas berhasil diunggah.')
       return true
     } catch (err: unknown) {
-      toast.error(extractAdmissionError(err, 'Gagal mengunggah berkas.'))
+      toast.error(readServiceError(err, 'Gagal mengunggah berkas.'))
       return false
     } finally {
       uploadingDoc.value = null
@@ -120,7 +120,7 @@ export function useApplicationUploads(options: UseApplicationUploadsOptions) {
       toast.success('Bukti pembayaran berhasil diunggah.')
     } catch (err: unknown) {
       toast.error(
-        extractAdmissionError(err, 'Gagal mengunggah bukti pembayaran.'),
+        readServiceError(err, 'Gagal mengunggah bukti pembayaran.'),
       )
     } finally {
       uploadingPayment.value = false

@@ -1,9 +1,9 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::repo::read::load_paper_sources;
 use crate::modules::questions::ItemResolution;
 
@@ -22,7 +22,7 @@ pub(crate) struct ItemKeyAdjustment {
 pub(crate) async fn adjust_item_key_and_rescore(
     pool: &PgPool,
     adj: &ItemKeyAdjustment,
-) -> Result<usize, ExamError> {
+) -> Result<usize, AppError> {
     let mut tx = pool.begin().await?;
     let locked_pkg: Option<Uuid> = sqlx::query_scalar(
         "SELECT id FROM exam_packages WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
@@ -32,7 +32,7 @@ pub(crate) async fn adjust_item_key_and_rescore(
     .await?;
     if locked_pkg.is_none() {
         tx.rollback().await?;
-        return Err(ExamError::not_found("Paket soal tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_PACKAGE_NOT_FOUND"));
     }
     let updated = sqlx::query(
         "UPDATE exam_package_items
@@ -51,7 +51,7 @@ pub(crate) async fn adjust_item_key_and_rescore(
     .await?;
     if updated.rows_affected() == 0 {
         tx.rollback().await?;
-        return Err(ExamError::not_found("Soal tidak ada di paket ini"));
+        return Err(AppError::not_found("QUESTION_NOT_IN_PACKAGE"));
     }
     let sources = load_paper_sources(&mut *tx, adj.package_id).await?;
     let sessions: Vec<FinishedSessionRow> = sqlx::query_as(

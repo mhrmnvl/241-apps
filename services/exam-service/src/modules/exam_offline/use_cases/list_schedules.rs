@@ -1,10 +1,10 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
+use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::{
     ExamActivity, ExamDeliveryMode, ExamOfflineKind, find_activities_by_ids,
 };
@@ -32,7 +32,7 @@ struct ScheduleCounts {
 async fn attach_offline_activities(
     state: &ExamState,
     schedules: Vec<ExamSchedule>,
-) -> Result<Vec<(ExamSchedule, ExamActivity)>, ExamError> {
+) -> Result<Vec<(ExamSchedule, ExamActivity)>, AppError> {
     let act_ids: Vec<Uuid> = schedules
         .iter()
         .filter_map(|s| s.activity_id)
@@ -56,7 +56,7 @@ async fn attach_offline_activities(
 async fn load_scoped_offline_schedules(
     state: &ExamState,
     user: &AuthenticatedUser,
-) -> Result<Vec<(ExamSchedule, ExamActivity)>, ExamError> {
+) -> Result<Vec<(ExamSchedule, ExamActivity)>, AppError> {
     let Some(semester) = state.academic.active_semester().await? else {
         return Ok(Vec::new());
     };
@@ -81,7 +81,7 @@ async fn count_schedule(
     schedule_id: Uuid,
     student_ids: &[Uuid],
     results: &[OfflineResult],
-) -> Result<ScheduleCounts, ExamError> {
+) -> Result<ScheduleCounts, AppError> {
     let absences = if student_ids.is_empty() {
         Vec::new()
     } else {
@@ -123,7 +123,7 @@ async fn build_schedule_rows(
     classroom_name: &HashMap<Uuid, Option<String>>,
     results: &[OfflineResult],
     seats_by_event: &HashMap<Uuid, Vec<SeatedStudent>>,
-) -> Result<Vec<OfflineScheduleRow>, ExamError> {
+) -> Result<Vec<OfflineScheduleRow>, AppError> {
     let mut out = Vec::with_capacity(with_activity.len());
     for (schedule, activity) in with_activity {
         let seats = schedule
@@ -160,7 +160,7 @@ async fn build_schedule_rows(
 pub(crate) async fn list_offline_schedules(
     state: &ExamState,
     user: &AuthenticatedUser,
-) -> Result<Vec<OfflineScheduleRow>, ExamError> {
+) -> Result<Vec<OfflineScheduleRow>, AppError> {
     let with_activity = load_scoped_offline_schedules(state, user).await?;
     if with_activity.is_empty() {
         return Ok(Vec::new());
@@ -178,8 +178,8 @@ pub(crate) async fn list_offline_schedules(
         .into_iter()
         .collect();
     let (subjects, classrooms, results, seats_by_event) = tokio::try_join!(
-        async { Ok::<_, ExamError>(state.academic.subjects_by_ids(&subject_ids).await?) },
-        async { Ok::<_, ExamError>(state.academic.classrooms_by_ids(&classroom_ids).await?) },
+        async { Ok::<_, AppError>(state.academic.subjects_by_ids(&subject_ids).await?) },
+        async { Ok::<_, AppError>(state.academic.classrooms_by_ids(&classroom_ids).await?) },
         list_by_schedules(&state.pool, &schedule_ids),
         list_seats_by_events(&state.pool, &event_ids),
     )?;

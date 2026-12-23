@@ -13,6 +13,7 @@ import {
   TableRow,
 } from '@mts241alikhlash/ui/table'
 import type { DashboardClassActivityRecap } from '../../shared/types'
+import { recapGroupLabel } from '../utils/recapGroupLabel'
 
 defineProps<{
   rows: DashboardClassActivityRecap[]
@@ -46,7 +47,7 @@ function formatRecapPercent(value: number): string {
       <TableBody>
         <TableRow
           v-for="(row, index) in rows"
-          :key="`${row.classLabel}-${row.feeTypeId}`"
+          :key="`${recapGroupLabel(row)}-${row.feeTypeId}`"
           :class="
             index % 2 === 0
               ? 'bg-card hover:bg-table-stripe-hover'
@@ -54,7 +55,7 @@ function formatRecapPercent(value: number): string {
           "
         >
           <TableCell class="px-4 py-2 font-medium text-foreground">
-            {{ row.classLabel }}
+            {{ recapGroupLabel(row) }}
           </TableCell>
           <TableCell class="px-4 py-2 text-foreground">
             {{ row.feeTypeName }}

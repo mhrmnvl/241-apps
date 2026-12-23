@@ -3,11 +3,10 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::dtos::{
     CreateExamPackageRequest, ExamPackageDetailDto, ExamPackagePrintDto, ExamPackageQuery,
     ExamPackageSummaryDto, ExamPackageViewDto, RenameExamPackageRequest,
@@ -31,7 +30,7 @@ pub(crate) async fn handle_list_packages(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Query(query): Query<ExamPackageQuery>,
-) -> Result<PaginatedResponse<ExamPackageSummaryDto>, ExamError> {
+) -> Result<PaginatedResponse<ExamPackageSummaryDto>, AppError> {
     assert_permissions(&user, &["exam-packages.read"])?;
     let page = use_cases::list_packages(&state, &user, query).await?;
     Ok(PaginatedResponse::new(
@@ -62,7 +61,7 @@ pub(crate) async fn handle_create_package(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Json(req): Json<CreateExamPackageRequest>,
-) -> Result<ApiResponse<ExamPackageDetailDto>, ExamError> {
+) -> Result<ApiResponse<ExamPackageDetailDto>, AppError> {
     assert_permissions(&user, &["exam-packages.create"])?;
     let created = use_cases::create_package(&state, &user, req).await?;
     Ok(ApiResponse::created(ExamPackageDetailDto::from(created)))
@@ -85,7 +84,7 @@ pub(crate) async fn handle_get_package(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<ExamPackageViewDto>, ExamError> {
+) -> Result<ApiResponse<ExamPackageViewDto>, AppError> {
     assert_permissions(&user, &["exam-packages.read"])?;
     let view = use_cases::get_package(&state, &user, id).await?;
     Ok(ApiResponse::ok(ExamPackageViewDto::from(view)))
@@ -112,7 +111,7 @@ pub(crate) async fn handle_rename_package(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<RenameExamPackageRequest>,
-) -> Result<ApiResponse<ExamPackageDetailDto>, ExamError> {
+) -> Result<ApiResponse<ExamPackageDetailDto>, AppError> {
     assert_permissions(&user, &["exam-packages.update"])?;
     let updated = use_cases::rename_package(&state, &user, id, &req.title).await?;
     Ok(ApiResponse::ok(ExamPackageDetailDto::from(updated)))
@@ -136,7 +135,7 @@ pub(crate) async fn handle_delete_package(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<StatusCode, ExamError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["exam-packages.delete"])?;
     use_cases::delete_package(&state, &user, id).await?;
     Ok(StatusCode::NO_CONTENT)
@@ -159,7 +158,7 @@ pub(crate) async fn handle_get_package_print(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<ExamPackagePrintDto>, ExamError> {
+) -> Result<ApiResponse<ExamPackagePrintDto>, AppError> {
     assert_permissions(&user, &["exam-packages.read"])?;
     let view = use_cases::get_package_print(&state, &user, id).await?;
     Ok(ApiResponse::ok(ExamPackagePrintDto::from(view)))
@@ -183,7 +182,7 @@ pub(crate) async fn handle_copy_package(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<ExamPackageDetailDto>, ExamError> {
+) -> Result<ApiResponse<ExamPackageDetailDto>, AppError> {
     assert_permissions(&user, &["exam-packages.create"])?;
     let created = use_cases::copy_package(&state, &user, id).await?;
     Ok(ApiResponse::created(ExamPackageDetailDto::from(created)))

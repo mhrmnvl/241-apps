@@ -48,7 +48,7 @@ fn resolve_owner_ref(row: &UsageDbRow) -> Result<(MediaUsageOwnerType, Uuid), Ap
         return Ok((MediaUsageOwnerType::Profile, id));
     }
     Err(AppError::internal(
-        "Baris penggunaan media tidak memiliki pemilik",
+        "media usage row has no owner",
     ))
 }
 

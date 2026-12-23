@@ -79,9 +79,7 @@ pub(crate) fn normalize_lookup_search(
             if trimmed.is_empty() {
                 None
             } else if trimmed.chars().count() > MAX_LOOKUP_SEARCH_CHARS {
-                return Err(AppError::bad_request(format!(
-                    "Kata kunci pencarian maksimal {MAX_LOOKUP_SEARCH_CHARS} karakter"
-                )));
+                return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", MAX_LOOKUP_SEARCH_CHARS));
             } else {
                 Some(trimmed.to_lowercase())
             }

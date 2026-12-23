@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::domain::{
     ActivityRuleCheck, ActivityTokenMode, CreateValidationInput, ExamActivity, ExamDeliveryMode,
     NewExamActivity, assert_activity_allowed, assert_package_status_ready,
@@ -20,7 +20,7 @@ async fn assert_create_scope(
     state: &ExamState,
     user: &AuthenticatedUser,
     req: &CreateActivityRequest,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let mut scope = scope_for(state, user)?;
     let target = ActivityScopeTarget {
         exam_type: req.exam_type,
@@ -39,7 +39,7 @@ async fn resolve_preset_policy(
     user: &AuthenticatedUser,
     req: &CreateActivityRequest,
     offline: bool,
-) -> Result<(Uuid, ExamPolicy), ExamError> {
+) -> Result<(Uuid, ExamPolicy), AppError> {
     let preset_name: ExamType = req.preset_name.unwrap_or(req.exam_type);
     let event = match req.event_id {
         Some(eid) => repo::read::find_event_ref(&state.pool, eid).await?,
@@ -63,7 +63,7 @@ async fn resolve_preset_policy(
     })?;
     let (preset_id, preset_val) = repo::presets::find_preset(&state.pool, preset_name)
         .await?
-        .ok_or_else(|| ExamError::not_found("Preset kebijakan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("POLICY_PRESET_NOT_FOUND"))?;
     let policy = parse_policy(&preset_val, default_policy(preset_name))?;
     Ok((preset_id, policy))
 }
@@ -106,7 +106,7 @@ async fn validate_create_and_package(
     state: &ExamState,
     req: &CreateActivityRequest,
     delivery_mode: ExamDeliveryMode,
-) -> Result<f64, ExamError> {
+) -> Result<f64, AppError> {
     let max_score = validate_create_activity(&CreateValidationInput {
         duration_minutes: req.duration_minutes,
         starts_at: req.starts_at,
@@ -137,7 +137,7 @@ pub(crate) async fn create_activity(
     state: &ExamState,
     user: &AuthenticatedUser,
     req: CreateActivityRequest,
-) -> Result<ExamActivity, ExamError> {
+) -> Result<ExamActivity, AppError> {
     assert_create_scope(state, user, &req).await?;
     let actor_id = user.user_uuid()?;
     let delivery_mode = req.delivery_mode.unwrap_or(ExamDeliveryMode::Online);

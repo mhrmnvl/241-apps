@@ -198,10 +198,13 @@ describe('FilesView', () => {
         statusCode: 409,
         code: 'FILE_IN_USE',
         message: 'File is currently referenced',
-        references: [
-          { label: 'Berita: PPDB 2026', isPublic: true },
-          { label: 'Galeri: Upacara Bendera', isPublic: false },
-        ],
+        data: {
+          references: [
+            { ownerType: 'post', title: 'PPDB 2026', isPublic: true },
+            { ownerType: 'album', title: 'Upacara Bendera', isPublic: false },
+            { ownerType: 'profile', title: '', isPublic: false },
+          ],
+        },
       },
       response: new Response(null, { status: 409 }),
     })
@@ -221,8 +224,9 @@ describe('FilesView', () => {
       params: { path: { id: 'file-1' } },
     })
     const alert = wrapper.get('[data-testid="file-in-use-alert"]')
-    expect(alert.text()).toContain('Berita: PPDB 2026')
-    expect(alert.text()).toContain('Galeri: Upacara Bendera')
+    expect(alert.text()).toContain('Konten "PPDB 2026"')
+    expect(alert.text()).toContain('Album "Upacara Bendera"')
+    expect(alert.text()).toContain('Draf Profil Madrasah')
     expect(wrapper.text()).toContain('Brosur PPDB 2026.pdf')
   })
 })

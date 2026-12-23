@@ -17,9 +17,7 @@ pub fn assert_permissions(user: &AuthenticatedUser, required: &[&str]) -> Result
     if allowed {
         Ok(())
     } else {
-        Err(AppError::forbidden(
-            "Anda tidak memiliki izin untuk aksi ini",
-        ))
+        Err(AppError::forbidden("FORBIDDEN"))
     }
 }
 
@@ -33,8 +31,6 @@ pub fn assert_any_permission(user: &AuthenticatedUser, required: &[&str]) -> Res
     if allowed {
         Ok(())
     } else {
-        Err(AppError::forbidden(
-            "Anda tidak memiliki izin untuk aksi ini",
-        ))
+        Err(AppError::forbidden("FORBIDDEN"))
     }
 }

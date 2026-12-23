@@ -194,7 +194,7 @@ describe('AlbumFormView', () => {
       statusCode: 422,
       code: 'INCOMPLETE_CONTENT',
       message: 'Belum lengkap',
-      missingFields: ['photos'],
+      data: { missingFields: ['photos'] },
     }
     vi.mocked(galleryApi.publish).mockRejectedValue(
       new ServiceRequestError(422, missingBody, 'INCOMPLETE_CONTENT'),

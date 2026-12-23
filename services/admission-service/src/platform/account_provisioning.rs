@@ -8,13 +8,9 @@ use reqwest::StatusCode;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::platform::{normalize_base_url, parse_data_envelope, parse_upstream_error};
+use crate::platform::{normalize_base_url, parse_data_envelope};
 
-const DEFAULT_CONFLICT_CODE: &str = "ACCOUNT_CONFLICT";
-const DEFAULT_CONFLICT_MSG: &str = "Email sudah terdaftar. Silakan masuk.";
-const IDENTITY_UNREACHABLE_MSG: &str = "Layanan identitas sedang tidak dapat dihubungi";
-const IDENTITY_FAILED_MSG: &str = "Layanan identitas mengembalikan respons gagal";
-const IDENTITY_SERVICE_LABEL: &str = "layanan identitas";
+const SERVICE: &str = "identity";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -94,7 +90,7 @@ impl HttpAccountProvisioning {
             .await
             .map_err(|err| {
                 tracing::error!(path = %path, error = %err, "identity request failed");
-                AppError::service_unavailable(IDENTITY_UNREACHABLE_MSG)
+                AppError::service_unavailable("IDENTITY_UNAVAILABLE")
             })
     }
 }
@@ -110,17 +106,13 @@ impl AccountProvisioningPort for HttpAccountProvisioning {
             .send(self.http.post(self.url(path)).json(input), path)
             .await?;
         if resp.status() == StatusCode::CONFLICT {
-            let (code, message) = parse_upstream_error(resp, DEFAULT_CONFLICT_MSG).await;
-            return Err(AppError::conflict(
-                code.as_deref().unwrap_or(DEFAULT_CONFLICT_CODE),
-                message,
-            ));
+            return Err(AppError::conflict("EMAIL_ALREADY_REGISTERED"));
         }
         if !resp.status().is_success() {
             tracing::error!(path = %path, status = resp.status().as_u16(), "identity non-2xx");
-            return Err(AppError::service_unavailable(IDENTITY_FAILED_MSG));
+            return Err(AppError::service_unavailable("IDENTITY_UNAVAILABLE"));
         }
-        parse_data_envelope(resp, path, IDENTITY_SERVICE_LABEL).await
+        parse_data_envelope(resp, path, SERVICE).await
     }
 
     async fn deprovision(&self, user_id: Uuid) -> Result<(), AppError> {
@@ -128,7 +120,7 @@ impl AccountProvisioningPort for HttpAccountProvisioning {
         let resp = self.send(self.http.delete(self.url(&path)), &path).await?;
         if !resp.status().is_success() {
             tracing::error!(path = %path, status = resp.status().as_u16(), "identity delete failed");
-            return Err(AppError::service_unavailable(IDENTITY_FAILED_MSG));
+            return Err(AppError::service_unavailable("IDENTITY_UNAVAILABLE"));
         }
         Ok(())
     }
@@ -145,9 +137,9 @@ impl AccountProvisioningPort for HttpAccountProvisioning {
             .await?;
         if !resp.status().is_success() {
             tracing::error!(path = %path, status = resp.status().as_u16(), "identity lookup failed");
-            return Err(AppError::service_unavailable(IDENTITY_FAILED_MSG));
+            return Err(AppError::service_unavailable("IDENTITY_UNAVAILABLE"));
         }
-        parse_data_envelope(resp, path, IDENTITY_SERVICE_LABEL).await
+        parse_data_envelope(resp, path, SERVICE).await
     }
 
     async fn find_summary(&self, user_id: Uuid) -> Result<Option<AccountSummary>, AppError> {
@@ -158,8 +150,8 @@ impl AccountProvisioningPort for HttpAccountProvisioning {
         }
         if !resp.status().is_success() {
             tracing::error!(path = %path, status = resp.status().as_u16(), "identity summary failed");
-            return Err(AppError::service_unavailable(IDENTITY_FAILED_MSG));
+            return Err(AppError::service_unavailable("IDENTITY_UNAVAILABLE"));
         }
-        parse_data_envelope(resp, &path, IDENTITY_SERVICE_LABEL).await
+        parse_data_envelope(resp, &path, SERVICE).await
     }
 }

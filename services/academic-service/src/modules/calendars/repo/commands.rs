@@ -17,12 +17,12 @@ async fn fetch_detail_in_tx(
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Entri kalender akademik tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("CALENDAR_ENTRY_NOT_FOUND"))?;
     let mut items = vec![AcademicCalendarDto::from(row)];
     hydrate_classrooms(&mut **tx, &mut items).await?;
     items
         .pop()
-        .ok_or_else(|| AppError::not_found("Entri kalender akademik tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("CALENDAR_ENTRY_NOT_FOUND"))
 }
 
 async fn insert_classrooms_in_tx(
@@ -109,7 +109,7 @@ pub(crate) async fn apply_update_in_tx(
     .await?;
 
     let updated_id =
-        updated_id.ok_or_else(|| AppError::not_found("Entri kalender akademik tidak ditemukan"))?;
+        updated_id.ok_or_else(|| AppError::not_found("CALENDAR_ENTRY_NOT_FOUND"))?;
 
     if let Some(ref classroom_ids) = update.classroom_ids {
         sqlx::query("DELETE FROM academic_calendar_classrooms WHERE academic_calendar_id = $1")
@@ -133,9 +133,7 @@ pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     .await?
     .rows_affected();
     if affected == 0 {
-        return Err(AppError::not_found(
-            "Entri kalender akademik tidak ditemukan",
-        ));
+        return Err(AppError::not_found("CALENDAR_ENTRY_NOT_FOUND"));
     }
     Ok(())
 }
@@ -159,9 +157,7 @@ pub(crate) async fn bulk_soft_delete_tx(
     if affected != expected {
         tx.rollback().await?;
         let missing = expected.saturating_sub(affected);
-        return Err(AppError::not_found(format!(
-            "{missing} dari {expected} entri kalender akademik tidak ditemukan"
-        )));
+        return Err(AppError::not_found("CALENDAR_ENTRIES_NOT_FOUND").with("missing", &missing).with("expected", &expected));
     }
     tx.commit().await?;
     Ok(())

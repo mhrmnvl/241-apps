@@ -11,8 +11,8 @@ use crate::shared::enums::{AdmissionPaymentStatus, AdmissionStatus};
 
 fn hex_byte(pair: &[u8]) -> Result<u8, AppError> {
     let hex = std::str::from_utf8(pair)
-        .map_err(|_| AppError::bad_request("Parameter query tidak valid"))?;
-    u8::from_str_radix(hex, 16).map_err(|_| AppError::bad_request("Parameter query tidak valid"))
+        .map_err(|_| AppError::bad_request("INVALID_REQUEST"))?;
+    u8::from_str_radix(hex, 16).map_err(|_| AppError::bad_request("INVALID_REQUEST"))
 }
 
 fn decode_query_component(raw: &str) -> Result<String, AppError> {
@@ -29,14 +29,14 @@ fn decode_query_component(raw: &str) -> Result<String, AppError> {
                 out.push(hex_byte(&bytes[idx + 1..idx + 3])?);
                 idx += 3;
             }
-            b'%' => return Err(AppError::bad_request("Parameter query tidak valid")),
+            b'%' => return Err(AppError::bad_request("INVALID_REQUEST")),
             byte => {
                 out.push(byte);
                 idx += 1;
             }
         }
     }
-    String::from_utf8(out).map_err(|_| AppError::bad_request("Parameter query bukan UTF-8 valid"))
+    String::from_utf8(out).map_err(|_| AppError::bad_request("INVALID_REQUEST"))
 }
 
 fn parse_limit_value(raw: &str) -> Result<Option<i64>, AppError> {
@@ -46,11 +46,9 @@ fn parse_limit_value(raw: &str) -> Result<Option<i64>, AppError> {
     }
     let parsed: i64 = trimmed
         .parse()
-        .map_err(|_| AppError::bad_request("Parameter limit harus berupa bilangan bulat"))?;
+        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", "limit"))?;
     if !(1..=MAX_INTERNAL_LIMIT).contains(&parsed) {
-        return Err(AppError::bad_request(format!(
-            "Parameter limit harus antara 1 dan {MAX_INTERNAL_LIMIT}"
-        )));
+        return Err(AppError::bad_request("INVALID_REQUEST").with("field", "limit").with("max", MAX_INTERNAL_LIMIT));
     }
     Ok(Some(parsed))
 }
@@ -63,7 +61,7 @@ fn parse_optional_status(raw: &str) -> Result<Option<AdmissionStatus>, AppError>
     trimmed
         .parse::<AdmissionStatus>()
         .map(Some)
-        .map_err(|_| AppError::bad_request("Parameter status tidak valid"))
+        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", "status"))
 }
 
 fn parse_optional_wave_id(raw: &str) -> Result<Option<Uuid>, AppError> {
@@ -73,7 +71,7 @@ fn parse_optional_wave_id(raw: &str) -> Result<Option<Uuid>, AppError> {
     }
     Uuid::parse_str(trimmed)
         .map(Some)
-        .map_err(|_| AppError::bad_request("Parameter waveId tidak valid"))
+        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", "waveId"))
 }
 
 fn parse_statuses_segment(
@@ -83,7 +81,7 @@ fn parse_statuses_segment(
     for part in raw.split(',').map(str::trim).filter(|s| !s.is_empty()) {
         let status = part
             .parse::<AdmissionPaymentStatus>()
-            .map_err(|_| AppError::bad_request("Parameter statuses tidak valid"))?;
+            .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", "statuses"))?;
         if !out.contains(&status) {
             out.push(status);
         }
@@ -108,9 +106,7 @@ pub(crate) fn parse_internal_applications_query(
         let (raw_key, raw_val) = pair.split_once('=').unwrap_or((pair, ""));
         let key = decode_query_component(raw_key)?;
         if !seen.insert(key.clone()) {
-            return Err(AppError::bad_request(format!(
-                "Parameter query duplikat: {key}"
-            )));
+            return Err(AppError::bad_request("INVALID_REQUEST").with("field", &key));
         }
         let val = decode_query_component(raw_val)?;
         apply_applications_param(&mut filter, &key, &val)?;
@@ -138,9 +134,7 @@ fn apply_applications_param(
             }
         }
         _ => {
-            return Err(AppError::bad_request(format!(
-                "Parameter query tidak dikenal: {key}"
-            )));
+            return Err(AppError::bad_request("INVALID_REQUEST").with("field", &key));
         }
     }
     Ok(())
@@ -170,9 +164,7 @@ pub(crate) fn parse_internal_payments_query(
                 }
             }
             _ => {
-                return Err(AppError::bad_request(format!(
-                    "Parameter query tidak valid: {key}"
-                )));
+                return Err(AppError::bad_request("INVALID_REQUEST").with("field", &key));
             }
         }
     }

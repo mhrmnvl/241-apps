@@ -1,12 +1,12 @@
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -53,7 +53,7 @@ impl SessionAuditAction {
 }
 
 impl FromStr for SessionAuditAction {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
@@ -73,7 +73,7 @@ impl FromStr for SessionAuditAction {
             "RESET_CREDENTIALS" => Ok(Self::ResetCredentials),
             "REPLACE_ROOM_REPORT_FILE" => Ok(Self::ReplaceRoomReportFile),
             "UPLOAD_ATTENDANCE_FILE" => Ok(Self::UploadAttendanceFile),
-            _ => Err(ExamError::internal(format!("invalid audit action: {s}"))),
+            _ => Err(AppError::internal(format!("invalid audit action: {s}"))),
         }
     }
 }

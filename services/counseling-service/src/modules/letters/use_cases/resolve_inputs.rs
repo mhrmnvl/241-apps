@@ -58,7 +58,7 @@ pub(super) async fn resolve_single_student(
         .into_iter()
         .find(|s| s.id == student_id)
         .ok_or_else(|| {
-            AppError::bad_request_code("STUDENT_NOT_FOUND", "Data santri tidak ditemukan")
+            AppError::bad_request("STUDENT_NOT_FOUND")
         })?;
     let dir_map = directory_classroom_map(state).await?;
     let cls_map = classroom_name_map(state).await?;
@@ -114,10 +114,7 @@ pub(super) async fn validate_explicit_signer(
         repo::signers::find_active_signer_by_id(pool, sid)
             .await
             .map_err(|_| {
-                AppError::bad_request_code(
-                    "SIGNER_NOT_FOUND",
-                    "Penandatangan surat tidak ditemukan",
-                )
+                AppError::bad_request("SIGNER_NOT_FOUND")
             })?;
     }
     Ok(())

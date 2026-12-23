@@ -132,7 +132,7 @@ impl FromRequestParts<PresenceState> for AuthenticatedDevice {
     ) -> Result<Self, Self::Rejection> {
         let token = extract_bearer_token(&parts.headers)
             .or_else(|| extract_device_cookie(&parts.headers))
-            .ok_or_else(|| AppError::unauthorized("Token perangkat diperlukan"))?;
+            .ok_or_else(|| AppError::unauthorized("DEVICE_TOKEN_REQUIRED"))?;
         let token_hash = hash_device_token(&token);
         let row = sqlx::query_as::<_, DeviceAuthRow>(
             "SELECT id, name, token_hash, is_active \
@@ -144,14 +144,10 @@ impl FromRequestParts<PresenceState> for AuthenticatedDevice {
         .fetch_optional(&state.pool)
         .await?;
         let Some(device) = row else {
-            return Err(AppError::unauthorized(
-                "Perangkat tidak ditemukan atau token tidak valid",
-            ));
+            return Err(AppError::unauthorized("INVALID_DEVICE_TOKEN"));
         };
         if !verify_device_token(&token, &device.token_hash) || !device.is_active {
-            return Err(AppError::unauthorized(
-                "Perangkat tidak aktif atau token tidak valid",
-            ));
+            return Err(AppError::unauthorized("DEVICE_INACTIVE"));
         }
         Ok(Self {
             id: device.id,

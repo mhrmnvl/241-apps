@@ -28,9 +28,7 @@ pub(crate) async fn load_seats(
         .map(|class| (class.id, class.into()))
         .collect();
     match wanted.iter().find(|id| !seats.contains_key(id)) {
-        Some(id) => Err(AppError::not_found(format!(
-            "Kelas dengan ID {id} tidak ditemukan"
-        ))),
+        Some(id) => Err(AppError::not_found("CLASSROOM_NOT_FOUND").with("id", &id)),
         None => Ok(seats),
     }
 }
@@ -89,19 +87,7 @@ pub(crate) async fn check_seats_in_tx(
     if full.is_empty() {
         return Ok(());
     }
-    let details: Vec<String> = full
-        .iter()
-        .map(|class| {
-            format!(
-                "{}: kapasitas {}, terisi {}, kurang {} kursi",
-                class.code, class.capacity, class.enrolled, class.missing
-            )
-        })
-        .collect();
-    Err(AppError::bad_request(format!(
-        "Kapasitas kelas tidak cukup. {}",
-        details.join("; ")
-    )))
+    Err(AppError::bad_request("CLASS_FULL").with("classes", full))
 }
 
 pub(crate) async fn place_in_tx(

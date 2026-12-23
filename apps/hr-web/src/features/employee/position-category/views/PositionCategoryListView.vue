@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { ReferenceListCard } from '@/features/shared/reference-crud'
-import { extractErrorMessage } from '@/shared/api/errorMessage'
 import { usePositionCategories } from '../composables/usePositionCategories'
 
 const { can } = useRoleGuard()
@@ -20,10 +20,7 @@ const items = computed(() => listQuery.data.value?.data ?? [])
 const totalItems = computed(() => listQuery.data.value?.meta.total ?? 0)
 const errorMessage = computed(() =>
   listQuery.isError.value
-    ? extractErrorMessage(
-        listQuery.error.value,
-        'Gagal memuat kategori jabatan.',
-      )
+    ? readServiceError(listQuery.error.value, 'Gagal memuat kategori jabatan.')
     : null,
 )
 </script>

@@ -5,7 +5,7 @@ use platform_core::error::AppError;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
-use super::domain::{INVALID_TEMPLATE_MESSAGE, StudentMatchRow};
+use super::domain::{StudentMatchRow};
 use super::xml_patch::{RdmSheetPatch, patch_sheet_xml};
 use super::xml_sheet::{find_rows, parse_cells};
 use super::xml_values::{read_cell_student_id, read_cell_text};
@@ -30,7 +30,7 @@ pub(super) fn read_rdm_template_rows(
     let sheets = resolve_workbook_sheets(&mut archive, &mut budget)?;
     let first = sheets
         .first()
-        .ok_or_else(|| AppError::bad_request(INVALID_TEMPLATE_MESSAGE))?;
+        .ok_or_else(|| AppError::bad_request("NOT_RDM_TEMPLATE"))?;
     let shared_strings = load_shared_strings(&mut archive, &mut budget)?;
     let first_xml = read_zip_text(&mut archive, &first.part_path, &mut budget)?;
 
@@ -88,10 +88,7 @@ pub(super) fn patch_rdm_template(
     let mut patched_xml: HashMap<String, String> = HashMap::new();
     for patch in patches {
         let Some(&part_path) = part_by_name.get(patch.sheet_name.as_str()) else {
-            return Err(AppError::bad_request(format!(
-                "Sheet \"{}\" tidak ditemukan di template RDM",
-                patch.sheet_name
-            )));
+            return Err(AppError::bad_request("RDM_TEMPLATE_SHEET_MISSING").with("sheet", &patch.sheet_name));
         };
         let sheet_xml = read_zip_text(&mut archive, part_path, &mut budget)?;
         let updated = patch_sheet_xml(&sheet_xml, patch)?;
@@ -112,10 +109,10 @@ fn rewrite_zip_archive(
         for idx in 0..archive.len() {
             let raw_entry = archive
                 .by_index_raw(idx)
-                .map_err(|_| AppError::bad_request(INVALID_TEMPLATE_MESSAGE))?;
+                .map_err(|_| AppError::bad_request("NOT_RDM_TEMPLATE"))?;
             let entry_name = raw_entry
                 .name()
-                .map_err(|_| AppError::bad_request(INVALID_TEMPLATE_MESSAGE))?
+                .map_err(|_| AppError::bad_request("NOT_RDM_TEMPLATE"))?
                 .into_owned();
             if let Some(xml) = patched_xml.get(&entry_name) {
                 drop(raw_entry);

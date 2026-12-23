@@ -44,7 +44,7 @@ pub(crate) async fn get_admin_post(
 ) -> Result<PostAdminDetailDto, AppError> {
     let row = queries::find_active_post_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Konten tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("POST_NOT_FOUND"))?;
     hydrate_admin_detail(state, row).await
 }
 
@@ -54,6 +54,6 @@ pub(crate) async fn preview_admin_post(
 ) -> Result<PostDetailDto, AppError> {
     let row = queries::find_active_post_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Konten tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("POST_NOT_FOUND"))?;
     hydrate_public_detail(state, row, Timestamp::now()).await
 }

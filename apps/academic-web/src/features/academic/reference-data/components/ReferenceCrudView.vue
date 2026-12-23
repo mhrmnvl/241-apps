@@ -7,6 +7,7 @@
     TUpdate = TCreate
   "
 >
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { Plus } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -21,7 +22,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import type {
   ReferenceCrudConfig,
   ReferenceFormValues,
@@ -97,7 +97,7 @@ async function handleSubmit(values: ReferenceFormValues) {
     }
     dialogOpen.value = false
   } catch (error: unknown) {
-    formError.value = extractAcademicError(
+    formError.value = readServiceError(
       error,
       `Gagal menyimpan ${props.config.entityLabel.singular.toLowerCase()}.`,
     )
@@ -112,7 +112,7 @@ async function handleDelete(item: T) {
     toast.success(`${props.config.entityLabel.singular} berhasil dihapus.`)
   } catch (error: unknown) {
     toast.error(
-      extractAcademicError(
+      readServiceError(
         error,
         `Gagal menghapus ${props.config.entityLabel.singular.toLowerCase()}.`,
       ),

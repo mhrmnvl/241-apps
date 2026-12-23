@@ -19,7 +19,7 @@ pub(crate) async fn add_photo(
     let mut tx = state.pool.begin().await?;
     let album = album_repo::lock_active_album_tx(&mut tx, album_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Album tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ALBUM_NOT_FOUND"))?;
     files::assert_active_file_tx(&mut tx, cmd.file_id).await?;
     let next_order = photo_repo::next_photo_display_order_tx(&mut tx, album_id).await?;
     let inserted = photo_repo::insert_album_photo_tx(
@@ -45,11 +45,11 @@ pub(crate) async fn reorder_photos(
     let orders: Vec<i32> = (0..input.photo_ids.len())
         .map(i32::try_from)
         .collect::<Result<Vec<_>, _>>()
-        .map_err(|_| AppError::bad_request("Jumlah foto melebihi batas urutan"))?;
+        .map_err(|_| AppError::bad_request("TOO_MANY_PHOTOS"))?;
     let mut tx = state.pool.begin().await?;
     let album = album_repo::lock_active_album_tx(&mut tx, album_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Album tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ALBUM_NOT_FOUND"))?;
     let existing_ids = photo_repo::find_album_photo_ids_tx(&mut tx, album_id).await?;
     validate_reorder_ids(&input.photo_ids, &existing_ids)?;
     photo_repo::reorder_album_photos_tx(&mut tx, album_id, &input.photo_ids, &orders).await?;
@@ -68,7 +68,7 @@ pub(crate) async fn update_photo(
     let mut tx = state.pool.begin().await?;
     let album = album_repo::lock_active_album_tx(&mut tx, album_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Album tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ALBUM_NOT_FOUND"))?;
     let updated = photo_repo::update_album_photo_tx(
         &mut tx,
         album_id,
@@ -77,7 +77,7 @@ pub(crate) async fn update_photo(
         cmd.alt_text.as_deref(),
     )
     .await?
-    .ok_or_else(|| AppError::not_found("Foto tidak ditemukan"))?;
+    .ok_or_else(|| AppError::not_found("PHOTO_NOT_FOUND"))?;
     tx.commit().await?;
     invalidate_if_visible(state, album.status).await;
     Ok(to_photo_admin_dto(updated))
@@ -91,9 +91,9 @@ pub(crate) async fn delete_photo(
     let mut tx = state.pool.begin().await?;
     let album = album_repo::lock_active_album_tx(&mut tx, album_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Album tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ALBUM_NOT_FOUND"))?;
     if !photo_repo::delete_album_photo_tx(&mut tx, album_id, photo_id).await? {
-        return Err(AppError::not_found("Foto tidak ditemukan"));
+        return Err(AppError::not_found("PHOTO_NOT_FOUND"));
     }
     sync_album_media_from_db_tx(&mut tx, album_id, album.cover_file_id).await?;
     tx.commit().await?;

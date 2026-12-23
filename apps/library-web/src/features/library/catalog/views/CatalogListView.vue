@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Filter, Plus } from '@lucide/vue'
@@ -18,7 +19,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { extractLibraryError } from '@/shared/format'
 import CatalogFilterControls from '../components/CatalogFilterControls.vue'
 import { createTitleColumns } from '../components/titleColumns'
 import TitleFormDialog from '../components/TitleFormDialog.vue'
@@ -70,7 +70,7 @@ async function handleCreate(payload: CreateTitleInput) {
     await createMutation.mutateAsync(payload)
     dialogOpen.value = false
   } catch (error: unknown) {
-    formError.value = extractLibraryError(error, 'Gagal menyimpan judul buku.')
+    formError.value = readServiceError(error, 'Gagal menyimpan judul buku.')
   }
 }
 
@@ -80,10 +80,7 @@ async function handleUpdate(payload: { id: string; data: UpdateTitleInput }) {
     await updateMutation.mutateAsync(payload)
     dialogOpen.value = false
   } catch (error: unknown) {
-    formError.value = extractLibraryError(
-      error,
-      'Gagal memperbarui judul buku.',
-    )
+    formError.value = readServiceError(error, 'Gagal memperbarui judul buku.')
   }
 }
 

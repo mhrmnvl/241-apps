@@ -82,7 +82,7 @@ pub(super) fn parse_post_type(raw: &str) -> Result<PostType, AppError> {
         "ARTIKEL" => Ok(PostType::Artikel),
         "PENGUMUMAN" => Ok(PostType::Pengumuman),
         other => Err(AppError::internal(format!(
-            "Tipe konten tidak dikenal: {other}"
+            "unknown post type: {other}"
         ))),
     }
 }
@@ -94,7 +94,7 @@ pub(super) fn parse_content_status(raw: &str) -> Result<ContentStatus, AppError>
         "PUBLISHED" => Ok(ContentStatus::Published),
         "ARCHIVED" => Ok(ContentStatus::Archived),
         other => Err(AppError::internal(format!(
-            "Status konten tidak dikenal: {other}"
+            "unknown post status: {other}"
         ))),
     }
 }
@@ -141,7 +141,7 @@ pub(super) fn map_slug_conflict(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db) = err
         && db.code().as_deref() == Some("23505")
     {
-        return AppError::conflict("DUPLICATE_SLUG", "Slug konten sudah digunakan");
+        return AppError::conflict("DUPLICATE_SLUG");
     }
     AppError::from(err)
 }

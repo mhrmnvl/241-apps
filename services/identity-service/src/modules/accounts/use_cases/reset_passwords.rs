@@ -18,7 +18,7 @@ pub async fn execute(
     user_ids: &[Uuid],
 ) -> Result<Vec<ResetPasswordEntryDto>, AppError> {
     if user_ids.len() > MAX_RESET_BATCH {
-        return Err(AppError::bad_request("Maksimal 500 akun per permintaan"));
+        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", 500));
     }
     let targets = queries::password_targets(&state.pool, user_ids).await?;
     let mut plain_by_id = HashMap::with_capacity(targets.len());

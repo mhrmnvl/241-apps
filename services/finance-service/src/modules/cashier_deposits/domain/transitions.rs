@@ -9,9 +9,7 @@ pub fn assert_editable_status(status: CashierDepositStatus) -> Result<(), AppErr
         status,
         CashierDepositStatus::Draft | CashierDepositStatus::Rejected
     ) {
-        return Err(conflict_plain(
-            "Hanya setoran berstatus DRAFT atau REJECTED yang dapat diubah",
-        ));
+        return Err(AppError::conflict("DEPOSIT_NOT_EDITABLE"));
     }
     Ok(())
 }
@@ -21,32 +19,24 @@ pub fn assert_submittable_status(
     has_items: bool,
 ) -> Result<(), AppError> {
     if status != CashierDepositStatus::Draft {
-        return Err(conflict_plain(
-            "Hanya setoran berstatus DRAFT yang dapat diajukan ke bendahara",
-        ));
+        return Err(AppError::conflict("DEPOSIT_NOT_DRAFT"));
     }
     if !has_items {
-        return Err(conflict_plain(
-            "Setoran tidak memiliki dokumen penerimaan tunai",
-        ));
+        return Err(AppError::conflict("DEPOSIT_EMPTY"));
     }
     Ok(())
 }
 
 pub fn assert_receivable_status(status: CashierDepositStatus) -> Result<(), AppError> {
     if status != CashierDepositStatus::Submitted {
-        return Err(conflict_plain(
-            "Hanya setoran berstatus SUBMITTED yang dapat diterima bendahara",
-        ));
+        return Err(AppError::conflict("DEPOSIT_NOT_SUBMITTED"));
     }
     Ok(())
 }
 
 pub fn assert_rejectable_status(status: CashierDepositStatus) -> Result<(), AppError> {
     if status != CashierDepositStatus::Submitted {
-        return Err(conflict_plain(
-            "Hanya setoran berstatus SUBMITTED yang dapat ditolak bendahara",
-        ));
+        return Err(AppError::conflict("DEPOSIT_NOT_SUBMITTED"));
     }
     Ok(())
 }
@@ -56,7 +46,7 @@ pub fn checked_sum_rupiah(amounts: impl IntoIterator<Item = i64>) -> Result<i64,
     for amount in amounts {
         total = total
             .checked_add(amount)
-            .ok_or_else(|| AppError::bad_request("Total nominal setoran melebihi batas Rupiah"))?;
+            .ok_or_else(|| AppError::bad_request("AMOUNT_TOO_LARGE"))?;
     }
     Ok(total)
 }
@@ -66,9 +56,7 @@ pub fn validate_optional_note(raw: Option<&str>) -> Result<Option<String>, AppEr
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_NOTE_LEN {
-        return Err(AppError::bad_request(format!(
-            "Catatan maksimal {MAX_NOTE_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", MAX_NOTE_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -76,14 +64,10 @@ pub fn validate_optional_note(raw: Option<&str>) -> Result<Option<String>, AppEr
 pub fn validate_rejection_reason(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(
-            "Alasan penolakan setoran wajib diisi",
-        ));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "rejectReason"));
     }
     if trimmed.chars().count() > MAX_REJECTION_REASON_LEN {
-        return Err(AppError::bad_request(format!(
-            "Alasan penolakan maksimal {MAX_REJECTION_REASON_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "rejectReason").with("max", MAX_REJECTION_REASON_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -93,18 +77,9 @@ pub fn normalize_search_pattern(raw: Option<&str>) -> Result<Option<String>, App
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_SEARCH_LEN {
-        return Err(AppError::bad_request(format!(
-            "Kata kunci pencarian maksimal {MAX_SEARCH_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", MAX_SEARCH_LEN));
     }
     Ok(contains_pattern(Some(trimmed)))
-}
-
-pub(super) fn conflict_plain(message: impl Into<String>) -> AppError {
-    AppError::Conflict {
-        code: None,
-        message: message.into(),
-    }
 }
 
 #[cfg(test)]

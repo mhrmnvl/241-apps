@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { onMounted, ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { messageOf } from '@/features/exam-shared/messageOf'
 import { isInSeb, readSebProof, SebOutdatedError } from '@/shared/seb'
 import { examSebApi, type SebConfig } from '../api/examSebApi'
 
@@ -28,7 +28,7 @@ export function useSebSettings() {
     try {
       configs.value = await examSebApi.list()
     } catch (err: unknown) {
-      error.value = messageOf(
+      error.value = readServiceError(
         err,
         'Gagal memuat konfigurasi Safe Exam Browser.',
       )
@@ -48,7 +48,7 @@ export function useSebSettings() {
         row.id === item.id ? updated : row,
       )
     } catch (err: unknown) {
-      toast.error(messageOf(err, 'Status konfigurasi gagal diubah.'))
+      toast.error(readServiceError(err, 'Status konfigurasi gagal diubah.'))
     }
   }
 
@@ -62,7 +62,7 @@ export function useSebSettings() {
       deleteTarget.value = null
       toast.success(`Konfigurasi ${target.name} dihapus.`)
     } catch (err: unknown) {
-      toast.error(messageOf(err, 'Konfigurasi gagal dihapus.'))
+      toast.error(readServiceError(err, 'Konfigurasi gagal dihapus.'))
     } finally {
       deleting.value = false
     }
@@ -91,7 +91,7 @@ export function useSebSettings() {
       testMessage.value =
         err instanceof SebOutdatedError
           ? OUTDATED
-          : messageOf(err, 'Uji konfigurasi gagal.')
+          : readServiceError(err, 'Uji konfigurasi gagal.')
     } finally {
       testing.value = false
     }

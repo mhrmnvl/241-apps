@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::{AssignSeatInput, ExamRoomSeat, NewExamRoomSeat};
 use crate::modules::exam_rooms::dtos::AssignSeatsRequest;
 use crate::modules::exam_rooms::repo;
@@ -15,7 +15,7 @@ pub(crate) async fn list_room_seats(
     state: &ExamState,
     user: &AuthenticatedUser,
     room_id: Uuid,
-) -> Result<Vec<ExamRoomSeat>, ExamError> {
+) -> Result<Vec<ExamRoomSeat>, AppError> {
     RoomAccessService::new(&state.pool)
         .assert_can_view(user, room_id)
         .await?;
@@ -26,15 +26,13 @@ pub(crate) async fn assign_or_distribute_seats(
     state: &ExamState,
     room_id: Uuid,
     req: AssignSeatsRequest,
-) -> Result<Vec<ExamRoomSeat>, ExamError> {
+) -> Result<Vec<ExamRoomSeat>, AppError> {
     if req.students.len() > MAX_MANUAL_SEATS {
-        return Err(ExamError::bad_request(format!(
-            "Maksimal {MAX_MANUAL_SEATS} siswa per permintaan"
-        )));
+        return Err(AppError::bad_request("TOO_MANY_STUDENTS").with("max", MAX_MANUAL_SEATS));
     }
     let room = repo::rooms::find_room_by_id(&state.pool, room_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Ruangan ujian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_ROOM_NOT_FOUND"))?;
     if let Some(room_ids) = req.room_ids.filter(|ids| !ids.is_empty()) {
         let students: Vec<NewExamRoomSeat> = req
             .students
@@ -58,7 +56,7 @@ pub(crate) async fn assign_or_distribute_seats(
         let default_num = i32::try_from(idx + 1).unwrap_or(i32::MAX);
         let seat_number = item.seat_number.unwrap_or(default_num);
         if seat_number < 1 {
-            return Err(ExamError::bad_request("Nomor kursi minimal 1"));
+            return Err(AppError::bad_request("FIELD_NOT_POSITIVE").with("field", "seatNumber"));
         }
         inputs.push(AssignSeatInput {
             room_id,

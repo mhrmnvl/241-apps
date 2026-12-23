@@ -1,11 +1,11 @@
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use serde_json::json;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::report_rules::{
     assert_verifiable_status, report_locked_error,
 };
@@ -20,7 +20,7 @@ use super::reports::{REPORT_COLS, ReportRow};
 pub(crate) async fn lock_report_state(
     conn: &mut PgConnection,
     report_id: Uuid,
-) -> Result<(RoomReportStatus, Option<String>, String, Option<String>), ExamError> {
+) -> Result<(RoomReportStatus, Option<String>, String, Option<String>), AppError> {
     let row: Option<(String, Option<String>, String, Option<String>)> = sqlx::query_as(
         "SELECT status, attachment_storage_key, condition, incident_notes
          FROM exam_room_reports WHERE id = $1 FOR UPDATE",
@@ -29,7 +29,7 @@ pub(crate) async fn lock_report_state(
     .fetch_optional(conn)
     .await?;
     let Some((status_raw, key, condition, notes)) = row else {
-        return Err(ExamError::not_found("Berita acara tidak ditemukan"));
+        return Err(AppError::not_found("ROOM_REPORT_NOT_FOUND"));
     };
     Ok((
         RoomReportStatus::from_str(&status_raw)?,
@@ -43,7 +43,7 @@ pub(crate) async fn save_report_draft(
     pool: &PgPool,
     report_id: Uuid,
     draft: &ExamRoomReportDraft,
-) -> Result<ExamRoomReport, ExamError> {
+) -> Result<ExamRoomReport, AppError> {
     let mut tx = pool.begin().await?;
     let (status, _, cur_cond, cur_notes) = lock_report_state(&mut tx, report_id).await?;
     if status != RoomReportStatus::Draft {
@@ -74,7 +74,7 @@ pub(crate) async fn reopen_and_save_report(
     actor_id: Uuid,
     audit_reason: &str,
     draft: &ExamRoomReportDraft,
-) -> Result<(ExamRoomReport, Option<RoomReportStatus>), ExamError> {
+) -> Result<(ExamRoomReport, Option<RoomReportStatus>), AppError> {
     let mut tx = pool.begin().await?;
     let (status, _, cur_cond, cur_notes) = lock_report_state(&mut tx, report_id).await?;
     let reopened_from = (status != RoomReportStatus::Draft).then_some(status);
@@ -119,7 +119,7 @@ pub(crate) async fn verify_report_tx(
     actor_id: Uuid,
     at: Timestamp,
     audit_reason: &str,
-) -> Result<ExamRoomReport, ExamError> {
+) -> Result<ExamRoomReport, AppError> {
     let mut tx = pool.begin().await?;
     let (status, _, _, _) = lock_report_state(&mut tx, report_id).await?;
     assert_verifiable_status(status)?;

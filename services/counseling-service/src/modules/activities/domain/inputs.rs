@@ -53,9 +53,7 @@ pub(crate) struct UpdateActivityInput {
 
 pub(crate) fn check_len(value: &str, label: &str, max_chars: usize) -> Result<(), AppError> {
     if value.chars().count() > max_chars {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_chars} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_chars));
     }
     Ok(())
 }
@@ -63,7 +61,7 @@ pub(crate) fn check_len(value: &str, label: &str, max_chars: usize) -> Result<()
 pub(crate) fn require_text(raw: &str, label: &str, max_chars: usize) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("{label} wajib diisi")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
     }
     check_len(trimmed, label, max_chars)?;
     Ok(trimmed.to_owned())
@@ -87,9 +85,7 @@ fn normalize_opt_len(
 
 pub(crate) fn validate_date_range(start: Date, end: Date) -> Result<(), AppError> {
     if end < start {
-        return Err(AppError::bad_request(
-            "Tanggal selesai harus sama dengan atau setelah tanggal mulai",
-        ));
+        return Err(AppError::bad_request("END_DATE_BEFORE_START"));
     }
     Ok(())
 }
@@ -97,20 +93,20 @@ pub(crate) fn validate_date_range(start: Date, end: Date) -> Result<(), AppError
 fn validate_participant_count(count: i32) -> Result<i32, AppError> {
     (count >= 0)
         .then_some(count)
-        .ok_or_else(|| AppError::bad_request("Jumlah peserta tidak boleh negatif"))
+        .ok_or_else(|| AppError::bad_request("FIELD_NEGATIVE").with("field", "participantCount"))
 }
 
 impl CreateActivityInput {
     pub(crate) fn validate(mut self) -> Result<Self, AppError> {
-        self.title = require_text(&self.title, "Judul kegiatan", 200)?;
+        self.title = require_text(&self.title, "activityTitle", 200)?;
         self.academic_year_label = trim_opt(self.academic_year_label);
         if let Some(ref ay) = self.academic_year_label {
-            check_len(ay, "Label tahun ajaran", 30)?;
+            check_len(ay, "academicYearLabel", 30)?;
         }
         validate_date_range(self.start_date, self.end_date)?;
         self.location = trim_opt(self.location);
         if let Some(ref loc) = self.location {
-            check_len(loc, "Lokasi kegiatan", 200)?;
+            check_len(loc, "activityLocation", 200)?;
         }
         self.participant_count = self
             .participant_count
@@ -124,14 +120,14 @@ impl CreateActivityInput {
 impl UpdateActivityInput {
     pub(crate) fn validate(mut self) -> Result<Self, AppError> {
         if let Some(raw) = self.title {
-            self.title = Some(require_text(&raw, "Judul kegiatan", 200)?);
+            self.title = Some(require_text(&raw, "activityTitle", 200)?);
         }
         self.academic_year_label =
-            normalize_opt_len(self.academic_year_label, "Label tahun ajaran", 30)?;
+            normalize_opt_len(self.academic_year_label, "academicYearLabel", 30)?;
         if let (Some(start), Some(end)) = (self.start_date, self.end_date) {
             validate_date_range(start, end)?;
         }
-        self.location = normalize_opt_len(self.location, "Lokasi kegiatan", 200)?;
+        self.location = normalize_opt_len(self.location, "activityLocation", 200)?;
         if let PatchField::Set(count) = self.participant_count {
             validate_participant_count(count)?;
         }

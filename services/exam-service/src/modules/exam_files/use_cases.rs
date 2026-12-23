@@ -1,7 +1,6 @@
 use platform_core::storage::StoredObject;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_files::domain::{
     ExamFileRecord, build_exam_image_storage_key, validate_exam_image,
 };
@@ -24,7 +23,7 @@ pub async fn upload_exam_image(
     bytes: Vec<u8>,
     original_name: &str,
     uploaded_by_id: Uuid,
-) -> Result<ExamFileRecord, ExamError> {
+) -> Result<ExamFileRecord, AppError> {
     let validated = validate_exam_image(&bytes, original_name)?;
     let id = Uuid::new_v4();
     let storage_key = build_exam_image_storage_key(id);
@@ -54,10 +53,10 @@ pub async fn upload_exam_image(
 pub async fn read_exam_file(
     state: &ExamState,
     file_id: Uuid,
-) -> Result<(ExamFileRecord, StoredObject), ExamError> {
+) -> Result<(ExamFileRecord, StoredObject), AppError> {
     let record = repo::find_by_id(&state.pool, file_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Gambar tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("IMAGE_NOT_FOUND"))?;
     let stored = state.storage.get(&record.storage_key).await?;
     Ok((record, stored))
 }
@@ -117,7 +116,7 @@ mod tests {
                 .await
                 .get(key)
                 .cloned()
-                .ok_or_else(|| AppError::not_found("missing"))
+                .ok_or_else(|| AppError::not_found_text("missing"))
         }
 
         async fn delete(&self, key: &str) -> Result<(), AppError> {

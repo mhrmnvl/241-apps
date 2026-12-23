@@ -176,7 +176,7 @@ impl JwtManager {
 }
 
 fn invalid_token() -> AppError {
-    AppError::unauthorized("Token tidak valid")
+    AppError::unauthorized("INVALID_TOKEN")
 }
 
 fn verify_header(header_b64: &str) -> Result<(), AppError> {
@@ -185,7 +185,7 @@ fn verify_header(header_b64: &str) -> Result<(), AppError> {
         .map_err(|_| invalid_token())?;
     let header: JwtHeader = serde_json::from_slice(&bytes).map_err(|_| invalid_token())?;
     if header.alg != "HS256" || header.crit.is_some() {
-        return Err(AppError::unauthorized("Algoritma token tidak didukung"));
+        return Err(AppError::unauthorized("UNSUPPORTED_TOKEN_ALGORITHM"));
     }
     Ok(())
 }
@@ -200,10 +200,10 @@ fn decode_and_check_claims(
         .map_err(|_| invalid_token())?;
     let claims: JwtClaims = serde_json::from_slice(&bytes).map_err(|_| invalid_token())?;
     if now_unix >= claims.exp {
-        return Err(AppError::unauthorized("Token sudah kedaluwarsa"));
+        return Err(AppError::unauthorized("TOKEN_EXPIRED"));
     }
     if claims.nbf.is_some_and(|nbf| now_unix < nbf) {
-        return Err(AppError::unauthorized("Token belum aktif"));
+        return Err(AppError::unauthorized("TOKEN_NOT_ACTIVE"));
     }
     if claims.token_type != expected_type || claims.sub.is_empty() || claims.session_id.is_empty() {
         return Err(invalid_token());

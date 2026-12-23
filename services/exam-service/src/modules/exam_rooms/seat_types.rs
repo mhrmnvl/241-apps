@@ -1,11 +1,11 @@
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
 
+use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::shared::shuffle::seeded_shuffle;
 
 use super::seat_layout::{SeatLayout, SeatSide, position_of};
@@ -98,12 +98,9 @@ pub struct SeatPlan {
 pub fn assert_can_replace_seats(
     existing_count: i64,
     replace_existing: bool,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     if existing_count > 0 && !replace_existing {
-        return Err(ExamError::conflict(
-            "SEATS_EXIST",
-            "Kursi periode ini sudah ada. Konfirmasi untuk menimpa.",
-        ));
+        return Err(AppError::conflict("SEATS_EXIST"));
     }
     Ok(())
 }

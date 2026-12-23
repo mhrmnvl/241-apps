@@ -106,7 +106,7 @@ pub(crate) async fn get_counters(
 ) -> Result<Vec<LetterCounterDto>, AppError> {
     let target_year = year.unwrap_or_else(|| i32::from(today_jakarta(&state.tz).year()));
     if !(2000..=2100).contains(&target_year) {
-        return Err(AppError::bad_request("Tahun counter surat tidak valid"));
+        return Err(AppError::bad_request("INVALID_YEAR"));
     }
     let rows = repo::counters::list_counters_for_year(&state.pool, target_year).await?;
     Ok(rows.into_iter().map(LetterCounterDto::from).collect())

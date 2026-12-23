@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
+import { refusalSentence } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import {
   formatDate,
   formatTime,
@@ -13,7 +15,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { messageOf } from '@/features/exam-package/utils/messageOf'
 import { examActivityApi } from '../api/examActivityApi'
 import type { ActivityReadiness } from '../types'
 import DeliveryBadge from './DeliveryBadge.vue'
@@ -65,7 +66,7 @@ async function load(): Promise<void> {
   } catch (err: unknown) {
     if (current !== requestId) return
     rows.value = []
-    error.value = messageOf(err, 'Gagal memuat kesiapan.')
+    error.value = readServiceError(err, 'Gagal memuat kesiapan.')
   } finally {
     if (current === requestId) loading.value = false
   }
@@ -104,7 +105,7 @@ onMounted(load)
         role="alert"
         class="text-control text-destructive"
       >
-        {{ error }}. Kesiapan belum bisa dipastikan, coba segarkan.
+        {{ error }} Kesiapan belum bisa dipastikan, coba segarkan.
       </p>
       <p
         v-else-if="loading"
@@ -172,7 +173,7 @@ onMounted(load)
                 <span :class="check.ok ? '' : 'text-destructive'">
                   {{ check.ok ? 'Siap' : 'Belum siap' }}
                 </span>
-                <span class="text-muted-foreground">{{ check.detail }}</span>
+                <span class="text-muted-foreground">{{ refusalSentence(check.detail) }}</span>
               </span>
             </li>
           </ul>

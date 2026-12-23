@@ -25,7 +25,7 @@ pub async fn execute(
     let payment = reader::find_by_id(&state.pool, id)
         .await?
         .filter(|row| expected_payer_user_id.is_none_or(|uid| row.payer_user_id == uid))
-        .ok_or_else(|| AppError::not_found("Pembayaran tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("PAYMENT_NOT_FOUND"))?;
 
     let bill_ids = unique_ordered_bill_ids(&payment);
     let loaded_bills = find_bills_by_ids(&state.pool, &bill_ids).await?;
@@ -87,12 +87,12 @@ fn build_receipt_items(
         .map(|alloc| {
             let bill = bills_by_id
                 .get(&alloc.bill_id)
-                .ok_or_else(|| AppError::not_found("Tagihan terkait tidak ditemukan"))?;
+                .ok_or_else(|| AppError::not_found("BILL_NOT_FOUND"))?;
             let item = bill
                 .items
                 .iter()
                 .find(|candidate| candidate.id == alloc.bill_item_id)
-                .ok_or_else(|| AppError::not_found("Item tagihan terkait tidak ditemukan"))?;
+                .ok_or_else(|| AppError::not_found("BILL_ITEM_NOT_FOUND"))?;
             Ok(PaymentReceiptItemDto {
                 allocation_id: alloc.id,
                 bill_id: bill.id,
@@ -117,7 +117,7 @@ fn build_receipt_bills(
         .map(|bill_id| {
             let bill = bills_by_id
                 .get(bill_id)
-                .ok_or_else(|| AppError::not_found("Tagihan terkait tidak ditemukan"))?;
+                .ok_or_else(|| AppError::not_found("BILL_NOT_FOUND"))?;
             Ok(PaymentReceiptBillDto {
                 bill_id: bill.id,
                 bill_number: bill.bill_number.clone(),

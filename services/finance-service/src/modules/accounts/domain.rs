@@ -62,12 +62,10 @@ pub const fn default_normal_balance_for(account_type: AccountType) -> NormalBala
 pub fn validate_code(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Kode akun tidak boleh kosong"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "accountCode"));
     }
     if trimmed.chars().count() > MAX_CODE_LEN {
-        return Err(AppError::bad_request(format!(
-            "Kode akun maksimal {MAX_CODE_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "accountCode").with("max", MAX_CODE_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -75,12 +73,10 @@ pub fn validate_code(raw: &str) -> Result<String, AppError> {
 pub fn validate_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Nama akun tidak boleh kosong"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "accountName"));
     }
     if trimmed.chars().count() > MAX_NAME_LEN {
-        return Err(AppError::bad_request(format!(
-            "Nama akun maksimal {MAX_NAME_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "accountName").with("max", MAX_NAME_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -90,9 +86,7 @@ pub fn validate_search(raw: Option<&str>) -> Result<Option<String>, AppError> {
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_SEARCH_LEN {
-        return Err(AppError::bad_request(format!(
-            "Kata kunci pencarian maksimal {MAX_SEARCH_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", MAX_SEARCH_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -127,23 +121,14 @@ pub fn assert_account_mutable_on_system(
         || patch.is_active == Some(false);
 
     if structural_changed {
-        return Err(AppError::conflict(
-            "SYSTEM_ACCOUNT_IMMUTABLE",
-            format!(
-                "Akun sistem {} tidak boleh diubah struktur, tipe, hierarki, atau status aktifnya",
-                account.code
-            ),
-        ));
+        return Err(AppError::conflict("SYSTEM_ACCOUNT_IMMUTABLE").with("accountCode", &account.code));
     }
     Ok(())
 }
 
 pub fn assert_system_account_deletable(account: &AccountRow) -> Result<(), AppError> {
     if account.is_system {
-        return Err(AppError::conflict(
-            "SYSTEM_ACCOUNT_IMMUTABLE",
-            format!("Akun sistem {} tidak dapat dihapus", account.code),
-        ));
+        return Err(AppError::conflict("SYSTEM_ACCOUNT_NOT_DELETABLE").with("accountCode", &account.code));
     }
     Ok(())
 }
@@ -153,14 +138,10 @@ pub fn assert_parent_compatible(
     child_type: AccountType,
 ) -> Result<(), AppError> {
     if parent.is_posting {
-        return Err(AppError::bad_request(
-            "Akun induk harus berupa akun header (non-posting)",
-        ));
+        return Err(AppError::bad_request("PARENT_ACCOUNT_NOT_HEADER"));
     }
     if parent.account_type != child_type {
-        return Err(AppError::bad_request(
-            "Tipe akun anak harus sama dengan tipe akun induk",
-        ));
+        return Err(AppError::bad_request("PARENT_ACCOUNT_TYPE_DIFFERS"));
     }
     Ok(())
 }
@@ -172,33 +153,20 @@ pub fn assert_usage_allows_update(
     usage: &AccountUsage,
 ) -> Result<(), AppError> {
     if type_changed && usage.any_used() {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Tipe akun yang sudah digunakan tidak dapat diubah".to_owned(),
-        });
+        return Err(AppError::conflict("ACCOUNT_TYPE_FIXED"));
     }
     if posting_changed && new_is_posting == Some(false) && usage.has_posting_references {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Akun yang sudah digunakan tidak dapat diubah menjadi header".to_owned(),
-        });
+        return Err(AppError::conflict("USED_ACCOUNT_NOT_HEADER"));
     }
     if posting_changed && new_is_posting == Some(true) && usage.has_children {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Akun header yang memiliki sub-akun tidak dapat diubah menjadi posting"
-                .to_owned(),
-        });
+        return Err(AppError::conflict("ACCOUNT_HAS_SUBACCOUNTS"));
     }
     Ok(())
 }
 
 pub fn assert_usage_allows_delete(usage: &AccountUsage) -> Result<(), AppError> {
     if usage.any_used() {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Akun sudah digunakan dan tidak dapat dihapus; nonaktifkan saja".to_owned(),
-        });
+        return Err(AppError::conflict("ACCOUNT_IN_USE"));
     }
     Ok(())
 }
@@ -275,19 +243,13 @@ mod tests {
         );
         assert!(matches!(
             err,
-            Err(AppError::Conflict {
-                code: Some(ref code),
-                ..
-            }) if code == "SYSTEM_ACCOUNT_IMMUTABLE"
+            Err(AppError::Conflict(ref refusal)) if refusal.code == "SYSTEM_ACCOUNT_IMMUTABLE"
         ));
 
         let del_err = assert_system_account_deletable(&acc);
         assert!(matches!(
             del_err,
-            Err(AppError::Conflict {
-                code: Some(ref code),
-                ..
-            }) if code == "SYSTEM_ACCOUNT_IMMUTABLE"
+            Err(AppError::Conflict(ref refusal)) if refusal.code == "SYSTEM_ACCOUNT_IMMUTABLE"
         ));
     }
 

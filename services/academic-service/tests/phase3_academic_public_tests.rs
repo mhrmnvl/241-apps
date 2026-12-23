@@ -383,7 +383,7 @@ fn expected_rich_grades(f: &SeededSummaryFixture) -> Value {
                     "subjects": [{ "code": "FQH", "name": "Fiqih" }]
                 },
                 {
-                    "label": "Umum & Utama",
+                    "label": null,
                     "subjects": [
                         { "code": "MTK", "name": "Matematika" },
                         { "code": null, "name": "Bahasa Indonesia" }
@@ -398,7 +398,7 @@ fn expected_rich_grades(f: &SeededSummaryFixture) -> Value {
             "curriculumName": "K13 Pesantren",
             "subjectGroups": [
                 {
-                    "label": "Umum & Utama",
+                    "label": null,
                     "subjects": [{ "code": "MTK", "name": "Matematika" }]
                 },
                 {
@@ -414,7 +414,7 @@ fn expected_rich_grades(f: &SeededSummaryFixture) -> Value {
             "curriculumName": null,
             "subjectGroups": [
                 {
-                    "label": "Umum & Utama",
+                    "label": null,
                     "subjects": [{ "code": "STL", "name": "Mapel Non Kurikulum" }]
                 }
             ]

@@ -80,14 +80,14 @@ impl RdmSession for HttpRdmSession {
             .cloned()
             .map(serde_json::from_value)
             .transpose()
-            .map_err(|_| RdmGatewayError::new(RdmStep::Rows, "Balasan RDM tidak dikenali"))?
+            .map_err(|_| RdmGatewayError::new(RdmStep::Rows, "RDM_REPLY_UNKNOWN"))?
             .unwrap_or_default();
         let bobot = weights_val.get("bobot").ok_or_else(|| {
-            RdmGatewayError::new(RdmStep::Rows, "Bobot kelas di RDM belum diatur")
+            RdmGatewayError::new(RdmStep::Rows, "RDM_WEIGHTS_NOT_SET")
         })?;
         let weights = extract_weights(bobot)?;
         let grades: RdmGradesReply = serde_json::from_value(grades_val)
-            .map_err(|_| RdmGatewayError::new(RdmStep::Rows, "Balasan RDM tidak dikenali"))?;
+            .map_err(|_| RdmGatewayError::new(RdmStep::Rows, "RDM_REPLY_UNKNOWN"))?;
         let elective = self.transport.is_elective(rdm_class_id);
         Ok(compute_rdm_report_rows(
             &students, &grades, weights, elective,

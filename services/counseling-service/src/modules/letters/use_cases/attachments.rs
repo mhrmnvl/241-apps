@@ -53,14 +53,11 @@ async fn validate_upload_preconditions(
 ) -> Result<Option<String>, AppError> {
     let clean_label = label.map(|s| s.trim().to_owned()).filter(|s| !s.is_empty());
     if let Some(ref val) = clean_label {
-        check_len(val, "Label lampiran", 200)?;
+        check_len(val, "attachmentLabel", 200)?;
     }
     let status = repo::queries::find_letter_status(&state.pool, letter_id).await?;
     if !status.can_edit_draft() {
-        return Err(AppError::conflict(
-            "LETTER_NOT_DRAFT",
-            "Lampiran hanya dapat diunggah pada surat berstatus DRAFT",
-        ));
+        return Err(AppError::conflict("LETTER_NOT_DRAFT"));
     }
     Ok(clean_label)
 }

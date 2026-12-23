@@ -29,7 +29,7 @@ pub(crate) async fn get_weights(
         .teaching_assignment_exists(teaching_assignment_id)
         .await?
     {
-        return Err(AppError::not_found("Penugasan mengajar tidak ditemukan"));
+        return Err(AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"));
     }
     let stored = weights::find_weights_by_assignment(&state.pool, teaching_assignment_id).await?;
     let by_type: HashMap<AssessmentType, f64> = stored
@@ -54,16 +54,14 @@ pub(crate) async fn replace_weights(
     ensure_can_manage_assignment(
         state,
         user,
-        teaching_assignment_id,
-        "Anda hanya bisa mengubah bobot nilai di kelas yang Anda ajar",
-    )
+        teaching_assignment_id)
     .await?;
     if !state
         .academic
         .teaching_assignment_exists(teaching_assignment_id)
         .await?
     {
-        return Err(AppError::not_found("Penugasan mengajar tidak ditemukan"));
+        return Err(AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"));
     }
     ensure_assignment_unlocked(state, teaching_assignment_id).await?;
     let validated = validate_weights(entries)?;

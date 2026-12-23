@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { formatBytes } from '@mts241alikhlash/web-shared/utils/format'
@@ -9,7 +10,6 @@ import { Button } from '@mts241alikhlash/ui/button'
 import { toast } from 'vue-sonner'
 import { counselingClient, unwrapBlob } from '@/shared/api/clients'
 import AuthenticatedAssetImage from '@/shared/components/AuthenticatedAssetImage.vue'
-import { extractCounselingError } from '@/shared/format'
 import { ACTIVITY_DOC_TYPE_LABELS } from '@/shared/labels'
 import type { ActivityDocument } from '../types'
 
@@ -44,7 +44,7 @@ async function handleDownload() {
     )
     downloadBlob(blob, props.document.attachment.originalName)
   } catch (err: unknown) {
-    toast.error(extractCounselingError(err, 'Gagal mengunduh dokumen.'))
+    toast.error(readServiceError(err, 'Gagal mengunduh dokumen.'))
   } finally {
     downloading.value = false
   }

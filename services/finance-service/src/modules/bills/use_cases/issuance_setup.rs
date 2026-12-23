@@ -38,11 +38,7 @@ pub(super) async fn lock_and_check_monthly_tx(
         )
         .await?;
         if existing.contains(&input.payer_user_id) {
-            return Err(AppError::Conflict {
-                code: None,
-                message: "Tagihan untuk pembayar, jenis biaya, dan periode ini sudah ada"
-                    .to_owned(),
-            });
+            return Err(AppError::conflict("DUPLICATE_BILL"));
         }
     }
     Ok(())

@@ -1,3 +1,4 @@
+use platform_core::error::Refusal;
 use std::fmt;
 use std::str::FromStr;
 
@@ -43,7 +44,7 @@ impl FromStr for DecisionTab {
             "waiting" => Ok(Self::Waiting),
             "accepted" => Ok(Self::Accepted),
             "rejected" => Ok(Self::Rejected),
-            _ => Err("Tab keputusan harus waiting, accepted, atau rejected"),
+            _ => Err("tab must be waiting, accepted, or rejected"),
         }
     }
 }
@@ -160,7 +161,7 @@ pub struct AcceptManyItemDto {
     pub application_id: Uuid,
     pub outcome: AcceptManyOutcome,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub reason: Option<String>,
+    pub refusal: Option<Refusal>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

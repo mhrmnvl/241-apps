@@ -1,3 +1,4 @@
+import { refusalSentence } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { computed, ref, watch, type Ref } from 'vue'
 import type { AdmissionType } from '../../shared/types'
 import type {
@@ -106,7 +107,9 @@ export function useEnrollmentController(
         .filter((item) => item.outcome !== 'ENROLLED')
         .map((item) => ({
           name: names.get(item.applicationId) ?? item.applicationId,
-          reason: item.reason ?? 'Bermasalah',
+          reason: item.refusal
+              ? refusalSentence(item.refusal)
+              : 'Bermasalah',
         })),
     }
   }

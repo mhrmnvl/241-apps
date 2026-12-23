@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_grading::domain::MAX_PERMANENT_FAILURES;
 
 const ERROR_MAX: usize = 300;
@@ -21,7 +21,7 @@ pub(crate) async fn find_candidates(
     now: Timestamp,
     limit: i64,
     exclude_session_ids: &[Uuid],
-) -> Result<Vec<PublicationCandidate>, ExamError> {
+) -> Result<Vec<PublicationCandidate>, AppError> {
     let rows: Vec<PublicationCandidate> = sqlx::query_as(
         "SELECT session_id
          FROM score_publications
@@ -50,7 +50,7 @@ pub(crate) async fn mark_sent(
     session_id: Uuid,
     at: Timestamp,
     expected_graded_at: Option<Timestamp>,
-) -> Result<bool, ExamError> {
+) -> Result<bool, AppError> {
     let mut tx = pool.begin().await?;
     let current: Option<Option<jiff_sqlx::Timestamp>> =
         sqlx::query_scalar("SELECT graded_at FROM exam_sessions WHERE id = $1 FOR SHARE")
@@ -80,7 +80,7 @@ pub(crate) async fn mark_failed(
     reason: &str,
     permanent: bool,
     expected_graded_at: Option<Timestamp>,
-) -> Result<bool, ExamError> {
+) -> Result<bool, AppError> {
     let mut tx = pool.begin().await?;
     let current: Option<Option<jiff_sqlx::Timestamp>> =
         sqlx::query_scalar("SELECT graded_at FROM exam_sessions WHERE id = $1 FOR SHARE")

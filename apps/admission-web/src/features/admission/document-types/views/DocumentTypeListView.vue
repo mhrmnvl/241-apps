@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { TableColumn } from '@mts241alikhlash/ui'
 import { AlertCircle, Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -14,7 +15,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { computed, h, ref } from 'vue'
-import { extractAdmissionError } from '@/shared/error'
 import DocumentTypeFormDialog from '../components/DocumentTypeFormDialog.vue'
 import { useDocumentTypeList } from '../composables/useDocumentTypeList'
 import type { DocumentTypeDto, DocumentTypeFormPayload } from '../types'
@@ -102,7 +102,7 @@ const columns = computed<TableColumn<DocumentTypeDto>[]>(() => [
 
 const loadError = computed(() =>
   typesQuery.isError.value
-    ? extractAdmissionError(
+    ? readServiceError(
         typesQuery.error.value,
         'Gagal memuat jenis berkas.',
       )

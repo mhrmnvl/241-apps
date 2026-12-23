@@ -129,9 +129,7 @@ pub(crate) struct UpdateIncidentInput {
 
 pub(crate) fn check_len(value: &str, label: &str, max_chars: usize) -> Result<(), AppError> {
     if value.chars().count() > max_chars {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_chars} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_chars));
     }
     Ok(())
 }
@@ -139,7 +137,7 @@ pub(crate) fn check_len(value: &str, label: &str, max_chars: usize) -> Result<()
 fn require_text(raw: &str, label: &str, max_chars: usize) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("{label} wajib diisi")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
     }
     check_len(trimmed, label, max_chars)?;
     Ok(trimmed.to_owned())
@@ -152,7 +150,7 @@ pub(crate) fn trim_opt(raw: Option<String>) -> Option<String> {
 fn validate_points(points: i32) -> Result<i32, AppError> {
     (points >= 0)
         .then_some(points)
-        .ok_or_else(|| AppError::bad_request("Poin pelanggaran tidak boleh negatif"))
+        .ok_or_else(|| AppError::bad_request("FIELD_NEGATIVE").with("field", "violationPoints"))
 }
 
 pub(crate) fn validate_hh_mm(raw: &str) -> Result<String, AppError> {
@@ -166,25 +164,23 @@ pub(crate) fn validate_hh_mm(raw: &str) -> Result<String, AppError> {
             && m.parse::<u8>().is_ok_and(|v| v <= 59)
     });
     ok.then(|| t.to_owned())
-        .ok_or_else(|| AppError::bad_request("Format waktu harus HH:mm (00:00 sampai 23:59)"))
+        .ok_or_else(|| AppError::bad_request("INVALID_TIME"))
 }
 
 impl CreateIncidentInput {
     pub(crate) fn validate(mut self) -> Result<Self, AppError> {
-        self.summary = require_text(&self.summary, "Ringkasan insiden", 300)?;
+        self.summary = require_text(&self.summary, "incidentSummary", 300)?;
         self.points = self.points.map(validate_points).transpose()?;
         self.occurred_time = trim_opt(self.occurred_time)
             .map(|v| validate_hh_mm(&v))
             .transpose()?;
         if self.kind == IncidentKind::Tardiness && self.occurred_time.is_none() {
-            return Err(AppError::bad_request(
-                "Jam datang (HH:mm) wajib diisi untuk kesiangan",
-            ));
+            return Err(AppError::bad_request("ARRIVAL_TIME_REQUIRED"));
         }
         self.chronology = trim_opt(self.chronology);
         self.location = trim_opt(self.location);
         if let Some(ref loc) = self.location {
-            check_len(loc, "Lokasi", 150)?;
+            check_len(loc, "location", 150)?;
         }
         self.action_taken = trim_opt(self.action_taken);
         Ok(self)
@@ -194,14 +190,12 @@ impl CreateIncidentInput {
 impl UpdateIncidentInput {
     pub(crate) fn validate(mut self, kind: IncidentKind) -> Result<Self, AppError> {
         if let Some(raw) = self.summary {
-            self.summary = Some(require_text(&raw, "Ringkasan insiden", 300)?);
+            self.summary = Some(require_text(&raw, "incidentSummary", 300)?);
         }
         self.points = self.points.map(validate_points).transpose()?;
         self.occurred_time = self.occurred_time.normalize();
         if kind == IncidentKind::Tardiness && matches!(self.occurred_time, PatchField::Clear) {
-            return Err(AppError::bad_request(
-                "Jam datang (HH:mm) wajib diisi untuk kesiangan",
-            ));
+            return Err(AppError::bad_request("ARRIVAL_TIME_REQUIRED"));
         }
         if let PatchField::Set(time) = self.occurred_time {
             self.occurred_time = PatchField::Set(validate_hh_mm(&time)?);
@@ -209,7 +203,7 @@ impl UpdateIncidentInput {
         self.chronology = self.chronology.normalize();
         self.location = self.location.normalize();
         if let PatchField::Set(ref loc) = self.location {
-            check_len(loc, "Lokasi", 150)?;
+            check_len(loc, "location", 150)?;
         }
         self.action_taken = self.action_taken.normalize();
         Ok(self)

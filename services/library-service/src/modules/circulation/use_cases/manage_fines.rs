@@ -45,6 +45,6 @@ pub async fn waive_fine(
     handled_by: Uuid,
     input: WaiveFineInput,
 ) -> Result<LoanFine, AppError> {
-    let reason = require_non_empty(&input.reason, "Alasan pembebasan denda")?;
+    let reason = require_non_empty(&input.reason, "waiverReason")?;
     fines_repo::mark_waived(pool, fine_id, handled_by, &reason).await
 }

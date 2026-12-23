@@ -10,7 +10,6 @@ use super::super::domain::{
 };
 use super::super::repo::{commands, lifecycle_commands};
 use super::{hydrate_admin_detail, post_audit_entry};
-use crate::shared::error::PortalHttpError;
 use crate::state::PortalState;
 
 async fn lock_and_check_version(
@@ -20,12 +19,9 @@ async fn lock_and_check_version(
 ) -> Result<PostRecord, AppError> {
     let existing = commands::lock_active_post_tx(tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Konten tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("POST_NOT_FOUND"))?;
     if existing.version != expected_version {
-        return Err(AppError::conflict(
-            "CONFLICT_VERSION",
-            "Versi konten sudah berubah, silakan muat ulang",
-        ));
+        return Err(AppError::conflict("CONCURRENT_MODIFICATION"));
     }
     Ok(existing)
 }
@@ -36,14 +32,11 @@ async fn reload_post_after_mutation(
     updated_ok: bool,
 ) -> Result<PostRecord, AppError> {
     if !updated_ok {
-        return Err(AppError::conflict(
-            "CONFLICT_VERSION",
-            "Versi konten sudah berubah, silakan muat ulang",
-        ));
+        return Err(AppError::conflict("CONCURRENT_MODIFICATION"));
     }
     commands::find_post_by_id_tx(tx, id)
         .await?
-        .ok_or_else(|| AppError::internal("Gagal memuat konten setelah pembaruan status"))
+        .ok_or_else(|| AppError::internal("post not found after the status change"))
 }
 
 pub(crate) async fn publish_post(
@@ -51,7 +44,7 @@ pub(crate) async fn publish_post(
     actor_id: Uuid,
     id: Uuid,
     input: PublishPostInput,
-) -> Result<PostAdminDetailDto, PortalHttpError> {
+) -> Result<PostAdminDetailDto, AppError> {
     let version = validate_version(input.version)?;
     let now = Timestamp::now();
     let mut tx = state.pool.begin().await?;

@@ -1,3 +1,4 @@
+use platform_core::storage::upload_guard::file_too_large;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -14,7 +15,7 @@ use crate::modules::bank_accounts::find_active_bank_account;
 use crate::modules::waves::is_wave_full_by_id;
 use crate::shared::enums::{AdmissionPaymentStatus, AdmissionStatus};
 use crate::shared::time::admission_today;
-use crate::shared::upload::validate_admission_document;
+use crate::shared::upload::{MAX_UPLOAD_BYTES, validate_admission_document};
 use crate::state::AdmissionState;
 
 async fn assert_payment_upload_eligible(
@@ -26,25 +27,19 @@ async fn assert_payment_upload_eligible(
         app.status,
         AdmissionStatus::Draft | AdmissionStatus::Submitted | AdmissionStatus::RevisionNeeded
     ) {
-        return Err(AppError::conflict(
-            "PAYMENT_UPLOAD_FORBIDDEN",
-            "Bukti pembayaran hanya bisa diunggah sebelum formulir diverifikasi",
-        ));
+        return Err(AppError::conflict("PAYMENT_UPLOAD_FORBIDDEN"));
     }
     if app.payment_status == AdmissionPaymentStatus::Verified {
-        return Err(AppError::conflict(
-            "PAYMENT_ALREADY_VERIFIED",
-            "Pembayaran sudah diverifikasi",
-        ));
+        return Err(AppError::conflict("PAYMENT_ALREADY_VERIFIED"));
     }
     if is_wave_full_by_id(&state.pool, app.wave_id).await? {
-        return Err(AppError::conflict("WAVE_FULL", "Gelombang penuh"));
+        return Err(AppError::conflict("WAVE_FULL"));
     }
     if find_active_bank_account(&state.pool, bank_account_id)
         .await?
         .is_none()
     {
-        return Err(AppError::bad_request("Rekening tujuan tidak tersedia"));
+        return Err(AppError::bad_request("BANK_ACCOUNT_UNAVAILABLE"));
     }
     Ok(())
 }
@@ -57,10 +52,10 @@ async fn upload_for_payment(
     let (raw_name, raw_bytes) = input
         .file
         .take()
-        .ok_or_else(|| AppError::bad_request_code("EMPTY_FILE", "Berkas unggahan wajib diisi"))?;
+        .ok_or_else(|| AppError::bad_request("EMPTY_FILE"))?;
     let uploaded = validate_admission_document(&raw_name, raw_bytes)?;
     let size_bytes = i32::try_from(uploaded.size_bytes)
-        .map_err(|_| AppError::bad_request("Ukuran berkas melebihi batas"))?;
+        .map_err(|_| file_too_large(MAX_UPLOAD_BYTES))?;
     let (bank_name, sender_account_name, transfer_date) =
         validate_payment_fields(&input, admission_today(&state.tz))?;
 
@@ -91,10 +86,7 @@ async fn upload_for_payment(
         Ok(Some(dto)) => Ok(dto),
         Ok(None) => {
             best_effort_delete_s3(state, &storage_key).await;
-            Err(AppError::conflict(
-                "PAYMENT_ALREADY_VERIFIED",
-                "Pembayaran sudah diverifikasi",
-            ))
+            Err(AppError::conflict("PAYMENT_ALREADY_VERIFIED"))
         }
         Err(err) => {
             best_effort_delete_s3(state, &storage_key).await;
@@ -110,7 +102,7 @@ pub async fn upload_my_payment_proof(
 ) -> Result<AdmissionPaymentDto, AppError> {
     let app = find_application_payment_by_user(&state.pool, user_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Formulir pendaftaran tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
     upload_for_payment(state, app, input).await
 }
 
@@ -120,6 +112,6 @@ pub async fn upload_payment_proof_for_application(
 ) -> Result<AdmissionPaymentDto, AppError> {
     let app = find_application_payment_by_id(&state.pool, input.application_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Formulir pendaftaran tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
     upload_for_payment(state, app, input).await
 }

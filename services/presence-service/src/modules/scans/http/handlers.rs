@@ -41,7 +41,7 @@ pub(super) fn bulk_router() -> Router<PresenceState> {
     path = "/presence/scans/pair",
     tag = "Gate Scans",
     responses(
-        (status = 204, description = "Kiosk dipasangkan dengan cookie perangkat"),
+        (status = 204, description = "Kiosk paired with a device cookie"),
         (status = 401, body = ErrorEnvelope)
     )
 )]
@@ -62,7 +62,7 @@ pub(crate) async fn handle_pair_device(
     path = "/presence/scans/unpair",
     tag = "Gate Scans",
     responses(
-        (status = 204, description = "Cookie perangkat kiosk dihapus")
+        (status = 204, description = "Kiosk device cookie removed")
     )
 )]
 pub(crate) async fn handle_unpair_device(

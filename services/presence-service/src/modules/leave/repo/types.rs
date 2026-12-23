@@ -165,7 +165,7 @@ pub(in crate::modules::leave) async fn soft_delete_leave_type(
     let mut tx = pool.begin().await?;
     let found = find_leave_type_for_update_in_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Jenis cuti/izin tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("LEAVE_TYPE_NOT_FOUND"))?;
     let in_use: bool = sqlx::query_scalar(
         "SELECT EXISTS(SELECT 1 FROM leave_requests WHERE leave_type_id = $1 AND deleted_at IS NULL)",
     )
@@ -173,10 +173,7 @@ pub(in crate::modules::leave) async fn soft_delete_leave_type(
     .fetch_one(&mut *tx)
     .await?;
     if in_use {
-        return Err(AppError::conflict(
-            "LEAVE_TYPE_IN_USE",
-            "Jenis cuti/izin tidak dapat dihapus karena masih digunakan pengajuan",
-        ));
+        return Err(AppError::conflict("LEAVE_TYPE_IN_USE"));
     }
     let sql = format!(
         "UPDATE leave_types SET deleted_at = now(), is_active = false \

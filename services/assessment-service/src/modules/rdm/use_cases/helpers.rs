@@ -6,8 +6,6 @@ use super::super::domain::RosterStudent;
 use crate::platform::enrollment_lookup::EnrollmentSearchQuery;
 use crate::state::AssessmentState;
 
-const NOT_TEACHER_MESSAGE: &str =
-    "Hanya guru pengampu mapel ini di kelas ini yang dapat mengisi template nilainya";
 
 #[derive(Debug, Clone)]
 pub(super) struct AssignmentMeta {
@@ -24,14 +22,14 @@ pub(super) async fn assert_teaches_user_id(
     teaching_assignment_id: Uuid,
 ) -> Result<(), AppError> {
     let Some(employee_id) = state.hr.find_employee_id_by_user_id(user_id).await? else {
-        return Err(AppError::forbidden(NOT_TEACHER_MESSAGE));
+        return Err(AppError::forbidden("SUBJECT_TEACHER_ONLY"));
     };
     let teaches = state
         .academic
         .teaching_assignment_belongs_to(teaching_assignment_id, employee_id)
         .await?;
     if !teaches {
-        return Err(AppError::forbidden(NOT_TEACHER_MESSAGE));
+        return Err(AppError::forbidden("SUBJECT_TEACHER_ONLY"));
     }
     Ok(())
 }
@@ -55,7 +53,7 @@ pub(super) async fn resolve_assignment_meta(
     let detail = details
         .into_iter()
         .find(|d| d.id == teaching_assignment_id)
-        .ok_or_else(|| AppError::not_found("Penugasan mengajar tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))?;
     Ok(AssignmentMeta {
         classroom_id: detail.classroom_id,
         semester_id: detail.semester_id,

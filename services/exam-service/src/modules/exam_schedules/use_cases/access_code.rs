@@ -1,10 +1,10 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::domain::{
-    AccessCodeResult, CANCELLED_MESSAGE, ExamSchedule, ExamScheduleStatus, assert_uses_token,
+    AccessCodeResult, ExamSchedule, ExamScheduleStatus, assert_uses_token,
     code_scope_of_schedule,
 };
 use crate::modules::exam_schedules::repo;
@@ -33,10 +33,10 @@ pub(crate) async fn get_access_code(
     state: &ExamState,
     user: &AuthenticatedUser,
     id: Uuid,
-) -> Result<AccessCodeResult, ExamError> {
+) -> Result<AccessCodeResult, AppError> {
     let found = assert_manageable_schedule(state, user, id).await?;
     if found.status != ExamScheduleStatus::Scheduled {
-        return Err(ExamError::conflict("SCHEDULE_CANCELLED", CANCELLED_MESSAGE));
+        return Err(AppError::conflict("SCHEDULE_CANCELLED"));
     }
     assert_uses_token(found.delivery_mode, found.package_id)?;
     Ok(derive_for(state, &found))
@@ -46,11 +46,11 @@ pub(crate) async fn rotate_access_code(
     state: &ExamState,
     user: &AuthenticatedUser,
     id: Uuid,
-) -> Result<AccessCodeResult, ExamError> {
+) -> Result<AccessCodeResult, AppError> {
     let found = assert_manageable_schedule(state, user, id).await?;
     assert_uses_token(found.delivery_mode, found.package_id)?;
     let rotated = repo::write::rotate_token(&state.pool, id)
         .await?
-        .ok_or_else(|| ExamError::conflict("SCHEDULE_CANCELLED", CANCELLED_MESSAGE))?;
+        .ok_or_else(|| AppError::conflict("SCHEDULE_CANCELLED"))?;
     Ok(derive_for(state, &rotated))
 }

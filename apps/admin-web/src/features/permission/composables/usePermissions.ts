@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractAdminError } from '@/shared/api/errorMessage'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { permissionsApi } from '../api/permissionsApi'
 
 export function usePermissions() {
@@ -18,7 +18,7 @@ export function usePermissions() {
       void queryClient.invalidateQueries({ queryKey: ['permissions'] })
     },
     onError: (error: unknown) => {
-      toast.error(extractAdminError(error, 'Gagal menyinkronkan permission.'))
+      toast.error(readServiceError(error, 'Gagal menyinkronkan permission.'))
     },
   })
 

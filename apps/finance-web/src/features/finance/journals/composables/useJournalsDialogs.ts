@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, type Ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { extractFinanceError } from '../../shared/format'
 import type {
   JournalEntryItem,
   PostManualJournalPayload,
@@ -60,7 +60,7 @@ export function useJournalsDialogs(deps: JournalsDialogDeps) {
       await deps.postManual(payload)
       manualOpen.value = false
     } catch (error: unknown) {
-      manualError.value = extractFinanceError(
+      manualError.value = readServiceError(
         error,
         'Gagal memposting jurnal manual.',
       )
@@ -82,7 +82,7 @@ export function useJournalsDialogs(deps: JournalsDialogDeps) {
       reverseTarget.value = null
       detailOpen.value = false
     } catch (error: unknown) {
-      reverseError.value = extractFinanceError(error, 'Gagal membalik jurnal.')
+      reverseError.value = readServiceError(error, 'Gagal membalik jurnal.')
     }
   }
 

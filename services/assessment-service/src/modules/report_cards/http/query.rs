@@ -84,19 +84,19 @@ fn apply_pair(
 
 fn parse_i64(raw: &str, field: &str) -> Result<i64, AppError> {
     raw.parse::<i64>()
-        .map_err(|_| AppError::bad_request(format!("Parameter {field} tidak valid")))
+        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", &field))
 }
 
 fn parse_uuid(raw: &str, field: &str) -> Result<Uuid, AppError> {
     raw.parse::<Uuid>()
-        .map_err(|_| AppError::bad_request(format!("Parameter {field} tidak valid")))
+        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", &field))
 }
 
 fn parse_bool(raw: &str) -> Result<bool, AppError> {
     match raw {
         "true" => Ok(true),
         "false" => Ok(false),
-        _ => Err(AppError::bad_request("Parameter isPublished tidak valid")),
+        _ => Err(AppError::bad_request("INVALID_REQUEST")),
     }
 }
 
@@ -112,9 +112,9 @@ fn decode_component(raw: &str) -> Result<String, AppError> {
             }
             b'%' if idx + 2 < bytes.len() => {
                 let hex = std::str::from_utf8(&bytes[idx + 1..idx + 3])
-                    .map_err(|_| AppError::bad_request("Alamat permintaan tidak valid"))?;
+                    .map_err(|_| AppError::bad_request("INVALID_REQUEST"))?;
                 let byte = u8::from_str_radix(hex, 16)
-                    .map_err(|_| AppError::bad_request("Alamat permintaan tidak valid"))?;
+                    .map_err(|_| AppError::bad_request("INVALID_REQUEST"))?;
                 out.push(byte);
                 idx += 3;
             }
@@ -124,5 +124,5 @@ fn decode_component(raw: &str) -> Result<String, AppError> {
             }
         }
     }
-    String::from_utf8(out).map_err(|_| AppError::bad_request("Alamat permintaan tidak valid"))
+    String::from_utf8(out).map_err(|_| AppError::bad_request("INVALID_REQUEST"))
 }

@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import * as z from 'zod'
 import { toast } from 'vue-sonner'
 import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
-import { messageOf } from '@/features/exam-shared/messageOf'
 import { examActivityApi } from '../api/examActivityApi'
 import {
   ACTIVITY_STATUSES,
@@ -113,7 +113,7 @@ export function useActivityStatusDialog(
     try {
       await examActivityApi.updateStatus(item.id, form.status)
     } catch (err: unknown) {
-      saveError.value = messageOf(err, 'Status kegiatan gagal disimpan.')
+      saveError.value = readServiceError(err, 'Status kegiatan gagal disimpan.')
       return
     }
     toast.success('Status kegiatan disimpan.')

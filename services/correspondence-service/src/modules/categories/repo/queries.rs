@@ -53,7 +53,7 @@ pub(in crate::modules::categories) async fn ensure_active_in_tx(
     .fetch_optional(&mut **tx)
     .await?;
     if found.is_none() {
-        return Err(AppError::not_found("Kategori surat tidak ditemukan"));
+        return Err(AppError::not_found("LETTER_CATEGORY_NOT_FOUND"));
     }
     Ok(())
 }

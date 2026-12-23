@@ -1,5 +1,5 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
-import { extractCorrespondenceError } from '@/shared/api/errorMessage'
 import type {
   CreateCategoryPayload,
   CreateTemplatePayload,
@@ -67,7 +67,7 @@ export function useTemplateDialogs(mutations: TemplateDialogMutations) {
       await mutations.createCategory(payload)
       categoryDialogOpen.value = false
     } catch (error: unknown) {
-      categoryError.value = extractCorrespondenceError(
+      categoryError.value = readServiceError(
         error,
         'Gagal menambahkan kategori surat.',
       )
@@ -83,7 +83,7 @@ export function useTemplateDialogs(mutations: TemplateDialogMutations) {
       await mutations.updateCategory({ id: payload.id, payload: payload.data })
       categoryDialogOpen.value = false
     } catch (error: unknown) {
-      categoryError.value = extractCorrespondenceError(
+      categoryError.value = readServiceError(
         error,
         'Gagal memperbarui kategori surat.',
       )
@@ -103,7 +103,7 @@ export function useTemplateDialogs(mutations: TemplateDialogMutations) {
       })
       sequenceDialogOpen.value = false
     } catch (error: unknown) {
-      sequenceError.value = extractCorrespondenceError(
+      sequenceError.value = readServiceError(
         error,
         'Gagal memperbarui nomor urut kategori.',
       )
@@ -130,7 +130,7 @@ export function useTemplateDialogs(mutations: TemplateDialogMutations) {
       await mutations.createTemplate(payload)
       templateDialogOpen.value = false
     } catch (error: unknown) {
-      templateError.value = extractCorrespondenceError(
+      templateError.value = readServiceError(
         error,
         'Gagal menambahkan template surat.',
       )
@@ -146,7 +146,7 @@ export function useTemplateDialogs(mutations: TemplateDialogMutations) {
       await mutations.updateTemplate({ id: payload.id, payload: payload.data })
       templateDialogOpen.value = false
     } catch (error: unknown) {
-      templateError.value = extractCorrespondenceError(
+      templateError.value = readServiceError(
         error,
         'Gagal memperbarui template surat.',
       )

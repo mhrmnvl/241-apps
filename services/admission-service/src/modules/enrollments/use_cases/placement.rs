@@ -11,15 +11,9 @@ use crate::state::AdmissionState;
 fn map_placement_outcome(outcome: SetPlacementOutcome) -> Result<bool, AppError> {
     match outcome {
         SetPlacementOutcome::Updated { nis_cleared } => Ok(nis_cleared),
-        SetPlacementOutcome::NotFound => Err(AppError::not_found("Pendaftar tidak ditemukan")),
-        SetPlacementOutcome::AlreadyEnrollingOrEnrolled => Err(AppError::conflict(
-            "ALREADY_ENROLLED",
-            "Pendaftar sudah diproses menjadi santri",
-        )),
-        SetPlacementOutcome::NisLocked => Err(AppError::conflict(
-            "NIS_LOCKED",
-            "NIS sudah dikunci, tingkat kelas tidak bisa diubah",
-        )),
+        SetPlacementOutcome::NotFound => Err(AppError::not_found("APPLICANT_NOT_FOUND")),
+        SetPlacementOutcome::AlreadyEnrollingOrEnrolled => Err(AppError::conflict("ALREADY_ENROLLED")),
+        SetPlacementOutcome::NisLocked => Err(AppError::conflict("GRADE_FIXED_BY_NIS")),
     }
 }
 
@@ -51,21 +45,18 @@ pub(in crate::modules::enrollments) async fn set_placement(
 ) -> Result<PlacementDto, AppError> {
     let status = repo::find_placement_status(&state.pool, application_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pendaftar tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("APPLICANT_NOT_FOUND"))?;
     if matches!(
         status,
         AdmissionStatus::Enrolling | AdmissionStatus::Enrolled
     ) {
-        return Err(AppError::conflict(
-            "ALREADY_ENROLLED",
-            "Pendaftar sudah diproses menjadi santri",
-        ));
+        return Err(AppError::conflict("ALREADY_ENROLLED"));
     }
     let grades = state.reference_lookup.active_grades().await?;
     let grade = grades
         .into_iter()
         .find(|g| g.id == req.target_grade_id)
-        .ok_or_else(|| AppError::bad_request("Tingkat kelas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::bad_request("GRADE_NOT_FOUND"))?;
     let outcome = repo::set_placement(
         &state.pool,
         application_id,

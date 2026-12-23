@@ -1,8 +1,8 @@
+use platform_core::error::{AppError, Refusal};
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::question_imports::domain::{
     ImportRowIssue, SheetIdentity, TypeCounts, TypePoints,
 };
@@ -51,43 +51,41 @@ pub struct ImportTemplateQuery {
     pub layout: Option<TemplateLayoutParam>,
     #[serde(default)]
     #[param(minimum = 0, maximum = 100)]
-    pub pg: Option<i64>,
+    pub multiple_choice: Option<i64>,
     #[serde(default)]
     #[param(minimum = 0, maximum = 100)]
-    pub pg_kompleks: Option<i64>,
+    pub multiple_response: Option<i64>,
     #[serde(default)]
     #[param(minimum = 0, maximum = 100)]
-    pub benar_salah: Option<i64>,
+    pub true_false: Option<i64>,
     #[serde(default)]
     #[param(minimum = 0, maximum = 100)]
-    pub isian: Option<i64>,
+    pub short_answer: Option<i64>,
     #[serde(default)]
     #[param(minimum = 0, maximum = 100)]
-    pub uraian: Option<i64>,
+    pub essay: Option<i64>,
 }
 
-fn bounded_count(raw: Option<i64>, fallback: usize) -> Result<usize, ExamError> {
+fn bounded_count(raw: Option<i64>, fallback: usize) -> Result<usize, AppError> {
     let Some(v) = raw else {
         return Ok(fallback);
     };
     if !(0..=MAX_TEMPLATE_COUNT).contains(&v) {
-        return Err(ExamError::bad_request(
-            "Jumlah soal per bagian harus antara 0 dan 100",
-        ));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "questionsPerSection").with("min", 0).with("max", 100));
     }
     usize::try_from(v)
-        .map_err(|_| ExamError::bad_request("Jumlah soal per bagian harus antara 0 dan 100"))
+        .map_err(|_| AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "questionsPerSection").with("min", 0).with("max", 100))
 }
 
 impl ImportTemplateQuery {
-    pub fn resolve_counts(&self) -> Result<TypeCounts, ExamError> {
+    pub fn resolve_counts(&self) -> Result<TypeCounts, AppError> {
         let std_counts = TypeCounts::STANDARD;
         Ok(TypeCounts {
-            multiple_choice: bounded_count(self.pg, std_counts.multiple_choice)?,
-            multiple_response: bounded_count(self.pg_kompleks, std_counts.multiple_response)?,
-            true_false: bounded_count(self.benar_salah, std_counts.true_false)?,
-            short_answer: bounded_count(self.isian, std_counts.short_answer)?,
-            essay: bounded_count(self.uraian, std_counts.essay)?,
+            multiple_choice: bounded_count(self.multiple_choice, std_counts.multiple_choice)?,
+            multiple_response: bounded_count(self.multiple_response, std_counts.multiple_response)?,
+            true_false: bounded_count(self.true_false, std_counts.true_false)?,
+            short_answer: bounded_count(self.short_answer, std_counts.short_answer)?,
+            essay: bounded_count(self.essay, std_counts.essay)?,
         })
     }
 }
@@ -113,14 +111,14 @@ pub struct ImportPreviewForm {
 #[serde(rename_all = "camelCase")]
 pub struct ImportErrorDto {
     pub row: usize,
-    pub reason: String,
+    pub refusal: Refusal,
 }
 
 impl From<ImportRowIssue> for ImportErrorDto {
     fn from(value: ImportRowIssue) -> Self {
         Self {
             row: value.row,
-            reason: value.reason,
+            refusal: value.refusal,
         }
     }
 }
@@ -209,7 +207,7 @@ pub struct ImportPreviewDto {
     pub total_points: f64,
     pub total: usize,
     pub errors: Vec<ImportErrorDto>,
-    pub warnings: Vec<String>,
+    pub warnings: Vec<Refusal>,
     pub duplicate_rows: Vec<usize>,
     pub can_save: bool,
 }

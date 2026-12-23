@@ -25,10 +25,7 @@ pub async fn create_role(
     let role_id = match inserted {
         Ok(id) => id,
         Err(err) if is_unique(&err) => {
-            return Err(AppError::conflict(
-                "ROLE_CODE_EXISTS",
-                "Kode role sudah digunakan",
-            ));
+            return Err(AppError::conflict("ROLE_CODE_EXISTS"));
         }
         Err(err) => return Err(err.into()),
     };
@@ -94,10 +91,7 @@ pub async fn assign_role(pool: &PgPool, role_id: Uuid, user_id: Uuid) -> Result<
         .await;
     match res {
         Ok(_) => Ok(()),
-        Err(err) if is_unique(&err) => Err(AppError::conflict(
-            "ROLE_ALREADY_ASSIGNED",
-            "Pengguna sudah memiliki role tersebut",
-        )),
+        Err(err) if is_unique(&err) => Err(AppError::conflict("ROLE_ALREADY_ASSIGNED")),
         Err(err) => Err(err.into()),
     }
 }
@@ -131,9 +125,7 @@ async fn insert_role_permissions(
     .await;
     match res {
         Ok(_) => Ok(()),
-        Err(err) if is_fk_violation(&err) => Err(AppError::bad_request(
-            "Ada permission yang tidak ditemukan. Muat ulang halaman.",
-        )),
+        Err(err) if is_fk_violation(&err) => Err(AppError::bad_request("UNKNOWN_PERMISSIONS")),
         Err(err) => Err(err.into()),
     }
 }

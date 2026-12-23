@@ -58,7 +58,7 @@ struct FakeAuditLog {
 impl AuditLogClient for FakeAuditLog {
     async fn create(&self, entry: AuditLogEntry) -> Result<(), AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("audit unavailable"));
+            return Err(AppError::service_unavailable_text("audit unavailable"));
         }
         self.entries.lock().await.push(entry);
         Ok(())

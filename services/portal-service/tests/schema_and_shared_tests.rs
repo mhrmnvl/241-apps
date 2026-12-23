@@ -430,7 +430,7 @@ async fn portal_http_error_renders_422_and_structured_409_envelopes() -> TestRes
     assert_eq!(j_cat["sampleTitles"], json!(["Berita 1", "Berita 2"]));
     assert!(j_cat["data"].is_null());
 
-    let (s404, _) = response_json(PortalHttpError::App(AppError::not_found("Tidak ada"))).await?;
+    let (s404, _) = response_json(PortalHttpError::App(AppError::not_found_text("Tidak ada"))).await?;
     assert_eq!(s404, StatusCode::NOT_FOUND);
     Ok(())
 }

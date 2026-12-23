@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::ExamSessionStatus;
 use crate::modules::exam_rooms::domain::monitor::{MonitorSessionRecord, SessionEventSummary};
 
@@ -34,7 +34,7 @@ struct MonitorSessionRow {
 }
 
 impl TryFrom<MonitorSessionRow> for MonitorSessionRecord {
-    type Error = ExamError;
+    type Error = AppError;
 
     fn try_from(r: MonitorSessionRow) -> Result<Self, Self::Error> {
         Ok(Self {
@@ -74,7 +74,7 @@ struct LatestEventRow {
 pub(crate) async fn list_sessions_by_room(
     pool: &PgPool,
     room_id: Uuid,
-) -> Result<Vec<MonitorSessionRecord>, ExamError> {
+) -> Result<Vec<MonitorSessionRecord>, AppError> {
     let rows: Vec<MonitorSessionRow> = sqlx::query_as(
         "SELECT id, schedule_id, student_id, status, started_at, deadline, submitted_at,
                 extra_minutes, synced_answer_count, unsynced_count, last_seen_at,
@@ -93,7 +93,7 @@ pub(crate) async fn session_exists_for_schedule_student(
     pool: &PgPool,
     schedule_id: Uuid,
     student_id: Uuid,
-) -> Result<bool, ExamError> {
+) -> Result<bool, AppError> {
     let found: Option<Uuid> = sqlx::query_scalar(
         "SELECT id FROM exam_sessions WHERE schedule_id = $1 AND student_id = $2",
     )
@@ -107,7 +107,7 @@ pub(crate) async fn session_exists_for_schedule_student(
 pub(crate) async fn find_session_room_id(
     pool: &PgPool,
     session_id: Uuid,
-) -> Result<Option<Option<Uuid>>, ExamError> {
+) -> Result<Option<Option<Uuid>>, AppError> {
     let row: Option<(Option<Uuid>,)> =
         sqlx::query_as("SELECT room_id FROM exam_sessions WHERE id = $1")
             .bind(session_id)
@@ -119,7 +119,7 @@ pub(crate) async fn find_session_room_id(
 pub(crate) async fn list_latest_session_events(
     pool: &PgPool,
     session_ids: &[Uuid],
-) -> Result<HashMap<Uuid, SessionEventSummary>, ExamError> {
+) -> Result<HashMap<Uuid, SessionEventSummary>, AppError> {
     if session_ids.is_empty() {
         return Ok(HashMap::new());
     }

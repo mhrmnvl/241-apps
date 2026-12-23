@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::{ExamSessionStatus, NewExamSessionEvent};
 use crate::modules::exam_sessions::dtos::{
     RecordSessionEventsRequest, RecordSessionEventsResponseDto, SessionEventDto,
@@ -19,9 +19,9 @@ pub async fn record_violations(
     session_id: Uuid,
     count: i32,
     now: Timestamp,
-) -> Result<i32, ExamError> {
+) -> Result<i32, AppError> {
     if !(0..=1_000).contains(&count) {
-        return Err(ExamError::bad_request("count harus 0 sampai 1000"));
+        return Err(AppError::bad_request("INVALID_REQUEST").with("field", "count"));
     }
     let session = load_owned(state, actor, session_id, now).await?;
     if session.status != ExamSessionStatus::InProgress {
@@ -37,20 +37,20 @@ pub async fn record_violations(
 
 fn validate_events_request(
     req: &RecordSessionEventsRequest,
-) -> Result<Vec<NewExamSessionEvent>, ExamError> {
+) -> Result<Vec<NewExamSessionEvent>, AppError> {
     if req.events.len() > MAX_EVENTS_BATCH {
-        return Err(ExamError::bad_request("Maksimal 200 event per permintaan"));
+        return Err(AppError::bad_request("TOO_MANY_EVENTS").with("max", 200));
     }
     let mut out = Vec::with_capacity(req.events.len());
     for item in &req.events {
         let cid_len = item.client_id.chars().count();
         if cid_len == 0 || cid_len > 64 {
-            return Err(ExamError::bad_request("clientId event tidak valid"));
+            return Err(AppError::bad_request("INVALID_REQUEST").with("field", "clientId"));
         }
         if let Some(ref detail) = item.detail
             && detail.chars().count() > 200
         {
-            return Err(ExamError::bad_request("detail event maksimal 200 karakter"));
+            return Err(AppError::bad_request("INVALID_REQUEST").with("field", "detail"));
         }
         out.push(NewExamSessionEvent {
             client_id: item.client_id.clone(),
@@ -69,7 +69,7 @@ pub async fn record_session_events(
     session_id: Uuid,
     req: RecordSessionEventsRequest,
     now: Timestamp,
-) -> Result<RecordSessionEventsResponseDto, ExamError> {
+) -> Result<RecordSessionEventsResponseDto, AppError> {
     let new_events = validate_events_request(&req)?;
     let session = load_owned(state, actor, session_id, now).await?;
     let (stored, patched) =

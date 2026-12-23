@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::types_in_category;
 use crate::modules::exam_schedules::domain::{ExamSchedule, ExamScheduleStatus};
 use crate::platform::academic::TeachingAssignmentRef;
@@ -95,7 +95,7 @@ async fn count_all(
     filter: &ScheduleListFilter,
     types: Option<&[String]>,
     pair_args: &(bool, Vec<Uuid>, Vec<Uuid>),
-) -> Result<i64, ExamError> {
+) -> Result<i64, AppError> {
     let sql = format!(
         "SELECT COUNT(*)
          FROM exam_schedules s
@@ -121,7 +121,7 @@ async fn count_all(
 pub(crate) async fn find_all(
     pool: &PgPool,
     filter: &ScheduleListFilter,
-) -> Result<(Vec<ExamSchedule>, i64), ExamError> {
+) -> Result<(Vec<ExamSchedule>, i64), AppError> {
     if filter.allowed_pairs.as_ref().is_some_and(Vec::is_empty) {
         return Ok((Vec::new(), 0));
     }
@@ -157,7 +157,7 @@ async fn count_for_grading(
     query: &ExamScheduleGradingQuery,
     types: Option<&[String]>,
     pair_args: &(bool, Vec<Uuid>, Vec<Uuid>),
-) -> Result<i64, ExamError> {
+) -> Result<i64, AppError> {
     let sql = format!(
         "SELECT COUNT(*)
          FROM exam_schedules s
@@ -179,7 +179,7 @@ async fn count_for_grading(
 pub(crate) async fn find_for_grading(
     pool: &PgPool,
     query: &ExamScheduleGradingQuery,
-) -> Result<(Vec<ExamSchedule>, i64), ExamError> {
+) -> Result<(Vec<ExamSchedule>, i64), AppError> {
     if query.pairs.as_ref().is_some_and(Vec::is_empty) {
         return Ok((Vec::new(), 0));
     }

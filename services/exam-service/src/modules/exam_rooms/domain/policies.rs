@@ -1,9 +1,9 @@
 use std::collections::{HashMap, VecDeque};
 
+use platform_core::error::AppError;
 use jiff::{SignedDuration, Timestamp};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 
 use super::NewExamRoomSeat;
 
@@ -18,36 +18,27 @@ pub fn room_scope(room_id: Uuid) -> String {
     format!("room:{room_id}")
 }
 
-pub fn assert_recovery_reason(reason: &str) -> Result<String, ExamError> {
+pub fn assert_recovery_reason(reason: &str) -> Result<String, AppError> {
     let trimmed = reason.trim();
     if trimmed.chars().count() < MIN_RECOVERY_REASON_LENGTH {
-        return Err(ExamError::bad_request_code(
-            "REASON_REQUIRED",
-            "Alasan tindakan wajib diisi minimal 5 karakter",
-        ));
+        return Err(AppError::bad_request("REASON_TOO_SHORT").with("min", MIN_RECOVERY_REASON_LENGTH));
     }
     if trimmed.chars().count() > MAX_REASON_LENGTH {
-        return Err(ExamError::bad_request(format!(
-            "Alasan tindakan maksimal {MAX_REASON_LENGTH} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "reason").with("max", MAX_REASON_LENGTH));
     }
     Ok(trimmed.to_owned())
 }
 
-pub fn assert_extra_minutes(minutes: i32) -> Result<i32, ExamError> {
+pub fn assert_extra_minutes(minutes: i32) -> Result<i32, AppError> {
     if !(MIN_EXTRA_MINUTES..=MAX_EXTRA_MINUTES).contains(&minutes) {
-        return Err(ExamError::bad_request(format!(
-            "Tambahan waktu harus {MIN_EXTRA_MINUTES} sampai {MAX_EXTRA_MINUTES} menit"
-        )));
+        return Err(AppError::bad_request("EXTRA_MINUTES_OUT_OF_RANGE").with("min", MIN_EXTRA_MINUTES).with("max", MAX_EXTRA_MINUTES));
     }
     Ok(minutes)
 }
 
-pub fn assert_total_extra_minutes(total: i32) -> Result<i32, ExamError> {
+pub fn assert_total_extra_minutes(total: i32) -> Result<i32, AppError> {
     if total > MAX_TOTAL_EXTRA_MINUTES {
-        return Err(ExamError::bad_request(format!(
-            "Total tambahan waktu tidak boleh melebihi {MAX_TOTAL_EXTRA_MINUTES} menit"
-        )));
+        return Err(AppError::bad_request("TOTAL_EXTRA_MINUTES_EXCEEDED").with("max", MAX_TOTAL_EXTRA_MINUTES));
     }
     Ok(total)
 }

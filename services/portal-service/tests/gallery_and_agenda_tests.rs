@@ -123,7 +123,7 @@ impl ObjectStoragePort for NoopStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found("missing"))
+        Err(AppError::not_found_text("missing"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -142,7 +142,7 @@ impl ProfileLookupPort for FakeProfileLookup {
         _user_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
         if self.fail_outage.load(std::sync::atomic::Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("down"));
+            return Err(AppError::service_unavailable_text("down"));
         }
         Ok(HashMap::new())
     }

@@ -65,29 +65,27 @@ pub(crate) struct UpdateSignerInput {
 
 impl UpdateLetterSettingsInput {
     pub(crate) fn validate(mut self) -> Result<Self, AppError> {
-        self.institution_code = require_text(&self.institution_code, "Kode lembaga", Some(40))?;
+        self.institution_code = require_text(&self.institution_code, "institutionCode", Some(40))?;
         self.academic_year_code =
-            require_text(&self.academic_year_code, "Kode tahun ajaran", Some(20))?;
-        self.number_pattern = require_text(&self.number_pattern, "Pola nomor surat", Some(120))?;
+            require_text(&self.academic_year_code, "academicYearCode", Some(20))?;
+        self.number_pattern = require_text(&self.number_pattern, "numberPattern", Some(120))?;
         if !self.number_pattern.contains("{seq}") {
-            return Err(AppError::bad_request(
-                "Pola nomor surat wajib mengandung placeholder {seq}",
-            ));
+            return Err(AppError::bad_request("NUMBER_PATTERN_WITHOUT_SEQUENCE").with("placeholder", "{seq}").with("seq", &seq));
         }
-        self.default_city = require_text(&self.default_city, "Kota default", Some(80))?;
+        self.default_city = require_text(&self.default_city, "defaultCity", Some(80))?;
         self.arabic_institution_name = require_text(
             &self.arabic_institution_name,
-            "Nama Arab madrasah",
+            "arabicInstitutionName",
             Some(200),
         )?;
         self.institution_title =
-            require_text(&self.institution_title, "Judul kop surat", Some(200))?;
-        self.address_lines = require_text(&self.address_lines, "Alamat kop surat", Some(1000))?;
-        self.phone = trim_opt(self.phone, "Telepon", 40)?;
-        self.email = trim_opt(self.email, "Email", 150)?;
-        self.accreditation_bar = trim_opt(self.accreditation_bar, "Baris akreditasi", 255)?;
+            require_text(&self.institution_title, "letterheadTitle", Some(200))?;
+        self.address_lines = require_text(&self.address_lines, "letterheadAddress", Some(1000))?;
+        self.phone = trim_opt(self.phone, "phone", 40)?;
+        self.email = trim_opt(self.email, "email", 150)?;
+        self.accreditation_bar = trim_opt(self.accreditation_bar, "accreditationLine", 255)?;
         self.closing_motto_arabic =
-            require_text(&self.closing_motto_arabic, "Motto penutup Arab", Some(1000))?;
+            require_text(&self.closing_motto_arabic, "arabicMotto", Some(1000))?;
         Ok(self)
     }
 }
@@ -95,12 +93,10 @@ impl UpdateLetterSettingsInput {
 impl UpdateLetterCounterInput {
     pub(crate) fn validate(self) -> Result<Self, AppError> {
         if !(2000..=2100).contains(&self.year) {
-            return Err(AppError::bad_request("Tahun counter surat tidak valid"));
+            return Err(AppError::bad_request("INVALID_YEAR"));
         }
         if self.last_number < 0 {
-            return Err(AppError::bad_request(
-                "Nomor urut counter tidak boleh negatif",
-            ));
+            return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "letterCounter"));
         }
         Ok(self)
     }
@@ -108,8 +104,8 @@ impl UpdateLetterCounterInput {
 
 impl CreateSignerInput {
     pub(crate) fn validate(mut self) -> Result<Self, AppError> {
-        self.name = require_text(&self.name, "Nama penandatangan", Some(150))?;
-        self.title = require_text(&self.title, "Jabatan penandatangan", Some(150))?;
+        self.name = require_text(&self.name, "signerName", Some(150))?;
+        self.title = require_text(&self.title, "signerTitle", Some(150))?;
         self.nip = trim_opt(self.nip, "NIP", 50)?;
         Ok(self)
     }
@@ -118,10 +114,10 @@ impl CreateSignerInput {
 impl UpdateSignerInput {
     pub(crate) fn validate(mut self) -> Result<Self, AppError> {
         if let Some(raw) = self.name {
-            self.name = Some(require_text(&raw, "Nama penandatangan", Some(150))?);
+            self.name = Some(require_text(&raw, "signerName", Some(150))?);
         }
         if let Some(raw) = self.title {
-            self.title = Some(require_text(&raw, "Jabatan penandatangan", Some(150))?);
+            self.title = Some(require_text(&raw, "signerTitle", Some(150))?);
         }
         self.nip = normalize_patch_text(self.nip, "NIP", 50)?;
         Ok(self)

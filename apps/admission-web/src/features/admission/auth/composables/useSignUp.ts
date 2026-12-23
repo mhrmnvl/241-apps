@@ -1,8 +1,11 @@
+import {
+  readFailure,
+  readServiceError,
+} from '@mts241alikhlash/web-shared/utils/error-reader'
 import { authApi, authService } from '@mts241alikhlash/platform/auth'
 import { useMutation } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { errorStatus, extractAdmissionError } from '@/shared/error'
 import { registerApplicant } from '../api/publicAuthApi'
 import type { SignUpFormValues } from '../schemas/signUpSchema'
 
@@ -38,13 +41,13 @@ export function useSignUp(options: {
       await router.push({ name: 'applicant-form' })
     },
     onError: (err: unknown) => {
-      if (errorStatus(err) === 409) {
+      if (readFailure(err).code === 'EMAIL_ALREADY_REGISTERED') {
         options.onEmailConflict(
           'Email ini sudah terdaftar. Silakan masuk dengan akun Anda.',
         )
         return
       }
-      formError.value = extractAdmissionError(
+      formError.value = readServiceError(
         err,
         'Pendaftaran akun gagal. Silakan periksa kembali data Anda.',
       )

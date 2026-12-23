@@ -23,12 +23,12 @@ pub(in crate::modules::bills) async fn execute(
     actor_id: Uuid,
 ) -> Result<StudentBillDto, AppError> {
     let void_reason =
-        validate_required_reason(&req.void_reason, "Alasan pembatalan", MAX_VOID_REASON_LEN)?;
+        validate_required_reason(&req.void_reason, "cancelReason", MAX_VOID_REASON_LEN)?;
 
     let mut tx = state.pool.begin().await?;
     let bill = find_by_id_for_update_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Tagihan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("BILL_NOT_FOUND"))?;
     assert_bill_voidable(&bill)?;
     reverse_bill_journals_tx(&mut tx, &bill, req.reversal_date, &void_reason, actor_id).await?;
     let voided = mark_voided_tx(&mut tx, bill.id, &void_reason).await?;

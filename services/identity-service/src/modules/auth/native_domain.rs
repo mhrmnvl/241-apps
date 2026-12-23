@@ -48,9 +48,7 @@ pub fn native_user_agent(device_id: &str) -> String {
 pub fn validate_device_id(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() || trimmed.len() > 100 {
-        return Err(AppError::bad_request(
-            "ID perangkat harus 1 sampai 100 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "deviceId").with("min", 1).with("max", 100));
     }
     Ok(trimmed.to_owned())
 }

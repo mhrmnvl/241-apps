@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::find_schedule_by_id;
 use crate::modules::exam_sessions::domain::session_times::{
     earliest_submit_at, effective_min_submit,
@@ -17,23 +17,21 @@ use super::answers::save_answers_batch;
 use super::finalize::{FinalizeAs, finalize_session};
 use super::session_access::{SessionActor, load_writable};
 
-fn validate_submit_input(req: &SubmitSessionRequest) -> Result<(), ExamError> {
+fn validate_submit_input(req: &SubmitSessionRequest) -> Result<(), AppError> {
     if let Some(v) = req.violations
         && !(0..=1_000).contains(&v)
     {
-        return Err(ExamError::bad_request("violations harus 0 sampai 1000"));
+        return Err(AppError::bad_request("INVALID_REQUEST").with("field", "violations"));
     }
     if let Some(c) = req.expected_answer_count
         && c < 0
     {
-        return Err(ExamError::bad_request(
-            "expectedAnswerCount tidak boleh negatif",
-        ));
+        return Err(AppError::bad_request("INVALID_REQUEST").with("field", "expectedAnswerCount"));
     }
     if let Some(ref pending) = req.pending_answers
         && pending.len() > 250
     {
-        return Err(ExamError::bad_request("Maksimal 250 jawaban tertunda"));
+        return Err(AppError::bad_request("TOO_MANY_ANSWERS").with("max", 250));
     }
     Ok(())
 }
@@ -43,7 +41,7 @@ async fn closed_submit_response(
     session: &ExamSession,
     req: &SubmitSessionRequest,
     now: Timestamp,
-) -> Result<SubmitSessionResponseDto, ExamError> {
+) -> Result<SubmitSessionResponseDto, AppError> {
     let carried = req.pending_answers.as_deref().unwrap_or(&[]);
     let mut stored = 0_usize;
     for item in carried {
@@ -71,7 +69,7 @@ async fn flush_pending_and_count(
     session_id: Uuid,
     pending_answers: Option<Vec<crate::modules::exam_sessions::dtos::SaveAnswerItemRequest>>,
     now: Timestamp,
-) -> Result<i64, ExamError> {
+) -> Result<i64, AppError> {
     let Some(pending) = pending_answers.filter(|v| !v.is_empty()) else {
         return repo::answers::count_answers(&state.pool, session_id).await;
     };
@@ -86,13 +84,7 @@ async fn flush_pending_and_count(
     };
     let batch = save_answers_batch(state, actor, session_id, batch_req, now, true).await?;
     if !batch.skipped.is_empty() {
-        return Err(ExamError::conflict(
-            "REBIND",
-            format!(
-                "Masih ada {} jawaban yang perlu dikirim ulang dengan id baru",
-                batch.skipped.len()
-            ),
-        ));
+        return Err(AppError::conflict("REBIND").with("count", batch.skipped.len()));
     }
     Ok(batch.confirmed_count)
 }
@@ -103,7 +95,7 @@ async fn submit_inner(
     session_id: Uuid,
     req: SubmitSessionRequest,
     now: Timestamp,
-) -> Result<SubmitSessionResponseDto, ExamError> {
+) -> Result<SubmitSessionResponseDto, AppError> {
     validate_submit_input(&req)?;
     let session = load_writable(state, actor, session_id, now).await?;
     if session.status != ExamSessionStatus::InProgress {
@@ -112,27 +104,19 @@ async fn submit_inner(
     let schedule = find_schedule_by_id(&state.pool, session.schedule_id)
         .await?
         .ok_or_else(|| {
-            ExamError::not_found_code("SCHEDULE_GONE", "Jadwal ujian tidak ditemukan")
+            AppError::not_found("SCHEDULE_GONE")
         })?;
     let min_submit = effective_min_submit(session.policy.as_ref(), schedule.min_submit_minutes);
     if min_submit > 0 && now < earliest_submit_at(session.started_at, min_submit, session.deadline)
     {
-        return Err(ExamError::conflict(
-            "MIN_SUBMIT",
-            format!("Ujian baru dapat dikumpulkan setelah berjalan {min_submit} menit"),
-        ));
+        return Err(AppError::conflict("MIN_SUBMIT").with("minutes", &min_submit));
     }
     let actual_count =
         flush_pending_and_count(state, actor, session.id, req.pending_answers, now).await?;
     if let Some(expected) = req.expected_answer_count
         && actual_count < expected
     {
-        return Err(ExamError::conflict(
-            "SHORTFALL",
-            format!(
-                "Masih ada jawaban yang belum diterima server ({actual_count}/{expected}), silakan coba lagi"
-            ),
-        ));
+        return Err(AppError::conflict("SHORTFALL").with("received", &actual_count).with("expected", &expected));
     }
     if let Some(violations) = req.violations.filter(|&v| v > 0) {
         repo::sessions::record_violations(&state.pool, session.id, violations).await?;
@@ -153,7 +137,7 @@ pub async fn submit_exam_session(
     session_id: Uuid,
     req: SubmitSessionRequest,
     now: Timestamp,
-) -> Result<SubmitSessionResponseDto, ExamError> {
+) -> Result<SubmitSessionResponseDto, AppError> {
     let res = submit_inner(state, actor, session_id, req, now).await;
     state.my_exams_cache.invalidate(&actor.user_id).await;
     res

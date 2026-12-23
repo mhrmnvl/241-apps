@@ -4,7 +4,7 @@ use std::io::{Cursor, Read};
 use platform_core::error::AppError;
 use zip::ZipArchive;
 
-use super::domain::{DECOMPRESSED_TOO_LARGE_MESSAGE, INVALID_TEMPLATE_MESSAGE};
+use super::domain::{};
 use super::xml_text::{find_tag_start, read_attr, read_prefixed_attr, unescape_xml};
 use super::xml_values::parse_shared_strings;
 
@@ -25,17 +25,17 @@ impl DecompressionBudget {
         loop {
             let read_len = reader
                 .read(&mut chunk)
-                .map_err(|_| AppError::bad_request(INVALID_TEMPLATE_MESSAGE))?;
+                .map_err(|_| AppError::bad_request("NOT_RDM_TEMPLATE"))?;
             if read_len == 0 {
                 break;
             }
             if read_len > self.remaining {
-                return Err(AppError::bad_request(DECOMPRESSED_TOO_LARGE_MESSAGE));
+                return Err(AppError::bad_request("UNCOMPRESSED_FILE_TOO_LARGE"));
             }
             self.remaining -= read_len;
             out.extend_from_slice(&chunk[..read_len]);
         }
-        String::from_utf8(out).map_err(|_| AppError::bad_request(INVALID_TEMPLATE_MESSAGE))
+        String::from_utf8(out).map_err(|_| AppError::bad_request("NOT_RDM_TEMPLATE"))
     }
 }
 
@@ -56,7 +56,7 @@ fn normalize_target_path(target: &str) -> String {
 }
 
 pub(super) fn open_workbook_zip(bytes: &[u8]) -> Result<ZipArchive<Cursor<&[u8]>>, AppError> {
-    ZipArchive::new(Cursor::new(bytes)).map_err(|_| AppError::bad_request(INVALID_TEMPLATE_MESSAGE))
+    ZipArchive::new(Cursor::new(bytes)).map_err(|_| AppError::bad_request("NOT_RDM_TEMPLATE"))
 }
 
 pub(super) fn read_zip_text(
@@ -66,7 +66,7 @@ pub(super) fn read_zip_text(
 ) -> Result<String, AppError> {
     let mut entry = archive
         .by_name(name)
-        .map_err(|_| AppError::bad_request(INVALID_TEMPLATE_MESSAGE))?;
+        .map_err(|_| AppError::bad_request("NOT_RDM_TEMPLATE"))?;
     budget.read_entry_text(&mut entry)
 }
 
@@ -112,10 +112,10 @@ pub(super) fn resolve_workbook_sheets(
             continue;
         };
         let Some(part_path) = target_by_rel.get(rel_id) else {
-            return Err(AppError::bad_request(INVALID_TEMPLATE_MESSAGE));
+            return Err(AppError::bad_request("NOT_RDM_TEMPLATE"));
         };
         if archive.index_for_name(part_path).is_none() {
-            return Err(AppError::bad_request(INVALID_TEMPLATE_MESSAGE));
+            return Err(AppError::bad_request("NOT_RDM_TEMPLATE"));
         }
         sheets.push(SheetPart {
             name: unescape_xml(raw_name),
@@ -123,7 +123,7 @@ pub(super) fn resolve_workbook_sheets(
         });
     }
     if sheets.is_empty() {
-        return Err(AppError::bad_request(INVALID_TEMPLATE_MESSAGE));
+        return Err(AppError::bad_request("NOT_RDM_TEMPLATE"));
     }
     Ok(sheets)
 }

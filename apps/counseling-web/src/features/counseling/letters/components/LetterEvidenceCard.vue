@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { formatBytes } from '@mts241alikhlash/web-shared/utils/format'
@@ -11,7 +12,6 @@ import { Label } from '@mts241alikhlash/ui/label'
 import { toast } from 'vue-sonner'
 import { counselingClient, unwrapBlob } from '@/shared/api/clients'
 import AuthenticatedAssetImage from '@/shared/components/AuthenticatedAssetImage.vue'
-import { extractCounselingError } from '@/shared/format'
 import type { LetterAttachment } from '../types'
 
 const props = defineProps<{
@@ -46,7 +46,7 @@ async function handleDownload() {
     )
     downloadBlob(blob, props.item.attachment.originalName)
   } catch (err: unknown) {
-    toast.error(extractCounselingError(err, 'Gagal mengunduh lampiran.'))
+    toast.error(readServiceError(err, 'Gagal mengunduh lampiran.'))
   } finally {
     downloading.value = false
   }

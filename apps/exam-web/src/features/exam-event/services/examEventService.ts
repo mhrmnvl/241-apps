@@ -1,4 +1,4 @@
-import { messageOf } from '@/features/exam-shared/messageOf'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { examEventApi } from '../api/examEventApi'
 import { examRoomOpsService } from './examRoomOpsService'
@@ -23,7 +23,7 @@ export type { CandidateStudent, Outcome, SeatedStudent, SeatGenerateOutcome }
 
 const failure = <T>(err: unknown, fallback: string): Outcome<T> => ({
   success: false,
-  error: messageOf(err, fallback),
+  error: readServiceError(err, fallback),
 })
 
 export const examEventService = {

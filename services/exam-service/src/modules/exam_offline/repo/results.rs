@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use jiff::{SignedDuration, Timestamp};
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_offline::domain::{
     OfflinePublicationStatus, OfflineResult, PublicationEdit, publication_after_edit,
 };
@@ -29,7 +29,7 @@ pub(crate) struct OfflineScoreWrite {
 pub(crate) async fn list_by_schedules(
     pool: &PgPool,
     schedule_ids: &[Uuid],
-) -> Result<Vec<OfflineResult>, ExamError> {
+) -> Result<Vec<OfflineResult>, AppError> {
     if schedule_ids.is_empty() {
         return Ok(Vec::new());
     }
@@ -52,7 +52,7 @@ async fn upsert_result_tx(
     note: &str,
     pub_edit: PublicationEdit,
     entered_at: Timestamp,
-) -> Result<OfflineResult, ExamError> {
+) -> Result<OfflineResult, AppError> {
     let reset_pub = pub_edit != PublicationEdit::Keep;
     let pub_status = match pub_edit {
         PublicationEdit::Requeue => Some(OfflinePublicationStatus::Pending.as_str()),
@@ -93,7 +93,7 @@ async fn upsert_result_tx(
 pub(crate) async fn save_offline_result_atomic(
     pool: &PgPool,
     input: &OfflineScoreWrite,
-) -> Result<OfflineResult, ExamError> {
+) -> Result<OfflineResult, AppError> {
     let mut tx = pool.begin().await?;
     sqlx::query("SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))")
         .bind(input.schedule_id.to_string())
@@ -116,10 +116,7 @@ pub(crate) async fn save_offline_result_atomic(
         && existing.as_ref().and_then(|e| e.publication_status)
             == Some(OfflinePublicationStatus::Sent)
     {
-        return Err(ExamError::conflict(
-            "OFFLINE_SCORE_PUBLISHED",
-            "Nilai sudah terkirim; ganti dengan nilai baru",
-        ));
+        return Err(AppError::conflict("OFFLINE_SCORE_PUBLISHED"));
     }
     let note = match input.note.as_deref() {
         Some(n) => n.to_owned(),

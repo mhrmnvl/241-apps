@@ -9,21 +9,16 @@ use crate::shared::decree::{DecreeSections, validate_decree_sections};
 use crate::shared::html_sanitizer::{sanitize_html, sanitize_optional_html};
 
 fn decree_sections_required_err() -> AppError {
-    AppError::bad_request_code(
-        "DECREE_SECTIONS_INVALID",
-        "Struktur Surat Keputusan wajib diisi untuk layout DECREE",
-    )
+    AppError::bad_request("DECREE_SECTIONS_INVALID")
 }
 
 fn require_trimmed(raw: &str, label: &str, max_len: usize) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("{label} wajib diisi")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -41,9 +36,7 @@ fn optional_trimmed(
         return Ok(None);
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -61,9 +54,7 @@ fn validate_patch_title(field: PatchField<String>) -> Result<PatchField<String>,
     if let PatchField::Set(ref value) = normalized
         && value.chars().count() > 255
     {
-        return Err(AppError::bad_request(
-            "Judul lampiran maksimal 255 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "attachmentTitle").with("max", 255));
     }
     Ok(normalized)
 }
@@ -96,10 +87,10 @@ fn resolve_update_decree_sections(
 
 impl CreateTemplateInput {
     pub(crate) fn validate(self) -> Result<ValidatedCreateTemplate, AppError> {
-        let name = require_trimmed(&self.name, "Nama template", 150)?;
-        let default_subject = require_trimmed(&self.default_subject, "Perihal default", 255)?;
+        let name = require_trimmed(&self.name, "templateName", 150)?;
+        let default_subject = require_trimmed(&self.default_subject, "defaultSubject", 255)?;
         let default_attachment_label = match self.default_attachment_label {
-            Some(raw) => require_trimmed(&raw, "Label lampiran", 100)?,
+            Some(raw) => require_trimmed(&raw, "attachmentLabel", 100)?,
             None => "-".to_owned(),
         };
         let decree_sections = match self.layout_type {
@@ -112,7 +103,7 @@ impl CreateTemplateInput {
             }
             LetterLayoutType::FormalLetter => None,
         };
-        let appendix_title = optional_trimmed(self.appendix_title, "Judul lampiran", 255)?;
+        let appendix_title = optional_trimmed(self.appendix_title, "attachmentTitle", 255)?;
         Ok(ValidatedCreateTemplate {
             category_id: self.category_id,
             name,
@@ -142,13 +133,13 @@ impl UpdateTemplateInput {
         existing_sections: Option<&DecreeSections>,
     ) -> Result<Self, AppError> {
         if let Some(raw) = self.name {
-            self.name = Some(require_trimmed(&raw, "Nama template", 150)?);
+            self.name = Some(require_trimmed(&raw, "templateName", 150)?);
         }
         if let Some(raw) = self.default_subject {
-            self.default_subject = Some(require_trimmed(&raw, "Perihal default", 255)?);
+            self.default_subject = Some(require_trimmed(&raw, "defaultSubject", 255)?);
         }
         if let Some(raw) = self.default_attachment_label {
-            self.default_attachment_label = Some(require_trimmed(&raw, "Label lampiran", 100)?);
+            self.default_attachment_label = Some(require_trimmed(&raw, "attachmentLabel", 100)?);
         }
         self.default_recipient_html = sanitize_patch_html(self.default_recipient_html);
         self.body_html = self.body_html.map(|raw| sanitize_html(&raw));

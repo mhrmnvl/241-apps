@@ -16,10 +16,7 @@ pub(in crate::modules::landing) async fn execute(
 ) -> Result<LandingDraftOverviewDto, AppError> {
     let published_count = repo::sections::publish_all(&state.pool, actor_id).await?;
     if published_count == 0 {
-        return Err(AppError::conflict(
-            "NO_UNPUBLISHED_CHANGES",
-            "Tidak ada perubahan untuk diterbitkan",
-        ));
+        return Err(AppError::conflict("NO_UNPUBLISHED_CHANGES"));
     }
 
     gc::run_unused_image_gc(state, Timestamp::now()).await;

@@ -11,6 +11,6 @@ pub(in crate::modules::payments) async fn execute(
 ) -> Result<StudentPaymentDto, AppError> {
     let row = reader::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pembayaran tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("PAYMENT_NOT_FOUND"))?;
     Ok(StudentPaymentDto::from(row))
 }

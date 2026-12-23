@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
@@ -10,7 +11,7 @@ import {
   type RdmFillFormValues,
 } from '../schemas/rdmFillSchema'
 import type { RdmFillResponseDto, RdmKind } from '../types'
-import { rdmErrorMessage, saveBase64Xlsx } from '../utils/rdmDownload'
+import { saveBase64Xlsx } from '../utils/rdmDownload'
 
 export { RDM_MAX_SUMATIF_ITEMS }
 
@@ -70,7 +71,7 @@ export function useRdmFill(
     () => candidatesQuery.error.value,
     (err) => {
       if (err) {
-        error.value = rdmErrorMessage(err, 'Gagal memuat daftar penilaian RDM.')
+        error.value = readServiceError(err, 'Gagal memuat daftar penilaian RDM.')
       }
     },
   )
@@ -148,7 +149,7 @@ export function useRdmFill(
       if (res) result.value = res
     },
     onError: (err) => {
-      error.value = rdmErrorMessage(err, 'Gagal mengisi template RDM.')
+      error.value = readServiceError(err, 'Gagal mengisi template RDM.')
     },
   })
 

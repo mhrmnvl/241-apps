@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -8,7 +9,6 @@ import {
   type AssessmentItem,
 } from '@/features/assessment/assessment-item'
 import { createAssessmentItemColumns } from '@/features/assessment/assessment-item/components/itemColumns'
-import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 
 export function useTeachingSumatif(
   teachingAssignmentId: Ref<string>,
@@ -103,7 +103,7 @@ export function useTeachingSumatif(
           onRefresh()
         } catch (err) {
           toast.error(
-            assessmentErrorMessage(err, 'Gagal menghapus tugas sumatif.'),
+            readServiceError(err, 'Gagal menghapus tugas sumatif.'),
           )
         } finally {
           setLoading(false)

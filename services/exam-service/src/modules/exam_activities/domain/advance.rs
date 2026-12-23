@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use async_trait::async_trait;
 use jiff::{SignedDuration, Timestamp};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 
 use super::{ActivityStatus, ExamActivity, ExamDeliveryMode};
 
@@ -26,7 +26,7 @@ pub trait ActivitySessionCloser: Send + Sync {
         &self,
         activity_id: Uuid,
         actor_id: Uuid,
-    ) -> Result<usize, ExamError>;
+    ) -> Result<usize, AppError>;
 }
 
 pub struct NoopActivitySessionCloser;
@@ -37,7 +37,7 @@ impl ActivitySessionCloser for NoopActivitySessionCloser {
         &self,
         _activity_id: Uuid,
         _actor_id: Uuid,
-    ) -> Result<usize, ExamError> {
+    ) -> Result<usize, AppError> {
         Ok(0)
     }
 }

@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::domain::{ExamPackageDetail, PackageEdit};
 use crate::modules::exam_packages::repo::{fetch_detail_in_tx, lock_and_claim};
 
@@ -12,7 +12,7 @@ pub(crate) async fn reorder_questions(
     package_id: Uuid,
     edit: PackageEdit,
     question_ids: &[Uuid],
-) -> Result<Option<ExamPackageDetail>, ExamError> {
+) -> Result<Option<ExamPackageDetail>, AppError> {
     let mut tx = pool.begin().await?;
     if !lock_and_claim(&mut tx, package_id, edit).await? {
         tx.rollback().await?;
@@ -35,7 +35,7 @@ pub(crate) async fn reorder_questions(
     let mut placed: u64 = 0;
     for (idx, qid) in question_ids.iter().enumerate() {
         let pos = i32::try_from(idx + 1)
-            .map_err(|_| ExamError::bad_request("Jumlah soal melebihi batas"))?;
+            .map_err(|_| AppError::bad_request("TOO_MANY_PACKAGE_QUESTIONS"))?;
         let res = sqlx::query(
             "UPDATE exam_package_items
              SET position = $3

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
@@ -14,7 +15,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import GradeFormDialog from '../components/GradeFormDialog.vue'
 import { createGradeColumns } from '../components/gradeColumns'
 import { useGrades } from '../composables/useGrades'
@@ -78,7 +78,7 @@ async function handleSubmit(values: GradeFormValues) {
     await saveGrade(editingItem.value, values)
     isFormOpen.value = false
   } catch (error: unknown) {
-    formError.value = extractAcademicError(
+    formError.value = readServiceError(
       error,
       'Gagal menyimpan tingkat kelas.',
     )

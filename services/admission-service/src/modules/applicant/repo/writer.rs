@@ -28,7 +28,7 @@ async fn lock_application_status(
     .fetch_optional(&mut **tx)
     .await?;
     let status_str =
-        raw.ok_or_else(|| AppError::not_found("Formulir pendaftaran tidak ditemukan"))?;
+        raw.ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
     status_str
         .parse::<AdmissionStatus>()
         .map_err(|e| AppError::internal(e.to_string()))
@@ -85,10 +85,7 @@ pub async fn update_application_tx(
     let mut tx = pool.begin().await?;
     let status = lock_application_status(&mut tx, input.application_id).await?;
     if !is_editable(status) {
-        return Err(AppError::conflict(
-            "APPLICATION_NOT_EDITABLE",
-            "Formulir hanya bisa diubah saat masih draf atau diminta revisi",
-        ));
+        return Err(AppError::conflict("APPLICATION_NOT_EDITABLE"));
     }
     update_identity_tx(&mut tx, input).await?;
     update_family_address_tx(&mut tx, input).await?;
@@ -106,10 +103,7 @@ pub async fn submit_application_tx(pool: &PgPool, application_id: Uuid) -> Resul
     let mut tx = pool.begin().await?;
     let status = lock_application_status(&mut tx, application_id).await?;
     if status == AdmissionStatus::Rejected {
-        return Err(AppError::conflict(
-            "REJECTED_CANNOT_RESUBMIT",
-            "Pendaftaran yang ditolak tidak bisa dikirim ulang",
-        ));
+        return Err(AppError::conflict("REJECTED_CANNOT_RESUBMIT"));
     }
     assert_transition(status, AdmissionStatus::Submitted)?;
     sqlx::query(

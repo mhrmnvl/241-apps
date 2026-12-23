@@ -1,11 +1,10 @@
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::dtos::{
     ActivityReadinessDto, ActivityReadinessQuery, IssueParticipantNumbersResponseDto,
 };
@@ -38,7 +37,7 @@ pub(crate) async fn handle_readiness_of_day(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Query(query): Query<ActivityReadinessQuery>,
-) -> Result<ApiResponse<Vec<ActivityReadinessDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<ActivityReadinessDto>>, AppError> {
     assert_any_permission(&user, READINESS_PERMS)?;
     let rows = use_cases::get_activity_readiness(&state, &user, query).await?;
     Ok(ApiResponse::ok(
@@ -64,7 +63,7 @@ pub(crate) async fn handle_issue_participant_numbers(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<IssueParticipantNumbersResponseDto>, ExamError> {
+) -> Result<ApiResponse<IssueParticipantNumbersResponseDto>, AppError> {
     assert_any_permission(&user, ISSUE_NUMBER_PERMS)?;
     let issued = use_cases::issue_participant_numbers(&state, id).await?;
     Ok(ApiResponse::ok(IssueParticipantNumbersResponseDto {

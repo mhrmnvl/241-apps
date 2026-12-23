@@ -22,10 +22,7 @@ pub(crate) async fn execute(
 ) -> Result<JournalEntryDto, AppError> {
     let description = validate_description(&request.description)?;
     if request.lines.len() < 2 {
-        return Err(AppError::bad_request_code(
-            "UNBALANCED_JOURNAL",
-            "Jurnal harus memiliki minimal 2 baris",
-        ));
+        return Err(AppError::bad_request("JOURNAL_TOO_FEW_LINES"));
     }
 
     let mut lines = Vec::with_capacity(request.lines.len());
@@ -102,12 +99,9 @@ async fn validate_funds_tx(
     for id in &fund_ids {
         let fund = funds
             .get(id)
-            .ok_or_else(|| AppError::not_found("Dana tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("FUND_NOT_FOUND"))?;
         if !fund.is_active {
-            return Err(AppError::bad_request(format!(
-                "Dana {} tidak aktif",
-                fund.code
-            )));
+            return Err(AppError::bad_request("NAMED_FUND_INACTIVE").with("fundCode", &fund.code));
         }
     }
     Ok(())
@@ -133,17 +127,12 @@ async fn validate_categories_tx(
         };
         let cat = categories
             .get(&cat_id)
-            .ok_or_else(|| AppError::not_found("Kategori transaksi tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("CATEGORY_NOT_FOUND"))?;
         if !cat.is_active {
-            return Err(AppError::bad_request(format!(
-                "Kategori transaksi {} tidak aktif",
-                cat.code
-            )));
+            return Err(AppError::bad_request("NAMED_CATEGORY_INACTIVE").with("categoryCode", &cat.code));
         }
         if line.fund_id != Some(cat.fund_id) {
-            return Err(AppError::bad_request(
-                "Kategori transaksi tidak termasuk pada dana yang ditentukan",
-            ));
+            return Err(AppError::bad_request("CATEGORY_NOT_IN_FUND"));
         }
     }
     Ok(())

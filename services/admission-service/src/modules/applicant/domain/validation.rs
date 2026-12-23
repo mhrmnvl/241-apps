@@ -89,9 +89,7 @@ pub fn settle_kip(
             .filter(|s| !s.is_empty())
             .map(str::to_owned);
         if is_kip && trimmed_kip.is_none() {
-            return Err(AppError::bad_request(
-                "No. KIP wajib diisi untuk beasiswa KIP/PIP",
-            ));
+            return Err(AppError::bad_request("KIP_NUMBER_REQUIRED"));
         }
         row.kip_number = if is_kip { trimmed_kip } else { None };
         out.push(row);
@@ -102,12 +100,9 @@ pub fn settle_kip(
 pub fn validate_register_input(input: &RegisterApplicantInput) -> Result<(), AppError> {
     let _ = require_trimmed_non_empty(
         &input.full_name,
-        100,
-        "Nama lengkap wajib diisi",
-        "Nama lengkap maksimal 100 karakter",
-    )?;
+        100, "fullName")?;
     if !is_valid_email(&input.email) {
-        return Err(AppError::bad_request("Format email tidak valid"));
+        return Err(AppError::bad_request("FIELD_INVALID").with("field", "email"));
     }
     if let Some(phone) = input
         .phone
@@ -116,16 +111,14 @@ pub fn validate_register_input(input: &RegisterApplicantInput) -> Result<(), App
         .filter(|s| !s.is_empty())
         && phone.chars().count() > 15
     {
-        return Err(AppError::bad_request("No. HP maksimal 15 karakter"));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "phone").with("max", 15));
     }
     platform_core::password_policy::check_password(&input.password, Some(input.email.trim()))?;
     if input.password_confirm.is_empty() || input.password != input.password_confirm {
-        return Err(AppError::bad_request("Konfirmasi kata sandi tidak cocok"));
+        return Err(AppError::bad_request("PASSWORD_CONFIRMATION_MISMATCH"));
     }
     if input.admission_type.is_some() != input.target_grade_id.is_some() {
-        return Err(AppError::bad_request(
-            "Jenis pendaftaran dan tingkat kelas harus diisi bersama",
-        ));
+        return Err(AppError::bad_request("ADMISSION_TYPE_AND_GRADE_REQUIRED"));
     }
     Ok(())
 }
@@ -136,21 +129,13 @@ pub fn validate_payment_fields(
 ) -> Result<(String, String, Date), AppError> {
     let bank_name = require_trimmed_non_empty(
         &input.bank_name,
-        100,
-        "Nama bank wajib diisi",
-        "Nama bank maksimal 100 karakter",
-    )?;
+        100, "bankName")?;
     let sender = require_trimmed_non_empty(
         &input.sender_account_name,
-        100,
-        "Nama pengirim wajib diisi",
-        "Nama pengirim maksimal 100 karakter",
-    )?;
+        100, "senderName")?;
     let date = require_date(&input.transfer_date)?;
     if date > today {
-        return Err(AppError::bad_request(
-            "Tanggal transfer tidak boleh melewati hari ini",
-        ));
+        return Err(AppError::bad_request("TRANSFER_DATE_IN_FUTURE"));
     }
     Ok((bank_name, sender, date))
 }
@@ -249,7 +234,7 @@ fn registration_password_uses_email_and_policy() {
             target_grade_id: None,
         };
         assert!(
-            matches!(validate_register_input(&input), Err(AppError::BadRequest {code: Some(code), ..}) if code.starts_with("PASSWORD_"))
+            matches!(validate_register_input(&input), Err(AppError::BadRequest(refusal)) if refusal.code.starts_with("PASSWORD_"))
         );
     }
 }

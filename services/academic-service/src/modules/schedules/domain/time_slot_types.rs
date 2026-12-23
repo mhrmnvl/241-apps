@@ -69,12 +69,10 @@ pub(super) fn validate_non_empty(
 ) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("{label} tidak boleh kosong")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
     }
     if trimmed.chars().count() > max_chars {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_chars} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_chars));
     }
     Ok(trimmed.to_owned())
 }
@@ -83,9 +81,7 @@ fn validate_unique_days(days: Vec<Day>) -> Result<Vec<Day>, AppError> {
     let mut seen = HashSet::with_capacity(days.len());
     for &day in &days {
         if !seen.insert(day) {
-            return Err(AppError::bad_request(
-                "Daftar hari tidak boleh mengandung duplikat",
-            ));
+            return Err(AppError::bad_request("DUPLICATE_DAY"));
         }
     }
     Ok(days)
@@ -93,9 +89,7 @@ fn validate_unique_days(days: Vec<Day>) -> Result<Vec<Day>, AppError> {
 
 fn validate_duration(minutes: i32) -> Result<i32, AppError> {
     if !(MIN_DURATION_MINUTES..=MAX_DURATION_MINUTES).contains(&minutes) {
-        return Err(AppError::bad_request(format!(
-            "Durasi default harus antara {MIN_DURATION_MINUTES} dan {MAX_DURATION_MINUTES} menit"
-        )));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "defaultDuration").with("min", MIN_DURATION_MINUTES).with("max", MAX_DURATION_MINUTES));
     }
     Ok(minutes)
 }
@@ -103,8 +97,8 @@ fn validate_duration(minutes: i32) -> Result<i32, AppError> {
 impl CreateTimeSlotTypeInput {
     pub(crate) fn validate(self) -> Result<ValidatedCreateTimeSlotType, AppError> {
         Ok(ValidatedCreateTimeSlotType {
-            code: validate_non_empty(&self.code, MAX_TYPE_CODE_CHARS, "Kode tipe jam pelajaran")?,
-            name: validate_non_empty(&self.name, MAX_NAME_CHARS, "Nama tipe jam pelajaran")?,
+            code: validate_non_empty(&self.code, MAX_TYPE_CODE_CHARS, "timeSlotTypeCode")?,
+            name: validate_non_empty(&self.name, MAX_NAME_CHARS, "timeSlotTypeName")?,
             is_lesson: self.is_lesson.unwrap_or(true),
             days: validate_unique_days(self.days.unwrap_or_default())?,
             default_duration_minutes: validate_duration(
@@ -121,12 +115,12 @@ impl UpdateTimeSlotTypeInput {
             code: self
                 .code
                 .as_deref()
-                .map(|v| validate_non_empty(v, MAX_TYPE_CODE_CHARS, "Kode tipe jam pelajaran"))
+                .map(|v| validate_non_empty(v, MAX_TYPE_CODE_CHARS, "timeSlotTypeCode"))
                 .transpose()?,
             name: self
                 .name
                 .as_deref()
-                .map(|v| validate_non_empty(v, MAX_NAME_CHARS, "Nama tipe jam pelajaran"))
+                .map(|v| validate_non_empty(v, MAX_NAME_CHARS, "timeSlotTypeName"))
                 .transpose()?,
             is_lesson: self.is_lesson,
             days: self.days.map(validate_unique_days).transpose()?,

@@ -1,10 +1,10 @@
 use std::collections::{HashMap, HashSet};
 
+use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::{
     ExamRoomSeat, NewExamSessionAuditLog, SessionAuditAction,
 };
@@ -31,18 +31,18 @@ async fn load_target_seats(
     state: &ExamState,
     event_id: Uuid,
     room_id: Option<Uuid>,
-) -> Result<Vec<ExamRoomSeat>, ExamError> {
+) -> Result<Vec<ExamRoomSeat>, AppError> {
     if repo::events::find_event_by_id(&state.pool, event_id)
         .await?
         .is_none()
     {
-        return Err(ExamError::not_found("Acara ujian tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_EVENT_NOT_FOUND"));
     }
     let mut rooms = repo::rooms::list_rooms_by_event(&state.pool, event_id).await?;
     if let Some(target) = room_id {
         rooms.retain(|r| r.id == target);
         if rooms.is_empty() {
-            return Err(ExamError::not_found("Ruang tidak ditemukan"));
+            return Err(AppError::not_found("EXAM_ROOM_NOT_FOUND"));
         }
     }
     let room_set: HashSet<Uuid> = rooms.into_iter().map(|r| r.id).collect();
@@ -59,7 +59,7 @@ async fn record_reset_audit(
     event_id: Uuid,
     room_id: Option<Uuid>,
     count: usize,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     repo::audit::write_audit_log(
         &state.pool,
         &NewExamSessionAuditLog {
@@ -91,11 +91,9 @@ pub(crate) async fn reset_event_credentials(
     event_id: Uuid,
     room_id: Option<Uuid>,
     req: ResetCredentialsRequest,
-) -> Result<ResetCredentialsDto, ExamError> {
+) -> Result<ResetCredentialsDto, AppError> {
     if !req.confirm {
-        return Err(ExamError::bad_request(
-            "Konfirmasi reset kata sandi wajib bernilai true",
-        ));
+        return Err(AppError::bad_request("PASSWORD_RESET_NOT_CONFIRMED"));
     }
     let seats = load_target_seats(state, event_id, room_id).await?;
     if seats.is_empty() {

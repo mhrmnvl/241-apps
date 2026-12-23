@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import type { Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -6,7 +7,6 @@ import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { useAcademicYears } from '@/features/academic/academic-year'
 import { useGrades } from '@/features/academic/grade'
 import { semesterApi } from '@/features/academic/semester'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { classroomApi } from '../api/classroomApi'
 import {
   toClassroomCreatePayload,
@@ -97,7 +97,7 @@ export function useClassrooms(
       toast.success('Kelas berhasil dihapus.')
       return true
     } catch (error: unknown) {
-      toast.error(extractAcademicError(error, 'Gagal menghapus kelas.'))
+      toast.error(readServiceError(error, 'Gagal menghapus kelas.'))
       return false
     }
   }

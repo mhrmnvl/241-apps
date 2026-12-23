@@ -16,7 +16,7 @@ pub(crate) async fn execute(
     let mut tx = state.pool.begin().await?;
     let deleted = repo::soft_delete_incoming_with_dispositions_in_tx(&mut tx, id, actor_id).await?;
     if !deleted {
-        return Err(AppError::not_found("Surat masuk tidak ditemukan"));
+        return Err(AppError::not_found("INCOMING_LETTER_NOT_FOUND"));
     }
     tx.commit().await?;
     write_incoming_audit(

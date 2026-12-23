@@ -46,7 +46,7 @@ pub(in crate::modules::activities) async fn ensure_active_activity_exists(
     .fetch_optional(pool)
     .await?;
     if found.is_none() {
-        return Err(AppError::not_found("Kegiatan kesantrian tidak ditemukan"));
+        return Err(AppError::not_found("ACTIVITY_NOT_FOUND"));
     }
     Ok(())
 }
@@ -62,7 +62,7 @@ pub(in crate::modules::activities) async fn find_by_id(
         .bind(id)
         .fetch_optional(pool)
         .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Kegiatan kesantrian tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("ACTIVITY_NOT_FOUND"))?;
     ActivityRecord::try_from(row)
 }
 

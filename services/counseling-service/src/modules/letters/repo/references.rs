@@ -4,17 +4,14 @@ use uuid::Uuid;
 
 fn check_student_scoped_ref(
     student_id: Option<Uuid>,
-    missing_msg: &str,
-    cross_msg: &str,
+    missing: &str,
+    mismatch: &str,
     target_students: Option<&[Uuid]>,
 ) -> Result<(), AppError> {
     let sid =
-        student_id.ok_or_else(|| AppError::bad_request_code("INVALID_REFERENCE", missing_msg))?;
+        student_id.ok_or_else(|| AppError::bad_request(missing))?;
     if !target_students.is_some_and(|list| list.contains(&sid)) {
-        return Err(AppError::bad_request_code(
-            "CROSS_STUDENT_REFERENCE",
-            cross_msg,
-        ));
+        return Err(AppError::bad_request(mismatch));
     }
     Ok(())
 }
@@ -35,8 +32,8 @@ pub(in crate::modules::letters) async fn validate_linked_references(
         .await?;
         check_student_scoped_ref(
             sid,
-            "Data insiden tidak ditemukan",
-            "Insiden bukan milik santri pada surat ini",
+            "INCIDENT_NOT_FOUND",
+            "LETTER_INCIDENT_MISMATCH",
             target_students,
         )?;
     }
@@ -49,8 +46,8 @@ pub(in crate::modules::letters) async fn validate_linked_references(
         .await?;
         check_student_scoped_ref(
             sid,
-            "Kasus konseling tidak ditemukan",
-            "Kasus konseling bukan milik santri pada surat ini",
+            "COUNSELING_CASE_NOT_FOUND",
+            "LETTER_CASE_MISMATCH",
             target_students,
         )?;
     }
@@ -62,10 +59,7 @@ pub(in crate::modules::letters) async fn validate_linked_references(
         .fetch_optional(pool)
         .await?;
         if found.is_none() {
-            return Err(AppError::bad_request_code(
-                "INVALID_REFERENCE",
-                "Kegiatan kesantrian tidak ditemukan",
-            ));
+            return Err(AppError::bad_request("ACTIVITY_NOT_FOUND"));
         }
     }
     Ok(())
@@ -92,10 +86,7 @@ pub(in crate::modules::letters) async fn ensure_no_cross_student_evidence_in_tx(
     .fetch_one(&mut **tx)
     .await?;
     if has_mismatch {
-        return Err(AppError::bad_request_code(
-            "CROSS_STUDENT_EVIDENCE",
-            "Lampiran bukti insiden pada surat bukan milik santri tujuan",
-        ));
+        return Err(AppError::bad_request("CROSS_STUDENT_EVIDENCE"));
     }
     Ok(())
 }

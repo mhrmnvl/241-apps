@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { academicSettingApi } from '../api/academicSettingApi'
 import {
   FALLBACK_PASSING_SCORE,
@@ -79,7 +79,7 @@ export function useAcademicSetting() {
   const isSaving = computed(() => mutation.isPending.value)
   const loadError = computed(() =>
     query.isError.value
-      ? extractAcademicError(
+      ? readServiceError(
           query.error.value,
           'Gagal memuat pengaturan akademik.',
         )
@@ -131,7 +131,7 @@ export function useAcademicSetting() {
       toast.success('Pengaturan akademik berhasil disimpan.')
       return true
     } catch (error: unknown) {
-      const message = extractAcademicError(
+      const message = readServiceError(
         error,
         'Gagal menyimpan pengaturan akademik.',
       )

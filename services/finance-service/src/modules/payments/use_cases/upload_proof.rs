@@ -8,9 +8,7 @@ use crate::modules::payments::repo::proof_repo::{
     AttachProofResult, NewProofFileParams, attach_proof_file_tx,
 };
 use crate::modules::payments::repo::reader::{find_by_id, find_by_id_for_update_tx};
-use crate::shared::proof_upload::{
-    ProofUploadError, build_proof_storage_key, validate_proof_upload,
-};
+use crate::shared::proof_upload::{build_proof_storage_key, validate_proof_upload};
 use crate::state::FinanceState;
 
 pub(in crate::modules::payments) async fn execute(
@@ -19,14 +17,14 @@ pub(in crate::modules::payments) async fn execute(
     actor_id: Uuid,
     file_name: &str,
     bytes: Vec<u8>,
-) -> Result<StudentPaymentDto, ProofUploadError> {
+) -> Result<StudentPaymentDto, AppError> {
     let validated = validate_proof_upload(file_name, bytes)?;
     let size_bytes = i32::try_from(validated.size_bytes)
-        .map_err(|_| AppError::bad_request("Ukuran berkas bukti tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_FILE_SIZE"))?;
 
     let existing = find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pembayaran tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("PAYMENT_NOT_FOUND"))?;
     assert_proof_attachable_status(existing.status)?;
 
     let proof_id = Uuid::new_v4();
@@ -54,7 +52,7 @@ pub(in crate::modules::payments) async fn execute(
         }
         Err(err) => {
             delete_object_safely(state.storage.as_ref(), &storage_key).await;
-            Err(err.into())
+            Err(err)
         }
     }
 }
@@ -67,7 +65,7 @@ async fn commit_proof_attachment(
     let mut tx = state.pool.begin().await?;
     let locked = find_by_id_for_update_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pembayaran tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("PAYMENT_NOT_FOUND"))?;
     assert_proof_attachable_status(locked.status)?;
     let result = attach_proof_file_tx(&mut tx, locked.id, params).await?;
     tx.commit().await?;

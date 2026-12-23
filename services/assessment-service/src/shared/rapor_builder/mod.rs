@@ -29,8 +29,6 @@ use crate::state::AssessmentState;
 use inputs::{BuildInputs, build_student_inputs, collect_prefill_ids, collect_rekap_students};
 use lookups::{build_context, group_achievements, load_grade_layout, load_identitas};
 
-const CLASS_NOT_FOUND_MSG: &str = "Kelas tidak ditemukan";
-const ENROLLMENT_NOT_IN_CLASS_MSG: &str = "Siswa tersebut tidak terdaftar di kelas ini";
 const ENROLLMENT_LIMIT: i64 = 200;
 
 async fn load_build_inputs(
@@ -106,12 +104,12 @@ async fn load_classroom_roster(
         ),
     )?;
     let Some(classroom) = classrooms.into_iter().next() else {
-        return Err(AppError::not_found(CLASS_NOT_FOUND_MSG));
+        return Err(AppError::not_found("CLASS_NOT_FOUND"));
     };
     if let Some(target) = enrollment_id
         && !enrollments.iter().any(|e| e.id == target)
     {
-        return Err(AppError::not_found(ENROLLMENT_NOT_IN_CLASS_MSG));
+        return Err(AppError::not_found("STUDENT_NOT_IN_CLASS"));
     }
     Ok((
         default_passing,

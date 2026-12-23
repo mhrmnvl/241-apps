@@ -18,6 +18,7 @@ pub mod submit;
 pub mod suspension;
 pub mod telemetry;
 
+use platform_core::error::AppError;
 use async_trait::async_trait;
 use jiff::Timestamp;
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
@@ -25,7 +26,6 @@ use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::{ActivitySessionCloser, SYSTEM_ACTOR_ID};
 use crate::modules::exam_packages::{find_package_status, load_paper_sources_for_package};
 use crate::modules::exam_schedules::{
@@ -61,15 +61,15 @@ pub(crate) async fn audit_session_mirror(
 pub(crate) async fn load_paper_sources_for_schedule(
     pool: &PgPool,
     schedule_id: Uuid,
-) -> Result<(ExamSchedule, Vec<PaperSource>), ExamError> {
+) -> Result<(ExamSchedule, Vec<PaperSource>), AppError> {
     let schedule = find_schedule_by_id(pool, schedule_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Jadwal ujian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_SCHEDULE_NOT_FOUND"))?;
     let package_id = schedule
         .package_id
-        .ok_or_else(|| ExamError::not_found("Paket soal tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     if find_package_status(pool, package_id).await?.is_none() {
-        return Err(ExamError::not_found("Paket soal tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_PACKAGE_NOT_FOUND"));
     }
     let sources = load_paper_sources_for_package(pool, package_id).await?;
     Ok((schedule, sources))
@@ -89,7 +89,7 @@ pub(crate) async fn load_sittings_for_student(
     original_id: Uuid,
     student_id: Uuid,
     exclude_schedule_id: Option<Uuid>,
-) -> Result<Vec<Sitting>, ExamError> {
+) -> Result<Vec<Sitting>, AppError> {
     let makeups = find_makeups_of(pool, original_id).await?;
     let mut ids = vec![original_id];
     for m in makeups {
@@ -130,7 +130,7 @@ impl ActivitySessionCloser for ExamSessionsActivityCloser<'_> {
         &self,
         activity_id: Uuid,
         actor_id: Uuid,
-    ) -> Result<usize, ExamError> {
+    ) -> Result<usize, AppError> {
         finalize::close_activity_sessions(self.state, activity_id, actor_id, self.now).await
     }
 }

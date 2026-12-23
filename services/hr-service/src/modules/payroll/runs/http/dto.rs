@@ -112,12 +112,9 @@ fn parse_year_param(raw: &str) -> Result<Option<i32>, AppError> {
     }
     let year: i32 = trimmed
         .parse()
-        .map_err(|_| AppError::bad_request_code("INVALID_YEAR", "Parameter year tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_YEAR"))?;
     if !(2000..=2100).contains(&year) {
-        return Err(AppError::bad_request_code(
-            "INVALID_YEAR",
-            "Parameter year harus antara 2000 dan 2100",
-        ));
+        return Err(AppError::bad_request("YEAR_OUT_OF_RANGE").with("min", 2000).with("max", 2100));
     }
     Ok(Some(year))
 }
@@ -131,10 +128,7 @@ fn parse_status_param(raw: &str) -> Result<Option<PayrollRunStatus>, AppError> {
         "DRAFT" => Ok(Some(PayrollRunStatus::Draft)),
         "SUBMITTED" => Ok(Some(PayrollRunStatus::Submitted)),
         "APPROVED" => Ok(Some(PayrollRunStatus::Approved)),
-        _ => Err(AppError::bad_request_code(
-            "INVALID_STATUS",
-            "Parameter status tidak valid",
-        )),
+        _ => Err(AppError::bad_request("INVALID_FILTER").with("field", "status")),
     }
 }
 
@@ -157,10 +151,7 @@ pub(crate) fn parse_run_query(raw: Option<&str>) -> Result<PayrollRunQuery, AppE
                 query.status = parse_status_param(val)?;
             }
             _ => {
-                return Err(AppError::bad_request_code(
-                    "INVALID_QUERY",
-                    format!("Parameter query tidak valid: {key}"),
-                ));
+                return Err(AppError::bad_request("INVALID_FILTER").with("field", &key));
             }
         }
     }

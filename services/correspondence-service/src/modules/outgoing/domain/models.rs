@@ -98,9 +98,7 @@ impl ListOutgoingLettersFilter {
             if trimmed.is_empty() {
                 self.search = None;
             } else if trimmed.chars().count() > MAX_SEARCH_CHARS {
-                return Err(AppError::bad_request(format!(
-                    "Kata kunci pencarian maksimal {MAX_SEARCH_CHARS} karakter"
-                )));
+                return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", MAX_SEARCH_CHARS));
             } else {
                 self.search = Some(trimmed.to_owned());
             }

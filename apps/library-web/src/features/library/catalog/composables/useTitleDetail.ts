@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractLibraryError } from '@/shared/format'
 import { catalogService } from '../services/catalogService'
 import type {
   CreateCopyInput,
@@ -50,7 +50,7 @@ export function useTitleDetail(titleId: Ref<string>) {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractLibraryError(error, 'Gagal memperbarui judul buku.'))
+      toast.error(readServiceError(error, 'Gagal memperbarui judul buku.'))
     },
   })
 
@@ -62,7 +62,7 @@ export function useTitleDetail(titleId: Ref<string>) {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractLibraryError(error, 'Gagal menambahkan eksemplar.'))
+      toast.error(readServiceError(error, 'Gagal menambahkan eksemplar.'))
     },
   })
 
@@ -74,7 +74,7 @@ export function useTitleDetail(titleId: Ref<string>) {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractLibraryError(error, 'Gagal memperbarui eksemplar.'))
+      toast.error(readServiceError(error, 'Gagal memperbarui eksemplar.'))
     },
   })
 
@@ -85,7 +85,7 @@ export function useTitleDetail(titleId: Ref<string>) {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractLibraryError(error, 'Gagal menghapus eksemplar.'))
+      toast.error(readServiceError(error, 'Gagal menghapus eksemplar.'))
     },
   })
 

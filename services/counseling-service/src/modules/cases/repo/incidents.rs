@@ -92,16 +92,10 @@ pub(super) async fn validate_and_sync_incidents_in_tx(
     .await?;
 
     if rows.len() != unique.len() {
-        return Err(AppError::bad_request_code(
-            "INVALID_REFERENCE",
-            "Data insiden tidak ditemukan atau sudah dihapus",
-        ));
+        return Err(AppError::bad_request("INCIDENT_NOT_FOUND"));
     }
     if rows.iter().any(|row| row.student_id != case_student_id) {
-        return Err(AppError::bad_request_code(
-            "STUDENT_MISMATCH",
-            "Insiden harus berasal dari santri yang sama dengan kasus konseling",
-        ));
+        return Err(AppError::bad_request("CASE_INCIDENT_MISMATCH"));
     }
 
     sqlx::query(
@@ -129,7 +123,7 @@ pub(in crate::modules::cases) async fn sync_incidents(
     .fetch_optional(&mut *tx)
     .await?;
     let student_id =
-        student_id.ok_or_else(|| AppError::not_found("Kasus konseling tidak ditemukan"))?;
+        student_id.ok_or_else(|| AppError::not_found("COUNSELING_CASE_NOT_FOUND"))?;
     validate_and_sync_incidents_in_tx(&mut tx, case_id, student_id, incident_ids).await?;
     tx.commit().await?;
     find_by_id(pool, case_id).await

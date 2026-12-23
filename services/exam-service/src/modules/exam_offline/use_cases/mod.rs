@@ -9,9 +9,9 @@ pub(crate) mod save_score;
 
 use std::collections::{HashMap, HashSet};
 
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_offline::repo::seats::SeatedStudent;
 use crate::state::ExamState;
 
@@ -33,7 +33,7 @@ pub(crate) fn seated_student_ids(seats: &[SeatedStudent], classroom_id: Uuid) ->
 pub(crate) async fn student_refs_by_ids(
     state: &ExamState,
     student_ids: &[Uuid],
-) -> Result<HashMap<Uuid, StudentLabel>, ExamError> {
+) -> Result<HashMap<Uuid, StudentLabel>, AppError> {
     if student_ids.is_empty() {
         return Ok(HashMap::new());
     }

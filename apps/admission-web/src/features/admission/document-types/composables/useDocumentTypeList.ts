@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import { admissionKeys } from '../../shared/queryKeys'
 import {
   createDocumentType,
@@ -42,7 +42,7 @@ export function useDocumentTypeList() {
       )
     },
     onError: (err: unknown) => {
-      toast.error(extractAdmissionError(err, 'Gagal menyimpan jenis berkas.'))
+      toast.error(readServiceError(err, 'Gagal menyimpan jenis berkas.'))
     },
   })
 
@@ -53,7 +53,7 @@ export function useDocumentTypeList() {
       toast.success('Jenis berkas berhasil dihapus.')
     },
     onError: (err: unknown) => {
-      toast.error(extractAdmissionError(err, 'Gagal menghapus jenis berkas.'))
+      toast.error(readServiceError(err, 'Gagal menghapus jenis berkas.'))
     },
   })
 
@@ -64,7 +64,7 @@ export function useDocumentTypeList() {
     },
     onError: (err: unknown) => {
       toast.error(
-        extractAdmissionError(err, 'Gagal mengubah urutan jenis berkas.'),
+        readServiceError(err, 'Gagal mengubah urutan jenis berkas.'),
       )
     },
   })

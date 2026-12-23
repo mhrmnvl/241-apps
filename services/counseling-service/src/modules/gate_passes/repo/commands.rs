@@ -135,7 +135,7 @@ pub(in crate::modules::gate_passes) async fn update_gate_pass(
     .fetch_optional(&mut *tx)
     .await?;
     let current =
-        current.ok_or_else(|| AppError::not_found("Catatan izin keluar tidak ditemukan"))?;
+        current.ok_or_else(|| AppError::not_found("GATE_PASS_NOT_FOUND"))?;
     let (next_dir, next_status) = resolve_gate_pass_patch(
         GatePassDirection::from_db(&current.direction)?,
         GatePassStatus::from_db(&current.status)?,
@@ -161,7 +161,7 @@ pub(in crate::modules::gate_passes) async fn soft_delete_gate_pass(
     .await?
     .rows_affected();
     if affected == 0 {
-        return Err(AppError::not_found("Catatan izin keluar tidak ditemukan"));
+        return Err(AppError::not_found("GATE_PASS_NOT_FOUND"));
     }
     Ok(())
 }

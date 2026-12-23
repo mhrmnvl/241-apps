@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import type { Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -9,7 +10,6 @@ import { curriculumSubjectApi } from '@/features/academic/curriculum-subject'
 import { semesterApi } from '@/features/academic/semester'
 import { employeeRosterApi } from '@/features/academic/shared/roster/rosterApi'
 import { subjectApi } from '@/features/academic/subject'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { teachingAssignmentApi } from '../api/teachingAssignmentApi'
 import { isEveryClassroom } from '../constants/filters'
 import {
@@ -185,7 +185,7 @@ export function useTeachingAssignments(options: {
       return true
     } catch (error: unknown) {
       toast.error(
-        extractAcademicError(error, 'Gagal menghapus penugasan mengajar.'),
+        readServiceError(error, 'Gagal menghapus penugasan mengajar.'),
       )
       return false
     }

@@ -4,11 +4,10 @@ use axum::extract::{Path, Query, State};
 use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_grading::dtos::{
     GradeAnswerRequest, GradingItemDto, GradingScheduleDto, GradingScheduleQuery,
     GradingSessionDetailDto, GradingSessionQuery, GradingSessionRowDto,
@@ -40,7 +39,7 @@ pub(crate) async fn handle_list_schedules(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Query(query): Query<GradingScheduleQuery>,
-) -> Result<PaginatedResponse<GradingScheduleDto>, ExamError> {
+) -> Result<PaginatedResponse<GradingScheduleDto>, AppError> {
     assert_any_permission(&user, READ_PERMS)?;
     let page =
         use_cases::list_schedules::list_grading_schedules(&state, &user, query, Timestamp::now())
@@ -71,7 +70,7 @@ pub(crate) async fn handle_list_sessions(
     State(state): State<ExamState>,
     Path(schedule_id): Path<Uuid>,
     Query(query): Query<GradingSessionQuery>,
-) -> Result<PaginatedResponse<GradingSessionRowDto>, ExamError> {
+) -> Result<PaginatedResponse<GradingSessionRowDto>, AppError> {
     assert_any_permission(&user, READ_PERMS)?;
     let page =
         use_cases::list_sessions::list_grading_sessions(&state, &user, schedule_id, query).await?;
@@ -100,7 +99,7 @@ pub(crate) async fn handle_list_schedule_details(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(schedule_id): Path<Uuid>,
-) -> Result<ApiResponse<Vec<GradingSessionDetailDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<GradingSessionDetailDto>>, AppError> {
     assert_any_permission(&user, READ_PERMS)?;
     let details =
         use_cases::session_detail::list_schedule_grading_details(&state, &user, schedule_id)
@@ -128,7 +127,7 @@ pub(crate) async fn handle_get_session(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(session_id): Path<Uuid>,
-) -> Result<ApiResponse<GradingSessionDetailDto>, ExamError> {
+) -> Result<ApiResponse<GradingSessionDetailDto>, AppError> {
     assert_any_permission(&user, READ_PERMS)?;
     let detail = use_cases::session_detail::get_grading_session(&state, &user, session_id).await?;
     Ok(ApiResponse::ok(detail.into()))
@@ -155,10 +154,10 @@ pub(crate) async fn handle_grade_answer(
     State(state): State<ExamState>,
     Path((session_id, question_id)): Path<(Uuid, Uuid)>,
     body: Result<Json<GradeAnswerRequest>, JsonRejection>,
-) -> Result<ApiResponse<GradingItemDto>, ExamError> {
+) -> Result<ApiResponse<GradingItemDto>, AppError> {
     assert_any_permission(&user, GRADE_PERMS)?;
     let Json(req) =
-        body.map_err(|err| ExamError::bad_request(format!("Payload tidak valid: {err}")))?;
+        body.map_err(|_| AppError::bad_request("INVALID_BODY"))?;
     let item = use_cases::grade_answer::grade_answer(
         &state,
         &user,

@@ -15,7 +15,7 @@ pub async fn list(pool: &PgPool) -> Result<Vec<SchoolUnitTypeItemResponseDto>, A
 pub async fn get_by_id(pool: &PgPool, id: Uuid) -> Result<SchoolUnitTypeItemResponseDto, AppError> {
     type_repo::find_unit_type_by_id(pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Tipe sekolah tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("SCHOOL_UNIT_TYPE_NOT_FOUND"))
 }
 
 pub async fn create(
@@ -25,9 +25,7 @@ pub async fn create(
     let code = dto.code.trim();
     let name = dto.name.trim();
     if code.is_empty() || code.len() > 20 || name.is_empty() || name.len() > 100 {
-        return Err(AppError::bad_request(
-            "Kode atau nama tipe sekolah tidak valid",
-        ));
+        return Err(AppError::bad_request("INVALID_SCHOOL_UNIT_TYPE"));
     }
     type_repo::create_unit_type(pool, code, name, dto.is_active).await
 }
@@ -39,16 +37,16 @@ pub async fn update(
 ) -> Result<SchoolUnitTypeItemResponseDto, AppError> {
     let name = dto.name.trim();
     if name.is_empty() || name.len() > 100 {
-        return Err(AppError::bad_request("Nama tipe sekolah tidak valid"));
+        return Err(AppError::bad_request("FIELD_INVALID").with("field", "schoolUnitTypeName"));
     }
     type_repo::update_unit_type(pool, id, name, dto.is_active)
         .await?
-        .ok_or_else(|| AppError::not_found("Tipe sekolah tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("SCHOOL_UNIT_TYPE_NOT_FOUND"))
 }
 
 pub async fn remove(pool: &PgPool, id: Uuid) -> Result<SchoolUnitTypeDeletedResponseDto, AppError> {
     if !type_repo::delete_unit_type(pool, id).await? {
-        return Err(AppError::not_found("Tipe sekolah tidak ditemukan"));
+        return Err(AppError::not_found("SCHOOL_UNIT_TYPE_NOT_FOUND"));
     }
     Ok(SchoolUnitTypeDeletedResponseDto { success: true })
 }

@@ -43,7 +43,7 @@ impl FromStr for PaymentQueueStatus {
             "PENDING" => Ok(Self::Pending),
             "VERIFIED" => Ok(Self::Verified),
             "REJECTED" => Ok(Self::Rejected),
-            _ => Err("Status antrean pembayaran harus PENDING, VERIFIED, atau REJECTED"),
+            _ => Err("payment status must be PENDING, VERIFIED, or REJECTED"),
         }
     }
 }

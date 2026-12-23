@@ -26,7 +26,7 @@ pub(in crate::modules::transfers) async fn execute(
     let description = validate_transfer_basics(
         req.from_fund_id,
         req.to_fund_id,
-        "Dana asal dan tujuan harus berbeda",
+        "SAME_FUND",
         req.amount,
         &req.description,
     )?;
@@ -60,7 +60,7 @@ async fn create_in_tx(
 ) -> Result<FundTransferRecord, AppError> {
     let cash = assert_active_cash_account(
         find_cash_account_by_id_tx(&mut **tx, req.cash_account_id).await?,
-        "Akun kas",
+        "USED",
     )?;
     let (from_fund, to_fund) = assert_operational_funds_for_transfer(
         find_fund_by_id_tx(&mut **tx, req.from_fund_id).await?,

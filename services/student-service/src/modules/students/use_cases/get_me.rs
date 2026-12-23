@@ -9,6 +9,6 @@ use crate::state::StudentState;
 pub(crate) async fn execute(state: &StudentState, user_id: Uuid) -> Result<StudentDto, AppError> {
     let row = queries::find_by_user_id_with_enrollments(&state.pool, user_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Akun ini tidak terhubung dengan data siswa"))?;
+        .ok_or_else(|| AppError::not_found("ACCOUNT_NOT_LINKED_TO_STUDENT"))?;
     decorate_one(state, row).await
 }

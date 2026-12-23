@@ -29,7 +29,7 @@ pub(in crate::modules::assets) async fn execute(
 
     let asset = repo::unit_commands::lock_asset_for_add_units(&mut tx, asset_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Aset inventaris tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ASSET_NOT_FOUND"))?;
     repo::ensure_condition_exists(&mut tx, input.condition_id).await?;
     repo::ensure_assignable_unit_status(&mut tx, input.status_id).await?;
     repo::ensure_location_exists(&mut tx, input.location_id).await?;

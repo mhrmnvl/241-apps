@@ -77,7 +77,7 @@ pub(crate) async fn get_attendance(
 ) -> Result<AttendanceDto, AppError> {
     let row = repo::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Presensi tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ATTENDANCE_NOT_FOUND"))?;
     decorate_attendances(state, vec![row])
         .await?
         .into_iter()
@@ -97,9 +97,7 @@ pub(crate) async fn bulk_upsert_attendances(
     let active_count = state.enrollments.count_active(&unique_ids).await?;
     let expected = i64::try_from(unique_ids.len()).unwrap_or(i64::MAX);
     if active_count != expected {
-        return Err(AppError::bad_request(
-            "Sebagian siswa tidak ditemukan atau tidak aktif di kelas ini. Muat ulang halaman.",
-        ));
+        return Err(AppError::bad_request("STUDENT_NOT_IN_CLASS"));
     }
     let saved = repo_bulk::bulk_upsert_tx(&state.pool, date, schedule_id, &records).await?;
     Ok(AttendanceBulkResultDto { saved })

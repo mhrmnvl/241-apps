@@ -45,24 +45,15 @@ pub fn validate_payroll_allocation_inputs(
     allocations: &[PayrollFundAllocationInput],
 ) -> Result<(), AppError> {
     if allocations.is_empty() {
-        return Err(AppError::bad_request_code(
-            "INVALID_PAYROLL_ALLOCATION",
-            "Minimal satu alokasi dana payroll wajib diisi",
-        ));
+        return Err(AppError::bad_request("NO_PAYROLL_ALLOCATION"));
     }
     let mut seen = HashSet::with_capacity(allocations.len());
     for alloc in allocations {
         if alloc.amount <= 0 {
-            return Err(AppError::bad_request_code(
-                "INVALID_PAYROLL_ALLOCATION",
-                "Nominal alokasi dana payroll harus lebih besar dari nol",
-            ));
+            return Err(AppError::bad_request("PAYROLL_ALLOCATION_NOT_POSITIVE"));
         }
         if !seen.insert(alloc.fund_id) {
-            return Err(AppError::bad_request_code(
-                "INVALID_PAYROLL_ALLOCATION",
-                "Alokasi dana payroll tidak boleh memuat fundId duplikat",
-            ));
+            return Err(AppError::bad_request("DUPLICATE_PAYROLL_ALLOCATION"));
         }
     }
     Ok(())
@@ -76,14 +67,10 @@ pub fn validate_payroll_post_target(
         .iter()
         .find(|run| run.id == payroll_run_id)
         .ok_or_else(|| {
-            AppError::not_found(format!("Payroll run {payroll_run_id} tidak ditemukan"))
+            AppError::not_found("PAYROLL_RUN_NOT_FOUND").with("payrollRunId", &payroll_run_id)
         })?;
     if target.status != PayrollRunStatus::Approved {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Hanya payroll run berstatus APPROVED yang dapat diposting ke keuangan"
-                .to_owned(),
-        });
+        return Err(AppError::conflict("PAYROLL_RUN_NOT_APPROVED"));
     }
     let same_period: Vec<&PayrollRunRef> = runs
         .iter()
@@ -95,10 +82,7 @@ pub fn validate_payroll_post_target(
                 .is_gt()
     });
     if is_superseded {
-        return Err(AppError::conflict(
-            "SUPERSEDED_PAYROLL_RUN",
-            format!("Payroll run {payroll_run_id} sudah digantikan oleh run APPROVED lebih baru"),
-        ));
+        return Err(AppError::conflict("SUPERSEDED_PAYROLL_RUN").with("payrollRunId", &payroll_run_id));
     }
     Ok((target, same_period))
 }
@@ -116,31 +100,22 @@ pub fn validate_payroll_delta_and_funds<S: BuildHasher>(
         .iter()
         .any(|entry| entry.source_ref == target_ref)
     {
-        return Err(AppError::conflict(
-            "ALREADY_IMPORTED",
-            format!("Payroll run {} sudah diimpor sebelumnya", target_run.id),
-        ));
+        return Err(AppError::conflict("PAYROLL_RUN_ALREADY_IMPORTED").with("payrollRunId", &target_run.id));
     }
     let posted_net_before =
         sum_i64_checked(posted_entries.iter().map(|entry| entry.cash_net_outflow))?;
     let delta_net = compute_non_zero_delta(target_run.totals.net, posted_net_before)?;
     let abs_delta = delta_net.checked_abs().ok_or_else(|| {
-        AppError::bad_request_code(
-            "INVALID_PAYROLL_ALLOCATION",
-            "Nominal selisih payroll tidak valid",
-        )
+        AppError::bad_request("INVALID_PAYROLL_DIFFERENCE")
     })?;
     let allocated_sum = sum_i64_checked(allocations.iter().map(|alloc| alloc.amount))?;
     if allocated_sum != abs_delta {
-        return Err(AppError::bad_request_code(
-            "INVALID_PAYROLL_ALLOCATION",
-            "Total alokasi dana payroll harus sama dengan nilai absolut deltaNet",
-        ));
+        return Err(AppError::bad_request("PAYROLL_ALLOCATION_TOTAL_MISMATCH"));
     }
     let cash_account =
-        cash_account.ok_or_else(|| AppError::not_found("Akun kas tidak ditemukan"))?;
+        cash_account.ok_or_else(|| AppError::not_found("CASH_ACCOUNT_NOT_FOUND"))?;
     if !cash_account.is_active {
-        return Err(AppError::bad_request("Akun kas tidak aktif"));
+        return Err(AppError::bad_request("CASH_ACCOUNT_INACTIVE"));
     }
     let resolved_allocations = resolve_payroll_funds(allocations, funds_by_id)?;
     Ok(ValidatedPayrollPost {
@@ -153,16 +128,10 @@ pub fn validate_payroll_delta_and_funds<S: BuildHasher>(
 
 fn compute_non_zero_delta(run_net: i64, posted_net_before: i64) -> Result<i64, AppError> {
     let delta_net = run_net.checked_sub(posted_net_before).ok_or_else(|| {
-        AppError::bad_request_code(
-            "INVALID_PAYROLL_ALLOCATION",
-            "Selisih payroll melebihi batas nominal yang didukung",
-        )
+        AppError::bad_request("AMOUNT_TOO_LARGE")
     })?;
     if delta_net == 0 {
-        return Err(AppError::bad_request_code(
-            "INVALID_PAYROLL_ALLOCATION",
-            "Payroll run tidak memiliki selisih bersih untuk diposting",
-        ));
+        return Err(AppError::bad_request("PAYROLL_HAS_NO_DIFFERENCE"));
     }
     Ok(delta_net)
 }
@@ -174,19 +143,13 @@ fn resolve_payroll_funds<S: BuildHasher>(
     let mut resolved = Vec::with_capacity(allocations.len());
     for alloc in allocations {
         let fund = funds_by_id.get(&alloc.fund_id).ok_or_else(|| {
-            AppError::not_found(format!("Dana {} tidak ditemukan", alloc.fund_id))
+            AppError::not_found("FUND_NOT_FOUND").with("fundId", &alloc.fund_id)
         })?;
         if fund.kind == FundKind::Savings {
-            return Err(AppError::conflict(
-                "SAVINGS_TRANSFER_FORBIDDEN",
-                "Alokasi payroll tidak boleh menggunakan dana TABUNGAN",
-            ));
+            return Err(AppError::conflict("PAYROLL_USES_SAVINGS_FUND"));
         }
         if !fund.is_active {
-            return Err(AppError::bad_request(format!(
-                "Dana {} tidak aktif",
-                fund.code
-            )));
+            return Err(AppError::bad_request("NAMED_FUND_INACTIVE").with("fundCode", &fund.code));
         }
         resolved.push(ResolvedPayrollFundAllocation {
             fund: fund.clone(),
@@ -306,10 +269,7 @@ mod tests {
         assert!(validate_payroll_post_target(&[orig.clone(), draft.clone()], orig.id).is_ok());
         assert!(matches!(
             validate_payroll_post_target(&[orig.clone(), adj], orig.id),
-            Err(AppError::Conflict {
-                code: Some(ref code),
-                ..
-            }) if code == "SUPERSEDED_PAYROLL_RUN"
+            Err(AppError::Conflict(ref refusal)) if refusal.code == "SUPERSEDED_PAYROLL_RUN"
         ));
     }
 }

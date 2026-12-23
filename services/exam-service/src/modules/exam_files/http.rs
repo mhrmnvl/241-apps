@@ -8,20 +8,17 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_files::domain::{ExamFileDto, ExamFileUploadForm};
 use crate::modules::exam_files::use_cases;
 use crate::shared::multipart::extract_single_file;
 use crate::shared::upload_magic::EXAM_IMAGE_MAX_BYTES;
 use crate::state::ExamState;
 
-const IMAGE_TOO_LARGE_MSG: &str = "Ukuran gambar maksimal 2 MB";
-const IMAGE_REQUIRED_MSG: &str = "Gambar wajib dilampirkan";
 
 #[derive(OpenApi)]
 #[openapi(
@@ -36,16 +33,6 @@ pub fn router() -> Router<ExamState> {
 
 pub fn upload_router() -> Router<ExamState> {
     Router::new().route("/exam-files", post(handle_upload_exam_file))
-}
-
-fn map_rejection(err: &MultipartRejection) -> ExamError {
-    if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
-        return ExamError::payload_too_large(IMAGE_TOO_LARGE_MSG);
-    }
-    ExamError::bad_request_code(
-        "INVALID_MULTIPART",
-        format!("Data multipart tidak valid: {err}"),
-    )
 }
 
 #[utoipa::path(
@@ -66,17 +53,10 @@ pub(crate) async fn handle_upload_exam_file(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     multipart: Result<Multipart, MultipartRejection>,
-) -> Result<ApiResponse<ExamFileDto>, ExamError> {
+) -> Result<ApiResponse<ExamFileDto>, AppError> {
     assert_permissions(&user, &["exam-questions.create"])?;
     let actor_id = user.user_uuid()?;
-    let multipart = multipart.map_err(|err| map_rejection(&err))?;
-    let file = extract_single_file(
-        multipart,
-        EXAM_IMAGE_MAX_BYTES,
-        IMAGE_TOO_LARGE_MSG,
-        IMAGE_REQUIRED_MSG,
-    )
-    .await?;
+    let file = extract_single_file(multipart, EXAM_IMAGE_MAX_BYTES).await?;
     let record =
         use_cases::upload_exam_image(&state, file.bytes, &file.file_name, actor_id).await?;
     Ok(ApiResponse::created(ExamFileDto::from(record)))
@@ -99,7 +79,7 @@ pub(crate) async fn handle_download_exam_file(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<Response, ExamError> {
+) -> Result<Response, AppError> {
     assert_permissions(&user, &["exam-questions.read"])?;
     let (record, stored) = use_cases::read_exam_file(&state, id).await?;
     let content_type = HeaderValue::from_str(&record.mime_type)

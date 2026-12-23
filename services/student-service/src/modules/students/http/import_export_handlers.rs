@@ -9,7 +9,7 @@ use axum::response::{IntoResponse, Response};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
-use platform_core::multipart::{MultipartFailure, read_single_file};
+use platform_core::multipart::read_single_file;
 use platform_core::response::ApiResponse;
 
 use crate::modules::students::http::dto::parse_optional_uuid;
@@ -21,11 +21,12 @@ use crate::modules::students::use_cases::export_students::ExportStudentsFilter;
 use crate::modules::students::use_cases::{
     bulk_import, export_students, import_template, resolve_bulk_import,
 };
+use crate::shared::excel::MAX_IMPORT_FILE_BYTES;
 use crate::state::StudentState;
 
 const XLSX_CONTENT_TYPE: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const EXPORT_DISPOSITION: &str = "attachment; filename=\"students.xlsx\"";
-const TEMPLATE_DISPOSITION: &str = "attachment; filename=\"template_import_siswa.xlsx\"";
+const TEMPLATE_DISPOSITION: &str = "attachment; filename=\"student_import_template.xlsx\"";
 
 #[utoipa::path(
     get,
@@ -132,28 +133,9 @@ fn xlsx_response(bytes: Vec<u8>, disposition: &'static str) -> Response {
         .into_response()
 }
 
-fn upload_error(failure: impl Into<MultipartFailure>) -> AppError {
-    match failure.into() {
-        MultipartFailure::TooLarge => {
-            AppError::bad_request_code("FILE_TOO_LARGE", "Ukuran berkas Excel melebihi batas 5 MB")
-        }
-        MultipartFailure::Invalid(err) => AppError::bad_request_code(
-            "INVALID_MULTIPART",
-            format!("Gagal membaca data multipart: {err}"),
-        ),
-        MultipartFailure::Missing => {
-            AppError::bad_request_code("EMPTY_FILE", "File upload wajib diisi")
-        }
-        MultipartFailure::Duplicate => AppError::bad_request_code(
-            "INVALID_MULTIPART",
-            "Hanya satu file yang diizinkan per unggahan",
-        ),
-    }
-}
-
 async fn extract_import_file(multipart: Multipart) -> Result<Vec<u8>, AppError> {
     let file = read_single_file(multipart, "file", "upload")
         .await
-        .map_err(upload_error)?;
+        .map_err(|failure| failure.into_error(MAX_IMPORT_FILE_BYTES))?;
     Ok(file.bytes)
 }

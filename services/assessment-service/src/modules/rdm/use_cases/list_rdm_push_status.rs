@@ -22,7 +22,7 @@ fn map_status_row(
     let last_push = last_pushes.get(&target.id).map(|rec| RdmLastPushDto {
         status: rec.status,
         step: rec.step,
-        message: rec.message.clone(),
+        refusal: rec.refusal.clone(),
         batch_id: rec.batch_id,
         created_at: rec.created_at,
     });

@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
@@ -8,7 +9,6 @@ import {
   useDynamicEntryList,
   useMultiStepForm,
 } from '@mts241alikhlash/platform/multi-step-form'
-import { extractErrorMessage } from '@/shared/api/errorMessage'
 import { useAllEmploymentTypes } from '../../employment-type/composables/useEmploymentTypes'
 import { useActivePositions } from '../../position/composables/usePositions'
 import { employeeCreateTypedSchema } from '../schemas/employeeSchemas'
@@ -124,7 +124,7 @@ export function useEmployeeCreateForm() {
       }
     } catch (error: unknown) {
       toast.error(
-        extractErrorMessage(
+        readServiceError(
           error,
           'Gagal menyimpan data guru. Periksa kembali isian Anda.',
         ),

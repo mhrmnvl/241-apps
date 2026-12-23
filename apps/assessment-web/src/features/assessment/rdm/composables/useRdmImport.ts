@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { assessmentItemQueryKeys } from '../../assessment-item'
@@ -6,7 +7,6 @@ import { studentScoreQueryKeys } from '../../student-score'
 import { rdmApi } from '../api/rdmApi'
 import { rdmKeys } from '../queryKeys'
 import type { RdmImportPreviewDto, RdmImportResponseDto } from '../types'
-import { rdmErrorMessage } from '../utils/rdmDownload'
 
 export function useRdmImport(teachingAssignmentId: () => string) {
   const queryClient = useQueryClient()
@@ -25,7 +25,7 @@ export function useRdmImport(teachingAssignmentId: () => string) {
       preview.value = data
     },
     onError: (err) => {
-      error.value = rdmErrorMessage(err, 'Gagal mempratinjau file impor RDM.')
+      error.value = readServiceError(err, 'Gagal mempratinjau file impor RDM.')
     },
   })
 
@@ -47,7 +47,7 @@ export function useRdmImport(teachingAssignmentId: () => string) {
       ])
     },
     onError: (err) => {
-      error.value = rdmErrorMessage(err, 'Gagal mengimpor nilai RDM.')
+      error.value = readServiceError(err, 'Gagal mengimpor nilai RDM.')
     },
   })
 

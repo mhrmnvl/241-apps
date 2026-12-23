@@ -11,6 +11,6 @@ pub(in crate::modules::bills) async fn execute(
 ) -> Result<StudentBillDto, AppError> {
     let bill = find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Tagihan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("BILL_NOT_FOUND"))?;
     Ok(StudentBillDto::from(bill))
 }

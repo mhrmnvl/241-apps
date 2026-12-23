@@ -84,10 +84,7 @@ pub async fn create_school_unit(
     .await;
     match res {
         Ok(id) => Ok(id),
-        Err(err) if is_unique(&err) => Err(AppError::conflict(
-            "SCHOOL_UNIT_NPSN_EXISTS",
-            "NPSN sudah terdaftar",
-        )),
+        Err(err) if is_unique(&err) => Err(AppError::conflict("SCHOOL_UNIT_NPSN_EXISTS")),
         Err(err) => Err(err.into()),
     }
 }
@@ -133,10 +130,7 @@ pub async fn update_school_unit(
     .await;
     match res {
         Ok(_) => Ok(()),
-        Err(err) if is_unique(&err) => Err(AppError::conflict(
-            "SCHOOL_UNIT_NPSN_EXISTS",
-            "NPSN sudah terdaftar",
-        )),
+        Err(err) if is_unique(&err) => Err(AppError::conflict("SCHOOL_UNIT_NPSN_EXISTS")),
         Err(err) => Err(err.into()),
     }
 }

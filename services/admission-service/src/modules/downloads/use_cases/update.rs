@@ -1,3 +1,4 @@
+use platform_core::storage::upload_guard::file_too_large;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde_json::json;
@@ -11,7 +12,7 @@ use crate::modules::downloads::dto::DownloadAdminDto;
 use crate::modules::downloads::repo;
 use crate::modules::downloads::repo::writer::{ReplacementFile, UpdateDownloadPatch};
 use crate::shared::audit::record_audit;
-use crate::shared::upload::{UploadedFile, validate_pdf_upload};
+use crate::shared::upload::{MAX_UPLOAD_BYTES, UploadedFile, validate_pdf_upload};
 use crate::state::AdmissionState;
 
 pub(in crate::modules::downloads) struct UpdateDownloadInput {
@@ -45,7 +46,7 @@ fn parse_update_input(input: UpdateDownloadInput) -> Result<ParsedUpdate, AppErr
         Some((name, bytes)) => {
             let validated = validate_pdf_upload(&name, bytes)?;
             let size = i32::try_from(validated.size_bytes)
-                .map_err(|_| AppError::bad_request("Ukuran berkas melebihi batas"))?;
+                .map_err(|_| file_too_large(MAX_UPLOAD_BYTES))?;
             Some((validated, size))
         }
         None => None,
@@ -115,15 +116,12 @@ pub(in crate::modules::downloads) async fn execute(
 ) -> Result<DownloadAdminDto, AppError> {
     let parsed = parse_update_input(input)?;
     if repo::reader::find_by_id(&state.pool, id).await?.is_none() {
-        return Err(AppError::not_found("Berkas tidak ditemukan"));
+        return Err(AppError::not_found("FILE_NOT_FOUND"));
     }
     if let Some(ref title) = parsed.title
         && repo::reader::title_taken(&state.pool, title, Some(id)).await?
     {
-        return Err(AppError::conflict(
-            "DUPLICATE_DOWNLOAD_TITLE",
-            "Judul berkas sudah ada",
-        ));
+        return Err(AppError::conflict("DUPLICATE_DOWNLOAD_TITLE"));
     }
 
     let (updated, replaced_file) = save_with_optional_pdf(state, id, parsed).await?;

@@ -4,6 +4,9 @@ import { createApiClient as createAssessmentClient } from '@mts241alikhlash/asse
 import type { paths as AssessmentPaths } from '@mts241alikhlash/assessment-api'
 import { createApiClient as createStudentClient } from '@mts241alikhlash/student-api'
 import type { paths as StudentPaths } from '@mts241alikhlash/student-api'
+import studentErrors from '@mts241alikhlash/web-shared/errors/student.json'
+import assessmentErrors from '@mts241alikhlash/web-shared/errors/assessment.json'
+import academicErrors from '@mts241alikhlash/web-shared/errors/academic.json'
 import {
   ServiceRequestError,
   createServiceClient,
@@ -12,12 +15,12 @@ import {
   unwrapPage,
 } from '@mts241alikhlash/web-shared/utils/service-client'
 
-export const assessmentClient = createServiceClient<AssessmentPaths>(
-  createAssessmentClient,
-)
+export const assessmentClient = createServiceClient<AssessmentPaths>(createAssessmentClient, assessmentErrors)
 export const academicClient =
-  createServiceClient<AcademicPaths>(createAcademicClient)
-export const studentClient =
-  createServiceClient<StudentPaths>(createStudentClient)
+  createServiceClient<AcademicPaths>(createAcademicClient, academicErrors)
+export const studentClient = createServiceClient<StudentPaths>(
+  createStudentClient,
+  studentErrors,
+)
 
 export { ServiceRequestError, unwrap, unwrapBlob, unwrapPage }

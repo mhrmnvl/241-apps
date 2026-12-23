@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref, watch } from 'vue'
 import { FileDropzone } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -13,7 +14,6 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
-import { extractCounselingError } from '@/shared/format'
 import { activityDocumentUploadSchema } from '../schemas/activitySchema'
 import type {
   ActivityDocType,
@@ -83,7 +83,7 @@ const onSubmit = handleSubmit(async (form) => {
     })
     emit('update:open', false)
   } catch (err: unknown) {
-    errorMessage.value = extractCounselingError(
+    errorMessage.value = readServiceError(
       err,
       'Gagal mengunggah dokumen arsip kegiatan.',
     )

@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::ToSchema;
 
-use crate::error::ExamError;
 
 pub use crate::modules::questions::prepare::{
     MAX_POINTS, MIN_POINTS, assert_valid_points, to_plain_summary,
@@ -45,14 +45,14 @@ impl QuestionType {
         }
     }
 
-    pub fn parse_db(raw: &str) -> Result<Self, ExamError> {
+    pub fn parse_db(raw: &str) -> Result<Self, AppError> {
         match raw {
             "MULTIPLE_CHOICE" => Ok(Self::MultipleChoice),
             "MULTIPLE_RESPONSE" => Ok(Self::MultipleResponse),
             "TRUE_FALSE" => Ok(Self::TrueFalse),
             "SHORT_ANSWER" => Ok(Self::ShortAnswer),
             "ESSAY" => Ok(Self::Essay),
-            other => Err(ExamError::internal(format!(
+            other => Err(AppError::internal(format!(
                 "invalid question type: {other}"
             ))),
         }
@@ -157,9 +157,9 @@ pub enum QuestionContent {
 }
 
 impl QuestionContent {
-    pub fn from_db_value(q_type: QuestionType, value: Value) -> Result<Self, ExamError> {
+    pub fn from_db_value(q_type: QuestionType, value: Value) -> Result<Self, AppError> {
         let map_err = |err: serde_json::Error| {
-            ExamError::internal(format!(
+            AppError::internal(format!(
                 "corrupt question content for {}: {err}",
                 q_type.as_str()
             ))
@@ -354,7 +354,7 @@ mod tests {
     }
 
     #[test]
-    fn prepare_question_sanitizes_body_and_choices() -> Result<(), ExamError> {
+    fn prepare_question_sanitizes_body_and_choices() -> Result<(), AppError> {
         let prepared = prepare_question(
             QuestionType::MultipleChoice,
             "<p onclick=\"x()\">Soal<script>alert(1)</script></p>",
@@ -524,7 +524,7 @@ mod tests {
     }
 
     #[test]
-    fn prepare_key_override_handles_mc_partial_and_sanitization() -> Result<(), ExamError> {
+    fn prepare_key_override_handles_mc_partial_and_sanitization() -> Result<(), AppError> {
         let mc_partial = prepare_key_override(
             QuestionType::MultipleChoice,
             &base_mc(),
@@ -557,7 +557,7 @@ mod tests {
     }
 
     #[test]
-    fn prepare_key_override_deduplicates_mr_keys() -> Result<(), ExamError> {
+    fn prepare_key_override_deduplicates_mr_keys() -> Result<(), AppError> {
         let mr_base = QuestionContent::MultipleResponse(MultipleResponseContent {
             choices: vec![
                 Choice {
@@ -589,7 +589,7 @@ mod tests {
     }
 
     #[test]
-    fn prepare_key_override_handles_tf_short_answer_and_essay_sanitization() -> Result<(), ExamError>
+    fn prepare_key_override_handles_tf_short_answer_and_essay_sanitization() -> Result<(), AppError>
     {
         let tf_base = QuestionContent::TrueFalse(TrueFalseContent {
             answer: BooleanAnswer { value: true },

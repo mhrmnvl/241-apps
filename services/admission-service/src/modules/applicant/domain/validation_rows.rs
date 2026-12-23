@@ -11,13 +11,11 @@ use super::validation::{
 };
 use crate::shared::http_utils::require_date;
 
-pub fn check_max_len(val: Option<&str>, max: usize, label: &str) -> Result<(), AppError> {
+pub fn check_max_len(val: Option<&str>, max: usize, field: &str) -> Result<(), AppError> {
     if let Some(s) = val
         && s.chars().count() > max
     {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", field).with("max", max));
     }
     Ok(())
 }
@@ -25,23 +23,21 @@ pub fn check_max_len(val: Option<&str>, max: usize, label: &str) -> Result<(), A
 pub fn check_opt_pred(
     val: Option<&str>,
     pred: fn(&str) -> bool,
-    msg: &str,
+    field: &str,
 ) -> Result<(), AppError> {
     if let Some(s) = val
         && !pred(s)
     {
-        return Err(AppError::bad_request(msg));
+        return Err(AppError::bad_request("FIELD_INVALID").with("field", field));
     }
     Ok(())
 }
 
-pub fn check_range(val: Option<i32>, min: i32, max: i32, label: &str) -> Result<(), AppError> {
+pub fn check_range(val: Option<i32>, min: i32, max: i32, field: &str) -> Result<(), AppError> {
     if let Some(n) = val
         && !(min..=max).contains(&n)
     {
-        return Err(AppError::bad_request(format!(
-            "{label} harus antara {min} dan {max}"
-        )));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", field).with("min", min).with("max", max));
     }
     Ok(())
 }
@@ -49,56 +45,56 @@ pub fn check_range(val: Option<i32>, min: i32, max: i32, label: &str) -> Result<
 pub fn check_patch_max_len(
     val: &PatchField<String>,
     max: usize,
-    label: &str,
+    field: &str,
 ) -> Result<(), AppError> {
-    check_max_len(val.value().map(String::as_str), max, label)
+    check_max_len(val.value().map(String::as_str), max, field)
 }
 
 pub fn check_patch_pred(
     val: &PatchField<String>,
     pred: fn(&str) -> bool,
-    msg: &str,
+    field: &str,
 ) -> Result<(), AppError> {
-    check_opt_pred(val.value().map(String::as_str), pred, msg)
+    check_opt_pred(val.value().map(String::as_str), pred, field)
 }
 
 pub fn check_patch_range(
     val: &PatchField<i32>,
     min: i32,
     max: i32,
-    label: &str,
+    field: &str,
 ) -> Result<(), AppError> {
-    check_range(val.value().copied(), min, max, label)
+    check_range(val.value().copied(), min, max, field)
 }
 
 pub fn validate_parent(row: &UpdateApplicationParentRequest) -> Result<Option<Date>, AppError> {
-    check_max_len(Some(&row.name), 100, "Nama orang tua/wali")?;
-    check_opt_pred(row.nik.as_deref(), is_valid_nik, "NIK wali harus 16 digit")?;
+    check_max_len(Some(&row.name), 100, "parentName")?;
+    check_opt_pred(row.nik.as_deref(), is_valid_nik, "parentNik")?;
     check_max_len(
         row.birth_place.as_deref(),
         100,
-        "Tempat lahir orang tua/wali",
+        "parentBirthPlace",
     )?;
     check_opt_pred(
         row.phone.as_deref(),
         is_valid_mobile_phone,
-        "No. HP orang tua/wali tidak valid",
+        "parentPhone",
     )?;
-    check_max_len(row.street.as_deref(), 255, "Alamat orang tua/wali")?;
+    check_max_len(row.street.as_deref(), 255, "parentStreet")?;
     check_opt_pred(
         row.rt.as_deref(),
         is_valid_rt_rw,
-        "RT orang tua/wali harus 1-3 digit",
+        "parentRt",
     )?;
     check_opt_pred(
         row.rw.as_deref(),
         is_valid_rt_rw,
-        "RW orang tua/wali harus 1-3 digit",
+        "parentRw",
     )?;
     check_opt_pred(
         row.postal_code.as_deref(),
         is_valid_postal_code,
-        "Kode pos orang tua/wali harus 5 digit",
+        "parentPostalCode",
     )?;
     for code in [
         row.province_code.as_deref(),
@@ -109,41 +105,39 @@ pub fn validate_parent(row: &UpdateApplicationParentRequest) -> Result<Option<Da
         check_opt_pred(
             code,
             is_valid_region_code,
-            "Kode wilayah orang tua/wali tidak valid",
+            "parentRegion",
         )?;
     }
     row.birth_date.as_deref().map(require_date).transpose()
 }
 
 pub fn validate_achievement(row: &UpdateApplicationAchievementRequest) -> Result<(), AppError> {
-    check_range(Some(row.year), 1990, 2100, "Tahun prestasi")?;
+    check_range(Some(row.year), 1990, 2100, "achievementYear")?;
     if row.competition_name.trim().is_empty() {
-        return Err(AppError::bad_request("Nama lomba wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "competitionName"));
     }
-    check_max_len(Some(&row.competition_name), 150, "Nama lomba")?;
-    check_max_len(row.organizer.as_deref(), 150, "Penyelenggara")?;
+    check_max_len(Some(&row.competition_name), 150, "competitionName")?;
+    check_max_len(row.organizer.as_deref(), 150, "organizer")?;
     if row.rank.trim().is_empty() {
-        return Err(AppError::bad_request("Peringkat lomba wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "competitionRank"));
     }
-    check_max_len(Some(&row.rank), 50, "Peringkat lomba")
+    check_max_len(Some(&row.rank), 50, "competitionRank")
 }
 
 pub fn validate_scholarship(row: &UpdateApplicationScholarshipRequest) -> Result<(), AppError> {
-    check_range(Some(row.year), 1990, 2100, "Tahun beasiswa")?;
+    check_range(Some(row.year), 1990, 2100, "scholarshipYear")?;
     if row.scholarship_name.trim().is_empty() {
-        return Err(AppError::bad_request("Nama beasiswa wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "scholarshipName"));
     }
-    check_max_len(Some(&row.scholarship_name), 150, "Nama beasiswa")?;
+    check_max_len(Some(&row.scholarship_name), 150, "scholarshipName")?;
     if row.provider_name.trim().is_empty() {
-        return Err(AppError::bad_request("Pemberi beasiswa wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "scholarshipProvider"));
     }
-    check_max_len(Some(&row.provider_name), 150, "Pemberi beasiswa")?;
-    check_max_len(row.duration.as_deref(), 50, "Durasi beasiswa")?;
-    check_max_len(row.kip_number.as_deref(), 30, "Nomor KIP")?;
+    check_max_len(Some(&row.provider_name), 150, "scholarshipProvider")?;
+    check_max_len(row.duration.as_deref(), 50, "scholarshipDuration")?;
+    check_max_len(row.kip_number.as_deref(), 30, "kipNumber")?;
     if row.amount.is_some_and(|a| a < 0) {
-        return Err(AppError::bad_request(
-            "Nominal beasiswa tidak boleh negatif",
-        ));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "scholarshipAmount"));
     }
     Ok(())
 }

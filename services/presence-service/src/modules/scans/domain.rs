@@ -89,10 +89,7 @@ pub fn validate_scan_code(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     let len = trimmed.chars().count();
     if !(1..=MAX_SCAN_CODE_LEN).contains(&len) {
-        return Err(AppError::bad_request_code(
-            "INVALID_CODE",
-            format!("Kode kartu harus antara 1 hingga {MAX_SCAN_CODE_LEN} karakter"),
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("min", 1).with("field", "cardCode").with("max", MAX_SCAN_CODE_LEN));
     }
     Ok(trimmed.to_owned())
 }

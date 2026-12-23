@@ -2,11 +2,10 @@ use axum::Json;
 use axum::extract::{Path, State};
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::dtos::{
     AssignSeatsRequest, AuditLogDto, ExamRoomDto, ExamRoomSeatResponseDto, RecoveryReasonRequest,
     RoomAccessCodeDto, UpdateExamRoomRequest,
@@ -44,7 +43,7 @@ pub(crate) async fn handle_update_room(
     State(state): State<ExamState>,
     Path(room_id): Path<Uuid>,
     Json(req): Json<UpdateExamRoomRequest>,
-) -> Result<ApiResponse<ExamRoomDto>, ExamError> {
+) -> Result<ApiResponse<ExamRoomDto>, AppError> {
     assert_permissions(&user, &["exam-events.manage"])?;
     let updated = use_cases::rooms::update_room(&state, room_id, req).await?;
     Ok(ApiResponse::ok(ExamRoomDto::from(updated)))
@@ -68,7 +67,7 @@ pub(crate) async fn handle_get_access_code(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(room_id): Path<Uuid>,
-) -> Result<ApiResponse<RoomAccessCodeDto>, ExamError> {
+) -> Result<ApiResponse<RoomAccessCodeDto>, AppError> {
     assert_any_permission(&user, ROOM_VIEW_PERMS)?;
     let code = use_cases::room_tokens::get_room_access_code(&state, &user, room_id).await?;
     Ok(ApiResponse::ok(code))
@@ -95,7 +94,7 @@ pub(crate) async fn handle_rotate_token(
     State(state): State<ExamState>,
     Path(room_id): Path<Uuid>,
     Json(req): Json<RecoveryReasonRequest>,
-) -> Result<ApiResponse<RoomAccessCodeDto>, ExamError> {
+) -> Result<ApiResponse<RoomAccessCodeDto>, AppError> {
     assert_any_permission(&user, ROOM_TECH_PERMS)?;
     let code =
         use_cases::room_tokens::rotate_room_token(&state, &user, room_id, &req.reason).await?;
@@ -119,7 +118,7 @@ pub(crate) async fn handle_list_audit_logs(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(room_id): Path<Uuid>,
-) -> Result<ApiResponse<Vec<AuditLogDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<AuditLogDto>>, AppError> {
     assert_any_permission(&user, ROOM_VIEW_PERMS)?;
     let logs = use_cases::rooms::list_room_audit_logs(&state, &user, room_id).await?;
     Ok(ApiResponse::ok(
@@ -144,7 +143,7 @@ pub(crate) async fn handle_list_seats(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(room_id): Path<Uuid>,
-) -> Result<ApiResponse<Vec<ExamRoomSeatResponseDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<ExamRoomSeatResponseDto>>, AppError> {
     assert_any_permission(&user, ROOM_VIEW_PERMS)?;
     let seats = use_cases::room_seats::list_room_seats(&state, &user, room_id).await?;
     Ok(ApiResponse::ok(
@@ -176,7 +175,7 @@ pub(crate) async fn handle_assign_seats(
     State(state): State<ExamState>,
     Path(room_id): Path<Uuid>,
     Json(req): Json<AssignSeatsRequest>,
-) -> Result<ApiResponse<Vec<ExamRoomSeatResponseDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<ExamRoomSeatResponseDto>>, AppError> {
     assert_permissions(&user, &["exam-events.manage"])?;
     let seats = use_cases::room_seats::assign_or_distribute_seats(&state, room_id, req).await?;
     Ok(ApiResponse::created(

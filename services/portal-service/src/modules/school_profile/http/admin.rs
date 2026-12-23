@@ -129,10 +129,7 @@ pub(crate) async fn handle_upload_profile_image(
     let multipart = Multipart::from_request(request, &state)
         .await
         .map_err(|err| {
-            AppError::bad_request_code(
-                "INVALID_MULTIPART",
-                format!("Gagal membaca data multipart: {err}"),
-            )
+            AppError::bad_request("INVALID_MULTIPART").with("err", &err)
         })?;
     let (file_name, bytes) = extract_single_file(multipart).await?;
     Ok(ApiResponse::created(
@@ -146,7 +143,7 @@ pub(crate) async fn handle_upload_profile_image(
     tag = "Portal School Profile",
     params(("fileId" = Uuid, Path), SchoolProfileMediaQuery),
     responses(
-        (status = 200, description = "Stream gambar profil madrasah"),
+        (status = 200, description = "School profile image stream"),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)

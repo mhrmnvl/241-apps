@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::{
     ExamAnswerRecord, ExamSession, ExamSessionStatus, SessionAuditAction,
 };
@@ -65,7 +65,7 @@ async fn close_running(
     as_status: FinalizeAs,
     now: Timestamp,
     audit: Option<&SessionCloseAudit>,
-) -> Result<Option<ExamSession>, ExamError> {
+) -> Result<Option<ExamSession>, AppError> {
     let (_, sources) = load_paper_sources_for_schedule(&state.pool, session.schedule_id).await?;
     let closed = repo::finalize::close_session_atomic(
         &state.pool,
@@ -84,7 +84,7 @@ pub async fn finalize_if_due(
     state: &ExamState,
     session: ExamSession,
     now: Timestamp,
-) -> Result<ExamSession, ExamError> {
+) -> Result<ExamSession, AppError> {
     if session.status != ExamSessionStatus::InProgress || now < session.finalize_at {
         return Ok(session);
     }
@@ -96,10 +96,10 @@ pub async fn finalize_session(
     session_id: Uuid,
     as_status: FinalizeAs,
     now: Timestamp,
-) -> Result<ExamSession, ExamError> {
+) -> Result<ExamSession, AppError> {
     let session = repo::sessions::find_by_id(&state.pool, session_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Sesi ujian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_SESSION_NOT_FOUND"))?;
     if session.status != ExamSessionStatus::InProgress {
         return Ok(session);
     }
@@ -108,7 +108,7 @@ pub async fn finalize_session(
     }
     repo::sessions::find_by_id(&state.pool, session_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Sesi ujian tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("EXAM_SESSION_NOT_FOUND"))
 }
 
 pub async fn finalize_if_running(
@@ -117,17 +117,17 @@ pub async fn finalize_if_running(
     as_status: FinalizeAs,
     now: Timestamp,
     audit: &SessionCloseAudit,
-) -> Result<Option<ExamSession>, ExamError> {
+) -> Result<Option<ExamSession>, AppError> {
     let session = repo::sessions::find_by_id(&state.pool, session_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Sesi ujian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_SESSION_NOT_FOUND"))?;
     if session.status != ExamSessionStatus::InProgress {
         return Ok(None);
     }
     close_running(state, &session, as_status, now, Some(audit)).await
 }
 
-pub async fn finalize_due_sessions(state: &ExamState, now: Timestamp) -> Result<usize, ExamError> {
+pub async fn finalize_due_sessions(state: &ExamState, now: Timestamp) -> Result<usize, AppError> {
     let mut failed: Vec<Uuid> = Vec::new();
     let mut closed = 0_usize;
     for _ in 0..MAX_ROUNDS {
@@ -154,7 +154,7 @@ pub async fn close_activity_sessions(
     activity_id: Uuid,
     actor_id: Uuid,
     now: Timestamp,
-) -> Result<usize, ExamError> {
+) -> Result<usize, AppError> {
     let ids = repo::sessions::find_in_progress_ids_by_activity(&state.pool, activity_id).await?;
     let mut closed = 0_usize;
     let audit = SessionCloseAudit {

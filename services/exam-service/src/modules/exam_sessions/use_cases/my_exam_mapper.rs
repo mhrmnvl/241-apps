@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::ExamActivity;
 use crate::modules::exam_packages::ExamPackageDetail;
 use crate::modules::exam_schedules::{ExamLifecycle, ExamSchedule, ExamScheduleKind};
@@ -65,7 +65,7 @@ pub async fn load_enrichment(
     planned: &[PlannedExam],
     student_id: Uuid,
     semester_id: Uuid,
-) -> Result<MyExamEnrichment, ExamError> {
+) -> Result<MyExamEnrichment, AppError> {
     let (open_events, all_events, subj_ids) = collect_ids(planned);
     let mut seat_of = HashMap::new();
     for eid in open_events {

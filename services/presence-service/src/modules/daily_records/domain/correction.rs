@@ -17,10 +17,7 @@ pub struct CorrectionChange {
 
 fn ensure_note_len(val: String) -> Result<String, AppError> {
     if val.chars().count() > MAX_NOTE_LEN {
-        return Err(AppError::bad_request_code(
-            "INVALID_NOTE",
-            format!("Catatan maksimal {MAX_NOTE_LEN} karakter"),
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", MAX_NOTE_LEN));
     }
     Ok(val)
 }
@@ -200,10 +197,7 @@ pub fn compute_patch_plan(
         &mut changes,
     );
     if changes.is_empty() {
-        return Err(AppError::bad_request_code(
-            "NOTHING_TO_CHANGE",
-            "Tidak ada perubahan data presensi",
-        ));
+        return Err(AppError::bad_request("NOTHING_TO_CHANGE"));
     }
     plan.changes = changes;
     Ok(plan)

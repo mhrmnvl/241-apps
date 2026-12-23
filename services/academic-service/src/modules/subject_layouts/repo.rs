@@ -49,7 +49,7 @@ async fn validate_grade_and_subjects_tx(
     .fetch_one(&mut **tx)
     .await?;
     if !grade_exists {
-        return Err(AppError::not_found("Tingkat tidak ditemukan"));
+        return Err(AppError::not_found("GRADE_NOT_FOUND"));
     }
     if subject_ids.is_empty() {
         return Ok(());
@@ -62,7 +62,7 @@ async fn validate_grade_and_subjects_tx(
     .await?;
     let expected = i64::try_from(subject_ids.len()).unwrap_or(i64::MAX);
     if known_count != expected {
-        return Err(AppError::bad_request("Ada mapel yang tidak ditemukan"));
+        return Err(AppError::bad_request("SUBJECTS_NOT_FOUND"));
     }
     Ok(())
 }

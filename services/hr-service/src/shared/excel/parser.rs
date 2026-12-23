@@ -2,6 +2,7 @@ use std::io::Cursor;
 
 use calamine::{Data, Reader, Xlsx};
 use platform_core::error::AppError;
+use platform_core::storage::upload_guard::file_too_large;
 use platform_core::time::{excel_days_to_iso_date, excel_serial_to_iso_date};
 
 use crate::shared::date::require_date;
@@ -11,7 +12,6 @@ pub const MAX_IMPORT_BYTES: usize = 5 * 1024 * 1024;
 pub const MAX_IMPORT_ROWS: usize = 1_000;
 
 const ZIP_MAGIC: &[u8; 4] = b"PK\x03\x04";
-const EMPTY_SHEET_MESSAGE: &str = "Berkas Excel kosong atau tidak memiliki baris data";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParsedEmployeeRow {
@@ -49,34 +49,22 @@ pub fn parse_employees_xlsx(bytes: &[u8]) -> Result<Vec<ParsedEmployeeRow>, AppE
 }
 
 fn empty_sheet_err() -> AppError {
-    AppError::bad_request(EMPTY_SHEET_MESSAGE)
+    AppError::bad_request("EMPTY_SPREADSHEET")
 }
 
 fn invalid_excel() -> AppError {
-    AppError::bad_request_code(
-        "INVALID_EXCEL_FILE",
-        "Berkas Excel tidak dapat dibaca. Unggah berkas .xlsx yang valid.",
-    )
+    AppError::bad_request("INVALID_EXCEL_FILE")
 }
 
 fn validate_upload_bytes(bytes: &[u8]) -> Result<(), AppError> {
     if bytes.is_empty() {
-        return Err(AppError::bad_request_code(
-            "EMPTY_FILE",
-            "Berkas Excel kosong",
-        ));
+        return Err(AppError::bad_request("EMPTY_SPREADSHEET"));
     }
     if bytes.len() > MAX_IMPORT_BYTES {
-        return Err(AppError::bad_request_code(
-            "FILE_TOO_LARGE",
-            "Ukuran berkas Excel melebihi batas 5 MB",
-        ));
+        return Err(file_too_large(MAX_IMPORT_BYTES));
     }
     if !bytes.starts_with(ZIP_MAGIC) {
-        return Err(AppError::bad_request_code(
-            "INVALID_EXCEL_FILE",
-            "Berkas Excel tidak dapat dibaca. Unggah berkas .xlsx yang valid.",
-        ));
+        return Err(AppError::bad_request("INVALID_EXCEL_FILE"));
     }
     Ok(())
 }
@@ -91,10 +79,7 @@ fn collect_rows<'a>(
             continue;
         }
         if parsed.len() >= MAX_IMPORT_ROWS {
-            return Err(AppError::bad_request_code(
-                "TOO_MANY_ROWS",
-                format!("Berkas Excel melebihi batas {MAX_IMPORT_ROWS} baris"),
-            ));
+            return Err(AppError::bad_request("TOO_MANY_ROWS").with("max", MAX_IMPORT_ROWS));
         }
         parsed.push(map_row(row, headers));
     }

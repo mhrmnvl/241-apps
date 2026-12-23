@@ -244,8 +244,7 @@ async fn envelopes_match_241_apps_wire_format() -> TestResult {
     assert_eq!(page_json["meta"]["page"], 1);
     assert_eq!(page_json["meta"]["limit"], 20);
 
-    let conflict =
-        AppError::conflict("COPY_NOT_AVAILABLE", "Eksemplar sedang dipinjam").into_response();
+    let conflict = AppError::conflict("COPY_NOT_AVAILABLE").into_response();
     assert_eq!(conflict.status(), StatusCode::CONFLICT);
     let conflict_json: Value =
         serde_json::from_slice(&to_bytes(conflict.into_body(), 8192).await?)?;

@@ -13,12 +13,9 @@ pub(in crate::modules::document_types) async fn execute(
 ) -> Result<(), AppError> {
     let existing = repo::reader::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Jenis berkas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("DOCUMENT_TYPE_NOT_FOUND"))?;
     if existing.document_count > 0 {
-        return Err(AppError::conflict(
-            "DOCUMENT_TYPE_IN_USE",
-            "Jenis berkas sudah dipakai, nonaktifkan saja",
-        ));
+        return Err(AppError::conflict("DOCUMENT_TYPE_IN_USE"));
     }
     repo::writer::delete_document_type(&state.pool, id).await?;
 

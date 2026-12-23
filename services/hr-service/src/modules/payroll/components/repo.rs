@@ -7,7 +7,6 @@ use super::SalaryComponentDto;
 use crate::modules::payroll::domain::{
     AttendanceDriver, SalaryComponentType, validate_component_driver,
 };
-use crate::modules::payroll::error::PayrollHttpError;
 
 const SELECT_COLS: &str = "id, code, name, type, driver, is_active";
 
@@ -49,17 +48,14 @@ pub(super) struct ComponentUpdateParams {
     pub is_active: Option<bool>,
 }
 
-fn map_unique_code_error(err: sqlx::Error, code: &str) -> PayrollHttpError {
+fn map_unique_code_error(err: sqlx::Error, code: &str) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
     {
-        return AppError::conflict(
-            "COMPONENT_CODE_EXISTS",
-            format!("Kode \"{code}\" sudah digunakan."),
-        )
+        return AppError::conflict("COMPONENT_CODE_EXISTS").with("code", &code)
         .into();
     }
-    PayrollHttpError::from(err)
+    AppError::from(err)
 }
 
 async fn count_active_assignments(
@@ -77,7 +73,7 @@ async fn count_active_assignments(
 fn merge_component(
     existing: &SalaryComponentDto,
     params: ComponentUpdateParams,
-) -> Result<SalaryComponentDto, PayrollHttpError> {
+) -> Result<SalaryComponentDto, AppError> {
     let comp_type = params.comp_type.unwrap_or(existing.comp_type);
     let driver = match params.driver {
         PatchField::Unchanged => existing.driver,
@@ -118,7 +114,7 @@ pub(super) async fn insert(
     name: &str,
     comp_type: SalaryComponentType,
     driver: Option<AttendanceDriver>,
-) -> Result<SalaryComponentDto, PayrollHttpError> {
+) -> Result<SalaryComponentDto, AppError> {
     let sql = format!(
         "INSERT INTO salary_components (code, name, type, driver) \
          VALUES ($1, $2, $3, $4) RETURNING {SELECT_COLS}"
@@ -138,7 +134,7 @@ pub(super) async fn update(
     pool: &PgPool,
     id: Uuid,
     params: ComponentUpdateParams,
-) -> Result<SalaryComponentDto, PayrollHttpError> {
+) -> Result<SalaryComponentDto, AppError> {
     let mut tx = pool.begin().await?;
     let lock_sql = sqlx::AssertSqlSafe(format!(
         "SELECT {SELECT_COLS} FROM salary_components WHERE id = $1 AND deleted_at IS NULL FOR UPDATE"
@@ -148,16 +144,13 @@ pub(super) async fn update(
         .fetch_optional(&mut *tx)
         .await?;
     let existing: SalaryComponentDto = existing_row
-        .ok_or_else(|| AppError::not_found("Komponen gaji tidak ditemukan"))?
+        .ok_or_else(|| AppError::not_found("SALARY_COMPONENT_NOT_FOUND"))?
         .try_into()?;
     let merged = merge_component(&existing, params)?;
     if existing.driver.is_some() != merged.driver.is_some() {
         let assigned = count_active_assignments(&mut tx, id).await?;
         if assigned > 0 {
-            return Err(AppError::conflict(
-                "COMPONENT_MODE_LOCKED",
-                format!("Komponen ini dipakai pada {assigned} penetapan gaji aktif sehingga tidak dapat diubah antara nominal tetap dan berbasis kehadiran."),
-            )
+            return Err(AppError::conflict("COMPONENT_MODE_LOCKED").with("assigned", &assigned)
             .into());
         }
     }
@@ -189,14 +182,11 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<SalaryCompone
     .fetch_optional(&mut *tx)
     .await?;
     if locked.is_none() {
-        return Err(AppError::not_found("Komponen gaji tidak ditemukan"));
+        return Err(AppError::not_found("SALARY_COMPONENT_NOT_FOUND"));
     }
     let assigned = count_active_assignments(&mut tx, id).await?;
     if assigned > 0 {
-        return Err(AppError::conflict(
-            "COMPONENT_IN_USE",
-            format!("Komponen ini masih dipakai pada {assigned} penetapan gaji. Nonaktifkan saja."),
-        ));
+        return Err(AppError::conflict("COMPONENT_IN_USE").with("assigned", &assigned));
     }
     let del_sql = format!(
         "UPDATE salary_components SET deleted_at = now(), is_active = false, updated_at = now() \

@@ -40,11 +40,11 @@ pub(crate) async fn execute(
 ) -> Result<LetterTemplate, AppError> {
     let existing = repo::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Template surat tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("LETTER_TEMPLATE_NOT_FOUND"))?;
     let source_id = existing.id;
     categories::find_category_by_id(&state.pool, existing.category_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Kategori surat tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("LETTER_CATEGORY_NOT_FOUND"))?;
     let copy_input = build_copy_input(existing);
     let created = repo::create(&state.pool, actor_id, &copy_input).await?;
     safe_write_audit(

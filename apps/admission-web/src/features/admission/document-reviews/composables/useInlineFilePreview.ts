@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { computed, onBeforeUnmount, ref, watch, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import { standardDocumentFileName } from '@/shared/format'
 import { getFileBlob } from '../../shared/api/referenceApi'
 import type { ReviewDocumentSlotDto } from '../types'
@@ -43,7 +43,7 @@ export function useInlineFilePreview(
       inlineUrl.value = URL.createObjectURL(blob)
     } catch (err: unknown) {
       if (current === inlineRequest) {
-        inlineError.value = extractAdmissionError(
+        inlineError.value = readServiceError(
           err,
           'Gagal memuat pratinjau berkas.',
         )
@@ -65,7 +65,7 @@ export function useInlineFilePreview(
       )
       downloadBlob(blob, name)
     } catch (err: unknown) {
-      toast.error(extractAdmissionError(err, 'Gagal mengunduh berkas.'))
+      toast.error(readServiceError(err, 'Gagal mengunduh berkas.'))
     }
   }
 

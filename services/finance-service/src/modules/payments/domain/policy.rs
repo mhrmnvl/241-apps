@@ -19,17 +19,13 @@ use crate::shared::money::assert_positive_rupiah;
 
 pub fn validate_allocation_inputs(allocations: &[PaymentAllocationInput]) -> Result<(), AppError> {
     if allocations.is_empty() {
-        return Err(AppError::bad_request(
-            "Minimal satu alokasi pembayaran wajib diisi",
-        ));
+        return Err(AppError::bad_request("NO_BILL_ITEM_SELECTED"));
     }
     let mut seen_items = HashSet::with_capacity(allocations.len());
     for alloc in allocations {
         assert_positive_rupiah(alloc.amount, "amount")?;
         if !seen_items.insert(alloc.bill_item_id) {
-            return Err(AppError::bad_request(
-                "Duplikasi billItemId pada alokasi pembayaran tidak diizinkan",
-            ));
+            return Err(AppError::bad_request("DUPLICATE_BILL_ITEM"));
         }
     }
     Ok(())
@@ -40,9 +36,7 @@ pub fn validate_optional_note(raw: Option<&str>) -> Result<Option<String>, AppEr
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_NOTE_LEN {
-        return Err(AppError::bad_request(format!(
-            "Catatan maksimal {MAX_NOTE_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", MAX_NOTE_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -50,12 +44,10 @@ pub fn validate_optional_note(raw: Option<&str>) -> Result<Option<String>, AppEr
 pub fn validate_void_reason(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Alasan pembatalan wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "cancelReason"));
     }
     if trimmed.chars().count() > MAX_VOID_REASON_LEN {
-        return Err(AppError::bad_request(format!(
-            "Alasan pembatalan maksimal {MAX_VOID_REASON_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "cancelReason").with("max", MAX_VOID_REASON_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -68,9 +60,9 @@ pub fn validate_create_payment<S: BuildHasher>(
 ) -> Result<ValidatedPaymentCreation, AppError> {
     validate_allocation_inputs(allocations)?;
     let cash_account =
-        cash_account.ok_or_else(|| AppError::not_found("Akun kas tidak ditemukan"))?;
+        cash_account.ok_or_else(|| AppError::not_found("CASH_ACCOUNT_NOT_FOUND"))?;
     if !cash_account.is_active {
-        return Err(AppError::bad_request("Akun kas tidak aktif"));
+        return Err(AppError::bad_request("CASH_ACCOUNT_INACTIVE"));
     }
 
     let mut resolved = Vec::with_capacity(allocations.len());
@@ -110,7 +102,7 @@ pub fn validate_create_payment<S: BuildHasher>(
 
 fn checked_add_rupiah(lhs: i64, rhs: i64) -> Result<i64, AppError> {
     lhs.checked_add(rhs)
-        .ok_or_else(|| AppError::bad_request("Nominal pembayaran melebihi batas Rupiah"))
+        .ok_or_else(|| AppError::bad_request("AMOUNT_TOO_LARGE"))
 }
 
 fn resolve_target_bill_item<'a, S: BuildHasher>(
@@ -120,37 +112,23 @@ fn resolve_target_bill_item<'a, S: BuildHasher>(
 ) -> Result<(&'a BillRow, &'a BillItemRow), AppError> {
     let bill = bills_by_id
         .get(&alloc.bill_id)
-        .ok_or_else(|| AppError::not_found("Tagihan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("BILL_NOT_FOUND"))?;
     if bill.status == BillStatus::Voided {
-        return Err(AppError::conflict(
-            "BILL_ALREADY_VOIDED",
-            "Tidak dapat membayar tagihan yang sudah dibatalkan",
-        ));
+        return Err(AppError::conflict("BILL_ALREADY_VOIDED"));
     }
     if bill.payer_user_id != payer_user_id {
-        return Err(AppError::bad_request(
-            "Semua tagihan yang dialokasikan harus milik payerUserId yang sama",
-        ));
+        return Err(AppError::bad_request("BILLS_FROM_OTHER_PAYER"));
     }
     let item = bill
         .items
         .iter()
         .find(|candidate| candidate.id == alloc.bill_item_id)
-        .ok_or_else(|| AppError::not_found("Item tagihan tidak ditemukan pada tagihan tersebut"))?;
+        .ok_or_else(|| AppError::not_found("BILL_ITEM_NOT_FOUND"))?;
     if item.is_voided {
-        return Err(AppError::conflict(
-            "BILL_ALREADY_VOIDED",
-            "Tidak dapat membayar item tagihan yang sudah dibatalkan",
-        ));
+        return Err(AppError::conflict("BILL_ITEM_ALREADY_VOIDED"));
     }
     if alloc.amount > compute_bill_item_remaining(item) {
-        return Err(AppError::conflict(
-            "OVERPAYMENT_NOT_ALLOWED",
-            format!(
-                "Nominal pembayaran melebihi sisa tagihan pada {}",
-                item.description
-            ),
-        ));
+        return Err(AppError::conflict("OVERPAYMENT_NOT_ALLOWED").with("billItem", &item.description));
     }
     Ok((bill, item))
 }

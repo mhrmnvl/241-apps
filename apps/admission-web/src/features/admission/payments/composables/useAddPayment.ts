@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed } from 'vue'
 import type { Ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import { admissionKeys } from '../../shared/queryKeys'
 import {
   addStaffPayment,
@@ -41,7 +41,7 @@ export function useAddPayment(search: Ref<string>, enabled: Ref<boolean>) {
       toast.success('Pembayaran berhasil dicatat dan diverifikasi.')
     },
     onError: (err: unknown) => {
-      toast.error(extractAdmissionError(err, 'Gagal mencatat pembayaran.'))
+      toast.error(readServiceError(err, 'Gagal mencatat pembayaran.'))
     },
   })
 

@@ -1,10 +1,10 @@
 use std::collections::{BTreeMap, HashMap};
 use std::io::Cursor;
 
+use platform_core::error::AppError;
 use calamine::{DataRef, Dimensions, Xlsx};
 use platform_core::time::excel_serial_to_iso_datetime;
 
-use crate::error::ExamError;
 use crate::modules::question_imports::xlsx_guard::{UNREADABLE_XLSX, WIDE_MERGE};
 
 const MAX_MERGE_COL: u32 = 25;
@@ -37,7 +37,7 @@ fn data_ref_to_string(cell: &DataRef<'_>) -> String {
     }
 }
 
-fn expand_merges(rows: &mut SparseSheet, merges: &[Dimensions]) -> Result<(), ExamError> {
+fn expand_merges(rows: &mut SparseSheet, merges: &[Dimensions]) -> Result<(), AppError> {
     let mut total_merged = 0_usize;
     for dim in merges {
         if dim.start.1 > MAX_MERGE_COL
@@ -45,7 +45,7 @@ fn expand_merges(rows: &mut SparseSheet, merges: &[Dimensions]) -> Result<(), Ex
             || dim.start.0 >= MAX_MERGE_ROW
             || dim.end.0 >= MAX_MERGE_ROW
         {
-            return Err(ExamError::bad_request(WIDE_MERGE));
+            return Err(AppError::bad_request(WIDE_MERGE));
         }
         let height = usize::try_from(dim.end.0.abs_diff(dim.start.0))
             .unwrap_or(usize::MAX)
@@ -55,7 +55,7 @@ fn expand_merges(rows: &mut SparseSheet, merges: &[Dimensions]) -> Result<(), Ex
             .saturating_add(1);
         total_merged = total_merged.saturating_add(height.saturating_mul(width));
         if total_merged > MAX_MERGED_CELLS {
-            return Err(ExamError::bad_request(WIDE_MERGE));
+            return Err(AppError::bad_request(WIDE_MERGE));
         }
         let master = rows
             .get(&dim.start.0)
@@ -83,17 +83,17 @@ fn expand_merges(rows: &mut SparseSheet, merges: &[Dimensions]) -> Result<(), Ex
 pub(super) fn read_sparse_sheet(
     book: &mut Xlsx<Cursor<&[u8]>>,
     sheet_name: &str,
-) -> Result<SparseSheet, ExamError> {
+) -> Result<SparseSheet, AppError> {
     let merges = book
         .merge_cells_by_sheet_name(sheet_name)
         .unwrap_or_default();
     let mut reader = book
         .worksheet_cells_reader(sheet_name)
-        .map_err(|_| ExamError::bad_request(UNREADABLE_XLSX))?;
+        .map_err(|_| AppError::bad_request(UNREADABLE_XLSX))?;
     let mut rows: SparseSheet = BTreeMap::new();
     while let Some(cell) = reader
         .next_cell()
-        .map_err(|_| ExamError::bad_request(UNREADABLE_XLSX))?
+        .map_err(|_| AppError::bad_request(UNREADABLE_XLSX))?
     {
         let text = data_ref_to_string(cell.get_value());
         if !text.is_empty() {

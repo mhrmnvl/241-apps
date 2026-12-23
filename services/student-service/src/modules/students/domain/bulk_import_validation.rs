@@ -1,4 +1,5 @@
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
+use platform_core::password_policy::check_password;
 use uuid::Uuid;
 
 use crate::modules::students::domain::validation::{
@@ -11,33 +12,35 @@ use crate::shared::date::require_date;
 
 const MAX_CLASSROOM_CODE_LEN: usize = 50;
 
-pub(crate) fn validate_import_row(dto: &BulkImportStudentRowDto) -> Vec<String> {
-    let mut errors = Vec::new();
-    check_text_len(&dto.username, 1, MAX_USERNAME_LEN, "Username", &mut errors);
-    if let Err(rule) =
-        platform_core::password_policy::check_password(&dto.password, Some(dto.username.trim()))
-    {
-        errors.push(rule.message().to_owned());
-    }
-    check_text_len(&dto.name, 1, MAX_NAME_LEN, "Nama", &mut errors);
-    check_text_len(&dto.nik, 1, MAX_NIK_LEN, "NIK", &mut errors);
-    if !matches!(dto.gender.as_deref(), Some("MALE" | "FEMALE")) {
-        errors.push("Jenis kelamin harus Laki-laki atau Perempuan".to_owned());
-    }
-    check_text_len(
-        &dto.birth_place,
-        1,
-        MAX_BIRTH_PLACE_LEN,
-        "Tempat lahir",
-        &mut errors,
-    );
+pub(crate) fn validate_import_row(dto: &BulkImportStudentRowDto) -> Vec<Refusal> {
+    let mut issues: Vec<Refusal> = [
+        validate_required_text(&dto.username, MAX_USERNAME_LEN, "username").err(),
+        check_password(&dto.password, Some(dto.username.trim()))
+            .err()
+            .map(AppError::from),
+        validate_required_text(&dto.name, MAX_NAME_LEN, "name").err(),
+        validate_required_text(&dto.nik, MAX_NIK_LEN, "nik").err(),
+        parse_gender(dto.gender.as_deref()).err(),
+        validate_required_text(&dto.birth_place, MAX_BIRTH_PLACE_LEN, "birthPlace").err(),
+        validate_required_text(&dto.nis, MAX_NIS_LEN, "nis").err(),
+        validate_required_text(&dto.nisn, MAX_NIS_LEN, "nisn").err(),
+        validate_optional_email(dto.email.clone()).err(),
+        validate_optional_phone(dto.phone.clone()).err(),
+        validate_optional_text(
+            dto.classroom_code.clone(),
+            MAX_CLASSROOM_CODE_LEN,
+            "classroomCode",
+        )
+        .err(),
+    ]
+    .into_iter()
+    .flatten()
+    .map(AppError::into_refusal)
+    .collect();
     if require_date(&dto.birth_date).is_err() {
-        errors.push("Tanggal lahir tidak valid".to_owned());
+        issues.push(Refusal::new("FIELD_INVALID").with("field", "birthDate"));
     }
-    check_text_len(&dto.nis, 1, MAX_NIS_LEN, "NIS", &mut errors);
-    check_text_len(&dto.nisn, 1, MAX_NIS_LEN, "NISN", &mut errors);
-    validate_optional_fields(dto, &mut errors);
-    errors
+    issues
 }
 
 pub(crate) fn build_create_input(
@@ -45,8 +48,8 @@ pub(crate) fn build_create_input(
     grade_id: Option<Uuid>,
     classroom_id: Option<Uuid>,
 ) -> Result<CreateStudentInput, AppError> {
-    let nis = validate_required_text(&data.nis, MAX_NIS_LEN, "NIS")?;
-    let nisn = validate_required_text(&data.nisn, MAX_NIS_LEN, "NISN")?;
+    let nis = validate_required_text(&data.nis, MAX_NIS_LEN, "nis")?;
+    let nisn = validate_required_text(&data.nisn, MAX_NIS_LEN, "nisn")?;
     let password = (!data.password.is_empty()).then(|| data.password.clone());
     let username = non_empty(&data.username);
     Ok(CreateStudentInput {
@@ -66,48 +69,11 @@ pub(crate) fn build_create_input(
     })
 }
 
-fn validate_optional_fields(dto: &BulkImportStudentRowDto, errors: &mut Vec<String>) {
-    if let Some(email) = dto
-        .email
-        .as_deref()
-        .map(str::trim)
-        .filter(|v| !v.is_empty())
-        && (email.chars().count() > MAX_EMAIL_LEN || !is_valid_email(email))
-    {
-        errors.push("Email tidak valid".to_owned());
-    }
-    if let Some(phone) = dto
-        .phone
-        .as_deref()
-        .map(str::trim)
-        .filter(|v| !v.is_empty())
-        && (phone.chars().count() > MAX_PHONE_LEN || !is_valid_phone(phone))
-    {
-        errors.push(
-            "Nomor telepon hanya boleh berisi angka atau + dan maksimal 15 karakter".to_owned(),
-        );
-    }
-    if let Some(code) = dto.classroom_code.as_deref().map(str::trim)
-        && code.chars().count() > MAX_CLASSROOM_CODE_LEN
-    {
-        errors.push(format!(
-            "Kode kelas maksimal {MAX_CLASSROOM_CODE_LEN} karakter"
-        ));
-    }
-}
-
-fn check_text_len(value: &str, min: usize, max: usize, field: &str, errors: &mut Vec<String>) {
-    let len = value.trim().chars().count();
-    if len < min || len > max {
-        errors.push(format!("{field} harus {min} sampai {max} karakter"));
-    }
-}
-
 pub(crate) fn parse_gender(raw: Option<&str>) -> Result<UserGender, AppError> {
     match raw.map(str::trim) {
         Some("MALE") => Ok(UserGender::Male),
         Some("FEMALE") => Ok(UserGender::Female),
-        _ => Err(AppError::bad_request("Jenis kelamin tidak valid")),
+        _ => Err(AppError::bad_request("FIELD_INVALID").with("field", "gender")),
     }
 }
 
@@ -116,17 +82,17 @@ pub(crate) fn validate_optional_email(raw: Option<String>) -> Result<Option<Stri
     if let Some(ref val) = email
         && !is_valid_email(val)
     {
-        return Err(AppError::bad_request("Format email tidak valid"));
+        return Err(AppError::bad_request("FIELD_INVALID").with("field", "email"));
     }
     Ok(email)
 }
 
 pub(crate) fn validate_optional_phone(raw: Option<String>) -> Result<Option<String>, AppError> {
-    let phone = validate_optional_text(raw, MAX_PHONE_LEN, "Nomor telepon")?;
+    let phone = validate_optional_text(raw, MAX_PHONE_LEN, "phone")?;
     if let Some(ref val) = phone
         && !is_valid_phone(val)
     {
-        return Err(AppError::bad_request("Format nomor telepon tidak valid"));
+        return Err(AppError::bad_request("FIELD_INVALID").with("field", "phone"));
     }
     Ok(phone)
 }

@@ -5,16 +5,16 @@ mod style;
 
 use std::collections::{BTreeMap, HashMap};
 
+use platform_core::error::AppError;
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::question_imports::docx_reader::body::parse_document_body;
 use crate::modules::question_imports::docx_reader::numbering::NumberingInfo;
 use crate::modules::question_imports::docx_reader::ooxml::parse_image_rels;
 use crate::modules::question_imports::domain::{IMPORT_MAX_IMAGE_BYTES, IMPORT_MAX_IMAGES};
 
-pub const UNREADABLE_DOCX: &str = "Berkas Word tidak bisa dibaca";
+pub const UNREADABLE_DOCX: &str = "INVALID_WORD_FILE";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BlockKind {
@@ -81,18 +81,18 @@ struct ImageCollector {
 }
 
 impl ImageCollector {
-    fn register(&mut self, bytes: &[u8]) -> Result<Uuid, ExamError> {
+    fn register(&mut self, bytes: &[u8]) -> Result<Uuid, AppError> {
         let digest = Sha256::digest(bytes);
         let hex = hex_lower(&digest);
         if let Some(&existing) = self.seen.get(&hex) {
             return Ok(existing);
         }
         if self.seen.len() >= IMPORT_MAX_IMAGES {
-            return Err(ExamError::bad_request("Maksimal 100 gambar per berkas"));
+            return Err(AppError::bad_request("TOO_MANY_IMAGES").with("max", 100));
         }
         self.total_bytes = self.total_bytes.saturating_add(bytes.len());
         if self.total_bytes > IMPORT_MAX_IMAGE_BYTES {
-            return Err(ExamError::bad_request("Total ukuran gambar maksimal 20 MB"));
+            return Err(AppError::bad_request("IMAGES_TOO_LARGE").with("maxMb", 20));
         }
         let mut uuid_bytes = [0_u8; 16];
         uuid_bytes.copy_from_slice(&digest[..16]);
@@ -121,7 +121,7 @@ fn hex_lower(bytes: &[u8]) -> String {
     out
 }
 
-pub fn read_docx_parts(parts: &BTreeMap<String, Vec<u8>>) -> Result<DocxDocument, ExamError> {
+pub fn read_docx_parts(parts: &BTreeMap<String, Vec<u8>>) -> Result<DocxDocument, AppError> {
     let rels = parse_image_rels(parts)?;
     let numbering = NumberingInfo::parse(parts)?;
     parse_document_body(parts, &rels, &numbering)

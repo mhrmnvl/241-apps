@@ -32,12 +32,10 @@ pub struct CashAccountRow {
 pub fn validate_code(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Kode akun kas tidak boleh kosong"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "cashAccountCode"));
     }
     if trimmed.chars().count() > MAX_CODE_LEN {
-        return Err(AppError::bad_request(format!(
-            "Kode akun kas maksimal {MAX_CODE_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "cashAccountCode").with("max", MAX_CODE_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -45,12 +43,10 @@ pub fn validate_code(raw: &str) -> Result<String, AppError> {
 pub fn validate_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Nama akun kas tidak boleh kosong"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "cashAccountName"));
     }
     if trimmed.chars().count() > MAX_NAME_LEN {
-        return Err(AppError::bad_request(format!(
-            "Nama akun kas maksimal {MAX_NAME_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "cashAccountName").with("max", MAX_NAME_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -64,9 +60,7 @@ pub fn validate_optional_text(
         return Ok(None);
     };
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -82,9 +76,7 @@ pub fn apply_optional_text_patch(
         PatchField::Clear => Ok(None),
         PatchField::Set(value) => {
             if value.chars().count() > max_len {
-                return Err(AppError::bad_request(format!(
-                    "{label} maksimal {max_len} karakter"
-                )));
+                return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
             }
             Ok(Some(value))
         }
@@ -97,9 +89,7 @@ pub fn assert_bindable_cash_coa(coa: &AccountRow) -> Result<(), AppError> {
         || !coa.is_active
         || !coa.code.starts_with("11")
     {
-        return Err(AppError::bad_request(
-            "Akun kas harus terhubung ke akun COA ASSET 11xx aktif bertipe posting",
-        ));
+        return Err(AppError::bad_request("CASH_ACCOUNT_NEEDS_ASSET_ACCOUNT"));
     }
     Ok(())
 }

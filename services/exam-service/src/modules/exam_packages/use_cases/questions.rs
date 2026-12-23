@@ -1,11 +1,11 @@
 use std::collections::HashSet;
 
+use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::domain::{
-    ExamPackageDetail, MAX_PACKAGE_QUESTIONS, PACKAGE_CHANGED_MESSAGE, assert_can_take_from,
+    ExamPackageDetail, MAX_PACKAGE_QUESTIONS, assert_can_take_from,
 };
 use crate::modules::exam_packages::dtos::{
     AddPackageQuestionRequest, ReorderPackageQuestionsRequest, TakePackageQuestionsRequest,
@@ -22,12 +22,10 @@ use crate::modules::questions::{
 use crate::shared::teacher_scope::TeacherScopeResult;
 use crate::state::ExamState;
 
-fn validate_body_len(body_html: &str) -> Result<(), ExamError> {
+fn validate_body_len(body_html: &str) -> Result<(), AppError> {
     let len = body_html.chars().count();
     if len == 0 || len > MAX_BODY_HTML_CHARS {
-        return Err(ExamError::bad_request(
-            "Isi soal harus antara 1 sampai 20000 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "questionText").with("min", 1).with("max", 20_000));
     }
     Ok(())
 }
@@ -37,7 +35,7 @@ pub(crate) async fn add_question(
     user: &AuthenticatedUser,
     package_id: Uuid,
     req: AddPackageQuestionRequest,
-) -> Result<ExamPackageDetail, ExamError> {
+) -> Result<ExamPackageDetail, AppError> {
     validate_body_len(&req.body_html)?;
     assert_valid_points(req.points)?;
     let (pkg, scope, edit) = load_owned_editable(state, user, package_id).await?;
@@ -62,7 +60,7 @@ pub(crate) async fn add_question(
     };
     repo::questions::add_questions(&state.pool, package_id, edit, &[input])
         .await?
-        .ok_or_else(|| ExamError::conflict("PACKAGE_CONFLICT", PACKAGE_CHANGED_MESSAGE))
+        .ok_or_else(|| AppError::conflict("PACKAGE_CONFLICT"))
 }
 
 pub(crate) async fn update_question(
@@ -71,9 +69,9 @@ pub(crate) async fn update_question(
     package_id: Uuid,
     question_id: Uuid,
     req: UpdatePackageQuestionRequest,
-) -> Result<ExamPackageDetail, ExamError> {
+) -> Result<ExamPackageDetail, AppError> {
     if req.body_html.is_none() && req.content.is_none() && req.points.is_none() {
-        return Err(ExamError::bad_request("Tidak ada yang diubah"));
+        return Err(AppError::bad_request("NO_CHANGES"));
     }
     if let Some(ref html) = req.body_html {
         validate_body_len(html)?;
@@ -85,7 +83,7 @@ pub(crate) async fn update_question(
     let question = find_question_by_id(&state.pool, question_id)
         .await?
         .filter(|q| q.package_id == package_id)
-        .ok_or_else(|| ExamError::not_found("Soal tidak ditemukan di paket ini"))?;
+        .ok_or_else(|| AppError::not_found("QUESTION_NOT_IN_PACKAGE"))?;
 
     let raw_body = req
         .body_html
@@ -94,7 +92,7 @@ pub(crate) async fn update_question(
     let raw_content = match req.content {
         Some(value) => value,
         None => serde_json::to_value(&question.current.content)
-            .map_err(|err| ExamError::internal(format!("serialize question content: {err}")))?,
+            .map_err(|err| AppError::internal(format!("serialize question content: {err}")))?,
     };
     let prepared = prepare_question(question.question_type, raw_body, &raw_content)?;
     let fields = VersionFields {
@@ -113,7 +111,7 @@ pub(crate) async fn update_question(
         user_id,
     )
     .await?
-    .ok_or_else(|| ExamError::conflict("PACKAGE_CONFLICT", PACKAGE_CHANGED_MESSAGE))
+    .ok_or_else(|| AppError::conflict("PACKAGE_CONFLICT"))
 }
 
 pub(crate) async fn remove_question(
@@ -121,14 +119,14 @@ pub(crate) async fn remove_question(
     user: &AuthenticatedUser,
     package_id: Uuid,
     question_id: Uuid,
-) -> Result<ExamPackageDetail, ExamError> {
+) -> Result<ExamPackageDetail, AppError> {
     let (pkg, _, edit) = load_owned_editable(state, user, package_id).await?;
     if !pkg.items.iter().any(|i| i.question_id == question_id) {
-        return Err(ExamError::not_found("Soal tidak ditemukan di paket ini"));
+        return Err(AppError::not_found("QUESTION_NOT_IN_PACKAGE"));
     }
     repo::questions::remove_question(&state.pool, package_id, edit, question_id)
         .await?
-        .ok_or_else(|| ExamError::conflict("PACKAGE_CONFLICT", PACKAGE_CHANGED_MESSAGE))
+        .ok_or_else(|| AppError::conflict("PACKAGE_CONFLICT"))
 }
 
 pub(crate) async fn reorder_questions(
@@ -136,11 +134,9 @@ pub(crate) async fn reorder_questions(
     user: &AuthenticatedUser,
     package_id: Uuid,
     req: ReorderPackageQuestionsRequest,
-) -> Result<ExamPackageDetail, ExamError> {
+) -> Result<ExamPackageDetail, AppError> {
     if req.question_ids.is_empty() || req.question_ids.len() > MAX_PACKAGE_QUESTIONS {
-        return Err(ExamError::bad_request(
-            "Urutan harus memuat semua soal paket, masing-masing satu kali",
-        ));
+        return Err(AppError::bad_request("INCOMPLETE_QUESTION_ORDER"));
     }
     let (pkg, _, edit) = load_owned_editable(state, user, package_id).await?;
     let current: HashSet<Uuid> = pkg.items.iter().map(|i| i.question_id).collect();
@@ -149,13 +145,11 @@ pub(crate) async fn reorder_questions(
         || unique.len() != req.question_ids.len()
         || !req.question_ids.iter().all(|id| current.contains(id))
     {
-        return Err(ExamError::bad_request(
-            "Urutan harus memuat semua soal paket, masing-masing satu kali",
-        ));
+        return Err(AppError::bad_request("INCOMPLETE_QUESTION_ORDER"));
     }
     repo::reorder::reorder_questions(&state.pool, package_id, edit, &req.question_ids)
         .await?
-        .ok_or_else(|| ExamError::conflict("PACKAGE_CONFLICT", PACKAGE_CHANGED_MESSAGE))
+        .ok_or_else(|| AppError::conflict("PACKAGE_CONFLICT"))
 }
 
 pub(crate) async fn take_questions(
@@ -163,30 +157,26 @@ pub(crate) async fn take_questions(
     user: &AuthenticatedUser,
     target_id: Uuid,
     req: TakePackageQuestionsRequest,
-) -> Result<ExamPackageDetail, ExamError> {
+) -> Result<ExamPackageDetail, AppError> {
     if target_id == req.source_package_id {
-        return Err(ExamError::bad_request(
-            "Paket asal harus berbeda dari paket tujuan",
-        ));
+        return Err(AppError::bad_request("SOURCE_PACKAGE_IS_TARGET"));
     }
     if req.question_ids.is_empty() || req.question_ids.len() > MAX_PACKAGE_QUESTIONS {
-        return Err(ExamError::bad_request("Pilih minimal satu soal"));
+        return Err(AppError::bad_request("NO_QUESTION_SELECTED"));
     }
     let unique: HashSet<Uuid> = req.question_ids.iter().copied().collect();
     if unique.len() != req.question_ids.len() {
-        return Err(ExamError::bad_request("Soal yang sama dipilih dua kali"));
+        return Err(AppError::bad_request("QUESTION_SELECTED_TWICE"));
     }
 
     let (target, scope, edit) = load_owned_editable(state, user, target_id).await?;
     let source = repo::read::find_by_id(&state.pool, req.source_package_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     if source.package.subject_id != target.package.subject_id
         || source.package.grade_id != target.package.grade_id
     {
-        return Err(ExamError::bad_request(
-            "Paket asal harus memiliki mapel dan tingkat yang sama dengan paket ini",
-        ));
+        return Err(AppError::bad_request("SOURCE_PACKAGE_MISMATCH"));
     }
     assert_can_take_from(source.package.status)?;
 
@@ -208,5 +198,5 @@ pub(crate) async fn take_questions(
     .await?;
     repo::questions::add_questions(&state.pool, target_id, edit, &copies)
         .await?
-        .ok_or_else(|| ExamError::conflict("PACKAGE_CONFLICT", PACKAGE_CHANGED_MESSAGE))
+        .ok_or_else(|| AppError::conflict("PACKAGE_CONFLICT"))
 }

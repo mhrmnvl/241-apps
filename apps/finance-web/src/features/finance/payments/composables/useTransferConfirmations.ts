@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { computed, ref, watch, type Ref } from 'vue'
 import {
@@ -7,7 +8,6 @@ import {
   useQueryClient,
 } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractFinanceError } from '../../shared/format'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import { computeTotalPages } from '../../shared/pagination'
 import type {
@@ -108,7 +108,7 @@ export function useTransferConfirmations(canRead: Ref<boolean>) {
       await approveMutation.mutateAsync(payload)
       approveTarget.value = null
     } catch (error: unknown) {
-      approveError.value = extractFinanceError(
+      approveError.value = readServiceError(
         error,
         'Gagal menyetujui konfirmasi transfer.',
       )
@@ -130,7 +130,7 @@ export function useTransferConfirmations(canRead: Ref<boolean>) {
       })
       rejectTarget.value = null
     } catch (error: unknown) {
-      rejectError.value = extractFinanceError(
+      rejectError.value = readServiceError(
         error,
         'Gagal menolak konfirmasi transfer.',
       )
@@ -143,7 +143,7 @@ export function useTransferConfirmations(canRead: Ref<boolean>) {
       downloadBlob(blob, item.proofFile.originalName)
     } catch (error: unknown) {
       toast.error(
-        extractFinanceError(error, 'Gagal mengunduh berkas bukti transfer.'),
+        readServiceError(error, 'Gagal mengunduh berkas bukti transfer.'),
       )
     }
   }

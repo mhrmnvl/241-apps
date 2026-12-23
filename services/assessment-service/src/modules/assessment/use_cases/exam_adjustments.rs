@@ -28,7 +28,7 @@ async fn resolve_teaching_assignment(
         .academic
         .find_teaching_assignment_id(scope.classroom_id, scope.subject_id, scope.semester_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Belum ada pengampu mapel ini di kelas tersebut"))
+        .ok_or_else(|| AppError::not_found("SUBJECT_TEACHER_NOT_SET"))
 }
 
 async fn stored_period_of(
@@ -86,9 +86,7 @@ pub(crate) async fn list_adjustments(
     let ta_id = resolve_teaching_assignment(state, &scope).await?;
     let can_edit = may_edit_assignment(state, user, ta_id).await?;
     if !can_edit && !has_permission(user, "exam-scores.read-all") {
-        return Err(AppError::forbidden(
-            "Hanya guru pengampu mapel ini di kelas ini yang dapat melihat nilai ubah",
-        ));
+        return Err(AppError::forbidden("SUBJECT_TEACHER_ONLY"));
     }
     let roster = state
         .enrollments
@@ -133,9 +131,7 @@ pub(crate) async fn save_adjustments(
     let user_uuid = user.user_uuid()?;
     let ta_id = resolve_teaching_assignment(state, &scope).await?;
     if !may_edit_assignment(state, user, ta_id).await? {
-        return Err(AppError::forbidden(
-            "Hanya guru pengampu mapel ini di kelas ini yang dapat mengubah nilai",
-        ));
+        return Err(AppError::forbidden("SUBJECT_TEACHER_ONLY"));
     }
     let roster = state
         .enrollments
@@ -158,7 +154,7 @@ pub(crate) async fn save_adjustments(
             let enr_id = enr_by_student
                 .get(&student_id)
                 .copied()
-                .ok_or_else(|| AppError::bad_request("Siswa bukan bagian dari kelas ini"))?;
+                .ok_or_else(|| AppError::bad_request("STUDENT_NOT_IN_CLASS"))?;
             Ok(ScoreRow {
                 enrollment_id: enr_id,
                 score: PatchField::Unchanged,

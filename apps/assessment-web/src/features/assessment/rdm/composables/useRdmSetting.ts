@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
@@ -12,7 +13,6 @@ import {
   rdmSettingSchema,
   type RdmSettingFormValues,
 } from '../schemas/rdmSettingSchema'
-import { rdmErrorMessage } from '../utils/rdmDownload'
 
 function normalizeSumatifTypes(
   types: AssessmentType[],
@@ -72,7 +72,7 @@ export function useRdmSetting() {
 
   const loadError = computed(() =>
     settingsQuery.error.value
-      ? rdmErrorMessage(
+      ? readServiceError(
           settingsQuery.error.value,
           'Gagal memuat pengaturan RDM.',
         )
@@ -121,7 +121,7 @@ export function useRdmSetting() {
       toast.success('Pengaturan RDM berhasil disimpan.')
     },
     onError: (err) => {
-      saveError.value = rdmErrorMessage(err, 'Gagal menyimpan pengaturan RDM.')
+      saveError.value = readServiceError(err, 'Gagal menyimpan pengaturan RDM.')
     },
   })
 

@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::ExamRoomSupervisor;
 
 #[derive(sqlx::FromRow)]
@@ -39,7 +39,7 @@ impl From<SupervisorRow> for ExamRoomSupervisor {
 pub(crate) async fn find_supervisor_by_id(
     pool: &PgPool,
     slot_id: Uuid,
-) -> Result<Option<ExamRoomSupervisor>, ExamError> {
+) -> Result<Option<ExamRoomSupervisor>, AppError> {
     let row: Option<SupervisorRow> =
         sqlx::query_as("SELECT * FROM exam_room_supervisors WHERE id = $1")
             .bind(slot_id)
@@ -52,7 +52,7 @@ pub(crate) async fn find_supervisor_at(
     pool: &PgPool,
     room_id: Uuid,
     at: Timestamp,
-) -> Result<Option<ExamRoomSupervisor>, ExamError> {
+) -> Result<Option<ExamRoomSupervisor>, AppError> {
     let row: Option<SupervisorRow> = sqlx::query_as(
         "SELECT * FROM exam_room_supervisors
          WHERE room_id = $1 AND starts_at <= $2 AND ends_at > $2
@@ -69,7 +69,7 @@ pub(crate) async fn list_supervisors_at(
     pool: &PgPool,
     room_ids: &[Uuid],
     at: Timestamp,
-) -> Result<Vec<ExamRoomSupervisor>, ExamError> {
+) -> Result<Vec<ExamRoomSupervisor>, AppError> {
     if room_ids.is_empty() {
         return Ok(Vec::new());
     }

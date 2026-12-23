@@ -1,9 +1,10 @@
+use platform_core::error::AppError;
+use platform_core::storage::upload_guard::{file_too_large, invalid_file_type};
 use jiff::Timestamp;
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::shared::upload_magic::{EXAM_IMAGE_MAX_BYTES, ImageMime, detect_image_type};
 
 const MAX_ORIGINAL_NAME_LEN: usize = 255;
@@ -62,17 +63,20 @@ pub(super) fn normalize_original_name(raw: &str) -> String {
     trimmed.chars().take(MAX_ORIGINAL_NAME_LEN).collect()
 }
 
+pub(crate) fn check_exam_image(bytes: &[u8]) -> Result<ImageMime, AppError> {
+    if bytes.len() > EXAM_IMAGE_MAX_BYTES {
+        return Err(file_too_large(EXAM_IMAGE_MAX_BYTES));
+    }
+    detect_image_type(bytes).ok_or_else(|| invalid_file_type(&["JPG", "PNG", "WebP"]))
+}
+
 pub(super) fn validate_exam_image(
     bytes: &[u8],
     original_name: &str,
-) -> Result<ValidatedExamImage, ExamError> {
-    if bytes.len() > EXAM_IMAGE_MAX_BYTES {
-        return Err(ExamError::payload_too_large("Ukuran gambar maksimal 2 MB"));
-    }
-    let mime = detect_image_type(bytes)
-        .ok_or_else(|| ExamError::bad_request("Gambar harus JPG, PNG, atau WebP"))?;
-    let size_bytes = i32::try_from(bytes.len())
-        .map_err(|_| ExamError::payload_too_large("Ukuran gambar maksimal 2 MB"))?;
+) -> Result<ValidatedExamImage, AppError> {
+    let mime = check_exam_image(bytes)?;
+    let size_bytes =
+        i32::try_from(bytes.len()).map_err(|_| file_too_large(EXAM_IMAGE_MAX_BYTES))?;
     Ok(ValidatedExamImage {
         mime,
         size_bytes,
@@ -88,7 +92,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn validates_png_jpeg_and_webp_and_builds_storage_key() -> Result<(), ExamError> {
+    fn validates_png_jpeg_and_webp_and_builds_storage_key() -> Result<(), AppError> {
         let png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00];
         let v = validate_exam_image(&png, "foto.jpg")?;
         assert_eq!(v.mime, ImageMime::Png);
@@ -129,7 +133,7 @@ mod tests {
     }
 
     #[test]
-    fn enforces_2_mib_limit_and_normalizes_original_name() -> Result<(), ExamError> {
+    fn enforces_2_mib_limit_and_normalizes_original_name() -> Result<(), AppError> {
         let mut exact = vec![0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
         exact.resize(EXAM_IMAGE_MAX_BYTES, 0);
         let ok = validate_exam_image(&exact, "   ")?;

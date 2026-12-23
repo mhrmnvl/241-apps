@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::domain::{ExamPackageStatus, ExamPackageSummary};
 use crate::modules::exam_packages::repo::{PackageRow, map_package};
 
@@ -31,7 +31,7 @@ struct PackageSummaryRow {
     item_count: i64,
 }
 
-fn map_summary(row: PackageSummaryRow) -> Result<ExamPackageSummary, ExamError> {
+fn map_summary(row: PackageSummaryRow) -> Result<ExamPackageSummary, AppError> {
     let item_count = row.item_count;
     let package = map_package(PackageRow {
         id: row.id,
@@ -56,7 +56,7 @@ async fn count_filtered(
     filter: &PackageListFilter,
     status: Option<&str>,
     search: Option<&str>,
-) -> Result<i64, ExamError> {
+) -> Result<i64, AppError> {
     let total: i64 = sqlx::query_scalar(
         "SELECT COUNT(*)
          FROM exam_packages p
@@ -80,7 +80,7 @@ async fn count_filtered(
 pub(crate) async fn find_all(
     pool: &PgPool,
     filter: &PackageListFilter,
-) -> Result<(Vec<ExamPackageSummary>, i64), ExamError> {
+) -> Result<(Vec<ExamPackageSummary>, i64), AppError> {
     let status = filter.status.map(ExamPackageStatus::as_str);
     let search = contains_pattern(filter.search.as_deref());
     let total = count_filtered(pool, filter, status, search.as_deref()).await?;

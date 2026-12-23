@@ -1,10 +1,10 @@
+use platform_core::error::AppError;
 use platform_core::ids::dedup_uuids;
 use std::collections::HashSet;
 
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::domain::ScheduleParticipant;
 
 use super::{ParticipantRowDb, lock_schedule_family};
@@ -21,7 +21,7 @@ pub(crate) enum RemoveParticipantOutcome {
 pub(crate) async fn list_participants(
     pool: &PgPool,
     schedule_id: Uuid,
-) -> Result<Vec<ScheduleParticipant>, ExamError> {
+) -> Result<Vec<ScheduleParticipant>, AppError> {
     let rows: Vec<ParticipantRowDb> = sqlx::query_as(
         "SELECT schedule_id, student_id, reason, note, added_by_id, created_at
          FROM exam_schedule_participants
@@ -40,7 +40,7 @@ pub(crate) async fn find_participation(
     pool: &PgPool,
     schedule_id: Uuid,
     student_id: Uuid,
-) -> Result<Option<ScheduleParticipant>, ExamError> {
+) -> Result<Option<ScheduleParticipant>, AppError> {
     let row: Option<ParticipantRowDb> = sqlx::query_as(
         "SELECT schedule_id, student_id, reason, note, added_by_id, created_at
          FROM exam_schedule_participants
@@ -57,7 +57,7 @@ async fn check_remove_preconditions(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     schedule_id: Uuid,
     student_id: Uuid,
-) -> Result<Option<RemoveParticipantOutcome>, ExamError> {
+) -> Result<Option<RemoveParticipantOutcome>, AppError> {
     let is_member: bool = sqlx::query_scalar(
         "SELECT EXISTS (
              SELECT 1 FROM exam_schedule_participants
@@ -100,7 +100,7 @@ pub(crate) async fn remove_participant(
     pool: &PgPool,
     schedule_id: Uuid,
     student_id: Uuid,
-) -> Result<RemoveParticipantOutcome, ExamError> {
+) -> Result<RemoveParticipantOutcome, AppError> {
     let mut tx = pool.begin().await?;
     let makeup_of_id: Option<Uuid> = sqlx::query_scalar(
         "SELECT makeup_of_id FROM exam_schedules WHERE id = $1 AND kind = 'MAKEUP'",
@@ -142,7 +142,7 @@ pub(crate) async fn remove_participant(
 pub(crate) async fn list_participant_student_ids_for_schedules(
     pool: &PgPool,
     schedule_ids: &[Uuid],
-) -> Result<HashSet<Uuid>, ExamError> {
+) -> Result<HashSet<Uuid>, AppError> {
     let unique = dedup_uuids(schedule_ids.iter().copied());
     if unique.is_empty() {
         return Ok(HashSet::new());

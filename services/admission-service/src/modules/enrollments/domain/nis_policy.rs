@@ -1,6 +1,6 @@
 use std::cmp::Ordering;
 
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use uuid::Uuid;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -22,7 +22,7 @@ pub struct NisAssignment {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NisSkipped {
     pub application_id: Uuid,
-    pub reason: String,
+    pub refusal: Refusal,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -49,10 +49,7 @@ pub fn school_year_code(name: &str) -> Result<String, AppError> {
         }
     }
     if years.len() < 2 {
-        return Err(AppError::conflict(
-            "INVALID_ACADEMIC_YEAR",
-            "Nama tahun ajaran tidak bisa dibaca untuk NIS",
-        ));
+        return Err(AppError::conflict("INVALID_ACADEMIC_YEAR_NAME"));
     }
     Ok(format!("{}{}", &years[0][2..4], &years[1][2..4]))
 }
@@ -93,10 +90,7 @@ fn sequence_of(nis: &str) -> u32 {
 
 fn format_nis(year_code: &str, grade_level: i32, sequence: u32) -> Result<String, AppError> {
     if sequence > MAX_SEQUENCE {
-        return Err(AppError::conflict(
-            "NIS_SEQUENCE_OVERFLOW",
-            "Urutan NIS melebihi 999",
-        ));
+        return Err(AppError::conflict("NIS_SEQUENCE_OVERFLOW"));
     }
     Ok(format!("{year_code}{grade_level:02}{sequence:03}"))
 }
@@ -141,7 +135,7 @@ pub fn plan_nis(
         } else {
             skipped.push(NisSkipped {
                 application_id: c.application_id,
-                reason: "Tingkat kelas belum diisi".to_owned(),
+                refusal: Refusal::new("FIELD_REQUIRED").with("field", "targetGrade"),
             });
         }
     }

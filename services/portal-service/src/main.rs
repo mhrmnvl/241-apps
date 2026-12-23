@@ -71,7 +71,7 @@ fn collect_normalized(target: &str, res: Result<u64, AppError>) -> u64 {
     match res {
         Ok(count) => count,
         Err(err) => {
-            tracing::warn!(target, error = %err, "gagal menormalisasi jadwal terbit");
+            tracing::warn!(target, error = %err, "failed to normalize publish schedules");
             0
         }
     }
@@ -90,6 +90,6 @@ async fn normalize_tick(pool: &PgPool, public_cache: &PublicCache) {
         ));
     if updated > 0 {
         public_cache.invalidate().await;
-        tracing::info!(updated, "normalisasi jadwal terbit portal selesai");
+        tracing::info!(updated, "publish schedules normalized");
     }
 }

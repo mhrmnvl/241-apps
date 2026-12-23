@@ -13,7 +13,6 @@ use crate::state::IdentityState;
 
 use super::central_session::{OpenedCentralSession, open_central_session};
 
-const DEACTIVATED_MESSAGE: &str = "Akun Anda dinonaktifkan. Hubungi administrator.";
 
 pub struct ResolvedOAuthUser {
     pub user: Option<VerifiedUser>,
@@ -40,17 +39,14 @@ async fn find_existing_oauth_user(
     if let Some(cfg) = &state.config.google_oauth
         && !info.matches_hosted_domain(cfg)
     {
-        return Err(AppError::Forbidden {
-            code: Some("GOOGLE_DOMAIN_NOT_ALLOWED".to_owned()),
-            message: "Gunakan akun Google sekolah.".to_owned(),
-        });
+        return Err(AppError::forbidden("GOOGLE_DOMAIN_NOT_ALLOWED"));
     }
     if let Some(uid) =
         queries::find_oauth_account_user_id(&state.pool, "google", &info.provider_user_id).await?
     {
         let user = queries::find_user_by_id(&state.pool, uid)
             .await?
-            .ok_or_else(|| AppError::unauthorized(DEACTIVATED_MESSAGE))?;
+            .ok_or_else(|| AppError::unauthorized("ACCOUNT_DISABLED"))?;
         let outcome = (intent == OAuthIntent::Signup).then_some(OAuthOutcome::SignupExisting);
         return Ok(Some(ResolvedOAuthUser {
             user: Some(user),
@@ -59,9 +55,7 @@ async fn find_existing_oauth_user(
     }
 
     if !info.email_verified {
-        return Err(AppError::unauthorized(
-            "Email akun Google Anda belum terverifikasi",
-        ));
+        return Err(AppError::unauthorized("GOOGLE_EMAIL_NOT_VERIFIED"));
     }
 
     if let Some(matched) = queries::find_user_by_email(&state.pool, &info.email).await? {
@@ -144,7 +138,7 @@ pub async fn execute_applicant_oauth(
         });
     };
     if !user.is_active || user.deleted_at.is_some() {
-        return Err(AppError::unauthorized(DEACTIVATED_MESSAGE));
+        return Err(AppError::unauthorized("ACCOUNT_DISABLED"));
     }
     if !user.role_codes.is_empty() && !is_applicant(&user.role_codes) {
         return Ok(ApplicantOAuthResult::RedirectOnly {

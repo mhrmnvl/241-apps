@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useWaveOptions } from '../../waves/composables/useWaveOptions'
 import { DataTable, FilterDialog, SearchInput } from '@mts241alikhlash/ui'
 import {
@@ -17,7 +18,6 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { extractAdmissionError } from '@/shared/error'
 import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import WaveFilterSelect from '../../shared/components/WaveFilterSelect.vue'
@@ -75,7 +75,7 @@ const columns = computed(() =>
 
 const loadError = computed(() =>
   queueQuery.isError.value
-    ? extractAdmissionError(
+    ? readServiceError(
         queueQuery.error.value,
         'Gagal memuat antrean verifikasi berkas.',
       )

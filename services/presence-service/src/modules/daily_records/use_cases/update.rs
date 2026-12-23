@@ -53,18 +53,13 @@ async fn apply_update_in_tx(
     )
     .await?
     {
-        return Err(AppError::conflict(
-            "PERIOD_CLOSED",
-            "Periode presensi bulan ini sudah ditutup",
-        ));
+        return Err(AppError::conflict("ATTENDANCE_PERIOD_CLOSED"));
     }
     let locked = repo::queries::find_by_id_for_update_in_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Catatan presensi harian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("DAILY_PRESENCE_NOT_FOUND"))?;
     if locked.user_id == actor_id {
-        return Err(AppError::forbidden(
-            "Tidak dapat mengubah catatan presensi milik sendiri",
-        ));
+        return Err(AppError::forbidden("OWN_PRESENCE_CHANGE"));
     }
     let plan = compute_patch_plan(
         &locked,
@@ -87,20 +82,15 @@ pub(crate) async fn execute(
     let reason = validate_reason(&input.reason)?;
     let existing = repo::queries::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Catatan presensi harian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("DAILY_PRESENCE_NOT_FOUND"))?;
     if existing.user_id == actor_id {
-        return Err(AppError::forbidden(
-            "Tidak dapat mengubah catatan presensi milik sendiri",
-        ));
+        return Err(AppError::forbidden("OWN_PRESENCE_CHANGE"));
     }
     let month_i32 = i32::from(existing.date.month());
     if attendance_periods::is_closed(&state.pool, i32::from(existing.date.year()), month_i32)
         .await?
     {
-        return Err(AppError::conflict(
-            "PERIOD_CLOSED",
-            "Periode presensi bulan ini sudah ditutup",
-        ));
+        return Err(AppError::conflict("ATTENDANCE_PERIOD_CLOSED"));
     }
 
     let updated = apply_update_in_tx(state, actor_id, id, existing.date, input, &reason).await?;

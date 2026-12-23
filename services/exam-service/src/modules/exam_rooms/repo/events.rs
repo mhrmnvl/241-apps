@@ -1,11 +1,11 @@
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use jiff_sqlx::Timestamp as SqlxTs;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::assert_event_type_change_allowed;
 use crate::modules::exam_rooms::domain::{
     ExamEvent, ExamEventEdit, ExamEventStatus, NewExamEvent, event_status_str,
@@ -30,7 +30,7 @@ struct EventRow {
 }
 
 impl TryFrom<EventRow> for ExamEvent {
-    type Error = ExamError;
+    type Error = AppError;
 
     fn try_from(row: EventRow) -> Result<Self, Self::Error> {
         Ok(Self {
@@ -53,7 +53,7 @@ impl TryFrom<EventRow> for ExamEvent {
 pub(crate) async fn create_event(
     pool: &PgPool,
     input: &NewExamEvent,
-) -> Result<ExamEvent, ExamError> {
+) -> Result<ExamEvent, AppError> {
     let row: EventRow = sqlx::query_as(
         "INSERT INTO exam_events
          (semester_id, name, type, starts_at, ends_at, late_tolerance_minutes, min_submit_minutes, created_by_id)
@@ -75,7 +75,7 @@ pub(crate) async fn create_event(
 pub(crate) async fn find_event_by_id(
     pool: &PgPool,
     id: Uuid,
-) -> Result<Option<ExamEvent>, ExamError> {
+) -> Result<Option<ExamEvent>, AppError> {
     let row: Option<EventRow> = sqlx::query_as("SELECT * FROM exam_events WHERE id = $1")
         .bind(id)
         .fetch_optional(pool)
@@ -83,7 +83,7 @@ pub(crate) async fn find_event_by_id(
     row.map(TryInto::try_into).transpose()
 }
 
-async fn is_event_linked_tx(conn: &mut PgConnection, id: Uuid) -> Result<bool, ExamError> {
+async fn is_event_linked_tx(conn: &mut PgConnection, id: Uuid) -> Result<bool, AppError> {
     let linked: bool = sqlx::query_scalar(
         "SELECT EXISTS(SELECT 1 FROM exam_activities WHERE event_id = $1)
              OR EXISTS(SELECT 1 FROM exam_schedules WHERE event_id = $1)",
@@ -98,7 +98,7 @@ pub(crate) async fn update_event_checked(
     pool: &PgPool,
     id: Uuid,
     edit: &ExamEventEdit,
-) -> Result<ExamEvent, ExamError> {
+) -> Result<ExamEvent, AppError> {
     let mut tx = pool.begin().await?;
     let current_row: Option<EventRow> =
         sqlx::query_as("SELECT * FROM exam_events WHERE id = $1 FOR UPDATE")
@@ -106,7 +106,7 @@ pub(crate) async fn update_event_checked(
             .fetch_optional(&mut *tx)
             .await?;
     let Some(row) = current_row else {
-        return Err(ExamError::not_found("Kegiatan ujian tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_EVENT_NOT_FOUND"));
     };
     let current = ExamEvent::try_from(row)?;
     if let Some(next_type) = edit.exam_type {
@@ -148,7 +148,7 @@ pub(crate) async fn list_events(
     allowed_ids: Option<&[Uuid]>,
     page: i64,
     limit: i64,
-) -> Result<(Vec<ExamEvent>, i64), ExamError> {
+) -> Result<(Vec<ExamEvent>, i64), AppError> {
     let status_str = status.map(event_status_str);
     let offset = (page - 1).saturating_mul(limit);
     let total: i64 = sqlx::query_scalar(
@@ -187,7 +187,7 @@ pub(crate) async fn list_event_ids_supervised_by(
     pool: &PgPool,
     user_id: Uuid,
     at: Timestamp,
-) -> Result<Vec<Uuid>, ExamError> {
+) -> Result<Vec<Uuid>, AppError> {
     let sql = "SELECT DISTINCT r.event_id FROM exam_room_supervisors s \
                JOIN exam_rooms r ON r.id = s.room_id \
                WHERE s.actual_user_id = $1 AND s.ends_at > $2";
@@ -201,7 +201,7 @@ pub(crate) async fn list_event_ids_supervised_by(
 pub(crate) async fn list_event_ids_by_technician(
     pool: &PgPool,
     user_id: Uuid,
-) -> Result<Vec<Uuid>, ExamError> {
+) -> Result<Vec<Uuid>, AppError> {
     let sql = "SELECT DISTINCT event_id FROM exam_rooms WHERE technician_user_id = $1";
     Ok(sqlx::query_scalar(sql)
         .bind(user_id)

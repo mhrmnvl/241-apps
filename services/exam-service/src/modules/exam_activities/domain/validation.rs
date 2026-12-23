@@ -1,9 +1,9 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::ExamPackageStatus;
 
 use super::{ActivityStatus, ExamDeliveryMode, ExamOfflineKind};
@@ -21,64 +21,52 @@ pub struct CreateValidationInput<'a> {
     pub max_score: Option<f64>,
 }
 
-pub fn validate_create_activity(input: &CreateValidationInput<'_>) -> Result<f64, ExamError> {
+pub fn validate_create_activity(input: &CreateValidationInput<'_>) -> Result<f64, AppError> {
     if !(1..=MAX_DURATION_MINUTES).contains(&input.duration_minutes) {
-        return Err(ExamError::bad_request("Durasi kegiatan tidak masuk akal"));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "durationMinutes").with("min", 1).with("max", MAX_DURATION_MINUTES));
     }
     if input.ends_at <= input.starts_at {
-        return Err(ExamError::bad_request("Jendela kegiatan tidak masuk akal"));
+        return Err(AppError::bad_request("END_TIME_BEFORE_START"));
     }
     let max_score = input.max_score.unwrap_or(100.0);
     if input.delivery_mode == ExamDeliveryMode::Offline {
         if input.offline_kind.is_none() {
-            return Err(ExamError::bad_request(
-                "Jenis kegiatan Offline wajib dipilih",
-            ));
+            return Err(AppError::bad_request("OFFLINE_KIND_REQUIRED"));
         }
         if input.package_id.is_some() {
-            return Err(ExamError::bad_request(
-                "Kegiatan Offline tidak memakai paket soal",
-            ));
+            return Err(AppError::bad_request("OFFLINE_NO_PACKAGE"));
         }
         if !max_score.is_finite()
             || max_score.fract() != 0.0
             || !(1.0..=1000.0).contains(&max_score)
         {
-            return Err(ExamError::bad_request("Nilai maksimal harus 1 sampai 1000"));
+            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "maxScore").with("min", 1).with("max", 1000));
         }
         return Ok(max_score);
     }
     if input.package_id.is_some() && input.classroom_ids.is_empty() {
-        return Err(ExamError::bad_request("Pilih minimal satu kelas"));
+        return Err(AppError::bad_request("NO_CLASSROOM_SELECTED"));
     }
     Ok(100.0)
 }
 
-pub fn assert_package_status_ready(status: Option<ExamPackageStatus>) -> Result<(), ExamError> {
+pub fn assert_package_status_ready(status: Option<ExamPackageStatus>) -> Result<(), AppError> {
     match status {
-        None => Err(ExamError::not_found("Paket soal tidak ditemukan")),
+        None => Err(AppError::not_found("EXAM_PACKAGE_NOT_FOUND")),
         Some(ExamPackageStatus::Approved | ExamPackageStatus::Locked) => Ok(()),
-        Some(_) => Err(ExamError::unprocessable(
-            "Paket soal belum disetujui. Ajukan dan minta persetujuan dulu",
-        )),
+        Some(_) => Err(AppError::unprocessable("PACKAGE_NOT_APPROVED")),
     }
 }
 
 pub fn assert_can_attach_package(
     delivery_mode: ExamDeliveryMode,
     current_package_id: Option<Uuid>,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     if delivery_mode == ExamDeliveryMode::Offline {
-        return Err(ExamError::conflict(
-            "OFFLINE_NO_PACKAGE",
-            "Kegiatan Offline tidak memakai paket soal",
-        ));
+        return Err(AppError::conflict("OFFLINE_NO_PACKAGE"));
     }
     if current_package_id.is_some() {
-        return Err(ExamError::conflict(
-            "ACTIVITY_HAS_PACKAGE",
-            "Kegiatan sudah memiliki paket soal",
-        ));
+        return Err(AppError::conflict("ACTIVITY_HAS_PACKAGE"));
     }
     Ok(())
 }
@@ -87,12 +75,12 @@ pub fn assert_status_transition_allowed(
     delivery_mode: ExamDeliveryMode,
     package_id: Option<Uuid>,
     next_status: ActivityStatus,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     if delivery_mode == ExamDeliveryMode::Online
         && package_id.is_none()
         && next_status == ActivityStatus::Active
     {
-        return Err(ExamError::unprocessable("Pasang paket soal dulu"));
+        return Err(AppError::unprocessable("PACKAGE_REQUIRED"));
     }
     Ok(())
 }
@@ -110,22 +98,22 @@ fn is_iso_date_format(value: &str) -> bool {
 pub fn parse_jakarta_day_range(
     date_str: &str,
     tz: &TimeZone,
-) -> Result<(Timestamp, Timestamp), ExamError> {
+) -> Result<(Timestamp, Timestamp), AppError> {
     if !is_iso_date_format(date_str) {
-        return Err(ExamError::bad_request("Tanggal tidak valid"));
+        return Err(AppError::bad_request("INVALID_DATE"));
     }
     let date = date_str
         .parse::<Date>()
-        .map_err(|_| ExamError::bad_request("Tanggal tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_DATE"))?;
     let next_date = date
         .tomorrow()
-        .map_err(|_| ExamError::bad_request("Tanggal tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_DATE"))?;
     let from = tz
         .to_timestamp(date.at(0, 0, 0, 0))
-        .map_err(|_| ExamError::bad_request("Tanggal tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_DATE"))?;
     let to = tz
         .to_timestamp(next_date.at(0, 0, 0, 0))
-        .map_err(|_| ExamError::bad_request("Tanggal tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_DATE"))?;
     Ok((from, to))
 }
 
@@ -151,21 +139,21 @@ mod tests {
     fn validates_package_attach_and_status_readiness() {
         assert!(matches!(
             assert_can_attach_package(ExamDeliveryMode::Offline, None),
-            Err(ExamError::Platform(ref err)) if err.status_code() == StatusCode::CONFLICT
+            Err(ref err) if err.status_code() == StatusCode::CONFLICT
         ));
         assert!(matches!(
             assert_can_attach_package(ExamDeliveryMode::Online, Some(Uuid::new_v4())),
-            Err(ExamError::Platform(ref err)) if err.status_code() == StatusCode::CONFLICT
+            Err(ref err) if err.status_code() == StatusCode::CONFLICT
         ));
         assert!(assert_can_attach_package(ExamDeliveryMode::Online, None).is_ok());
 
         assert!(matches!(
             assert_package_status_ready(None),
-            Err(ExamError::Platform(ref err)) if err.status_code() == StatusCode::NOT_FOUND
+            Err(ref err) if err.status_code() == StatusCode::NOT_FOUND
         ));
         assert!(matches!(
             assert_package_status_ready(Some(ExamPackageStatus::Draft)),
-            Err(ExamError::Unprocessable { code: None, .. })
+            Err(AppError::Unprocessable(_))
         ));
         assert!(assert_package_status_ready(Some(ExamPackageStatus::Approved)).is_ok());
         assert!(assert_package_status_ready(Some(ExamPackageStatus::Locked)).is_ok());
@@ -179,7 +167,7 @@ mod tests {
                 None,
                 ActivityStatus::Active
             ),
-            Err(ExamError::Unprocessable { code: None, .. })
+            Err(AppError::Unprocessable(_))
         ));
         assert!(
             assert_status_transition_allowed(

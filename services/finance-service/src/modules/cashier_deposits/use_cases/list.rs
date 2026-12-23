@@ -15,7 +15,7 @@ pub(in crate::modules::cashier_deposits) async fn execute(
     if let (Some(from), Some(to)) = (query.from_date, query.to_date)
         && from > to
     {
-        return Err(AppError::bad_request("fromDate tidak boleh setelah toDate"));
+        return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
     }
     let search_pattern = normalize_search_pattern(query.search.as_deref())?;
     let pagination = PaginationParams {

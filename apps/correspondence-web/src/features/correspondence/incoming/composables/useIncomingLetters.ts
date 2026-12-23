@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
@@ -11,7 +12,6 @@ import {
   type QueryCodec,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { extractCorrespondenceError } from '@/shared/api/errorMessage'
 import { incomingService } from '../services/incomingService'
 import type {
   CreateIncomingLetterPayload,
@@ -172,9 +172,7 @@ export function useIncomingLetters() {
       toast.success('Surat masuk berhasil dihapus.')
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractCorrespondenceError(error, 'Gagal menghapus surat masuk.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menghapus surat masuk.'))
     },
   })
 

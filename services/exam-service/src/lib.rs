@@ -1,6 +1,5 @@
 pub mod app;
 pub mod config;
-pub mod error;
 pub mod jobs;
 pub mod modules;
 pub mod openapi;

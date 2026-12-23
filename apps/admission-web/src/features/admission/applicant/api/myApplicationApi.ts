@@ -84,10 +84,7 @@ export async function getMyNotifications(): Promise<NotificationListResult> {
     '/admissions/my-application/notifications',
   )
   if (!response.ok || !data) {
-    throw new ServiceRequestError(
-      response.status,
-      error && typeof error === 'object' ? { message: error.message } : {},
-    )
+    throw new ServiceRequestError(response.status, error ?? {})
   }
   return {
     data: data.data,

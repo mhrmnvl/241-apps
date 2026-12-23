@@ -1,4 +1,5 @@
 use jiff::civil::Date;
+use platform_core::error::Refusal;
 use uuid::Uuid;
 
 use crate::shared::enums::ParentRelation;
@@ -24,11 +25,17 @@ pub struct ParentFacts<'a> {
     pub is_primary: bool,
 }
 
-const fn who_label(relation: ParentRelation) -> &'static str {
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct ParentGaps {
+    pub missing: Vec<&'static str>,
+    pub problems: Vec<Refusal>,
+}
+
+const fn nik_field(relation: ParentRelation) -> &'static str {
     match relation {
-        ParentRelation::Father => "ayah",
-        ParentRelation::Mother => "ibu",
-        ParentRelation::Guardian => "wali",
+        ParentRelation::Father => "fatherNik",
+        ParentRelation::Mother => "motherNik",
+        ParentRelation::Guardian => "guardianNik",
     }
 }
 
@@ -69,27 +76,28 @@ pub fn settle_guardian<T: GuardianCandidate>(parents: Vec<T>) -> Vec<T> {
 fn check_primary_guardian<'a, F>(
     guardian: &ParentFacts<'_>,
     status_name: &F,
-    gaps: &mut Vec<String>,
+    gaps: &mut ParentGaps,
 ) where
     F: Fn(Option<Uuid>) -> Option<&'a str>,
 {
     let required = [
-        (!guardian.name.trim().is_empty(), "Nama"),
-        (has_text(guardian.nik), "NIK"),
-        (has_text(guardian.birth_place), "Tempat lahir"),
-        (guardian.birth_date.is_some(), "Tanggal lahir"),
-        (guardian.occupation_id.is_some(), "Pekerjaan"),
-        (has_text(guardian.phone), "No. HP"),
+        (!guardian.name.trim().is_empty(), "guardianName"),
+        (has_text(guardian.nik), "guardianNik"),
+        (has_text(guardian.birth_place), "guardianBirthPlace"),
+        (guardian.birth_date.is_some(), "guardianBirthDate"),
+        (guardian.occupation_id.is_some(), "guardianOccupation"),
+        (has_text(guardian.phone), "guardianPhone"),
     ];
-    for (present, label) in required {
-        if !present {
-            gaps.push(format!("{label} wali"));
-        }
-    }
+    gaps.missing.extend(
+        required
+            .into_iter()
+            .filter(|(present, _)| !present)
+            .map(|(_, field)| field),
+    );
     if guardian.relation != ParentRelation::Guardian
         && status_name(guardian.life_status_id) != Some(LIFE_STATUS_ALIVE)
     {
-        gaps.push("Wali harus ayah/ibu yang masih hidup atau orang lain".to_owned());
+        gaps.problems.push(Refusal::new("GUARDIAN_NOT_ALIVE"));
     }
 }
 
@@ -97,14 +105,14 @@ pub fn parent_gaps<'a, F>(
     parents: &[ParentFacts<'_>],
     student_nik: Option<&str>,
     status_name: F,
-) -> Vec<String>
+) -> ParentGaps
 where
     F: Fn(Option<Uuid>) -> Option<&'a str>,
 {
-    let mut gaps = Vec::new();
+    let mut gaps = ParentGaps::default();
     match parents.iter().find(|parent| parent.is_primary) {
         Some(guardian) => check_primary_guardian(guardian, &status_name, &mut gaps),
-        None => gaps.push("Wali santri".to_owned()),
+        None => gaps.missing.push("guardian"),
     }
     for parent in parents {
         if parent.relation != ParentRelation::Guardian
@@ -112,22 +120,23 @@ where
             && !has_text(parent.nik)
             && status_name(parent.life_status_id) == Some(LIFE_STATUS_ALIVE)
         {
-            gaps.push(format!("NIK {}", who_label(parent.relation)));
+            gaps.missing.push(nik_field(parent.relation));
         }
     }
     let mut owners: Vec<(&'static str, &str)> = Vec::new();
     if let Some(nik) = student_nik.map(str::trim).filter(|s| !s.is_empty()) {
-        owners.push(("santri", nik));
+        owners.push(("STUDENT", nik));
     }
     for parent in parents {
         if let Some(nik) = parent.nik.map(str::trim).filter(|s| !s.is_empty()) {
-            owners.push((who_label(parent.relation), nik));
+            owners.push((parent.relation.as_str(), nik));
         }
     }
     for (at, &(who, nik)) in owners.iter().enumerate() {
         for &(other, other_nik) in &owners[at + 1..] {
             if nik == other_nik {
-                gaps.push(format!("NIK {who} sama dengan NIK {other}"));
+                gaps.problems
+                    .push(Refusal::new("SAME_NIK").with("person", [who, other]));
             }
         }
     }

@@ -31,11 +31,11 @@ fn is_strict_iso_date(raw: &str) -> bool {
 pub fn parse_accounting_date(raw: &str) -> Result<Date, AppError> {
     let trimmed = raw.trim();
     if !is_strict_iso_date(trimmed) {
-        return Err(AppError::bad_request("Format tanggal harus YYYY-MM-DD"));
+        return Err(AppError::bad_request("INVALID_DATE"));
     }
     trimmed
         .parse::<Date>()
-        .map_err(|_| AppError::bad_request("Format tanggal harus YYYY-MM-DD"))
+        .map_err(|_| AppError::bad_request("INVALID_DATE"))
 }
 
 #[cfg(test)]

@@ -8,13 +8,13 @@ use platform_core::time::parse_flexible_date;
 use uuid::Uuid;
 
 pub(crate) fn parse_iso_date(raw: &str) -> Result<Date, AppError> {
-    parse_flexible_date(raw).ok_or_else(|| AppError::bad_request("Format tanggal tidak valid"))
+    parse_flexible_date(raw).ok_or_else(|| AppError::bad_request("INVALID_DATE"))
 }
 
 pub(crate) fn date_to_utc_midnight(date: Date) -> Result<Timestamp, AppError> {
     TimeZone::UTC
         .to_timestamp(date.at(0, 0, 0, 0))
-        .map_err(|_| AppError::bad_request("Format tanggal tidak valid"))
+        .map_err(|_| AppError::bad_request("INVALID_DATE"))
 }
 
 pub(crate) fn validate_recap_range(
@@ -24,20 +24,20 @@ pub(crate) fn validate_recap_range(
     if let Some(m) = month
         && !(1..=12).contains(&m)
     {
-        return Err(AppError::bad_request("Bulan harus antara 1 sampai 12"));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "month").with("min", 1).with("max", 12));
     }
     if let Some(y) = year
         && !(1900..=9999).contains(&y)
     {
-        return Err(AppError::bad_request("Tahun tidak valid"));
+        return Err(AppError::bad_request("INVALID_YEAR"));
     }
     let (Some(m), Some(y)) = (month, year) else {
         return Ok(None);
     };
-    let year_i16 = i16::try_from(y).map_err(|_| AppError::bad_request("Tahun tidak valid"))?;
-    let month_i8 = i8::try_from(m).map_err(|_| AppError::bad_request("Bulan tidak valid"))?;
+    let year_i16 = i16::try_from(y).map_err(|_| AppError::bad_request("INVALID_YEAR"))?;
+    let month_i8 = i8::try_from(m).map_err(|_| AppError::bad_request("FIELD_INVALID").with("field", "month"))?;
     let start = Date::new(year_i16, month_i8, 1)
-        .map_err(|_| AppError::bad_request("Tanggal rekap tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_DATE"))?;
     let end = start.last_of_month();
     Ok(Some((start, end)))
 }
@@ -62,16 +62,12 @@ pub(crate) fn resolve_enrollment_filter(
 
 pub(crate) fn validate_bulk_enrollment_ids(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
     if ids.is_empty() {
-        return Err(AppError::bad_request(
-            "Minimal satu data kehadiran harus dikirim",
-        ));
+        return Err(AppError::bad_request("ATTENDANCE_REQUIRED"));
     }
     let mut seen = HashSet::with_capacity(ids.len());
     for &id in ids {
         if !seen.insert(id) {
-            return Err(AppError::bad_request(
-                "Siswa yang sama tercantum lebih dari sekali dalam presensi",
-            ));
+            return Err(AppError::bad_request("DUPLICATE_STUDENT"));
         }
     }
     Ok(ids.to_vec())

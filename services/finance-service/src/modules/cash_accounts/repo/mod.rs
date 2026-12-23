@@ -84,10 +84,7 @@ pub(super) fn map_write_error(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
     {
-        return AppError::Conflict {
-            code: None,
-            message: "Kode akun kas atau akun COA sudah digunakan".to_owned(),
-        };
+        return AppError::conflict("DUPLICATE_CASH_ACCOUNT");
     }
     AppError::from(err)
 }

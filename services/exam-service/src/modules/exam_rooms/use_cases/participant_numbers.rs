@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::dtos::{
     IssueSemesterNumbersRequest, IssueSemesterNumbersResponseDto, LookupParticipantNumbersRequest,
     LookupParticipantNumbersResponseDto, ParticipantNumberItemDto,
@@ -16,7 +16,7 @@ pub(crate) async fn issue_semester_participant_numbers(
     state: &ExamState,
     actor_id: Uuid,
     req: IssueSemesterNumbersRequest,
-) -> Result<IssueSemesterNumbersResponseDto, ExamError> {
+) -> Result<IssueSemesterNumbersResponseDto, AppError> {
     let result = state
         .student
         .issue_participant_numbers(req.semester_id)
@@ -43,11 +43,9 @@ pub(crate) async fn issue_semester_participant_numbers(
 pub(crate) async fn lookup_participant_numbers(
     state: &ExamState,
     req: LookupParticipantNumbersRequest,
-) -> Result<LookupParticipantNumbersResponseDto, ExamError> {
+) -> Result<LookupParticipantNumbersResponseDto, AppError> {
     if req.student_ids.len() > MAX_LOOKUP_STUDENTS {
-        return Err(ExamError::bad_request(format!(
-            "Maksimal {MAX_LOOKUP_STUDENTS} siswa per permintaan"
-        )));
+        return Err(AppError::bad_request("TOO_MANY_STUDENTS").with("max", MAX_LOOKUP_STUDENTS));
     }
     let numbers = state
         .student

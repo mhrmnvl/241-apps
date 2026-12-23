@@ -39,9 +39,9 @@ pub(in crate::modules::reference_data) async fn create(
     pool: &PgPool,
     input: CreateFundingSourceInput,
 ) -> Result<InventoryFundingSourceDto, AppError> {
-    let code = require_trimmed_len("Kode sumber dana", &input.code, 50)?;
-    let name = require_trimmed_len("Nama sumber dana", &input.name, 100)?;
-    let description = optional_trimmed_len("Deskripsi", input.description, None)?;
+    let code = require_trimmed_len("fundingSourceCode", &input.code, 50)?;
+    let name = require_trimmed_len("fundingSourceName", &input.name, 100)?;
+    let description = optional_trimmed_len("description", input.description, None)?;
     repo::funding_sources::insert(pool, &code, &name, description.as_deref()).await
 }
 
@@ -53,14 +53,14 @@ pub(in crate::modules::reference_data) async fn update(
     let code = input
         .code
         .as_deref()
-        .map(|raw| require_trimmed_len("Kode sumber dana", raw, 50))
+        .map(|raw| require_trimmed_len("fundingSourceCode", raw, 50))
         .transpose()?;
     let name = input
         .name
         .as_deref()
-        .map(|raw| require_trimmed_len("Nama sumber dana", raw, 100))
+        .map(|raw| require_trimmed_len("fundingSourceName", raw, 100))
         .transpose()?;
-    let description = patch_trimmed_len("Deskripsi", input.description, None)?;
+    let description = patch_trimmed_len("description", input.description, None)?;
     repo::funding_sources::update(pool, id, code.as_deref(), name.as_deref(), &description).await
 }
 

@@ -81,17 +81,11 @@ pub(crate) struct ValidatedCategoryUpdate {
 fn validate_explicit_category_slug(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.chars().count() > MAX_CATEGORY_SLUG_LEN {
-        return Err(AppError::bad_request_code(
-            "INVALID_SLUG",
-            "Slug kategori maksimal 120 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "slug").with("max", MAX_CATEGORY_SLUG_LEN));
     }
     let slug = to_slug(trimmed);
     if slug.is_empty() || slug.len() > MAX_CATEGORY_SLUG_LEN {
-        return Err(AppError::bad_request_code(
-            "INVALID_SLUG",
-            "Slug kategori tidak valid",
-        ));
+        return Err(AppError::bad_request("INVALID_SLUG"));
     }
     Ok(slug)
 }
@@ -102,10 +96,7 @@ fn derive_category_slug(raw_slug: Option<&str>, name: &str) -> Result<String, Ap
     }
     let slug = cap_slug(to_slug(name), MAX_CATEGORY_SLUG_LEN);
     if slug.is_empty() {
-        return Err(AppError::bad_request_code(
-            "INVALID_SLUG",
-            "Slug kategori tidak boleh kosong",
-        ));
+        return Err(AppError::bad_request("INVALID_SLUG"));
     }
     Ok(slug)
 }
@@ -116,14 +107,14 @@ fn normalize_opt_text(raw: Option<String>) -> Option<String> {
 
 fn validate_display_order(order: i32) -> Result<i32, AppError> {
     if order < 0 {
-        return Err(AppError::bad_request("Urutan tampil tidak boleh negatif"));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "displayOrder"));
     }
     Ok(order)
 }
 
 impl CreateCategoryInput {
     pub(crate) fn validate(self) -> Result<ValidatedCategoryCreate, AppError> {
-        let name = validate_trimmed_len(&self.name, 2, 100, "Nama kategori")?;
+        let name = validate_trimmed_len(&self.name, 2, 100, "categoryName")?;
         let slug = derive_category_slug(self.slug.as_deref(), &name)?;
         let description = normalize_opt_text(self.description);
         let is_active = self.is_active.unwrap_or(true);
@@ -141,7 +132,7 @@ impl CreateCategoryInput {
 impl UpdateCategoryInput {
     pub(crate) fn validate(self) -> Result<ValidatedCategoryUpdate, AppError> {
         let name = match self.name {
-            Some(raw) => Some(validate_trimmed_len(&raw, 2, 100, "Nama kategori")?),
+            Some(raw) => Some(validate_trimmed_len(&raw, 2, 100, "categoryName")?),
             None => None,
         };
         let slug = match self.slug {

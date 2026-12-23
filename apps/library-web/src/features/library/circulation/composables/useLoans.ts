@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -11,7 +12,6 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { toast } from 'vue-sonner'
-import { extractLibraryError } from '@/shared/format'
 import { circulationService } from '../services/circulationService'
 import type {
   BorrowerType,
@@ -104,7 +104,7 @@ export function useLoans() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractLibraryError(error, 'Gagal memproses pengembalian.'))
+      toast.error(readServiceError(error, 'Gagal memproses pengembalian.'))
     },
   })
 
@@ -117,7 +117,7 @@ export function useLoans() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractLibraryError(error, 'Gagal memperpanjang pinjaman.'))
+      toast.error(readServiceError(error, 'Gagal memperpanjang pinjaman.'))
     },
   })
 
@@ -129,7 +129,7 @@ export function useLoans() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractLibraryError(error, 'Gagal menandai buku hilang.'))
+      toast.error(readServiceError(error, 'Gagal menandai buku hilang.'))
     },
   })
 

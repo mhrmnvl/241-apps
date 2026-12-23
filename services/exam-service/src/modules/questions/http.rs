@@ -3,11 +3,10 @@ use axum::extract::State;
 use axum::routing::get;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 
-use crate::error::ExamError;
 use crate::modules::questions::content::{
     BooleanAnswer, Choice, ChoiceKey, EssayContent, MultiKeyAnswer, MultipleChoiceContent,
     MultipleResponseContent, QuestionContent, QuestionType, ShortAnswerAnswer, ShortAnswerContent,
@@ -62,7 +61,7 @@ pub fn router() -> Router<ExamState> {
 pub(crate) async fn handle_get_question_scope(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
-) -> Result<ApiResponse<QuestionScopeDto>, ExamError> {
+) -> Result<ApiResponse<QuestionScopeDto>, AppError> {
     assert_permissions(&user, &["exam-packages.read"])?;
     let view = use_cases::get_question_scope(&state, &user).await?;
     Ok(ApiResponse::ok(QuestionScopeDto::from(view)))

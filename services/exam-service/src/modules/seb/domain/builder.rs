@@ -2,11 +2,11 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::io::Write;
 
+use platform_core::error::AppError;
 use flate2::Compression;
 use flate2::write::GzEncoder;
 use sha2::{Digest, Sha256};
 
-use crate::error::ExamError;
 
 pub(crate) type SebSettings = BTreeMap<String, SebValue>;
 
@@ -149,17 +149,17 @@ pub(crate) fn seb_plist(settings: &SebSettings) -> String {
     )
 }
 
-fn gzip_bytes(data: &[u8]) -> Result<Vec<u8>, ExamError> {
+fn gzip_bytes(data: &[u8]) -> Result<Vec<u8>, AppError> {
     let mut encoder = GzEncoder::new(Vec::new(), Compression::default());
     encoder
         .write_all(data)
-        .map_err(|err| ExamError::internal(format!("seb gzip write failed: {err}")))?;
+        .map_err(|err| AppError::internal(format!("seb gzip write failed: {err}")))?;
     encoder
         .finish()
-        .map_err(|err| ExamError::internal(format!("seb gzip finish failed: {err}")))
+        .map_err(|err| AppError::internal(format!("seb gzip finish failed: {err}")))
 }
 
-pub(crate) fn seb_file(settings: &SebSettings) -> Result<Vec<u8>, ExamError> {
+pub(crate) fn seb_file(settings: &SebSettings) -> Result<Vec<u8>, AppError> {
     let inner = gzip_bytes(seb_plist(settings).as_bytes())?;
     let mut payload = Vec::with_capacity(4 + inner.len());
     payload.extend_from_slice(b"plnd");

@@ -7,7 +7,6 @@ use super::{CreateSalaryComponentInput, SalaryComponentDto, UpdateSalaryComponen
 use crate::modules::payroll::domain::{
     validate_component_code, validate_component_driver, validate_component_name,
 };
-use crate::modules::payroll::error::PayrollHttpError;
 
 pub(super) async fn list(
     pool: &PgPool,
@@ -19,7 +18,7 @@ pub(super) async fn list(
 pub(super) async fn create(
     pool: &PgPool,
     input: CreateSalaryComponentInput,
-) -> Result<SalaryComponentDto, PayrollHttpError> {
+) -> Result<SalaryComponentDto, AppError> {
     let code = validate_component_code(&input.code)?;
     let name = validate_component_name(&input.name)?;
     validate_component_driver(input.comp_type, input.driver)?;
@@ -30,7 +29,7 @@ pub(super) async fn update(
     pool: &PgPool,
     id: Uuid,
     input: UpdateSalaryComponentInput,
-) -> Result<SalaryComponentDto, PayrollHttpError> {
+) -> Result<SalaryComponentDto, AppError> {
     let code = input
         .code
         .as_deref()

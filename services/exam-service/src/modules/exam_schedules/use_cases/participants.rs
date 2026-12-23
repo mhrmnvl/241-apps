@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::domain::{
     ExamScheduleKind, ExamScheduleStatus, ParticipantRow, ParticipantStatus, Sitting,
     SittingOutcome, SittingStatus, assert_window_not_past, sitting_outcome,
@@ -42,7 +42,7 @@ async fn load_participant_sittings(
     original_id: Uuid,
     schedule_id: Uuid,
     student_ids: &[Uuid],
-) -> Result<HashMap<Uuid, Vec<(Uuid, Sitting)>>, ExamError> {
+) -> Result<HashMap<Uuid, Vec<(Uuid, Sitting)>>, AppError> {
     let makeups = repo::read::find_makeups_of(&state.pool, original_id).await?;
     let mut sched_ids = vec![original_id, schedule_id];
     sched_ids.extend(
@@ -67,14 +67,14 @@ pub(crate) async fn get_participants(
     state: &ExamState,
     user: &AuthenticatedUser,
     schedule_id: Uuid,
-) -> Result<Vec<ParticipantRow>, ExamError> {
+) -> Result<Vec<ParticipantRow>, AppError> {
     let makeup = repo::read::find_by_id(&state.pool, schedule_id)
         .await?
         .filter(|s| s.kind == ExamScheduleKind::Makeup && s.makeup_of_id.is_some())
-        .ok_or_else(|| ExamError::not_found("Jadwal susulan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("MAKEUP_NOT_FOUND"))?;
     let original_id = makeup
         .makeup_of_id
-        .ok_or_else(|| ExamError::not_found("Jadwal susulan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("MAKEUP_NOT_FOUND"))?;
     assert_can_read_makeup(state, user, &makeup).await?;
     let participants = repo::participants::list_participants(&state.pool, schedule_id).await?;
     let student_ids: Vec<Uuid> = participants.iter().map(|p| p.student_id).collect();
@@ -115,33 +115,27 @@ pub(crate) async fn add_participants(
     user: &AuthenticatedUser,
     schedule_id: Uuid,
     items: Vec<MakeupParticipantRequest>,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let makeup = repo::read::find_by_id(&state.pool, schedule_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Jadwal tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_SCHEDULE_NOT_FOUND"))?;
     let original_id = if makeup.kind == ExamScheduleKind::Makeup {
         makeup.makeup_of_id
     } else {
         None
     }
-    .ok_or_else(|| ExamError::bad_request("Hanya jadwal susulan yang punya peserta"))?;
+    .ok_or_else(|| AppError::bad_request("ONLY_MAKEUPS_HAVE_PARTICIPANTS"))?;
     assert_can_write_makeup(state, user, &makeup).await?;
     if makeup.status != ExamScheduleStatus::Scheduled {
-        return Err(ExamError::conflict(
-            "SCHEDULE_CANCELLED",
-            "Jadwal ujian sudah dibatalkan",
-        ));
+        return Err(AppError::conflict("SCHEDULE_CANCELLED"));
     }
     let now = Timestamp::now();
     assert_window_not_past(makeup.ends_at, now)?;
     let original = repo::read::find_by_id(&state.pool, original_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Jadwal tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_SCHEDULE_NOT_FOUND"))?;
     if original.status != ExamScheduleStatus::Scheduled {
-        return Err(ExamError::conflict(
-            "SCHEDULE_CANCELLED",
-            "Ujian utama sudah dibatalkan",
-        ));
+        return Err(AppError::conflict("ORIGINAL_EXAM_CANCELLED"));
     }
     let rows = map_participants(items);
     assert_not_on_makeup(state, schedule_id, &rows).await?;
@@ -157,27 +151,21 @@ pub(crate) async fn remove_participant(
     user: &AuthenticatedUser,
     schedule_id: Uuid,
     student_id: Uuid,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let makeup = repo::read::find_by_id(&state.pool, schedule_id)
         .await?
         .filter(|s| s.kind == ExamScheduleKind::Makeup)
-        .ok_or_else(|| ExamError::not_found("Jadwal susulan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("MAKEUP_NOT_FOUND"))?;
     assert_can_write_makeup(state, user, &makeup).await?;
     match repo::participants::remove_participant(&state.pool, schedule_id, student_id).await? {
         RemoveParticipantOutcome::Removed => Ok(()),
         RemoveParticipantOutcome::NotMakeup => {
-            Err(ExamError::not_found("Jadwal susulan tidak ditemukan"))
+            Err(AppError::not_found("MAKEUP_NOT_FOUND"))
         }
         RemoveParticipantOutcome::NotParticipant => {
-            Err(ExamError::not_found("Siswa bukan peserta susulan ini"))
+            Err(AppError::not_found("STUDENT_NOT_IN_MAKEUP"))
         }
-        RemoveParticipantOutcome::HasSession => Err(ExamError::conflict(
-            "PARTICIPANT_HAS_SESSION",
-            "Siswa sudah punya sesi, tidak bisa dihapus",
-        )),
-        RemoveParticipantOutcome::LastParticipant => Err(ExamError::conflict(
-            "LAST_PARTICIPANT",
-            "Susulan harus punya minimal satu siswa, batalkan jadwalnya",
-        )),
+        RemoveParticipantOutcome::HasSession => Err(AppError::conflict("PARTICIPANT_HAS_SESSION")),
+        RemoveParticipantOutcome::LastParticipant => Err(AppError::conflict("LAST_PARTICIPANT")),
     }
 }

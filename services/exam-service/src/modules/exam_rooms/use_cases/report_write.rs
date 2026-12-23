@@ -1,9 +1,9 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::report_rules::{
     assert_verifiable_status, report_locked_error, validate_incident_notes,
 };
@@ -23,7 +23,7 @@ async fn reopen_report_for_coordinator(
     room_id: Uuid,
     slot_id: Uuid,
     draft: &ExamRoomReportDraft,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let ctx = load_report_context(&state.pool, user, room_id, slot_id).await?;
     let actor_id = user.user_uuid()?;
     let reason = report_audit_reason(&ctx.slot);
@@ -61,7 +61,7 @@ pub(crate) async fn save_room_report(
     slot_id: Uuid,
     req: UpdateRoomReportRequest,
     now: Timestamp,
-) -> Result<RoomReportDto, ExamError> {
+) -> Result<RoomReportDto, AppError> {
     let notes_patch = req.incident_notes.into_option();
     if let Some(Some(ref notes)) = notes_patch {
         validate_incident_notes(notes)?;
@@ -94,12 +94,9 @@ pub(crate) async fn verify_room_report(
     room_id: Uuid,
     slot_id: Uuid,
     now: Timestamp,
-) -> Result<RoomReportDto, ExamError> {
+) -> Result<RoomReportDto, AppError> {
     if !has_permission(user, PERM_MANAGE_ALL) {
-        return Err(ExamError::forbidden_code(
-            "REPORT_VERIFY_FORBIDDEN",
-            "Hanya koordinator yang boleh memverifikasi berita acara",
-        ));
+        return Err(AppError::forbidden("REPORT_VERIFY_FORBIDDEN"));
     }
     let ctx = load_report_context(&state.pool, user, room_id, slot_id).await?;
     assert_verifiable_status(ctx.report.status)?;

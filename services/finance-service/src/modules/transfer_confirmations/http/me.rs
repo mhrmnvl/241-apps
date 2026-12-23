@@ -1,4 +1,3 @@
-use crate::shared::proof_upload::rejection_error;
 use axum::extract::multipart::MultipartRejection;
 use axum::extract::{Multipart, Path, Query, State};
 use axum::response::Response;
@@ -15,7 +14,7 @@ use crate::modules::transfer_confirmations::dto::{
 };
 use crate::modules::transfer_confirmations::use_cases;
 use crate::shared::http_headers::attachment_response;
-use crate::shared::proof_upload::ProofUploadError;
+use crate::shared::proof_upload::upload_error;
 use crate::state::FinanceState;
 
 #[utoipa::path(
@@ -88,10 +87,10 @@ pub(crate) async fn handle_create_me_transfer_confirmation(
     user: AuthenticatedUser,
     State(state): State<FinanceState>,
     multipart: Result<Multipart, MultipartRejection>,
-) -> Result<ApiResponse<TransferConfirmationDto>, ProofUploadError> {
+) -> Result<ApiResponse<TransferConfirmationDto>, AppError> {
     assert_permissions(&user, &["finance-bills.read-own"])?;
     let payer_user_id = user.user_uuid()?;
-    let multipart = multipart.map_err(|err| rejection_error(&err))?;
+    let multipart = multipart.map_err(upload_error)?;
     let input = extract_confirmation_multipart(payer_user_id, multipart).await?;
     let created = use_cases::create_me::execute(&state, input).await?;
     Ok(ApiResponse::created(created))

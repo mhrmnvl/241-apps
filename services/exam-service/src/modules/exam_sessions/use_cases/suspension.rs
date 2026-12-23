@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::find_schedule_by_id;
 use crate::modules::exam_sessions::domain::ExamSessionStatus;
 use crate::modules::exam_sessions::domain::session_times::{
@@ -13,14 +13,12 @@ use crate::state::ExamState;
 
 use super::session_access::{SessionActor, load_owned};
 
-fn validate_suspension(req: &SessionSuspensionRequest) -> Result<(), ExamError> {
+fn validate_suspension(req: &SessionSuspensionRequest) -> Result<(), AppError> {
     if !(MIN_SUSPENSION_SECONDS..=MAX_SUSPENSION_SECONDS).contains(&req.seconds) {
-        return Err(ExamError::bad_request(
-            "Durasi jeda harus 1 sampai 900 detik",
-        ));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "suspensionSeconds").with("min", 1).with("max", 900));
     }
     if req.client_id.get_version_num() != 4 {
-        return Err(ExamError::bad_request("clientId harus UUID v4"));
+        return Err(AppError::bad_request("INVALID_REQUEST").with("field", "clientId"));
     }
     Ok(())
 }
@@ -31,14 +29,11 @@ pub async fn suspend_session(
     session_id: Uuid,
     req: SessionSuspensionRequest,
     now: Timestamp,
-) -> Result<SessionSuspensionDto, ExamError> {
+) -> Result<SessionSuspensionDto, AppError> {
     validate_suspension(&req)?;
     let session = load_owned(state, actor, session_id, now).await?;
     if session.status != ExamSessionStatus::InProgress {
-        return Err(ExamError::conflict(
-            "WINDOW_CLOSED",
-            "Sesi ujian tidak sedang berjalan",
-        ));
+        return Err(AppError::conflict("WINDOW_CLOSED").with("windowState", "NOT_RUNNING"));
     }
     let schedule = find_schedule_by_id(&state.pool, session.schedule_id).await?;
     let cid = req.client_id.to_string();

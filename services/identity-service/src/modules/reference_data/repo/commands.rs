@@ -21,10 +21,7 @@ pub async fn create_religion(
     .await;
     match row {
         Ok(r) => Ok(r.into()),
-        Err(err) if is_unique(&err) => Err(AppError::conflict(
-            "RELIGION_EXISTS",
-            "Nama agama sudah terdaftar",
-        )),
+        Err(err) if is_unique(&err) => Err(AppError::conflict("RELIGION_EXISTS")),
         Err(err) => Err(err.into()),
     }
 }
@@ -49,10 +46,7 @@ pub async fn update_religion(
     .await;
     match row {
         Ok(opt) => Ok(opt.map(Into::into)),
-        Err(err) if is_unique(&err) => Err(AppError::conflict(
-            "RELIGION_EXISTS",
-            "Nama agama sudah terdaftar",
-        )),
+        Err(err) if is_unique(&err) => Err(AppError::conflict("RELIGION_EXISTS")),
         Err(err) => Err(err.into()),
     }
 }
@@ -64,10 +58,7 @@ pub async fn soft_delete_religion(pool: &PgPool, id: Uuid) -> Result<bool, AppEr
             .fetch_one(pool)
             .await?;
     if in_use {
-        return Err(AppError::conflict(
-            "RELIGION_IN_USE",
-            "Agama masih digunakan pada data profil sehingga tidak dapat dihapus",
-        ));
+        return Err(AppError::conflict("RELIGION_IN_USE"));
     }
     let affected =
         sqlx::query("UPDATE religions SET deleted_at = now(), is_active = false WHERE id = $1 AND deleted_at IS NULL")
@@ -94,10 +85,7 @@ pub async fn create_blood_type(
     .await;
     match row {
         Ok(r) => Ok(r.into()),
-        Err(err) if is_unique(&err) => Err(AppError::conflict(
-            "BLOOD_TYPE_EXISTS",
-            "Golongan darah sudah terdaftar",
-        )),
+        Err(err) if is_unique(&err) => Err(AppError::conflict("BLOOD_TYPE_EXISTS")),
         Err(err) => Err(err.into()),
     }
 }
@@ -122,10 +110,7 @@ pub async fn update_blood_type(
     .await;
     match row {
         Ok(opt) => Ok(opt.map(Into::into)),
-        Err(err) if is_unique(&err) => Err(AppError::conflict(
-            "BLOOD_TYPE_EXISTS",
-            "Golongan darah sudah terdaftar",
-        )),
+        Err(err) if is_unique(&err) => Err(AppError::conflict("BLOOD_TYPE_EXISTS")),
         Err(err) => Err(err.into()),
     }
 }
@@ -137,10 +122,7 @@ pub async fn soft_delete_blood_type(pool: &PgPool, id: Uuid) -> Result<bool, App
             .fetch_one(pool)
             .await?;
     if in_use {
-        return Err(AppError::conflict(
-            "BLOOD_TYPE_IN_USE",
-            "Golongan darah masih digunakan pada data profil sehingga tidak dapat dihapus",
-        ));
+        return Err(AppError::conflict("BLOOD_TYPE_IN_USE"));
     }
     let affected = sqlx::query(
         "UPDATE blood_types SET deleted_at = now(), is_active = false WHERE id = $1 AND deleted_at IS NULL",

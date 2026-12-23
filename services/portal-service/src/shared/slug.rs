@@ -63,10 +63,7 @@ pub fn to_slug(input: &str) -> String {
 pub fn to_unique_slug(base_input: &str, taken: &[String]) -> Result<String, AppError> {
     let base = to_slug(base_input);
     if base.is_empty() {
-        return Err(AppError::bad_request_code(
-            "INVALID_SLUG",
-            "Slug tidak boleh kosong",
-        ));
+        return Err(AppError::bad_request("INVALID_SLUG"));
     }
     let taken_set: HashSet<&str> = taken.iter().map(String::as_str).collect();
     if !taken_set.contains(base.as_str()) {

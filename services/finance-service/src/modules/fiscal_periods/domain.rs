@@ -26,14 +26,10 @@ pub struct FiscalPeriod {
 
 pub fn validate_period(year: i32, month: i32) -> Result<(), AppError> {
     if !(MIN_YEAR..=MAX_YEAR).contains(&year) {
-        return Err(AppError::bad_request(
-            "Tahun periode fiskal harus antara 2000 dan 2100",
-        ));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "periodYear").with("min", 2000).with("max", 2100));
     }
     if !(1..=12).contains(&month) {
-        return Err(AppError::bad_request(
-            "Bulan periode fiskal harus antara 1 dan 12",
-        ));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "periodMonth").with("min", 1).with("max", 12));
     }
     Ok(())
 }
@@ -42,9 +38,7 @@ pub fn validate_year_filter(year: Option<i32>) -> Result<Option<i32>, AppError> 
     if let Some(y) = year
         && !(MIN_YEAR..=MAX_YEAR).contains(&y)
     {
-        return Err(AppError::bad_request(
-            "Parameter tahun harus antara 2000 dan 2100",
-        ));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "year").with("min", 2000).with("max", 2100));
     }
     Ok(year)
 }
@@ -52,14 +46,10 @@ pub fn validate_year_filter(year: Option<i32>) -> Result<Option<i32>, AppError> 
 pub fn validate_reopen_reason(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(
-            "Alasan pembukaan kembali periode wajib diisi",
-        ));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "reopenReason"));
     }
     if trimmed.chars().count() > MAX_REASON_LEN {
-        return Err(AppError::bad_request(
-            "Alasan pembukaan kembali periode maksimal 500 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "reopenReason").with("max", 500));
     }
     Ok(trimmed.to_owned())
 }
@@ -67,18 +57,18 @@ pub fn validate_reopen_reason(raw: &str) -> Result<String, AppError> {
 pub fn month_date_range(year: i32, month: i32) -> Result<(Date, Date), AppError> {
     validate_period(year, month)?;
     let year_i16 = i16::try_from(year)
-        .map_err(|_| AppError::bad_request("Tahun periode fiskal tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
     let month_i8 = i8::try_from(month)
-        .map_err(|_| AppError::bad_request("Bulan periode fiskal tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
     let start = Date::new(year_i16, month_i8, 1)
-        .map_err(|_| AppError::bad_request("Tanggal awal periode tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
     let (next_year, next_month) = if month_i8 == 12 {
         (year_i16 + 1, 1)
     } else {
         (year_i16, month_i8 + 1)
     };
     let end = Date::new(next_year, next_month, 1)
-        .map_err(|_| AppError::bad_request("Tanggal akhir periode tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
     Ok((start, end))
 }
 

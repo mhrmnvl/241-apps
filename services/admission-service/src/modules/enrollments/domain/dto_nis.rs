@@ -1,3 +1,4 @@
+use platform_core::error::Refusal;
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -28,7 +29,7 @@ pub struct NisSkippedDto {
     pub application_id: Uuid,
     pub applicant_name: String,
     pub registration_number: String,
-    pub reason: String,
+    pub refusal: Refusal,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -56,7 +57,7 @@ pub struct ComposeNisRequest {
 #[serde(rename_all = "camelCase")]
 pub struct NisFailureDto {
     pub application_id: Uuid,
-    pub reason: String,
+    pub refusal: Refusal,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

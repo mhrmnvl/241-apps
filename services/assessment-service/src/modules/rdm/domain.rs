@@ -18,9 +18,6 @@ pub const RDM_MAX_UNCOMPRESSED_BYTES: usize = 30 * 1024 * 1024;
 pub const RDM_MAX_MATERIAL_LENGTH: usize = 500;
 pub const RDM_XLSX_MIME: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 pub const RDM_OCTET_STREAM_MIME: &str = "application/octet-stream";
-pub const INVALID_TEMPLATE_MESSAGE: &str = "File ini bukan template RDM";
-pub const DECOMPRESSED_TOO_LARGE_MESSAGE: &str = "File terlalu besar setelah diekstrak";
-pub const NAME_CONFLICT_MESSAGE: &str = "Nama penilaian sudah dipakai di kelas dan mapel ini";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
@@ -49,20 +46,14 @@ pub fn default_rdm_setting() -> RdmSetting {
 
 pub fn validate_rdm_setting(setting: &RdmSetting) -> Result<(), AppError> {
     if setting.sumatif_types.is_empty() {
-        return Err(AppError::bad_request(
-            "Pilih minimal satu jenis penilaian untuk Sumatif",
-        ));
+        return Err(AppError::bad_request("SUMMATIVE_TYPES_REQUIRED"));
     }
     let unique: HashSet<AssessmentType> = setting.sumatif_types.iter().copied().collect();
     if unique.len() != setting.sumatif_types.len() {
-        return Err(AppError::bad_request(
-            "Jenis penilaian Sumatif tidak boleh ganda",
-        ));
+        return Err(AppError::bad_request("DUPLICATE_SUMMATIVE_TYPE"));
     }
     if unique.contains(&setting.sas_type) {
-        return Err(AppError::bad_request(
-            "Jenis penilaian SAS tidak boleh juga dipakai untuk Sumatif",
-        ));
+        return Err(AppError::bad_request("FINAL_TYPE_USED_AS_SUMMATIVE"));
     }
     Ok(())
 }
@@ -112,7 +103,7 @@ pub fn detect_rdm_kind(sheet_names: &[String]) -> Result<RdmKind, AppError> {
     {
         return Ok(RdmKind::Sumatif);
     }
-    Err(AppError::bad_request(INVALID_TEMPLATE_MESSAGE))
+    Err(AppError::bad_request("NOT_RDM_TEMPLATE"))
 }
 
 pub fn normalize_student_id_str(raw: &str) -> String {

@@ -13,7 +13,7 @@ pub(crate) async fn execute(
 ) -> Result<DailyPresenceDetailDto, AppError> {
     let row = repo::queries::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Catatan presensi harian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("DAILY_PRESENCE_NOT_FOUND"))?;
     let corrections = repo::corrections::list_for_daily_presence(&state.pool, id).await?;
     let actor_ids: Vec<Uuid> = corrections.iter().map(|c| c.actor_id).collect();
     let profiles = if actor_ids.is_empty() {

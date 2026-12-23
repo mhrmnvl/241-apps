@@ -1,11 +1,15 @@
 // @vitest-environment happy-dom
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
+import admissionErrors from '@mts241alikhlash/web-shared/errors/admission.json'
+import { addErrorSentences } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import DecisionListView from './DecisionListView.vue'
+
+addErrorSentences(admissionErrors)
 
 const mocks = vi.hoisted(() => ({
   getDecisionsQueue: vi.fn(),
@@ -92,11 +96,11 @@ describe('DecisionListView', () => {
     })
     mocks.acceptManyDecisions.mockResolvedValue({
       results: [
-        { applicationId: 'app-1', outcome: 'ACCEPTED', reason: null },
+        { applicationId: 'app-1', outcome: 'ACCEPTED', refusal: null },
         {
           applicationId: 'app-2',
           outcome: 'SKIPPED',
-          reason: 'Kuota gelombang penuh',
+          refusal: { code: 'WAVE_FULL', message: 'Wave full', data: {} },
         },
       ],
     })
@@ -152,7 +156,7 @@ describe('DecisionListView', () => {
       note: null,
     })
     expect(wrapper.find('[data-test="many-result"]').text()).toContain(
-      'Kuota gelombang penuh',
+      'Kuota gelombang ini sudah penuh',
     )
     wrapper.unmount()
   }, 15_000)

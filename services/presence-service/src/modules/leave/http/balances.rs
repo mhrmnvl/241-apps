@@ -11,7 +11,6 @@ use uuid::Uuid;
 
 use super::super::use_cases;
 use super::dto::{CreateStudentAbsenceInput, LeaveBalanceDto, LeaveRequestDto};
-use crate::shared::error::{PresenceHttpError, PresenceUnprocessableEnvelope};
 use crate::state::PresenceState;
 
 #[derive(Debug, Default, Deserialize, IntoParams)]
@@ -44,7 +43,7 @@ pub(super) fn router() -> Router<PresenceState> {
         (status = 201, body = ApiResponse<LeaveRequestDto>),
         (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope), (status = 422, body = PresenceUnprocessableEnvelope),
+        (status = 409, body = ErrorEnvelope), (status = 422, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -52,7 +51,7 @@ pub(crate) async fn handle_record_student_absence(
     user: AuthenticatedUser,
     State(state): State<PresenceState>,
     Json(input): Json<CreateStudentAbsenceInput>,
-) -> Result<ApiResponse<LeaveRequestDto>, PresenceHttpError> {
+) -> Result<ApiResponse<LeaveRequestDto>, AppError> {
     assert_permissions(&user, &["attendances.manage"])?;
     let actor_id = user.user_uuid()?;
     Ok(ApiResponse::created(

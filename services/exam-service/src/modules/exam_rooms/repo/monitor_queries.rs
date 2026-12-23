@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::{ExamDeliveryMode, ExamOfflineKind};
 use crate::modules::exam_rooms::domain::ExamRoomSeat;
 use crate::modules::exam_rooms::domain::monitor::ExamRoomActivityRef;
@@ -26,7 +26,7 @@ struct ActivityRefRow {
 pub(crate) async fn count_seats_by_rooms(
     pool: &PgPool,
     room_ids: &[Uuid],
-) -> Result<HashMap<Uuid, i64>, ExamError> {
+) -> Result<HashMap<Uuid, i64>, AppError> {
     if room_ids.is_empty() {
         return Ok(HashMap::new());
     }
@@ -43,7 +43,7 @@ pub(crate) async fn count_seats_by_rooms(
 pub(crate) async fn list_seats_for_rooms(
     pool: &PgPool,
     room_ids: &[Uuid],
-) -> Result<Vec<ExamRoomSeat>, ExamError> {
+) -> Result<Vec<ExamRoomSeat>, AppError> {
     if room_ids.is_empty() {
         return Ok(Vec::new());
     }
@@ -61,7 +61,7 @@ pub(crate) async fn list_seats_for_rooms(
 pub(crate) async fn list_activities_by_event(
     pool: &PgPool,
     event_id: Uuid,
-) -> Result<Vec<ExamRoomActivityRef>, ExamError> {
+) -> Result<Vec<ExamRoomActivityRef>, AppError> {
     let rows: Vec<ActivityRefRow> = sqlx::query_as(
         "SELECT id, event_id, grade_id, subject_id, starts_at, ends_at, delivery_mode, offline_kind
          FROM exam_activities WHERE event_id = $1 ORDER BY starts_at ASC, id ASC",
@@ -94,7 +94,7 @@ pub(crate) async fn list_activities_by_event(
 pub(crate) async fn count_questions_by_packages(
     pool: &PgPool,
     package_ids: &[Uuid],
-) -> Result<HashMap<Uuid, i32>, ExamError> {
+) -> Result<HashMap<Uuid, i32>, AppError> {
     if package_ids.is_empty() {
         return Ok(HashMap::new());
     }

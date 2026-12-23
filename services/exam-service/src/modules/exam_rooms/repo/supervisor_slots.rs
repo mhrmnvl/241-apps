@@ -1,10 +1,10 @@
 use std::collections::BTreeSet;
 
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 
 use super::acquire_xact_lock;
 
@@ -12,7 +12,7 @@ async fn seed_room_windows_tx(
     conn: &mut PgConnection,
     room_id: Uuid,
     windows: &BTreeSet<(Timestamp, Timestamp)>,
-) -> Result<(usize, usize), ExamError> {
+) -> Result<(usize, usize), AppError> {
     let existing_rows: Vec<(jiff_sqlx::Timestamp, jiff_sqlx::Timestamp)> =
         sqlx::query_as("SELECT starts_at, ends_at FROM exam_room_supervisors WHERE room_id = $1")
             .bind(room_id)
@@ -45,7 +45,7 @@ async fn seed_room_windows_tx(
 pub(crate) async fn generate_room_slots_atomic(
     pool: &PgPool,
     event_id: Uuid,
-) -> Result<(usize, usize), ExamError> {
+) -> Result<(usize, usize), AppError> {
     let mut tx = pool.begin().await?;
     acquire_xact_lock(&mut tx, &format!("exam:event:slots:{event_id}")).await?;
     let exists: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM exam_events WHERE id = $1)")
@@ -53,7 +53,7 @@ pub(crate) async fn generate_room_slots_atomic(
         .fetch_one(&mut *tx)
         .await?;
     if !exists {
-        return Err(ExamError::not_found("Acara ujian tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_EVENT_NOT_FOUND"));
     }
     let room_ids: Vec<Uuid> = sqlx::query_scalar(
         "SELECT id FROM exam_rooms WHERE event_id = $1 ORDER BY code ASC, id ASC",

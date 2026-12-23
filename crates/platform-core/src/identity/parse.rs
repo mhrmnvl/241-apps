@@ -36,9 +36,7 @@ pub(super) async fn fetch_introspect(
         .await
         .map_err(|err| {
             tracing::error!(error = %err, "identity-service introspect failed");
-            AppError::service_unavailable(
-                "Layanan akun tidak dapat dihubungi sehingga akses Anda belum dapat diperiksa. Coba lagi sebentar.",
-            )
+            AppError::service_unavailable("ACCESS_CHECK_UNREACHABLE")
         })?;
 
     if !resp.status().is_success() {
@@ -46,15 +44,11 @@ pub(super) async fn fetch_introspect(
             status = resp.status().as_u16(),
             "identity-service rejected introspect"
         );
-        return Err(AppError::service_unavailable(
-            "Layanan akun sedang bermasalah sehingga akses Anda belum dapat diperiksa. Coba lagi sebentar.",
-        ));
+        return Err(AppError::service_unavailable("ACCESS_CHECK_FAILED"));
     }
 
     let raw: RawIntrospectEnvelope = resp.json().await.map_err(|_| {
-        AppError::service_unavailable(
-            "Layanan akun memberi jawaban yang tidak dikenali. Coba lagi sebentar.",
-        )
+        AppError::service_unavailable("ACCESS_CHECK_UNREADABLE")
     })?;
     parse_introspect_data(&raw.data)
 }
@@ -67,9 +61,7 @@ pub(super) fn parse_introspect_data(
     data: &serde_json::Value,
 ) -> Result<Option<Identity>, AppError> {
     let invalid = || {
-        AppError::service_unavailable(
-            "Layanan akun memberi jawaban yang tidak dikenali. Coba lagi sebentar.",
-        )
+        AppError::service_unavailable("ACCESS_CHECK_UNREADABLE")
     };
     let active = data
         .get("active")

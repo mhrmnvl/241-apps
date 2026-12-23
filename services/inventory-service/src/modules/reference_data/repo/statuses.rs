@@ -86,16 +86,10 @@ fn guard_system_status_update(
         PatchField::Set(new_key) => *new_key != existing_key,
     };
     if mutating_key {
-        return Err(AppError::bad_request_code(
-            "PROTECTED_SYSTEM_STATUS",
-            "Kunci sistem status bawaan tidak dapat diubah atau dihapus",
-        ));
+        return Err(AppError::bad_request("SYSTEM_STATUS_LOCKED"));
     }
     if existing_key != InventoryStatusKey::Available && allow_transactions == Some(true) {
-        return Err(AppError::bad_request_code(
-            "PROTECTED_SYSTEM_STATUS",
-            "Status sistem peminjaman tidak boleh mengizinkan transaksi",
-        ));
+        return Err(AppError::bad_request("LOAN_STATUS_NOT_LENDABLE"));
     }
     Ok(())
 }
@@ -116,7 +110,7 @@ pub(in crate::modules::reference_data) async fn update(
     .fetch_optional(&mut *tx)
     .await?;
     let Some((existing_key_raw, _)) = existing else {
-        return Err(AppError::not_found("Status inventaris tidak ditemukan"));
+        return Err(AppError::not_found("ASSET_STATUS_NOT_FOUND"));
     };
     if let Some(raw_key) = existing_key_raw.as_deref() {
         let existing_key = InventoryStatusKey::from_db(raw_key)?;
@@ -154,13 +148,10 @@ pub(in crate::modules::reference_data) async fn delete(
             .fetch_optional(&mut *tx)
             .await?;
     let Some((system_key,)) = existing else {
-        return Err(AppError::not_found("Status inventaris tidak ditemukan"));
+        return Err(AppError::not_found("ASSET_STATUS_NOT_FOUND"));
     };
     if system_key.is_some() {
-        return Err(AppError::bad_request_code(
-            "PROTECTED_SYSTEM_STATUS",
-            "Status sistem bawaan tidak dapat dihapus",
-        ));
+        return Err(AppError::bad_request("SYSTEM_STATUS_NOT_DELETABLE"));
     }
     let affected =
         sqlx::query("DELETE FROM inventory_statuses WHERE id = $1 AND system_key IS NULL")
@@ -170,7 +161,7 @@ pub(in crate::modules::reference_data) async fn delete(
             .map_err(map_pg_delete_err)?
             .rows_affected();
     if affected == 0 {
-        return Err(AppError::not_found("Status inventaris tidak ditemukan"));
+        return Err(AppError::not_found("ASSET_STATUS_NOT_FOUND"));
     }
     tx.commit().await?;
     Ok(())

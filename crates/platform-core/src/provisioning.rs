@@ -16,13 +16,13 @@ pub struct ProvisioningToken;
 
 pub fn verify_provisioning_token(headers: &HeaderMap, expected: &str) -> Result<(), AppError> {
     if expected.is_empty() {
-        return Err(AppError::unauthorized("Provisioning token tidak valid"));
+        return Err(AppError::unauthorized("INVALID_PROVISIONING_TOKEN"));
     }
     let Some(provided) = headers
         .get(PROVISIONING_HEADER)
         .and_then(|value| value.to_str().ok())
     else {
-        return Err(AppError::unauthorized("Provisioning token diperlukan"));
+        return Err(AppError::unauthorized("PROVISIONING_TOKEN_REQUIRED"));
     };
     let provided_digest = Sha256::digest(provided.as_bytes());
     let expected_digest = Sha256::digest(expected.as_bytes());
@@ -30,7 +30,7 @@ pub fn verify_provisioning_token(headers: &HeaderMap, expected: &str) -> Result<
     if bool::from(eq) {
         Ok(())
     } else {
-        Err(AppError::unauthorized("Provisioning token tidak valid"))
+        Err(AppError::unauthorized("INVALID_PROVISIONING_TOKEN"))
     }
 }
 

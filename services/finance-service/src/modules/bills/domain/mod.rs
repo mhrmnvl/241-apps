@@ -138,12 +138,10 @@ pub fn validate_required_reason(
 ) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("{label} wajib diisi")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -153,9 +151,7 @@ pub fn validate_optional_note(raw: Option<&str>) -> Result<Option<String>, AppEr
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_NOTE_LEN {
-        return Err(AppError::bad_request(format!(
-            "Catatan maksimal {MAX_NOTE_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", MAX_NOTE_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -165,9 +161,7 @@ pub fn validate_optional_period(
     period_month: Option<i32>,
 ) -> Result<(Option<i32>, Option<i32>), AppError> {
     if period_year.is_some() != period_month.is_some() {
-        return Err(AppError::bad_request(
-            "periodYear dan periodMonth harus diisi bersamaan",
-        ));
+        return Err(AppError::bad_request("PERIOD_YEAR_AND_MONTH_REQUIRED"));
     }
     if let (Some(y), Some(m)) = (period_year, period_month) {
         validate_required_period(y, m)?;
@@ -177,12 +171,10 @@ pub fn validate_optional_period(
 
 pub fn validate_required_period(year: i32, month: i32) -> Result<(), AppError> {
     if !(2000..=2100).contains(&year) {
-        return Err(AppError::bad_request(
-            "periodYear harus antara 2000 dan 2100",
-        ));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "periodYear").with("min", 2000).with("max", 2100));
     }
     if !(1..=12).contains(&month) {
-        return Err(AppError::bad_request("periodMonth harus antara 1 dan 12"));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "periodMonth").with("min", 1).with("max", 12));
     }
     Ok(())
 }
@@ -192,9 +184,7 @@ pub fn normalize_search_pattern(raw: Option<&str>) -> Result<Option<String>, App
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_SEARCH_LEN {
-        return Err(AppError::bad_request(format!(
-            "Kata kunci pencarian maksimal {MAX_SEARCH_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", MAX_SEARCH_LEN));
     }
     Ok(contains_pattern(Some(trimmed)))
 }

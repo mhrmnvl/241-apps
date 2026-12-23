@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { getPortalErrorMessage } from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { homepageApi } from '../api/homepageApi'
 import type { UpdateHomepageSectionInput } from '../types'
 
@@ -41,7 +41,7 @@ export function useUpdateHomepageSectionMutation() {
     },
     onError: (error) => {
       toast.error(
-        getPortalErrorMessage(error, 'Gagal menyimpan pengaturan beranda'),
+        readServiceError(error, 'Gagal menyimpan pengaturan beranda'),
       )
     },
   })

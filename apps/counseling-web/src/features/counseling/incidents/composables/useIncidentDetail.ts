@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -5,7 +6,6 @@ import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { ethicsService } from '@/features/counseling/ethics/services/ethicsService'
 import { useSchoolProfileQuery } from '@/features/counseling/references/composables/useCounselingReferences'
-import { extractCounselingError } from '@/shared/format'
 import { incidentsService } from '../services/incidentsService'
 import type { UpdateIncidentInput, UploadEvidenceInput } from '../types'
 
@@ -53,9 +53,7 @@ export function useIncidentDetail(incidentId: MaybeRefOrGetter<string>) {
       await invalidate()
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractCounselingError(error, 'Gagal memperbarui catatan insiden.'),
-      )
+      toast.error(readServiceError(error, 'Gagal memperbarui catatan insiden.'))
     },
   })
 
@@ -67,7 +65,7 @@ export function useIncidentDetail(incidentId: MaybeRefOrGetter<string>) {
       await invalidate()
     },
     onError: (error: unknown) => {
-      toast.error(extractCounselingError(error, 'Gagal mengunggah bukti.'))
+      toast.error(readServiceError(error, 'Gagal mengunggah bukti.'))
     },
   })
 
@@ -79,7 +77,7 @@ export function useIncidentDetail(incidentId: MaybeRefOrGetter<string>) {
       await invalidate()
     },
     onError: (error: unknown) => {
-      toast.error(extractCounselingError(error, 'Gagal menghapus bukti.'))
+      toast.error(readServiceError(error, 'Gagal menghapus bukti.'))
     },
   })
 

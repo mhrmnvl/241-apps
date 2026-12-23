@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
 import type { Router } from 'vue-router'
-import { extractCorrespondenceError } from '@/shared/api/errorMessage'
 import type {
   CreateExternalResult,
   CreateOutgoingLetterPayload,
@@ -72,10 +72,7 @@ export function useOutgoingListDialogs(deps: OutgoingListDialogDeps) {
     try {
       reservedLetter.value = await deps.reserve(payload)
     } catch (error: unknown) {
-      reserveError.value = extractCorrespondenceError(
-        error,
-        'Gagal memesan nomor surat.',
-      )
+      reserveError.value = readServiceError(error, 'Gagal memesan nomor surat.')
     }
   }
 
@@ -96,7 +93,7 @@ export function useOutgoingListDialogs(deps: OutgoingListDialogDeps) {
       })
       externalDialogOpen.value = false
     } catch (error: unknown) {
-      externalError.value = extractCorrespondenceError(
+      externalError.value = readServiceError(
         error,
         'Gagal menyimpan arsip surat eksternal.',
       )
@@ -112,7 +109,7 @@ export function useOutgoingListDialogs(deps: OutgoingListDialogDeps) {
       await deps.uploadArchive(payload)
       uploadScanOpen.value = false
     } catch (error: unknown) {
-      uploadScanError.value = extractCorrespondenceError(
+      uploadScanError.value = readServiceError(
         error,
         'Gagal mengunggah berkas scan arsip.',
       )
@@ -131,7 +128,7 @@ export function useOutgoingListDialogs(deps: OutgoingListDialogDeps) {
       })
       voidDialogOpen.value = false
     } catch (error: unknown) {
-      voidError.value = extractCorrespondenceError(
+      voidError.value = readServiceError(
         error,
         'Gagal membatalkan surat keluar.',
       )

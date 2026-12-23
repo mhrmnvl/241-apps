@@ -47,7 +47,7 @@ async fn insert_draft_in_tx(
     .fetch_optional(&mut **tx)
     .await?;
     let (quota, seq) =
-        wave_row.ok_or_else(|| AppError::bad_request("Pendaftaran sedang tidak dibuka"))?;
+        wave_row.ok_or_else(|| AppError::bad_request("NO_OPEN_WAVE"))?;
 
     let counts = count_filled_by_wave(&mut **tx, &[input.wave_id]).await?;
     let filled_count = counts.get(&input.wave_id).copied().unwrap_or(0);
@@ -55,7 +55,7 @@ async fn insert_draft_in_tx(
         quota,
         filled_count,
     }) {
-        return Err(AppError::conflict("WAVE_FULL", "Gelombang penuh"));
+        return Err(AppError::conflict("WAVE_FULL"));
     }
 
     let registration_number = format!("{}-{seq:04}", input.wave_code);
@@ -131,7 +131,7 @@ pub async fn ensure_draft_application(
             tx.commit().await?;
             Ok((true, created.id))
         }
-        Err(AppError::Conflict { ref code, .. }) if code.as_deref() == Some("DUPLICATE_RECORD") => {
+        Err(AppError::Conflict(ref refusal)) if refusal.code == "DUPLICATE_RECORD" => {
             let _ = tx.rollback().await;
             let existing = sqlx::query_scalar::<_, Uuid>(
                 "SELECT id FROM admission_applications WHERE user_id = $1 AND deleted_at IS NULL",

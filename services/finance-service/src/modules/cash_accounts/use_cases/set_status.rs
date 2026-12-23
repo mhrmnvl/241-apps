@@ -15,7 +15,7 @@ pub(crate) async fn execute(
         .await?
         .is_none()
     {
-        return Err(AppError::not_found("Akun kas tidak ditemukan"));
+        return Err(AppError::not_found("CASH_ACCOUNT_NOT_FOUND"));
     }
     let updated = repo::set_status(&state.pool, id, is_active).await?;
     let balance = read_balances_snapshot(&state.pool, &[updated.id], &[])

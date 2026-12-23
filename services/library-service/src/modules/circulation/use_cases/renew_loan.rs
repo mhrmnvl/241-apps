@@ -15,24 +15,15 @@ pub async fn renew_loan(pool: &PgPool, tz: &TimeZone, loan_id: Uuid) -> Result<B
     let mut tx = pool.begin().await?;
     let locked = locks::lock_loan_by_id(&mut tx, loan_id).await?;
     if locked.status != LoanStatus::Active.as_db() {
-        return Err(AppError::conflict(
-            "LOAN_NOT_ACTIVE",
-            "Peminjaman sudah tidak aktif",
-        ));
+        return Err(AppError::conflict("LOAN_NOT_ACTIVE"));
     }
     if today > locked.due_date {
-        return Err(AppError::conflict(
-            "LOAN_OVERDUE_CANNOT_RENEW",
-            "Peminjaman terlambat tidak dapat diperpanjang",
-        ));
+        return Err(AppError::conflict("LOAN_OVERDUE_CANNOT_RENEW"));
     }
     let borrower_type = BorrowerType::from_db(&locked.borrower_type)?;
     let policy = get_policy_tx(&mut tx, borrower_type).await?;
     if locked.renewal_count >= policy.max_renewals {
-        return Err(AppError::conflict(
-            "RENEWAL_LIMIT_REACHED",
-            "Batas maksimal perpanjangan sudah tercapai",
-        ));
+        return Err(AppError::conflict("RENEWAL_LIMIT_REACHED"));
     }
     let base_date = locked.due_date.max(today);
     let new_due = base_date.saturating_add(policy.renewal_duration_days.days());

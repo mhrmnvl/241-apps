@@ -21,7 +21,7 @@ pub(in crate::modules::landing) async fn execute(
     if !image_ids.is_empty() {
         let found = repo::images::find_images_by_ids(&state.pool, &image_ids).await?;
         if found.len() != image_ids.len() {
-            return Err(AppError::bad_request("Gambar tidak ditemukan"));
+            return Err(AppError::bad_request("IMAGE_NOT_FOUND"));
         }
     }
     repo::sections::save_draft(&state.pool, key, &document, actor_id).await?;

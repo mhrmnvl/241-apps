@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Plus, X } from '@lucide/vue'
@@ -13,7 +14,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { extractCounselingError } from '@/shared/format'
 import CaseFormDialog from '../components/CaseFormDialog.vue'
 import CasesDataTable from '../components/CasesDataTable.vue'
 import { createCasesColumns } from '../components/casesColumns'
@@ -84,10 +84,7 @@ async function handleCreate(payload: CreateCaseInput) {
     await createMutation.mutateAsync(payload)
     dialogOpen.value = false
   } catch (err: unknown) {
-    formError.value = extractCounselingError(
-      err,
-      'Gagal membuka kasus konseling.',
-    )
+    formError.value = readServiceError(err, 'Gagal membuka kasus konseling.')
   }
 }
 
@@ -97,7 +94,7 @@ async function handleUpdate(payload: { id: string; data: UpdateCaseInput }) {
     await updateMutation.mutateAsync(payload)
     dialogOpen.value = false
   } catch (err: unknown) {
-    formError.value = extractCounselingError(
+    formError.value = readServiceError(
       err,
       'Gagal memperbarui kasus konseling.',
     )

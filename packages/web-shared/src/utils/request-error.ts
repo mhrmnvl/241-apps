@@ -2,6 +2,7 @@ export interface ServiceErrorBody {
   statusCode?: number
   message?: string | string[]
   code?: string
+  data?: Record<string, unknown> | null
 }
 
 export class ServiceRequestError extends Error {

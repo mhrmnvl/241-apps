@@ -21,6 +21,7 @@ import type {
   AcademicYearRefItem,
   DashboardClassActivityRecap,
 } from '../../shared/types'
+import { recapGroupLabel } from '../utils/recapGroupLabel'
 import DashboardActivityRecapFilters from './DashboardActivityRecapFilters.vue'
 import DashboardActivityRecapTable from './DashboardActivityRecapTable.vue'
 
@@ -36,17 +37,9 @@ const academicYearId = defineModel<string>('academicYearId', {
 const selectedClass = ref('ALL')
 const selectedFeeType = ref('ALL')
 
-const classOptions = computed(() => {
-  const seen = new Set<string>()
-  const labels: string[] = []
-  for (const row of props.recaps) {
-    if (!seen.has(row.classLabel)) {
-      seen.add(row.classLabel)
-      labels.push(row.classLabel)
-    }
-  }
-  return labels
-})
+const classOptions = computed(() => [
+  ...new Set(props.recaps.map(recapGroupLabel)),
+])
 
 const activityOptions = computed(() => {
   const map = new Map<string, string>()
@@ -79,7 +72,7 @@ const filteredRows = computed(() =>
   props.recaps.filter((row) => {
     if (
       selectedClass.value !== 'ALL' &&
-      row.classLabel !== selectedClass.value
+      recapGroupLabel(row) !== selectedClass.value
     ) {
       return false
     }
@@ -122,7 +115,7 @@ function handleExportExcel() {
     ],
     [
       ...filteredRows.value.map((row) => [
-        row.classLabel,
+        recapGroupLabel(row),
         row.feeTypeName,
         row.fundCode,
         row.payerCount,

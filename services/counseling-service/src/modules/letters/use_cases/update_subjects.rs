@@ -22,21 +22,13 @@ pub(super) async fn resolve_non_dispensation_patch(
         .subject_kind
         .is_some_and(|k| k != LetterSubjectKind::Student)
     {
-        return Err(AppError::bad_request_code(
-            "INVALID_SUBJECT_KIND",
-            "Jenis surat ini wajib memilih subjek santri",
-        ));
+        return Err(AppError::bad_request("LETTER_SUBJECT_MUST_BE_STUDENT"));
     }
     if matches!(validated.student_id, PatchField::Clear) {
-        return Err(AppError::bad_request_code(
-            "STUDENT_REQUIRED",
-            "studentId tidak boleh dikosongkan",
-        ));
+        return Err(AppError::bad_request("STUDENT_REQUIRED"));
     }
     if validated.subjects.as_ref().is_some_and(|s| !s.is_empty()) {
-        return Err(AppError::bad_request(
-            "Daftar subjek majemuk hanya berlaku untuk surat dispensasi",
-        ));
+        return Err(AppError::bad_request("MULTIPLE_SUBJECTS_NOT_ALLOWED"));
     }
     let mut target_sid = existing.student_id;
     if let PatchField::Set(sid) = validated.student_id {
@@ -105,9 +97,7 @@ pub(super) async fn resolve_dispensation_patch(
         .subject_kind
         .is_some_and(|k| k != existing.subject_kind)
     {
-        return Err(AppError::bad_request(
-            "Mengubah subjectKind pada surat dispensasi wajib menyertakan daftar subjects",
-        ));
+        return Err(AppError::bad_request("LETTER_SUBJECTS_REQUIRED"));
     }
     if kind == LetterSubjectKind::ExternalPerson {
         return Ok(None);

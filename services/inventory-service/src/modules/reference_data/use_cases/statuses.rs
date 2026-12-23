@@ -42,8 +42,8 @@ pub(in crate::modules::reference_data) async fn create(
     pool: &PgPool,
     input: CreateStatusInput,
 ) -> Result<InventoryStatusDto, AppError> {
-    let code = require_trimmed_len("Kode status", &input.code, 50)?;
-    let name = require_trimmed_len("Nama status", &input.name, 50)?;
+    let code = require_trimmed_len("statusCode", &input.code, 50)?;
+    let name = require_trimmed_len("statusName", &input.name, 50)?;
     repo::statuses::insert(
         pool,
         &code,
@@ -62,12 +62,12 @@ pub(in crate::modules::reference_data) async fn update(
     let code = input
         .code
         .as_deref()
-        .map(|raw| require_trimmed_len("Kode status", raw, 50))
+        .map(|raw| require_trimmed_len("statusCode", raw, 50))
         .transpose()?;
     let name = input
         .name
         .as_deref()
-        .map(|raw| require_trimmed_len("Nama status", raw, 50))
+        .map(|raw| require_trimmed_len("statusName", raw, 50))
         .transpose()?;
     repo::statuses::update(
         pool,

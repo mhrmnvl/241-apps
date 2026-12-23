@@ -7,7 +7,6 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use exam_service::error::ExamError;
 use exam_service::modules::exam_activities::{
     ActivitySessionCloser, ActivityStatus, AutoStatusReason, ExamActivitiesApi, SYSTEM_ACTOR_ID,
     advance_activity_statuses, advance_activity_statuses_with_closer, bulk_router,
@@ -50,7 +49,7 @@ impl ObjectStoragePort for NoopStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found("missing"))
+        Err(AppError::not_found_text("missing"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -78,9 +77,9 @@ impl ActivitySessionCloser for RecordingCloser {
         &self,
         activity_id: Uuid,
         actor_id: Uuid,
-    ) -> Result<usize, ExamError> {
+    ) -> Result<usize, AppError> {
         if self.fail_next.swap(false, Ordering::SeqCst) {
-            return Err(ExamError::internal("finalizer down"));
+            return Err(AppError::internal("finalizer down"));
         }
         self.calls.lock().await.push((activity_id, actor_id));
         Ok(1)

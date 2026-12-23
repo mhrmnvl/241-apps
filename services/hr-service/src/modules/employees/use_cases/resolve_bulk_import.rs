@@ -109,9 +109,7 @@ async fn apply_update_item(
 ) -> Result<(), AppError> {
     let code = item.data.employment_type_code.trim();
     let Some(&employment_type_id) = et_map.get(&code.to_lowercase()) else {
-        return Err(AppError::not_found(format!(
-            "Status kepegawaian dengan kode \"{code}\" tidak ditemukan"
-        )));
+        return Err(AppError::not_found("EMPLOYMENT_TYPE_CODE_NOT_FOUND").with("code", &code));
     };
     if let Some(id) = item.existing_id {
         return update_from_row(state, id, &item.data, employment_type_id).await;
@@ -163,7 +161,7 @@ pub(crate) async fn execute(
                 );
                 errors.push(ResolveBulkImportErrorDto {
                     existing_id,
-                    error: err.to_string(),
+                    error: err.into_refusal(),
                 });
             }
         }

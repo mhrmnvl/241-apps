@@ -12,7 +12,7 @@ use crate::modules::applicant::domain::dto::{
 use crate::modules::applicant::domain::dto_parts::{AdmissionDocumentDto, AdmissionPaymentDto};
 use crate::modules::applicant::use_cases::{upload_attachment, upload_doc, upload_payment};
 use crate::shared::upload::{
-    extract_multipart_file, extract_multipart_parts, map_multipart_rejection,
+    extract_multipart_file, extract_multipart_parts, upload_error,
 };
 use crate::state::AdmissionState;
 
@@ -41,7 +41,7 @@ pub(crate) async fn handle_upload_document(
 ) -> Result<ApiResponse<AdmissionDocumentDto>, AppError> {
     assert_permissions(&user, &["admissions.apply"])?;
     let user_id = user.user_uuid()?;
-    let multipart = multipart.map_err(|err| map_multipart_rejection(&err))?;
+    let multipart = multipart.map_err(upload_error)?;
     let file = extract_multipart_file(multipart).await?;
     Ok(ApiResponse::ok(
         upload_doc::upload_my_document(&state, user_id, &type_code, Some(file)).await?,
@@ -71,7 +71,7 @@ pub(crate) async fn handle_upload_attachment(
 ) -> Result<ApiResponse<AdmissionAttachmentDto>, AppError> {
     assert_permissions(&user, &["admissions.apply"])?;
     let user_id = user.user_uuid()?;
-    let multipart = multipart.map_err(|err| map_multipart_rejection(&err))?;
+    let multipart = multipart.map_err(upload_error)?;
     let file = extract_multipart_file(multipart).await?;
     Ok(ApiResponse::created(
         upload_attachment::upload_my_attachment(&state, user_id, Some(file)).await?,
@@ -101,11 +101,11 @@ pub(crate) async fn handle_upload_payment_proof(
 ) -> Result<ApiResponse<AdmissionPaymentDto>, AppError> {
     assert_permissions(&user, &["admissions.apply"])?;
     let user_id = user.user_uuid()?;
-    let multipart = multipart.map_err(|err| map_multipart_rejection(&err))?;
+    let multipart = multipart.map_err(upload_error)?;
     let mut parts = extract_multipart_parts(multipart).await?;
     let bank_account_raw = parts.fields.remove("bankAccountId").unwrap_or_default();
     let bank_account_id = Uuid::parse_str(bank_account_raw.trim())
-        .map_err(|_| AppError::bad_request("Rekening tujuan tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_BANK_ACCOUNT"))?;
     let input = UploadPaymentProofInput {
         application_id: Uuid::nil(),
         uploaded_by: user_id,

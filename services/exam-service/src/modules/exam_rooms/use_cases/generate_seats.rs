@@ -1,8 +1,8 @@
 use std::collections::{HashMap, HashSet};
 
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::{AssignSeatInput, ExamRoom};
 use crate::modules::exam_rooms::dtos::{
     GenerateSeatRulesInput, GenerateSeatStudentInput, GenerateSeatsMode, GenerateSeatsRequest,
@@ -23,7 +23,7 @@ const MAX_GENERATE_STUDENTS: usize = 1_000;
 fn parse_rules(
     event_id: Uuid,
     input: Option<GenerateSeatRulesInput>,
-) -> Result<SeatRules, ExamError> {
+) -> Result<SeatRules, AppError> {
     let mut rules = SeatRules::defaults_with_seed(event_id.to_string());
     let Some(req) = input else {
         return Ok(rules);
@@ -34,15 +34,13 @@ fn parse_rules(
     rules.spread_classrooms = req.spread_classrooms.unwrap_or(rules.spread_classrooms);
     if let Some(lanes) = req.lanes_per_side {
         if !(1..=10).contains(&lanes) {
-            return Err(ExamError::bad_request(
-                "Jumlah lajur per sisi harus 1 sampai 10",
-            ));
+            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "lanesPerSide").with("min", 1).with("max", 10));
         }
         rules.lanes_per_side = usize::try_from(lanes).unwrap_or(4);
     }
     if let Some(seed) = req.seed {
         if !(1..=100).contains(&seed.chars().count()) {
-            return Err(ExamError::bad_request("Seed harus 1 sampai 100 karakter"));
+            return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "seed").with("min", 1).with("max", 100));
         }
         rules.seed = seed;
     }
@@ -79,12 +77,12 @@ async fn load_picked_rooms(
     state: &ExamState,
     event_id: Uuid,
     room_ids: Option<&[Uuid]>,
-) -> Result<Vec<ExamRoom>, ExamError> {
+) -> Result<Vec<ExamRoom>, AppError> {
     if repo::events::find_event_by_id(&state.pool, event_id)
         .await?
         .is_none()
     {
-        return Err(ExamError::not_found("Acara ujian tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_EVENT_NOT_FOUND"));
     }
     let all_rooms = repo::rooms::list_rooms_by_event(&state.pool, event_id).await?;
     let picked: Vec<ExamRoom> = match room_ids {
@@ -95,7 +93,7 @@ async fn load_picked_rooms(
         None => all_rooms,
     };
     if picked.is_empty() {
-        return Err(ExamError::not_found("Ruangan ujian tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_ROOM_NOT_FOUND"));
     }
     Ok(picked)
 }
@@ -106,7 +104,7 @@ async fn persist_if_applied(
     picked_ids: &[Uuid],
     plan: &SeatPlan,
     replace_existing: bool,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let to_write: Vec<AssignSeatInput> = plan
         .seats
         .iter()
@@ -138,7 +136,7 @@ async fn run_seat_planner(
         SeatPlan,
         Vec<crate::modules::exam_rooms::seat_layout::SeatLayout>,
     ),
-    ExamError,
+    AppError,
 > {
     let plan_rooms: Vec<PlanRoom> = picked
         .iter()
@@ -152,7 +150,7 @@ async fn run_seat_planner(
         generate_seat_plan_with_layouts(&placeable, &plan_rooms, &rules)
     })
     .await
-    .map_err(|err| ExamError::internal(format!("seat planner task failed: {err}")))?;
+    .map_err(|err| AppError::internal(format!("seat planner task failed: {err}")))?;
     plan.unseated.extend(unplaceable);
     Ok((plan, layouts))
 }
@@ -161,11 +159,9 @@ pub(crate) async fn generate_seats(
     state: &ExamState,
     event_id: Uuid,
     req: GenerateSeatsRequest,
-) -> Result<GenerateSeatsResponseDto, ExamError> {
+) -> Result<GenerateSeatsResponseDto, AppError> {
     if req.students.len() > MAX_GENERATE_STUDENTS {
-        return Err(ExamError::bad_request(format!(
-            "Maksimal {MAX_GENERATE_STUDENTS} siswa sekali generate kursi"
-        )));
+        return Err(AppError::bad_request("TOO_MANY_STUDENTS_TO_SEAT").with("max", MAX_GENERATE_STUDENTS));
     }
     let rules = parse_rules(event_id, req.rules)?;
     let picked = load_picked_rooms(state, event_id, req.room_ids.as_deref()).await?;

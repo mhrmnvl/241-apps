@@ -34,7 +34,7 @@ fn map_bill_payment_item(raw: DepositItemJoinRow) -> Result<CashierDepositItemRo
             },
             jiff_sqlx::Date::to_jiff,
         ),
-        description: "Pembayaran Tagihan".to_owned(),
+        description: None,
         counterparty_user_id: raw.payment_payer_user_id,
         counterparty_name: raw.payment_payer_name.unwrap_or_default(),
         counterparty_code: raw.payment_payer_code.unwrap_or_default(),
@@ -54,8 +54,7 @@ fn map_savings_item(raw: DepositItemJoinRow) -> Result<CashierDepositItemRow, Ap
         .as_deref()
         .map(str::trim)
         .filter(|s| !s.is_empty())
-        .unwrap_or("Setoran Tabungan Santri")
-        .to_owned();
+        .map(str::to_owned);
     Ok(CashierDepositItemRow {
         id: raw.id,
         deposit_id: raw.deposit_id,
@@ -91,8 +90,7 @@ fn map_cash_inflow_item(raw: DepositItemJoinRow) -> Result<CashierDepositItemRow
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .map(str::to_owned)
-        .or(raw.cash_tx_category_name)
-        .unwrap_or_default();
+        .or(raw.cash_tx_category_name);
     Ok(CashierDepositItemRow {
         id: raw.id,
         deposit_id: raw.deposit_id,

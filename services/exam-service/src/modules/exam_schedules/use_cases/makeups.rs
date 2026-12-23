@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::{assert_can_schedule, find_package_detail};
 use crate::modules::exam_schedules::domain::{
     AbsenteeRow, ExamSchedule, ExamScheduleKind, ExamScheduleStatus, MakeupReason, NewParticipant,
@@ -34,12 +34,12 @@ pub(crate) async fn list_absentees(
     state: &ExamState,
     user: &AuthenticatedUser,
     schedule_id: Uuid,
-) -> Result<Vec<AbsenteeRow>, ExamError> {
+) -> Result<Vec<AbsenteeRow>, AppError> {
     let original = repo::read::find_by_id(&state.pool, schedule_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Jadwal tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_SCHEDULE_NOT_FOUND"))?;
     if original.kind != ExamScheduleKind::Regular {
-        return Err(ExamError::bad_request("Susulan hanya untuk jadwal utama"));
+        return Err(AppError::bad_request("MAKEUP_OF_MAKEUP"));
     }
     assert_can_read_makeup(state, user, &original).await?;
     let candidates = evaluate_candidates(state, &original, Timestamp::now()).await?;
@@ -84,26 +84,24 @@ async fn assert_makeup_package(
     state: &ExamState,
     original: &ExamSchedule,
     package_id: Uuid,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let target = find_package_detail(&state.pool, package_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     assert_can_schedule(target.package.status)?;
     let source_id = original
         .package_id
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     if source_id == package_id {
         return Ok(());
     }
     let source = find_package_detail(&state.pool, source_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     if source.package.subject_id != target.package.subject_id
         || source.package.grade_id != target.package.grade_id
     {
-        return Err(ExamError::bad_request(
-            "Paket susulan harus untuk mapel dan tingkat yang sama",
-        ));
+        return Err(AppError::bad_request("MAKEUP_PACKAGE_MISMATCH"));
     }
     Ok(())
 }
@@ -111,18 +109,15 @@ async fn assert_makeup_package(
 async fn load_schedulable_original(
     state: &ExamState,
     original_id: Uuid,
-) -> Result<ExamSchedule, ExamError> {
+) -> Result<ExamSchedule, AppError> {
     let original = repo::read::find_by_id(&state.pool, original_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Jadwal tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_SCHEDULE_NOT_FOUND"))?;
     if original.kind != ExamScheduleKind::Regular {
-        return Err(ExamError::bad_request("Susulan hanya untuk jadwal utama"));
+        return Err(AppError::bad_request("MAKEUP_OF_MAKEUP"));
     }
     if original.status != ExamScheduleStatus::Scheduled {
-        return Err(ExamError::conflict(
-            "SCHEDULE_CANCELLED",
-            "Jadwal ujian sudah dibatalkan",
-        ));
+        return Err(AppError::conflict("SCHEDULE_CANCELLED"));
     }
     Ok(original)
 }
@@ -132,7 +127,7 @@ pub(crate) async fn create_makeup(
     user: &AuthenticatedUser,
     original_id: Uuid,
     req: CreateMakeupRequest,
-) -> Result<ExamSchedule, ExamError> {
+) -> Result<ExamSchedule, AppError> {
     let original = load_schedulable_original(state, original_id).await?;
     assert_can_write_makeup(state, user, &original).await?;
     let now = Timestamp::now();
@@ -143,14 +138,12 @@ pub(crate) async fn create_makeup(
     })?;
     assert_window_not_past(req.ends_at, now)?;
     if req.starts_at < original.ends_at {
-        return Err(ExamError::bad_request(
-            "Susulan harus dimulai setelah ujian utama berakhir",
-        ));
+        return Err(AppError::bad_request("MAKEUP_BEFORE_ORIGINAL_ENDS"));
     }
     let package_id = req
         .package_id
         .or(original.package_id)
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     assert_makeup_package(state, &original, package_id).await?;
     let participants = map_participants(req.participants);
     assert_eligible(state, &original, &participants, now).await?;
@@ -171,5 +164,5 @@ pub(crate) async fn create_makeup(
         },
     )
     .await?;
-    created.ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))
+    created.ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))
 }

@@ -64,6 +64,7 @@ impl From<DashboardDailyReceipts> for DashboardDailyReceiptsDto {
 impl From<DashboardClassActivityRecap> for DashboardClassActivityRecapDto {
     fn from(item: DashboardClassActivityRecap) -> Self {
         Self {
+            payer_group: item.payer_group,
             class_label: item.class_label,
             grade_level: item.grade_level,
             fee_type_id: item.fee_type_id,

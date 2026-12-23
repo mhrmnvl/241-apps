@@ -18,7 +18,7 @@ pub async fn execute(
 ) -> Result<ProfileWithAvatarResponseDto, AppError> {
     let current = profile_repo::find_by_user_id(&state.pool, user_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Profil akun tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("PROFILE_NOT_FOUND"))?;
 
     let email = apply_opt_string(dto.email, current.email);
     let phone = apply_opt_string(dto.phone, current.phone);
@@ -93,33 +93,27 @@ async fn assert_unique_and_refs(
     v: &ProfileUpdateValues,
 ) -> Result<(), AppError> {
     if profile_repo::is_field_taken(&state.pool, "nik", &v.nik, user_id).await? {
-        return Err(AppError::conflict("DUPLICATE_NIK", "NIK sudah terdaftar"));
+        return Err(AppError::conflict("DUPLICATE_NIK"));
     }
     if let Some(ref email) = v.email
         && profile_repo::is_field_taken(&state.pool, "email", email, user_id).await?
     {
-        return Err(AppError::conflict(
-            "DUPLICATE_EMAIL",
-            "Email sudah terdaftar",
-        ));
+        return Err(AppError::conflict("DUPLICATE_EMAIL"));
     }
     if let Some(ref phone) = v.phone
         && profile_repo::is_field_taken(&state.pool, "phone", phone, user_id).await?
     {
-        return Err(AppError::conflict(
-            "DUPLICATE_PHONE",
-            "Nomor telepon sudah terdaftar",
-        ));
+        return Err(AppError::conflict("DUPLICATE_PHONE"));
     }
     if let Some(rel_id) = v.religion_id
         && !profile_repo::reference_exists(&state.pool, "religions", rel_id).await?
     {
-        return Err(AppError::bad_request("Agama tidak ditemukan"));
+        return Err(AppError::bad_request("RELIGION_NOT_FOUND"));
     }
     if let Some(bt_id) = v.blood_type_id
         && !profile_repo::reference_exists(&state.pool, "blood_types", bt_id).await?
     {
-        return Err(AppError::bad_request("Golongan darah tidak ditemukan"));
+        return Err(AppError::bad_request("BLOOD_TYPE_NOT_FOUND"));
     }
     Ok(())
 }

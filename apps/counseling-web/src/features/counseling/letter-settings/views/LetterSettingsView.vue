@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import {
   Card,
@@ -18,7 +19,6 @@ import {
   queryEnum,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { extractCounselingError } from '@/shared/format'
 import CountersFloorCard from '../components/CountersFloorCard.vue'
 import LetterheadFormCard from '../components/LetterheadFormCard.vue'
 import LetterSettingsTabError from '../components/LetterSettingsTabError.vue'
@@ -87,7 +87,7 @@ async function handleCreateSigner(payload: CreateSignerInput) {
     await createSignerMutation.mutateAsync(payload)
     signerDialogOpen.value = false
   } catch (err: unknown) {
-    signerFormError.value = extractCounselingError(
+    signerFormError.value = readServiceError(
       err,
       'Gagal menambahkan penandatangan.',
     )
@@ -103,7 +103,7 @@ async function handleUpdateSigner(payload: {
     await updateSignerMutation.mutateAsync(payload)
     signerDialogOpen.value = false
   } catch (err: unknown) {
-    signerFormError.value = extractCounselingError(
+    signerFormError.value = readServiceError(
       err,
       'Gagal memperbarui penandatangan.',
     )

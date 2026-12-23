@@ -37,7 +37,7 @@ pub(crate) async fn execute(
     let mut tx = state.pool.begin().await?;
     let existing = repo::lock_by_id_for_update(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Surat keluar tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("OUTGOING_LETTER_NOT_FOUND"))?;
     enforce_digital_patch_guard(user, &existing, &input)?;
     let valid = input.validate(&existing)?;
     if let Some(category_id) = valid.category_id
@@ -51,7 +51,7 @@ pub(crate) async fn execute(
     if let Some(&signer_id) = valid.signer_id.value() {
         let _ = repo::find_signer_in_tx(&mut tx, signer_id)
             .await?
-            .ok_or_else(|| AppError::not_found("Penandatangan tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("SIGNER_NOT_FOUND"))?;
     }
     let updated = repo::update_letter_in_tx(&mut tx, id, actor_id, &valid).await?;
     tx.commit().await?;

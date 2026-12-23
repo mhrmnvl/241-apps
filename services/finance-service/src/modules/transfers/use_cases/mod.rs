@@ -21,7 +21,7 @@ pub(super) fn build_list_filter(
     if let (Some(from), Some(to)) = (query.from_date, query.to_date)
         && from > to
     {
-        return Err(AppError::bad_request("fromDate tidak boleh setelah toDate"));
+        return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
     }
     let pagination = PaginationParams {
         page: query.page,

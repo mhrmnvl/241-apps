@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -10,7 +11,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import AddStudentDialog from '../components/AddStudentDialog.vue'
 import ClassroomFormDialog from '../components/ClassroomFormDialog.vue'
 import ClassroomInfoCard from '../components/ClassroomInfoCard.vue'
@@ -63,7 +63,7 @@ async function handleSaveInfo(values: ClassroomFormValues) {
     await state.updateClassroomInfo(values)
     isEditInfoOpen.value = false
   } catch (error: unknown) {
-    infoFormError.value = extractAcademicError(
+    infoFormError.value = readServiceError(
       error,
       'Gagal memperbarui kelas.',
     )

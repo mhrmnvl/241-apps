@@ -40,7 +40,7 @@ pub(crate) async fn get_media_usage(
     now: Timestamp,
 ) -> Result<MediaUsageDto, AppError> {
     if !queries::active_file_exists(pool, file_id).await? {
-        return Err(AppError::not_found("Media tidak ditemukan"));
+        return Err(AppError::not_found("MEDIA_NOT_FOUND"));
     }
     let used_by = queries::find_usage_owners(pool, file_id, now).await?;
     let is_publicly_reachable = used_by.iter().any(|item| item.is_public);
@@ -58,7 +58,7 @@ pub(crate) async fn resolve_public_media_url(
 ) -> Result<String, AppError> {
     let storage_key = queries::find_public_media_storage_key(&state.pool, file_id, now)
         .await?
-        .ok_or_else(|| AppError::not_found("Media tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("MEDIA_NOT_FOUND"))?;
     state.s3_presign_cfg.presign_get(&storage_key, now)
 }
 

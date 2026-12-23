@@ -35,7 +35,7 @@ pub(in crate::modules::bills) async fn execute(
 ) -> Result<BulkSppResponse, AppError> {
     validate_required_period(req.period_year, req.period_month)?;
     if req.user_ids.as_ref().is_some_and(Vec::is_empty) {
-        return Err(AppError::bad_request("userIds tidak boleh kosong"));
+        return Err(AppError::bad_request("NO_STUDENT_SELECTED"));
     }
     let note = validate_optional_note(req.note.as_deref())?;
     let fee_type = load_and_validate_spp_fee_type(state, req.fee_type_id).await?;
@@ -125,7 +125,7 @@ async fn issue_all_targets(
         }
         match issue_single_spp(state, ctx, target).await {
             Ok(bill) => created_bills.push(bill),
-            Err(AppError::Conflict { code: None, .. }) => skipped_count += 1,
+            Err(AppError::Conflict(refusal)) if refusal.code == "DUPLICATE_BILL" => skipped_count += 1,
             Err(err) => return Err(err),
         }
     }

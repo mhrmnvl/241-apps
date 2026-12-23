@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use uuid::Uuid;
 
 use crate::modules::enrollments::domain::{
@@ -29,7 +29,7 @@ pub(crate) async fn execute(
     input: BulkTransferEnrollmentInput,
 ) -> Result<BulkTransferResultDto, AppError> {
     if input.enrollment_ids.is_empty() {
-        return Err(AppError::bad_request("Pilih minimal satu siswa"));
+        return Err(AppError::bad_request("NO_STUDENT_SELECTED"));
     }
 
     let pre_rows = queries::find_raw_by_ids(&state.pool, &input.enrollment_ids).await?;
@@ -60,10 +60,7 @@ pub(crate) async fn execute(
         }
     }
 
-    Err(AppError::conflict(
-        "CONCURRENT_MODIFICATION",
-        "Data kelas siswa baru saja berubah. Muat ulang halaman lalu coba lagi.",
-    ))
+    Err(AppError::conflict("CONCURRENT_MODIFICATION"))
 }
 
 async fn try_bulk_transfer_in_tx(
@@ -132,9 +129,7 @@ fn inspect_pre_rows(
         }
     }
     if semesters.len() > 1 {
-        return Err(AppError::bad_request(
-            "Pindahkan siswa dari satu semester saja dalam satu proses",
-        ));
+        return Err(AppError::bad_request("MIXED_SEMESTERS"));
     }
     Ok((semesters.into_iter().next(), has_moving))
 }
@@ -151,7 +146,7 @@ fn partition_candidates(
             results.push(BulkTransferItemResultDto {
                 id,
                 success: false,
-                error: Some("Penempatan kelas tidak ditemukan".to_owned()),
+                error: Some(Refusal::new("ENROLLMENT_NOT_FOUND")),
             });
             continue;
         };
@@ -160,9 +155,7 @@ fn partition_candidates(
             results.push(BulkTransferItemResultDto {
                 id,
                 success: false,
-                error: Some(
-                    "Hanya siswa yang masih aktif di kelas yang dapat dipindahkan".to_owned(),
-                ),
+                error: Some(Refusal::new("ENROLLMENT_NOT_ACTIVE")),
             });
             continue;
         }
@@ -179,9 +172,7 @@ fn partition_candidates(
 fn single_semester(items: &[TransferCandidate]) -> Result<Option<Uuid>, AppError> {
     let semesters: HashSet<Uuid> = items.iter().map(|t| t.semester_id).collect();
     if semesters.len() > 1 {
-        return Err(AppError::bad_request(
-            "Pindahkan siswa dari satu semester saja dalam satu proses",
-        ));
+        return Err(AppError::bad_request("MIXED_SEMESTERS"));
     }
     Ok(semesters.into_iter().next())
 }

@@ -103,7 +103,7 @@ struct RecordingAudit {
 impl AuditLogClient for RecordingAudit {
     async fn create(&self, entry: AuditLogEntry) -> Result<(), AppError> {
         if self.fail_with_503.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("audit down"));
+            return Err(AppError::service_unavailable_text("audit down"));
         }
         let mut guard = self.entries.lock().await;
         guard.push(entry);
@@ -121,7 +121,7 @@ impl ObjectStoragePort for NoopStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found("missing"))
+        Err(AppError::not_found_text("missing"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -152,7 +152,7 @@ impl ProfileLookupPort for FakeProfileLookup {
         user_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
         if self.fail_outage.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("identity down"));
+            return Err(AppError::service_unavailable_text("identity down"));
         }
         let mut out = HashMap::new();
         for &id in user_ids {

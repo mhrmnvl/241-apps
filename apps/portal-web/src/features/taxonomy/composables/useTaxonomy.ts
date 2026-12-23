@@ -2,7 +2,7 @@ import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { referenceQueryKey } from '@mts241alikhlash/platform/reference-data'
-import { getPortalErrorMessage } from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { taxonomyApi } from '../api/taxonomyApi'
 import type {
   CreateCategoryInput,
@@ -61,7 +61,7 @@ export function useCategoryMutations() {
       toast.success('Kategori ditambahkan.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal menambah kategori.'))
+      toast.error(readServiceError(err, 'Gagal menambah kategori.'))
     },
   })
 
@@ -73,7 +73,7 @@ export function useCategoryMutations() {
       toast.success('Kategori diperbarui.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal memperbarui kategori.'))
+      toast.error(readServiceError(err, 'Gagal memperbarui kategori.'))
     },
   })
 
@@ -84,7 +84,7 @@ export function useCategoryMutations() {
       toast.success('Kategori dihapus.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal menghapus kategori.'))
+      toast.error(readServiceError(err, 'Gagal menghapus kategori.'))
     },
   })
 
@@ -125,7 +125,7 @@ export function useTagMutations() {
       toast.success('Tag ditambahkan.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal menambah tag.'))
+      toast.error(readServiceError(err, 'Gagal menambah tag.'))
     },
   })
 
@@ -137,7 +137,7 @@ export function useTagMutations() {
       toast.success('Tag diperbarui.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal memperbarui tag.'))
+      toast.error(readServiceError(err, 'Gagal memperbarui tag.'))
     },
   })
 
@@ -148,7 +148,7 @@ export function useTagMutations() {
       toast.success('Tag dihapus.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal menghapus tag.'))
+      toast.error(readServiceError(err, 'Gagal menghapus tag.'))
     },
   })
 

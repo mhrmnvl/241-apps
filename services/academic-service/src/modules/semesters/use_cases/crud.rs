@@ -45,23 +45,18 @@ pub(crate) async fn create(
     let validated = input.validate()?;
     let year_active = queries::find_academic_year_is_active(pool, validated.academic_year_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Tahun ajaran tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ACADEMIC_YEAR_NOT_FOUND"))?;
     if !queries::semester_type_exists(pool, validated.type_id).await? {
-        return Err(AppError::not_found("Tipe semester tidak ditemukan"));
+        return Err(AppError::not_found("SEMESTER_TYPE_NOT_FOUND"));
     }
     if queries::has_duplicate_year_type(pool, validated.academic_year_id, validated.type_id, None)
         .await?
     {
-        return Err(AppError::conflict(
-            "DUPLICATE_RECORD",
-            "Semester untuk tahun ajaran dan tipe tersebut sudah terdaftar",
-        ));
+        return Err(AppError::conflict("DUPLICATE_SEMESTER"));
     }
     if validated.is_active {
         if !year_active {
-            return Err(AppError::bad_request(
-                "Tidak dapat mengaktifkan semester pada tahun ajaran yang tidak aktif",
-            ));
+            return Err(AppError::bad_request("SEMESTER_YEAR_NOT_ACTIVE"));
         }
         return commands::insert_active_tx(pool, &validated).await;
     }
@@ -78,27 +73,20 @@ async fn validate_update_references(
     if (moving_year || moving_type)
         && let Some(dep) = dependents::find_first_dependent(state, current.id).await?
     {
-        return Err(AppError::conflict(
-            "SEMESTER_HAS_DEPENDENTS",
-            format!(
-                "Semester sudah memiliki {dep}, sehingga tahun ajaran atau tipe semester tidak dapat diubah"
-            ),
-        ));
+        return Err(AppError::conflict("SEMESTER_HAS_DEPENDENTS").with("dependent", &dep));
     }
     if moving_year && let Some(year_id) = validated.academic_year_id {
         let year_active = queries::find_academic_year_is_active(&state.pool, year_id)
             .await?
-            .ok_or_else(|| AppError::not_found("Tahun ajaran tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("ACADEMIC_YEAR_NOT_FOUND"))?;
         if current.is_active && !year_active {
-            return Err(AppError::bad_request(
-                "Semester aktif tidak dapat dipindahkan ke tahun ajaran yang tidak aktif",
-            ));
+            return Err(AppError::bad_request("ACTIVE_SEMESTER_NEEDS_ACTIVE_YEAR"));
         }
     }
     if let Some(type_id) = validated.type_id
         && !queries::semester_type_exists(&state.pool, type_id).await?
     {
-        return Err(AppError::not_found("Tipe semester tidak ditemukan"));
+        return Err(AppError::not_found("SEMESTER_TYPE_NOT_FOUND"));
     }
     if moving_year || moving_type {
         let target_year = validated
@@ -108,10 +96,7 @@ async fn validate_update_references(
         if queries::has_duplicate_year_type(&state.pool, target_year, target_type, Some(current.id))
             .await?
         {
-            return Err(AppError::conflict(
-                "DUPLICATE_RECORD",
-                "Semester untuk tahun ajaran dan tipe tersebut sudah terdaftar",
-            ));
+            return Err(AppError::conflict("DUPLICATE_SEMESTER"));
         }
     }
     Ok(())

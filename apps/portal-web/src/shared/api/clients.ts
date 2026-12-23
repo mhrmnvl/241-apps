@@ -1,5 +1,6 @@
 import { createApiClient as createPortalApiClient } from '@mts241alikhlash/portal-api'
 import type { paths as PortalPaths } from '@mts241alikhlash/portal-api'
+import portalErrors from '@mts241alikhlash/web-shared/errors/portal.json'
 import {
   ServiceRequestError,
   createServiceClient,
@@ -10,6 +11,7 @@ import {
 
 export const portalClient = createServiceClient<PortalPaths>(
   createPortalApiClient,
+  portalErrors,
 )
 
 export function resolvePublicMediaUrl(

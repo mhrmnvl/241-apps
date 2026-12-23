@@ -82,7 +82,7 @@ pub struct FundCashbookHeader {
 pub struct FundCashbookCategoryBreakdown {
     pub category_id: Option<Uuid>,
     pub category_code: Option<String>,
-    pub category_name: String,
+    pub category_name: Option<String>,
     pub direction: Option<CategoryDirection>,
     pub scope: Option<CategoryScope>,
     pub debit: i64,

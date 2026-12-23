@@ -23,8 +23,6 @@ use crate::shared::rapor_builder::find_submitted_scores_batch;
 use crate::shared::signers::resolve_default_passing_score;
 use crate::state::AssessmentState;
 
-const PUBLISHED_CONFLICT_MSG: &str =
-    "Rapor sudah diterbitkan sehingga tidak dapat dibuat ulang. Batalkan penerbitannya dulu.";
 
 pub(crate) async fn calculate_and_apply_classroom_ranks(
     state: &AssessmentState,
@@ -82,13 +80,10 @@ pub(crate) async fn generate_report_card(
         .enrollments
         .find_summary(enrollment_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Penempatan kelas siswa tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ENROLLMENT_NOT_FOUND"))?;
     let existing = queries::find_by_enrollment_id(&state.pool, enrollment_id).await?;
     if existing.is_some_and(|card| card.is_published) {
-        return Err(AppError::conflict(
-            "REPORT_CARD_PUBLISHED",
-            PUBLISHED_CONFLICT_MSG,
-        ));
+        return Err(AppError::conflict("REPORT_CARD_PUBLISHED"));
     }
     let (scores, default_passing) = tokio::try_join!(
         find_submitted_scores_for_report_card(&state.pool, state.academic.as_ref(), enrollment_id),

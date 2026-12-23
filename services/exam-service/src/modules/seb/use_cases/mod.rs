@@ -1,12 +1,12 @@
 pub(super) mod create;
 pub(super) mod mutate;
 
+use platform_core::error::AppError;
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
 use platform_core::storage::StoredObject;
 use serde_json::Value;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::seb::domain::verifier::{
     normalize_allowed_page_url, verify_proof_against_configs,
 };
@@ -51,22 +51,22 @@ pub(super) async fn audit_seb_mutation(
     .await;
 }
 
-pub(super) async fn list(state: &ExamState) -> Result<Vec<SebConfigRecord>, ExamError> {
+pub(super) async fn list(state: &ExamState) -> Result<Vec<SebConfigRecord>, AppError> {
     repo::list(&state.pool).await
 }
 
-pub(super) async fn list_active(state: &ExamState) -> Result<Vec<SebConfigRecord>, ExamError> {
+pub(super) async fn list_active(state: &ExamState) -> Result<Vec<SebConfigRecord>, AppError> {
     repo::list_active(&state.pool).await
 }
 
 pub(super) async fn read_active_file(
     state: &ExamState,
     id: Uuid,
-) -> Result<(SebConfigRecord, StoredObject), ExamError> {
+) -> Result<(SebConfigRecord, StoredObject), AppError> {
     let config = repo::find_by_id(&state.pool, id)
         .await?
         .filter(|cfg| cfg.active)
-        .ok_or_else(|| ExamError::not_found("Konfigurasi SEB tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("SEB_CONFIG_NOT_FOUND"))?;
     let stored = state.storage.get(&config.storage_key).await?;
     Ok((config, stored))
 }
@@ -74,7 +74,7 @@ pub(super) async fn read_active_file(
 pub async fn verify_seb_proof(
     state: &ExamState,
     proof: Option<&SebProof>,
-) -> Result<SebVerification, ExamError> {
+) -> Result<SebVerification, AppError> {
     let Some(proof) = proof else {
         return Ok(SebVerification::not_verified());
     };

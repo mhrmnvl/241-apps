@@ -5,11 +5,10 @@ use axum::extract::{Path, State};
 use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_offline::dtos::{
     OfflinePublicationCountsDto, OfflineRosterRowDto, OfflineScheduleRowDto,
     RequestOfflinePublicationRequest, SaveOfflineScoreRequest,
@@ -35,7 +34,7 @@ use super::{GRADE_PERMS, READ_PERMS};
 pub(crate) async fn handle_list_schedules(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
-) -> Result<ApiResponse<Vec<OfflineScheduleRowDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<OfflineScheduleRowDto>>, AppError> {
     assert_any_permission(&user, READ_PERMS)?;
     let rows = use_cases::list_schedules::list_offline_schedules(&state, &user).await?;
     Ok(ApiResponse::ok(rows.into_iter().map(Into::into).collect()))
@@ -59,7 +58,7 @@ pub(crate) async fn handle_get_roster(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<Vec<OfflineRosterRowDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<OfflineRosterRowDto>>, AppError> {
     assert_any_permission(&user, READ_PERMS)?;
     let roster = load_offline_roster(&state, &user, id, OfflineAccess::Read).await?;
     Ok(ApiResponse::ok(
@@ -88,10 +87,10 @@ pub(crate) async fn handle_save_score(
     State(state): State<ExamState>,
     Path((id, student_id)): Path<(Uuid, Uuid)>,
     body: Result<Json<SaveOfflineScoreRequest>, JsonRejection>,
-) -> Result<ApiResponse<OfflineRosterRowDto>, ExamError> {
+) -> Result<ApiResponse<OfflineRosterRowDto>, AppError> {
     assert_any_permission(&user, GRADE_PERMS)?;
     let Json(req) =
-        body.map_err(|err| ExamError::bad_request(format!("Payload tidak valid: {err}")))?;
+        body.map_err(|_| AppError::bad_request("INVALID_BODY"))?;
     let saved = use_cases::save_score::save_offline_score(
         &state,
         &user,
@@ -125,13 +124,13 @@ pub(crate) async fn handle_request_publication(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     body: Bytes,
-) -> Result<ApiResponse<OfflinePublicationCountsDto>, ExamError> {
+) -> Result<ApiResponse<OfflinePublicationCountsDto>, AppError> {
     assert_any_permission(&user, GRADE_PERMS)?;
     let req: RequestOfflinePublicationRequest = if body.is_empty() {
         RequestOfflinePublicationRequest::default()
     } else {
         serde_json::from_slice(&body)
-            .map_err(|err| ExamError::bad_request(format!("Payload tidak valid: {err}")))?
+            .map_err(|_| AppError::bad_request("INVALID_BODY"))?
     };
     let counts = use_cases::request_publish::request_offline_publication(
         &state,

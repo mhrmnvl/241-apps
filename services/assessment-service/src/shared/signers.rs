@@ -32,7 +32,7 @@ async fn resolve_signer_by_user(
         profiles.find_by_user_ids(&user_ids),
         hr.find_numbers(user_id),
     ) else {
-        tracing::warn!(%user_id, "rapor signer profile or hr lookup failed");
+        tracing::warn!(%user_id, "report card signers: profile or hr lookup failed");
         return blank_signer();
     };
     let nip = numbers
@@ -60,7 +60,7 @@ async fn resolve_principal_signer(
         return blank_signer();
     };
     let Ok(user_ids) = profiles.find_user_ids_by_role(role_code).await else {
-        tracing::warn!("rapor principal role lookup failed");
+        tracing::warn!("report card signers: principal role lookup failed");
         return blank_signer();
     };
     let Some(user_id) = user_ids.into_iter().next() else {
@@ -80,7 +80,7 @@ async fn resolve_homeroom_signer(
         return blank_signer();
     };
     let Ok(supervisor) = academic.find_homeroom_supervisor(cls_id, sem_id).await else {
-        tracing::warn!(classroom_id = %cls_id, semester_id = %sem_id, "rapor homeroom signer lookup failed");
+        tracing::warn!(classroom_id = %cls_id, semester_id = %sem_id, "report card signers: homeroom teacher lookup failed");
         return blank_signer();
     };
     let Some(supervisor) = supervisor else {
@@ -123,7 +123,7 @@ pub async fn resolve_homeroom_semester(
             }),
     };
     let Some(semester) = semester else {
-        return Err(AppError::not_found("Belum ada semester aktif"));
+        return Err(AppError::not_found("NO_ACTIVE_SEMESTER"));
     };
     let is_even = semester
         .type_name

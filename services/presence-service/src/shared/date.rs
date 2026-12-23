@@ -25,10 +25,7 @@ fn local_to_utc(ndt: DateTime, tz: &TimeZone) -> Timestamp {
 
 pub fn require_date(raw: &str) -> Result<Date, AppError> {
     parse_flexible_date(raw).ok_or_else(|| {
-        AppError::bad_request_code(
-            "INVALID_DATE",
-            format!("Format tanggal tidak valid '{raw}': gunakan YYYY-MM-DD atau RFC3339"),
-        )
+        AppError::bad_request("INVALID_DATE").with("value", &raw)
     })
 }
 
@@ -40,7 +37,7 @@ pub fn parse_flexible_timestamp_bound(
     let trimmed = raw.trim();
     if is_iso_date(trimmed) {
         let date = trimmed.parse::<Date>().map_err(|_| {
-            AppError::bad_request_code("INVALID_DATE", format!("Tanggal tidak valid '{raw}'"))
+            AppError::bad_request("INVALID_DATE").with("value", &raw)
         })?;
         let (start, end) = jakarta_day_range(date, tz);
         return Ok(if is_end { end } else { start });
@@ -48,25 +45,19 @@ pub fn parse_flexible_timestamp_bound(
     if let Ok(ts) = trimmed.parse::<Timestamp>() {
         return Ok(ts);
     }
-    Err(AppError::bad_request_code(
-        "INVALID_DATE",
-        format!("Format waktu tidak valid '{raw}': gunakan YYYY-MM-DD atau RFC3339"),
-    ))
+    Err(AppError::bad_request("INVALID_DATE").with("value", &raw))
 }
 
 pub fn month_bounds(year: i32, month: u32) -> Result<(Date, Date), AppError> {
     if !(2000..=2100).contains(&year) || !(1..=12).contains(&month) {
-        return Err(AppError::bad_request_code(
-            "INVALID_PERIOD",
-            "Tahun harus antara 2000..=2100 dan bulan antara 1..=12",
-        ));
+        return Err(AppError::bad_request("INVALID_PERIOD"));
     }
     let year_i16 = i16::try_from(year)
-        .map_err(|_| AppError::bad_request_code("INVALID_PERIOD", "Periode tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
     let month_i8 = i8::try_from(month)
-        .map_err(|_| AppError::bad_request_code("INVALID_PERIOD", "Periode tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
     let first = Date::new(year_i16, month_i8, 1)
-        .map_err(|_| AppError::bad_request_code("INVALID_PERIOD", "Periode tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
     let last = first.last_of_month();
     Ok((first, last))
 }
@@ -86,18 +77,12 @@ pub fn parse_hhmm(raw: &str) -> Result<i32, AppError> {
         || !bytes[3].is_ascii_digit()
         || !bytes[4].is_ascii_digit()
     {
-        return Err(AppError::bad_request_code(
-            "INVALID_TIME",
-            "Format waktu harus HH:mm",
-        ));
+        return Err(AppError::bad_request("INVALID_TIME"));
     }
     let hour = i32::from((bytes[0] - b'0') * 10 + (bytes[1] - b'0'));
     let minute = i32::from((bytes[3] - b'0') * 10 + (bytes[4] - b'0'));
     if hour > 23 || minute > 59 {
-        return Err(AppError::bad_request_code(
-            "INVALID_TIME",
-            "Waktu harus berada di antara 00:00 dan 23:59",
-        ));
+        return Err(AppError::bad_request("INVALID_TIME"));
     }
     Ok(hour * 60 + minute)
 }

@@ -25,7 +25,7 @@ pub(in crate::modules::fee_configs) async fn execute(
     let mut tx = state.pool.begin().await?;
     let existing = find_package_by_id_for_update_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Paket biaya tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("FEE_PACKAGE_NOT_FOUND"))?;
 
     let replacement_items = validate_replacement_items_tx(
         &mut tx,
@@ -42,10 +42,7 @@ pub(in crate::modules::fee_configs) async fn execute(
             .await?
             .is_some()
     {
-        return Err(AppError::Conflict {
-            code: None,
-            message: format!("Kode paket biaya {} sudah terdaftar", write_input.code),
-        });
+        return Err(AppError::conflict("DUPLICATE_FEE_PACKAGE_CODE").with("code", &write_input.code));
     }
 
     let updated =
@@ -59,17 +56,17 @@ fn build_write_input(
     req: UpdateFeePackageRequest,
 ) -> Result<PackageWriteInput, AppError> {
     let code = match req.code.as_deref() {
-        Some(raw) => validate_required_text(raw, "Kode paket biaya", MAX_CODE_LEN)?,
+        Some(raw) => validate_required_text(raw, "feePackageCode", MAX_CODE_LEN)?,
         None => existing.code.clone(),
     };
     let name = match req.name.as_deref() {
-        Some(raw) => validate_required_text(raw, "Nama paket biaya", MAX_NAME_LEN)?,
+        Some(raw) => validate_required_text(raw, "feePackageName", MAX_NAME_LEN)?,
         None => existing.name.clone(),
     };
     let description = apply_optional_text_patch(
         existing.description.clone(),
         req.description,
-        "Deskripsi",
+        "description",
         MAX_DESCRIPTION_LEN,
     )?;
     let max_installment_semesters = match req.max_installment_semesters {

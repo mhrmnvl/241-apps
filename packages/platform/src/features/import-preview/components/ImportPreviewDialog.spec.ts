@@ -8,7 +8,7 @@ import ImportPreviewDialog from './ImportPreviewDialog.vue'
 const rows: ImportPreviewRow<{ name: string }>[] = [
   { row: 2, status: 'SUCCESS', data: { name: 'Baru' } },
   { row: 3, status: 'CONFLICT', existingId: 'a', data: { name: 'Lama' } },
-  { row: 4, status: 'FAILED', error: 'Salah', data: { name: 'Gagal' } },
+  { row: 4, status: 'FAILED', data: { name: 'Gagal' } },
 ]
 
 const passthrough = { template: '<div><slot /></div>' }

@@ -1,7 +1,7 @@
 use axum::extract::{Multipart, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 
 use super::super::dtos::{
@@ -10,7 +10,7 @@ use super::super::dtos::{
 };
 use super::super::use_cases::fill_template::{self, FillRdmTemplateInput};
 use super::super::use_cases::import_workbook;
-use super::upload::{RdmUploadError, extract_rdm_upload};
+use super::upload::extract_rdm_upload;
 use crate::state::AssessmentState;
 
 #[utoipa::path(
@@ -30,7 +30,7 @@ pub(super) async fn handle_fill(
     user: AuthenticatedUser,
     State(state): State<AssessmentState>,
     multipart: Multipart,
-) -> Result<ApiResponse<RdmFillResponseDto>, RdmUploadError> {
+) -> Result<ApiResponse<RdmFillResponseDto>, AppError> {
     assert_permissions(&user, &["assessment-items.rdm"])?;
     let upload = extract_rdm_upload(multipart, true).await?;
     let result = fill_template::execute(
@@ -64,7 +64,7 @@ pub(super) async fn handle_import_preview(
     user: AuthenticatedUser,
     State(state): State<AssessmentState>,
     multipart: Multipart,
-) -> Result<ApiResponse<RdmImportPreviewDto>, RdmUploadError> {
+) -> Result<ApiResponse<RdmImportPreviewDto>, AppError> {
     assert_permissions(&user, &["assessment-items.rdm"])?;
     let upload = extract_rdm_upload(multipart, false).await?;
     let preview = import_workbook::preview(
@@ -95,7 +95,7 @@ pub(super) async fn handle_import_confirm(
     user: AuthenticatedUser,
     State(state): State<AssessmentState>,
     multipart: Multipart,
-) -> Result<ApiResponse<RdmImportResponseDto>, RdmUploadError> {
+) -> Result<ApiResponse<RdmImportResponseDto>, AppError> {
     assert_permissions(&user, &["assessment-items.rdm"])?;
     let upload = extract_rdm_upload(multipart, false).await?;
     let result = import_workbook::confirm(

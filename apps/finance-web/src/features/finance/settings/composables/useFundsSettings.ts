@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractFinanceError } from '../../shared/format'
 import type {
   CreateCategoryPayload,
   CreateFundPayload,
@@ -77,7 +77,7 @@ export function useFundsSettings() {
       await invalidateFunds()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal menambahkan pos.'))
+      toast.error(readServiceError(error, 'Gagal menambahkan pos.'))
     },
   })
 
@@ -89,7 +89,7 @@ export function useFundsSettings() {
       await invalidateFunds()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal memperbarui pos.'))
+      toast.error(readServiceError(error, 'Gagal memperbarui pos.'))
     },
   })
 
@@ -105,7 +105,7 @@ export function useFundsSettings() {
       await invalidateFunds()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal mengubah status pos.'))
+      toast.error(readServiceError(error, 'Gagal mengubah status pos.'))
     },
   })
 
@@ -116,7 +116,7 @@ export function useFundsSettings() {
       await invalidateFunds()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal menghapus pos.'))
+      toast.error(readServiceError(error, 'Gagal menghapus pos.'))
     },
   })
 
@@ -133,7 +133,7 @@ export function useFundsSettings() {
       await invalidateCategories(created.fundId)
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal menambahkan kategori.'))
+      toast.error(readServiceError(error, 'Gagal menambahkan kategori.'))
     },
   })
 
@@ -152,7 +152,7 @@ export function useFundsSettings() {
       await invalidateCategories(updated.fundId)
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal memperbarui kategori.'))
+      toast.error(readServiceError(error, 'Gagal memperbarui kategori.'))
     },
   })
 
@@ -175,7 +175,7 @@ export function useFundsSettings() {
       await invalidateCategories(updated.fundId)
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal mengubah status kategori.'))
+      toast.error(readServiceError(error, 'Gagal mengubah status kategori.'))
     },
   })
 

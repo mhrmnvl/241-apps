@@ -117,12 +117,9 @@ async fn validate_parent_in_tx(
                 .fetch_optional(&mut *tx)
                 .await?;
         if exists.is_none() {
-            return Err(AppError::not_found("Kategori inventaris tidak ditemukan"));
+            return Err(AppError::not_found("ASSET_CATEGORY_NOT_FOUND"));
         }
-        return Err(AppError::bad_request_code(
-            "CATEGORY_CYCLE",
-            "Kategori tidak boleh menjadi induk dirinya sendiri",
-        ));
+        return Err(AppError::bad_request("CATEGORY_IS_OWN_PARENT"));
     }
     let locked: Vec<(Uuid,)> = sqlx::query_as(
         "SELECT id FROM inventory_categories WHERE id = ANY($1) ORDER BY id FOR UPDATE",
@@ -131,19 +128,13 @@ async fn validate_parent_in_tx(
     .fetch_all(&mut *tx)
     .await?;
     if !locked.iter().any(|(row_id,)| *row_id == id) {
-        return Err(AppError::not_found("Kategori inventaris tidak ditemukan"));
+        return Err(AppError::not_found("ASSET_CATEGORY_NOT_FOUND"));
     }
     if !locked.iter().any(|(row_id,)| *row_id == target_parent_id) {
-        return Err(AppError::bad_request_code(
-            "INVALID_REFERENCE",
-            "Kategori induk tidak ditemukan",
-        ));
+        return Err(AppError::bad_request("PARENT_CATEGORY_NOT_FOUND"));
     }
     if is_ancestor(tx, id, target_parent_id).await? {
-        return Err(AppError::bad_request_code(
-            "CATEGORY_CYCLE",
-            "Kategori induk akan membentuk siklus hirarki",
-        ));
+        return Err(AppError::bad_request("CATEGORY_CYCLE"));
     }
     Ok(())
 }
@@ -177,7 +168,7 @@ pub(in crate::modules::reference_data) async fn update(
     .bind(depreciation_rate_bps)
     .fetch_optional(&mut *tx)
     .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Kategori inventaris tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("ASSET_CATEGORY_NOT_FOUND"))?;
     tx.commit().await?;
     Ok(InventoryCategoryDto::from(row))
 }
@@ -193,7 +184,7 @@ pub(in crate::modules::reference_data) async fn delete(
         .map_err(map_pg_delete_err)?
         .rows_affected();
     if affected == 0 {
-        return Err(AppError::not_found("Kategori inventaris tidak ditemukan"));
+        return Err(AppError::not_found("ASSET_CATEGORY_NOT_FOUND"));
     }
     Ok(())
 }

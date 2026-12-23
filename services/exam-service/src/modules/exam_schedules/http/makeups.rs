@@ -3,11 +3,10 @@ use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::dtos::{
     AbsenteeDto, AddParticipantsRequest, CreateMakeupRequest, ExamScheduleDto, ParticipantDto,
 };
@@ -48,7 +47,7 @@ pub(crate) async fn handle_list_absentees(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<Vec<AbsenteeDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<AbsenteeDto>>, AppError> {
     assert_any_permission(&user, MAKEUP_READ_PERMS)?;
     let rows = use_cases::makeups::list_absentees(&state, &user, id).await?;
     Ok(ApiResponse::ok(
@@ -77,7 +76,7 @@ pub(crate) async fn handle_create_makeup(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<CreateMakeupRequest>,
-) -> Result<ApiResponse<ExamScheduleDto>, ExamError> {
+) -> Result<ApiResponse<ExamScheduleDto>, AppError> {
     assert_any_permission(&user, MAKEUP_WRITE_PERMS)?;
     let created = use_cases::makeups::create_makeup(&state, &user, id, req).await?;
     Ok(ApiResponse::created(ExamScheduleDto::from(created)))
@@ -100,7 +99,7 @@ pub(crate) async fn handle_get_participants(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<Vec<ParticipantDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<ParticipantDto>>, AppError> {
     assert_any_permission(&user, MAKEUP_READ_PERMS)?;
     let rows = use_cases::participants::get_participants(&state, &user, id).await?;
     Ok(ApiResponse::ok(
@@ -129,7 +128,7 @@ pub(crate) async fn handle_add_participants(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<AddParticipantsRequest>,
-) -> Result<StatusCode, ExamError> {
+) -> Result<StatusCode, AppError> {
     assert_any_permission(&user, MAKEUP_WRITE_PERMS)?;
     use_cases::participants::add_participants(&state, &user, id, req.participants).await?;
     Ok(StatusCode::NO_CONTENT)
@@ -156,7 +155,7 @@ pub(crate) async fn handle_remove_participant(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path((id, student_id)): Path<(Uuid, Uuid)>,
-) -> Result<StatusCode, ExamError> {
+) -> Result<StatusCode, AppError> {
     assert_any_permission(&user, MAKEUP_WRITE_PERMS)?;
     use_cases::participants::remove_participant(&state, &user, id, student_id).await?;
     Ok(StatusCode::NO_CONTENT)

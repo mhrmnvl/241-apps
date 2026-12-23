@@ -12,9 +12,6 @@ const WEIGHT_EPSILON: f64 = 1e-6;
 const MAX_ITEM_NAME_CHARS: usize = 100;
 const MAX_MATERIAL_CHARS: usize = 500;
 
-pub(crate) const ITEM_NAME_CONFLICT_MSG: &str =
-    "Nama penilaian sudah dipakai di kelas dan mapel ini";
-pub(crate) const ITEM_NAME_REQUIRED_MSG: &str = "Nama penilaian wajib diisi";
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct WeightEntry {
@@ -48,28 +45,24 @@ pub(crate) struct ValidatedUpdateItem {
 pub(crate) fn validate_item_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(ITEM_NAME_REQUIRED_MSG));
+        return Err(AppError::bad_request("ASSESSMENT_NAME_REQUIRED"));
     }
     if trimmed.chars().count() > MAX_ITEM_NAME_CHARS {
-        return Err(AppError::bad_request(
-            "Nama penilaian maksimal 100 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "assessmentName").with("max", 100));
     }
     Ok(trimmed.to_owned())
 }
 
 pub(crate) fn validate_item_weight(weight: f64) -> Result<f64, AppError> {
     if !weight.is_finite() || weight <= 0.0 {
-        return Err(AppError::bad_request("Bobot penilaian harus lebih dari 0"));
+        return Err(AppError::bad_request("FIELD_NOT_POSITIVE").with("field", "assessmentWeight"));
     }
     Ok(weight)
 }
 
 pub(crate) fn validate_item_max_score(max_score: f64) -> Result<f64, AppError> {
     if !max_score.is_finite() || !(1.0..=100.0).contains(&max_score) {
-        return Err(AppError::bad_request(
-            "Nilai maksimal harus antara 1 sampai 100",
-        ));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "maxScore").with("min", 1).with("max", 100));
     }
     Ok(max_score)
 }
@@ -78,9 +71,7 @@ pub(crate) fn validate_material(raw: Option<String>) -> Result<Option<String>, A
     if let Some(ref val) = raw
         && val.chars().count() > MAX_MATERIAL_CHARS
     {
-        return Err(AppError::bad_request(
-            "Materi penilaian maksimal 500 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "assessmentMaterial").with("max", 500));
     }
     Ok(raw)
 }
@@ -91,9 +82,7 @@ pub(crate) fn validate_patch_material(
     if let PatchField::Set(ref val) = field
         && val.chars().count() > MAX_MATERIAL_CHARS
     {
-        return Err(AppError::bad_request(
-            "Materi penilaian maksimal 500 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "assessmentMaterial").with("max", 500));
     }
     Ok(field)
 }
@@ -102,7 +91,7 @@ pub(crate) fn validate_kktp(kktp: Option<i32>) -> Result<Option<i32>, AppError> 
     if let Some(val) = kktp
         && !(0..=100).contains(&val)
     {
-        return Err(AppError::bad_request("KKTP harus antara 0 sampai 100"));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "kktp").with("min", 0).with("max", 100));
     }
     Ok(kktp)
 }
@@ -111,7 +100,7 @@ pub(crate) fn validate_patch_kktp(field: PatchField<i32>) -> Result<PatchField<i
     if let PatchField::Set(val) = field
         && !(0..=100).contains(&val)
     {
-        return Err(AppError::bad_request("KKTP harus antara 0 sampai 100"));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "kktp").with("min", 0).with("max", 100));
     }
     Ok(field)
 }
@@ -130,34 +119,26 @@ pub(crate) fn parse_patch_date(field: PatchField<String>) -> Result<PatchField<D
 
 fn parse_date(raw: &str) -> Result<Date, AppError> {
     Date::strptime("%Y-%m-%d", raw.trim())
-        .map_err(|_| AppError::bad_request("Format tanggal harus YYYY-MM-DD"))
+        .map_err(|_| AppError::bad_request("INVALID_DATE"))
 }
 
 pub(crate) fn validate_weights(entries: &[WeightEntry]) -> Result<Vec<WeightEntry>, AppError> {
     if entries.is_empty() || entries.len() > 5 {
-        return Err(AppError::bad_request(
-            "Jumlah tipe bobot harus antara 1 sampai 5",
-        ));
+        return Err(AppError::bad_request("INVALID_WEIGHT_COUNT"));
     }
     let mut seen = HashSet::with_capacity(entries.len());
     let mut total = 0.0;
     for entry in entries {
         if !seen.insert(entry.assessment_type) {
-            return Err(AppError::bad_request(
-                "Jenis penilaian yang sama tercantum lebih dari sekali",
-            ));
+            return Err(AppError::bad_request("DUPLICATE_ASSESSMENT_TYPE"));
         }
         if !entry.weight.is_finite() || !(0.0..=100.0).contains(&entry.weight) {
-            return Err(AppError::bad_request(
-                "Bobot tiap tipe harus antara 0 sampai 100",
-            ));
+            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "typeWeight").with("min", 0).with("max", 100));
         }
         total += entry.weight;
     }
     if (total - ASSESSMENT_WEIGHT_TOTAL).abs() > WEIGHT_EPSILON {
-        return Err(AppError::bad_request(format!(
-            "Jumlah bobot harus {ASSESSMENT_WEIGHT_TOTAL}, sekarang {total}"
-        )));
+        return Err(AppError::bad_request("WEIGHT_TOTAL_MISMATCH").with("expected", ASSESSMENT_WEIGHT_TOTAL).with("total", &total));
     }
     Ok(entries.to_vec())
 }
@@ -167,9 +148,7 @@ pub(crate) fn assert_score_in_range(score: Option<f64>, max_score: f64) -> Resul
         return Ok(());
     };
     if !val.is_finite() || val < 0.0 || val > max_score {
-        return Err(AppError::bad_request(format!(
-            "Nilai {val} di luar rentang 0 sampai {max_score} untuk penilaian ini"
-        )));
+        return Err(AppError::bad_request("SCORE_OUT_OF_RANGE").with("score", &val).with("max", &max_score));
     }
     Ok(())
 }

@@ -121,10 +121,7 @@ pub(crate) async fn mark_paid(
     .fetch_optional(pool)
     .await?;
     let row = row.ok_or_else(|| {
-        AppError::conflict(
-            "FINE_NOT_UNPAID",
-            "Denda tidak ditemukan atau sudah diselesaikan",
-        )
+        AppError::conflict("FINE_NOT_UNPAID")
     })?;
     LoanFine::try_from(row)
 }
@@ -149,10 +146,7 @@ pub(crate) async fn mark_waived(
     .fetch_optional(pool)
     .await?;
     let row = row.ok_or_else(|| {
-        AppError::conflict(
-            "FINE_NOT_UNPAID",
-            "Denda tidak ditemukan atau sudah diselesaikan",
-        )
+        AppError::conflict("FINE_NOT_UNPAID")
     })?;
     LoanFine::try_from(row)
 }

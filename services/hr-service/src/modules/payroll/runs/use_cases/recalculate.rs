@@ -9,7 +9,6 @@ use crate::modules::payroll::audit::{ACTION_RUN_RECALCULATE, record_payroll_audi
 use crate::modules::payroll::domain::{
     PayslipNetSnapshot, assert_recalculate_allowed, compare_previous_draft,
 };
-use crate::modules::payroll::error::PayrollHttpError;
 use crate::modules::payroll::runs::http::dto::RecalculatedPayrollRunDto;
 use crate::modules::payroll::runs::repo;
 use crate::state::HrState;
@@ -49,18 +48,15 @@ pub(crate) async fn execute(
     state: &HrState,
     run_id: Uuid,
     actor_id: Uuid,
-) -> Result<RecalculatedPayrollRunDto, PayrollHttpError> {
+) -> Result<RecalculatedPayrollRunDto, AppError> {
     let header = repo::find_run_header(&state.pool, run_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Penggajian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("PAYROLL_NOT_FOUND"))?;
     assert_recalculate_allowed(header.status)?;
 
     let roster = load_active_roster(state).await?;
     if roster.is_empty() {
-        return Err(PayrollHttpError::unprocessable(
-            "EMPTY_ROSTER",
-            "Tidak ada pegawai aktif pada periode ini",
-        ));
+        return Err(AppError::unprocessable("EMPTY_ROSTER"));
     }
     let composed = compose_for_roster(state, &roster, header.year, header.month).await?;
     let (record, before_nets) =

@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useWaveOptions } from '../../waves/composables/useWaveOptions'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import { admissionKeys } from '../../shared/queryKeys'
 import {
   acceptDecision,
@@ -58,7 +58,7 @@ export function useDecisionList(params: Ref<DecisionQueueQuery>) {
       await invalidateRelated()
       return true
     } catch (err: unknown) {
-      toast.error(extractAdmissionError(err, fallbackErr))
+      toast.error(readServiceError(err, fallbackErr))
       return false
     } finally {
       acting.value = false
@@ -111,7 +111,7 @@ export function useDecisionList(params: Ref<DecisionQueueQuery>) {
       return response
     } catch (err: unknown) {
       toast.error(
-        extractAdmissionError(err, 'Gagal menerima pendaftar terpilih.'),
+        readServiceError(err, 'Gagal menerima pendaftar terpilih.'),
       )
       return null
     } finally {

@@ -1,10 +1,10 @@
 use std::collections::HashSet;
 
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::assert_exam_event_type;
 use crate::modules::exam_rooms::domain::{ExamEvent, ExamEventEdit, NewExamEvent};
 use crate::modules::exam_rooms::dtos::{
@@ -23,21 +23,17 @@ pub(crate) struct PaginatedEvents {
     pub(crate) limit: i64,
 }
 
-fn validate_name(name: &str) -> Result<(), ExamError> {
+fn validate_name(name: &str) -> Result<(), AppError> {
     let len = name.chars().count();
     if len == 0 || len > 150 {
-        return Err(ExamError::bad_request(
-            "Nama periode ujian harus 1 sampai 150 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "examPeriodName").with("min", 1).with("max", 150));
     }
     Ok(())
 }
 
-fn validate_non_negative(value: i32, field: &str) -> Result<i32, ExamError> {
+fn validate_non_negative(value: i32, field: &str) -> Result<i32, AppError> {
     if value < 0 {
-        return Err(ExamError::bad_request(format!(
-            "{field} tidak boleh bernilai negatif"
-        )));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", &field));
     }
     Ok(value)
 }
@@ -48,7 +44,7 @@ async fn staffed_event_ids(
     now: Timestamp,
     supervise: bool,
     technician: bool,
-) -> Result<HashSet<Uuid>, ExamError> {
+) -> Result<HashSet<Uuid>, AppError> {
     let mut allowed = HashSet::new();
     if supervise {
         for id in repo::events::list_event_ids_supervised_by(&state.pool, user_id, now).await? {
@@ -76,7 +72,7 @@ pub(crate) async fn list_events(
     state: &ExamState,
     user: &AuthenticatedUser,
     query: ExamEventQuery,
-) -> Result<PaginatedEvents, ExamError> {
+) -> Result<PaginatedEvents, AppError> {
     let page = query.page.unwrap_or(1).max(1);
     let limit = query.limit.unwrap_or(10).clamp(1, 100);
     let allowed: Option<Vec<Uuid>> = if reads_all_events_list(user) {
@@ -114,10 +110,10 @@ pub(crate) async fn get_event_for_user(
     state: &ExamState,
     user: &AuthenticatedUser,
     id: Uuid,
-) -> Result<ExamEvent, ExamError> {
+) -> Result<ExamEvent, AppError> {
     let found = repo::events::find_event_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Kegiatan ujian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_EVENT_NOT_FOUND"))?;
     if has_permission(user, PERM_EVENTS_READ)
         || has_permission(user, PERM_READ_ALL)
         || has_permission(user, PERM_MANAGE_ALL)
@@ -134,10 +130,7 @@ pub(crate) async fn get_event_for_user(
     )
     .await?;
     if !allowed.contains(&id) {
-        return Err(ExamError::forbidden_code(
-            "EVENT_FORBIDDEN",
-            "Anda tidak berwenang pada kegiatan ujian ini",
-        ));
+        return Err(AppError::forbidden("EVENT_FORBIDDEN"));
     }
     Ok(found)
 }
@@ -146,7 +139,7 @@ pub(crate) async fn create_event(
     state: &ExamState,
     user: &AuthenticatedUser,
     req: CreateExamEventRequest,
-) -> Result<ExamEvent, ExamError> {
+) -> Result<ExamEvent, AppError> {
     validate_name(&req.name)?;
     assert_exam_event_type(req.exam_type)?;
     let late = validate_non_negative(
@@ -171,7 +164,7 @@ pub(crate) async fn update_event(
     state: &ExamState,
     id: Uuid,
     req: UpdateExamEventRequest,
-) -> Result<ExamEvent, ExamError> {
+) -> Result<ExamEvent, AppError> {
     if let Some(ref name) = req.name {
         validate_name(name)?;
     }

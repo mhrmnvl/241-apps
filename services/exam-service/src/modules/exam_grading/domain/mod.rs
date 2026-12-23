@@ -3,12 +3,12 @@ mod item;
 use std::collections::HashSet;
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::{ExamSchedule, ExamScheduleKind};
 use crate::modules::exam_sessions::{ExamAnswerRecord, ExamSession, ExamSessionStatus};
 use crate::modules::questions::PaperSource;
@@ -32,13 +32,13 @@ pub enum ScorePublicationStatus {
 }
 
 impl FromStr for ScorePublicationStatus {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "PENDING" => Ok(Self::Pending),
             "SENT" => Ok(Self::Sent),
-            other => Err(ExamError::internal(format!(
+            other => Err(AppError::internal(format!(
                 "invalid score publication status: {other}"
             ))),
         }
@@ -154,29 +154,24 @@ pub fn validate_grade_input(
     existing: Option<&ExamAnswerRecord>,
     score: f64,
     note: Option<&str>,
-) -> Result<Option<String>, ExamError> {
+) -> Result<Option<String>, AppError> {
     if let Some(raw_note) = note
         && raw_note.chars().count() > MAX_GRADE_NOTE_LEN
     {
-        return Err(ExamError::bad_request("Catatan maksimal 500 karakter"));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", 500));
     }
     let blank = is_blank_answer(existing);
     let reason = note.map_or("", str::trim);
     if !is_manual_question(source.question_type) {
         if !blank {
-            return Err(ExamError::bad_request("Soal ini dinilai otomatis"));
+            return Err(AppError::bad_request("QUESTION_GRADED_AUTOMATICALLY"));
         }
         if reason.is_empty() {
-            return Err(ExamError::bad_request(
-                "Isi alasan koreksi untuk soal yang tidak dijawab",
-            ));
+            return Err(AppError::bad_request("CORRECTION_REASON_REQUIRED"));
         }
     }
     if !score.is_finite() || score < 0.0 || score > source.points {
-        return Err(ExamError::bad_request(format!(
-            "Nilai harus antara 0 dan {}",
-            source.points
-        )));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "score").with("min", 0).with("max", &source.points));
     }
     if !reason.is_empty() {
         Ok(Some(reason.to_owned()))

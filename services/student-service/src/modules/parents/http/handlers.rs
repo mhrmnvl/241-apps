@@ -121,7 +121,7 @@ pub(crate) async fn handle_update_parent(
     tag = "Parents",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Parent berhasil dihapus"),
+        (status = 204, description = "Parent deleted"),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )

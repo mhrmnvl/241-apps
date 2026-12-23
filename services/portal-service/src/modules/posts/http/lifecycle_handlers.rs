@@ -9,7 +9,6 @@ use uuid::Uuid;
 
 use super::super::domain::{PinPostInput, PostAdminDetailDto, PublishPostInput, VersionInput};
 use super::super::use_cases::{lifecycle, lifecycle_delete};
-use crate::shared::error::{PortalHttpError, UnprocessableEnvelope};
 use crate::state::PortalState;
 
 #[utoipa::path(
@@ -25,7 +24,7 @@ use crate::state::PortalState;
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
-        (status = 422, body = UnprocessableEnvelope)
+        (status = 422, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_publish_post(
@@ -33,7 +32,7 @@ pub(crate) async fn handle_publish_post(
     State(state): State<PortalState>,
     Path(id): Path<Uuid>,
     Json(input): Json<PublishPostInput>,
-) -> Result<ApiResponse<PostAdminDetailDto>, PortalHttpError> {
+) -> Result<ApiResponse<PostAdminDetailDto>, AppError> {
     assert_permissions(&user, &["portal-posts.publish"])?;
     let actor_id = user.user_uuid()?;
     Ok(ApiResponse::ok(
@@ -129,7 +128,7 @@ pub(crate) async fn handle_pin_post(
     tag = "Portal Posts",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Konten berhasil dihapus"),
+        (status = 204, description = "Post deleted"),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)

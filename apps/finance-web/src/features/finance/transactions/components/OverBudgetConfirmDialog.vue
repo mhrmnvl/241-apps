@@ -9,7 +9,7 @@ import {
   AlertDialogTitle,
 } from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
-import { type OverBudgetDetails } from '../../shared/format'
+import type { OverBudgetDetails } from '../../shared/overBudget'
 
 defineProps<{
   open: boolean
@@ -55,21 +55,21 @@ const emit = defineEmits<{
           class="space-y-2 rounded-md border bg-muted/30 p-3 text-sm"
         >
           <div
-            v-if="fundName || details.fundName"
+            v-if="fundName"
             class="flex items-center justify-between gap-2"
           >
             <span class="text-muted-foreground">Pos Dana</span>
             <span class="font-medium text-foreground">
-              {{ fundName ?? details.fundName }}
+              {{ fundName }}
             </span>
           </div>
           <div
-            v-if="categoryName || details.categoryName"
+            v-if="categoryName"
             class="flex items-center justify-between gap-2"
           >
             <span class="text-muted-foreground">Kategori</span>
             <span class="font-medium text-foreground">
-              {{ categoryName ?? details.categoryName }}
+              {{ categoryName }}
             </span>
           </div>
           <div class="flex items-center justify-between gap-2">

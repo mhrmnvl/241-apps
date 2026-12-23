@@ -1,10 +1,10 @@
 mod entities;
 mod lifecycle;
 
+use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use crate::error::ExamError;
 
 pub use entities::{
     AdjustedPackageItemKey, ExamPackage, ExamPackageDetail, ExamPackagePrintView,
@@ -12,7 +12,7 @@ pub use entities::{
     PackagePrintItem, PackageQuestionNote, PackageReview,
 };
 pub use lifecycle::{
-    MAX_PACKAGE_QUESTIONS, MAX_TITLE_LENGTH, PACKAGE_CHANGED_MESSAGE, assert_can_change,
+    MAX_PACKAGE_QUESTIONS, MAX_TITLE_LENGTH, assert_can_change,
     assert_can_review, assert_can_schedule, assert_can_submit, assert_can_take_from,
     assert_editable, assert_not_own_review, assert_override_matches_type, normalize_title,
     question_marker,
@@ -39,14 +39,14 @@ impl ExamPackageStatus {
         }
     }
 
-    pub fn parse_db(raw: &str) -> Result<Self, ExamError> {
+    pub fn parse_db(raw: &str) -> Result<Self, AppError> {
         match raw {
             "DRAFT" => Ok(Self::Draft),
             "SUBMITTED" => Ok(Self::Submitted),
             "RETURNED" => Ok(Self::Returned),
             "APPROVED" => Ok(Self::Approved),
             "LOCKED" => Ok(Self::Locked),
-            other => Err(ExamError::internal(format!(
+            other => Err(AppError::internal(format!(
                 "invalid exam package status: {other}"
             ))),
         }
@@ -78,12 +78,12 @@ impl PackageReviewAction {
         }
     }
 
-    pub fn parse_db(raw: &str) -> Result<Self, ExamError> {
+    pub fn parse_db(raw: &str) -> Result<Self, AppError> {
         match raw {
             "SUBMIT" => Ok(Self::Submit),
             "APPROVE" => Ok(Self::Approve),
             "RETURN" => Ok(Self::Return),
-            other => Err(ExamError::internal(format!(
+            other => Err(AppError::internal(format!(
                 "invalid package review action: {other}"
             ))),
         }

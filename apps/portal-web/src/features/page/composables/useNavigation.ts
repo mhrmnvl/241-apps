@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { getPortalErrorMessage } from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { pageApi } from '../api/pageApi'
 import type { CreateNavItemInput, UpdateNavItemInput } from '../types'
 
@@ -44,7 +44,7 @@ export function useNavigationMutations() {
       toast.success('Menu ditambahkan.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal menambah menu.'))
+      toast.error(readServiceError(err, 'Gagal menambah menu.'))
     },
   })
 
@@ -55,7 +55,7 @@ export function useNavigationMutations() {
       await invalidateNavigation(queryClient)
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal memperbarui menu.'))
+      toast.error(readServiceError(err, 'Gagal memperbarui menu.'))
     },
   })
 
@@ -65,7 +65,7 @@ export function useNavigationMutations() {
       await invalidateNavigation(queryClient)
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal mengubah urutan menu.'))
+      toast.error(readServiceError(err, 'Gagal mengubah urutan menu.'))
     },
   })
 
@@ -76,7 +76,7 @@ export function useNavigationMutations() {
       toast.success('Menu dihapus.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal menghapus menu.'))
+      toast.error(readServiceError(err, 'Gagal menghapus menu.'))
     },
   })
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { Filter, RefreshCw } from '@lucide/vue'
 import {
@@ -11,7 +12,6 @@ import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import DispositionStatusDialog from '@/features/correspondence/incoming/components/DispositionStatusDialog.vue'
 import type { UpdateDispositionPayload } from '@/features/correspondence/incoming/types'
-import { extractCorrespondenceError } from '@/shared/api/errorMessage'
 import CorrespondencePageCard from '@/shared/components/CorrespondencePageCard.vue'
 import { createMyDispositionColumns } from '../components/myDispositionColumns'
 import MyDispositionDetailDialog from '../components/MyDispositionDetailDialog.vue'
@@ -79,7 +79,7 @@ function handleUpdateStatus(payload: {
         statusDialogOpen.value = false
       },
       onError: (error: unknown) => {
-        statusError.value = extractCorrespondenceError(
+        statusError.value = readServiceError(
           error,
           'Gagal memperbarui status disposisi.',
         )

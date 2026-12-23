@@ -85,6 +85,27 @@ export const JOURNAL_STATUS_LABELS: Record<JournalEntryItem['status'], string> =
     REVERSED: 'Dibalik',
   }
 
+export const CASH_FLOW_SOURCE_LABELS: Record<
+  JournalEntryItem['sourceType'],
+  string
+> = {
+  OPENING_BALANCE: 'Saldo Awal Kas',
+  CASH_INFLOW: 'Penerimaan Kas Lainnya',
+  CASH_OUTFLOW: 'Pengeluaran Kas Lainnya',
+  CASH_TRANSFER: 'Mutasi Antar Kas/Bank',
+  FUND_TRANSFER: 'Mutasi Antar Pos/Dana',
+  BILL_ISSUE: 'Penerbitan Tagihan',
+  BILL_PAYMENT: 'Pembayaran Tagihan Siswa',
+  BILL_WAIVER: 'Potongan Tagihan',
+  BILL_WRITEOFF: 'Penghapusan Piutang',
+  SAVINGS_DEPOSIT: 'Setoran Tabungan Siswa',
+  SAVINGS_WITHDRAWAL: 'Penarikan Tabungan Siswa',
+  ADMISSION_IMPORT: 'Penerimaan Pendaftaran PPDB',
+  PAYROLL_IMPORT: 'Pembayaran Gaji Pegawai',
+  MANUAL_ADJUSTMENT: 'Penyesuaian Kas Manual',
+  REVERSAL: 'Koreksi / Jurnal Balik',
+}
+
 export const JOURNAL_SOURCE_TYPE_LABELS: Record<
   JournalEntryItem['sourceType'],
   string

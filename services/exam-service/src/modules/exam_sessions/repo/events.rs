@@ -1,10 +1,10 @@
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::{
     ExamSessionAuditLog, ExamSessionEvent, SessionAuditAction, SessionEventType,
 };
@@ -23,7 +23,7 @@ pub(super) struct EventRow {
 }
 
 impl TryFrom<EventRow> for ExamSessionEvent {
-    type Error = ExamError;
+    type Error = AppError;
 
     fn try_from(r: EventRow) -> Result<Self, Self::Error> {
         Ok(Self {
@@ -53,7 +53,7 @@ struct AuditRow {
 }
 
 impl TryFrom<AuditRow> for ExamSessionAuditLog {
-    type Error = ExamError;
+    type Error = AppError;
 
     fn try_from(r: AuditRow) -> Result<Self, Self::Error> {
         Ok(Self {
@@ -73,7 +73,7 @@ impl TryFrom<AuditRow> for ExamSessionAuditLog {
 pub async fn list_session_events(
     pool: &PgPool,
     session_id: Uuid,
-) -> Result<Vec<ExamSessionEvent>, ExamError> {
+) -> Result<Vec<ExamSessionEvent>, AppError> {
     let rows: Vec<EventRow> = sqlx::query_as(
         "SELECT id, session_id, client_id, type, is_violation, detail, occurred_at, created_at
          FROM exam_session_events
@@ -89,7 +89,7 @@ pub async fn list_session_events(
 pub async fn list_audit_logs_by_session(
     pool: &PgPool,
     session_id: Uuid,
-) -> Result<Vec<ExamSessionAuditLog>, ExamError> {
+) -> Result<Vec<ExamSessionAuditLog>, AppError> {
     let rows: Vec<AuditRow> = sqlx::query_as(
         "SELECT id, session_id, room_id, schedule_id, action, actor_id, reason, metadata, created_at
          FROM exam_session_audit_logs

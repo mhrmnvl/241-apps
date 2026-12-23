@@ -58,7 +58,7 @@ async fn find_roster(
         .await?
         .into_iter()
         .find(|roster| roster.id == id)
-        .ok_or_else(|| AppError::not_found("Ekstrakurikuler tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("EXTRACURRICULAR_NOT_FOUND"))
 }
 
 pub(crate) async fn list_summaries(
@@ -185,9 +185,7 @@ pub(crate) async fn save_scores(
         resolve_employee_if_needed(state, user, false),
     )?;
     if !can_manage_roster(user, employee_id, &roster) {
-        return Err(AppError::forbidden(
-            "Hanya pembina ekstrakurikuler ini yang dapat mengisi nilainya",
-        ));
+        return Err(AppError::forbidden("EXTRACURRICULAR_COACH_ONLY"));
     }
     let members: HashSet<Uuid> = roster.enrollment_ids.iter().copied().collect();
     let normalized = validate_save_scores(inputs, &members)?;

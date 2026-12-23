@@ -20,10 +20,7 @@ pub(crate) async fn execute(
 ) -> Result<LetterDetailDto, AppError> {
     let status = repo::queries::find_letter_status(&state.pool, id).await?;
     if !status.can_archive_or_void() {
-        return Err(AppError::conflict(
-            "LETTER_CANNOT_ARCHIVE",
-            "Scan bertanda tangan hanya dapat diunggah untuk surat berstatus ISSUED atau SIGNED_ARCHIVED",
-        ));
+        return Err(AppError::conflict("LETTER_NOT_ARCHIVABLE"));
     }
     let attachment = store_attachment(
         state,

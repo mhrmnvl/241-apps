@@ -131,7 +131,7 @@ pub(crate) async fn handle_update_signer(
     tag = "Correspondence Signers",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Penandatangan berhasil dihapus"),
+        (status = 204, description = "Signer deleted"),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )

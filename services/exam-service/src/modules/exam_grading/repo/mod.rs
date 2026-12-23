@@ -4,11 +4,11 @@ pub(crate) mod sessions;
 
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::FromRow;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::{ExamAnswerRecord, ExamClient, ExamSession, ExamSessionStatus};
 use crate::modules::questions::AnswerPayload;
 use crate::shared::policy::{ExamType, default_policy, try_parse_policy};
@@ -68,7 +68,7 @@ pub(crate) struct SessionRow {
 }
 
 impl TryFrom<SessionRow> for ExamSession {
-    type Error = ExamError;
+    type Error = AppError;
 
     fn try_from(r: SessionRow) -> Result<Self, Self::Error> {
         let base = default_policy(ExamType::Midterm);
@@ -133,11 +133,11 @@ pub(crate) struct AnswerRow {
 }
 
 impl TryFrom<AnswerRow> for ExamAnswerRecord {
-    type Error = ExamError;
+    type Error = AppError;
 
     fn try_from(r: AnswerRow) -> Result<Self, Self::Error> {
         let answer: AnswerPayload = serde_json::from_value(r.answer)
-            .map_err(|err| ExamError::internal(format!("corrupt exam answer payload: {err}")))?;
+            .map_err(|err| AppError::internal(format!("corrupt exam answer payload: {err}")))?;
         Ok(Self {
             id: r.id,
             session_id: r.session_id,

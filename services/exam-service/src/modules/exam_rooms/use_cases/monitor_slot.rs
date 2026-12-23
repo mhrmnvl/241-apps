@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::ExamDeliveryMode;
 use crate::modules::exam_rooms::domain::attendance_scope::local_day_range;
 use crate::modules::exam_rooms::domain::reports::ExamRoomReportAbsence;
@@ -20,13 +20,13 @@ pub(crate) async fn resolve_slot(
     room: &ExamRoom,
     slot_id: Option<Uuid>,
     now: Timestamp,
-) -> Result<Option<ExamRoomSupervisor>, ExamError> {
+) -> Result<Option<ExamRoomSupervisor>, AppError> {
     let access = RoomAccessService::new(&state.pool);
     if let Some(sid) = slot_id {
         let slot = repo::supervisor_queries::find_supervisor_by_id(&state.pool, sid)
             .await?
             .filter(|s| s.room_id == room.id)
-            .ok_or_else(|| ExamError::not_found("Jadwal pengawasan tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("SUPERVISION_SLOT_NOT_FOUND"))?;
         access.assert_can_view_slot(user, room.id, &slot).await?;
         return Ok(Some(slot));
     }
@@ -44,10 +44,7 @@ pub(crate) async fn resolve_slot(
         .filter(|s| s.actual_user_id == Some(uid) || s.scheduled_user_id == Some(uid))
         .collect();
     if own.is_empty() {
-        return Err(ExamError::forbidden_code(
-            "ROOM_FORBIDDEN",
-            "Anda tidak berwenang pada ruangan ini",
-        ));
+        return Err(AppError::forbidden("ROOM_FORBIDDEN"));
     }
     if let Some(ref cur) = current
         && own.iter().any(|s| s.id == cur.id)
@@ -66,7 +63,7 @@ pub(crate) async fn load_room_schedules(
     event_id: Uuid,
     slot: Option<&ExamRoomSupervisor>,
     now: Timestamp,
-) -> Result<Vec<ExamSchedule>, ExamError> {
+) -> Result<Vec<ExamSchedule>, AppError> {
     let (from, to) = match slot {
         Some(s) => (s.starts_at, s.ends_at),
         None => local_day_range(now, &state.tz),
@@ -82,7 +79,7 @@ pub(crate) async fn load_slot_absences(
     state: &ExamState,
     room_id: Uuid,
     slot: Option<&ExamRoomSupervisor>,
-) -> Result<Vec<ExamRoomReportAbsence>, ExamError> {
+) -> Result<Vec<ExamRoomReportAbsence>, AppError> {
     let Some(s) = slot else {
         return Ok(Vec::new());
     };

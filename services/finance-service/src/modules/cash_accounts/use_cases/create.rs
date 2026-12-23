@@ -35,10 +35,7 @@ pub(crate) async fn execute(
         .await?
         .is_some()
     {
-        return Err(AppError::Conflict {
-            code: None,
-            message: format!("Kode akun kas {} sudah terdaftar", valid.code),
-        });
+        return Err(AppError::conflict("DUPLICATE_CASH_ACCOUNT_CODE").with("cashAccountCode", &valid.code));
     }
     let coa_account_id = resolve_coa_account_tx(&mut tx, input.coa_account_id, &valid.name).await?;
     if valid.is_default {
@@ -71,17 +68,17 @@ fn validate_create(input: &CreateCashAccountRequest) -> Result<ValidatedCreate, 
         name: validate_name(&input.name)?,
         bank_name: validate_optional_text(
             input.bank_name.as_deref(),
-            "Nama bank",
+            "bankName",
             MAX_BANK_NAME_LEN,
         )?,
         account_number: validate_optional_text(
             input.account_number.as_deref(),
-            "Nomor rekening",
+            "accountNumber",
             MAX_ACCOUNT_NUMBER_LEN,
         )?,
         account_holder: validate_optional_text(
             input.account_holder.as_deref(),
-            "Nama pemilik rekening",
+            "accountHolder",
             MAX_ACCOUNT_HOLDER_LEN,
         )?,
         is_default: input.is_default.unwrap_or(false),
@@ -115,17 +112,14 @@ async fn resolve_coa_account_tx(
         return Ok(allocated.id);
     };
     let Some(coa) = find_account_by_id_tx(&mut **tx, coa_id).await? else {
-        return Err(AppError::not_found("Akun COA tidak ditemukan"));
+        return Err(AppError::not_found("COA_ACCOUNT_NOT_FOUND"));
     };
     assert_bindable_cash_coa(&coa)?;
     if repo::find_by_coa_account_id_tx(&mut **tx, coa.id)
         .await?
         .is_some()
     {
-        return Err(AppError::Conflict {
-            code: None,
-            message: format!("Akun COA {} sudah terhubung ke akun kas lain", coa.code),
-        });
+        return Err(AppError::conflict("COA_ACCOUNT_ALREADY_LINKED").with("accountCode", &coa.code));
     }
     Ok(coa.id)
 }

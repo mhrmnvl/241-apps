@@ -1,4 +1,4 @@
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use uuid::Uuid;
 
 use super::super::domain::{RosterStudent, match_students};
@@ -13,13 +13,30 @@ use crate::shared::grading::{final_weights_of, round_half_up};
 use crate::shared::submission_rows::ScoreSubmissionRecord;
 use crate::state::AssessmentState;
 
-pub const RDM_RESEND_MESSAGE: &str = "Nilai sudah dikirim di RDM. Kirim ulang akan mengembalikan capaian yang diedit di RDM ke capaian otomatis.";
 
 pub(super) struct PushStop {
     pub status: RdmPushStatus,
     pub step: RdmPushStep,
-    pub message: String,
+    pub refusal: Refusal,
     pub differences: Vec<RdmPushDifferenceDto>,
+}
+
+impl PushStop {
+    pub fn failed(step: RdmPushStep, refusal: Refusal) -> Self {
+        Self {
+            status: RdmPushStatus::Failed,
+            step,
+            refusal,
+            differences: Vec::new(),
+        }
+    }
+
+    pub fn skipped(step: RdmPushStep, code: &str) -> Self {
+        Self {
+            status: RdmPushStatus::Skipped,
+            ..Self::failed(step, Refusal::new(code))
+        }
+    }
 }
 
 pub(super) enum PushFailure {
@@ -100,26 +117,16 @@ pub(super) async fn find_rdm_class(
         .iter()
         .map(|entry| format!("{} {}", entry.class_name, entry.subject_name))
         .collect();
-    let offered_label = if offered.is_empty() {
-        "-".to_owned()
+    let code = if ambiguous {
+        "RDM_CLASS_AMBIGUOUS"
     } else {
-        offered.join(", ")
+        "RDM_CLASS_NOT_FOUND"
     };
-    let prefix = if ambiguous {
-        "Kelas lebih dari satu"
-    } else {
-        "Kelas tidak ditemukan"
-    };
-    let target = names.first().copied().unwrap_or("");
-    Err(PushFailure::Stop(PushStop {
-        status: RdmPushStatus::Failed,
-        step: RdmPushStep::Classes,
-        message: format!(
-            "{prefix} di akun RDM untuk {target} {}. RDM menampilkan: {offered_label}",
-            detail.subject_name
-        ),
-        differences: Vec::new(),
-    }))
+    let refusal = Refusal::new(code)
+        .with("classroom", names.first().copied().unwrap_or(""))
+        .with("subject", &detail.subject_name)
+        .with("offered", offered);
+    Err(PushStop::failed(RdmPushStep::Classes, refusal).into())
 }
 
 pub(super) async fn sync_weights_if_needed(
@@ -154,7 +161,11 @@ pub(super) fn assert_all_matched(
     roster: &[RosterStudent],
 ) -> Result<(), PushStop> {
     let result = match_students(&template.rows, roster);
-    let mut problems: Vec<String> = result.missing.into_iter().map(|s| s.name).collect();
+    let mut mismatches: Vec<Refusal> = result
+        .missing
+        .into_iter()
+        .map(|student| Refusal::new("RDM_STUDENT_MISSING").with("student", student.name))
+        .collect();
     for row in result
         .unmatched_rows
         .into_iter()
@@ -165,21 +176,19 @@ pub(super) fn assert_all_matched(
             .iter()
             .find(|entry| entry.row == row)
             .map(|entry| entry.nis.as_str())
-            .filter(|s| !s.is_empty());
-        let suffix = nis.map_or_else(String::new, |val| format!(" (NIS {val})"));
-        problems.push(format!("baris {row} template RDM{suffix}"));
+            .filter(|nis| !nis.is_empty())
+            .unwrap_or("-");
+        mismatches.push(
+            Refusal::new("RDM_ROW_UNMATCHED")
+                .with("row", row)
+                .with("nis", nis),
+        );
     }
-    if !problems.is_empty() {
-        return Err(PushStop {
-            status: RdmPushStatus::Failed,
-            step: RdmPushStep::Match,
-            message: format!(
-                "Siswa tidak cocok antara aplikasi dan template {} RDM: {}",
-                kind.label(),
-                problems.join(", ")
-            ),
-            differences: Vec::new(),
-        });
+    if !mismatches.is_empty() {
+        let refusal = Refusal::new("RDM_STUDENTS_MISMATCH")
+            .with("kind", kind.as_str())
+            .with("mismatches", mismatches);
+        return Err(PushStop::failed(RdmPushStep::Match, refusal));
     }
     Ok(())
 }

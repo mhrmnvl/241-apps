@@ -2,11 +2,10 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::dtos::{
     AssignActivityClassroomsRequest, AttachActivityPackageRequest, CreateActivityRequest,
     ExamActivityDetailDto, ExamActivityDto, ExamActivityQuery,
@@ -37,7 +36,7 @@ pub(crate) async fn handle_list_activities(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Query(query): Query<ExamActivityQuery>,
-) -> Result<ApiResponse<Vec<ExamActivityDto>>, ExamError> {
+) -> Result<ApiResponse<Vec<ExamActivityDto>>, AppError> {
     assert_any_permission(&user, ACTIVITY_READ_PERMS)?;
     let rows = use_cases::list_named_activities(&state, &user, query.category).await?;
     Ok(ApiResponse::ok(
@@ -64,7 +63,7 @@ pub(crate) async fn handle_create_activity(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Json(req): Json<CreateActivityRequest>,
-) -> Result<ApiResponse<ExamActivityDto>, ExamError> {
+) -> Result<ApiResponse<ExamActivityDto>, AppError> {
     assert_permissions(&user, &["exam-schedules.manage"])?;
     let created = use_cases::create_activity(&state, &user, req).await?;
     Ok(ApiResponse::created(ExamActivityDto::from(created)))
@@ -87,7 +86,7 @@ pub(crate) async fn handle_get_activity(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<ExamActivityDetailDto>, ExamError> {
+) -> Result<ApiResponse<ExamActivityDetailDto>, AppError> {
     assert_any_permission(&user, ACTIVITY_READ_PERMS)?;
     let detail = use_cases::find_one_activity(&state, &user, id).await?;
     Ok(ApiResponse::ok(ExamActivityDetailDto::from(detail)))
@@ -113,7 +112,7 @@ pub(crate) async fn handle_assign_classrooms(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<AssignActivityClassroomsRequest>,
-) -> Result<ApiResponse<ExamActivityDetailDto>, ExamError> {
+) -> Result<ApiResponse<ExamActivityDetailDto>, AppError> {
     assert_permissions(&user, &["exam-schedules.manage"])?;
     let detail = use_cases::assign_classrooms(&state, &user, id, req).await?;
     Ok(ApiResponse::ok(ExamActivityDetailDto::from(detail)))
@@ -141,7 +140,7 @@ pub(crate) async fn handle_attach_package(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<AttachActivityPackageRequest>,
-) -> Result<ApiResponse<ExamActivityDto>, ExamError> {
+) -> Result<ApiResponse<ExamActivityDto>, AppError> {
     assert_permissions(&user, &["exam-schedules.manage"])?;
     let updated = use_cases::attach_package(&state, &user, id, req).await?;
     Ok(ApiResponse::ok(ExamActivityDto::from(updated)))

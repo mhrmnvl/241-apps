@@ -3,6 +3,7 @@ use std::io::Cursor;
 
 use calamine::{Data, DataType, Range, Reader, Xlsx};
 use platform_core::error::AppError;
+use platform_core::storage::upload_guard::file_too_large;
 use platform_core::time::excel_serial_to_iso_date;
 
 use super::{MAX_IMPORT_FILE_BYTES, ParsedStudentRow};
@@ -10,51 +11,46 @@ use crate::shared::date::require_date;
 use platform_core::password::random_password;
 
 const ZIP_MAGIC: &[u8] = b"PK\x03\x04";
-const EMPTY_EXCEL_MESSAGE: &str = "Berkas Excel kosong atau tidak memiliki baris data";
 
 pub fn parse_students_xlsx(bytes: &[u8]) -> Result<Vec<ParsedStudentRow>, AppError> {
     validate_xlsx_bytes(bytes)?;
     let mut workbook: Xlsx<_> = Xlsx::new(Cursor::new(bytes)).map_err(|_| {
-        AppError::bad_request("Berkas Excel tidak dapat dibaca. Unggah berkas .xlsx yang valid.")
+        AppError::bad_request("INVALID_EXCEL_FILE")
     })?;
     let first_sheet = workbook
         .sheet_names()
         .into_iter()
         .next()
-        .ok_or_else(|| AppError::bad_request(EMPTY_EXCEL_MESSAGE))?;
+        .ok_or_else(|| AppError::bad_request("EMPTY_SPREADSHEET"))?;
     let range = workbook.worksheet_range(&first_sheet).map_err(|_| {
-        AppError::bad_request("Berkas Excel tidak dapat dibaca. Unggah berkas .xlsx yang valid.")
+        AppError::bad_request("INVALID_EXCEL_FILE")
     })?;
     extract_rows(&range)
 }
 
 fn validate_xlsx_bytes(bytes: &[u8]) -> Result<(), AppError> {
     if bytes.is_empty() {
-        return Err(AppError::bad_request(EMPTY_EXCEL_MESSAGE));
+        return Err(AppError::bad_request("EMPTY_SPREADSHEET"));
     }
     if bytes.len() > MAX_IMPORT_FILE_BYTES {
-        return Err(AppError::bad_request(
-            "Ukuran berkas Excel melebihi batas 5 MB",
-        ));
+        return Err(file_too_large(MAX_IMPORT_FILE_BYTES));
     }
     if !bytes.starts_with(ZIP_MAGIC) {
-        return Err(AppError::bad_request(
-            "Berkas Excel tidak dapat dibaca. Unggah berkas .xlsx yang valid.",
-        ));
+        return Err(AppError::bad_request("INVALID_EXCEL_FILE"));
     }
     Ok(())
 }
 
 fn extract_rows(range: &Range<Data>) -> Result<Vec<ParsedStudentRow>, AppError> {
     let Some((start_row, _)) = range.start() else {
-        return Err(AppError::bad_request(EMPTY_EXCEL_MESSAGE));
+        return Err(AppError::bad_request("EMPTY_SPREADSHEET"));
     };
     if start_row > 0 {
-        return Err(AppError::bad_request(EMPTY_EXCEL_MESSAGE));
+        return Err(AppError::bad_request("EMPTY_SPREADSHEET"));
     }
     let mut rows = range.rows();
     let Some(header_row) = rows.next() else {
-        return Err(AppError::bad_request(EMPTY_EXCEL_MESSAGE));
+        return Err(AppError::bad_request("EMPTY_SPREADSHEET"));
     };
     let header_map = build_header_map(header_row);
     let mut parsed = Vec::new();
@@ -64,7 +60,7 @@ fn extract_rows(range: &Range<Data>) -> Result<Vec<ParsedStudentRow>, AppError> 
         }
     }
     if parsed.is_empty() {
-        return Err(AppError::bad_request(EMPTY_EXCEL_MESSAGE));
+        return Err(AppError::bad_request("EMPTY_SPREADSHEET"));
     }
     Ok(parsed)
 }

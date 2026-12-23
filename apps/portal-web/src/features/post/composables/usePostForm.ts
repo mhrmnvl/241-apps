@@ -2,11 +2,8 @@ import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { useRoute, useRouter } from 'vue-router'
 import { useForm } from '@mts241alikhlash/ui/form'
-import {
-  getPortalErrorMessage,
-  isConflictError,
-  parseMissingFields,
-} from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
+import { isConflictError, parseMissingFields } from '@/shared/api/errorParser'
 import { toIsoFromLocalInput, toLocalDateTimeInput } from '@/shared/format'
 import {
   emptyPostFormValues,
@@ -115,7 +112,7 @@ export function usePostForm() {
         }
       } catch (error: unknown) {
         if (isConflictError(error)) conflictDetected.value = true
-        toast.error(getPortalErrorMessage(error, 'Gagal menyimpan konten.'))
+        toast.error(readServiceError(error, 'Gagal menyimpan konten.'))
       }
     })
     await submit()
@@ -144,7 +141,7 @@ export function usePostForm() {
         return
       }
       if (isConflictError(error)) conflictDetected.value = true
-      toast.error(getPortalErrorMessage(error, 'Gagal menerbitkan konten.'))
+      toast.error(readServiceError(error, 'Gagal menerbitkan konten.'))
     }
   }
 

@@ -72,7 +72,7 @@ fn map_row(row: CashInflowUnremittedRow) -> UnremittedCashReceiptRow {
         source_id: row.id,
         document_number: row.document_number,
         transaction_date: row.transaction_date.to_jiff(),
-        description: desc,
+        description: Some(desc),
         counterparty_user_id: None,
         counterparty_name: row.counterparty.unwrap_or_default(),
         counterparty_code: String::new(),

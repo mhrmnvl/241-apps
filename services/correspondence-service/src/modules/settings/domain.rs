@@ -79,9 +79,7 @@ impl SettingAssetSlot {
             "logo" => Ok(Self::Logo),
             "stamp" => Ok(Self::Stamp),
             "basmalah" => Ok(Self::Basmalah),
-            _ => Err(AppError::bad_request(
-                "Slot aset tidak valid. Gunakan salah satu: logo, stamp, basmalah",
-            )),
+            _ => Err(AppError::bad_request("INVALID_LETTER_ASSET")),
         }
     }
 }
@@ -167,12 +165,10 @@ fn validate_required_opt(
     };
     let trimmed = value.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("{label} wajib diisi")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -186,30 +182,28 @@ fn validate_patch_opt(
     if let PatchField::Set(ref value) = normalized
         && value.chars().count() > max_len
     {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
     }
     Ok(normalized)
 }
 
 impl UpdateSettingInput {
     pub fn validate(mut self) -> Result<Self, AppError> {
-        self.institution_code = validate_required_opt(self.institution_code, "Kode lembaga", 40)?;
-        self.default_city = validate_required_opt(self.default_city, "Kota default", 80)?;
+        self.institution_code = validate_required_opt(self.institution_code, "institutionCode", 40)?;
+        self.default_city = validate_required_opt(self.default_city, "defaultCity", 80)?;
         self.arabic_institution_name =
-            validate_required_opt(self.arabic_institution_name, "Nama Arab lembaga", 200)?;
+            validate_required_opt(self.arabic_institution_name, "arabicInstitutionName", 200)?;
         self.institution_title =
-            validate_required_opt(self.institution_title, "Nama lembaga", 200)?;
-        self.address_lines = validate_required_opt(self.address_lines, "Alamat", 2000)?;
-        self.phone = validate_patch_opt(self.phone, "Telepon", 40)?;
-        self.email = validate_patch_opt(self.email, "Email", 150)?;
+            validate_required_opt(self.institution_title, "institutionName", 200)?;
+        self.address_lines = validate_required_opt(self.address_lines, "address", 2000)?;
+        self.phone = validate_patch_opt(self.phone, "phone", 40)?;
+        self.email = validate_patch_opt(self.email, "email", 150)?;
         self.accreditation_bar =
-            validate_patch_opt(self.accreditation_bar, "Baris akreditasi", 255)?;
+            validate_patch_opt(self.accreditation_bar, "accreditationLine", 255)?;
         self.closing_motto_arabic =
-            validate_required_opt(self.closing_motto_arabic, "Motto Arab", 2000)?;
+            validate_required_opt(self.closing_motto_arabic, "arabicMotto", 2000)?;
         self.default_number_pattern =
-            validate_required_opt(self.default_number_pattern, "Pola nomor surat", 120)?;
+            validate_required_opt(self.default_number_pattern, "numberPattern", 120)?;
         Ok(self)
     }
 }

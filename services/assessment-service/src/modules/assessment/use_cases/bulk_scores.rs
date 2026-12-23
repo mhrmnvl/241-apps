@@ -11,8 +11,6 @@ use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::shared::classroom_lock::load_class_scope;
 use crate::state::AssessmentState;
 
-const FORBIDDEN_ASSIGNED_MSG: &str =
-    "Anda hanya dapat menilai kelas yang Anda ajar atau kelas yang Anda walikan";
 
 pub(crate) async fn bulk_upsert(
     state: &AssessmentState,
@@ -42,7 +40,7 @@ pub(crate) async fn bulk_upsert_assigned(
         .hr
         .find_employee_id_by_user_id(user_uuid)
         .await?
-        .ok_or_else(|| AppError::forbidden(FORBIDDEN_ASSIGNED_MSG))?;
+        .ok_or_else(|| AppError::forbidden("CLASS_TEACHERS_ONLY"))?;
 
     let item = items::find_item_by_id(&state.pool, assessment_item_id).await?;
     let teaches = match &item {
@@ -96,7 +94,7 @@ async fn verify_supervises_all(
         let enr = by_id
             .get(&id)
             .copied()
-            .ok_or_else(|| AppError::forbidden(FORBIDDEN_ASSIGNED_MSG))?;
+            .ok_or_else(|| AppError::forbidden("CLASS_TEACHERS_ONLY"))?;
         pairs.insert((enr.classroom_id, enr.semester_id));
     }
     for (classroom_id, semester_id) in pairs {
@@ -105,7 +103,7 @@ async fn verify_supervises_all(
             .supervises_classroom(employee_id, classroom_id, semester_id)
             .await?
         {
-            return Err(AppError::forbidden(FORBIDDEN_ASSIGNED_MSG));
+            return Err(AppError::forbidden("CLASS_TEACHERS_ONLY"));
         }
     }
     Ok(())
@@ -119,19 +117,17 @@ async fn execute_bulk_upsert(
     actor_id: Uuid,
 ) -> Result<StudentScoreBulkResultDto, AppError> {
     if records.is_empty() {
-        return Err(AppError::bad_request(
-            "Minimal satu nilai santri harus dikirim",
-        ));
+        return Err(AppError::bad_request("SCORES_REQUIRED"));
     }
     let item = items::find_item_by_id(&state.pool, assessment_item_id)
         .await?
-        .ok_or_else(|| AppError::bad_request("Komponen penilaian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::bad_request("ASSESSMENT_NOT_FOUND"))?;
     let assignments = state
         .academic
         .list_teaching_assignments(&[item.teaching_assignment_id])
         .await?;
     let ta = assignments.first().ok_or_else(|| {
-        AppError::bad_request("Penugasan mengajar untuk penilaian ini tidak ditemukan")
+        AppError::bad_request("TEACHING_ASSIGNMENT_NOT_FOUND")
     })?;
     let class =
         load_class_scope(state.enrollments.as_ref(), ta.classroom_id, ta.semester_id).await?;

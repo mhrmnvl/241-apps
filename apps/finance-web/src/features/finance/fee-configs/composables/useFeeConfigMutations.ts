@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractFinanceError } from '../../shared/format'
 import type {
   CreateConcessionPayload,
   CreateFeePackagePayload,
@@ -28,7 +28,7 @@ export function useFeeConfigMutations() {
       await invalidateFeeConfigs()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal menambahkan jenis biaya.'))
+      toast.error(readServiceError(error, 'Gagal menambahkan jenis biaya.'))
     },
   })
 
@@ -45,7 +45,7 @@ export function useFeeConfigMutations() {
       await invalidateFeeConfigs()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal memperbarui jenis biaya.'))
+      toast.error(readServiceError(error, 'Gagal memperbarui jenis biaya.'))
     },
   })
 
@@ -57,7 +57,7 @@ export function useFeeConfigMutations() {
       await invalidateFeeConfigs()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal menambahkan paket biaya.'))
+      toast.error(readServiceError(error, 'Gagal menambahkan paket biaya.'))
     },
   })
 
@@ -74,7 +74,7 @@ export function useFeeConfigMutations() {
       await invalidateFeeConfigs()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal memperbarui paket biaya.'))
+      toast.error(readServiceError(error, 'Gagal memperbarui paket biaya.'))
     },
   })
 
@@ -86,7 +86,7 @@ export function useFeeConfigMutations() {
       await invalidateFeeConfigs()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal menyimpan keringanan.'))
+      toast.error(readServiceError(error, 'Gagal menyimpan keringanan.'))
     },
   })
 
@@ -103,7 +103,7 @@ export function useFeeConfigMutations() {
       await invalidateFeeConfigs()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal memperbarui keringanan.'))
+      toast.error(readServiceError(error, 'Gagal memperbarui keringanan.'))
     },
   })
 

@@ -484,10 +484,7 @@ fn parse_employees_xlsx_rejects_more_than_1000_rows_with_too_many_rows() -> Test
     assert_bad_request(&err);
     assert!(matches!(
         err,
-        AppError::BadRequest {
-            code: Some(ref code),
-            ..
-        } if code == "TOO_MANY_ROWS"
+        AppError::BadRequest(ref refusal) if refusal.code == "TOO_MANY_ROWS"
     ));
     Ok(())
 }
@@ -588,7 +585,7 @@ impl AuditLogClient for RecordingAuditClient {
             guard.push(entry);
         }
         if self.fail {
-            return Err(AppError::service_unavailable("audit down"));
+            return Err(AppError::service_unavailable_text("audit down"));
         }
         Ok(())
     }
@@ -1037,7 +1034,7 @@ async fn payroll_http_error_renders_422_envelope_and_transparent_app_errors() ->
         })
     );
 
-    let conflict = PayrollHttpError::from(AppError::conflict("DUP", "Conflict")).into_response();
+    let conflict = PayrollHttpError::from(AppError::conflict_text("DUP", "Conflict")).into_response();
     assert_eq!(conflict.status(), StatusCode::CONFLICT);
     Ok(())
 }

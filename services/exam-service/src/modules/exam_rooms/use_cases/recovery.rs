@@ -1,8 +1,8 @@
+use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::{
     RecoverySession, assert_extra_minutes, assert_recovery_reason,
 };
@@ -18,7 +18,7 @@ pub(crate) async fn allow_late_entry(
     room_id: Uuid,
     student_id: Uuid,
     reason: &str,
-) -> Result<SeatFlagDto, ExamError> {
+) -> Result<SeatFlagDto, AppError> {
     let trimmed = assert_recovery_reason(reason)?;
     let room = RoomAccessService::new(&state.pool)
         .assert_can_act_as_technician(user, room_id)
@@ -56,7 +56,7 @@ pub(crate) async fn extend_room_time(
     user: &AuthenticatedUser,
     room_id: Uuid,
     req: ExtendRoomTimeRequest,
-) -> Result<Vec<RecoverySession>, ExamError> {
+) -> Result<Vec<RecoverySession>, AppError> {
     let added = assert_extra_minutes(req.minutes)?;
     let trimmed = assert_recovery_reason(&req.reason)?;
     RoomAccessService::new(&state.pool)

@@ -1,9 +1,9 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::{ExamRoomSupervisor, assert_recovery_reason};
 use crate::modules::exam_rooms::dtos::{
     AssignSupervisorRequest, GenerateRoomSlotsResponseDto, SubstituteSupervisorRequest,
@@ -19,7 +19,7 @@ const MAX_SUBSTITUTE_REASON_LENGTH: usize = 200;
 pub(crate) async fn generate_supervisor_slots(
     state: &ExamState,
     event_id: Uuid,
-) -> Result<GenerateRoomSlotsResponseDto, ExamError> {
+) -> Result<GenerateRoomSlotsResponseDto, AppError> {
     let (created, skipped) =
         repo::supervisor_slots::generate_room_slots_atomic(&state.pool, event_id).await?;
     Ok(GenerateRoomSlotsResponseDto { created, skipped })
@@ -29,7 +29,7 @@ pub(crate) async fn list_supervisors(
     state: &ExamState,
     user: &AuthenticatedUser,
     room_id: Uuid,
-) -> Result<Vec<ExamRoomSupervisor>, ExamError> {
+) -> Result<Vec<ExamRoomSupervisor>, AppError> {
     RoomAccessService::new(&state.pool)
         .assert_can_view(user, room_id)
         .await?;
@@ -41,13 +41,10 @@ pub(crate) async fn assign_supervisor(
     user: &AuthenticatedUser,
     room_id: Uuid,
     req: AssignSupervisorRequest,
-) -> Result<ExamRoomSupervisor, ExamError> {
+) -> Result<ExamRoomSupervisor, AppError> {
     let reason = assert_recovery_reason(&req.reason)?;
     if req.starts_at >= req.ends_at {
-        return Err(ExamError::conflict(
-            "INVALID_SUPERVISOR_WINDOW",
-            "Waktu mulai pengawas harus sebelum waktu selesai",
-        ));
+        return Err(AppError::conflict("END_TIME_BEFORE_START"));
     }
     let actor_id = user.user_uuid()?;
     let slot = repo::supervisors::assign_supervisor_with_audit(
@@ -78,12 +75,10 @@ pub(crate) async fn substitute_supervisor(
     room_id: Uuid,
     slot_id: Uuid,
     req: SubstituteSupervisorRequest,
-) -> Result<ExamRoomSupervisor, ExamError> {
+) -> Result<ExamRoomSupervisor, AppError> {
     let reason = assert_recovery_reason(&req.reason)?;
     if reason.chars().count() > MAX_SUBSTITUTE_REASON_LENGTH {
-        return Err(ExamError::bad_request(format!(
-            "Alasan penggantian maksimal {MAX_SUBSTITUTE_REASON_LENGTH} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "substituteReason").with("max", MAX_SUBSTITUTE_REASON_LENGTH));
     }
     if !has_permission(user, PERM_MANAGE_ALL) {
         RoomAccessService::new(&state.pool)
@@ -101,7 +96,7 @@ pub(crate) async fn substitute_supervisor(
         Timestamp::now(),
     )
     .await?
-    .ok_or_else(|| ExamError::not_found("Jadwal pengawas tidak ditemukan"))?;
+    .ok_or_else(|| AppError::not_found("SUPERVISION_SLOT_NOT_FOUND"))?;
     audit_mirror(
         state,
         actor_id,

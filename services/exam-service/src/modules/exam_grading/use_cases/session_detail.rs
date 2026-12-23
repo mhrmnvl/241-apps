@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
+use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_grading::domain::{
     GradingSessionDetail, to_grading_session_detail, without_superseded_sessions,
 };
@@ -26,7 +26,7 @@ pub(crate) async fn get_grading_session(
     state: &ExamState,
     user: &AuthenticatedUser,
     session_id: Uuid,
-) -> Result<GradingSessionDetail, ExamError> {
+) -> Result<GradingSessionDetail, AppError> {
     let session = find_session_by_id(&state.pool, session_id).await?;
     let schedule = match &session {
         Some(s) => find_schedule_by_id(&state.pool, s.schedule_id).await?,
@@ -34,14 +34,14 @@ pub(crate) async fn get_grading_session(
     };
     let mut scope = read_scope(state, user).await?;
     let (Some(session), Some(schedule)) = (session, schedule) else {
-        return Err(ExamError::not_found("Sesi ujian tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_SESSION_NOT_FOUND"));
     };
     let subject_id = schedule.subject_id.unwrap_or_else(Uuid::nil);
     if !scope
         .allows(subject_id, schedule.classroom_id, schedule.semester_id)
         .await?
     {
-        return Err(ExamError::not_found("Sesi ujian tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_SESSION_NOT_FOUND"));
     }
     if session.status == ExamSessionStatus::InProgress {
         return Err(session_in_progress_error());
@@ -67,7 +67,7 @@ pub(crate) async fn get_grading_session(
 async fn load_sources_map(
     state: &ExamState,
     schedule_ids: &[Uuid],
-) -> Result<HashMap<Uuid, Vec<PaperSource>>, ExamError> {
+) -> Result<HashMap<Uuid, Vec<PaperSource>>, AppError> {
     let mut out = HashMap::with_capacity(schedule_ids.len());
     for &id in schedule_ids {
         out.insert(id, load_paper_sources_for_schedule(state, id).await?);
@@ -80,7 +80,7 @@ async fn hydrate_details(
     semester_id: Uuid,
     active_schedules: &[Uuid],
     sessions: &[ExamSession],
-) -> Result<Vec<GradingSessionDetail>, ExamError> {
+) -> Result<Vec<GradingSessionDetail>, AppError> {
     let session_ids: Vec<Uuid> = sessions.iter().map(|s| s.id).collect();
     let student_ids: Vec<Uuid> = sessions
         .iter()
@@ -126,7 +126,7 @@ pub(crate) async fn list_schedule_grading_details(
     state: &ExamState,
     user: &AuthenticatedUser,
     schedule_id: Uuid,
-) -> Result<Vec<GradingSessionDetail>, ExamError> {
+) -> Result<Vec<GradingSessionDetail>, AppError> {
     let schedule = authorize_read_schedule(state, user, schedule_id).await?;
     let makeups = if schedule.kind == ExamScheduleKind::Regular {
         find_makeups_of(&state.pool, schedule_id).await?

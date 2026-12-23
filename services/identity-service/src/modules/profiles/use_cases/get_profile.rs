@@ -14,7 +14,7 @@ pub async fn execute(
 ) -> Result<ProfileWithAvatarResponseDto, AppError> {
     let mut profile = profile_repo::find_by_user_id(&state.pool, user_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Profil akun tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("PROFILE_NOT_FOUND"))?;
     attach_avatar_url(state, &mut profile);
     Ok(profile)
 }

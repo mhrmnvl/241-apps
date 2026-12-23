@@ -60,7 +60,7 @@ pub(in crate::modules::letters) async fn find_active_signer_by_id(
         .bind(id)
         .fetch_optional(pool)
         .await?;
-    row.ok_or_else(|| AppError::not_found("Penandatangan surat tidak ditemukan"))
+    row.ok_or_else(|| AppError::not_found("SIGNER_NOT_FOUND"))
 }
 
 pub(in crate::modules::letters) async fn find_default_signer_by_slot(

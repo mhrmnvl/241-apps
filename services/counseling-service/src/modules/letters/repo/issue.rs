@@ -36,7 +36,7 @@ async fn load_and_lock_settings(
     .fetch_optional(&mut **tx)
     .await?;
     let settings =
-        settings.ok_or_else(|| AppError::not_found("Pengaturan kop surat tidak ditemukan"))?;
+        settings.ok_or_else(|| AppError::not_found("LETTER_SETTINGS_NOT_FOUND"))?;
     if let Some(logo_id) = settings.logo_attachment_id {
         lock_active_attachment_in_tx(tx, logo_id).await?;
     }
@@ -168,12 +168,9 @@ pub(in crate::modules::letters) async fn issue_letter(
     .bind(id)
     .fetch_optional(&mut *tx)
     .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Surat tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("LETTER_NOT_FOUND"))?;
     if !LetterStatus::from_db(&row.status)?.can_edit_draft() {
-        return Err(AppError::conflict(
-            "LETTER_NOT_DRAFT",
-            "Hanya surat berstatus DRAFT yang dapat diterbitkan",
-        ));
+        return Err(AppError::conflict("LETTER_NOT_DRAFT"));
     }
     let mutation = prepare_issued_mutation(&mut tx, id, &row).await?;
     apply_issued_update(&mut tx, id, actor_uuid, mutation).await?;

@@ -1,6 +1,6 @@
 use std::collections::{BTreeSet, HashMap};
 
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use tokio::task::spawn_blocking;
 use uuid::Uuid;
 
@@ -94,46 +94,43 @@ fn evaluate_row(
     existing_lookup: &ExistingStudentLookup,
     seen: &mut HashMap<String, usize>,
 ) -> BulkImportRowResultDto {
-    let dup_error = track_file_duplicate(&dto, row, seen);
+    let duplicate = track_file_duplicate(&dto, row, seen);
     let dup_nis = existing_lookup.by_nis.get(&dto.nis).copied();
     let dup_nisn = existing_lookup.by_nisn.get(&dto.nisn).copied();
     let existing = dup_nis.or(dup_nisn);
-    let errors = validate_import_row(&dto);
+    let registered = existing.map(|_| already_registered(&dto, dup_nis.is_some()));
+    let mut issues = validate_import_row(&dto);
 
-    if !errors.is_empty() {
-        let suffix = existing.map_or_else(String::new, |_| {
-            format!("; {}", existing_conflict_message(&dto, dup_nis.is_some()))
-        });
-        let msg = format!("{}{suffix}", errors.join("; "));
-        return build_result(row, BulkImportRowStatus::Failed, Some(msg), existing, dto);
+    if !issues.is_empty() {
+        issues.extend(registered);
+        return build_result(row, BulkImportRowStatus::Failed, issues, existing, dto);
     }
-    if let Some(msg) = missing_academic_ref_error(&dto, refs) {
-        return build_result(row, BulkImportRowStatus::Failed, Some(msg), None, dto);
+    if let Some(issue) = missing_academic_ref(&dto, refs) {
+        return build_result(row, BulkImportRowStatus::Failed, vec![issue], None, dto);
     }
-    if existing.is_some() {
-        let msg = existing_conflict_message(&dto, dup_nis.is_some());
-        return build_result(row, BulkImportRowStatus::Conflict, Some(msg), existing, dto);
+    if let Some(issue) = registered.or(duplicate) {
+        return build_result(row, BulkImportRowStatus::Conflict, vec![issue], existing, dto);
     }
-    if let Some(msg) = dup_error {
-        return build_result(row, BulkImportRowStatus::Conflict, Some(msg), None, dto);
-    }
-    build_result(row, BulkImportRowStatus::Success, None, None, dto)
+    build_result(row, BulkImportRowStatus::Success, Vec::new(), None, dto)
 }
 
 fn track_file_duplicate(
     dto: &BulkImportStudentRowDto,
     row_number: usize,
     seen: &mut HashMap<String, usize>,
-) -> Option<String> {
+) -> Option<Refusal> {
     let mut duplicate = None;
-    for (label, value) in [("NIS", dto.nis.as_str()), ("NISN", dto.nisn.as_str())] {
+    for (field, value) in [("nis", dto.nis.as_str()), ("nisn", dto.nisn.as_str())] {
         if value.is_empty() {
             continue;
         }
-        let key = format!("{label}:{value}");
+        let key = format!("{field}:{value}");
         if let Some(&first_row) = seen.get(&key) {
             duplicate.get_or_insert_with(|| {
-                format!("{label} \"{value}\" ganda di berkas ini (baris {first_row})")
+                Refusal::new("DUPLICATE_IN_FILE")
+                    .with("field", field)
+                    .with("value", value)
+                    .with("row", first_row)
             });
         } else {
             seen.insert(key, row_number);
@@ -142,36 +139,48 @@ fn track_file_duplicate(
     duplicate
 }
 
-fn missing_academic_ref_error(
+fn missing_academic_ref(
     dto: &BulkImportStudentRowDto,
     refs: &ResolvedAcademicRefs,
-) -> Option<String> {
+) -> Option<Refusal> {
     if let Some(level) = dto.grade
         && !refs.grades.contains_key(&level)
     {
-        return Some(format!("Tingkat {level} tidak ditemukan"));
+        return Some(
+            Refusal::new("GRADE_LEVEL_NOT_FOUND")
+                .with("field", "grade")
+                .with("level", level),
+        );
     }
     if let Some(code) = dto.classroom_code.as_deref().map(str::trim)
         && !code.is_empty()
         && !refs.classrooms.contains_key(code)
     {
-        return Some(format!("Kelas dengan kode \"{code}\" tidak ditemukan"));
+        return Some(
+            Refusal::new("CLASSROOM_CODE_NOT_FOUND")
+                .with("field", "classroomCode")
+                .with("code", code),
+        );
     }
     None
 }
 
-fn existing_conflict_message(dto: &BulkImportStudentRowDto, dup_nis: bool) -> String {
-    if dup_nis {
-        format!("NIS \"{}\" sudah terdaftar", dto.nis)
+fn already_registered(dto: &BulkImportStudentRowDto, same_nis: bool) -> Refusal {
+    if same_nis {
+        Refusal::new("STUDENT_NIS_EXISTS")
+            .with("field", "nis")
+            .with("nis", &dto.nis)
     } else {
-        format!("NISN \"{}\" sudah terdaftar", dto.nisn)
+        Refusal::new("STUDENT_NISN_EXISTS")
+            .with("field", "nisn")
+            .with("nisn", &dto.nisn)
     }
 }
 
 fn build_result(
     row: usize,
     status: BulkImportRowStatus,
-    error: Option<String>,
+    issues: Vec<Refusal>,
     existing_id: Option<Uuid>,
     dto: BulkImportStudentRowDto,
 ) -> BulkImportRowResultDto {
@@ -179,7 +188,7 @@ fn build_result(
         row,
         status,
         username: Some(dto.username.clone()),
-        error,
+        issues,
         existing_id,
         data: Some(dto),
     }

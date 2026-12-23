@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { ref } from 'vue'
-import { extractAdmissionError } from '@/shared/error'
 import type {
   ApplicationFormSource,
   PaymentProofPayload,
@@ -53,7 +53,7 @@ export function useAdminRegistration() {
       })
     },
     onError: (err: unknown) => {
-      registerError.value = extractAdmissionError(
+      registerError.value = readServiceError(
         err,
         'Gagal mendaftarkan calon santri.',
       )

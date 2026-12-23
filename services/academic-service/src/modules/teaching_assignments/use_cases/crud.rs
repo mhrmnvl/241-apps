@@ -14,8 +14,7 @@ use crate::shared::active_period::resolve_active_semester_id;
 use crate::shared::person_refs::resolve_employee_refs;
 use crate::state::AcademicState;
 
-const NOT_FOUND_ERR: &str = "Penugasan mengajar tidak ditemukan";
-const SAME_YEAR_ERR: &str = "Kelas dan semester harus berada pada tahun ajaran yang sama";
+const NOT_FOUND_ERR: &str = "TEACHING_ASSIGNMENT_NOT_FOUND";
 
 async fn enrich_many(
     state: &AcademicState,
@@ -51,7 +50,7 @@ async fn enrich_one(
         .await?
         .into_iter()
         .next()
-        .ok_or_else(|| AppError::not_found(NOT_FOUND_ERR))
+        .ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))
 }
 
 async fn validate_create_refs(
@@ -60,18 +59,18 @@ async fn validate_create_refs(
 ) -> Result<(), AppError> {
     let semester_year = queries::find_live_semester_academic_year(pool, input.semester_id)
         .await?
-        .ok_or_else(|| AppError::bad_request("Semester tidak ditemukan"))?;
+        .ok_or_else(|| AppError::bad_request("SEMESTER_NOT_FOUND"))?;
     if !queries::live_subject_exists(pool, input.subject_id).await? {
-        return Err(AppError::bad_request("Mata pelajaran tidak ditemukan"));
+        return Err(AppError::bad_request("SUBJECT_NOT_FOUND"));
     }
     let classrooms =
         queries::find_live_classrooms_academic_years(pool, &input.classroom_ids).await?;
     for &classroom_id in &input.classroom_ids {
         let Some(&classroom_year) = classrooms.get(&classroom_id) else {
-            return Err(AppError::bad_request("Kelas tidak ditemukan"));
+            return Err(AppError::bad_request("CLASSROOM_NOT_FOUND"));
         };
         if classroom_year != semester_year {
-            return Err(AppError::bad_request(SAME_YEAR_ERR));
+            return Err(AppError::bad_request("CLASSROOM_AND_SEMESTER_YEAR_DIFFER"));
         }
     }
     Ok(())
@@ -85,19 +84,19 @@ async fn validate_update_refs(
     if let Some(subject_id) = input.subject_id
         && !queries::live_subject_exists(pool, subject_id).await?
     {
-        return Err(AppError::bad_request("Mata pelajaran tidak ditemukan"));
+        return Err(AppError::bad_request("SUBJECT_NOT_FOUND"));
     }
     if input.classroom_id.is_some() || input.semester_id.is_some() {
         let classroom_id = input.classroom_id.unwrap_or(current.classroom_id);
         let semester_id = input.semester_id.unwrap_or(current.semester_id);
         let classroom_year = queries::find_live_classroom_academic_year(pool, classroom_id)
             .await?
-            .ok_or_else(|| AppError::bad_request("Kelas tidak ditemukan"))?;
+            .ok_or_else(|| AppError::bad_request("CLASSROOM_NOT_FOUND"))?;
         let semester_year = queries::find_live_semester_academic_year(pool, semester_id)
             .await?
-            .ok_or_else(|| AppError::bad_request("Semester tidak ditemukan"))?;
+            .ok_or_else(|| AppError::bad_request("SEMESTER_NOT_FOUND"))?;
         if classroom_year != semester_year {
-            return Err(AppError::bad_request(SAME_YEAR_ERR));
+            return Err(AppError::bad_request("CLASSROOM_AND_SEMESTER_YEAR_DIFFER"));
         }
     }
     Ok(())
@@ -142,7 +141,7 @@ pub(crate) async fn get_by_id(
 ) -> Result<TeachingAssignmentDto, AppError> {
     let row = queries::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found(NOT_FOUND_ERR))?;
+        .ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))?;
     enrich_one(state, row).await
 }
 
@@ -169,7 +168,7 @@ pub(crate) async fn update(
     let validated = input.validate()?;
     let current = queries::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found(NOT_FOUND_ERR))?;
+        .ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))?;
     validate_update_refs(&state.pool, &current, &validated).await?;
     let emp = validated.employee_id.unwrap_or(current.employee_id);
     let cls = validated.classroom_id.unwrap_or(current.classroom_id);
@@ -183,10 +182,7 @@ pub(crate) async fn update(
             current.semester_id,
         );
     if changed && queries::has_duplicate(&state.pool, emp, cls, subj, sem, Some(id)).await? {
-        return Err(AppError::conflict(
-            "DUPLICATE_RECORD",
-            "Penugasan mengajar sudah ada",
-        ));
+        return Err(AppError::conflict("DUPLICATE_TEACHING_ASSIGNMENT"));
     }
     let row = commands::update(&state.pool, id, &validated).await?;
     enrich_one(state, row).await

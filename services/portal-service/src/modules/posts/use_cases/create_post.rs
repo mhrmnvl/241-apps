@@ -40,7 +40,7 @@ async fn write_post_relations_tx(
     .await?;
     let created = commands::find_post_by_id_tx(tx, post_id)
         .await?
-        .ok_or_else(|| AppError::internal("Gagal memuat konten yang baru dibuat"))?;
+        .ok_or_else(|| AppError::internal("created post not found"))?;
     Ok((created, tags))
 }
 
@@ -53,10 +53,7 @@ async fn persist_new_post(
     if let Some(cid) = cmd.category_id
         && !commands::category_is_active_tx(&mut tx, cid).await?
     {
-        return Err(AppError::bad_request_code(
-            "INVALID_CATEGORY",
-            "Kategori konten tidak ditemukan atau sudah dihapus",
-        ));
+        return Err(AppError::bad_request("POST_CATEGORY_NOT_FOUND"));
     }
     slugs::acquire_post_slug_lock_tx(&mut tx, cmd.post_type, &cmd.base_slug).await?;
     let taken = slugs::find_taken_post_slugs_tx(&mut tx, cmd.post_type, &cmd.base_slug).await?;

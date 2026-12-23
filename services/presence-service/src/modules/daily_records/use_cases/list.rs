@@ -57,7 +57,7 @@ pub(crate) async fn execute(
     let raw_date = filter
         .date
         .as_deref()
-        .ok_or_else(|| AppError::bad_request_code("INVALID_DATE", "Parameter date wajib diisi"))?;
+        .ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "date"))?;
     let date = require_date(raw_date)?;
     let rows = repo::queries::list_by_date_with_corrected(
         &state.pool,

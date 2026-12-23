@@ -110,9 +110,7 @@ fn default_active() -> bool {
 pub fn validate_name(label: &str, raw: &str, max_len: usize) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() || trimmed.len() > max_len {
-        return Err(AppError::bad_request(format!(
-            "{label} harus 1 sampai {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("min", 1).with("field", &label).with("max", &max_len));
     }
     Ok(trimmed.to_owned())
 }

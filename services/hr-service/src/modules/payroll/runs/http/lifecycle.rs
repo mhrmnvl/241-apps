@@ -6,9 +6,7 @@ use platform_core::response::ApiResponse;
 
 use super::dto::{PayrollRunDto, RecalculatedPayrollRunDto};
 use crate::modules::payroll::audit::assert_payroll_permission;
-use crate::modules::payroll::error::{
-    PayrollHttpError, PayrollUnprocessableEnvelope, parse_uuid_param,
-};
+use crate::modules::payroll::error::parse_uuid_param;
 use crate::modules::payroll::runs::use_cases;
 use crate::state::HrState;
 
@@ -24,7 +22,7 @@ use crate::state::HrState;
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
-        (status = 422, body = PayrollUnprocessableEnvelope),
+        (status = 422, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -34,7 +32,7 @@ pub(crate) async fn handle_recalculate_run(
     uri: OriginalUri,
     method: Method,
     Path(raw_id): Path<String>,
-) -> Result<ApiResponse<RecalculatedPayrollRunDto>, PayrollHttpError> {
+) -> Result<ApiResponse<RecalculatedPayrollRunDto>, AppError> {
     assert_payroll_permission(
         state.audit_log.as_ref(),
         &user,

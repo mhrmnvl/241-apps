@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { RotateCcw, Trash2, Upload } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import { imageFileError } from '@/shared/format'
 import { imageUrl } from '../../landing/composables/useLandingContent'
 import type { LandingImageRef } from '../../landing/types'
@@ -48,7 +48,7 @@ async function onFileSelected(event: Event): Promise<void> {
     emit('update:modelValue', { imageId: uploaded.id })
     toast.success('Gambar berhasil diunggah.')
   } catch (err: unknown) {
-    toast.error(extractAdmissionError(err, 'Gagal mengunggah gambar.'))
+    toast.error(readServiceError(err, 'Gagal mengunggah gambar.'))
   } finally {
     uploading.value = false
   }

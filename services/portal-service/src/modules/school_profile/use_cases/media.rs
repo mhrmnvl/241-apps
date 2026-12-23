@@ -32,7 +32,7 @@ pub(crate) async fn stream_profile_media(
 ) -> Result<Response, AppError> {
     let row = repo::find_default_profile(&state.pool)
         .await?
-        .ok_or_else(|| AppError::not_found("Media profil tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("PROFILE_MEDIA_NOT_FOUND"))?;
     let in_draft = row
         .draft
         .as_ref()
@@ -42,11 +42,11 @@ pub(crate) async fn stream_profile_media(
         .as_ref()
         .is_some_and(|val| extract_editorial_file_ids(val).contains(&file_id));
     if !in_draft && !in_published {
-        return Err(AppError::not_found("Media profil tidak ditemukan"));
+        return Err(AppError::not_found("PROFILE_MEDIA_NOT_FOUND"));
     }
     let file = files::find_active_file_by_id(&state.pool, file_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Media profil tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("PROFILE_MEDIA_NOT_FOUND"))?;
     let stored = state.storage.get(&file.storage_key).await?;
     Ok(inline_image_response(stored.bytes, &file.mime_type))
 }

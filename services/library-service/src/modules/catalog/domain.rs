@@ -162,7 +162,7 @@ pub struct BookCopy {
 pub fn require_non_empty(raw: &str, label: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("{label} wajib diisi")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
     }
     Ok(trimmed.to_owned())
 }

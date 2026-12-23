@@ -14,11 +14,11 @@ pub mod telemetry_tx;
 
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::{FromRow, PgConnection};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::{
     ExamAnswerRecord, ExamClient, ExamSession, ExamSessionStatus,
 };
@@ -79,7 +79,7 @@ pub struct SessionRow {
 }
 
 impl TryFrom<SessionRow> for ExamSession {
-    type Error = ExamError;
+    type Error = AppError;
 
     fn try_from(r: SessionRow) -> Result<Self, Self::Error> {
         let base = default_policy(ExamType::Midterm);
@@ -144,11 +144,11 @@ pub struct AnswerRow {
 }
 
 impl TryFrom<AnswerRow> for ExamAnswerRecord {
-    type Error = ExamError;
+    type Error = AppError;
 
     fn try_from(r: AnswerRow) -> Result<Self, Self::Error> {
         let answer: AnswerPayload = serde_json::from_value(r.answer)
-            .map_err(|err| ExamError::internal(format!("corrupt exam answer payload: {err}")))?;
+            .map_err(|err| AppError::internal(format!("corrupt exam answer payload: {err}")))?;
         Ok(Self {
             id: r.id,
             session_id: r.session_id,
@@ -183,7 +183,7 @@ pub struct SessionAuditInsert<'a> {
 pub async fn insert_session_audit_tx(
     conn: &mut PgConnection,
     entry: &SessionAuditInsert<'_>,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     sqlx::query(
         "INSERT INTO exam_session_audit_logs
          (session_id, room_id, schedule_id, action, actor_id, reason, metadata)

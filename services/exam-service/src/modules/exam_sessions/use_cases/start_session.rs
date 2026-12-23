@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::{ExamRoomSeat, find_seat};
 use crate::modules::exam_schedules::{ExamSchedule, ExamScheduleStatus};
 use crate::modules::exam_sessions::domain::ExamClient;
@@ -36,7 +36,7 @@ struct CreateSessionCtx<'a> {
 async fn create_or_resume_raced(
     state: &ExamState,
     ctx: CreateSessionCtx<'_>,
-) -> Result<StartedSessionDto, ExamError> {
+) -> Result<StartedSessionDto, AppError> {
     let times = compute_times(ctx.now, ctx.schedule.duration_minutes, ctx.schedule.ends_at);
     let created = repo::sessions::create_initial(
         &state.pool,
@@ -67,7 +67,7 @@ async fn create_or_resume_raced(
         ctx.enrollment.student_id,
     )
     .await?
-    .ok_or_else(|| ExamError::conflict("CONFLICT", "Sesi ujian tidak dapat dibuat. Coba lagi"))?;
+    .ok_or_else(|| AppError::conflict("SESSION_NOT_CREATED"))?;
     resume_existing(state, raced, ctx.client, ctx.device_id, ctx.now).await
 }
 
@@ -79,7 +79,7 @@ async fn verify_and_open(
     platform: ClientPlatform,
     req: &StartSessionRequest,
     now: Timestamp,
-) -> Result<StartedSessionDto, ExamError> {
+) -> Result<StartedSessionDto, AppError> {
     let src = lifecycle_gate::source_of(&state.pool, schedule).await?;
     let seat = match src.event_id {
         Some(eid) => find_seat(&state.pool, eid, enrollment.student_id).await?,
@@ -134,14 +134,11 @@ async fn start_inner(
     platform: ClientPlatform,
     req: StartSessionRequest,
     now: Timestamp,
-) -> Result<StartedSessionDto, ExamError> {
+) -> Result<StartedSessionDto, AppError> {
     validate_start_input(&req)?;
     let (_, enrollment, schedule) = load_student_and_schedule(state, user_id, schedule_id).await?;
     if schedule.status != ExamScheduleStatus::Scheduled {
-        return Err(ExamError::forbidden_code(
-            "SCHEDULE_CANCELLED",
-            "Jadwal ujian sudah dibatalkan",
-        ));
+        return Err(AppError::forbidden("SCHEDULE_CANCELLED"));
     }
     verify_and_open(state, user_id, &schedule, &enrollment, platform, &req, now).await
 }
@@ -153,7 +150,7 @@ pub async fn start_exam_session(
     platform: ClientPlatform,
     req: StartSessionRequest,
     now: Timestamp,
-) -> Result<StartedSessionDto, ExamError> {
+) -> Result<StartedSessionDto, AppError> {
     let result = start_inner(state, user_id, schedule_id, platform, req, now).await;
     state.my_exams_cache.invalidate(&user_id).await;
     result

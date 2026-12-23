@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { AlertCircle, BookOpen, ClipboardList, Home, Scale } from '@lucide/vue'
@@ -25,7 +26,6 @@ import {
   TabsTrigger,
 } from '@mts241alikhlash/ui/tabs'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 import TeachingAssessmentTab from '../components/TeachingAssessmentTab.vue'
 import TeachingClassDetailTab from '../components/TeachingClassDetailTab.vue'
 import TeachingWeightTab from '../components/TeachingWeightTab.vue'
@@ -53,7 +53,7 @@ const {
 
 const itemsErrorMessage = computed(() =>
   itemsError.value
-    ? assessmentErrorMessage(itemsError.value, 'Gagal memuat daftar penilaian.')
+    ? readServiceError(itemsError.value, 'Gagal memuat daftar penilaian.')
     : null,
 )
 

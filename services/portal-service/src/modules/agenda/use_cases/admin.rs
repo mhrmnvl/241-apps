@@ -20,10 +20,7 @@ use crate::shared::visibility::extract_media_ids;
 use crate::state::PortalState;
 
 pub(super) fn version_conflict() -> AppError {
-    AppError::conflict(
-        "CONFLICT_VERSION",
-        "Versi agenda sudah berubah, silakan muat ulang",
-    )
+    AppError::conflict("CONCURRENT_MODIFICATION")
 }
 
 pub(super) async fn lock_and_check_version_tx(
@@ -33,7 +30,7 @@ pub(super) async fn lock_and_check_version_tx(
 ) -> Result<AgendaRecord, AppError> {
     let existing = queries::lock_active_agenda_tx(tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Agenda tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("AGENDA_NOT_FOUND"))?;
     if existing.version != expected_version {
         return Err(version_conflict());
     }
@@ -62,7 +59,7 @@ pub(crate) async fn get_admin_agenda(
 ) -> Result<AgendaAdminDto, AppError> {
     let row = queries::find_active_agenda_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Agenda tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("AGENDA_NOT_FOUND"))?;
     Ok(to_admin_dto(row))
 }
 

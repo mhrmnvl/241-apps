@@ -50,7 +50,7 @@ pub(in crate::modules::gate_passes) async fn find_by_id(
         .bind(id)
         .fetch_optional(pool)
         .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Catatan izin keluar tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("GATE_PASS_NOT_FOUND"))?;
     GatePassRecord::try_from(row)
 }
 

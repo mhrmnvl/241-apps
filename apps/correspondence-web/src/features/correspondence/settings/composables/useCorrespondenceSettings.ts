@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
-import { extractCorrespondenceError } from '@/shared/api/errorMessage'
 import { useAuthenticatedAsset } from '@mts241alikhlash/web-shared/composables/useAuthenticatedAsset'
 import { settingsService } from '../services/settingsService'
 import type {
@@ -16,9 +16,7 @@ import type {
 
 function toUploadError(error: unknown): Error {
   if (error instanceof Error) return error
-  return new Error(
-    extractCorrespondenceError(error, 'Gagal mengunggah tanda tangan.'),
-  )
+  return new Error(readServiceError(error, 'Gagal mengunggah tanda tangan.'))
 }
 
 async function saveSigner(input: {
@@ -110,10 +108,7 @@ export function useCorrespondenceSettings() {
     },
     onError: (error: unknown) => {
       toast.error(
-        extractCorrespondenceError(
-          error,
-          'Gagal menyimpan pengaturan kop surat.',
-        ),
+        readServiceError(error, 'Gagal menyimpan pengaturan kop surat.'),
       )
     },
   })
@@ -134,9 +129,7 @@ export function useCorrespondenceSettings() {
       toast.success('Gambar aset berhasil diunggah.')
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractCorrespondenceError(error, 'Gagal mengunggah gambar aset.'),
-      )
+      toast.error(readServiceError(error, 'Gagal mengunggah gambar aset.'))
     },
     onSettled: () => {
       uploadingSlot.value = null
@@ -194,9 +187,7 @@ export function useCorrespondenceSettings() {
       toast.success('Penandatangan berhasil dihapus.')
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractCorrespondenceError(error, 'Gagal menghapus penandatangan.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menghapus penandatangan.'))
     },
   })
 

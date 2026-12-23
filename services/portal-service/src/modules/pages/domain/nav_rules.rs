@@ -12,16 +12,14 @@ fn validate_label(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     let count = trimmed.chars().count();
     if count == 0 || count > 60 {
-        return Err(AppError::bad_request(
-            "Label navigasi wajib diisi maksimal 60 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "navigationLabel").with("min", 1).with("max", 60));
     }
     Ok(trimmed.to_owned())
 }
 
 fn validate_display_order(order: i32) -> Result<i32, AppError> {
     if order < 0 {
-        return Err(AppError::bad_request("Urutan tampil tidak boleh negatif"));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "displayOrder"));
     }
     Ok(order)
 }
@@ -35,9 +33,7 @@ fn validate_route_key(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     let count = trimmed.chars().count();
     if count == 0 || count > 60 || has_control_or_backslash(trimmed) || trimmed.starts_with("//") {
-        return Err(AppError::bad_request(
-            "routeKey harus diisi maksimal 60 karakter dan tidak boleh diawali '//'",
-        ));
+        return Err(AppError::bad_request("INVALID_ROUTE_KEY"));
     }
     Ok(trimmed.to_owned())
 }
@@ -46,16 +42,12 @@ fn validate_external_url(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     let count = trimmed.chars().count();
     if count == 0 || count > 500 || has_control_or_backslash(trimmed) {
-        return Err(AppError::bad_request(
-            "externalUrl wajib diisi maksimal 500 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "externalUrl").with("min", 1).with("max", 500));
     }
     let parsed = reqwest::Url::parse(trimmed)
-        .map_err(|_| AppError::bad_request("externalUrl harus berupa URL http/https yang valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_EXTERNAL_URL"))?;
     if !matches!(parsed.scheme(), "http" | "https") || parsed.host_str().is_none() {
-        return Err(AppError::bad_request(
-            "externalUrl harus menggunakan skema http atau https",
-        ));
+        return Err(AppError::bad_request("INVALID_EXTERNAL_URL"));
     }
     Ok(trimmed.to_owned())
 }
@@ -71,9 +63,7 @@ fn resolve_destination(
         + usize::from(route.is_some())
         + usize::from(external.is_some());
     if count != 1 {
-        return Err(AppError::bad_request(
-            "Item navigasi harus memiliki tepat satu tujuan (pageId, routeKey, atau externalUrl)",
-        ));
+        return Err(AppError::bad_request("NAVIGATION_TARGET_REQUIRED"));
     }
     if let Some(pid) = page_id {
         return Ok(NavDestination::Page(pid));
@@ -84,7 +74,7 @@ fn resolve_destination(
     if let Some(url) = external {
         return Ok(NavDestination::ExternalUrl(url));
     }
-    Err(AppError::bad_request("Tujuan navigasi tidak valid"))
+    Err(AppError::bad_request("INVALID_NAVIGATION_TARGET"))
 }
 
 fn patch_to_opt<T>(field: PatchField<T>) -> Option<T> {
@@ -102,16 +92,16 @@ pub(crate) fn validate_reorder_ids(
     let existing_set: HashSet<Uuid> = existing_ids.iter().copied().collect();
     for &id in item_ids {
         if !seen.insert(id) {
-            return Err(AppError::bad_request("Terdapat ID item navigasi duplikat"));
+            return Err(AppError::bad_request("DUPLICATE_NAVIGATION_IDS"));
         }
         if !existing_set.contains(&id) {
-            return Err(AppError::bad_request("Item navigasi tidak ditemukan"));
+            return Err(AppError::bad_request("NAVIGATION_ITEM_NOT_FOUND"));
         }
     }
     (0..item_ids.len())
         .map(i32::try_from)
         .collect::<Result<Vec<_>, _>>()
-        .map_err(|_| AppError::bad_request("Jumlah item navigasi melebihi batas urutan"))
+        .map_err(|_| AppError::bad_request("TOO_MANY_NAVIGATION_ITEMS"))
 }
 
 impl CreateNavItemInput {

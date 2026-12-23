@@ -17,6 +17,6 @@ pub(crate) async fn list(
 pub(crate) async fn detail(state: &HrState, id: Uuid) -> Result<PayrollRunDto, AppError> {
     let record = repo::find_run_with_totals(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Penggajian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("PAYROLL_NOT_FOUND"))?;
     super::enrich_one_run(state, record).await
 }

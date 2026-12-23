@@ -8,12 +8,12 @@ pub mod reports;
 
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 pub use crate::modules::exam_activities::ExamEventStatus;
 use crate::shared::policy::ExamType;
 
@@ -156,7 +156,7 @@ pub enum ExamSessionStatus {
 }
 
 impl FromStr for ExamSessionStatus {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
@@ -164,7 +164,7 @@ impl FromStr for ExamSessionStatus {
             "SUBMITTED" => Ok(Self::Submitted),
             "EXPIRED" => Ok(Self::Expired),
             "GRADED" => Ok(Self::Graded),
-            _ => Err(ExamError::internal(format!("invalid session status: {s}"))),
+            _ => Err(AppError::internal(format!("invalid session status: {s}"))),
         }
     }
 }

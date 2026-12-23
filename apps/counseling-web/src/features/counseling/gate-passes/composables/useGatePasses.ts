@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
@@ -15,7 +16,6 @@ import {
   useSchoolProfileQuery,
   useSemestersQuery,
 } from '@/features/counseling/references/composables/useCounselingReferences'
-import { extractCounselingError } from '@/shared/format'
 import { gatePassesService } from '../services/gatePassesService'
 import type {
   CreateGatePassInput,
@@ -118,9 +118,7 @@ export function useGatePasses() {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(
-        extractCounselingError(err, 'Gagal mencatat izin keluar-masuk.'),
-      )
+      toast.error(readServiceError(err, 'Gagal mencatat izin keluar-masuk.'))
     },
   })
 
@@ -140,9 +138,7 @@ export function useGatePasses() {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(
-        extractCounselingError(err, 'Gagal memperbarui catatan izin.'),
-      )
+      toast.error(readServiceError(err, 'Gagal memperbarui catatan izin.'))
     },
   })
 
@@ -153,7 +149,7 @@ export function useGatePasses() {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(extractCounselingError(err, 'Gagal menghapus catatan izin.'))
+      toast.error(readServiceError(err, 'Gagal menghapus catatan izin.'))
     },
   })
 

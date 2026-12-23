@@ -1,9 +1,9 @@
+use platform_core::error::AppError;
 use jiff::{SignedDuration, Timestamp};
 use platform_core::auth::AuthenticatedUser;
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::assert_recovery_reason;
 use crate::modules::exam_schedules::find_schedule_by_id;
 use crate::modules::exam_sessions::domain::session_times::compute_times;
@@ -21,24 +21,18 @@ fn build_reopen(
     cur: &ExamSession,
     schedule_ends_at: Option<Timestamp>,
     now: Timestamp,
-) -> Result<RecoveryBuild, ExamError> {
+) -> Result<RecoveryBuild, AppError> {
     let closed = cur.status != ExamSessionStatus::InProgress;
     if !closed && !cur.locked_by_violation {
-        return Err(ExamError::conflict(
-            "CONFLICT",
-            "Sesi masih berjalan dan tidak perlu dibuka",
-        ));
+        return Err(AppError::conflict("SESSION_STILL_RUNNING"));
     }
     if closed {
         let ends_at = schedule_ends_at
-            .ok_or_else(|| ExamError::conflict("CONFLICT", "Jadwal ujian tidak ditemukan"))?;
+            .ok_or_else(|| AppError::conflict("EXAM_SCHEDULE_NOT_FOUND"))?;
         let window_end =
             ends_at.max(cur.deadline + SignedDuration::from_mins(i64::from(cur.extra_minutes)));
         if now > window_end {
-            return Err(ExamError::conflict(
-                "CONFLICT",
-                "Waktu ujian sudah berakhir. Tambah waktu kompensasi lebih dulu",
-            ));
+            return Err(AppError::conflict("EXAM_TIME_OVER_ADD_TIME"));
         }
     }
     Ok(RecoveryBuild {
@@ -65,7 +59,7 @@ pub async fn reopen_session(
     session_id: Uuid,
     reason: &str,
     now: Timestamp,
-) -> Result<ExamSession, ExamError> {
+) -> Result<ExamSession, AppError> {
     let trimmed = assert_recovery_reason(reason)?;
     let session = load_session(state, session_id).await?;
     authorize_technician(state, user, &session).await?;
@@ -91,7 +85,7 @@ pub async fn reopen_session(
         effects,
     )
     .await?
-    .ok_or_else(|| ExamError::conflict("CONFLICT", "Sesi ujian tidak dapat diperbarui"))?;
+    .ok_or_else(|| AppError::conflict("SESSION_NOT_UPDATED"))?;
     state.my_exams_cache.invalidate(&updated.user_id).await;
     let mirror = json!({
         "sessionId": updated.id,
@@ -139,15 +133,12 @@ async fn compute_reset_times(
     state: &ExamState,
     schedule_id: Uuid,
     now: Timestamp,
-) -> Result<(Timestamp, Timestamp), ExamError> {
+) -> Result<(Timestamp, Timestamp), AppError> {
     let schedule = find_schedule_by_id(&state.pool, schedule_id)
         .await?
-        .ok_or_else(|| ExamError::conflict("CONFLICT", "Jadwal ujian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::conflict("EXAM_SCHEDULE_NOT_FOUND"))?;
     if now >= schedule.ends_at {
-        return Err(ExamError::conflict(
-            "CONFLICT",
-            "Waktu ujian sudah berakhir",
-        ));
+        return Err(AppError::conflict("EXAM_TIME_OVER"));
     }
     let times = compute_times(now, schedule.duration_minutes, schedule.ends_at);
     Ok((times.deadline, times.finalize_at))
@@ -159,7 +150,7 @@ pub async fn reset_session(
     session_id: Uuid,
     reason: &str,
     now: Timestamp,
-) -> Result<ExamSession, ExamError> {
+) -> Result<ExamSession, AppError> {
     let trimmed = assert_recovery_reason(reason)?;
     let session = load_session(state, session_id).await?;
     authorize_technician(state, user, &session).await?;
@@ -183,7 +174,7 @@ pub async fn reset_session(
         effects,
     )
     .await?
-    .ok_or_else(|| ExamError::conflict("CONFLICT", "Sesi ujian tidak dapat diperbarui"))?;
+    .ok_or_else(|| AppError::conflict("SESSION_NOT_UPDATED"))?;
     state.my_exams_cache.invalidate(&updated.user_id).await;
     let mirror = json!({
         "sessionId": updated.id,

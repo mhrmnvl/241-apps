@@ -41,7 +41,7 @@ pub async fn provision_account_tx(
             .bind(code)
             .fetch_optional(&mut *tx)
             .await?;
-        let rid = role_id.ok_or_else(|| AppError::bad_request("Role tidak ditemukan"))?;
+        let rid = role_id.ok_or_else(|| AppError::bad_request("ROLE_NOT_FOUND"))?;
         sqlx::query(
             "INSERT INTO user_roles (user_id, role_id) VALUES ($1, $2) ON CONFLICT DO NOTHING",
         )
@@ -158,7 +158,7 @@ pub async fn assign_role_idempotent(
         .bind(role_code)
         .fetch_optional(pool)
         .await?
-        .ok_or_else(|| AppError::bad_request("Role tidak ditemukan"))?;
+        .ok_or_else(|| AppError::bad_request("ROLE_NOT_FOUND"))?;
     sqlx::query("INSERT INTO user_roles (user_id, role_id) VALUES ($1, $2) ON CONFLICT DO NOTHING")
         .bind(user_id)
         .bind(role_id)

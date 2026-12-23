@@ -11,7 +11,6 @@ use crate::modules::payroll::domain::{
     AttendanceDriver, PayrollRunKind, PayrollRunStatus, PayslipAttendance, PayslipNetChange,
     PreviousDraftComparison, SalaryComponentType,
 };
-use crate::modules::payroll::error::PayrollUnprocessableEnvelope;
 use crate::modules::payroll::payslips::{
     LatestPayslipPeriodDto, PayslipDetailDto, PayslipEmployeeDto, PayslipLineDto, PayslipRunRefDto,
     PayslipSummaryDto, http as slip_http,
@@ -55,7 +54,6 @@ use crate::modules::payroll::runs::{
         PayslipAttendance,
         PayslipNetChange,
         PreviousDraftComparison,
-        PayrollUnprocessableEnvelope,
         SalaryComponentDto,
         CreateSalaryComponentInput,
         UpdateSalaryComponentInput,

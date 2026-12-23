@@ -94,12 +94,9 @@ fn parse_bounded_int(
     }
     let val: i32 = trimmed
         .parse()
-        .map_err(|_| AppError::bad_request_code(code, format!("Parameter {field} tidak valid")))?;
+        .map_err(|_| AppError::bad_request("INVALID_FILTER").with("field", &field))?;
     if !(min..=max).contains(&val) {
-        return Err(AppError::bad_request_code(
-            code,
-            format!("Parameter {field} harus antara {min} dan {max}"),
-        ));
+        return Err(AppError::bad_request("INVALID_FILTER").with("field", &field).with("min", &min).with("max", &max));
     }
     Ok(Some(val))
 }
@@ -123,10 +120,7 @@ pub(super) fn parse_my_payslip_query(raw: Option<&str>) -> Result<MyPayslipQuery
                 query.month = parse_bounded_int(val, 1, 12, "INVALID_MONTH", "month")?;
             }
             _ => {
-                return Err(AppError::bad_request_code(
-                    "INVALID_QUERY",
-                    format!("Parameter query tidak valid: {key}"),
-                ));
+                return Err(AppError::bad_request("INVALID_FILTER").with("field", &key));
             }
         }
     }

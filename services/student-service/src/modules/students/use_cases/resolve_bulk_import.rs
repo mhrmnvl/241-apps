@@ -30,9 +30,7 @@ pub(crate) async fn execute(
     input: ResolveBulkImportConflictsDto,
 ) -> Result<ResolveBulkImportResponseDto, AppError> {
     if input.conflicts.len() > MAX_RESOLVE_CONFLICTS {
-        return Err(AppError::bad_request(format!(
-            "Jumlah item konflik maksimal {MAX_RESOLVE_CONFLICTS}"
-        )));
+        return Err(AppError::bad_request("TOO_MANY_ROWS").with("max", MAX_RESOLVE_CONFLICTS));
     }
     let refs = resolve_academic_refs(
         state,
@@ -59,7 +57,7 @@ pub(crate) async fn execute(
             Ok(()) => updated += 1,
             Err(err) if is_capturable_row_error(&err) => {
                 failed += 1;
-                errors.push(record_row_error(index, item.existing_id, &err));
+                errors.push(record_row_error(index, item.existing_id, err));
             }
             Err(err) => return Err(err),
         }
@@ -84,7 +82,7 @@ fn is_capturable_row_error(err: &AppError) -> bool {
 fn record_row_error(
     index: usize,
     existing_id: Option<Uuid>,
-    err: &AppError,
+    err: AppError,
 ) -> ResolveBulkImportErrorDto {
     let existing_id = existing_id.map_or_else(|| "NEW_ROW".to_owned(), |id| id.to_string());
     tracing::warn!(
@@ -96,7 +94,7 @@ fn record_row_error(
     ResolveBulkImportErrorDto {
         index,
         existing_id,
-        error: err.to_string(),
+        error: err.into_refusal(),
     }
 }
 
@@ -119,7 +117,7 @@ async fn apply_item(
             refs.classrooms
                 .get(code)
                 .copied()
-                .ok_or_else(|| AppError::not_found(format!("Kelas {code} tidak ditemukan")))
+                .ok_or_else(|| AppError::not_found("CLASSROOM_CODE_NOT_FOUND").with("code", &code))
         })
         .transpose()?;
 
@@ -156,7 +154,7 @@ async fn update_existing_student(
     let (nis, nisn, profile) = build_profile_update(data)?;
     let user_id = queries::find_user_id_by_student_id(&state.pool, existing_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Data siswa tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("STUDENT_NOT_FOUND"))?;
     ensure_unique_nis_nisn(&state.pool, Some(&nis), Some(&nisn), Some(existing_id)).await?;
     let class = ensure::resolve(state, classroom_id).await?;
     if let Some(class) = &class {
@@ -180,12 +178,12 @@ async fn update_existing_student(
 fn build_profile_update(
     data: &BulkImportStudentRowDto,
 ) -> Result<(String, String, UpdateAccountProfileInput), AppError> {
-    let nis = validate_required_text(&data.nis, MAX_NIS_LEN, "NIS")?;
-    let nisn = validate_required_text(&data.nisn, MAX_NIS_LEN, "NISN")?;
+    let nis = validate_required_text(&data.nis, MAX_NIS_LEN, "nis")?;
+    let nisn = validate_required_text(&data.nisn, MAX_NIS_LEN, "nisn")?;
     let gender = parse_gender(data.gender.as_deref())?;
     let profile = UpdateAccountProfileInput {
         name: Some(validate_required_text(&data.name, MAX_NAME_LEN, "Nama")?),
-        nik: Some(validate_required_text(&data.nik, MAX_NIK_LEN, "NIK")?),
+        nik: Some(validate_required_text(&data.nik, MAX_NIK_LEN, "nik")?),
         gender: Some(gender.as_str().to_owned()),
         birth_place: Some(validate_required_text(
             &data.birth_place,

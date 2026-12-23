@@ -81,13 +81,16 @@ describe('RdmPushDialog', () => {
       .mockRejectedValueOnce(
         new ServiceRequestError(409, {
           code: 'RDM_ALREADY_SENT',
-          message: 'Capaian yang diedit di RDM akan kembali otomatis.',
         }),
       )
       .mockResolvedValueOnce({
         status: 'FAILED',
         step: 'compare',
-        message: 'Nilai rapor di RDM berbeda dengan aplikasi untuk 1 siswa',
+        refusal: {
+          code: 'RDM_SCORES_DIFFER',
+          message: 'Rdm scores differ',
+          data: { count: 1 },
+        },
         written: 0,
         unsentChanges: true,
         differences: [{ studentName: 'Budi', app: 66, rdm: 65 }],
@@ -101,7 +104,7 @@ describe('RdmPushDialog', () => {
     await sendBtn?.trigger('click')
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Capaian yang diedit di RDM')
+    expect(wrapper.text()).toContain('capaian yang diedit di RDM')
 
     const resendBtn = wrapper
       .findAll('button')
@@ -110,7 +113,9 @@ describe('RdmPushDialog', () => {
     await flushPromises()
 
     expect(pushSpy).toHaveBeenLastCalledWith('ta-1', true)
-    expect(wrapper.text()).toContain('Cek nilai rapor')
+    expect(wrapper.text()).toMatch(
+      /Cek nilai rapor:\s+Nilai rapor di RDM berbeda dengan aplikasi untuk 1 siswa\./,
+    )
     expect(wrapper.text()).toContain('Budi')
     wrapper.unmount()
   })

@@ -69,6 +69,6 @@ pub(crate) async fn update(
     .bind(input.start_year)
     .fetch_optional(pool)
     .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Tahun ajaran tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("ACADEMIC_YEAR_NOT_FOUND"))?;
     Ok(AcademicYearDto::from(row))
 }

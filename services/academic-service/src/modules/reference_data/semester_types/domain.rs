@@ -41,19 +41,17 @@ pub(crate) struct PagedSemesterTypes {
 fn validate_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Nama tipe semester wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "semesterTypeName"));
     }
     if trimmed.chars().count() > MAX_NAME_CHARS {
-        return Err(AppError::bad_request(format!(
-            "Nama tipe semester maksimal {MAX_NAME_CHARS} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "semesterTypeName").with("max", MAX_NAME_CHARS));
     }
     Ok(trimmed.to_owned())
 }
 
 fn validate_sequence(sequence: i32) -> Result<i32, AppError> {
     if sequence < MIN_SEQUENCE {
-        return Err(AppError::bad_request("Urutan tipe semester minimal 1"));
+        return Err(AppError::bad_request("FIELD_NOT_POSITIVE").with("field", "semesterTypeOrder"));
     }
     Ok(sequence)
 }

@@ -24,26 +24,20 @@ pub fn normalize_and_validate_package_items(
     items: &[PackageItemDraft],
 ) -> Result<Vec<NormalizedPackageItem>, AppError> {
     if items.is_empty() {
-        return Err(AppError::bad_request_code(
-            "INVALID_FEE_CONFIGURATION",
-            "Paket biaya harus memiliki minimal satu item",
-        ));
+        return Err(AppError::bad_request("FEE_PACKAGE_EMPTY"));
     }
     let mut seen = HashSet::with_capacity(items.len());
     let mut normalized = Vec::with_capacity(items.len());
     for (idx, item) in items.iter().enumerate() {
         if !seen.insert(item.fee_type_id) {
-            return Err(AppError::bad_request_code(
-                "INVALID_FEE_CONFIGURATION",
-                "Terdapat duplikasi feeTypeId pada item paket biaya",
-            ));
+            return Err(AppError::bad_request("DUPLICATE_PACKAGE_FEE_TYPE"));
         }
         assert_positive_rupiah(item.amount, "amount")?;
         let default_order = i32::try_from(idx)
-            .map_err(|_| AppError::bad_request("Jumlah item paket biaya melebihi batas"))?;
+            .map_err(|_| AppError::bad_request("TOO_MANY_PACKAGE_ITEMS"))?;
         let sort_order = item.sort_order.unwrap_or(default_order);
         if sort_order < 0 {
-            return Err(AppError::bad_request("sortOrder tidak boleh negatif"));
+            return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "sequence"));
         }
         normalized.push(NormalizedPackageItem {
             fee_type_id: item.fee_type_id,
@@ -63,12 +57,9 @@ pub fn assert_package_fee_types_valid(
     for id in fee_type_ids {
         let ft = by_id
             .get(id)
-            .ok_or_else(|| AppError::not_found("Jenis biaya tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("FEE_TYPE_NOT_FOUND"))?;
         if check_active && !ft.is_active {
-            return Err(AppError::bad_request_code(
-                "INVALID_FEE_CONFIGURATION",
-                format!("Jenis biaya {} sedang tidak aktif", ft.code),
-            ));
+            return Err(AppError::bad_request("FEE_TYPE_INACTIVE").with("feeTypeCode", &ft.code));
         }
     }
     Ok(())
@@ -76,10 +67,7 @@ pub fn assert_package_fee_types_valid(
 
 pub fn assert_valid_max_installment_semesters(value: i32) -> Result<i32, AppError> {
     if value < 1 {
-        return Err(AppError::bad_request_code(
-            "INVALID_FEE_CONFIGURATION",
-            "maxInstallmentSemesters minimal 1",
-        ));
+        return Err(AppError::bad_request("FIELD_NOT_POSITIVE").with("field", "maxInstallmentSemesters"));
     }
     Ok(value)
 }
@@ -106,10 +94,7 @@ mod tests {
         ]);
         assert!(matches!(
             dup,
-            Err(AppError::BadRequest {
-                code: Some(ref c),
-                ..
-            }) if c == "INVALID_FEE_CONFIGURATION"
+            Err(AppError::BadRequest(ref refusal)) if refusal.code == "INVALID_FEE_CONFIGURATION"
         ));
         assert!(assert_valid_max_installment_semesters(0).is_err());
         assert_eq!(assert_valid_max_installment_semesters(4).ok(), Some(4));

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref, watch } from 'vue'
 import { FileDropzone } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -12,7 +13,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { extractCounselingError } from '@/shared/format'
 import type { LetterDetail } from '../types'
 
 const props = defineProps<{
@@ -50,7 +50,7 @@ async function submitUpload() {
     selectedFile.value = null
     emit('update:open', false)
   } catch (err: unknown) {
-    errorMessage.value = extractCounselingError(
+    errorMessage.value = readServiceError(
       err,
       'Gagal mengunggah scan surat bertanda tangan.',
     )

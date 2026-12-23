@@ -22,7 +22,7 @@ async fn find_row_by_id(pool: &PgPool, id: Uuid) -> Result<Option<SemesterDetail
 pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<SemesterDto, AppError> {
     let row = find_row_by_id(pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Semester tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("SEMESTER_NOT_FOUND"))?;
     Ok(SemesterDto::from(row))
 }
 

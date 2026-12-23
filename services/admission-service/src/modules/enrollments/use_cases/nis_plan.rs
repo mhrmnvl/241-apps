@@ -26,7 +26,7 @@ pub(super) async fn fetch_year_and_code(
     let year = years
         .into_iter()
         .next()
-        .ok_or_else(|| AppError::bad_request("Tahun ajaran tidak ditemukan"))?;
+        .ok_or_else(|| AppError::bad_request("ACADEMIC_YEAR_NOT_FOUND"))?;
     let code = school_year_code(&year.name)?;
     Ok((year, code))
 }

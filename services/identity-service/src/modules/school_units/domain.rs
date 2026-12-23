@@ -114,9 +114,7 @@ pub struct UpdateSchoolUnitDto {
 pub fn validate_school_status(raw: &str) -> Result<String, AppError> {
     let up = raw.trim().to_ascii_uppercase();
     if up != "PRIVATE" && up != "PUBLIC" {
-        return Err(AppError::bad_request(
-            "Status sekolah harus Swasta atau Negeri",
-        ));
+        return Err(AppError::bad_request("INVALID_SCHOOL_STATUS"));
     }
     Ok(up)
 }

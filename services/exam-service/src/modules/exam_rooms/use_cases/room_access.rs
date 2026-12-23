@@ -1,9 +1,9 @@
+use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::{ExamRoom, ExamRoomSupervisor};
 use crate::modules::exam_rooms::repo;
 use crate::shared::teacher_scope::has_permission;
@@ -15,8 +15,8 @@ pub const PERM_TECHNICIAN: &str = "exam-rooms.technician";
 pub const PERM_EVENTS_MANAGE: &str = "exam-events.manage";
 pub const PERM_EVENTS_READ: &str = "exam-events.read";
 
-fn room_forbidden() -> ExamError {
-    ExamError::forbidden_code("ROOM_FORBIDDEN", "Anda tidak berwenang pada ruangan ini")
+fn room_forbidden() -> AppError {
+    AppError::forbidden("ROOM_FORBIDDEN")
 }
 
 fn runs_room(user: &AuthenticatedUser, user_id: Uuid, room: &ExamRoom) -> bool {
@@ -36,10 +36,10 @@ impl<'a> RoomAccessService<'a> {
         Self { pool }
     }
 
-    async fn load_room(&self, room_id: Uuid) -> Result<ExamRoom, ExamError> {
+    async fn load_room(&self, room_id: Uuid) -> Result<ExamRoom, AppError> {
         repo::rooms::find_room_by_id(self.pool, room_id)
             .await?
-            .ok_or_else(|| ExamError::not_found("Ruangan ujian tidak ditemukan"))
+            .ok_or_else(|| AppError::not_found("EXAM_ROOM_NOT_FOUND"))
     }
 
     pub async fn assert_can_supervise(
@@ -47,7 +47,7 @@ impl<'a> RoomAccessService<'a> {
         user: &AuthenticatedUser,
         room_id: Uuid,
         now: Timestamp,
-    ) -> Result<ExamRoom, ExamError> {
+    ) -> Result<ExamRoom, AppError> {
         let room = self.load_room(room_id).await?;
         if has_permission(user, PERM_MANAGE_ALL) {
             return Ok(room);
@@ -65,7 +65,7 @@ impl<'a> RoomAccessService<'a> {
         &self,
         user: &AuthenticatedUser,
         room_id: Uuid,
-    ) -> Result<ExamRoom, ExamError> {
+    ) -> Result<ExamRoom, AppError> {
         let room = self.load_room(room_id).await?;
         if has_permission(user, PERM_MANAGE_ALL) || has_permission(user, PERM_READ_ALL) {
             return Ok(room);
@@ -90,7 +90,7 @@ impl<'a> RoomAccessService<'a> {
         user: &AuthenticatedUser,
         room_id: Uuid,
         slot: &ExamRoomSupervisor,
-    ) -> Result<ExamRoom, ExamError> {
+    ) -> Result<ExamRoom, AppError> {
         let room = self.assert_can_view(user, room_id).await?;
         let uid = user.user_uuid()?;
         if has_permission(user, PERM_MANAGE_ALL)
@@ -109,7 +109,7 @@ impl<'a> RoomAccessService<'a> {
         room_id: Uuid,
         slot: &ExamRoomSupervisor,
         now: Timestamp,
-    ) -> Result<ExamRoom, ExamError> {
+    ) -> Result<ExamRoom, AppError> {
         let room = self.load_room(room_id).await?;
         if has_permission(user, PERM_MANAGE_ALL) {
             return Ok(room);
@@ -134,7 +134,7 @@ impl<'a> RoomAccessService<'a> {
         &self,
         user: &AuthenticatedUser,
         room_id: Uuid,
-    ) -> Result<ExamRoom, ExamError> {
+    ) -> Result<ExamRoom, AppError> {
         let room = self.load_room(room_id).await?;
         if has_permission(user, PERM_MANAGE_ALL) {
             return Ok(room);
@@ -152,7 +152,7 @@ impl<'a> RoomAccessService<'a> {
         user: &AuthenticatedUser,
         room_id: Uuid,
         now: Timestamp,
-    ) -> Result<ExamRoom, ExamError> {
+    ) -> Result<ExamRoom, AppError> {
         let room = self.load_room(room_id).await?;
         if has_permission(user, PERM_MANAGE_ALL) {
             return Ok(room);
@@ -169,7 +169,7 @@ impl<'a> RoomAccessService<'a> {
         slot.map(|_| room).ok_or_else(room_forbidden)
     }
 
-    pub fn assert_can_view_without_room(user: &AuthenticatedUser) -> Result<(), ExamError> {
+    pub fn assert_can_view_without_room(user: &AuthenticatedUser) -> Result<(), AppError> {
         if has_permission(user, PERM_MANAGE_ALL)
             || has_permission(user, PERM_READ_ALL)
             || has_permission(user, PERM_SUPERVISE)
@@ -180,7 +180,7 @@ impl<'a> RoomAccessService<'a> {
         }
     }
 
-    pub fn assert_can_act_without_room(user: &AuthenticatedUser) -> Result<(), ExamError> {
+    pub fn assert_can_act_without_room(user: &AuthenticatedUser) -> Result<(), AppError> {
         if has_permission(user, PERM_MANAGE_ALL) || has_permission(user, PERM_SUPERVISE) {
             Ok(())
         } else {

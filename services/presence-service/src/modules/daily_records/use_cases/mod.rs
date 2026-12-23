@@ -62,10 +62,7 @@ pub(super) async fn judge_departure(
 
 pub(super) fn parse_period_bounds(year: i32, month: i32) -> Result<(Date, Date, u32), AppError> {
     let Ok(month_u32) = u32::try_from(month) else {
-        return Err(AppError::bad_request_code(
-            "INVALID_PERIOD",
-            "Tahun harus antara 2000..=2100 dan bulan antara 1..=12",
-        ));
+        return Err(AppError::bad_request("INVALID_PERIOD"));
     };
     let (first, last) = month_bounds(year, month_u32)?;
     Ok((first, last, month_u32))

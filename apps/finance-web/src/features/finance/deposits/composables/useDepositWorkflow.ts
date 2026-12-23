@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { toDateInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, reactive, ref, type Ref } from 'vue'
-import { extractFinanceError } from '../../shared/format'
 import type {
   CashierDepositItem,
   CashierDepositSourceItemPayload,
@@ -8,6 +8,7 @@ import type {
   UnremittedCashReceiptItem,
   UpdateCashierDepositPayload,
 } from '../../shared/types'
+import { receiptDescription } from '../utils/receiptDescription'
 import { receiptKey } from './useUnremittedSelection'
 
 export interface EditDepositCandidate {
@@ -56,7 +57,7 @@ export function useDepositWorkflow(options: {
         sourceType: item.sourceType,
         sourceId: item.sourceId,
         documentNumber: item.documentNumber,
-        label: item.counterpartyName || item.description || '-',
+        label: item.counterpartyName || receiptDescription(item),
         amount: item.amount,
         isVoided: item.sourceStatus === 'VOIDED',
       })
@@ -69,7 +70,7 @@ export function useDepositWorkflow(options: {
         sourceType: receipt.sourceType,
         sourceId: receipt.sourceId,
         documentNumber: receipt.documentNumber,
-        label: receipt.counterpartyName || receipt.description || '-',
+        label: receipt.counterpartyName || receiptDescription(receipt),
         amount: receipt.amount,
         isVoided: false,
       })
@@ -117,7 +118,7 @@ export function useDepositWorkflow(options: {
       })
       editTarget.value = null
     } catch (error: unknown) {
-      editError.value = extractFinanceError(
+      editError.value = readServiceError(
         error,
         'Gagal memperbarui konsep setoran.',
       )
@@ -131,7 +132,7 @@ export function useDepositWorkflow(options: {
     try {
       await options.submitDeposit(deposit.id)
     } catch (error: unknown) {
-      actionError.value = extractFinanceError(
+      actionError.value = readServiceError(
         error,
         'Gagal mengajukan setoran ke bendahara.',
       )
@@ -143,7 +144,7 @@ export function useDepositWorkflow(options: {
     try {
       await options.receiveDeposit(deposit.id)
     } catch (error: unknown) {
-      actionError.value = extractFinanceError(
+      actionError.value = readServiceError(
         error,
         'Gagal mengonfirmasi penerimaan setoran.',
       )
@@ -175,7 +176,7 @@ export function useDepositWorkflow(options: {
       })
       rejectTarget.value = null
     } catch (error: unknown) {
-      rejectError.value = extractFinanceError(error, 'Gagal menolak setoran.')
+      rejectError.value = readServiceError(error, 'Gagal menolak setoran.')
     }
   }
 

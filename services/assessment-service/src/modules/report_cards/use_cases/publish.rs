@@ -14,11 +14,9 @@ use crate::modules::report_cards::repo::queries;
 use crate::shared::rapor_builder::build_frozen_snapshots;
 use crate::state::AssessmentState;
 
-const MISSING_AVG_MSG: &str =
-    "Rapor belum dapat diterbitkan karena rata-rata nilainya belum dihitung";
 
 fn not_found() -> AppError {
-    AppError::not_found("Rapor tidak ditemukan")
+    AppError::not_found("REPORT_CARD_NOT_FOUND")
 }
 
 pub(super) fn audit_entry(
@@ -58,7 +56,7 @@ async fn publish_draft(
     let regenerated =
         generate_report_card(state, enrollment_id, &PatchField::Unchanged, false).await?;
     if regenerated.total_average.is_none() {
-        return Err(AppError::bad_request(MISSING_AVG_MSG));
+        return Err(AppError::bad_request("REPORT_CARD_AVERAGE_MISSING"));
     }
     let class = find_class(state, enrollment_id)
         .await?

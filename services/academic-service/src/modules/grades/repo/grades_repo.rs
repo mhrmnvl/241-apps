@@ -51,7 +51,7 @@ pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<GradeDto, AppE
     .bind(id)
     .fetch_optional(pool)
     .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Tingkat tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("GRADE_NOT_FOUND"))?;
     Ok(GradeDto::from(row))
 }
 
@@ -182,7 +182,7 @@ pub(crate) async fn update(
     .bind(input.is_active)
     .fetch_optional(pool)
     .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Tingkat tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("GRADE_NOT_FOUND"))?;
     Ok(GradeDto::from(row))
 }
 
@@ -194,7 +194,7 @@ pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
             .await?
             .rows_affected();
     if affected == 0 {
-        return Err(AppError::not_found("Tingkat tidak ditemukan"));
+        return Err(AppError::not_found("GRADE_NOT_FOUND"));
     }
     Ok(())
 }

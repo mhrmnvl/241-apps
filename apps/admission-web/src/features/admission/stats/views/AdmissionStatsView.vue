@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { AlertCircle } from '@lucide/vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -23,7 +24,6 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, useId, watch } from 'vue'
-import { extractAdmissionError } from '@/shared/error'
 import StatsStatusBreakdown from '../components/StatsStatusBreakdown.vue'
 import StatsSummaryCards from '../components/StatsSummaryCards.vue'
 import StatsWaveCapacity from '../components/StatsWaveCapacity.vue'
@@ -69,7 +69,7 @@ const needsAction = computed(() => {
 
 const loadError = computed(() =>
   statsQuery.isError.value
-    ? extractAdmissionError(
+    ? readServiceError(
         statsQuery.error.value,
         'Gagal memuat statistik PSB.',
       )

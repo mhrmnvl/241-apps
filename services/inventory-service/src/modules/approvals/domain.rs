@@ -99,18 +99,14 @@ impl PlannedOutcome {
     }
 }
 
-fn invalid_steps(message: &str) -> AppError {
-    AppError::bad_request_code("INVALID_WORKFLOW_STEPS", message)
-}
-
 fn normalize_step(step: &CreateWorkflowStepInput) -> Result<NormalizedWorkflowStep, AppError> {
     if step.step_sequence < 1 {
-        return Err(invalid_steps("Urutan langkah persetujuan minimal 1"));
+        return Err(AppError::bad_request("WORKFLOW_STEP_SEQUENCE_TOO_LOW"));
     }
     let role_code = step.approver_role_code.trim().to_uppercase();
     if role_code.is_empty() || role_code.chars().count() > 50 {
-        return Err(invalid_steps(
-            "Kode peran penyetuju wajib diisi maksimal 50 karakter",
+        return Err(AppError::bad_request(
+            "INVALID_APPROVER_ROLE",
         ));
     }
     Ok(NormalizedWorkflowStep {
@@ -124,8 +120,8 @@ pub fn validate_workflow_steps(
     steps: &[CreateWorkflowStepInput],
 ) -> Result<Vec<NormalizedWorkflowStep>, AppError> {
     if steps.is_empty() {
-        return Err(invalid_steps(
-            "Minimal satu langkah persetujuan wajib diisi",
+        return Err(AppError::bad_request(
+            "WORKFLOW_STEPS_REQUIRED",
         ));
     }
     let mut normalized = steps
@@ -137,20 +133,20 @@ pub fn validate_workflow_steps(
     let mut seen_optional = false;
     for (idx, step) in normalized.iter().enumerate() {
         let expected =
-            i32::try_from(idx + 1).map_err(|_| invalid_steps("Jumlah langkah terlalu besar"))?;
+            i32::try_from(idx + 1).map_err(|_| AppError::bad_request("TOO_MANY_WORKFLOW_STEPS"))?;
         if step.step_sequence != expected {
-            return Err(invalid_steps(
-                "Urutan langkah persetujuan harus berurutan mulai dari 1 tanpa celah atau duplikat",
+            return Err(AppError::bad_request(
+                "WORKFLOW_STEP_SEQUENCE_BROKEN",
             ));
         }
         if idx == 0 && !step.is_mandatory {
-            return Err(invalid_steps("Langkah persetujuan pertama harus wajib"));
+            return Err(AppError::bad_request("FIRST_WORKFLOW_STEP_OPTIONAL"));
         }
         if !step.is_mandatory {
             seen_optional = true;
         } else if seen_optional {
-            return Err(invalid_steps(
-                "Langkah persetujuan wajib tidak boleh berada setelah langkah opsional",
+            return Err(AppError::bad_request(
+                "MANDATORY_STEP_AFTER_OPTIONAL",
             ));
         }
     }
@@ -166,10 +162,7 @@ pub fn plan_approval_outcome(
         return Ok(PlannedOutcome::Reject);
     }
     match (next_step_mandatory, forward_to_next) {
-        (None, Some(true)) => Err(AppError::bad_request_code(
-            "NO_NEXT_APPROVER",
-            "Tidak ada penyetuju tahap berikutnya pada alur ini",
-        )),
+        (None, Some(true)) => Err(AppError::bad_request("NO_NEXT_APPROVER")),
         (Some(true), _) | (Some(false), Some(true)) => Ok(PlannedOutcome::ApproveStep),
         (None | Some(false), _) => Ok(PlannedOutcome::ApproveFinal),
     }
@@ -181,14 +174,10 @@ pub fn check_separation_of_duties(
     caller_id: Uuid,
 ) -> Result<(), AppError> {
     if requester_id == Some(caller_id) {
-        return Err(AppError::forbidden(
-            "Pemohon tidak diperbolehkan memproses persetujuan pengajuannya sendiri",
-        ));
+        return Err(AppError::forbidden("OWN_REQUEST_APPROVAL"));
     }
     if prior_approvers.contains(&caller_id) {
-        return Err(AppError::forbidden(
-            "Penyetuju yang sama tidak diperbolehkan memproses lebih dari satu tahap",
-        ));
+        return Err(AppError::forbidden("REPEATED_APPROVER"));
     }
     Ok(())
 }
@@ -215,10 +204,7 @@ mod tests {
     fn is_bad_request_code(err: &Result<impl std::fmt::Debug, AppError>, expected: &str) -> bool {
         matches!(
             err,
-            Err(AppError::BadRequest {
-                code: Some(code),
-                ..
-            }) if code == expected
+            Err(AppError::BadRequest(refusal)) if refusal.code == expected
         )
     }
 

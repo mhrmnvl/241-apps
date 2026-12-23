@@ -46,19 +46,17 @@ pub(crate) fn validate_dimension(dimension: &str) -> Result<(), AppError> {
     if valid {
         Ok(())
     } else {
-        Err(AppError::bad_request("Dimensi kokurikuler tidak dikenal"))
+        Err(AppError::bad_request("UNKNOWN_COCURRICULAR_DIMENSION"))
     }
 }
 
 pub(crate) fn validate_description(raw: &str) -> Result<String, AppError> {
     if raw.chars().count() > MAX_DESCRIPTION_LEN {
-        return Err(AppError::bad_request(
-            "Deskripsi kegiatan maksimal 255 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "activityDescription").with("max", 255));
     }
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Deskripsi kegiatan wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "activityDescription"));
     }
     Ok(trimmed.to_owned())
 }
@@ -90,26 +88,20 @@ pub(crate) fn validate_save_scores(
     members: &HashSet<Uuid>,
 ) -> Result<(), AppError> {
     if inputs.len() > MAX_SCORES_PER_SAVE {
-        return Err(AppError::bad_request(
-            "Maksimal 500 data nilai kokurikuler per permintaan",
-        ));
+        return Err(AppError::bad_request("TOO_MANY_ROWS").with("max", 500));
     }
     if inputs
         .iter()
         .any(|row| !members.contains(&row.enrollment_id))
     {
-        return Err(AppError::bad_request(
-            "Nilai hanya bisa diisi untuk siswa di kelas ini",
-        ));
+        return Err(AppError::bad_request("STUDENT_NOT_IN_CLASS"));
     }
     Ok(())
 }
 
 pub(crate) fn dedup_teacher_ids(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
     if ids.len() > MAX_TEACHERS_PER_CLASS {
-        return Err(AppError::bad_request(
-            "Maksimal 50 guru kokurikuler per kelas",
-        ));
+        return Err(AppError::bad_request("TOO_MANY_COCURRICULAR_TEACHERS").with("max", 50));
     }
     let mut seen = HashSet::with_capacity(ids.len());
     let mut unique = Vec::with_capacity(ids.len());

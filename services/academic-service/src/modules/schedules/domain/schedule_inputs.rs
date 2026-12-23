@@ -29,9 +29,7 @@ impl LessonsScope {
         match (classroom_id, employee_id) {
             (Some(cid), None) => Ok(Self::Classroom(cid)),
             (None, Some(eid)) => Ok(Self::Employee(eid)),
-            _ => Err(AppError::bad_request(
-                "Tepat satu dari classroomId atau employeeId wajib diisi",
-            )),
+            _ => Err(AppError::bad_request("CLASSROOM_OR_EMPLOYEE_REQUIRED")),
         }
     }
 }
@@ -61,9 +59,7 @@ impl BatchUpsertScheduleInput {
         let mut seen = HashSet::with_capacity(self.lessons.len());
         for lesson in &self.lessons {
             if !seen.insert(lesson.time_slot_id) {
-                return Err(AppError::bad_request(
-                    "Daftar pelajaran mengandung jam pelajaran duplikat",
-                ));
+                return Err(AppError::bad_request("DUPLICATE_LESSON_SLOT"));
             }
         }
         Ok(ValidatedBatchUpsertSchedule {

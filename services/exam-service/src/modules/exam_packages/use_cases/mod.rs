@@ -6,13 +6,13 @@ mod review;
 
 use std::collections::HashMap;
 
+use platform_core::error::AppError;
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
 use platform_core::auth::AuthenticatedUser;
 use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::domain::{
     ExamPackage, ExamPackageDetail, ExamPackageStatus, PackageEdit, assert_can_change,
     assert_editable,
@@ -37,7 +37,7 @@ pub(crate) fn can_manage_all(user: &AuthenticatedUser) -> bool {
     has_permission(user, MANAGE_ALL_PERM)
 }
 
-pub(crate) fn ensure_visible(pkg: &ExamPackage, user: &AuthenticatedUser) -> Result<(), ExamError> {
+pub(crate) fn ensure_visible(pkg: &ExamPackage, user: &AuthenticatedUser) -> Result<(), AppError> {
     let user_id = user.user_uuid()?;
     if can_manage_all(user)
         || pkg.created_by_id == user_id
@@ -48,17 +48,17 @@ pub(crate) fn ensure_visible(pkg: &ExamPackage, user: &AuthenticatedUser) -> Res
     {
         return Ok(());
     }
-    Err(ExamError::not_found("Paket tidak ditemukan"))
+    Err(AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))
 }
 
 pub(crate) async fn load_owned_editable(
     state: &ExamState,
     user: &AuthenticatedUser,
     package_id: Uuid,
-) -> Result<(ExamPackageDetail, TeacherScopeResult, PackageEdit), ExamError> {
+) -> Result<(ExamPackageDetail, TeacherScopeResult, PackageEdit), AppError> {
     let pkg = repo::read::find_by_id(&state.pool, package_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     let scope = TeacherScope::for_user(&*state.hr, &*state.academic, user).await?;
     scope.assert_covers(pkg.package.subject_id, pkg.package.grade_id)?;
     let user_id = user.user_uuid()?;
@@ -84,7 +84,7 @@ pub(crate) async fn build_question_copies(
     source: &ExamPackageDetail,
     question_ids: &[Uuid],
     target: &CopyTarget,
-) -> Result<Vec<NewQuestionInput>, ExamError> {
+) -> Result<Vec<NewQuestionInput>, AppError> {
     let pin_of: HashMap<Uuid, i32> = source
         .items
         .iter()
@@ -94,7 +94,7 @@ pub(crate) async fn build_question_copies(
     for &question_id in question_ids {
         let number = *pin_of
             .get(&question_id)
-            .ok_or_else(|| ExamError::not_found("Soal tidak ditemukan di paket asal"))?;
+            .ok_or_else(|| AppError::not_found("QUESTION_NOT_IN_SOURCE_PACKAGE"))?;
         pins.push(QuestionPin {
             question_id,
             number,
@@ -109,7 +109,7 @@ pub(crate) async fn build_question_copies(
     for pin in pins {
         let row = found
             .get(&pin.question_id)
-            .ok_or_else(|| ExamError::not_found("Soal tidak ditemukan di paket asal"))?;
+            .ok_or_else(|| AppError::not_found("QUESTION_NOT_IN_SOURCE_PACKAGE"))?;
         copies.push(NewQuestionInput {
             package_id: target.package,
             subject_id: target.subject,
@@ -152,21 +152,21 @@ pub(crate) async fn audit_package_action(
 pub async fn find_package_detail(
     pool: &PgPool,
     id: Uuid,
-) -> Result<Option<ExamPackageDetail>, ExamError> {
+) -> Result<Option<ExamPackageDetail>, AppError> {
     repo::read::find_by_id(pool, id).await
 }
 
 pub async fn find_packages_by_ids(
     pool: &PgPool,
     ids: &[Uuid],
-) -> Result<Vec<ExamPackageDetail>, ExamError> {
+) -> Result<Vec<ExamPackageDetail>, AppError> {
     repo::read::find_by_ids(pool, ids).await
 }
 
 pub async fn find_package_status(
     pool: &PgPool,
     id: Uuid,
-) -> Result<Option<ExamPackageStatus>, ExamError> {
+) -> Result<Option<ExamPackageStatus>, AppError> {
     repo::read::find_status(pool, id).await
 }
 
@@ -175,13 +175,13 @@ pub async fn add_questions_atomic(
     package_id: Uuid,
     edit: PackageEdit,
     questions: &[NewQuestionInput],
-) -> Result<Option<ExamPackageDetail>, ExamError> {
+) -> Result<Option<ExamPackageDetail>, AppError> {
     repo::questions::add_questions(pool, package_id, edit, questions).await
 }
 
 pub async fn load_paper_sources_for_package(
     pool: &PgPool,
     package_id: Uuid,
-) -> Result<Vec<PaperSource>, ExamError> {
+) -> Result<Vec<PaperSource>, AppError> {
     repo::read::load_paper_sources(pool, package_id).await
 }

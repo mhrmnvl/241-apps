@@ -9,19 +9,17 @@ pub(crate) async fn copy_to_academic_year(
     input: CopyClassroomsInput,
 ) -> Result<CopyClassroomsResultDto, AppError> {
     if input.source_academic_year_id == input.target_academic_year_id {
-        return Err(AppError::bad_request(
-            "Tahun ajaran sumber dan tujuan harus berbeda",
-        ));
+        return Err(AppError::bad_request("SAME_SOURCE_AND_TARGET_YEAR"));
     }
     let (source_exists, target_exists) = tokio::try_join!(
         queries::academic_year_exists(pool, input.source_academic_year_id),
         queries::academic_year_exists(pool, input.target_academic_year_id),
     )?;
     if !source_exists {
-        return Err(AppError::bad_request("Tahun ajaran sumber tidak ditemukan"));
+        return Err(AppError::bad_request("SOURCE_YEAR_NOT_FOUND"));
     }
     if !target_exists {
-        return Err(AppError::bad_request("Tahun ajaran tujuan tidak ditemukan"));
+        return Err(AppError::bad_request("TARGET_YEAR_NOT_FOUND"));
     }
     let result = commands::copy_to_academic_year_tx(
         pool,
@@ -30,9 +28,7 @@ pub(crate) async fn copy_to_academic_year(
     )
     .await?;
     if result.created == 0 && result.skipped == 0 {
-        return Err(AppError::bad_request(
-            "Tahun ajaran sumber belum memiliki kelas untuk disalin",
-        ));
+        return Err(AppError::bad_request("SOURCE_YEAR_HAS_NO_CLASSROOMS"));
     }
     Ok(result)
 }

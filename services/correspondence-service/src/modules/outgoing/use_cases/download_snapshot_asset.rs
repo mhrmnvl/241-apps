@@ -44,7 +44,7 @@ pub(crate) async fn execute(
 ) -> Result<StoredObject, AppError> {
     let letter = repo::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Surat keluar tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("OUTGOING_LETTER_NOT_FOUND"))?;
     let storage_key = match letter.status {
         OutgoingLetterStatus::Issued | OutgoingLetterStatus::Void => {
             resolve_frozen_key(&letter, slot)
@@ -53,6 +53,6 @@ pub(crate) async fn execute(
             resolve_live_key(state, &letter, slot).await?
         }
     }
-    .ok_or_else(|| AppError::not_found("Aset surat tidak ditemukan"))?;
+    .ok_or_else(|| AppError::not_found("LETTER_ASSET_NOT_FOUND"))?;
     state.storage.get(&storage_key).await
 }

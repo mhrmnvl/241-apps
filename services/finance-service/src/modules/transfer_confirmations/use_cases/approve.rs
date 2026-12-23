@@ -55,16 +55,12 @@ async fn approve_in_tx(
     let mut tx = state.pool.begin().await?;
     let locked = reader::find_by_id_for_update_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Konfirmasi transfer tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("TRANSFER_CONFIRMATION_NOT_FOUND"))?;
     assert_pending_status(locked.status)?;
 
     let cash_account_id = req.cash_account_id.unwrap_or(locked.target_cash_account_id);
     let cash_account = find_cash_account_by_id_tx(&mut *tx, cash_account_id).await?;
-    let bank = validate_target_bank_account(
-        cash_account,
-        "Rekening bank penerima tidak ditemukan",
-        "Konfirmasi transfer hanya dapat diposting ke rekening bank",
-    )?;
+    let bank = validate_target_bank_account(cash_account)?;
     let allocations = resolve_allocations(&locked, req.allocations)?;
     let note = resolve_override_note(locked.note.clone(), req.note)?;
 
@@ -97,9 +93,7 @@ fn resolve_allocations(
     >,
 ) -> Result<Vec<PaymentAllocationInput>, AppError> {
     match override_allocs {
-        Some(items) if items.is_empty() => Err(AppError::bad_request(
-            "Minimal satu alokasi pembayaran wajib diisi",
-        )),
+        Some(items) if items.is_empty() => Err(AppError::bad_request("NO_BILL_ITEM_SELECTED")),
         Some(items) => Ok(items
             .into_iter()
             .map(|a| PaymentAllocationInput {

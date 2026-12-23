@@ -105,7 +105,7 @@ pub(in crate::modules::activities) async fn update_activity(
     .fetch_optional(&mut *tx)
     .await?;
     let (cur_start, cur_end) =
-        current.ok_or_else(|| AppError::not_found("Kegiatan kesantrian tidak ditemukan"))?;
+        current.ok_or_else(|| AppError::not_found("ACTIVITY_NOT_FOUND"))?;
     let (start_date, end_date) = resolve_activity_dates(
         cur_start.to_jiff(),
         cur_end.to_jiff(),
@@ -137,7 +137,7 @@ pub(in crate::modules::activities) async fn soft_delete_activity(
     .fetch_optional(&mut *tx)
     .await?;
     if deleted_id.is_none() {
-        return Err(AppError::not_found("Kegiatan kesantrian tidak ditemukan"));
+        return Err(AppError::not_found("ACTIVITY_NOT_FOUND"));
     }
     let att_ids: Vec<Uuid> =
         sqlx::query_scalar("SELECT attachment_id FROM activity_documents WHERE activity_id = $1")

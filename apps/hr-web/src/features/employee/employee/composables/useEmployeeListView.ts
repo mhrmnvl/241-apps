@@ -1,9 +1,10 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { extractErrorMessage, notifyHrError } from '@/shared/api/errorMessage'
+import { notifyHrError } from '@/shared/api/errorMessage'
 import { useAllPositionCategories } from '../../position-category/composables/usePositionCategories'
 import { createEmployeeColumns } from '../components/employeeColumns'
 import type { Employee, UpdateEmployeeInput } from '../types'
@@ -51,7 +52,7 @@ export function useEmployeeListView() {
   )
   const loadError = computed(() =>
     employeesState.listQuery.isError.value
-      ? extractErrorMessage(
+      ? readServiceError(
           employeesState.listQuery.error.value,
           'Gagal memuat data guru.',
         )
@@ -87,7 +88,7 @@ export function useEmployeeListView() {
       toast.success('Data guru berhasil diperbarui')
       isEditOpen.value = false
     } catch (error: unknown) {
-      formError.value = extractErrorMessage(error, 'Gagal menyimpan data guru.')
+      formError.value = readServiceError(error, 'Gagal menyimpan data guru.')
     }
   }
 
