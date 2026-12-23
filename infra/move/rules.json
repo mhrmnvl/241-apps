@@ -81,6 +81,10 @@
     "defaults": {
       "rdm_pushes.refusal": "empty for an old push: its reason stays in the column message"
     },
+    "newTables": {
+      "persis_report_packages": "starts empty: production never had Rapor Digital PERSIS",
+      "persis_report_settings": "starts empty: the service has its own first values"
+    },
     "startKeys": {
       "rdm_settings": null
     }
