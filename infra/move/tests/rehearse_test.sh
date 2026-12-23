@@ -146,10 +146,14 @@ done
 passes up-new
 same "$(query postgres <<<"SELECT count(*) FROM pg_database WHERE datname LIKE '%\_rust'")" 4 "new databases"
 
+outside=(1.1.1.1 oauth2.googleapis.com api.resend.com)
+for address in "${outside[@]}"; do
+  docker exec rehearsal-door nc -w 3 "$address" 443 </dev/null >/dev/null 2>&1 || fail "this machine does not reach $address, so the isolation cannot be tested"
+done
 for name in old-identity new-identity; do
   docker exec "$name" wget -q -T 5 -O /dev/null http://identity-service:3000/health || fail "$name does not reach its own service"
-  for address in http://1.1.1.1 https://www.googleapis.com http://rdm41-web-1; do
-    ! docker exec "$name" wget -q -T 3 -O /dev/null "$address" 2>/dev/null || fail "$name reaches $address"
+  for address in "${outside[@]}"; do
+    ! docker exec "$name" nc -w 3 "$address" 443 </dev/null >/dev/null 2>&1 || fail "$name reaches $address"
   done
   same "$(docker port "$name")" "" "ports of $name"
 done
