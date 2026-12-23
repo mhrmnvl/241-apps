@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 import argparse
+import base64
 import csv
+import hashlib
 import io
 import json
+import os
 import re
+import secrets
 import shlex
 import subprocess
 import sys
@@ -18,13 +22,14 @@ from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 
+CALLBACK = "https://accounts.mts241alikhlash.sch.id/oauth/callback"
 HERE = Path(__file__).resolve().parent
 SERVICES = OrderedDict([
     ("identity", (3000, 3000)), ("academic", (3200, 3200)), ("student", (3900, 3900)), ("hr", (3800, 3800)),
     ("presence", (3400, 3400)), ("inventory", (3300, 3300)), ("portal", (3600, 3600)), ("admission", (3700, 3700)),
     ("assessment", (4000, 4000)), ("exam", (4100, 4100)), ("finance", (4200, 4200)), ("correspondence", (4300, 4400)),
 ])
-CLASSES = ("status", "shape", "value", "order", "accepted", "same")
+CLASSES = ("status", "shape", "value", "order", "failed", "accepted", "same")
 NUMBER = re.compile(r"-?(0|[1-9]\d*)(\.\d+)?$")
 MOMENT = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)$")
 
@@ -125,7 +130,9 @@ class Accepted:
 
 
 def judge(endpoint, old, new, accepted):
-    if old[0] != new[0] or old[0] in (0, 401, 429) or old[0] >= 500:
+    if old[0] == new[0] and (old[0] in (0, 401, 429) or old[0] >= 500):
+        return "failed", []
+    if old[0] != new[0]:
         found = [("status", "status", old[0], new[0])]
     elif old[1] != new[1]:
         found = [("shape", "content type", old[1], new[1])]
@@ -149,6 +156,7 @@ class System:
     def __init__(self, pattern, side, accounts):
         self.pattern, self.side, self.accounts = pattern, side, accounts
         self.field = ("identifier", "login")[side]
+        self.service_token = os.environ.get(("OLD_SERVICE_TOKEN", "NEW_SERVICE_TOKEN")[side], "")
         self.tokens, self.lock = {}, threading.Lock()
         self.opener = urllib.request.build_opener(NoRedirect)
 
@@ -158,26 +166,36 @@ class System:
     def send(self, request):
         try:
             with self.opener.open(request, timeout=60) as answer:
-                return answer.status, answer.headers.get_content_type(), answer.read()
+                return answer.status, answer.headers.get_content_type(), answer.read(), answer.headers
         except urllib.error.HTTPError as error:
             with error:
-                return error.code, error.headers.get_content_type(), error.read()
+                return error.code, error.headers.get_content_type(), error.read(), error.headers
         except OSError:
-            return 0, "", b""
+            return 0, "", b"", {}
 
     def login(self, role):
-        account = self.accounts[role]
-        base = self.address("identity")
-        body = json.dumps({self.field: account["login"], "password": account["password"],
-                           "deviceId": str(uuid.uuid5(uuid.NAMESPACE_OID, role))}).encode()
-        for scheme in ("https", "http"):
-            origin = "{}://{}".format(scheme, urllib.parse.urlsplit(base).netloc)
-            status, _, answer = self.send(urllib.request.Request(
-                base + "/auth/login", body, {"Content-Type": "application/json", "Origin": origin}))
-            if status == 200:
-                found = json.loads(answer.decode())
-                return found.get("data", found)["accessToken"]
-        sys.exit("{}: login as {} failed with {}".format("new" if self.side else "old", role, status))
+        account, base = self.accounts[role], self.address("identity")
+        origin = "https://" + urllib.parse.urlsplit(base).netloc
+        verifier = secrets.token_urlsafe(48)
+        challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
+
+        def step(number, wanted, path, body=None, cookie=""):
+            status, _, answer, headers = self.send(urllib.request.Request(
+                base + path, None if body is None else json.dumps(body).encode(),
+                {"Content-Type": "application/json", "Origin": origin, "Cookie": cookie}))
+            if status != wanted:
+                sys.exit("{}: login as {} failed with {} at step {} of 3".format(
+                    "new" if self.side else "old", role, status, number))
+            return answer, headers
+
+        _, headers = step(1, 204, "/sso/login", {self.field: account["login"], "password": account["password"]})
+        _, headers = step(2, 302, "/sso/authorize?" + urllib.parse.urlencode({
+            "app": "account", "redirect_uri": CALLBACK, "code_challenge": challenge, "code_challenge_method": "S256",
+            "state": "rehearsal-of-the-move"}), cookie=(headers["Set-Cookie"] or "").split(";")[0])
+        code = urllib.parse.parse_qs(urllib.parse.urlsplit(headers["Location"] or "").query).get("code", [""])[0]
+        answer, _ = step(3, 200, "/sso/exchange", {"code": code, "code_verifier": verifier, "redirect_uri": CALLBACK})
+        found = json.loads(answer.decode())
+        return found.get("data", found)["accessToken"]
 
     def token(self, role, expired=None):
         with self.lock:
@@ -186,13 +204,15 @@ class System:
             return self.tokens[role]
 
     def get(self, service, path, role):
+        def ask(**headers):
+            return self.send(urllib.request.Request(self.address(service) + path, headers=headers))
+
         token = self.token(role)
-        for _ in range(2):
-            answer = self.send(urllib.request.Request(
-                self.address(service) + path, headers={"Authorization": "Bearer " + token}))
-            if answer[0] != 401:
-                break
-            token = self.token(role, token)
+        answer = ask(Authorization="Bearer " + token)
+        if answer[0] == 401 and self.service_token:
+            answer = ask(**{"x-provisioning-token": self.service_token})
+        if answer[0] == 401:
+            answer = ask(Authorization="Bearer " + self.token(role, token))
         return answer
 
 
@@ -263,7 +283,7 @@ class Values:
                 requests, _ = self.requests(service, path, asker, first)
                 found = []
                 for request in requests[:1]:
-                    status, kind, body = self.old.get(service, request, asker)
+                    status, kind, body, _ = self.old.get(service, request, asker)
                     if status == 200 and kind == "application/json":
                         found = rows_of(json.loads(body.decode()))
                 self.lists[(service, path, name, asker)] = [
@@ -355,7 +375,7 @@ def main():
                 not_asked.setdefault((service, path, reason), []).append(role)
             for verdict, request, items in found:
                 counts[(service, path, role, verdict)] += 1
-                if args.show and verdict not in ("same", "accepted"):
+                if args.show and verdict not in ("same", "accepted", "failed"):
                     kind, where, before, after = items[0]
                     print("{} as {}\n{} at {}\nold: {}\nnew: {}".format(request, role, kind, where, before, after))
                     return
@@ -376,6 +396,8 @@ def main():
         "unusedAccepted": unused}, indent=1) + "\n")
     print("{} of {} endpoints asked".format(len(asked), len(chosen)))
     print(", ".join("{} {}".format(verdict, totals[verdict]) for verdict in CLASSES if totals[verdict]))
+    for name in sorted({service + " " + path for service, path, _, verdict in counts if verdict == "failed"}):
+        print("failed on both sides, nothing was compared: " + name)
     for entry in unused:
         print("accepted.json matches nothing: {} {}".format(entry["endpoint"], entry["path"]))
     if any(totals[verdict] for verdict in ("status", "shape", "value", "order")):

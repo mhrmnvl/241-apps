@@ -319,7 +319,7 @@
         "state"
       ],
       "database": "identity",
-      "sql": "SELECT 'hr' AS app, repeat('a', 43) AS code_challenge, 'S256' AS code_challenge_method, 'https://hr.mts241alikhlash.sch.id/oauth/callback' AS redirect_uri, 'rehearsal' AS state"
+      "sql": "SELECT 'hr' AS app, repeat('a', 43) AS code_challenge, 'S256' AS code_challenge_method, 'https://hr.mts241alikhlash.sch.id/oauth/callback' AS redirect_uri, 'rehearsal-of-the-move' AS state"
     },
     "portal /portal/public/media/{fileId}": {
       "names": [
@@ -404,6 +404,55 @@
       ],
       "database": "academic",
       "sql": "SELECT id AS \"occupationId\" FROM occupations ORDER BY sort_order, id LIMIT 3"
+    },
+    "exam /exam-events/{id}": {
+      "names": [
+        "id"
+      ],
+      "database": "exam",
+      "sql": "SELECT id FROM exam_events ORDER BY starts_at DESC NULLS LAST, id LIMIT 3"
+    },
+    "exam /exam-events/{id}/attendance-files": {
+      "names": [
+        "id"
+      ],
+      "database": "exam",
+      "sql": "SELECT id FROM exam_events ORDER BY starts_at DESC NULLS LAST, id LIMIT 3"
+    },
+    "exam /exam-events/{id}/print-pack": {
+      "names": [
+        "id"
+      ],
+      "database": "exam",
+      "sql": "SELECT id FROM exam_events ORDER BY starts_at DESC NULLS LAST, id LIMIT 3"
+    },
+    "exam /exam-events/{id}/rooms": {
+      "names": [
+        "id"
+      ],
+      "database": "exam",
+      "sql": "SELECT id FROM exam_events ORDER BY starts_at DESC NULLS LAST, id LIMIT 3"
+    },
+    "exam /exam-offline/schedules/{id}/roster": {
+      "names": [
+        "id"
+      ],
+      "database": "exam",
+      "sql": "SELECT id FROM exam_schedules WHERE delivery_mode::text = 'OFFLINE' ORDER BY starts_at DESC, id LIMIT 3"
+    },
+    "exam /exam-offline/schedules/{id}/sheet": {
+      "names": [
+        "id"
+      ],
+      "database": "exam",
+      "sql": "SELECT id FROM exam_schedules WHERE delivery_mode::text = 'OFFLINE' ORDER BY starts_at DESC, id LIMIT 3"
+    },
+    "student /student-parents/{id}": {
+      "names": [
+        "id"
+      ],
+      "database": "student",
+      "sql": "SELECT id FROM student_parents ORDER BY id LIMIT 3"
     }
   }
 }

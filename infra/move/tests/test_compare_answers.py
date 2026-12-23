@@ -1,3 +1,5 @@
+import base64
+import hashlib
 import json
 import os
 import re
@@ -7,6 +9,7 @@ import sys
 import tempfile
 import threading
 import unittest
+import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -17,6 +20,7 @@ from compare_answers import Accepted, Values, judge, shared_endpoints
 from compare_schemas import DATABASES, apply
 
 USER = "00000000-0000-4000-8000-000000000001"
+CALLBACK = "https://accounts.mts241alikhlash.sch.id/oauth/callback"
 SIGNED = "https://storage.example/a.png?X-Amz-Date={0}&X-Amz-Signature={0}"
 
 
@@ -58,7 +62,8 @@ class Judge(unittest.TestCase):
         self.assertEqual(self.verdict(answer({}, 200), answer({}, 403)), "status")
         self.assertEqual(self.verdict(answer({}, 403), answer({}, 403)), "same")
         for broken in (0, 401, 429, 500, 502):
-            self.assertEqual(self.verdict(answer({}, broken), answer({}, broken)), "status", broken)
+            self.assertEqual(self.verdict(answer({}, broken), answer({}, broken)), "failed", broken)
+        self.assertEqual(self.verdict(answer({}, 500), answer({}, 503)), "status")
         pdf = "application/pdf"
         self.assertEqual(self.verdict(answer(b"%PDF 1", kind=pdf), answer(b"%PDF 2", kind=pdf)), "same")
         self.assertEqual(self.verdict(answer(b"%PDF 1", kind=pdf), answer({})), "shape")
@@ -78,6 +83,7 @@ class Server(ThreadingMixIn, HTTPServer):
     def __init__(self, field, routes):
         super().__init__(("127.0.0.1", 0), Handler)
         self.field, self.routes, self.logins, self.valid, self.expire = field, routes, 0, set(), set()
+        self.challenge = None
         threading.Thread(target=self.serve_forever, daemon=True).start()
 
 
@@ -85,8 +91,10 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *_):
         pass
 
-    def reply(self, status, kind, body):
+    def reply(self, status, kind, body, headers=()):
         self.send_response(status)
+        for name in headers:
+            self.send_header(name, headers[name])
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -94,16 +102,35 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])).decode())
-        good = self.path == "/auth/login" and body.get("password") == "secret" and self.server.field in body \
-            and self.headers["Origin"] == "https://" + self.headers["Host"]
-        if not good:
+        if self.headers["Origin"] != "https://" + self.headers["Host"]:
             return self.reply(*answer({}, 403))
+        if self.path == "/sso/login" and set(body) == {self.server.field, "password"}:
+            if body["password"] != "secret":
+                return self.reply(*answer({}, 401))
+            return self.reply(204, "", b"", {"Set-Cookie": "__Host-sso_session=central; Path=/; Secure; HttpOnly"})
+        challenge = base64.urlsafe_b64encode(hashlib.sha256(body.get("code_verifier", "").encode()).digest()).decode()
+        if self.path != "/sso/exchange" or body != {"code": "once", "code_verifier": body.get("code_verifier"),
+                                                    "redirect_uri": CALLBACK} \
+                or self.server.challenge != challenge.rstrip("="):
+            return self.reply(*answer({}, 400))
         self.server.logins += 1
-        token = "{}-{}".format(body[self.server.field], self.server.logins)
+        token = "token-{}".format(self.server.logins)
         self.server.valid.add(token)
         return self.reply(*answer({"data": {"accessToken": token}}))
 
+    def authorize(self):
+        query = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query))
+        self.server.challenge = query.pop("code_challenge", None)
+        good = self.headers["Cookie"] == "__Host-sso_session=central" and query == {
+            "app": "account", "redirect_uri": CALLBACK, "code_challenge_method": "S256", "state": "rehearsal-of-the-move"}
+        return self.reply(302, "", b"", {"Location": CALLBACK + "?code=once&state=rehearsal" if good else "/login"})
+
     def do_GET(self):
+        if self.path.startswith("/sso/authorize?"):
+            return self.authorize()
+        if self.path == "/internal":
+            known = self.headers.get("x-provisioning-token") == "between-" + self.server.field
+            return self.reply(*(answer({"data": 1}) if known else answer({}, 401)))
         token = self.headers.get("Authorization", "")[7:]
         if token not in self.server.valid or self.path in self.server.expire:
             self.server.expire.discard(self.path)
@@ -159,7 +186,8 @@ class Run(unittest.TestCase):
              "--new", "http://127.0.0.1:{}".format(self.new.server_port), "--accounts", str(self.folder / "accounts.json"),
              "--pg", str(self.folder / "pg"), "--samples", str(self.folder / "samples.json"),
              "--accepted", str(self.folder / "accepted.json"), "--out", str(out), *more],
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            env=dict(os.environ, OLD_SERVICE_TOKEN="between-identifier", NEW_SERVICE_TOKEN="between-login"))
         text = out.read_text() if out.exists() else "{}"
         self.assertNotIn("secret", done.stdout.decode() + text)
         return done.returncode, done.stdout.decode(), json.loads(text)
@@ -206,6 +234,16 @@ class Run(unittest.TestCase):
         self.assertEqual([entry["path"] for entry in found["unusedAccepted"]], ["data.gone"])
         self.assertIn("matches nothing: hr /things data.gone", output)
 
+    def test_an_answer_that_fails_on_both_sides_is_named_but_no_difference(self):
+        code, output, found = self.compare(["/things"], {"/things": answer({}, 500)}, {"/things": answer({}, 500)})
+        self.assertEqual((code, found["results"][0]["class"]), (0, "failed"), output)
+        self.assertIn("failed on both sides, nothing was compared: hr /things", output)
+
+    def test_an_endpoint_between_services_gets_the_service_token(self):
+        code, output, found = self.compare(["/internal"], {}, {})
+        self.assertEqual((code, found["results"][0]["class"]), (0, "same"), output)
+        self.assertEqual((self.old.logins, self.new.logins), (1, 1))
+
     def test_an_expired_token_logs_in_once_more(self):
         routes = {"/things": answer({"data": 1})}
         self.compare(["/things"], routes, routes)
@@ -214,6 +252,13 @@ class Run(unittest.TestCase):
         self.assertEqual(code, 0, output)
         self.assertEqual(self.new.logins, 2)
         self.assertEqual(found["results"][0]["class"], "same")
+
+
+    def test_a_refused_login_stops_with_its_status(self):
+        self.file("accounts.json", {"SUPER_ADMIN": {"login": "root", "password": "wrong", "userId": USER}})
+        code, output, found = self.compare(["/things"], {}, {})
+        self.assertEqual((code, found), (1, {}))
+        self.assertIn("old: login as SUPER_ADMIN failed with 401", output)
 
 
 class Samples(unittest.TestCase):
