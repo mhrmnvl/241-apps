@@ -9,6 +9,7 @@ This folder is needed once and is deleted after the old system is gone. It copie
 | `rules.json`, `queries/`, `after/`, `totals/` | decided differences, rows that stop the copy, counters, totals |
 | `rehearse.sh` | old and new system on one laptop, without a way out to the internet |
 | `compare_answers.py`, `samples.json`, `accepted.json` | same question to both systems, same answer |
+| `open_rapors.py` | opens every published rapor in the new system |
 | `compare_schemas.py` | makes `queries/` again after a new migration |
 
 Output, logs and reports hold table names, ids and counts, never the content of a row. Passwords are read from the settings files and never appear in a command.
@@ -25,7 +26,7 @@ infra/move/rehearse.sh up-new
 ```
 
 - `samples` instead of `restore` fills the databases with made-up rows.
-- `up-new` copies each database to `<name>_rust` first and shows the table of all copies. Every line must say `ok` and 0 differences. It needs the images of the new system (`IMAGE_PREFIX`).
+- `up-new` copies each database to `<name>_rust` first and shows the table of all copies. Every line must say `ok` and 0 differences. The lines below a database name what stayed behind, what was added and what needs a person. It needs the images of the new system (`IMAGE_PREFIX`).
 - `accounts` chooses one account for each of five roles and gives them the same throwaway password, only in the rehearsal. It prints the roles; logins and password are in `~/241-rehearsal/accounts.json`.
 - Files are not part of the database backup. Endpoints that send a file fail on both sides until the offsite copy of the bucket is in `rehearsal-files`. Never use the production bucket.
 
@@ -42,10 +43,25 @@ python3 infra/move/compare_answers.py --accounts $R/accounts.json --out $R/answe
 ```
 
 - `--only finance` asks one service. `--show 'finance /accounts'` prints the first difference with its content; this is the only command that shows content.
-- Exit code 0 means no difference. `accepted` differences are listed in `accepted.json` with a reason. `failed` means the same error on both sides: nothing was compared, so read that list. Endpoints without a value to ask with are in `notAsked` of the result.
+- Exit code 0 means no difference, not that everything was compared. Read these lists, which are printed and also in the result:
+  - `failed on both sides`: the same error on both sides.
+  - `nobody got an answer with content`: every role was refused, got 404 or an error. Equal refusals count as `refused`; only their status is compared.
+  - `empty on both sides`: both systems answered with an empty list, so nothing shows that the rows arrive.
+  - `notAsked`, only in the result: endpoints without a value to ask with.
+- `accepted` differences are listed in `accepted.json`, each with the kind of difference (`class`) and a reason. Another kind on the same path is still a difference.
+- For PDF, Excel and pictures only the type is compared, and that the file is not empty.
 - With the old address on both sides and `--old-twice` the result must be 0 differences. Do this first.
 
-Then `measure` for the memory limits and `browser` for the test list below. `down` stops everything and removes the folder and the databases after you type the name of the folder.
+Open every published rapor:
+
+```bash
+python3 infra/move/open_rapors.py --accounts $R/accounts.json --new 'http://127.0.0.1:8090/new/{service}/{port}' \
+  --pg 'docker exec -i -e PGUSER=mts241 rehearsal-postgres'
+```
+
+It asks the print of each class and semester that has a published rapor. It must say that all of them were opened and that `0 answers are not 200`. Otherwise it names the ids of the class and the semester.
+
+Then `measure` for the memory limits and `browser` for the test list below. `down` stops everything and removes the folder and the databases after you type the name of the folder. It does not know the backup folder and the age key that you gave to `restore`: remove both from the laptop yourself after the move.
 
 ## Rehearsal 2, on the laptop
 
@@ -62,6 +78,11 @@ infra/move/move.sh check
 ```
 
 `status` says `state: ready`. `check` changes nothing. It looks at settings, images, disk space and the rows that the new system would refuse, and ends with `The check found no problem.` Otherwise it names table, reason and ids. These rows are corrected in the old apps, amounts by the treasurer. Run it as early as possible and once more after the last correction.
+
+Also read these lines of `check`; they do not stop it:
+
+- `note:` names rows that are copied but need a person, for example an account with a password that the new system does not know.
+- `last backup:` shows what `241-apps-backup.service` runs. It must be `/usr/local/lib/241-apps/backup/backup.sh`. The old system has a service with the same name that runs `/usr/local/sbin/241-apps-backup`, without encryption and without an offsite copy. Install the new service first; `copy` stops otherwise.
 
 3. In the evening, with the old system running: `infra/move/move.sh trial`. It copies one database after the other to `<name>_trial`, starts the new service on it, asks `/health` and drops the copy. The table at the end shows the seconds for each database. Each new service listens on a random port of the server for some seconds, so the firewall must be closed for all other ports.
 
@@ -80,7 +101,7 @@ As root, inside `tmux`, in `/opt/241-apps`. `move.sh status` shows the state and
 
 **Stop rule:** one difference, or one line that is not `ok`, means going back. Nobody corrects rows in the new database.
 
-- `copy` takes the backup with `systemctl start 241-apps-backup.service`. On a Sunday this also runs the restore test and takes longer.
+- `copy` first looks for open connections, then takes the backup with `systemctl start 241-apps-backup.service`. It goes on only when the folder of the day holds a new `<name>.dump.age` for each of the 12 databases. The same backup copies the bucket offsite when `BACKUP_S3_SOURCE` is set in `/etc/241-apps/backup.env`; look at that before the day. On a Sunday this also runs the restore test and takes longer.
 - When the connection breaks, open `tmux` again and run `copy` again. It continues after the last database that is `ok`.
 - `Still connected` names the program that holds a connection. Stop that program and run `copy` again. Nothing was renamed.
 - The totals from before the copy are in `/var/backups/241-apps/move/totals/`, the reports in `/var/backups/241-apps/move/reports/`.
@@ -93,7 +114,9 @@ As root, inside `tmux`, in `/opt/241-apps`. `move.sh status` shows the state and
 infra/move/move.sh back
 ```
 
-Type `kembali`. It stops the new system, names the new databases `<name>_failed_<time>`, gives the old ones their names again, starts the old containers, waits until they are healthy and switches the page off. When it stops halfway, run it again. Nothing was entered in the meantime, so nothing is lost.
+Type `kembali`. It stops the new system, names the new databases `<name>_failed_<time>`, gives the old ones their names again, starts the old containers, waits until they are healthy and answer through the old gateway, and switches the page off. When it stops halfway, run it again. Do not switch the page off by hand.
+
+`back` restores the databases only. It does not bring back a file that the new system replaced or deleted in the bucket, a score that was sent to RDM, or a mail. That is why the test list creates new records only. A lost file comes back from the offsite copy of the bucket, so that copy must be from after `close`. The backup of `copy` makes it, see above.
 
 ### After `open`
 
@@ -108,14 +131,19 @@ The old databases stay as `<name>_nest` for at least 4 weeks. They are dropped o
 
 ## Test list for Noval
 
+The new system works on the real bucket, the real RDM and the real mail service. Until `open`:
+
+- Use only new records made for this test. Do not replace or delete a file, a photo or a proof that exists.
+- Do not send scores to RDM. Send mail only to your own address.
+
 - [ ] Log in as each role: super admin, operator, teacher, homeroom teacher, student. Everybody has to log in again once.
 - [ ] Open a published rapor and print it. The grades are the same as before.
-- [ ] Enter a score, read it again, and set it back.
+- [ ] Make a new assessment item, enter a score and read it again. Delete the item after `open`.
 - [ ] Open the attendance recap of a class.
 - [ ] Compare the finance dashboard with the written totals of finance.
 - [ ] Open the list of PPDB applicants and one applicant.
-- [ ] Upload a file larger than 6 MB.
+- [ ] Upload a file larger than 6 MB to a new record, not in place of another file.
 - [ ] Open a file from before the move.
-- [ ] Test the RDM connection.
-- [ ] Ask for a password reset mail and open the link.
+- [ ] Test the RDM connection, without sending a score.
+- [ ] Ask for a password reset mail for your own account and open the link.
 - [ ] Reload a page inside each app.
