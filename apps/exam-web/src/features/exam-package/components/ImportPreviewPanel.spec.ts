@@ -1,8 +1,18 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
+import examErrors from '@mts241alikhlash/web-shared/errors/exam.json'
+import { addErrorSentences } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import ImportPreviewPanel from './ImportPreviewPanel.vue'
 import type { ImportPreview } from '@/features/exam-bank/types'
+
+addErrorSentences(examErrors)
+
+const refusal = (code: string, data: Record<string, unknown> = {}) => ({
+  code,
+  message: code,
+  data,
+})
 
 const preview = (overrides: Partial<ImportPreview> = {}): ImportPreview => ({
   authorName: 'Siti Aminah',
@@ -85,20 +95,25 @@ describe('ImportPreviewPanel', () => {
     const wrapper = mountPanel({
       canSave: false,
       errors: [
-        { row: 0, reason: 'Versi template tidak sesuai' },
-        { row: 4, reason: 'Kunci di luar pilihan' },
+        { row: 0, refusal: refusal('UNKNOWN_QUESTION_TYPE') },
+        {
+          row: 4,
+          refusal: refusal('KEY_NOT_AMONG_CHOICES', { choiceKey: 'E' }),
+        },
       ],
     })
 
-    expect(wrapper.text()).toContain('Versi template tidak sesuai')
+    expect(wrapper.text()).toContain('Jenis soal tidak dikenal.')
     expect(wrapper.text()).not.toContain('Baris 0')
-    expect(wrapper.text()).toContain('Baris 4: Kunci di luar pilihan')
+    expect(wrapper.text()).toContain(
+      'Baris 4: Kunci E tidak ada di antara pilihan soal ini.',
+    )
   })
 
   it('lists every warning', () => {
-    const wrapper = mountPanel({ warnings: ['Soal mirip di baris 6'] })
+    const wrapper = mountPanel({ warnings: [refusal('EXTRA_TABLE_IGNORED')] })
 
-    expect(wrapper.text()).toContain('Soal mirip di baris 6')
+    expect(wrapper.text()).toContain('Tabel tambahan diabaikan.')
   })
 
   it('shows no duplicate notice or checkbox without duplicates', () => {
