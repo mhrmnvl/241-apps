@@ -78,6 +78,9 @@
       "rapor_format_settings.homeroom_niat": "not read by the NestJS code",
       "rapor_format_settings.subject_scale": "not read by the NestJS code"
     },
+    "defaults": {
+      "rdm_pushes.refusal": "empty for an old push: its reason stays in the column message"
+    },
     "startKeys": {
       "rdm_settings": null
     }

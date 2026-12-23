@@ -107,6 +107,14 @@ class Rules(unittest.TestCase):
         self.assertNotIn(package + " / " + fee, rows["fee_package_items"]["missing"])
         self.assertIn("KAS_TUNAI", rows["cash_accounts"]["missing"])
 
+    def test_old_scores_sent_to_rdm_arrive_without_a_refusal(self):
+        self.build("assessment")
+        self.fill("assessment")
+        self.copy("assessment")
+        old = support.psql(self.old, "SELECT count(*) FROM rdm_pushes").strip()
+        self.assertGreaterEqual(int(old), 2)
+        self.assertEqual(support.psql(self.target, "SELECT count(*), count(refusal) FROM rdm_pushes").strip(), old + "|0")
+
     def test_identity_with_the_real_program(self):
         self.build("identity")
         support.psql(self.old, """
