@@ -19,6 +19,8 @@ def main():
         print(ROW.format(database, len(tables), sum(t["before"] for t in tables),
                          sum(t["missing"] + t["extra"] for t in tables), report["seconds"],
                          "ok" if report["ok"] else "STOPPED"))
+        for line in report.get("problem", "").splitlines():
+            print("  stopped: " + line)
         for text in report["notes"]:
             print("  note: " + text)
         for name, left in sorted(report["skipped"].items()):

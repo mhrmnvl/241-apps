@@ -308,6 +308,14 @@ class ShowReports(unittest.TestCase):
         self.assertNotIn("sessions", output)
         self.assertNotIn("apples", output)
 
+    def test_the_reason_of_a_stop_is_shown(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "student.json").write_text(json.dumps({
+                "ok": False, "seconds": 1, "startRows": {}, "notes": [], "tables": {}, "skipped": {},
+                "problem": "unknown migration 1\nmissing migration 2"}))
+            output = subprocess.check_output([sys.executable, str(support.MOVE / "show_reports.py"), folder, "student"]).decode()
+        self.assertIn("  stopped: unknown migration 1\n  stopped: missing migration 2\n", output)
+
 
 if __name__ == "__main__":
     unittest.main()
