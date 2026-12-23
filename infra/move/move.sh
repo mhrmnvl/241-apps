@@ -228,7 +228,8 @@ try_service() {
 }
 
 run_trial() {
-  local db trying='' table='' problems=0 report
+  local db table='' problems=0 report
+  trying=''
   needs ready closed
   load_tags
   mkdir -p "$folder/trial"

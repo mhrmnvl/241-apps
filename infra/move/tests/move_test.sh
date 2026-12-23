@@ -229,6 +229,12 @@ trial_leaves_nothing() {
   same "$(snapshot && content)" "$before" "after trial"
   same "$(grep trial "$FAKE/calls" | head -1)" "trial ${MOVE_DB_PREFIX}student_trial 3" "database of the service"
   [[ ! -e $FAKE/maintenance ]] || fail "trial closed the site"
+  sql "${MOVE_DB_PREFIX}exam" <<<'UPDATE items SET amount = 1000 WHERE amount = 12.50'
+  before=$(snapshot && content)
+  : >"$FAKE/silent"
+  passes trial
+  same "$(grep -c 's, the service answers' "$FAKE/out")" 3 "services that answer"
+  same "$(snapshot && content)" "$before" "after a good trial"
 }
 
 killed_in_the_seventh() {

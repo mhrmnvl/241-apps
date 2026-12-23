@@ -387,6 +387,9 @@ def main():
             args.report.write_text(json.dumps(report, indent=2) + "\n")
     if not report["ok"]:
         sys.exit(1)
+    if args.check:
+        print("{}: no row is refused".format(args.database))
+        return
     rows = sum(t["before"] for t in report["tables"].values())
     print("{}: ok, {} tables, {} rows, 0 differences, {} s".format(
         args.database, len(report["tables"]), rows, report["seconds"]), flush=True)
