@@ -105,7 +105,7 @@ jobs:
           sbom: true
           cache-from: type=gha,scope=${{ matrix.release.package_name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.release.package_name }}
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@v4
         with:
           subject-name: ghcr.io/mts241alikhlash/${{ matrix.release.package_name }}
           subject-digest: ${{ steps.build.outputs.digest }}
