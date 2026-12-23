@@ -5,10 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Branch, tag or commit on main. A tag deploy-* goes back to that deploy.
+        description: Tag or commit to deploy. Empty takes the newest commit. A tag deploy-* goes back to that deploy.
         type: string
-        default: main
-        required: true
+        required: false
 
 permissions: {}
 
@@ -21,7 +20,9 @@ defaults:
     shell: bash
 
 env:
-  IMAGE_PREFIX: ${{ github.repository == 'mts241alikhlash/241-apps' && 'ghcr.io/mts241alikhlash' || 'ghcr.io/mts241alikhlash/241-apps-rust' }}
+  IMAGE_PREFIX: ${{ github.repository == 'mts241alikhlash/241-apps' && 'ghcr.io/mts241alikhlash' || 'ghcr.io/mhrmnvl/241-apps' }}
+  RELEASE_BRANCH: ${{ github.repository == 'mts241alikhlash/241-apps' && 'main' || 'dev' }}
+  WORK_REPOSITORY: mhrmnvl/241-apps
 
 jobs:
   plan:
@@ -48,12 +49,13 @@ jobs:
         env:
           REF: ${{ inputs.ref }}
         run: |
+          REF="${REF:-$RELEASE_BRANCH}"
           commit="$(git rev-parse --verify --quiet "refs/remotes/origin/$REF^{commit}" || git rev-parse --verify --quiet "$REF^{commit}")" || {
             echo "unknown ref: $REF" >&2
             exit 1
           }
-          if ! git merge-base --is-ancestor "$commit" origin/main; then
-            echo "$commit is not on main" >&2
+          if ! git merge-base --is-ancestor "$commit" "origin/$RELEASE_BRANCH"; then
+            echo "$commit is not on $RELEASE_BRANCH" >&2
             exit 1
           fi
           git checkout --quiet --detach "$commit"
@@ -80,6 +82,20 @@ jobs:
             echo
             echo "Images to build: ${services[*]} ${images[*]}"
           } >> "$GITHUB_STEP_SUMMARY"
+      - id: passed
+        name: Refuse a commit without a passed full gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ steps.plan.outputs.commit }}
+        run: |
+          runs="$(gh api "repos/$WORK_REPOSITORY/actions/workflows/validate.yml/runs?head_sha=$COMMIT&event=push&status=success" --jq .total_count)" || {
+            echo "GitHub does not say whether $COMMIT passed the full gate" >&2
+            exit 1
+          }
+          if [[ ! "$runs" =~ ^[1-9][0-9]*$ ]]; then
+            echo "$COMMIT has no passed full gate in $WORK_REPOSITORY" >&2
+            exit 1
+          fi
 
   services:
     needs: plan

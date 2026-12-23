@@ -1,11 +1,33 @@
 # Deploy
 
-A release is one commit on `main`. Nothing goes live by merging: somebody starts a deploy and the owner approves it.
+A release is one commit on `main` of `mts241alikhlash/241-apps`. Nothing goes live by merging: somebody starts a deploy and the owner approves it.
+
+## Two repositories
+
+| Repository | Branch | Holds |
+| --- | --- | --- |
+| `mhrmnvl/241-apps` | `dev` | All work: branches, pull requests, Dependabot and the [full gate](../standards/testing.md#full-gate) |
+| `mts241alikhlash/241-apps` | `main` | Only commits that are released. Its Actions page shows only Deploy |
+
+On the computer the first one is the remote `origin`, the second one `production`:
+
+```bash
+git fetch origin
+git push production origin/dev:main
+```
+
+Git refuses this when `main` has a commit that is not in `dev`. Never force it.
+
+**An urgent fix** does not wait for the work on `dev`:
+
+1. `git switch -c hotfix/<name> production/main`, fix it, and push the branch to `origin`. A push to `hotfix/...` runs the whole gate.
+2. When it passed: `git push production HEAD:main`, then start a deploy.
+3. Merge the branch into `dev` with a merge commit in a pull request, on the same day. Otherwise the next release is refused, because `main` has a commit that `dev` does not know.
 
 ## Start a deploy
 
 1. In GitHub open **Actions**, then **Deploy**, then **Run workflow**.
-2. Leave the branch on `main`. Fill in `ref`: `main` for the newest commit, or a branch, tag or commit id that is on `main`.
+2. Leave the branch on `main`. Leave `ref` empty for the newest commit, or fill in a tag or commit id that is on `main`.
 3. Read the summary of the job `plan`. It shows the commit and the images that will be built.
 4. Approve the job `deploy` when the images are ready.
 
@@ -15,7 +37,7 @@ One deploy runs at a time. A run that waits for approval also holds back the nex
 
 | Step | Where | What it does |
 | --- | --- | --- |
-| `plan` | GitHub | Turns `ref` into a commit, refuses one that is not on `main`, and asks the registry which images are missing |
+| `plan` | GitHub | Turns `ref` into a commit, refuses one that is not on `main` or has no passed full gate in the work repository, and asks the registry which images are missing |
 | `services`, `apps` | GitHub | Builds and pushes only the missing images |
 | `deploy` | GitHub | Sends the commit id to the server over SSH, nothing else |
 | `infra/scripts/deploy-entry.sh` | server | Waits for a running deploy, checks the commit, and checks it out in `/opt/241-apps` |
@@ -73,5 +95,7 @@ docker logs --tail 100 241-apps-platform-identity-service-1
 ## GitHub settings the workflow needs
 
 - An environment `production` with the owner as required reviewer, limited to the branch `main`.
+- A rule for `main` that forbids force pushes and deleting. It must allow a direct push of the owner and merge commits, because the commits were checked in the other repository.
+- No pull requests of Dependabot: `target-branch` in `.github/dependabot.yml` is `dev`, which exists only in the work repository. If a run called Dependabot Updates still appears here, turn version updates off in the settings.
 - The secrets `DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `DEPLOY_PORT` and `DEPLOY_KNOWN_HOSTS`.
 - For every image package that exists already: **Package settings**, **Manage Actions access**, this repository with the role Write.

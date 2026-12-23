@@ -26,7 +26,7 @@ This section is the only place that says where and when the full gate runs. Othe
 - **Proof:** the check `ci-ok` passed on the last commit of the pull request. Nothing else allows a merge into `dev`.
 - **On your computer:** focused checks for what you changed, not the full gate. For a service `cargo clippy -p <service> --all-targets -- -D warnings` and `cargo nextest run -p <service>`; for a web app `bun run --filter <app> validate`; for a script its own tests.
 - **When it fails:** fix the cause on the same branch and push again. Run a failed job again without a change only when the cause is outside the code, and write down which cause.
-- **What runs:** a pull request runs the jobs for the changed paths. A push to `dev` runs all jobs. Only a commit of `dev` on which all jobs passed may be released.
+- **What runs:** a pull request runs the jobs for the changed paths. A push to `dev` or to a branch `hotfix/...` runs all jobs. Only a commit on which such a run passed may be released, and the workflow Deploy checks that.
 - **Which checks:** these files hold the list, and the workflow only calls them, side by side. Change the list there, not in a document.
   - Rust: [gate.sh](../../scripts/gate.sh) with the stages `lint`, `test` and `contracts`.
   - Web: `fe:shared` in `package.json` and the script `validate` of each app.

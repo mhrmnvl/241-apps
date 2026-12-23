@@ -11,7 +11,7 @@ read -ra old_services <<<"${REHEARSAL_OLD_SERVICES:-${databases[*]}}"
 export REHEARSAL_DIR=${REHEARSAL_DIR:-$HOME/241-rehearsal}
 export REHEARSAL_PG_PORT=${REHEARSAL_PG_PORT:-5440} REHEARSAL_DOOR_PORT=${REHEARSAL_DOOR_PORT:-8090}
 export REHEARSAL_SITE_PORT=${REHEARSAL_SITE_PORT:-8443}
-export IMAGE_PREFIX=${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps-rust}
+export IMAGE_PREFIX=${IMAGE_PREFIX:-ghcr.io/mhrmnvl/241-apps}
 folder=$REHEARSAL_DIR
 pg="docker exec -i -e PGUSER=mts241 rehearsal-postgres"
 

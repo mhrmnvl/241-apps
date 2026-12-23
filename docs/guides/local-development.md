@@ -21,7 +21,7 @@ If a toolchain update breaks the build, revert the toolchain change and rerun va
 
 Rust tests need `export DATABASE_URL="postgresql://mts241:mts241@127.0.0.1:5433/postgres"`. Which checks run on your computer and which on GitHub: [full gate](../standards/testing.md#full-gate).
 
-`bun run fe:apps` validates every web app, two at a time. Set `FE_APPS_CONCURRENCY` to change the limit. `bun run fe:apps --changed` validates only the apps affected since the merge base with `main`, including uncommitted and untracked files. A change to shared packages, contracts or root tooling selects every app.
+`bun run fe:apps` validates every web app, two at a time. Set `FE_APPS_CONCURRENCY` to change the limit. `bun run fe:apps --changed` validates only the apps affected since the merge base with `dev`, including uncommitted and untracked files. A change to shared packages, contracts or root tooling selects every app.
 
 ## Local service secrets
 

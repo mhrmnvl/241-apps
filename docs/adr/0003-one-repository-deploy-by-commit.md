@@ -10,6 +10,7 @@ Services, web apps, contracts, the gateway and the server files now live in one 
 
 - The code goes into `mts241alikhlash/241-apps`, with the history of both repositories. Its deploy approval, server secrets and image packages keep working.
 - A release is a commit on `main`. There are no release pull requests, no service versions to raise and no lock file.
+- The work itself happens in a second repository, `mhrmnvl/241-apps`, on the branch `dev`: pull requests, updates of dependencies and the full gate. The same commit is then pushed to `main` here, so nothing is checked twice, and Deploy refuses a commit that did not pass there. This keeps the Actions page and the branches of the repository that the server uses free of unfinished work.
 - Each image is tagged with a key made from the files it is built from (`infra/scripts/image-tags.sh`). GitHub and the server compute the same keys from the same commit.
 - The owner starts and approves every deploy. The server receives a commit id and nothing else. It accepts only commits on `main`.
 - A deploy gets the tag `deploy-<date>-<commit>`. Going back is a deploy of an older tag.

@@ -38,7 +38,7 @@ async function repo(apps) {
     )
     await put(root, `apps/${app}/x.ts`, 'x')
   }
-  git(root, 'init', '-q', '-b', 'main')
+  git(root, 'init', '-q', '-b', 'dev')
   git(root, 'add', '-A')
   git(root, 'commit', '-qm', 'base')
   return root
@@ -156,7 +156,7 @@ describe('run-apps CLI', () => {
     expect(result.stdout).not.toContain('a-web')
   })
 
-  test('--changed includes commits since main and untracked files', async () => {
+  test('--changed includes commits since dev and untracked files', async () => {
     const root = await repo({
       'a-web': 'echo A',
       'b-web': 'echo B',
@@ -193,9 +193,9 @@ describe('run-apps CLI', () => {
     expect((await run(root, ['--changed'])).code).toBe(0)
   })
 
-  test('--changed fails when main cannot be compared', async () => {
+  test('--changed fails when dev cannot be compared', async () => {
     const root = await repo({ 'a-web': 'echo A' })
-    git(root, 'branch', '-m', 'main', 'other')
+    git(root, 'branch', '-m', 'dev', 'other')
     expect((await run(root, ['--changed'])).code).toBe(1)
   })
 })
