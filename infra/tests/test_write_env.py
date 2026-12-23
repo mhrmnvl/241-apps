@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "infra/scripts/write-env.py"
@@ -153,6 +154,16 @@ class WriteEnv(unittest.TestCase):
                 self.assertNotIn(absent, self.values(name))
         self.assertEqual(stat.S_IMODE(self.new.stat().st_mode), 0o750)
         self.assertEqual(stat.S_IMODE((self.new / "identity-service.env").stat().st_mode), 0o640)
+
+    def test_the_dev_site_has_its_own_addresses_and_few_connections(self):
+        with mock.patch.object(write_env, "DEV", True):
+            self.assertEqual(self.run_script(), 0, self.output)
+        identity = self.values("identity")
+        self.assertEqual(identity["SSO_ACCOUNTS_ORIGIN"], "https://dev-accounts.mts241alikhlash.sch.id")
+        self.assertEqual(self.values("portal")["PORTAL_BASE_URL"], "https://dev-portal.mts241alikhlash.sch.id")
+        for name in ("SSO_APPS", "FRONTEND_URL", "GOOGLE_OAUTH_REDIRECT_ALLOWLIST"):
+            self.assertEqual(identity[name].count("https://"), identity[name].count("https://dev-"), name)
+        self.assertEqual({self.values(name)["DB_MAX_CONNECTIONS"] for name in LIVE}, {"2"})
 
     def test_the_states(self):
         self.write_old("identity", GOOGLE_HOSTED_DOMAIN=None)

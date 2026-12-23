@@ -78,4 +78,17 @@ wait
 expect "two deploys at once" "$(awk '{ print $1 }' "$tmp/calls" | paste -sd' ')" "start end start end"
 expect "both ran" "$(sort -u "$tmp/calls" | wc -l)" 4
 
+rm "$tmp/calls"
+git -C "$origin" switch -q -c dev
+three="$(commit three)"
+git -C "$origin" switch -q main
+git -C "$origin" branch -q -m main gone
+refused "$three" "not on origin/main"
+export DEPLOY_ROOT="$tmp/241-apps-dev"
+git clone -q --branch dev "$origin" "$DEPLOY_ROOT"
+deploy "$three" || fail "the dev site refused a commit of dev: $(<"$tmp/out")"
+expect "commit on the dev site" "$(<"$tmp/calls")" "start $three"$'\n'"end $three"
+rm "$tmp/calls"
+refused "$side" "not on origin/dev"
+
 echo PASS

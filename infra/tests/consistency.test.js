@@ -36,7 +36,7 @@ for (const name of SERVICES)
   writeFileSync(path.join(settings, `${name}-service.env`), `OWNER=${name}\n`)
 afterAll(() => rmSync(settings, { recursive: true }))
 
-function composeConfig(tags) {
+function composeConfig(tags, extra = {}) {
   const run = Bun.spawnSync(
     [
       'docker',
@@ -54,6 +54,7 @@ function composeConfig(tags) {
         HOME: process.env.HOME,
         SETTINGS_DIR: settings,
         ...tags,
+        ...extra,
       },
     },
   )
@@ -160,6 +161,62 @@ describe('containers', () => {
     expect(onRdm.map(([name]) => name)).toEqual(['assessment-service'])
     for (const [, { networks }] of containers)
       expect(networks).toHaveProperty('platform')
+  })
+})
+
+describe('the dev site', () => {
+  const values = Object.fromEntries(
+    read('infra/dev-site.conf')
+      .trim()
+      .split('\n')
+      .map((line) => line.split('=')),
+  )
+
+  test('has its own project, port, networks, images and memory', () => {
+    const dev = composeConfig(TAGS, { ...values, SETTINGS_DIR: settings })
+    expect(dev.name).toBe('241-apps-dev')
+    expect(Object.values(dev.networks)).toEqual([
+      expect.objectContaining({ name: '241-apps-dev', external: true }),
+      expect.objectContaining({ name: '241-apps-dev-rdm', external: true }),
+    ])
+    expect(dev.services.gateway.ports).toEqual([
+      expect.objectContaining({ host_ip: '127.0.0.1', published: '8083' }),
+    ])
+    for (const [name, container] of Object.entries(dev.services)) {
+      expect(container.image).toBe(`ghcr.io/mhrmnvl/241-apps/${name}:${name}`)
+      expect(container.cgroup_parent).toBe('mts241dev.slice')
+      expect(compose.services[name].cgroup_parent).toBeUndefined()
+    }
+  })
+
+  test('sets every value that production has a default for', () => {
+    const used = [
+      'infra/compose/compose.yaml',
+      'infra/scripts/deploy.sh',
+      'infra/scripts/deploy-entry.sh',
+      'infra/host/install-site.sh',
+    ].flatMap((file) =>
+      [...read(file).matchAll(/\$\{([A-Z_]+):-/g)].map((match) => match[1]),
+    )
+    const local = ['DEPLOY_ROOT', 'NGINX_DIR', 'NGINX_BACKUP_DIR', 'NGINX_BIN']
+    const allowed = [...local, 'SYSTEMCTL_BIN', 'SSH_ORIGINAL_COMMAND']
+    expect(
+      used.filter((name) => !(name in values) && !allowed.includes(name)),
+    ).toEqual([])
+    expect(values.SETTINGS_DIR).toBe(`${values.SETTINGS_ROOT}/services`)
+  })
+
+  test('has one address for each app, none of production', () => {
+    const production = Object.values(apps).flatMap((app) => [
+      app.host,
+      ...(app.redirects ?? []),
+    ])
+    const names = Object.values(apps).map((app) => app.dev)
+    for (const name of names)
+      expect(name).toMatch(/^dev-[a-z]+\.mts241alikhlash\.sch\.id$/)
+    expect(new Set([...production, ...names]).size).toBe(
+      production.length + names.length,
+    )
   })
 })
 

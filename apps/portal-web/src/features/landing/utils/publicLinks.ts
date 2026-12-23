@@ -4,7 +4,12 @@ import type {
   SchoolProfileHeroSlide,
 } from '../types'
 
-export const ADMISSION_URL = 'https://admission.mts241alikhlash.sch.id'
+export function admissionUrl(hostname: string): string {
+  const prefix = hostname.startsWith('dev-') ? 'dev-' : ''
+  return `https://${prefix}admission.mts241alikhlash.sch.id`
+}
+
+export const ADMISSION_URL = admissionUrl(window.location.hostname)
 export const DEFAULT_MEDIA_BASE = '/portal/public/media'
 
 export const BUILT_IN_HERO_PATHS = [

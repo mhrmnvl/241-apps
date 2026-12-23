@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-root="${DEPLOY_ROOT:-/opt/241-apps}"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+root="${DEPLOY_ROOT:-$here}"
+source "$here/infra/environment.sh" "$root"
+branch="${RELEASE_BRANCH:-main}"
 read -r -a words <<<"${SSH_ORIGINAL_COMMAND:-}" || true
 
 if [[ "${#words[@]}" -ne 1 ]]; then
@@ -22,8 +25,8 @@ fi
 
 cd "$root"
 git fetch --quiet --prune --tags origin
-if ! git merge-base --is-ancestor "$commit" origin/main 2>/dev/null; then
-  echo "$commit is not on origin/main" >&2
+if ! git merge-base --is-ancestor "$commit" "origin/$branch" 2>/dev/null; then
+  echo "$commit is not on origin/$branch" >&2
   exit 2
 fi
 if ! git cat-file -e "$commit:infra/scripts/image-tags.sh" 2>/dev/null; then

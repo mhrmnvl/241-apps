@@ -16,7 +16,8 @@ while read -r app host; do
   expect "$host status" "$(status -H "Host: $host" "$gateway/")" 200
   expect "$host page" "$(<"$tmp/body")" "page of $app-web"
 done < <(python3 -c 'import json
-for name, app in json.load(open("infra/hosts.json"))["apps"].items(): print(name, app["host"])')
+for name, app in json.load(open("infra/hosts.json"))["apps"].items():
+    for host in (app["host"], app["dev"]): print(name, host)')
 
 main="$(host_of portal)"
 for name in portal www; do

@@ -42,6 +42,11 @@ stream {
     }
 }
 http {
+    server {
+        listen 127.0.0.1:8083;
+        default_type text/html;
+        return 200 '<body>dev gateway for $host</body>';
+    }
     include /etc/nginx/sites-enabled/*;
 }
 CONF
@@ -86,7 +91,7 @@ expect "dry run" "$(files)" "$before"
 grep -q "$exam" "$tmp/out" || fail "the dry run does not show the new site"
 
 mkdir "$tmp/broken"
-cp -r infra/host infra/hosts.json "$tmp/broken/"
+cp -r infra/host infra/hosts.json infra/environment.sh "$tmp/broken/"
 echo "no such directive;" >>"$tmp/broken/host/site.conf.in"
 if install_site "$tmp/broken/host"; then fail "a broken template was installed"; fi
 expect "site after a broken template" "$(sha256sum <"$tmp/nginx/sites-available/241-apps")" "$(grep 'sites-available/241-apps' <<<"$before" | cut -c1-64)  -"
@@ -187,5 +192,31 @@ expect "open again" "$(ask "$exam" /)" 200
 [[ ! -e "$tmp/241-apps/nginx/tester.map" && ! -e "$tmp/241-apps/maintenance.on" ]] || fail "off left a file behind"
 maintenance status | grep -q "open" || fail "status after off"
 if maintenance 2>/dev/null; then fail "a missing word is accepted"; fi
+
+dev="$tmp/241-apps-dev/infra"
+mkdir -p "$dev"
+cp -r infra/host infra/hosts.json infra/environment.sh infra/dev-site.conf "$dev/"
+production="$(sha256sum <"$tmp/nginx/sites-available/241-apps")"
+install_site "$dev/host" --dry-run || fail "the dry run of the dev site failed: $(<"$tmp/out")"
+grep -q "dev-exam" "$tmp/out" || fail "the dry run does not show the dev site"
+[[ ! -e "$tmp/nginx/sites-available/241-apps-dev" ]] || fail "the dry run wrote the dev site"
+echo "no such directive;" >>"$dev/host/dev-site.conf.in"
+if install_site "$dev/host"; then fail "a broken dev template was installed"; fi
+[[ ! -e "$tmp/nginx/sites-enabled/241-apps-dev" ]] || fail "a broken dev site stays enabled"
+cp infra/host/dev-site.conf.in "$dev/host/"
+install_site "$dev/host" || fail "installing the dev site failed: $(<"$tmp/out")"
+expect "site of production" "$(sha256sum <"$tmp/nginx/sites-available/241-apps")" "$production"
+maintenance on >/dev/null
+while read -r host; do
+  expect "$host while production is closed" "$(ask "$host" /)" 200
+  grep -q "dev gateway for $host" "$tmp/body" || fail "$host does not reach the dev gateway"
+  grep -q "Situs percobaan" "$tmp/body" || fail "$host has no mark"
+  expect "robots" "$(header x-robots-tag)" "noindex, nofollow"
+done < <(python3 -c 'import json
+for app in json.load(open("infra/hosts.json"))["apps"].values(): print(app["dev"])')
+expect "production" "$(ask "$exam" /)" 503
+maintenance off >/dev/null
+expect "production is open" "$(ask "$exam" /)" 200
+expect "page of production" "$(<"$tmp/body")" "page of exam-web"
 
 echo PASS

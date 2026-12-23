@@ -10,6 +10,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+DEV = ROOT.name == "241-apps-dev"
 CLASSES = {
     "copied": r"DATABASE_URL|S3_(?!SIGNED_URL_EXPIRY_SECONDS$)\w+|RDM_BASE_URL|RDM_CREDENTIAL_KEY"
     r"|EXAM_ACCESS_CODE_SECRET|GOOGLE_(?!OAUTH_REDIRECT_ALLOWLIST$)\w+|RESEND_\w+|PRINCIPAL_ROLE_CODE",
@@ -95,7 +96,7 @@ def random_value():
 
 def from_hosts(name, service):
     apps = json.loads((ROOT / "infra/hosts.json").read_text(encoding="utf-8"))["apps"]
-    origins = {app: "https://" + entry["host"] for app, entry in apps.items()}
+    origins = {app: "https://" + entry["dev" if DEV else "host"] for app, entry in apps.items()}
     if name == "SSO_APPS":
         return ",".join("%s=%s/oauth/callback" % pair for pair in origins.items())
     if name == "SSO_ACCOUNTS_ORIGIN":
@@ -145,6 +146,9 @@ def settings(service, old, new, token, without):
             kept = token if name == TOKEN else new.get(name)
             rows.append((name, "kept" if kept else "new", kept or random_value()))
         elif kind == "default":
+            if DEV and name == "DB_MAX_CONNECTIONS" and name not in new:
+                rows.append((name, "set for the dev site", "2"))
+                continue
             state = "kept" if name in new else "default, old value not copied" if name in old else "default"
             rows.append((name, state, new.get(name)))
         elif kind == "never":
