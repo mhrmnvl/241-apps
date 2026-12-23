@@ -83,6 +83,12 @@ class Totals(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(report["problem"], "the totals differ: journal, debit")
 
+    def test_the_pay_of_one_run_is_not_written_down(self):
+        text = (support.MOVE / "totals/hr.sql").read_text()
+        amounts = [part for part in text.split("UNION ALL") if "sum(" in part]
+        self.assertEqual(len(amounts), 1)
+        self.assertNotRegex(amounts[0], "GROUP BY|payroll_run_id")
+
     def test_identity_labels_hold_role_codes_and_no_people(self):
         folder = self.start("identity")
         support.psql(self.old, """
