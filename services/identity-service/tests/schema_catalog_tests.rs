@@ -85,6 +85,17 @@ fn catalog_grants_rdm_push_all_only_to_operator_and_academic_admin() {
     assert!(!has_rdm_push_all("PRINCIPAL"));
 }
 
+#[test]
+fn every_role_that_asks_for_leave_reads_the_leave_types() {
+    let without: Vec<_> = catalog::default_roles()
+        .iter()
+        .filter(|role| role.grants.iter().any(|g| g == "leave-requests.create"))
+        .filter(|role| !role.grants.iter().any(|g| g == "leave-types.read"))
+        .map(|role| &role.code)
+        .collect();
+    assert!(without.is_empty(), "{without:?}");
+}
+
 #[sqlx::test(migrations = "./migrations")]
 async fn sync_catalog_seed_admin_and_seed_regions_are_idempotent(pool: PgPool) -> TestResult {
     let first = catalog::sync::sync_catalog(&pool).await?;
