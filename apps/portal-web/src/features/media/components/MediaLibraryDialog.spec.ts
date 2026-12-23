@@ -16,6 +16,13 @@ vi.mock('../api/mediaApi', () => ({
   },
 }))
 
+const { compressImage } = vi.hoisted(() => ({
+  compressImage: vi.fn<(file: File) => Promise<File | null>>(),
+}))
+vi.mock('@mts241alikhlash/web-shared/utils/compress-image', () => ({
+  compressImage,
+}))
+
 vi.mock('vue-sonner', () => ({
   toast: {
     success: vi.fn(),
@@ -85,7 +92,11 @@ describe('MediaLibraryDialog', () => {
     expect(mediaApi.listLibrary).not.toHaveBeenCalled()
 
     const fileInput = wrapper.find('input[type="file"]')
-    const file = new File(['abc'], 'foto.webp', { type: 'image/webp' })
+    const file = new File([new Uint8Array(6 * 1024 * 1024)], 'foto.webp', {
+      type: 'image/webp',
+    })
+    const smaller = new File(['abc'], 'foto.webp', { type: 'image/webp' })
+    compressImage.mockResolvedValueOnce(smaller)
     Object.defineProperty(fileInput.element, 'files', {
       value: [file],
       configurable: true,
@@ -93,7 +104,7 @@ describe('MediaLibraryDialog', () => {
     await fileInput.trigger('change')
     await flushPromises()
 
-    expect(mediaApi.upload).toHaveBeenCalledWith(file)
+    expect(mediaApi.upload).toHaveBeenCalledWith(smaller)
 
     const confirmBtn = wrapper
       .findAll('button')

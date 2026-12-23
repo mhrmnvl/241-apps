@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
+import { compressImage } from '@mts241alikhlash/web-shared/utils/compress-image'
 import { useRouter, useRoute } from 'vue-router'
 import { BackButton } from '@mts241alikhlash/ui'
 import { onMounted, computed, unref, ref } from 'vue'
@@ -66,8 +67,9 @@ const photoInput = ref<HTMLInputElement | null>(null)
 
 async function onPhotoPicked(event: Event) {
   const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
+  const picked = input.files?.[0]
   input.value = ''
+  const file = picked && (await compressImage(picked))
   if (file) await handlePhotoChange(file)
 }
 

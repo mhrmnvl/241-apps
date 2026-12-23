@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import vuePlugin from '@vitejs/plugin-vue'
 import { configDefaults, defineConfig } from 'vitest/config'
 
@@ -16,6 +17,9 @@ export function vue({ root, alias = true } = {}) {
       globals: true,
       maxWorkers: 2,
       testTimeout: 20_000,
+      setupFiles: [
+        fileURLToPath(new URL('./without-picture-decoder.js', import.meta.url)),
+      ],
       exclude: [...configDefaults.exclude, 'smoke/**'],
     },
   })

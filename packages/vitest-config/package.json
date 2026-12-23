@@ -12,7 +12,8 @@
   },
   "files": [
     "index.js",
-    "index.d.ts"
+    "index.d.ts",
+    "without-picture-decoder.js"
   ],
   "peerDependencies": {
     "vitest": "^5.1.0"
