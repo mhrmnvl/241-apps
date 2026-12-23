@@ -19,13 +19,16 @@ Put the `age1...` public key in `BACKUP_AGE_RECIPIENT`. Store `key.txt` offline.
 First installation only, on the server, with `age`, `rclone` and the PostgreSQL client installed. On an upgrade, copy only `infra/backup` and the units, because the `backup.env` line would overwrite your settings:
 
 ```bash
-sudo install -d -m 700 /etc/241-apps /var/backups/241-apps
+sudo install -d -m 755 /etc/241-apps
+sudo install -d -m 700 /var/backups/241-apps
 sudo install -d /usr/local/lib/241-apps
 sudo cp -r infra/backup /usr/local/lib/241-apps/
 sudo install -m 600 infra/backup/backup.env.example /etc/241-apps/backup.env
 sudo rclone config --config /etc/241-apps/rclone.conf
 sudo cp infra/backup/systemd/241-apps-backup.* /etc/systemd/system/
 ```
+
+The folder `/etc/241-apps` has mode 755, because nginx and the deploy user read other files below it. The files keep mode 600 or 640.
 
 Fill in `/etc/241-apps/backup.env`. Set `BACKUP_AS_POSTGRES=runuser -u postgres --` when PostgreSQL uses peer authentication. Keep `BACKUP_ROOT` at `/var/backups/241-apps`, or change `ReadWritePaths` in the service to match.
 

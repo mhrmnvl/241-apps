@@ -25,7 +25,3 @@ Port `3200` locally; database `academic` (41 tables, idempotent baseline seed fo
 - Demo/dev CLI seeds (`--seed-reference-data`, `--seed-timetable`) refuse to run when `NODE_ENV=production`.
 - `distroless/cc` has no shell or `curl`; container health checks run `academic-service --healthcheck`.
 - Regenerate `contracts/academic/openapi.json` via `cargo run -p academic-service --bin academic-emit-openapi -- --write contracts/academic/openapi.json` after any DTO or route change.
-
-## Open work
-
-- `academic-web` migration and production VPS registration (`services.json`, `compose.yaml`, `lock.json`) are deferred until full cutover.

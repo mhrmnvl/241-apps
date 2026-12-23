@@ -24,7 +24,3 @@ Port `3800` locally; database `hr` (10 tables, idempotent reference seed in `000
 - Run `hr-service --migrate` before starting on a fresh database.
 - `distroless/cc` has no shell or `curl`; container health checks run `hr-service --healthcheck`.
 - Regenerate `contracts/hr/openapi.json` via `cargo run -p hr-service --bin hr-emit-openapi -- --write contracts/hr/openapi.json` after any DTO or route change.
-
-## Open work
-
-- `hr-web` migration and production VPS registration (`services.json`, `compose.yaml`, `lock.json`) are deferred until full cutover.

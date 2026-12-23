@@ -34,5 +34,5 @@ This repository holds the next-generation monorepo for MTs Persis 241 Al-Ikhlash
 ### Contracts, naming & gates
 - **Naming conventions:** root markdown `UPPERCASE`; `docs/**` lowercase `kebab-case`; Cargo crates and web packages `kebab-case`; `.rs` files/modules/SQL `snake_case`; Rust/TS types `PascalCase`; HTTP JSON `camelCase`; API enums & error codes `SCREAMING_SNAKE_CASE`.
 - **Never edit generated files by hand:** edit DTOs/handlers and re-run `emit-openapi`, then `bun run api:generate`.
-- **Gate before claiming done:** `bash scripts/gate.sh` must exit 0 (runs both Rust and Bun frontend validation).
+- **Full gate before claiming done:** it runs on GitHub, not on your computer. The only rule for it is [testing: full gate](docs/standards/testing.md#full-gate).
 - **Git & GitHub:** Conventional Commits, zero AI attribution or `Co-Authored-By`, stage by path, and commit/push/touch GitHub only when the owner asks.

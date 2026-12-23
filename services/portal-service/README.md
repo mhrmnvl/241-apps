@@ -26,7 +26,3 @@ Port `3600` locally; database `portal` (16 tables, idempotent reference seed for
 - `distroless/cc` has no shell or `curl`; container health checks run `portal-service --healthcheck`.
 - Regenerate `contracts/portal/openapi.json` via `cargo run -p portal-service --bin portal-emit-openapi -- --write contracts/portal/openapi.json` after any DTO or route change.
 - `/sitemap.xml`, `/robots.txt`, and the SPA HTML fallback (`GET /` / `GET /{*path}`) are intentionally excluded from `contracts/portal/openapi.json`.
-
-## Open work
-
-- `portal-web` migration and production VPS registration (`services.json`, `compose.yaml`, `lock.json`) are deferred until full cutover.

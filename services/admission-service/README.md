@@ -27,7 +27,3 @@ Port `3700` locally; database `admission` (16 tables, idempotent seed for 7 defa
 - `STUDENT_SERVICE_URL` is optional: the service boots normally when blank, and enrollment/NIS-sync routes return `503 Service Unavailable` until configured.
 - `distroless/cc` has no shell or `curl`; container health checks run `admission-service --healthcheck`.
 - Regenerate `contracts/admission/openapi.json` via `cargo run -p admission-service --bin admission-emit-openapi -- --write contracts/admission/openapi.json` after any DTO or route change, then run `bun run api:generate`.
-
-## Open work
-
-- `admission-web` migration and production VPS registration (`services.json`, `compose.yaml`, `lock.json`) are deferred until full cutover.

@@ -51,7 +51,7 @@ function git(...args) {
 }
 
 function changedPaths() {
-  const base = git('merge-base', 'main', 'HEAD').trim()
+  const base = git('merge-base', 'dev', 'HEAD').trim()
   return [
     git('diff', '-z', '--name-only', '--no-renames', base),
     git('ls-files', '-z', '--others', '--exclude-standard'),

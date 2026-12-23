@@ -14,7 +14,7 @@ Aplikasi Persuratan MTs Persis 241 Al-Ikhlash: dasbor ringkas persuratan, surat 
 ## Architecture & Scripts
 
 - Modul fitur (`src/features/correspondence/`): `dashboard`, `outgoing`, `incoming`, `my-dispositions`, `templates`, `settings` — masing-masing memisahkan `types.ts`, `api/`, `services/`, `schemas/`, `composables/`, `components/`, `views/`, dan `routes.ts` (10 rute fitur di `src/app/providers/router.ts`).
-- Perintah Bun utama (`bun run --filter correspondence-web <script>`): `dev` (port `5184`), `build`, `lint`, `typecheck`, `test`, `check:comments`, `check:ui`, `routes:emit`, `routes:check`, dan `validate`.
+- Perintah Bun utama (`bun run --filter correspondence-web <script>`): `dev` (port `5184`), `build`, `lint`, `typecheck`, `test`, `check:comments`, `check:ui`, dan `validate`.
 
 ## Rules specific to this package
 

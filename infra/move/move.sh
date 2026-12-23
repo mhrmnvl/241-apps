@@ -16,6 +16,7 @@ backup_root=${BACKUP_ROOT:-/var/backups/241-apps}
 old_settings=${OLD_SETTINGS_DIR:-/srv/241-apps/infra/compose/env}
 wait_seconds=${MOVE_WAIT:-300}
 pg=${MOVE_PG:-sudo -n -u postgres}
+export PYTHONDONTWRITEBYTECODE=1
 export IMAGE_PREFIX=${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}
 backup_unit=241-apps-backup.service
 read -ra pg_words <<<"$pg"
@@ -111,9 +112,17 @@ confirm() {
   [[ $answer == "$1" ]] || die "Not '$1'. Nothing was changed."
 }
 
+as_code_owner() {
+  if [[ -O $infra ]]; then
+    "$@"
+  else
+    sudo -n -H -u "$(stat -L -c %U "$infra")" env "IMAGE_PREFIX=$IMAGE_PREFIX" "SETTINGS_DIR=$settings" "$@"
+  fi
+}
+
 load_tags() {
   local tags
-  tags=$(bash "$infra/scripts/image-tags.sh")
+  tags=$(as_code_owner bash "$infra/scripts/image-tags.sh")
   set -a
   eval "$tags"
   set +a
@@ -167,10 +176,11 @@ last_backup() {
 
 check_images() {
   local name names failed=0
-  names=$(docker compose -p "$new_project" -f "$infra/compose/compose.yaml" config --images) && [[ -n $names ]] || {
+  names=$(docker compose -p "$new_project" -f "$infra/compose/compose.yaml" config --images) || names=""
+  if [[ -z $names ]]; then
     echo "the list of images cannot be read"
     return 1
-  }
+  fi
   while read -r name; do
     if ! docker image inspect "$name" >/dev/null 2>&1; then
       echo "missing image: $name"
@@ -336,7 +346,7 @@ run_copy() {
 run_start() {
   needs copied started
   rm -f "$folder/started"
-  bash "$infra/scripts/deploy.sh" || die "The new system did not start. The maintenance page stays on. Next: start again, or back."
+  as_code_owner bash "$infra/scripts/deploy.sh" || die "The new system did not start. The maintenance page stays on. Next: start again, or back."
   touch "$folder/started"
   note "started"
   next_step started
