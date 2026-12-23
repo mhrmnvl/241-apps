@@ -21,7 +21,7 @@
 - All HTTP calls in `src/` use `createServiceClient` from `@mts241alikhlash/web-shared/utils/service-client` — zero `axios`, zero `vee-validate`, zero `vue-i18n`, zero `@unovis/ts`, zero direct `@tanstack/vue-table` imports.
 - Strict typing via `@mts241alikhlash/eslint-config`: zero `any`, `as unknown`, `as never`, `Promise<unknown>`, or non-error/parser/type-guard `unknown` parameters.
 - Every non-test source file in `src/**/*.{ts,vue}` stays at or below 220 non-empty lines (`src/__tests__/file-size-budget.spec.ts`), zero code comments (`bun run check:comments`), and zero role-name branching (`src/__tests__/no-role-name-branching.spec.ts`).
-- Full validation gate: `bun run --filter admin-web validate`.
+- Check of this app: `bun run --filter admin-web validate`.
 
 ## Gotchas
 

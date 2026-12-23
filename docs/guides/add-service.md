@@ -6,7 +6,7 @@
 4. Expose `--migrate` and `--healthcheck` flags in `src/main.rs` and `src/bin/emit_openapi.rs` writing `contracts/<name>/openapi.json`.
 5. Write `.env.example` with a free `PORT`. Give the service its paths in `packages/vite-config/service-routes.js` and add its name to `notLive.services` in `infra/hosts.json`. It needs no Dockerfile: `services/Dockerfile` builds every service.
 6. Write unit tests, `#[sqlx::test]` repository tests, and full-router `wiremock` E2E tests.
-7. Verify `bash scripts/gate.sh` passes with zero warnings and zero guardrail violations, and `bash infra/tests/run.sh` passes.
+7. The [full gate](../standards/testing.md#full-gate) passes.
 
 ## Go live
 

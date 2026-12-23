@@ -47,5 +47,5 @@ Endpoints older than these rules keep their shape until the planned contract cle
 
 1. Compare added and removed method/path pairs, operation IDs, permissions, parameters, schemas, references and response variants. A count alone cannot detect a swapped operation. Investigate count drift before updating fixtures.
 2. Identify supported callers, including service adapters, web clients, workers and older installed clients. Check old callers against the new server. During mixed deployments test the fallback when a capability is unavailable. Additive fields can affect strict parsers.
-3. Regenerate the affected contracts from Rust and run `bun run api:generate`. Review generated packages and any necessary lockfile changes. Repeat generation for determinism. Run `bun run api:check`, `bun run api:typecheck`, the consumer tests and the [full gate](testing.md).
+3. Regenerate the affected contracts from Rust and run `bun run api:generate`. Review generated packages and any necessary lockfile changes. Repeat generation for determinism. Run `bun run api:check`, `bun run api:typecheck`, the consumer tests and the [full gate](testing.md#full-gate).
 4. Release compatible readers before enabling new writes. Retire old behavior only after the support window and rollback dependencies are accounted for. Document the recovery path for incompatible persisted values.
