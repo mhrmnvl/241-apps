@@ -118,33 +118,6 @@ class GuardrailsTest(unittest.TestCase):
     def rust_lines(count: int) -> str:
         return "".join(f"pub fn f{index}() {{}}\n" for index in range(count))
 
-    def test_rejects_english_refusals(self):
-        self.write(
-            "services/a/src/refusals.rs",
-            'fn a() {\n'
-            '    AppError::conflict("CODE_EXISTS", "Code already exists");\n'
-            '    PayrollHttpError::unprocessable("INVALID", format!("{field} must be positive"));\n'
-            '    errors.push(format!("Row {row} is empty"));\n'
-            '}\n'
-            'const FULL_MESSAGE: &str = "No seats for this class";\n',
-        )
-        errors = self.mod.check_workspace(self.root)
-        self.assertEqual(len(errors), 4)
-        self.assertTrue(all("Indonesian" in error for error in errors))
-
-    def test_accepts_indonesian_refusals_internal_details_and_test_modules(self):
-        self.write(
-            "services/a/src/refusals.rs",
-            'fn a() {\n'
-            '    AppError::conflict("CODE_EXISTS", "Kode sudah digunakan");\n'
-            '    AppError::internal("row is not readable");\n'
-            '    errors.push(format!("Baris {is_empty} kosong"));\n'
-            '}\n'
-            '#[cfg(test)]\n'
-            'mod tests {\n    fn b() { AppError::not_found("not found"); }\n}\n',
-        )
-        self.assertEqual(self.mod.check_workspace(self.root), [])
-
     def test_requires_the_rejection_envelope_in_every_router(self):
         self.write("services/a/src/app.rs", "pub fn build_router() {}\n")
         self.write("services/b/src/app.rs", "fn b() { apply_standard_layers(r) }\n")

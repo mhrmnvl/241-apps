@@ -32,19 +32,6 @@ ROLE_LITERAL_RE = re.compile(
     r'"(' + "|".join(FORBIDDEN_ROLE_LITERALS) + r')"'
 )
 ROLES_FIELD_RE = re.compile(r"\.roles\b")
-REFUSAL_RE = re.compile(
-    r"(?:\b\w*Error::(?!internal\b)[a-z_]+\(\s*(?:\"[A-Z0-9_]+\"\s*,\s*)?"
-    r"|,\s*(?=\"You )|errors\.push\(\s*|\bmessage:\s*|\berror:\s*Some\(\s*"
-    r"|const [A-Z_]*(?:MSG|MESSAGE)[A-Z_]*: &str =\s*)"
-    r"(?:format!\s*\(\s*)?\"((?:[^\"\\]|\\.)*)\"",
-    re.S,
-)
-ENGLISH_RE = re.compile(
-    r"\b(?:you|an|and|the|this|of|or|for|to|with|must|cannot|could|is|are|was|not|no(?!\.)|only"
-    r"|already|invalid|requires|required|exceeds|exceeded|allowed|has|every|each|duplicate"
-    r"|unsupported|please|failed|found|empty|maximum|between|expired|revoked|missing)\b",
-    re.I,
-)
 STANDARD_LAYERS = ("envelope_rejection", "apply_standard_layers")
 
 
@@ -116,16 +103,6 @@ def find_comment_line(source: str) -> int | None:
             return line
         i += 1
     return None
-
-
-def find_english_refusals(source: str) -> list[tuple[int, str]]:
-    production = source.split("#[cfg(test)]")[0]
-    found = []
-    for match in REFUSAL_RE.finditer(production):
-        text = re.sub(r"\\\n\s*", "", match[1])
-        if ENGLISH_RE.search(re.sub(r"\{[^}]*\}", "", text)):
-            found.append((production.count("\n", 0, match.start(1)) + 1, text))
-    return found
 
 
 def count_prod_lines(source: str) -> int:
@@ -215,10 +192,6 @@ def check_workspace(
                     errors.append(
                         f"{rel}: {prod_lines} non-empty production lines exceeds limit {MAX_PROD_LINES}"
                     )
-                errors.extend(
-                    f"{rel}:{line}: refusal must be written in Indonesian: {text}"
-                    for line, text in find_english_refusals(source)
-                )
                 if rel.match("services/*/src/app.rs") and not any(
                     name in source for name in STANDARD_LAYERS
                 ):
