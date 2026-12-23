@@ -82,7 +82,7 @@ impl ObjectStoragePort for FakeStorage {
             .await
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found_text("Objek penyimpanan tidak ditemukan"))
+            .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {
@@ -645,7 +645,7 @@ async fn assert_draft_mutations_and_delete(
         "staff",
         Some(json!({ "mode": "RESERVED_ONLY" })),
         StatusCode::BAD_REQUEST,
-        "LETTER_MODE_INVALID",
+        "LETTER_NOT_RESERVABLE",
     )
     .await?;
     let (bad_subj, _) = send_json(
@@ -675,7 +675,7 @@ async fn assert_draft_mutations_and_delete(
         "staff",
         Some(json!({ "voidReason": "Batal" })),
         StatusCode::CONFLICT,
-        "LETTER_STATUS_INVALID",
+        "LETTER_NOT_CANCELLABLE",
     )
     .await?;
     let (del_st, _) = send_json(&h.app, Method::DELETE, &uri, "staff", None).await?;
@@ -734,7 +734,7 @@ async fn create_reserved_skep_and_check_locks(
         "staff",
         None,
         StatusCode::CONFLICT,
-        "LETTER_STATUS_INVALID",
+        "LETTER_NOT_DELETABLE",
     )
     .await?;
     Ok((id, num))
@@ -755,7 +755,7 @@ async fn assert_issue_guards(h: &TestHarness, uri: &str, signer_id: Uuid) -> Tes
         "staff",
         None,
         StatusCode::BAD_REQUEST,
-        "LETTER_MODE_INVALID",
+        "LETTER_IS_RESERVATION",
     )
     .await?;
     patch_ok(
@@ -904,7 +904,7 @@ async fn assert_issued_immutable_and_archive(h: &TestHarness, id: &str) -> TestR
         "staff",
         None,
         StatusCode::CONFLICT,
-        "LETTER_STATUS_INVALID",
+        "LETTER_NOT_DELETABLE",
     )
     .await?;
     assert_err_code(
@@ -914,7 +914,7 @@ async fn assert_issued_immutable_and_archive(h: &TestHarness, id: &str) -> TestR
         "staff",
         None,
         StatusCode::CONFLICT,
-        "LETTER_STATUS_INVALID",
+        "LETTER_NOT_ISSUABLE",
     )
     .await?;
     assert_archive_upload_download_replace(h, id).await
@@ -941,7 +941,7 @@ async fn assert_void_locks_and_duplicate(h: &TestHarness, uri: &str) -> TestResu
     )
     .await?;
     assert_eq!(arch_st, StatusCode::CONFLICT);
-    assert_eq!(arch_err["code"], "LETTER_STATUS_INVALID");
+    assert_eq!(arch_err["code"], "LETTER_CANCELLED");
     assert_err_code(
         &h.app,
         Method::POST,
@@ -949,7 +949,7 @@ async fn assert_void_locks_and_duplicate(h: &TestHarness, uri: &str) -> TestResu
         "staff",
         Some(json!({ "voidReason": "double void" })),
         StatusCode::CONFLICT,
-        "LETTER_STATUS_INVALID",
+        "LETTER_NOT_CANCELLABLE",
     )
     .await?;
     let (dup_st, dup) = send_json(

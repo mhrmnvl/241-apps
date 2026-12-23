@@ -100,7 +100,7 @@ impl StubIdentityPort {
 impl IdentityPort for StubIdentityPort {
     async fn resolve(&self, access_token: &str) -> Result<Option<Identity>, AppError> {
         if self.fail_503.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable_text("identity unavailable"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self.tokens.read().await.get(access_token).cloned())
     }
@@ -139,7 +139,7 @@ impl ProfileLookupPort for MockProfileLookup {
     ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         if self.fail_503.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable_text("profile unavailable"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         let guard = self.profiles.read().await;
         let mut out = HashMap::new();
@@ -176,7 +176,7 @@ impl MockAuditLogClient {
 impl AuditLogClient for MockAuditLogClient {
     async fn create(&self, entry: AuditLogEntry) -> Result<(), AppError> {
         if self.fail_503.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable_text("audit unavailable"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         self.entries.write().await.push(entry);
         Ok(())

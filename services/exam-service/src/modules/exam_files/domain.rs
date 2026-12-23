@@ -117,13 +117,10 @@ mod tests {
     fn rejects_disguised_pdf_and_empty_bytes() {
         let pdf_err = validate_exam_image(b"%PDF-1.7\n1 0 obj", "kunci.png")
             .err()
-            .map(|e| (e.status_code(), e.to_string()));
+            .map(|e| (e.status_code(), e.into_refusal().code));
         assert_eq!(
             pdf_err,
-            Some((
-                StatusCode::BAD_REQUEST,
-                "Gambar harus JPG, PNG, atau WebP".to_owned()
-            ))
+            Some((StatusCode::BAD_REQUEST, "INVALID_FILE_TYPE".to_owned()))
         );
 
         let empty_err = validate_exam_image(&[], "empty.png")
@@ -143,13 +140,10 @@ mod tests {
         exact.push(0);
         let over = validate_exam_image(&exact, "big.png")
             .err()
-            .map(|e| (e.status_code(), e.to_string()));
+            .map(|e| (e.status_code(), e.into_refusal().code));
         assert_eq!(
             over,
-            Some((
-                StatusCode::PAYLOAD_TOO_LARGE,
-                "Ukuran gambar maksimal 2 MB".to_owned()
-            ))
+            Some((StatusCode::PAYLOAD_TOO_LARGE, "FILE_TOO_LARGE".to_owned()))
         );
 
         let long_name = "a".repeat(300);

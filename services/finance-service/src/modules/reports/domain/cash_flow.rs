@@ -125,6 +125,20 @@ fn classify_cash_flow_row(
 mod tests {
     use super::*;
 
+    fn aggregate(
+        source: JournalSourceType,
+        category: Option<(&str, &str)>,
+        net: i64,
+    ) -> RawCashFlowAggregate {
+        RawCashFlowAggregate {
+            effective_source_type: source,
+            category_id: None,
+            category_code: category.map(|(code, _)| code.to_owned()),
+            category_name: category.map(|(_, name)| name.to_owned()),
+            net,
+        }
+    }
+
     #[test]
     fn classifies_operating_financing_adjustments_and_reconciles() {
         let from = jiff::civil::date(2026, 12, 1);
@@ -135,34 +149,18 @@ mod tests {
             None,
             500_000,
             &[
-                RawCashFlowAggregate {
-                    effective_source_type: JournalSourceType::CashInflow,
-                    category_id: None,
-                    category_code: Some("UANG_SPP".to_owned()),
-                    category_name: Some("Uang SPP".to_owned()),
-                    net: 400_000,
-                },
-                RawCashFlowAggregate {
-                    effective_source_type: JournalSourceType::CashOutflow,
-                    category_id: None,
-                    category_code: Some("TRANSPORT".to_owned()),
-                    category_name: Some("Transport".to_owned()),
-                    net: -150_000,
-                },
-                RawCashFlowAggregate {
-                    effective_source_type: JournalSourceType::SavingsDeposit,
-                    category_id: None,
-                    category_code: None,
-                    category_name: None,
-                    net: 100_000,
-                },
-                RawCashFlowAggregate {
-                    effective_source_type: JournalSourceType::OpeningBalance,
-                    category_id: None,
-                    category_code: None,
-                    category_name: None,
-                    net: 250_000,
-                },
+                aggregate(
+                    JournalSourceType::CashInflow,
+                    Some(("UANG_SPP", "Uang SPP")),
+                    400_000,
+                ),
+                aggregate(
+                    JournalSourceType::CashOutflow,
+                    Some(("TRANSPORT", "Transport")),
+                    -150_000,
+                ),
+                aggregate(JournalSourceType::SavingsDeposit, None, 100_000),
+                aggregate(JournalSourceType::OpeningBalance, None, 250_000),
             ],
         );
         assert_eq!(cf.net_operating, 250_000);

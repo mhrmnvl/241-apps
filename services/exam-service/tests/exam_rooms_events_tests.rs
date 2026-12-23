@@ -49,7 +49,7 @@ impl ObjectStoragePort for NoopStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found_text("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -1030,7 +1030,7 @@ async fn supervisors_tokens_audit_logs_and_extend_time(pool: PgPool) -> TestResu
     .await?;
     assert_eq!(st, StatusCode::CONFLICT);
     assert_eq!(ext_too_far["code"], "SEAT_EXTEND_TIME_PAST_LIMIT");
-    assert_eq!(ext_too_far["data"]["seatNumber"], 12);
+    assert_eq!(ext_too_far["data"]["seatLabel"], "12");
 
     let (st, logs) = req_json(
         &app,

@@ -143,7 +143,7 @@ impl ObjectStoragePort for InMemoryStorage {
         guard
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found_text("missing object"))
+            .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {
@@ -455,7 +455,7 @@ async fn upload_rejects_spoofed_file_and_enforces_5mb_payload_and_6mb_body_limit
         &over_5mb,
     )
     .await?;
-    assert_eq!(st_5mb, StatusCode::BAD_REQUEST);
+    assert_eq!(st_5mb, StatusCode::PAYLOAD_TOO_LARGE);
     assert_eq!(body_5mb["code"], "FILE_TOO_LARGE");
 
     let mut over_6mb = SAMPLE_JPEG.to_vec();
@@ -1068,7 +1068,6 @@ fn files_and_media_openapi_contains_expected_paths_and_schemas() -> TestResult {
     for schema in [
         "PortalFileResponseDto",
         "UploadFileForm",
-        "FileInUseConflictEnvelope",
         "MediaLibraryItemDto",
         "MediaUsageDto",
         "MediaUsageOwnerDto",

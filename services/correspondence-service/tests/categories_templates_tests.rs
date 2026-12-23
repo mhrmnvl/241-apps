@@ -93,7 +93,7 @@ impl ObjectStoragePort for StubStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found_text("not found"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -774,7 +774,7 @@ async fn template_create_sanitizes_html_validates_decree_and_handles_jsonb_null(
     )
     .await?;
     assert_eq!(empty_decisions, StatusCode::BAD_REQUEST);
-    assert_eq!(empty_decisions_body["code"], "DECREE_SECTIONS_INVALID");
+    assert_eq!(empty_decisions_body["code"], "DECREE_DECISION_REQUIRED");
 
     let tpl_id = assert_template_sanitization_and_null_decree(&h, &pool, spem_id).await?;
     assert_template_patch_decree_transitions(&h, tpl_id).await?;

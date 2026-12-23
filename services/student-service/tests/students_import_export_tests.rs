@@ -455,7 +455,8 @@ fn assert_dry_run_conflicts_and_failures(results: &[Value], existing_id: Uuid) {
     assert_eq!(results[2]["issues"][0]["code"], "DUPLICATE_IN_FILE");
     assert_eq!(results[2]["issues"][0]["data"]["row"], 2);
     assert_eq!(results[3]["status"], "FAILED");
-    assert_eq!(results[3]["issues"][0]["data"]["field"], "name");
+    assert_eq!(results[3]["issues"][0]["code"], "PASSWORD_TOO_SHORT");
+    assert_eq!(results[3]["issues"][1]["data"]["field"], "name");
     assert_eq!(results[4]["status"], "SUCCESS");
     assert_eq!(results[5]["status"], "FAILED");
 }
@@ -639,7 +640,7 @@ async fn export_and_import_template_return_xlsx_headers_and_support_60_active_cl
         tpl_headers
             .get(CONTENT_DISPOSITION)
             .and_then(|v| v.to_str().ok()),
-        Some("attachment; filename=\"template_import_siswa.xlsx\"")
+        Some("attachment; filename=\"student_import_template.xlsx\"")
     );
     let headers = assert_template_headers_and_60_classrooms(&tpl_bytes, &classrooms)?;
 
@@ -681,7 +682,7 @@ async fn export_and_import_template_return_xlsx_headers_and_support_60_active_cl
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn bulk_import_rejects_missing_file_oversized_file_and_corrupt_non_zip_with_400(
+async fn bulk_import_rejects_missing_file_oversized_file_and_corrupt_non_zip(
     pool: PgPool,
 ) -> TestResult {
     let mock = MockServer::start().await;
@@ -699,7 +700,7 @@ async fn bulk_import_rejects_missing_file_oversized_file_and_corrupt_non_zip_wit
     oversized[..4].copy_from_slice(b"PK\x03\x04");
     let (oversized_status, _) =
         send_upload(&app, "create-token", "file", Some("huge.xlsx"), &oversized).await?;
-    assert_eq!(oversized_status, StatusCode::BAD_REQUEST);
+    assert_eq!(oversized_status, StatusCode::PAYLOAD_TOO_LARGE);
 
     let (non_zip_status, _) = send_upload(
         &app,
@@ -1130,12 +1131,9 @@ async fn bulk_import_classifies_dot_segment_classroom_code_as_failed_row_not_503
     assert_eq!(body["data"]["total"], 1);
     assert_eq!(body["data"]["failed"], 1);
     assert_eq!(body["data"]["results"][0]["status"], "FAILED");
-    assert!(
-        body["data"]["results"][0]["error"]
-            .as_str()
-            .unwrap_or("")
-            .contains("..")
-    );
+    let issue = &body["data"]["results"][0]["issues"][0];
+    assert_eq!(issue["code"], "CLASSROOM_CODE_NOT_FOUND");
+    assert_eq!(issue["data"]["code"], "..");
     mock.verify().await;
     Ok(())
 }

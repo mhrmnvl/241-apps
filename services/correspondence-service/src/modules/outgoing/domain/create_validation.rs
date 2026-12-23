@@ -2,6 +2,7 @@ use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use platform_core::error::AppError;
+use platform_core::text::optional_text;
 
 use crate::modules::categories::domain::{LetterLayoutType, validate_year};
 use crate::modules::outgoing::domain::enums::OutgoingLetterMode;
@@ -13,7 +14,7 @@ use crate::modules::outgoing::domain::validated::{
     ValidatedCreateOutgoing, ValidatedReserveOutgoing,
 };
 use crate::modules::outgoing::domain::validation::{
-    decree_sections_required_err, optional_trimmed, optional_trimmed_notes, require_trimmed,
+    decree_sections_required_err, optional_trimmed_notes, require_trimmed,
 };
 use crate::shared::decree::{DecreeSections, validate_decree_sections};
 use crate::shared::hijri::format_hijri_date;
@@ -51,8 +52,8 @@ fn resolve_date_and_hijri(
 ) -> Result<(Date, i32, Option<String>), AppError> {
     let letter_date = resolve_letter_date(requested_date, now, tz);
     let letter_year = validate_year(i32::from(letter_date.year()))?;
-    let hijri_date_text = optional_trimmed(requested_hijri, "hijriDate", 80)?
-        .or_else(|| format_hijri_date(letter_date));
+    let hijri_date_text =
+        optional_text(requested_hijri, "hijriDate", 80)?.or_else(|| format_hijri_date(letter_date));
     Ok((letter_date, letter_year, hijri_date_text))
 }
 
@@ -91,7 +92,7 @@ impl CreateOutgoingLetterInput {
             hijri_date_text,
             city,
             subject,
-            recipient_summary: optional_trimmed(self.recipient_summary, "recipientSummary", 255)?,
+            recipient_summary: optional_text(self.recipient_summary, "recipientSummary", 255)?,
             attachment_label,
             show_recipient_block: self.show_recipient_block.unwrap_or(true),
             recipient_html: sanitize_optional_html(self.recipient_html.as_deref()),
@@ -101,12 +102,12 @@ impl CreateOutgoingLetterInput {
             body_html: sanitize_optional_html(self.body_html.as_deref()),
             decree_sections,
             has_appendix: self.has_appendix.unwrap_or(false),
-            appendix_title: optional_trimmed(self.appendix_title, "attachmentTitle", 255)?,
+            appendix_title: optional_text(self.appendix_title, "attachmentTitle", 255)?,
             appendix_html: sanitize_optional_html(self.appendix_html.as_deref()),
             signer_id: self.signer_id,
             use_digital_signature: self.use_digital_signature.unwrap_or(false),
             use_digital_stamp: self.use_digital_stamp.unwrap_or(false),
-            subject_entity_type: optional_trimmed(self.subject_entity_type, "entityType", 20)?,
+            subject_entity_type: optional_text(self.subject_entity_type, "entityType", 20)?,
             subject_entity_id: self.subject_entity_id,
             notes: optional_trimmed_notes(self.notes),
             issue_immediately,
@@ -140,7 +141,7 @@ impl ReserveOutgoingLetterInput {
             hijri_date_text,
             city,
             subject,
-            recipient_summary: optional_trimmed(self.recipient_summary, "recipientSummary", 255)?,
+            recipient_summary: optional_text(self.recipient_summary, "recipientSummary", 255)?,
             notes: optional_trimmed_notes(self.notes),
         })
     }

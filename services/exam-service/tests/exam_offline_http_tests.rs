@@ -48,7 +48,7 @@ impl ObjectStoragePort for NoopStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found_text("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {

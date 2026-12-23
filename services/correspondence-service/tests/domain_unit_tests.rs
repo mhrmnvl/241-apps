@@ -283,13 +283,13 @@ fn valid_decree() -> DecreeSections {
     }
 }
 
-async fn assert_decree_invalid(input: &DecreeSections) -> TestResult {
+async fn assert_decree_invalid(input: &DecreeSections, expected: &str) -> TestResult {
     let err = validate_decree_sections(input)
         .err()
         .ok_or("expected decree validation error")?;
     let (status, code) = error_status_and_code(err).await?;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(code.as_deref(), Some("DECREE_SECTIONS_INVALID"));
+    assert_eq!(code.as_deref(), Some(expected));
     Ok(())
 }
 
@@ -297,42 +297,42 @@ async fn assert_decree_invalid_cases() -> TestResult {
     let mut cases = Vec::new();
     let mut blank_header = valid_decree();
     "   ".clone_into(&mut blank_header.header_title);
-    cases.push(blank_header);
+    cases.push((blank_header, "FIELD_REQUIRED"));
 
     let mut long_header = valid_decree();
     long_header.header_title = "h".repeat(256);
-    cases.push(long_header);
+    cases.push((long_header, "FIELD_TOO_LONG"));
 
     let mut long_about = valid_decree();
     long_about.about_title = "a".repeat(501);
-    cases.push(long_about);
+    cases.push((long_about, "FIELD_TOO_LONG"));
 
     let mut no_decisions = valid_decree();
     no_decisions.decisions.clear();
-    cases.push(no_decisions);
+    cases.push((no_decisions, "DECREE_DECISION_REQUIRED"));
 
     let mut long_ordinal = valid_decree();
     long_ordinal.decisions[0].ordinal = "o".repeat(61);
-    cases.push(long_ordinal);
+    cases.push((long_ordinal, "FIELD_TOO_LONG"));
 
     let mut long_content = valid_decree();
     long_content.decisions[0].content = "x".repeat(4001);
-    cases.push(long_content);
+    cases.push((long_content, "FIELD_TOO_LONG"));
 
     let mut bad_copy = valid_decree();
     bad_copy.copies = vec!["c".repeat(301)];
-    cases.push(bad_copy);
+    cases.push((bad_copy, "FIELD_TOO_LONG"));
 
     let mut bad_clause = valid_decree();
     bad_clause.considering = vec!["   ".to_owned()];
-    cases.push(bad_clause);
+    cases.push((bad_clause, "FIELD_REQUIRED"));
 
     let mut long_recalling = valid_decree();
     long_recalling.recalling = vec!["r".repeat(2001)];
-    cases.push(long_recalling);
+    cases.push((long_recalling, "FIELD_TOO_LONG"));
 
-    for case in &cases {
-        assert_decree_invalid(case).await?;
+    for (case, expected) in &cases {
+        assert_decree_invalid(case, expected).await?;
     }
     Ok(())
 }
@@ -381,8 +381,12 @@ async fn assert_upload_err(
     expected_code: &str,
 ) -> TestResult {
     let err = result.err().ok_or("expected upload error")?;
+    let expected_status = match expected_code {
+        "FILE_TOO_LARGE" => StatusCode::PAYLOAD_TOO_LARGE,
+        _ => StatusCode::BAD_REQUEST,
+    };
     let (status, code) = error_status_and_code(err).await?;
-    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(status, expected_status);
     assert_eq!(code.as_deref(), Some(expected_code));
     Ok(())
 }
@@ -402,16 +406,10 @@ async fn assert_upload_valid_and_size_limits() -> TestResult {
     );
 
     png_max.push(0);
-    assert_upload_err(
-        validate_image_upload("big.png", png_max.clone()),
-        "FILE_TOO_LARGE",
-    )
-    .await?;
-    assert_upload_err(
-        validate_archive_upload("big.png", png_max),
-        "FILE_TOO_LARGE",
-    )
-    .await?;
+    let image = validate_image_upload("big.png", png_max.clone());
+    assert_upload_err(image, "FILE_TOO_LARGE").await?;
+    let archive = validate_archive_upload("big.png", png_max);
+    assert_upload_err(archive, "FILE_TOO_LARGE").await?;
 
     assert_eq!(
         validate_image_upload("a.jpg", vec![0xFF, 0xD8, 0xFF, 0xE0])?.mime_type,
@@ -532,7 +530,7 @@ async fn assert_multipart_extraction() -> TestResult {
         "A".repeat(128)
     );
     let (big_status, big_raw) = post_multipart(tiny_app, b, big_body).await?;
-    assert_eq!(big_status, StatusCode::BAD_REQUEST);
+    assert_eq!(big_status, StatusCode::PAYLOAD_TOO_LARGE);
     let big_json: Value = serde_json::from_slice(&big_raw)?;
     assert_eq!(big_json["code"], "FILE_TOO_LARGE");
     Ok(())

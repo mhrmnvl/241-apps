@@ -2,7 +2,7 @@ use std::process::Command;
 
 use academic_service::shared::time_format::require_date;
 use jiff::civil::date;
-use platform_core::error::Refusal;
+use platform_core::error::{AppError, Refusal};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -21,7 +21,7 @@ fn parse_flexible_date_accepts_date_and_rfc3339_and_rejects_invalid() -> TestRes
         "",
     ] {
         assert_eq!(
-            require_date(invalid).err().map(|err| err.into_refusal()),
+            require_date(invalid).err().map(AppError::into_refusal),
             Some(Refusal::new("INVALID_DATE")),
             "expected error for {invalid}"
         );

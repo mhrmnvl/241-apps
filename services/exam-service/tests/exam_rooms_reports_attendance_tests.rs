@@ -99,13 +99,13 @@ impl ObjectStoragePort for RecordingStorage {
             .await
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found_text("Berkas tidak ditemukan di penyimpanan"))
+            .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {
         self.deleted.lock().await.push(key.to_owned());
         if *self.fail_delete.lock().await {
-            return Err(AppError::service_unavailable_text("delete failed"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         self.objects.lock().await.remove(key);
         Ok(())

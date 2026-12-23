@@ -1,7 +1,7 @@
 use axum::body::to_bytes;
 use axum::response::IntoResponse;
 use http::StatusCode;
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use platform_core::multipart::MultipartFailure;
 use serde_json::{Value, json};
 
@@ -104,5 +104,14 @@ async fn an_upload_failure_becomes_a_refusal() -> TestResult {
         assert_eq!(body["data"], data);
         assert!(!body.to_string().contains("secret"), "{body}");
     }
+    Ok(())
+}
+
+#[test]
+fn contract_lets_the_values_of_a_refusal_have_any_type() -> Result<(), serde_json::Error> {
+    let schema = serde_json::to_value(<Refusal as utoipa::PartialSchema>::schema())?;
+    let values = &schema["properties"]["data"];
+    assert_eq!(values["type"], "object");
+    assert_eq!(values["additionalProperties"], json!({}));
     Ok(())
 }

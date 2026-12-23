@@ -58,7 +58,7 @@ struct FakeAuditLog {
 impl AuditLogClient for FakeAuditLog {
     async fn create(&self, entry: AuditLogEntry) -> Result<(), AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable_text("audit unavailable"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         self.entries.lock().await.push(entry);
         Ok(())
@@ -254,7 +254,7 @@ async fn category_crud_handles_parent_self_parent_depreciation_and_duplicate_cod
     )
     .await?;
     assert_eq!(st_bad_parent, StatusCode::BAD_REQUEST);
-    assert_eq!(body_bad_parent["code"], "INVALID_REFERENCE");
+    assert_eq!(body_bad_parent["code"], "PARENT_CATEGORY_NOT_FOUND");
 
     let (st_self, _) = send_json(
         &app,
@@ -528,7 +528,7 @@ async fn status_delete_blocks_system_key_and_allows_custom_status_delete(
     )
     .await?;
     assert_eq!(st_prot, StatusCode::BAD_REQUEST);
-    assert_eq!(body_prot["code"], "PROTECTED_SYSTEM_STATUS");
+    assert_eq!(body_prot["code"], "SYSTEM_STATUS_NOT_DELETABLE");
 
     let (st_dup_sys, body_dup_sys) = send_json(
         &app,
@@ -772,7 +772,7 @@ async fn status_patch_protects_system_key_and_loan_status_allow_transactions(
     )
     .await?;
     assert_eq!(st_clear, StatusCode::BAD_REQUEST);
-    assert_eq!(body_clear["code"], "PROTECTED_SYSTEM_STATUS");
+    assert_eq!(body_clear["code"], "SYSTEM_STATUS_LOCKED");
 
     let (st_swap, body_swap) = send_json(
         &app,
@@ -783,7 +783,7 @@ async fn status_patch_protects_system_key_and_loan_status_allow_transactions(
     )
     .await?;
     assert_eq!(st_swap, StatusCode::BAD_REQUEST);
-    assert_eq!(body_swap["code"], "PROTECTED_SYSTEM_STATUS");
+    assert_eq!(body_swap["code"], "SYSTEM_STATUS_LOCKED");
 
     let (st_tx, body_tx) = send_json(
         &app,
@@ -794,7 +794,7 @@ async fn status_patch_protects_system_key_and_loan_status_allow_transactions(
     )
     .await?;
     assert_eq!(st_tx, StatusCode::BAD_REQUEST);
-    assert_eq!(body_tx["code"], "PROTECTED_SYSTEM_STATUS");
+    assert_eq!(body_tx["code"], "LOAN_STATUS_NOT_LENDABLE");
 
     let (st_rename, body_rename) = send_json(
         &app,

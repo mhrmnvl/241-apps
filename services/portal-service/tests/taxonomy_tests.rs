@@ -128,7 +128,7 @@ impl ObjectStoragePort for InMemoryStorage {
         guard
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found_text("missing object"))
+            .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {
@@ -433,10 +433,7 @@ async fn categories_crud_permissions_partial_unique_slug_and_delete_guard(
         .iter()
         .filter_map(Value::as_str)
         .collect();
-    assert_eq!(
-        titles,
-        vec!["Judul 6", "Judul 5", "Judul 4", "Judul 3", "Judul 2"]
-    );
+    assert_eq!(titles, ["Judul 6", "Judul 5", "Judul 4"]);
 
     sqlx::query("UPDATE portal_posts SET deleted_at = NOW() WHERE category_id = $1")
         .bind(cat_id)
@@ -862,7 +859,6 @@ fn taxonomy_openapi_contains_expected_paths_and_schemas() -> TestResult {
         "PostTagRefDto",
         "CreateTagInput",
         "UpdateTagInput",
-        "CategoryInUseConflictEnvelope",
     ] {
         assert!(schemas.contains_key(schema), "missing schema {schema}");
     }

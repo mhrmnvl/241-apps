@@ -5,7 +5,6 @@ pub mod cache;
 pub mod config;
 pub mod db;
 pub mod error;
-mod error_text;
 pub mod health;
 #[cfg(feature = "html")]
 pub mod html;
@@ -26,4 +25,5 @@ pub mod service;
 pub mod service_client;
 pub mod sql;
 pub mod storage;
+pub mod text;
 pub mod time;

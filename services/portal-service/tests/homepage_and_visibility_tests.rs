@@ -151,7 +151,7 @@ impl ObjectStoragePort for NoopStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found_text("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -182,7 +182,7 @@ impl ProfileLookupPort for FakeProfileLookup {
         user_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
         if self.fail_outage.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable_text("identity down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         let mut out = HashMap::new();
         for &id in user_ids {

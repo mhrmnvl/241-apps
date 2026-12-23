@@ -1,15 +1,14 @@
 use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
+use platform_core::text::patch_text;
 
 use crate::modules::categories::domain::{LetterLayoutType, validate_year};
 use crate::modules::outgoing::domain::enums::{OutgoingLetterMode, OutgoingLetterStatus};
 use crate::modules::outgoing::domain::inputs::UpdateOutgoingLetterInput;
 use crate::modules::outgoing::domain::models::OutgoingLetter;
 use crate::modules::outgoing::domain::validated::ValidatedUpdateOutgoing;
-use crate::modules::outgoing::domain::validation::{
-    require_trimmed, sanitize_patch_html, validate_patch_text,
-};
+use crate::modules::outgoing::domain::validation::{require_trimmed, sanitize_patch_html};
 use crate::shared::decree::{DecreeSections, validate_decree_sections};
 use crate::shared::hijri::format_hijri_date;
 
@@ -19,7 +18,7 @@ fn resolve_update_hijri(
     patch: PatchField<String>,
 ) -> Result<PatchField<String>, AppError> {
     if !matches!(patch, PatchField::Unchanged) {
-        return validate_patch_text(patch, "hijriDate", 80);
+        return patch_text(patch, "hijriDate", 80);
     }
     if let Some(new_date) = requested_date
         && new_date != existing_date
@@ -147,11 +146,7 @@ impl UpdateOutgoingLetterInput {
             hijri_date_text,
             city,
             subject,
-            recipient_summary: validate_patch_text(
-                self.recipient_summary,
-                "recipientSummary",
-                255,
-            )?,
+            recipient_summary: patch_text(self.recipient_summary, "recipientSummary", 255)?,
             attachment_label,
             show_recipient_block: self.show_recipient_block,
             recipient_html: sanitize_patch_html(self.recipient_html),
@@ -161,12 +156,12 @@ impl UpdateOutgoingLetterInput {
             body_html: sanitize_patch_html(self.body_html),
             decree_sections,
             has_appendix: self.has_appendix,
-            appendix_title: validate_patch_text(self.appendix_title, "attachmentTitle", 255)?,
+            appendix_title: patch_text(self.appendix_title, "attachmentTitle", 255)?,
             appendix_html: sanitize_patch_html(self.appendix_html),
             signer_id: self.signer_id,
             use_digital_signature: self.use_digital_signature,
             use_digital_stamp: self.use_digital_stamp,
-            subject_entity_type: validate_patch_text(self.subject_entity_type, "entityType", 20)?,
+            subject_entity_type: patch_text(self.subject_entity_type, "entityType", 20)?,
             subject_entity_id: self.subject_entity_id,
             notes: self.notes.normalize(),
         })

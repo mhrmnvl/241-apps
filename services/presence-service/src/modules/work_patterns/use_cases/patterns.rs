@@ -24,7 +24,6 @@ pub(crate) async fn create(
         &input.name,
         MIN_PATTERN_NAME_LEN,
         MAX_PATTERN_NAME_LEN,
-        "INVALID_PATTERN_NAME",
         "workPatternName",
     )?;
     let grace_minutes = validate_grace_minutes(input.grace_minutes)?;
@@ -45,7 +44,6 @@ pub(crate) async fn update(
                 raw,
                 MIN_PATTERN_NAME_LEN,
                 MAX_PATTERN_NAME_LEN,
-                "INVALID_PATTERN_NAME",
                 "workPatternName",
             )
         })

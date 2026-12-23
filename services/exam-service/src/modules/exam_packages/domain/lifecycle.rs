@@ -209,10 +209,8 @@ mod tests {
                 err.as_ref().map(AppError::status_code),
                 Some(StatusCode::CONFLICT)
             );
-            assert!(
-                err.as_ref()
-                    .is_some_and(|e| e.to_string().contains(blocked.as_str()))
-            );
+            let refused = err.map(AppError::into_refusal).unwrap_or_default();
+            assert_eq!(refused.data["packageStatus"], blocked.as_str());
         }
     }
 

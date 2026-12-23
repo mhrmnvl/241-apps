@@ -257,7 +257,7 @@ mod tests {
         let del_err = assert_system_account_deletable(&acc);
         assert!(matches!(
             del_err,
-            Err(AppError::Conflict(ref refusal)) if refusal.code == "SYSTEM_ACCOUNT_IMMUTABLE"
+            Err(AppError::Conflict(ref refusal)) if refusal.code == "SYSTEM_ACCOUNT_NOT_DELETABLE"
         ));
     }
 

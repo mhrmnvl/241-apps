@@ -211,7 +211,7 @@ mod tests {
         let del_err = assert_system_fund_deletable(&fund);
         assert!(matches!(
             del_err,
-            Err(AppError::Conflict(ref refusal)) if refusal.code == "SYSTEM_FUND_IMMUTABLE"
+            Err(AppError::Conflict(ref refusal)) if refusal.code == "SYSTEM_FUND_NOT_DELETABLE"
         ));
     }
 

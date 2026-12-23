@@ -186,7 +186,7 @@ mod tests {
         );
         assert!(matches!(
             err,
-            Err(AppError::BadRequest(ref refusal)) if refusal.code == "INVALID_BUDGET_CONFIGURATION"
+            Err(AppError::BadRequest(ref refusal)) if refusal.code == "NAMED_CATEGORY_NOT_IN_FUND"
         ));
     }
 }

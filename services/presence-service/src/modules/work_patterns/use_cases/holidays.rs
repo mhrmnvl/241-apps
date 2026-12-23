@@ -33,13 +33,7 @@ pub(crate) async fn bulk_import(
     let mut validated = Vec::with_capacity(total);
     for item in input.days {
         let date = require_date(&item.date)?;
-        let name = validate_trimmed_len(
-            &item.name,
-            1,
-            MAX_HOLIDAY_NAME_LEN,
-            "INVALID_HOLIDAY_NAME",
-            "holidayName",
-        )?;
+        let name = validate_trimmed_len(&item.name, 1, MAX_HOLIDAY_NAME_LEN, "holidayName")?;
         validated.push(ValidatedHolidayInput {
             date,
             name,
@@ -63,7 +57,6 @@ pub(crate) async fn update(
         &input.name,
         MIN_HOLIDAY_UPDATE_NAME_LEN,
         MAX_HOLIDAY_NAME_LEN,
-        "INVALID_HOLIDAY_NAME",
         "holidayName",
     )?;
     repo::holidays::update_holiday(pool, id, &name).await

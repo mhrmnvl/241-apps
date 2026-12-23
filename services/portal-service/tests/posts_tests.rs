@@ -103,7 +103,7 @@ struct RecordingAudit {
 impl AuditLogClient for RecordingAudit {
     async fn create(&self, entry: AuditLogEntry) -> Result<(), AppError> {
         if self.fail_with_503.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable_text("audit down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         let mut guard = self.entries.lock().await;
         guard.push(entry);
@@ -121,7 +121,7 @@ impl ObjectStoragePort for NoopStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found_text("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -152,7 +152,7 @@ impl ProfileLookupPort for FakeProfileLookup {
         user_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
         if self.fail_outage.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable_text("identity down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         let mut out = HashMap::new();
         for &id in user_ids {
@@ -532,7 +532,7 @@ async fn post_update_optimistic_lock_and_slug_history_a_to_b_to_a_and_visibility
     )
     .await?;
     assert_eq!(st_stale, StatusCode::CONFLICT);
-    assert_eq!(stale_body["code"], "CONFLICT_VERSION");
+    assert_eq!(stale_body["code"], "CONCURRENT_MODIFICATION");
 
     let (st_pub1, _, pub1) = send_json(
         &h.app,
@@ -685,10 +685,8 @@ async fn post_publish_validation_422_schedule_audit_unpublish_archive_pin_delete
     .await?;
     assert_eq!(st_422_a, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(body_422_a["code"], "INCOMPLETE_CONTENT");
-    assert_eq!(
-        body_422_a["data"]["missingFields"],
-        json!(["categoryId", "coverFileId"])
-    );
+    let missing = &body_422_a["data"]["missingFields"];
+    assert_eq!(missing, &json!(["categoryId", "coverFileId"]));
 
     let (st_add_cov, _, _) = send_json(
         &h.app,
@@ -713,10 +711,8 @@ async fn post_publish_validation_422_schedule_audit_unpublish_archive_pin_delete
     )
     .await?;
     assert_eq!(st_422_alt, StatusCode::UNPROCESSABLE_ENTITY);
-    assert_eq!(
-        body_422_alt["data"]["missingFields"],
-        json!(["coverAltText"])
-    );
+    let missing = &body_422_alt["data"]["missingFields"];
+    assert_eq!(missing, &json!(["coverAltText"]));
 
     let (st_add_alt, _, _) = send_json(
         &h.app,
@@ -1427,7 +1423,6 @@ fn posts_openapi_contains_expected_paths_and_schemas() -> TestResult {
         "PinPostInput",
         "VersionInput",
         "AnnouncementScope",
-        "UnprocessableEnvelope",
     ] {
         assert!(schemas.contains_key(schema), "missing schema {schema}");
     }

@@ -228,7 +228,7 @@ mod tests {
         .err()
         .ok_or("expected missing parent error")?;
         assert_eq!(no_parent.status_code(), StatusCode::BAD_REQUEST);
-        assert_eq!(no_parent.to_string(), "Pilih provinsi terlebih dahulu");
+        assert_eq!(no_parent.into_refusal().code, "PARENT_REGION_REQUIRED");
 
         let bad_level = resolve_region(
             &RegionCodes {
@@ -242,7 +242,7 @@ mod tests {
         .err()
         .ok_or("expected level mismatch")?;
         assert_eq!(bad_level.status_code(), StatusCode::BAD_REQUEST);
-        assert_eq!(bad_level.to_string(), "Tingkat wilayah tidak sesuai");
+        assert_eq!(bad_level.into_refusal().code, "REGION_LEVEL_MISMATCH");
 
         let bad_parent = resolve_region(
             &RegionCodes {
@@ -256,10 +256,7 @@ mod tests {
         .err()
         .ok_or("expected parent mismatch")?;
         assert_eq!(bad_parent.status_code(), StatusCode::BAD_REQUEST);
-        assert_eq!(
-            bad_parent.to_string(),
-            "Kabupaten/Kota tidak berada di provinsi yang dipilih"
-        );
+        assert_eq!(bad_parent.into_refusal().code, "REGION_OUTSIDE_PARENT");
         Ok(())
     }
 }

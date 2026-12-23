@@ -106,7 +106,7 @@ impl ObjectStoragePort for StubStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found_text("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -348,9 +348,7 @@ fn assert_err_code<T>(
     if let Some(app_err) = err {
         assert_eq!(app_err.status_code(), expected_status);
         let actual_code = match &app_err {
-            AppError::BadRequest(refusal) | AppError::Conflict(refusal) => {
-                Some(refusal.code.as_str())
-            }
+            AppError::BadRequest(r) | AppError::Conflict(r) => Some(r.code.as_str()),
             _ => None,
         };
         assert_eq!(actual_code, expected_code);
@@ -364,24 +362,24 @@ fn domain_validates_plan_name_and_date_range() -> TestResult {
     assert_err_code(
         normalize_plan_name("   "),
         StatusCode::BAD_REQUEST,
-        Some("INVALID_BUDGET_CONFIGURATION"),
+        Some("FIELD_REQUIRED"),
     );
     assert_err_code(
         normalize_plan_name(&"a".repeat(151)),
         StatusCode::BAD_REQUEST,
-        Some("INVALID_BUDGET_CONFIGURATION"),
+        Some("FIELD_TOO_LONG"),
     );
     assert_eq!(normalize_plan_name("  RAPBM 2026  ")?, "RAPBM 2026");
     assert!(assert_valid_date_range(start, end).is_ok());
     assert_err_code(
         assert_valid_date_range(start, start),
         StatusCode::BAD_REQUEST,
-        Some("INVALID_BUDGET_CONFIGURATION"),
+        Some("BUDGET_START_NOT_BEFORE_END"),
     );
     assert_err_code(
         assert_valid_date_range(end, start),
         StatusCode::BAD_REQUEST,
-        Some("INVALID_BUDGET_CONFIGURATION"),
+        Some("BUDGET_START_NOT_BEFORE_END"),
     );
     Ok(())
 }
@@ -403,7 +401,7 @@ fn domain_validates_empty_zero_and_duplicate_line_inputs() {
     assert_err_code(
         assert_budget_line_inputs(&[zero_line]),
         StatusCode::BAD_REQUEST,
-        Some("INVALID_BUDGET_CONFIGURATION"),
+        Some("FIELD_NOT_POSITIVE"),
     );
     let dup = BudgetLineDraftInput {
         fund_id: f_spp,
@@ -414,7 +412,7 @@ fn domain_validates_empty_zero_and_duplicate_line_inputs() {
     assert_err_code(
         assert_budget_line_inputs(&[dup.clone(), dup]),
         StatusCode::BAD_REQUEST,
-        Some("INVALID_BUDGET_CONFIGURATION"),
+        Some("DUPLICATE_BUDGET_LINE"),
     );
 }
 
@@ -443,19 +441,19 @@ fn domain_rejects_savings_and_inactive_fund_or_category() {
             f_sav,
             c_sav,
             StatusCode::CONFLICT,
-            Some("SAVINGS_TRANSFER_FORBIDDEN"),
+            Some("BUDGET_USES_SAVINGS_FUND"),
         ),
         (
             f_off,
             c_out,
             StatusCode::BAD_REQUEST,
-            Some("INVALID_BUDGET_CONFIGURATION"),
+            Some("NAMED_FUND_INACTIVE"),
         ),
         (
             f_spp,
             c_off,
             StatusCode::BAD_REQUEST,
-            Some("INVALID_BUDGET_CONFIGURATION"),
+            Some("NAMED_CATEGORY_INACTIVE"),
         ),
     ] {
         let input = [BudgetLineDraftInput {
@@ -485,7 +483,7 @@ fn domain_enforces_draft_approve_and_approved_revise_transitions() -> TestResult
     assert_err_code(
         assert_revisable_budget_plan(&empty_draft),
         StatusCode::CONFLICT,
-        None,
+        Some("BUDGET_PLAN_NOT_APPROVED"),
     );
     Ok(())
 }
@@ -1424,10 +1422,10 @@ async fn http_validation_fail_closed_academic_and_fail_soft_export_profile(
     )]));
     let audit = Arc::new(RecordingAudit::default());
     let failing_academic = Arc::new(StubAcademicLookup {
-        years: Err(AppError::service_unavailable_text("academic down")),
+        years: Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE")),
     });
     let failing_id_lookup = Arc::new(StubIdentityLookup {
-        profile: Err(AppError::service_unavailable_text("identity down")),
+        profile: Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE")),
     });
     let fund_spp = lookup_fund_id(&pool, "SPP").await?;
     let cat_spp_out = lookup_category_id(&pool, "SPP", "OPERASIONAL_UTILITAS").await?;
@@ -1504,7 +1502,7 @@ async fn http_validation_fail_closed_academic_and_fail_soft_export_profile(
     )
     .await?;
     assert_eq!(st, StatusCode::CONFLICT);
-    assert_eq!(err["code"], "SAVINGS_TRANSFER_FORBIDDEN");
+    assert_eq!(err["code"], "BUDGET_USES_SAVINGS_FUND");
 
     let (st, created) = send_json(
         router.clone(),

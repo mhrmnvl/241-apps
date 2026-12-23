@@ -221,7 +221,7 @@ mod tests {
 
         let full_err = racer.await?.err().ok_or("expected 409 wave full")?;
         assert_eq!(full_err.status_code(), axum::http::StatusCode::CONFLICT);
-        assert_eq!(full_err.to_string(), "Gelombang penuh");
+        assert_eq!(full_err.into_refusal().code, "WAVE_FULL");
 
         let open_wave = seed_wave(&pool, "OPEN", 2).await?;
         let mk_input = |email: &str| CreateDraftInput {

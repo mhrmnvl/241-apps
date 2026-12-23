@@ -27,7 +27,7 @@ use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_
 use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::cache::TtlCache;
-use platform_core::error::{AppError, Refusal};
+use platform_core::error::{AppError, ErrorEnvelope, Refusal};
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
@@ -196,7 +196,7 @@ impl ObjectStoragePort for NoopStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found_text("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -560,12 +560,13 @@ async fn assert_413_json_envelope(
         "expected JSON 413 Content-Type, got {content_type:?}"
     );
     let bytes = to_bytes(resp.into_body(), 64 * 1024).await?;
-    let refusal: Refusal = serde_json::from_slice(&bytes)?;
+    let body: Value = serde_json::from_slice(&bytes)?;
     let expected = max_mb.map_or_else(
         || Refusal::new("PAYLOAD_TOO_LARGE"),
         |mb| Refusal::new("FILE_TOO_LARGE").with("maxMb", mb),
     );
-    assert_eq!(refusal, expected);
+    let envelope = ErrorEnvelope::new(StatusCode::PAYLOAD_TOO_LARGE, expected);
+    assert_eq!(body, serde_json::to_value(envelope)?);
     Ok(())
 }
 

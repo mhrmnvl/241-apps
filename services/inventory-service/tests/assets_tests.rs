@@ -592,7 +592,7 @@ async fn delete_asset_blocks_loaned_units_and_cascades_soft_delete_hiding_orphan
     )
     .await?;
     assert_eq!(st_del_asset_pending, StatusCode::CONFLICT);
-    assert_eq!(b_del_asset_pending["code"], "RESOURCE_IN_USE");
+    assert_eq!(b_del_asset_pending["code"], "ASSET_HAS_BUSY_UNITS");
 
     sqlx::query("UPDATE inventory_asset_units SET status_id = $2 WHERE id = $1")
         .bind(unit1_id)
@@ -609,7 +609,7 @@ async fn delete_asset_blocks_loaned_units_and_cascades_soft_delete_hiding_orphan
     )
     .await?;
     assert_eq!(st_del_unit_loaned, StatusCode::CONFLICT);
-    assert_eq!(b_del_unit_loaned["code"], "RESOURCE_IN_USE");
+    assert_eq!(b_del_unit_loaned["code"], "UNIT_BUSY");
 
     let (st_del_unit2, _) = send_json(
         &app,

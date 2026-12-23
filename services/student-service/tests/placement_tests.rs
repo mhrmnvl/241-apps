@@ -226,12 +226,13 @@ async fn promotion_and_its_preview_name_every_full_class(pool: PgPool) -> TestRe
     let (status, body) = world.post("/student-promotions", &input).await?;
     assert_eq!(status, StatusCode::BAD_REQUEST);
     assert_eq!(body["code"], "CLASS_FULL");
-    let refused: Vec<_> = body["data"]["classes"]
+    let mut refused: Vec<_> = body["data"]["classes"]
         .as_array()
         .ok_or("no classes")?
         .iter()
         .map(|class| json!([class["code"], class["missing"]]))
         .collect();
+    refused.sort_by_key(Value::to_string);
     assert_eq!(refused, [json!(["8-R0", 2]), json!(["8-R3", 2])]);
     assert_eq!(world.snapshot().await?, before);
     Ok(())

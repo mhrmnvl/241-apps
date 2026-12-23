@@ -84,7 +84,7 @@ impl ObjectStoragePort for StubStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found_text("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -378,7 +378,7 @@ async fn concurrent_cash_outflow_race_allows_one_and_blocks_second(pool: PgPool)
     assert_eq!(err.status_code(), StatusCode::CONFLICT);
     assert!(matches!(
         err,
-        AppError::Conflict(ref refusal) if refusal.code == "INSUFFICIENT_BALANCE"
+        AppError::Conflict(ref refusal) if refusal.code == "CASH_ACCOUNT_BALANCE_INSUFFICIENT"
     ));
 
     let snap = read_balances_snapshot(&pool, &[s.kas_id], &[s.fund_spp]).await?;
@@ -417,7 +417,7 @@ async fn independent_fund_balance_check_rejects_fund_overdraw(pool: PgPool) -> T
     assert_eq!(err.status_code(), StatusCode::CONFLICT);
     assert!(matches!(
         err,
-        AppError::Conflict(ref refusal) if refusal.code == "INSUFFICIENT_BALANCE"
+        AppError::Conflict(ref refusal) if refusal.code == "FUND_BALANCE_INSUFFICIENT"
     ));
     Ok(())
 }
@@ -1103,7 +1103,7 @@ async fn reversal_guards_reject_insufficient_balance_already_reversed_and_revers
     .ok_or("expected INSUFFICIENT_BALANCE on inflow reversal")?;
     assert!(matches!(
         err_insuff,
-        AppError::Conflict(ref refusal) if refusal.code == "INSUFFICIENT_BALANCE"
+        AppError::Conflict(ref refusal) if refusal.code == "CASH_ACCOUNT_BALANCE_INSUFFICIENT"
     ));
     tx_insuff.rollback().await?;
 

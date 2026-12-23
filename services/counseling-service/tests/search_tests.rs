@@ -31,15 +31,15 @@ struct NoStorage;
 #[async_trait]
 impl ObjectStoragePort for NoStorage {
     async fn put(&self, _: &str, _: Vec<u8>, _: &str) -> Result<(), AppError> {
-        Err(AppError::service_unavailable_text("unused"))
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
 
     async fn get(&self, _: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::service_unavailable_text("unused"))
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
 
     async fn delete(&self, _: &str) -> Result<(), AppError> {
-        Err(AppError::service_unavailable_text("unused"))
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
 }
 

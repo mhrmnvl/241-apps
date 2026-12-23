@@ -112,13 +112,13 @@ struct StubPlatform;
 #[async_trait]
 impl AccountProvisioningPort for StubPlatform {
     async fn provision(&self, _: &ProvisionAccountInput) -> Result<ProvisionedAccount, AppError> {
-        Err(AppError::service_unavailable_text("stub"))
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
     async fn deprovision(&self, _: Uuid) -> Result<(), AppError> {
         Ok(())
     }
     async fn lookup(&self, _: &str) -> Result<AccountLookupResult, AppError> {
-        Err(AppError::service_unavailable_text("stub"))
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
     async fn find_summary(&self, _: Uuid) -> Result<Option<AccountSummary>, AppError> {
         Ok(None)
@@ -177,10 +177,10 @@ impl StudentEnrollmentPort for StubPlatform {
         _: &EnrollStudentPayload,
         _: &str,
     ) -> Result<EnrollStudentResult, AppError> {
-        Err(AppError::service_unavailable_text("stub"))
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
     async fn update_nis(&self, _: Uuid, _: &str, _: &str) -> Result<(), AppError> {
-        Err(AppError::service_unavailable_text("stub"))
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
 }
 
@@ -476,7 +476,7 @@ async fn downloads_crud_validation_order_stream_and_cleanup(pool: PgPool) -> Tes
         Some(("big.pdf", "application/pdf", &over_5mib)),
     )
     .await?;
-    assert_eq!(too_big_5m, StatusCode::BAD_REQUEST);
+    assert_eq!(too_big_5m, StatusCode::PAYLOAD_TOO_LARGE);
 
     let mut over_6mib = b"%PDF-1.7\n".to_vec();
     over_6mib.resize(6 * 1024 * 1024 + 1024, b'0');

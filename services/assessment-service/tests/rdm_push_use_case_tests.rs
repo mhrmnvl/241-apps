@@ -12,10 +12,11 @@ use assessment_service::modules::rdm::gateway::{
     RdmClassEntry, RdmClassWeights, RdmGatewayError, RdmImportResult, RdmReportRow, RdmRows,
     RdmStep, RdmTemplateKind,
 };
+use assessment_service::modules::rdm::repo::account_repo::{
+    find_account_by_user, find_accounts_by_users, mark_account_unverified, upsert_account,
+};
 use assessment_service::modules::rdm::repo::push_repo::{
-    RecordRdmPushInput, candidate_teaching_assignment_ids, find_account_by_user,
-    find_accounts_by_users, latest_pushes_for, mark_account_unverified, record_push,
-    upsert_account,
+    RecordRdmPushInput, candidate_teaching_assignment_ids, latest_pushes_for, record_push,
 };
 use assessment_service::modules::rdm::use_cases::list_rdm_push_status::list_status;
 use assessment_service::modules::rdm::use_cases::push_rdm::{ActingAs, PushRdmInput, push_rdm};
@@ -29,7 +30,6 @@ use fake_gateway::{
 };
 use jiff::Timestamp;
 use platform_core::error::{AppError, Refusal};
-use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::Notify;
 use uuid::Uuid;
@@ -108,14 +108,11 @@ async fn push_repo_crud_latest_ordering_and_candidates(pool: PgPool) -> TestResu
         },
     )
     .await?;
-    let stored: Option<Value> =
-        sqlx::query_scalar("SELECT refusal FROM rdm_pushes WHERE status = 'FAILED'")
+    let stored: Option<String> =
+        sqlx::query_scalar("SELECT refusal->>'code' FROM rdm_pushes WHERE status = 'FAILED'")
             .fetch_one(&pool)
             .await?;
-    assert_eq!(
-        stored.map(|refusal| refusal["code"].clone()),
-        Some(json!("RDM_UNREACHABLE"))
-    );
+    assert_eq!(stored.as_deref(), Some("RDM_UNREACHABLE"));
     let latest = latest_pushes_for(&pool, &[ta1, ta2]).await?;
     assert_eq!(
         latest.get(&ta1).map(|r| r.status),

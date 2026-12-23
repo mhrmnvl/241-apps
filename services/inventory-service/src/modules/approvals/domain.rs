@@ -213,25 +213,37 @@ mod tests {
         );
 
         let invalid_cases = [
-            vec![],
-            vec![step(0, "APPROVER_L1", true)],
-            vec![step(2, "APPROVER_L1", true)],
-            vec![step(1, "APPROVER_L1", true), step(3, "APPROVER_L2", true)],
-            vec![step(1, "APPROVER_L1", true), step(1, "APPROVER_L2", true)],
-            vec![step(1, "APPROVER_L1", false)],
-            vec![
-                step(1, "APPROVER_L1", true),
-                step(2, "APPROVER_L2", false),
-                step(3, "APPROVER_L3", true),
-            ],
-            vec![step(1, "   ", true)],
-            vec![step(1, &"R".repeat(51), true)],
+            (vec![], "WORKFLOW_STEPS_REQUIRED"),
+            (vec![step(0, "L1", true)], "WORKFLOW_STEP_SEQUENCE_TOO_LOW"),
+            (vec![step(2, "L1", true)], "WORKFLOW_STEP_SEQUENCE_BROKEN"),
+            (
+                vec![step(1, "L1", true), step(3, "L2", true)],
+                "WORKFLOW_STEP_SEQUENCE_BROKEN",
+            ),
+            (
+                vec![step(1, "L1", true), step(1, "L2", true)],
+                "WORKFLOW_STEP_SEQUENCE_BROKEN",
+            ),
+            (vec![step(1, "L1", false)], "FIRST_WORKFLOW_STEP_OPTIONAL"),
+            (
+                vec![
+                    step(1, "L1", true),
+                    step(2, "L2", false),
+                    step(3, "L3", true),
+                ],
+                "MANDATORY_STEP_AFTER_OPTIONAL",
+            ),
+            (vec![step(1, "   ", true)], "INVALID_APPROVER_ROLE"),
+            (
+                vec![step(1, &"R".repeat(51), true)],
+                "INVALID_APPROVER_ROLE",
+            ),
         ];
-        for case in &invalid_cases {
+        for (case, code) in &invalid_cases {
             let res = validate_workflow_steps(case);
             assert!(
-                is_bad_request_code(&res, "INVALID_WORKFLOW_STEPS"),
-                "expected INVALID_WORKFLOW_STEPS for {case:?}, got {res:?}"
+                is_bad_request_code(&res, code),
+                "expected {code} for {case:?}, got {res:?}"
             );
         }
 

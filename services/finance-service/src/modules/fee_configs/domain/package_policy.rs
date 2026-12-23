@@ -96,7 +96,7 @@ mod tests {
         ]);
         assert!(matches!(
             dup,
-            Err(AppError::BadRequest(ref refusal)) if refusal.code == "INVALID_FEE_CONFIGURATION"
+            Err(AppError::BadRequest(ref refusal)) if refusal.code == "DUPLICATE_PACKAGE_FEE_TYPE"
         ));
         assert!(assert_valid_max_installment_semesters(0).is_err());
         assert_eq!(assert_valid_max_installment_semesters(4).ok(), Some(4));

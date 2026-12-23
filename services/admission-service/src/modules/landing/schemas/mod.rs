@@ -317,8 +317,8 @@ mod tests {
         hero_empty_btn["registerLabel"] = json!("   ");
         let err = parse_landing_section(LandingSectionKey::Hero, hero_empty_btn)
             .err()
-            .map_or_default(|e| e.to_string());
-        assert!(err.contains("registerLabel"));
+            .map_or_default(AppError::into_refusal);
+        assert_eq!(err.data["path"], "registerLabel");
 
         let mut hero_long = sample_hero();
         hero_long["description"] = json!("x".repeat(301));

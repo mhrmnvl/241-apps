@@ -81,13 +81,7 @@ pub struct MyPayslipQuery {
     pub month: Option<i32>,
 }
 
-fn parse_bounded_int(
-    raw: &str,
-    min: i32,
-    max: i32,
-    _code: &str,
-    field: &str,
-) -> Result<Option<i32>, AppError> {
+fn parse_bounded_int(raw: &str, min: i32, max: i32, field: &str) -> Result<Option<i32>, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
         return Ok(None);
@@ -116,11 +110,11 @@ pub(super) fn parse_my_payslip_query(raw: Option<&str>) -> Result<MyPayslipQuery
         match key {
             "year" if !seen_year => {
                 seen_year = true;
-                query.year = parse_bounded_int(val, 2000, 2100, "INVALID_YEAR", "year")?;
+                query.year = parse_bounded_int(val, 2000, 2100, "year")?;
             }
             "month" if !seen_month => {
                 seen_month = true;
-                query.month = parse_bounded_int(val, 1, 12, "INVALID_MONTH", "month")?;
+                query.month = parse_bounded_int(val, 1, 12, "month")?;
             }
             _ => {
                 return Err(AppError::bad_request("INVALID_FILTER").with("field", key));

@@ -8,14 +8,12 @@ use axum::Router;
 use axum::body::to_bytes;
 use axum::http::header::{AUTHORIZATION, COOKIE};
 use axum::http::{HeaderMap, HeaderValue, Method, Request, StatusCode};
-use axum::response::IntoResponse;
 use axum::routing::get;
 use common::{
     FixedClock, TEST_PROVISIONING_TOKEN, TestHarness, TestResult, mock_profiles_batch, send_request,
 };
 use jiff::civil::Date;
 use jiff::{SignedDuration, Timestamp};
-use platform_core::error::AppError;
 use platform_core::service_client::ServiceClient;
 use platform_core::time::jakarta_tz;
 use presence_service::config::{DEFAULT_PORT, PresenceConfig};

@@ -479,7 +479,12 @@ async fn issue_returns_404_when_semester_missing_and_422_on_invalid_year_or_sequ
     .await?;
     assert_eq!(unavailable_status, StatusCode::SERVICE_UNAVAILABLE);
 
-    for invalid_sem in [null_year_sem, bad_year_sem, zero_seq_sem, high_seq_sem] {
+    for (invalid_sem, code) in [
+        (null_year_sem, "INVALID_ACADEMIC_YEAR_NAME"),
+        (bad_year_sem, "INVALID_ACADEMIC_YEAR_NAME"),
+        (zero_seq_sem, "INVALID_SEMESTER_SEQUENCE"),
+        (high_seq_sem, "INVALID_SEMESTER_SEQUENCE"),
+    ] {
         let (status, body) = send_json(
             &app,
             Method::POST,
@@ -491,7 +496,7 @@ async fn issue_returns_404_when_semester_missing_and_422_on_invalid_year_or_sequ
         .await?;
         assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
         assert_eq!(body["statusCode"], 422);
-        assert_eq!(body["code"], "INVALID_SEMESTER_METADATA");
+        assert_eq!(body["code"], code);
         assert!(body["message"].as_str().is_some_and(|m| !m.is_empty()));
         assert!(body["data"].is_null());
     }

@@ -235,20 +235,20 @@ mod tests {
             notes: None,
         };
 
-        for bad in [
-            vec![],
-            vec![mk(u1), mk(u1)],
-            vec![mk(u1)],
-            vec![mk(u1), mk(u2), mk(u3)],
-            vec![mk(u1), mk(u3)],
+        for (bad, code) in [
+            (vec![], "RETURN_UNITS_REQUIRED"),
+            (vec![mk(u1), mk(u1)], "DUPLICATE_RETURN_UNITS"),
+            (vec![mk(u1)], "RETURN_UNITS_INCOMPLETE"),
+            (vec![mk(u1), mk(u2), mk(u3)], "RETURN_UNITS_INCOMPLETE"),
+            (vec![mk(u1), mk(u3)], "RETURN_UNITS_INCOMPLETE"),
         ] {
             let err = validate_return_item_coverage(&[u1, u2], &bad);
             assert!(
                 matches!(
                     err,
-                    Err(AppError::BadRequest(ref refusal)) if refusal.code == "INVALID_RETURN_ITEMS"
+                    Err(AppError::BadRequest(ref refusal)) if refusal.code == code
                 ),
-                "expected INVALID_RETURN_ITEMS"
+                "expected {code}"
             );
         }
 

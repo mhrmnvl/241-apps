@@ -11,7 +11,7 @@ use utoipa::ToSchema;
 pub struct Refusal {
     pub code: String,
     pub message: String,
-    #[schema(value_type = Object)]
+    #[schema(value_type = HashMap<String, Value>)]
     pub data: Map<String, Value>,
 }
 

@@ -67,7 +67,7 @@ impl ObjectStoragePort for InMemoryStorage {
             .await
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found_text("Objek penyimpanan tidak ditemukan"))
+            .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {
@@ -499,7 +499,7 @@ async fn assert_upload_size_limits(app: &Router, file_uri: &str) -> TestResult {
         &pdf_over_5mb,
     )
     .await?;
-    assert_eq!(over_5mb_status, StatusCode::BAD_REQUEST);
+    assert_eq!(over_5mb_status, StatusCode::PAYLOAD_TOO_LARGE);
     assert_eq!(over_5mb_body["code"], "FILE_TOO_LARGE");
 
     let mut pdf_over_6mb = b"%PDF-1.4\n".to_vec();

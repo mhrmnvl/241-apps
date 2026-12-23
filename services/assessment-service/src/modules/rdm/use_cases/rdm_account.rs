@@ -5,7 +5,7 @@ use uuid::Uuid;
 use super::super::cipher::RdmCredentialCipher;
 use super::super::dtos_push::{RdmAccountResponseDto, RdmPushStep, SaveRdmAccountRequest};
 use super::super::gateway::RdmSession;
-use super::super::repo::push_repo;
+use super::super::repo::account_repo;
 use super::push_rdm_helpers::{PushFailure, PushStop};
 use crate::config::RdmPushConfig;
 use crate::platform::academic_lookup::TeachingAssignmentDetail;
@@ -35,7 +35,7 @@ pub async fn get_account(
             verified_at: None,
         });
     }
-    let account = push_repo::find_account_by_user(&state.pool, user_id).await?;
+    let account = account_repo::find_account_by_user(&state.pool, user_id).await?;
     Ok(RdmAccountResponseDto {
         configured: true,
         username: account.as_ref().map(|a| a.username.clone()),
@@ -75,7 +75,7 @@ pub async fn save_account(
     }
     let verified_at = Timestamp::now();
     let ciphertext = cipher.encrypt(&req.password)?;
-    push_repo::upsert_account(&state.pool, user_id, &username, &ciphertext, verified_at).await?;
+    account_repo::upsert_account(&state.pool, user_id, &username, &ciphertext, verified_at).await?;
     Ok(RdmAccountResponseDto {
         configured: true,
         username: Some(username),
@@ -91,7 +91,7 @@ pub(super) async fn login_teacher(
     let Some(user_id) = detail.employee_user_id else {
         return Err(PushStop::skipped(RdmPushStep::Login, "RDM_ACCOUNT_NOT_SAVED").into());
     };
-    let Some(account) = push_repo::find_account_by_user(&state.pool, user_id).await? else {
+    let Some(account) = account_repo::find_account_by_user(&state.pool, user_id).await? else {
         return Err(PushStop::skipped(RdmPushStep::Login, "RDM_ACCOUNT_NOT_SAVED").into());
     };
     if account.verified_at.is_none() {
@@ -106,7 +106,7 @@ pub(super) async fn login_teacher(
         Ok(session) => Ok(session),
         Err(err) => {
             if err.auth {
-                push_repo::mark_account_unverified(&state.pool, user_id).await?;
+                account_repo::mark_account_unverified(&state.pool, user_id).await?;
             }
             Err(PushFailure::Gateway(err))
         }

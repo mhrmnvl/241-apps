@@ -196,13 +196,13 @@ mod tests {
                 .await
                 .get(key)
                 .cloned()
-                .ok_or_else(|| AppError::not_found_text("missing object"))
+                .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
         }
 
         async fn delete(&self, key: &str) -> Result<(), AppError> {
             self.delete_calls.fetch_add(1, Ordering::SeqCst);
             if self.fail_delete.load(Ordering::SeqCst) {
-                return Err(AppError::service_unavailable_text("s3 delete outage"));
+                return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
             }
             self.objects.lock().await.remove(key);
             Ok(())

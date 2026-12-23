@@ -28,47 +28,11 @@ pub(super) fn require_trimmed(raw: &str, label: &str, max_len: usize) -> Result<
     Ok(trimmed.to_owned())
 }
 
-pub(super) fn optional_trimmed(
-    raw: Option<String>,
-    label: &str,
-    max_len: usize,
-) -> Result<Option<String>, AppError> {
-    let Some(value) = raw else {
-        return Ok(None);
-    };
-    let trimmed = value.trim();
-    if trimmed.is_empty() {
-        return Ok(None);
-    }
-    if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG")
-            .with("field", label)
-            .with("max", max_len));
-    }
-    Ok(Some(trimmed.to_owned()))
-}
-
 pub(super) fn optional_trimmed_notes(raw: Option<String>) -> Option<String> {
     raw.and_then(|value| {
         let trimmed = value.trim();
         (!trimmed.is_empty()).then(|| trimmed.to_owned())
     })
-}
-
-pub(super) fn validate_patch_text(
-    field: PatchField<String>,
-    label: &str,
-    max_len: usize,
-) -> Result<PatchField<String>, AppError> {
-    let normalized = field.normalize();
-    if let PatchField::Set(ref value) = normalized
-        && value.chars().count() > max_len
-    {
-        return Err(AppError::bad_request("FIELD_TOO_LONG")
-            .with("field", label)
-            .with("max", max_len));
-    }
-    Ok(normalized)
 }
 
 pub(super) fn sanitize_patch_html(field: PatchField<String>) -> PatchField<String> {

@@ -109,7 +109,6 @@ pub(super) fn validate_trimmed_len(
     raw: &str,
     min_len: usize,
     max_len: usize,
-    _code: &str,
     label: &str,
 ) -> Result<String, AppError> {
     let trimmed = raw.trim();
@@ -213,8 +212,7 @@ mod tests {
                 "  Piket  ",
                 MIN_PATTERN_NAME_LEN,
                 MAX_PATTERN_NAME_LEN,
-                "INVALID_PATTERN_NAME",
-                "Nama pola kerja"
+                "workPatternName"
             )
             .ok(),
             Some("Piket".to_owned())
@@ -224,8 +222,7 @@ mod tests {
                 "A",
                 MIN_PATTERN_NAME_LEN,
                 MAX_PATTERN_NAME_LEN,
-                "INVALID_PATTERN_NAME",
-                "Nama pola kerja"
+                "workPatternName"
             )
             .is_err()
         );

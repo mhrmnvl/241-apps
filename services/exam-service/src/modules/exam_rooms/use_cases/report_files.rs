@@ -1,6 +1,7 @@
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::storage::upload_guard::file_too_large;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -14,6 +15,7 @@ use crate::modules::exam_rooms::dtos::RoomReportDto;
 use crate::modules::exam_rooms::repo;
 use crate::shared::multipart::UploadedFilePart;
 use crate::shared::teacher_scope::has_permission;
+use crate::shared::upload_magic::REPORT_FILE_MAX_BYTES;
 use crate::state::ExamState;
 
 use super::report_context::{load_editable_context, load_report_context, report_audit_reason};
@@ -39,8 +41,8 @@ async fn upload_report_attachment(
     now: Timestamp,
 ) -> Result<ExamRoomReportAttachment, AppError> {
     let detected = validate_report_upload(&file.bytes)?;
-    let size_bytes = i32::try_from(file.bytes.len())
-        .map_err(|_| AppError::payload_too_large("Ukuran berkas maksimal 10 MB"))?;
+    let size_bytes =
+        i32::try_from(file.bytes.len()).map_err(|_| file_too_large(REPORT_FILE_MAX_BYTES))?;
     let storage_key = format!("exam/room-reports/{}", Uuid::new_v4());
     state
         .storage

@@ -85,7 +85,7 @@ impl ObjectStoragePort for StubStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found_text("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -275,7 +275,7 @@ async fn accounts_system_immutability_crud_hierarchy_and_usage_guards(pool: PgPo
     )
     .await?;
     assert_eq!(st_sys_del, StatusCode::CONFLICT);
-    assert_eq!(sys_del_body["code"], "SYSTEM_ACCOUNT_IMMUTABLE");
+    assert_eq!(sys_del_body["code"], "SYSTEM_ACCOUNT_NOT_DELETABLE");
 
     let (st_sys_name, sys_name_body) = send_json(
         router.clone(),
@@ -691,7 +691,7 @@ async fn funds_system_guards_categories_coa_alignment_and_live_balances(
     )
     .await?;
     assert_eq!(st_sys_del, StatusCode::CONFLICT);
-    assert_eq!(sys_del_body["code"], "SYSTEM_FUND_IMMUTABLE");
+    assert_eq!(sys_del_body["code"], "SYSTEM_FUND_NOT_DELETABLE");
 
     let (st_sys_name, sys_name_body) = send_json(
         router.clone(),

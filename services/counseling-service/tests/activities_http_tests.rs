@@ -62,7 +62,7 @@ impl ObjectStoragePort for SpyStorage {
             .await
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found_text("missing"))
+            .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {

@@ -204,7 +204,7 @@ mod tests {
         };
         assert!(matches!(
             assert_activity_allowed(&daily_midterm),
-            Err(AppError::Unprocessable(refusal)) if refusal.code == "PRESET_LOCKED"
+            Err(AppError::Unprocessable(refusal)) if refusal.code == "EXAM_PRESET_NOT_ALLOWED"
         ));
 
         let daily_assign = ActivityRuleCheck {

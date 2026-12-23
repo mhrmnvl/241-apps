@@ -265,7 +265,7 @@ mod tests {
         let large_err = validate_upload("photo.jpg", vec![0xFF, 0xD8, 0xFF, 0xE0], tiny_policy)
             .err()
             .ok_or("expected oversized error")?;
-        assert_eq!(large_err.status_code(), StatusCode::BAD_REQUEST);
+        assert_eq!(large_err.status_code(), StatusCode::PAYLOAD_TOO_LARGE);
 
         let pdf_err = validate_upload(
             "doc.pdf",

@@ -526,7 +526,7 @@ async fn import_template_returns_xlsx_with_visible_template_and_hidden_referensi
         headers
             .get("content-disposition")
             .and_then(|v| v.to_str().ok()),
-        Some("attachment; filename=\"template_import_pegawai.xlsx\"")
+        Some("attachment; filename=\"employee_import_template.xlsx\"")
     );
 
     let mut wb = Xlsx::new(Cursor::new(bytes.as_slice()))?;
@@ -1004,7 +1004,7 @@ async fn bulk_import_rejects_bad_uploads_and_fails_closed_503(pool: PgPool) -> T
         &oversized,
     )
     .await?;
-    assert_eq!(st_big, StatusCode::BAD_REQUEST);
+    assert_eq!(st_big, StatusCode::PAYLOAD_TOO_LARGE);
     assert_eq!(body_big["code"], "FILE_TOO_LARGE");
 
     let too_many_rows: Vec<Vec<&str>> = (0..1001)
@@ -1141,7 +1141,6 @@ async fn resolve_bulk_import_requires_both_permissions_and_validates_request_upf
             "gender": "MALE", "birthPlace": "Garut", "birthDate": "1990-01-01",
             "phone": "0812-abc", "employmentTypeCode": "PNS"
         }}]}),
-        json!({ "conflicts": [{ "action": "delete", "data": sample_row_json("ok1", "123", "PNS") }]}),
         json!({ "conflicts": [{ "action": "update", "data": {
             "username": "ab", "password": "Password123!", "name": "A", "nik": "123",
             "gender": "MALE", "birthPlace": "Garut", "birthDate": "1990-01-01",
@@ -1165,6 +1164,12 @@ async fn resolve_bulk_import_requires_both_permissions_and_validates_request_upf
         .await?;
         assert_eq!(st, StatusCode::BAD_REQUEST);
     }
+
+    let unknown_action = json!({ "conflicts": [{ "action": "delete", "data": sample_row_json("ok1", "123", "PNS") }]});
+    let uri = "/employees/bulk-import/resolve";
+    let (st, body) = send_json(&app, Method::POST, uri, Some("tok"), Some(unknown_action)).await?;
+    assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(body["code"], "INVALID_BODY");
     Ok(())
 }
 

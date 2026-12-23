@@ -49,7 +49,7 @@ impl ObjectStoragePort for NoopStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found_text("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -613,7 +613,7 @@ async fn full_activity_crud_package_classrooms_policy_token_and_presets_flow(
     assert_eq!(status, StatusCode::OK);
     assert_eq!(listed_exam["data"].as_array().map(Vec::len), Some(1));
     assert_eq!(listed_exam["data"][0]["subjectName"], "Matematika");
-    assert_eq!(listed_exam["data"][0]["gradeName"], "Kelas 7");
+    assert_eq!(listed_exam["data"][0]["gradeName"], "7");
 
     let (status, auto_off) = send_json(
         &app,

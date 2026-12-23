@@ -58,7 +58,7 @@ pub fn validate_component_driver(
     }
 }
 
-fn validate_money_bound(val: i64, _code: &str, field: &str) -> Result<(), AppError> {
+fn validate_money_bound(val: i64, field: &str) -> Result<(), AppError> {
     if !(0..=MAX_MONEY_AMOUNT).contains(&val) {
         return Err(AppError::unprocessable("AMOUNT_OUT_OF_RANGE")
             .with("field", field)
@@ -77,11 +77,11 @@ pub fn validate_assignment_value(
             return Err(AppError::unprocessable("AMOUNT_FORBIDDEN"));
         }
         let val = rate.ok_or_else(|| AppError::unprocessable("RATE_REQUIRED"))?;
-        return validate_money_bound(val, "INVALID_RATE", "rate");
+        return validate_money_bound(val, "rate");
     }
     if rate.is_some() {
         return Err(AppError::unprocessable("RATE_FORBIDDEN"));
     }
     let val = amount.ok_or_else(|| AppError::unprocessable("AMOUNT_REQUIRED"))?;
-    validate_money_bound(val, "INVALID_AMOUNT", "amount")
+    validate_money_bound(val, "amount")
 }

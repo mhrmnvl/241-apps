@@ -4,7 +4,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::super::dtos_push::{RdmLastPushDto, RdmPushStatusRowDto};
-use super::super::repo::push_repo;
+use super::super::repo::{account_repo, push_repo};
 use super::push_rdm_helpers::list_rdm_targets;
 use crate::shared::grading_query::find_latest_submissions;
 use crate::state::AssessmentState;
@@ -63,7 +63,7 @@ pub async fn list_status(
         find_latest_submissions(&state.pool, &ids),
         push_repo::latest_pushes_for(&state.pool, &ids),
         state.profiles.find_by_user_ids(&user_ids),
-        push_repo::find_accounts_by_users(&state.pool, &user_ids),
+        account_repo::find_accounts_by_users(&state.pool, &user_ids),
     )?;
     let verified: HashSet<Uuid> = accounts
         .into_iter()

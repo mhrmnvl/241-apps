@@ -239,6 +239,10 @@ mod tests {
         xml.replacen("</sheetData>", &format!("</sheetData>{inserted}"), 1)
     }
 
+    fn refused_code(bytes: &[u8]) -> Option<String> {
+        prepare_xlsx(bytes).err().map(|e| e.into_refusal().code)
+    }
+
     #[test]
     fn keeps_cells_and_strips_layout_bombs_and_unused_parts() -> TestResult {
         let template = build_xlsx_template()?;
@@ -300,19 +304,11 @@ mod tests {
             "<mergeCells>",
         ] {
             let bad = edit_part(&template, SHEET2, |xml| after_sheet_data(xml, broken))?;
-            assert_eq!(
-                prepare_xlsx(&bad).err().map(|e| e.into_refusal().code),
-                Some(UNREADABLE_XLSX.to_owned())
-            );
+            assert_eq!(refused_code(&bad), Some(UNREADABLE_XLSX.to_owned()));
         }
 
         let truncated = edit_part(&template, BOOK, |xml| xml[..xml.len() - 20].to_owned())?;
-        assert_eq!(
-            prepare_xlsx(&truncated)
-                .err()
-                .map(|e| e.into_refusal().code),
-            Some(UNREADABLE_XLSX.to_owned())
-        );
+        assert_eq!(refused_code(&truncated), Some(UNREADABLE_XLSX.to_owned()));
 
         for weird_name in [
             "xl/worksheets/sheet9.xml.bak",
@@ -323,10 +319,7 @@ mod tests {
                 &template,
                 &[(weird_name, b"<worksheet><sheetData/></worksheet>".to_vec())],
             )?;
-            assert_eq!(
-                prepare_xlsx(&bad).err().map(|e| e.into_refusal().code),
-                Some(UNREADABLE_XLSX.to_owned())
-            );
+            assert_eq!(refused_code(&bad), Some(UNREADABLE_XLSX.to_owned()));
         }
 
         let extra_sheets: Vec<(String, Vec<u8>)> = (4..=10)
@@ -342,10 +335,7 @@ mod tests {
             .map(|(k, v)| (k.as_str(), v.clone()))
             .collect();
         let too_many = with_parts(&template, &refs)?;
-        assert_eq!(
-            prepare_xlsx(&too_many).err().map(|e| e.into_refusal().code),
-            Some(TOO_MANY_SHEETS.to_owned())
-        );
+        assert_eq!(refused_code(&too_many), Some(TOO_MANY_SHEETS.to_owned()));
         Ok(())
     }
 
@@ -359,12 +349,7 @@ mod tests {
                 1,
             )
         })?;
-        assert_eq!(
-            prepare_xlsx(&big_sheet)
-                .err()
-                .map(|e| e.into_refusal().code),
-            Some(TOO_BIG.to_owned())
-        );
+        assert_eq!(refused_code(&big_sheet), Some(TOO_BIG.to_owned()));
 
         let padded_sheet = format!(
             "<worksheet><sheetData>{}</sheetData></worksheet>",
@@ -379,10 +364,7 @@ mod tests {
                 ("xl/worksheets/sheet6.xml", padded_sheet),
             ],
         )?;
-        assert_eq!(
-            prepare_xlsx(&over_2mb).err().map(|e| e.into_refusal().code),
-            Some(TOO_BIG.to_owned())
-        );
+        assert_eq!(refused_code(&over_2mb), Some(TOO_BIG.to_owned()));
         Ok(())
     }
 
@@ -393,12 +375,7 @@ mod tests {
         let ok_shared = with_parts(&template, &[("xl/sharedStrings.xml", strings.clone())])?;
         assert!(prepare_xlsx(&ok_shared).is_ok());
         let bad_shared = with_parts(&template, &[("other/xl/sharedStrings.xml", strings)])?;
-        assert_eq!(
-            prepare_xlsx(&bad_shared)
-                .err()
-                .map(|e| e.into_refusal().code),
-            Some(TOO_BIG.to_owned())
-        );
+        assert_eq!(refused_code(&bad_shared), Some(TOO_BIG.to_owned()));
 
         let ok_media = with_parts(
             &template,
@@ -412,10 +389,7 @@ mod tests {
                 vec![0_u8; 1024 * 1024 + 1],
             )],
         )?;
-        assert_eq!(
-            prepare_xlsx(&bad_bin).err().map(|e| e.into_refusal().code),
-            Some(TOO_BIG.to_owned())
-        );
+        assert_eq!(refused_code(&bad_bin), Some(TOO_BIG.to_owned()));
 
         let chunk = format!("<a>{}</a>", " ".repeat(1_000_000)).into_bytes();
         let extras: Vec<(String, Vec<u8>)> = (0..9)
@@ -426,10 +400,7 @@ mod tests {
             .map(|(k, v)| (k.as_str(), v.clone()))
             .collect();
         let over_8mb = with_parts(&template, &extra_refs)?;
-        assert_eq!(
-            prepare_xlsx(&over_8mb).err().map(|e| e.into_refusal().code),
-            Some(TOO_BIG.to_owned())
-        );
+        assert_eq!(refused_code(&over_8mb), Some(TOO_BIG.to_owned()));
         Ok(())
     }
 
@@ -464,10 +435,7 @@ mod tests {
                 .to_owned(),
         ] {
             let bad = edit_part(&template, SHEET2, |xml| after_sheet_data(xml, &bomb))?;
-            assert_eq!(
-                prepare_xlsx(&bad).err().map(|e| e.into_refusal().code),
-                Some(WIDE_MERGE.to_owned())
-            );
+            assert_eq!(refused_code(&bad), Some(WIDE_MERGE.to_owned()));
         }
         Ok(())
     }
@@ -507,10 +475,7 @@ mod tests {
             ),
         ] {
             let bad = with_parts(&template, &[(part, xml.into_bytes())])?;
-            assert_eq!(
-                prepare_xlsx(&bad).err().map(|e| e.into_refusal().code),
-                Some(expected.to_owned())
-            );
+            assert_eq!(refused_code(&bad), Some(expected.to_owned()));
         }
 
         let too_many_styles = edit_part(&template, "xl/styles.xml", |xml| {
@@ -521,9 +486,7 @@ mod tests {
             )
         })?;
         assert_eq!(
-            prepare_xlsx(&too_many_styles)
-                .err()
-                .map(|e| e.into_refusal().code),
+            refused_code(&too_many_styles),
             Some(TOO_MANY_STYLES.to_owned())
         );
         Ok(())
@@ -543,12 +506,7 @@ mod tests {
         let redirected = edit_part(&redirected, "xl/_rels/workbook.xml.rels", |xml| {
             xml.replacen("worksheets/sheet2.xml", "theme/theme1.xml", 1)
         })?;
-        assert_eq!(
-            prepare_xlsx(&redirected)
-                .err()
-                .map(|e| e.into_refusal().code),
-            Some(UNREADABLE_XLSX.to_owned())
-        );
+        assert_eq!(refused_code(&redirected), Some(UNREADABLE_XLSX.to_owned()));
 
         let external = edit_part(&template, "xl/_rels/workbook.xml.rels", |xml| {
             xml.replacen(
@@ -557,18 +515,12 @@ mod tests {
                 1,
             )
         })?;
-        assert_eq!(
-            prepare_xlsx(&external).err().map(|e| e.into_refusal().code),
-            Some(UNREADABLE_XLSX.to_owned())
-        );
+        assert_eq!(refused_code(&external), Some(UNREADABLE_XLSX.to_owned()));
 
         let bad_root = edit_part(&template, "_rels/.rels", |xml| {
             xml.replacen("xl/workbook.xml", "docProps/core.xml", 1)
         })?;
-        assert_eq!(
-            prepare_xlsx(&bad_root).err().map(|e| e.into_refusal().code),
-            Some(UNREADABLE_XLSX.to_owned())
-        );
+        assert_eq!(refused_code(&bad_root), Some(UNREADABLE_XLSX.to_owned()));
 
         let type_spoof = edit_part(&redirected, "xl/_rels/workbook.xml.rels", |xml| {
             xml.replacen(
@@ -577,12 +529,7 @@ mod tests {
                 1,
             )
         })?;
-        assert_eq!(
-            prepare_xlsx(&type_spoof)
-                .err()
-                .map(|e| e.into_refusal().code),
-            Some(UNREADABLE_XLSX.to_owned())
-        );
+        assert_eq!(refused_code(&type_spoof), Some(UNREADABLE_XLSX.to_owned()));
         Ok(())
     }
 }

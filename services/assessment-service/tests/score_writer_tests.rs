@@ -179,7 +179,7 @@ async fn one_published_card_blocks_every_source_for_the_whole_class(pool: PgPool
         let result = class
             .write(source, &[ScoreRow::score(class.pupil, 15.0)])
             .await;
-        assert_eq!(code_of(result), "CLASSROOM_LOCKED", "{source:?}");
+        assert_eq!(code_of(result), "CLASS_LOCKED", "{source:?}");
     }
     assert_eq!(class.snapshot(class.item).await?, before);
     assert_eq!(class.rows().await?, 1);
@@ -208,7 +208,7 @@ async fn a_write_that_waited_for_publishing_sees_the_lock(pool: PgPool) -> TestR
         .execute(&mut *publishing)
         .await?;
     publishing.commit().await?;
-    assert_eq!(code_of(write.await), "CLASSROOM_LOCKED");
+    assert_eq!(code_of(write.await), "CLASS_LOCKED");
     assert_eq!(class.rows().await?, 0);
     Ok(())
 }

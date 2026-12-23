@@ -1,6 +1,7 @@
 use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
+use platform_core::text::{optional_text, patch_text};
 use uuid::Uuid;
 
 use super::inputs::{CreatePostInput, UpdatePostInput, ValidatedPostCreate, ValidatedPostUpdate};
@@ -21,42 +22,6 @@ fn validate_required_text(raw: &str, max_len: usize, label: &str) -> Result<Stri
             .with("max", max_len));
     }
     Ok(trimmed.to_owned())
-}
-
-fn validate_optional_text(
-    raw: Option<String>,
-    max_len: usize,
-    label: &str,
-) -> Result<Option<String>, AppError> {
-    let Some(value) = raw else {
-        return Ok(None);
-    };
-    let trimmed = value.trim();
-    if trimmed.is_empty() {
-        return Ok(None);
-    }
-    if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG")
-            .with("field", label)
-            .with("max", max_len));
-    }
-    Ok(Some(trimmed.to_owned()))
-}
-
-fn validate_patch_text(
-    field: PatchField<String>,
-    max_len: usize,
-    label: &str,
-) -> Result<PatchField<String>, AppError> {
-    let normalized = field.normalize();
-    if let PatchField::Set(ref value) = normalized
-        && value.chars().count() > max_len
-    {
-        return Err(AppError::bad_request("FIELD_TOO_LONG")
-            .with("field", label)
-            .with("max", max_len));
-    }
-    Ok(normalized)
 }
 
 fn validate_body_html(raw: &str) -> Result<String, AppError> {
@@ -120,10 +85,9 @@ impl CreatePostInput {
         let base_slug = derive_base_slug(&title)?;
         let summary = validate_required_text(&self.summary, 500, "excerpt")?;
         let body = validate_body_html(&self.body)?;
-        let cover_alt_text = validate_optional_text(self.cover_alt_text, 300, "coverAltText")?;
-        let meta_title = validate_optional_text(self.meta_title, 200, "metaTitle")?;
-        let meta_description =
-            validate_optional_text(self.meta_description, 300, "metaDescription")?;
+        let cover_alt_text = optional_text(self.cover_alt_text, "coverAltText", 300)?;
+        let meta_title = optional_text(self.meta_title, "metaTitle", 200)?;
+        let meta_description = optional_text(self.meta_description, "metaDescription", 300)?;
         Ok(ValidatedPostCreate {
             post_type: self.post_type,
             title,
@@ -168,12 +132,12 @@ impl UpdatePostInput {
             summary,
             body,
             cover_file_id: self.cover_file_id,
-            cover_alt_text: validate_patch_text(self.cover_alt_text, 300, "coverAltText")?,
+            cover_alt_text: patch_text(self.cover_alt_text, "coverAltText", 300)?,
             category_id: self.category_id,
             expires_at: self.expires_at,
             attachment_file_id: self.attachment_file_id,
-            meta_title: validate_patch_text(self.meta_title, 200, "metaTitle")?,
-            meta_description: validate_patch_text(self.meta_description, 300, "metaDescription")?,
+            meta_title: patch_text(self.meta_title, "metaTitle", 200)?,
+            meta_description: patch_text(self.meta_description, "metaDescription", 300)?,
             tags: self.tags,
         })
     }

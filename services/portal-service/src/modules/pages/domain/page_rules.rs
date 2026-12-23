@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
+use platform_core::text::{optional_text, patch_text};
 
 use super::inputs::{CreatePageInput, UpdatePageInput, ValidatedPageCreate, ValidatedPageUpdate};
 use super::models::PageRecord;
@@ -18,42 +19,6 @@ fn validate_required_text(raw: &str, max_len: usize, label: &str) -> Result<Stri
             .with("max", max_len));
     }
     Ok(trimmed.to_owned())
-}
-
-fn validate_optional_text(
-    raw: Option<String>,
-    max_len: usize,
-    label: &str,
-) -> Result<Option<String>, AppError> {
-    let Some(value) = raw else {
-        return Ok(None);
-    };
-    let trimmed = value.trim();
-    if trimmed.is_empty() {
-        return Ok(None);
-    }
-    if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG")
-            .with("field", label)
-            .with("max", max_len));
-    }
-    Ok(Some(trimmed.to_owned()))
-}
-
-fn validate_patch_text(
-    field: PatchField<String>,
-    max_len: usize,
-    label: &str,
-) -> Result<PatchField<String>, AppError> {
-    let normalized = field.normalize();
-    if let PatchField::Set(ref value) = normalized
-        && value.chars().count() > max_len
-    {
-        return Err(AppError::bad_request("FIELD_TOO_LONG")
-            .with("field", label)
-            .with("max", max_len));
-    }
-    Ok(normalized)
 }
 
 fn validate_body_html(raw: &str) -> Result<String, AppError> {
@@ -132,9 +97,8 @@ impl CreatePageInput {
             return Err(AppError::bad_request("INVALID_SLUG"));
         }
         let body = validate_body_html(&self.body)?;
-        let meta_title = validate_optional_text(self.meta_title, 200, "metaTitle")?;
-        let meta_description =
-            validate_optional_text(self.meta_description, 300, "metaDescription")?;
+        let meta_title = optional_text(self.meta_title, "metaTitle", 200)?;
+        let meta_description = optional_text(self.meta_description, "metaDescription", 300)?;
         Ok(ValidatedPageCreate {
             title,
             base_slug,
@@ -165,8 +129,8 @@ impl UpdatePageInput {
             title,
             slug,
             body,
-            meta_title: validate_patch_text(self.meta_title, 200, "metaTitle")?,
-            meta_description: validate_patch_text(self.meta_description, 300, "metaDescription")?,
+            meta_title: patch_text(self.meta_title, "metaTitle", 200)?,
+            meta_description: patch_text(self.meta_description, "metaDescription", 300)?,
         })
     }
 }

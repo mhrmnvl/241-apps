@@ -217,7 +217,7 @@ mod tests {
                 .lock()
                 .is_ok_and(|list| list.iter().any(|x| x == nis));
             if should_fail {
-                Err(AppError::service_unavailable_text("boom"))
+                Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
             } else {
                 Ok(())
             }

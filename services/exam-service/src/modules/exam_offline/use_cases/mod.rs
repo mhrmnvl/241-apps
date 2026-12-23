@@ -1,4 +1,5 @@
 pub(crate) mod build_sheet;
+mod check_score_row;
 pub(crate) mod import_scores;
 pub(crate) mod list_schedules;
 pub(crate) mod publish_offline;

@@ -970,8 +970,8 @@ fn plan_rdm_sheets_covers_type_weighted_sheet_count_and_fallbacks() -> TestResul
     };
     let mismatch_err = plan_rdm_sheets(&make_input(15))
         .err()
-        .map(|e| e.to_string());
-    assert!(mismatch_err.is_some_and(|m| m.contains("Mapel ini memakai Rincian Sumatif")));
+        .map(|e| e.into_refusal().code);
+    assert_eq!(mismatch_err.as_deref(), Some("SUMMATIVE_COUNT_MISMATCH"));
     let ok = plan_rdm_sheets(&make_input(2))?;
     assert_eq!(
         (ok.len(), ok[0].item_id.as_str(), ok[0].name.as_str()),
