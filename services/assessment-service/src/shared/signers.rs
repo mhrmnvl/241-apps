@@ -108,13 +108,9 @@ pub async fn resolve_homeroom_semester(
     let Some(semester) = semester else {
         return Err(AppError::not_found("NO_ACTIVE_SEMESTER"));
     };
-    let is_even = semester
-        .type_name
-        .as_deref()
-        .is_some_and(|name| name.to_ascii_lowercase().contains("genap"));
     Ok(HomeroomSemester {
         id: semester.id,
-        is_even,
+        is_even: semester.is_even(),
     })
 }
 

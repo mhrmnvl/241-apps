@@ -19,14 +19,6 @@ use crate::state::AssessmentState;
 const HISTORY_LIMIT: i64 = 50;
 const HISTORY_CONCURRENCY: usize = 4;
 
-fn semester_kind(type_name: Option<&str>) -> &'static str {
-    if type_name.is_some_and(|name| name.to_ascii_lowercase().contains("genap")) {
-        "genap"
-    } else {
-        "ganjil"
-    }
-}
-
 async fn load_published_enrollment_ids(
     state: &AssessmentState,
     enrollment_ids: &[Uuid],
@@ -191,7 +183,7 @@ pub async fn build_rekap_for_students(
         .collect();
     let kind_map: HashMap<Uuid, &'static str> = semesters
         .into_iter()
-        .map(|s| (s.id, semester_kind(s.type_name.as_deref())))
+        .map(|s| (s.id, if s.is_even() { "genap" } else { "ganjil" }))
         .collect();
     Ok(assemble_rekap_matrices(
         histories,

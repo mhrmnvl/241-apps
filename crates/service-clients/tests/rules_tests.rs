@@ -1,7 +1,9 @@
 use std::sync::Mutex;
 
 use platform_core::error::AppError;
+use service_clients::academic::SemesterContext;
 use service_clients::{MAX_BATCH_IDS, fetch_in_batches};
+use uuid::Uuid;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -50,4 +52,26 @@ async fn a_failed_batch_stops_the_rest() {
     .await;
     assert!(matches!(found, Err(AppError::ServiceUnavailable(_))));
     assert_eq!(calls.into_inner().unwrap_or_default(), 1);
+}
+
+#[test]
+fn a_semester_type_has_one_name() -> Result<(), serde_json::Error> {
+    for (stored, label, even) in [
+        ("ODD", "Ganjil", false),
+        ("odd", "Ganjil", false),
+        ("Ganjil", "Ganjil", false),
+        ("EVEN", "Genap", true),
+        ("Genap", "Genap", true),
+        ("Pendek", "Pendek", false),
+    ] {
+        let semester: SemesterContext = serde_json::from_value(serde_json::json!({
+            "id": Uuid::nil(),
+            "academicYearId": Uuid::nil(),
+            "academicYearName": "2026/2027",
+            "typeName": stored,
+        }))?;
+        assert_eq!(semester.display_name(), format!("{label} 2026/2027"));
+        assert_eq!(semester.is_even(), even, "{stored}");
+    }
+    Ok(())
 }

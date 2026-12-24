@@ -112,10 +112,7 @@ pub(super) fn build_context(
     grade_subjects: Vec<UnscoredSubjectDto>,
     settings: RaporFormatSettingsDto,
 ) -> AssembleContext {
-    let is_even = sem_summary
-        .as_ref()
-        .and_then(|s| s.type_name.as_deref())
-        .is_some_and(|n| n.to_ascii_lowercase().contains("genap"));
+    let is_even = sem_summary.as_ref().is_some_and(SemesterContext::is_even);
     let class_name = class_name_with_words(classroom.grade_name.as_deref(), classroom.grade_level)
         .or(classroom.name)
         .unwrap_or_else(|| classroom.code.clone());

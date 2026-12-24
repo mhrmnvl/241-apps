@@ -26,12 +26,7 @@ fn semester_label(semester: Option<&SemesterContext>) -> (Option<String>, Option
         return (None, None);
     };
     let year = sem.academic_year_name.clone();
-    let term = sem.type_name.as_deref().map(|t| match t {
-        "ODD" => "Ganjil".to_owned(),
-        "EVEN" => "Genap".to_owned(),
-        other => other.to_owned(),
-    });
-    (year, term)
+    (year, sem.type_name.clone())
 }
 
 type ExtraScoreMap = HashMap<(Uuid, Uuid), (Option<PredicateLetter>, Option<String>)>;
