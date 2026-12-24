@@ -22,7 +22,7 @@ services:
   files:
     container_name: rehearsal-files
     image: chrislusf/seaweedfs:latest
-    command: ['server', '-s3', '-dir=/data']
+    command: ['server', '-s3', '-dir=/data', '-ip.bind=0.0.0.0']
     stop_grace_period: 1s
     networks: [old, new]
     volumes:
