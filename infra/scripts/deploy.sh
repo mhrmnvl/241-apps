@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 source infra/environment.sh "$PWD"
-export IMAGE_PREFIX="${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}"
+export IMAGE_PREFIX="${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}"
 project="${COMPOSE_PROJECT_NAME:-241-apps-platform}"
 port="${GATEWAY_PORT:-8082}"
 step=""
