@@ -9,7 +9,7 @@ source "$here/lib/notify.sh"
 problems=()
 on_exit() {
   local status=$?
-  ((status == 0)) || notify_failure "241-apps backup failed on $(uname -n): ${problems[*]:-exit status $status}"
+  ((status == 0)) || notify "241-apps backup failed on $(uname -n): ${problems[*]:-exit status $status}"
 }
 trap on_exit EXIT
 trap 'exit 143' TERM INT HUP
@@ -99,3 +99,12 @@ for dir in "$root"/*/; do
     echo "removed $name"
   fi
 done
+
+if ! bytes=$(offsite_bytes) || [[ -z $bytes ]]; then
+  echo "FAILED offsite size" >&2
+  problems+=("offsite size")
+  exit 1
+fi
+if ((bytes > ${BACKUP_WARN_GB:-8} * 1000000000)); then
+  notify "241-apps backup uses $((bytes / 1000000000)).$((bytes / 100000000 % 10)) GB offsite. R2 is free up to 10 GB."
+fi

@@ -43,3 +43,7 @@ offsite_prune() {
     { [[ -z ${BACKUP_S3_SOURCE:-} ]] || ! rclone lsf "$remote/objects-versions" >/dev/null 2>&1 ||
       offsite_prune_folder objects-versions "$oldest_day"; }
 }
+
+offsite_bytes() {
+  rclone size --json "$remote" | sed -n 's/.*"bytes": *\([0-9]*\).*/\1/p'
+}
