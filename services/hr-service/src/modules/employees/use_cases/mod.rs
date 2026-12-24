@@ -7,6 +7,7 @@ mod import_duplicates;
 pub(super) mod import_template;
 pub(super) mod internal;
 pub(super) mod list;
+pub(super) mod officials;
 pub(super) mod profile;
 pub(super) mod public_summary;
 pub(super) mod resolve_bulk_import;

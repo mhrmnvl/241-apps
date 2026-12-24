@@ -7,6 +7,7 @@ use uuid::Uuid;
 
 use crate::modules::employee_positions::domain::EmployeePositionDto;
 use crate::modules::employment_types::domain::EmploymentTypeDto;
+use crate::modules::positions::domain::OfficialCode;
 use crate::platform::account_provisioning::{AccountProfile, AccountRecord};
 use crate::platform::profile_lookup::ProfileSummary;
 
@@ -142,11 +143,22 @@ pub(crate) struct EmployeeRecord {
     pub positions: Vec<EmployeePositionDto>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct OfficialDto {
+    pub code: OfficialCode,
+    pub employee_id: Uuid,
+    pub name: String,
+    pub title: String,
+    pub nip: Option<String>,
+}
+
 #[derive(Debug, Clone)]
 pub(crate) struct PublicSummaryPositionRow {
     pub employee_id: Uuid,
     pub user_id: Uuid,
     pub position_name: String,
+    pub is_principal: bool,
     pub category_code: String,
 }
 

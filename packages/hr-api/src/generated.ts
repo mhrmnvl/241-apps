@@ -260,6 +260,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employees/officials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_officials"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employees/options": {
         parameters: {
             query?: never;
@@ -895,6 +911,7 @@ export interface components {
         ApiResponse_PositionDto: {
             data: {
                 category: components["schemas"]["PositionCategoryDto"];
+                code?: components["schemas"]["OfficialCode"] | null;
                 /** Format: uuid */
                 id: string;
                 isActive: boolean;
@@ -1020,6 +1037,19 @@ export interface components {
                 nip?: string | null;
                 /** Format: uuid */
                 userId: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_OfficialDto: {
+            data: {
+                code: components["schemas"]["OfficialCode"];
+                /** Format: uuid */
+                employeeId: string;
+                name: string;
+                nip?: string | null;
+                title: string;
             }[];
             message: string;
             /** Format: int32 */
@@ -1189,6 +1219,7 @@ export interface components {
         CreatePositionInput: {
             /** Format: uuid */
             categoryId: string;
+            code?: components["schemas"]["OfficialCode"] | null;
             isActive?: boolean | null;
             name: string;
         };
@@ -1337,6 +1368,16 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
+        /** @enum {string} */
+        OfficialCode: "PRINCIPAL" | "VICE_PRINCIPAL_CURRICULUM" | "VICE_PRINCIPAL_STUDENT_AFFAIRS" | "TREASURER";
+        OfficialDto: {
+            code: components["schemas"]["OfficialCode"];
+            /** Format: uuid */
+            employeeId: string;
+            name: string;
+            nip?: string | null;
+            title: string;
+        };
         PaginatedResponse_EmployeeDto: {
             data: {
                 employmentType: components["schemas"]["EmploymentTypeDto"];
@@ -1400,6 +1441,7 @@ export interface components {
         PaginatedResponse_PositionDto: {
             data: {
                 category: components["schemas"]["PositionCategoryDto"];
+                code?: components["schemas"]["OfficialCode"] | null;
                 /** Format: uuid */
                 id: string;
                 isActive: boolean;
@@ -1555,6 +1597,7 @@ export interface components {
         };
         PositionDto: {
             category: components["schemas"]["PositionCategoryDto"];
+            code?: components["schemas"]["OfficialCode"] | null;
             /** Format: uuid */
             id: string;
             isActive: boolean;
@@ -1691,6 +1734,7 @@ export interface components {
         UpdatePositionInput: {
             /** Format: uuid */
             categoryId?: string | null;
+            code?: components["schemas"]["OfficialCode"] | null;
             isActive?: boolean | null;
             name?: string | null;
         };
@@ -2758,6 +2802,52 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_officials: {
+        parameters: {
+            query: {
+                /** @example PRINCIPAL,VICE_PRINCIPAL_CURRICULUM */
+                codes: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_OfficialDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

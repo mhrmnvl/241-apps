@@ -47,6 +47,17 @@ pub(in crate::modules::letters) async fn list_signers(
         .await?)
 }
 
+pub(in crate::modules::letters) async fn list_employee_ids(
+    pool: &PgPool,
+) -> Result<Vec<Uuid>, AppError> {
+    Ok(sqlx::query_scalar(
+        "SELECT DISTINCT employee_id FROM counseling_signers
+         WHERE employee_id IS NOT NULL AND deleted_at IS NULL",
+    )
+    .fetch_all(pool)
+    .await?)
+}
+
 pub(in crate::modules::letters) async fn find_active_signer_by_id(
     pool: &PgPool,
     id: Uuid,

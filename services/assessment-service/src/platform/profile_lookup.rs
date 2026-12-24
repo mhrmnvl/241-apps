@@ -39,7 +39,6 @@ pub trait ProfileLookupPort: Send + Sync {
         &self,
         user_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, ProfileSummary>, AppError>;
-    async fn find_user_ids_by_role(&self, role_code: &str) -> Result<Vec<Uuid>, AppError>;
     async fn find_school(&self) -> Result<SchoolIdentitySnapshot, AppError>;
     async fn find_addresses_by_user_ids(
         &self,
@@ -114,14 +113,6 @@ impl ProfileLookupPort for HttpProfileLookup {
         user_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
         self.profiles.find_by_user_ids(user_ids).await
-    }
-
-    async fn find_user_ids_by_role(&self, role_code: &str) -> Result<Vec<Uuid>, AppError> {
-        let trimmed = role_code.trim();
-        if trimmed.is_empty() || trimmed == "." || trimmed == ".." {
-            return Ok(Vec::new());
-        }
-        self.identity.user_ids_by_role(trimmed).await
     }
 
     async fn find_school(&self) -> Result<SchoolIdentitySnapshot, AppError> {

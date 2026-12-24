@@ -36,6 +36,7 @@ export const letterheadFormZod = z.object({
 })
 
 export const signerFormZod = z.object({
+  employeeId: z.string(),
   name: z
     .string()
     .trim()

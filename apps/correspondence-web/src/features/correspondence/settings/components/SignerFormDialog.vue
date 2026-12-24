@@ -3,6 +3,7 @@ import { FormDialog } from '@mts241alikhlash/ui'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useForm } from '@mts241alikhlash/ui/form'
 import { useAuthenticatedAsset } from '@mts241alikhlash/web-shared/composables/useAuthenticatedAsset'
+import type { EmployeeLookupItem } from '@/features/correspondence/outgoing/types'
 import { signerFormSchema } from '../schemas/settingsSchemas'
 import { settingsService } from '../services/settingsService'
 import type {
@@ -10,6 +11,7 @@ import type {
   CreateSignerPayload,
   UpdateSignerPayload,
 } from '../types'
+import SignerEmployeeField from './SignerEmployeeField.vue'
 import SignerFormFields from './SignerFormFields.vue'
 import SignerSignatureUpload from './SignerSignatureUpload.vue'
 
@@ -65,6 +67,7 @@ const activePreviewUrl = computed(
 const { handleSubmit, resetForm, values, setFieldValue } = useForm({
   validationSchema: signerFormSchema,
   initialValues: {
+    employeeId: '',
     name: '',
     title: '',
     nip: '',
@@ -88,6 +91,7 @@ watch(
     }
     resetForm({
       values: {
+        employeeId: editing?.employeeId ?? '',
         name: editing?.name ?? '',
         title: editing?.title ?? '',
         nip: editing?.nip ?? '',
@@ -104,6 +108,14 @@ watch(
   { immediate: true },
 )
 
+function fillFromEmployee(employee: EmployeeLookupItem | null): void {
+  setFieldValue('employeeId', employee?.id ?? '')
+  if (!employee) return
+  setFieldValue('name', employee.name)
+  setFieldValue('nip', employee.nip ?? '')
+  if (!values.title.trim()) setFieldValue('title', employee.positions[0] ?? '')
+}
+
 function handleSignatureSelect(file: File): void {
   clearPendingFile()
   pendingFile.value = file
@@ -114,6 +126,7 @@ function handleSignatureSelect(file: File): void {
 
 const onSubmit = handleSubmit((form) => {
   const payload = {
+    employeeId: form.employeeId || null,
     name: form.name.trim(),
     title: form.title.trim(),
     nip: form.nip.trim() || null,
@@ -148,7 +161,14 @@ const onSubmit = handleSubmit((form) => {
     @update:open="emit('update:open', $event)"
     @submit="onSubmit"
   >
+    <SignerEmployeeField
+      :linked="Boolean(values.employeeId)"
+      :disabled="submitting"
+      @picked="fillFromEmployee"
+    />
+
     <SignerFormFields
+      :linked="Boolean(values.employeeId)"
       :is-default="values.isDefault"
       :is-active="values.isActive"
       :disabled="submitting"

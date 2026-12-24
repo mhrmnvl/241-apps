@@ -146,7 +146,7 @@ async fn publish_with_stored_rapor(
             ],
         )
         .with_user("student", user, &["report-cards.read-own"]);
-    let ctx = setup_app(pool.clone(), world, identity, None).await?;
+    let ctx = setup_app(pool.clone(), world, identity).await?;
     Ok((ctx, card_id, paths))
 }
 

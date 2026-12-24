@@ -10,6 +10,7 @@ use crate::modules::letters::repo::LetterRecord;
 use crate::modules::letters::repo::LetterSettingsRecord;
 use crate::modules::letters::repo::issue_signers::resolve_signers_snapshot_in_tx;
 use crate::modules::letters::repo::queries::find_letter_by_id;
+use crate::modules::letters::use_cases::signer_people::SignerPeople;
 use crate::platform::profile_lookup::SchoolProfileRef;
 
 #[derive(FromRow)]
@@ -122,6 +123,7 @@ async fn prepare_issued_mutation(
     id: Uuid,
     row: &LockedLetterIssueRow,
     school: &SchoolProfileRef,
+    people: &SignerPeople,
 ) -> Result<IssuedLetterMutation, AppError> {
     let letter_type = LetterType::from_db(&row.letter_type)?;
     let settings = load_and_lock_settings(tx).await?;
@@ -131,6 +133,7 @@ async fn prepare_issued_mutation(
         letter_type,
         row.primary_signer_id,
         row.secondary_signer_id,
+        people,
     )
     .await?;
     let seq = allocate_sequence_in_tx(tx, letter_type, row.letter_year).await?;
@@ -161,6 +164,7 @@ pub(in crate::modules::letters) async fn issue_letter(
     id: Uuid,
     actor_uuid: Uuid,
     school: &SchoolProfileRef,
+    people: &SignerPeople,
 ) -> Result<LetterRecord, AppError> {
     let mut tx = pool.begin().await?;
     let row: Option<LockedLetterIssueRow> = sqlx::query_as(
@@ -174,7 +178,7 @@ pub(in crate::modules::letters) async fn issue_letter(
     if !LetterStatus::from_db(&row.status)?.can_edit_draft() {
         return Err(AppError::conflict("LETTER_NOT_DRAFT"));
     }
-    let mutation = prepare_issued_mutation(&mut tx, id, &row, school).await?;
+    let mutation = prepare_issued_mutation(&mut tx, id, &row, school, people).await?;
     apply_issued_update(&mut tx, id, actor_uuid, mutation).await?;
     tx.commit().await?;
     find_letter_by_id(pool, id).await

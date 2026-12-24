@@ -82,7 +82,7 @@ function onEmployeePicked(employeeId: string) {
   if (!emp) return
   setFieldValue('userId', emp.userId)
   if (emp.fullName) setFieldValue('name', emp.fullName)
-  if (emp.nip) setFieldValue('nip', emp.nip)
+  setFieldValue('nip', emp.nip ?? '')
   if (!values.title.trim() && emp.positions[0]) {
     setFieldValue('title', emp.positions[0])
   }
@@ -112,6 +112,7 @@ const onSubmit = handleSubmit((form) => {
   >
     <SignerFormFields
       :employees="employees"
+      :linked="Boolean(values.employeeId)"
       :disabled="submitting"
       @employee-picked="onEmployeePicked"
     />

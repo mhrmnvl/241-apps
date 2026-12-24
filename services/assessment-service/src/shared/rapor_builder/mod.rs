@@ -162,7 +162,6 @@ pub(super) async fn build_live_rapor_scoped(
         academic,
         state.profiles.as_ref(),
         state.hr.as_ref(),
-        state.principal_role_code.as_deref(),
         Some(classroom_id),
         Some(semester.id),
     )

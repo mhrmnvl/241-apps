@@ -126,7 +126,7 @@ pub async fn setup(pool: PgPool) -> Result<ClassSetup, Box<dyn std::error::Error
         .with_user("operator", Uuid::new_v4(), &["persis-reports.manage"])
         .with_user("teacher", Uuid::new_v4(), &["report-cards.read"]);
     Ok(ClassSetup {
-        ctx: setup_app(pool, world, identity, None).await?,
+        ctx: setup_app(pool, world, identity).await?,
         url: format!("/persis-reports/classrooms/{classroom}"),
         last_student: candra,
     })

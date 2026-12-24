@@ -48,25 +48,16 @@ async fn resolve_signer_by_user(
     }
 }
 
-async fn resolve_principal_signer(
-    profiles: &dyn ProfileLookupPort,
-    hr: &dyn HrLookupPort,
-    principal_role_code: Option<&str>,
-) -> SignerDto {
-    let Some(role_code) = principal_role_code
-        .map(str::trim)
-        .filter(|code| !code.is_empty())
-    else {
+async fn resolve_principal_signer(hr: &dyn HrLookupPort) -> SignerDto {
+    let Ok(principal) = hr.find_principal().await else {
+        tracing::warn!("report card signers: principal lookup failed");
         return blank_signer();
     };
-    let Ok(user_ids) = profiles.find_user_ids_by_role(role_code).await else {
-        tracing::warn!("report card signers: principal role lookup failed");
-        return blank_signer();
-    };
-    let Some(user_id) = user_ids.into_iter().next() else {
-        return blank_signer();
-    };
-    resolve_signer_by_user(profiles, hr, user_id).await
+    principal.map_or_else(blank_signer, |official| SignerDto {
+        name: Some(official.name),
+        number_label: "NIP".to_owned(),
+        number: official.nip,
+    })
 }
 
 async fn resolve_homeroom_signer(
@@ -93,12 +84,11 @@ pub async fn resolve_signers(
     academic: &dyn AcademicLookupPort,
     profiles: &dyn ProfileLookupPort,
     hr: &dyn HrLookupPort,
-    principal_role_code: Option<&str>,
     classroom_id: Option<Uuid>,
     semester_id: Option<Uuid>,
 ) -> SignersDto {
     let (principal, homeroom) = tokio::join!(
-        resolve_principal_signer(profiles, hr, principal_role_code),
+        resolve_principal_signer(hr),
         resolve_homeroom_signer(academic, profiles, hr, classroom_id, semester_id),
     );
     SignersDto {

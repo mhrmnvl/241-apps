@@ -148,6 +148,9 @@
   },
   "hr": {
     "migrations": ["20261004000000_init"],
+    "defaults": {
+      "positions.code": "NestJS has no code; after/hr.sql marks the four official positions by name"
+    },
     "startKeys": {
       "employment_types": "lower(code)",
       "position_categories": "lower(code)",

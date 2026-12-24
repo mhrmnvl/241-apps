@@ -50,12 +50,14 @@ vi.mock('../position/composables/usePositions', () => ({
         {
           id: 'pos-1',
           name: 'Guru IPA',
+          code: null,
           isActive: true,
           category: { id: 'cat-1', code: 'ACADEMIC', name: 'Akademik' },
         },
         {
           id: 'pos-2',
           name: 'Kepala Sekolah',
+          code: null,
           isActive: true,
           category: { id: 'cat-1', code: 'MANAGEMENT', name: 'Pimpinan' },
         },
@@ -86,6 +88,7 @@ const sampleEmployee: Employee = {
       position: {
         id: 'pos-1',
         name: 'Guru IPA',
+        code: null,
         isActive: true,
         category: { id: 'cat-1', code: 'ACADEMIC', name: 'Akademik' },
       },

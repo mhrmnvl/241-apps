@@ -70,7 +70,6 @@ use crate::modules::users::domain::{CreateUserDto, UpdateUserDto, UserStatsRespo
         crate::modules::profiles::http::address_handlers::add_for_user,
         crate::modules::profiles::http::address_handlers::update_for_user,
         crate::modules::profiles::http::address_handlers::remove_for_user,
-        crate::modules::profiles::http::internal_address_handlers::list_by_role,
         crate::modules::profiles::http::internal_address_handlers::record_address,
         crate::modules::profiles::http::internal_address_handlers::batch_addresses,
         crate::modules::reference_data::http::named_handlers::create_religion,

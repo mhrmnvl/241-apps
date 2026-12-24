@@ -9,7 +9,7 @@ use assessment_service::platform::academic_lookup::{
     AcademicSettingSummary, ExtracurricularRoster, HomeroomSupervisor, StudentAchievement,
     SubjectPlacementRef, SubjectSummary,
 };
-use assessment_service::platform::hr_lookup::EmployeeNumbers;
+use assessment_service::platform::hr_lookup::{EmployeeNumbers, Official};
 use assessment_service::platform::student_identity::{
     StudentPersonalDataParty, StudentPersonalDataSummary,
 };
@@ -220,7 +220,7 @@ async fn rapor_settings_defaults_and_validation(pool: PgPool) -> TestResult {
     let identity = MockIdentityPort::new()
         .with_user("admin", Uuid::new_v4(), all_perms())
         .with_user("reader", Uuid::new_v4(), &["report-cards.read"]);
-    let ctx = setup_app(pool, ReportWorld::default(), identity, None).await?;
+    let ctx = setup_app(pool, ReportWorld::default(), identity).await?;
 
     let (st, body) = get(&ctx.app, "/report-card-formats/settings", Some("reader")).await?;
     assert_eq!(st, StatusCode::OK);
@@ -304,7 +304,7 @@ async fn rapor_data_access_control_and_single_enrollment_not_found(pool: PgPool)
             Uuid::new_v4(),
             &["homeroom-records.read", "homeroom-records.read-all"],
         );
-    let ctx = setup_app(pool, fx.world, identity, None).await?;
+    let ctx = setup_app(pool, fx.world, identity).await?;
 
     let cls_uri = format!(
         "/report-card-formats/classrooms/{}/data?semesterId={}",
@@ -340,21 +340,14 @@ async fn rapor_data_access_control_and_single_enrollment_not_found(pool: PgPool)
 }
 
 fn attach_signers(fx: &mut ClassFixture) {
-    let (principal_u, homeroom_u) = (Uuid::new_v4(), Uuid::new_v4());
-    fx.world
-        .role_users
-        .insert("HEADMASTER".to_owned(), vec![principal_u]);
-    fx.world.profiles.insert(
-        principal_u,
-        make_profile(principal_u, "Ust. Kepala", "MALE"),
-    );
-    fx.world.employee_numbers.insert(
-        principal_u,
-        EmployeeNumbers {
-            nip: Some("19800101".to_owned()),
-            nuptk: None,
-        },
-    );
+    let homeroom_u = Uuid::new_v4();
+    fx.world.principal = Some(Official {
+        code: "PRINCIPAL".to_owned(),
+        employee_id: Uuid::new_v4(),
+        name: "Ust. Kepala".to_owned(),
+        title: "Kepala Madrasah".to_owned(),
+        nip: Some("19800101".to_owned()),
+    });
     fx.world.homeroom_supervisors.insert(
         (fx.cls_id, fx.sem_id),
         HomeroomSupervisor {
@@ -475,7 +468,7 @@ async fn rapor_data_parts_sampul_nilai_rapor_reconciliation_and_signers(
     let extra_id = attach_signers_and_rosters(&mut fx);
     seed_rapor_db_records(&pool, &fx, extra_id).await?;
     let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), all_perms());
-    let ctx = setup_app(pool, fx.world, identity, Some("HEADMASTER")).await?;
+    let ctx = setup_app(pool, fx.world, identity).await?;
 
     let (st, sampul) = get(
         &ctx.app,
@@ -487,7 +480,10 @@ async fn rapor_data_parts_sampul_nilai_rapor_reconciliation_and_signers(
     )
     .await?;
     assert_eq!(st, StatusCode::OK);
-    assert_eq!(sampul["data"]["signers"]["principal"]["numberLabel"], "NIP");
+    let principal = &sampul["data"]["signers"]["principal"];
+    assert_eq!(principal["name"], "Ust. Kepala");
+    assert_eq!(principal["number"], "19800101");
+    assert_eq!(principal["numberLabel"], "NIP");
     assert_eq!(sampul["data"]["signers"]["homeroom"]["numberLabel"], "NIP");
     assert!(sampul["data"]["signers"]["homeroom"]["number"].is_null());
 
@@ -583,7 +579,7 @@ async fn rapor_data_identitas_biodata_and_address_batches(pool: PgPool) -> TestR
     let calls = fx.world.address_batch_calls.clone();
     let max_batch = fx.world.max_address_batch_size.clone();
     let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), all_perms());
-    let ctx = setup_app(pool, fx.world, identity, None).await?;
+    let ctx = setup_app(pool, fx.world, identity).await?;
 
     let (st, body) = get(
         &ctx.app,
@@ -679,7 +675,7 @@ async fn rapor_data_part_rekap_only_includes_published_semesters(pool: PgPool) -
     let mut fx = build_class_fixture("Genap");
     seed_rekap_history(&pool, &mut fx).await?;
     let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), all_perms());
-    let ctx = setup_app(pool, fx.world, identity, None).await?;
+    let ctx = setup_app(pool, fx.world, identity).await?;
 
     let (st, body) = get(
         &ctx.app,
@@ -715,7 +711,7 @@ async fn internal_averages_auth_schema_and_soft_delete_filter(pool: PgPool) -> T
     sqlx::query("INSERT INTO report_cards (enrollment_id, total_average, deleted_at) VALUES ($1, 91.0, NOW())")
         .bind(enr_del).execute(&pool).await?;
 
-    let ctx = setup_app(pool, ReportWorld::default(), MockIdentityPort::new(), None).await?;
+    let ctx = setup_app(pool, ReportWorld::default(), MockIdentityPort::new()).await?;
     let (st, _) = send_json(
         &ctx.app,
         Method::POST,
@@ -778,7 +774,7 @@ async fn report_cards_crud_and_detail_without_export(pool: PgPool) -> TestResult
     let fx = build_class_fixture("Ganjil");
     seed_crud_scores_and_attendance(&pool, &fx).await?;
     let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), all_perms());
-    let ctx = setup_app(pool, fx.world, identity, None).await?;
+    let ctx = setup_app(pool, fx.world, identity).await?;
 
     let (st, gen_a) = post(
         &ctx.app,
@@ -866,7 +862,7 @@ async fn report_cards_me_isolation_and_published_conflict(pool: PgPool) -> TestR
     let identity = MockIdentityPort::new()
         .with_user("admin", Uuid::new_v4(), all_perms())
         .with_user("student-a", fx.user_a, &["report-cards.read-own"]);
-    let ctx = setup_app(pool, fx.world, identity, None).await?;
+    let ctx = setup_app(pool, fx.world, identity).await?;
 
     let (_, gen_a) = post(
         &ctx.app,
@@ -965,7 +961,7 @@ async fn published_rank_and_snapshot_stay_immutable_when_drafts_recalculate(
     .await?;
 
     let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), all_perms());
-    let ctx = setup_app(pool.clone(), fx.world, identity, None).await?;
+    let ctx = setup_app(pool.clone(), fx.world, identity).await?;
 
     let (_, gen_a) = post(
         &ctx.app,
@@ -1053,7 +1049,7 @@ async fn publish_unpublish_lifecycle_snapshots_and_safe_audit(pool: PgPool) -> T
     let fx = build_class_fixture("Ganjil");
     seed_submission(&pool, fx.ta_math, &[(fx.enr_a, 92.0, Some("Aljabar"))]).await?;
     let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), all_perms());
-    let ctx = setup_app(pool.clone(), fx.world, identity, None).await?;
+    let ctx = setup_app(pool.clone(), fx.world, identity).await?;
 
     let (_, gen_b) = post(
         &ctx.app,
@@ -1185,7 +1181,7 @@ async fn frozen_snapshot_keeps_scores_while_identitas_merges_live_biodata(
         .insert(fx.user_a, make_address_wire(fx.user_a, "Jl. Lama 1"));
     seed_submission(&pool, fx.ta_math, &[(fx.enr_a, 90.0, Some("Aljabar"))]).await?;
     let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), all_perms());
-    let ctx = setup_app(pool.clone(), fx.world, identity, None).await?;
+    let ctx = setup_app(pool.clone(), fx.world, identity).await?;
 
     let (_, generated) = post(
         &ctx.app,
@@ -1272,7 +1268,7 @@ async fn list_report_cards_with_classroom_ids_only_and_no_active_semester(
     .await?;
 
     let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), all_perms());
-    let ctx = setup_app(pool, fx.world, identity, None).await?;
+    let ctx = setup_app(pool, fx.world, identity).await?;
 
     let (st, body) = get(
         &ctx.app,
@@ -1324,7 +1320,7 @@ async fn bulk_generate_and_publish_avoid_per_student_upstream_fanout(pool: PgPoo
     let by_cls_calls = fx.world.enrollment_by_classroom_calls.clone();
     let profile_calls = fx.world.profile_batch_calls.clone();
     let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), all_perms());
-    let ctx = setup_app(pool, fx.world, identity, None).await?;
+    let ctx = setup_app(pool, fx.world, identity).await?;
 
     let (st, gen_res) = post(
         &ctx.app,
@@ -1368,7 +1364,7 @@ async fn single_publish_fetches_rekap_only_for_published_student_while_preservin
     let search_calls = fx.world.enrollment_search_calls.clone();
     let searched = fx.world.enrollment_search_student_ids.clone();
     let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), all_perms());
-    let ctx = setup_app(pool.clone(), fx.world, identity, None).await?;
+    let ctx = setup_app(pool.clone(), fx.world, identity).await?;
     let (_, gen_a) = post(
         &ctx.app,
         "/student-report-cards/generate",
@@ -1448,7 +1444,7 @@ async fn setup_mixed_published_rank_fixture(
     seed_submission(pool, ta_extra, &[(fx.enr_a, 90.0, None)]).await?;
     let world = std::mem::take(&mut fx.world);
     let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), all_perms());
-    let ctx = setup_app(pool.clone(), world, identity, None).await?;
+    let ctx = setup_app(pool.clone(), world, identity).await?;
     Ok((ctx, fx))
 }
 
@@ -1554,7 +1550,7 @@ async fn my_report_card_detail_exposes_frozen_snapshot_sections(pool: PgPool) ->
     let identity = MockIdentityPort::new()
         .with_user("admin", Uuid::new_v4(), all_perms())
         .with_user("student", fx.user_a, &["report-cards.read-own"]);
-    let ctx = setup_app(pool, world, identity, None).await?;
+    let ctx = setup_app(pool, world, identity).await?;
 
     let (st_gen, generated) = post(
         &ctx.app,
@@ -1625,7 +1621,7 @@ async fn my_learning_summary_returns_live_student_sections(pool: PgPool) -> Test
         .with_user("student", fx.user_a, &["student-scores.read-own"])
         .with_user("rapor_only", fx.user_a, &["report-cards.read-own"])
         .with_user("no_perm", fx.user_a, &[]);
-    let ctx = setup_app(pool, world, identity, None).await?;
+    let ctx = setup_app(pool, world, identity).await?;
 
     let (st_forbidden, _) = get(
         &ctx.app,

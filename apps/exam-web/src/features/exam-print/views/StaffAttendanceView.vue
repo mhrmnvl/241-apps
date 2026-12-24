@@ -32,6 +32,7 @@ const {
   previewOpen,
   daySheet,
   printList,
+  signers,
   printingAll,
   goTo,
   reloadCurrent,
@@ -155,6 +156,7 @@ const dayColumns = buildStaffDayColumns({
         :date="daySheet.date"
         :supervisors="daySheet.supervisors"
         :technicians="daySheet.technicians"
+        :signers="signers"
       />
       <p
         v-else
@@ -176,6 +178,7 @@ const dayColumns = buildStaffDayColumns({
           :date="sheet.date"
           :supervisors="sheet.supervisors"
           :technicians="sheet.technicians"
+          :signers="signers"
         />
       </div>
     </div>

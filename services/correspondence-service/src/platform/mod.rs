@@ -25,6 +25,13 @@ impl<T> LookupOutcome<T> {
             degraded: true,
         }
     }
+
+    pub fn answered(self) -> Result<T, AppError> {
+        if self.degraded {
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
+        }
+        Ok(self.data)
+    }
 }
 
 pub(crate) async fn answer_or_default<T: Default>(

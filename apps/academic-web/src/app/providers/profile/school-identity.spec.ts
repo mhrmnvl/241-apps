@@ -124,6 +124,7 @@ describe('schoolIdentityProvider', () => {
               position: {
                 id: 'pos-1',
                 name: 'Guru Mata Pelajaran',
+                code: null,
                 isActive: true,
                 category: { id: 'cat-1', name: 'Pendidik' },
               },
@@ -136,6 +137,7 @@ describe('schoolIdentityProvider', () => {
               position: {
                 id: 'pos-2',
                 name: 'Wali Kelas',
+                code: null,
                 isActive: true,
                 category: { id: 'cat-2', name: 'Tambahan' },
               },

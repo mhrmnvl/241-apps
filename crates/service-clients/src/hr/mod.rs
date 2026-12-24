@@ -55,6 +55,17 @@ pub struct EmployeePublicSummary {
     pub leadership: Vec<LeadershipMember>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Official {
+    pub code: String,
+    pub employee_id: Uuid,
+    pub name: String,
+    pub title: String,
+    #[serde(default)]
+    pub nip: Option<String>,
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct EmployeeByUser {
@@ -111,6 +122,14 @@ impl HrClient {
 
     pub async fn directory_cached(&self) -> Result<Vec<EmployeeDirectoryRow>, AppError> {
         self.directory.get_or_fetch((), self.directory()).await
+    }
+
+    pub async fn principal(&self) -> Result<Option<Official>, AppError> {
+        let holders: Vec<Official> = self
+            .provider
+            .get("/employees/officials?codes=PRINCIPAL")
+            .await?;
+        Ok(holders.into_iter().next())
     }
 
     pub async fn public_summary(&self) -> Result<EmployeePublicSummary, AppError> {

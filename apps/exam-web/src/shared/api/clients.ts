@@ -2,11 +2,14 @@ import { createApiClient as createAcademicClient } from '@mts241alikhlash/academ
 import type { paths as AcademicPaths } from '@mts241alikhlash/academic-api'
 import { createApiClient } from '@mts241alikhlash/exam-api'
 import type { paths as ExamPaths } from '@mts241alikhlash/exam-api'
+import { createApiClient as createHrClient } from '@mts241alikhlash/hr-api'
+import type { paths as HrPaths } from '@mts241alikhlash/hr-api'
 import { createApiClient as createIdentityClient } from '@mts241alikhlash/identity-api'
 import type { paths as IdentityPaths } from '@mts241alikhlash/identity-api'
 import { createApiClient as createStudentClient } from '@mts241alikhlash/student-api'
 import type { paths as StudentPaths } from '@mts241alikhlash/student-api'
 import studentErrors from '@mts241alikhlash/web-shared/errors/student.json'
+import hrErrors from '@mts241alikhlash/web-shared/errors/hr.json'
 import identityErrors from '@mts241alikhlash/web-shared/errors/identity.json'
 import academicErrors from '@mts241alikhlash/web-shared/errors/academic.json'
 import examErrors from '@mts241alikhlash/web-shared/errors/exam.json'
@@ -26,6 +29,7 @@ export const academicClient = createServiceClient<AcademicPaths>(
   createAcademicClient,
   academicErrors,
 )
+export const hrClient = createServiceClient<HrPaths>(createHrClient, hrErrors)
 export const identityClient = createServiceClient<IdentityPaths>(
   createIdentityClient,
   identityErrors,

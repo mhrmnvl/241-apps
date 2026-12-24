@@ -596,22 +596,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/profiles/by-role/{roleCode}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list_user_ids_by_role"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/profiles/me": {
         parameters: {
             query?: never;
@@ -1914,12 +1898,6 @@ export interface components {
                 label: string;
                 url: string;
             }[];
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
-        ApiResponse_Vec_String: {
-            data: string[];
             message: string;
             /** Format: int32 */
             statusCode: number;
@@ -4434,34 +4412,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    list_user_ids_by_role: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Role code */
-                roleCode: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_String"];
-                };
             };
             401: {
                 headers: {

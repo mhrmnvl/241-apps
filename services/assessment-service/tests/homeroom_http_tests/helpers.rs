@@ -341,7 +341,7 @@ fn route_people_enrollments(
             "userIds"
         ))));
     }
-    if verb == "GET" && path.starts_with("/profiles/by-role/") {
+    if verb == "GET" && path == "/employees/officials" {
         return Some(ok_json(&json!([])));
     }
     if verb == "POST"

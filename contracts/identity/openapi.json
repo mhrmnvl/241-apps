@@ -2798,30 +2798,6 @@
         ],
         "type": "object"
       },
-      "ApiResponse_Vec_String": {
-        "properties": {
-          "data": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
       "AssignAccountRoleDto": {
         "properties": {
           "roleCode": {
@@ -7407,42 +7383,6 @@
             }
           },
           "400": {},
-          "401": {}
-        },
-        "security": [
-          {
-            "provisioning_token": []
-          }
-        ],
-        "tags": [
-          "Profiles"
-        ]
-      }
-    },
-    "/profiles/by-role/{roleCode}": {
-      "get": {
-        "operationId": "list_user_ids_by_role",
-        "parameters": [
-          {
-            "description": "Role code",
-            "in": "path",
-            "name": "roleCode",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_String"
-                }
-              }
-            }
-          },
           "401": {}
         },
         "security": [

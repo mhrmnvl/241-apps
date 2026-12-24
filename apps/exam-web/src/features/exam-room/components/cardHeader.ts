@@ -13,11 +13,6 @@ import { examRoomApi } from '../api/examRoomApi'
 import { semesterApi, type Semester } from '@/features/lookup/semester'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 
-export const SCHOOL_SIGNERS = {
-  principal: 'Abdul Mugni Lutfi, S.Pd.I',
-  curriculum: 'Ahmad Aripin, S.Pd.I',
-} as const
-
 export interface CardHeader {
   title: string
   period: string

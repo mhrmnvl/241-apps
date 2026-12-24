@@ -138,7 +138,6 @@ pub fn build_wiremock_state(
         pool,
         tz: jakarta_tz(),
         provisioning_token: PROVISIONING_TOKEN.to_owned(),
-        principal_role_code: None,
         bulk_request_timeout: Duration::from_secs(60),
         identity,
         audit_log: Arc::new(HttpAuditLogClient::new(

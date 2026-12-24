@@ -23,7 +23,6 @@ pub struct AssessmentState {
     pub pool: PgPool,
     pub tz: TimeZone,
     pub provisioning_token: String,
-    pub principal_role_code: Option<String>,
     pub bulk_request_timeout: Duration,
     pub identity: Arc<dyn IdentityPort>,
     pub audit_log: Arc<dyn AuditLogClient>,

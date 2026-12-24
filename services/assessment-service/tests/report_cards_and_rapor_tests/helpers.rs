@@ -11,7 +11,7 @@ use assessment_service::platform::academic_lookup::{
     TeachingAssignmentDetail,
 };
 use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
-use assessment_service::platform::hr_lookup::EmployeeNumbers;
+use assessment_service::platform::hr_lookup::{EmployeeNumbers, Official};
 use assessment_service::platform::profile_lookup::ProfileSummary;
 use assessment_service::platform::student_identity::StudentPersonalDataSummary;
 use axum::Router;
@@ -48,7 +48,7 @@ pub struct ReportWorld {
     pub employee_by_user: HashMap<Uuid, Uuid>,
     pub employee_numbers: HashMap<Uuid, EmployeeNumbers>,
     pub profiles: HashMap<Uuid, ProfileSummary>,
-    pub role_users: HashMap<String, Vec<Uuid>>,
+    pub principal: Option<Official>,
     pub addresses: HashMap<Uuid, Value>,
     pub address_batch_calls: Arc<AtomicUsize>,
     pub max_address_batch_size: Arc<AtomicUsize>,
@@ -413,10 +413,8 @@ fn route_profiles_and_addresses(
             .collect();
         return Some(ok_json(&json!(list)));
     }
-    if verb == "GET" && path.starts_with("/profiles/by-role/") {
-        let role = path.trim_start_matches("/profiles/by-role/");
-        let list = world.role_users.get(role).cloned().unwrap_or_default();
-        return Some(ok_json(&json!(list)));
+    if verb == "GET" && path == "/employees/officials" {
+        return Some(ok_json(&json!(world.principal.iter().collect::<Vec<_>>())));
     }
     if verb == "POST" && path == "/addresses/by-user-ids" {
         let ids = extract_ids(body, "userIds");
@@ -444,7 +442,6 @@ pub async fn setup_app(
     pool: PgPool,
     world: ReportWorld,
     identity: MockIdentityPort,
-    principal_role_code: Option<&str>,
 ) -> Result<TestCtx, Box<dyn std::error::Error>> {
     let server = MockServer::start().await;
     let shared = Arc::new(RwLock::new(world));
@@ -457,7 +454,6 @@ pub async fn setup_app(
     let audit = Arc::new(MockAuditLogClient::new());
     let mut state = build_single_server_state(pool, &server.uri(), Arc::new(identity))?;
     state.audit_log = Arc::clone(&audit) as _;
-    state.principal_role_code = principal_role_code.map(str::to_owned);
     Ok(TestCtx {
         app: build_router(state),
         world: shared,

@@ -12,6 +12,7 @@ pub(super) mod resolve_subjects;
 pub(super) mod settings;
 pub(super) mod settings_dto;
 pub(super) mod signed_archive;
+pub(super) mod signer_people;
 pub(super) mod signers;
 pub(super) mod snapshot_loader;
 pub(super) mod update;

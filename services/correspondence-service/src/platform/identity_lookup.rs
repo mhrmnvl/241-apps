@@ -62,12 +62,9 @@ pub trait IdentityLookupPort: Send + Sync {
     async fn get_school_profile(&self) -> LookupOutcome<Option<SchoolProfileRef>>;
 
     async fn required_school_profile(&self) -> Result<SchoolProfileRef, AppError> {
-        let found = self.get_school_profile().await;
-        if found.degraded {
-            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
-        }
-        found
-            .data
+        self.get_school_profile()
+            .await
+            .answered()?
             .ok_or_else(|| AppError::not_found("SCHOOL_UNIT_NOT_SET_UP"))
     }
 

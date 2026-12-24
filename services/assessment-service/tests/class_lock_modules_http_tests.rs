@@ -262,7 +262,7 @@ async fn publish_and_unpublish_wait_for_the_class_guard(pool: PgPool) -> TestRes
         Uuid::new_v4(),
         &["report-cards.read", "report-cards.publish"],
     );
-    let ctx = cards::setup_app(pool.clone(), world, identity, None).await?;
+    let ctx = cards::setup_app(pool.clone(), world, identity).await?;
     for (uri, published) in [
         ("/student-report-cards/publish/bulk", true),
         ("/student-report-cards/unpublish/bulk", false),

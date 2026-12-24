@@ -22,6 +22,7 @@ use uuid::Uuid;
 use crate::modules::outgoing::domain::OutgoingLetterMode;
 use crate::modules::outgoing::repo;
 use crate::modules::signers::domain::CorrespondenceSigner;
+use crate::modules::signers::people::SignerPeople;
 use crate::state::CorrespondenceState;
 
 pub(super) const SIGN_DIGITAL_PERMISSION: &str = "correspondence-letters.sign-digital";
@@ -39,20 +40,21 @@ pub(super) async fn resolve_signer_for_issuance(
     tx: &mut Transaction<'_, Postgres>,
     mode: OutgoingLetterMode,
     signer_id: Option<Uuid>,
+    people: &SignerPeople,
 ) -> Result<Option<CorrespondenceSigner>, AppError> {
     if mode == OutgoingLetterMode::Composed {
         let id = signer_id.ok_or_else(|| AppError::bad_request("SIGNER_REQUIRED"))?;
         let signer = repo::find_active_signer_in_tx(tx, id)
             .await?
             .ok_or_else(|| AppError::bad_request("SIGNER_REQUIRED"))?;
-        return Ok(Some(signer));
+        return Ok(Some(people.apply(signer)));
     }
     match signer_id {
         Some(id) => {
             let signer = repo::find_signer_in_tx(tx, id)
                 .await?
                 .ok_or_else(|| AppError::not_found("SIGNER_NOT_FOUND"))?;
-            Ok(signer.is_active.then_some(signer))
+            Ok(signer.is_active.then(|| people.apply(signer)))
         }
         None => Ok(None),
     }

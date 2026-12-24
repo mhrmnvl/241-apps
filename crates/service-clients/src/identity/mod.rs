@@ -70,13 +70,6 @@ impl IdentityClient {
         .await
     }
 
-    pub async fn user_ids_by_role(&self, role_code: &str) -> Result<Vec<Uuid>, AppError> {
-        let code = platform_core::text::uri_encode(role_code);
-        self.provider
-            .get(&format!("/profiles/by-role/{code}"))
-            .await
-    }
-
     pub async fn addresses_by_user_ids(
         &self,
         user_ids: &[Uuid],

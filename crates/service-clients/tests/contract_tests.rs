@@ -46,7 +46,6 @@ async fn identity_answers_what_its_client_reads() -> TestResult {
         active_religions(),
         religions_by_ids(&[ID]),
         regions_by_codes(&codes),
-        user_ids_by_role("HOMEROOM_TEACHER"),
         addresses_by_user_ids(&[ID]),
         create_account(&account),
         set_account_active(ID, true),

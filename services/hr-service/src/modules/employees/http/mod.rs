@@ -3,6 +3,7 @@ pub(crate) mod dto;
 pub(crate) mod import_export;
 pub(crate) mod internal;
 pub(crate) mod me;
+pub(crate) mod officials;
 pub(crate) mod options;
 
 use axum::Router;
@@ -22,6 +23,7 @@ pub(super) fn router() -> Router<HrState> {
             get(crud::handle_list_employees).post(crud::handle_create_employee),
         )
         .route("/employees/options", get(options::handle_employee_options))
+        .route("/employees/officials", get(officials::handle_officials))
         .route("/employees/me", get(me::handle_get_my_employee))
         .route("/employees/summary", get(me::handle_get_employee_summary))
         .route(

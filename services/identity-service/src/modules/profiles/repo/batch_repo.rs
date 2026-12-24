@@ -112,26 +112,6 @@ pub async fn find_summaries_by_user_ids(
     Ok(rows.into_iter().map(Into::into).collect())
 }
 
-pub async fn find_user_ids_by_role(
-    pool: &PgPool,
-    role_code: &str,
-) -> Result<Vec<String>, AppError> {
-    let ids: Vec<Uuid> = sqlx::query_scalar(
-        "SELECT u.id
-         FROM users u
-         JOIN user_roles ur ON ur.user_id = u.id
-         JOIN roles r ON r.id = ur.role_id
-         WHERE r.code = $1
-           AND u.is_active = true
-           AND u.deleted_at IS NULL
-         ORDER BY u.username ASC, u.id ASC",
-    )
-    .bind(role_code.trim())
-    .fetch_all(pool)
-    .await?;
-    Ok(ids.into_iter().map(|u| u.to_string()).collect())
-}
-
 pub async fn find_addresses_by_user_ids(
     pool: &PgPool,
     user_ids: &[Uuid],

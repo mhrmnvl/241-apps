@@ -81,7 +81,6 @@ async fn build_state(cfg: AssessmentConfig) -> Result<AssessmentState, Box<dyn s
         pool,
         tz: cfg.platform.school_time_zone,
         provisioning_token: cfg.platform.provisioning_service_token,
-        principal_role_code: cfg.principal_role_code,
         bulk_request_timeout: cfg.bulk_request_timeout,
         identity,
         audit_log,

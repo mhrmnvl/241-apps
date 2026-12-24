@@ -1,5 +1,5 @@
 use axum::Json;
-use axum::extract::{Path, State};
+use axum::extract::State;
 use platform_core::error::AppError;
 use platform_core::ids::check_batch;
 use platform_core::provisioning::ProvisioningToken;
@@ -32,24 +32,6 @@ pub struct BatchAddressLookupDto {
 pub struct AddressesForUserDto {
     pub user_id: String,
     pub addresses: Vec<ProfileAddressResponseDto>,
-}
-
-#[utoipa::path(
-    get,
-    path = "/profiles/by-role/{roleCode}",
-    operation_id = "list_user_ids_by_role",
-    tag = "Profiles",
-    security(("provisioning_token" = [])),
-    params(("roleCode" = String, Path, description = "Role code")),
-    responses((status = 200, body = ApiResponse<Vec<String>>), (status = 401))
-)]
-pub async fn list_by_role(
-    State(state): State<IdentityState>,
-    _prov: ProvisioningToken,
-    Path(role_code): Path<String>,
-) -> Result<ApiResponse<Vec<String>>, AppError> {
-    let ids = batch_repo::find_user_ids_by_role(&state.pool, &role_code).await?;
-    Ok(ApiResponse::ok(ids))
 }
 
 #[utoipa::path(

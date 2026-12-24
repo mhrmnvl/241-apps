@@ -37,10 +37,6 @@ pub fn router() -> Router<IdentityState> {
         .route("/profiles/batch", post(batch_handlers::batch_profiles))
         .route("/profiles/names", post(batch_handlers::profile_names))
         .route(
-            "/profiles/by-role/{roleCode}",
-            get(internal_address_handlers::list_by_role),
-        )
-        .route(
             "/profiles/{userId}",
             get(profile_handlers::get_by_user).patch(profile_handlers::update_by_user),
         )

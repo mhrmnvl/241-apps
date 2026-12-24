@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -7,11 +8,29 @@ use crate::modules::position_categories::domain::PositionCategoryDto;
 
 pub const MAX_NAME_LEN: usize = 100;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type, ToSchema)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[sqlx(type_name = "text", rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum OfficialCode {
+    Principal,
+    VicePrincipalCurriculum,
+    VicePrincipalStudentAffairs,
+    Treasurer,
+}
+
+impl OfficialCode {
+    pub(crate) fn parse(raw: &str) -> Result<Self, AppError> {
+        serde_json::from_value(raw.into())
+            .map_err(|_| AppError::bad_request("INVALID_OFFICIAL_CODE"))
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct PositionDto {
     pub id: Uuid,
     pub name: String,
+    pub code: Option<OfficialCode>,
     pub is_active: bool,
     pub category: PositionCategoryDto,
 }
@@ -20,6 +39,7 @@ pub struct PositionDto {
 #[serde(rename_all = "camelCase")]
 pub struct CreatePositionInput {
     pub name: String,
+    pub code: Option<OfficialCode>,
     pub category_id: Uuid,
     pub is_active: Option<bool>,
 }
@@ -28,6 +48,9 @@ pub struct CreatePositionInput {
 #[serde(rename_all = "camelCase")]
 pub struct UpdatePositionInput {
     pub name: Option<String>,
+    #[serde(default)]
+    #[schema(value_type = Option<OfficialCode>)]
+    pub code: PatchField<OfficialCode>,
     pub category_id: Option<Uuid>,
     pub is_active: Option<bool>,
 }

@@ -76,14 +76,14 @@ fn assert_pg_code(result: Result<PgQueryResult, sqlx::Error>, expected: &str) ->
 }
 
 #[test]
-fn config_parses_defaults_clamps_timeout_and_reads_optional_principal_role_code() -> TestResult {
+fn config_parses_defaults_and_clamps_timeout() -> TestResult {
     assert_eq!(DEFAULT_PORT, 4000);
     assert_eq!(DEFAULT_BULK_REQUEST_TIMEOUT_SECS, 60);
 
     let env = base_env();
     let cfg = AssessmentConfig::from_env_with(|key| env.get(key).cloned())?;
     assert_default_config_values(&cfg);
-    assert_config_timeout_and_principal_variants()?;
+    assert_config_timeout_variants()?;
     assert_config_missing_and_invalid_vars();
     Ok(())
 }
@@ -97,7 +97,6 @@ fn assert_default_config_values(cfg: &AssessmentConfig) {
     assert_eq!(cfg.student_service_url, "http://127.0.0.1:3900");
     assert_eq!(cfg.hr_service_url, "http://127.0.0.1:3400");
     assert_eq!(cfg.presence_service_url, "http://127.0.0.1:3500");
-    assert_eq!(cfg.principal_role_code, None);
     assert_eq!(cfg.profile_lookup_cache_ttl, Duration::from_millis(60_000));
     assert_eq!(cfg.profile_lookup_cache_max_entries, 2_000);
     assert_eq!(cfg.upstream_timeout, Duration::from_millis(10_000));
@@ -151,23 +150,16 @@ fn rdm_push_config_validates_url_key_length_and_redacts_secret_in_debug() -> Tes
     Ok(())
 }
 
-fn assert_config_timeout_and_principal_variants() -> TestResult {
+fn assert_config_timeout_variants() -> TestResult {
     let mut low = base_env();
     low.insert("BULK_REQUEST_TIMEOUT_SECS", "5".to_owned());
-    low.insert("PRINCIPAL_ROLE_CODE", "   ".to_owned());
     let low_cfg = AssessmentConfig::from_env_with(|key| low.get(key).cloned())?;
     assert_eq!(low_cfg.bulk_request_timeout, Duration::from_secs(15));
-    assert_eq!(low_cfg.principal_role_code, None);
 
     let mut high = base_env();
     high.insert("BULK_REQUEST_TIMEOUT_SECS", "999".to_owned());
-    high.insert("PRINCIPAL_ROLE_CODE", "  HEAD_MADRASAH  ".to_owned());
     let high_cfg = AssessmentConfig::from_env_with(|key| high.get(key).cloned())?;
     assert_eq!(high_cfg.bulk_request_timeout, Duration::from_secs(300));
-    assert_eq!(
-        high_cfg.principal_role_code.as_deref(),
-        Some("HEAD_MADRASAH")
-    );
     Ok(())
 }
 

@@ -1,7 +1,7 @@
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
-use serde_json::json;
+use serde_json::{Value, json};
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 
@@ -19,6 +19,7 @@ use crate::modules::outgoing::use_cases::{
 use crate::modules::settings;
 use crate::modules::settings::domain::CorrespondenceSetting;
 use crate::modules::signers::domain::CorrespondenceSigner;
+use crate::modules::signers::people::SignerPeople;
 use crate::state::CorrespondenceState;
 
 struct IssuedAllocation {
@@ -34,9 +35,10 @@ struct IssuedAllocation {
 async fn resolve_signer_for_create(
     tx: &mut Transaction<'_, Postgres>,
     valid: &ValidatedCreateOutgoing,
+    people: &SignerPeople,
 ) -> Result<Option<CorrespondenceSigner>, AppError> {
     if valid.issue_immediately {
-        return resolve_signer_for_issuance(tx, valid.mode, valid.signer_id).await;
+        return resolve_signer_for_issuance(tx, valid.mode, valid.signer_id, people).await;
     }
     if let Some(signer_id) = valid.signer_id {
         let _ = repo::find_signer_in_tx(tx, signer_id)
@@ -134,6 +136,16 @@ fn build_record(
     }
 }
 
+fn audit_details(created: &OutgoingLetter, issue_immediately: bool) -> Value {
+    json!({
+        "categoryId": created.category_id,
+        "mode": created.mode,
+        "status": created.status,
+        "letterNumber": created.letter_number,
+        "issueImmediately": issue_immediately,
+    })
+}
+
 pub(crate) async fn execute(
     state: &CorrespondenceState,
     user: &AuthenticatedUser,
@@ -144,6 +156,11 @@ pub(crate) async fn execute(
     }
     let actor_id = user.user_uuid()?;
     let setting = settings::get_or_bootstrap_setting(state).await?;
+    let people = if input.issue_immediately.unwrap_or(false) {
+        SignerPeople::load(state).await?
+    } else {
+        SignerPeople::default()
+    };
     let now = Timestamp::now();
     let mut tx = state.pool.begin().await?;
     let category = repo::find_category_for_share(&mut tx, input.category_id).await?;
@@ -156,7 +173,7 @@ pub(crate) async fn execute(
     if let Some(template_id) = valid.template_id {
         repo::ensure_template_exists_in_tx(&mut tx, template_id).await?;
     }
-    let signer = resolve_signer_for_create(&mut tx, &valid).await?;
+    let signer = resolve_signer_for_create(&mut tx, &valid, &people).await?;
     let issue_immediately = valid.issue_immediately;
     let alloc = allocate_if_immediate(
         &mut tx,
@@ -176,13 +193,7 @@ pub(crate) async fn execute(
         &user.user_id,
         "correspondence-letters.create",
         created.id,
-        json!({
-            "categoryId": created.category_id,
-            "mode": created.mode,
-            "status": created.status,
-            "letterNumber": created.letter_number,
-            "issueImmediately": issue_immediately,
-        }),
+        audit_details(&created, issue_immediately),
     )
     .await;
     Ok(created)

@@ -700,20 +700,14 @@ async fn profiles_admin_and_internal_addresses_batch(pool: PgPool) -> TestResult
     assert_eq!(st_adm, StatusCode::OK);
     assert_eq!(adm_prof["data"]["name"], "Guru Satu Revisi");
 
-    verify_internal_role_and_address_batch(&app, target_uid, no_prof_uid).await
+    verify_internal_address_batch(&app, target_uid, no_prof_uid).await
 }
 
-async fn verify_internal_role_and_address_batch(
+async fn verify_internal_address_batch(
     app: &Router,
     target_uid: Uuid,
     no_prof_uid: Uuid,
 ) -> TestResult {
-    let (st_role, by_role) = send_prov(app, Method::GET, "/profiles/by-role/TEACHER", None).await?;
-    assert_eq!(st_role, StatusCode::OK);
-    let ids = by_role["data"].as_array().ok_or("arr")?;
-    assert_eq!(ids.len(), 2);
-    assert_eq!(ids[0], target_uid.to_string());
-
     let (st_rec, rec) = send_prov(
         app,
         Method::POST,

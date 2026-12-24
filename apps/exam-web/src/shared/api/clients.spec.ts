@@ -4,6 +4,7 @@ import {
   ServiceRequestError,
   academicClient,
   examClient,
+  hrClient,
   identityClient,
   studentClient,
   unwrap,
@@ -17,6 +18,7 @@ describe('shared api clients', () => {
     expect(academicClient).toBeDefined()
     expect(studentClient).toBeDefined()
     expect(identityClient).toBeDefined()
+    expect(hrClient).toBeDefined()
     expect(unwrap).toBeTypeOf('function')
     expect(unwrapPage).toBeTypeOf('function')
     expect(unwrapBlob).toBeTypeOf('function')

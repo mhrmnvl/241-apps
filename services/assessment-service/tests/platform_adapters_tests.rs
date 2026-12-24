@@ -239,14 +239,6 @@ async fn profile_lookup_caches_batches_sweeps_expired_and_resolves_role() -> Tes
         Some("Islam")
     );
     assert_eq!(chunk_sizes.lock().map_err(|_| "mutex poisoned")?.len(), 2);
-    assert_eq!(
-        adapter.find_user_ids_by_role("   ").await?,
-        Vec::<Uuid>::new()
-    );
-    assert_eq!(
-        adapter.find_user_ids_by_role("..").await?,
-        Vec::<Uuid>::new()
-    );
 
     verify_profile_expiry_eviction_and_zero_ttl(&server.uri(), &chunk_sizes).await
 }
@@ -302,20 +294,12 @@ async fn verify_profile_expiry_eviction_and_zero_ttl(
     Ok(())
 }
 
-async fn mount_role_hr_and_student_mocks(
+async fn mount_hr_and_student_mocks(
     server: &MockServer,
     user_id: Uuid,
     emp_id: Uuid,
     student_id: Uuid,
-    role_uid: Uuid,
 ) {
-    mount_json(
-        server,
-        "GET",
-        "/profiles/by-role/HEAD_OF_SCHOOL",
-        json!([role_uid]),
-    )
-    .await;
     mount_json(
         server,
         "GET",
@@ -347,25 +331,10 @@ async fn mount_role_hr_and_student_mocks(
 }
 
 #[tokio::test]
-async fn profile_lookup_role_holder_and_hr_and_student_identity_match_contract() -> TestResult {
+async fn hr_and_student_identity_match_contract() -> TestResult {
     let server = MockServer::start().await;
-    let (user_id, emp_id, student_id, role_uid) = (
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-    );
-    mount_role_hr_and_student_mocks(&server, user_id, emp_id, student_id, role_uid).await;
-
-    let profiles = HttpProfileLookup::new(
-        make_client(Duration::from_secs(3))?,
-        server.uri(),
-        Duration::ZERO,
-    );
-    assert_eq!(
-        profiles.find_user_ids_by_role("HEAD_OF_SCHOOL").await?,
-        vec![role_uid]
-    );
+    let (user_id, emp_id, student_id) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
+    mount_hr_and_student_mocks(&server, user_id, emp_id, student_id).await;
 
     let hr = HttpHrLookup::new(make_client(Duration::from_secs(3))?, server.uri());
     assert_eq!(hr.find_employee_id_by_user_id(user_id).await?, Some(emp_id));

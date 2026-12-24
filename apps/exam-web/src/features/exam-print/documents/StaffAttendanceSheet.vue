@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import LetterheadKop from '@/features/exam-room/components/LetterheadKop.vue'
-import {
-  SCHOOL_SIGNERS,
-  useCardHeader,
-} from '@/features/exam-room/components/cardHeader'
+import { useCardHeader } from '@/features/exam-room/components/cardHeader'
+import type { SchoolSigners } from '../services/schoolSigners'
 
 const header = useCardHeader()
 const SUPERVISORS_PER_PAGE = 20
@@ -37,6 +35,7 @@ const props = withDefaults(
     date: string
     supervisors: SupervisorRow[]
     technicians: TechnicianRow[]
+    signers: SchoolSigners
     stacked?: boolean
   }>(),
   { stacked: false },
@@ -209,13 +208,17 @@ const pageTitle = (page: SheetPage): string =>
             <p>Mengetahui,</p>
             <p>Kepala Madrasah</p>
             <div class="sheet-signature-space" />
-            <p class="sheet-signature-name">{{ SCHOOL_SIGNERS.principal }}</p>
+            <p class="sheet-signature-name">
+              {{ signers.principal ?? '\u00A0' }}
+            </p>
           </div>
           <div class="sheet-signature">
             <p class="sheet-signature-blank">&nbsp;</p>
             <p>Wakamad Kurikulum</p>
             <div class="sheet-signature-space" />
-            <p class="sheet-signature-name">{{ SCHOOL_SIGNERS.curriculum }}</p>
+            <p class="sheet-signature-name">
+              {{ signers.curriculum ?? '\u00A0' }}
+            </p>
           </div>
         </div>
       </div>

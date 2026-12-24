@@ -7,6 +7,7 @@ use crate::modules::letters::domain::{
     LetterSignerSnapshotDto, LetterType, SignerPosition, SignerRoleSlot,
 };
 use crate::modules::letters::repo::LetterSignerRecord;
+use crate::modules::letters::use_cases::signer_people::SignerPeople;
 
 async fn find_default_signer_id_in_tx(
     tx: &mut Transaction<'_, Postgres>,
@@ -30,6 +31,7 @@ async fn lock_signer_snapshot_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     signer_id: Uuid,
     position: SignerPosition,
+    people: &SignerPeople,
 ) -> Result<LetterSignerSnapshotDto, AppError> {
     let signer: Option<LetterSignerRecord> = sqlx::query_as(
         "SELECT id, employee_id, user_id, name, title, nip, role_slot::text AS role_slot,
@@ -41,7 +43,9 @@ async fn lock_signer_snapshot_in_tx(
     .bind(signer_id)
     .fetch_optional(&mut **tx)
     .await?;
-    let signer = signer.ok_or_else(|| AppError::bad_request("SIGNER_NOT_FOUND"))?;
+    let signer = signer
+        .map(|row| people.apply(row))
+        .ok_or_else(|| AppError::bad_request("SIGNER_NOT_FOUND"))?;
     if let Some(sig_att_id) = signer.signature_attachment_id {
         lock_active_attachment_in_tx(tx, sig_att_id).await?;
     }
@@ -61,6 +65,7 @@ pub(super) async fn resolve_signers_snapshot_in_tx(
     letter_type: LetterType,
     primary: Option<Uuid>,
     secondary: Option<Uuid>,
+    people: &SignerPeople,
 ) -> Result<(Option<Uuid>, Option<Uuid>, Vec<LetterSignerSnapshotDto>), AppError> {
     let primary_id = match primary {
         Some(sid) => Some(sid),
@@ -79,10 +84,10 @@ pub(super) async fn resolve_signers_snapshot_in_tx(
     };
     let mut signers = Vec::new();
     if let Some(pid) = primary_id {
-        signers.push(lock_signer_snapshot_in_tx(tx, pid, SignerPosition::Primary).await?);
+        signers.push(lock_signer_snapshot_in_tx(tx, pid, SignerPosition::Primary, people).await?);
     }
     if let Some(sid) = secondary_id {
-        signers.push(lock_signer_snapshot_in_tx(tx, sid, SignerPosition::Secondary).await?);
+        signers.push(lock_signer_snapshot_in_tx(tx, sid, SignerPosition::Secondary, people).await?);
     }
     Ok((primary_id, secondary_id, signers))
 }

@@ -5,8 +5,6 @@ use super::models::{
     EmployeeDto, EmployeePublicLeadershipDto, EmployeePublicSummaryDto, PublicSummaryPositionRow,
 };
 
-const PRINCIPAL_KEYWORD: &str = "kepala madrasah";
-
 pub(crate) fn filter_and_sort_employees(
     rows: Vec<EmployeeDto>,
     search: Option<&str>,
@@ -72,36 +70,34 @@ pub(crate) fn build_public_summary(
 ) -> EmployeePublicSummaryDto {
     let mut teachers = HashSet::new();
     let mut staff = HashSet::new();
-    let mut leadership = Vec::new();
+    let mut leaders = Vec::new();
     for row in rows {
         if row.category_code.eq_ignore_ascii_case("EDUCATOR") {
             teachers.insert(row.employee_id);
         } else if row.category_code.eq_ignore_ascii_case("EDUCATION_STAFF") {
             staff.insert(row.employee_id);
         } else if row.category_code.eq_ignore_ascii_case("LEADERSHIP") {
-            leadership.push(EmployeePublicLeadershipDto {
-                user_id: row.user_id,
-                position_name: row.position_name,
-            });
+            leaders.push(row);
         }
     }
-    leadership.sort_by(compare_leadership);
+    leaders.sort_by(compare_leadership);
     EmployeePublicSummaryDto {
         total_employees,
         teacher_count: i64::try_from(teachers.len()).unwrap_or(i64::MAX),
         staff_count: i64::try_from(staff.len()).unwrap_or(i64::MAX),
-        leadership,
+        leadership: leaders
+            .into_iter()
+            .map(|row| EmployeePublicLeadershipDto {
+                user_id: row.user_id,
+                position_name: row.position_name,
+            })
+            .collect(),
     }
 }
 
-fn compare_leadership(
-    a: &EmployeePublicLeadershipDto,
-    b: &EmployeePublicLeadershipDto,
-) -> Ordering {
-    let a_principal = a.position_name.to_lowercase().contains(PRINCIPAL_KEYWORD);
-    let b_principal = b.position_name.to_lowercase().contains(PRINCIPAL_KEYWORD);
-    b_principal
-        .cmp(&a_principal)
+fn compare_leadership(a: &PublicSummaryPositionRow, b: &PublicSummaryPositionRow) -> Ordering {
+    b.is_principal
+        .cmp(&a.is_principal)
         .then_with(|| {
             a.position_name
                 .to_lowercase()
@@ -127,18 +123,21 @@ mod tests {
                 employee_id: e1,
                 user_id: u1,
                 position_name: "Guru".to_owned(),
+                is_principal: false,
                 category_code: "EDUCATOR".to_owned(),
             },
             PublicSummaryPositionRow {
                 employee_id: e1,
                 user_id: u1,
                 position_name: "Wakamad Kurikulum".to_owned(),
+                is_principal: false,
                 category_code: "LEADERSHIP".to_owned(),
             },
             PublicSummaryPositionRow {
                 employee_id: Uuid::new_v4(),
                 user_id: u2,
                 position_name: "Kepala Madrasah".to_owned(),
+                is_principal: true,
                 category_code: "LEADERSHIP".to_owned(),
             },
         ];

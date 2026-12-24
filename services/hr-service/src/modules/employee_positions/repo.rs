@@ -7,11 +7,11 @@ use super::domain::{
     EmployeePositionDto, ValidatedCreateEmployeePosition, ValidatedUpdateEmployeePosition,
 };
 use crate::modules::position_categories::domain::PositionCategoryDto;
-use crate::modules::positions::domain::PositionDto;
+use crate::modules::positions::domain::{OfficialCode, PositionDto};
 
 const LINK_SELECT: &str = "\
     SELECT ep.id, ep.position_id, ep.hire_date, ep.is_primary, \
-           p.name AS position_name, p.is_active AS position_is_active, \
+           p.name AS position_name, p.code::text AS position_code, p.is_active AS position_is_active, \
            c.id AS category_id, c.code AS category_code, c.name AS category_name \
     FROM employee_positions ep \
     JOIN positions p ON p.id = ep.position_id AND p.deleted_at IS NULL \
@@ -24,6 +24,7 @@ struct EmployeePositionRow {
     hire_date: jiff_sqlx::Date,
     is_primary: bool,
     position_name: String,
+    position_code: Option<OfficialCode>,
     position_is_active: bool,
     category_id: Uuid,
     category_code: String,
@@ -40,6 +41,7 @@ impl From<EmployeePositionRow> for EmployeePositionDto {
             position: PositionDto {
                 id: r.position_id,
                 name: r.position_name,
+                code: r.position_code,
                 is_active: r.position_is_active,
                 category: PositionCategoryDto {
                     id: r.category_id,

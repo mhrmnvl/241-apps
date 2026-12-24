@@ -32,6 +32,7 @@ struct PublicPositionRow {
     employee_id: Uuid,
     user_id: Uuid,
     position_name: String,
+    is_principal: bool,
     category_code: String,
 }
 
@@ -133,7 +134,7 @@ pub(in crate::modules::employees) async fn list_directory(
            ON p.id = ep.position_id AND p.deleted_at IS NULL AND p.is_active = true
          JOIN position_categories c ON c.id = p.category_id AND c.deleted_at IS NULL
          WHERE ep.deleted_at IS NULL
-         ORDER BY ep.employee_id ASC, ep.is_primary DESC, ep.hire_date DESC, ep.id ASC",
+         ORDER BY ep.employee_id ASC, p.code IS NULL, ep.is_primary DESC, ep.hire_date DESC, ep.id ASC",
     )
     .fetch_all(pool)
     .await?;
@@ -167,7 +168,8 @@ pub(in crate::modules::employees) async fn fetch_public_summary_source(
             .fetch_one(pool)
             .await?;
     let rows: Vec<PublicPositionRow> = sqlx::query_as(
-        "SELECT ep.employee_id, e.user_id, p.name AS position_name, c.code AS category_code
+        "SELECT ep.employee_id, e.user_id, p.name AS position_name,
+                COALESCE(p.code = 'PRINCIPAL', false) AS is_principal, c.code AS category_code
          FROM employee_positions ep
          JOIN employees e ON e.id = ep.employee_id AND e.deleted_at IS NULL
          JOIN positions p
@@ -183,6 +185,7 @@ pub(in crate::modules::employees) async fn fetch_public_summary_source(
             employee_id: r.employee_id,
             user_id: r.user_id,
             position_name: r.position_name,
+            is_principal: r.is_principal,
             category_code: r.category_code,
         })
         .collect();

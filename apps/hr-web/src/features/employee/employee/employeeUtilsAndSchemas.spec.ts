@@ -116,12 +116,14 @@ describe('employee schemas, utils, and routes', () => {
       {
         id: 'p1',
         name: 'Guru IPA',
+        code: null,
         isActive: true,
         category: { id: 'c1', code: 'ACADEMIC', name: 'Akademik' },
       },
       {
         id: 'p2',
         name: 'Bendahara',
+        code: null,
         isActive: true,
         category: { id: 'c2', code: 'FINANCE', name: 'Keuangan' },
       },

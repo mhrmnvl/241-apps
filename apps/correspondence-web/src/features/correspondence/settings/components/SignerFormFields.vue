@@ -8,6 +8,7 @@ import { Switch } from '@mts241alikhlash/ui/switch'
 defineProps<{
   isDefault: boolean
   isActive: boolean
+  linked: boolean
   disabled?: boolean
 }>()
 
@@ -30,7 +31,7 @@ const activeSwitchId = useId()
     <FormControl>
       <Input
         v-bind="componentField"
-        :disabled="disabled"
+        :disabled="disabled || linked"
       />
     </FormControl>
   </FloatingField>
@@ -58,7 +59,7 @@ const activeSwitchId = useId()
       <Input
         v-bind="componentField"
         class="tabular-nums"
-        :disabled="disabled"
+        :disabled="disabled || linked"
       />
     </FormControl>
   </FloatingField>

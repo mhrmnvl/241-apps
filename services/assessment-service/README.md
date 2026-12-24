@@ -20,7 +20,7 @@ Port `4000` locally; database `assessment` (19 tables, idempotent baseline seed 
 - Excel files that came from outside are changed cell by cell with `shared/xlsx`, never rebuilt, so protection and formulas stay.
 - Bulk, RDM, homeroom, final-score, rapor-format, report-card lifecycle, and institution dashboard routes run under `BULK_REQUEST_TIMEOUT_SECS` (default 60s, clamped `15..=300`s); local pagination allows `limit` `1..=1000` (default 10).
 - Report card publish/unpublish operations freeze or clear `rapor_snapshot` and emit post-commit audit logs via `platform_core::audit_log::safe_write_audit`.
-- Zero role-name branching or role literals in `.rs` files; permissions are checked via `platform_core::access_control::assert_permissions`, and principal signer lookup uses optional `PRINCIPAL_ROLE_CODE` (falling back to an empty signer when unset).
+- Zero role-name branching or role literals in `.rs` files; permissions are checked via `platform_core::access_control::assert_permissions`, and the principal who signs report cards comes from hr-service (`GET /employees/officials`, position code `PRINCIPAL`); a vacant position gives an empty signer.
 
 ## Gotchas
 

@@ -229,11 +229,6 @@
       "database": "hr",
       "sql": "SELECT id FROM payslips WHERE deleted_at IS NULL ORDER BY (user_id = :user) DESC, created_at DESC, id LIMIT 3"
     },
-    "identity /profiles/by-role/{roleCode}": {
-      "names": ["roleCode"],
-      "database": "identity",
-      "sql": "SELECT unnest(ARRAY['TEACHER', 'STUDENT', 'OPERATOR']) AS \"roleCode\""
-    },
     "identity /regions/{code}/children": {
       "names": ["code"],
       "database": "identity",

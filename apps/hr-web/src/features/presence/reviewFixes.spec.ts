@@ -101,6 +101,7 @@ describe('Whole-branch review regression checks', () => {
         initialData: {
           id: 'p-1',
           name: 'Guru Nonaktif',
+          code: null,
           isActive: false,
           category: { id: 'cat-1', code: 'ACADEMIC', name: 'Akademik' },
         },
