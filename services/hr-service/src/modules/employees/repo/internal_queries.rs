@@ -134,7 +134,7 @@ pub(in crate::modules::employees) async fn list_directory(
            ON p.id = ep.position_id AND p.deleted_at IS NULL AND p.is_active = true
          JOIN position_categories c ON c.id = p.category_id AND c.deleted_at IS NULL
          WHERE ep.deleted_at IS NULL
-         ORDER BY ep.employee_id ASC, p.code IS NULL, ep.is_primary DESC, ep.hire_date DESC, ep.id ASC",
+         ORDER BY ep.employee_id ASC, ep.is_primary DESC, ep.hire_date DESC, ep.id ASC",
     )
     .fetch_all(pool)
     .await?;
