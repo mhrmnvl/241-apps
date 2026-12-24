@@ -16,7 +16,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "infra/scripts/write-env.py"
 SECRET = "made-up"
-OPTIONAL = ["GOOGLE_HOSTED_DOMAIN", "GOOGLE_SIGNUP_ENABLED", "PRINCIPAL_ROLE_CODE", "S3_REGION"]
+OPTIONAL = ["GOOGLE_HOSTED_DOMAIN", "GOOGLE_SIGNUP_ENABLED", "PRINCIPAL_ROLE_CODE", "RESEND_API_KEY", "RESEND_FROM_EMAIL", "S3_REGION"]
 LIVE = [
     "academic", "admission", "assessment", "correspondence", "exam", "finance",
     "hr", "identity", "inventory", "portal", "presence", "student",
