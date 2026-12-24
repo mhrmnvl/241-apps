@@ -4,8 +4,8 @@ use serde_json::json;
 use uuid::Uuid;
 
 use crate::modules::downloads::repo;
-use crate::shared::audit::record_audit;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 pub(in crate::modules::downloads) async fn execute(
     state: &AdmissionState,
@@ -22,12 +22,11 @@ pub(in crate::modules::downloads) async fn execute(
 
     let actor_str = actor_id.to_string();
     let res_id = removed.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor_str),
-        "admission.download.delete",
-        "admission_downloads",
-        Some(&res_id),
+        Some(actor_str),
+        "admission-downloads.delete",
+        Some(res_id),
         Some(json!({ "title": removed.title })),
     )
     .await;

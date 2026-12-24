@@ -849,7 +849,7 @@ async fn soft_deleting_incoming_cascades_to_active_dispositions(pool: PgPool) ->
     let actions = harness.audit_log.actions().await;
     assert!(actions.contains(&(
         "correspondence-incoming.delete".to_owned(),
-        "incoming_letter".to_owned()
+        "correspondence-incoming".to_owned()
     )));
     Ok(())
 }

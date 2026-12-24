@@ -25,7 +25,7 @@ pub(in crate::modules::payments) async fn execute(
             note: None,
             admin_id,
         },
-        "admission.payment.add",
+        "admission-payments.create",
     )
     .await?;
     Ok(PaymentDecisionDto::from(verified))

@@ -20,7 +20,7 @@ pub mod telemetry;
 
 use async_trait::async_trait;
 use jiff::Timestamp;
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::PgPool;
@@ -43,17 +43,12 @@ pub(crate) async fn audit_session_mirror(
     session_id: Uuid,
     metadata: Value,
 ) {
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: (actor_id != SYSTEM_ACTOR_ID).then(|| actor_id.to_string()),
-            action: action.to_owned(),
-            resource: "exam_session".to_owned(),
-            resource_id: Some(session_id.to_string()),
-            metadata: Some(metadata),
-            ip_address: None,
-            user_agent: None,
-        },
+        (actor_id != SYSTEM_ACTOR_ID).then(|| actor_id.to_string()),
+        action,
+        Some(session_id.to_string()),
+        Some(metadata),
     )
     .await;
 }

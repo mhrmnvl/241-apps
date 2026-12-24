@@ -78,7 +78,7 @@ pub(crate) async fn create(
     audit_seb_mutation(
         state,
         actor_id,
-        "exam.seb_config.create",
+        "exam-settings.create-seb-config",
         created.id,
         json!({ "name": created.name, "configKey": created.config_key }),
     )
@@ -114,7 +114,7 @@ pub(crate) async fn generate(
     audit_seb_mutation(
         state,
         actor_id,
-        "exam.seb_config.generate",
+        "exam-settings.generate-seb-config",
         created.id,
         json!({
             "name": created.name,

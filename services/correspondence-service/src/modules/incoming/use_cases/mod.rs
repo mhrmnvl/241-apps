@@ -9,14 +9,11 @@ pub(crate) mod update_disposition;
 pub(crate) mod update_incoming;
 pub(crate) mod upload_file;
 
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use serde_json::Value;
 use uuid::Uuid;
 
 use crate::state::CorrespondenceState;
-
-const INCOMING_RESOURCE: &str = "incoming_letter";
-const DISPOSITION_RESOURCE: &str = "letter_disposition";
 
 pub(super) async fn write_incoming_audit(
     state: &CorrespondenceState,
@@ -25,17 +22,12 @@ pub(super) async fn write_incoming_audit(
     resource_id: Uuid,
     metadata: Value,
 ) {
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(actor_user_id.to_owned()),
-            action: action.to_owned(),
-            resource: INCOMING_RESOURCE.to_owned(),
-            resource_id: Some(resource_id.to_string()),
-            metadata: Some(metadata),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_user_id.to_owned()),
+        action,
+        Some(resource_id.to_string()),
+        Some(metadata),
     )
     .await;
 }
@@ -47,17 +39,12 @@ pub(super) async fn write_disposition_audit(
     resource_id: Uuid,
     metadata: Value,
 ) {
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(actor_user_id.to_owned()),
-            action: action.to_owned(),
-            resource: DISPOSITION_RESOURCE.to_owned(),
-            resource_id: Some(resource_id.to_string()),
-            metadata: Some(metadata),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_user_id.to_owned()),
+        action,
+        Some(resource_id.to_string()),
+        Some(metadata),
     )
     .await;
 }

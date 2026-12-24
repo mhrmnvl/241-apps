@@ -453,7 +453,7 @@ async fn cases_sessions_require_sensitive_read_and_never_leak_to_audit_logs(
 
     assert_audit_logs_exclude_secrets(
         &mock,
-        &["counseling.session.created"],
+        &["counseling-sessions.create"],
         &[
             "RAHASIA_KONFIDENSIAL_SANTRI_991",
             "Asesmen rahasia ABC",
@@ -591,7 +591,7 @@ async fn cases_sessions_require_manage_and_audit_updates(pool: PgPool) -> TestRe
     );
     assert_audit_logs_exclude_secrets(
         &mock,
-        &["counseling.session.updated"],
+        &["counseling-sessions.update"],
         &[
             "Catatan sesi diperbarui",
             "Asesmen rahasia PATCH",
@@ -790,7 +790,7 @@ async fn committed_updates_succeed_and_audit_when_profile_lookup_returns_503(
     assert!(sess_patched["data"]["counselorName"].is_null());
     assert_audit_logs_exclude_secrets(
         &degraded,
-        &["counseling.case.updated", "counseling.session.updated"],
+        &["counseling-cases.update", "counseling-sessions.update"],
         &["Catatan tersimpan walau profil 503"],
     )
     .await?;

@@ -860,13 +860,13 @@ async fn post_publish_validation_422_schedule_audit_unpublish_archive_pin_delete
     assert_eq!(
         actions,
         vec![
-            "portal-post.unpublish",
-            "portal-post.publish",
-            "portal-post.delete",
-            "portal-post.delete",
+            "portal-posts.unpublish",
+            "portal-posts.publish",
+            "portal-posts.delete",
+            "portal-posts.delete",
         ]
     );
-    assert!(logged.iter().all(|e| e.resource == "portal-post"));
+    assert!(logged.iter().all(|e| e.resource == "portal-posts"));
     Ok(())
 }
 

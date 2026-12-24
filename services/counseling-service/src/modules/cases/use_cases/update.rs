@@ -24,8 +24,7 @@ pub(crate) async fn execute(
     write_case_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.case.updated",
-        "counseling_case",
+        "counseling-cases.update",
         updated.id,
         Some(build_case_audit_meta(&updated)),
     )

@@ -1181,7 +1181,11 @@ async fn bulk_spp_idempotency_concurrency_and_abort_on_closed_period(pool: PgPoo
     assert_eq!(closed_body["code"], "PERIOD_CLOSED");
 
     let audits = audit.snapshot()?;
-    assert!(audits.iter().any(|a| a.action == "finance-bills.bulk-spp"));
+    assert!(
+        audits
+            .iter()
+            .any(|a| a.action == "finance-bills.create-spp")
+    );
     Ok(())
 }
 

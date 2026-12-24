@@ -419,9 +419,9 @@ async fn full_seb_lifecycle_and_audit_mirror(pool: PgPool) -> TestResult {
     assert_eq!(
         actions,
         vec![
-            "exam.seb_config.create",
-            "exam.seb_config.update",
-            "exam.seb_config.delete"
+            "exam-settings.create-seb-config",
+            "exam-settings.update-seb-config",
+            "exam-settings.delete-seb-config"
         ]
     );
     Ok(())
@@ -505,7 +505,7 @@ async fn generate_validates_origin_builds_double_gzip_and_audits_without_secret(
 
     let audits = audit_actions(&server).await?;
     assert_eq!(audits.len(), 1);
-    assert_eq!(audits[0]["action"], "exam.seb_config.generate");
+    assert_eq!(audits[0]["action"], "exam-settings.generate-seb-config");
     assert!(!audits[0].to_string().contains("rahasia123"));
     Ok(())
 }

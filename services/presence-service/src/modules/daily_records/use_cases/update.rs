@@ -1,5 +1,5 @@
 use jiff::civil::Date;
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
@@ -18,21 +18,16 @@ async fn write_correct_audit(
     updated: &DailyPresenceRow,
     reason: &str,
 ) {
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(actor_id.to_string()),
-            action: "presence-record.correct".to_owned(),
-            resource: "presence-record".to_owned(),
-            resource_id: Some(updated.id.to_string()),
-            metadata: Some(json!({
-                "subjectUserId": updated.user_id,
-                "date": updated.date.to_string(),
-                "reason": reason,
-            })),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_id.to_string()),
+        "presence-records.correct",
+        Some(updated.id.to_string()),
+        Some(json!({
+            "subjectUserId": updated.user_id,
+            "date": updated.date.to_string(),
+            "reason": reason,
+        })),
     )
     .await;
 }

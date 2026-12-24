@@ -61,7 +61,7 @@ pub(crate) async fn execute(
     write_incoming_audit(
         state,
         &user.user_id,
-        "correspondence-incoming.file-upload",
+        "correspondence-incoming.upload-file",
         updated.id,
         json!({
             "storageKey": meta.storage_key,

@@ -2,9 +2,11 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
+use serde_json::json;
 use uuid::Uuid;
 
 use crate::modules::homeroom::dtos::HomeroomSemesterQuery;
@@ -119,6 +121,7 @@ pub(crate) async fn handle_save_manual(
     Json(body): Json<SaveManualScoresRequest>,
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["student-scores.update"])?;
+    let enrollment_ids: Vec<Uuid> = body.scores.iter().map(|row| row.enrollment_id).collect();
     mutations::save_manual_scores(
         &state,
         &user,
@@ -128,6 +131,7 @@ pub(crate) async fn handle_save_manual(
         body.scores,
     )
     .await?;
+    audit(state.audit_log.as_ref(), Some(user.user_id), "student-scores.save-final", Some(classroom_id.to_string()), Some(json!({ "count": enrollment_ids.len(), "enrollmentIds": enrollment_ids, "subjectId": subject_id, "semesterId": query.semester_id }))).await;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -151,8 +155,16 @@ pub(crate) async fn handle_submit(
     Query(query): Query<HomeroomSemesterQuery>,
 ) -> Result<ApiResponse<ScoreSubmissionResultDto>, AppError> {
     assert_permissions(&user, &["student-scores.update"])?;
-    Ok(ApiResponse::created(
-        mutations::submit_scores(&state, &user, classroom_id, subject_id, query.semester_id)
-            .await?,
-    ))
+    let semester_id = query.semester_id;
+    let result =
+        mutations::submit_scores(&state, &user, classroom_id, subject_id, semester_id).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "student-scores.submit",
+        Some(classroom_id.to_string()),
+        Some(json!({ "subjectId": subject_id, "semesterId": semester_id })),
+    )
+    .await;
+    Ok(ApiResponse::created(result))
 }

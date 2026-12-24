@@ -952,6 +952,7 @@ async fn app_router_mounts_health_request_id_body_limit_and_classrooms_openapi(
         provisioning_token: TEST_PROV_TOKEN.to_owned(),
         rollover_request_timeout: Duration::from_secs(60),
         identity: identity as Arc<dyn IdentityPort>,
+        audit_log: Arc::new(common::RecordedAudit::default()),
         profile_lookup: Arc::new(MockProfileLookup::new()) as Arc<dyn ProfileLookupPort>,
         hr_lookup: Arc::new(MockHrLookup::new()) as Arc<dyn HrLookupPort>,
         student_lookup: Arc::new(MockStudentLookup::new()) as Arc<dyn StudentLookupPort>,

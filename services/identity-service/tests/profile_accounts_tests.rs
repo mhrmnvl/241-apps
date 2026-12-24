@@ -352,7 +352,7 @@ async fn batch_profiles_reference_pickers_and_school_profile(pool: PgPool) -> Te
         &app,
         Method::POST,
         "/profiles/batch",
-        Some(&json!({ "userIds": [uid] })),
+        Some(&json!({ "userIds": [uid], "actorId": uid })),
         &[("x-provisioning-token", PROV_TOKEN)],
     )
     .await?;
@@ -571,17 +571,13 @@ async fn accounts_profile_upsert_roles_lifecycle_and_batch_password_reset(
                 .uri("/accounts/passwords/reset")
                 .header(CONTENT_TYPE, "application/json")
                 .header("x-provisioning-token", PROV_TOKEN)
-                .body(Body::from(json!({ "userIds": [uid] }).to_string()))?,
+                .body(Body::from(
+                    json!({ "userIds": [uid], "actorId": uid }).to_string(),
+                ))?,
         )
         .await?;
     assert_eq!(reset_resp.status(), StatusCode::OK);
-    assert_eq!(
-        reset_resp
-            .headers()
-            .get(CACHE_CONTROL)
-            .and_then(|v| v.to_str().ok()),
-        Some("no-store")
-    );
+    assert_eq!(reset_resp.headers()[CACHE_CONTROL], "no-store");
     let rjson: Value =
         serde_json::from_slice(&to_bytes(reset_resp.into_body(), usize::MAX).await?)?;
     assert_eq!(
@@ -590,8 +586,9 @@ async fn accounts_profile_upsert_roles_lifecycle_and_batch_password_reset(
     );
 
     let audit_cnt: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*) FROM audit_logs WHERE action = 'account.passwords.reset'",
+        "SELECT COUNT(*) FROM audit_logs WHERE action = 'users.reset-passwords' AND user_id = $1::uuid",
     )
+    .bind(uid)
     .fetch_one(&pool)
     .await?;
     assert_eq!(audit_cnt, 1);

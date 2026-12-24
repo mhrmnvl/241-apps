@@ -1,5 +1,4 @@
 use jiff::Timestamp;
-use platform_core::audit_log::safe_write_audit;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -9,7 +8,7 @@ use super::super::domain::{
     validate_publish_completeness, validate_schedule_time, validate_version,
 };
 use super::super::repo::{commands, lifecycle_commands};
-use super::{hydrate_admin_detail, post_audit_entry};
+use super::{audit_post, hydrate_admin_detail};
 use crate::state::PortalState;
 
 async fn lock_and_check_version(
@@ -64,16 +63,12 @@ pub(crate) async fn publish_post(
     let updated = reload_post_after_mutation(&mut tx, id, updated_ok).await?;
     tx.commit().await?;
 
-    safe_write_audit(
-        state.audit_log.as_ref(),
-        post_audit_entry(
-            actor_id,
-            "portal-post.publish",
-            updated.id,
-            updated.post_type,
-            &updated.title,
-            &updated.slug,
-        ),
+    audit_post(
+        state,
+        actor_id,
+        "portal-posts.publish",
+        updated.id,
+        (updated.post_type, &updated.title, &updated.slug),
     )
     .await;
     state.public_cache.invalidate().await;
@@ -95,16 +90,12 @@ pub(crate) async fn unpublish_post(
     let updated = reload_post_after_mutation(&mut tx, id, updated_ok).await?;
     tx.commit().await?;
 
-    safe_write_audit(
-        state.audit_log.as_ref(),
-        post_audit_entry(
-            actor_id,
-            "portal-post.unpublish",
-            updated.id,
-            updated.post_type,
-            &updated.title,
-            &updated.slug,
-        ),
+    audit_post(
+        state,
+        actor_id,
+        "portal-posts.unpublish",
+        updated.id,
+        (updated.post_type, &updated.title, &updated.slug),
     )
     .await;
     state.public_cache.invalidate().await;

@@ -351,8 +351,8 @@ async fn post_daily_record_creates_allows_self_rejects_dup_closed_and_tolerates_
 
     let entries = harness.audit_log.entries().await;
     assert_eq!(entries.len(), 1);
-    assert_eq!(entries[0].action, "presence-record.create");
-    assert_eq!(entries[0].resource, "presence-record");
+    assert_eq!(entries[0].action, "presence-records.create");
+    assert_eq!(entries[0].resource, "presence-records");
 
     let (dup_st, dup_body) = send_json(
         &harness.router,
@@ -531,7 +531,7 @@ async fn patch_daily_record_enforces_rules_writes_corrections_and_applies_call_b
     let audit = harness.audit_log.entries().await;
     assert_eq!(
         audit.last().map(|a| a.action.as_str()),
-        Some("presence-record.correct")
+        Some("presence-records.correct")
     );
     assert_eq!(
         audit

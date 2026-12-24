@@ -103,7 +103,7 @@ pub(crate) async fn adjust_item_key(
     audit_package_action(
         state,
         actor_id,
-        "exam.package.adjust_key",
+        "exam-packages.adjust-key",
         package_id,
         json!({
             "packageId": package_id,

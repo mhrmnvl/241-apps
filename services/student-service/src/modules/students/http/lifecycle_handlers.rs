@@ -1,9 +1,11 @@
 use axum::Json;
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
+use serde_json::json;
 use uuid::Uuid;
 
 use crate::modules::students::domain::{
@@ -34,11 +36,16 @@ pub(crate) async fn handle_create_with_relations(
     Json(input): Json<CreateStudentWithRelationsInput>,
 ) -> Result<ApiResponse<StudentDto>, AppError> {
     assert_permissions(&user, &["students.create"])?;
-    Ok(ApiResponse::created(
-        create_with_relations::execute(&state, input)
-            .await?
-            .for_reader(&user),
-    ))
+    let created = create_with_relations::execute(&state, input).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id.clone()),
+        "students.create",
+        Some(created.id.to_string()),
+        None,
+    )
+    .await;
+    Ok(ApiResponse::created(created.for_reader(&user)))
 }
 
 #[utoipa::path(
@@ -61,7 +68,16 @@ pub(crate) async fn handle_enroll_student(
     Json(input): Json<EnrollExistingAccountInput>,
 ) -> Result<ApiResponse<EnrollExistingAccountResultDto>, AppError> {
     assert_permissions(&user, &["students.create"])?;
-    Ok(ApiResponse::created(enroll::execute(&state, input).await?))
+    let enrolled = enroll::execute(&state, input).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "students.enroll",
+        Some(enrolled.student_id.to_string()),
+        None,
+    )
+    .await;
+    Ok(ApiResponse::created(enrolled))
 }
 
 #[utoipa::path(
@@ -83,7 +99,14 @@ pub(crate) async fn handle_toggle_active(
     Query(query): Query<ToggleActiveQuery>,
 ) -> Result<ApiResponse<AccountRecord>, AppError> {
     assert_permissions(&user, &["students.update"])?;
-    Ok(ApiResponse::ok(
-        toggle_active::execute(&state, id, query.is_active).await?,
-    ))
+    let account = toggle_active::execute(&state, id, query.is_active).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "students.change-active",
+        Some(id.to_string()),
+        Some(json!({ "isActive": query.is_active })),
+    )
+    .await;
+    Ok(ApiResponse::ok(account))
 }

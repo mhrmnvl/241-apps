@@ -283,8 +283,8 @@ async fn mutations_deliver_post_commit_audit_and_survive_audit_outage_503(
         .and(header("x-provisioning-token", PROV_TOKEN))
         .and(body_partial_json(json!({
             "userId": actor_id.to_string(),
-            "action": "inventory_category.create",
-            "resource": "inventory_category"
+            "action": "inventory-reference-data.create-category",
+            "resource": "inventory-reference-data"
         })))
         .respond_with(ResponseTemplate::new(201).set_body_json(json!({ "data": null })))
         .expect(1)

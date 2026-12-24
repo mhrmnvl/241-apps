@@ -116,7 +116,7 @@ pub(crate) async fn handle_resolve_bulk_import(
     Json(input): Json<ResolveBulkImportConflictsDto>,
 ) -> Result<ApiResponse<ResolveBulkImportResponseDto>, AppError> {
     assert_permissions(&user, &["students.create", "students.update"])?;
-    let result = resolve_bulk_import::execute(&state, input).await?;
+    let result = resolve_bulk_import::execute(&state, user.user_id, input).await?;
     Ok(ApiResponse::created(result))
 }
 

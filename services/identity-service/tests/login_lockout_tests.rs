@@ -115,9 +115,9 @@ async fn unknown_account_has_no_counter_and_concurrent_failures_lock_once(
     );
     assert_eq!(a?.0, StatusCode::TOO_MANY_REQUESTS);
     assert_eq!(b?.0, StatusCode::TOO_MANY_REQUESTS);
-    let row: (i32,i32,i64) = sqlx::query_as("SELECT failed_count, lock_level, (SELECT count(*) FROM audit_logs WHERE action='ACCOUNT_LOCKED') FROM login_lockouts").fetch_one(&pool).await?;
+    let row: (i32,i32,i64) = sqlx::query_as("SELECT failed_count, lock_level, (SELECT count(*) FROM audit_logs WHERE action='users.lock') FROM login_lockouts").fetch_one(&pool).await?;
     assert_eq!(row, (0, 1, 1));
-    accounts::use_cases::reset_passwords::execute(&state, &[uid]).await?;
+    accounts::use_cases::reset_passwords::execute(&state, &[uid], None).await?;
     assert_eq!(
         sqlx::query_scalar::<_, i64>("SELECT count(*) FROM login_lockouts")
             .fetch_one(&pool)
@@ -148,7 +148,7 @@ async fn unlock_requires_permission_and_records_actor(pool: PgPool) -> TestResul
         post_json(&app, &path, &json!({}), &headers).await?.0,
         StatusCode::NO_CONTENT
     );
-    let logged: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM audit_logs WHERE action='ACCOUNT_UNLOCKED' AND user_id=$1 AND resource_id=$2)").bind(actor).bind(uid).fetch_one(&pool).await?;
+    let logged: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM audit_logs WHERE action='users.unlock' AND user_id=$1 AND resource_id=$2)").bind(actor).bind(uid).fetch_one(&pool).await?;
     assert!(logged);
     assert_eq!(
         attempt(&app, "/auth/login", "valid passphrase").await?.0,

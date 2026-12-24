@@ -1,6 +1,8 @@
+use platform_core::audit_log::audit;
 use platform_core::error::AppError;
 use platform_core::fields::{parse_nik, parse_nisn};
 use platform_core::patch::PatchField;
+use serde_json::json;
 use uuid::Uuid;
 
 use crate::modules::enrollments::ensure;
@@ -25,7 +27,29 @@ const MAX_RESOLVE_CONFLICTS: usize = 1000;
 
 pub(crate) async fn execute(
     state: &StudentState,
+    user_id: String,
     input: ResolveBulkImportConflictsDto,
+) -> Result<ResolveBulkImportResponseDto, AppError> {
+    let mut saved = Vec::new();
+    let result = resolve_rows(state, input, &mut saved).await;
+    if !saved.is_empty() {
+        let metadata = json!({ "count": saved.len(), "ids": saved });
+        audit(
+            state.audit_log.as_ref(),
+            Some(user_id),
+            "students.import",
+            None,
+            Some(metadata),
+        )
+        .await;
+    }
+    result
+}
+
+async fn resolve_rows(
+    state: &StudentState,
+    input: ResolveBulkImportConflictsDto,
+    saved: &mut Vec<Uuid>,
 ) -> Result<ResolveBulkImportResponseDto, AppError> {
     if input.conflicts.len() > MAX_RESOLVE_CONFLICTS {
         return Err(AppError::bad_request("TOO_MANY_ROWS").with("max", MAX_RESOLVE_CONFLICTS));
@@ -37,7 +61,6 @@ pub(crate) async fn execute(
     let refs = load_academic_refs(state, changes.map(|item| &item.data)).await?;
 
     let total = input.conflicts.len();
-    let mut updated = 0usize;
     let mut skipped = 0usize;
     let mut failed = 0usize;
     let mut errors = Vec::new();
@@ -48,7 +71,7 @@ pub(crate) async fn execute(
             continue;
         }
         match apply_item(state, &item, &refs).await {
-            Ok(()) => updated += 1,
+            Ok(id) => saved.push(id),
             Err(err) if is_capturable_row_error(&err) => {
                 failed += 1;
                 errors.push(record_row_error(index, item.existing_id, err));
@@ -59,7 +82,7 @@ pub(crate) async fn execute(
 
     Ok(ResolveBulkImportResponseDto {
         total,
-        updated,
+        updated: saved.len(),
         skipped,
         failed,
         errors,
@@ -96,7 +119,7 @@ async fn apply_item(
     state: &StudentState,
     item: &ResolveBulkImportConflictDto,
     refs: &AcademicRefs,
-) -> Result<(), AppError> {
+) -> Result<Uuid, AppError> {
     let grade_id = item
         .data
         .grade
@@ -114,11 +137,11 @@ async fn apply_item(
         .transpose()?;
 
     if let Some(existing_id) = resolve_target_id(state, item).await? {
-        update_existing_student(state, existing_id, &item.data, grade_id, classroom_id).await
+        update_existing_student(state, existing_id, &item.data, grade_id, classroom_id).await?;
+        Ok(existing_id)
     } else {
         let input = build_create_input(&item.data, grade_id, classroom_id)?;
-        create::execute(state, input).await?;
-        Ok(())
+        Ok(create::execute(state, input).await?.id)
     }
 }
 

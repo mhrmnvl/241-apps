@@ -5,11 +5,6 @@ use crate::shared::grading::{class_averages, competition_rank};
 
 pub(crate) const BULK_GENERATE_ENROLLMENT_LIMIT: i64 = 200;
 pub(crate) const MAX_AVERAGES_ENROLLMENT_IDS: usize = 1000;
-pub(crate) const AUDIT_RESOURCE: &str = "report_cards";
-pub(crate) const AUDIT_PUBLISHED: &str = "REPORT_CARD_PUBLISHED";
-pub(crate) const AUDIT_UNPUBLISHED: &str = "REPORT_CARD_UNPUBLISHED";
-pub(crate) const AUDIT_BULK_PUBLISHED: &str = "REPORT_CARDS_BULK_PUBLISHED";
-pub(crate) const AUDIT_BULK_UNPUBLISHED: &str = "REPORT_CARDS_BULK_UNPUBLISHED";
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct RankCandidate {

@@ -44,8 +44,7 @@ pub(crate) async fn execute(
     write_activity_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.activity.updated",
-        "student_activity",
+        "counseling-activities.update",
         updated.id,
         Some(json!({
             "title": updated.title,

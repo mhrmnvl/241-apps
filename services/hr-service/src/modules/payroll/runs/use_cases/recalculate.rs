@@ -5,7 +5,7 @@ use serde_json::json;
 use uuid::Uuid;
 
 use super::{compose_for_roster, enrich_one_run, load_active_roster};
-use crate::modules::payroll::audit::{ACTION_RUN_RECALCULATE, record_payroll_audit};
+use crate::modules::payroll::audit::record_payroll_audit;
 use crate::modules::payroll::domain::{
     PayslipNetSnapshot, assert_recalculate_allowed, compare_previous_draft,
 };
@@ -78,7 +78,7 @@ pub(crate) async fn execute(
     let run_id_str = run_id.to_string();
     record_payroll_audit(
         state.audit_log.as_ref(),
-        ACTION_RUN_RECALCULATE,
+        "payroll-runs.recalculate",
         Some(&actor_str),
         Some(&run_id_str),
         json!({

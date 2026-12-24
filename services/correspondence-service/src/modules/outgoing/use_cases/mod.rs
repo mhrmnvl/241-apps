@@ -12,7 +12,7 @@ pub(crate) mod upload_archive;
 pub(crate) mod void_letter;
 
 use platform_core::access_control::assert_permissions;
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use serde_json::Value;
@@ -26,7 +26,6 @@ use crate::modules::signers::people::SignerPeople;
 use crate::state::CorrespondenceState;
 
 pub(super) const SIGN_DIGITAL_PERMISSION: &str = "correspondence-letters.sign-digital";
-const OUTGOING_RESOURCE: &str = "outgoing_letter";
 
 pub(super) fn assert_sign_digital(user: &AuthenticatedUser) -> Result<(), AppError> {
     assert_permissions(user, &[SIGN_DIGITAL_PERMISSION])
@@ -67,17 +66,12 @@ pub(super) async fn write_outgoing_audit(
     resource_id: Uuid,
     metadata: Value,
 ) {
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(actor_user_id.to_owned()),
-            action: action.to_owned(),
-            resource: OUTGOING_RESOURCE.to_owned(),
-            resource_id: Some(resource_id.to_string()),
-            metadata: Some(metadata),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_user_id.to_owned()),
+        action,
+        Some(resource_id.to_string()),
+        Some(metadata),
     )
     .await;
 }

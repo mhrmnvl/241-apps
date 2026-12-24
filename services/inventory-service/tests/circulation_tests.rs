@@ -319,8 +319,8 @@ async fn create_loan_auto_approves_without_active_workflow_and_records_loan_out_
 
     let entries = audit.entries.lock().await;
     assert!(entries.iter().any(|e| {
-        e.action == "inventory_loan.create"
-            && e.resource == "inventory_loan"
+        e.action == "inventory-loans.create"
+            && e.resource == "inventory-loans"
             && e.resource_id.as_deref() == Some(&loan_id.to_string())
             && e.user_id.as_deref() == Some(&user_id.to_string())
     }));
@@ -728,8 +728,8 @@ async fn return_loan_persists_returned_condition_updates_unit_and_rejects_invali
 
     let entries = audit.entries.lock().await;
     assert!(entries.iter().any(|e| {
-        e.action == "inventory_loan.return"
-            && e.resource == "inventory_loan"
+        e.action == "inventory-loans.return"
+            && e.resource == "inventory-loans"
             && e.resource_id.as_deref() == Some(&loan_id.to_string())
     }));
     Ok(())

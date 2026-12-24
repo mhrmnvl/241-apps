@@ -49,8 +49,7 @@ pub(crate) async fn execute(
     write_letter_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.letter.signed_archived",
-        "counseling_letter",
+        "counseling-letters.archive-signed",
         updated.id,
         Some(json!({
             "letterNumber": updated.letter_number,

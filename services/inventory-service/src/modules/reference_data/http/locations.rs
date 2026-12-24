@@ -72,8 +72,7 @@ pub(crate) async fn handle_create_location(
     write_ref_audit(
         &state,
         user.user_id,
-        "inventory_location.create",
-        "inventory_location",
+        "inventory-reference-data.create-location",
         created.id,
     )
     .await;
@@ -106,8 +105,7 @@ pub(crate) async fn handle_update_location(
     write_ref_audit(
         &state,
         user.user_id,
-        "inventory_location.update",
-        "inventory_location",
+        "inventory-reference-data.update-location",
         updated.id,
     )
     .await;
@@ -137,8 +135,7 @@ pub(crate) async fn handle_delete_location(
     write_ref_audit(
         &state,
         user.user_id,
-        "inventory_location.delete",
-        "inventory_location",
+        "inventory-reference-data.delete-location",
         id,
     )
     .await;

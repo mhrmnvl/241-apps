@@ -60,8 +60,7 @@ pub(crate) async fn assign_supervisor(
     audit_mirror(
         state,
         actor_id,
-        "exam.room.assign_supervisor",
-        "exam_room",
+        "exam-rooms.assign-supervisor",
         room_id,
         json!({ "roomId": room_id, "slotId": slot.id, "reason": reason }),
     )
@@ -102,8 +101,7 @@ pub(crate) async fn substitute_supervisor(
     audit_mirror(
         state,
         actor_id,
-        "exam.room.substitute_supervisor",
-        "exam_room",
+        "exam-rooms.substitute-supervisor",
         room_id,
         json!({ "roomId": room_id, "slotId": slot_id, "reason": reason }),
     )

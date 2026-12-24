@@ -72,8 +72,7 @@ pub(crate) async fn handle_create_condition(
     write_ref_audit(
         &state,
         user.user_id,
-        "inventory_condition.create",
-        "inventory_condition",
+        "inventory-reference-data.create-condition",
         created.id,
     )
     .await;
@@ -106,8 +105,7 @@ pub(crate) async fn handle_update_condition(
     write_ref_audit(
         &state,
         user.user_id,
-        "inventory_condition.update",
-        "inventory_condition",
+        "inventory-reference-data.update-condition",
         updated.id,
     )
     .await;
@@ -137,8 +135,7 @@ pub(crate) async fn handle_delete_condition(
     write_ref_audit(
         &state,
         user.user_id,
-        "inventory_condition.delete",
-        "inventory_condition",
+        "inventory-reference-data.delete-condition",
         id,
     )
     .await;

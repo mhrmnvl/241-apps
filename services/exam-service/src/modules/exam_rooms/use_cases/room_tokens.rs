@@ -61,8 +61,7 @@ pub(crate) async fn rotate_room_token(
     audit_mirror(
         state,
         actor_id,
-        "exam.room.rotate_token",
-        "exam_room",
+        "exam-rooms.rotate-token",
         room_id,
         json!({ "roomId": room_id, "reason": trimmed }),
     )

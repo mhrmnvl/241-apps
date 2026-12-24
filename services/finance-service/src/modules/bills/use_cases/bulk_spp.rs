@@ -94,7 +94,7 @@ async fn audit_bulk_spp(
     write_bill_audit(
         state,
         ctx.actor_id,
-        "finance-bills.bulk-spp",
+        "finance-bills.create-spp",
         None,
         json!({
             "feeTypeId": ctx.fee_type.id,

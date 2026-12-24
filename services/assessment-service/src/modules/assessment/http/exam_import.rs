@@ -1,9 +1,11 @@
 use axum::Json;
 use axum::extract::{Query, State};
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
+use serde_json::json;
 
 use super::dtos::{ExamItemImportRequest, ExamItemImportTitlesQuery};
 use crate::modules::assessment::models_scores::{
@@ -82,5 +84,15 @@ pub(crate) async fn handle_apply_import(
     let result =
         exam_import::apply_import(&state, body.teaching_assignment_id, &body.exam_title, &user)
             .await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "student-scores.import-exam",
+        Some(result.assessment_item_id.to_string()),
+        Some(
+            json!({ "count": result.applied, "teachingAssignmentId": body.teaching_assignment_id }),
+        ),
+    )
+    .await;
     Ok(ApiResponse::ok(result))
 }

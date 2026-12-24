@@ -1,9 +1,11 @@
 use axum::Json;
 use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
+use serde_json::json;
 use uuid::Uuid;
 
 use crate::modules::enrollments::domain::{
@@ -33,7 +35,17 @@ pub(crate) async fn handle_transfer_enrollment(
     Json(input): Json<TransferEnrollmentInput>,
 ) -> Result<ApiResponse<EnrollmentDto>, AppError> {
     assert_permissions(&user, &["enrollments.update"])?;
-    Ok(ApiResponse::ok(transfer::execute(&state, id, input).await?))
+    let classroom_id = input.target_classroom_id;
+    let enrollment = transfer::execute(&state, id, input).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "enrollments.transfer",
+        Some(id.to_string()),
+        Some(json!({ "targetClassroomId": classroom_id })),
+    )
+    .await;
+    Ok(ApiResponse::ok(enrollment))
 }
 
 #[utoipa::path(
@@ -54,9 +66,23 @@ pub(crate) async fn handle_bulk_transfer_enrollments(
     Json(input): Json<BulkTransferEnrollmentInput>,
 ) -> Result<ApiResponse<BulkTransferResultDto>, AppError> {
     assert_permissions(&user, &["enrollments.create"])?;
-    Ok(ApiResponse::created(
-        bulk_transfer::execute(&state, input).await?,
-    ))
+    let classroom_id = input.target_classroom_id;
+    let result = bulk_transfer::execute(&state, input).await?;
+    let moved: Vec<Uuid> = result
+        .results
+        .iter()
+        .filter(|row| row.success)
+        .map(|row| row.id)
+        .collect();
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "enrollments.transfer",
+        None,
+        Some(json!({ "count": moved.len(), "ids": moved, "targetClassroomId": classroom_id })),
+    )
+    .await;
+    Ok(ApiResponse::created(result))
 }
 
 #[utoipa::path(
@@ -79,7 +105,14 @@ pub(crate) async fn handle_drop_enrollment(
     Json(input): Json<DropEnrollmentInput>,
 ) -> Result<ApiResponse<EnrollmentDto>, AppError> {
     assert_permissions(&user, &["enrollments.update"])?;
-    Ok(ApiResponse::ok(
-        drop_student::execute(&state, id, input).await?,
-    ))
+    let enrollment = drop_student::execute(&state, id, input).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "enrollments.drop",
+        Some(id.to_string()),
+        None,
+    )
+    .await;
+    Ok(ApiResponse::ok(enrollment))
 }

@@ -6,9 +6,9 @@ use super::detail_enrich::load_admin_detail;
 use crate::modules::applicant::ApplicationDetailDto;
 use crate::modules::applications::repo::decision_commands::set_accepted_tx;
 use crate::modules::notifications;
-use crate::shared::audit::record_audit;
 use crate::shared::enums::AdmissionNotificationType;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 pub async fn accept_application(
     state: &AdmissionState,
@@ -40,12 +40,11 @@ pub async fn accept_application(
 
     let actor = admin_id.to_string();
     let res_id = application_id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.application.accept",
-        "admission_applications",
-        Some(&res_id),
+        Some(actor),
+        "admissions.accept",
+        Some(res_id),
         Some(json!({ "note": clean_note })),
     )
     .await;

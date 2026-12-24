@@ -2,10 +2,13 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::pagination::PaginationParams;
+use platform_core::patch::PatchBody;
 use platform_core::response::{ApiResponse, PaginatedResponse};
+use serde_json::json;
 use uuid::Uuid;
 
 use crate::modules::parents::domain::{
@@ -93,9 +96,16 @@ pub(crate) async fn handle_create_parent(
     Json(input): Json<CreateParentInput>,
 ) -> Result<ApiResponse<ParentDto>, AppError> {
     assert_permissions(&user, &["parents.create"])?;
-    Ok(ApiResponse::created(
-        create::execute(&state, input).await?.for_reader(&user),
-    ))
+    let created = create::execute(&state, input).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id.clone()),
+        "parents.create",
+        Some(created.id.to_string()),
+        None,
+    )
+    .await;
+    Ok(ApiResponse::created(created.for_reader(&user)))
 }
 
 #[utoipa::path(
@@ -116,12 +126,19 @@ pub(crate) async fn handle_update_parent(
     user: AuthenticatedUser,
     State(state): State<StudentState>,
     Path(id): Path<Uuid>,
-    Json(input): Json<UpdateParentInput>,
+    body: PatchBody<UpdateParentInput>,
 ) -> Result<ApiResponse<ParentDto>, AppError> {
     assert_permissions(&user, &["parents.update"])?;
-    Ok(ApiResponse::ok(
-        update::execute(&state, id, input).await?.for_reader(&user),
-    ))
+    let updated = update::execute(&state, id, body.input).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id.clone()),
+        "parents.update",
+        Some(id.to_string()),
+        Some(json!({ "fields": body.fields })),
+    )
+    .await;
+    Ok(ApiResponse::ok(updated.for_reader(&user)))
 }
 
 #[utoipa::path(
@@ -142,5 +159,13 @@ pub(crate) async fn handle_delete_parent(
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["parents.delete"])?;
     delete::execute(&state, id).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "parents.delete",
+        Some(id.to_string()),
+        None,
+    )
+    .await;
     Ok(StatusCode::NO_CONTENT)
 }

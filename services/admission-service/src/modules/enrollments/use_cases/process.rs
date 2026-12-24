@@ -11,10 +11,10 @@ use crate::modules::enrollments::domain::dto::{
     ProcessEnrollmentsRequest, ProcessNisnInput,
 };
 use crate::modules::enrollments::repo;
-use crate::shared::audit::record_audit;
 use crate::shared::enums::AdmissionStatus;
 use crate::shared::response::normalize_optional_note;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 const MAX_BATCH_ENROLL: usize = 50;
 
@@ -178,11 +178,10 @@ pub(in crate::modules::enrollments) async fn process_enrollments(
         results.push(item);
     }
     let actor = actor_id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.enrollment.process",
-        "admission_applications",
+        Some(actor),
+        "admission-enrollments.process",
         None,
         Some(json!({ "count": ids.len() })),
     )

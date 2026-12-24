@@ -239,7 +239,7 @@ fn route_enrollments(
 
 pub struct TestCtx {
     pub app: Router,
-    pub _server: MockServer,
+    pub server: MockServer,
 }
 
 pub async fn setup_app(
@@ -256,7 +256,7 @@ pub async fn setup_app(
     let state = build_single_server_state(pool, &server.uri(), Arc::new(identity))?;
     Ok(TestCtx {
         app: build_router(state),
-        _server: server,
+        server,
     })
 }
 

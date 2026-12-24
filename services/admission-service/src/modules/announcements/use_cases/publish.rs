@@ -5,8 +5,8 @@ use uuid::Uuid;
 use crate::modules::announcements::dto::AnnouncementDto;
 use crate::modules::announcements::repo;
 use crate::modules::notifications;
-use crate::shared::audit::record_audit;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 pub(in crate::modules::announcements) async fn execute(
     state: &AdmissionState,
@@ -21,12 +21,11 @@ pub(in crate::modules::announcements) async fn execute(
 
     let actor_str = actor_id.to_string();
     let res_id = updated.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor_str),
-        "admission.announcement.publish",
-        "admission_announcements",
-        Some(&res_id),
+        Some(actor_str),
+        "admission-announcements.publish",
+        Some(res_id),
         Some(json!({ "waveId": updated.wave_id, "title": updated.title })),
     )
     .await;

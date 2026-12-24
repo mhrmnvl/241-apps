@@ -1,8 +1,10 @@
 use axum::extract::{Multipart, State};
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
+use serde_json::json;
 
 use super::super::dtos::{
     RdmFillResponseDto, RdmFillUploadForm, RdmImportPreviewDto, RdmImportResponseDto,
@@ -105,5 +107,13 @@ pub(super) async fn handle_import_confirm(
         &upload.file_bytes,
     )
     .await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "student-scores.import-rdm",
+        Some(upload.teaching_assignment_id.to_string()),
+        Some(json!({ "count": result.scores_written })),
+    )
+    .await;
     Ok(ApiResponse::ok(result))
 }

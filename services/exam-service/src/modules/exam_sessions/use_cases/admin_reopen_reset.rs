@@ -93,7 +93,7 @@ pub async fn reopen_session(
         "from": meta["from"],
         "lockedByViolation": meta["lockedByViolation"]
     });
-    audit_session_mirror(state, actor_id, "exam.session.reopen", updated.id, mirror).await;
+    audit_session_mirror(state, actor_id, "exam-sessions.reopen", updated.id, mirror).await;
     Ok(updated)
 }
 
@@ -182,6 +182,6 @@ pub async fn reset_session(
         "from": meta["from"],
         "answerCount": meta["answerCount"]
     });
-    audit_session_mirror(state, actor_id, "exam.session.reset", updated.id, mirror).await;
+    audit_session_mirror(state, actor_id, "exam-sessions.reset", updated.id, mirror).await;
     Ok(updated)
 }

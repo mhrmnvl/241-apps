@@ -1550,10 +1550,10 @@ async fn exam_report_lifecycle_draft_submit_replace_download_verify_reopen(
         .iter()
         .filter_map(|e| e["action"].as_str())
         .collect();
-    assert!(actions.contains(&"exam.room_report.submit"));
-    assert!(actions.contains(&"exam.room_report.replace_file"));
-    assert!(actions.contains(&"exam.room_report.verify"));
-    assert!(actions.contains(&"exam.room_report.reopen"));
+    assert!(actions.contains(&"exam-rooms.submit-report"));
+    assert!(actions.contains(&"exam-rooms.replace-report-file"));
+    assert!(actions.contains(&"exam-rooms.verify-report"));
+    assert!(actions.contains(&"exam-rooms.reopen-report"));
     for entry in mirrored.iter() {
         assert!(!entry.to_string().contains("%PDF"));
     }
@@ -1946,7 +1946,7 @@ async fn attendance_files_wib_validation_upsert_download_and_s3_rollback(
     assert!(
         mirrored
             .iter()
-            .any(|e| e["action"] == "exam.attendance_file.upload")
+            .any(|e| e["action"] == "exam-rooms.upload-attendance-file")
     );
     Ok(())
 }

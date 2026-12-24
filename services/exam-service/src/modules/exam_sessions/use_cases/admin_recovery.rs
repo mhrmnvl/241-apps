@@ -109,7 +109,7 @@ pub async fn release_session(
     audit_session_mirror(
         state,
         actor_id,
-        "exam.session.release",
+        "exam-sessions.release",
         released.id,
         json!({ "sessionId": released.id, "reason": trimmed, "roomId": released.room_id }),
     )
@@ -174,7 +174,7 @@ pub async fn extend_session_time(
     audit_session_mirror(
         state,
         actor_id,
-        "exam.session.extend_time",
+        "exam-sessions.extend-time",
         updated.id,
         json!({
             "sessionId": updated.id,

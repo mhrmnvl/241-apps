@@ -1,4 +1,4 @@
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
@@ -7,7 +7,7 @@ use uuid::Uuid;
 
 use super::decorate::decorate_one;
 use super::generate::generate_report_card;
-use crate::modules::report_cards::domain::{AUDIT_PUBLISHED, AUDIT_RESOURCE, AUDIT_UNPUBLISHED};
+
 use crate::modules::report_cards::dtos::ReportCardDto;
 use crate::modules::report_cards::repo::commands_publish::{self, ClassKey};
 use crate::modules::report_cards::repo::queries;
@@ -16,23 +16,6 @@ use crate::state::AssessmentState;
 
 fn not_found() -> AppError {
     AppError::not_found("REPORT_CARD_NOT_FOUND")
-}
-
-pub(super) fn audit_entry(
-    user: &AuthenticatedUser,
-    action: &str,
-    resource_id: Uuid,
-    metadata: serde_json::Value,
-) -> AuditLogEntry {
-    AuditLogEntry {
-        user_id: Some(user.user_id.clone()),
-        action: action.to_owned(),
-        resource: AUDIT_RESOURCE.to_owned(),
-        resource_id: Some(resource_id.to_string()),
-        metadata: Some(metadata),
-        ip_address: None,
-        user_agent: None,
-    }
 }
 
 async fn find_class(
@@ -72,14 +55,12 @@ async fn publish_draft(
         commands_publish::set_published_with_snapshot(&state.pool, class, id, snapshot.as_ref())
             .await?
             .ok_or_else(not_found)?;
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        audit_entry(
-            user,
-            AUDIT_PUBLISHED,
-            id,
-            json!({ "enrollmentId": enrollment_id }),
-        ),
+        Some(user.user_id.clone()),
+        "report-cards.publish",
+        Some(id.to_string()),
+        Some(json!({ "enrollmentId": enrollment_id })),
     )
     .await;
     decorate_one(state, row).await
@@ -100,14 +81,12 @@ pub(crate) async fn toggle_publish(
     let row = commands_publish::set_unpublished_clear_snapshot(&state.pool, class, id)
         .await?
         .ok_or_else(not_found)?;
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        audit_entry(
-            user,
-            AUDIT_UNPUBLISHED,
-            id,
-            json!({ "enrollmentId": existing.enrollment_id }),
-        ),
+        Some(user.user_id.clone()),
+        "report-cards.unpublish",
+        Some(id.to_string()),
+        Some(json!({ "enrollmentId": existing.enrollment_id })),
     )
     .await;
     decorate_one(state, row).await

@@ -1,7 +1,7 @@
 pub(super) mod create;
 pub(super) mod mutate;
 
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::error::AppError;
 use platform_core::storage::StoredObject;
 use serde_json::Value;
@@ -21,17 +21,12 @@ pub(super) async fn audit_seb_mutation(
     resource_id: Uuid,
     metadata: Value,
 ) {
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(actor_id.to_string()),
-            action: action.to_owned(),
-            resource: "seb_config".to_owned(),
-            resource_id: Some(resource_id.to_string()),
-            metadata: Some(metadata),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_id.to_string()),
+        action,
+        Some(resource_id.to_string()),
+        Some(metadata),
     )
     .await;
 }

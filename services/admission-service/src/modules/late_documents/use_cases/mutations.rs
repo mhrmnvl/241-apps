@@ -8,11 +8,11 @@ use crate::modules::late_documents::domain::dto::{
 };
 use crate::modules::late_documents::domain::policy::TRACKED_STATUSES;
 use crate::modules::late_documents::repo::{self, SaveLateDocumentDbInput};
-use crate::shared::audit::record_audit;
 use crate::shared::enums::AdmissionDocumentStatus;
 use crate::shared::http_utils::require_trimmed_non_empty;
 use crate::shared::upload::{MAX_UPLOAD_BYTES, UploadedFile, validate_admission_document};
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 async fn validate_late_upload_target(
     state: &AdmissionState,
@@ -78,12 +78,11 @@ pub(in crate::modules::late_documents) async fn upload_late_document(
     };
     let actor = admin_id.to_string();
     let res_id = saved.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.late_document.upload",
-        "admission_documents",
-        Some(&res_id),
+        Some(actor),
+        "admission-late-documents.upload",
+        Some(res_id),
         Some(json!({ "applicationId": application_id, "documentTypeId": document_type_id })),
     )
     .await;
@@ -120,12 +119,11 @@ pub(in crate::modules::late_documents) async fn decide_late_document(
     .await?;
     let actor = admin_id.to_string();
     let res_id = saved.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.late_document.decide",
-        "admission_documents",
-        Some(&res_id),
+        Some(actor),
+        "admission-late-documents.decide",
+        Some(res_id),
         Some(json!({ "applicationId": application_id, "status": saved.status, "note": note })),
     )
     .await;

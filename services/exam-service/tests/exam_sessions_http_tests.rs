@@ -1824,7 +1824,7 @@ async fn task_5_handoff_exam_activities_closes_live_sessions(pool: PgPool) -> Te
     let system_mirror = reqs.iter().any(|r| {
         r.url.path() == "/audit-logs"
             && serde_json::from_slice::<Value>(&r.body).is_ok_and(|v| {
-                v["action"] == "exam.session.closed_by_admin"
+                v["action"] == "exam-sessions.close"
                     && v["resourceId"] == auto_sid.to_string()
                     && v["userId"].is_null()
             })

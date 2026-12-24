@@ -14,6 +14,7 @@ use academic_service::shared::person_refs::{
 use academic_service::state::AcademicState;
 use async_trait::async_trait;
 use axum::http::StatusCode;
+use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::auth::HasIdentityPort;
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
@@ -730,6 +731,12 @@ async fn academic_state_implements_identity_and_provisioning_traits() -> TestRes
         provisioning_token: PROV_TOKEN.to_owned(),
         rollover_request_timeout: Duration::from_secs(60),
         identity: Arc::new(DummyIdentity),
+        audit_log: Arc::new(HttpAuditLogClient::new(
+            ServiceClient::build_http_client()?,
+            "http://127.0.0.1:1",
+            PROV_TOKEN.to_owned(),
+            Duration::from_secs(1),
+        )),
         profile_lookup: Arc::new(HttpProfileLookup::new(
             client.clone(),
             "http://127.0.0.1:1".to_owned(),

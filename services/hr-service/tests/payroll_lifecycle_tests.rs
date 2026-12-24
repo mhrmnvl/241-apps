@@ -1256,7 +1256,7 @@ async fn runs_create_enforces_closed_period_active_roster_unconfigured_and_kind_
 
     let audits = audit_events(&mock2).await?;
     assert_eq!(audits.len(), 1);
-    assert_eq!(audits[0]["action"], "payroll.run.create");
+    assert_eq!(audits[0]["action"], "payroll-runs.create");
     assert_eq!(audits[0]["resource"], "payroll");
     assert_eq!(audits[0]["metadata"]["year"], 2026);
     assert_eq!(audits[0]["metadata"]["month"], 7);
@@ -1455,7 +1455,7 @@ async fn runs_recalculate_reports_changed_only_emits_audit_and_races_safely_with
     let audits = audit_events(&mock).await?;
     let recalc_audit = audits
         .iter()
-        .find(|e| e["action"] == "payroll.run.recalculate")
+        .find(|e| e["action"] == "payroll-runs.recalculate")
         .ok_or("missing recalculate audit")?;
     assert_eq!(recalc_audit["metadata"]["changed"], 1);
     assert_eq!(recalc_audit["metadata"]["net"], 7_400_000);
@@ -1574,12 +1574,12 @@ async fn runs_submit_approve_lifecycle_enforces_maker_checker_and_terminal_appro
 
     let audits = audit_events(&mock).await?;
     let actions: Vec<&str> = audits.iter().filter_map(|e| e["action"].as_str()).collect();
-    assert!(actions.contains(&"payroll.run.submit"));
-    assert!(actions.contains(&"payroll.payslip.denied"));
-    assert!(actions.contains(&"payroll.run.approve"));
+    assert!(actions.contains(&"payroll-runs.submit"));
+    assert!(actions.contains(&"payroll-payslips.read-denied"));
+    assert!(actions.contains(&"payroll-runs.approve"));
     let approve_audit = audits
         .iter()
-        .find(|e| e["action"] == "payroll.run.approve")
+        .find(|e| e["action"] == "payroll-runs.approve")
         .ok_or("missing approve audit")?;
     assert_eq!(approve_audit["metadata"]["net"], 3_500_000);
     assert_eq!(approve_audit["metadata"]["employees"], 1);
@@ -2029,17 +2029,17 @@ async fn payslips_enforce_approved_only_adjustment_precedence_line_sort_and_audi
 
     let audits = audit_events(&mock).await?;
     assert!(audits.iter().any(|e| {
-        e["action"] == "payroll.payslip.read"
+        e["action"] == "payroll-payslips.read"
             && e["metadata"]["scope"] == "run"
             && e["metadata"]["count"] == 2
     }));
     assert!(audits.iter().any(|e| {
-        e["action"] == "payroll.payslip.read"
+        e["action"] == "payroll-payslips.read"
             && e["metadata"]["owner"] == emp_a.to_string()
             && e["metadata"]["runId"] == orig_id
     }));
     assert!(audits.iter().any(|e| {
-        e["action"] == "payroll.payslip.read-own"
+        e["action"] == "payroll-payslips.read-own"
             && e["metadata"]["runId"] == adj_id
             && e["metadata"]["year"] == 2026
             && e["metadata"]["month"] == 7
@@ -2224,10 +2224,10 @@ async fn run_mutations_emit_audit_even_when_post_commit_profile_lookup_fails(
     assert_eq!(
         actions,
         vec![
-            "payroll.run.create",
-            "payroll.run.recalculate",
-            "payroll.run.submit",
-            "payroll.run.approve",
+            "payroll-runs.create",
+            "payroll-runs.recalculate",
+            "payroll-runs.submit",
+            "payroll-runs.approve",
         ]
     );
     Ok(())

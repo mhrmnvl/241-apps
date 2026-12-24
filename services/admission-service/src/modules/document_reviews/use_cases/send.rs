@@ -9,10 +9,10 @@ use crate::modules::document_reviews::domain::dto::{
 use crate::modules::document_reviews::domain::policies::{SendDoc, SendPlan, SendType, plan_send};
 use crate::modules::document_reviews::repo;
 use crate::modules::verification;
-use crate::shared::audit::record_audit;
 use crate::shared::enums::AdmissionStatus;
 use crate::shared::response::normalize_optional_note;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 fn build_plan(context: &DocumentReviewDto, data_note: Option<&str>) -> SendPlan {
     let types: Vec<SendType> = context
@@ -49,12 +49,11 @@ async fn finish_revision_send(
     }
     let actor = admin_id.to_string();
     let res_id = application_id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.document_review.send",
-        "admission_applications",
-        Some(&res_id),
+        Some(actor),
+        "admission-documents.send-review",
+        Some(res_id),
         Some(json!({ "outcome": "REVISION_REQUESTED" })),
     )
     .await;
@@ -76,12 +75,11 @@ async fn finish_approved_send(
     let verified = verification::verify_when_ready(state, application_id, Some(admin_id)).await;
     let actor = admin_id.to_string();
     let res_id = application_id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.document_review.send",
-        "admission_applications",
-        Some(&res_id),
+        Some(actor),
+        "admission-documents.send-review",
+        Some(res_id),
         Some(json!({ "outcome": "APPROVED", "verified": verified })),
     )
     .await;

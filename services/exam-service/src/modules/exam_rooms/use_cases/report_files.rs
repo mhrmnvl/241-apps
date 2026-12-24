@@ -78,8 +78,7 @@ pub(crate) async fn submit_room_report(
     audit_mirror(
         state,
         actor_id,
-        "exam.room_report.submit",
-        "exam_room_report",
+        "exam-rooms.submit-report",
         submitted.id,
         json!({
             "roomId": ctx.room.id,
@@ -121,8 +120,7 @@ pub(crate) async fn replace_room_report_file(
     audit_mirror(
         state,
         actor_id,
-        "exam.room_report.replace_file",
-        "exam_room_report",
+        "exam-rooms.replace-report-file",
         replaced.id,
         json!({
             "roomId": ctx.room.id,

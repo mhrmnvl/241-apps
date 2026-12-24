@@ -153,10 +153,13 @@ impl IdentityClient {
     pub async fn reset_passwords(
         &self,
         user_ids: &[Uuid],
+        actor_id: Uuid,
     ) -> Result<Vec<IssuedCredential>, AppError> {
         fetch_in_batches(user_ids, PASSWORD_RESET_BATCH, |user_ids| {
-            self.provider
-                .post_bulk("/accounts/passwords/reset", json!({ "userIds": user_ids }))
+            self.provider.post_bulk(
+                "/accounts/passwords/reset",
+                json!({ "userIds": user_ids, "actorId": actor_id }),
+            )
         })
         .await
     }

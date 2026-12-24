@@ -1,5 +1,6 @@
 use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
@@ -26,7 +27,16 @@ pub(crate) async fn handle_activate_academic_year(
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<AcademicYearDto>, AppError> {
     assert_permissions(&user, &["academic-years.update"])?;
-    Ok(ApiResponse::ok(lifecycle::activate(&state, id).await?))
+    let changed = lifecycle::activate(&state, id).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "academic-years.activate",
+        Some(id.to_string()),
+        None,
+    )
+    .await;
+    Ok(ApiResponse::ok(changed))
 }
 
 #[utoipa::path(
@@ -48,5 +58,14 @@ pub(crate) async fn handle_deactivate_academic_year(
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<AcademicYearDto>, AppError> {
     assert_permissions(&user, &["academic-years.update"])?;
-    Ok(ApiResponse::ok(lifecycle::deactivate(&state, id).await?))
+    let changed = lifecycle::deactivate(&state, id).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "academic-years.deactivate",
+        Some(id.to_string()),
+        None,
+    )
+    .await;
+    Ok(ApiResponse::ok(changed))
 }

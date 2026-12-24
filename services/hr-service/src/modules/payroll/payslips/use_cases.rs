@@ -6,9 +6,7 @@ use super::repo::{self, PayslipHeaderRecord};
 use super::{
     LatestPayslipPeriodDto, MyPayslipQuery, PayslipDetailDto, PayslipEmployeeDto, PayslipSummaryDto,
 };
-use crate::modules::payroll::audit::{
-    ACTION_PAYSLIP_READ, ACTION_PAYSLIP_READ_OWN, record_payroll_audit,
-};
+use crate::modules::payroll::audit::record_payroll_audit;
 use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::HrState;
 
@@ -55,7 +53,7 @@ pub(super) async fn get_mine(
     let slip_id_str = detail.id.to_string();
     record_payroll_audit(
         state.audit_log.as_ref(),
-        ACTION_PAYSLIP_READ_OWN,
+        "payroll-payslips.read-own",
         Some(&user_str),
         Some(&slip_id_str),
         json!({
@@ -88,7 +86,7 @@ pub(super) async fn get_by_id(
     let slip_id_str = id.to_string();
     record_payroll_audit(
         state.audit_log.as_ref(),
-        ACTION_PAYSLIP_READ,
+        "payroll-payslips.read",
         Some(&actor_str),
         Some(&slip_id_str),
         json!({
@@ -137,7 +135,7 @@ pub(super) async fn list_for_run(
     let run_id_str = run_id.to_string();
     record_payroll_audit(
         state.audit_log.as_ref(),
-        ACTION_PAYSLIP_READ,
+        "payroll-payslips.read",
         Some(&actor_str),
         Some(&run_id_str),
         json!({

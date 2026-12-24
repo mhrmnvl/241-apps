@@ -1,4 +1,4 @@
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::error::AppError;
 use platform_core::time::today_jakarta;
 use serde_json::json;
@@ -18,21 +18,16 @@ pub(crate) async fn execute(
     let (year, last_number) = input.validate(default_year)?;
     let (category_code, updated) =
         repo::set_sequence(&state.pool, category_id, year, last_number).await?;
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(actor_user_id.to_owned()),
-            action: "correspondence-categories.set-sequence".to_owned(),
-            resource: "letter_sequence_counter".to_owned(),
-            resource_id: Some(category_id.to_string()),
-            metadata: Some(json!({
-                "categoryCode": category_code,
-                "year": updated.year,
-                "lastNumber": updated.last_number,
-            })),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_user_id.to_owned()),
+        "correspondence-categories.set-sequence",
+        Some(category_id.to_string()),
+        Some(json!({
+            "categoryCode": category_code,
+            "year": updated.year,
+            "lastNumber": updated.last_number,
+        })),
     )
     .await;
     Ok(updated)

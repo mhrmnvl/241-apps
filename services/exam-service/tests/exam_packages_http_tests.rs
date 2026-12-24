@@ -1095,7 +1095,10 @@ async fn review_workflow_submit_return_approve_and_audit(pool: PgPool) -> TestRe
 
     let audits = audit_actions(&server).await?;
     let actions: Vec<&str> = audits.iter().filter_map(|v| v["action"].as_str()).collect();
-    assert_eq!(actions, vec!["exam.package.return", "exam.package.approve"]);
+    assert_eq!(
+        actions,
+        vec!["exam-packages.return", "exam-packages.approve"]
+    );
     Ok(())
 }
 
@@ -1383,7 +1386,7 @@ async fn adjust_key_rescores_finished_sessions_requeues_publications_and_audits(
     let actions: Vec<&str> = audits.iter().filter_map(|v| v["action"].as_str()).collect();
     assert_eq!(
         actions,
-        vec!["exam.package.adjust_key", "exam.package.adjust_key"]
+        vec!["exam-packages.adjust-key", "exam-packages.adjust-key"]
     );
 
     let (status, normal_resp) = send_json(

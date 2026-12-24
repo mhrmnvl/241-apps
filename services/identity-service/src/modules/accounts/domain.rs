@@ -91,6 +91,7 @@ pub struct AssignAccountRoleDto {
 #[serde(rename_all = "camelCase")]
 pub struct ResetPasswordsDto {
     pub user_ids: Vec<Uuid>,
+    pub actor_id: Option<Uuid>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]

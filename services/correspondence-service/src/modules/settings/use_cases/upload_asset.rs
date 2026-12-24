@@ -1,4 +1,4 @@
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::error::AppError;
 use platform_core::storage::delete_or_log;
 use serde_json::json;
@@ -61,22 +61,17 @@ pub(crate) async fn execute(
             }
         };
     prune_old_asset_if_unreferenced(state, slot, previous_key, &new_key).await;
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(actor_user_id.to_owned()),
-            action: "correspondence-settings.asset-upload".to_owned(),
-            resource: "correspondence_setting".to_owned(),
-            resource_id: Some(updated.id.to_string()),
-            metadata: Some(json!({
-                "slot": slot.as_str(),
-                "storageKey": new_key,
-                "mimeType": validated.mime_type,
-                "sizeBytes": size_bytes,
-            })),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_user_id.to_owned()),
+        "correspondence-settings.upload-asset",
+        Some(updated.id.to_string()),
+        Some(json!({
+            "slot": slot.as_str(),
+            "storageKey": new_key,
+            "mimeType": validated.mime_type,
+            "sizeBytes": size_bytes,
+        })),
     )
     .await;
     Ok(updated)

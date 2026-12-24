@@ -6,7 +6,7 @@ pub(in crate::modules::payments) mod receipt;
 pub(in crate::modules::payments) mod upload_proof;
 pub(in crate::modules::payments) mod void;
 
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -19,17 +19,12 @@ pub(super) async fn write_payment_audit(
     resource_id: Uuid,
     metadata: Value,
 ) {
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(actor_id.to_string()),
-            action: action.to_owned(),
-            resource: "finance-payments".to_owned(),
-            resource_id: Some(resource_id.to_string()),
-            metadata: Some(metadata),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_id.to_string()),
+        action,
+        Some(resource_id.to_string()),
+        Some(metadata),
     )
     .await;
 }

@@ -30,7 +30,11 @@ pub trait IdentityDirectoryPort: Send + Sync {
         user_ids: &[Uuid],
     ) -> Result<Vec<ProfileSummary>, AppError>;
     async fn find_user_id_by_nik(&self, nik: &str) -> Result<Option<Uuid>, AppError>;
-    async fn reset_passwords(&self, user_ids: &[Uuid]) -> Result<Vec<IssuedCredential>, AppError>;
+    async fn reset_passwords(
+        &self,
+        user_ids: &[Uuid],
+        actor_id: Uuid,
+    ) -> Result<Vec<IssuedCredential>, AppError>;
 }
 
 impl Profile for ProfileSummary {
@@ -73,7 +77,11 @@ impl IdentityDirectoryPort for HttpIdentityDirectory {
             .nik_owner_id)
     }
 
-    async fn reset_passwords(&self, user_ids: &[Uuid]) -> Result<Vec<IssuedCredential>, AppError> {
-        self.identity.reset_passwords(user_ids).await
+    async fn reset_passwords(
+        &self,
+        user_ids: &[Uuid],
+        actor_id: Uuid,
+    ) -> Result<Vec<IssuedCredential>, AppError> {
+        self.identity.reset_passwords(user_ids, actor_id).await
     }
 }

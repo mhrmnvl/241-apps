@@ -39,7 +39,6 @@ pub(in crate::modules::transfers) async fn execute(
         state,
         actor_id,
         "finance-cash-transfers.create",
-        "finance-cash-transfers",
         created.id,
         json!({
             "documentNumber": created.document_number,

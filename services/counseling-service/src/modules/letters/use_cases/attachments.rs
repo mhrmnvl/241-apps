@@ -33,8 +33,7 @@ pub(crate) async fn link_evidence(
     write_letter_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.letter_attachment.linked",
-        "counseling_letter_attachment",
+        "counseling-letters.link-attachment",
         dto.id,
         Some(json!({
             "letterId": letter_id,
@@ -102,8 +101,7 @@ pub(crate) async fn upload_attachment(
     write_letter_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.letter_attachment.uploaded",
-        "counseling_letter_attachment",
+        "counseling-letters.upload-attachment",
         dto.id,
         Some(json!({ "letterId": letter_id, "attachmentId": dto.attachment.id })),
     )
@@ -130,8 +128,7 @@ pub(crate) async fn update_attachment(
     write_letter_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.letter_attachment.updated",
-        "counseling_letter_attachment",
+        "counseling-letters.update-attachment",
         dto.id,
         Some(json!({
             "letterId": letter_id,
@@ -156,8 +153,7 @@ pub(crate) async fn delete_attachment(
     write_letter_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.letter_attachment.deleted",
-        "counseling_letter_attachment",
+        "counseling-letters.delete-attachment",
         entry_id,
         Some(json!({ "letterId": letter_id, "attachmentId": attachment_id })),
     )

@@ -11,9 +11,9 @@ use crate::modules::applications::domain::dto::{
 use crate::modules::applications::domain::enroll_rules::build_enroll_payload;
 use crate::modules::applications::repo::enroll_commands::{begin_enroll_tx, mark_enrolled};
 use crate::modules::notifications;
-use crate::shared::audit::record_audit;
 use crate::shared::enums::{AdmissionNotificationType, AdmissionStatus, assert_transition};
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 struct ResolvedEnrollFields {
     nis: String,
@@ -79,12 +79,11 @@ async fn notify_and_audit_enroll(
 
     let actor = actor_id.to_string();
     let res_id = app_id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.application.enroll",
-        "admission_applications",
-        Some(&res_id),
+        Some(actor),
+        "admissions.enroll",
+        Some(res_id),
         Some(json!({ "studentId": student_id, "nis": nis })),
     )
     .await;

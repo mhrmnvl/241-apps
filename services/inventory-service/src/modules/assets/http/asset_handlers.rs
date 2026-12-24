@@ -72,14 +72,7 @@ pub(crate) async fn handle_create_asset(
 ) -> Result<ApiResponse<InventoryAssetDto>, AppError> {
     assert_permissions(&user, &["inventory-assets.create"])?;
     let created = create_asset::execute(&state.pool, input).await?;
-    write_asset_audit(
-        &state,
-        user.user_id,
-        "inventory_asset.create",
-        "inventory_asset",
-        created.id,
-    )
-    .await;
+    write_asset_audit(&state, user.user_id, "inventory-assets.create", created.id).await;
     Ok(ApiResponse::created(created))
 }
 
@@ -127,14 +120,7 @@ pub(crate) async fn handle_update_asset(
 ) -> Result<ApiResponse<InventoryAssetDto>, AppError> {
     assert_permissions(&user, &["inventory-assets.update"])?;
     let updated = update_asset::execute(&state.pool, id, input).await?;
-    write_asset_audit(
-        &state,
-        user.user_id,
-        "inventory_asset.update",
-        "inventory_asset",
-        updated.id,
-    )
-    .await;
+    write_asset_audit(&state, user.user_id, "inventory-assets.update", updated.id).await;
     Ok(ApiResponse::ok(updated))
 }
 
@@ -158,13 +144,6 @@ pub(crate) async fn handle_delete_asset(
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["inventory-assets.delete"])?;
     delete_asset::execute(&state.pool, id).await?;
-    write_asset_audit(
-        &state,
-        user.user_id,
-        "inventory_asset.delete",
-        "inventory_asset",
-        id,
-    )
-    .await;
+    write_asset_audit(&state, user.user_id, "inventory-assets.delete", id).await;
     Ok(StatusCode::NO_CONTENT)
 }

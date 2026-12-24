@@ -121,8 +121,7 @@ pub(crate) async fn execute(
     write_case_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.case.created",
-        "counseling_case",
+        "counseling-cases.create",
         created.id,
         Some(build_case_audit_meta(&created)),
     )

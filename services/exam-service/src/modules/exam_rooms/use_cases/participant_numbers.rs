@@ -24,8 +24,7 @@ pub(crate) async fn issue_semester_participant_numbers(
     audit_mirror(
         state,
         actor_id,
-        "exam.participant_numbers.issue",
-        "semester",
+        "exam-rooms.issue-participant-numbers",
         req.semester_id,
         json!({
             "semesterId": req.semester_id,

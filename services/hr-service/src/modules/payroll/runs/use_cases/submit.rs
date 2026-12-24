@@ -3,7 +3,7 @@ use serde_json::json;
 use uuid::Uuid;
 
 use super::enrich_one_run;
-use crate::modules::payroll::audit::{ACTION_RUN_SUBMIT, record_payroll_audit};
+use crate::modules::payroll::audit::record_payroll_audit;
 use crate::modules::payroll::runs::http::dto::PayrollRunDto;
 use crate::modules::payroll::runs::repo;
 use crate::state::HrState;
@@ -18,7 +18,7 @@ pub(crate) async fn execute(
     let run_id_str = run_id.to_string();
     record_payroll_audit(
         state.audit_log.as_ref(),
-        ACTION_RUN_SUBMIT,
+        "payroll-runs.submit",
         Some(&actor_str),
         Some(&run_id_str),
         json!({ "net": record.totals.net }),

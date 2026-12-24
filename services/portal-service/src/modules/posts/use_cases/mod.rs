@@ -9,7 +9,7 @@ pub(crate) mod update_post;
 use std::collections::{HashMap, HashSet};
 
 use jiff::Timestamp;
-use platform_core::audit_log::AuditLogEntry;
+use platform_core::audit_log::audit;
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
@@ -101,25 +101,23 @@ pub(crate) async fn hydrate_summary_list(
         .collect())
 }
 
-pub(crate) fn post_audit_entry(
+pub(crate) async fn audit_post(
+    state: &PortalState,
     actor_id: Uuid,
     action: &str,
     post_id: Uuid,
-    post_type: PostType,
-    title: &str,
-    slug: &str,
-) -> AuditLogEntry {
-    AuditLogEntry {
-        user_id: Some(actor_id.to_string()),
-        action: action.to_owned(),
-        resource: "portal-post".to_owned(),
-        resource_id: Some(post_id.to_string()),
-        metadata: Some(json!({
+    (post_type, title, slug): (PostType, &str, &str),
+) {
+    audit(
+        state.audit_log.as_ref(),
+        Some(actor_id.to_string()),
+        action,
+        Some(post_id.to_string()),
+        Some(json!({
             "type": post_type.as_str(),
             "title": title,
             "slug": slug,
         })),
-        ip_address: None,
-        user_agent: None,
-    }
+    )
+    .await;
 }

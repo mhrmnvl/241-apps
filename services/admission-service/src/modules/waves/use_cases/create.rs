@@ -6,9 +6,9 @@ use super::academic_year_map;
 use crate::modules::waves::domain::{WaveRow, validate_wave_dates, validate_wave_numbers};
 use crate::modules::waves::dto::{CreateWaveRequest, WaveDto};
 use crate::modules::waves::repo::{self, WaveRepoInput};
-use crate::shared::audit::record_audit;
 use crate::shared::http_utils::{require_date, require_trimmed_non_empty};
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 fn build_create_input(req: CreateWaveRequest) -> Result<WaveRepoInput, AppError> {
     let name = require_trimmed_non_empty(&req.name, 100, "waveName")?;
@@ -37,12 +37,11 @@ fn build_create_input(req: CreateWaveRequest) -> Result<WaveRepoInput, AppError>
 async fn emit_wave_audit(state: &AdmissionState, actor_id: Uuid, wave: &WaveRow) {
     let actor_str = actor_id.to_string();
     let res_id = wave.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor_str),
-        "admission.wave.create",
-        "admission_waves",
-        Some(&res_id),
+        Some(actor_str),
+        "admission-waves.create",
+        Some(res_id),
         Some(json!({ "code": wave.code, "name": wave.name })),
     )
     .await;

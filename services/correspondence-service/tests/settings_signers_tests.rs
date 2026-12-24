@@ -507,11 +507,11 @@ async fn update_setting_trims_and_clears_blank_optional_fields(pool: PgPool) -> 
         vec![
             (
                 "correspondence-settings.update".to_owned(),
-                "correspondence_setting".to_owned()
+                "correspondence-settings".to_owned()
             ),
             (
                 "correspondence-settings.update".to_owned(),
-                "correspondence_setting".to_owned()
+                "correspondence-settings".to_owned()
             ),
         ]
     );

@@ -2,7 +2,7 @@ use axum::extract::{Path, Query, State};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
@@ -72,17 +72,12 @@ pub(crate) async fn handle_pay_fine(
     assert_permissions(&user, &["library-fines.manage"])?;
     let actor = user.user_uuid()?;
     let fine = pay_fine(&state.pool, id, actor).await?;
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(user.user_id),
-            action: "library.fine.paid".to_owned(),
-            resource: "loan_fine".to_owned(),
-            resource_id: Some(fine.id.to_string()),
-            metadata: None,
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(user.user_id),
+        "library-fines.pay",
+        Some(fine.id.to_string()),
+        None,
     )
     .await;
     Ok(ApiResponse::ok(fine))
@@ -105,17 +100,12 @@ pub(crate) async fn handle_waive_fine(
     assert_permissions(&user, &["library-fines.manage"])?;
     let actor = user.user_uuid()?;
     let fine = waive_fine(&state.pool, id, actor, input).await?;
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(user.user_id),
-            action: "library.fine.waived".to_owned(),
-            resource: "loan_fine".to_owned(),
-            resource_id: Some(fine.id.to_string()),
-            metadata: None,
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(user.user_id),
+        "library-fines.waive",
+        Some(fine.id.to_string()),
+        None,
     )
     .await;
     Ok(ApiResponse::ok(fine))

@@ -686,23 +686,23 @@ async fn downloads_crud_validation_order_stream_and_cleanup(pool: PgPool) -> Tes
     assert!(
         audits
             .iter()
-            .any(|a| a.action == "admission.download.create"
+            .any(|a| a.action == "admission-downloads.create"
                 && a.user_id.as_deref() == Some(&h.admin_id.to_string()))
     );
     assert!(
         audits
             .iter()
-            .any(|a| a.action == "admission.download.update")
+            .any(|a| a.action == "admission-downloads.update")
     );
     assert!(
         audits
             .iter()
-            .any(|a| a.action == "admission.download.reorder")
+            .any(|a| a.action == "admission-downloads.reorder")
     );
     assert!(
         audits
             .iter()
-            .any(|a| a.action == "admission.download.delete")
+            .any(|a| a.action == "admission-downloads.delete")
     );
     Ok(())
 }
@@ -1049,13 +1049,13 @@ async fn landing_fresh_defaults_draft_publish_discard_and_image_upload(pool: PgP
     assert!(
         audits
             .iter()
-            .any(|a| a.action == "admission.landing.publish"
+            .any(|a| a.action == "admission-landing.publish"
                 && a.user_id.as_deref() == Some(&h.admin_id.to_string()))
     );
     assert!(
         audits
             .iter()
-            .any(|a| a.action == "admission.landing.discard")
+            .any(|a| a.action == "admission-landing.discard")
     );
     Ok(())
 }

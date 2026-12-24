@@ -220,3 +220,42 @@ pub async fn send_json(
     let parsed: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
     Ok((status, parsed))
 }
+
+const SAFE_METADATA: [&str; 13] = [
+    "alreadyPublished",
+    "classroomId",
+    "count",
+    "enrollmentIds",
+    "fields",
+    "published",
+    "semesterId",
+    "studentIds",
+    "subjectId",
+    "teachingAssignmentId",
+    "total",
+    "unpublished",
+    "withoutScores",
+];
+
+pub async fn recorded_actions(
+    server: &wiremock::MockServer,
+) -> Result<Vec<String>, Box<dyn std::error::Error>> {
+    let mut actions = Vec::new();
+    for request in server.received_requests().await.unwrap_or_default() {
+        if request.url.path() != "/audit-logs" {
+            continue;
+        }
+        let record: Value = serde_json::from_slice(&request.body)?;
+        assert!(record["userId"].is_string(), "{record}");
+        for name in record["metadata"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .map(|(name, _)| name)
+        {
+            assert!(SAFE_METADATA.contains(&name.as_str()), "{record}");
+        }
+        actions.push(record["action"].as_str().ok_or("action")?.to_owned());
+    }
+    Ok(actions)
+}

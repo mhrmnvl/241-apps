@@ -1,5 +1,5 @@
 use jiff::Timestamp;
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use serde_json::json;
@@ -36,20 +36,15 @@ pub(crate) async fn execute(
     )
     .await?;
     tx.commit().await?;
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(user.user_id.clone()),
-            action: "correspondence-dispositions.update-own".to_owned(),
-            resource: "letter_disposition".to_owned(),
-            resource_id: Some(updated.id.to_string()),
-            metadata: Some(json!({
-                "incomingLetterId": updated.incoming_letter_id,
-                "status": updated.status,
-            })),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(user.user_id.clone()),
+        "correspondence-dispositions.update-own",
+        Some(updated.id.to_string()),
+        Some(json!({
+            "incomingLetterId": updated.incoming_letter_id,
+            "status": updated.status,
+        })),
     )
     .await;
     Ok(updated)

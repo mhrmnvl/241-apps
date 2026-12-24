@@ -49,8 +49,7 @@ pub(crate) async fn create_signer(
     write_letter_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.signer.created",
-        "counseling_signer",
+        "counseling-letters.create-signer",
         dto.id,
         Some(json!({
             "name": dto.name,
@@ -74,8 +73,7 @@ pub(crate) async fn update_signer(
     write_letter_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.signer.updated",
-        "counseling_signer",
+        "counseling-letters.update-signer",
         dto.id,
         Some(json!({
             "name": dto.name,
@@ -100,8 +98,7 @@ pub(crate) async fn delete_signer(
     write_letter_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.signer.deleted",
-        "counseling_signer",
+        "counseling-letters.delete-signer",
         id,
         None,
     )
@@ -146,8 +143,7 @@ pub(crate) async fn upload_signature(
     write_letter_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.signer.signature_updated",
-        "counseling_signer",
+        "counseling-letters.upload-signature",
         dto.id,
         Some(json!({ "attachmentId": new_id })),
     )

@@ -40,8 +40,7 @@ async fn reopen_report_for_coordinator(
         audit_mirror(
             state,
             actor_id,
-            "exam.room_report.reopen",
-            "exam_room_report",
+            "exam-rooms.reopen-report",
             ctx.report.id,
             json!({
                 "roomId": ctx.room.id,
@@ -114,8 +113,7 @@ pub(crate) async fn verify_room_report(
     audit_mirror(
         state,
         actor_id,
-        "exam.room_report.verify",
-        "exam_room_report",
+        "exam-rooms.verify-report",
         ctx.report.id,
         json!({ "roomId": ctx.room.id, "slotId": ctx.slot.id }),
     )

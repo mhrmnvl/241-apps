@@ -273,7 +273,7 @@ fn ok_json(data: &Value) -> ResponseTemplate {
 pub struct TestCtx {
     pub app: Router,
     pub pool: PgPool,
-    pub _server: MockServer,
+    pub server: MockServer,
 }
 
 pub async fn setup_app(
@@ -302,7 +302,7 @@ pub async fn setup_app(
     Ok(TestCtx {
         app: build_router(state),
         pool,
-        _server: server,
+        server,
     })
 }
 

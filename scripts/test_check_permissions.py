@@ -52,6 +52,17 @@ class PermissionsTest(unittest.TestCase):
             self.assertEqual(len(errors), 1, text)
             self.assertIn("apps/admin-web/src/menu.ts", errors[0])
 
+    def test_an_audit_action_is_a_permission_resource_and_a_verb(self):
+        path = "services/identity-service/src/lock.rs"
+        for name in ("users.lock", "users.reset-passwords", "student-parents.delete"):
+            self.write(path, f'audit(&client, None, "{name}", None, None).await;')
+            self.assertEqual(self.mod.check(self.root), [], name)
+        for name in ("accounts.lock", "users.locked", "user.account.lock", "users.reset_passwords"):
+            self.write(path, f'audit(&client, None, "{name}", None, None).await;')
+            errors = self.mod.check(self.root)
+            self.assertEqual(len(errors), 1, name)
+            self.assertIn(f"{path}: audit action '{name}'", errors[0])
+
     def test_specs_and_file_names_are_left_alone(self):
         self.write("apps/admin-web/src/menu.spec.ts", "can('user.read')")
         self.write("apps/admin-web/src/export.ts", "download('students.xlsx')")

@@ -14,7 +14,7 @@ pub(crate) async fn execute(
     write_gate_pass_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.gate_pass.deleted",
+        "counseling-gate-passes.delete",
         id,
         None,
     )

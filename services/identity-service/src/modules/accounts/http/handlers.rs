@@ -96,7 +96,7 @@ pub async fn reset_passwords(
     _prov: ProvisioningToken,
     Json(dto): Json<ResetPasswordsDto>,
 ) -> Result<Response, AppError> {
-    let entries = reset_passwords::execute(&state, &dto.user_ids).await?;
+    let entries = reset_passwords::execute(&state, &dto.user_ids, dto.actor_id).await?;
     let mut resp = ApiResponse::ok(entries).into_response();
     resp.headers_mut()
         .insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));

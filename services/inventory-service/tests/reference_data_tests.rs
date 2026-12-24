@@ -329,12 +329,11 @@ async fn category_crud_handles_parent_self_parent_depreciation_and_duplicate_cod
 
     let entries = audit.entries.lock().await;
     let actions: Vec<&str> = entries.iter().map(|e| e.action.as_str()).collect();
-    assert!(actions.contains(&"inventory_category.create"));
-    assert!(actions.contains(&"inventory_category.update"));
-    assert!(actions.contains(&"inventory_category.delete"));
-    assert!(entries.iter().all(|e| {
-        e.resource == "inventory_category" && e.user_id.as_deref() == Some(&user_id.to_string())
-    }));
+    assert!(actions.contains(&"inventory-reference-data.create-category"));
+    assert!(actions.contains(&"inventory-reference-data.update-category"));
+    assert!(actions.contains(&"inventory-reference-data.delete-category"));
+    let actor = Some(user_id.to_string());
+    assert!(entries.iter().all(|entry| entry.user_id == actor));
     Ok(())
 }
 
@@ -495,15 +494,15 @@ async fn location_condition_funding_source_crud_preserves_omitted_and_clears_nul
     let entries = audit.entries.lock().await;
     let actions: Vec<&str> = entries.iter().map(|e| e.action.as_str()).collect();
     for expected in [
-        "inventory_location.create",
-        "inventory_location.update",
-        "inventory_location.delete",
-        "inventory_condition.create",
-        "inventory_condition.update",
-        "inventory_condition.delete",
-        "inventory_funding_source.create",
-        "inventory_funding_source.update",
-        "inventory_funding_source.delete",
+        "inventory-reference-data.create-location",
+        "inventory-reference-data.update-location",
+        "inventory-reference-data.delete-location",
+        "inventory-reference-data.create-condition",
+        "inventory-reference-data.update-condition",
+        "inventory-reference-data.delete-condition",
+        "inventory-reference-data.create-funding-source",
+        "inventory-reference-data.update-funding-source",
+        "inventory-reference-data.delete-funding-source",
     ] {
         assert!(
             actions.contains(&expected),
@@ -607,9 +606,9 @@ async fn status_delete_blocks_system_key_and_allows_custom_status_delete(
 
     let entries = audit.entries.lock().await;
     let actions: Vec<&str> = entries.iter().map(|e| e.action.as_str()).collect();
-    assert!(actions.contains(&"inventory_status.create"));
-    assert!(actions.contains(&"inventory_status.update"));
-    assert!(actions.contains(&"inventory_status.delete"));
+    assert!(actions.contains(&"inventory-reference-data.create-status"));
+    assert!(actions.contains(&"inventory-reference-data.update-status"));
+    assert!(actions.contains(&"inventory-reference-data.delete-status"));
     Ok(())
 }
 

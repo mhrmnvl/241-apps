@@ -2,10 +2,13 @@ use axum::Json;
 use axum::extract::{Path, RawQuery, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::pagination::PaginationParams;
+use platform_core::patch::PatchBody;
 use platform_core::response::{ApiResponse, PaginatedResponse};
+use serde_json::json;
 use uuid::Uuid;
 
 use super::dtos::{CreateAssessmentItemRequest, UpdateAssessmentItemRequest};
@@ -104,6 +107,14 @@ pub(crate) async fn handle_create_item(
         },
     )
     .await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "assessment-items.create",
+        Some(item.id.to_string()),
+        None,
+    )
+    .await;
     Ok(ApiResponse::created(item))
 }
 
@@ -125,7 +136,10 @@ pub(crate) async fn handle_update_item(
     user: AuthenticatedUser,
     State(state): State<AssessmentState>,
     Path(id): Path<Uuid>,
-    Json(body): Json<UpdateAssessmentItemRequest>,
+    PatchBody {
+        input: body,
+        fields,
+    }: PatchBody<UpdateAssessmentItemRequest>,
 ) -> Result<ApiResponse<AssessmentItemDto>, AppError> {
     assert_permissions(&user, &["assessment-items.update"])?;
     let item = items::update_item(
@@ -143,6 +157,14 @@ pub(crate) async fn handle_update_item(
         },
     )
     .await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "assessment-items.update",
+        Some(id.to_string()),
+        Some(json!({ "fields": fields })),
+    )
+    .await;
     Ok(ApiResponse::ok(item))
 }
 
@@ -165,5 +187,13 @@ pub(crate) async fn handle_delete_item(
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["assessment-items.delete"])?;
     items::delete_item(&state, &user, id).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "assessment-items.delete",
+        Some(id.to_string()),
+        None,
+    )
+    .await;
     Ok(StatusCode::NO_CONTENT)
 }

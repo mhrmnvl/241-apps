@@ -785,7 +785,7 @@ async fn waves_list_patch_delete_and_audit(pool: PgPool) -> TestResult {
     .await?;
     assert_eq!(del_ok, StatusCode::NO_CONTENT);
     let audits = h.audit.snapshot()?;
-    assert!(audits.iter().any(|a| a.action == "admission.wave.delete"
+    assert!(audits.iter().any(|a| a.action == "admission-waves.delete"
         && a.user_id.as_deref() == Some(&h.admin_id.to_string())));
     Ok(())
 }

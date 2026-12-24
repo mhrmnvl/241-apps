@@ -7,8 +7,8 @@ use super::gc;
 use crate::modules::landing::domain::build_overview;
 use crate::modules::landing::dto::LandingDraftOverviewDto;
 use crate::modules::landing::repo;
-use crate::shared::audit::record_audit;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 pub(in crate::modules::landing) async fn execute(
     state: &AdmissionState,
@@ -22,11 +22,10 @@ pub(in crate::modules::landing) async fn execute(
     gc::run_unused_image_gc(state, Timestamp::now()).await;
 
     let actor_str = actor_id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor_str),
-        "admission.landing.publish",
-        "admission_landing_sections",
+        Some(actor_str),
+        "admission-landing.publish",
         None,
         Some(json!({ "publishedCount": published_count })),
     )

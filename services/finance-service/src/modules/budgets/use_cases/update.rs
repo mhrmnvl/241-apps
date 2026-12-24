@@ -40,7 +40,7 @@ pub(crate) async fn execute(
     write_budget_audit(
         state,
         actor_id,
-        "finance-budgets.manage",
+        "finance-budgets.update",
         updated.id,
         json!({
             "academicYearId": updated.academic_year_id,

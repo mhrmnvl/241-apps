@@ -2,6 +2,7 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::pagination::PaginationParams;
@@ -136,7 +137,16 @@ pub(crate) async fn handle_activate_semester(
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<SemesterDto>, AppError> {
     assert_permissions(&user, &["semesters.update"])?;
-    Ok(ApiResponse::ok(lifecycle::activate(&state, id).await?))
+    let changed = lifecycle::activate(&state, id).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "semesters.activate",
+        Some(id.to_string()),
+        None,
+    )
+    .await;
+    Ok(ApiResponse::ok(changed))
 }
 
 #[utoipa::path(
@@ -156,7 +166,16 @@ pub(crate) async fn handle_deactivate_semester(
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<SemesterDto>, AppError> {
     assert_permissions(&user, &["semesters.update"])?;
-    Ok(ApiResponse::ok(lifecycle::deactivate(&state, id).await?))
+    let changed = lifecycle::deactivate(&state, id).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "semesters.deactivate",
+        Some(id.to_string()),
+        None,
+    )
+    .await;
+    Ok(ApiResponse::ok(changed))
 }
 
 #[utoipa::path(

@@ -424,8 +424,8 @@ async fn create_workflow_deactivates_previous_active_and_role_usage_ignores_inac
 
     let entries = h.audit.entries.lock().await;
     assert!(entries.iter().any(|e| {
-        e.action == "inventory_workflow.create"
-            && e.resource == "inventory_workflow"
+        e.action == "inventory-approvals.create-workflow"
+            && e.resource == "inventory-approvals"
             && e.resource_id.as_deref() == Some(&wf_b_id.to_string())
             && e.user_id.as_deref() == Some(&h.approver1_id.to_string())
     }));
@@ -715,8 +715,8 @@ async fn optional_two_step_completes_early_or_forwards_and_enforces_separation_o
 
     let entries = h.audit.entries.lock().await;
     assert!(entries.iter().any(|e| {
-        e.action == "inventory_approval.approve"
-            && e.resource == "inventory_approval"
+        e.action == "inventory-approvals.approve"
+            && e.resource == "inventory-approvals"
             && e.resource_id.as_deref() == Some(&inst2_id.to_string())
             && e.user_id.as_deref() == Some(&h.approver2_id.to_string())
     }));
@@ -847,8 +847,8 @@ async fn mandatory_two_step_always_forwards_and_rejection_restores_units_with_ca
 
     let entries = h.audit.entries.lock().await;
     assert!(entries.iter().any(|e| {
-        e.action == "inventory_approval.reject"
-            && e.resource == "inventory_approval"
+        e.action == "inventory-approvals.reject"
+            && e.resource == "inventory-approvals"
             && e.resource_id.as_deref() == Some(&instance_id.to_string())
             && e.user_id.as_deref() == Some(&h.approver2_id.to_string())
     }));

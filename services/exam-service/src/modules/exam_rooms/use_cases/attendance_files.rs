@@ -98,8 +98,7 @@ async fn mirror_attendance_upload(state: &ExamState, saved: &AttendanceFile) {
     audit_mirror(
         state,
         saved.uploaded_by_id,
-        "exam.attendance_file.upload",
-        "exam_attendance_file",
+        "exam-rooms.upload-attendance-file",
         saved.id,
         json!({
             "eventId": saved.event_id,

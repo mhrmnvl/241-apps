@@ -10,9 +10,9 @@ use crate::modules::downloads::domain::{
 use crate::modules::downloads::dto::DownloadAdminDto;
 use crate::modules::downloads::repo;
 use crate::modules::downloads::repo::writer::{ReplacementFile, UpdateDownloadPatch};
-use crate::shared::audit::record_audit;
 use crate::shared::upload::{MAX_UPLOAD_BYTES, UploadedFile, validate_pdf_upload};
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 pub(in crate::modules::downloads) struct UpdateDownloadInput {
     pub title: Option<String>,
@@ -126,12 +126,11 @@ pub(in crate::modules::downloads) async fn execute(
     let (updated, replaced_file) = save_with_optional_pdf(state, id, parsed).await?;
     let actor_str = actor_id.to_string();
     let res_id = updated.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor_str),
-        "admission.download.update",
-        "admission_downloads",
-        Some(&res_id),
+        Some(actor_str),
+        "admission-downloads.update",
+        Some(res_id),
         Some(json!({
             "title": updated.title,
             "isActive": updated.is_active,

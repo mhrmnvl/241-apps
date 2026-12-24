@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::error::AppError;
 use serde_json::json;
 use sqlx::{Postgres, Transaction};
@@ -63,21 +63,16 @@ pub(crate) async fn execute(
 }
 
 async fn write_manual_audit(state: &FinanceState, actor_id: Uuid, posted: &PostedJournal) {
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(actor_id.to_string()),
-            action: "finance-journals.post-manual".to_owned(),
-            resource: "finance-journals".to_owned(),
-            resource_id: Some(posted.id.to_string()),
-            metadata: Some(json!({
-                "entryNumber": posted.entry_number,
-                "sourceType": posted.source_type,
-                "entryDate": posted.entry_date.to_string(),
-            })),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_id.to_string()),
+        "finance-journals.post-manual",
+        Some(posted.id.to_string()),
+        Some(json!({
+            "entryNumber": posted.entry_number,
+            "sourceType": posted.source_type,
+            "entryDate": posted.entry_date.to_string(),
+        })),
     )
     .await;
 }

@@ -58,8 +58,7 @@ pub(crate) async fn execute(
     write_incident_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.incident_evidence.uploaded",
-        "incident_evidence",
+        "counseling-incidents.upload-evidence",
         dto.id,
         Some(json!({
             "incidentId": incident_id,

@@ -561,6 +561,8 @@ async fn import_preview_and_confirm_preserves_adjusted_score_and_long_numeric_ni
     .fetch_one(&pool)
     .await?;
     assert_eq!(score_b, Some(14.0));
+    let recorded = common::recorded_actions(&env.server).await?;
+    assert_eq!(recorded, ["student-scores.import-rdm"]);
     Ok(())
 }
 

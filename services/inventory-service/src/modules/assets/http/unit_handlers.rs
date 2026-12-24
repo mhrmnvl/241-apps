@@ -48,14 +48,7 @@ pub(crate) async fn handle_add_units(
 ) -> Result<ApiResponse<Vec<InventoryAssetUnitDto>>, AppError> {
     assert_permissions(&user, &["inventory-assets.create"])?;
     let units = add_units::execute(&state.pool, id, input).await?;
-    write_asset_audit(
-        &state,
-        user.user_id,
-        "inventory_asset_unit.create",
-        "inventory_asset_unit",
-        id,
-    )
-    .await;
+    write_asset_audit(&state, user.user_id, "inventory-assets.create-unit", id).await;
     Ok(ApiResponse::created(units))
 }
 
@@ -106,8 +99,7 @@ pub(crate) async fn handle_update_unit(
     write_asset_audit(
         &state,
         user.user_id,
-        "inventory_asset_unit.update",
-        "inventory_asset_unit",
+        "inventory-assets.update-unit",
         updated.id,
     )
     .await;
@@ -134,13 +126,6 @@ pub(crate) async fn handle_delete_unit(
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["inventory-assets.delete"])?;
     delete_unit::execute(&state.pool, id).await?;
-    write_asset_audit(
-        &state,
-        user.user_id,
-        "inventory_asset_unit.delete",
-        "inventory_asset_unit",
-        id,
-    )
-    .await;
+    write_asset_audit(&state, user.user_id, "inventory-assets.delete-unit", id).await;
     Ok(StatusCode::NO_CONTENT)
 }

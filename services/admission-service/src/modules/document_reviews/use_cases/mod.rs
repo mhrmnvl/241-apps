@@ -11,11 +11,11 @@ use crate::modules::document_reviews::domain::dto::{
 };
 use crate::modules::document_reviews::domain::policies::summarize_documents;
 use crate::modules::document_reviews::repo::{self, SaveDecisionInput, SaveDecisionOutcome};
-use crate::shared::audit::record_audit;
 use crate::shared::enums::AdmissionStatus;
 use crate::shared::http_utils::require_trimmed_non_empty;
 use crate::shared::response::{QueueResponse, compute_total_pages};
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 pub(in crate::modules::document_reviews) use send::send_review;
 
@@ -116,12 +116,11 @@ pub(in crate::modules::document_reviews) async fn save_decision(
     )?;
     let actor = admin_id.to_string();
     let res_id = doc.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.document_review.decide",
-        "admission_documents",
-        Some(&res_id),
+        Some(actor),
+        "admission-documents.decide-review",
+        Some(res_id),
         Some(json!({ "applicationId": application_id, "status": doc.status })),
     )
     .await;

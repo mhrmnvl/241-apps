@@ -171,7 +171,7 @@ pub async fn close_activity_sessions(
             audit_session_mirror(
                 state,
                 actor_id,
-                "exam.session.closed_by_admin",
+                "exam-sessions.close",
                 session.id,
                 json!({
                     "sessionId": session.id,

@@ -11,9 +11,9 @@ use crate::modules::enrollments::domain::dto_nis::{
 use crate::modules::enrollments::domain::nis_policy::NisPlan;
 use crate::modules::enrollments::repo::{self, ComposedNisTxResult, NisCandidateRow};
 use crate::platform::student_enrollment::StudentEnrollmentPort;
-use crate::shared::audit::record_audit;
 use crate::shared::enums::AdmissionStatus;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 struct SyncTarget {
     application_id: Uuid,
@@ -161,12 +161,11 @@ pub(in crate::modules::enrollments) async fn compose_nis(
     let written = i64::try_from(tx_result.changes.len()).unwrap_or(0);
     let actor = actor_id.to_string();
     let ay_str = req.academic_year_id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.enrollment.compose_nis",
-        "admission_applications",
-        Some(&ay_str),
+        Some(actor),
+        "admission-enrollments.compose-nis",
+        Some(ay_str),
         Some(json!({
             "written": written,
             "created": tx_result.plan.created,

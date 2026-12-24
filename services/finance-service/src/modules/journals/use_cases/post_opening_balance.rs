@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use jiff::civil::Date;
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::error::AppError;
 use serde_json::json;
 use sqlx::{Postgres, Transaction};
@@ -43,21 +43,16 @@ pub(crate) async fn execute(
     let posted =
         post_opening_tx(state, request.entry_date, description, candidates, actor_id).await?;
 
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(actor_id.to_string()),
-            action: "finance-journals.post-opening-balance".to_owned(),
-            resource: "finance-journals".to_owned(),
-            resource_id: Some(posted.id.to_string()),
-            metadata: Some(json!({
-                "entryNumber": posted.entry_number,
-                "sourceType": posted.source_type,
-                "entryDate": posted.entry_date.to_string(),
-            })),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_id.to_string()),
+        "finance-journals.post-opening-balance",
+        Some(posted.id.to_string()),
+        Some(json!({
+            "entryNumber": posted.entry_number,
+            "sourceType": posted.source_type,
+            "entryDate": posted.entry_date.to_string(),
+        })),
     )
     .await;
 

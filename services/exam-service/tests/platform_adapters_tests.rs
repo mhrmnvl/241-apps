@@ -244,7 +244,7 @@ async fn identity_adapter_covers_profiles_lookup_and_chunks_password_reset_by_25
         adapter.find_user_id_by_nik("3201010101010001").await?,
         Some(u1)
     );
-    let issued = adapter.reset_passwords(&reset_ids).await?;
+    let issued = adapter.reset_passwords(&reset_ids, Uuid::nil()).await?;
     assert_eq!(issued.len(), 60);
     assert!(!format!("{:?}", issued[0]).contains("secret-pw"));
     Ok(())

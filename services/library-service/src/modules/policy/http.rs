@@ -2,7 +2,7 @@ use axum::extract::{Path, State};
 use axum::routing::{get, patch};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
@@ -52,17 +52,12 @@ pub(crate) async fn handle_update_policy(
     let borrower_type = BorrowerType::from_path(&raw_type)?;
     let actor_id = user.user_uuid()?;
     let updated = update_policy(&state.pool, borrower_type, input, actor_id).await?;
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(user.user_id),
-            action: "library.policy.updated".to_owned(),
-            resource: "library_policy".to_owned(),
-            resource_id: None,
-            metadata: serde_json::to_value(&updated).ok(),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(user.user_id),
+        "library-policies.update",
+        None,
+        serde_json::to_value(&updated).ok(),
     )
     .await;
     Ok(ApiResponse::ok(updated))

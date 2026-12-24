@@ -25,7 +25,7 @@ pub(crate) async fn update(
     audit_seb_mutation(
         state,
         actor_id,
-        "exam.seb_config.update",
+        "exam-settings.update-seb-config",
         updated.id,
         json!({ "name": updated.name, "active": updated.active }),
     )
@@ -46,7 +46,7 @@ pub(crate) async fn delete(state: &ExamState, actor_id: Uuid, id: Uuid) -> Resul
     audit_seb_mutation(
         state,
         actor_id,
-        "exam.seb_config.delete",
+        "exam-settings.delete-seb-config",
         deleted.id,
         json!({ "name": deleted.name, "configKey": deleted.config_key }),
     )

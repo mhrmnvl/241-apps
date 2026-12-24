@@ -56,7 +56,7 @@ pub async fn update_activity_status_with_closer(
     audit_activity_mirror(
         state,
         Some(actor_id),
-        "exam.activity.status_change",
+        "exam-schedules.change-status",
         activity_id,
         json!({
             "activityId": activity_id,
@@ -113,7 +113,7 @@ pub(crate) async fn update_policy(
     audit_activity_mirror(
         state,
         Some(actor_id),
-        "exam.activity.policy_update",
+        "exam-schedules.update-policy",
         activity_id,
         json!({
             "activityId": activity_id,
@@ -135,7 +135,7 @@ pub(crate) async fn rotate_token(
     audit_activity_mirror(
         state,
         Some(actor_id),
-        "exam.activity.token_rotate",
+        "exam-schedules.rotate-token",
         activity_id,
         json!({
             "activityId": activity_id,

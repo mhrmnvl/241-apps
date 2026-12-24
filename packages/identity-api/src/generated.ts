@@ -2373,6 +2373,8 @@ export interface components {
             username: string;
         };
         ResetPasswordsDto: {
+            /** Format: uuid */
+            actorId?: string | null;
             userIds: string[];
         };
         RolePermissionResponseDto: {

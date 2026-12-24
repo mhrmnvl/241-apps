@@ -2,7 +2,7 @@ use axum::extract::{Path, State};
 use axum::routing::post;
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
@@ -49,7 +49,7 @@ pub(crate) async fn handle_borrow(
         input,
     )
     .await?;
-    write_loan_audit(&state, user.user_id, "library.loan.created", loan.id).await;
+    write_loan_audit(&state, user.user_id, "library-loans.create", loan.id).await;
     Ok(ApiResponse::created(loan))
 }
 
@@ -73,7 +73,7 @@ pub(crate) async fn handle_return(
     write_loan_audit(
         &state,
         user.user_id,
-        "library.loan.returned",
+        "library-loans.return",
         settled.loan.id,
     )
     .await;
@@ -109,7 +109,7 @@ pub(crate) async fn handle_return_by_code(
     write_loan_audit(
         &state,
         user.user_id,
-        "library.loan.returned",
+        "library-loans.return",
         settled.loan.id,
     )
     .await;
@@ -130,7 +130,7 @@ pub(crate) async fn handle_renew(
 ) -> Result<ApiResponse<BookLoan>, AppError> {
     assert_permissions(&user, &["library-loans.manage"])?;
     let loan = renew_loan(&state.pool, &state.tz, id).await?;
-    write_loan_audit(&state, user.user_id, "library.loan.renewed", loan.id).await;
+    write_loan_audit(&state, user.user_id, "library-loans.renew", loan.id).await;
     Ok(ApiResponse::ok(loan))
 }
 
@@ -154,7 +154,7 @@ pub(crate) async fn handle_mark_lost(
     write_loan_audit(
         &state,
         user.user_id,
-        "library.loan.marked_lost",
+        "library-loans.mark-lost",
         settled.loan.id,
     )
     .await;
@@ -162,17 +162,12 @@ pub(crate) async fn handle_mark_lost(
 }
 
 async fn write_loan_audit(state: &LibraryState, user_id: String, action: &str, loan_id: Uuid) {
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(user_id),
-            action: action.to_owned(),
-            resource: "book_loan".to_owned(),
-            resource_id: Some(loan_id.to_string()),
-            metadata: None,
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(user_id),
+        action,
+        Some(loan_id.to_string()),
+        None,
     )
     .await;
 }

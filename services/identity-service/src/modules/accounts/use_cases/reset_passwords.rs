@@ -1,13 +1,13 @@
 use std::collections::HashMap;
 
+use platform_core::audit_log::audit;
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
 
 use crate::modules::accounts::domain::ResetPasswordEntryDto;
 use crate::modules::accounts::repo::{commands, queries};
-use crate::modules::audit_logs::domain::IngestAuditLogDto;
-use crate::modules::audit_logs::use_cases::ingest::record_audit_log;
+use crate::modules::audit_logs::use_cases::ingest::LocalAuditLog;
 use crate::shared::password::random_readable_password;
 use crate::state::IdentityState;
 
@@ -16,6 +16,7 @@ const MAX_RESET_BATCH: usize = 500;
 pub async fn execute(
     state: &IdentityState,
     user_ids: &[Uuid],
+    actor_id: Option<Uuid>,
 ) -> Result<Vec<ResetPasswordEntryDto>, AppError> {
     if user_ids.len() > MAX_RESET_BATCH {
         return Err(AppError::bad_request("TOO_MANY_IDS").with("max", 500));
@@ -45,15 +46,13 @@ pub async fn execute(
         }
     }
 
-    let audit = IngestAuditLogDto {
-        user_id: None,
-        action: "account.passwords.reset".to_owned(),
-        resource: "accounts".to_owned(),
-        resource_id: None,
-        metadata: Some(json!({ "count": entries.len() })),
-        ip_address: None,
-        user_agent: None,
-    };
-    record_audit_log(&state.pool, &audit).await?;
+    audit(
+        &LocalAuditLog(&state.pool),
+        actor_id.map(|id| id.to_string()),
+        "users.reset-passwords",
+        None,
+        Some(json!({ "count": entries.len() })),
+    )
+    .await;
     Ok(entries)
 }

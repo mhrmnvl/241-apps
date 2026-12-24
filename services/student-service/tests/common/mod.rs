@@ -5,6 +5,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
+use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::password::PasswordHasher;
@@ -88,6 +89,12 @@ pub fn build_wiremock_state(
         bulk_request_timeout: Duration::from_secs(60),
         password_hasher: PasswordHasher::new(2),
         identity,
+        audit_log: Arc::new(HttpAuditLogClient::new(
+            make_http_client()?,
+            identity_uri,
+            PROVISIONING_TOKEN.to_owned(),
+            timeout,
+        )),
         account_provisioning: Arc::new(HttpAccountProvisioning::new(
             ServiceClient::new(http, PROVISIONING_TOKEN.to_owned(), timeout),
             identity_uri,

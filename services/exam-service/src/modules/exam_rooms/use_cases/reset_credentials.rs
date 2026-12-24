@@ -76,8 +76,7 @@ async fn record_reset_audit(
     audit_mirror(
         state,
         actor_id,
-        "exam.credentials.reset",
-        "exam_event",
+        "exam-rooms.reset-credentials",
         event_id,
         json!({ "eventId": event_id, "roomId": room_id, "count": count }),
     )
@@ -119,9 +118,10 @@ pub(crate) async fn reset_event_credentials(
         }
     }
     let unique_user_ids = dedup_preserve_order(pairs.iter().map(|(_, uid)| *uid));
+    let actor_id = user.user_uuid()?;
     let issued = state
         .identity_directory
-        .reset_passwords(&unique_user_ids)
+        .reset_passwords(&unique_user_ids, actor_id)
         .await?;
     let by_user: HashMap<Uuid, _> = issued.into_iter().map(|c| (c.user_id, c)).collect();
     let mut items = Vec::with_capacity(pairs.len());
@@ -135,6 +135,6 @@ pub(crate) async fn reset_event_credentials(
             None => skipped.push(student_id),
         }
     }
-    record_reset_audit(state, user.user_uuid()?, event_id, room_id, items.len()).await?;
+    record_reset_audit(state, actor_id, event_id, room_id, items.len()).await?;
     Ok(ResetCredentialsDto { items, skipped })
 }

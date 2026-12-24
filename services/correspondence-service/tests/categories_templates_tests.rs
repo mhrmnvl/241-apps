@@ -469,19 +469,19 @@ async fn create_category_enforces_active_code_uniqueness_and_allows_reuse_after_
         vec![
             (
                 "correspondence-categories.create".to_owned(),
-                "letter_category".to_owned()
+                "correspondence-categories".to_owned()
             ),
             (
                 "correspondence-categories.update".to_owned(),
-                "letter_category".to_owned()
+                "correspondence-categories".to_owned()
             ),
             (
                 "correspondence-categories.delete".to_owned(),
-                "letter_category".to_owned()
+                "correspondence-categories".to_owned()
             ),
             (
                 "correspondence-categories.create".to_owned(),
-                "letter_category".to_owned()
+                "correspondence-categories".to_owned()
             ),
         ]
     );
@@ -577,11 +577,11 @@ async fn set_sequence_rejects_value_below_max_used_sequence(pool: PgPool) -> Tes
         vec![
             (
                 "correspondence-categories.set-sequence".to_owned(),
-                "letter_sequence_counter".to_owned()
+                "correspondence-categories".to_owned()
             ),
             (
                 "correspondence-categories.set-sequence".to_owned(),
-                "letter_sequence_counter".to_owned()
+                "correspondence-categories".to_owned()
             ),
         ]
     );
@@ -884,7 +884,7 @@ async fn duplicate_template_appends_salinan_and_truncates_to_150_chars(pool: PgP
     let actions = h.audit_log.actions().await;
     assert!(actions.contains(&(
         "correspondence-templates.duplicate".to_owned(),
-        "letter_template".to_owned()
+        "correspondence-templates".to_owned()
     )));
     Ok(())
 }

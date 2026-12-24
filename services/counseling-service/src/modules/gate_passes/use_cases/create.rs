@@ -121,7 +121,7 @@ pub(crate) async fn execute(
     write_gate_pass_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.gate_pass.created",
+        "counseling-gate-passes.create",
         dto.id,
         serde_json::to_value(&dto).ok(),
     )

@@ -53,7 +53,7 @@ async fn identity_answers_what_its_client_reads() -> TestResult {
         account(ID),
         find_account(Some("budi"), Some("3205000000000001")),
         find_accounts(&person),
-        reset_passwords(&[ID]),
+        reset_passwords(&[ID], ID),
     );
     client.remove_account(ID).await?;
     client.assign_role(ID, "STUDENT").await?;

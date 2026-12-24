@@ -2,7 +2,7 @@ pub(crate) mod history_handlers;
 pub(crate) mod loan_handlers;
 
 use axum::Router;
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::middleware::{DEFAULT_BODY_LIMIT_BYTES, body_limit_layer};
 use uuid::Uuid;
 
@@ -19,20 +19,14 @@ pub(super) async fn write_circulation_audit(
     state: &InventoryState,
     user_id: String,
     action: &str,
-    resource: &str,
     resource_id: Uuid,
 ) {
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(user_id),
-            action: action.to_owned(),
-            resource: resource.to_owned(),
-            resource_id: Some(resource_id.to_string()),
-            metadata: None,
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(user_id),
+        action,
+        Some(resource_id.to_string()),
+        None,
     )
     .await;
 }

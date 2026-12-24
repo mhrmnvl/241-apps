@@ -1153,10 +1153,10 @@ async fn publish_unpublish_lifecycle_snapshots_and_safe_audit(pool: PgPool) -> T
     assert_eq!(
         actions,
         vec![
-            "REPORT_CARD_PUBLISHED",
-            "REPORT_CARD_UNPUBLISHED",
-            "REPORT_CARDS_BULK_PUBLISHED",
-            "REPORT_CARDS_BULK_UNPUBLISHED"
+            "report-cards.publish",
+            "report-cards.unpublish",
+            "report-cards.publish-bulk",
+            "report-cards.unpublish-bulk"
         ]
     );
 

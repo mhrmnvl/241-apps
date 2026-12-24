@@ -1079,6 +1079,8 @@ async fn manual_override_writes_reuses_and_clears_final_override_item(pool: PgPo
     let ali_cleared = &after_clear["data"]["subject"]["students"][0];
     assert!(ali_cleared["manualScore"].is_null());
     assert_eq!(ali_cleared["score"], 70.0);
+    let recorded = common::recorded_actions(&fx.ctx.server).await?;
+    assert_eq!(recorded, ["student-scores.save-final"; 2]);
     Ok(())
 }
 
@@ -1127,6 +1129,8 @@ async fn submit_scores_snapshots_active_preserves_inactive_and_resets_has_unsent
     );
 
     assert_inactive_student_preserved(&pool, &fx, item, &submit_url, &subject_url).await?;
+    let recorded = common::recorded_actions(&fx.ctx.server).await?;
+    assert_eq!(recorded, ["student-scores.submit"; 2]);
     Ok(())
 }
 
@@ -1323,23 +1327,12 @@ async fn homeroom_lock_blocks_writes_and_final_scores_exposes_teacher_name_and_c
     let fx = setup_fixture(pool.clone()).await?;
     seed_final_scores_data(&pool, &fx).await?;
 
-    let (st_mine_admin, mine_admin) = get(
-        &fx.ctx.app,
-        "/homeroom/classrooms?mineOnly=true",
-        Some("admin"),
-    )
-    .await?;
-    assert_eq!(st_mine_admin, StatusCode::OK);
-    assert_eq!(mine_admin["data"].as_array().map(Vec::len), Some(0));
-
-    let (st_mine_hr, mine_hr) = get(
-        &fx.ctx.app,
-        "/homeroom/classrooms?mineOnly=true",
-        Some("homeroom"),
-    )
-    .await?;
-    assert_eq!(st_mine_hr, StatusCode::OK);
-    assert_eq!(mine_hr["data"].as_array().map(Vec::len), Some(1));
+    let mine_url = "/homeroom/classrooms?mineOnly=true";
+    for (token, expected) in [("admin", 0), ("homeroom", 1)] {
+        let (status, mine) = get(&fx.ctx.app, mine_url, Some(token)).await?;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(mine["data"].as_array().map(Vec::len), Some(expected));
+    }
 
     let fs_url = format!("/final-scores/classrooms/{}", fx.room_a);
     let (st_fs, fs_body) = get(&fx.ctx.app, &fs_url, Some("homeroom")).await?;
@@ -1375,10 +1368,7 @@ async fn homeroom_lock_blocks_writes_and_final_scores_exposes_teacher_name_and_c
 
     let (st_submit_blocked, _) = post_empty(
         &fx.ctx.app,
-        &format!(
-            "/final-scores/classrooms/{}/subjects/{}/submissions",
-            fx.room_a, fx.sub_mtk
-        ),
+        &format!("{fs_url}/subjects/{}/submissions", fx.sub_mtk),
         Some("teacher"),
     )
     .await?;
@@ -1410,5 +1400,15 @@ async fn homeroom_lock_blocks_writes_and_final_scores_exposes_teacher_name_and_c
     )
     .await?;
     assert_eq!(st_save_ok, StatusCode::OK);
+    let recorded = common::recorded_actions(&fx.ctx.server).await?;
+    assert_eq!(
+        recorded,
+        [
+            "report-cards.publish-bulk",
+            "homeroom-records.lock",
+            "report-cards.unpublish-bulk",
+            "homeroom-records.unlock"
+        ]
+    );
     Ok(())
 }

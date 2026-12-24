@@ -5,9 +5,12 @@ use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::patch::PatchBody;
 use platform_core::response::ApiResponse;
+use serde_json::json;
 use uuid::Uuid;
 
+use crate::modules::audit_logs::use_cases::ingest::audit_change;
 use crate::modules::roles::domain::{
     AssignRoleDto, CreateRoleDto, RoleWithPermissionsResponseDto, UpdateRoleDto,
 };
@@ -80,9 +83,9 @@ pub async fn create_role(
     Json(dto): Json<CreateRoleDto>,
 ) -> Result<ApiResponse<RoleWithPermissionsResponseDto>, AppError> {
     assert_permissions(&user, &["roles.create"])?;
-    Ok(ApiResponse::created(
-        use_cases::create_role::execute(&state.pool, &dto).await?,
-    ))
+    let role = use_cases::create_role::execute(&state.pool, &dto).await?;
+    audit_change(&state, user, "roles.create", &role.id, None).await;
+    Ok(ApiResponse::created(role))
 }
 
 #[utoipa::path(
@@ -99,12 +102,13 @@ pub async fn update_role(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
-    Json(dto): Json<UpdateRoleDto>,
+    body: PatchBody<UpdateRoleDto>,
 ) -> Result<ApiResponse<RoleWithPermissionsResponseDto>, AppError> {
     assert_permissions(&user, &["roles.update"])?;
-    Ok(ApiResponse::ok(
-        use_cases::update_role::execute(&state.pool, id, &dto).await?,
-    ))
+    let role = use_cases::update_role::execute(&state.pool, id, &body.input).await?;
+    let change = json!({ "fields": body.fields });
+    audit_change(&state, user, "roles.update", id, Some(change)).await;
+    Ok(ApiResponse::ok(role))
 }
 
 #[utoipa::path(
@@ -123,6 +127,7 @@ pub async fn delete_role(
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["roles.delete"])?;
     use_cases::delete_role::execute(&state.pool, id).await?;
+    audit_change(&state, user, "roles.delete", id, None).await;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -145,6 +150,8 @@ pub async fn assign_role(
     assert_permissions(&user, &["roles.assign"])?;
     let caller_id = parse_caller_id(&user)?;
     use_cases::assign_role::execute(&state.pool, id, dto.user_id, caller_id).await?;
+    let change = json!({ "userId": dto.user_id });
+    audit_change(&state, user, "roles.assign", id, Some(change)).await;
     Ok(StatusCode::OK)
 }
 
@@ -168,6 +175,8 @@ pub async fn unassign_role(
     assert_permissions(&user, &["roles.assign"])?;
     let caller_id = parse_caller_id(&user)?;
     use_cases::unassign_role::execute(&state.pool, id, user_id, caller_id).await?;
+    let change = json!({ "userId": user_id });
+    audit_change(&state, user, "roles.unassign", id, Some(change)).await;
     Ok(StatusCode::NO_CONTENT)
 }
 

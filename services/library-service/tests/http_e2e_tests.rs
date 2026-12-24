@@ -427,7 +427,7 @@ async fn reference_routes_and_policy_audit_match_real_upstream_contracts(
     Mock::given(method("POST"))
         .and(path("/audit-logs"))
         .and(wiremock::matchers::body_partial_json(
-            json!({ "action": "library.policy.updated", "resourceId": null }),
+            json!({ "action": "library-policies.update", "resourceId": null }),
         ))
         .respond_with(ResponseTemplate::new(201).set_body_json(json!({ "data": null })))
         .expect(1)

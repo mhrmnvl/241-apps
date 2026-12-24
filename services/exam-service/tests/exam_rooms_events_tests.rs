@@ -1299,7 +1299,7 @@ async fn print_pack_single_bulk_lookup_and_credential_reset_hygiene(pool: PgPool
         .iter()
         .filter(|r| r.url.path() == "/audit-logs")
         .map(|r| String::from_utf8_lossy(&r.body).into_owned())
-        .filter(|body| body.contains("exam.credentials.reset"))
+        .filter(|body| body.contains("exam-rooms.reset-credentials"))
         .collect();
     assert_eq!(mirror_payloads.len(), 1);
     assert!(!mirror_payloads[0].contains("SECRET-PASS"));
@@ -1355,7 +1355,7 @@ async fn participant_numbers_proxy_room_access_and_concurrency(pool: PgPool) -> 
         .iter()
         .filter(|r| r.url.path() == "/audit-logs")
         .map(|r| String::from_utf8_lossy(&r.body).into_owned())
-        .filter(|body| body.contains("exam.participant_numbers.issue"))
+        .filter(|body| body.contains("exam-rooms.issue-participant-numbers"))
         .collect();
     assert_eq!(issue_audits.len(), 1);
     assert!(issue_audits[0].contains(&sem.to_string()));

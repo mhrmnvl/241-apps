@@ -112,7 +112,7 @@ impl IdentityPort for FakeIdentityPort {
             "staff" => (Vec::new(), base_staff),
             "signer" => {
                 let mut perms = base_staff;
-                perms.push("correspondence-letters.sign-digital".to_owned());
+                perms.push("correspondence-letters.sign".to_owned());
                 (Vec::new(), perms)
             }
             "super-admin" => (vec!["SUPER_ADMIN".to_owned()], Vec::new()),
@@ -1054,31 +1054,31 @@ async fn lifecycle_invariants_draft_reserved_issued_void(pool: PgPool) -> TestRe
     let audits = h.audit_log.actions().await;
     assert!(audits.contains(&(
         "correspondence-letters.create".to_owned(),
-        "outgoing_letter".to_owned()
+        "correspondence-letters".to_owned()
     )));
     assert!(audits.contains(&(
         "correspondence-letters.reserve".to_owned(),
-        "outgoing_letter".to_owned()
+        "correspondence-letters".to_owned()
     )));
     assert!(audits.contains(&(
         "correspondence-letters.issue".to_owned(),
-        "outgoing_letter".to_owned()
+        "correspondence-letters".to_owned()
     )));
     assert!(audits.contains(&(
         "correspondence-letters.void".to_owned(),
-        "outgoing_letter".to_owned()
+        "correspondence-letters".to_owned()
     )));
     assert!(audits.contains(&(
         "correspondence-letters.duplicate".to_owned(),
-        "outgoing_letter".to_owned()
+        "correspondence-letters".to_owned()
     )));
     assert!(audits.contains(&(
-        "correspondence-letters.archive-upload".to_owned(),
-        "outgoing_letter".to_owned()
+        "correspondence-letters.upload-archive".to_owned(),
+        "correspondence-letters".to_owned()
     )));
     assert!(audits.contains(&(
         "correspondence-letters.delete".to_owned(),
-        "outgoing_letter".to_owned()
+        "correspondence-letters".to_owned()
     )));
     Ok(())
 }

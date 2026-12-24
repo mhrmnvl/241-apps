@@ -773,10 +773,10 @@ async fn full_activity_crud_package_classrooms_policy_token_and_presets_flow(
     assert_eq!(
         actions,
         vec![
-            "exam.policy_preset.update",
-            "exam.activity.policy_update",
-            "exam.activity.token_rotate",
-            "exam.activity.status_change"
+            "exam-settings.update-policy-preset",
+            "exam-schedules.update-policy",
+            "exam-schedules.rotate-token",
+            "exam-schedules.change-status"
         ]
     );
     for entry in &mirrored {
@@ -1412,7 +1412,7 @@ async fn advance_status_cas_race_regular_sessions_and_audit_mirror(pool: PgPool)
     let mirrored = audit_logs_sent(&server).await?;
     assert_eq!(mirrored.len(), 3);
     for entry in &mirrored {
-        assert_eq!(entry["action"], "exam.activity.status_change");
+        assert_eq!(entry["action"], "exam-schedules.change-status");
         assert_eq!(entry["userId"], Value::Null);
     }
 

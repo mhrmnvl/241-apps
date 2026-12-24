@@ -1,9 +1,11 @@
 use axum::Json;
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
+use serde_json::json;
 use uuid::Uuid;
 
 use super::dtos::{
@@ -112,9 +114,17 @@ pub(crate) async fn handle_save_scores(
     Json(body): Json<SaveCocurricularScoresRequest>,
 ) -> Result<ApiResponse<CocurricularDetailDto>, AppError> {
     assert_permissions(&user, &["cocurricular-scores.manage"])?;
-    Ok(ApiResponse::ok(
-        use_cases_activities::save_scores(&state, &user, id, body.scores).await?,
-    ))
+    let enrollment_ids: Vec<Uuid> = body.scores.iter().map(|row| row.enrollment_id).collect();
+    let detail = use_cases_activities::save_scores(&state, &user, id, body.scores).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "cocurricular-scores.save",
+        Some(id.to_string()),
+        Some(json!({ "count": enrollment_ids.len(), "enrollmentIds": enrollment_ids })),
+    )
+    .await;
+    Ok(ApiResponse::ok(detail))
 }
 
 #[utoipa::path(
@@ -136,9 +146,16 @@ pub(crate) async fn handle_submit_activity(
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<CocurricularDetailDto>, AppError> {
     assert_permissions(&user, &["cocurricular-scores.manage"])?;
-    Ok(ApiResponse::ok(
-        use_cases_activities::submit_activity(&state, &user, id).await?,
-    ))
+    let detail = use_cases_activities::submit_activity(&state, &user, id).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "cocurricular-scores.submit",
+        Some(id.to_string()),
+        None,
+    )
+    .await;
+    Ok(ApiResponse::ok(detail))
 }
 
 #[utoipa::path(
@@ -161,8 +178,16 @@ pub(crate) async fn handle_submit_classroom(
     Query(query): Query<CocurricularSemesterQuery>,
 ) -> Result<ApiResponse<CocurricularDetailDto>, AppError> {
     assert_permissions(&user, &["cocurricular-scores.manage"])?;
-    Ok(ApiResponse::ok(
-        use_cases_activities::submit_classroom(&state, &user, classroom_id, query.semester_id)
-            .await?,
-    ))
+    let semester_id = query.semester_id;
+    let detail =
+        use_cases_activities::submit_classroom(&state, &user, classroom_id, semester_id).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "cocurricular-scores.submit",
+        Some(classroom_id.to_string()),
+        Some(json!({ "semesterId": semester_id })),
+    )
+    .await;
+    Ok(ApiResponse::ok(detail))
 }

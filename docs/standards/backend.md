@@ -50,7 +50,7 @@ Business rules stay in their service, also when two services have a similar one.
 - Store instants as UTC `TIMESTAMPTZ`; derive calendar dates (due dates, overdue days) in `SCHOOL_TIME_ZONE` (`Asia/Jakarta`) via `platform_core::time`.
 - Monetary amounts use integer Rupiah (`BIGINT` / `i64`), never floating point.
 - Multi-write invariants use short PostgreSQL transactions with row locks (`SELECT ... FOR UPDATE`) and database unique/partial-unique constraints. Never hold a DB transaction open across HTTP calls.
-- Post-commit audit logging uses `platform_core::audit_log::safe_write_audit` so an audit outage logs an error without falsely failing an already-committed mutation.
+- Write the audit record with `platform_core::audit_log::audit` after the commit. An outage of the audit service is logged and never fails a saved change. The action is `<permission resource>.<verb>`, such as `counseling-cases.delete`; `check-permissions.py` checks it. Metadata holds IDs, counts and the names of changed fields (`PatchBody`), never values such as grades, NIK or notes.
 
 ## VPS and Runtime Budget
 

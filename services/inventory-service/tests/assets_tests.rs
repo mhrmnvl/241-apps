@@ -292,7 +292,7 @@ async fn create_asset_generates_numbers_handles_custom_barcode_and_50_char_categ
     assert_eq!(
         entries
             .iter()
-            .filter(|e| e.action == "inventory_asset.create"
+            .filter(|e| e.action == "inventory-assets.create"
                 && e.user_id.as_deref() == Some(&user_id.to_string()))
             .count(),
         3
@@ -390,7 +390,7 @@ async fn add_units_concurrent_race_assigns_unique_monotonic_unit_numbers(
     assert_eq!(
         entries
             .iter()
-            .filter(|e| e.action == "inventory_asset_unit.create")
+            .filter(|e| e.action == "inventory-assets.create-unit")
             .count(),
         2
     );
@@ -540,7 +540,7 @@ async fn patch_unit_blocks_status_change_on_loaned_unit_and_rejects_manual_loan_
     assert_eq!(
         entries
             .iter()
-            .filter(|e| e.action == "inventory_asset_unit.update")
+            .filter(|e| e.action == "inventory-assets.update-unit")
             .count(),
         2
     );
@@ -688,8 +688,8 @@ async fn delete_asset_blocks_loaned_units_and_cascades_soft_delete_hiding_orphan
 
     let entries = audit.entries.lock().await;
     let actions: Vec<&str> = entries.iter().map(|e| e.action.as_str()).collect();
-    assert!(actions.contains(&"inventory_asset_unit.delete"));
-    assert!(actions.contains(&"inventory_asset.delete"));
+    assert!(actions.contains(&"inventory-assets.delete-unit"));
+    assert!(actions.contains(&"inventory-assets.delete"));
     Ok(())
 }
 
@@ -1090,7 +1090,7 @@ async fn assets_auth_permissions_patch_fields_and_body_limit(pool: PgPool) -> Te
     assert!(
         entries
             .iter()
-            .any(|e| e.action == "inventory_asset.update" && e.resource == "inventory_asset")
+            .any(|e| e.action == "inventory-assets.update" && e.resource == "inventory-assets")
     );
     Ok(())
 }

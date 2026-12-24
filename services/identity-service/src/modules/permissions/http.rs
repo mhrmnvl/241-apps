@@ -3,11 +3,15 @@ use axum::http::StatusCode;
 use axum::routing::{delete, get, patch, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::patch::PatchBody;
 use platform_core::response::ApiResponse;
+use serde_json::json;
 use uuid::Uuid;
 
+use crate::modules::audit_logs::use_cases::ingest::{LocalAuditLog, audit_change};
 use crate::modules::permissions::domain::{
     AssignPermissionDto, CreatePermissionDto, PermissionCatalogItemResponseDto,
     PermissionItemResponseDto, PermissionSyncResponseDto, UpdatePermissionDto,
@@ -69,9 +73,9 @@ pub async fn create_permission(
     Json(dto): Json<CreatePermissionDto>,
 ) -> Result<ApiResponse<PermissionItemResponseDto>, AppError> {
     assert_permissions(&user, &["permissions.manage"])?;
-    Ok(ApiResponse::created(
-        use_cases::create_permission::execute(&state.pool, &dto).await?,
-    ))
+    let permission = use_cases::create_permission::execute(&state.pool, &dto).await?;
+    audit_change(&state, user, "permissions.create", &permission.id, None).await;
+    Ok(ApiResponse::created(permission))
 }
 
 #[utoipa::path(
@@ -87,9 +91,16 @@ pub async fn sync_permissions(
     user: AuthenticatedUser,
 ) -> Result<ApiResponse<PermissionSyncResponseDto>, AppError> {
     assert_permissions(&user, &["permissions.manage"])?;
-    Ok(ApiResponse::ok(
-        use_cases::sync_permissions::execute(&state.pool).await?,
-    ))
+    let result = use_cases::sync_permissions::execute(&state.pool).await?;
+    audit(
+        &LocalAuditLog(&state.pool),
+        Some(user.user_id),
+        "permissions.sync",
+        None,
+        None,
+    )
+    .await;
+    Ok(ApiResponse::ok(result))
 }
 
 #[utoipa::path(
@@ -106,12 +117,13 @@ pub async fn update_permission(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
-    Json(dto): Json<UpdatePermissionDto>,
+    body: PatchBody<UpdatePermissionDto>,
 ) -> Result<ApiResponse<PermissionItemResponseDto>, AppError> {
     assert_permissions(&user, &["permissions.manage"])?;
-    Ok(ApiResponse::ok(
-        use_cases::update_permission::execute(&state.pool, id, &dto).await?,
-    ))
+    let permission = use_cases::update_permission::execute(&state.pool, id, &body.input).await?;
+    let change = json!({ "fields": body.fields });
+    audit_change(&state, user, "permissions.update", id, Some(change)).await;
+    Ok(ApiResponse::ok(permission))
 }
 
 #[utoipa::path(
@@ -130,6 +142,7 @@ pub async fn delete_permission(
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["permissions.manage"])?;
     use_cases::delete_permission::execute(&state.pool, id).await?;
+    audit_change(&state, user, "permissions.delete", id, None).await;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -151,6 +164,8 @@ pub async fn assign_permission_to_role(
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["permissions.manage"])?;
     use_cases::assign_permission::execute(&state.pool, role_id, dto.permission_id).await?;
+    let change = json!({ "permissionId": dto.permission_id });
+    audit_change(&state, user, "roles.add-permission", role_id, Some(change)).await;
     Ok(StatusCode::OK)
 }
 
@@ -173,5 +188,14 @@ pub async fn remove_permission_from_role(
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["permissions.manage"])?;
     use_cases::remove_permission::execute(&state.pool, role_id, permission_id).await?;
+    let change = json!({ "permissionId": permission_id });
+    audit_change(
+        &state,
+        user,
+        "roles.remove-permission",
+        role_id,
+        Some(change),
+    )
+    .await;
     Ok(StatusCode::NO_CONTENT)
 }

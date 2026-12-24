@@ -546,8 +546,8 @@ async fn audit_helper_records_and_swallows_upstream_errors() -> TestResult {
     record_audit(
         &sink,
         Some("user-1"),
-        "admission.wave.create",
-        "admission_waves",
+        "admission-waves.create",
+        "admission-waves",
         Some("wave-1"),
         Some(json!({"code": "GEL1"})),
     )
@@ -555,7 +555,7 @@ async fn audit_helper_records_and_swallows_upstream_errors() -> TestResult {
     {
         let entries = sink.entries.lock().map_err(|_| "audit lock poisoned")?;
         assert_eq!(entries.len(), 1);
-        assert_eq!(entries[0].action, "admission.wave.create");
+        assert_eq!(entries[0].action, "admission-waves.create");
         assert_eq!(entries[0].resource, "admission_waves");
         assert_eq!(entries[0].resource_id.as_deref(), Some("wave-1"));
     }

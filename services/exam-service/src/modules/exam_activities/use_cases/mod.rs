@@ -10,7 +10,7 @@ mod schedules;
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use serde_json::Value;
@@ -122,17 +122,12 @@ pub(super) async fn audit_activity_mirror(
     activity_id: Uuid,
     metadata: Value,
 ) {
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: user_id.map(|id| id.to_string()),
-            action: action.to_owned(),
-            resource: "exam_activity".to_owned(),
-            resource_id: Some(activity_id.to_string()),
-            metadata: Some(metadata),
-            ip_address: None,
-            user_agent: None,
-        },
+        user_id.map(|id| id.to_string()),
+        action,
+        Some(activity_id.to_string()),
+        Some(metadata),
     )
     .await;
 }
@@ -143,17 +138,12 @@ pub(super) async fn audit_preset_mirror(
     preset_id: Uuid,
     metadata: Value,
 ) {
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(actor_id.to_string()),
-            action: "exam.policy_preset.update".to_owned(),
-            resource: "exam_policy_preset".to_owned(),
-            resource_id: Some(preset_id.to_string()),
-            metadata: Some(metadata),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_id.to_string()),
+        "exam-settings.update-policy-preset",
+        Some(preset_id.to_string()),
+        Some(metadata),
     )
     .await;
 }
