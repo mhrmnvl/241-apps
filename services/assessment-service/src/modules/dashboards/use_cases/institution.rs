@@ -69,7 +69,7 @@ async fn load_score_completeness(
         .collect();
     let classroom_names: HashMap<Uuid, String> = classrooms
         .into_iter()
-        .map(|room| (room.id, room.name.or(room.code).unwrap_or_default()))
+        .map(|room| (room.id, room.name.unwrap_or(room.code)))
         .collect();
     Ok(build_score_completeness(
         &grouped,

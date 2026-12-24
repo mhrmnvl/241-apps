@@ -95,8 +95,7 @@ async fn academic_classrooms_grades_and_subjects_lookup() -> TestResult {
         Uuid::new_v4(),
         Uuid::new_v4(),
     );
-    let room_json =
-        json!([{"id": room_id, "gradeId": grade_id, "academicYearId": ay_id, "name": "VII-A"}]);
+    let room_json = json!([{"id": room_id, "gradeId": grade_id, "academicYearId": ay_id, "code": "7A", "name": "VII-A"}]);
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .and(body_json(json!({"ids": [room_id]})))
@@ -429,12 +428,7 @@ async fn assessment_score_publisher_classifies_statuses_and_network_error() -> T
             .expect(1)
             .mount(&server)
             .await;
-        let publisher = HttpScorePublisher::new(
-            ServiceClient::build_http_client()?,
-            &server.uri(),
-            TOKEN.to_owned(),
-            Duration::from_secs(2),
-        );
+        let publisher = HttpScorePublisher::new(service_client()?, server.uri());
         let outcome = publisher.publish(&payload).await;
         match expected {
             "sent" => assert_eq!(outcome, PublishOutcome::Sent, "status {code}"),
@@ -448,12 +442,7 @@ async fn assessment_score_publisher_classifies_statuses_and_network_error() -> T
     let listener = std::net::TcpListener::bind("127.0.0.1:0")?;
     let dead_addr = listener.local_addr()?;
     drop(listener);
-    let dead = HttpScorePublisher::new(
-        ServiceClient::build_http_client()?,
-        &format!("http://{dead_addr}"),
-        TOKEN.to_owned(),
-        Duration::from_millis(500),
-    );
+    let dead = HttpScorePublisher::new(service_client()?, format!("http://{dead_addr}"));
     assert!(matches!(
         dead.publish(&payload).await,
         PublishOutcome::Retry(_)
@@ -596,8 +585,8 @@ async fn hr_and_academic_by_ids_deduplicate_and_chunk_to_peer_caps() -> TestResu
             .mount(&server)
             .await;
     }
-    let subj_ids: Vec<Uuid> = (0..250).map(|_| Uuid::new_v4()).collect();
-    for chunk in subj_ids.chunks(200) {
+    let subj_ids: Vec<Uuid> = (0..550).map(|_| Uuid::new_v4()).collect();
+    for chunk in subj_ids.chunks(500) {
         let rows: Vec<Value> = chunk
             .iter()
             .map(|id| json!({"id": id, "name": "Mapel"}))
@@ -615,6 +604,6 @@ async fn hr_and_academic_by_ids_deduplicate_and_chunk_to_peer_caps() -> TestResu
     assert_eq!(hr.employees_by_ids(&emp_dups).await?.len(), 550);
 
     let academic = HttpAcademicLookup::new(service_client()?, server.uri());
-    assert_eq!(academic.subjects_by_ids(&subj_ids).await?.len(), 250);
+    assert_eq!(academic.subjects_by_ids(&subj_ids).await?.len(), 550);
     Ok(())
 }

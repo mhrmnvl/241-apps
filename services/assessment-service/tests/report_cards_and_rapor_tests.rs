@@ -7,7 +7,7 @@ use std::sync::atomic::Ordering;
 
 use assessment_service::platform::academic_lookup::{
     AcademicSettingSummary, ExtracurricularRoster, HomeroomSupervisor, StudentAchievement,
-    SubjectNameRef, SubjectPlacementRef,
+    SubjectPlacementRef, SubjectSummary,
 };
 use assessment_service::platform::hr_lookup::EmployeeNumbers;
 use assessment_service::platform::student_identity::{
@@ -60,7 +60,7 @@ fn seed_world_subjects(
 ) {
     world.subjects.insert(
         sub_fiqh,
-        SubjectNameRef {
+        SubjectSummary {
             id: sub_fiqh,
             code: Some("FQH".to_owned()),
             name: "Fikih".to_owned(),
@@ -68,7 +68,7 @@ fn seed_world_subjects(
     );
     world.subjects.insert(
         sub_math,
-        SubjectNameRef {
+        SubjectSummary {
             id: sub_math,
             code: Some("MTK".to_owned()),
             name: "Matematika".to_owned(),
@@ -76,7 +76,7 @@ fn seed_world_subjects(
     );
     world.subjects.insert(
         sub_unscored,
-        SubjectNameRef {
+        SubjectSummary {
             id: sub_unscored,
             code: Some("IPA".to_owned()),
             name: "IPA".to_owned(),
@@ -555,7 +555,7 @@ fn seed_identitas_crowd(fx: &mut ClassFixture) {
     fx.world
         .addresses
         .insert(fx.user_a, make_address_wire(fx.user_a, "Jl. Mawar 10"));
-    for idx in 0..203_usize {
+    for idx in 0..503_usize {
         let (eid, sid, uid) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
         fx.world.enrollments.insert(
             eid,
@@ -579,7 +579,7 @@ fn seed_identitas_crowd(fx: &mut ClassFixture) {
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn rapor_data_identitas_biodata_and_chunk_200_addresses(pool: PgPool) -> TestResult {
+async fn rapor_data_identitas_biodata_and_address_batches(pool: PgPool) -> TestResult {
     let mut fx = build_class_fixture("Ganjil");
     seed_identitas_crowd(&mut fx);
     let calls = fx.world.address_batch_calls.clone();
@@ -598,7 +598,7 @@ async fn rapor_data_identitas_biodata_and_chunk_200_addresses(pool: PgPool) -> T
     .await?;
     assert_eq!(st, StatusCode::OK);
     assert!(calls.load(Ordering::SeqCst) >= 2);
-    assert!(max_batch.load(Ordering::SeqCst) <= 200);
+    assert!(max_batch.load(Ordering::SeqCst) <= 500);
     let ahmad = body["data"]["students"]
         .as_array()
         .and_then(|arr| {

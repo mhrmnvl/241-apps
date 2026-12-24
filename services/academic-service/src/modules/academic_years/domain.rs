@@ -6,7 +6,6 @@ use uuid::Uuid;
 pub(crate) const MAX_NAME_CHARS: usize = 50;
 pub(crate) const MIN_START_YEAR: i32 = 1900;
 pub(crate) const MAX_START_YEAR: i32 = 2999;
-pub(crate) const MAX_BY_IDS: usize = 200;
 
 #[derive(Debug, Clone, Serialize, ToSchema, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -66,19 +65,6 @@ fn validate_start_year(year: i32) -> Result<i32, AppError> {
             .with("max", MAX_START_YEAR));
     }
     Ok(year)
-}
-
-pub(crate) fn validate_ids_batch(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
-    if ids.len() > MAX_BY_IDS {
-        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_BY_IDS));
-    }
-    let mut unique = Vec::with_capacity(ids.len());
-    for &id in ids {
-        if !unique.contains(&id) {
-            unique.push(id);
-        }
-    }
-    Ok(unique)
 }
 
 impl CreateAcademicYearInput {
@@ -141,12 +127,6 @@ mod tests {
         let rejected: Result<UpdateAcademicYearInput, _> =
             serde_json::from_str(r#"{"isActive":true}"#);
         assert!(rejected.is_err());
-
-        let too_many: Vec<Uuid> = (0..201).map(|_| Uuid::new_v4()).collect();
-        assert_eq!(
-            validate_ids_batch(&too_many).err().map(|e| e.status_code()),
-            Some(StatusCode::BAD_REQUEST)
-        );
         Ok(())
     }
 }

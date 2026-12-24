@@ -1,3 +1,5 @@
+mod common;
+
 use std::collections::HashMap;
 use std::io::{Cursor, Read, Write};
 use std::sync::Arc;
@@ -119,10 +121,8 @@ fn make_state(
         student: Arc::new(HttpStudentLookup::new(client.clone(), mock_uri.to_owned())),
         identity_directory: Arc::new(HttpIdentityDirectory::new(client, mock_uri.to_owned())),
         score_publisher: Arc::new(HttpScorePublisher::new(
-            http,
+            ServiceClient::new(http, "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123".to_owned(),
-            Duration::from_secs(3),
         )),
         my_exams_cache: Arc::new(TtlCache::new(
             MY_EXAMS_CACHE_TTL,
@@ -184,7 +184,7 @@ async fn mount_nik(server: &MockServer, nik: &str, user_id: Option<Uuid>) {
         .and(path("/accounts/lookup"))
         .and(query_param("nik", nik))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "nikOwnerId": user_id }
+            "data": { "usernameTaken": false, "nikOwnerId": user_id }
         })))
         .mount(server)
         .await;
@@ -209,11 +209,7 @@ async fn mount_academic(
         .and(query_param("employeeId", employee_id.to_string()))
         .and(query_param("semesterId", semester_id.to_string()))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{
-                "subjectId": subject_id,
-                "subjectName": "Matematika",
-                "classroomGradeId": grade_id
-            }]
+            "data": [common::teaching_assignment(subject_id, Uuid::new_v4(), grade_id)]
         })))
         .mount(server)
         .await;

@@ -4,7 +4,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::platform::academic_lookup::{
-    ClassroomSummary, SemesterSummary, StudentAchievement, SubjectPlacementRef,
+    ClassroomDetail, SemesterContext, StudentAchievement, SubjectPlacementRef,
 };
 use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::platform::profile_lookup::ProfileSummary;
@@ -105,8 +105,8 @@ pub(super) async fn load_grade_layout(
 }
 
 pub(super) fn build_context(
-    classroom: ClassroomSummary,
-    sem_summary: Option<SemesterSummary>,
+    classroom: ClassroomDetail,
+    sem_summary: Option<SemesterContext>,
     is_even_semester: bool,
     layouts: HashMap<Uuid, SubjectPlacement>,
     grade_subjects: Vec<UnscoredSubjectDto>,
@@ -117,15 +117,11 @@ pub(super) fn build_context(
         .and_then(|s| s.type_name.as_deref())
         .is_some_and(|n| n.to_ascii_lowercase().contains("genap"));
     let class_name = class_name_with_words(classroom.grade_name.as_deref(), classroom.grade_level)
-        .or_else(|| classroom.name.clone())
-        .or_else(|| classroom.code.clone())
-        .unwrap_or_else(|| "-".to_owned());
+        .or(classroom.name)
+        .unwrap_or_else(|| classroom.code.clone());
     AssembleContext {
         class_name,
-        class_code: classroom
-            .code
-            .or(classroom.name)
-            .unwrap_or_else(|| "-".to_owned()),
+        class_code: classroom.code,
         phase: phase_of_grade_level(classroom.grade_level).map(str::to_owned),
         semester_label: if is_even {
             "2 (Genap)".to_owned()

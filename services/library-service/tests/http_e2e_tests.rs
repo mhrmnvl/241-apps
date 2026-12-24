@@ -317,8 +317,8 @@ async fn clearance_classroom_internal_and_references_work_end_to_end(pool: PgPoo
         .and(path(format!("/student-enrollments/by-classroom/{classroom_id}")))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
-                { "studentId": s_blocked, "studentUserId": s_blocked, "studentNis": "001", "studentName": "Ali" },
-                { "studentId": s_clear, "studentUserId": s_clear, "studentNis": "002", "studentName": "Budi" }
+                { "id": Uuid::new_v4(), "classroomId": classroom_id, "semesterId": semester_id, "studentId": s_blocked, "studentUserId": s_blocked, "studentNis": "001", "studentName": "Ali" },
+                { "id": Uuid::new_v4(), "classroomId": classroom_id, "semesterId": semester_id, "studentId": s_clear, "studentUserId": s_clear, "studentNis": "002", "studentName": "Budi" }
             ]
         })))
         .mount(&mock)

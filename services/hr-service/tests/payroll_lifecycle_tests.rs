@@ -63,10 +63,8 @@ fn make_app(pool: PgPool, mock_uri: &str) -> Result<Router, Box<dyn std::error::
         )),
         password_hasher: Arc::new(PasswordHasher::new(2)),
         account_provisioning: Arc::new(HttpAccountProvisioning::new(
-            http,
+            ServiceClient::new(http, "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123",
-            Duration::from_secs(3),
         )),
         profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
             client.clone(),

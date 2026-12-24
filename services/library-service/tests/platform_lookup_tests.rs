@@ -41,7 +41,7 @@ async fn student_lookup_resolves_by_user_and_search() -> TestResult {
         .and(path("/students/options"))
         .and(query_param("search", "Ahmad"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": student_id, "userId": user_id, "nis": "241001", "status": "ACTIVE", "fullName": "Ahmad" }]
+            "data": [{ "id": student_id, "userId": user_id, "nis": "241001", "status": "ACTIVE", "name": "Ahmad" }]
         })))
         .mount(&server)
         .await;
@@ -77,7 +77,7 @@ async fn student_lookup_lists_active_by_classroom_and_semester() -> TestResult {
         .and(path(format!("/student-enrollments/by-classroom/{classroom_id}")))
         .and(query_param("semesterId", semester_id.to_string()))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "studentId": student_id, "studentUserId": user_id, "studentNis": "241001", "studentName": "Ahmad" }]
+            "data": [{ "id": Uuid::new_v4(), "classroomId": classroom_id, "semesterId": semester_id, "studentId": student_id, "studentUserId": user_id, "studentNis": "241001", "studentName": "Ahmad" }]
         })))
         .mount(&server)
         .await;

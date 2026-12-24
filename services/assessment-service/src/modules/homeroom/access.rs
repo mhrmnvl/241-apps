@@ -3,7 +3,7 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::platform::academic_lookup::ClassroomSummary;
+use crate::platform::academic_lookup::ClassroomDetail;
 use crate::shared::signers::{
     resolve_default_passing_score, resolve_homeroom_semester, resolve_print_school_header,
 };
@@ -33,7 +33,7 @@ pub(crate) struct PrintHeaderData {
     pub semester_name: String,
     pub academic_year_name: String,
     pub school: PrintSchoolHeader,
-    pub classroom: Option<ClassroomSummary>,
+    pub classroom: Option<ClassroomDetail>,
     pub default_passing_score: i32,
 }
 
@@ -128,10 +128,10 @@ pub(crate) async fn resolve_print_header(
         resolve_default_passing_score(academic),
     )?;
     let classroom = classrooms.into_iter().next();
-    let class_name = classroom
-        .as_ref()
-        .and_then(|c| c.name.clone().or_else(|| c.code.clone()))
-        .unwrap_or_else(|| "-".to_owned());
+    let class_name = classroom.as_ref().map_or_else(
+        || "-".to_owned(),
+        |c| c.name.as_ref().unwrap_or(&c.code).clone(),
+    );
     let semester_name = semester
         .as_ref()
         .and_then(|s| s.type_name.clone())

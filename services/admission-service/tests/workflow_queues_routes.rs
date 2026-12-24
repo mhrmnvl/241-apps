@@ -167,22 +167,16 @@ fn build_harness(
         }),
         audit_log: Arc::clone(&audit) as Arc<dyn AuditLogClient>,
         storage: make_storage(s3_uri.unwrap_or("http://127.0.0.1:9")),
-        account_provisioning: Arc::new(HttpAccountProvisioning::new(
-            reqwest::Client::new(),
-            upstream_uri,
-            "prov-secret",
-            Duration::from_secs(2),
-        )),
+        account_provisioning: Arc::new(HttpAccountProvisioning::new(client.clone(), upstream_uri)),
         reference_lookup: Arc::new(HttpReferenceLookup::new(
             client.clone(),
             upstream_uri,
             upstream_uri,
         )),
-        region_lookup: Arc::new(HttpRegionLookup::new(client, upstream_uri)),
+        region_lookup: Arc::new(HttpRegionLookup::new(client.clone(), upstream_uri)),
         student_enrollment: Arc::new(HttpStudentEnrollment::new(
-            reqwest::Client::new(),
+            client,
             student_uri.map(str::to_owned),
-            Duration::from_millis(800),
         )),
         password_hasher: PasswordHasher::new(2),
         register_rate_limiter: RegisterRateLimiter::new(Duration::from_secs(60), 20, 0),
@@ -1021,7 +1015,7 @@ async fn late_documents_handles_dates_missing_upload_and_decide(pool: PgPool) ->
     Mock::given(method("GET"))
         .and(path(format!("/semesters/by-academic-year/{ay_id}")))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "sequence": 1, "academicYearName": "2026/2027", "startDate": null, "endDate": null }]
+            "data": [{ "id": Uuid::new_v4(), "academicYearId": Uuid::new_v4(), "sequence": 1, "academicYearName": "2026/2027", "startDate": null, "endDate": null }]
         })))
         .mount(&upstream)
         .await;

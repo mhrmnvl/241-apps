@@ -232,7 +232,9 @@ async fn accounts_find_their_students_in_one_request(pool: PgPool) -> TestResult
 
     let (status, _) = post_user_ids(&app, "wrong", &asked).await?;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
-    let too_many = vec![Uuid::new_v4(); 201];
+    let (status, _) = post_user_ids(&app, PROVISIONING_TOKEN, &[Uuid::new_v4(); 500]).await?;
+    assert_eq!(status, StatusCode::OK);
+    let too_many = vec![Uuid::new_v4(); 501];
     let (status, body) = post_user_ids(&app, PROVISIONING_TOKEN, &too_many).await?;
     assert_eq!(status, StatusCode::BAD_REQUEST);
     assert_eq!(body["code"], "TOO_MANY_IDS");

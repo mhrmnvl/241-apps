@@ -1,11 +1,11 @@
-use std::fmt::Write;
-
 use async_trait::async_trait;
 use platform_core::error::AppError;
-use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
+
+pub use service_clients::student::StudentClient as HttpStudentLookup;
+use service_clients::student::{StudentOption, StudentOptionsQuery};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StudentByUser {
@@ -20,8 +20,20 @@ pub struct StudentSearchRef {
     pub user_id: Uuid,
     pub nis: String,
     pub status: String,
-    #[serde(default, alias = "name")]
+    #[serde(default)]
     pub full_name: Option<String>,
+}
+
+impl From<StudentOption> for StudentSearchRef {
+    fn from(student: StudentOption) -> Self {
+        Self {
+            id: student.id,
+            user_id: student.user_id,
+            nis: student.nis,
+            status: student.status,
+            full_name: student.name,
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -49,62 +61,23 @@ pub trait StudentLookupPort: Send + Sync {
     ) -> Result<Vec<ClassroomStudentRef>, AppError>;
 }
 
-pub struct HttpStudentLookup {
-    client: ServiceClient,
-    base_url: String,
-}
-
-impl HttpStudentLookup {
-    pub fn new(client: ServiceClient, base_url: String) -> Self {
-        Self { client, base_url }
-    }
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct ByUserWire {
-    student_id: Option<Uuid>,
-    status: Option<String>,
-}
-
-#[derive(Deserialize)]
-struct EnrollmentWire {
-    #[serde(rename = "studentId")]
-    id: Uuid,
-    #[serde(rename = "studentUserId")]
-    user_id: Option<Uuid>,
-    #[serde(rename = "studentNis")]
-    nis: Option<String>,
-    #[serde(rename = "studentName")]
-    name: Option<String>,
-}
-
 #[async_trait]
 impl StudentLookupPort for HttpStudentLookup {
     async fn find_by_user_id(&self, user_id: Uuid) -> Result<Option<StudentByUser>, AppError> {
-        let path = format!("/students/by-user/{user_id}");
-        let wire: ByUserWire = self.client.get_data(&self.base_url, &path).await?;
-        let Some(student_id) = wire.student_id else {
-            return Ok(None);
-        };
-        let status = wire.status.unwrap_or_else(|| "ACTIVE".to_owned());
-        Ok(Some(StudentByUser { student_id, status }))
+        let found = self.by_user(user_id).await?;
+        Ok(found.student_id.map(|student_id| StudentByUser {
+            student_id,
+            status: found.status.unwrap_or_else(|| "ACTIVE".to_owned()),
+        }))
     }
 
     async fn search(&self, query: StudentSearchQuery) -> Result<Vec<StudentSearchRef>, AppError> {
-        let mut params = Vec::new();
-        if let Some(search) = query.search.filter(|value| !value.trim().is_empty()) {
-            params.push(format!("search={}", url_encode(search.trim())));
-        }
-        if let Some(limit) = query.limit {
-            params.push(format!("limit={limit}"));
-        }
-        let path = if params.is_empty() {
-            "/students/options".to_owned()
-        } else {
-            format!("/students/options?{}", params.join("&"))
+        let options = StudentOptionsQuery {
+            search: query.search,
+            ..StudentOptionsQuery::default()
         };
-        self.client.get_data(&self.base_url, &path).await
+        let rows = self.find_options(&options, query.limit).await?;
+        Ok(rows.into_iter().map(StudentSearchRef::from).collect())
     }
 
     async fn list_active_by_classroom(
@@ -112,32 +85,19 @@ impl StudentLookupPort for HttpStudentLookup {
         classroom_id: Uuid,
         semester_id: Uuid,
     ) -> Result<Vec<ClassroomStudentRef>, AppError> {
-        let path =
-            format!("/student-enrollments/by-classroom/{classroom_id}?semesterId={semester_id}");
-        let rows: Vec<EnrollmentWire> = self.client.get_data(&self.base_url, &path).await?;
-        let mut result = Vec::with_capacity(rows.len());
-        for row in rows {
-            if let Some(user_id) = row.user_id {
-                result.push(ClassroomStudentRef {
-                    student_id: row.id,
-                    user_id,
-                    nis: row.nis,
-                    name: row.name,
-                });
-            }
-        }
-        Ok(result)
+        let rows = self
+            .enrollments_of_classroom(classroom_id, Some(semester_id), None, false)
+            .await?;
+        Ok(rows
+            .into_iter()
+            .filter_map(|row| {
+                Some(ClassroomStudentRef {
+                    student_id: row.student_id,
+                    user_id: row.student_user_id?,
+                    nis: row.student_nis,
+                    name: row.student_name,
+                })
+            })
+            .collect())
     }
-}
-
-fn url_encode(input: &str) -> String {
-    let mut out = String::with_capacity(input.len());
-    for byte in input.bytes() {
-        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
-            out.push(char::from(byte));
-        } else {
-            let _ = write!(out, "%{byte:02X}");
-        }
-    }
-    out
 }

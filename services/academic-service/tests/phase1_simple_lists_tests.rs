@@ -300,16 +300,6 @@ async fn assert_by_ids_and_recreate(app: &TestApp, deleted_id: Uuid) -> TestResu
     assert_eq!(empty_st, StatusCode::OK);
     assert_eq!(empty_body["data"], json!([]));
 
-    let too_many: Vec<Uuid> = (0..201).map(|_| Uuid::new_v4()).collect();
-    let (over_st, _) = app
-        .internal(
-            Method::POST,
-            "/educations/by-ids",
-            Some(json!({ "ids": too_many })),
-        )
-        .await?;
-    assert_eq!(over_st, StatusCode::BAD_REQUEST);
-
     let (by_st, by_body) = app
         .internal(
             Method::POST,

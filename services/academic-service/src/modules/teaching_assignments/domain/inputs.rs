@@ -7,7 +7,6 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 pub(crate) const MAX_CREATE_CLASSROOMS: usize = 100;
-pub(crate) const MAX_BY_IDS: usize = 500;
 pub(crate) const MIN_PASSING_SCORE: i32 = 0;
 pub(crate) const MAX_PASSING_SCORE: i32 = 100;
 
@@ -111,13 +110,6 @@ impl UpdateTeachingAssignmentInput {
     }
 }
 
-pub(crate) fn validate_ids_batch(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
-    if ids.len() > MAX_BY_IDS {
-        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_BY_IDS));
-    }
-    Ok(dedup_ordered(ids))
-}
-
 #[cfg(test)]
 mod tests {
     use http::StatusCode;
@@ -156,12 +148,6 @@ mod tests {
                 Some(StatusCode::BAD_REQUEST)
             );
         }
-
-        let over_ids: Vec<Uuid> = (0..501).map(|_| Uuid::new_v4()).collect();
-        assert_eq!(
-            validate_ids_batch(&over_ids).err().map(|e| e.status_code()),
-            Some(StatusCode::BAD_REQUEST)
-        );
         Ok(())
     }
 

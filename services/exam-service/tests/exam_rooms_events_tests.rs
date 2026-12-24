@@ -87,10 +87,8 @@ fn make_state(pool: PgPool, mock_uri: &str) -> Result<ExamState, reqwest::Error>
         student: Arc::new(HttpStudentLookup::new(client.clone(), mock_uri.to_owned())),
         identity_directory: Arc::new(HttpIdentityDirectory::new(client, mock_uri.to_owned())),
         score_publisher: Arc::new(HttpScorePublisher::new(
-            http,
+            ServiceClient::new(http, "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123".to_owned(),
-            Duration::from_secs(3),
         )),
         my_exams_cache: Arc::new(TtlCache::new(
             MY_EXAMS_CACHE_TTL,
@@ -679,7 +677,7 @@ async fn seats_generate_manual_distribute_and_allow_late(pool: PgPool) -> TestRe
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": c7, "gradeId": g7, "academicYearId": Uuid::new_v4(), "name": "7A" }]
+            "data": [{ "id": c7, "gradeId": g7, "academicYearId": Uuid::new_v4(), "code": "7A", "name": "7A" }]
         })))
         .mount(&mock)
         .await;
@@ -1181,7 +1179,7 @@ async fn print_pack_single_bulk_lookup_and_credential_reset_hygiene(pool: PgPool
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": class_id, "gradeId": Uuid::new_v4(), "academicYearId": Uuid::new_v4(), "name": "IX A" }]
+            "data": [{ "id": class_id, "gradeId": Uuid::new_v4(), "academicYearId": Uuid::new_v4(), "code": "7A", "name": "IX A" }]
         })))
         .mount(&mock)
         .await;

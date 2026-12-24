@@ -1,62 +1,30 @@
 use async_trait::async_trait;
 use platform_core::error::AppError;
-use platform_core::service_client::ServiceClient;
-use serde::de::DeserializeOwned;
+use service_clients::academic::AcademicClient;
 use uuid::Uuid;
 
-use super::academic_http_extra as extra;
-use super::academic_lookup::AcademicLookupPort;
-use super::academic_types::{
-    AcademicSettingSummary, ActiveSemester, ClassroomSummary, ExtracurricularRoster,
+use super::academic_lookup::{
+    AcademicLookupPort, AcademicSettingSummary, ClassroomDetail, ExtracurricularRoster,
     HomeroomSupervisor, LessonScope, PassingScoreQuery, ResolvedPassingScore, ScheduleRef,
-    SemesterSummary, StudentAchievement, SubjectNameRef, SubjectPlacementRef, SupervisedClassroom,
+    SemesterContext, StudentAchievement, SubjectPlacementRef, SubjectSummary, SupervisedClassroom,
     TeachingAssignmentDetail, TeachingLoad, TimetableLesson,
 };
-use super::http_helpers::post_ids_chunked;
-
-const SUBJECT_BATCH_LIMIT: usize = 200;
-const STANDARD_BATCH_LIMIT: usize = 500;
-
-pub struct HttpAcademicLookup {
-    client: ServiceClient,
-    base_url: String,
-}
-
-impl HttpAcademicLookup {
-    pub fn new(client: ServiceClient, base_url: String) -> Self {
-        Self { client, base_url }
-    }
-
-    async fn get<T: DeserializeOwned>(&self, path: &str) -> Result<T, AppError> {
-        self.client.get_data(&self.base_url, path).await
-    }
-
-    async fn post_ids<T: DeserializeOwned>(
-        &self,
-        path: &str,
-        ids: &[Uuid],
-        limit: usize,
-    ) -> Result<Vec<T>, AppError> {
-        post_ids_chunked(&self.client, &self.base_url, path, ids, limit).await
-    }
-}
 
 #[async_trait]
-impl AcademicLookupPort for HttpAcademicLookup {
+impl AcademicLookupPort for AcademicClient {
     async fn find_setting(&self) -> Result<Option<AcademicSettingSummary>, AppError> {
-        self.get("/academic-settings/summary").await
+        self.settings().await
     }
 
     async fn find_passing_scores(
         &self,
         queries: &[PassingScoreQuery],
     ) -> Result<Vec<ResolvedPassingScore>, AppError> {
-        extra::find_passing_scores(&self.client, &self.base_url, queries).await
+        self.passing_scores(queries).await
     }
 
     async fn teaching_assignment_exists(&self, id: Uuid) -> Result<bool, AppError> {
-        let path = format!("/teaching-assignments/{id}/exists");
-        extra::fetch_exists(&self.client, &self.base_url, &path).await
+        Self::teaching_assignment_exists(self, id, None).await
     }
 
     async fn teaching_assignment_belongs_to(
@@ -64,24 +32,21 @@ impl AcademicLookupPort for HttpAcademicLookup {
         id: Uuid,
         employee_id: Uuid,
     ) -> Result<bool, AppError> {
-        let path = format!("/teaching-assignments/{id}/exists?employeeId={employee_id}");
-        extra::fetch_exists(&self.client, &self.base_url, &path).await
+        Self::teaching_assignment_exists(self, id, Some(employee_id)).await
     }
 
     async fn list_teaching_assignments(
         &self,
         ids: &[Uuid],
     ) -> Result<Vec<TeachingAssignmentDetail>, AppError> {
-        self.post_ids("/teaching-assignments/by-ids", ids, STANDARD_BATCH_LIMIT)
-            .await
+        self.teaching_assignments_by_ids(ids).await
     }
 
     async fn list_extracurricular_rosters(
         &self,
         semester_id: Uuid,
     ) -> Result<Vec<ExtracurricularRoster>, AppError> {
-        let path = format!("/extracurriculars/rosters?semesterId={semester_id}");
-        self.get(&path).await
+        self.extracurricular_rosters(semester_id).await
     }
 
     async fn find_teaching_assignment_id(
@@ -90,10 +55,8 @@ impl AcademicLookupPort for HttpAcademicLookup {
         subject_id: Uuid,
         semester_id: Uuid,
     ) -> Result<Option<Uuid>, AppError> {
-        let path = format!(
-            "/teaching-assignments/find?classroomId={classroom_id}&subjectId={subject_id}&semesterId={semester_id}"
-        );
-        extra::fetch_optional_id(&self.client, &self.base_url, &path).await
+        self.find_teaching_assignment(classroom_id, subject_id, semester_id)
+            .await
     }
 
     async fn list_teaching_assignments_by_employee(
@@ -101,10 +64,8 @@ impl AcademicLookupPort for HttpAcademicLookup {
         employee_id: Uuid,
         semester_id: Uuid,
     ) -> Result<Vec<TeachingAssignmentDetail>, AppError> {
-        let path = format!(
-            "/teaching-assignments/by-employee?employeeId={employee_id}&semesterId={semester_id}"
-        );
-        self.get(&path).await
+        self.teaching_assignments_of_employee(employee_id, semester_id)
+            .await
     }
 
     async fn list_teaching_assignments_by_classroom(
@@ -112,15 +73,12 @@ impl AcademicLookupPort for HttpAcademicLookup {
         classroom_id: Uuid,
         semester_id: Uuid,
     ) -> Result<Vec<TeachingAssignmentDetail>, AppError> {
-        let path = format!(
-            "/teaching-assignments/by-classroom?classroomId={classroom_id}&semesterId={semester_id}"
-        );
-        self.get(&path).await
+        self.teaching_assignments_of_classroom(classroom_id, semester_id)
+            .await
     }
 
     async fn list_schedules(&self, ids: &[Uuid]) -> Result<Vec<ScheduleRef>, AppError> {
-        self.post_ids("/schedules/by-ids", ids, STANDARD_BATCH_LIMIT)
-            .await
+        self.schedules_by_ids(ids).await
     }
 
     async fn summarize_teaching_load(
@@ -128,9 +86,7 @@ impl AcademicLookupPort for HttpAcademicLookup {
         employee_id: Uuid,
         semester_id: Uuid,
     ) -> Result<TeachingLoad, AppError> {
-        let path =
-            format!("/teaching-assignments/load?employeeId={employee_id}&semesterId={semester_id}");
-        self.get(&path).await
+        self.teaching_load(employee_id, semester_id).await
     }
 
     async fn supervises_classroom(
@@ -139,10 +95,7 @@ impl AcademicLookupPort for HttpAcademicLookup {
         classroom_id: Uuid,
         semester_id: Uuid,
     ) -> Result<bool, AppError> {
-        let path = format!(
-            "/classrooms/supervises?employeeId={employee_id}&classroomId={classroom_id}&semesterId={semester_id}"
-        );
-        extra::fetch_supervises(&self.client, &self.base_url, &path).await
+        Self::supervises_classroom(self, employee_id, classroom_id, semester_id).await
     }
 
     async fn find_homeroom_supervisor(
@@ -150,8 +103,7 @@ impl AcademicLookupPort for HttpAcademicLookup {
         classroom_id: Uuid,
         semester_id: Uuid,
     ) -> Result<Option<HomeroomSupervisor>, AppError> {
-        extra::find_homeroom_supervisor(&self.client, &self.base_url, classroom_id, semester_id)
-            .await
+        self.homeroom_supervisor(classroom_id, semester_id).await
     }
 
     async fn list_supervised_classrooms(
@@ -159,16 +111,21 @@ impl AcademicLookupPort for HttpAcademicLookup {
         employee_id: Uuid,
         semester_id: Uuid,
     ) -> Result<Vec<SupervisedClassroom>, AppError> {
-        let path =
-            format!("/classrooms/supervised?employeeId={employee_id}&semesterId={semester_id}");
-        self.get(&path).await
+        self.supervised_classrooms(employee_id, semester_id).await
     }
 
     async fn list_semester_classrooms(
         &self,
         semester_id: Uuid,
     ) -> Result<Vec<SupervisedClassroom>, AppError> {
-        extra::list_semester_classrooms(&self.client, &self.base_url, semester_id).await
+        let Some(semester) = self.semester(semester_id).await? else {
+            return Ok(Vec::new());
+        };
+        let classrooms = self.classrooms_of_year(semester.academic_year_id).await?;
+        Ok(classrooms
+            .into_iter()
+            .map(SupervisedClassroom::from)
+            .collect())
     }
 
     async fn list_lessons(
@@ -176,15 +133,15 @@ impl AcademicLookupPort for HttpAcademicLookup {
         scope: LessonScope,
         day: &str,
     ) -> Result<Vec<TimetableLesson>, AppError> {
-        extra::list_lessons(&self.client, &self.base_url, scope, day).await
+        self.lessons(scope, day).await
     }
 
     async fn find_active_academic_year_id(&self) -> Result<Option<Uuid>, AppError> {
-        extra::fetch_optional_id(&self.client, &self.base_url, "/academic-years/active").await
+        Ok(self.active_academic_year().await?.map(|year| year.id))
     }
 
-    async fn find_active_semester(&self) -> Result<Option<ActiveSemester>, AppError> {
-        self.get("/semesters/active").await
+    async fn find_active_semester(&self) -> Result<Option<SemesterContext>, AppError> {
+        self.active_semester().await
     }
 
     async fn list_achievements(
@@ -192,37 +149,33 @@ impl AcademicLookupPort for HttpAcademicLookup {
         semester_id: Uuid,
         enrollment_ids: &[Uuid],
     ) -> Result<Vec<StudentAchievement>, AppError> {
-        extra::list_achievements(&self.client, &self.base_url, semester_id, enrollment_ids).await
+        self.achievements(semester_id, enrollment_ids).await
     }
 
     async fn list_subject_layout(
         &self,
         grade_id: Uuid,
     ) -> Result<Vec<SubjectPlacementRef>, AppError> {
-        let path = format!("/subject-layouts/by-grade/{grade_id}");
-        self.get(&path).await
+        self.subject_layout(grade_id).await
     }
 
-    async fn list_subjects(&self, ids: &[Uuid]) -> Result<Vec<SubjectNameRef>, AppError> {
-        self.post_ids("/subjects/by-ids", ids, SUBJECT_BATCH_LIMIT)
-            .await
+    async fn list_subjects(&self, ids: &[Uuid]) -> Result<Vec<SubjectSummary>, AppError> {
+        self.subjects_by_ids(ids).await
     }
 
-    async fn list_classrooms(&self, ids: &[Uuid]) -> Result<Vec<ClassroomSummary>, AppError> {
-        self.post_ids("/classrooms/by-ids", ids, STANDARD_BATCH_LIMIT)
-            .await
+    async fn list_classrooms(&self, ids: &[Uuid]) -> Result<Vec<ClassroomDetail>, AppError> {
+        self.classrooms_by_ids(ids).await
     }
 
-    async fn list_semesters(&self, ids: &[Uuid]) -> Result<Vec<SemesterSummary>, AppError> {
-        self.post_ids("/semesters/by-ids", ids, STANDARD_BATCH_LIMIT)
-            .await
+    async fn list_semesters(&self, ids: &[Uuid]) -> Result<Vec<SemesterContext>, AppError> {
+        self.semesters_by_ids(ids).await
     }
 
-    async fn find_semester(&self, id: Uuid) -> Result<Option<SemesterSummary>, AppError> {
-        self.get(&format!("/semesters/{id}/summary")).await
+    async fn find_semester(&self, id: Uuid) -> Result<Option<SemesterContext>, AppError> {
+        self.semester(id).await
     }
 
-    async fn find_classroom(&self, id: Uuid) -> Result<Option<ClassroomSummary>, AppError> {
-        self.get(&format!("/classrooms/{id}/summary")).await
+    async fn find_classroom(&self, id: Uuid) -> Result<Option<ClassroomDetail>, AppError> {
+        self.classroom(id).await
     }
 }

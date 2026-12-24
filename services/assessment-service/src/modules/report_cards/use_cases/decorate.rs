@@ -10,7 +10,7 @@ use crate::modules::report_cards::dtos_enrollment::{
     ReportCardNamedRefDto,
 };
 use crate::modules::report_cards::repo::queries::ReportCardRow;
-use crate::platform::academic_lookup::{ClassroomSummary, SemesterSummary};
+use crate::platform::academic_lookup::{ClassroomDetail, SemesterContext};
 use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::AssessmentState;
@@ -23,8 +23,8 @@ fn unique_ids<I: IntoIterator<Item = Uuid>>(iter: I) -> Vec<Uuid> {
 fn build_enrollment_dto(
     enr: &EnrollmentSummary,
     profiles: &HashMap<Uuid, ProfileSummary>,
-    classrooms: &HashMap<Uuid, ClassroomSummary>,
-    semesters: &HashMap<Uuid, SemesterSummary>,
+    classrooms: &HashMap<Uuid, ClassroomDetail>,
+    semesters: &HashMap<Uuid, SemesterContext>,
 ) -> ReportCardEnrollmentDto {
     let gender = enr
         .student_user_id
@@ -35,7 +35,7 @@ fn build_enrollment_dto(
         .get(&enr.classroom_id)
         .map(|c| ReportCardEnrollmentClassroomDto {
             name: c.name.clone(),
-            code: c.code.clone(),
+            code: Some(c.code.clone()),
             grade_name: c.grade_name.clone(),
         });
     let semester = semesters
@@ -86,9 +86,9 @@ pub(super) async fn decorate_cards(
     )?;
     let enr_map: HashMap<Uuid, EnrollmentSummary> =
         enrollments.into_iter().map(|e| (e.id, e)).collect();
-    let cls_map: HashMap<Uuid, ClassroomSummary> =
+    let cls_map: HashMap<Uuid, ClassroomDetail> =
         classroom_list.into_iter().map(|c| (c.id, c)).collect();
-    let sem_map: HashMap<Uuid, SemesterSummary> =
+    let sem_map: HashMap<Uuid, SemesterContext> =
         semester_list.into_iter().map(|s| (s.id, s)).collect();
     Ok(rows
         .into_iter()

@@ -19,6 +19,7 @@ RAISE_RE = re.compile(
     r"\b(?:Refusal::(new)|AppError::(bad_request|unauthorized|forbidden|not_found|conflict"
     r"|payload_too_large|unprocessable|too_many_requests|service_unavailable))\("
 )
+REFUSED_RE = re.compile(r'\brefused: "([^"]*)"')
 WITH_RE = re.compile(r'\s*\.with\(\s*"(\w+)"')
 PLACEHOLDER_RE = re.compile(r"\{(\w+)(?::(\w+))?\}")
 
@@ -91,13 +92,16 @@ def raised_in(place: str, source: str, constants: dict[str, str]) -> list[Raised
         values = given_values(source, end + 1)
         for code in codes_in(source[call.end() : end], constants):
             found.append(Raised(f"{place}:{line}", call[1] or call[2], code, values))
+    for refused in REFUSED_RE.finditer(source):
+        line = source.count("\n", 0, refused.start()) + 1
+        found.append(Raised(f"{place}:{line}", "conflict", refused[1], set()))
     return found
 
 
-def read_sources(root: pathlib.Path, crate: pathlib.Path) -> dict[str, str]:
+def read_sources(root: pathlib.Path, pattern: str) -> dict[str, str]:
     return {
         path.relative_to(root).as_posix(): blank_test_code(path.read_text(encoding="utf-8"))
-        for path in sorted((crate / "src").rglob("*.rs"))
+        for path in sorted(root.glob(f"{pattern}/src/**/*.rs"))
     }
 
 
@@ -146,8 +150,8 @@ def check_workspace(root: pathlib.Path) -> list[str]:
         path.stem: json.loads(path.read_text(encoding="utf-8"))
         for path in sorted((root / CATALOG_DIR).glob("*.json"))
     }
-    crates = {PLATFORM: root / "crates/platform-core"} | {
-        path.name.removesuffix("-service"): path
+    crates = {PLATFORM: "crates/*"} | {
+        path.name.removesuffix("-service"): f"services/{path.name}"
         for path in sorted((root / "services").glob("*-service"))
     }
     shared: dict[str, str] = {}

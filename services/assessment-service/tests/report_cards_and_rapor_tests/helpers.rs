@@ -6,9 +6,9 @@ use std::sync::{Arc, Mutex};
 
 use assessment_service::app::build_router;
 use assessment_service::platform::academic_lookup::{
-    AcademicSettingSummary, ActiveSemester, ClassroomSummary, ExtracurricularRoster,
-    HomeroomSupervisor, ResolvedPassingScore, SemesterSummary, StudentAchievement, SubjectNameRef,
-    SubjectPlacementRef, TeachingAssignmentDetail,
+    AcademicSettingSummary, ClassroomDetail, ExtracurricularRoster, HomeroomSupervisor,
+    ResolvedPassingScore, SemesterContext, StudentAchievement, SubjectPlacementRef, SubjectSummary,
+    TeachingAssignmentDetail,
 };
 use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
 use assessment_service::platform::hr_lookup::EmployeeNumbers;
@@ -31,9 +31,9 @@ use crate::common::{
 #[derive(Default, Clone)]
 pub struct ReportWorld {
     pub setting: Option<AcademicSettingSummary>,
-    pub active_semester: Option<ActiveSemester>,
-    pub semesters: HashMap<Uuid, SemesterSummary>,
-    pub classrooms: HashMap<Uuid, ClassroomSummary>,
+    pub active_semester: Option<SemesterContext>,
+    pub semesters: HashMap<Uuid, SemesterContext>,
+    pub classrooms: HashMap<Uuid, ClassroomDetail>,
     pub supervises: HashMap<(Uuid, Uuid, Uuid), bool>,
     pub homeroom_supervisors: HashMap<(Uuid, Uuid), HomeroomSupervisor>,
     pub teaching_assignments: HashMap<Uuid, TeachingAssignmentDetail>,
@@ -41,7 +41,7 @@ pub struct ReportWorld {
     pub extracurricular_rosters: HashMap<Uuid, Vec<ExtracurricularRoster>>,
     pub achievements: HashMap<Uuid, Vec<StudentAchievement>>,
     pub subject_layouts: HashMap<Uuid, Vec<SubjectPlacementRef>>,
-    pub subjects: HashMap<Uuid, SubjectNameRef>,
+    pub subjects: HashMap<Uuid, SubjectSummary>,
     pub enrollments: HashMap<Uuid, EnrollmentSummary>,
     pub student_by_user: HashMap<Uuid, Uuid>,
     pub biodata: HashMap<Uuid, StudentPersonalDataSummary>,
@@ -134,10 +134,10 @@ fn route_academic_core(
     if verb == "GET" && path == "/semesters/active" {
         return Some(ok_json(&json!(world.active_semester)));
     }
-    if verb == "GET" && path.starts_with("/semesters/") && path.ends_with("/summary") {
+    if verb == "GET" && path.starts_with("/semesters/") && path.ends_with("/context") {
         let id = path
             .trim_start_matches("/semesters/")
-            .trim_end_matches("/summary")
+            .trim_end_matches("/context")
             .parse::<Uuid>()
             .ok()?;
         return Some(ok_json(&json!(world.semesters.get(&id))));
@@ -468,21 +468,16 @@ pub fn register_semester(
     year_name: &str,
     active: bool,
 ) {
-    world.semesters.insert(
-        sem_id,
-        SemesterSummary {
-            id: sem_id,
-            type_name: Some(type_name.to_owned()),
-            academic_year_name: Some(year_name.to_owned()),
-        },
-    );
+    let semester = SemesterContext {
+        id: sem_id,
+        academic_year_id: ay_id,
+        type_name: Some(type_name.to_owned()),
+        academic_year_name: Some(year_name.to_owned()),
+        ..SemesterContext::default()
+    };
+    world.semesters.insert(sem_id, semester.clone());
     if active {
-        world.active_semester = Some(ActiveSemester {
-            id: sem_id,
-            academic_year_id: ay_id,
-            type_name: Some(type_name.to_owned()),
-            academic_year_name: Some(year_name.to_owned()),
-        });
+        world.active_semester = Some(semester);
     }
 }
 
@@ -493,14 +488,15 @@ pub fn make_classroom(
     grade_id: Uuid,
     grade_level: i32,
     grade_name: &str,
-) -> ClassroomSummary {
-    ClassroomSummary {
+) -> ClassroomDetail {
+    ClassroomDetail {
         id,
-        code: Some(code.to_owned()),
+        code: code.to_owned(),
         name: Some(name.to_owned()),
-        grade_id: Some(grade_id),
+        grade_id,
         grade_level: Some(grade_level),
         grade_name: Some(grade_name.to_owned()),
+        ..ClassroomDetail::default()
     }
 }
 

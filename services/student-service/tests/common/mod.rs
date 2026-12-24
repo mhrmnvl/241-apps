@@ -89,10 +89,8 @@ pub fn build_wiremock_state(
         password_hasher: PasswordHasher::new(2),
         identity,
         account_provisioning: Arc::new(HttpAccountProvisioning::new(
-            http,
+            ServiceClient::new(http, PROVISIONING_TOKEN.to_owned(), timeout),
             identity_uri,
-            PROVISIONING_TOKEN.to_owned(),
-            timeout,
         )),
         profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
             client.clone(),

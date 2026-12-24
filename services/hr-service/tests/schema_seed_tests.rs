@@ -513,10 +513,8 @@ async fn hr_state_implements_platform_port_traits(pool: PgPool) -> TestResult {
         audit_log,
         password_hasher: Arc::new(PasswordHasher::new(2)),
         account_provisioning: Arc::new(HttpAccountProvisioning::new(
-            http,
+            ServiceClient::new(http, "prov-token".to_owned(), Duration::from_secs(3)),
             "http://127.0.0.1:3000",
-            "prov-token",
-            Duration::from_secs(3),
         )),
         profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
             service_client.clone(),

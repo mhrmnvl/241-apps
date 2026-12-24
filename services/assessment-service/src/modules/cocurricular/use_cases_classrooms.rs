@@ -26,17 +26,7 @@ async fn load_missing_classrooms(
         return Ok(());
     }
     for room in state.academic.list_classrooms(&missing).await? {
-        by_id.insert(
-            room.id,
-            SupervisedClassroom {
-                id: room.id,
-                code: room.code.unwrap_or_default(),
-                name: room.name,
-                grade_id: room.grade_id,
-                grade_name: room.grade_name,
-                grade_level: room.grade_level,
-            },
-        );
+        by_id.insert(room.id, SupervisedClassroom::from(room));
     }
     Ok(())
 }

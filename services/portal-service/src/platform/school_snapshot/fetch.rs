@@ -1,5 +1,8 @@
-use platform_core::service_client::ServiceClient;
-use serde::Deserialize;
+use platform_core::error::AppError;
+use service_clients::academic::AcademicClient;
+use service_clients::hr::{EmployeePublicSummary, HrClient};
+use service_clients::identity::IdentityClient;
+use service_clients::student::StudentClient;
 use uuid::Uuid;
 
 use crate::platform::profile_lookup::ProfileLookupPort;
@@ -14,102 +17,58 @@ pub(super) enum SliceOutcome<T> {
     Degraded(Option<T>),
 }
 
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct RawHrLeadership {
-    user_id: Uuid,
-    position_name: String,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct RawHrSummary {
-    total_employees: i64,
-    teacher_count: i64,
-    staff_count: i64,
-    leadership: Vec<RawHrLeadership>,
+fn slice<T>(service: &str, answer: Result<Option<T>, AppError>) -> SliceOutcome<T> {
+    match answer {
+        Ok(value) => SliceOutcome::Fresh(value),
+        Err(err) => {
+            tracing::warn!(service, error = %err, "school snapshot slice failed; degrading");
+            SliceOutcome::Degraded(None)
+        }
+    }
 }
 
 pub(super) async fn fetch_identity(
-    client: &ServiceClient,
-    identity_url: &str,
+    client: Option<&IdentityClient>,
 ) -> SliceOutcome<SchoolIdentitySnapshot> {
-    if identity_url.is_empty() {
+    let Some(client) = client else {
         return SliceOutcome::Disabled;
-    }
-    match client
-        .get_data::<Option<SchoolIdentitySnapshot>>(identity_url, "/school-units/profile")
-        .await
-    {
-        Ok(profile) => SliceOutcome::Fresh(profile),
-        Err(err) => {
-            tracing::warn!(error = %err, "identity school profile snapshot failed; degrading");
-            SliceOutcome::Degraded(None)
-        }
-    }
+    };
+    slice("identity", client.school_profile().await)
 }
 
 pub(super) async fn fetch_academic(
-    client: &ServiceClient,
-    academic_url: Option<&str>,
+    client: Option<&AcademicClient>,
 ) -> SliceOutcome<SchoolAcademicSnapshot> {
-    let Some(base_url) = academic_url else {
+    let Some(client) = client else {
         return SliceOutcome::Disabled;
     };
-    match client
-        .get_data::<SchoolAcademicSnapshot>(base_url, "/academic-public/summary")
-        .await
-    {
-        Ok(summary) => SliceOutcome::Fresh(Some(summary)),
-        Err(err) => {
-            tracing::warn!(error = %err, "academic public summary snapshot failed; degrading");
-            SliceOutcome::Degraded(None)
-        }
-    }
+    slice("academic", client.public_summary().await.map(Some))
 }
 
 pub(super) async fn fetch_student(
-    client: &ServiceClient,
-    student_url: Option<&str>,
+    client: Option<&StudentClient>,
 ) -> SliceOutcome<SchoolStudentSnapshot> {
-    let Some(base_url) = student_url else {
+    let Some(client) = client else {
         return SliceOutcome::Disabled;
     };
-    match client
-        .get_data::<SchoolStudentSnapshot>(base_url, "/students/public-summary")
-        .await
-    {
-        Ok(summary) => SliceOutcome::Fresh(Some(summary)),
-        Err(err) => {
-            tracing::warn!(error = %err, "student public summary snapshot failed; degrading");
-            SliceOutcome::Degraded(None)
-        }
-    }
+    slice("student", client.public_summary().await.map(Some))
 }
 
 pub(super) async fn fetch_hr(
-    client: &ServiceClient,
-    hr_url: Option<&str>,
+    client: Option<&HrClient>,
     profile_lookup: &dyn ProfileLookupPort,
 ) -> SliceOutcome<SchoolHrSnapshot> {
-    let Some(base_url) = hr_url else {
+    let Some(client) = client else {
         return SliceOutcome::Disabled;
     };
-    let raw = match client
-        .get_data::<RawHrSummary>(base_url, "/employees/public-summary")
-        .await
-    {
-        Ok(summary) => summary,
-        Err(err) => {
-            tracing::warn!(error = %err, "hr public summary snapshot failed; degrading");
-            return SliceOutcome::Degraded(None);
-        }
-    };
-    enrich_hr_leadership(raw, profile_lookup).await
+    match client.public_summary().await {
+        Ok(summary) => enrich_hr_leadership(summary, profile_lookup).await,
+        Err(err) => slice("hr", Err(err)),
+    }
 }
 
 async fn enrich_hr_leadership(
-    raw: RawHrSummary,
+    raw: EmployeePublicSummary,
     profile_lookup: &dyn ProfileLookupPort,
 ) -> SliceOutcome<SchoolHrSnapshot> {
     if raw.leadership.is_empty() {

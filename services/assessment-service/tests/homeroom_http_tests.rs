@@ -4,7 +4,7 @@ mod helpers;
 
 use assessment_service::openapi::build_openapi_document;
 use assessment_service::platform::academic_lookup::{
-    AcademicSettingSummary, StudentAchievement, SubjectNameRef, SubjectPlacementRef,
+    AcademicSettingSummary, StudentAchievement, SubjectPlacementRef, SubjectSummary,
     TeachingAssignmentDetail,
 };
 use axum::http::StatusCode;
@@ -220,7 +220,7 @@ fn populate_layouts_and_achievements(world: &mut HomeroomWorld, ids: &FixtureIds
     );
     world.subjects.insert(
         ids.sub_sunda,
-        SubjectNameRef {
+        SubjectSummary {
             id: ids.sub_sunda,
             code: Some("SND".to_owned()),
             name: "Bahasa Sunda".to_owned(),

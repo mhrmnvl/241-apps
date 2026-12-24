@@ -5,7 +5,7 @@ use uuid::Uuid;
 
 use crate::modules::promotions::domain::assert_different_years;
 use crate::modules::promotions::repo;
-use crate::platform::academic_types::SemesterContext;
+use crate::platform::academic_lookup::SemesterContext;
 use crate::state::StudentState;
 
 pub(crate) struct ResolvedPromotionSemesters {

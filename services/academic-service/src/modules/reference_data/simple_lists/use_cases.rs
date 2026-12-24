@@ -1,11 +1,12 @@
 use platform_core::error::AppError;
+use platform_core::ids::unique_batch;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::domain::{
     CreateSimpleListRequest, PagedSimpleList, SimpleListItemDto, SimpleListSummaryDto,
-    UpdateSimpleListRequest, validate_ids_batch,
+    UpdateSimpleListRequest,
 };
 use super::kind::SimpleListKind;
 use super::repo::{self, SimpleListRow};
@@ -121,7 +122,7 @@ pub(super) async fn by_ids(
     kind: SimpleListKind,
     ids: &[Uuid],
 ) -> Result<Vec<SimpleListSummaryDto>, AppError> {
-    let unique = validate_ids_batch(ids)?;
+    let unique = unique_batch(ids)?;
     if unique.is_empty() {
         return Ok(Vec::new());
     }

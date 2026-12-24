@@ -10,7 +10,7 @@ use crate::modules::enrollments::domain::{
     classroom_display_name,
 };
 use crate::modules::enrollments::repo::EnrollmentRow;
-use crate::platform::academic_types::{ClassroomDetail, SemesterContext};
+use crate::platform::academic_lookup::{ClassroomDetail, SemesterContext};
 use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::StudentState;
 

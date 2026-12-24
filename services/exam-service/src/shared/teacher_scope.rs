@@ -76,7 +76,7 @@ mod tests {
 
     use super::*;
     use crate::platform::academic::{
-        ActiveSemester, ClassroomRef, GradeRef, SubjectRef, TeachingAssignmentRef,
+        ClassroomDetail, GradeSummary, SemesterContext, SubjectSummary, TeachingAssignmentRef,
     };
     use crate::platform::hr::EmployeeRef;
     use crate::shared::policy::ExamType;
@@ -106,12 +106,12 @@ mod tests {
     struct FakeAcademic {
         pairs: Vec<TeachingPair>,
         assignments: Vec<TeachingAssignmentRef>,
-        classrooms: Vec<ClassroomRef>,
+        classrooms: Vec<ClassroomDetail>,
     }
 
     #[async_trait]
     impl AcademicLookupPort for FakeAcademic {
-        async fn active_semester(&self) -> Result<Option<ActiveSemester>, AppError> {
+        async fn active_semester(&self) -> Result<Option<SemesterContext>, AppError> {
             Ok(None)
         }
         async fn teaching_assignments_of(
@@ -127,16 +127,16 @@ mod tests {
         ) -> Result<Vec<TeachingPair>, AppError> {
             Ok(self.pairs.clone())
         }
-        async fn classrooms_by_ids(&self, _ids: &[Uuid]) -> Result<Vec<ClassroomRef>, AppError> {
+        async fn classrooms_by_ids(&self, _ids: &[Uuid]) -> Result<Vec<ClassroomDetail>, AppError> {
             Ok(self.classrooms.clone())
         }
-        async fn classrooms_of_year(&self, _id: Uuid) -> Result<Vec<ClassroomRef>, AppError> {
+        async fn classrooms_of_year(&self, _id: Uuid) -> Result<Vec<ClassroomDetail>, AppError> {
             Ok(Vec::new())
         }
-        async fn grades_by_ids(&self, _ids: &[Uuid]) -> Result<Vec<GradeRef>, AppError> {
+        async fn grades_by_ids(&self, _ids: &[Uuid]) -> Result<Vec<GradeSummary>, AppError> {
             Ok(Vec::new())
         }
-        async fn subjects_by_ids(&self, _ids: &[Uuid]) -> Result<Vec<SubjectRef>, AppError> {
+        async fn subjects_by_ids(&self, _ids: &[Uuid]) -> Result<Vec<SubjectSummary>, AppError> {
             Ok(Vec::new())
         }
     }
@@ -206,11 +206,12 @@ mod tests {
                 subject_id: subj,
                 classroom_id: room,
             }],
-            classrooms: vec![ClassroomRef {
+            classrooms: vec![ClassroomDetail {
                 id: room,
                 grade_id: grade,
                 academic_year_id: Uuid::new_v4(),
                 name: Some("7A".to_owned()),
+                ..ClassroomDetail::default()
             }],
         });
         ScopeFixture {

@@ -55,7 +55,10 @@ fn build_app(pool: PgPool, uri: &str) -> Result<Router, Box<dyn std::error::Erro
             timeout,
         )),
         password_hasher: Arc::new(PasswordHasher::new(2)),
-        account_provisioning: Arc::new(HttpAccountProvisioning::new(http, uri, TOKEN, timeout)),
+        account_provisioning: Arc::new(HttpAccountProvisioning::new(
+            ServiceClient::new(http, TOKEN.to_owned(), timeout),
+            uri,
+        )),
         profile_lookup: Arc::new(HttpProfileLookup::new(
             client.clone(),
             uri.to_owned(),

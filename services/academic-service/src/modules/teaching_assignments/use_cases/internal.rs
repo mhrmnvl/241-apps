@@ -1,12 +1,13 @@
 use std::collections::HashMap;
 
 use platform_core::error::AppError;
+use platform_core::ids::unique_batch;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::modules::teaching_assignments::domain::{
     TeachingAssignmentDetailDto, TeachingAssignmentExistsDto, TeachingAssignmentRefDto,
-    TeachingLoadDto, validate_ids_batch,
+    TeachingLoadDto,
 };
 use crate::modules::teaching_assignments::repo::{TeachingAssignmentDetailRow, internal_queries};
 use crate::state::AcademicState;
@@ -37,7 +38,7 @@ pub(crate) async fn list_by_ids(
     state: &AcademicState,
     ids: &[Uuid],
 ) -> Result<Vec<TeachingAssignmentDetailDto>, AppError> {
-    let unique = validate_ids_batch(ids)?;
+    let unique = unique_batch(ids)?;
     if unique.is_empty() {
         return Ok(Vec::new());
     }

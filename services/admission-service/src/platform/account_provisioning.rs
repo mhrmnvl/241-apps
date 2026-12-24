@@ -1,16 +1,11 @@
-use std::time::Duration;
-
 use async_trait::async_trait;
-use jiff::Timestamp;
 use platform_core::error::AppError;
-use platform_core::provisioning::{NewAccount, PROVISIONING_HEADER, make_account_once};
-use reqwest::StatusCode;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::platform::{normalize_base_url, parse_data_envelope};
-
-const SERVICE: &str = "identity";
+pub use service_clients::identity::{
+    AccountLookupResult, AccountSummary, IdentityClient as HttpAccountProvisioning,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -27,21 +22,6 @@ pub struct ProvisionedAccount {
     pub id: Uuid,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AccountLookupResult {
-    pub username_taken: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AccountSummary {
-    pub id: Uuid,
-    pub username: String,
-    #[serde(default)]
-    pub last_login_at: Option<Timestamp>,
-}
-
 #[async_trait]
 pub trait AccountProvisioningPort: Send + Sync {
     async fn provision(
@@ -53,107 +33,28 @@ pub trait AccountProvisioningPort: Send + Sync {
     async fn find_summary(&self, user_id: Uuid) -> Result<Option<AccountSummary>, AppError>;
 }
 
-pub struct HttpAccountProvisioning {
-    http: reqwest::Client,
-    base_url: String,
-    provisioning_token: String,
-    timeout: Duration,
-}
-
-impl HttpAccountProvisioning {
-    pub fn new(
-        http: reqwest::Client,
-        base_url: impl Into<String>,
-        provisioning_token: impl Into<String>,
-        timeout: Duration,
-    ) -> Self {
-        Self {
-            http,
-            base_url: normalize_base_url(&base_url.into()),
-            provisioning_token: provisioning_token.into(),
-            timeout,
-        }
-    }
-
-    fn url(&self, path: &str) -> String {
-        format!("{}{path}", self.base_url)
-    }
-
-    async fn send(
-        &self,
-        req: reqwest::RequestBuilder,
-        path: &str,
-    ) -> Result<reqwest::Response, AppError> {
-        req.header(PROVISIONING_HEADER, &self.provisioning_token)
-            .timeout(self.timeout)
-            .send()
-            .await
-            .map_err(|err| {
-                tracing::error!(path = %path, error = %err, "identity request failed");
-                AppError::service_unavailable("IDENTITY_UNAVAILABLE")
-            })
-    }
-}
-
 #[async_trait]
 impl AccountProvisioningPort for HttpAccountProvisioning {
     async fn provision(
         &self,
         input: &ProvisionAccountInput,
     ) -> Result<ProvisionedAccount, AppError> {
-        let path = "/accounts";
-        make_account_once(async |id| {
-            let req = self.http.post(self.url(path));
-            let resp = self.send(req.json(&NewAccount { id, input }), path).await?;
-            if resp.status() == StatusCode::CONFLICT {
-                return Err(AppError::conflict("EMAIL_ALREADY_REGISTERED"));
-            }
-            if !resp.status().is_success() {
-                tracing::error!(path = %path, status = resp.status().as_u16(), "identity non-2xx");
-                return Err(AppError::service_unavailable("IDENTITY_UNAVAILABLE"));
-            }
-            parse_data_envelope(resp, path, SERVICE).await
-        })
-        .await
+        match self.create_account(input).await {
+            Ok(id) => Ok(ProvisionedAccount { id }),
+            Err(AppError::Conflict(_)) => Err(AppError::conflict("EMAIL_ALREADY_REGISTERED")),
+            Err(err) => Err(err),
+        }
     }
 
     async fn deprovision(&self, user_id: Uuid) -> Result<(), AppError> {
-        let path = format!("/accounts/{user_id}");
-        let resp = self.send(self.http.delete(self.url(&path)), &path).await?;
-        if !resp.status().is_success() {
-            tracing::error!(path = %path, status = resp.status().as_u16(), "identity delete failed");
-            return Err(AppError::service_unavailable("IDENTITY_UNAVAILABLE"));
-        }
-        Ok(())
+        self.remove_account(user_id).await
     }
 
     async fn lookup(&self, username: &str) -> Result<AccountLookupResult, AppError> {
-        let path = "/accounts/lookup";
-        let resp = self
-            .send(
-                self.http
-                    .get(self.url(path))
-                    .query(&[("username", username)]),
-                path,
-            )
-            .await?;
-        if !resp.status().is_success() {
-            tracing::error!(path = %path, status = resp.status().as_u16(), "identity lookup failed");
-            return Err(AppError::service_unavailable("IDENTITY_UNAVAILABLE"));
-        }
-        parse_data_envelope(resp, path, SERVICE).await
+        self.find_account(Some(username), None).await
     }
 
     async fn find_summary(&self, user_id: Uuid) -> Result<Option<AccountSummary>, AppError> {
-        let path = format!("/accounts/{user_id}");
-        let resp = self.send(self.http.get(self.url(&path)), &path).await?;
-        if resp.status() == StatusCode::NOT_FOUND {
-            return Ok(None);
-        }
-        if !resp.status().is_success() {
-            tracing::error!(path = %path, status = resp.status().as_u16(), "identity summary failed");
-            return Err(AppError::service_unavailable("IDENTITY_UNAVAILABLE"));
-        }
-        parse_data_envelope(resp, &path, SERVICE).await
+        self.account(user_id).await
     }
 }

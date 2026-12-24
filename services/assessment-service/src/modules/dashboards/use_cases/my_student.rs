@@ -71,7 +71,7 @@ async fn find_enrolled_classroom(
         enrollment.id,
         DashboardClassroomDto {
             id: classroom.id,
-            code: classroom.code.unwrap_or_default(),
+            code: classroom.code,
             name: classroom.name,
         },
     )))

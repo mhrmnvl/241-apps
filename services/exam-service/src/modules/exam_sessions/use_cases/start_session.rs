@@ -10,7 +10,7 @@ use crate::modules::exam_sessions::domain::session_times::compute_times;
 use crate::modules::exam_sessions::dtos::{StartSessionRequest, StartedSessionDto};
 use crate::modules::exam_sessions::repo;
 use crate::modules::exam_sessions::repo::sessions::NewExamSession;
-use crate::platform::student::ActiveEnrollment;
+use crate::platform::student::EnrollmentSummary;
 use crate::shared::policy::ExamPolicy;
 use crate::state::ExamState;
 
@@ -25,7 +25,7 @@ use super::start_setup::{
 struct CreateSessionCtx<'a> {
     schedule: &'a ExamSchedule,
     user_id: Uuid,
-    enrollment: &'a ActiveEnrollment,
+    enrollment: &'a EnrollmentSummary,
     device_id: &'a str,
     seat: Option<&'a ExamRoomSeat>,
     client: ExamClient,
@@ -75,7 +75,7 @@ async fn verify_and_open(
     state: &ExamState,
     user_id: Uuid,
     schedule: &ExamSchedule,
-    enrollment: &ActiveEnrollment,
+    enrollment: &EnrollmentSummary,
     platform: ClientPlatform,
     req: &StartSessionRequest,
     now: Timestamp,

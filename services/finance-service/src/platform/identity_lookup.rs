@@ -1,4 +1,4 @@
-use platform_core::profiles::{HasUserId, ProfileBatchClient, ProfileView};
+use platform_core::profiles::{Profile, ProfileBatchClient, ProfileView};
 use std::collections::HashMap;
 use std::time::Duration;
 
@@ -6,6 +6,7 @@ use async_trait::async_trait;
 use platform_core::error::AppError;
 use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
+use service_clients::identity::{IdentityClient, SchoolIdentitySnapshot};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -25,6 +26,19 @@ pub struct SchoolProfileRef {
     pub address: Option<String>,
 }
 
+impl From<SchoolIdentitySnapshot> for SchoolProfileRef {
+    fn from(school: SchoolIdentitySnapshot) -> Self {
+        Self {
+            name: school.name,
+            email: school.email,
+            phone: school.phone,
+            nsm: school.nsm,
+            npsn: school.npsn,
+            address: school.address,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PersonProfileRef {
@@ -41,15 +55,16 @@ pub trait IdentityLookupPort: Send + Sync {
     ) -> Result<HashMap<Uuid, PersonProfileRef>, AppError>;
 }
 
-impl HasUserId for PersonProfileRef {
+impl Profile for PersonProfileRef {
+    const VIEW: ProfileView = ProfileView::Names;
+
     fn user_id(&self) -> Uuid {
         self.user_id
     }
 }
 
 pub struct HttpIdentityLookup {
-    client: ServiceClient,
-    base_url: String,
+    identity: IdentityClient,
     profiles: ProfileBatchClient<PersonProfileRef>,
 }
 
@@ -57,15 +72,8 @@ impl HttpIdentityLookup {
     pub fn new(client: ServiceClient, base_url: impl Into<String>) -> Self {
         let base_url = base_url.into();
         Self {
-            profiles: ProfileBatchClient::new(
-                client.clone(),
-                base_url.clone(),
-                ProfileView::Names,
-                Duration::ZERO,
-                0,
-            ),
-            client,
-            base_url,
+            profiles: ProfileBatchClient::new(client.clone(), base_url.clone(), Duration::ZERO),
+            identity: IdentityClient::new(client, base_url),
         }
     }
 }
@@ -73,9 +81,8 @@ impl HttpIdentityLookup {
 #[async_trait]
 impl IdentityLookupPort for HttpIdentityLookup {
     async fn get_school_profile(&self) -> Result<Option<SchoolProfileRef>, AppError> {
-        self.client
-            .get_data(&self.base_url, "/school-units/profile")
-            .await
+        let school = self.identity.school_profile().await?;
+        Ok(school.map(SchoolProfileRef::from))
     }
 
     async fn resolve_profiles(

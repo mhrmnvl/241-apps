@@ -4,7 +4,7 @@ mod helpers;
 
 use std::sync::{Arc, Mutex};
 
-use assessment_service::platform::academic_lookup::SubjectNameRef;
+use assessment_service::platform::academic_lookup::SubjectSummary;
 use axum::http::StatusCode;
 use common::{MockIdentityPort, TestResult};
 use helpers::{
@@ -69,7 +69,7 @@ fn one_student() -> OneStudent {
     );
     world.subjects.insert(
         subject,
-        SubjectNameRef {
+        SubjectSummary {
             id: subject,
             code: None,
             name: "Matematika".to_owned(),

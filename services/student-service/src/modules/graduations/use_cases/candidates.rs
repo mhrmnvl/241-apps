@@ -9,7 +9,7 @@ use crate::modules::graduations::domain::{
 };
 use crate::modules::graduations::repo::{CandidateEnrollmentRow, LatestHoldRow, queries};
 use crate::modules::graduations::use_cases::unique_ids;
-use crate::platform::academic_types::ClassroomDetail;
+use crate::platform::academic_lookup::ClassroomDetail;
 use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::StudentState;
 

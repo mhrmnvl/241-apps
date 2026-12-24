@@ -3,6 +3,8 @@ pub mod hr_lookup;
 pub mod identity_lookup;
 pub mod student_lookup;
 
+use platform_core::error::AppError;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LookupOutcome<T> {
     pub data: T,
@@ -21,6 +23,26 @@ impl<T> LookupOutcome<T> {
         Self {
             data,
             degraded: true,
+        }
+    }
+}
+
+pub(crate) async fn answer_or_default<T: Default>(
+    service: &str,
+    answer: Option<impl Future<Output = Result<T, AppError>>>,
+) -> LookupOutcome<T> {
+    let Some(answer) = answer else {
+        tracing::warn!(
+            service,
+            "service address is not configured; degrading lookup"
+        );
+        return LookupOutcome::degraded(T::default());
+    };
+    match answer.await {
+        Ok(data) => LookupOutcome::ok(data),
+        Err(err) => {
+            tracing::warn!(service, error = %err, "lookup failed; degrading");
+            LookupOutcome::degraded(T::default())
         }
     }
 }

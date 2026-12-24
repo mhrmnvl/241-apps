@@ -1,10 +1,11 @@
 use platform_core::error::AppError;
+use platform_core::ids::check_batch;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::super::domain::{
     EmployeeDirectoryDto, EmployeeExistsDto, EmployeeIdByUserDto, EmployeeNumbersDto,
-    EmployeeRefDto, validate_by_ids,
+    EmployeeRefDto,
 };
 use super::super::repo;
 
@@ -22,7 +23,7 @@ pub(in crate::modules::employees) async fn by_ids(
     pool: &PgPool,
     ids: &[Uuid],
 ) -> Result<Vec<EmployeeRefDto>, AppError> {
-    validate_by_ids(ids)?;
+    check_batch(ids.len())?;
     repo::internal_queries::list_refs_by_ids(pool, ids).await
 }
 

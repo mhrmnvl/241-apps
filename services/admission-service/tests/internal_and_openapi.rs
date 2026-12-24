@@ -102,22 +102,16 @@ fn build_test_router(pool: PgPool) -> Router {
         audit_log: Arc::new(NoopAudit::default()),
         storage: make_storage(),
         account_provisioning: Arc::new(HttpAccountProvisioning::new(
-            reqwest::Client::new(),
+            client.clone(),
             "http://127.0.0.1:9",
-            PROV_TOKEN,
-            Duration::from_secs(2),
         )),
         reference_lookup: Arc::new(HttpReferenceLookup::new(
             client.clone(),
             "http://127.0.0.1:9",
             "http://127.0.0.1:9",
         )),
-        region_lookup: Arc::new(HttpRegionLookup::new(client, "http://127.0.0.1:9")),
-        student_enrollment: Arc::new(HttpStudentEnrollment::new(
-            reqwest::Client::new(),
-            None,
-            Duration::from_secs(2),
-        )),
+        region_lookup: Arc::new(HttpRegionLookup::new(client.clone(), "http://127.0.0.1:9")),
+        student_enrollment: Arc::new(HttpStudentEnrollment::new(client.clone(), None)),
         password_hasher: PasswordHasher::new(2),
         register_rate_limiter: RegisterRateLimiter::new(Duration::from_secs(60), 20, 0),
     };

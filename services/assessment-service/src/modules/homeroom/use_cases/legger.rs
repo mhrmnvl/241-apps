@@ -175,7 +175,7 @@ pub(crate) async fn get_legger(
         ),
     )?;
     let enrollment_ids: Vec<Uuid> = enrollments.iter().map(|e| e.id).collect();
-    let grade_id = header.classroom.as_ref().and_then(|c| c.grade_id);
+    let grade_id = header.classroom.as_ref().map(|c| c.grade_id);
     let (submitted, attendance_map, mut candidates) = tokio::try_join!(
         find_submitted_scores_batch(&state.pool, state.academic.as_ref(), &enrollment_ids),
         homeroom_extras::get_attendance_counts_batch(&state.pool, &enrollment_ids),

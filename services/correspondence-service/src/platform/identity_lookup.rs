@@ -2,17 +2,16 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use platform_core::profiles::{HasUserId, ProfileBatchClient, ProfileView};
+use platform_core::cache::TtlCache;
+use platform_core::profiles::{Profile, ProfileBatchClient, ProfileView};
 use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
+use service_clients::identity::{IdentityClient, SchoolIdentitySnapshot};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::platform::{LookupOutcome, normalize_optional_url};
-use platform_core::cache::TtlCache;
+use crate::platform::{LookupOutcome, answer_or_default, normalize_optional_url};
 
-const SCHOOL_PROFILE_CACHE_KEY: &str = "default";
-const SCHOOL_PROFILE_MAX_ENTRIES: usize = 16;
 const PROFILE_CACHE_MAX_ENTRIES: usize = 2_000;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -29,6 +28,19 @@ pub struct SchoolProfileRef {
     pub npsn: Option<String>,
     #[serde(default)]
     pub address: Option<String>,
+}
+
+impl From<SchoolIdentitySnapshot> for SchoolProfileRef {
+    fn from(school: SchoolIdentitySnapshot) -> Self {
+        Self {
+            name: school.name,
+            email: school.email,
+            phone: school.phone,
+            nsm: school.nsm,
+            npsn: school.npsn,
+            address: school.address,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -53,16 +65,17 @@ pub trait IdentityLookupPort: Send + Sync {
     ) -> LookupOutcome<HashMap<Uuid, PersonProfileRef>>;
 }
 
-impl HasUserId for PersonProfileRef {
+impl Profile for PersonProfileRef {
+    const VIEW: ProfileView = ProfileView::Full;
+
     fn user_id(&self) -> Uuid {
         self.user_id
     }
 }
 
 pub struct HttpIdentityLookup {
-    client: ServiceClient,
-    base_url: Option<String>,
-    school_profile_cache: TtlCache<&'static str, Option<SchoolProfileRef>>,
+    identity: Option<IdentityClient>,
+    school_profile: TtlCache<(), Option<SchoolIdentitySnapshot>>,
     profiles: ProfileBatchClient<PersonProfileRef>,
 }
 
@@ -70,16 +83,14 @@ impl HttpIdentityLookup {
     pub fn new(client: ServiceClient, base_url: String, ttl: Duration) -> Self {
         let base_url = normalize_optional_url(Some(base_url));
         Self {
-            profiles: ProfileBatchClient::new(
+            profiles: ProfileBatchClient::with_max_entries(
                 client.clone(),
                 base_url.clone().unwrap_or_default(),
-                ProfileView::Full,
                 ttl,
                 PROFILE_CACHE_MAX_ENTRIES,
             ),
-            client,
-            base_url,
-            school_profile_cache: TtlCache::new(ttl, SCHOOL_PROFILE_MAX_ENTRIES),
+            identity: base_url.map(|url| IdentityClient::new(client, url)),
+            school_profile: TtlCache::new(ttl, 1),
         }
     }
 }
@@ -87,32 +98,14 @@ impl HttpIdentityLookup {
 #[async_trait]
 impl IdentityLookupPort for HttpIdentityLookup {
     async fn get_school_profile(&self) -> LookupOutcome<Option<SchoolProfileRef>> {
-        if let Some(cached) = self
-            .school_profile_cache
-            .get(&SCHOOL_PROFILE_CACHE_KEY)
-            .await
-        {
-            return LookupOutcome::ok(cached);
-        }
-        let Some(base_url) = self.base_url.as_deref() else {
-            tracing::warn!("IDENTITY_SERVICE_URL is empty; degrading school profile lookup");
-            return LookupOutcome::degraded(None);
-        };
-        match self
-            .client
-            .get_data::<Option<SchoolProfileRef>>(base_url, "/school-units/profile")
-            .await
-        {
-            Ok(profile) => {
-                self.school_profile_cache
-                    .insert(SCHOOL_PROFILE_CACHE_KEY, profile.clone())
-                    .await;
-                LookupOutcome::ok(profile)
-            }
-            Err(err) => {
-                tracing::warn!(error = %err, "identity school profile lookup failed; degrading");
-                LookupOutcome::degraded(None)
-            }
+        let answer = self.identity.as_ref().map(|identity| {
+            self.school_profile
+                .get_or_fetch((), identity.school_profile())
+        });
+        let found = answer_or_default("identity", answer).await;
+        LookupOutcome {
+            data: found.data.map(SchoolProfileRef::from),
+            degraded: found.degraded,
         }
     }
 
@@ -124,7 +117,7 @@ impl IdentityLookupPort for HttpIdentityLookup {
         if user_ids.iter().all(|id| cached.contains_key(id)) {
             return LookupOutcome::ok(cached);
         }
-        if self.base_url.is_none() {
+        if self.identity.is_none() {
             tracing::warn!("IDENTITY_SERVICE_URL is empty; degrading profiles batch lookup");
             return LookupOutcome::degraded(cached);
         }

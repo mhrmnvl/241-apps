@@ -1,13 +1,4 @@
-use serde::{Deserialize, Serialize};
-use uuid::Uuid;
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct OptionRef {
-    pub id: Uuid,
-    pub name: String,
-    pub is_active: bool,
-}
+pub use service_clients::academic::OptionSummary as OptionRef;
 
 macro_rules! define_option_lists {
     ($($variant:ident => $slug:literal),+ $(,)?) => {

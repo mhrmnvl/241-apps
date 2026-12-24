@@ -165,23 +165,17 @@ fn build_harness(
         Duration::from_secs(2),
     );
     let account_provisioning: Arc<dyn AccountProvisioningPort> =
-        Arc::new(HttpAccountProvisioning::new(
-            reqwest::Client::new(),
-            upstream_uri,
-            "prov-secret",
-            Duration::from_secs(2),
-        ));
+        Arc::new(HttpAccountProvisioning::new(client.clone(), upstream_uri));
     let reference_lookup: Arc<dyn ReferenceLookupPort> = Arc::new(HttpReferenceLookup::new(
         client.clone(),
         upstream_uri,
         upstream_uri,
     ));
     let region_lookup: Arc<dyn RegionLookupPort> =
-        Arc::new(HttpRegionLookup::new(client, upstream_uri));
+        Arc::new(HttpRegionLookup::new(client.clone(), upstream_uri));
     let student_enrollment: Arc<dyn StudentEnrollmentPort> = Arc::new(HttpStudentEnrollment::new(
-        reqwest::Client::new(),
+        client,
         student_uri.map(str::to_owned),
-        Duration::from_millis(600),
     ));
     let state = AdmissionState {
         pool,

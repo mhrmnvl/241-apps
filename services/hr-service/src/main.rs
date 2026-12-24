@@ -57,10 +57,8 @@ async fn build_state(cfg: HrConfig) -> Result<HrState, Box<dyn std::error::Error
         )),
         password_hasher: Arc::new(PasswordHasher::new(cfg.password_hash_concurrency)),
         account_provisioning: Arc::new(HttpAccountProvisioning::new(
-            http,
+            service_client.clone(),
             id_url.clone(),
-            token,
-            cfg.upstream_timeout,
         )),
         profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
             service_client.clone(),

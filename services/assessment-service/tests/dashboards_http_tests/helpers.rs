@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use assessment_service::app::build_router;
 use assessment_service::platform::academic_lookup::{
-    AcademicSettingSummary, ActiveSemester, ClassroomSummary, SemesterSummary, SupervisedClassroom,
+    AcademicSettingSummary, ClassroomDetail, SemesterContext, SupervisedClassroom,
     TeachingAssignmentDetail, TeachingLoad, TimetableLesson,
 };
 use assessment_service::platform::enrollment_lookup::{
@@ -38,13 +38,13 @@ pub struct CallCounters {
 
 #[derive(Default, Clone)]
 pub struct DashboardsWorld {
-    pub active_semester: Option<ActiveSemester>,
+    pub active_semester: Option<SemesterContext>,
     pub setting: Option<AcademicSettingSummary>,
     pub student_by_user: HashMap<Uuid, Uuid>,
     pub employee_by_user: HashMap<Uuid, Uuid>,
     pub enrollments: Vec<EnrollmentSummary>,
-    pub classrooms: HashMap<Uuid, ClassroomSummary>,
-    pub semesters: HashMap<Uuid, SemesterSummary>,
+    pub classrooms: HashMap<Uuid, ClassroomDetail>,
+    pub semesters: HashMap<Uuid, SemesterContext>,
     pub assignments: Vec<TeachingAssignmentDetail>,
     pub classroom_lessons: HashMap<(Uuid, String), Vec<TimetableLesson>>,
     pub employee_lessons: HashMap<(Uuid, String), Vec<TimetableLesson>>,
@@ -395,12 +395,12 @@ pub fn day_name(date: Date) -> &'static str {
     }
 }
 
-pub fn make_semester(id: Uuid, name: &str) -> ActiveSemester {
-    ActiveSemester {
+pub fn make_semester(id: Uuid, name: &str) -> SemesterContext {
+    SemesterContext {
         id,
-        academic_year_id: Uuid::new_v4(),
         type_name: Some(name.to_owned()),
         academic_year_name: Some("2026/2027".to_owned()),
+        ..SemesterContext::default()
     }
 }
 
@@ -421,14 +421,15 @@ pub fn make_enrollment(id: Uuid, student: Uuid, classroom: Uuid, sem: Uuid) -> E
     }
 }
 
-pub fn make_classroom(id: Uuid, code: Option<&str>, name: Option<&str>) -> ClassroomSummary {
-    ClassroomSummary {
+pub fn make_classroom(id: Uuid, code: Option<&str>, name: Option<&str>) -> ClassroomDetail {
+    ClassroomDetail {
         id,
-        code: code.map(str::to_owned),
+        code: code.unwrap_or_default().to_owned(),
         name: name.map(str::to_owned),
-        grade_id: Some(Uuid::new_v4()),
+        grade_id: Uuid::new_v4(),
         grade_level: Some(8),
         grade_name: Some("Kelas 8".to_owned()),
+        ..ClassroomDetail::default()
     }
 }
 

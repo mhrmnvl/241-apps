@@ -4,8 +4,13 @@ use std::time::{Duration, Instant};
 use async_trait::async_trait;
 use jiff::Timestamp;
 use platform_core::service_client::ServiceClient;
+use service_clients::academic::AcademicClient;
+use service_clients::hr::HrClient;
+use service_clients::identity::IdentityClient;
+use service_clients::student::StudentClient;
 use tokio::sync::{Mutex, watch};
 
+use crate::platform::normalize_optional_url;
 use crate::platform::profile_lookup::ProfileLookupPort;
 use crate::platform::school_snapshot::SchoolSnapshotPort;
 use crate::platform::school_snapshot::fetch::{
@@ -13,16 +18,14 @@ use crate::platform::school_snapshot::fetch::{
 };
 use crate::platform::school_snapshot::models::SchoolSnapshot;
 use crate::platform::school_snapshot::store::SnapshotStore;
-use crate::platform::{normalize_optional_url, normalize_required_url};
 
 const DEFAULT_STALE_IF_ERROR_TTL: Duration = Duration::from_secs(3_600);
 
 struct SnapshotInner {
-    client: ServiceClient,
-    identity_url: String,
-    academic_url: Option<String>,
-    hr_url: Option<String>,
-    student_url: Option<String>,
+    identity: Option<IdentityClient>,
+    academic: Option<AcademicClient>,
+    hr: Option<HrClient>,
+    student: Option<StudentClient>,
     profile_lookup: Arc<dyn ProfileLookupPort>,
     ttl: Duration,
     stale_ttl: Duration,
@@ -59,14 +62,10 @@ impl SnapshotInner {
 
     async fn complete_refresh(&self, tx: watch::Sender<Option<SchoolSnapshot>>) {
         let outcomes = tokio::join!(
-            fetch_identity(&self.client, &self.identity_url),
-            fetch_academic(&self.client, self.academic_url.as_deref()),
-            fetch_hr(
-                &self.client,
-                self.hr_url.as_deref(),
-                self.profile_lookup.as_ref()
-            ),
-            fetch_student(&self.client, self.student_url.as_deref()),
+            fetch_identity(self.identity.as_ref()),
+            fetch_academic(self.academic.as_ref()),
+            fetch_hr(self.hr.as_ref(), self.profile_lookup.as_ref()),
+            fetch_student(self.student.as_ref()),
         );
         let now_mono = Instant::now();
         let now_utc = Timestamp::now();
@@ -117,11 +116,13 @@ impl HttpSchoolSnapshot {
     ) -> Self {
         Self {
             inner: Arc::new(SnapshotInner {
-                client,
-                identity_url: normalize_required_url(identity_url),
-                academic_url: normalize_optional_url(academic_url),
-                hr_url: normalize_optional_url(hr_url),
-                student_url: normalize_optional_url(student_url),
+                identity: normalize_optional_url(Some(identity_url))
+                    .map(|url| IdentityClient::new(client.clone(), url)),
+                academic: normalize_optional_url(academic_url)
+                    .map(|url| AcademicClient::new(client.clone(), url)),
+                hr: normalize_optional_url(hr_url).map(|url| HrClient::new(client.clone(), url)),
+                student: normalize_optional_url(student_url)
+                    .map(|url| StudentClient::new(client, url)),
                 profile_lookup,
                 ttl,
                 stale_ttl: DEFAULT_STALE_IF_ERROR_TTL,
@@ -131,21 +132,11 @@ impl HttpSchoolSnapshot {
     }
 
     #[must_use]
-    pub fn with_stale_ttl(self, stale_ttl: Duration) -> Self {
-        let inner = &self.inner;
-        Self {
-            inner: Arc::new(SnapshotInner {
-                client: inner.client.clone(),
-                identity_url: inner.identity_url.clone(),
-                academic_url: inner.academic_url.clone(),
-                hr_url: inner.hr_url.clone(),
-                student_url: inner.student_url.clone(),
-                profile_lookup: Arc::clone(&inner.profile_lookup),
-                ttl: inner.ttl,
-                stale_ttl,
-                state: Mutex::new(SnapshotStore::default()),
-            }),
+    pub fn with_stale_ttl(mut self, stale_ttl: Duration) -> Self {
+        if let Some(inner) = Arc::get_mut(&mut self.inner) {
+            inner.stale_ttl = stale_ttl;
         }
+        self
     }
 }
 

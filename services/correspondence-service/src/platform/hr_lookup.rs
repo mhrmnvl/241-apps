@@ -1,26 +1,12 @@
 use std::time::Duration;
 
 use async_trait::async_trait;
-use platform_core::service_client::ServiceClient;
-use serde::{Deserialize, Serialize};
-use uuid::Uuid;
-
-use crate::platform::{LookupOutcome, normalize_optional_url};
 use platform_core::cache::TtlCache;
+use platform_core::service_client::ServiceClient;
+pub use service_clients::hr::EmployeeDirectoryRow;
+use service_clients::hr::HrClient;
 
-const DIRECTORY_CACHE_KEY: &str = "default";
-const MAX_CACHE_ENTRIES: usize = 16;
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct EmployeeDirectoryRow {
-    pub id: Uuid,
-    pub user_id: Uuid,
-    #[serde(default)]
-    pub nip: Option<String>,
-    #[serde(default)]
-    pub positions: Vec<String>,
-}
+use crate::platform::{LookupOutcome, answer_or_default, normalize_optional_url};
 
 #[async_trait]
 pub trait HrLookupPort: Send + Sync {
@@ -28,17 +14,15 @@ pub trait HrLookupPort: Send + Sync {
 }
 
 pub struct HttpHrLookup {
-    client: ServiceClient,
-    base_url: Option<String>,
-    cache: TtlCache<&'static str, Vec<EmployeeDirectoryRow>>,
+    hr: Option<HrClient>,
+    directory: TtlCache<(), Vec<EmployeeDirectoryRow>>,
 }
 
 impl HttpHrLookup {
     pub fn new(client: ServiceClient, base_url: Option<String>, ttl: Duration) -> Self {
         Self {
-            client,
-            base_url: normalize_optional_url(base_url),
-            cache: TtlCache::new(ttl, MAX_CACHE_ENTRIES),
+            hr: normalize_optional_url(base_url).map(|url| HrClient::new(client, url)),
+            directory: TtlCache::new(ttl, 1),
         }
     }
 }
@@ -46,26 +30,10 @@ impl HttpHrLookup {
 #[async_trait]
 impl HrLookupPort for HttpHrLookup {
     async fn list_employees(&self) -> LookupOutcome<Vec<EmployeeDirectoryRow>> {
-        if let Some(cached) = self.cache.get(&DIRECTORY_CACHE_KEY).await {
-            return LookupOutcome::ok(cached);
-        }
-        let Some(base_url) = self.base_url.as_deref() else {
-            tracing::warn!("HR_SERVICE_URL is not configured; degrading employees lookup");
-            return LookupOutcome::degraded(Vec::new());
-        };
-        match self
-            .client
-            .get_data::<Vec<EmployeeDirectoryRow>>(base_url, "/employees/directory")
-            .await
-        {
-            Ok(rows) => {
-                self.cache.insert(DIRECTORY_CACHE_KEY, rows.clone()).await;
-                LookupOutcome::ok(rows)
-            }
-            Err(err) => {
-                tracing::warn!(error = %err, "hr employees directory lookup failed; degrading");
-                LookupOutcome::degraded(Vec::new())
-            }
-        }
+        let answer = self
+            .hr
+            .as_ref()
+            .map(|hr| self.directory.get_or_fetch((), hr.directory()));
+        answer_or_default("hr", answer).await
     }
 }

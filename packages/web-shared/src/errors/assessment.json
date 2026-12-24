@@ -25,7 +25,6 @@
   "EXTRACURRICULAR_COACH_ONLY": "Hanya pembina ekstrakurikuler ini yang dapat mengisi nilainya.",
   "FINAL_ASSESSMENT_COUNT_MISMATCH": "Template SAS membutuhkan tepat satu penilaian jenis {assessmentType}; ditemukan {count}: {names}.",
   "FINAL_TYPE_USED_AS_SUMMATIVE": "Jenis penilaian SAS tidak boleh juga dipakai untuk Sumatif.",
-  "HOMEROOM_DATA_INCOMPLETE": "Data wali kelas pada layanan akademik tidak lengkap.",
   "HOMEROOM_TEACHER_ONLY": "Hanya wali kelas dari kelas ini yang dapat membuka data wali kelas.",
   "INVALID_EXAM_TYPE": "Jenis ujian harus ASTS atau ASAS.",
   "INVALID_PREDICATE_SCALE": "Skala predikat harus diurutkan dari nilai minimum tertinggi dan berakhir di 0.",

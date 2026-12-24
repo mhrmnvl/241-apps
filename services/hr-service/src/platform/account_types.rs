@@ -2,8 +2,14 @@ use async_trait::async_trait;
 use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
+use service_clients::identity;
+pub use service_clients::identity::{
+    AccountLookupInput, AccountLookupResult, UpdateAccountProfileInput,
+};
 use utoipa::ToSchema;
 use uuid::Uuid;
+
+use crate::shared::date::require_date;
 
 pub const EMPLOYEE_ROLE_CODE: &str = "EMPLOYEE";
 
@@ -31,31 +37,22 @@ pub struct ProvisionAccountInput {
     pub profile: ProvisionAccountProfileInput,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub struct UpdateAccountProfileInput {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub nik: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub gender: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub birth_place: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub birth_date: Option<Date>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub email: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub phone: Option<String>,
-}
-
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountRecord {
     pub id: Uuid,
     pub username: String,
     pub is_active: bool,
+}
+
+impl From<identity::AccountRecord> for AccountRecord {
+    fn from(account: identity::AccountRecord) -> Self {
+        Self {
+            id: account.id,
+            username: account.username,
+            is_active: account.is_active,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
@@ -75,18 +72,26 @@ pub struct AccountProfile {
     pub phone: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub struct AccountLookupResult {
-    pub username_taken: bool,
-    #[serde(default)]
-    pub nik_owner_id: Option<Uuid>,
-}
+impl TryFrom<identity::AccountProfile> for AccountProfile {
+    type Error = AppError;
 
-#[derive(Debug, Clone, Serialize)]
-pub struct AccountLookupInput {
-    pub username: String,
-    pub nik: String,
+    fn try_from(profile: identity::AccountProfile) -> Result<Self, Self::Error> {
+        let birth_date = require_date(&profile.birth_date).map_err(|_| {
+            tracing::error!("identity answered an unreadable birth date");
+            AppError::service_unavailable("IDENTITY_UNAVAILABLE")
+        })?;
+        Ok(Self {
+            id: profile.id,
+            user_id: profile.user_id,
+            name: profile.name,
+            nik: profile.nik,
+            gender: profile.gender,
+            birth_place: profile.birth_place,
+            birth_date,
+            email: profile.email,
+            phone: profile.phone,
+        })
+    }
 }
 
 #[async_trait]

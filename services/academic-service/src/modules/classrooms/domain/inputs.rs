@@ -8,7 +8,6 @@ pub(crate) const MAX_CODE_CHARS: usize = 20;
 pub(crate) const MAX_NAME_CHARS: usize = 100;
 pub(crate) const MIN_CAPACITY: i32 = 1;
 pub(crate) const MAX_CAPACITY: i32 = 100;
-pub(crate) const MAX_BY_IDS: usize = 500;
 pub(crate) const DEFAULT_CONTEXT_SUBJECT_LIMIT: i64 = 100;
 pub(crate) const MIN_CONTEXT_SUBJECT_LIMIT: i64 = 1;
 pub(crate) const MAX_CONTEXT_SUBJECT_LIMIT: i64 = 200;
@@ -123,19 +122,6 @@ fn validate_capacity(capacity: i32) -> Result<i32, AppError> {
     Ok(capacity)
 }
 
-pub(crate) fn validate_ids_batch(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
-    if ids.len() > MAX_BY_IDS {
-        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_BY_IDS));
-    }
-    let mut unique = Vec::with_capacity(ids.len());
-    for &id in ids {
-        if !unique.contains(&id) {
-            unique.push(id);
-        }
-    }
-    Ok(unique)
-}
-
 pub(crate) fn clamp_subject_limit(limit: Option<i64>) -> i64 {
     limit
         .unwrap_or(DEFAULT_CONTEXT_SUBJECT_LIMIT)
@@ -170,8 +156,6 @@ impl UpdateClassroomInput {
 
 #[cfg(test)]
 mod tests {
-    use http::StatusCode;
-
     use super::*;
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -205,12 +189,6 @@ mod tests {
         assert_eq!(clamp_subject_limit(None), 100);
         assert_eq!(clamp_subject_limit(Some(0)), 1);
         assert_eq!(clamp_subject_limit(Some(500)), 200);
-
-        let too_many: Vec<Uuid> = (0..501).map(|_| Uuid::new_v4()).collect();
-        assert_eq!(
-            validate_ids_batch(&too_many).err().map(|e| e.status_code()),
-            Some(StatusCode::BAD_REQUEST)
-        );
         Ok(())
     }
 }

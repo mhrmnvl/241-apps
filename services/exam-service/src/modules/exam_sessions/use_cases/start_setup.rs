@@ -7,7 +7,7 @@ use crate::modules::exam_schedules::{ExamSchedule, find_schedule_by_id};
 use crate::modules::exam_sessions::domain::client_gate::{LateGateInput, assert_not_late};
 use crate::modules::exam_sessions::domain::{ExamSession, ExamSessionStatus};
 use crate::modules::exam_sessions::dtos::StartSessionRequest;
-use crate::platform::student::ActiveEnrollment;
+use crate::platform::student::EnrollmentSummary;
 use crate::shared::policy::{ExamPolicy, ExamType, default_policy, try_parse_policy};
 use crate::state::ExamState;
 
@@ -30,7 +30,7 @@ pub async fn load_student_and_schedule(
     state: &ExamState,
     user_id: Uuid,
     schedule_id: Uuid,
-) -> Result<(Uuid, ActiveEnrollment, ExamSchedule), AppError> {
+) -> Result<(Uuid, EnrollmentSummary, ExamSchedule), AppError> {
     let student_id = state
         .student
         .find_student_id_by_user_id(user_id)

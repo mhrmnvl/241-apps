@@ -1,9 +1,8 @@
 use async_trait::async_trait;
 use platform_core::error::AppError;
-use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
-
-use crate::platform::{dedup_strings, normalize_base_url};
+pub use service_clients::identity::IdentityClient as HttpRegionLookup;
+use service_clients::identity::RegionRow;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -23,6 +22,19 @@ impl RegionLevel {
             Self::Village => "VILLAGE",
         }
     }
+
+    fn from_provider(raw: &str) -> Result<Self, AppError> {
+        [Self::Province, Self::Regency, Self::District, Self::Village]
+            .into_iter()
+            .find(|level| level.as_str() == raw)
+            .ok_or_else(|| {
+                tracing::error!(
+                    level = raw,
+                    "identity-service returned an unknown region level"
+                );
+                AppError::service_unavailable("UPSTREAM_UNREADABLE")
+            })
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -35,9 +47,17 @@ pub struct RegionRef {
     pub parent_code: Option<String>,
 }
 
-#[derive(Serialize)]
-struct CodesRequest<'a> {
-    codes: &'a [String],
+impl TryFrom<RegionRow> for RegionRef {
+    type Error = AppError;
+
+    fn try_from(region: RegionRow) -> Result<Self, Self::Error> {
+        Ok(Self {
+            level: RegionLevel::from_provider(&region.level)?,
+            code: region.code,
+            name: region.name,
+            parent_code: region.parent_code,
+        })
+    }
 }
 
 #[async_trait]
@@ -45,33 +65,10 @@ pub trait RegionLookupPort: Send + Sync {
     async fn by_codes(&self, codes: &[String]) -> Result<Vec<RegionRef>, AppError>;
 }
 
-pub struct HttpRegionLookup {
-    client: ServiceClient,
-    identity_url: String,
-}
-
-impl HttpRegionLookup {
-    pub fn new(client: ServiceClient, identity_url: impl Into<String>) -> Self {
-        Self {
-            client,
-            identity_url: normalize_base_url(&identity_url.into()),
-        }
-    }
-}
-
 #[async_trait]
 impl RegionLookupPort for HttpRegionLookup {
     async fn by_codes(&self, codes: &[String]) -> Result<Vec<RegionRef>, AppError> {
-        let unique = dedup_strings(codes);
-        if unique.is_empty() {
-            return Ok(Vec::new());
-        }
-        self.client
-            .post_data(
-                &self.identity_url,
-                "/regions/by-codes",
-                &CodesRequest { codes: &unique },
-            )
-            .await
+        let rows = self.regions_by_codes(codes).await?;
+        rows.into_iter().map(RegionRef::try_from).collect()
     }
 }

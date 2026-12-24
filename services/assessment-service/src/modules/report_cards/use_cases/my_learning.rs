@@ -5,7 +5,9 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::report_cards::dtos::MyLearningSummaryDto;
-use crate::platform::academic_lookup::{ActiveSemester, ExtracurricularRoster, StudentAchievement};
+use crate::platform::academic_lookup::{
+    ExtracurricularRoster, SemesterContext, StudentAchievement,
+};
 use crate::shared::rapor_assemble::build_personality;
 use crate::shared::rapor_builder::{
     load_attendance_counts, load_cocurriculars, load_extracurricular_scores, load_homeroom_records,
@@ -16,7 +18,7 @@ use crate::shared::rapor_types::{
 use crate::shared::types::PredicateLetter;
 use crate::state::AssessmentState;
 
-fn semester_label(semester: Option<&ActiveSemester>) -> (Option<String>, Option<String>) {
+fn semester_label(semester: Option<&SemesterContext>) -> (Option<String>, Option<String>) {
     let Some(sem) = semester else {
         return (None, None);
     };
@@ -91,7 +93,7 @@ async fn load_summary_for_enrollment(
     enrollment_id: Uuid,
     classroom_id: Uuid,
     semester_id: Uuid,
-    active_semester: Option<&ActiveSemester>,
+    active_semester: Option<&SemesterContext>,
 ) -> Result<MyLearningSummaryDto, AppError> {
     let enr_ids = [enrollment_id];
     let cls_ids = [classroom_id];
@@ -113,10 +115,7 @@ async fn load_summary_for_enrollment(
     )
     .await?;
     let (academic_year_name, semester_name) = semester_label(active_semester);
-    let classroom_code = classrooms
-        .into_iter()
-        .next()
-        .and_then(|c| c.code.or(c.name));
+    let classroom_code = classrooms.into_iter().next().map(|c| c.code);
     Ok(MyLearningSummaryDto {
         semester_id: Some(semester_id),
         academic_year_name,

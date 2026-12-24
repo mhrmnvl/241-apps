@@ -82,9 +82,7 @@ async fn build_state(cfg: AcademicConfig) -> Result<AcademicState, Box<dyn std::
     let pool = create_pool(&cfg.platform.db).await?;
     let http = ServiceClient::build_http_client()?;
     let token = cfg.platform.provisioning_service_token.clone();
-    let normal_client = ServiceClient::new(http.clone(), token.clone(), cfg.upstream_timeout);
-    let rollover_client =
-        ServiceClient::new(http.clone(), token.clone(), cfg.rollover_request_timeout);
+    let service_client = ServiceClient::new(http.clone(), token.clone(), cfg.upstream_timeout);
 
     Ok(AcademicState {
         pool,
@@ -98,15 +96,17 @@ async fn build_state(cfg: AcademicConfig) -> Result<AcademicState, Box<dyn std::
             IdentityCacheConfig::from(&cfg.platform),
         )),
         profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
-            normal_client.clone(),
+            service_client.clone(),
             cfg.platform.identity_service_url,
             cfg.profile_lookup_cache_ttl,
             cfg.profile_lookup_cache_max_entries,
         )),
-        hr_lookup: Arc::new(HttpHrLookup::new(normal_client.clone(), cfg.hr_service_url)),
+        hr_lookup: Arc::new(HttpHrLookup::new(
+            service_client.clone(),
+            cfg.hr_service_url,
+        )),
         student_lookup: Arc::new(HttpStudentLookup::new(
-            normal_client,
-            rollover_client,
+            service_client,
             cfg.student_service_url,
         )),
     })

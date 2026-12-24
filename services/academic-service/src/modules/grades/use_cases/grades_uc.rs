@@ -1,10 +1,11 @@
 use platform_core::error::AppError;
+use platform_core::ids::unique_batch;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::modules::grades::domain::{
-    CreateGradeInput, GradeDto, GradeSummaryDto, PagedGrades, UpdateGradeInput, validate_ids_batch,
+    CreateGradeInput, GradeDto, GradeSummaryDto, PagedGrades, UpdateGradeInput,
 };
 use crate::modules::grades::repo::grades_repo;
 
@@ -48,7 +49,7 @@ pub(crate) async fn list_by_ids(
     pool: &PgPool,
     ids: &[Uuid],
 ) -> Result<Vec<GradeSummaryDto>, AppError> {
-    let unique = validate_ids_batch(ids)?;
+    let unique = unique_batch(ids)?;
     if unique.is_empty() {
         return Ok(Vec::new());
     }

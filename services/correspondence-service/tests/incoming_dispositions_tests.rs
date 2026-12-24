@@ -12,7 +12,7 @@ use axum::http::{Method, Request, StatusCode};
 use correspondence_service::modules::{dashboard, incoming, lookups, me_dispositions, outgoing};
 use correspondence_service::platform::LookupOutcome;
 use correspondence_service::platform::academic_lookup::{
-    AcademicLookupPort, ActiveAcademicYearRef, ClassroomRef,
+    AcademicLookupPort, AcademicYearSummary, ClassroomDetail,
 };
 use correspondence_service::platform::hr_lookup::{EmployeeDirectoryRow, HrLookupPort};
 use correspondence_service::platform::identity_lookup::{
@@ -193,15 +193,15 @@ impl IdentityLookupPort for MockIdentityLookup {
 
 #[derive(Default)]
 struct MockAcademicLookup {
-    active_year: Option<ActiveAcademicYearRef>,
+    active_year: Option<AcademicYearSummary>,
     year_degraded: bool,
-    classrooms: Vec<ClassroomRef>,
+    classrooms: Vec<ClassroomDetail>,
     classrooms_degraded: bool,
 }
 
 #[async_trait]
 impl AcademicLookupPort for MockAcademicLookup {
-    async fn get_active_academic_year(&self) -> LookupOutcome<Option<ActiveAcademicYearRef>> {
+    async fn get_active_academic_year(&self) -> LookupOutcome<Option<AcademicYearSummary>> {
         if self.year_degraded {
             LookupOutcome::degraded(None)
         } else {
@@ -209,7 +209,7 @@ impl AcademicLookupPort for MockAcademicLookup {
         }
     }
 
-    async fn list_classrooms(&self, _academic_year_id: Uuid) -> LookupOutcome<Vec<ClassroomRef>> {
+    async fn list_classrooms(&self, _year: Uuid) -> LookupOutcome<Vec<ClassroomDetail>> {
         if self.classrooms_degraded {
             LookupOutcome::degraded(Vec::new())
         } else {
@@ -1302,16 +1302,16 @@ fn build_healthy_lookup_harness(pool: PgPool) -> TestHarness {
         ..Default::default()
     };
     let academic = MockAcademicLookup {
-        active_year: Some(ActiveAcademicYearRef {
+        active_year: Some(AcademicYearSummary {
             id: year_id,
             name: "2026/2027".to_owned(),
         }),
-        classrooms: vec![ClassroomRef {
+        classrooms: vec![ClassroomDetail {
             id: class_id,
             code: "7A".to_owned(),
             name: Some("VII-A".to_owned()),
             grade_level: Some(7),
-            grade_name: None,
+            ..ClassroomDetail::default()
         }],
         ..Default::default()
     };

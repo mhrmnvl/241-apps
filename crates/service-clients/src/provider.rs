@@ -1,5 +1,5 @@
 use platform_core::error::{AppError, Refusal};
-use platform_core::service_client::{Page, ServiceClient, read_refusal};
+use platform_core::service_client::{DataEnvelope, Page, ServiceClient, read_refusal};
 use platform_core::text::uri_encode;
 use reqwest::{Method, RequestBuilder, Response, StatusCode};
 use serde::de::DeserializeOwned;
@@ -16,11 +16,6 @@ struct Ids {
 #[derive(Deserialize)]
 struct Count {
     count: i64,
-}
-
-#[derive(Deserialize)]
-struct Envelope<T> {
-    data: T,
 }
 
 pub(crate) struct Provider {
@@ -190,7 +185,7 @@ impl Codes {
         response: Response,
         path: &str,
     ) -> Result<T, AppError> {
-        let envelope: Envelope<T> = response.json().await.map_err(|err| {
+        let envelope: DataEnvelope<T> = response.json().await.map_err(|err| {
             tracing::error!(path, error = %err.without_url(), "service answered unreadable data");
             AppError::service_unavailable(self.unavailable)
         })?;

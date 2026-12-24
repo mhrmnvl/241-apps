@@ -7,8 +7,6 @@ use uuid::Uuid;
 
 use crate::shared::time_format::require_date;
 
-pub(crate) const MAX_BY_IDS: usize = 500;
-
 #[derive(Debug, Clone, Serialize, ToSchema, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct SemesterAcademicYearRefDto {
@@ -150,19 +148,6 @@ fn parse_patch_date(field: PatchField<String>) -> Result<PatchField<Date>, AppEr
     }
 }
 
-pub(crate) fn validate_ids_batch(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
-    if ids.len() > MAX_BY_IDS {
-        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_BY_IDS));
-    }
-    let mut unique = Vec::with_capacity(ids.len());
-    for &id in ids {
-        if !unique.contains(&id) {
-            unique.push(id);
-        }
-    }
-    Ok(unique)
-}
-
 impl CreateSemesterInput {
     pub(crate) fn validate(self) -> Result<ValidatedCreateSemester, AppError> {
         let start_date = self.start_date.as_deref().map(require_date).transpose()?;
@@ -234,12 +219,6 @@ mod tests {
 
         let unknown: Result<UpdateSemesterInput, _> = serde_json::from_str(r#"{"isActive":true}"#);
         assert!(unknown.is_err());
-
-        let too_many: Vec<Uuid> = (0..501).map(|_| Uuid::new_v4()).collect();
-        assert_eq!(
-            validate_ids_batch(&too_many).err().map(|e| e.status_code()),
-            Some(StatusCode::BAD_REQUEST)
-        );
         Ok(())
     }
 }

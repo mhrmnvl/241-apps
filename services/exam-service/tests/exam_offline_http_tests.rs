@@ -1,3 +1,5 @@
+mod common;
+
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -115,10 +117,8 @@ fn make_state(
     let client = ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3));
     let score_publisher = publisher.unwrap_or_else(|| {
         Arc::new(HttpScorePublisher::new(
-            http.clone(),
+            ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123".to_owned(),
-            Duration::from_secs(3),
         ))
     });
     Ok(ExamState {
@@ -457,7 +457,7 @@ async fn mount_academic_peers(server: &MockServer, w: &SeededOffline, year_id: U
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": w.classroom_id, "gradeId": w.grade_id, "academicYearId": year_id, "name": "VII A" }]
+            "data": [{ "id": w.classroom_id, "gradeId": w.grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]
         })))
         .mount(server)
         .await;
@@ -580,7 +580,7 @@ async fn offline_endpoints_cover_all_6_ops_and_legacy_conflict_and_limit_codes(
         .and(query_param("employeeId", emp_id.to_string()))
         .and(query_param("semesterId", w.semester_id.to_string()))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "subjectId": w.subject_id, "classroomId": w.classroom_id }]
+            "data": [common::teaching_assignment(w.subject_id, w.classroom_id, w.grade_id)]
         })))
         .mount(&server)
         .await;

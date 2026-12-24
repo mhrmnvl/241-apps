@@ -1,3 +1,5 @@
+mod common;
+
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -113,10 +115,8 @@ fn make_state(
     let client = ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3));
     let score_publisher = publisher.unwrap_or_else(|| {
         Arc::new(HttpScorePublisher::new(
-            http.clone(),
+            ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123".to_owned(),
-            Duration::from_secs(3),
         ))
     });
     Ok(ExamState {
@@ -515,15 +515,15 @@ async fn grading_endpoints_enforce_permissions_scope_makeup_superseding_and_essa
         teacher_id,
         emp_id,
         sem_id,
-        json!([{ "subjectId": subj_id, "classroomId": room_a }]),
+        json!([common::teaching_assignment(subj_id, room_a, grade_id)]),
     )
     .await;
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
-                { "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" },
-                { "id": room_b, "gradeId": grade_id, "academicYearId": year_id, "name": "VII B" }
+                { "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" },
+                { "id": room_b, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII B" }
             ]
         })))
         .mount(&server)
@@ -877,7 +877,7 @@ async fn publish_pending_scores_handles_sent_retry_backoff_and_rejected_exhausti
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]
+            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]
         })))
         .mount(&server)
         .await;
@@ -969,7 +969,7 @@ async fn publish_pending_scores_handles_sent_retry_backoff_and_rejected_exhausti
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]
+            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]
         })))
         .mount(&server_retry)
         .await;
@@ -1013,7 +1013,7 @@ async fn publish_pending_scores_handles_sent_retry_backoff_and_rejected_exhausti
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]
+            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]
         })))
         .mount(&server_rej)
         .await;
@@ -1070,7 +1070,7 @@ async fn concurrent_regrade_during_inflight_publish_preserves_pending_cas(
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]
+            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]
         })))
         .mount(&server)
         .await;
@@ -1377,7 +1377,7 @@ async fn adjust_key_revert_deletes_publication_and_publish_skips_ungraded(
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]
+            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]
         })))
         .mount(&server)
         .await;

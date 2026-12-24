@@ -104,12 +104,13 @@ impl PortalState {
         let id_url = cfg.platform.identity_service_url.clone();
         let profile_client =
             ServiceClient::new(http.clone(), token.clone(), cfg.platform.identity_timeout);
-        let profile_lookup: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::new(
-            profile_client,
-            id_url.clone(),
-            cfg.profile_lookup_cache_ttl,
-            cfg.profile_lookup_cache_max_entries,
-        ));
+        let profile_lookup: Arc<dyn ProfileLookupPort> =
+            Arc::new(HttpProfileLookup::with_max_entries(
+                profile_client,
+                id_url.clone(),
+                cfg.profile_lookup_cache_ttl,
+                cfg.profile_lookup_cache_max_entries,
+            ));
         let school_snapshot = build_snapshot_port(&cfg, &http, &profile_lookup);
         let s3_presign_cfg = S3PresignConfig::from_portal_config(&cfg);
 

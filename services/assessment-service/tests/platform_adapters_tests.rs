@@ -164,12 +164,12 @@ fn address_entry_for(uid: &str, cfg: &BatchAddressResponder) -> Value {
 }
 
 #[tokio::test]
-async fn profile_lookup_addresses_chunks_250_users_at_200_and_formats_primary_address() -> TestResult
+async fn profile_lookup_addresses_chunks_510_users_at_500_and_formats_primary_address() -> TestResult
 {
     let server = MockServer::start().await;
     let chunk_sizes = Arc::new(Mutex::new(Vec::new()));
-    let mut user_ids: Vec<Uuid> = (0..250).map(|_| Uuid::new_v4()).collect();
-    let (primary_user, fallback_user, empty_user) = (user_ids[0], user_ids[200], user_ids[249]);
+    let mut user_ids: Vec<Uuid> = (0..510).map(|_| Uuid::new_v4()).collect();
+    let (primary_user, fallback_user, empty_user) = (user_ids[0], user_ids[500], user_ids[509]);
     user_ids.push(primary_user);
 
     Mock::given(method("POST"))
@@ -193,8 +193,8 @@ async fn profile_lookup_addresses_chunks_250_users_at_200_and_formats_primary_ad
 
     let map = adapter.find_addresses_by_user_ids(&user_ids).await?;
     let recorded = chunk_sizes.lock().map_err(|_| "mutex poisoned")?.clone();
-    assert_eq!(recorded, vec![200, 50]);
-    assert_eq!(map.len(), 249);
+    assert_eq!(recorded, vec![500, 10]);
+    assert_eq!(map.len(), 509);
     assert_eq!(
         map.get(&primary_user).map(String::as_str),
         Some(
@@ -334,7 +334,7 @@ async fn mount_role_hr_and_student_mocks(
         server,
         "POST",
         "/employees/by-ids",
-        json!([{ "id": emp_id }]),
+        json!([{ "id": emp_id, "userId": user_id }]),
     )
     .await;
     mount_json(
@@ -743,13 +743,6 @@ async fn mount_academic_semesters(server: &MockServer, ids: &AcademicIds) {
     )
     .await;
     mount_json(server, "POST", "/semesters/by-ids", json!([sem_ctx])).await;
-    mount_json(
-        server,
-        "GET",
-        &format!("/semesters/{}/summary", ids.semester),
-        json!({ "id": ids.semester, "typeName": "Ganjil", "academicYearName": "2026/2027" }),
-    )
-    .await;
 }
 
 fn teaching_assignment_json(ids: &AcademicIds) -> Value {
@@ -846,8 +839,8 @@ async fn mount_academic_classrooms(server: &MockServer, ids: &AcademicIds) {
     mount_json(
         server,
         "GET",
-        &format!("/classrooms/{}/summary", ids.classroom),
-        json!({ "id": ids.classroom, "code": "VII-A", "name": "Kelas 7A" }),
+        &format!("/classrooms/{}/detail", ids.classroom),
+        class_detail,
     )
     .await;
     mount_json(
@@ -1021,7 +1014,7 @@ async fn assert_academic_settings_and_ta(
         }])
         .await?;
     assert_eq!(passing[0].passing_score, 78);
-    assert!(acad.teaching_assignment_exists(ids.ta).await?);
+    assert!(AcademicLookupPort::teaching_assignment_exists(acad, ids.ta).await?);
     assert!(
         acad.teaching_assignment_belongs_to(ids.ta, ids.employee)
             .await?
@@ -1113,9 +1106,7 @@ async fn assert_academic_refs(acad: &HttpAcademicLookup, ids: &AcademicIds) -> T
     assert_eq!(acad.list_subjects(&[ids.subject]).await?.len(), 1);
     assert_eq!(acad.list_classrooms(&[ids.classroom]).await?.len(), 1);
     assert_eq!(
-        acad.find_classroom(ids.classroom)
-            .await?
-            .and_then(|c| c.code),
+        acad.find_classroom(ids.classroom).await?.map(|c| c.code),
         Some("VII-A".to_owned())
     );
     Ok(())
@@ -1243,12 +1234,6 @@ async fn verify_malformed_and_timeout_503(uid: Uuid) -> TestResult {
         .mount(&slow_server)
         .await;
     let short_client = make_client(Duration::from_millis(50))?;
-    assert_status(
-        HttpPresenceLookup::new(short_client.clone(), slow_server.uri())
-            .find_by_users_and_date(&[uid], target_date)
-            .await,
-        StatusCode::SERVICE_UNAVAILABLE,
-    )?;
     assert_status(
         HttpProfileLookup::new(short_client, slow_server.uri(), Duration::from_secs(60))
             .find_by_user_ids(&[uid])

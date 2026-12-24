@@ -11,7 +11,7 @@ use finance_service::platform::admission_lookup::HttpAdmissionLookup;
 use finance_service::platform::admission_payments::HttpAdmissionPayments;
 use finance_service::platform::identity_lookup::HttpIdentityLookup;
 use finance_service::platform::payroll_runs::HttpPayrollRuns;
-use finance_service::platform::student_lookup::HttpStudentLookup;
+use finance_service::platform::student_lookup::{HttpStudentLookup, StudentLookupPort};
 use finance_service::state::FinanceState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
@@ -40,9 +40,13 @@ impl IdentityPort for Treasurer {
             username: "treasurer".to_owned(),
             session_id: "session".to_owned(),
             roles: Vec::new(),
-            permissions: ["finance-reports.read", "finance-bills.create"]
-                .map(str::to_owned)
-                .to_vec(),
+            permissions: [
+                "finance-reports.read",
+                "finance-bills.create",
+                "finance-funds.read",
+            ]
+            .map(str::to_owned)
+            .to_vec(),
         }))
     }
 }
@@ -218,5 +222,60 @@ async fn references_answer_one_page_at_a_time(pool: PgPool) -> TestResult {
         assert_eq!(status, StatusCode::BAD_REQUEST, "{uri}");
         assert_eq!(body["code"], "INVALID_PAGINATION", "{uri}");
     }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn one_request_answers_the_categories_of_every_fund(pool: PgPool) -> TestResult {
+    let server = MockServer::start().await;
+    let app = build_app(pool.clone(), &server.uri())?;
+    let funds: Vec<Uuid> = sqlx::query_scalar(
+        "INSERT INTO transaction_categories (fund_id, code, name, direction, coa_account_id)
+         SELECT id, 'BATCH', 'Batch', 'INFLOW', (SELECT id FROM accounts LIMIT 1) FROM funds
+         WHERE code IN ('SPP', 'TABUNGAN') RETURNING fund_id",
+    )
+    .fetch_all(&pool)
+    .await?;
+    assert_eq!(funds.len(), 2);
+    let asked = Request::get("/finance-funds/categories");
+    let (status, body) = send(&app, asked, Body::empty()).await?;
+    assert_eq!(status, StatusCode::OK);
+    let rows = body["data"].as_array().ok_or("no categories")?;
+    for fund in funds {
+        assert!(rows.iter().any(|row| row["fundId"] == json!(fund)));
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn many_students_come_in_batches_with_their_names() -> TestResult {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/students/by-user-ids"))
+        .respond_with(|request: &wiremock::Request| {
+            let asked: Value = request.body_json().unwrap_or_default();
+            let ids = asked["userIds"].as_array().cloned().unwrap_or_default();
+            let rows: Vec<Value> = ids
+                .iter()
+                .map(|id| {
+                    json!({
+                        "id": id, "userId": id, "nis": "1", "nisn": "1",
+                        "status": "ACTIVE", "name": "Siti"
+                    })
+                })
+                .collect();
+            ResponseTemplate::new(200).set_body_json(json!({ "data": rows }))
+        })
+        .expect(2)
+        .mount(&server)
+        .await;
+    let http = ServiceClient::build_http_client()?;
+    let client = ServiceClient::new(http, "token".to_owned(), Duration::from_secs(5));
+    let names = Arc::new(HttpIdentityLookup::new(client.clone(), server.uri()));
+    let students = HttpStudentLookup::new(client, server.uri(), names);
+
+    let asked: Vec<Uuid> = (0..501).map(|_| Uuid::new_v4()).collect();
+    assert_eq!(students.find_by_user_ids(&asked).await?.len(), 501);
+    assert_eq!(students.find_by_user_ids(&[]).await?, Vec::new());
     Ok(())
 }

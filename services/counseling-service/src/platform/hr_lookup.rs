@@ -1,9 +1,11 @@
 use async_trait::async_trait;
 use platform_core::error::AppError;
-use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
+
+use service_clients::hr::EmployeeDirectoryRow;
+pub use service_clients::hr::HrClient as HttpHrLookup;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -16,27 +18,26 @@ pub struct HrDirectoryRef {
     pub positions: Vec<String>,
 }
 
+impl From<EmployeeDirectoryRow> for HrDirectoryRef {
+    fn from(employee: EmployeeDirectoryRow) -> Self {
+        Self {
+            id: employee.id,
+            user_id: employee.user_id,
+            nip: employee.nip,
+            positions: employee.positions,
+        }
+    }
+}
+
 #[async_trait]
 pub trait HrLookupPort: Send + Sync {
     async fn list_directory(&self) -> Result<Vec<HrDirectoryRef>, AppError>;
 }
 
-pub struct HttpHrLookup {
-    client: ServiceClient,
-    base_url: String,
-}
-
-impl HttpHrLookup {
-    pub fn new(client: ServiceClient, base_url: String) -> Self {
-        Self { client, base_url }
-    }
-}
-
 #[async_trait]
 impl HrLookupPort for HttpHrLookup {
     async fn list_directory(&self) -> Result<Vec<HrDirectoryRef>, AppError> {
-        self.client
-            .get_data(&self.base_url, "/employees/directory")
-            .await
+        let rows = self.directory().await?;
+        Ok(rows.into_iter().map(HrDirectoryRef::from).collect())
     }
 }

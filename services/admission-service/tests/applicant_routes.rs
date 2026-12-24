@@ -159,12 +159,7 @@ fn build_harness(
         Duration::from_secs(30),
     );
     let account_provisioning: Arc<dyn AccountProvisioningPort> =
-        Arc::new(HttpAccountProvisioning::new(
-            reqwest::Client::new(),
-            upstream_uri,
-            "prov-secret",
-            Duration::from_secs(30),
-        ));
+        Arc::new(HttpAccountProvisioning::new(client.clone(), upstream_uri));
     let reference_lookup: Arc<dyn ReferenceLookupPort> = Arc::new(HttpReferenceLookup::new(
         client.clone(),
         upstream_uri,
@@ -749,6 +744,8 @@ async fn ensure_and_get_my_application_handles_permissions_idempotency_due_dates
             "statusCode": 200,
             "message": "Success",
             "data": [{
+                "id": Uuid::new_v4(),
+                "academicYearId": ay_id,
                 "sequence": 1,
                 "academicYearName": "2026/2027",
                 "startDate": "2026-07-01",

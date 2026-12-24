@@ -26,6 +26,7 @@ jiff-sqlx.workspace = true
 platform-core = { path = "../../crates/platform-core" }
 serde.workspace = true
 serde_json.workspace = true
+service-clients = { path = "../../crates/service-clients" }
 sqlx.workspace = true
 tokio.workspace = true
 tower.workspace = true

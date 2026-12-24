@@ -8,7 +8,7 @@ use crate::modules::exam_activities::domain::{
     ActivityDetail, ActivityDetailSchedule, ExamActivity, NamedActivity,
 };
 use crate::modules::exam_activities::repo;
-use crate::platform::academic::ActiveSemester;
+use crate::platform::academic::SemesterContext;
 use crate::shared::policy::{ExamCategory, category_of};
 use crate::state::ExamState;
 
@@ -94,7 +94,7 @@ pub(super) async fn list_named_with_semester(
     state: &ExamState,
     user: &AuthenticatedUser,
     category: Option<ExamCategory>,
-) -> Result<Option<(ActiveSemester, Vec<NamedActivity>)>, AppError> {
+) -> Result<Option<(SemesterContext, Vec<NamedActivity>)>, AppError> {
     let Some(semester) = state.academic.active_semester().await? else {
         return Ok(None);
     };

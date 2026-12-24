@@ -247,10 +247,8 @@ fn make_state(
     let client = ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3));
     let score_publisher = publisher.unwrap_or_else(|| {
         Arc::new(HttpScorePublisher::new(
-            http.clone(),
+            ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123".to_owned(),
-            Duration::from_secs(3),
         ))
     });
     Ok(ExamState {
@@ -954,6 +952,7 @@ async fn mount_publish_lookups(server: &MockServer, ids: &JobSeed) {
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
                 "id": ids.classroom,
+                "code": "7A",
                 "name": "7A",
                 "gradeId": ids.grade,
                 "academicYearId": Uuid::new_v4()

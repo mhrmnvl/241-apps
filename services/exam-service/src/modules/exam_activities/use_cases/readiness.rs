@@ -11,7 +11,7 @@ use crate::modules::exam_activities::domain::{
 use crate::modules::exam_activities::dtos::ActivityReadinessQuery;
 use crate::modules::exam_activities::repo;
 use crate::modules::exam_activities::repo::readiness::EventRoomsSnapshot;
-use crate::platform::academic::ClassroomRef;
+use crate::platform::academic::ClassroomDetail;
 use crate::state::ExamState;
 
 use super::read::list_named_with_semester;
@@ -100,7 +100,7 @@ async fn evaluate_row(
     state: &ExamState,
     row: NamedActivity,
     semester_id: Uuid,
-    classrooms: &[ClassroomRef],
+    classrooms: &[ClassroomDetail],
     roster_cache: &mut HashMap<Uuid, Vec<Uuid>>,
     event_cache: &mut HashMap<Uuid, EventRoomsSnapshot>,
 ) -> Result<ActivityReadiness, AppError> {

@@ -8,7 +8,7 @@ use crate::modules::students::domain::{
     StudentGradeDto, StudentStatus, StudentUserDto, StudentUserProfileDto,
 };
 use crate::modules::students::repo::StudentWithEnrollments;
-use crate::platform::academic_types::GradeSummary;
+use crate::platform::academic_lookup::GradeSummary;
 use crate::platform::profile_lookup::ProfileSummary;
 use crate::shared::personal::PersonalDto;
 use crate::state::StudentState;

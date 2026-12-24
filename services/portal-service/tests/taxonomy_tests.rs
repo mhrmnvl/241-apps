@@ -160,7 +160,7 @@ fn build_state(pool: PgPool, user_id: Uuid) -> Result<PortalState, Box<dyn std::
         "prov-tok".repeat(4),
         Duration::from_secs(3),
     );
-    let profile_lookup: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::new(
+    let profile_lookup: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::with_max_entries(
         client.clone(),
         cfg.platform.identity_service_url.clone(),
         cfg.profile_lookup_cache_ttl,

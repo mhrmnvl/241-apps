@@ -9,7 +9,7 @@ use crate::modules::promotions::domain::{
 };
 use crate::modules::promotions::repo::{self, ActivePromotionEnrollmentRow};
 use crate::modules::promotions::use_cases::semester_resolver;
-use crate::platform::academic_types::ClassroomDetail;
+use crate::platform::academic_lookup::ClassroomDetail;
 use crate::platform::profile_lookup::ProfileSummary;
 use crate::platform::report_card_lookup::ReportCardAverage;
 use crate::state::StudentState;

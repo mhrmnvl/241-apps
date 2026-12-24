@@ -1,3 +1,5 @@
+mod common;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -116,10 +118,8 @@ fn make_state(pool: PgPool, mock_uri: &str) -> Result<ExamState, reqwest::Error>
         student: Arc::new(HttpStudentLookup::new(client.clone(), mock_uri.to_owned())),
         identity_directory: Arc::new(HttpIdentityDirectory::new(client, mock_uri.to_owned())),
         score_publisher: Arc::new(HttpScorePublisher::new(
-            http,
+            ServiceClient::new(http, "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123".to_owned(),
-            Duration::from_secs(3),
         )),
         my_exams_cache: Arc::new(TtlCache::new(
             MY_EXAMS_CACHE_TTL,
@@ -387,9 +387,9 @@ async fn full_activity_crud_package_classrooms_policy_token_and_presets_flow(
         &server,
         year_id,
         json!([
-            { "id": room_7a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" },
-            { "id": room_7b, "gradeId": grade_id, "academicYearId": year_id, "name": "VII B" },
-            { "id": room_8a, "gradeId": other_grade_id, "academicYearId": year_id, "name": "VIII A" }
+            { "id": room_7a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" },
+            { "id": room_7b, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII B" },
+            { "id": room_8a, "gradeId": other_grade_id, "academicYearId": year_id, "code": "7A", "name": "VIII A" }
         ]),
         json!([{ "id": grade_id, "level": 7, "name": null }]),
         json!([{ "id": subject_id, "name": "Matematika" }]),
@@ -837,8 +837,8 @@ async fn teacher_scope_isolation_and_role_code_rejections(pool: PgPool) -> TestR
         &server,
         year_id,
         json!([
-            { "id": room_7a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" },
-            { "id": room_7b, "gradeId": grade_id, "academicYearId": year_id, "name": "VII B" }
+            { "id": room_7a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" },
+            { "id": room_7b, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII B" }
         ]),
         json!([{ "id": grade_id, "level": 7, "name": "Kelas 7" }]),
         json!([{ "id": subject_id, "name": "Informatika" }]),
@@ -849,7 +849,7 @@ async fn teacher_scope_isolation_and_role_code_rejections(pool: PgPool) -> TestR
         teacher_a_id,
         emp_a,
         sem_id,
-        json!([{ "subjectId": subject_id, "classroomId": room_7a }]),
+        json!([common::teaching_assignment(subject_id, room_7a, grade_id)]),
     )
     .await;
 
@@ -1075,8 +1075,8 @@ async fn readiness_reports_all_seven_checks_on_jakarta_day(pool: PgPool) -> Test
         &server,
         year_id,
         json!([
-            { "id": room_7a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" },
-            { "id": room_7b, "gradeId": grade_id, "academicYearId": year_id, "name": "VII B" }
+            { "id": room_7a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" },
+            { "id": room_7b, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII B" }
         ]),
         json!([{ "id": grade_id, "level": 7, "name": "Kelas 7" }]),
         json!([{ "id": subject_id, "name": "Informatika" }]),
@@ -1533,8 +1533,8 @@ async fn concurrent_assign_and_attach_dedupes_schedules_and_preset_preserves_act
         &server,
         year_id,
         json!([
-            { "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" },
-            { "id": room_b, "gradeId": grade_id, "academicYearId": year_id, "name": "VII B" }
+            { "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" },
+            { "id": room_b, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII B" }
         ]),
         json!([{ "id": grade_id, "level": 7, "name": "Kelas 7" }]),
         json!([{ "id": subject_id, "name": "IPA" }]),
@@ -1711,7 +1711,7 @@ async fn readiness_handles_numbers_outage_event_filter_and_package_states(
     mount_academic_refs(
         &server,
         year_id,
-        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]),
+        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]),
         json!([{ "id": grade_id, "level": 7, "name": "Kelas 7" }]),
         json!([{ "id": subject_id, "name": "IPS" }]),
     )
@@ -2212,7 +2212,7 @@ async fn readiness_skips_student_service_for_non_event_activities(pool: PgPool) 
     mount_academic_refs(
         &server,
         year_id,
-        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]),
+        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]),
         json!([{ "id": grade_id, "level": 7, "name": "Kelas 7" }]),
         json!([{ "id": subject_id, "name": "Bahasa" }]),
     )

@@ -1,6 +1,7 @@
 use axum::Json;
 use axum::extract::{Path, State};
 use platform_core::error::AppError;
+use platform_core::ids::check_batch;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use serde::{Deserialize, Serialize};
@@ -11,8 +12,6 @@ use crate::modules::profiles::address_policy::{CreateAddressDto, ProfileAddressR
 use crate::modules::profiles::repo::batch_repo;
 use crate::modules::profiles::use_cases::manage_addresses;
 use crate::state::IdentityState;
-
-const MAX_BATCH_USERS: usize = 200;
 
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -85,9 +84,7 @@ pub async fn batch_addresses(
     _prov: ProvisioningToken,
     Json(dto): Json<BatchAddressLookupDto>,
 ) -> Result<ApiResponse<Vec<AddressesForUserDto>>, AppError> {
-    if dto.user_ids.len() > MAX_BATCH_USERS {
-        return Err(AppError::bad_request("TOO_MANY_USER_IDS").with("max", 200));
-    }
+    check_batch(dto.user_ids.len())?;
     let rows = batch_repo::find_addresses_by_user_ids(&state.pool, &dto.user_ids).await?;
     let data = rows
         .into_iter()

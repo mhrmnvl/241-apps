@@ -179,5 +179,5 @@ async fn mount_signer_profile_mocks(
 }
 
 fn path_regex_missing_semester() -> wiremock::matchers::PathRegexMatcher {
-    wiremock::matchers::path_regex(r"^/semesters/[0-9a-f-]+/summary$")
+    wiremock::matchers::path_regex(r"^/semesters/[0-9a-f-]+/context$")
 }

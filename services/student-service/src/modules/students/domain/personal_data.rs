@@ -2,14 +2,13 @@ use std::collections::HashMap;
 
 use jiff::civil::Date;
 use platform_core::error::AppError;
+use platform_core::ids::check_batch;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::enums::{FamilyStatus, StudentStatus};
 use crate::modules::student_parents::domain::ParentRelation;
-
-pub const MAX_IDS_BATCH: usize = 500;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -19,10 +18,7 @@ pub struct StudentIdsInput {
 
 impl StudentIdsInput {
     pub(crate) fn validate(&self) -> Result<(), AppError> {
-        if self.ids.len() > MAX_IDS_BATCH {
-            return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_IDS_BATCH));
-        }
-        Ok(())
+        check_batch(self.ids.len())
     }
 }
 

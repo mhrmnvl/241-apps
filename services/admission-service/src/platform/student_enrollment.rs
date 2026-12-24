@@ -1,12 +1,12 @@
-mod http;
-
 use async_trait::async_trait;
 use jiff::civil::Date;
 use platform_core::error::AppError;
+use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-pub use http::HttpStudentEnrollment;
+pub use service_clients::student::EnrollStudentResult;
+use service_clients::student::StudentClient;
 
 use crate::shared::enums::{ParentRelation, UserGender};
 
@@ -114,15 +114,6 @@ pub struct EnrollStudentPayload {
     pub previous_school_address: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct EnrollStudentResult {
-    pub student_id: Uuid,
-    pub parents_linked: i64,
-    pub enrollment_created: bool,
-    pub already_enrolled: bool,
-}
-
 #[async_trait]
 pub trait StudentEnrollmentPort: Send + Sync {
     async fn enroll(
@@ -131,6 +122,40 @@ pub trait StudentEnrollmentPort: Send + Sync {
         bearer: &str,
     ) -> Result<EnrollStudentResult, AppError>;
     async fn update_nis(&self, student_id: Uuid, nis: &str, bearer: &str) -> Result<(), AppError>;
+}
+
+pub struct HttpStudentEnrollment {
+    students: Option<StudentClient>,
+}
+
+impl HttpStudentEnrollment {
+    pub fn new(client: ServiceClient, base_url: Option<String>) -> Self {
+        let base_url = base_url.filter(|url| !url.trim().is_empty());
+        Self {
+            students: base_url.map(|url| StudentClient::new(client, url.trim())),
+        }
+    }
+
+    fn students(&self) -> Result<&StudentClient, AppError> {
+        self.students
+            .as_ref()
+            .ok_or_else(|| AppError::service_unavailable("STUDENT_SERVICE_NOT_CONFIGURED"))
+    }
+}
+
+#[async_trait]
+impl StudentEnrollmentPort for HttpStudentEnrollment {
+    async fn enroll(
+        &self,
+        input: &EnrollStudentPayload,
+        bearer: &str,
+    ) -> Result<EnrollStudentResult, AppError> {
+        self.students()?.enroll(input, bearer).await
+    }
+
+    async fn update_nis(&self, student_id: Uuid, nis: &str, bearer: &str) -> Result<(), AppError> {
+        self.students()?.update_nis(student_id, nis, bearer).await
+    }
 }
 
 #[cfg(test)]

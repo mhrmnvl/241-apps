@@ -36,8 +36,8 @@ class ErrorCodesTest(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(body, encoding="utf-8")
 
-    def core(self, body: str):
-        path = self.root / "crates/platform-core/src/core.rs"
+    def core(self, body: str, crate: str = "platform-core"):
+        path = self.root / "crates" / crate / "src/core.rs"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(body, encoding="utf-8")
 
@@ -90,6 +90,13 @@ class ErrorCodesTest(unittest.TestCase):
         self.core('fn f() { AppError::bad_request("EMPTY_FILE"); }\n')
         self.assert_one("crates/platform-core/src/core.rs:1", "EMPTY_FILE", "errors/platform.json")
         self.catalog("platform", {"EMPTY_FILE": "Pilih berkas."})
+        self.assertEqual(self.errors(), [])
+
+    def test_checks_every_shared_crate_and_the_code_a_client_refuses_with(self):
+        self.core("fn f() {}\n")
+        self.core('const CODES: Codes = Codes {\n    refused: "NIS_TAKEN",\n};\n', "clients")
+        self.assert_one("crates/clients/src/core.rs:2", "NIS_TAKEN", "errors/platform.json")
+        self.catalog("platform", {"NIS_TAKEN": "NIS sudah dipakai."})
         self.assertEqual(self.errors(), [])
 
     def test_rejects_a_sentence_whose_value_is_not_given(self):

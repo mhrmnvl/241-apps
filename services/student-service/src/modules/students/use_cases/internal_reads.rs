@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::ids::check_batch;
 use uuid::Uuid;
 
 use crate::modules::students::domain::{
@@ -8,8 +9,6 @@ use crate::modules::students::domain::{
 use crate::modules::students::repo::{identity_read, queries};
 use crate::modules::students::use_cases::enrich::decorate_students;
 use crate::state::StudentState;
-
-const MAX_USER_IDS: usize = 200;
 
 pub(crate) async fn by_user(
     state: &StudentState,
@@ -22,9 +21,7 @@ pub(crate) async fn by_user_ids(
     state: &StudentState,
     user_ids: &[Uuid],
 ) -> Result<Vec<StudentOptionDto>, AppError> {
-    if user_ids.len() > MAX_USER_IDS {
-        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_USER_IDS));
-    }
+    check_batch(user_ids.len())?;
     let rows = queries::list_by_user_ids(&state.pool, user_ids).await?;
     let students = decorate_students(state, rows).await?;
     Ok(students.into_iter().map(Into::into).collect())

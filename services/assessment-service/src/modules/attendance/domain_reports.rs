@@ -156,7 +156,7 @@ pub(crate) fn map_gate_suggestions(
             PresenceDayStatus::Absent
             | PresenceDayStatus::OnLeave
             | PresenceDayStatus::OfficialDuty
-            | PresenceDayStatus::Holiday => continue,
+            | PresenceDayStatus::NotExpected => continue,
         };
         if scanned.insert(enrollment_id) {
             suggestions.push(AttendanceSuggestionItemDto {

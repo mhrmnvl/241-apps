@@ -85,6 +85,29 @@ async fn only_not_found_means_there_is_nothing() -> TestResult {
 }
 
 #[tokio::test]
+async fn an_answer_without_data_is_unreadable_and_null_is_nothing() -> TestResult {
+    let server = MockServer::start().await;
+    let without = ResponseTemplate::new(200).set_body_json(json!({ "wrong": 7 }));
+    answer(&server, "/without", without).await;
+    let null = ResponseTemplate::new(200).set_body_json(json!({ "data": null }));
+    answer(&server, "/null", null).await;
+
+    let client = client()?;
+    let without = client
+        .get_data::<Option<i32>>(&server.uri(), "/without")
+        .await;
+    assert!(
+        matches!(&without, Err(AppError::ServiceUnavailable(refusal)) if refusal.code == "UPSTREAM_UNREADABLE"),
+        "{without:?}"
+    );
+    let null = client
+        .get_data::<Option<i32>>(&server.uri(), "/null")
+        .await?;
+    assert_eq!(null, None);
+    Ok(())
+}
+
+#[tokio::test]
 async fn logs_never_hold_what_somebody_searched() -> TestResult {
     let log = Log::default();
     let writer = log.clone();

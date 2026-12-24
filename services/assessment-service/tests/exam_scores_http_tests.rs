@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use assessment_service::app::build_router;
 use assessment_service::openapi::build_openapi_document;
 use assessment_service::platform::academic_lookup::{
-    ActiveSemester, ClassroomSummary, TeachingAssignmentDetail,
+    ClassroomDetail, SemesterContext, TeachingAssignmentDetail,
 };
 use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
 use axum::Router;
@@ -25,9 +25,9 @@ use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};
 
 #[derive(Default, Clone)]
 struct ExamWorld {
-    active_semester: Option<ActiveSemester>,
+    active_semester: Option<SemesterContext>,
     assignments: Vec<TeachingAssignmentDetail>,
-    classrooms: HashMap<Uuid, ClassroomSummary>,
+    classrooms: HashMap<Uuid, ClassroomDetail>,
     enrollments: HashMap<Uuid, EnrollmentSummary>,
     employee_by_user: HashMap<Uuid, Uuid>,
     fail_classrooms: Arc<AtomicBool>,
@@ -262,14 +262,14 @@ fn make_enrollment(
     }
 }
 
-fn make_classroom(id: Uuid, code: &str, name: Option<&str>) -> ClassroomSummary {
-    ClassroomSummary {
+fn make_classroom(id: Uuid, code: &str, name: Option<&str>) -> ClassroomDetail {
+    ClassroomDetail {
         id,
-        code: Some(code.to_owned()),
+        code: code.to_owned(),
         name: name.map(str::to_owned),
-        grade_id: None,
         grade_level: Some(7),
         grade_name: Some("Kelas 7".to_owned()),
+        ..ClassroomDetail::default()
     }
 }
 
@@ -667,11 +667,11 @@ fn build_list_world(
     idle_emp: Uuid,
 ) -> ExamWorld {
     let mut world = ExamWorld {
-        active_semester: Some(ActiveSemester {
+        active_semester: Some(SemesterContext {
             id: s.sem_active,
-            academic_year_id: Uuid::new_v4(),
             type_name: Some("Ganjil".to_owned()),
             academic_year_name: Some("2026/2027".to_owned()),
+            ..SemesterContext::default()
         }),
         ..ExamWorld::default()
     };

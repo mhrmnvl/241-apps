@@ -6,11 +6,43 @@ use uuid::Uuid;
 
 use super::enums::{FamilyStatus, StudentStatus};
 use crate::modules::enrollments::domain::EnrollmentDto;
-use crate::platform::academic_types::{
+use crate::platform::academic_lookup::{
     ContextClassroomItem, ContextStructureItem, ContextSupervisorItem, ContextTeachingAssignment,
     SemesterContext,
 };
 use crate::shared::personal::{PersonalDto, may_read_personal};
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+#[schema(as = SemesterContext)]
+pub struct MySemesterDto {
+    pub id: Uuid,
+    pub academic_year_id: Uuid,
+    #[serde(default)]
+    pub academic_year_name: Option<String>,
+    #[serde(default)]
+    pub type_id: Option<Uuid>,
+    #[serde(default)]
+    pub type_name: Option<String>,
+    #[serde(default)]
+    pub is_active: bool,
+    #[serde(default)]
+    pub sequence: i32,
+}
+
+impl From<SemesterContext> for MySemesterDto {
+    fn from(semester: SemesterContext) -> Self {
+        Self {
+            id: semester.id,
+            academic_year_id: semester.academic_year_id,
+            academic_year_name: semester.academic_year_name,
+            type_id: semester.type_id,
+            type_name: semester.type_name,
+            is_active: semester.is_active,
+            sequence: semester.sequence,
+        }
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -103,7 +135,7 @@ pub struct EnrollExistingAccountResultDto {
 #[serde(rename_all = "camelCase")]
 pub struct MyClassroomDto {
     pub classroom: ContextClassroomItem,
-    pub semester: Option<SemesterContext>,
+    pub semester: Option<MySemesterDto>,
     pub structure: Option<ContextStructureItem>,
     pub supervisor: Option<ContextSupervisorItem>,
     pub classmates: Vec<EnrollmentDto>,

@@ -14,7 +14,7 @@ use crate::modules::parents::domain::{
     ParentStudentLinkDto,
 };
 use crate::modules::parents::repo::{self, ParentRow};
-use crate::platform::academic_types::{EducationSummary, OccupationSummary};
+use crate::platform::academic_lookup::OptionSummary;
 use crate::shared::personal::PersonalDto;
 use crate::state::StudentState;
 
@@ -29,7 +29,7 @@ pub(crate) fn not_found_error() -> AppError {
 pub(crate) async fn require_active_occupation(
     state: &StudentState,
     occupation_id: Uuid,
-) -> Result<OccupationSummary, AppError> {
+) -> Result<OptionSummary, AppError> {
     let occupation = state
         .academic_lookup
         .find_occupation(occupation_id)
@@ -80,7 +80,7 @@ pub(crate) async fn decorate_list(
 pub(crate) async fn decorate_one(
     state: &StudentState,
     row: ParentRow,
-    known_occupation: Option<OccupationSummary>,
+    known_occupation: Option<OptionSummary>,
     students: Option<Vec<ParentStudentLinkDto>>,
 ) -> Result<ParentDto, AppError> {
     let edu_ids: Vec<Uuid> = row.education_id.into_iter().collect();
@@ -141,14 +141,14 @@ fn to_parent_dto(
     })
 }
 
-fn occupation_ref(item: OccupationSummary) -> ParentNamedRefDto {
+fn occupation_ref(item: OptionSummary) -> ParentNamedRefDto {
     ParentNamedRefDto {
         id: item.id,
         name: item.name,
     }
 }
 
-fn education_ref(item: EducationSummary) -> ParentNamedRefDto {
+fn education_ref(item: OptionSummary) -> ParentNamedRefDto {
     ParentNamedRefDto {
         id: item.id,
         name: item.name,

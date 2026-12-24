@@ -5,7 +5,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
 use identity_service::catalog;
 use identity_service::config::IdentityConfig;
-use identity_service::modules::accounts;
+use identity_service::modules::{accounts, profiles, reference_data};
 use identity_service::state::IdentityState;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -34,7 +34,10 @@ async fn build_app(pool: PgPool) -> Result<Router, Box<dyn std::error::Error>> {
         .into();
     let config = IdentityConfig::from_map(&settings)?;
     let state = IdentityState::from_config(pool, config, reqwest::Client::new());
-    Ok(accounts::router().with_state(state))
+    let routes = accounts::router()
+        .merge(profiles::router())
+        .merge(reference_data::router());
+    Ok(routes.with_state(state))
 }
 
 async fn post(
@@ -123,5 +126,23 @@ async fn asking_twice_for_the_same_account_makes_it_once(pool: PgPool) -> TestRe
     let (status, body) = post(&app, "/accounts", TOKEN, &other).await?;
     assert_eq!(status, StatusCode::CONFLICT);
     assert_eq!(body["code"], "USER_USERNAME_EXISTS");
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn a_request_holds_five_hundred_ids_at_most(pool: PgPool) -> TestResult {
+    let app = build_app(pool).await?;
+    for (count, expected) in [(500, StatusCode::OK), (501, StatusCode::BAD_REQUEST)] {
+        let ids = vec![Uuid::new_v4(); count];
+        for (uri, asked) in [
+            ("/religions/by-ids", json!({ "ids": ids })),
+            ("/blood-types/by-ids", json!({ "ids": ids })),
+            ("/addresses/by-user-ids", json!({ "userIds": ids })),
+            ("/regions/by-codes", json!({ "codes": vec!["32"; count] })),
+        ] {
+            let (status, _) = post(&app, uri, TOKEN, &asked).await?;
+            assert_eq!(status, expected, "{uri} with {count}");
+        }
+    }
     Ok(())
 }

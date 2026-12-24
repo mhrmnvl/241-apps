@@ -10,7 +10,7 @@ use crate::shared::person_refs::EmployeePersonRef;
 
 pub(crate) use inputs::{
     ClassroomListFilter, CopyClassroomsInput, CreateClassroomInput, UpdateClassroomInput,
-    ValidatedCreateClassroom, ValidatedUpdateClassroom, clamp_subject_limit, validate_ids_batch,
+    ValidatedCreateClassroom, ValidatedUpdateClassroom, clamp_subject_limit,
 };
 
 #[derive(Debug, Clone, Serialize, ToSchema, PartialEq, Eq)]

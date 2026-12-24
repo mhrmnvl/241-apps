@@ -28,6 +28,4 @@ pub(crate) use models::{
 };
 pub(crate) use option::EmployeeOptionDto;
 pub(crate) use projections::{build_public_summary, filter_and_sort_employees};
-pub(crate) use validation::{
-    validate_by_ids, validate_create, validate_update, validate_update_profile,
-};
+pub(crate) use validation::{validate_create, validate_update, validate_update_profile};

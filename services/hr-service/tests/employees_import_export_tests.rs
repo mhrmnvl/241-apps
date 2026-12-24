@@ -99,10 +99,8 @@ fn make_app_with_bulk_timeout(
         )),
         password_hasher: Arc::new(PasswordHasher::new(2)),
         account_provisioning: Arc::new(HttpAccountProvisioning::new(
-            http,
+            ServiceClient::new(http, PROV_TOKEN.to_owned(), Duration::from_secs(3)),
             mock_uri,
-            PROV_TOKEN,
-            Duration::from_secs(3),
         )),
         profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
             client.clone(),

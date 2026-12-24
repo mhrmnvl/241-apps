@@ -171,11 +171,11 @@ async fn mount_student_mocks(server: &MockServer, ids: &RefTestIds) {
                 {
                     "id": ids.student_id, "userId": ids.student_user_id,
                     "nis": "241001", "nisn": "001122", "status": "ACTIVE",
-                    "gradeName": "Kelas 8", "fullName": "Ahmad Fauzi"
+                    "gradeName": "Kelas 8", "name": "Ahmad Fauzi"
                 },
                 {
                     "id": ids.student_no_class_id, "userId": ids.student_no_class_user_id,
-                    "nis": "241002", "status": "ACTIVE", "fullName": "Ahmad Zaki"
+                    "nis": "241002", "status": "ACTIVE", "name": "Ahmad Zaki"
                 }
             ]
         })))
@@ -222,7 +222,7 @@ async fn mount_hr_and_profile_mocks(server: &MockServer, ids: &RefTestIds) {
     Mock::given(method("GET"))
         .and(path("/classrooms/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": ids.classroom_id, "code": "8A", "name": "VIII-A" }]
+            "data": [{ "id": ids.classroom_id, "code": "8A", "name": "VIII-A", "gradeId": Uuid::new_v4(), "academicYearId": Uuid::new_v4() }]
         })))
         .mount(server)
         .await;
@@ -230,7 +230,7 @@ async fn mount_hr_and_profile_mocks(server: &MockServer, ids: &RefTestIds) {
         .and(path("/semesters/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
-                "id": ids.semester_id, "academicYearName": "2026/2027",
+                "id": ids.semester_id, "academicYearId": Uuid::new_v4(), "academicYearName": "2026/2027",
                 "typeName": "Ganjil", "isActive": true
             }]
         })))

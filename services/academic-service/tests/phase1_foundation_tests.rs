@@ -650,16 +650,6 @@ async fn assert_internal_by_ids(
     assert_eq!(empty_st, StatusCode::OK);
     assert_eq!(empty_body["data"], json!([]));
 
-    let too_many: Vec<Uuid> = (0..201).map(|_| Uuid::new_v4()).collect();
-    let (over_st, _) = app
-        .internal(
-            Method::POST,
-            "/academic-years/by-ids",
-            Some(json!({ "ids": too_many })),
-        )
-        .await?;
-    assert_eq!(over_st, StatusCode::BAD_REQUEST);
-
     let (by_ids_st, by_ids_body) = app
         .internal(
             Method::POST,

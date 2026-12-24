@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use assessment_service::app::build_router;
 use assessment_service::platform::academic_lookup::{
-    ActiveSemester, ClassroomSummary, ExtracurricularRoster, SemesterSummary, SupervisedClassroom,
+    ClassroomDetail, ExtracurricularRoster, SemesterContext, SupervisedClassroom,
 };
 use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
 use axum::Router;
@@ -23,11 +23,10 @@ use crate::common::{
 
 #[derive(Default, Clone)]
 pub struct ExtraCocurrWorld {
-    pub active_semester: Option<ActiveSemester>,
-    pub semesters: HashMap<Uuid, SemesterSummary>,
-    pub semester_academic_year: HashMap<Uuid, Uuid>,
+    pub active_semester: Option<SemesterContext>,
+    pub semesters: HashMap<Uuid, SemesterContext>,
     pub academic_year_classrooms: HashMap<Uuid, Vec<SupervisedClassroom>>,
-    pub classrooms: HashMap<Uuid, ClassroomSummary>,
+    pub classrooms: HashMap<Uuid, ClassroomDetail>,
     pub supervised_by_employee: HashMap<(Uuid, Uuid), Vec<SupervisedClassroom>>,
     pub rosters_by_semester: HashMap<Uuid, Vec<ExtracurricularRoster>>,
     pub enrollments: HashMap<Uuid, EnrollmentSummary>,
@@ -89,25 +88,13 @@ fn route_semesters_and_rosters(
     if verb == "GET" && path == "/semesters/active" {
         return Some(ok_json(&json!(world.active_semester)));
     }
-    if verb == "GET" && path.starts_with("/semesters/") && path.ends_with("/summary") {
-        let id = path
-            .trim_start_matches("/semesters/")
-            .trim_end_matches("/summary")
-            .parse::<Uuid>()
-            .ok()?;
-        return Some(ok_json(&json!(world.semesters.get(&id))));
-    }
     if verb == "GET" && path.starts_with("/semesters/") && path.ends_with("/context") {
         let id = path
             .trim_start_matches("/semesters/")
             .trim_end_matches("/context")
             .parse::<Uuid>()
             .ok()?;
-        let ctx = world
-            .semester_academic_year
-            .get(&id)
-            .map(|ay| json!({ "academicYearId": ay }));
-        return Some(ok_json(&ctx.unwrap_or(Value::Null)));
+        return Some(ok_json(&json!(world.semesters.get(&id))));
     }
     if verb == "GET" && path == "/extracurriculars/rosters" {
         let sem = parse_q(query, "semesterId")?;
@@ -153,11 +140,19 @@ fn route_classrooms(
             .trim_start_matches("/classrooms/by-academic-year/")
             .parse::<Uuid>()
             .ok()?;
-        let list = world
+        let list: Vec<_> = world
             .academic_year_classrooms
             .get(&ay)
-            .cloned()
-            .unwrap_or_default();
+            .into_iter()
+            .flatten()
+            .map(|room| {
+                json!({
+                    "id": room.id, "code": room.code, "name": room.name,
+                    "gradeId": room.grade_id.unwrap_or_else(Uuid::new_v4),
+                    "gradeName": room.grade_name, "academicYearId": ay
+                })
+            })
+            .collect();
         return Some(ok_json(&json!(list)));
     }
     if verb == "POST" && path == "/classrooms/by-ids" {
@@ -272,22 +267,16 @@ pub fn register_semester(
     type_name: &str,
     active: bool,
 ) {
-    world.semesters.insert(
-        sem_id,
-        SemesterSummary {
-            id: sem_id,
-            type_name: Some(type_name.to_owned()),
-            academic_year_name: Some("2026/2027".to_owned()),
-        },
-    );
-    world.semester_academic_year.insert(sem_id, ay_id);
+    let semester = SemesterContext {
+        id: sem_id,
+        academic_year_id: ay_id,
+        type_name: Some(type_name.to_owned()),
+        academic_year_name: Some("2026/2027".to_owned()),
+        ..SemesterContext::default()
+    };
+    world.semesters.insert(sem_id, semester.clone());
     if active {
-        world.active_semester = Some(ActiveSemester {
-            id: sem_id,
-            academic_year_id: ay_id,
-            type_name: Some(type_name.to_owned()),
-            academic_year_name: Some("2026/2027".to_owned()),
-        });
+        world.active_semester = Some(semester);
     }
 }
 
@@ -297,14 +286,15 @@ pub fn make_classroom(
     grade_id: Uuid,
     grade_name: &str,
     grade_level: i32,
-) -> (ClassroomSummary, SupervisedClassroom) {
-    let summary = ClassroomSummary {
+) -> (ClassroomDetail, SupervisedClassroom) {
+    let summary = ClassroomDetail {
         id,
-        code: Some(code.to_owned()),
+        code: code.to_owned(),
         name: Some(code.to_owned()),
-        grade_id: Some(grade_id),
+        grade_id,
         grade_level: Some(grade_level),
         grade_name: Some(grade_name.to_owned()),
+        ..ClassroomDetail::default()
     };
     let supervised = SupervisedClassroom {
         id,

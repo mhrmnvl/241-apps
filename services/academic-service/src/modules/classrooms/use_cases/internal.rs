@@ -1,10 +1,11 @@
 use platform_core::error::AppError;
+use platform_core::ids::unique_batch;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::modules::classrooms::domain::{
     ClassroomDetailDto, ClassroomSummaryDto, GradeLevelRefDto, SupervisedClassroomDto,
-    SupervisesClassroomDto, validate_ids_batch,
+    SupervisesClassroomDto,
 };
 use crate::modules::classrooms::repo::{internal_queries, supervisor_queries};
 use crate::shared::active_period::resolve_active_academic_year_id;
@@ -55,7 +56,7 @@ pub(crate) async fn list_details_by_ids(
     pool: &PgPool,
     ids: &[Uuid],
 ) -> Result<Vec<ClassroomDetailDto>, AppError> {
-    let unique = validate_ids_batch(ids)?;
+    let unique = unique_batch(ids)?;
     if unique.is_empty() {
         return Ok(Vec::new());
     }

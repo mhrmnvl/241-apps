@@ -2,8 +2,12 @@ use async_trait::async_trait;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-pub use crate::platform::academic_http::HttpAcademicLookup;
-pub use crate::platform::academic_types::*;
+pub use service_clients::academic::{
+    AcademicClient as HttpAcademicLookup, AcademicSettingSummary, ClassroomDetail,
+    ExtracurricularRoster, HomeroomSupervisor, LessonScope, PassingScoreQuery,
+    ResolvedPassingScore, ScheduleRef, SemesterContext, StudentAchievement, SubjectPlacementRef,
+    SubjectSummary, SupervisedClassroom, TeachingAssignmentDetail, TeachingLoad, TimetableLesson,
+};
 
 #[async_trait]
 pub trait AcademicLookupPort: Send + Sync {
@@ -74,7 +78,7 @@ pub trait AcademicLookupPort: Send + Sync {
         day: &str,
     ) -> Result<Vec<TimetableLesson>, AppError>;
     async fn find_active_academic_year_id(&self) -> Result<Option<Uuid>, AppError>;
-    async fn find_active_semester(&self) -> Result<Option<ActiveSemester>, AppError>;
+    async fn find_active_semester(&self) -> Result<Option<SemesterContext>, AppError>;
     async fn list_achievements(
         &self,
         semester_id: Uuid,
@@ -84,9 +88,9 @@ pub trait AcademicLookupPort: Send + Sync {
         &self,
         grade_id: Uuid,
     ) -> Result<Vec<SubjectPlacementRef>, AppError>;
-    async fn list_subjects(&self, ids: &[Uuid]) -> Result<Vec<SubjectNameRef>, AppError>;
-    async fn list_classrooms(&self, ids: &[Uuid]) -> Result<Vec<ClassroomSummary>, AppError>;
-    async fn list_semesters(&self, ids: &[Uuid]) -> Result<Vec<SemesterSummary>, AppError>;
-    async fn find_semester(&self, id: Uuid) -> Result<Option<SemesterSummary>, AppError>;
-    async fn find_classroom(&self, id: Uuid) -> Result<Option<ClassroomSummary>, AppError>;
+    async fn list_subjects(&self, ids: &[Uuid]) -> Result<Vec<SubjectSummary>, AppError>;
+    async fn list_classrooms(&self, ids: &[Uuid]) -> Result<Vec<ClassroomDetail>, AppError>;
+    async fn list_semesters(&self, ids: &[Uuid]) -> Result<Vec<SemesterContext>, AppError>;
+    async fn find_semester(&self, id: Uuid) -> Result<Option<SemesterContext>, AppError>;
+    async fn find_classroom(&self, id: Uuid) -> Result<Option<ClassroomDetail>, AppError>;
 }

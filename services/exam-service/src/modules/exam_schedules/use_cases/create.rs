@@ -14,7 +14,7 @@ use crate::modules::exam_schedules::domain::{
 use crate::modules::exam_schedules::dtos::CreateExamScheduleRequest;
 use crate::modules::exam_schedules::repo;
 use crate::modules::exam_schedules::repo::write::NewExamSchedule;
-use crate::platform::academic::{ActiveSemester, ClassroomRef};
+use crate::platform::academic::{ClassroomDetail, SemesterContext};
 use crate::shared::schedule_scope::ScheduleScopeTarget;
 use crate::shared::teacher_scope::has_permission;
 use crate::state::ExamState;
@@ -25,7 +25,7 @@ async fn load_classroom_and_semester(
     state: &ExamState,
     classroom_id: Uuid,
     package_grade_id: Uuid,
-) -> Result<(ActiveSemester, ClassroomRef), AppError> {
+) -> Result<(SemesterContext, ClassroomDetail), AppError> {
     let semester = state
         .academic
         .active_semester()

@@ -15,22 +15,23 @@ use utoipa::OpenApi;
 use crate::modules::students::domain::{
     CreateStudentInput, CreateStudentWithRelationsInput, EnrollExistingAccountInput,
     EnrollExistingAccountResultDto, EnrollParentInput, EnrollProfileInput, FamilyStatus,
-    MyClassroomDto, ParentContactDto, ParentWithRelationInput, StudentByUserDto, StudentCreatedDto,
-    StudentDirectoryItemDto, StudentDto, StudentEnrollmentClassroomDto, StudentEnrollmentItemDto,
-    StudentGradeDto, StudentIdsInput, StudentOptionDto, StudentPersonalDataDto,
-    StudentPersonalDataPartyDto, StudentPublicSummaryDto, StudentRefDto, StudentSortKey,
-    StudentStatus, StudentUserDto, StudentUserProfileDto, UpdateStudentInput, UserGender,
+    MyClassroomDto, MySemesterDto, ParentContactDto, ParentWithRelationInput, StudentByUserDto,
+    StudentCreatedDto, StudentDirectoryItemDto, StudentDto, StudentEnrollmentClassroomDto,
+    StudentEnrollmentItemDto, StudentGradeDto, StudentIdsInput, StudentOptionDto,
+    StudentPersonalDataDto, StudentPersonalDataPartyDto, StudentPublicSummaryDto, StudentRefDto,
+    StudentSortKey, StudentStatus, StudentUserDto, StudentUserProfileDto, UpdateStudentInput,
+    UserGender,
 };
 use crate::modules::students::http::import_export_dto::{
     BulkImportResolveAction, BulkImportRowResultDto, BulkImportRowStatus, BulkImportStudentRowDto,
     BulkImportStudentsResponseDto, BulkImportUploadForm, ResolveBulkImportConflictDto,
     ResolveBulkImportConflictsDto, ResolveBulkImportErrorDto, ResolveBulkImportResponseDto,
 };
-use crate::platform::academic_types::{
+use crate::platform::academic_lookup::{
     ContextAcademicYearRef, ContextClassroomItem, ContextClassroomRef, ContextEmployeeRef,
     ContextGradeRef, ContextProfileName, ContextSemesterRef, ContextStructureItem,
     ContextStudentRef, ContextSubjectRef, ContextSupervisorItem, ContextTeachingAssignment,
-    ContextUserRef, SemesterContext,
+    ContextUserRef,
 };
 use crate::platform::account_provisioning::{AccountRecord, PersonAddressInput};
 use crate::state::StudentState;
@@ -92,7 +93,7 @@ use crate::state::StudentState;
         StudentPersonalDataDto,
         AccountRecord,
         PersonAddressInput,
-        SemesterContext,
+        MySemesterDto,
         ContextProfileName,
         ContextUserRef,
         ContextEmployeeRef,

@@ -50,10 +50,8 @@ async fn build_state(cfg: StudentConfig) -> Result<StudentState, Box<dyn std::er
             IdentityCacheConfig::from(&cfg.platform),
         )),
         account_provisioning: Arc::new(HttpAccountProvisioning::new(
-            http,
-            &id_url,
-            token,
-            cfg.upstream_timeout,
+            service_client.clone(),
+            id_url.clone(),
         )),
         profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
             service_client.clone(),

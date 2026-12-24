@@ -1,6 +1,5 @@
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
-use uuid::Uuid;
 
 use super::inputs::{
     CreateEmployeeInput, UpdateEmployeeInput, UpdateEmployeeProfileInput, ValidatedCreateEmployee,
@@ -19,7 +18,6 @@ const MAX_EMAIL_LEN: usize = 255;
 pub(super) const MAX_PHONE_LEN: usize = 15;
 pub(super) const MAX_NIP_LEN: usize = 20;
 pub(super) const MAX_NUPTK_LEN: usize = 20;
-const MAX_BY_IDS_COUNT: usize = 500;
 
 pub(super) fn validate_required(
     raw: &str,
@@ -193,13 +191,6 @@ pub(crate) fn validate_update_profile(
     })
 }
 
-pub(crate) fn validate_by_ids(ids: &[Uuid]) -> Result<(), AppError> {
-    if ids.len() > MAX_BY_IDS_COUNT {
-        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_BY_IDS_COUNT));
-    }
-    Ok(())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -209,13 +200,6 @@ mod tests {
         assert!(validate_email(Some("a@b.com".to_owned())).is_ok());
         assert!(validate_email(Some("bad-email".to_owned())).is_err());
         assert!(validate_email(Some("   ".to_owned())).is_ok_and(|v| v.is_none()));
-    }
-
-    #[test]
-    fn validate_by_ids_rejects_over_500() {
-        let ids: Vec<Uuid> = (0..501).map(|_| Uuid::new_v4()).collect();
-        assert!(validate_by_ids(&ids).is_err());
-        assert!(validate_by_ids(&ids[..500]).is_ok());
     }
 
     #[test]
@@ -247,7 +231,7 @@ fn employee_password_uses_resolved_username_and_policy() -> Result<(), Box<dyn s
     for password in ["password1234", "laboratory12abc", "abcdefghijk"] {
         let input = serde_json::from_value(serde_json::json!({
             "password": password, "name": "Sample", "nik": "1234567890123456", "gender": "MALE",
-            "birthPlace": "Bandung", "birthDate": "1990-01-01", "nip": "12abc", "employmentTypeId": Uuid::new_v4()
+            "birthPlace": "Bandung", "birthDate": "1990-01-01", "nip": "12abc", "employmentTypeId": uuid::Uuid::new_v4()
         }))?;
         assert!(
             matches!(validate_create(input), Err(AppError::BadRequest(refusal)) if refusal.code.starts_with("PASSWORD_"))

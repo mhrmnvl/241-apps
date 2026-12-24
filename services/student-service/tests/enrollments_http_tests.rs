@@ -1099,6 +1099,22 @@ async fn internal_endpoints_cover_all_11_routes_and_match_library_service_by_cla
         cbs_body["data"],
         json!([{ "semesterId": sem1, "count": 2 }])
     );
+    for (count, expected) in [(500, StatusCode::OK), (501, StatusCode::BAD_REQUEST)] {
+        for (uri, body) in [
+            (
+                "/student-enrollments/count-by-semesters",
+                json!({ "semesterIds": vec![sem1; count] }),
+            ),
+            (
+                "/student-enrollments/count-by-classrooms",
+                json!({ "classroomIds": vec![cls1; count], "semesterId": sem1 }),
+            ),
+        ] {
+            let token = Some(PROVISIONING_TOKEN);
+            let (status, _) = send_json(&app, Method::POST, uri, None, token, Some(body)).await?;
+            assert_eq!(status, expected, "{uri} with {count}");
+        }
+    }
 
     let (sum_status, sum_body) = send_json(
         &app,

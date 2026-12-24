@@ -1,5 +1,4 @@
-use platform_core::ids::dedup_uuids;
-use platform_core::profiles::{HasUserId, ProfileBatchClient, ProfileView};
+use platform_core::profiles::{Profile, ProfileBatchClient, ProfileView};
 use std::collections::HashMap;
 use std::time::Duration;
 
@@ -7,12 +6,10 @@ use async_trait::async_trait;
 use platform_core::error::AppError;
 use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
+use service_clients::identity::{IdentityClient, UserAddress};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use super::http_helpers::encode_segment;
-
-const BATCH_LIMIT: usize = 200;
 const DEFAULT_MAX_ENTRIES: usize = 2_000;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -49,15 +46,16 @@ pub trait ProfileLookupPort: Send + Sync {
     ) -> Result<HashMap<Uuid, String>, AppError>;
 }
 
-impl HasUserId for ProfileSummary {
+impl Profile for ProfileSummary {
+    const VIEW: ProfileView = ProfileView::Full;
+
     fn user_id(&self) -> Uuid {
         self.user_id
     }
 }
 
 pub struct HttpProfileLookup {
-    client: ServiceClient,
-    base_url: String,
+    identity: IdentityClient,
     profiles: ProfileBatchClient<ProfileSummary>,
 }
 
@@ -73,47 +71,18 @@ impl HttpProfileLookup {
         max_entries: usize,
     ) -> Self {
         Self {
-            profiles: ProfileBatchClient::new(
+            profiles: ProfileBatchClient::with_max_entries(
                 client.clone(),
                 base_url.clone(),
-                ProfileView::Full,
                 ttl,
                 max_entries,
             ),
-            client,
-            base_url,
+            identity: IdentityClient::new(client, base_url),
         }
     }
 }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct UserIdsRequest<'a> {
-    user_ids: &'a [Uuid],
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct AddressRowWire {
-    street: String,
-    rt: String,
-    rw: String,
-    village: String,
-    district: String,
-    city: String,
-    province: String,
-    postal_code: String,
-    is_primary: bool,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct AddressesForUserWire {
-    user_id: Uuid,
-    addresses: Vec<AddressRowWire>,
-}
-
-fn format_address(addr: &AddressRowWire) -> String {
+fn format_address(addr: &UserAddress) -> String {
     let rt = addr.rt.trim();
     let rw = addr.rw.trim();
     let rt_rw = if rt.is_empty() && rw.is_empty() {
@@ -151,41 +120,21 @@ impl ProfileLookupPort for HttpProfileLookup {
         if trimmed.is_empty() || trimmed == "." || trimmed == ".." {
             return Ok(Vec::new());
         }
-        let encoded = encode_segment(trimmed);
-        self.client
-            .get_data(&self.base_url, &format!("/profiles/by-role/{encoded}"))
-            .await
+        self.identity.user_ids_by_role(trimmed).await
     }
 
     async fn find_addresses_by_user_ids(
         &self,
         user_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, String>, AppError> {
-        let unique = dedup_uuids(user_ids.iter().copied());
-        if unique.is_empty() {
-            return Ok(HashMap::new());
-        }
-        let mut out = HashMap::with_capacity(unique.len());
-        for chunk in unique.chunks(BATCH_LIMIT) {
-            let entries: Vec<AddressesForUserWire> = self
-                .client
-                .post_data(
-                    &self.base_url,
-                    "/addresses/by-user-ids",
-                    &UserIdsRequest { user_ids: chunk },
-                )
-                .await?;
-            for entry in entries {
-                if let Some(chosen) = entry
-                    .addresses
-                    .iter()
-                    .find(|addr| addr.is_primary)
-                    .or_else(|| entry.addresses.first())
-                {
-                    out.insert(entry.user_id, format_address(chosen));
-                }
-            }
-        }
-        Ok(out)
+        let found = self.identity.addresses_by_user_ids(user_ids).await?;
+        Ok(found
+            .iter()
+            .filter_map(|entry| {
+                let primary = entry.addresses.iter().find(|address| address.is_primary);
+                let chosen = primary.or_else(|| entry.addresses.first())?;
+                Some((entry.user_id, format_address(chosen)))
+            })
+            .collect())
     }
 }

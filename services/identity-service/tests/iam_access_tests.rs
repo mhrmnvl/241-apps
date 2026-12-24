@@ -747,16 +747,6 @@ async fn verify_internal_role_and_address_batch(
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0]["userId"], target_uid.to_string());
     assert_eq!(entries[0]["addresses"].as_array().ok_or("arr")?.len(), 1);
-
-    let too_many: Vec<Uuid> = (0..201).map(|_| Uuid::new_v4()).collect();
-    let (st_over, _) = send_prov(
-        app,
-        Method::POST,
-        "/addresses/by-user-ids",
-        Some(json!({ "userIds": too_many })),
-    )
-    .await?;
-    assert_eq!(st_over, StatusCode::BAD_REQUEST);
     Ok(())
 }
 

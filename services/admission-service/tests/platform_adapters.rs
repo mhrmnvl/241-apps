@@ -47,12 +47,7 @@ fn service_client() -> Result<ServiceClient, Box<dyn std::error::Error>> {
 }
 
 fn account_client(base_url: &str) -> Result<HttpAccountProvisioning, Box<dyn std::error::Error>> {
-    Ok(HttpAccountProvisioning::new(
-        ServiceClient::build_http_client()?,
-        base_url,
-        PROV_TOKEN,
-        Duration::from_secs(2),
-    ))
+    Ok(HttpAccountProvisioning::new(service_client()?, base_url))
 }
 
 fn reference_client(
@@ -73,11 +68,7 @@ fn region_client(identity_url: &str) -> Result<HttpRegionLookup, Box<dyn std::er
 fn enrollment_client(
     base_url: Option<String>,
 ) -> Result<HttpStudentEnrollment, Box<dyn std::error::Error>> {
-    Ok(HttpStudentEnrollment::new(
-        ServiceClient::build_http_client()?,
-        base_url,
-        Duration::from_secs(2),
-    ))
+    Ok(HttpStudentEnrollment::new(service_client()?, base_url))
 }
 
 fn sample_provision_input() -> ProvisionAccountInput {
@@ -259,7 +250,8 @@ async fn account_lookup_and_find_summary_handle_found_and_404() -> TestResult {
     assert_eq!(
         client.lookup("calon+1@mts241.sch.id").await?,
         AccountLookupResult {
-            username_taken: true
+            username_taken: true,
+            nik_owner_id: None,
         }
     );
     let summary = client
@@ -322,8 +314,8 @@ async fn reference_lookup_years_and_first_semester_selects_lowest_sequence() -> 
         .and(path(format!("/semesters/by-academic-year/{y1}")))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
-                { "sequence": 2, "academicYearName": "2026/2027", "startDate": "2027-01-04", "endDate": "2027-06-19" },
-                { "sequence": 1, "academicYearName": "2026/2027", "startDate": "2026-07-13", "endDate": null }
+                { "id": Uuid::new_v4(), "academicYearId": Uuid::new_v4(), "sequence": 2, "academicYearName": "2026/2027", "startDate": "2027-01-04", "endDate": "2027-06-19" },
+                { "id": Uuid::new_v4(), "academicYearId": Uuid::new_v4(), "sequence": 1, "academicYearName": "2026/2027", "startDate": "2026-07-13", "endDate": null }
             ]
         })))
         .mount(&academic)
@@ -367,7 +359,7 @@ async fn reference_lookup_semester_empty_and_bad_date_behave_cleanly() -> TestRe
     Mock::given(method("GET"))
         .and(path(format!("/semesters/by-academic-year/{y_bad}")))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "sequence": 1, "startDate": "not-a-date", "endDate": null }]
+            "data": [{ "id": Uuid::new_v4(), "academicYearId": Uuid::new_v4(), "sequence": 1, "startDate": "not-a-date", "endDate": null }]
         })))
         .mount(&academic)
         .await;

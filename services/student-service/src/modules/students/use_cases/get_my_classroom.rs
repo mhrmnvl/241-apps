@@ -43,7 +43,7 @@ pub(crate) async fn execute(
     };
     Ok(Some(MyClassroomDto {
         classroom: context.classroom,
-        semester,
+        semester: semester.map(Into::into),
         structure: context.structure,
         supervisor: context.supervisor,
         classmates,

@@ -8,7 +8,7 @@ use crate::modules::promotions::domain::{
 };
 use crate::modules::promotions::repo::{self, PromotionMoves};
 use crate::modules::promotions::use_cases::semester_resolver;
-use crate::platform::academic_types::ClassroomDetail;
+use crate::platform::academic_lookup::ClassroomDetail;
 use crate::state::StudentState;
 
 pub(crate) async fn execute(

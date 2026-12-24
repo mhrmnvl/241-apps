@@ -1,12 +1,12 @@
 use std::collections::HashMap;
 
 use platform_core::error::AppError;
+use platform_core::ids::unique_batch;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::modules::schedules::domain::schedule_dtos::{ScheduleRefDto, TimetableLessonDto};
 use crate::modules::schedules::domain::schedule_inputs::LessonsScope;
-use crate::modules::schedules::domain::validate_ids_batch;
 use crate::modules::schedules::repo::internal_queries;
 use crate::shared::active_period::resolve_active_semester_id;
 use crate::shared::day::Day;
@@ -16,7 +16,7 @@ pub(crate) async fn list_refs_by_ids(
     pool: &PgPool,
     ids: &[Uuid],
 ) -> Result<Vec<ScheduleRefDto>, AppError> {
-    let unique = validate_ids_batch(ids)?;
+    let unique = unique_batch(ids)?;
     if unique.is_empty() {
         return Ok(Vec::new());
     }

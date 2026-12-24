@@ -34,7 +34,7 @@ async fn student_lookup_search_directory_and_by_ids() -> TestResult {
         .and(query_param("limit", "10"))
         .and(header("x-provisioning-token", "prov-token"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": student_id, "userId": user_id, "nis": "241001", "nisn": "009911", "status": "ACTIVE", "fullName": "Ahmad Fauzi" }]
+            "data": [{ "id": student_id, "userId": user_id, "nis": "241001", "nisn": "009911", "status": "ACTIVE", "name": "Ahmad Fauzi" }]
         })))
         .mount(&server)
         .await;
@@ -169,14 +169,13 @@ async fn academic_lookup_fetches_active_semester_list_and_classrooms() -> TestRe
     Mock::given(method("GET"))
         .and(path("/classrooms/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": classroom_id, "code": "8A", "name": null, "academicYearId": year_id, "gradeLevel": 8, "gradeName": "Kelas 8" }]
+            "data": [{ "id": classroom_id, "code": "8A", "name": null, "gradeId": Uuid::new_v4(), "academicYearId": year_id, "gradeLevel": 8, "gradeName": "Kelas 8" }]
         })))
         .mount(&server)
         .await;
 
     let acad = HttpAcademicLookup::new(make_client()?, server.uri());
-    let active = acad
-        .active_semester()
+    let active = AcademicLookupPort::active_semester(&acad)
         .await?
         .ok_or("expected active semester")?;
     assert_eq!(active.id, semester_id);

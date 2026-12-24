@@ -1,27 +1,12 @@
 use std::time::Duration;
 
 use async_trait::async_trait;
-use platform_core::service_client::ServiceClient;
-use serde::{Deserialize, Serialize};
-use uuid::Uuid;
-
-use crate::platform::{LookupOutcome, normalize_optional_url};
 use platform_core::cache::TtlCache;
+use platform_core::service_client::ServiceClient;
+use service_clients::student::StudentClient;
+pub use service_clients::student::StudentDirectoryRow;
 
-const DIRECTORY_CACHE_KEY: &str = "default";
-const MAX_CACHE_ENTRIES: usize = 16;
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct StudentDirectoryRow {
-    pub id: Uuid,
-    pub user_id: Uuid,
-    pub nis: String,
-    #[serde(default)]
-    pub nisn: String,
-    #[serde(default)]
-    pub active_classroom_id: Option<Uuid>,
-}
+use crate::platform::{LookupOutcome, answer_or_default, normalize_optional_url};
 
 #[async_trait]
 pub trait StudentLookupPort: Send + Sync {
@@ -29,17 +14,15 @@ pub trait StudentLookupPort: Send + Sync {
 }
 
 pub struct HttpStudentLookup {
-    client: ServiceClient,
-    base_url: Option<String>,
-    cache: TtlCache<&'static str, Vec<StudentDirectoryRow>>,
+    student: Option<StudentClient>,
+    directory: TtlCache<(), Vec<StudentDirectoryRow>>,
 }
 
 impl HttpStudentLookup {
     pub fn new(client: ServiceClient, base_url: Option<String>, ttl: Duration) -> Self {
         Self {
-            client,
-            base_url: normalize_optional_url(base_url),
-            cache: TtlCache::new(ttl, MAX_CACHE_ENTRIES),
+            student: normalize_optional_url(base_url).map(|url| StudentClient::new(client, url)),
+            directory: TtlCache::new(ttl, 1),
         }
     }
 }
@@ -47,26 +30,10 @@ impl HttpStudentLookup {
 #[async_trait]
 impl StudentLookupPort for HttpStudentLookup {
     async fn list_active_students(&self) -> LookupOutcome<Vec<StudentDirectoryRow>> {
-        if let Some(cached) = self.cache.get(&DIRECTORY_CACHE_KEY).await {
-            return LookupOutcome::ok(cached);
-        }
-        let Some(base_url) = self.base_url.as_deref() else {
-            tracing::warn!("STUDENT_SERVICE_URL is not configured; degrading students lookup");
-            return LookupOutcome::degraded(Vec::new());
-        };
-        match self
-            .client
-            .get_data::<Vec<StudentDirectoryRow>>(base_url, "/students/directory?status=ACTIVE")
-            .await
-        {
-            Ok(rows) => {
-                self.cache.insert(DIRECTORY_CACHE_KEY, rows.clone()).await;
-                LookupOutcome::ok(rows)
-            }
-            Err(err) => {
-                tracing::warn!(error = %err, "student active directory lookup failed; degrading");
-                LookupOutcome::degraded(Vec::new())
-            }
-        }
+        let answer = self
+            .student
+            .as_ref()
+            .map(|student| self.directory.get_or_fetch((), student.active_directory()));
+        answer_or_default("student", answer).await
     }
 }

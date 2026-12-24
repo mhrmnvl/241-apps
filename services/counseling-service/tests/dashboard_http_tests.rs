@@ -171,9 +171,9 @@ async fn mount_semesters_and_classrooms(server: &MockServer, ids: &DashIds) {
         .and(path("/semesters/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
-                { "id": ids.sem_active, "academicYearName": "2026/2027", "typeName": "Ganjil", "isActive": true },
-                { "id": ids.sem_active_2, "academicYearName": "2026/2027", "typeName": "Genap", "isActive": false },
-                { "id": ids.sem_old, "academicYearName": "2025/2026", "typeName": "Genap", "isActive": false }
+                { "id": ids.sem_active, "academicYearId": Uuid::new_v4(), "academicYearName": "2026/2027", "typeName": "Ganjil", "isActive": true },
+                { "id": ids.sem_active_2, "academicYearId": Uuid::new_v4(), "academicYearName": "2026/2027", "typeName": "Genap", "isActive": false },
+                { "id": ids.sem_old, "academicYearId": Uuid::new_v4(), "academicYearName": "2025/2026", "typeName": "Genap", "isActive": false }
             ]
         })))
         .mount(server)
@@ -181,7 +181,7 @@ async fn mount_semesters_and_classrooms(server: &MockServer, ids: &DashIds) {
     Mock::given(method("GET"))
         .and(path("/classrooms/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": ids.classroom_id, "code": "8A", "name": "VIII-A" }]
+            "data": [{ "id": ids.classroom_id, "code": "8A", "name": "VIII-A", "gradeId": Uuid::new_v4(), "academicYearId": Uuid::new_v4() }]
         })))
         .mount(server)
         .await;
@@ -760,7 +760,7 @@ async fn references_allow_module_permissions_and_forbid_zero_permissions(
                 "userId": ids.stu_a_user,
                 "nis": "241001",
                 "status": "ACTIVE",
-                "fullName": "Ahmad Fauzi"
+                "name": "Ahmad Fauzi"
             }]
         })))
         .mount(&server)

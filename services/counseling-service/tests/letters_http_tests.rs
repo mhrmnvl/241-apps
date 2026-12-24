@@ -242,8 +242,8 @@ async fn mount_academic_profile_mocks(server: &MockServer, ids: &TestIds) {
         .and(path("/classrooms/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
-                { "id": ids.classroom_a, "code": "7A", "name": "VII-A" },
-                { "id": ids.classroom_b, "code": "8B", "name": "VIII-B" }
+                { "id": ids.classroom_a, "code": "7A", "name": "VII-A", "gradeId": Uuid::new_v4(), "academicYearId": Uuid::new_v4() },
+                { "id": ids.classroom_b, "code": "8B", "name": "VIII-B", "gradeId": Uuid::new_v4(), "academicYearId": Uuid::new_v4() }
             ]
         })))
         .mount(server)
@@ -251,7 +251,7 @@ async fn mount_academic_profile_mocks(server: &MockServer, ids: &TestIds) {
     Mock::given(method("GET"))
         .and(path("/semesters/active"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": ids.semester_id, "academicYearName": "2026/2027", "typeName": "Ganjil", "isActive": true }
+            "data": { "id": ids.semester_id, "academicYearId": Uuid::new_v4(), "academicYearName": "2026/2027", "typeName": "Ganjil", "isActive": true }
         })))
         .mount(server)
         .await;

@@ -13,7 +13,7 @@ use correspondence_service::modules::settings::{self, get_or_bootstrap_setting};
 use correspondence_service::modules::signers::{self, find_signer_by_id};
 use correspondence_service::platform::LookupOutcome;
 use correspondence_service::platform::academic_lookup::{
-    AcademicLookupPort, ActiveAcademicYearRef, ClassroomRef,
+    AcademicLookupPort, AcademicYearSummary, ClassroomDetail,
 };
 use correspondence_service::platform::hr_lookup::{EmployeeDirectoryRow, HrLookupPort};
 use correspondence_service::platform::identity_lookup::{
@@ -177,11 +177,11 @@ struct StubAcademicLookup;
 
 #[async_trait]
 impl AcademicLookupPort for StubAcademicLookup {
-    async fn get_active_academic_year(&self) -> LookupOutcome<Option<ActiveAcademicYearRef>> {
+    async fn get_active_academic_year(&self) -> LookupOutcome<Option<AcademicYearSummary>> {
         LookupOutcome::ok(None)
     }
 
-    async fn list_classrooms(&self, _academic_year_id: Uuid) -> LookupOutcome<Vec<ClassroomRef>> {
+    async fn list_classrooms(&self, _year: Uuid) -> LookupOutcome<Vec<ClassroomDetail>> {
         LookupOutcome::ok(Vec::new())
     }
 }

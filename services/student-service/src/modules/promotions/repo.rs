@@ -10,7 +10,7 @@ use crate::modules::enrollments::place::{find_full_classes_in_tx, place_in_tx};
 use crate::modules::promotions::domain::{
     PromotionAction, PromotionResultDto, PromotionStudentInput,
 };
-use crate::platform::academic_types::ClassroomDetail;
+use crate::platform::academic_lookup::ClassroomDetail;
 
 #[derive(Debug, Clone, FromRow)]
 pub(crate) struct ActivePromotionEnrollmentRow {

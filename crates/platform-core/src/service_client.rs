@@ -18,8 +18,10 @@ pub struct ServiceClient {
 }
 
 #[derive(serde::Deserialize)]
-struct DataEnvelope<T> {
-    data: T,
+#[serde(bound = "T: DeserializeOwned")]
+pub struct DataEnvelope<T> {
+    #[serde(deserialize_with = "T::deserialize")]
+    pub data: T,
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]

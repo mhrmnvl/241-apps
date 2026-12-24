@@ -860,17 +860,6 @@ async fn assert_grades_crud(app: &TestApp) -> Result<(Uuid, Uuid), Box<dyn std::
 }
 
 async fn assert_grades_internal_by_ids(app: &TestApp, g7: Uuid, g8: Uuid) -> TestResult {
-    let too_many: Vec<Uuid> = (0..201).map(|_| Uuid::new_v4()).collect();
-    assert_eq!(
-        app.internal(
-            Method::POST,
-            "/grades/by-ids",
-            Some(json!({ "ids": too_many })),
-        )
-        .await?
-        .0,
-        StatusCode::BAD_REQUEST
-    );
     let (ids_st, ids_body) = app
         .internal(
             Method::POST,

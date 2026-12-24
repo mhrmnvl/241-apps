@@ -15,7 +15,7 @@ pub use queries::{
 pub use queries_scores::{find_submitted_scores_batch, load_attendance_counts, load_cocurriculars};
 pub use snapshots::{apply_published_snapshots, build_frozen_snapshots, read_stored_rapor};
 
-use crate::platform::academic_lookup::{ClassroomSummary, SemesterSummary};
+use crate::platform::academic_lookup::{ClassroomDetail, SemesterContext};
 use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::shared::grading::ReportCardScoreRow;
 use crate::shared::grading_query::resolve_passing_scores_for_rows;
@@ -82,8 +82,8 @@ async fn load_classroom_roster(
     (
         i32,
         HomeroomSemester,
-        ClassroomSummary,
-        Option<SemesterSummary>,
+        ClassroomDetail,
+        Option<SemesterContext>,
         Vec<EnrollmentSummary>,
     ),
     AppError,
@@ -154,7 +154,7 @@ pub(super) async fn build_live_rapor_scoped(
             part,
             default_passing,
         ),
-        load_grade_layout(state, classroom.grade_id),
+        load_grade_layout(state, Some(classroom.grade_id)),
         load_rapor_format_settings(&state.pool),
         resolve_print_school_header(academic),
     )?;

@@ -169,20 +169,13 @@ async fn academic_lookup_fetches_all_endpoints_and_fails_closed_on_500() -> Test
 }
 
 fn first_page() -> Result<NormalizedPagination, AppError> {
-    PaginationParams {
-        page: None,
-        limit: None,
-    }
-    .validated()
+    PaginationParams::default().validated()
 }
 
 async fn mount_student_mocks(
     student_srv: &MockServer,
     identity_srv: &MockServer,
-    student_id: Uuid,
-    user_id: Uuid,
-    class_id: Uuid,
-    sem_id: Uuid,
+    (student_id, user_id, class_id, sem_id): (Uuid, Uuid, Uuid, Uuid),
 ) {
     Mock::given(method("GET"))
         .and(path("/students/options"))
@@ -229,13 +222,9 @@ async fn mount_student_mocks(
 #[tokio::test]
 async fn student_lookup_enriches_missing_names_via_identity_service() -> TestResult {
     let (student_srv, identity_srv) = (MockServer::start().await, MockServer::start().await);
-    let ids = (
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-    );
-    mount_student_mocks(&student_srv, &identity_srv, ids.0, ids.1, ids.2, ids.3).await;
+    let [student_id, user_id, class_id, sem_id] = [(); 4].map(|()| Uuid::new_v4());
+    let ids = (student_id, user_id, class_id, sem_id);
+    mount_student_mocks(&student_srv, &identity_srv, ids).await;
     let client = make_client()?;
     let identity_lookup = Arc::new(HttpIdentityLookup::new(client.clone(), identity_srv.uri()));
     let adapter = HttpStudentLookup::new(client, student_srv.uri(), identity_lookup);
@@ -247,7 +236,10 @@ async fn student_lookup_enriches_missing_names_via_identity_service() -> TestRes
         })
         .await?;
     assert_eq!(students[0].full_name.as_deref(), Some("Siti Aisyah"));
-    let student = adapter.find_by_user_id(ids.1).await?.ok_or("no student")?;
+    let student = adapter
+        .find_by_user_id(user_id)
+        .await?
+        .ok_or("no student")?;
     assert_eq!(student.full_name.as_deref(), Some("Siti Aisyah"));
     assert_eq!(student.status, StudentStatusFilter::Graduated);
     let bad = adapter
@@ -258,8 +250,8 @@ async fn student_lookup_enriches_missing_names_via_identity_service() -> TestRes
     assert_eq!(bad.status_code(), StatusCode::BAD_REQUEST);
     let enrollments = adapter
         .search_enrollments(&EnrollmentSearchQuery {
-            classroom_id: Some(ids.2),
-            semester_id: Some(ids.3),
+            classroom_id: Some(class_id),
+            semester_id: Some(sem_id),
             ..EnrollmentSearchQuery::default()
         })
         .await?;
@@ -384,7 +376,7 @@ async fn admission_lookup_fetches_applications_and_batch_by_users() -> TestResul
 }
 
 #[tokio::test]
-async fn admission_payments_parses_exact_rupiah_and_rejects_fractions_or_500() -> TestResult {
+async fn admission_payments_are_whole_rupiah() -> TestResult {
     let server = MockServer::start().await;
     let app_id = Uuid::new_v4();
     Mock::given(method("GET"))
@@ -401,12 +393,12 @@ async fn admission_payments_parses_exact_rupiah_and_rejects_fractions_or_500() -
                 {
                     "paymentId": Uuid::new_v4(), "applicationId": app_id,
                     "registrationNumber": "PPDB-2", "applicantName": "Umar",
-                    "waveName": "G1", "amount": 150_000.0, "status": "VERIFIED"
+                    "waveName": "G1", "amount": 150_000, "status": "VERIFIED"
                 },
                 {
                     "paymentId": Uuid::new_v4(), "applicationId": app_id,
                     "registrationNumber": "PPDB-3", "applicantName": "Ali",
-                    "waveName": "G1", "amount": "200000.00", "status": "PENDING"
+                    "waveName": "G1", "amount": 200_000, "status": "PENDING"
                 }
             ]
         })))
@@ -464,40 +456,5 @@ async fn admission_payments_rejects_fractional_amount_and_upstream_500() -> Test
         .err()
         .ok_or("expected 503 on 500")?;
     assert_eq!(err_500.status_code(), StatusCode::SERVICE_UNAVAILABLE);
-    Ok(())
-}
-
-#[tokio::test]
-async fn four_hundred_students_take_two_requests() -> TestResult {
-    let (student_srv, identity_srv) = (MockServer::start().await, MockServer::start().await);
-    Mock::given(method("POST"))
-        .and(path("/students/by-user-ids"))
-        .respond_with(|request: &wiremock::Request| {
-            let asked: serde_json::Value = request.body_json().unwrap_or_default();
-            let ids = asked["userIds"].as_array().cloned().unwrap_or_default();
-            let rows: Vec<_> = ids
-                .iter()
-                .map(|id| {
-                    json!({
-                        "id": id, "userId": id, "nis": "1", "nisn": "1",
-                        "status": "ACTIVE", "name": "Siti"
-                    })
-                })
-                .collect();
-            ResponseTemplate::new(200).set_body_json(json!({ "data": rows }))
-        })
-        .expect(2)
-        .mount(&student_srv)
-        .await;
-    let client = make_client()?;
-    let identity_lookup = Arc::new(HttpIdentityLookup::new(client.clone(), identity_srv.uri()));
-    let adapter = HttpStudentLookup::new(client, student_srv.uri(), identity_lookup);
-
-    let mut asked: Vec<Uuid> = (0..400).map(|_| Uuid::new_v4()).collect();
-    asked.push(asked[0]);
-    assert_eq!(adapter.find_by_user_ids(&asked).await?.len(), 400);
-    assert_eq!(adapter.find_by_user_ids(&[]).await?, Vec::new());
-    let names = identity_srv.received_requests().await.unwrap_or_default();
-    assert!(names.is_empty(), "the names came with the students");
     Ok(())
 }

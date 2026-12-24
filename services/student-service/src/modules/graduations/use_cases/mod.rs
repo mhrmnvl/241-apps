@@ -17,7 +17,7 @@ use crate::modules::graduations::domain::{
     StudentGraduationDto,
 };
 use crate::modules::graduations::repo::GraduationRow;
-use crate::platform::academic_types::AcademicYearSummary;
+use crate::platform::academic_lookup::AcademicYearSummary;
 use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::StudentState;
 

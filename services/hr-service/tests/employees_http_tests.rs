@@ -39,10 +39,8 @@ const PROV_TOKEN: &str = "prov-123";
 fn make_app(pool: PgPool, mock_uri: &str) -> Result<Router, Box<dyn std::error::Error>> {
     let http = ServiceClient::build_http_client()?;
     let provisioning = Arc::new(HttpAccountProvisioning::new(
-        http,
+        ServiceClient::new(http, PROV_TOKEN.to_owned(), Duration::from_secs(3)),
         mock_uri,
-        PROV_TOKEN,
-        Duration::from_secs(3),
     ));
     make_app_with_provisioning(pool, mock_uri, provisioning)
 }
@@ -842,10 +840,8 @@ async fn create_employee_compensates_account_on_constraint_and_race_failure(
         &mock.uri(),
         Arc::new(SoftDeleteAfterProvision {
             inner: HttpAccountProvisioning::new(
-                http,
+                ServiceClient::new(http, PROV_TOKEN.to_owned(), Duration::from_secs(3)),
                 mock.uri(),
-                PROV_TOKEN,
-                Duration::from_secs(3),
             ),
             pool,
             et_id: race_et,
@@ -1236,7 +1232,8 @@ async fn patch_profile_and_toggle_active_invalidate_profile_cache(pool: PgPool) 
     Mock::given(method("PATCH"))
         .and(path(format!("/accounts/{u1}")))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": u1.to_string(), "username": "emp-1", "isActive": false }
+            "data": { "id": u1.to_string(), "username": "emp-1", "isActive": false,
+                "createdAt": "2026-01-01T00:00:00Z", "updatedAt": "2026-01-02T00:00:00Z" }
         })))
         .mount(&mock)
         .await;
@@ -1364,10 +1361,8 @@ async fn delete_employee_compensates_on_503_and_accepts_upstream_404(pool: PgPoo
     let http = ServiceClient::build_http_client()?;
     let client = ServiceClient::new(http.clone(), PROV_TOKEN.to_owned(), Duration::from_secs(3));
     let provisioning = Arc::new(HttpAccountProvisioning::new(
-        http,
+        ServiceClient::new(http, PROV_TOKEN.to_owned(), Duration::from_secs(3)),
         mock.uri(),
-        PROV_TOKEN,
-        Duration::from_secs(3),
     ));
     let profile_lookup: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::with_max_entries(
         client,

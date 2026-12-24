@@ -169,10 +169,8 @@ mod tests {
                 "http://127.0.0.1:1".to_owned(),
             )),
             score_publisher: Arc::new(HttpScorePublisher::new(
-                http,
+                ServiceClient::new(http, "prov".to_owned(), Duration::from_secs(2)),
                 "http://127.0.0.1:1",
-                "prov".to_owned(),
-                Duration::from_secs(2),
             )),
             my_exams_cache: Arc::new(TtlCache::new(
                 MY_EXAMS_CACHE_TTL,

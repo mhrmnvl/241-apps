@@ -202,11 +202,8 @@ impl World {
         )
         .await;
         let source = semester_json(self.source_semester, self.source_year);
-        self.get(
-            &format!("{year_path}/{}", self.source_year),
-            &json!([source]),
-        )
-        .await;
+        let source_path = format!("{year_path}/{}", self.source_year);
+        self.get(&source_path, &json!([source])).await;
     }
 
     async fn mount_identity(&self) {

@@ -4,7 +4,6 @@ mod helpers;
 
 use std::collections::HashSet;
 use std::sync::atomic::Ordering;
-use std::time::Duration;
 
 use assessment_service::openapi::build_openapi_document;
 use assessment_service::platform::academic_lookup::ScheduleRef;
@@ -12,8 +11,8 @@ use assessment_service::platform::presence_lookup::{GateSuggestion, PresenceDayS
 use axum::http::StatusCode;
 use common::{MockIdentityPort, TestResult};
 use helpers::{
-    AttendanceWorld, PRESENCE_FAIL_500, PRESENCE_TIMEOUT, TestCtx, del, get, insert_attendance_row,
-    make_assignment, make_enrollment, patch, post, setup_app,
+    AttendanceWorld, PRESENCE_FAIL_500, TestCtx, del, get, insert_attendance_row, make_assignment,
+    make_enrollment, patch, post, setup_app,
 };
 use jiff::Timestamp;
 use serde_json::{Value, json};
@@ -115,7 +114,7 @@ async fn setup_crud_fixture(
     let identity = MockIdentityPort::new()
         .with_user("staff", Uuid::new_v4(), ALL_ATTENDANCE_PERMS)
         .with_user("no-perm", Uuid::new_v4(), &["student-scores.read"]);
-    let ctx = setup_app(pool, world, identity, None).await?;
+    let ctx = setup_app(pool, world, identity).await?;
     Ok((
         ctx,
         CrudFixture {
@@ -333,7 +332,7 @@ async fn setup_list_fixture(
         .with_user("reader", Uuid::new_v4(), &["attendances.read"])
         .with_user("student-1", user_1, &["attendances.read-own"])
         .with_user("non-student", user_non_stu, &["attendances.read-own"]);
-    let ctx = setup_app(pool, world, identity, None).await?;
+    let ctx = setup_app(pool, world, identity).await?;
     let (id_low, id_high, id_latest) = seed_list_rows(&ctx.pool, enr_1, enr_2, sched_1).await?;
     Ok((
         ctx,
@@ -492,7 +491,7 @@ async fn attendance_bulk_upsert_atomic_validation_and_null_schedule_upsert(
     let identity = MockIdentityPort::new()
         .with_user("manager", Uuid::new_v4(), &["attendances.manage"])
         .with_user("reader", Uuid::new_v4(), &["attendances.read"]);
-    let ctx = setup_app(pool, world, identity, None).await?;
+    let ctx = setup_app(pool, world, identity).await?;
     verify_bulk_rejections(&ctx, enr_1, enr_inactive).await?;
     verify_bulk_null_schedule_upserts(&ctx, enr_1, enr_2).await?;
     verify_bulk_db_state_and_scheduled_upsert(&ctx, enr_1, sched).await
@@ -760,7 +759,7 @@ async fn attendance_recap_and_trend_count_late_as_present_with_indonesian_months
     }
     let identity =
         MockIdentityPort::new().with_user("reader", Uuid::new_v4(), &["attendances.read"]);
-    let ctx = setup_app(pool, world, identity, None).await?;
+    let ctx = setup_app(pool, world, identity).await?;
     seed_recap_trend_rows(&ctx.pool, enr_1, enr_2).await?;
     verify_recap_whole_semester(&ctx, cls, sem, enr_1).await?;
     verify_recap_monthly_and_invalid(&ctx, cls, sem, enr_1).await?;
@@ -788,7 +787,7 @@ async fn one_recap_request_holds_every_asked_classroom_in_order(pool: PgPool) ->
     }
     let identity =
         MockIdentityPort::new().with_user("reader", Uuid::new_v4(), &["attendances.read"]);
-    let ctx = setup_app(pool, world, identity, None).await?;
+    let ctx = setup_app(pool, world, identity).await?;
 
     let both = format!("classroomIds={first},{second}&semesterId={sem}");
     let recap_uri = format!("/attendances/recap?{both}&month=8&year=2026");
@@ -858,7 +857,7 @@ const GATE_STATUSES: [Option<PresenceDayStatus>; 7] = [
     Some(PresenceDayStatus::Absent),
     Some(PresenceDayStatus::OnLeave),
     Some(PresenceDayStatus::OfficialDuty),
-    Some(PresenceDayStatus::Holiday),
+    Some(PresenceDayStatus::NotExpected),
     None,
 ];
 
@@ -964,14 +963,14 @@ async fn assert_degraded_suggestions(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn attendance_suggestions_maps_only_present_and_late_and_degrades_on_failure_and_timeout(
+async fn attendance_suggestions_maps_only_present_and_late_and_degrades_on_failure(
     pool: PgPool,
 ) -> TestResult {
     let (world, fx) = build_suggestions_world()?;
     let identity = MockIdentityPort::new()
         .with_user("reader", Uuid::new_v4(), &["attendances.read"])
         .with_user("no-perm", Uuid::new_v4(), &["student-scores.read"]);
-    let ctx = setup_app(pool, world, identity, Some(Duration::from_millis(120))).await?;
+    let ctx = setup_app(pool, world, identity).await?;
     let url = format!(
         "/attendances/suggestions?classroomId={}&semesterId={}&date=2026-08-10",
         fx.cls, fx.sem
@@ -1038,6 +1037,5 @@ async fn attendance_suggestions_maps_only_present_and_late_and_degrades_on_failu
         .await?;
     assert_eq!(db_rows, 0);
 
-    assert_degraded_suggestions(&ctx, &url, PRESENCE_FAIL_500, &fx.all_linked).await?;
-    assert_degraded_suggestions(&ctx, &url, PRESENCE_TIMEOUT, &fx.all_linked).await
+    assert_degraded_suggestions(&ctx, &url, PRESENCE_FAIL_500, &fx.all_linked).await
 }

@@ -59,7 +59,6 @@
   "STAFF_USE_SCHOOL_LOGIN": "Staf masuk lewat akun sekolah.",
   "SYSTEM_ROLE_NOT_DELETABLE": "Role {role} adalah role sistem sehingga tidak dapat dihapus.",
   "SYSTEM_ROLE_NOT_EDITABLE": "Role {role} adalah role sistem sehingga tidak dapat diubah.",
-  "TOO_MANY_REGION_CODES": "Maksimal {max} kode wilayah dalam satu permintaan.",
   "UNKNOWN_PERMISSIONS": "Ada permission yang tidak ditemukan. Muat ulang halaman.",
   "USER_NOT_FOUND": "Pengguna tidak ditemukan.",
   "USER_USERNAME_EXISTS": "Username sudah digunakan oleh akun lain.",

@@ -91,8 +91,7 @@ pub(super) async fn load_class(
         class_code: classrooms
             .into_iter()
             .next()
-            .and_then(|found| found.code)
-            .unwrap_or_default(),
+            .map_or_default(|found| found.code),
         academic_year: semester
             .and_then(|found| found.academic_year_name)
             .unwrap_or_default(),
