@@ -189,6 +189,57 @@ class GuardrailsTest(unittest.TestCase):
         self.assertEqual(len(errors), 2)
         self.assertTrue(all("crates/service-clients" in e for e in errors))
 
+    def write_sql(self, module: str, sql: str) -> None:
+        self.write(
+            f"services/student-service/src/modules/{module}/repo.rs",
+            f'fn save() {{ sqlx::query("{sql}") }}\n',
+        )
+
+    def test_a_table_has_one_module_that_writes_it(self):
+        self.write_sql("parents", "INSERT INTO parents (name) VALUES ($1)")
+        self.assertEqual(self.mod.check_table_writers(self.root, {}), [])
+
+        self.write_sql("students", "UPDATE parents SET name = $1 WHERE id = $2")
+        errors = self.mod.check_table_writers(self.root, {})
+        self.assertEqual(
+            errors, ["student-service/parents is written by parents, students: use one module"]
+        )
+
+    def test_a_second_writer_needs_an_owner_and_a_reason(self):
+        self.write_sql("parents", "INSERT INTO parents (name) VALUES ($1)")
+        self.write_sql("students", "UPDATE parents SET name = $1")
+        listed = {"owner": "parents", "also": {"students": "keeps the name of the applicant"}}
+        writers = {"student-service/parents": listed}
+        self.assertEqual(self.mod.check_table_writers(self.root, writers), [])
+
+        self.write_sql("imports", "INSERT INTO parents (name) VALUES ($1)")
+        errors = self.mod.check_table_writers(self.root, writers)
+        self.assertEqual(
+            errors, ["student-service/parents belongs to parents: imports must not write it"]
+        )
+
+        listed["also"] = {"students": "", "imports": "loads the first list"}
+        errors = self.mod.check_table_writers(self.root, writers)
+        self.assertEqual(errors, ["student-service/parents: students needs a reason"])
+
+    def test_a_table_entry_that_is_no_longer_needed_must_go(self):
+        self.write_sql("parents", "INSERT INTO parents (name) VALUES ($1)")
+        writers = {"student-service/parents": {"owner": "parents", "also": {"students": "why"}}}
+        errors = self.mod.check_table_writers(self.root, writers)
+        self.assertEqual(errors, ["student-service/parents: students no longer writes it"])
+
+    def test_locks_upserts_tests_and_seeds_are_not_second_writers(self):
+        self.write_sql("parents", "INSERT INTO parents (name) VALUES ($1) DO UPDATE SET name = $1")
+        self.write_sql("students", "SELECT id FROM parents FOR UPDATE OF parents")
+        self.write_sql("graduations", "SELECT id FROM parents FOR NO KEY UPDATE")
+        write = 'sqlx::query("INSERT INTO parents (name) VALUES ($1)")'
+        self.write("services/student-service/src/seeds/parents.rs", f"fn seed() {{ {write} }}\n")
+        self.write(
+            "services/student-service/src/modules/enrollments/repo.rs",
+            f"fn save() {{}}\n\n#[cfg(test)]\nmod tests {{ fn t() {{ {write} }} }}\n",
+        )
+        self.assertEqual(self.mod.check_table_writers(self.root, {}), [])
+
     def write_list_contract(self, path: str, row: dict, listed: bool = True) -> None:
         page = {"data": {"type": "array", "items": {"$ref": "#/components/schemas/Row"}}}
         if listed:

@@ -1,0 +1,233 @@
+{
+  "academic-service/classroom_supervisors": {
+    "owner": "classrooms",
+    "also": {
+      "semester_rollovers": "copies the class teachers of a semester in the rollover transaction"
+    }
+  },
+  "academic-service/semesters": {
+    "owner": "semesters",
+    "also": {
+      "academic_years": "changing the active year changes the active semester in the same transaction"
+    }
+  },
+  "academic-service/teaching_assignments": {
+    "owner": "teaching_assignments",
+    "also": {
+      "schedules": "the timetable editor creates the assignment of a lesson it saves",
+      "semester_rollovers": "copies the assignments of a semester in the rollover transaction"
+    }
+  },
+  "admission-service/admission_applications": {
+    "owner": "applicant",
+    "also": {
+      "applications": "staff steps of the application status",
+      "decisions": "cancels a decision",
+      "document_reviews": "asks the applicant to revise with the review of the documents",
+      "enrollments": "placement and NIS of an accepted applicant",
+      "payments": "moves an unpaid application to the open wave and returns it when a payment is cancelled",
+      "verification": "verifies when the last document and payment are approved"
+    }
+  },
+  "admission-service/admission_documents": {
+    "owner": "applicant",
+    "also": {
+      "applications": "one staff decision on a document",
+      "document_reviews": "many staff decisions on documents",
+      "late_documents": "documents that the school accepts after registration"
+    }
+  },
+  "admission-service/admission_payments": {
+    "owner": "payments",
+    "also": {
+      "applicant": "creates the bill and stores the proof of the applicant"
+    }
+  },
+  "admission-service/admission_waves": {
+    "owner": "waves",
+    "also": {
+      "applicant": "takes the next registration number in the registration transaction"
+    }
+  },
+  "assessment-service/assessment_items": {
+    "owner": "assessment",
+    "also": {
+      "homeroom": "creates the item of a manual final score",
+      "rdm": "creates and describes items from an RDM file",
+      "shared": "creates and links the item of an exam"
+    }
+  },
+  "assessment-service/homeroom_records": {
+    "owner": "homeroom",
+    "also": {
+      "extracurricular": "stores the extracurricular column only"
+    }
+  },
+  "correspondence-service/letter_dispositions": {
+    "owner": "incoming",
+    "also": {
+      "me_dispositions": "the receiver answers an own disposition"
+    }
+  },
+  "counseling-service/counseling_sequence_counters": {
+    "owner": "letters",
+    "also": {
+      "cases": "takes the next case number in the case transaction",
+      "gate_passes": "takes the next pass number in the pass transaction"
+    }
+  },
+  "exam-service/exam_answers": {
+    "owner": "exam_sessions",
+    "also": {
+      "exam_grading": "stores the score of a teacher, also for a question without an answer",
+      "exam_packages": "stores new scores after an answer key changes"
+    }
+  },
+  "exam-service/exam_packages": {
+    "owner": "exam_packages",
+    "also": {
+      "exam_activities": "locks a package when it is scheduled",
+      "exam_schedules": "locks a package when it is scheduled"
+    }
+  },
+  "exam-service/exam_schedules": {
+    "owner": "exam_schedules",
+    "also": {
+      "exam_activities": "creates the schedules of an activity in one transaction"
+    }
+  },
+  "exam-service/exam_session_audit_logs": {
+    "owner": "exam_sessions",
+    "also": {
+      "exam_rooms": "records what a supervisor did in the same transaction"
+    }
+  },
+  "exam-service/exam_sessions": {
+    "owner": "exam_sessions",
+    "also": {
+      "exam_grading": "stores the total after grading",
+      "exam_packages": "stores the total after an answer key changes",
+      "exam_rooms": "extra time and late entry given by a supervisor"
+    }
+  },
+  "exam-service/score_publications": {
+    "owner": "exam_grading",
+    "also": {
+      "exam_packages": "sends a score again after an answer key changes",
+      "exam_sessions": "queues the score when a session ends"
+    }
+  },
+  "finance-service/fiscal_periods": {
+    "owner": "fiscal_periods",
+    "also": {
+      "ledger": "opens the month of the first journal"
+    }
+  },
+  "hr-service/employee_positions": {
+    "owner": "employee_positions",
+    "also": {
+      "employees": "stores the first position with a new employee"
+    }
+  },
+  "identity-service/addresses": {
+    "owner": "profiles",
+    "also": {
+      "accounts": "stores the first address with a new account",
+      "school_units": "addresses of the school"
+    }
+  },
+  "identity-service/permissions": {
+    "owner": "permissions",
+    "also": {
+      "catalog": "adds the permissions of the catalog at start"
+    }
+  },
+  "identity-service/profiles": {
+    "owner": "profiles",
+    "also": {
+      "accounts": "stores the profile with an account",
+      "catalog": "creates the first administrator"
+    }
+  },
+  "identity-service/role_permissions": {
+    "owner": "roles",
+    "also": {
+      "catalog": "adds the permissions of the catalog at start",
+      "permissions": "gives a new permission to the administrator role"
+    }
+  },
+  "identity-service/roles": {
+    "owner": "roles",
+    "also": {
+      "catalog": "adds the roles of the catalog at start"
+    }
+  },
+  "identity-service/user_roles": {
+    "owner": "roles",
+    "also": {
+      "accounts": "gives the role of a new account",
+      "auth": "gives the role of a new Google account",
+      "catalog": "creates the first administrator"
+    }
+  },
+  "identity-service/users": {
+    "owner": "users",
+    "also": {
+      "accounts": "accounts that other services create, switch off and delete",
+      "auth": "own password, last login and Google accounts",
+      "catalog": "creates the first administrator"
+    }
+  },
+  "inventory-service/approval_instances": {
+    "owner": "approvals",
+    "also": {
+      "circulation": "starts the approval of a loan in the loan transaction"
+    }
+  },
+  "inventory-service/inventory_asset_units": {
+    "owner": "assets",
+    "also": {
+      "approvals": "releases units after a rejected loan",
+      "circulation": "status of units that are lent and returned"
+    }
+  },
+  "inventory-service/inventory_histories": {
+    "owner": "circulation",
+    "also": {
+      "approvals": "records the decision on a loan"
+    }
+  },
+  "inventory-service/inventory_loans": {
+    "owner": "circulation",
+    "also": {
+      "approvals": "status after the last approval"
+    }
+  },
+  "library-service/book_copies": {
+    "owner": "catalog",
+    "also": {
+      "circulation": "status of copies that are lent and returned"
+    }
+  },
+  "student-service/student_enrollments": {
+    "owner": "enrollments",
+    "also": {
+      "graduations": "ends the enrollment of a graduate and restores it after a cancel",
+      "promotions": "ends the enrollment of the old semester"
+    }
+  },
+  "student-service/student_parents": {
+    "owner": "student_parents",
+    "also": {
+      "students": "links the parents of a new student in the same transaction"
+    }
+  },
+  "student-service/students": {
+    "owner": "students",
+    "also": {
+      "enrollments": "status of a student who leaves",
+      "graduations": "status of a graduate",
+      "promotions": "grade after a promotion"
+    }
+  }
+}

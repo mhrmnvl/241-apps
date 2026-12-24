@@ -70,6 +70,12 @@ Business rules stay in their service, also when two services have a similar one.
 - Prefer one local query for a single consumer. A view can share repeated local definitions. Compare plans and row counts before introducing a stored projection. Require a freshness limit, update and delete handling, authorization, rebuild, reconciliation and a recovery owner. Keep authoritative writes in the original service.
 - Compare representative plans before adding indexes. Record selectivity, buffers, actual versus estimated rows, sort costs, write amplification and migration lock exposure. Include skew, soft deletes and empty selections. A sequential scan of a tiny relation can be appropriate.
 
+## One write path
+
+- An action that stores data has one function, whoever starts it: a form, a list of rows, an import, a background job or another service. A single request is a batch of one.
+- One module writes a table. `scripts/check-guardrails.py` finds every `INSERT INTO` and `UPDATE` and fails when a second module writes the same table. When that module must write inside its own transaction, first look for a function of the owner that accepts the transaction. Otherwise add the module to `scripts/table-writers.json` with the reason.
+- An endpoint that no app and no service calls is deleted together with its permission.
+
 ## Concurrent writes and replay
 
 1. State the protected business key and every writer, including imports, retries, scheduled work and administrative actions. Resolve external inputs before taking local locks. If remote facts can change before commit, define version validation or reconciliation.

@@ -7,6 +7,10 @@ import sys
 MAX_PROD_LINES = 200
 MAX_TEST_LINES = 400
 TEST_SIZE_BASELINE_PATH = pathlib.Path(__file__).with_name("test-size-baseline.json")
+TABLE_WRITERS_PATH = pathlib.Path(__file__).with_name("table-writers.json")
+TABLE_WRITE_RE = re.compile(
+    r"(?<!FOR )(?<!KEY )(?<!DO )\b(?:INSERT\s+INTO|UPDATE)[\s\\]+(?!OF\b|SET\b|SKIP\b|NOWAIT\b)([a-z_]+)"
+)
 SUPER_ADMIN_ALLOWED = pathlib.PurePosixPath(
     "crates/platform-core/src/access_control.rs"
 )
@@ -222,6 +226,42 @@ def check_personal_lists(
     return errors
 
 
+def find_table_writers(root: pathlib.Path) -> dict[str, set[str]]:
+    writers: dict[str, set[str]] = {}
+    for path in sorted(root.glob("services/*/src/**/*.rs")):
+        service, _, *inside = path.relative_to(root / "services").parts
+        if inside[0] == "seeds":
+            continue
+        module = inside[1] if inside[0] == "modules" else inside[0]
+        source = path.read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+        for table in TABLE_WRITE_RE.findall(source):
+            writers.setdefault(f"{service}/{table}", set()).add(module.removesuffix(".rs"))
+    return writers
+
+
+def check_table_writers(root: pathlib.Path, listed: dict | None = None) -> list[str]:
+    if listed is None:
+        listed = json.loads(TABLE_WRITERS_PATH.read_text(encoding="utf-8"))
+    errors = []
+    found = find_table_writers(root)
+    for table, modules in sorted(found.items()):
+        if table not in listed:
+            if len(modules) > 1:
+                names = ", ".join(sorted(modules))
+                errors.append(f"{table} is written by {names}: use one module")
+            continue
+        owner, also = listed[table]["owner"], listed[table]["also"]
+        for module in sorted(modules - {owner} - also.keys()):
+            errors.append(f"{table} belongs to {owner}: {module} must not write it")
+    for table, entry in sorted(listed.items()):
+        for module, reason in sorted(entry["also"].items()):
+            if module not in found.get(table, set()):
+                errors.append(f"{table}: {module} no longer writes it")
+            elif not reason:
+                errors.append(f"{table}: {module} needs a reason")
+    return errors
+
+
 def check_workspace(
     root: pathlib.Path, test_size_baseline: dict[str, int] | None = None
 ) -> list[str]:
@@ -287,7 +327,9 @@ def main() -> int:
         if len(sys.argv) > 1
         else pathlib.Path(__file__).resolve().parent.parent
     )
-    errors = check_workspace(root) + check_personal_lists(root)
+    errors = (
+        check_workspace(root) + check_personal_lists(root) + check_table_writers(root)
+    )
     if errors:
         for err in errors:
             print(err, file=sys.stderr)
