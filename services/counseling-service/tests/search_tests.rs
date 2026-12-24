@@ -113,7 +113,7 @@ async fn send_get(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn search_matches_wildcard_characters_literally(pool: PgPool) -> TestResult {
+async fn counseling_search_matches_wildcard_characters_literally(pool: PgPool) -> TestResult {
     for (code, title) in [("ET-201", "Baju_olahraga"), ("ET-202", "Baju batik")] {
         sqlx::query("INSERT INTO ethics_rules (code, article, title, description, severity, points) VALUES ($1, 'Pasal 9', $2, 'Seragam', 'LIGHT', 1)")
             .bind(code)

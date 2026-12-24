@@ -198,12 +198,6 @@
     "academic-settings.read": "passing-score /setting/passing-score",
     "unrelated academic-calendar-types.read": "profile-view /profile"
   },
-  "/setting/school-identity": {
-    "no session": "login /login",
-    "no permission": "profile-view /profile",
-    "academic-settings.read": "school-identity /setting/school-identity",
-    "unrelated academic-calendar-types.read": "profile-view /profile"
-  },
   "/setting/academic-calendar-type": {
     "no session": "login /login",
     "no permission": "profile-view /profile",

@@ -183,7 +183,7 @@ describe('academic router landingPath and guards', () => {
     expect(parentRelation.meta.requiredPermission).toBe('students.update')
   })
 
-  it('registers graduation, alumni, extracurricular, and achievement routes completing the full 55-route matrix', () => {
+  it('registers graduation, alumni, extracurricular, and achievement routes completing the full 54-route matrix', () => {
     const graduation = router.resolve('/academic/graduation')
     expect(graduation.name).toBe('graduation')
     expect(graduation.meta.requiredPermission).toBe('graduations.read')
@@ -243,7 +243,7 @@ describe('academic router landingPath and guards', () => {
       '/student/achievement',
     ]
 
-    expect(allPaths).toHaveLength(55)
+    expect(allPaths).toHaveLength(54)
     for (const path of allPaths) {
       expect(router.resolve(path).name, `route ${path}`).not.toBe('not-found')
     }
