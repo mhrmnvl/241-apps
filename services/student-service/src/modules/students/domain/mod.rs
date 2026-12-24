@@ -22,7 +22,7 @@ pub use models::{
 pub use option::StudentOptionDto;
 pub use personal_data::{
     ParentContactDto, StudentByUserDto, StudentDirectoryItemDto, StudentIdsInput, StudentIssueRef,
-    StudentPersonalDataDto, StudentPersonalDataPartyDto, StudentPublicSummaryDto, StudentRefDto,
+    StudentPersonalDataDto, StudentPersonalDataPartyDto, StudentPublicSummaryDto,
 };
 pub use sort::StudentSortKey;
 pub use update_inputs::UpdateStudentInput;

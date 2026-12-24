@@ -1,5 +1,9 @@
 {
   "parameters": {
+    "classroomId,classroomIds,semesterId": {
+      "database": "academic",
+      "sql": "SELECT c.id AS \"classroomId\", c.id AS \"classroomIds\", s.id AS \"semesterId\" FROM classrooms c JOIN semesters s ON s.academic_year_id = c.academic_year_id AND s.deleted_at IS NULL WHERE c.deleted_at IS NULL ORDER BY s.is_active DESC, s.start_date DESC, c.code, c.id LIMIT 3"
+    },
     "classroomId,semesterId,subjectId": {
       "database": "academic",
       "sql": "SELECT t.classroom_id AS \"classroomId\", t.semester_id AS \"semesterId\", t.subject_id AS \"subjectId\" FROM teaching_assignments t JOIN semesters s ON s.id = t.semester_id WHERE t.deleted_at IS NULL ORDER BY s.is_active DESC, s.start_date DESC, t.id LIMIT 3"

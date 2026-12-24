@@ -7,7 +7,7 @@ use uuid::Uuid;
 
 use crate::modules::students::domain::{
     StudentByUserDto, StudentDirectoryItemDto, StudentIdsInput, StudentPersonalDataDto,
-    StudentPublicSummaryDto, StudentRefDto,
+    StudentPublicSummaryDto,
 };
 use crate::modules::students::http::dto::parse_optional_status;
 use crate::modules::students::http::internal_dto::DirectoryQuery;
@@ -60,7 +60,7 @@ pub(crate) async fn handle_directory(
     tag = "Students",
     request_body = StudentIdsInput,
     responses(
-        (status = 200, body = ApiResponse<Vec<StudentRefDto>>),
+        (status = 200, body = ApiResponse<Vec<StudentDirectoryItemDto>>),
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope)
     )
@@ -69,7 +69,7 @@ pub(crate) async fn handle_by_ids(
     _token: ProvisioningToken,
     State(state): State<StudentState>,
     Json(input): Json<StudentIdsInput>,
-) -> Result<ApiResponse<Vec<StudentRefDto>>, AppError> {
+) -> Result<ApiResponse<Vec<StudentDirectoryItemDto>>, AppError> {
     Ok(ApiResponse::ok(
         internal_reads::by_ids(&state, &input).await?,
     ))

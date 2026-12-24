@@ -138,14 +138,14 @@ fn assert_operation_path_params(
 }
 
 #[test]
-fn openapi_document_contains_all_42_paths_and_60_operations() -> TestResult {
+fn openapi_document_contains_all_41_paths_and_59_operations() -> TestResult {
     let doc = build_openapi_document();
     assert_eq!(doc.info.version, env!("CARGO_PKG_VERSION"));
     let doc_json = serde_json::to_value(&doc)?;
     let paths = doc_json["paths"]
         .as_object()
         .ok_or("OpenAPI paths missing")?;
-    assert_eq!(paths.len(), 42);
+    assert_eq!(paths.len(), 41);
 
     let mut operation_count = 0usize;
     for item in paths.values() {
@@ -156,7 +156,7 @@ fn openapi_document_contains_all_42_paths_and_60_operations() -> TestResult {
             }
         }
     }
-    assert_eq!(operation_count, 60);
+    assert_eq!(operation_count, 59);
 
     let health = paths.get("/health").ok_or("missing /health path")?;
     let health_get = health.get("get").ok_or("missing GET /health operation")?;

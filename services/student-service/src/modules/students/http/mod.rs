@@ -18,9 +18,8 @@ use crate::modules::students::domain::{
     MyClassroomDto, MySemesterDto, ParentContactDto, ParentWithRelationInput, StudentByUserDto,
     StudentCreatedDto, StudentDirectoryItemDto, StudentDto, StudentEnrollmentClassroomDto,
     StudentEnrollmentItemDto, StudentGradeDto, StudentIdsInput, StudentOptionDto,
-    StudentPersonalDataDto, StudentPersonalDataPartyDto, StudentPublicSummaryDto, StudentRefDto,
-    StudentSortKey, StudentStatus, StudentUserDto, StudentUserProfileDto, UpdateStudentInput,
-    UserGender,
+    StudentPersonalDataDto, StudentPersonalDataPartyDto, StudentPublicSummaryDto, StudentSortKey,
+    StudentStatus, StudentUserDto, StudentUserProfileDto, UpdateStudentInput, UserGender,
 };
 use crate::modules::students::http::import_export_dto::{
     BulkImportResolveAction, BulkImportRowResultDto, BulkImportRowStatus, BulkImportStudentRowDto,
@@ -84,7 +83,6 @@ use crate::state::StudentState;
         EnrollExistingAccountInput,
         UpdateStudentInput,
         StudentIdsInput,
-        StudentRefDto,
         StudentDirectoryItemDto,
         StudentByUserDto,
         StudentPublicSummaryDto,

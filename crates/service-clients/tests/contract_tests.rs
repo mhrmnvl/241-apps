@@ -80,7 +80,6 @@ async fn hr_answers_what_its_client_reads() -> TestResult {
         employees_by_ids(&[ID]),
         directory(),
         directory_cached(),
-        roster_user_ids(),
         public_summary(),
         payroll_runs(&runs),
     );

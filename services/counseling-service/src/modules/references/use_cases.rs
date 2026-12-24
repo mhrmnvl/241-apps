@@ -6,14 +6,14 @@ use uuid::Uuid;
 use crate::modules::references::dto::{
     EmployeeReferenceDto, SearchStudentsQuery, StudentContextDto, StudentReferenceDto,
 };
-use crate::platform::student_lookup::{StudentPersonalDataPartyRef, StudentSearchQuery};
+use crate::platform::student_lookup::{StudentPersonalDataParty, StudentSearchQuery};
 use crate::state::CounselingState;
 
 fn clean_opt(raw: Option<String>) -> Option<String> {
     raw.map(|v| v.trim().to_owned()).filter(|v| !v.is_empty())
 }
 
-fn clean_party_name(party: Option<StudentPersonalDataPartyRef>) -> Option<String> {
+fn clean_party_name(party: Option<StudentPersonalDataParty>) -> Option<String> {
     party.and_then(|p| clean_opt(Some(p.name)))
 }
 
@@ -32,11 +32,12 @@ pub(super) async fn search_students(
     if rows.is_empty() {
         return Ok(Vec::new());
     }
-    let (directory, classrooms) = tokio::try_join!(
-        state.student_lookup.list_active_directory(),
+    let student_ids: Vec<Uuid> = rows.iter().map(|row| row.id).collect();
+    let (placed, classrooms) = tokio::try_join!(
+        state.student_lookup.by_ids(&student_ids),
         state.academic_lookup.list_classrooms(),
     )?;
-    let dir_map: HashMap<Uuid, Uuid> = directory
+    let dir_map: HashMap<Uuid, Uuid> = placed
         .into_iter()
         .filter_map(|d| d.active_classroom_id.map(|cid| (d.id, cid)))
         .collect();
@@ -55,7 +56,7 @@ pub(super) async fn search_students(
                 nis: row.nis,
                 nisn: row.nisn,
                 status: row.status,
-                full_name: row.full_name,
+                full_name: row.name,
                 grade_id: row.grade_id,
                 grade_name: row.grade_name,
                 classroom_id,
@@ -63,24 +64,6 @@ pub(super) async fn search_students(
             }
         })
         .collect())
-}
-
-fn extract_classroom(
-    student_id: Uuid,
-    directory: Vec<crate::platform::student_lookup::StudentDirectoryRef>,
-    classrooms: Vec<crate::platform::academic_lookup::ClassroomRef>,
-) -> (Option<Uuid>, Option<String>) {
-    let classroom_id = directory
-        .into_iter()
-        .find(|d| d.id == student_id)
-        .and_then(|d| d.active_classroom_id);
-    let classroom_name = classroom_id.and_then(|cid| {
-        classrooms
-            .into_iter()
-            .find(|c| c.id == cid)
-            .and_then(|c| clean_opt(Some(c.name)))
-    });
-    (classroom_id, classroom_name)
 }
 
 pub(super) async fn get_student_context(
@@ -94,13 +77,16 @@ pub(super) async fn get_student_context(
         .find(|s| s.id == student_id)
         .ok_or_else(|| AppError::not_found("STUDENT_NOT_FOUND"))?;
     let user_ids = [student.user_id];
-    let (personal_data, names, directory, classrooms) = tokio::try_join!(
+    let (personal_data, names, classrooms) = tokio::try_join!(
         state.student_lookup.personal_data_by_ids(&student_ids),
         state.profile_lookup.resolve_names(&user_ids),
-        state.student_lookup.list_active_directory(),
         state.academic_lookup.list_classrooms(),
     )?;
-    let (classroom_id, classroom_name) = extract_classroom(student_id, directory, classrooms);
+    let classroom_id = student.active_classroom_id;
+    let classroom_name = classrooms
+        .into_iter()
+        .find(|classroom| Some(classroom.id) == classroom_id)
+        .and_then(|classroom| clean_opt(Some(classroom.name)));
     let full_name = clean_opt(names.get(&student.user_id).cloned())
         .or_else(|| clean_opt(Some(student.nis.clone())))
         .unwrap_or_else(|| "Santri".to_owned());

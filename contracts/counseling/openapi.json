@@ -4541,35 +4541,6 @@
         ],
         "type": "object"
       },
-      "HrDirectoryRef": {
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "nip": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "positions": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "userId"
-        ],
-        "type": "object"
-      },
       "IncidentDetailDto": {
         "properties": {
           "actionTaken": {
@@ -7481,27 +7452,6 @@
         ],
         "type": "string"
       },
-      "StudentBasicRef": {
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "nis": {
-            "type": "string"
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "userId",
-          "nis"
-        ],
-        "type": "object"
-      },
       "StudentContextDto": {
         "properties": {
           "classroomId": {
@@ -7555,37 +7505,6 @@
           "studentUserId",
           "nis",
           "fullName"
-        ],
-        "type": "object"
-      },
-      "StudentDirectoryRef": {
-        "properties": {
-          "activeClassroomId": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "nis": {
-            "type": "string"
-          },
-          "nisn": {
-            "type": "string"
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "userId",
-          "nis"
         ],
         "type": "object"
       },
@@ -7696,70 +7615,6 @@
           "cases",
           "letters",
           "gatePasses"
-        ],
-        "type": "object"
-      },
-      "StudentPersonalDataPartyRef": {
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "occupation": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "name"
-        ],
-        "type": "object"
-      },
-      "StudentPersonalDataRef": {
-        "properties": {
-          "father": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/StudentPersonalDataPartyRef"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "guardian": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/StudentPersonalDataPartyRef"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "mother": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/StudentPersonalDataPartyRef"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "userId"
         ],
         "type": "object"
       },
@@ -8122,56 +7977,6 @@
               "null"
             ]
           },
-          "fullName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "gradeId": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "gradeName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "nis": {
-            "type": "string"
-          },
-          "nisn": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "status": {
-            "type": "string"
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "userId",
-          "nis",
-          "status"
-        ],
-        "type": "object"
-      },
-      "StudentSearchRef": {
-        "properties": {
           "fullName": {
             "type": [
               "string",

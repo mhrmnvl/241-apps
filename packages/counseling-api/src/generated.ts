@@ -1838,14 +1838,6 @@ export interface components {
         HealthStatusDetail: {
             status: string;
         };
-        HrDirectoryRef: {
-            /** Format: uuid */
-            id: string;
-            nip?: string | null;
-            positions?: string[];
-            /** Format: uuid */
-            userId: string;
-        };
         IncidentDetailDto: {
             actionTaken?: string | null;
             chronology?: string | null;
@@ -2614,13 +2606,6 @@ export interface components {
         SignerRoleSlot: "PRINCIPAL" | "STUDENT_AFFAIRS" | "COUNSELOR" | "OTHER";
         /** @enum {string} */
         SortOrder: "asc" | "desc";
-        StudentBasicRef: {
-            /** Format: uuid */
-            id: string;
-            nis: string;
-            /** Format: uuid */
-            userId: string;
-        };
         StudentContextDto: {
             /** Format: uuid */
             classroomId?: string | null;
@@ -2634,16 +2619,6 @@ export interface components {
             studentId: string;
             /** Format: uuid */
             studentUserId: string;
-        };
-        StudentDirectoryRef: {
-            /** Format: uuid */
-            activeClassroomId?: string | null;
-            /** Format: uuid */
-            id: string;
-            nis: string;
-            nisn?: string;
-            /** Format: uuid */
-            userId: string;
         };
         StudentGuidanceProfileDto: {
             activeAcademicYearLabel?: string | null;
@@ -2671,19 +2646,6 @@ export interface components {
             /** Format: int64 */
             violationCount: number;
             warningHistory: components["schemas"]["StudentWarningHistoryItemDto"][];
-        };
-        StudentPersonalDataPartyRef: {
-            name: string;
-            occupation?: string | null;
-        };
-        StudentPersonalDataRef: {
-            father?: components["schemas"]["StudentPersonalDataPartyRef"] | null;
-            guardian?: components["schemas"]["StudentPersonalDataPartyRef"] | null;
-            /** Format: uuid */
-            id: string;
-            mother?: components["schemas"]["StudentPersonalDataPartyRef"] | null;
-            /** Format: uuid */
-            userId: string;
         };
         StudentProfileCaseDto: {
             assignedCounselorName?: string | null;
@@ -2785,19 +2747,6 @@ export interface components {
             /** Format: uuid */
             classroomId?: string | null;
             classroomName?: string | null;
-            fullName?: string | null;
-            /** Format: uuid */
-            gradeId?: string | null;
-            gradeName?: string | null;
-            /** Format: uuid */
-            id: string;
-            nis: string;
-            nisn?: string | null;
-            status: string;
-            /** Format: uuid */
-            userId: string;
-        };
-        StudentSearchRef: {
             fullName?: string | null;
             /** Format: uuid */
             gradeId?: string | null;

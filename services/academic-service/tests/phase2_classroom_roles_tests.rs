@@ -121,13 +121,13 @@ async fn seed_employee(app: &TestApp, nip: &str, username: &str, name: &str) -> 
 }
 
 async fn seed_student(app: &TestApp, nis: &str, username: &str, name: &str) -> (Uuid, Uuid) {
-    let student_id = Uuid::new_v4();
-    let user_id = Uuid::new_v4();
+    let (student_id, user_id) = (Uuid::new_v4(), Uuid::new_v4());
     app.student_lookup
         .insert_student(StudentRef {
             id: student_id,
             user_id,
             nis: nis.to_owned(),
+            ..StudentRef::default()
         })
         .await;
     app.profile_lookup

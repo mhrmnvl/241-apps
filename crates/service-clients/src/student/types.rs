@@ -81,12 +81,16 @@ pub struct StudentPersonalDataSummary {
     pub parent_contacts: Vec<ParentContactDto>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct StudentRef {
     pub id: Uuid,
     pub user_id: Uuid,
     pub nis: String,
+    #[serde(default)]
+    pub nisn: String,
+    #[serde(default)]
+    pub active_classroom_id: Option<Uuid>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -117,18 +121,6 @@ pub struct StudentByUser {
     pub student_id: Option<Uuid>,
     #[serde(default)]
     pub status: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct StudentDirectoryRow {
-    pub id: Uuid,
-    pub user_id: Uuid,
-    pub nis: String,
-    #[serde(default)]
-    pub nisn: String,
-    #[serde(default)]
-    pub active_classroom_id: Option<Uuid>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

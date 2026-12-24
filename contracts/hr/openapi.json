@@ -1632,30 +1632,6 @@
         ],
         "type": "object"
       },
-      "ApiResponse_Vec_String": {
-        "properties": {
-          "data": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
       "AttendanceDriver": {
         "enum": [
           "PRESENT_DAYS",
@@ -4985,34 +4961,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponse_EmployeePublicSummaryDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Employees Internal"
-        ]
-      }
-    },
-    "/employees/roster": {
-      "get": {
-        "operationId": "handle_roster",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_String"
                 }
               }
             }

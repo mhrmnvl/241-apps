@@ -17,6 +17,7 @@ impl EmployeeLookupPort for HttpEmployeeLookup {
     }
 
     async fn list_roster_user_ids(&self) -> Result<Vec<Uuid>, AppError> {
-        self.roster_user_ids().await
+        let employees = self.directory().await?;
+        Ok(employees.into_iter().map(|row| row.user_id).collect())
     }
 }

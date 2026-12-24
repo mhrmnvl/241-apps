@@ -28,7 +28,6 @@ pub(super) fn router() -> Router<HrState> {
             "/employees/public-summary",
             get(internal::handle_public_summary),
         )
-        .route("/employees/roster", get(internal::handle_roster))
         .route("/employees/directory", get(internal::handle_directory))
         .route("/employees/by-ids", post(internal::handle_by_ids))
         .route(

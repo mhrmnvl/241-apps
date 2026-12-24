@@ -409,9 +409,9 @@ async fn reference_routes_and_policy_audit_match_real_upstream_contracts(
         .mount(&mock)
         .await;
     Mock::given(method("GET"))
-        .and(path("/employees/roster"))
+        .and(path("/employees/directory"))
         .respond_with(
-            ResponseTemplate::new(200).set_body_json(json!({ "data": [emp_user, emp_no_profile] })),
+            ResponseTemplate::new(200).set_body_json(json!({ "data": [{ "id": emp_user, "userId": emp_user }, { "id": emp_no_profile, "userId": emp_no_profile }] })),
         )
         .mount(&mock)
         .await;

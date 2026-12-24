@@ -33,14 +33,6 @@ pub struct StudentIssueRef {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct StudentRefDto {
-    pub id: Uuid,
-    pub user_id: Uuid,
-    pub nis: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
 pub struct StudentDirectoryItemDto {
     pub id: Uuid,
     pub user_id: Uuid,

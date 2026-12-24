@@ -1395,18 +1395,6 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_Vec_StudentRefDto: {
-            data: {
-                /** Format: uuid */
-                id: string;
-                nis: string;
-                /** Format: uuid */
-                userId: string;
-            }[];
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
         BulkCreateEnrollmentInput: {
             enrollments: components["schemas"]["CreateEnrollmentInput"][];
         };
@@ -2522,13 +2510,6 @@ export interface components {
             activeStudentCount: number;
             /** Format: int64 */
             graduatedStudentCount: number;
-        };
-        StudentRefDto: {
-            /** Format: uuid */
-            id: string;
-            nis: string;
-            /** Format: uuid */
-            userId: string;
         };
         /** @enum {string} */
         StudentSortKey: "nis" | "nisn" | "name" | "username" | "gender" | "grade" | "classroom" | "status";
@@ -4706,7 +4687,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_StudentRefDto"];
+                    "application/json": components["schemas"]["ApiResponse_Vec_StudentDirectoryItemDto"];
                 };
             };
             400: {

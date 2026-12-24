@@ -23,7 +23,7 @@ use sqlx::PgPool;
 use tokio::sync::Mutex;
 use tower::ServiceExt;
 use uuid::Uuid;
-use wiremock::matchers::{body_json, method, path, query_param};
+use wiremock::matchers::{body_json, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -190,21 +190,7 @@ async fn mount_student_mocks(server: &MockServer, ids: &TestIds) {
     Mock::given(method("POST"))
         .and(path("/students/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": ids.student_id, "userId": ids.student_user_id, "nis": "2026001" }]
-        })))
-        .mount(server)
-        .await;
-    Mock::given(method("GET"))
-        .and(path("/students/directory"))
-        .and(query_param("status", "ACTIVE"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{
-                "id": ids.student_id,
-                "userId": ids.student_user_id,
-                "nis": "2026001",
-                "nisn": "0011223344",
-                "activeClassroomId": ids.classroom_id
-            }]
+            "data": [{ "id": ids.student_id, "userId": ids.student_user_id, "nis": "2026001", "activeClassroomId": ids.classroom_id }]
         })))
         .mount(server)
         .await;

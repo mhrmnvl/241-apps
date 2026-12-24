@@ -63,7 +63,6 @@ use crate::platform::account_provisioning::{AccountProfile, AccountRecord};
         emp_me::handle_update_employee_profile,
         emp_me::handle_toggle_employee_active,
         emp_internal::handle_public_summary,
-        emp_internal::handle_roster,
         emp_internal::handle_directory,
         emp_internal::handle_by_ids,
         emp_internal::handle_numbers_by_user,

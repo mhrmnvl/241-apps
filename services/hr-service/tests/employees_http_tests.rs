@@ -1589,7 +1589,6 @@ async fn internal_routes_require_provisioning_token(pool: PgPool) -> TestResult 
     let id = Uuid::new_v4();
     let routes = vec![
         (Method::GET, "/employees/public-summary".to_owned(), None),
-        (Method::GET, "/employees/roster".to_owned(), None),
         (Method::GET, "/employees/directory".to_owned(), None),
         (
             Method::POST,
@@ -1714,23 +1713,6 @@ async fn internal_endpoints_return_exact_consumer_contracts(pool: PgPool) -> Tes
     .await?;
     assert_eq!(ex_del["data"]["exists"], false);
 
-    let (_, roster) = send_req(
-        &app,
-        Method::GET,
-        "/employees/roster",
-        None,
-        Some(PROV_TOKEN),
-        None,
-    )
-    .await?;
-    let mut expected_pairs = [(e1, u1), (e2, u2)];
-    expected_pairs.sort_by_key(|(eid, _)| *eid);
-    let expected_roster: Vec<Value> = expected_pairs
-        .iter()
-        .map(|(_, uid)| Value::String(uid.to_string()))
-        .collect();
-    assert_eq!(roster["data"], Value::Array(expected_roster));
-
     let (_, dir) = send_req(
         &app,
         Method::GET,
@@ -1742,6 +1724,11 @@ async fn internal_endpoints_return_exact_consumer_contracts(pool: PgPool) -> Tes
     .await?;
     let dir_items = dir["data"].as_array().ok_or("dir")?;
     assert_eq!(dir_items.len(), 2);
+    for (employee, user) in [(e1, u1), (e2, u2)] {
+        let of_user = |item: &&Value| item["userId"] == user.to_string();
+        let row = dir_items.iter().find(of_user).ok_or("no row")?;
+        assert_eq!(row["id"], employee.to_string());
+    }
     let e1_entry = dir_items
         .iter()
         .find(|item| item["id"] == e1.to_string())

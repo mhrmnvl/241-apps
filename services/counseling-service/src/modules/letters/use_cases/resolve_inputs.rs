@@ -7,7 +7,7 @@ use uuid::Uuid;
 use crate::modules::letters::domain::{LetterType, SignerRoleSlot, truncate_chars};
 use crate::modules::letters::repo;
 use crate::modules::letters::use_cases::resolve_user_names;
-use crate::platform::student_lookup::StudentPersonalDataRef;
+use crate::platform::student_lookup::StudentPersonalDataSummary;
 use crate::state::CounselingState;
 
 pub(super) struct ResolvedSingleStudent {
@@ -19,7 +19,7 @@ pub(super) struct ResolvedSingleStudent {
     pub parent_name_default: Option<String>,
 }
 
-fn pick_parent_name(personal_data: Option<&StudentPersonalDataRef>) -> Option<String> {
+fn pick_parent_name(personal_data: Option<&StudentPersonalDataSummary>) -> Option<String> {
     let bio = personal_data?;
     [&bio.father, &bio.mother, &bio.guardian]
         .into_iter()
@@ -39,16 +39,6 @@ pub(super) async fn classroom_name_map(
         .collect())
 }
 
-pub(super) async fn directory_classroom_map(
-    state: &CounselingState,
-) -> Result<HashMap<Uuid, Uuid>, AppError> {
-    let directory = state.student_lookup.list_active_directory().await?;
-    Ok(directory
-        .into_iter()
-        .filter_map(|d| d.active_classroom_id.map(|cid| (d.id, cid)))
-        .collect())
-}
-
 pub(super) async fn resolve_single_student(
     state: &CounselingState,
     student_id: Uuid,
@@ -58,11 +48,10 @@ pub(super) async fn resolve_single_student(
         .into_iter()
         .find(|s| s.id == student_id)
         .ok_or_else(|| AppError::bad_request("STUDENT_NOT_FOUND"))?;
-    let dir_map = directory_classroom_map(state).await?;
     let cls_map = classroom_name_map(state).await?;
-    let classroom_name = dir_map
-        .get(&student_id)
-        .and_then(|cid| cls_map.get(cid))
+    let classroom_name = student
+        .active_classroom_id
+        .and_then(|id| cls_map.get(&id))
         .filter(|name| !name.is_empty())
         .cloned();
     let names = resolve_user_names(state, &[student.user_id]).await?;

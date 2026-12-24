@@ -797,6 +797,7 @@ async fn assert_schedule_me_dual_role(app: &TestApp, fx: &CrudFixture) -> TestRe
             id: student_id,
             user_id: fx.emp1_user,
             nis: "2025001".to_owned(),
+            ..StudentRef::default()
         })
         .await;
     app.student_lookup

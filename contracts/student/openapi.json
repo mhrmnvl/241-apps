@@ -2118,48 +2118,6 @@
         ],
         "type": "object"
       },
-      "ApiResponse_Vec_StudentRefDto": {
-        "properties": {
-          "data": {
-            "items": {
-              "properties": {
-                "id": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "nis": {
-                  "type": "string"
-                },
-                "userId": {
-                  "format": "uuid",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "id",
-                "userId",
-                "nis"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
       "BulkCreateEnrollmentInput": {
         "properties": {
           "enrollments": {
@@ -6706,27 +6664,6 @@
         ],
         "type": "object"
       },
-      "StudentRefDto": {
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "nis": {
-            "type": "string"
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "userId",
-          "nis"
-        ],
-        "type": "object"
-      },
       "StudentSortKey": {
         "enum": [
           "nis",
@@ -9725,7 +9662,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_StudentRefDto"
+                  "$ref": "#/components/schemas/ApiResponse_Vec_StudentDirectoryItemDto"
                 }
               }
             }

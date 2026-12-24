@@ -38,19 +38,11 @@ async fn student_lookup_search_directory_and_by_ids() -> TestResult {
         })))
         .mount(&server)
         .await;
-    Mock::given(method("GET"))
-        .and(path("/students/directory"))
-        .and(query_param("status", "ACTIVE"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": student_id, "userId": user_id, "nis": "241001", "nisn": "009911", "activeClassroomId": classroom_id }]
-        })))
-        .mount(&server)
-        .await;
     Mock::given(method("POST"))
         .and(path("/students/by-ids"))
         .and(body_json(json!({ "ids": [student_id] })))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": student_id, "userId": user_id, "nis": "241001" }]
+            "data": [{ "id": student_id, "userId": user_id, "nis": "241001", "nisn": "009911", "activeClassroomId": classroom_id }]
         })))
         .expect(1)
         .mount(&server)
@@ -63,13 +55,11 @@ async fn student_lookup_search_directory_and_by_ids() -> TestResult {
             limit: Some(10),
         })
         .await?;
-    assert_eq!(searched[0].full_name.as_deref(), Some("Ahmad Fauzi"));
-    assert_eq!(
-        adapter.list_active_directory().await?[0].active_classroom_id,
-        Some(classroom_id)
-    );
+    assert_eq!(searched[0].name.as_deref(), Some("Ahmad Fauzi"));
     assert_eq!(adapter.by_ids(&[]).await?, vec![]);
-    assert_eq!(adapter.by_ids(&[student_id]).await?[0].nis, "241001");
+    let student = &adapter.by_ids(&[student_id]).await?[0];
+    assert_eq!((&*student.nis, &*student.nisn), ("241001", "009911"));
+    assert_eq!(student.active_classroom_id, Some(classroom_id));
     Ok(())
 }
 

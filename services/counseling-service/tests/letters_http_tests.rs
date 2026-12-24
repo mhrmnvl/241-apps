@@ -24,7 +24,7 @@ use sqlx::PgPool;
 use tokio::sync::Mutex;
 use tower::ServiceExt;
 use uuid::Uuid;
-use wiremock::matchers::{body_json, method, path, query_param};
+use wiremock::matchers::{body_json, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -208,19 +208,8 @@ async fn mount_student_mocks(server: &MockServer, ids: &TestIds) {
         .and(path("/students/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
-                { "id": ids.student_a, "userId": ids.student_a_user, "nis": "2026001" },
-                { "id": ids.student_b, "userId": ids.student_b_user, "nis": "2026002" }
-            ]
-        })))
-        .mount(server)
-        .await;
-    Mock::given(method("GET"))
-        .and(path("/students/directory"))
-        .and(query_param("status", "ACTIVE"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [
-                { "id": ids.student_a, "userId": ids.student_a_user, "nis": "2026001", "nisn": "0011223344", "activeClassroomId": ids.classroom_a },
-                { "id": ids.student_b, "userId": ids.student_b_user, "nis": "2026002", "nisn": "0011223345", "activeClassroomId": ids.classroom_b }
+                { "id": ids.student_a, "userId": ids.student_a_user, "nis": "2026001", "activeClassroomId": ids.classroom_a },
+                { "id": ids.student_b, "userId": ids.student_b_user, "nis": "2026002", "activeClassroomId": ids.classroom_b }
             ]
         })))
         .mount(server)

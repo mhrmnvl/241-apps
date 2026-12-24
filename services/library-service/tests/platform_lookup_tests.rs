@@ -106,8 +106,11 @@ async fn employee_lookup_fetches_by_user_and_roster() -> TestResult {
         .mount(&server)
         .await;
     Mock::given(method("GET"))
-        .and(path("/employees/roster"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [user_id] })))
+        .and(path("/employees/directory"))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_body_json(json!({ "data": [{ "id": employee_id, "userId": user_id }] })),
+        )
         .mount(&server)
         .await;
 

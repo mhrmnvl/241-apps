@@ -123,7 +123,7 @@ impl StudentClient {
         self.provider.all_pages(&options_path(query)).await
     }
 
-    pub async fn active_directory(&self) -> Result<Vec<StudentDirectoryRow>, AppError> {
+    pub async fn active_directory(&self) -> Result<Vec<StudentRef>, AppError> {
         self.provider.get("/students/directory?status=ACTIVE").await
     }
 

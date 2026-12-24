@@ -9,10 +9,6 @@ use super::super::domain::{
 };
 use super::super::repo;
 
-pub(in crate::modules::employees) async fn roster(pool: &PgPool) -> Result<Vec<Uuid>, AppError> {
-    super::super::list_roster_user_ids(pool).await
-}
-
 pub(in crate::modules::employees) async fn directory(
     pool: &PgPool,
 ) -> Result<Vec<EmployeeDirectoryDto>, AppError> {

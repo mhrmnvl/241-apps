@@ -5,7 +5,7 @@ use uuid::Uuid;
 
 use crate::modules::dashboard::repo::profile_incidents_cases::ProfileCaseRow;
 use crate::modules::dashboard::repo::profile_meta::StudentSnapshotRow;
-use crate::platform::student_lookup::StudentBasicRef;
+use crate::platform::student_lookup::StudentRef;
 use crate::state::CounselingState;
 
 pub(super) struct ResolvedIdentity {
@@ -21,25 +21,15 @@ pub(super) fn clean_opt(raw: Option<String>) -> Option<String> {
 
 pub(super) async fn resolve_identity(
     state: &CounselingState,
-    student_id: Uuid,
-    basic: Option<StudentBasicRef>,
+    basic: Option<StudentRef>,
     snapshot: Option<StudentSnapshotRow>,
 ) -> Result<ResolvedIdentity, AppError> {
     if let Some(student) = basic {
-        let (directory, classrooms) = tokio::try_join!(
-            state.student_lookup.list_active_directory(),
-            state.academic_lookup.list_classrooms(),
-        )?;
-        let classroom_id = directory
+        let classrooms = state.academic_lookup.list_classrooms().await?;
+        let classroom_name = classrooms
             .into_iter()
-            .find(|d| d.id == student_id)
-            .and_then(|d| d.active_classroom_id);
-        let classroom_name = classroom_id.and_then(|cid| {
-            classrooms
-                .into_iter()
-                .find(|c| c.id == cid)
-                .and_then(|c| clean_opt(Some(c.name)))
-        });
+            .find(|classroom| Some(classroom.id) == student.active_classroom_id)
+            .and_then(|classroom| clean_opt(Some(classroom.name)));
         let student_nis = clean_opt(Some(student.nis));
         let fallback_name = student_nis.clone().unwrap_or_default();
         return Ok(ResolvedIdentity {

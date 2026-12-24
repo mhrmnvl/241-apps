@@ -4,18 +4,18 @@ use async_trait::async_trait;
 use platform_core::cache::TtlCache;
 use platform_core::service_client::ServiceClient;
 use service_clients::student::StudentClient;
-pub use service_clients::student::StudentDirectoryRow;
+pub use service_clients::student::StudentRef;
 
 use crate::platform::{LookupOutcome, answer_or_default, normalize_optional_url};
 
 #[async_trait]
 pub trait StudentLookupPort: Send + Sync {
-    async fn list_active_students(&self) -> LookupOutcome<Vec<StudentDirectoryRow>>;
+    async fn list_active_students(&self) -> LookupOutcome<Vec<StudentRef>>;
 }
 
 pub struct HttpStudentLookup {
     student: Option<StudentClient>,
-    directory: TtlCache<(), Vec<StudentDirectoryRow>>,
+    directory: TtlCache<(), Vec<StudentRef>>,
 }
 
 impl HttpStudentLookup {
@@ -29,7 +29,7 @@ impl HttpStudentLookup {
 
 #[async_trait]
 impl StudentLookupPort for HttpStudentLookup {
-    async fn list_active_students(&self) -> LookupOutcome<Vec<StudentDirectoryRow>> {
+    async fn list_active_students(&self) -> LookupOutcome<Vec<StudentRef>> {
         let answer = self
             .student
             .as_ref()

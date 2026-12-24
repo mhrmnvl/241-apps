@@ -430,6 +430,7 @@ async fn assert_student_identity_and_active(
             id: fx.student_id,
             user_id: fx.user_id,
             nis: "241001".to_owned(),
+            ..StudentRef::default()
         }]
     );
     assert_eq!(

@@ -13,7 +13,7 @@ use correspondence_service::platform::identity_lookup::{
     HttpIdentityLookup, IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
 };
 use correspondence_service::platform::student_lookup::{
-    HttpStudentLookup, StudentDirectoryRow, StudentLookupPort,
+    HttpStudentLookup, StudentLookupPort, StudentRef,
 };
 use platform_core::cache::TtlCache;
 use platform_core::service_client::ServiceClient;
@@ -358,7 +358,7 @@ async fn assert_student_cache(client: ServiceClient) -> TestResult {
         .await;
 
     let student = HttpStudentLookup::new(client, Some(server.uri()), CACHE_TTL);
-    let expected = vec![StudentDirectoryRow {
+    let expected = vec![StudentRef {
         id: stu_id,
         user_id: stu_user_id,
         nis: "241001".to_owned(),

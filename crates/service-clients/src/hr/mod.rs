@@ -113,10 +113,6 @@ impl HrClient {
         self.directory.get_or_fetch((), self.directory()).await
     }
 
-    pub async fn roster_user_ids(&self) -> Result<Vec<Uuid>, AppError> {
-        self.provider.get("/employees/roster").await
-    }
-
     pub async fn public_summary(&self) -> Result<EmployeePublicSummary, AppError> {
         self.provider.get("/employees/public-summary").await
     }

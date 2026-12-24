@@ -8,10 +8,10 @@ use crate::modules::letters::domain::{
 };
 use crate::modules::letters::repo::NewLetterSubject;
 use crate::modules::letters::use_cases::resolve_inputs::{
-    classroom_name_map, directory_classroom_map, resolve_single_student,
+    classroom_name_map, resolve_single_student,
 };
 use crate::modules::letters::use_cases::resolve_user_names;
-use crate::platform::student_lookup::StudentBasicRef;
+use crate::platform::student_lookup::StudentRef;
 use crate::state::CounselingState;
 
 pub(super) struct ResolvedSubjectFields {
@@ -30,9 +30,8 @@ pub(super) struct ResolvedSubjectFields {
 fn build_student_subject_row(
     idx: usize,
     item: &LetterSubjectInput,
-    student: &StudentBasicRef,
+    student: &StudentRef,
     names: &HashMap<Uuid, String>,
-    dir_map: &HashMap<Uuid, Uuid>,
     cls_map: &HashMap<Uuid, String>,
 ) -> NewLetterSubject {
     let full_name = names
@@ -41,7 +40,7 @@ fn build_student_subject_row(
         .map(str::trim)
         .filter(|v| !v.is_empty())
         .unwrap_or(&student.nis);
-    let class_name = dir_map.get(&student.id).and_then(|cid| cls_map.get(cid));
+    let class_name = student.active_classroom_id.and_then(|id| cls_map.get(&id));
     let class_or_role = item
         .class_or_role
         .clone()
@@ -66,13 +65,12 @@ async fn resolve_student_subjects(
 ) -> Result<Vec<NewLetterSubject>, AppError> {
     let ids: Vec<Uuid> = inputs.iter().filter_map(|i| i.student_id).collect();
     let basic = state.student_lookup.by_ids(&ids).await?;
-    let basic_map: HashMap<Uuid, StudentBasicRef> = basic.into_iter().map(|s| (s.id, s)).collect();
+    let basic_map: HashMap<Uuid, StudentRef> = basic.into_iter().map(|s| (s.id, s)).collect();
     for sid in &ids {
         if !basic_map.contains_key(sid) {
             return Err(AppError::bad_request("STUDENT_NOT_FOUND"));
         }
     }
-    let dir_map = directory_classroom_map(state).await?;
     let cls_map = classroom_name_map(state).await?;
     let user_ids: Vec<Uuid> = basic_map.values().map(|s| s.user_id).collect();
     let names = resolve_user_names(state, &user_ids).await?;
@@ -86,7 +84,6 @@ async fn resolve_student_subjects(
             item,
             &basic_map[&sid],
             &names,
-            &dir_map,
             &cls_map,
         ));
     }

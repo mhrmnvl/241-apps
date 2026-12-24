@@ -1686,8 +1686,10 @@ async fn verify_internal_search_and_by_ids(app: &Router, seeded: &InternalSeed) 
     )
     .await?;
     assert_eq!(st_ids, StatusCode::OK);
-    assert_eq!(refs["data"].as_array().map(Vec::len), Some(1));
-    assert_eq!(refs["data"][0]["nis"], "241001");
+    let rows: Vec<ConsumerDirectoryWire> = serde_json::from_value(refs["data"].clone())?;
+    assert_eq!(rows.len(), 1);
+    assert_eq!((rows[0].id, &*rows[0].nisn), (seeded.s_active, "001001"));
+    assert_eq!(rows[0].active_classroom_id, Some(seeded.cls_latest));
 
     let too_many: Vec<Uuid> = (0..501).map(|_| Uuid::new_v4()).collect();
     let (st_over, _) = send_json(

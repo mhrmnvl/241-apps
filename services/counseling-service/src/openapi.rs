@@ -25,12 +25,7 @@ use crate::modules::letters::{
     VoidLetterInput,
 };
 use crate::platform::academic_lookup::{ClassroomRef, SemesterRef};
-use crate::platform::hr_lookup::HrDirectoryRef;
 use crate::platform::profile_lookup::SchoolProfileRef;
-use crate::platform::student_lookup::{
-    StudentBasicRef, StudentDirectoryRef, StudentPersonalDataPartyRef, StudentPersonalDataRef,
-    StudentSearchRef,
-};
 use platform_core::error::ErrorEnvelope;
 use platform_core::health::{HealthInfo, HealthResponse, HealthStatusDetail};
 use platform_core::pagination::SortOrder;
@@ -93,14 +88,8 @@ use platform_core::response::PaginationMeta;
         HealthResponse,
         HealthInfo,
         HealthStatusDetail,
-        StudentSearchRef,
-        StudentDirectoryRef,
-        StudentBasicRef,
-        StudentPersonalDataPartyRef,
-        StudentPersonalDataRef,
         SemesterRef,
         ClassroomRef,
-        HrDirectoryRef,
         SchoolProfileRef,
         OwnerModule,
         AttachmentSummaryDto,

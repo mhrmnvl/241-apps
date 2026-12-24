@@ -18,7 +18,7 @@ use correspondence_service::platform::hr_lookup::{EmployeeDirectoryRow, HrLookup
 use correspondence_service::platform::identity_lookup::{
     IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
 };
-use correspondence_service::platform::student_lookup::{StudentDirectoryRow, StudentLookupPort};
+use correspondence_service::platform::student_lookup::{StudentLookupPort, StudentRef};
 use correspondence_service::state::CorrespondenceState;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
@@ -237,13 +237,13 @@ impl HrLookupPort for MockHrLookup {
 
 #[derive(Default)]
 struct MockStudentLookup {
-    students: Vec<StudentDirectoryRow>,
+    students: Vec<StudentRef>,
     degraded: bool,
 }
 
 #[async_trait]
 impl StudentLookupPort for MockStudentLookup {
-    async fn list_active_students(&self) -> LookupOutcome<Vec<StudentDirectoryRow>> {
+    async fn list_active_students(&self) -> LookupOutcome<Vec<StudentRef>> {
         if self.degraded {
             LookupOutcome::degraded(Vec::new())
         } else {
@@ -1261,14 +1261,14 @@ fn build_healthy_directories(
     };
     let students = MockStudentLookup {
         students: vec![
-            StudentDirectoryRow {
+            StudentRef {
                 id: Uuid::new_v4(),
                 user_id: s1_user,
                 nis: "241001".to_owned(),
                 nisn: "00112233".to_owned(),
                 active_classroom_id: Some(class_id),
             },
-            StudentDirectoryRow {
+            StudentRef {
                 id: Uuid::new_v4(),
                 user_id: s2_user,
                 nis: "241002".to_owned(),

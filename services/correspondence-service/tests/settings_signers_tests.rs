@@ -19,7 +19,7 @@ use correspondence_service::platform::hr_lookup::{EmployeeDirectoryRow, HrLookup
 use correspondence_service::platform::identity_lookup::{
     IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
 };
-use correspondence_service::platform::student_lookup::{StudentDirectoryRow, StudentLookupPort};
+use correspondence_service::platform::student_lookup::{StudentLookupPort, StudentRef};
 use correspondence_service::state::CorrespondenceState;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
@@ -199,7 +199,7 @@ struct StubStudentLookup;
 
 #[async_trait]
 impl StudentLookupPort for StubStudentLookup {
-    async fn list_active_students(&self) -> LookupOutcome<Vec<StudentDirectoryRow>> {
+    async fn list_active_students(&self) -> LookupOutcome<Vec<StudentRef>> {
         LookupOutcome::ok(Vec::new())
     }
 }

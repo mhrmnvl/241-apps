@@ -17,7 +17,7 @@ use crate::modules::dashboard::use_cases::identity::{
     ResolvedIdentity, clean_opt, resolve_identity, resolve_names,
 };
 use crate::modules::incidents::IncidentKind;
-use crate::platform::student_lookup::StudentBasicRef;
+use crate::platform::student_lookup::StudentRef;
 use crate::state::CounselingState;
 
 struct ProfileRecords {
@@ -37,7 +37,7 @@ async fn load_profile_records(
     student_id: Uuid,
     requested_semester_id: Option<Uuid>,
     ctx: &SemesterContext,
-    identity_input: (Option<StudentBasicRef>, Option<StudentSnapshotRow>),
+    identity_input: (Option<StudentRef>, Option<StudentSnapshotRow>),
 ) -> Result<ProfileRecords, AppError> {
     let points_target = requested_semester_id.or(ctx.active_semester_id);
     let (
@@ -50,7 +50,7 @@ async fn load_profile_records(
         letters,
         gate_passes,
     ) = tokio::try_join!(
-        resolve_identity(state, student_id, identity_input.0, identity_input.1),
+        resolve_identity(state, identity_input.0, identity_input.1),
         profile_meta::load_student_points(&state.pool, student_id, points_target),
         profile_meta::load_active_warning_level(
             &state.pool,

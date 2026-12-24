@@ -183,6 +183,7 @@ async fn seed_student(app: &TestApp, nis: &str, username: &str, name: &str) -> (
             id: student_id,
             user_id,
             nis: nis.to_owned(),
+            ..StudentRef::default()
         })
         .await;
     app.profile_lookup

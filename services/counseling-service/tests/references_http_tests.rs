@@ -181,25 +181,13 @@ async fn mount_student_mocks(server: &MockServer, ids: &RefTestIds) {
         })))
         .mount(server)
         .await;
-    Mock::given(method("GET"))
-        .and(path("/students/directory"))
-        .and(query_param("status", "ACTIVE"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{
-                "id": ids.student_id, "userId": ids.student_user_id,
-                "nis": "241001", "nisn": "001122", "activeClassroomId": ids.classroom_id
-            }]
-        })))
-        .mount(server)
-        .await;
 }
 
 async fn mount_student_personal_data_mocks(server: &MockServer, ids: &RefTestIds) {
     Mock::given(method("POST"))
         .and(path("/students/by-ids"))
-        .and(body_json(json!({ "ids": [ids.student_id] })))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": ids.student_id, "userId": ids.student_user_id, "nis": "241001" }]
+            "data": [{ "id": ids.student_id, "userId": ids.student_user_id, "nis": "241001", "activeClassroomId": ids.classroom_id }]
         })))
         .mount(server)
         .await;

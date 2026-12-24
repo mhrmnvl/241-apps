@@ -101,6 +101,7 @@ pub(crate) async fn list_refs_by_ids(
 pub(crate) async fn list_directory(
     pool: &PgPool,
     status: Option<StudentStatus>,
+    ids: Option<&[Uuid]>,
 ) -> Result<Vec<StudentDirectoryItemDto>, AppError> {
     let status_str = status.map(StudentStatus::as_str);
     let rows = sqlx::query_as::<_, DirectoryRow>(
@@ -115,9 +116,11 @@ pub(crate) async fn list_directory(
          FROM students s \
          WHERE s.deleted_at IS NULL \
            AND ($1::text IS NULL OR s.status = $1) \
+           AND ($2::uuid[] IS NULL OR s.id = ANY($2)) \
          ORDER BY s.nis ASC, s.id ASC",
     )
     .bind(status_str)
+    .bind(ids)
     .fetch_all(pool)
     .await?;
     Ok(rows
