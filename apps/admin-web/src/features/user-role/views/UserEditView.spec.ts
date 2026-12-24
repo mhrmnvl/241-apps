@@ -73,6 +73,7 @@ describe('UserEditView', () => {
     vi.mocked(userRoleApi.getUserById).mockResolvedValue({
       id: 'u-1',
       username: 'operator01',
+      roles: [],
       isActive: true,
       lastLoginAt: null,
       createdAt: '2026-01-01T00:00:00Z',

@@ -10,6 +10,7 @@ use uuid::Uuid;
 
 use crate::modules::users::domain::{
     CreateUserDto, ListUsersQuery, UpdateUserDto, UserPublicResponseDto, UserStatsResponseDto,
+    UserWithRolesDto,
 };
 use crate::modules::users::use_cases;
 use crate::state::IdentityState;
@@ -37,13 +38,13 @@ pub fn router() -> Router<IdentityState> {
     tag = "Users",
     security(("bearer_auth" = [])),
     params(ListUsersQuery),
-    responses((status = 200, body = PaginatedResponse<UserPublicResponseDto>), (status = 401), (status = 403))
+    responses((status = 200, body = PaginatedResponse<UserWithRolesDto>), (status = 401), (status = 403))
 )]
 pub async fn handle_list_users(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Query(query): Query<ListUsersQuery>,
-) -> Result<PaginatedResponse<UserPublicResponseDto>, AppError> {
+) -> Result<PaginatedResponse<UserWithRolesDto>, AppError> {
     assert_permissions(&user, &["users.read"])?;
     let paging = query.pagination().validated()?;
     let (items, total) = use_cases::list_users::execute(&state.pool, &query).await?;
@@ -105,13 +106,13 @@ pub async fn handle_create_user(
     tag = "Users",
     security(("bearer_auth" = [])),
     params(("id" = Uuid, Path, description = "User UUID")),
-    responses((status = 200, body = ApiResponse<UserPublicResponseDto>), (status = 401), (status = 403), (status = 404))
+    responses((status = 200, body = ApiResponse<UserWithRolesDto>), (status = 401), (status = 403), (status = 404))
 )]
 pub async fn handle_get_user(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<UserPublicResponseDto>, AppError> {
+) -> Result<ApiResponse<UserWithRolesDto>, AppError> {
     assert_permissions(&user, &["users.read"])?;
     Ok(ApiResponse::ok(
         use_cases::get_user::execute(&state.pool, id).await?,

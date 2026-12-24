@@ -361,6 +361,12 @@
                   "string",
                   "null"
                 ]
+              },
+              "username": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "required": [
@@ -1943,6 +1949,73 @@
         ],
         "type": "object"
       },
+      "ApiResponse_UserWithRolesDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "createdAt": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "isActive": {
+                "type": "boolean"
+              },
+              "lastLoginAt": {
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "roles": {
+                "items": {
+                  "$ref": "#/components/schemas/UserRoleDto"
+                },
+                "type": "array"
+              },
+              "updatedAt": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "username": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "username",
+              "roles",
+              "isActive",
+              "createdAt",
+              "updatedAt"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ApiResponse_Vec_AccountLookupResponseDto": {
         "properties": {
           "data": {
@@ -2851,6 +2924,12 @@
             ]
           },
           "userId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "username": {
             "type": [
               "string",
               "null"
@@ -3768,6 +3847,12 @@
                     "string",
                     "null"
                   ]
+                },
+                "username": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -3888,7 +3973,7 @@
         ],
         "type": "object"
       },
-      "PaginatedResponse_UserPublicResponseDto": {
+      "PaginatedResponse_UserWithRolesDto": {
         "properties": {
           "data": {
             "items": {
@@ -3910,6 +3995,18 @@
                     "null"
                   ]
                 },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "roles": {
+                  "items": {
+                    "$ref": "#/components/schemas/UserRoleDto"
+                  },
+                  "type": "array"
+                },
                 "updatedAt": {
                   "format": "date-time",
                   "type": "string"
@@ -3921,6 +4018,7 @@
               "required": [
                 "id",
                 "username",
+                "roles",
                 "isActive",
                 "createdAt",
                 "updatedAt"
@@ -5769,6 +5867,25 @@
         ],
         "type": "object"
       },
+      "UserRoleDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name"
+        ],
+        "type": "object"
+      },
       "UserStatsResponseDto": {
         "properties": {
           "active": {
@@ -5788,6 +5905,55 @@
           "total",
           "active",
           "inactive"
+        ],
+        "type": "object"
+      },
+      "UserWithRolesDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "lastLoginAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/UserRoleDto"
+            },
+            "type": "array"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "roles",
+          "isActive",
+          "createdAt",
+          "updatedAt"
         ],
         "type": "object"
       }
@@ -9500,7 +9666,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedResponse_UserPublicResponseDto"
+                  "$ref": "#/components/schemas/PaginatedResponse_UserWithRolesDto"
                 }
               }
             }
@@ -9628,7 +9794,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_UserPublicResponseDto"
+                  "$ref": "#/components/schemas/ApiResponse_UserWithRolesDto"
                 }
               }
             }
