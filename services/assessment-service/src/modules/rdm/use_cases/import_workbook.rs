@@ -70,15 +70,14 @@ async fn prepare_plan(
         &roster,
         &score_map,
     );
-    let warning = build_class_subject_warning(
-        workbook.e2.as_deref(),
-        &meta.classroom_code,
-        meta.classroom_name.as_deref(),
-        &meta.subject_name,
-    );
     Ok(PreparedImport {
         preview: RdmImportPreviewDto {
-            class_subject_warning: warning,
+            class_subject_warning: build_class_subject_warning(
+                workbook.e2.as_deref(),
+                &meta.classroom_code,
+                meta.classroom_name.as_deref(),
+                &meta.subject_name,
+            ),
             sheets: outputs.sheet_previews,
             unmatched_rows: outputs.unmatched_rows,
             invalid_values: outputs.invalid_values,
@@ -120,7 +119,7 @@ pub(crate) async fn preview(
     file_bytes: &[u8],
 ) -> Result<RdmImportPreviewDto, AppError> {
     let prepared = prepare_plan(state, user, teaching_assignment_id, file_bytes).await?;
-    let updates = prepared.plan.map(|plan| plan.updates).unwrap_or_default();
+    let updates = prepared.plan.map_or_default(|plan| plan.updates);
     Ok(RdmImportPreviewDto {
         refused_rows: find_refused_sheet_rows(state, &updates).await?,
         ..prepared.preview

@@ -33,8 +33,7 @@ impl ScorePublisherPort for HttpScorePublisher {
         let code = status.as_u16();
         let refusal = read_refusal(response)
             .await
-            .map(|refusal| format!(" {}: {}", refusal.code, refusal.message))
-            .unwrap_or_default();
+            .map_or_default(|refusal| format!(" {}: {}", refusal.code, refusal.message));
         if matches!(code, 409 | 429) || status.is_server_error() {
             return PublishOutcome::Retry(format!("assessment-service answered {code}{refusal}"));
         }
