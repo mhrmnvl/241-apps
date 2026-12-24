@@ -287,6 +287,7 @@ async fn assert_academic_classrooms_cache(client: ServiceClient) -> TestResult {
         id: class_id,
         code: "7A".to_owned(),
         name: Some("VII-A".to_owned()),
+        display_name: None,
         grade_id,
         academic_year_id: year_id,
         capacity: 32,
