@@ -491,7 +491,7 @@ async fn account_lookup_sends_query_params_and_fails_closed() -> TestResult {
 async fn profile_lookup_chunks_250_uuids_and_serves_second_call_from_cache() -> TestResult {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .and(header("x-provisioning-token", TOKEN))
         .respond_with(BatchProfileResponder)
         .expect(2)
@@ -539,7 +539,7 @@ async fn profile_lookup_evicts_oldest_when_max_entries_reached() -> TestResult {
         (u3, "Pegawai 3", 1),
     ] {
         Mock::given(method("POST"))
-            .and(path("/profiles/batch"))
+            .and(path("/profiles/by-ids"))
             .and(body_partial_json(json!({ "userIds": [uid] })))
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({
                 "data": [profile_json(uid, name, "1980-06-15")]
@@ -589,7 +589,7 @@ async fn profile_lookup_caches_negative_lookup_until_invalidated() -> TestResult
     let server = MockServer::start().await;
     let missing_id = Uuid::new_v4();
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .and(body_partial_json(json!({ "userIds": [missing_id] })))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [] })))
         .expect(2)
@@ -614,7 +614,7 @@ async fn profile_lookup_invalidate_forces_refetch_of_cached_profile() -> TestRes
     let present_id = Uuid::new_v4();
     let calls = Arc::new(AtomicUsize::new(0));
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .and(body_partial_json(json!({ "userIds": [present_id] })))
         .respond_with(FlipNameResponder {
             user_id: present_id,
@@ -660,7 +660,7 @@ async fn profile_lookup_disables_cache_when_ttl_or_max_entries_zero() -> TestRes
     for (ttl, max_entries) in [(Duration::ZERO, 100), (Duration::from_secs(60), 0)] {
         let server = MockServer::start().await;
         Mock::given(method("POST"))
-            .and(path("/profiles/batch"))
+            .and(path("/profiles/by-ids"))
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({
                 "data": [profile_json(uid, "Uncached", "1980-06-15")]
             })))
@@ -692,7 +692,7 @@ async fn profile_lookup_fails_closed_on_500_and_invalid_json() -> TestResult {
     for resp in cases {
         let server = MockServer::start().await;
         Mock::given(method("POST"))
-            .and(path("/profiles/batch"))
+            .and(path("/profiles/by-ids"))
             .respond_with(resp)
             .mount(&server)
             .await;

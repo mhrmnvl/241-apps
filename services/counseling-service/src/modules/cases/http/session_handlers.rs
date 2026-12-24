@@ -1,5 +1,6 @@
 use axum::Json;
 use axum::extract::{Path, State};
+use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
@@ -85,7 +86,7 @@ pub(crate) async fn handle_update_case_session(
     tag = "Counseling Sessions",
     params(("id" = Uuid, Path), ("sessionId" = Uuid, Path)),
     responses(
-        (status = 200, body = ApiResponse<bool>),
+        (status = 204),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
@@ -94,8 +95,8 @@ pub(crate) async fn handle_delete_case_session(
     user: AuthenticatedUser,
     State(state): State<CounselingState>,
     Path((id, session_id)): Path<(Uuid, Uuid)>,
-) -> Result<ApiResponse<bool>, AppError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["counseling-sessions.manage"])?;
     sessions::delete(&state, &user.user_id, id, session_id).await?;
-    Ok(ApiResponse::ok(true))
+    Ok(StatusCode::NO_CONTENT)
 }

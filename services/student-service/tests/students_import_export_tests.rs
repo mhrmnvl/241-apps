@@ -529,7 +529,7 @@ async fn seed_and_mount_export_fixtures(
 
     mount_post(
         mock,
-        "/profiles/batch",
+        "/profiles/by-ids",
         export_profiles_payload(existing_user, second_user),
     )
     .await;

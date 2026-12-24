@@ -64,7 +64,7 @@ async fn build_app(
         .await?;
     }
     for (endpoint, data) in [
-        ("/profiles/batch", json!(profiles)),
+        ("/profiles/by-ids", json!(profiles)),
         (
             "/grades/by-ids",
             json!([{ "id": grade, "name": "VII", "level": 7 }]),

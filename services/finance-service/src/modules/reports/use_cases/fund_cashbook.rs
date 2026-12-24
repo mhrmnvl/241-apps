@@ -11,8 +11,8 @@ use crate::state::FinanceState;
 
 #[derive(Debug, Clone, Default)]
 pub(crate) struct GetFundCashbookInput {
-    pub from_date: Option<Date>,
-    pub to_date: Option<Date>,
+    pub date_from: Option<Date>,
+    pub date_to: Option<Date>,
     pub fund_id: Option<Uuid>,
 }
 
@@ -20,7 +20,7 @@ pub(crate) async fn execute(
     state: &FinanceState,
     input: GetFundCashbookInput,
 ) -> Result<FundCashbookReport, AppError> {
-    let (from_date, to_date) = resolve_date_range(input.from_date, input.to_date, &state.tz)?;
+    let (date_from, date_to) = resolve_date_range(input.date_from, input.date_to, &state.tz)?;
     let fund = match input.fund_id {
         Some(id) => Some(
             find_fund_by_id_tx(&state.pool, id)
@@ -32,8 +32,8 @@ pub(crate) async fn execute(
 
     let (opening_balance, lines) = cashbook_reader::read_cashbook(
         &state.pool,
-        from_date,
-        to_date,
+        date_from,
+        date_to,
         None,
         fund.as_ref().map(|f| f.id),
     )
@@ -47,8 +47,8 @@ pub(crate) async fn execute(
         kind: f.kind,
     });
     Ok(build_fund_cashbook_report(
-        from_date,
-        to_date,
+        date_from,
+        date_to,
         header,
         opening_balance,
         lines,

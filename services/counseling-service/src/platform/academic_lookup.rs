@@ -16,7 +16,9 @@ pub struct SemesterRef {
     pub academic_year_name: Option<String>,
     pub type_name: Option<String>,
     pub is_active: bool,
+    #[schema(format = Date)]
     pub start_date: Option<String>,
+    #[schema(format = Date)]
     pub end_date: Option<String>,
 }
 

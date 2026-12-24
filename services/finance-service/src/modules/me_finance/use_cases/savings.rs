@@ -21,8 +21,8 @@ pub(in crate::modules::me_finance) async fn execute(
             sort_order: query.sort_order,
             tx_type: query.tx_type,
             status: query.status,
-            from_date: query.from_date,
-            to_date: query.to_date,
+            date_from: query.date_from,
+            date_to: query.date_to,
         },
     )
     .await?;

@@ -441,7 +441,7 @@ async fn verify_role_assignment_and_delete(
         Some(json!({ "userId": target_uid })),
     )
     .await?;
-    assert_eq!(st_a, StatusCode::OK);
+    assert_eq!(st_a, StatusCode::NO_CONTENT);
     let (st_dup, _) = send_json(
         app,
         Method::POST,
@@ -537,7 +537,7 @@ async fn permissions_catalog_crud_sync_and_role_assignment(pool: PgPool) -> Test
         Some(json!({ "permissionId": pid })),
     )
     .await?;
-    assert_eq!(st_a, StatusCode::OK);
+    assert_eq!(st_a, StatusCode::NO_CONTENT);
     let (st_a2, _) = send_json(
         &app,
         Method::POST,
@@ -611,7 +611,7 @@ async fn sessions_list_revoke_family_and_revoke_all(pool: PgPool) -> TestResult 
         None,
     )
     .await?;
-    assert_eq!(st_r1, StatusCode::OK);
+    assert_eq!(st_r1, StatusCode::NO_CONTENT);
 
     let (st_rall, _) = send_json(
         &app,
@@ -621,7 +621,7 @@ async fn sessions_list_revoke_family_and_revoke_all(pool: PgPool) -> TestResult 
         None,
     )
     .await?;
-    assert_eq!(st_rall, StatusCode::OK);
+    assert_eq!(st_rall, StatusCode::NO_CONTENT);
 
     let (st_intro, intro) = send_prov(
         &app,

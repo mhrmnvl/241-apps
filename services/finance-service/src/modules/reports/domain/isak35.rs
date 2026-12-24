@@ -100,8 +100,8 @@ pub(super) fn sum_rows(rows: &[ActivityLineRow]) -> TriColumnAmount {
 
 #[must_use]
 pub fn build_activity_report(
-    from_date: Date,
-    to_date: Date,
+    date_from: Date,
+    date_to: Date,
     beginning_unrestricted: i64,
     beginning_restricted: i64,
     aggregates: &[RawActivityAggregate],
@@ -141,8 +141,8 @@ pub fn build_activity_report(
     }
 
     finalize_activity(
-        from_date,
-        to_date,
+        date_from,
+        date_to,
         beginning_unrestricted,
         beginning_restricted,
         sorted_rows(revenue_map),
@@ -158,8 +158,8 @@ pub fn build_activity_report(
     reason = "internal assembly helper separating aggregation from totals"
 )]
 fn finalize_activity(
-    from_date: Date,
-    to_date: Date,
+    date_from: Date,
+    date_to: Date,
     beginning_unrestricted: i64,
     beginning_restricted: i64,
     revenues: Vec<ActivityLineRow>,
@@ -183,8 +183,8 @@ fn finalize_activity(
         total: beginning_unrestricted.saturating_add(beginning_restricted),
     };
     ActivityReport {
-        from_date,
-        to_date,
+        date_from,
+        date_to,
         revenues,
         contra_revenues,
         expenses,

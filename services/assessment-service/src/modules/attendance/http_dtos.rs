@@ -36,6 +36,7 @@ pub(crate) struct BulkAttendanceRecordRequest {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct BulkUpsertAttendanceRequest {
+    #[schema(format = Date)]
     pub date: String,
     pub schedule_id: Option<Uuid>,
     pub records: Vec<BulkAttendanceRecordRequest>,

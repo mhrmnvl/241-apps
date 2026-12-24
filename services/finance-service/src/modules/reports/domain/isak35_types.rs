@@ -22,8 +22,8 @@ pub struct ActivityLineRow {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ActivityReport {
-    pub from_date: Date,
-    pub to_date: Date,
+    pub date_from: Date,
+    pub date_to: Date,
     pub revenues: Vec<ActivityLineRow>,
     pub contra_revenues: Vec<ActivityLineRow>,
     pub expenses: Vec<ActivityLineRow>,
@@ -70,8 +70,8 @@ pub struct CashFlowItem {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CashFlowReport {
-    pub from_date: Date,
-    pub to_date: Date,
+    pub date_from: Date,
+    pub date_to: Date,
     pub fund_id: Option<Uuid>,
     pub opening_cash: i64,
     pub operating_items: Vec<CashFlowItem>,

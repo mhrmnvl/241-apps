@@ -85,7 +85,6 @@ describe('LateDocumentListView', () => {
         total: 1,
         page: 1,
         limit: 10,
-        totalPages: 1,
       },
     })
     mocks.decideLateDocument.mockResolvedValue({
@@ -163,7 +162,6 @@ describe('LateDocumentListView', () => {
         total: 1,
         page: 1,
         limit: 10,
-        totalPages: 1,
       },
     })
     mocks.uploadLateDocument.mockResolvedValue({

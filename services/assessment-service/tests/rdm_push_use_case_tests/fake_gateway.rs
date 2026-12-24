@@ -375,7 +375,7 @@ pub async fn mount_basic_peers(
         .mount(server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(
             ResponseTemplate::new(200).set_body_json(profile_json(teacher_user_id, teacher_name)),
         )

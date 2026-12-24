@@ -186,7 +186,7 @@ async fn assert_identity_profiles_cache(client: ServiceClient) -> TestResult {
     let found_id = Uuid::new_v4();
     let missing_id = Uuid::new_v4();
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .and(header("x-provisioning-token", TOKEN))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
@@ -515,7 +515,7 @@ fn assert_profile_strips_sensitive_fields(profile: &PersonProfileRef) -> TestRes
 async fn assert_partial_chunk_degrades(ids: &[Uuid], ttl: Duration) -> TestResult {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(BatchProfileResponder {
             chunk_sizes: Arc::default(),
             fail_after_first: true,
@@ -535,7 +535,7 @@ async fn resolve_profiles_chunks_above_200_and_strips_sensitive_fields() -> Test
     let server = MockServer::start().await;
     let chunk_sizes = Arc::new(Mutex::new(Vec::new()));
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .and(header("x-provisioning-token", TOKEN))
         .respond_with(BatchProfileResponder {
             chunk_sizes: Arc::clone(&chunk_sizes),

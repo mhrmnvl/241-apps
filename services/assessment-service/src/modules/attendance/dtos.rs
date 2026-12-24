@@ -164,6 +164,7 @@ pub(crate) struct AttendanceSuggestionItemDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct AttendanceSuggestionsDto {
+    #[schema(format = Date)]
     pub date: String,
     pub suggestions: Vec<AttendanceSuggestionItemDto>,
     pub unscanned_enrollment_ids: Vec<Uuid>,

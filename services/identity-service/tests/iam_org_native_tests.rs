@@ -334,8 +334,8 @@ async fn school_units_singleton_letterhead_address_socials_and_types(pool: PgPoo
         None,
     )
     .await?;
-    assert_eq!(st_dt, StatusCode::OK);
-    assert_eq!(del_t["data"]["success"], true);
+    assert_eq!(st_dt, StatusCode::NO_CONTENT);
+    assert!(del_t.is_null());
     Ok(())
 }
 

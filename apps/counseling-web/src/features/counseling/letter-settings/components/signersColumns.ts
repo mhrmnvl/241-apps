@@ -10,7 +10,7 @@ import type { LetterSigner } from '../types'
 export interface SignerColumnHandlers {
   onEdit: (signer: LetterSigner) => void
   onSetDefault: (signer: LetterSigner) => void
-  onDelete: (signer: LetterSigner) => Promise<boolean>
+  onDelete: (signer: LetterSigner) => Promise<void>
 }
 
 export function createSignerColumns(

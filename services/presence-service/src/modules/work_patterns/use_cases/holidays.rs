@@ -25,9 +25,12 @@ pub(crate) async fn list(
     state: &PresenceState,
     query: ListNonWorkingDaysQuery,
 ) -> Result<Vec<HolidayDto>, AppError> {
-    check_date_range(query.from, query.to, MAX_LISTED_DAYS)?;
-    let calendar = state.school_calendar.holidays(query.from, query.to).await?;
-    list_with_calendar(&state.pool, &calendar, query.from, query.to).await
+    check_date_range(query.date_from, query.date_to, MAX_LISTED_DAYS)?;
+    let calendar = state
+        .school_calendar
+        .holidays(query.date_from, query.date_to)
+        .await?;
+    list_with_calendar(&state.pool, &calendar, query.date_from, query.date_to).await
 }
 
 pub(super) async fn dates_in_months(
@@ -119,6 +122,6 @@ pub(crate) async fn update(
     repo::holidays::update_holiday(pool, id, &name).await
 }
 
-pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<NonWorkingDayDto, AppError> {
+pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
     repo::holidays::soft_delete_holiday(pool, id).await
 }

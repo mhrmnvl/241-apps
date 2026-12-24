@@ -123,7 +123,7 @@ fn internal_router() -> Router<StudentState> {
             post(internal_count_handlers::handle_count_by_semesters),
         )
         .route(
-            "/student-enrollments/active/{studentId}",
+            "/student-enrollments/active/by-student/{studentId}",
             get(internal_handlers::handle_get_active_enrollment),
         )
         .route(

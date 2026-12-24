@@ -54,6 +54,7 @@ pub struct StudentLookupItem {
     pub nisn: String,
     pub gender: Option<String>,
     pub birth_place: Option<String>,
+    #[schema(format = Date)]
     pub birth_date: Option<String>,
     pub classroom_name: Option<String>,
 }

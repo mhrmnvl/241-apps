@@ -287,16 +287,16 @@ async fn devices_rotate_patch_delete_and_touch_last_seen_work(pool: PgPool) -> T
         None,
     )
     .await?;
-    assert_eq!(del_status, StatusCode::OK);
-    assert_eq!(del_body["data"]["id"], device_id.to_string());
-    assert_eq!(del_body["data"]["isActive"], false);
+    assert_eq!(del_status, StatusCode::NO_CONTENT);
+    assert!(del_body.is_null());
 
-    let deleted_at: Option<jiff_sqlx::Timestamp> =
-        sqlx::query_scalar("SELECT deleted_at FROM presence_devices WHERE id = $1")
-            .bind(device_id)
-            .fetch_one(&pool)
-            .await?;
-    assert!(deleted_at.is_some());
+    let still_active: bool = sqlx::query_scalar(
+        "SELECT is_active FROM presence_devices WHERE id = $1 AND deleted_at IS NOT NULL",
+    )
+    .bind(device_id)
+    .fetch_one(&pool)
+    .await?;
+    assert!(!still_active);
 
     let scan_count: i64 =
         sqlx::query_scalar("SELECT COUNT(*) FROM presence_scans WHERE device_id = $1")
@@ -441,7 +441,7 @@ async fn devices_enforce_rbac_401_403_and_super_admin(pool: PgPool) -> TestResul
         None,
     )
     .await?;
-    assert_eq!(s_del, StatusCode::OK);
+    assert_eq!(s_del, StatusCode::NO_CONTENT);
     Ok(())
 }
 

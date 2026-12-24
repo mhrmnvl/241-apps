@@ -19,18 +19,18 @@ export function useAssets() {
   const queryClient = useQueryClient()
   const page = useQueryState('page', queryInt(1))
   const pageSize = useQueryState('limit', queryPageSize())
-  const keyword = useQueryState('keyword', queryString(''))
+  const search = useQueryState('search', queryString(''))
   const categoryId = useQueryState('categoryId', queryString('all'))
   const locationId = useQueryState('locationId', queryString('all'))
   const statusId = useQueryState('statusId', queryString('all'))
   const conditionId = useQueryState('conditionId', queryString('all'))
 
-  const debouncedKeyword = ref(keyword.value)
+  const debouncedSearch = ref(search.value)
   let timer: ReturnType<typeof setTimeout> | undefined
-  watch(keyword, (value) => {
+  watch(search, (value) => {
     if (timer) clearTimeout(timer)
     timer = setTimeout(() => {
-      debouncedKeyword.value = value
+      debouncedSearch.value = value
     }, 350)
   })
   onScopeDispose(() => {
@@ -38,7 +38,7 @@ export function useAssets() {
   })
 
   watch(
-    [debouncedKeyword, categoryId, locationId, statusId, conditionId, pageSize],
+    [debouncedSearch, categoryId, locationId, statusId, conditionId, pageSize],
     () => {
       page.value = 1
     },
@@ -47,7 +47,7 @@ export function useAssets() {
   const queryParams = computed<AssetListQuery>(() => ({
     page: page.value,
     limit: pageSize.value,
-    keyword: debouncedKeyword.value.trim() || undefined,
+    search: debouncedSearch.value.trim() || undefined,
     categoryId: categoryId.value !== 'all' ? categoryId.value : undefined,
     locationId: locationId.value !== 'all' ? locationId.value : undefined,
     statusId: statusId.value !== 'all' ? statusId.value : undefined,
@@ -106,7 +106,7 @@ export function useAssets() {
   return {
     page,
     pageSize,
-    keyword,
+    search,
     categoryId,
     locationId,
     statusId,

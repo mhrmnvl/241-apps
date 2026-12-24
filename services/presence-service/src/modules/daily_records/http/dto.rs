@@ -176,6 +176,7 @@ pub struct MyDailyPresenceDto {
 pub struct CreateDailyPresenceInput {
     pub user_id: Uuid,
     pub subject_type: PresenceSubjectType,
+    #[schema(format = Date)]
     pub date: String,
     pub status: PresenceDayStatus,
     #[serde(default)]

@@ -1,5 +1,6 @@
 use axum::Json;
 use axum::extract::{Multipart, Path, Query, State};
+use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
@@ -115,7 +116,7 @@ pub(crate) async fn handle_update_activity(
     delete, path = "/counseling-activities/{id}", tag = "Counseling Activities",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 200, body = ApiResponse<bool>),
+        (status = 204),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
@@ -124,11 +125,11 @@ pub(crate) async fn handle_delete_activity(
     user: AuthenticatedUser,
     State(state): State<CounselingState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<bool>, AppError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["counseling-activities.manage"])?;
     let actor_uuid = user.user_uuid()?;
     delete::execute(&state, &user.user_id, actor_uuid, id).await?;
-    Ok(ApiResponse::ok(true))
+    Ok(StatusCode::NO_CONTENT)
 }
 
 #[utoipa::path(
@@ -159,7 +160,7 @@ pub(crate) async fn handle_upload_activity_document(
     delete, path = "/counseling-activities/{id}/documents/{docId}", tag = "Counseling Activities",
     params(("id" = Uuid, Path), ("docId" = Uuid, Path)),
     responses(
-        (status = 200, body = ApiResponse<bool>),
+        (status = 204),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
@@ -168,8 +169,8 @@ pub(crate) async fn handle_delete_activity_document(
     user: AuthenticatedUser,
     State(state): State<CounselingState>,
     Path((id, doc_id)): Path<(Uuid, Uuid)>,
-) -> Result<ApiResponse<bool>, AppError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["counseling-activities.manage"])?;
     documents::delete(&state, &user.user_id, id, doc_id).await?;
-    Ok(ApiResponse::ok(true))
+    Ok(StatusCode::NO_CONTENT)
 }

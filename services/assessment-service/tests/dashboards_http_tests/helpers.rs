@@ -227,13 +227,13 @@ fn route_student_hr_profile(
             &json!({ "employeeId": world.employee_by_user.get(&uid) }),
         ));
     }
-    if verb == "GET" && path.starts_with("/student-enrollments/active/") {
+    if verb == "GET" && path.starts_with("/student-enrollments/active/by-student/") {
         world
             .counters
             .enrolled_active
             .fetch_add(1, Ordering::SeqCst);
         let sid = path
-            .trim_start_matches("/student-enrollments/active/")
+            .trim_start_matches("/student-enrollments/active/by-student/")
             .parse::<Uuid>()
             .ok()?;
         let sem = parse_q(query, "semesterId");
@@ -292,7 +292,7 @@ fn route_student_profile_post(
                     .collect();
             Some(ok_json(&json!(list)))
         }
-        "/profiles/batch" => {
+        "/profiles/by-ids" => {
             world.counters.profile_batch.fetch_add(1, Ordering::SeqCst);
             let ids = extract_ids(body, "userIds");
             let list: Vec<_> = ids

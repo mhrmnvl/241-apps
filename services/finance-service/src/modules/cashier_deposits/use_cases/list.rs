@@ -12,7 +12,7 @@ pub(in crate::modules::cashier_deposits) async fn execute(
     state: &FinanceState,
     query: ListCashierDepositsQuery,
 ) -> Result<PaginatedResponse<CashierDepositDto>, AppError> {
-    if let (Some(from), Some(to)) = (query.from_date, query.to_date)
+    if let (Some(from), Some(to)) = (query.date_from, query.date_to)
         && from > to
     {
         return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
@@ -29,8 +29,8 @@ pub(in crate::modules::cashier_deposits) async fn execute(
         offset: pagination.offset,
         status: query.status,
         submitted_by: query.submitted_by,
-        from_date: query.from_date,
-        to_date: query.to_date,
+        date_from: query.date_from,
+        date_to: query.date_to,
         search_pattern,
     };
 

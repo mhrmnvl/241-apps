@@ -66,8 +66,10 @@ pub struct ContextSemesterRef {
     pub type_id: Uuid,
     pub is_active: bool,
     #[serde(default)]
+    #[schema(format = Date)]
     pub start_date: Option<String>,
     #[serde(default)]
+    #[schema(format = Date)]
     pub end_date: Option<String>,
     #[serde(default)]
     pub academic_year: Option<ContextAcademicYearRef>,

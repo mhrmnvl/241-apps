@@ -13,7 +13,7 @@ pub(in crate::modules::transfer_confirmations) async fn execute(
     state: &FinanceState,
     query: ListTransferConfirmationsQuery,
 ) -> Result<PaginatedResponse<TransferConfirmationDto>, AppError> {
-    if let (Some(from), Some(to)) = (query.from_date, query.to_date)
+    if let (Some(from), Some(to)) = (query.date_from, query.date_to)
         && from > to
     {
         return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
@@ -31,8 +31,8 @@ pub(in crate::modules::transfer_confirmations) async fn execute(
         payer_user_id: query.payer_user_id,
         status: query.status,
         target_cash_account_id: query.target_cash_account_id,
-        from_date: query.from_date,
-        to_date: query.to_date,
+        date_from: query.date_from,
+        date_to: query.date_to,
         search_pattern,
     };
 

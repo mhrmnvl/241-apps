@@ -159,5 +159,6 @@ pub struct ActiveEnrollmentSummaryDto {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub student_birth_place: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(format = Date)]
     pub student_birth_date: Option<String>,
 }

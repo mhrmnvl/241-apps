@@ -891,7 +891,7 @@ async fn list_employees_filters_sorts_and_returns_primary_position_only(
     insert_emp_pos_row(&pool, e2, teacher, d, false).await?;
 
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
                 profile_json(u1, "zainab", "3201010000000001", true),
@@ -1042,7 +1042,7 @@ async fn get_by_id_me_and_summary_respect_scoping_and_local_db_only(pool: PgPool
 
     let profile_hits = Arc::new(AtomicUsize::new(0));
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(CountingProfilesResponder {
             calls: Arc::clone(&profile_hits),
             payload: json!([profile_json(me_uid, "Self User", "3201010000000099", true)]),
@@ -1126,7 +1126,7 @@ async fn patch_employee_clears_nullable_fields_and_checks_active_uniqueness(
         .await?;
 
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [profile_json(u1, "Update Target", "3201010000000033", true)]
         })))
@@ -1189,7 +1189,7 @@ async fn patch_profile_and_toggle_active_invalidate_profile_cache(pool: PgPool) 
 
     let batch_hits = Arc::new(AtomicUsize::new(0));
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(CountingProfilesResponder {
             calls: Arc::clone(&batch_hits),
             payload: json!([profile_json(u1, "Cached Name", "3201010000000044", true)]),
@@ -1339,7 +1339,7 @@ async fn delete_employee_compensates_on_503_and_accepts_upstream_404(pool: PgPoo
 
     let batch_hits = Arc::new(AtomicUsize::new(0));
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(CountingProfilesResponder {
             calls: Arc::clone(&batch_hits),
             payload: json!([profile_json(u1, "Delete Target", "3201010000000077", true)]),

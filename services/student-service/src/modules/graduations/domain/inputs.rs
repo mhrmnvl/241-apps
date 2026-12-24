@@ -14,6 +14,7 @@ pub const MAX_HOLD_REASON_LEN: usize = 1_000;
 pub struct CreateStudentGraduationInput {
     pub student_id: Uuid,
     pub academic_year_id: Uuid,
+    #[schema(format = Date)]
     pub graduation_date: Option<String>,
     pub certificate_no: Option<String>,
     pub note: Option<String>,
@@ -24,7 +25,7 @@ pub struct CreateStudentGraduationInput {
 pub struct UpdateStudentGraduationInput {
     pub academic_year_id: Option<Uuid>,
     #[serde(default)]
-    #[schema(value_type = Option<String>)]
+    #[schema(value_type = Option<String>, format = Date)]
     pub graduation_date: PatchField<String>,
     #[serde(default)]
     #[schema(value_type = Option<String>)]
@@ -52,6 +53,7 @@ pub struct BulkGraduationHeldStudentInput {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct BulkGraduateInput {
+    #[schema(format = Date)]
     pub graduation_date: Option<String>,
     pub students: Vec<BulkGraduationStudentInput>,
     #[serde(default)]

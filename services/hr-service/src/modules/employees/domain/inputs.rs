@@ -13,6 +13,7 @@ pub struct CreateEmployeeInput {
     pub nik: String,
     pub gender: String,
     pub birth_place: String,
+    #[schema(format = Date)]
     pub birth_date: String,
     pub email: Option<String>,
     pub phone: Option<String>,
@@ -41,6 +42,7 @@ pub struct UpdateEmployeeProfileInput {
     pub nik: Option<String>,
     pub gender: Option<String>,
     pub birth_place: Option<String>,
+    #[schema(format = Date)]
     pub birth_date: Option<String>,
     pub email: Option<String>,
     pub phone: Option<String>,

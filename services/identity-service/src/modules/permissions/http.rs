@@ -154,7 +154,7 @@ pub async fn delete_permission(
     security(("bearer_auth" = [])),
     params(("roleId" = Uuid, Path, description = "Role UUID")),
     request_body = AssignPermissionDto,
-    responses((status = 200), (status = 401), (status = 403), (status = 404), (status = 409))
+    responses((status = 204), (status = 401), (status = 403), (status = 404), (status = 409))
 )]
 pub async fn assign_permission_to_role(
     State(state): State<IdentityState>,
@@ -166,7 +166,7 @@ pub async fn assign_permission_to_role(
     use_cases::assign_permission::execute(&state.pool, role_id, dto.permission_id).await?;
     let change = json!({ "permissionId": dto.permission_id });
     audit_change(&state, user, "roles.add-permission", role_id, Some(change)).await;
-    Ok(StatusCode::OK)
+    Ok(StatusCode::NO_CONTENT)
 }
 
 #[utoipa::path(

@@ -19,7 +19,7 @@ pub struct RawTrialBalanceRow {
 
 #[must_use]
 pub fn build_trial_balance_report(
-    from_date: Option<Date>,
+    date_from: Option<Date>,
     as_of_date: Date,
     fund_id: Option<Uuid>,
     raw_rows: Vec<RawTrialBalanceRow>,
@@ -39,7 +39,7 @@ pub fn build_trial_balance_report(
     let is_balanced = total_debit == total_credit && total_period_debit == total_period_credit;
 
     TrialBalanceReport {
-        from_date,
+        date_from,
         as_of_date,
         fund_id,
         rows,

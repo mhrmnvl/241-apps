@@ -552,7 +552,7 @@ async fn grading_endpoints_enforce_permissions_scope_makeup_superseding_and_essa
         .mount(&server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
                 { "userId": u1, "name": "Ani" },

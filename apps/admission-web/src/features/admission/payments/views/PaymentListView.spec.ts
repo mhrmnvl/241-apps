@@ -60,7 +60,6 @@ describe('PaymentListView', () => {
         total: 1,
         page: 1,
         limit: 10,
-        totalPages: 1,
       },
     })
   })

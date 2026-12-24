@@ -272,9 +272,9 @@ fn route_enrollments_students(
         world.enrollment_by_ids_calls.fetch_add(1, Ordering::SeqCst);
         return Some(by_ids(&world.enrollments, body));
     }
-    if verb == "GET" && path.starts_with("/student-enrollments/active/") {
+    if verb == "GET" && path.starts_with("/student-enrollments/active/by-student/") {
         let stu = path
-            .trim_start_matches("/student-enrollments/active/")
+            .trim_start_matches("/student-enrollments/active/by-student/")
             .parse::<Uuid>()
             .ok()?;
         let sem = parse_q(query, "semesterId");
@@ -408,7 +408,7 @@ fn route_profiles_and_addresses(
             "address": "Jl. Raya Cisurupan No. 1, Garut, 44163"
         })));
     }
-    if verb == "POST" && path == "/profiles/batch" {
+    if verb == "POST" && path == "/profiles/by-ids" {
         world.profile_batch_calls.fetch_add(1, Ordering::SeqCst);
         let list: Vec<_> = extract_ids(body, "userIds")
             .iter()

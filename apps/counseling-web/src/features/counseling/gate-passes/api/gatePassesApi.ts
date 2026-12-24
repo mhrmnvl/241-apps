@@ -36,7 +36,7 @@ export const gatePassesApi = {
     ),
 
   remove: (id: string) =>
-    unwrap(
+    unwrap<void>(
       counselingClient.DELETE('/counseling-gate-passes/{id}', {
         params: { path: { id } },
       }),

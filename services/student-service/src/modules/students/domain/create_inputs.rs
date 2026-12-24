@@ -23,26 +23,19 @@ const fn default_parent_relation() -> ParentRelation {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateStudentInput {
-    #[serde(default)]
     pub username: Option<String>,
-    #[serde(default)]
     pub password: Option<String>,
     pub name: String,
     pub nik: String,
     pub gender: UserGender,
     pub birth_place: String,
+    #[schema(format = Date)]
     pub birth_date: String,
-    #[serde(default)]
     pub email: Option<String>,
-    #[serde(default)]
     pub phone: Option<String>,
-    #[serde(default)]
     pub grade_id: Option<Uuid>,
-    #[serde(default)]
     pub classroom_id: Option<Uuid>,
-    #[serde(default)]
     pub nis: Option<String>,
-    #[serde(default)]
     pub nisn: Option<String>,
 }
 
@@ -99,19 +92,15 @@ pub struct ParentWithRelationInput {
     pub name: String,
     pub nik: String,
     pub birth_place: String,
+    #[schema(format = Date)]
     pub birth_date: String,
-    #[serde(default)]
     pub email: Option<String>,
-    #[serde(default)]
     pub phone: Option<String>,
     pub occupation_id: Uuid,
-    #[serde(default)]
     pub education_id: Option<Uuid>,
-    #[serde(default)]
     pub income: Option<IncomeRange>,
     #[serde(default = "default_parent_relation")]
     pub relation: ParentRelation,
-    #[serde(default)]
     pub is_primary: Option<bool>,
 }
 
@@ -142,30 +131,21 @@ impl ParentWithRelationInput {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateStudentWithRelationsInput {
-    #[serde(default)]
     pub username: Option<String>,
-    #[serde(default)]
     pub password: Option<String>,
     pub name: String,
     pub nik: String,
     pub gender: UserGender,
     pub birth_place: String,
+    #[schema(format = Date)]
     pub birth_date: String,
-    #[serde(default)]
     pub email: Option<String>,
-    #[serde(default)]
     pub phone: Option<String>,
-    #[serde(default)]
     pub grade_id: Option<Uuid>,
-    #[serde(default)]
     pub classroom_id: Option<Uuid>,
-    #[serde(default)]
     pub nis: Option<String>,
-    #[serde(default)]
     pub nisn: Option<String>,
-    #[serde(default)]
     pub address: Option<PersonAddressInput>,
-    #[serde(default)]
     pub parents: Option<Vec<ParentWithRelationInput>>,
 }
 

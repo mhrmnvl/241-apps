@@ -131,7 +131,9 @@ pub struct LeaveRequestDto {
 #[serde(rename_all = "camelCase")]
 pub struct CreateLeaveRequestInput {
     pub leave_type_id: Uuid,
+    #[schema(format = Date)]
     pub start_date: String,
+    #[schema(format = Date)]
     pub end_date: String,
     pub reason: String,
     #[serde(default)]
@@ -149,8 +151,10 @@ pub struct RejectLeaveRequestInput {
 pub struct CreateStudentAbsenceInput {
     pub student_user_id: Uuid,
     pub leave_type_id: Uuid,
+    #[schema(format = Date)]
     pub start_date: String,
     #[serde(default)]
+    #[schema(format = Date)]
     pub end_date: Option<String>,
     pub reason: String,
     #[serde(default)]

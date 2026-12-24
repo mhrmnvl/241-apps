@@ -23,28 +23,28 @@ export function useLoans() {
   const queryClient = useQueryClient()
   const page = useQueryState('page', queryInt(1))
   const pageSize = useQueryState('limit', queryPageSize())
-  const keyword = useQueryState('keyword', queryString(''))
+  const search = useQueryState('search', queryString(''))
 
-  const debouncedKeyword = ref(keyword.value)
+  const debouncedSearch = ref(search.value)
   let timer: ReturnType<typeof setTimeout> | undefined
-  watch(keyword, (value) => {
+  watch(search, (value) => {
     if (timer) clearTimeout(timer)
     timer = setTimeout(() => {
-      debouncedKeyword.value = value
+      debouncedSearch.value = value
     }, 350)
   })
   onScopeDispose(() => {
     if (timer) clearTimeout(timer)
   })
 
-  watch([debouncedKeyword, pageSize], () => {
+  watch([debouncedSearch, pageSize], () => {
     page.value = 1
   })
 
   const queryParams = computed<LoanListQuery>(() => ({
     page: page.value,
     limit: pageSize.value,
-    keyword: debouncedKeyword.value.trim() || undefined,
+    search: debouncedSearch.value.trim() || undefined,
   }))
 
   const listQuery = useQuery({
@@ -82,7 +82,7 @@ export function useLoans() {
   return {
     page,
     pageSize,
-    keyword,
+    search,
     loans,
     totalItems,
     isPending: listQuery.isPending,

@@ -45,7 +45,7 @@ impl StudentClient {
         semester_id: Option<Uuid>,
     ) -> Result<Option<EnrollmentSummary>, AppError> {
         let path = with_query(
-            &format!("/student-enrollments/active/{student_id}"),
+            &format!("/student-enrollments/active/by-student/{student_id}"),
             &[("semesterId", semester_id.map(|id| id.to_string()))],
         );
         self.provider.get_nested(&path).await

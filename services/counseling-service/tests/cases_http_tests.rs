@@ -630,7 +630,7 @@ async fn cases_sessions_update_delete_and_soft_delete_cascade(pool: PgPool) -> T
         None,
     )
     .await?;
-    assert_eq!(del_sess_200, StatusCode::OK);
+    assert_eq!(del_sess_200, StatusCode::NO_CONTENT);
 
     let (del_case_200, _) = send_json(
         &app,
@@ -640,7 +640,7 @@ async fn cases_sessions_update_delete_and_soft_delete_cascade(pool: PgPool) -> T
         None,
     )
     .await?;
-    assert_eq!(del_case_200, StatusCode::OK);
+    assert_eq!(del_case_200, StatusCode::NO_CONTENT);
 
     let (get_404, _) = send_json(
         &app,

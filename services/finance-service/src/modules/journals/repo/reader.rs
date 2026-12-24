@@ -47,8 +47,8 @@ pub(crate) async fn find_paginated(
     let status_str = filter.status.map(JournalStatus::as_str);
     let count_sql = format!("SELECT COUNT(*) FROM journal_entries je WHERE {WHERE_CLAUSE}");
     let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
-        .bind((filter.from_date).map(jiff_sqlx::Date::from))
-        .bind((filter.to_date).map(jiff_sqlx::Date::from))
+        .bind((filter.date_from).map(jiff_sqlx::Date::from))
+        .bind((filter.date_to).map(jiff_sqlx::Date::from))
         .bind(source_str)
         .bind(status_str)
         .bind(filter.fund_id)
@@ -66,8 +66,8 @@ pub(crate) async fn find_paginated(
          ORDER BY {order_clause} LIMIT $8 OFFSET $9"
     );
     let entries: Vec<EntryRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
-        .bind((filter.from_date).map(jiff_sqlx::Date::from))
-        .bind((filter.to_date).map(jiff_sqlx::Date::from))
+        .bind((filter.date_from).map(jiff_sqlx::Date::from))
+        .bind((filter.date_to).map(jiff_sqlx::Date::from))
         .bind(source_str)
         .bind(status_str)
         .bind(filter.fund_id)

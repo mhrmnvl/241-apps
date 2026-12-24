@@ -1,4 +1,5 @@
 use axum::extract::{Path, Query, State};
+use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
@@ -139,14 +140,14 @@ pub(crate) async fn handle_update_ethics_rule(
     path = "/counseling-ethics/{id}",
     tag = "Counseling Ethics",
     params(("id" = Uuid, Path)),
-    responses((status = 200, body = ApiResponse<bool>))
+    responses((status = 204))
 )]
 pub(crate) async fn handle_delete_ethics_rule(
     user: AuthenticatedUser,
     State(state): State<CounselingState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<bool>, AppError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["counseling-ethics.manage"])?;
     delete::execute(&state.pool, state.audit_log.as_ref(), &user.user_id, id).await?;
-    Ok(ApiResponse::ok(true))
+    Ok(StatusCode::NO_CONTENT)
 }

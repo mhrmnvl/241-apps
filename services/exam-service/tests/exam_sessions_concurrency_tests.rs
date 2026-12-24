@@ -180,7 +180,9 @@ async fn mount_student_mocks(
         .mount(server)
         .await;
     Mock::given(method("GET"))
-        .and(path(format!("/student-enrollments/active/{student_id}")))
+        .and(path(format!(
+            "/student-enrollments/active/by-student/{student_id}"
+        )))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": {
                 "id": enrollment_id,

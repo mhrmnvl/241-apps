@@ -1282,6 +1282,7 @@ export interface components {
         };
         LookupListResponse_StudentLookupItem: {
             data: {
+                /** Format: date */
                 birthDate?: string | null;
                 birthPlace?: string | null;
                 classroomName?: string | null;
@@ -1609,6 +1610,7 @@ export interface components {
         /** @enum {string} */
         SortOrder: "asc" | "desc";
         StudentLookupItem: {
+            /** Format: date */
             birthDate?: string | null;
             birthPlace?: string | null;
             classroomName?: string | null;

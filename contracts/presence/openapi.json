@@ -2374,6 +2374,7 @@
       "BulkNonWorkingDayItemInput": {
         "properties": {
           "date": {
+            "format": "date",
             "type": "string"
           },
           "name": {
@@ -2403,6 +2404,7 @@
       "ByUsersDailyPresencesInput": {
         "properties": {
           "date": {
+            "format": "date",
             "type": "string"
           },
           "userIds": {
@@ -2467,6 +2469,7 @@
             ]
           },
           "date": {
+            "format": "date",
             "type": "string"
           },
           "note": {
@@ -2525,6 +2528,7 @@
             ]
           },
           "endDate": {
+            "format": "date",
             "type": "string"
           },
           "leaveTypeId": {
@@ -2535,6 +2539,7 @@
             "type": "string"
           },
           "startDate": {
+            "format": "date",
             "type": "string"
           }
         },
@@ -2594,6 +2599,7 @@
             ]
           },
           "endDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -2607,6 +2613,7 @@
             "type": "string"
           },
           "startDate": {
+            "format": "date",
             "type": "string"
           },
           "studentUserId": {
@@ -6548,15 +6555,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_DeviceDto"
-                }
-              }
-            }
-          },
+          "204": {},
           "401": {
             "content": {
               "application/json": {
@@ -7469,15 +7468,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_LeaveTypeDto"
-                }
-              }
-            }
-          },
+          "204": {},
           "401": {
             "content": {
               "application/json": {
@@ -7609,7 +7600,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "from",
+            "name": "dateFrom",
             "required": true,
             "schema": {
               "format": "date",
@@ -7618,7 +7609,7 @@
           },
           {
             "in": "query",
-            "name": "to",
+            "name": "dateTo",
             "required": true,
             "schema": {
               "format": "date",
@@ -7749,15 +7740,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_NonWorkingDayDto"
-                }
-              }
-            }
-          },
+          "204": {},
           "401": {
             "content": {
               "application/json": {
@@ -8680,15 +8663,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_WorkPatternDto"
-                }
-              }
-            }
-          },
+          "204": {},
           "401": {
             "content": {
               "application/json": {

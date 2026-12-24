@@ -40,8 +40,8 @@ pub struct CashbookEntryDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct CashbookReportResponseDto {
-    pub from_date: Date,
-    pub to_date: Date,
+    pub date_from: Date,
+    pub date_to: Date,
     pub cash_account_id: Option<Uuid>,
     pub fund_id: Option<Uuid>,
     pub opening_balance: i64,
@@ -77,8 +77,8 @@ pub struct FundCashbookCategoryBreakdownDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct FundCashbookReportResponseDto {
-    pub from_date: Date,
-    pub to_date: Date,
+    pub date_from: Date,
+    pub date_to: Date,
     pub fund: Option<FundCashbookHeaderDto>,
     pub opening_balance: i64,
     pub total_debit: i64,
@@ -119,8 +119,8 @@ impl From<CashbookEntry> for CashbookEntryDto {
 impl From<CashbookReport> for CashbookReportResponseDto {
     fn from(report: CashbookReport) -> Self {
         Self {
-            from_date: report.from_date,
-            to_date: report.to_date,
+            date_from: report.date_from,
+            date_to: report.date_to,
             cash_account_id: report.cash_account_id,
             fund_id: report.fund_id,
             opening_balance: report.opening_balance,
@@ -166,8 +166,8 @@ impl From<FundCashbookCategoryBreakdown> for FundCashbookCategoryBreakdownDto {
 impl From<FundCashbookReport> for FundCashbookReportResponseDto {
     fn from(report: FundCashbookReport) -> Self {
         Self {
-            from_date: report.from_date,
-            to_date: report.to_date,
+            date_from: report.date_from,
+            date_to: report.date_to,
             fund: report.fund.map(FundCashbookHeaderDto::from),
             opening_balance: report.opening_balance,
             total_debit: report.total_debit,

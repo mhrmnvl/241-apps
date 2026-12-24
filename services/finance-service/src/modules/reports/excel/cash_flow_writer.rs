@@ -15,7 +15,7 @@ pub(super) fn write_cash_flow_sheet(
     profile: &SchoolProfileRef,
 ) -> Result<(), AppError> {
     let sheet = workbook.add_worksheet();
-    let period = format!("Periode: {} s.d. {}", report.from_date, report.to_date);
+    let period = format!("Periode: {} s.d. {}", report.date_from, report.date_to);
     let mut cur = SheetCursor::new(
         sheet,
         "Laporan Arus Kas",

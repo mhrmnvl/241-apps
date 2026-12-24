@@ -15,29 +15,29 @@ import type { AssetListQuery, InventoryAsset, LabelUnit } from '../types'
 export function useAssetLabelPrint() {
   const page = useQueryState('page', queryInt(1))
   const pageSize = useQueryState('limit', queryPageSize())
-  const keyword = useQueryState('keyword', queryString(''))
+  const search = useQueryState('search', queryString(''))
   const categoryId = useQueryState('categoryId', queryString('all'))
 
-  const debouncedKeyword = ref(keyword.value)
+  const debouncedSearch = ref(search.value)
   let timer: ReturnType<typeof setTimeout> | undefined
-  watch(keyword, (value) => {
+  watch(search, (value) => {
     if (timer) clearTimeout(timer)
     timer = setTimeout(() => {
-      debouncedKeyword.value = value
+      debouncedSearch.value = value
     }, 350)
   })
   onScopeDispose(() => {
     if (timer) clearTimeout(timer)
   })
 
-  watch([debouncedKeyword, categoryId, pageSize], () => {
+  watch([debouncedSearch, categoryId, pageSize], () => {
     page.value = 1
   })
 
   const queryParams = computed<AssetListQuery>(() => ({
     page: page.value,
     limit: pageSize.value,
-    keyword: debouncedKeyword.value.trim() || undefined,
+    search: debouncedSearch.value.trim() || undefined,
     categoryId: categoryId.value !== 'all' ? categoryId.value : undefined,
   }))
 
@@ -76,7 +76,7 @@ export function useAssetLabelPrint() {
   return {
     page,
     pageSize,
-    keyword,
+    search,
     categoryId,
     assets,
     totalItems,

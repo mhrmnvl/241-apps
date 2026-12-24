@@ -334,7 +334,7 @@ fn route_people_enrollments(
             "address": "Jl. Raya Cisurupan No. 1, Garut, 44163"
         })));
     }
-    if verb == "POST" && path == "/profiles/batch" {
+    if verb == "POST" && path == "/profiles/by-ids" {
         return Some(ok_json(&json!(collect_by_ids(
             &world.profiles,
             body,

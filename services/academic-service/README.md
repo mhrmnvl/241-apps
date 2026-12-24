@@ -15,7 +15,7 @@ Port `3200` locally; database `academic` (41 tables, idempotent baseline seed fo
 ## Rules specific to this package
 
 - All 17 `SIMPLE_LISTS` reference tables are dispatched via a closed static allowlist enum (`SimpleListKind`), never raw dynamic table names.
-- Schedule batch upsert (`PUT /schedules/classroom/{id}/batch`), bulk calendar deletion (`DELETE /academic-calendars/bulk`), and active year/semester toggles run atomically in PostgreSQL transactions.
+- Schedule batch upsert (`PUT /schedules/by-classroom/{id}/batch`), bulk calendar deletion (`DELETE /academic-calendars/bulk`), and active year/semester toggles run atomically in PostgreSQL transactions.
 - Rollover and batch schedule routes run under `ROLLOVER_REQUEST_TIMEOUT_SECS` (default 60s); local pagination permits `limit` `1..=1000` for legacy frontend compatibility.
 - Zero role-name branching; permissions are checked via `platform_core::access_control::assert_permissions`.
 

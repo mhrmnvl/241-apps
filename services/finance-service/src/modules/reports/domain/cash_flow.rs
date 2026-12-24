@@ -44,8 +44,8 @@ fn sum_items(items: &[CashFlowItem]) -> i64 {
 
 #[must_use]
 pub fn build_cash_flow_report(
-    from_date: Date,
-    to_date: Date,
+    date_from: Date,
+    date_to: Date,
     fund_id: Option<Uuid>,
     opening_cash: i64,
     rows: &[RawCashFlowAggregate],
@@ -72,8 +72,8 @@ pub fn build_cash_flow_report(
     let ending_cash = opening_cash.saturating_add(net_cash_change);
 
     CashFlowReport {
-        from_date,
-        to_date,
+        date_from,
+        date_to,
         fund_id,
         opening_cash,
         operating_items,

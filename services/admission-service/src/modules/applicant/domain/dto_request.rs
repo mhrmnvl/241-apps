@@ -15,6 +15,7 @@ pub struct UpdateApplicationParentRequest {
     #[serde(default)]
     pub birth_place: Option<String>,
     #[serde(default)]
+    #[schema(format = Date)]
     pub birth_date: Option<String>,
     #[serde(default)]
     pub phone: Option<String>,
@@ -99,7 +100,7 @@ pub struct UpdateMyApplicationRequest {
     #[schema(value_type = Option<String>)]
     pub birth_place: PatchField<String>,
     #[serde(default)]
-    #[schema(value_type = Option<String>)]
+    #[schema(value_type = Option<String>, format = Date)]
     pub birth_date: PatchField<String>,
     #[serde(default)]
     #[schema(value_type = Option<String>)]

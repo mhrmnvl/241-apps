@@ -580,7 +580,7 @@ export interface paths {
         patch: operations["update_user_address"];
         trace?: never;
     };
-    "/profiles/batch": {
+    "/profiles/by-ids": {
         parameters: {
             query?: never;
             header?: never;
@@ -1640,14 +1640,6 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_SchoolUnitTypeDeletedResponseDto: {
-            data: {
-                success: boolean;
-            };
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
         ApiResponse_SchoolUnitTypeItemResponseDto: {
             data: {
                 code: string;
@@ -2337,6 +2329,7 @@ export interface components {
         };
         ProvisionAccountProfileDto: {
             address?: components["schemas"]["ProvisionAccountAddressDto"] | null;
+            /** Format: date */
             birthDate: string;
             birthPlace: string;
             email?: string | null;
@@ -2493,9 +2486,6 @@ export interface components {
             socialMediaId: string;
             username?: string | null;
         };
-        SchoolUnitTypeDeletedResponseDto: {
-            success: boolean;
-        };
         SchoolUnitTypeItemResponseDto: {
             code: string;
             id: string;
@@ -2528,6 +2518,7 @@ export interface components {
             accessToken: string;
         };
         UpdateAccountProfileDto: {
+            /** Format: date */
             birthDate?: string | null;
             birthPlace?: string | null;
             email?: string | null;
@@ -2564,6 +2555,7 @@ export interface components {
             description?: string | null;
         };
         UpdateProfileDto: {
+            /** Format: date */
             birthDate?: string | null;
             birthPlace?: string | null;
             /** Format: uuid */
@@ -4013,7 +4005,7 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5267,7 +5259,7 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5771,13 +5763,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_SchoolUnitTypeDeletedResponseDto"];
-                };
+                content?: never;
             };
             401: {
                 headers: {
@@ -6036,7 +6026,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6114,7 +6104,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -25,8 +25,8 @@ pub struct ListPaymentsQuery {
     pub sort_by: Option<PaymentSortBy>,
     pub sort_order: Option<SortOrder>,
     pub payer_user_id: Option<Uuid>,
-    pub from_date: Option<Date>,
-    pub to_date: Option<Date>,
+    pub date_from: Option<Date>,
+    pub date_to: Option<Date>,
     pub cash_account_id: Option<Uuid>,
     pub status: Option<PaymentStatus>,
 }

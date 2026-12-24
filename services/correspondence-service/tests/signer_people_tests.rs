@@ -137,7 +137,7 @@ async fn mount_school(server: &MockServer, user_id: Uuid) {
     mount(
         server,
         "POST",
-        "/profiles/batch",
+        "/profiles/by-ids",
         json!([{ "userId": user_id, "name": "Nama Sekarang" }]),
     )
     .await;

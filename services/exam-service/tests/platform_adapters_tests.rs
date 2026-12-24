@@ -204,7 +204,7 @@ async fn identity_adapter_covers_profiles_lookup_and_chunks_password_reset_by_25
     let server = MockServer::start().await;
     let u1 = Uuid::new_v4();
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .and(body_json(json!({"userIds": [u1]})))
         .respond_with(envelope(
             &json!([{"userId": u1, "name": "Ustadz Ahmad", "gender": "MALE"}]),
@@ -228,7 +228,7 @@ async fn identity_adapter_covers_profiles_lookup_and_chunks_password_reset_by_25
             .collect();
         Mock::given(method("POST"))
             .and(path("/accounts/passwords/reset"))
-            .and(body_json(json!({"userIds": chunk})))
+            .and(body_json(json!({"userIds": chunk, "actorId": Uuid::nil()})))
             .respond_with(envelope(&Value::Array(rows)))
             .expect(1)
             .mount(&server)
@@ -283,15 +283,12 @@ async fn student_directory_endpoints_match_contracts() -> TestResult {
 #[tokio::test]
 async fn student_enrollment_endpoints_match_contracts() -> TestResult {
     let server = MockServer::start().await;
-    let (student_id, sem_id, room_id, enroll_id) = (
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-    );
+    let [student_id, sem_id, room_id, enroll_id] = [(); 4].map(|()| Uuid::new_v4());
     let enroll = json!({"id": enroll_id, "studentId": student_id, "classroomId": room_id, "semesterId": sem_id});
     Mock::given(method("GET"))
-        .and(path(format!("/student-enrollments/active/{student_id}")))
+        .and(path(format!(
+            "/student-enrollments/active/by-student/{student_id}"
+        )))
         .and(query_param("semesterId", sem_id.to_string()))
         .respond_with(envelope(&enroll))
         .mount(&server)
@@ -534,8 +531,8 @@ async fn identity_profiles_batch_deduplicates_and_chunks_by_200() -> TestResult 
             .map(|(i, id)| json!({"userId": id, "name": format!("User-{idx}-{i}")}))
             .collect();
         Mock::given(method("POST"))
-            .and(path("/profiles/batch"))
-            .and(body_json(json!({"userIds": chunk})))
+            .and(path("/profiles/by-ids"))
+            .and(body_json(json!({"userIds": chunk, "actorId": Uuid::nil()})))
             .respond_with(envelope(&Value::Array(rows)))
             .expect(1)
             .mount(&server)

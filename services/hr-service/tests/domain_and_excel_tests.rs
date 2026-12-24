@@ -1026,7 +1026,7 @@ async fn payroll_audit_records_denied_on_403_and_swallows_upstream_errors() -> T
 
     let entries = client.take()?;
     assert_eq!(entries.len(), 1);
-    assert_eq!(entries[0].resource, "payroll");
+    assert_eq!(entries[0].resource, "payroll-payslips");
     assert_eq!(entries[0].action, "payroll-payslips.read-denied");
     assert_eq!(entries[0].user_id.as_deref(), Some("user-1"));
     assert_eq!(entries[0].resource_id.as_deref(), Some(run_id.as_str()));

@@ -1156,27 +1156,6 @@
         ],
         "type": "object"
       },
-      "ApiResponse_bool": {
-        "properties": {
-          "data": {
-            "type": "boolean"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
       "BatchClearanceInput": {
         "properties": {
           "userIds": {
@@ -2893,15 +2872,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          }
+          "204": {}
         },
         "tags": [
           "Library Catalog"
@@ -3062,15 +3033,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          }
+          "204": {}
         },
         "tags": [
           "Library Catalog"
@@ -3911,15 +3874,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          }
+          "204": {}
         },
         "tags": [
           "Library Catalog"

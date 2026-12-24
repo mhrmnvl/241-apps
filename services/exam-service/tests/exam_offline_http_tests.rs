@@ -477,7 +477,7 @@ async fn mount_offline_peers(server: &MockServer, w: &SeededOffline, year_id: Uu
         .mount(server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
                 { "userId": w.u_ani, "name": "Ani" },
@@ -809,8 +809,9 @@ async fn mount_enrollments_and_seed_pending(
 ) -> Result<(Uuid, Uuid), sqlx::Error> {
     let (enr_ani, enr_citra) = (Uuid::new_v4(), Uuid::new_v4());
     for (stu, enr) in [(w.ani, enr_ani), (w.citra, enr_citra)] {
+        let active = format!("/student-enrollments/active/by-student/{stu}");
         Mock::given(method("GET"))
-            .and(path(format!("/student-enrollments/active/{stu}")))
+            .and(path(active))
             .and(query_param("semesterId", w.semester_id.to_string()))
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({
                 "data": {
@@ -931,14 +932,14 @@ async fn concurrent_offline_edit_during_inflight_publish_preserves_pending_cas(
     pool: PgPool,
 ) -> TestResult {
     let server = MockServer::start().await;
-    let admin_id = Uuid::new_v4();
-    let year_id = Uuid::new_v4();
+    let (admin_id, year_id) = (Uuid::new_v4(), Uuid::new_v4());
     let w = seed_offline_world(&pool, admin_id).await?;
 
     mount_identity(&server, "admin", admin_id, &["exam-grading.manage-all"]).await;
     mount_offline_peers(&server, &w, year_id).await;
+    let active = format!("/student-enrollments/active/by-student/{}", w.ani);
     Mock::given(method("GET"))
-        .and(path(format!("/student-enrollments/active/{}", w.ani)))
+        .and(path(active))
         .and(query_param("semesterId", w.semester_id.to_string()))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": {

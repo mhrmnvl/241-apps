@@ -145,7 +145,7 @@ fn route_student_hr_profile(
             &json!({ "studentId": world.student_by_user.get(&uid) }),
         ));
     }
-    if verb == "POST" && path == "/profiles/batch" {
+    if verb == "POST" && path == "/profiles/by-ids" {
         let ids = extract_ids(body, "userIds");
         let list: Vec<_> = ids
             .iter()

@@ -223,6 +223,7 @@
                 "type": "boolean"
               },
               "date": {
+                "format": "date",
                 "type": "string"
               },
               "suggestions": {
@@ -1224,6 +1225,7 @@
                 "type": "array"
               },
               "printDate": {
+                "format": "date",
                 "type": [
                   "string",
                   "null"
@@ -3466,6 +3468,7 @@
             "type": "boolean"
           },
           "date": {
+            "format": "date",
             "type": "string"
           },
           "suggestions": {
@@ -3739,6 +3742,7 @@
       "BulkUpsertAttendanceRequest": {
         "properties": {
           "date": {
+            "format": "date",
             "type": "string"
           },
           "records": {
@@ -5017,6 +5021,7 @@
             ]
           },
           "studentBirthDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -5371,6 +5376,7 @@
             "type": "array"
           },
           "birthDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -7221,6 +7227,7 @@
             "type": "array"
           },
           "printDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -8745,6 +8752,7 @@
             "type": "array"
           },
           "printDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -8896,6 +8904,7 @@
             ]
           },
           "birthDate": {
+            "format": "date",
             "type": [
               "string",
               "null"

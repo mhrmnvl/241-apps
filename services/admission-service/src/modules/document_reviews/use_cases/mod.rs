@@ -13,7 +13,7 @@ use crate::modules::document_reviews::domain::policies::summarize_documents;
 use crate::modules::document_reviews::repo::{self, SaveDecisionInput, SaveDecisionOutcome};
 use crate::shared::enums::AdmissionStatus;
 use crate::shared::http_utils::require_trimmed_non_empty;
-use crate::shared::response::{QueueResponse, compute_total_pages};
+use crate::shared::response::QueueResponse;
 use crate::state::AdmissionState;
 use platform_core::audit_log::audit;
 
@@ -61,7 +61,6 @@ pub(in crate::modules::document_reviews) async fn get_queue(
             page,
             limit,
             total,
-            total_pages: compute_total_pages(total, limit),
             counts,
         },
     ))

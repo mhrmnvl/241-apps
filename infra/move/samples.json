@@ -20,9 +20,9 @@
       "database": "academic",
       "sql": "SELECT c.id AS \"classroomId\", s.id AS \"semesterId\" FROM classrooms c JOIN semesters s ON s.academic_year_id = c.academic_year_id AND s.deleted_at IS NULL WHERE c.deleted_at IS NULL ORDER BY s.is_active DESC, s.start_date DESC, c.code, c.id LIMIT 3"
     },
-    "from,to": {
+    "dateFrom,dateTo": {
       "database": "presence",
-      "sql": "SELECT to_char(date_trunc('month', max(date)), 'YYYY-MM-DD') AS \"from\", to_char(date_trunc('month', max(date)) + interval '1 month - 1 day', 'YYYY-MM-DD') AS \"to\" FROM daily_presences HAVING max(date) IS NOT NULL"
+      "sql": "SELECT to_char(date_trunc('month', max(date)), 'YYYY-MM-DD') AS \"dateFrom\", to_char(date_trunc('month', max(date)) + interval '1 month - 1 day', 'YYYY-MM-DD') AS \"dateTo\" FROM daily_presences HAVING max(date) IS NOT NULL"
     },
     "month,year": {
       "database": "presence",
@@ -219,7 +219,7 @@
       "database": "hr",
       "sql": "SELECT user_id AS \"userId\" FROM employees WHERE deleted_at IS NULL ORDER BY (user_id = :user) DESC, id LIMIT 3"
     },
-    "hr /payroll/assignments/user/{userId}": {
+    "hr /payroll/assignments/by-user/{userId}": {
       "names": ["userId"],
       "database": "hr",
       "sql": "SELECT user_id AS \"userId\" FROM salary_assignments GROUP BY 1 ORDER BY 1 LIMIT 3"

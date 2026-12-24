@@ -125,6 +125,7 @@ pub(crate) struct UploadPaymentProofForm {
     pub bank_name: String,
     pub bank_account_id: Uuid,
     pub sender_account_name: String,
+    #[schema(format = Date)]
     pub transfer_date: String,
     #[schema(value_type = String, format = Binary)]
     pub file: Vec<u8>,

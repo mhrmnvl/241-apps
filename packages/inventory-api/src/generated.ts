@@ -1838,10 +1838,10 @@ export interface operations {
                 categoryId?: string | null;
                 conditionId?: string | null;
                 fundingSourceId?: string | null;
-                keyword?: string | null;
                 limit?: number | null;
                 locationId?: string | null;
                 page?: number | null;
+                search?: string | null;
                 statusId?: string | null;
             };
             header?: never;
@@ -2905,10 +2905,10 @@ export interface operations {
     handle_list_loans: {
         parameters: {
             query?: {
-                keyword?: string | null;
                 limit?: number | null;
                 page?: number | null;
                 requesterId?: string | null;
+                search?: string | null;
                 statusId?: string | null;
             };
             header?: never;

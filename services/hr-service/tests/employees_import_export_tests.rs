@@ -373,7 +373,7 @@ async fn export_returns_filtered_sorted_xlsx_with_13_columns(pool: PgPool) -> Te
     insert_primary_position(&pool, e_budi, operator_pos).await?;
 
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
                 {
@@ -485,7 +485,7 @@ async fn export_returns_filtered_sorted_xlsx_with_13_columns(pool: PgPool) -> Te
     mock.reset().await;
     mount_identity(&mock, &["employees.read", "employees.read-personal"]).await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(500))
         .mount(&mock)
         .await;
@@ -1191,7 +1191,7 @@ async fn resolve_bulk_import_handles_skip_create_unknown_et_and_update_with_cach
         insert_employee_row(&pool, existing_user, Some("19850001"), None, pns_id).await?;
 
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
                 "userId": existing_user.to_string(),
@@ -1367,7 +1367,7 @@ async fn resolve_bulk_import_handles_skip_create_unknown_et_and_update_with_cach
     mock.reset().await;
     mount_identity(&mock, &["employees.read", "employees.read-personal"]).await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
                 "userId": existing_user.to_string(),
@@ -1488,7 +1488,7 @@ async fn resolve_bulk_import_resolves_fallback_id_continues_after_4xx_and_roundt
         .await;
     mount_account_lookups(&mock, "", vec![]).await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
                 "userId": existing_user.to_string(),
@@ -1631,7 +1631,7 @@ async fn bulk_router_applies_bulk_timeout_and_body_limits_independently(
     let pns_id = seeded_et_id(&pool, "PNS").await?;
     insert_employee_row(&pool, Uuid::new_v4(), Some("19890001"), None, pns_id).await?;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(
             ResponseTemplate::new(200)
                 .set_delay(Duration::from_millis(300))
@@ -1926,7 +1926,7 @@ async fn resolve_bulk_import_nik_conflict_leaves_local_db_unchanged_and_skips_pr
 
     let batch_hits = Arc::new(AtomicUsize::new(0));
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(CountingFailResponder {
             hits: Arc::clone(&batch_hits),
         })

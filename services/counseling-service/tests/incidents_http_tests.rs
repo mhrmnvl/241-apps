@@ -511,7 +511,7 @@ async fn incidents_update_list_delete_and_tardiness_invariants(pool: PgPool) -> 
         None,
     )
     .await?;
-    assert_eq!(del_200, StatusCode::OK);
+    assert_eq!(del_200, StatusCode::NO_CONTENT);
 
     let (get_404, _) = send_json(
         &app,
@@ -761,7 +761,7 @@ async fn incident_evidences_allows_over_1mb_upload_while_json_stays_capped_and_p
         None,
     )
     .await?;
-    assert_eq!(del_1, StatusCode::OK);
+    assert_eq!(del_1, StatusCode::NO_CONTENT);
     assert!(
         storage
             .contains(&format!("counseling/incidents/{att1_id}.pdf"))
@@ -786,7 +786,7 @@ async fn incident_evidences_allows_over_1mb_upload_while_json_stays_capped_and_p
         None,
     )
     .await?;
-    assert_eq!(del_2, StatusCode::OK);
+    assert_eq!(del_2, StatusCode::NO_CONTENT);
     assert!(
         !storage
             .contains(&format!("counseling/incidents/{att2_id}.png"))

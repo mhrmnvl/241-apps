@@ -17,8 +17,8 @@ defineProps<{
     <div class="flex flex-col gap-0.5">
       <dt class="text-control text-muted-foreground">Periode</dt>
       <dd class="font-medium tabular-nums">
-        {{ formatDate(report.fromDate) }} s.d.
-        {{ formatDate(report.toDate) }}
+        {{ formatDate(report.dateFrom) }} s.d.
+        {{ formatDate(report.dateTo) }}
       </dd>
     </div>
     <div class="flex flex-col gap-0.5">

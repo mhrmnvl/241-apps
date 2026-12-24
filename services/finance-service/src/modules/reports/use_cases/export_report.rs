@@ -15,8 +15,8 @@ use crate::state::FinanceState;
 pub(crate) struct ExportReportInput {
     pub report_type: String,
     pub format: Option<String>,
-    pub from_date: Option<Date>,
-    pub to_date: Option<Date>,
+    pub date_from: Option<Date>,
+    pub date_to: Option<Date>,
     pub as_of_date: Option<Date>,
     pub cash_account_id: Option<Uuid>,
     pub fund_id: Option<Uuid>,

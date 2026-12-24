@@ -26,8 +26,8 @@ use crate::modules::school_units::domain::{
 use crate::modules::school_units::sub_domain::{
     CreateSchoolUnitSocialMediaDto, CreateSchoolUnitTypeDto, SchoolUnitAddressResponseDto,
     SchoolUnitSocialMediaDetailDto, SchoolUnitSocialMediaItemResponseDto,
-    SchoolUnitTypeDeletedResponseDto, SchoolUnitTypeItemResponseDto, SchoolUnitTypeSummaryDto,
-    SocialMediaPlatformDto, UpdateSchoolUnitSocialMediaDto, UpdateSchoolUnitTypeDto,
+    SchoolUnitTypeItemResponseDto, SchoolUnitTypeSummaryDto, SocialMediaPlatformDto,
+    UpdateSchoolUnitSocialMediaDto, UpdateSchoolUnitTypeDto,
 };
 use crate::modules::sessions::domain::AuthSessionResponseDto;
 use crate::modules::users::domain::{CreateUserDto, UpdateUserDto, UserStatsResponseDto};
@@ -147,7 +147,6 @@ use crate::modules::users::domain::{CreateUserDto, UpdateUserDto, UserStatsRespo
         SchoolUnitTypeItemResponseDto,
         CreateSchoolUnitTypeDto,
         UpdateSchoolUnitTypeDto,
-        SchoolUnitTypeDeletedResponseDto,
     ))
 )]
 struct IamOpenApi;

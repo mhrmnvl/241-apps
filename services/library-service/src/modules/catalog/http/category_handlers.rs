@@ -1,4 +1,5 @@
 use axum::extract::{Path, State};
+use axum::http::StatusCode;
 use axum::routing::{get, patch};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
@@ -83,14 +84,14 @@ pub(crate) async fn handle_update_category(
     path = "/library/categories/{id}",
     tag = "Library Catalog",
     params(("id" = Uuid, Path)),
-    responses((status = 200, body = ApiResponse<bool>))
+    responses((status = 204))
 )]
 pub(crate) async fn handle_delete_category(
     user: AuthenticatedUser,
     State(state): State<LibraryState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<bool>, AppError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["library-catalog.manage"])?;
     delete_category(&state.pool, id).await?;
-    Ok(ApiResponse::ok(true))
+    Ok(StatusCode::NO_CONTENT)
 }

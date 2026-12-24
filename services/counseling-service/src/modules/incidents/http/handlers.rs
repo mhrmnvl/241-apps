@@ -1,5 +1,6 @@
 use axum::Json;
 use axum::extract::{Multipart, Path, Query, State};
+use axum::http::StatusCode;
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
@@ -130,7 +131,7 @@ pub(crate) async fn handle_update_incident(
     tag = "Counseling Incidents",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 200, body = ApiResponse<bool>),
+        (status = 204),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
@@ -139,10 +140,10 @@ pub(crate) async fn handle_delete_incident(
     user: AuthenticatedUser,
     State(state): State<CounselingState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<bool>, AppError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["counseling-incidents.delete"])?;
     delete::execute(&state, &user.user_id, id).await?;
-    Ok(ApiResponse::ok(true))
+    Ok(StatusCode::NO_CONTENT)
 }
 
 #[utoipa::path(
@@ -180,7 +181,7 @@ pub(crate) async fn handle_upload_incident_evidence(
     tag = "Counseling Incidents",
     params(("id" = Uuid, Path), ("evidenceId" = Uuid, Path)),
     responses(
-        (status = 200, body = ApiResponse<bool>),
+        (status = 204),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
@@ -189,11 +190,11 @@ pub(crate) async fn handle_delete_incident_evidence(
     user: AuthenticatedUser,
     State(state): State<CounselingState>,
     Path((id, evidence_id)): Path<(Uuid, Uuid)>,
-) -> Result<ApiResponse<bool>, AppError> {
+) -> Result<StatusCode, AppError> {
     assert_any_permission(
         &user,
         &["counseling-incidents.update", "counseling-incidents.delete"],
     )?;
     delete_evidence::execute(&state, &user.user_id, id, evidence_id).await?;
-    Ok(ApiResponse::ok(true))
+    Ok(StatusCode::NO_CONTENT)
 }

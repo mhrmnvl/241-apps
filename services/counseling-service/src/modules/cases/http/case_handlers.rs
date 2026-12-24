@@ -1,5 +1,6 @@
 use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
@@ -125,7 +126,7 @@ pub(crate) async fn handle_update_case(
     tag = "Counseling Cases",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 200, body = ApiResponse<bool>),
+        (status = 204),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
@@ -134,11 +135,11 @@ pub(crate) async fn handle_delete_case(
     user: AuthenticatedUser,
     State(state): State<CounselingState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<bool>, AppError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["counseling-cases.delete"])?;
     let actor_uuid = user.user_uuid()?;
     delete::execute(&state, &user.user_id, actor_uuid, id).await?;
-    Ok(ApiResponse::ok(true))
+    Ok(StatusCode::NO_CONTENT)
 }
 
 #[utoipa::path(

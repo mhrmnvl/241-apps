@@ -16,7 +16,7 @@ export interface CaseColumnHandlers {
   canDelete: boolean
   onView: (item: CaseItem) => void
   onEdit: (item: CaseItem) => void
-  onDelete: (item: CaseItem) => Promise<boolean>
+  onDelete: (item: CaseItem) => Promise<void>
 }
 
 export function createCasesColumns(

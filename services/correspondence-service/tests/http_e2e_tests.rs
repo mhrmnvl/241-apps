@@ -964,7 +964,7 @@ async fn lookups_degrade_to_200_when_upstream_services_fail(pool: PgPool) -> Tes
             .await;
     }
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(500))
         .mount(&failing_upstream)
         .await;

@@ -9,7 +9,7 @@ Port `4100` locally; database `exam` (27 tables, idempotent baseline seeds for 4
 ## Depends on
 
 - Workspace crate: `platform-core`.
-- Other services over HTTP (`x-provisioning-token`, fail-closed 503): `identity-service` (`/auth/introspect`, `/profiles/batch`, `/accounts/lookup`, `/accounts/passwords/reset`, `/audit-logs`), `academic-service`, `hr-service`, `student-service` (including participant numbers), and `assessment-service` (`POST /exam-scores`).
+- Other services over HTTP (`x-provisioning-token`, fail-closed 503): `identity-service` (`/auth/introspect`, `/profiles/by-ids`, `/accounts/lookup`, `/accounts/passwords/reset`, `/audit-logs`), `academic-service`, `hr-service`, `student-service` (including participant numbers), and `assessment-service` (`POST /exam-scores`).
 - S3-compatible object storage (`platform_core::storage::HttpS3Storage`, path-style) for question images, Berita Acara scans, and attendance sheet scans.
 - PostgreSQL 16 (its own `exam` database).
 

@@ -452,7 +452,7 @@ async fn verify_delete(app: &Router, pass_early_id: &str) -> TestResult {
         None,
     )
     .await?;
-    assert_eq!(del_ok, StatusCode::OK);
+    assert_eq!(del_ok, StatusCode::NO_CONTENT);
 
     let (get_deleted, _) = send_json(
         app,

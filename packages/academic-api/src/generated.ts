@@ -1694,23 +1694,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/schedules/by-ids": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["handle_list_schedules_by_ids"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/schedules/classroom/{classroomId}": {
+    "/schedules/by-classroom/{classroomId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1726,7 +1710,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/schedules/classroom/{classroomId}/batch": {
+    "/schedules/by-classroom/{classroomId}/batch": {
         parameters: {
             query?: never;
             header?: never;
@@ -1736,6 +1720,22 @@ export interface paths {
         get?: never;
         put: operations["handle_batch_upsert_schedules"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/schedules/by-ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_list_schedules_by_ids"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4127,10 +4127,12 @@ export interface components {
             academicYearId: string;
             classroomIds?: string[] | null;
             description?: string | null;
+            /** Format: date */
             endDate: string;
             endTime?: string | null;
             /** Format: uuid */
             semesterId?: string | null;
+            /** Format: date */
             startDate: string;
             startTime?: string | null;
             title: string;
@@ -4206,8 +4208,10 @@ export interface components {
         CreateSemesterInput: {
             /** Format: uuid */
             academicYearId: string;
+            /** Format: date */
             endDate?: string | null;
             isActive?: boolean | null;
+            /** Format: date */
             startDate?: string | null;
             /** Format: uuid */
             typeId: string;
@@ -5257,10 +5261,12 @@ export interface components {
             academicYearId?: string | null;
             classroomIds?: string[] | null;
             description?: string | null;
+            /** Format: date */
             endDate?: string | null;
             endTime?: string | null;
             /** Format: uuid */
             semesterId?: string | null;
+            /** Format: date */
             startDate?: string | null;
             startTime?: string | null;
             title?: string | null;
@@ -5340,7 +5346,9 @@ export interface components {
         UpdateSemesterInput: {
             /** Format: uuid */
             academicYearId?: string | null;
+            /** Format: date */
             endDate?: string | null;
+            /** Format: date */
             startDate?: string | null;
             /** Format: uuid */
             typeId?: string | null;
@@ -12678,45 +12686,6 @@ export interface operations {
             };
         };
     };
-    handle_list_schedules_by_ids: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ScheduleIdsRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_ScheduleRefDto"];
-                };
-            };
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
     handle_list_classroom_schedules: {
         parameters: {
             query?: never;
@@ -12810,6 +12779,45 @@ export interface operations {
                 };
             };
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_list_schedules_by_ids: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleIdsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_ScheduleRefDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

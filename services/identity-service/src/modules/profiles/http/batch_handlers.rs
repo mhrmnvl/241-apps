@@ -12,7 +12,7 @@ use crate::state::IdentityState;
 
 #[utoipa::path(
     post,
-    path = "/profiles/batch",
+    path = "/profiles/by-ids",
     tag = "Profiles",
     security(("provisioning_token" = [])),
     request_body = BatchProfileLookupDto,

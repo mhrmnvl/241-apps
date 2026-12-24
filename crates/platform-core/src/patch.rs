@@ -4,8 +4,9 @@ use axum::Json;
 use axum::body::{Body, Bytes};
 use axum::extract::{FromRequest, Request};
 use axum::response::{IntoResponse, Response};
-use serde::de::{DeserializeOwned, IgnoredAny};
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer};
+use serde_json::Value;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub enum PatchField<T> {
@@ -77,7 +78,7 @@ impl<T: DeserializeOwned, S: Send + Sync> FromRequest<S> for PatchBody<T> {
 }
 
 fn field_names(body: &[u8]) -> Vec<String> {
-    let names: BTreeMap<String, IgnoredAny> = serde_json::from_slice(body).unwrap_or_default();
+    let names: BTreeMap<String, Value> = serde_json::from_slice(body).unwrap_or_default();
     names
         .into_keys()
         .filter(|name| name.len() <= 40 && name.bytes().all(|byte| byte.is_ascii_alphabetic()))

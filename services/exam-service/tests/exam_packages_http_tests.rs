@@ -338,7 +338,7 @@ async fn question_scope_and_best_effort_author_lookup(pool: PgPool) -> TestResul
         .mount(&server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{ "userId": teacher_id, "name": "Ustadz Ahmad" }]
         })))

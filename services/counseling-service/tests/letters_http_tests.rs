@@ -595,7 +595,7 @@ async fn link_evidence_enforces_student_scope_streams_for_letter_reader_and_reta
         None,
     )
     .await?;
-    assert_eq!(del_ev_200, StatusCode::OK);
+    assert_eq!(del_ev_200, StatusCode::NO_CONTENT);
     assert_eq!(storage.len().await, s3_before);
 
     let req = Request::builder()
@@ -1108,7 +1108,7 @@ async fn letter_draft_edit_delete_external_dispensation_and_degraded_profile_wor
         None,
     )
     .await?;
-    assert_eq!(del_200, StatusCode::OK);
+    assert_eq!(del_200, StatusCode::NO_CONTENT);
 
     let degraded = MockServer::start().await;
     mount_tokens(&degraded, &ids).await;
@@ -1208,7 +1208,7 @@ async fn settings_get_and_signer_signature_preserved_after_issue_and_delete(
         None,
     )
     .await?;
-    assert_eq!(del_sig_200, StatusCode::OK);
+    assert_eq!(del_sig_200, StatusCode::NO_CONTENT);
     assert!(
         storage
             .contains(&format!("counseling/signers/{sig_att_id}.png"))
@@ -1276,7 +1276,7 @@ async fn letter_cross_incident_guard_and_delete_attachment_cleanup_work(
         None,
     )
     .await?;
-    assert_eq!(del_entry_200, StatusCode::OK);
+    assert_eq!(del_entry_200, StatusCode::NO_CONTENT);
     assert!(
         !storage
             .contains(&format!("counseling/letters/{up_att_id}.png"))

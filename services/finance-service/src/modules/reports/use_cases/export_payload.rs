@@ -37,12 +37,12 @@ async fn load_cash_payload(
     report_type: ReportType,
     i: &ExportReportInput,
 ) -> Result<ReportExportPayload, AppError> {
-    let (from_date, to_date, fund_id) = (i.from_date, i.to_date, i.fund_id);
+    let (date_from, date_to, fund_id) = (i.date_from, i.date_to, i.fund_id);
     match report_type {
         ReportType::Cashbook => {
             let inp = GetCashbookInput {
-                from_date,
-                to_date,
+                date_from,
+                date_to,
                 cash_account_id: i.cash_account_id,
                 fund_id,
             };
@@ -52,8 +52,8 @@ async fn load_cash_payload(
         }
         ReportType::FundCashbook => {
             let inp = GetFundCashbookInput {
-                from_date,
-                to_date,
+                date_from,
+                date_to,
                 fund_id,
             };
             Ok(ReportExportPayload::FundCashbook(
@@ -62,8 +62,8 @@ async fn load_cash_payload(
         }
         _ => {
             let inp = GetCashFlowInput {
-                from_date,
-                to_date,
+                date_from,
+                date_to,
                 fund_id,
             };
             Ok(ReportExportPayload::CashFlow(
@@ -78,12 +78,12 @@ async fn load_accounting_payload(
     report_type: ReportType,
     i: &ExportReportInput,
 ) -> Result<ReportExportPayload, AppError> {
-    let (from_date, to_date, fund_id) = (i.from_date, i.to_date, i.fund_id);
+    let (date_from, date_to, fund_id) = (i.date_from, i.date_to, i.fund_id);
     match report_type {
         ReportType::GeneralLedger => {
             let inp = GetGeneralLedgerInput {
-                from_date,
-                to_date,
+                date_from,
+                date_to,
                 account_id: i.account_id,
                 fund_id,
             };
@@ -93,8 +93,8 @@ async fn load_accounting_payload(
         }
         ReportType::TrialBalance => {
             let inp = GetTrialBalanceInput {
-                from_date,
-                to_date,
+                date_from,
+                date_to,
                 as_of_date: i.as_of_date,
                 fund_id,
             };
@@ -103,14 +103,14 @@ async fn load_accounting_payload(
             ))
         }
         ReportType::Activity => {
-            let inp = GetActivityInput { from_date, to_date };
+            let inp = GetActivityInput { date_from, date_to };
             Ok(ReportExportPayload::Activity(
                 activity::execute(state, inp).await?,
             ))
         }
         _ => {
             let inp = GetBalanceSheetInput {
-                as_of_date: i.as_of_date.or(to_date),
+                as_of_date: i.as_of_date.or(date_to),
             };
             Ok(ReportExportPayload::BalanceSheet(
                 balance_sheet::execute(state, inp).await?,
@@ -124,7 +124,7 @@ async fn load_stage2_payload(
     report_type: ReportType,
     i: ExportReportInput,
 ) -> Result<ReportExportPayload, AppError> {
-    let as_of_date = i.as_of_date.or(i.to_date);
+    let as_of_date = i.as_of_date.or(i.date_to);
     if report_type == ReportType::Arrears {
         let inp = GetArrearsInput {
             as_of_date,

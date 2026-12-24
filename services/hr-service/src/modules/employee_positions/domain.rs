@@ -21,6 +21,7 @@ pub struct EmployeePositionDto {
 #[serde(rename_all = "camelCase")]
 pub struct CreateEmployeePositionInput {
     pub position_id: Uuid,
+    #[schema(format = Date)]
     pub hire_date: String,
     pub is_primary: Option<bool>,
 }
@@ -28,6 +29,7 @@ pub struct CreateEmployeePositionInput {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct UpdateEmployeePositionInput {
+    #[schema(format = Date)]
     pub hire_date: Option<String>,
     pub is_primary: Option<bool>,
 }

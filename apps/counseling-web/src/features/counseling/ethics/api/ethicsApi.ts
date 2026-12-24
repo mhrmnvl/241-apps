@@ -36,7 +36,7 @@ export const ethicsApi = {
     ),
 
   remove: (id: string) =>
-    unwrap(
+    unwrap<void>(
       counselingClient.DELETE('/counseling-ethics/{id}', {
         params: { path: { id } },
       }),

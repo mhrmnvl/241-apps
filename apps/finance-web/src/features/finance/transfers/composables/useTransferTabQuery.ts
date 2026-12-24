@@ -42,8 +42,8 @@ export function useTransferTabQuery() {
         cashAccountId: cashAccountId.value,
       }),
       ...(fundId.value !== 'ALL' && { fundId: fundId.value }),
-      ...(dateRange.value.start && { fromDate: dateRange.value.start }),
-      ...(dateRange.value.end && { toDate: dateRange.value.end }),
+      ...(dateRange.value.start && { dateFrom: dateRange.value.start }),
+      ...(dateRange.value.end && { dateTo: dateRange.value.end }),
     }
   })
 

@@ -165,7 +165,6 @@ pub struct DocumentReviewMetaDto {
     pub page: i64,
     pub limit: i64,
     pub total: i64,
-    pub total_pages: i64,
     pub counts: DocumentReviewCountsDto,
 }
 

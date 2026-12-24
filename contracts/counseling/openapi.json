@@ -2755,6 +2755,7 @@
                   ]
                 },
                 "endDate": {
+                  "format": "date",
                   "type": [
                     "string",
                     "null"
@@ -2771,6 +2772,7 @@
                   "type": "string"
                 },
                 "startDate": {
+                  "format": "date",
                   "type": [
                     "string",
                     "null"
@@ -2875,27 +2877,6 @@
               "type": "object"
             },
             "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
-      "ApiResponse_bool": {
-        "properties": {
-          "data": {
-            "type": "boolean"
           },
           "message": {
             "type": "string"
@@ -7377,6 +7358,7 @@
             ]
           },
           "endDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -7393,6 +7375,7 @@
             "type": "string"
           },
           "startDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -9167,15 +9150,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {
@@ -9402,15 +9377,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {
@@ -9712,15 +9679,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {
@@ -10060,15 +10019,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {
@@ -10372,15 +10323,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          }
+          "204": {}
         },
         "tags": [
           "Counseling Ethics"
@@ -10710,15 +10653,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {
@@ -11123,15 +11058,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {
@@ -11358,15 +11285,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {
@@ -11859,15 +11778,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {
@@ -12197,15 +12108,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {
@@ -12918,15 +12821,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {

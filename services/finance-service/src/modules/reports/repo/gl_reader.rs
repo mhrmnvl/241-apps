@@ -42,8 +42,8 @@ struct GlLineDbRow {
 
 pub(in crate::modules::reports) async fn read_general_ledger(
     pool: &PgPool,
-    from_date: Date,
-    to_date: Date,
+    date_from: Date,
+    date_to: Date,
     account_id: Option<Uuid>,
     fund_id: Option<Uuid>,
 ) -> Result<Vec<RawGeneralLedgerAccountInput>, AppError> {
@@ -61,7 +61,7 @@ pub(in crate::modules::reports) async fn read_general_ledger(
            AND ($3::uuid IS NULL OR jl.fund_id = $3) \
          GROUP BY a.id, a.code, a.name, a.type, a.normal_balance",
     )
-    .bind(jiff_sqlx::Date::from(from_date))
+    .bind(jiff_sqlx::Date::from(date_from))
     .bind(account_id)
     .bind(fund_id)
     .fetch_all(pool);
@@ -85,8 +85,8 @@ pub(in crate::modules::reports) async fn read_general_ledger(
          ORDER BY a.code ASC, je.entry_date ASC, je.created_at ASC, \
                   je.entry_number ASC, jl.line_order ASC",
     )
-    .bind(jiff_sqlx::Date::from(from_date))
-    .bind(jiff_sqlx::Date::from(to_date))
+    .bind(jiff_sqlx::Date::from(date_from))
+    .bind(jiff_sqlx::Date::from(date_to))
     .bind(account_id)
     .bind(fund_id)
     .fetch_all(pool);

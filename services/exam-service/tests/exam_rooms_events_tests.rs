@@ -665,7 +665,7 @@ async fn seats_generate_manual_distribute_and_allow_late(pool: PgPool) -> TestRe
         .mount(&mock)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
                 { "userId": u_f1, "name": "Anisa", "gender": "FEMALE" },
@@ -1172,7 +1172,7 @@ async fn print_pack_single_bulk_lookup_and_credential_reset_hygiene(pool: PgPool
         .mount(&mock)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": profile_rows })))
         .mount(&mock)
         .await;

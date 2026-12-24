@@ -51,22 +51,22 @@ export function useAccountingReports() {
   })
 
   const generalLedgerParams = computed<GeneralLedgerQuery>(() => ({
-    ...(dateRange.value.start && { fromDate: dateRange.value.start }),
-    ...(dateRange.value.end && { toDate: dateRange.value.end }),
+    ...(dateRange.value.start && { dateFrom: dateRange.value.start }),
+    ...(dateRange.value.end && { dateTo: dateRange.value.end }),
     ...(glAccountFilter.value && { accountId: glAccountFilter.value }),
     ...(fundFilter.value !== 'ALL' && { fundId: fundFilter.value }),
   }))
 
   const trialBalanceParams = computed<TrialBalanceQuery>(() => ({
-    ...(dateRange.value.start && { fromDate: dateRange.value.start }),
-    ...(dateRange.value.end && { toDate: dateRange.value.end }),
+    ...(dateRange.value.start && { dateFrom: dateRange.value.start }),
+    ...(dateRange.value.end && { dateTo: dateRange.value.end }),
     ...(dateRange.value.end && { asOfDate: dateRange.value.end }),
     ...(fundFilter.value !== 'ALL' && { fundId: fundFilter.value }),
   }))
 
   const activityParams = computed<ActivityQuery>(() => ({
-    ...(dateRange.value.start && { fromDate: dateRange.value.start }),
-    ...(dateRange.value.end && { toDate: dateRange.value.end }),
+    ...(dateRange.value.start && { dateFrom: dateRange.value.start }),
+    ...(dateRange.value.end && { dateTo: dateRange.value.end }),
   }))
 
   const balanceSheetParams = computed<BalanceSheetQuery>(() => ({
@@ -74,8 +74,8 @@ export function useAccountingReports() {
   }))
 
   const cashFlowParams = computed<CashFlowQuery>(() => ({
-    ...(dateRange.value.start && { fromDate: dateRange.value.start }),
-    ...(dateRange.value.end && { toDate: dateRange.value.end }),
+    ...(dateRange.value.start && { dateFrom: dateRange.value.start }),
+    ...(dateRange.value.end && { dateTo: dateRange.value.end }),
     ...(fundFilter.value !== 'ALL' && { fundId: fundFilter.value }),
   }))
 

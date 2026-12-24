@@ -811,7 +811,7 @@ fn assert_tri_row(range: &Range<Data>, label: &str, expected: (f64, f64, f64)) -
 async fn assert_cashbook_and_fund_exports(h: &ExportHarness) -> TestResult {
     let cb = fetch_xlsx_sheet(
         &h.app,
-        "/finance-reports/cashbook/export?format=xlsx&fromDate=2026-12-01&toDate=2026-12-31",
+        "/finance-reports/cashbook/export?format=xlsx&dateFrom=2026-12-01&dateTo=2026-12-31",
         "buku-kas-umum-2026-12-01-2026-12-31.xlsx",
         "Buku Kas Umum",
         "BUKU KAS UMUM (BKU)",
@@ -833,7 +833,7 @@ async fn assert_cashbook_and_fund_exports(h: &ExportHarness) -> TestResult {
     );
 
     let fc_uri = format!(
-        "/finance-reports/fund-cashbook/export?format=xlsx&fromDate=2026-12-01&toDate=2026-12-31&fundId={}",
+        "/finance-reports/fund-cashbook/export?format=xlsx&dateFrom=2026-12-01&dateTo=2026-12-31&fundId={}",
         h.fund_spp
     );
     let fc = fetch_xlsx_sheet(
@@ -858,7 +858,7 @@ async fn assert_cashbook_and_fund_exports(h: &ExportHarness) -> TestResult {
 async fn assert_cash_flow_exports(h: &ExportHarness) -> TestResult {
     let cf = fetch_xlsx_sheet(
         &h.app,
-        "/finance-reports/cash-flow/export?format=xlsx&fromDate=2026-12-01&toDate=2026-12-31",
+        "/finance-reports/cash-flow/export?format=xlsx&dateFrom=2026-12-01&dateTo=2026-12-31",
         "laporan-arus-kas-2026-12-01-2026-12-31.xlsx",
         "Laporan Arus Kas",
         "LAPORAN ARUS KAS",
@@ -876,7 +876,7 @@ async fn assert_cash_flow_exports(h: &ExportHarness) -> TestResult {
     let cf_spp = fetch_xlsx_sheet(
         &h.app,
         &format!(
-            "/finance-reports/cash-flow/export?format=xlsx&fromDate=2026-12-01&toDate=2026-12-31&fundId={}",
+            "/finance-reports/cash-flow/export?format=xlsx&dateFrom=2026-12-01&dateTo=2026-12-31&fundId={}",
             h.fund_spp
         ),
         "laporan-arus-kas-2026-12-01-2026-12-31.xlsx",
@@ -902,7 +902,7 @@ async fn assert_gl_and_tb_exports(h: &ExportHarness) -> TestResult {
     let gl = fetch_xlsx_sheet(
         &h.app,
         &format!(
-            "/finance-reports/general-ledger/export?format=xlsx&fromDate=2026-12-01&toDate=2026-12-31&accountId={}",
+            "/finance-reports/general-ledger/export?format=xlsx&dateFrom=2026-12-01&dateTo=2026-12-31&accountId={}",
             h.acc_cash
         ),
         "buku-besar-2026-12-01-2026-12-31.xlsx",
@@ -927,7 +927,7 @@ async fn assert_gl_and_tb_exports(h: &ExportHarness) -> TestResult {
 
     let tb = fetch_xlsx_sheet(
         &h.app,
-        "/finance-reports/trial-balance/export?format=xlsx&fromDate=2026-12-01&asOfDate=2026-12-31",
+        "/finance-reports/trial-balance/export?format=xlsx&dateFrom=2026-12-01&asOfDate=2026-12-31",
         "neraca-saldo-2026-12-31.xlsx",
         "Neraca Saldo",
         "NERACA SALDO (TRIAL BALANCE)",
@@ -951,7 +951,7 @@ async fn assert_gl_and_tb_exports(h: &ExportHarness) -> TestResult {
 async fn assert_activity_export(h: &ExportHarness) -> TestResult {
     let act = fetch_xlsx_sheet(
         &h.app,
-        "/finance-reports/activity/export?format=xlsx&fromDate=2026-12-01&toDate=2026-12-31",
+        "/finance-reports/activity/export?format=xlsx&dateFrom=2026-12-01&dateTo=2026-12-31",
         "laporan-aktivitas-isak35-2026-12-01-2026-12-31.xlsx",
         "Laporan Aktivitas",
         "LAPORAN AKTIVITAS (ISAK 35)",
@@ -1053,7 +1053,7 @@ async fn assert_stage2_exports(h: &ExportHarness) -> TestResult {
 async fn assert_unfiltered_variants(h: &ExportHarness) -> TestResult {
     let fc_all = fetch_xlsx_sheet(
         &h.app,
-        "/finance-reports/fund-cashbook/export?fromDate=2026-12-01&toDate=2026-12-31",
+        "/finance-reports/fund-cashbook/export?dateFrom=2026-12-01&dateTo=2026-12-31",
         "buku-kas-per-pos-2026-12-01-2026-12-31.xlsx",
         "Buku Kas Per Pos",
         "BUKU KAS PER POS / DANA",
@@ -1066,7 +1066,7 @@ async fn assert_unfiltered_variants(h: &ExportHarness) -> TestResult {
 
     let gl_all = fetch_xlsx_sheet(
         &h.app,
-        "/finance-reports/general-ledger/export?fromDate=2026-12-01&toDate=2026-12-31",
+        "/finance-reports/general-ledger/export?dateFrom=2026-12-01&dateTo=2026-12-31",
         "buku-besar-2026-12-01-2026-12-31.xlsx",
         "Buku Besar",
         "BUKU BESAR (GENERAL LEDGER)",
@@ -1135,7 +1135,7 @@ async fn exports_all_nine_financial_reports_with_headers_and_calamine_totals(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn enforces_auth_validation_defaults_and_to_date_fallback(pool: PgPool) -> TestResult {
+async fn enforces_auth_validation_defaults_and_date_to_fallback(pool: PgPool) -> TestResult {
     let h = setup_rich_harness(pool).await?;
 
     let (st_unauth, _, _) = send_raw(
@@ -1158,8 +1158,8 @@ async fn enforces_auth_validation_defaults_and_to_date_fallback(pool: PgPool) ->
         "/finance-reports/unknown-type/export?format=xlsx",
         "/finance-reports/student-bills/export?format=xlsx",
         "/finance-reports/trial-balance/export?format=pdf",
-        "/finance-reports/cashbook/export?fromDate=2026-12-31&toDate=2026-12-01",
-        "/finance-reports/trial-balance/export?asOfDate=2026-12-31&toDate=2026-12-30",
+        "/finance-reports/cashbook/export?dateFrom=2026-12-31&dateTo=2026-12-01",
+        "/finance-reports/trial-balance/export?asOfDate=2026-12-31&dateTo=2026-12-30",
         "/finance-reports/cashbook/export?cashAccountId=not-a-uuid",
     ] {
         let (st, _, _) = send_raw(&h.app, bad_uri, Some("export-only")).await?;
@@ -1202,7 +1202,7 @@ async fn enforces_auth_validation_defaults_and_to_date_fallback(pool: PgPool) ->
     ] {
         let _ = fetch_xlsx_sheet(
             &h.app,
-            &format!("/finance-reports/{report_type}/export?toDate=2026-12-31"),
+            &format!("/finance-reports/{report_type}/export?dateTo=2026-12-31"),
             &format!("{prefix}-2026-12-31.xlsx"),
             sheet,
             title,

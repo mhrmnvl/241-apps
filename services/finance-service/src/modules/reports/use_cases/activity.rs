@@ -7,20 +7,20 @@ use crate::state::FinanceState;
 
 #[derive(Debug, Clone, Default)]
 pub(crate) struct GetActivityInput {
-    pub from_date: Option<Date>,
-    pub to_date: Option<Date>,
+    pub date_from: Option<Date>,
+    pub date_to: Option<Date>,
 }
 
 pub(crate) async fn execute(
     state: &FinanceState,
     input: GetActivityInput,
 ) -> Result<ActivityReport, AppError> {
-    let (from_date, to_date) = resolve_date_range(input.from_date, input.to_date, &state.tz)?;
+    let (date_from, date_to) = resolve_date_range(input.date_from, input.date_to, &state.tz)?;
     let (beginning_unrestricted, beginning_restricted, aggregates) =
-        isak35_reader::read_activity(&state.pool, from_date, to_date).await?;
+        isak35_reader::read_activity(&state.pool, date_from, date_to).await?;
     Ok(build_activity_report(
-        from_date,
-        to_date,
+        date_from,
+        date_to,
         beginning_unrestricted,
         beginning_restricted,
         &aggregates,

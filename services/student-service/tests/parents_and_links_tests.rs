@@ -972,7 +972,7 @@ fn student_identities() -> Arc<MockIdentityPort> {
 
 async fn mount_profiles_batch(server: &MockServer, profiles: Vec<Value>) {
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "data": profiles
@@ -1543,8 +1543,8 @@ async fn list_student_parents_works_without_student_id_enriches_student_name_and
         .ok_or("received_requests unavailable")?;
     let page2_profile_req = page2_requests[before_page2..]
         .iter()
-        .find(|req| req.url.path() == "/profiles/batch")
-        .ok_or("missing /profiles/batch request for page 2")?;
+        .find(|req| req.url.path() == "/profiles/by-ids")
+        .ok_or("missing /profiles/by-ids request for page 2")?;
     let page2_profile_body: Value = serde_json::from_slice(&page2_profile_req.body)?;
     assert_eq!(page2_profile_body["userIds"], json!([user_zainab]));
 

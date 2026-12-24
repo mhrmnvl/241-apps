@@ -98,6 +98,7 @@ pub struct AdmissionPaymentRef {
     pub amount: i64,
     pub status: AdmissionPaymentStatus,
     #[serde(default)]
+    #[schema(format = DateTime)]
     pub transfer_date: Option<String>,
     #[serde(default)]
     pub verified_at: Option<String>,

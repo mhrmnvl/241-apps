@@ -65,6 +65,7 @@ pub(crate) struct HomeroomStudentDto {
     pub student_nisn: Option<String>,
     pub gender: Option<String>,
     pub birth_place: Option<String>,
+    #[schema(format = Date)]
     pub birth_date: Option<String>,
     pub parent_contacts: Vec<ParentContactDto>,
     pub achievements: Vec<HomeroomAchievementDto>,

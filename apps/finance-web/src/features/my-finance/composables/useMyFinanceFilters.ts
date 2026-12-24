@@ -84,9 +84,9 @@ export function useMyFinanceFilters() {
         status: paymentStatusFilter.value,
       }),
       ...(paymentDateRange.value.start && {
-        fromDate: paymentDateRange.value.start,
+        dateFrom: paymentDateRange.value.start,
       }),
-      ...(paymentDateRange.value.end && { toDate: paymentDateRange.value.end }),
+      ...(paymentDateRange.value.end && { dateTo: paymentDateRange.value.end }),
     }
   })
 
@@ -136,9 +136,9 @@ export function useMyFinanceFilters() {
         status: savingsStatusFilter.value,
       }),
       ...(savingsDateRange.value.start && {
-        fromDate: savingsDateRange.value.start,
+        dateFrom: savingsDateRange.value.start,
       }),
-      ...(savingsDateRange.value.end && { toDate: savingsDateRange.value.end }),
+      ...(savingsDateRange.value.end && { dateTo: savingsDateRange.value.end }),
     }
   })
 

@@ -131,8 +131,8 @@ describe('FundCashbookReportView', () => {
       },
     ])
     vi.mocked(reportsApi.getFundCashbook).mockResolvedValue({
-      fromDate: '2026-12-01',
-      toDate: '2026-12-31',
+      dateFrom: '2026-12-01',
+      dateTo: '2026-12-31',
       fund: {
         id: 'fund-spp',
         code: 'SPP',
@@ -284,8 +284,8 @@ describe('FundCashbookReportView', () => {
     expect(reportsApi.exportReport).toHaveBeenCalledWith(
       'fund-cashbook',
       expect.objectContaining({
-        fromDate: expect.any(String),
-        toDate: expect.any(String),
+        dateFrom: expect.any(String),
+        dateTo: expect.any(String),
       }),
     )
 
@@ -307,8 +307,8 @@ describe('FundCashbookReportView', () => {
       new Error('Export failed'),
     )
     vi.mocked(reportsApi.getFundCashbook).mockResolvedValue({
-      fromDate: '2026-12-01',
-      toDate: '2026-12-31',
+      dateFrom: '2026-12-01',
+      dateTo: '2026-12-31',
       fund: null,
       openingBalance: 0,
       totalDebit: 0,
@@ -356,8 +356,8 @@ describe('FundCashbookReportView', () => {
     await flushPromises()
     expect(reportsApi.getFundCashbook).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        fromDate: '2026-07-13',
-        toDate: '2026-12-19',
+        dateFrom: '2026-07-13',
+        dateTo: '2026-12-19',
       }),
     )
 

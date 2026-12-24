@@ -38,8 +38,10 @@ pub struct SemesterRef {
     pub type_name: Option<String>,
     pub is_active: bool,
     #[serde(default)]
+    #[schema(format = Date)]
     pub start_date: Option<String>,
     #[serde(default)]
+    #[schema(format = Date)]
     pub end_date: Option<String>,
     pub sequence: i32,
 }

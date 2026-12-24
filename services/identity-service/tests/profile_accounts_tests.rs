@@ -351,7 +351,7 @@ async fn batch_profiles_reference_pickers_and_school_profile(pool: PgPool) -> Te
     let (bst, bbody) = send_json(
         &app,
         Method::POST,
-        "/profiles/batch",
+        "/profiles/by-ids",
         Some(&json!({ "userIds": [uid], "actorId": uid })),
         &[("x-provisioning-token", PROV_TOKEN)],
     )

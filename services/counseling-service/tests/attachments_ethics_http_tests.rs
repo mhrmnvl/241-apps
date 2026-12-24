@@ -635,8 +635,8 @@ async fn ethics_crud_enforces_permissions_and_emits_audit_logs(pool: PgPool) -> 
         None,
     )
     .await?;
-    assert_eq!(del_200, StatusCode::OK);
-    assert_eq!(deleted["data"], true);
+    assert_eq!(del_200, StatusCode::NO_CONTENT);
+    assert!(deleted.is_null());
 
     let (get_404, _) = send_json(
         &app,

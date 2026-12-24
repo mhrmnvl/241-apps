@@ -17,7 +17,7 @@ use uuid::Uuid;
 use wiremock::matchers::{body_json, header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
-const NON_WORKING_AUGUST: &str = "/presence/non-working-days?from=2026-08-01&to=2026-08-31";
+const NON_WORKING_AUGUST: &str = "/presence/non-working-days?dateFrom=2026-08-01&dateTo=2026-08-31";
 
 fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
     Ok(Date::new(y, m, day)?)
@@ -263,8 +263,8 @@ async fn work_patterns_crud_enforces_single_default_delete_guards_and_ordering(
         None,
     )
     .await?;
-    assert_eq!(del_ok, StatusCode::OK);
-    assert_eq!(del_body["data"]["id"], p3_id.to_string());
+    assert_eq!(del_ok, StatusCode::NO_CONTENT);
+    assert!(del_body.is_null());
 
     let deleted_at: Option<jiff_sqlx::Timestamp> =
         sqlx::query_scalar("SELECT deleted_at FROM work_patterns WHERE id = $1")
@@ -709,7 +709,7 @@ async fn non_working_days_bulk_range_patch_and_delete_follow_contract(pool: PgPo
     let (list_s, list_b) = send_json(
         &harness.router,
         Method::GET,
-        "/presence/non-working-days?from=2026-08-01&to=2026-08-31",
+        "/presence/non-working-days?dateFrom=2026-08-01&dateTo=2026-08-31",
         Some("nwd-all"),
         None,
         None,
@@ -759,10 +759,8 @@ async fn non_working_days_bulk_range_patch_and_delete_follow_contract(pool: PgPo
         None,
     )
     .await?;
-    assert_eq!(del_s, StatusCode::OK);
-    assert_eq!(del_b["data"]["id"], aug20_id.to_string());
-    assert_eq!(del_b["data"]["date"], "2026-08-20");
-    assert_eq!(del_b["data"]["name"], "Cuti Bersama");
+    assert_eq!(del_s, StatusCode::NO_CONTENT);
+    assert!(del_b.is_null());
 
     let (del_again_s, _) = send_json(
         &harness.router,

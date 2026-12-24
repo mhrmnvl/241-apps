@@ -161,7 +161,7 @@ async fn the_list_shows_calendar_days_and_staff_days_together(pool: PgPool) -> T
         let router = harness.router.clone();
         async move { send_json(&router, Method::GET, &uri, Some("hr"), None, None).await }
     };
-    let (status, body) = get("?from=2026-08-01&to=2026-08-31").await?;
+    let (status, body) = get("?dateFrom=2026-08-01&dateTo=2026-08-31").await?;
     assert_eq!(status, StatusCode::OK, "{body}");
     let days = body["data"].as_array().ok_or("days")?;
     let dates: Vec<&str> = days.iter().filter_map(|day| day["date"].as_str()).collect();
@@ -175,8 +175,14 @@ async fn the_list_shows_calendar_days_and_staff_days_together(pool: PgPool) -> T
 
     for (query, code) in [
         ("", "INVALID_REQUEST"),
-        ("?from=2026-01-01&to=2027-01-02", "DATE_RANGE_TOO_LARGE"),
-        ("?from=2026-01-02&to=2026-01-01", "END_DATE_BEFORE_START"),
+        (
+            "?dateFrom=2026-01-01&dateTo=2027-01-02",
+            "DATE_RANGE_TOO_LARGE",
+        ),
+        (
+            "?dateFrom=2026-01-02&dateTo=2026-01-01",
+            "END_DATE_BEFORE_START",
+        ),
     ] {
         let (status, body) = get(query).await?;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{query}");

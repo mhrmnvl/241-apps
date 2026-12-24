@@ -27,6 +27,7 @@ pub enum RaporPrintPart {
 #[serde(rename_all = "camelCase")]
 pub struct RaporFormatSettingsDto {
     pub print_place: Option<String>,
+    #[schema(format = Date)]
     pub print_date: Option<String>,
     pub conduct_scale: Vec<PredicateWord>,
 }
@@ -119,6 +120,7 @@ pub struct PrintedAchievementDto {
 #[serde(rename_all = "camelCase")]
 pub struct StudentBiodataDto {
     pub birth_place: Option<String>,
+    #[schema(format = Date)]
     pub birth_date: Option<String>,
     pub gender: Option<String>,
     pub religion: Option<String>,

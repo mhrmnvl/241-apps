@@ -1,6 +1,7 @@
 use axum::Router;
 use axum::body::Bytes;
 use axum::extract::{Path, Query, State};
+use axum::http::StatusCode;
 use axum::routing::{get, patch};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
@@ -116,7 +117,7 @@ pub(crate) async fn handle_update_component(
     tag = "Payroll Components",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 200, body = ApiResponse<SalaryComponentDto>),
+        (status = 204),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
@@ -127,7 +128,8 @@ pub(crate) async fn handle_delete_component(
     user: AuthenticatedUser,
     State(state): State<HrState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<SalaryComponentDto>, AppError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["payroll-components.delete"])?;
-    Ok(ApiResponse::ok(use_cases::delete(&state.pool, id).await?))
+    use_cases::delete(&state.pool, id).await?;
+    Ok(StatusCode::NO_CONTENT)
 }

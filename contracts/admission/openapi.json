@@ -237,6 +237,7 @@
             "type": "string"
           },
           "transferDate": {
+            "format": "date",
             "type": "string"
           }
         },
@@ -5072,6 +5073,7 @@
             ]
           },
           "endDate": {
+            "format": "date",
             "type": "string"
           },
           "isActive": {
@@ -5092,6 +5094,7 @@
             "type": "integer"
           },
           "startDate": {
+            "format": "date",
             "type": "string"
           }
         },
@@ -5168,17 +5171,12 @@
           "total": {
             "format": "int64",
             "type": "integer"
-          },
-          "totalPages": {
-            "format": "int64",
-            "type": "integer"
           }
         },
         "required": [
           "page",
           "limit",
           "total",
-          "totalPages",
           "counts"
         ],
         "type": "object"
@@ -5395,17 +5393,12 @@
           "total": {
             "format": "int64",
             "type": "integer"
-          },
-          "totalPages": {
-            "format": "int64",
-            "type": "integer"
           }
         },
         "required": [
           "page",
           "limit",
           "total",
-          "totalPages",
           "counts"
         ],
         "type": "object"
@@ -5903,10 +5896,6 @@
             "format": "int64",
             "type": "integer"
           },
-          "totalPages": {
-            "format": "int64",
-            "type": "integer"
-          },
           "years": {
             "items": {
               "$ref": "#/components/schemas/EnrollmentYearDto"
@@ -5918,7 +5907,6 @@
           "page",
           "limit",
           "total",
-          "totalPages",
           "counts",
           "years"
         ],
@@ -6573,10 +6561,6 @@
             "format": "int64",
             "type": "integer"
           },
-          "totalPages": {
-            "format": "int64",
-            "type": "integer"
-          },
           "year": {
             "oneOf": [
               {
@@ -6592,7 +6576,6 @@
           "page",
           "limit",
           "total",
-          "totalPages",
           "datesMissing",
           "counts"
         ],
@@ -7089,17 +7072,12 @@
           "total": {
             "format": "int64",
             "type": "integer"
-          },
-          "totalPages": {
-            "format": "int64",
-            "type": "integer"
           }
         },
         "required": [
           "page",
           "limit",
-          "total",
-          "totalPages"
+          "total"
         ],
         "type": "object"
       },
@@ -7284,17 +7262,12 @@
           "total": {
             "format": "int64",
             "type": "integer"
-          },
-          "totalPages": {
-            "format": "int64",
-            "type": "integer"
           }
         },
         "required": [
           "page",
           "limit",
           "total",
-          "totalPages",
           "counts"
         ],
         "type": "object"
@@ -7696,17 +7669,12 @@
               "total": {
                 "format": "int64",
                 "type": "integer"
-              },
-              "totalPages": {
-                "format": "int64",
-                "type": "integer"
               }
             },
             "required": [
               "page",
               "limit",
-              "total",
-              "totalPages"
+              "total"
             ],
             "type": "object"
           },
@@ -8015,17 +7983,12 @@
               "total": {
                 "format": "int64",
                 "type": "integer"
-              },
-              "totalPages": {
-                "format": "int64",
-                "type": "integer"
               }
             },
             "required": [
               "page",
               "limit",
-              "total",
-              "totalPages"
+              "total"
             ],
             "type": "object"
           },
@@ -8136,17 +8099,12 @@
               "total": {
                 "format": "int64",
                 "type": "integer"
-              },
-              "totalPages": {
-                "format": "int64",
-                "type": "integer"
               }
             },
             "required": [
               "page",
               "limit",
               "total",
-              "totalPages",
               "counts"
             ],
             "type": "object"
@@ -8234,17 +8192,12 @@
               "total": {
                 "format": "int64",
                 "type": "integer"
-              },
-              "totalPages": {
-                "format": "int64",
-                "type": "integer"
               }
             },
             "required": [
               "page",
               "limit",
               "total",
-              "totalPages",
               "counts"
             ],
             "type": "object"
@@ -8357,10 +8310,6 @@
                 "format": "int64",
                 "type": "integer"
               },
-              "totalPages": {
-                "format": "int64",
-                "type": "integer"
-              },
               "years": {
                 "items": {
                   "$ref": "#/components/schemas/EnrollmentYearDto"
@@ -8372,7 +8321,6 @@
               "page",
               "limit",
               "total",
-              "totalPages",
               "counts",
               "years"
             ],
@@ -8514,10 +8462,6 @@
                 "format": "int64",
                 "type": "integer"
               },
-              "totalPages": {
-                "format": "int64",
-                "type": "integer"
-              },
               "year": {
                 "oneOf": [
                   {
@@ -8533,7 +8477,6 @@
               "page",
               "limit",
               "total",
-              "totalPages",
               "datesMissing",
               "counts"
             ],
@@ -8767,17 +8710,12 @@
               "total": {
                 "format": "int64",
                 "type": "integer"
-              },
-              "totalPages": {
-                "format": "int64",
-                "type": "integer"
               }
             },
             "required": [
               "page",
               "limit",
               "total",
-              "totalPages",
               "counts"
             ],
             "type": "object"
@@ -8906,17 +8844,12 @@
               "total": {
                 "format": "int64",
                 "type": "integer"
-              },
-              "totalPages": {
-                "format": "int64",
-                "type": "integer"
               }
             },
             "required": [
               "page",
               "limit",
-              "total",
-              "totalPages"
+              "total"
             ],
             "type": "object"
           },
@@ -9281,6 +9214,7 @@
       "UpdateApplicationParentRequest": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -9569,6 +9503,7 @@
             ]
           },
           "birthDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -9812,6 +9747,7 @@
             ]
           },
           "endDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -9844,6 +9780,7 @@
             ]
           },
           "startDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -9881,6 +9818,7 @@
             "type": "string"
           },
           "transferDate": {
+            "format": "date",
             "type": "string"
           }
         },

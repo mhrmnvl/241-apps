@@ -91,7 +91,6 @@ describe('DecisionListView', () => {
         total: 2,
         page: 1,
         limit: 10,
-        totalPages: 1,
       },
     })
     mocks.acceptManyDecisions.mockResolvedValue({
@@ -189,7 +188,6 @@ describe('DecisionListView', () => {
         total: 1,
         page: 1,
         limit: 10,
-        totalPages: 1,
       },
     })
     mocks.cancelAcceptance.mockResolvedValue({

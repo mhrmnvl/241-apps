@@ -4,7 +4,6 @@ import type {
   CreateWorkPatternAssignmentInput,
   CreateWorkPatternInput,
   Holiday,
-  NonWorkingDay,
   NonWorkingDayImportResult,
   StaffHoliday,
   UpdateWorkPatternInput,
@@ -44,7 +43,7 @@ export const workPatternApi = {
     )
   },
 
-  deletePattern(id: string): Promise<WorkPatternSummary> {
+  deletePattern(id: string): Promise<void> {
     return unwrap(
       presenceClient.DELETE('/presence/work-patterns/{id}', {
         params: { path: { id } },
@@ -69,8 +68,8 @@ export const workPatternApi = {
       presenceClient.GET('/presence/non-working-days', {
         params: {
           query: {
-            from: `${year}-01-01`,
-            to: `${year}-12-31`,
+            dateFrom: `${year}-01-01`,
+            dateTo: `${year}-12-31`,
           },
         },
       }),
@@ -85,7 +84,7 @@ export const workPatternApi = {
     )
   },
 
-  deleteNonWorkingDay(id: string): Promise<NonWorkingDay> {
+  deleteNonWorkingDay(id: string): Promise<void> {
     return unwrap(
       presenceClient.DELETE('/presence/non-working-days/{id}', {
         params: { path: { id } },

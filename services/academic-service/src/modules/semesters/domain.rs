@@ -72,7 +72,9 @@ pub(crate) struct SemesterSummaryDto {
 pub(crate) struct CreateSemesterInput {
     pub academic_year_id: Uuid,
     pub type_id: Uuid,
+    #[schema(format = Date)]
     pub start_date: Option<String>,
+    #[schema(format = Date)]
     pub end_date: Option<String>,
     pub is_active: Option<bool>,
 }
@@ -92,10 +94,10 @@ pub(crate) struct UpdateSemesterInput {
     pub academic_year_id: Option<Uuid>,
     pub type_id: Option<Uuid>,
     #[serde(default)]
-    #[schema(value_type = Option<String>)]
+    #[schema(value_type = Option<String>, format = Date)]
     pub start_date: PatchField<String>,
     #[serde(default)]
-    #[schema(value_type = Option<String>)]
+    #[schema(value_type = Option<String>, format = Date)]
     pub end_date: PatchField<String>,
 }
 

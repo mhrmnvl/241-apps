@@ -1779,35 +1779,6 @@
         ],
         "type": "object"
       },
-      "ApiResponse_SchoolUnitTypeDeletedResponseDto": {
-        "properties": {
-          "data": {
-            "properties": {
-              "success": {
-                "type": "boolean"
-              }
-            },
-            "required": [
-              "success"
-            ],
-            "type": "object"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
       "ApiResponse_SchoolUnitTypeItemResponseDto": {
         "properties": {
           "data": {
@@ -4538,6 +4509,7 @@
             ]
           },
           "birthDate": {
+            "format": "date",
             "type": "string"
           },
           "birthPlace": {
@@ -5217,17 +5189,6 @@
         ],
         "type": "object"
       },
-      "SchoolUnitTypeDeletedResponseDto": {
-        "properties": {
-          "success": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "success"
-        ],
-        "type": "object"
-      },
       "SchoolUnitTypeItemResponseDto": {
         "properties": {
           "code": {
@@ -5348,6 +5309,7 @@
       "UpdateAccountProfileDto": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -5526,6 +5488,7 @@
       "UpdateProfileDto": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -7229,7 +7192,7 @@
           "required": true
         },
         "responses": {
-          "200": {},
+          "204": {},
           "401": {},
           "403": {},
           "404": {},
@@ -7390,7 +7353,7 @@
         ]
       }
     },
-    "/profiles/batch": {
+    "/profiles/by-ids": {
       "post": {
         "operationId": "batch_profiles",
         "requestBody": {
@@ -8563,7 +8526,7 @@
           "required": true
         },
         "responses": {
-          "200": {},
+          "204": {},
           "401": {},
           "403": {},
           "404": {},
@@ -8950,15 +8913,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_SchoolUnitTypeDeletedResponseDto"
-                }
-              }
-            }
-          },
+          "204": {},
           "401": {},
           "403": {},
           "404": {}
@@ -9261,7 +9216,7 @@
           }
         ],
         "responses": {
-          "200": {},
+          "204": {},
           "401": {},
           "403": {},
           "404": {}
@@ -9292,7 +9247,7 @@
           }
         ],
         "responses": {
-          "200": {},
+          "204": {},
           "401": {},
           "403": {},
           "404": {}

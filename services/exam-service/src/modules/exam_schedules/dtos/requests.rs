@@ -30,8 +30,10 @@ pub struct ExamScheduleQuery {
     #[param(rename = "packageId")]
     pub package_id: Option<Uuid>,
     pub status: Option<ExamScheduleStatus>,
-    pub from: Option<Timestamp>,
-    pub to: Option<Timestamp>,
+    #[param(rename = "dateFrom")]
+    pub date_from: Option<Timestamp>,
+    #[param(rename = "dateTo")]
+    pub date_to: Option<Timestamp>,
     pub category: Option<ExamCategory>,
 }
 

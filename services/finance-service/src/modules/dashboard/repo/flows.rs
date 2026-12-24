@@ -75,11 +75,11 @@ struct DailyCashInflowDbRow {
 
 pub(in crate::modules::dashboard) async fn get_monthly_cash_flows(
     pool: &PgPool,
-    from_date: Date,
+    date_from: Date,
     to_exclusive_date: Date,
 ) -> Result<Vec<MonthlyFlowRawRow>, AppError> {
     let rows: Vec<MonthlyFlowDbRow> = sqlx::query_as(MONTHLY_CASH_FLOW_SQL)
-        .bind(jiff_sqlx::Date::from(from_date))
+        .bind(jiff_sqlx::Date::from(date_from))
         .bind(jiff_sqlx::Date::from(to_exclusive_date))
         .fetch_all(pool)
         .await?;

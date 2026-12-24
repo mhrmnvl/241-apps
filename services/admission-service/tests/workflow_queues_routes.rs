@@ -552,7 +552,7 @@ async fn document_reviews_flow_covers_queue_detail_decide_send_and_verify(
         h.audit
             .actions()?
             .iter()
-            .any(|a| a.contains("document_review"))
+            .any(|a| a == "admission-documents.send-review")
     );
     Ok(())
 }
@@ -1071,7 +1071,7 @@ async fn late_documents_handles_dates_missing_upload_and_decide(pool: PgPool) ->
         h.audit
             .actions()?
             .iter()
-            .any(|a| a.contains("late_document"))
+            .any(|a| a == "admission-late-documents.upload")
     );
     Ok(())
 }

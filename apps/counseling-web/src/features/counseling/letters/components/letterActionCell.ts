@@ -10,7 +10,7 @@ export interface LetterActionHandlers {
   onView: (letter: LetterSummary) => void
   onEdit: (letter: LetterSummary) => void
   onPrint: (letter: LetterSummary) => void
-  onDelete: (letter: LetterSummary) => Promise<boolean>
+  onDelete: (letter: LetterSummary) => Promise<void>
 }
 
 export function renderLetterActions(

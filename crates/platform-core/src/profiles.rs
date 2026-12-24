@@ -28,7 +28,7 @@ impl ProfileView {
     const fn path(self) -> &'static str {
         match self {
             Self::Names => "/profiles/names",
-            Self::Full => "/profiles/batch",
+            Self::Full => "/profiles/by-ids",
         }
     }
 }

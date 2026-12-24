@@ -249,7 +249,7 @@ async fn mount_profile_and_role_mocks(
     missing_id: Uuid,
 ) {
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .and(header("x-provisioning-token", TOKEN))
         .respond_with(BatchProfileResponder {
             chunk_sizes: Arc::clone(chunk_sizes),
@@ -519,7 +519,9 @@ async fn mount_enrollment_mocks_part_1(
     )
     .await;
     Mock::given(method("GET"))
-        .and(path(format!("/student-enrollments/active/{student_id}")))
+        .and(path(format!(
+            "/student-enrollments/active/by-student/{student_id}"
+        )))
         .and(query_param("semesterId", sem_id.to_string()))
         .and(header("x-provisioning-token", TOKEN))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": row })))

@@ -331,7 +331,7 @@ async fn mount_directory_mocks(
     for (uid, name) in staff {
         profile_rows.push(json!({ "userId": uid, "name": name }));
     }
-    mount_json_post(server, "/profiles/batch", Value::Array(profile_rows)).await;
+    mount_json_post(server, "/profiles/by-ids", Value::Array(profile_rows)).await;
     let classroom_rows: Vec<Value> = classrooms
         .iter()
         .map(|(cid, gid, name)| {

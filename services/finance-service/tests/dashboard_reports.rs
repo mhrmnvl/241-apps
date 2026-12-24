@@ -1099,7 +1099,7 @@ async fn cashbook_fund_cashbook_gl_and_trial_balance_handle_reversals_accurately
         &app,
         Method::GET,
         &format!(
-            "/finance-reports/cashbook?fromDate=2026-12-01&toDate=2026-12-31&cashAccountId={cash_id}"
+            "/finance-reports/cashbook?dateFrom=2026-12-01&dateTo=2026-12-31&cashAccountId={cash_id}"
         ),
         Some("rep"),
         None,
@@ -1118,7 +1118,7 @@ async fn cashbook_fund_cashbook_gl_and_trial_balance_handle_reversals_accurately
         &app,
         Method::GET,
         &format!(
-            "/finance-reports/fund-cashbook?fromDate=2026-12-01&toDate=2026-12-31&fundId={fund_spp}"
+            "/finance-reports/fund-cashbook?dateFrom=2026-12-01&dateTo=2026-12-31&fundId={fund_spp}"
         ),
         Some("rep"),
         None,
@@ -1140,7 +1140,7 @@ async fn cashbook_fund_cashbook_gl_and_trial_balance_handle_reversals_accurately
     let (st, gl) = send_req(
         &app,
         Method::GET,
-        &format!("/finance-reports/general-ledger?fromDate=2026-12-01&toDate=2026-12-31&accountId={coa_1209}"),
+        &format!("/finance-reports/general-ledger?dateFrom=2026-12-01&dateTo=2026-12-31&accountId={coa_1209}"),
         Some("rep"),
         None,
     )
@@ -1155,7 +1155,7 @@ async fn cashbook_fund_cashbook_gl_and_trial_balance_handle_reversals_accurately
     let (st, tb) = send_req(
         &app,
         Method::GET,
-        "/finance-reports/trial-balance?fromDate=2026-12-01&asOfDate=2026-12-31",
+        "/finance-reports/trial-balance?dateFrom=2026-12-01&asOfDate=2026-12-31",
         Some("rep"),
         None,
     )
@@ -1170,7 +1170,7 @@ async fn cashbook_fund_cashbook_gl_and_trial_balance_handle_reversals_accurately
     let (st_conflict, _) = send_req(
         &app,
         Method::GET,
-        "/finance-reports/trial-balance?asOfDate=2026-12-31&toDate=2026-12-15",
+        "/finance-reports/trial-balance?asOfDate=2026-12-31&dateTo=2026-12-15",
         Some("rep"),
         None,
     )
@@ -1427,7 +1427,7 @@ async fn isak35_activity_balance_sheet_and_cash_flow_reconcile_across_restrictio
     let (st, act) = send_req(
         &app,
         Method::GET,
-        "/finance-reports/activity?fromDate=2026-12-01&toDate=2026-12-31",
+        "/finance-reports/activity?dateFrom=2026-12-01&dateTo=2026-12-31",
         Some("rep"),
         None,
     )
@@ -1495,7 +1495,7 @@ async fn isak35_activity_balance_sheet_and_cash_flow_reconcile_across_restrictio
     let (st, cf) = send_req(
         &app,
         Method::GET,
-        "/finance-reports/cash-flow?fromDate=2026-12-01&toDate=2026-12-31",
+        "/finance-reports/cash-flow?dateFrom=2026-12-01&dateTo=2026-12-31",
         Some("rep"),
         None,
     )
@@ -1516,7 +1516,7 @@ async fn isak35_activity_balance_sheet_and_cash_flow_reconcile_across_restrictio
         &app,
         Method::GET,
         &format!(
-            "/finance-reports/cash-flow?fromDate=2026-12-01&toDate=2026-12-31&fundId={fund_infaq}"
+            "/finance-reports/cash-flow?dateFrom=2026-12-01&dateTo=2026-12-31&fundId={fund_infaq}"
         ),
         Some("rep"),
         None,
@@ -2290,7 +2290,7 @@ async fn cross_month_reversals_voided_reclassification_and_stage2_filters_fail_s
     let (st, nov_cb) = send_req(
         &app,
         Method::GET,
-        "/finance-reports/cashbook?fromDate=2026-11-01&toDate=2026-11-30",
+        "/finance-reports/cashbook?dateFrom=2026-11-01&dateTo=2026-11-30",
         Some("rep"),
         None,
     )
@@ -2301,7 +2301,7 @@ async fn cross_month_reversals_voided_reclassification_and_stage2_filters_fail_s
     let (st, dec_cb) = send_req(
         &app,
         Method::GET,
-        "/finance-reports/cashbook?fromDate=2026-12-01&toDate=2026-12-31",
+        "/finance-reports/cashbook?dateFrom=2026-12-01&dateTo=2026-12-31",
         Some("rep"),
         None,
     )
@@ -2313,7 +2313,7 @@ async fn cross_month_reversals_voided_reclassification_and_stage2_filters_fail_s
     let (st, dec_act) = send_req(
         &app,
         Method::GET,
-        "/finance-reports/activity?fromDate=2026-12-01&toDate=2026-12-31",
+        "/finance-reports/activity?dateFrom=2026-12-01&dateTo=2026-12-31",
         Some("rep"),
         None,
     )
@@ -2391,7 +2391,7 @@ async fn cross_month_reversals_voided_reclassification_and_stage2_filters_fail_s
         &app,
         Method::GET,
         &format!(
-            "/finance-reports/savings-card/{student_user}?fromDate=2026-12-20&toDate=2026-12-01"
+            "/finance-reports/savings-card/{student_user}?dateFrom=2026-12-20&dateTo=2026-12-01"
         ),
         Some("rep"),
         None,

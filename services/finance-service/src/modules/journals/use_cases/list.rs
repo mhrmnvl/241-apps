@@ -12,7 +12,7 @@ pub(crate) async fn execute(
     state: &FinanceState,
     query: ListJournalsQuery,
 ) -> Result<PaginatedResponse<JournalEntryDto>, AppError> {
-    if let (Some(from), Some(to)) = (query.from_date, query.to_date)
+    if let (Some(from), Some(to)) = (query.date_from, query.date_to)
         && from > to
     {
         return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
@@ -31,8 +31,8 @@ pub(crate) async fn execute(
         offset: pagination.offset,
         sort_by: query.sort_by.unwrap_or_default(),
         sort_order: query.sort_order.unwrap_or(SortOrder::Desc),
-        from_date: query.from_date,
-        to_date: query.to_date,
+        date_from: query.date_from,
+        date_to: query.date_to,
         source_type: query.source_type,
         status: query.status,
         fund_id: query.fund_id,

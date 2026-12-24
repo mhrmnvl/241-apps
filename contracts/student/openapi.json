@@ -63,6 +63,7 @@
             ]
           },
           "studentBirthDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -630,6 +631,7 @@
                     ]
                   },
                   "studentBirthDate": {
+                    "format": "date",
                     "type": [
                       "string",
                       "null"
@@ -1625,6 +1627,7 @@
                   ]
                 },
                 "studentBirthDate": {
+                  "format": "date",
                   "type": [
                     "string",
                     "null"
@@ -2152,6 +2155,7 @@
       "BulkGraduateInput": {
         "properties": {
           "graduationDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -2735,6 +2739,7 @@
             "type": "string"
           },
           "endDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -2748,6 +2753,7 @@
             "type": "boolean"
           },
           "startDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -3155,6 +3161,7 @@
       "CreateParentInput": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": "string"
           },
           "birthPlace": {
@@ -3222,6 +3229,7 @@
             ]
           },
           "graduationDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -3247,6 +3255,7 @@
       "CreateStudentInput": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": "string"
           },
           "birthPlace": {
@@ -3361,6 +3370,7 @@
             ]
           },
           "birthDate": {
+            "format": "date",
             "type": "string"
           },
           "birthPlace": {
@@ -3579,6 +3589,7 @@
       "EnrollParentInput": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": "string"
           },
           "birthPlace": {
@@ -3646,6 +3657,7 @@
       "EnrollProfileInput": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": "string"
           },
           "birthPlace": {
@@ -5263,6 +5275,7 @@
       "ParentWithRelationInput": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": "string"
           },
           "birthPlace": {
@@ -5401,6 +5414,7 @@
       "PersonalDto": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": "string"
           },
           "birthPlace": {
@@ -6769,6 +6783,7 @@
       "UpdateParentInput": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -6847,6 +6862,7 @@
             ]
           },
           "graduationDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -7479,7 +7495,7 @@
         ]
       }
     },
-    "/student-enrollments/active/{studentId}": {
+    "/student-enrollments/active/by-student/{studentId}": {
       "get": {
         "operationId": "handle_get_active_enrollment",
         "parameters": [

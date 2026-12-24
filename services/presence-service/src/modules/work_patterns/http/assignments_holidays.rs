@@ -1,4 +1,5 @@
 use axum::extract::{Path, Query, State};
+use axum::http::StatusCode;
 use axum::routing::{get, patch, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
@@ -144,7 +145,7 @@ pub(crate) async fn handle_update_non_working_day(
     delete, path = "/presence/non-working-days/{id}", tag = "Non-Working Days",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 200, body = ApiResponse<NonWorkingDayDto>),
+        (status = 204),
         (status = 401, body = ErrorEnvelope), (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
@@ -153,9 +154,8 @@ pub(crate) async fn handle_delete_non_working_day(
     user: AuthenticatedUser,
     State(state): State<PresenceState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<NonWorkingDayDto>, AppError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["non-working-days.delete"])?;
-    Ok(ApiResponse::ok(
-        use_cases::holidays::soft_delete(&state.pool, id).await?,
-    ))
+    use_cases::holidays::soft_delete(&state.pool, id).await?;
+    Ok(StatusCode::NO_CONTENT)
 }

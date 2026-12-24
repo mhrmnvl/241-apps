@@ -30,7 +30,9 @@ pub(crate) struct CreateWaveRequest {
     pub name: String,
     pub code: String,
     pub academic_year_id: Uuid,
+    #[schema(format = Date)]
     pub start_date: String,
+    #[schema(format = Date)]
     pub end_date: String,
     pub quota: i32,
     pub registration_fee: i64,
@@ -50,8 +52,10 @@ pub(crate) struct UpdateWaveRequest {
     #[serde(default)]
     pub academic_year_id: Option<Uuid>,
     #[serde(default)]
+    #[schema(format = Date)]
     pub start_date: Option<String>,
     #[serde(default)]
+    #[schema(format = Date)]
     pub end_date: Option<String>,
     #[serde(default)]
     pub quota: Option<i32>,

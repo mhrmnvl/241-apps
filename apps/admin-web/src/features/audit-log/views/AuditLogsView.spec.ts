@@ -69,7 +69,6 @@ function makePaginatedResponse(
         page,
         limit,
         total,
-        totalPages: Math.max(1, Math.ceil(total / limit)),
       },
     },
     response: new Response(null, { status: 200 }),

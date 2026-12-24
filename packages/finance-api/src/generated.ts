@@ -1644,17 +1644,17 @@ export interface components {
             beginningNetAssets: components["schemas"]["TriColumnAmountDto"];
             changeInNetAssets: components["schemas"]["TriColumnAmountDto"];
             contraRevenues: components["schemas"]["Isak35AccountRowDto"][];
+            /** Format: date */
+            dateFrom: string;
+            /** Format: date */
+            dateTo: string;
             endingNetAssets: components["schemas"]["TriColumnAmountDto"];
             expenses: components["schemas"]["Isak35AccountRowDto"][];
-            /** Format: date */
-            fromDate: string;
             netAssetOtherChanges: components["schemas"]["TriColumnAmountDto"];
             netAssetReclassification: components["schemas"]["TriColumnAmountDto"];
             netRevenue: components["schemas"]["TriColumnAmountDto"];
             revenues: components["schemas"]["Isak35AccountRowDto"][];
             surplusDeficit: components["schemas"]["TriColumnAmountDto"];
-            /** Format: date */
-            toDate: string;
             totalContraRevenue: components["schemas"]["TriColumnAmountDto"];
             totalExpense: components["schemas"]["TriColumnAmountDto"];
             totalRevenue: components["schemas"]["TriColumnAmountDto"];
@@ -1705,6 +1705,7 @@ export interface components {
             registrationNumber: string;
             status: components["schemas"]["AdmissionPaymentStatus"];
             statusMismatch: boolean;
+            /** Format: date-time */
             transferDate?: string | null;
             verifiedAt?: string | null;
             waveName: string;
@@ -1720,6 +1721,7 @@ export interface components {
             paymentId: string;
             registrationNumber: string;
             status: components["schemas"]["AdmissionPaymentStatus"];
+            /** Format: date-time */
             transferDate?: string | null;
             verifiedAt?: string | null;
             waveName: string;
@@ -1756,17 +1758,17 @@ export interface components {
                 beginningNetAssets: components["schemas"]["TriColumnAmountDto"];
                 changeInNetAssets: components["schemas"]["TriColumnAmountDto"];
                 contraRevenues: components["schemas"]["Isak35AccountRowDto"][];
+                /** Format: date */
+                dateFrom: string;
+                /** Format: date */
+                dateTo: string;
                 endingNetAssets: components["schemas"]["TriColumnAmountDto"];
                 expenses: components["schemas"]["Isak35AccountRowDto"][];
-                /** Format: date */
-                fromDate: string;
                 netAssetOtherChanges: components["schemas"]["TriColumnAmountDto"];
                 netAssetReclassification: components["schemas"]["TriColumnAmountDto"];
                 netRevenue: components["schemas"]["TriColumnAmountDto"];
                 revenues: components["schemas"]["Isak35AccountRowDto"][];
                 surplusDeficit: components["schemas"]["TriColumnAmountDto"];
-                /** Format: date */
-                toDate: string;
                 totalContraRevenue: components["schemas"]["TriColumnAmountDto"];
                 totalExpense: components["schemas"]["TriColumnAmountDto"];
                 totalRevenue: components["schemas"]["TriColumnAmountDto"];
@@ -1896,17 +1898,17 @@ export interface components {
             data: {
                 /** Format: uuid */
                 cashAccountId?: string | null;
+                /** Format: date */
+                dateFrom: string;
+                /** Format: date */
+                dateTo: string;
                 /** Format: int64 */
                 endingBalance: number;
                 entries: components["schemas"]["CashbookEntryDto"][];
-                /** Format: date */
-                fromDate: string;
                 /** Format: uuid */
                 fundId?: string | null;
                 /** Format: int64 */
                 openingBalance: number;
-                /** Format: date */
-                toDate: string;
                 /** Format: int64 */
                 totalCredit: number;
                 /** Format: int64 */
@@ -1919,11 +1921,13 @@ export interface components {
         ApiResponse_CashFlowReportResponseDto: {
             data: {
                 adjustmentItems: components["schemas"]["CashFlowItemDto"][];
+                /** Format: date */
+                dateFrom: string;
+                /** Format: date */
+                dateTo: string;
                 /** Format: int64 */
                 endingCash: number;
                 financingItems: components["schemas"]["CashFlowItemDto"][];
-                /** Format: date */
-                fromDate: string;
                 /** Format: uuid */
                 fundId?: string | null;
                 investingItems: components["schemas"]["CashFlowItemDto"][];
@@ -1941,8 +1945,6 @@ export interface components {
                 /** Format: int64 */
                 openingCash: number;
                 operatingItems: components["schemas"]["CashFlowItemDto"][];
-                /** Format: date */
-                toDate: string;
             };
             message: string;
             /** Format: int32 */
@@ -2174,16 +2176,16 @@ export interface components {
         ApiResponse_FundCashbookReportResponseDto: {
             data: {
                 categoryBreakdown: components["schemas"]["FundCashbookCategoryBreakdownDto"][];
+                /** Format: date */
+                dateFrom: string;
+                /** Format: date */
+                dateTo: string;
                 /** Format: int64 */
                 endingBalance: number;
                 entries: components["schemas"]["CashbookEntryDto"][];
-                /** Format: date */
-                fromDate: string;
                 fund?: components["schemas"]["FundCashbookHeaderDto"] | null;
                 /** Format: int64 */
                 openingBalance: number;
-                /** Format: date */
-                toDate: string;
                 /** Format: int64 */
                 totalCredit: number;
                 /** Format: int64 */
@@ -2254,11 +2256,11 @@ export interface components {
                 accountId?: string | null;
                 accounts: components["schemas"]["GeneralLedgerAccountDto"][];
                 /** Format: date */
-                fromDate: string;
+                dateFrom: string;
+                /** Format: date */
+                dateTo: string;
                 /** Format: uuid */
                 fundId?: string | null;
-                /** Format: date */
-                toDate: string;
             };
             message: string;
             /** Format: int32 */
@@ -2658,7 +2660,7 @@ export interface components {
                 /** Format: date */
                 asOfDate: string;
                 /** Format: date */
-                fromDate?: string | null;
+                dateFrom?: string | null;
                 /** Format: uuid */
                 fundId?: string | null;
                 isBalanced: boolean;
@@ -2730,6 +2732,7 @@ export interface components {
                 registrationNumber: string;
                 status: components["schemas"]["AdmissionPaymentStatus"];
                 statusMismatch: boolean;
+                /** Format: date-time */
                 transferDate?: string | null;
                 verifiedAt?: string | null;
                 waveName: string;
@@ -2976,12 +2979,14 @@ export interface components {
                 /** Format: uuid */
                 academicYearId: string;
                 academicYearName?: string | null;
+                /** Format: date */
                 endDate?: string | null;
                 /** Format: uuid */
                 id: string;
                 isActive: boolean;
                 /** Format: int32 */
                 sequence: number;
+                /** Format: date */
                 startDate?: string | null;
                 /** Format: uuid */
                 typeId?: string | null;
@@ -3403,17 +3408,17 @@ export interface components {
         CashbookReportResponseDto: {
             /** Format: uuid */
             cashAccountId?: string | null;
+            /** Format: date */
+            dateFrom: string;
+            /** Format: date */
+            dateTo: string;
             /** Format: int64 */
             endingBalance: number;
             entries: components["schemas"]["CashbookEntryDto"][];
-            /** Format: date */
-            fromDate: string;
             /** Format: uuid */
             fundId?: string | null;
             /** Format: int64 */
             openingBalance: number;
-            /** Format: date */
-            toDate: string;
             /** Format: int64 */
             totalCredit: number;
             /** Format: int64 */
@@ -3428,11 +3433,13 @@ export interface components {
         };
         CashFlowReportResponseDto: {
             adjustmentItems: components["schemas"]["CashFlowItemDto"][];
+            /** Format: date */
+            dateFrom: string;
+            /** Format: date */
+            dateTo: string;
             /** Format: int64 */
             endingCash: number;
             financingItems: components["schemas"]["CashFlowItemDto"][];
-            /** Format: date */
-            fromDate: string;
             /** Format: uuid */
             fundId?: string | null;
             investingItems: components["schemas"]["CashFlowItemDto"][];
@@ -3450,8 +3457,6 @@ export interface components {
             /** Format: int64 */
             openingCash: number;
             operatingItems: components["schemas"]["CashFlowItemDto"][];
-            /** Format: date */
-            toDate: string;
         };
         CashierDepositDetailDto: {
             deposit: components["schemas"]["CashierDepositDto"];
@@ -4005,16 +4010,16 @@ export interface components {
         };
         FundCashbookReportResponseDto: {
             categoryBreakdown: components["schemas"]["FundCashbookCategoryBreakdownDto"][];
+            /** Format: date */
+            dateFrom: string;
+            /** Format: date */
+            dateTo: string;
             /** Format: int64 */
             endingBalance: number;
             entries: components["schemas"]["CashbookEntryDto"][];
-            /** Format: date */
-            fromDate: string;
             fund?: components["schemas"]["FundCashbookHeaderDto"] | null;
             /** Format: int64 */
             openingBalance: number;
-            /** Format: date */
-            toDate: string;
             /** Format: int64 */
             totalCredit: number;
             /** Format: int64 */
@@ -4112,11 +4117,11 @@ export interface components {
             accountId?: string | null;
             accounts: components["schemas"]["GeneralLedgerAccountDto"][];
             /** Format: date */
-            fromDate: string;
+            dateFrom: string;
+            /** Format: date */
+            dateTo: string;
             /** Format: uuid */
             fundId?: string | null;
-            /** Format: date */
-            toDate: string;
         };
         GradeRef: {
             /** Format: uuid */
@@ -4965,12 +4970,14 @@ export interface components {
             /** Format: uuid */
             academicYearId: string;
             academicYearName?: string | null;
+            /** Format: date */
             endDate?: string | null;
             /** Format: uuid */
             id: string;
             isActive: boolean;
             /** Format: int32 */
             sequence: number;
+            /** Format: date */
             startDate?: string | null;
             /** Format: uuid */
             typeId?: string | null;
@@ -5360,7 +5367,7 @@ export interface components {
             /** Format: date */
             asOfDate: string;
             /** Format: date */
-            fromDate?: string | null;
+            dateFrom?: string | null;
             /** Format: uuid */
             fundId?: string | null;
             isBalanced: boolean;
@@ -6904,14 +6911,14 @@ export interface operations {
         parameters: {
             query?: {
                 cashAccountId?: string;
-                fromDate?: string;
+                dateFrom?: string;
+                dateTo?: string;
                 fundId?: string;
                 limit?: number;
                 page?: number;
                 sortBy?: components["schemas"]["TransferSortBy"];
                 sortOrder?: components["schemas"]["SortOrder"];
                 status?: components["schemas"]["TransferStatus"];
-                toDate?: string;
             };
             header?: never;
             path?: never;
@@ -7642,14 +7649,14 @@ export interface operations {
         parameters: {
             query?: {
                 cashAccountId?: string;
-                fromDate?: string;
+                dateFrom?: string;
+                dateTo?: string;
                 fundId?: string;
                 limit?: number;
                 page?: number;
                 sortBy?: components["schemas"]["TransferSortBy"];
                 sortOrder?: components["schemas"]["SortOrder"];
                 status?: components["schemas"]["TransferStatus"];
-                toDate?: string;
             };
             header?: never;
             path?: never;
@@ -8640,7 +8647,8 @@ export interface operations {
         parameters: {
             query?: {
                 accountId?: string;
-                fromDate?: string;
+                dateFrom?: string;
+                dateTo?: string;
                 fundId?: string;
                 limit?: number;
                 page?: number;
@@ -8649,7 +8657,6 @@ export interface operations {
                 sortOrder?: components["schemas"]["SortOrder"];
                 sourceType?: components["schemas"]["JournalSourceType"];
                 status?: components["schemas"]["JournalStatus"];
-                toDate?: string;
             };
             header?: never;
             path?: never;
@@ -8931,14 +8938,14 @@ export interface operations {
         parameters: {
             query?: {
                 cashAccountId?: string;
-                fromDate?: string;
+                dateFrom?: string;
+                dateTo?: string;
                 limit?: number;
                 page?: number;
                 payerUserId?: string;
                 sortBy?: components["schemas"]["PaymentSortBy"];
                 sortOrder?: components["schemas"]["SortOrder"];
                 status?: components["schemas"]["PaymentStatus"];
-                toDate?: string;
             };
             header?: never;
             path?: never;
@@ -9320,13 +9327,13 @@ export interface operations {
     handle_list_cashier_deposits: {
         parameters: {
             query?: {
-                fromDate?: string;
+                dateFrom?: string;
+                dateTo?: string;
                 limit?: number;
                 page?: number;
                 search?: string;
                 status?: components["schemas"]["CashierDepositStatus"];
                 submittedBy?: string;
-                toDate?: string;
             };
             header?: never;
             path?: never;
@@ -9716,11 +9723,11 @@ export interface operations {
         parameters: {
             query?: {
                 cashAccountId?: string;
-                fromDate?: string;
+                dateFrom?: string;
+                dateTo?: string;
                 receivedBy?: string;
                 search?: string;
                 sourceType?: components["schemas"]["CashierDepositSourceType"];
-                toDate?: string;
             };
             header?: never;
             path?: never;
@@ -9765,14 +9772,14 @@ export interface operations {
     handle_list_transfer_confirmations: {
         parameters: {
             query?: {
-                fromDate?: string;
+                dateFrom?: string;
+                dateTo?: string;
                 limit?: number;
                 page?: number;
                 payerUserId?: string;
                 search?: string;
                 status?: components["schemas"]["TransferConfirmationStatus"];
                 targetCashAccountId?: string;
-                toDate?: string;
             };
             header?: never;
             path?: never;
@@ -10460,8 +10467,9 @@ export interface operations {
                 accountId?: string;
                 asOfDate?: string;
                 cashAccountId?: string;
+                dateFrom?: string;
+                dateTo?: string;
                 format?: components["schemas"]["ExportFormat"];
-                fromDate?: string;
                 fundId?: string;
                 isActive?: boolean;
                 overdueOnly?: boolean;
@@ -10469,7 +10477,6 @@ export interface operations {
                 search?: string;
                 semesterId?: string;
                 studentStatus?: components["schemas"]["StudentStatusFilter"];
-                toDate?: string;
             };
             header?: never;
             path: {
@@ -10533,8 +10540,8 @@ export interface operations {
     handle_get_activity: {
         parameters: {
             query?: {
-                fromDate?: string;
-                toDate?: string;
+                dateFrom?: string;
+                dateTo?: string;
             };
             header?: never;
             path?: never;
@@ -10676,9 +10683,9 @@ export interface operations {
     handle_get_cash_flow: {
         parameters: {
             query?: {
-                fromDate?: string;
+                dateFrom?: string;
+                dateTo?: string;
                 fundId?: string;
-                toDate?: string;
             };
             header?: never;
             path?: never;
@@ -10732,9 +10739,9 @@ export interface operations {
         parameters: {
             query?: {
                 cashAccountId?: string;
-                fromDate?: string;
+                dateFrom?: string;
+                dateTo?: string;
                 fundId?: string;
-                toDate?: string;
             };
             header?: never;
             path?: never;
@@ -10787,9 +10794,9 @@ export interface operations {
     handle_get_fund_cashbook: {
         parameters: {
             query?: {
-                fromDate?: string;
+                dateFrom?: string;
+                dateTo?: string;
                 fundId?: string;
-                toDate?: string;
             };
             header?: never;
             path?: never;
@@ -10843,9 +10850,9 @@ export interface operations {
         parameters: {
             query?: {
                 accountId?: string;
-                fromDate?: string;
+                dateFrom?: string;
+                dateTo?: string;
                 fundId?: string;
-                toDate?: string;
             };
             header?: never;
             path?: never;
@@ -10899,8 +10906,8 @@ export interface operations {
         parameters: {
             query?: {
                 asOfDate?: string;
-                fromDate?: string;
-                toDate?: string;
+                dateFrom?: string;
+                dateTo?: string;
             };
             header?: never;
             path: {
@@ -11076,9 +11083,9 @@ export interface operations {
         parameters: {
             query?: {
                 asOfDate?: string;
-                fromDate?: string;
+                dateFrom?: string;
+                dateTo?: string;
                 fundId?: string;
-                toDate?: string;
             };
             header?: never;
             path?: never;
@@ -11181,13 +11188,13 @@ export interface operations {
     handle_list_savings_transactions: {
         parameters: {
             query?: {
-                fromDate?: string;
+                dateFrom?: string;
+                dateTo?: string;
                 limit?: number;
                 page?: number;
                 sortBy?: components["schemas"]["SavingsTxSortBy"];
                 sortOrder?: components["schemas"]["SortOrder"];
                 status?: components["schemas"]["SavingsTxStatus"];
-                toDate?: string;
                 type?: components["schemas"]["SavingsTxType"];
             };
             header?: never;
@@ -11452,8 +11459,9 @@ export interface operations {
             query?: {
                 cashAccountId?: string;
                 categoryId?: string;
+                dateFrom?: string;
+                dateTo?: string;
                 direction?: components["schemas"]["CategoryDirection"];
-                fromDate?: string;
                 fundId?: string;
                 limit?: number;
                 page?: number;
@@ -11461,7 +11469,6 @@ export interface operations {
                 sortBy?: components["schemas"]["CashTransactionSortBy"];
                 sortOrder?: components["schemas"]["SortOrder"];
                 status?: components["schemas"]["CashTransactionStatus"];
-                toDate?: string;
             };
             header?: never;
             path?: never;
@@ -12169,13 +12176,13 @@ export interface operations {
     handle_list_me_payments: {
         parameters: {
             query?: {
-                fromDate?: string;
+                dateFrom?: string;
+                dateTo?: string;
                 limit?: number;
                 page?: number;
                 sortBy?: components["schemas"]["PaymentSortBy"];
                 sortOrder?: components["schemas"]["SortOrder"];
                 status?: components["schemas"]["PaymentStatus"];
-                toDate?: string;
             };
             header?: never;
             path?: never;
@@ -12265,13 +12272,13 @@ export interface operations {
     handle_get_me_savings: {
         parameters: {
             query?: {
-                fromDate?: string;
+                dateFrom?: string;
+                dateTo?: string;
                 limit?: number;
                 page?: number;
                 sortBy?: components["schemas"]["SavingsTxSortBy"];
                 sortOrder?: components["schemas"]["SortOrder"];
                 status?: components["schemas"]["SavingsTxStatus"];
-                toDate?: string;
                 type?: components["schemas"]["SavingsTxType"];
             };
             header?: never;

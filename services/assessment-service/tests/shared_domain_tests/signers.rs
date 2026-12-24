@@ -143,7 +143,7 @@ async fn mount_signer_profile_mocks(server: &MockServer, cls_id: Uuid, wali_uid:
         })))
         .mount(server).await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [{
             "userId": wali_uid, "username": "id", "isActive": true, "name": "Ustadz Wali",
             "gender": "MALE", "nik": "1", "birthPlace": "Garut", "birthDate": "1980-01-01"

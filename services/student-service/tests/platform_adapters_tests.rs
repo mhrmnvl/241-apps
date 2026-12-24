@@ -330,7 +330,7 @@ async fn profile_lookup_chunks_by_200_caches_positive_and_negative_hits_and_evic
     let missing_id = Uuid::new_v4();
 
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .and(header("x-provisioning-token", TOKEN))
         .respond_with(BatchProfileResponder {
             chunk_sizes: Arc::clone(&chunk_sizes),
@@ -405,7 +405,7 @@ async fn profile_lookup_bypasses_cache_when_ttl_zero_and_fails_closed_503_on_ups
     let server = MockServer::start().await;
     let user_id = Uuid::new_v4();
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .and(header("x-provisioning-token", TOKEN))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
@@ -436,7 +436,7 @@ async fn profile_lookup_bypasses_cache_when_ttl_zero_and_fails_closed_503_on_ups
 
     let err_server = MockServer::start().await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(502))
         .mount(&err_server)
         .await;

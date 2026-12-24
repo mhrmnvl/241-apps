@@ -47,8 +47,8 @@ pub(crate) async fn handle_get_cashbook(
     let report = cashbook::execute(
         &state,
         GetCashbookInput {
-            from_date: query.from_date,
-            to_date: query.to_date,
+            date_from: query.date_from,
+            date_to: query.date_to,
             cash_account_id: query.cash_account_id,
             fund_id: query.fund_id,
         },
@@ -79,8 +79,8 @@ pub(crate) async fn handle_get_fund_cashbook(
     let report = fund_cashbook::execute(
         &state,
         GetFundCashbookInput {
-            from_date: query.from_date,
-            to_date: query.to_date,
+            date_from: query.date_from,
+            date_to: query.date_to,
             fund_id: query.fund_id,
         },
     )
@@ -110,8 +110,8 @@ pub(crate) async fn handle_get_cash_flow(
     let report = cash_flow::execute(
         &state,
         GetCashFlowInput {
-            from_date: query.from_date,
-            to_date: query.to_date,
+            date_from: query.date_from,
+            date_to: query.date_to,
             fund_id: query.fund_id,
         },
     )

@@ -17,6 +17,7 @@ use crate::state::PresenceState;
 #[serde(rename_all = "camelCase")]
 pub struct ByUsersDailyPresencesInput {
     pub user_ids: Vec<Uuid>,
+    #[schema(format = Date)]
     pub date: String,
 }
 

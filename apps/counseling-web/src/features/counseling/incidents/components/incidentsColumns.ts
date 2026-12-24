@@ -21,7 +21,7 @@ export interface IncidentColumnHandlers {
   canDelete: boolean
   onView: (incident: Incident) => void
   onEdit: (incident: Incident) => void
-  onDelete: (incident: Incident) => Promise<boolean>
+  onDelete: (incident: Incident) => Promise<void>
   onPrintSlip: (incident: Incident) => void
 }
 

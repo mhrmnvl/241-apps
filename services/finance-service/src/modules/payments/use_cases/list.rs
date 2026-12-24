@@ -22,8 +22,8 @@ pub(crate) async fn execute(
         sort_by: query.sort_by.unwrap_or_default(),
         sort_order: query.sort_order.unwrap_or(SortOrder::Desc),
         payer_user_id: query.payer_user_id,
-        from_date: query.from_date,
-        to_date: query.to_date,
+        date_from: query.date_from,
+        date_to: query.date_to,
         cash_account_id: query.cash_account_id,
         status: query.status,
     };

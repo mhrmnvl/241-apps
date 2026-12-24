@@ -1267,6 +1267,7 @@ export interface components {
         ApiResponse_AttendanceSuggestionsDto: {
             data: {
                 available: boolean;
+                /** Format: date */
                 date: string;
                 suggestions: components["schemas"]["AttendanceSuggestionItemDto"][];
                 unscannedEnrollmentIds: string[];
@@ -1512,6 +1513,7 @@ export interface components {
         ApiResponse_RaporFormatSettingsDto: {
             data: {
                 conductScale: components["schemas"]["PredicateWord"][];
+                /** Format: date */
                 printDate?: string | null;
                 printPlace?: string | null;
             };
@@ -2101,6 +2103,7 @@ export interface components {
         };
         AttendanceSuggestionsDto: {
             available: boolean;
+            /** Format: date */
             date: string;
             suggestions: components["schemas"]["AttendanceSuggestionItemDto"][];
             unscannedEnrollmentIds: string[];
@@ -2175,6 +2178,7 @@ export interface components {
             score?: number | null;
         };
         BulkUpsertAttendanceRequest: {
+            /** Format: date */
             date: string;
             records: components["schemas"]["BulkAttendanceRecordRequest"][];
             /** Format: uuid */
@@ -2525,6 +2529,7 @@ export interface components {
             sas?: number | null;
             /** Format: double */
             score?: number | null;
+            /** Format: date */
             studentBirthDate?: string | null;
             studentBirthPlace?: string | null;
             studentGender?: string | null;
@@ -2612,6 +2617,7 @@ export interface components {
             /** Format: int32 */
             absentDays: number;
             achievements: components["schemas"]["HomeroomAchievementDto"][];
+            /** Format: date */
             birthDate?: string | null;
             birthPlace?: string | null;
             cleanliness?: components["schemas"]["PredicateLetter"] | null;
@@ -3043,6 +3049,7 @@ export interface components {
         };
         RaporFormatSettingsDto: {
             conductScale: components["schemas"]["PredicateWord"][];
+            /** Format: date */
             printDate?: string | null;
             printPlace?: string | null;
         };
@@ -3422,6 +3429,7 @@ export interface components {
         };
         SaveRaporFormatSettingsRequest: {
             conductScale: components["schemas"]["PredicateWord"][];
+            /** Format: date */
             printDate?: string | null;
             printPlace?: string | null;
         };
@@ -3460,6 +3468,7 @@ export interface components {
             address?: string | null;
             admittedAt?: string | null;
             admittedGrade?: string | null;
+            /** Format: date */
             birthDate?: string | null;
             birthPlace?: string | null;
             /** Format: int32 */

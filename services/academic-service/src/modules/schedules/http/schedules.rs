@@ -70,7 +70,7 @@ pub(crate) async fn handle_get_my_schedules(
 
 #[utoipa::path(
     get,
-    path = "/schedules/classroom/{classroomId}",
+    path = "/schedules/by-classroom/{classroomId}",
     tag = "Schedules",
     params(("classroomId" = Uuid, Path)),
     responses(

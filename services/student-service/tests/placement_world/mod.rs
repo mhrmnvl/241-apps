@@ -207,7 +207,7 @@ impl World {
     }
 
     async fn mount_identity(&self) {
-        for endpoint in ["/profiles/batch", "/semesters/by-ids", "/grades/by-ids"] {
+        for endpoint in ["/profiles/by-ids", "/semesters/by-ids", "/grades/by-ids"] {
             Mock::given(method("POST"))
                 .and(path(endpoint))
                 .respond_with(ok(&json!([])))

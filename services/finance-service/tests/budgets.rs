@@ -814,10 +814,10 @@ async fn budget_lifecycle_versioning_permissions_and_audit_logs(pool: PgPool) ->
     assert_eq!(
         actions,
         vec![
-            "finance-budgets.manage",
-            "finance-budgets.manage",
+            "finance-budgets.create",
+            "finance-budgets.update",
             "finance-budgets.approve",
-            "finance-budgets.manage",
+            "finance-budgets.revise",
             "finance-budgets.approve",
         ]
     );

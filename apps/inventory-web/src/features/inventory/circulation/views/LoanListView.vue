@@ -24,7 +24,7 @@ const { metadata } = useInventoryMetadata()
 const {
   page,
   pageSize,
-  keyword,
+  search,
   loans,
   totalItems,
   isPending,
@@ -85,9 +85,9 @@ const columns = computed(() =>
         <div class="space-y-4">
           <div class="flex items-center justify-between gap-4">
             <SearchInput
-              :model-value="keyword"
+              :model-value="search"
               label="Cari nomor pinjam atau tujuan"
-              @update:model-value="keyword = $event ?? ''"
+              @update:model-value="search = $event ?? ''"
             />
           </div>
 

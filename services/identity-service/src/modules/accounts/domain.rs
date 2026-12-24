@@ -30,6 +30,7 @@ pub struct ProvisionAccountProfileDto {
     pub nik: String,
     pub gender: String,
     pub birth_place: String,
+    #[schema(format = Date)]
     pub birth_date: String,
     #[serde(default)]
     pub email: Option<String>,
@@ -76,6 +77,7 @@ pub struct UpdateAccountProfileDto {
     pub nik: Option<String>,
     pub gender: Option<String>,
     pub birth_place: Option<String>,
+    #[schema(format = Date)]
     pub birth_date: Option<String>,
     pub email: Option<String>,
     pub phone: Option<String>,

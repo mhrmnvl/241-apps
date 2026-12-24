@@ -20,7 +20,9 @@ pub(crate) struct CreateAcademicCalendarInput {
     pub semester_id: Option<Uuid>,
     pub title: String,
     pub type_id: Uuid,
+    #[schema(format = Date)]
     pub start_date: String,
+    #[schema(format = Date)]
     pub end_date: String,
     pub start_time: Option<String>,
     pub end_time: Option<String>,
@@ -37,7 +39,9 @@ pub(crate) struct UpdateAcademicCalendarInput {
     pub semester_id: PatchField<Uuid>,
     pub title: Option<String>,
     pub type_id: Option<Uuid>,
+    #[schema(format = Date)]
     pub start_date: Option<String>,
+    #[schema(format = Date)]
     pub end_date: Option<String>,
     #[serde(default)]
     #[schema(value_type = Option<String>)]

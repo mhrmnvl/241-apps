@@ -35,7 +35,7 @@ impl School {
             ("POST", "/academic-years/by-ids", years),
             (
                 "POST",
-                "/profiles/batch",
+                "/profiles/by-ids",
                 json!([sample_profile_summary(user, "Ahmad Fauzi")]),
             ),
         ] {

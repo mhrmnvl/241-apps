@@ -95,7 +95,7 @@ async fn mount_identity(server: &MockServer, user_id: Uuid) {
             .await;
     }
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [{
             "userId": user_id, "username": "emp-1", "isActive": true, "name": "Budi",
             "nik": NIK, "gender": "MALE", "birthPlace": "Garut", "birthDate": "1985-04-10",

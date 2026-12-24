@@ -102,15 +102,16 @@ pub(in crate::modules::work_patterns) async fn update_holiday(
 pub(in crate::modules::work_patterns) async fn soft_delete_holiday(
     pool: &PgPool,
     id: Uuid,
-) -> Result<NonWorkingDayDto, AppError> {
-    let sql = format!(
+) -> Result<(), AppError> {
+    let deleted = sqlx::query(
         "UPDATE non_working_days SET deleted_at = now(), updated_at = now() \
-         WHERE id = $1 AND deleted_at IS NULL RETURNING {HOLIDAY_COLUMNS}"
-    );
-    let row: Option<NonWorkingDayRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?;
-    row.map(NonWorkingDayDto::from)
-        .ok_or_else(|| AppError::not_found("HOLIDAY_NOT_FOUND"))
+         WHERE id = $1 AND deleted_at IS NULL",
+    )
+    .bind(id)
+    .execute(pool)
+    .await?;
+    if deleted.rows_affected() == 0 {
+        return Err(AppError::not_found("HOLIDAY_NOT_FOUND"));
+    }
+    Ok(())
 }

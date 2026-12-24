@@ -139,7 +139,7 @@ pub async fn delete_role(
     security(("bearer_auth" = [])),
     params(("id" = Uuid, Path, description = "Role UUID")),
     request_body = AssignRoleDto,
-    responses((status = 200), (status = 401), (status = 403), (status = 404), (status = 409))
+    responses((status = 204), (status = 401), (status = 403), (status = 404), (status = 409))
 )]
 pub async fn assign_role(
     State(state): State<IdentityState>,
@@ -152,7 +152,7 @@ pub async fn assign_role(
     use_cases::assign_role::execute(&state.pool, id, dto.user_id, caller_id).await?;
     let change = json!({ "userId": dto.user_id });
     audit_change(&state, user, "roles.assign", id, Some(change)).await;
-    Ok(StatusCode::OK)
+    Ok(StatusCode::NO_CONTENT)
 }
 
 #[utoipa::path(

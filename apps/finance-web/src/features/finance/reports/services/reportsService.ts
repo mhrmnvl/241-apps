@@ -63,11 +63,11 @@ export function buildExportFilename(
     reportType === 'arrears' ||
     reportType === 'savings-recap'
   ) {
-    const asOf = query?.asOfDate ?? query?.toDate ?? todayWib()
+    const asOf = query?.asOfDate ?? query?.dateTo ?? todayWib()
     return `${prefix}-${asOf}.xlsx`
   }
-  const from = query?.fromDate ?? defaultMonthDateRange().start
-  const to = query?.toDate ?? todayWib()
+  const from = query?.dateFrom ?? defaultMonthDateRange().start
+  const to = query?.dateTo ?? todayWib()
   return `${prefix}-${from}-${to}.xlsx`
 }
 

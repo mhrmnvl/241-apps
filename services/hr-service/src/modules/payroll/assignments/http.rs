@@ -1,6 +1,7 @@
 use axum::Router;
 use axum::body::Bytes;
 use axum::extract::{Path, Query, State};
+use axum::http::StatusCode;
 use axum::routing::{delete, get};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
@@ -27,7 +28,7 @@ pub(super) fn router() -> Router<HrState> {
             get(handle_list_assignments).post(handle_create_assignment),
         )
         .route(
-            "/payroll/assignments/user/{userId}",
+            "/payroll/assignments/by-user/{userId}",
             get(handle_list_user_assignments),
         )
         .route(
@@ -61,7 +62,7 @@ pub(crate) async fn handle_list_assignments(
 
 #[utoipa::path(
     get,
-    path = "/payroll/assignments/user/{userId}",
+    path = "/payroll/assignments/by-user/{userId}",
     tag = "Payroll Assignments",
     params(("userId" = Uuid, Path)),
     responses(
@@ -116,7 +117,7 @@ pub(crate) async fn handle_create_assignment(
     tag = "Payroll Assignments",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 200, body = ApiResponse<SalaryAssignmentDto>),
+        (status = 204),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
@@ -127,7 +128,8 @@ pub(crate) async fn handle_delete_assignment(
     user: AuthenticatedUser,
     State(state): State<HrState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<SalaryAssignmentDto>, AppError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["payroll-salaries.update"])?;
-    Ok(ApiResponse::ok(use_cases::delete(&state, id).await?))
+    use_cases::delete(&state.pool, id).await?;
+    Ok(StatusCode::NO_CONTENT)
 }

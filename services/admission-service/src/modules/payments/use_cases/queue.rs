@@ -5,7 +5,7 @@ use crate::modules::payments::domain::dto::{
     PaymentQueueMetaDto, PaymentQueueQuery, PaymentQueueRowDto, PaymentQueueStatus,
 };
 use crate::modules::payments::repo::queue::find_payment_queue;
-use crate::shared::response::{QueueResponse, compute_total_pages};
+use crate::shared::response::QueueResponse;
 use crate::state::AdmissionState;
 
 pub(in crate::modules::payments) async fn execute(
@@ -39,7 +39,6 @@ pub(in crate::modules::payments) async fn execute(
             page,
             limit,
             total,
-            total_pages: compute_total_pages(total, limit),
             counts,
         },
     ))

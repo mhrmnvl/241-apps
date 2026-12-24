@@ -72,8 +72,8 @@ const summaryRows = computed<
     <CardHeader standard>
       <CardTitle size="md">
         Laporan Aktivitas (ISAK 35):
-        {{ formatDate(report.fromDate) }} s.d.
-        {{ formatDate(report.toDate) }}
+        {{ formatDate(report.dateFrom) }} s.d.
+        {{ formatDate(report.dateTo) }}
       </CardTitle>
     </CardHeader>
     <CardContent variant="flush">

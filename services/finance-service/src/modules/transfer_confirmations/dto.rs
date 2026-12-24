@@ -37,8 +37,8 @@ pub struct ListTransferConfirmationsQuery {
     pub status: Option<TransferConfirmationStatus>,
     pub target_cash_account_id: Option<Uuid>,
     pub payer_user_id: Option<Uuid>,
-    pub from_date: Option<Date>,
-    pub to_date: Option<Date>,
+    pub date_from: Option<Date>,
+    pub date_to: Option<Date>,
     pub search: Option<String>,
 }
 

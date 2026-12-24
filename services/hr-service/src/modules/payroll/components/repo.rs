@@ -171,7 +171,7 @@ pub(super) async fn update(
     SalaryComponentDto::try_from(updated)
 }
 
-pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<SalaryComponentDto, AppError> {
+pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
     let mut tx = pool.begin().await?;
     let locked: Option<Uuid> = sqlx::query_scalar(
         "SELECT id FROM salary_components WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
@@ -186,14 +186,13 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<SalaryCompone
     if assigned > 0 {
         return Err(AppError::conflict("COMPONENT_IN_USE").with("assigned", assigned));
     }
-    let del_sql = format!(
+    sqlx::query(
         "UPDATE salary_components SET deleted_at = now(), is_active = false, updated_at = now() \
-         WHERE id = $1 AND deleted_at IS NULL RETURNING {SELECT_COLS}"
-    );
-    let deleted: ComponentRow = sqlx::query_as(sqlx::AssertSqlSafe(del_sql))
-        .bind(id)
-        .fetch_one(&mut *tx)
-        .await?;
+         WHERE id = $1",
+    )
+    .bind(id)
+    .execute(&mut *tx)
+    .await?;
     tx.commit().await?;
-    SalaryComponentDto::try_from(deleted)
+    Ok(())
 }

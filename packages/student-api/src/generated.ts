@@ -132,7 +132,7 @@ export interface paths {
         patch: operations["handle_transfer_enrollment"];
         trace?: never;
     };
-    "/student-enrollments/active/{studentId}": {
+    "/student-enrollments/active/by-student/{studentId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -892,6 +892,7 @@ export interface components {
             /** Format: uuid */
             semesterId: string;
             status?: components["schemas"]["EnrollmentStatus"] | null;
+            /** Format: date */
             studentBirthDate?: string | null;
             studentBirthPlace?: string | null;
             studentGender?: string | null;
@@ -1035,6 +1036,7 @@ export interface components {
                 /** Format: uuid */
                 semesterId: string;
                 status?: components["schemas"]["EnrollmentStatus"] | null;
+                /** Format: date */
                 studentBirthDate?: string | null;
                 studentBirthPlace?: string | null;
                 studentGender?: string | null;
@@ -1271,6 +1273,7 @@ export interface components {
                 /** Format: uuid */
                 semesterId: string;
                 status?: components["schemas"]["EnrollmentStatus"] | null;
+                /** Format: date */
                 studentBirthDate?: string | null;
                 studentBirthPlace?: string | null;
                 studentGender?: string | null;
@@ -1403,6 +1406,7 @@ export interface components {
             skipped: number;
         };
         BulkGraduateInput: {
+            /** Format: date */
             graduationDate?: string | null;
             held?: components["schemas"]["BulkGraduationHeldStudentInput"][];
             students: components["schemas"]["BulkGraduationStudentInput"][];
@@ -1546,10 +1550,12 @@ export interface components {
             academicYear?: components["schemas"]["ContextAcademicYearRef"] | null;
             /** Format: uuid */
             academicYearId: string;
+            /** Format: date */
             endDate?: string | null;
             /** Format: uuid */
             id: string;
             isActive: boolean;
+            /** Format: date */
             startDate?: string | null;
             /** Format: uuid */
             typeId: string;
@@ -1645,6 +1651,7 @@ export interface components {
             studentId: string;
         };
         CreateParentInput: {
+            /** Format: date */
             birthDate: string;
             birthPlace: string;
             /** Format: uuid */
@@ -1661,12 +1668,14 @@ export interface components {
             /** Format: uuid */
             academicYearId: string;
             certificateNo?: string | null;
+            /** Format: date */
             graduationDate?: string | null;
             note?: string | null;
             /** Format: uuid */
             studentId: string;
         };
         CreateStudentInput: {
+            /** Format: date */
             birthDate: string;
             birthPlace: string;
             /** Format: uuid */
@@ -1693,6 +1702,7 @@ export interface components {
         };
         CreateStudentWithRelationsInput: {
             address?: components["schemas"]["PersonAddressInput"] | null;
+            /** Format: date */
             birthDate: string;
             birthPlace: string;
             /** Format: uuid */
@@ -1828,6 +1838,7 @@ export interface components {
             username: string;
         };
         EnrollParentInput: {
+            /** Format: date */
             birthDate: string;
             birthPlace: string;
             /** Format: uuid */
@@ -1843,6 +1854,7 @@ export interface components {
             relation: components["schemas"]["ParentRelation"];
         };
         EnrollProfileInput: {
+            /** Format: date */
             birthDate: string;
             birthPlace: string;
             email?: string | null;
@@ -2153,6 +2165,7 @@ export interface components {
             studentId: string;
         };
         ParentWithRelationInput: {
+            /** Format: date */
             birthDate: string;
             birthPlace: string;
             /** Format: uuid */
@@ -2187,6 +2200,7 @@ export interface components {
             village: string;
         };
         PersonalDto: {
+            /** Format: date */
             birthDate: string;
             birthPlace: string;
             email?: string | null;
@@ -2535,6 +2549,7 @@ export interface components {
             targetClassroomId: string;
         };
         UpdateParentInput: {
+            /** Format: date */
             birthDate?: string | null;
             birthPlace?: string | null;
             /** Format: uuid */
@@ -2551,6 +2566,7 @@ export interface components {
             /** Format: uuid */
             academicYearId?: string | null;
             certificateNo?: string | null;
+            /** Format: date */
             graduationDate?: string | null;
             note?: string | null;
         };

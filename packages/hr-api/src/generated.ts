@@ -404,7 +404,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/payroll/assignments/user/{userId}": {
+    "/payroll/assignments/by-user/{userId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1178,6 +1178,7 @@ export interface components {
         /** @enum {string} */
         BulkImportRowStatus: "SUCCESS" | "FAILED" | "CONFLICT";
         CreateEmployeeInput: {
+            /** Format: date */
             birthDate: string;
             birthPlace: string;
             email?: string | null;
@@ -1195,6 +1196,7 @@ export interface components {
             username?: string | null;
         };
         CreateEmployeePositionInput: {
+            /** Format: date */
             hireDate: string;
             isPrimary?: boolean | null;
             /** Format: uuid */
@@ -1714,10 +1716,12 @@ export interface components {
             nuptk?: string | null;
         };
         UpdateEmployeePositionInput: {
+            /** Format: date */
             hireDate?: string | null;
             isPrimary?: boolean | null;
         };
         UpdateEmployeeProfileInput: {
+            /** Format: date */
             birthDate?: string | null;
             birthPlace?: string | null;
             email?: string | null;
@@ -3380,13 +3384,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_SalaryAssignmentDto"];
-                };
+                content?: never;
             };
             401: {
                 headers: {
@@ -3578,13 +3580,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_SalaryComponentDto"];
-                };
+                content?: never;
             };
             401: {
                 headers: {

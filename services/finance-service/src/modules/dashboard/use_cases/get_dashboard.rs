@@ -54,7 +54,7 @@ pub(in crate::modules::dashboard) async fn execute(
             input.months.unwrap_or(DEFAULT_MONTHS),
         ),
     };
-    let (from_date, to_exclusive_date) = month_slot_to_range(&slots)?;
+    let (date_from, to_exclusive_date) = month_slot_to_range(&slots)?;
     let resolved_ay = resolve_academic_year_id(state, &input.academic_year_scope).await;
 
     let (bundle_res, directory) = tokio::join!(
@@ -62,7 +62,7 @@ pub(in crate::modules::dashboard) async fn execute(
             state,
             today_wib,
             target_daily_date,
-            from_date,
+            date_from,
             to_exclusive_date,
             resolved_ay,
         ),
@@ -87,7 +87,7 @@ async fn fetch_db_bundle(
     state: &FinanceState,
     today_wib: Date,
     target_daily_date: Date,
-    from_date: Date,
+    date_from: Date,
     to_exclusive_date: Date,
     resolved_ay: Option<Uuid>,
 ) -> Result<DashboardDbBundle, AppError> {
@@ -95,7 +95,7 @@ async fn fetch_db_bundle(
     let cash_account_rows = repo::list_all_cash_accounts(pool).await?;
     let fund_rows = repo::list_all_funds(pool).await?;
     let pending_approval_count = repo::get_pending_approval_count(pool).await?;
-    let flow_rows = flows::get_monthly_cash_flows(pool, from_date, to_exclusive_date).await?;
+    let flow_rows = flows::get_monthly_cash_flows(pool, date_from, to_exclusive_date).await?;
     let recv_summary = get_receivables_summary(pool, today_wib).await?;
     let total_savings_liability = sum_total_liability(pool).await?;
     let budget_summary = get_active_budget_summary(pool, today_wib).await?;

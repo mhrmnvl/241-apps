@@ -30,7 +30,7 @@ export const salaryComponentApi = {
     )
   },
 
-  remove(id: string): Promise<SalaryComponent> {
+  remove(id: string): Promise<void> {
     return unwrap(
       hrClient.DELETE('/payroll/components/{id}', {
         params: { path: { id } },

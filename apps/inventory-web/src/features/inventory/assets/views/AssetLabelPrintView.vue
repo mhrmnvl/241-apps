@@ -33,7 +33,7 @@ const { metadata } = useInventoryMetadata()
 const {
   page,
   pageSize,
-  keyword,
+  search,
   categoryId,
   assets,
   totalItems,
@@ -159,10 +159,10 @@ async function printSelectedLabels() {
             </Select>
 
             <SearchInput
-              :model-value="keyword"
+              :model-value="search"
               label="Cari aset"
               class="lg:ml-auto"
-              @update:model-value="keyword = $event ?? ''"
+              @update:model-value="search = $event ?? ''"
             />
           </div>
 

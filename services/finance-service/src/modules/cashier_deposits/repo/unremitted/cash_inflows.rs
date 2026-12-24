@@ -52,8 +52,8 @@ pub(super) async fn query(
     let rows: Vec<CashInflowUnremittedRow> = sqlx::query_as(QUERY_SQL)
         .bind(filter.received_by)
         .bind(filter.cash_account_id)
-        .bind((filter.from_date).map(jiff_sqlx::Date::from))
-        .bind((filter.to_date).map(jiff_sqlx::Date::from))
+        .bind((filter.date_from).map(jiff_sqlx::Date::from))
+        .bind((filter.date_to).map(jiff_sqlx::Date::from))
         .bind(filter.search_pattern.as_deref())
         .fetch_all(pool)
         .await?;

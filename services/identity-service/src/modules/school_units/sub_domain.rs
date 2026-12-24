@@ -108,12 +108,6 @@ pub struct UpdateSchoolUnitTypeDto {
     pub is_active: Option<bool>,
 }
 
-#[derive(Debug, Clone, Serialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SchoolUnitTypeDeletedResponseDto {
-    pub success: bool,
-}
-
 fn default_active() -> bool {
     true
 }

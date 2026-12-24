@@ -807,12 +807,6 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_bool: {
-            data: boolean;
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
         ApiResponse_CaseDetailDto: {
             data: {
                 assignedCounselorName?: string | null;
@@ -1386,11 +1380,13 @@ export interface components {
                 /** Format: uuid */
                 academicYearId?: string | null;
                 academicYearName?: string | null;
+                /** Format: date */
                 endDate?: string | null;
                 /** Format: uuid */
                 id: string;
                 isActive: boolean;
                 name: string;
+                /** Format: date */
                 startDate?: string | null;
                 typeName?: string | null;
             }[];
@@ -2590,11 +2586,13 @@ export interface components {
             /** Format: uuid */
             academicYearId?: string | null;
             academicYearName?: string | null;
+            /** Format: date */
             endDate?: string | null;
             /** Format: uuid */
             id: string;
             isActive: boolean;
             name: string;
+            /** Format: date */
             startDate?: string | null;
             typeName?: string | null;
         };
@@ -3095,13 +3093,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {
@@ -3231,13 +3227,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {
@@ -3422,13 +3416,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {
@@ -3644,13 +3636,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {
@@ -3839,13 +3829,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
         };
     };
@@ -4002,13 +3990,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {
@@ -4213,13 +4199,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {
@@ -4349,13 +4333,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {
@@ -4692,13 +4674,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {
@@ -4795,13 +4775,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {
@@ -5478,13 +5456,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {

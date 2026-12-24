@@ -9,7 +9,7 @@ use crate::modules::assets::domain::{
 };
 
 pub(in crate::modules::assets) struct AssetFilter {
-    pub keyword_pattern: Option<String>,
+    pub search_pattern: Option<String>,
     pub category_id: Option<Uuid>,
     pub location_id: Option<Uuid>,
     pub status_id: Option<Uuid>,
@@ -117,7 +117,7 @@ async fn count_assets(conn: &mut PgConnection, filter: &AssetFilter) -> Result<i
     let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT COUNT(*) FROM inventory_assets a {ASSET_LIST_WHERE}"
     )))
-    .bind(filter.keyword_pattern.as_deref())
+    .bind(filter.search_pattern.as_deref())
     .bind(filter.category_id)
     .bind(filter.funding_source_id)
     .bind(filter.location_id)
@@ -139,7 +139,7 @@ async fn fetch_asset_rows(
          ORDER BY a.created_at DESC, a.id ASC
          LIMIT $7 OFFSET $8"
     )))
-    .bind(filter.keyword_pattern.as_deref())
+    .bind(filter.search_pattern.as_deref())
     .bind(filter.category_id)
     .bind(filter.funding_source_id)
     .bind(filter.location_id)

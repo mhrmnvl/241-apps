@@ -15,7 +15,7 @@ export interface ActivityColumnHandlers {
   canManage: boolean
   onView: (row: Activity) => void
   onEdit: (row: Activity) => void
-  onDelete: (row: Activity) => Promise<boolean>
+  onDelete: (row: Activity) => Promise<void>
 }
 
 function formatDateRange(start: string, end: string): string {

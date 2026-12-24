@@ -773,7 +773,7 @@ async fn list_assets_simultaneous_unit_filters_and_full_hydration_with_tie_break
     let (st_all, body_all) = send_json(
         &app,
         Method::GET,
-        "/inventory/assets?categoryId=all&locationId=all&statusId=all&conditionId=all&fundingSourceId=all&keyword=mikrotik",
+        "/inventory/assets?categoryId=all&locationId=all&statusId=all&conditionId=all&fundingSourceId=all&search=mikrotik",
         Some("valid-token"),
         None,
     )

@@ -31,24 +31,24 @@ pub fn build_export_filename(payload: &ReportExportPayload, format: ExportFormat
     };
     match payload {
         ReportExportPayload::Cashbook(r) => {
-            format!("buku-kas-umum-{}-{}.{ext}", r.from_date, r.to_date)
+            format!("buku-kas-umum-{}-{}.{ext}", r.date_from, r.date_to)
         }
         ReportExportPayload::FundCashbook(r) => {
-            format!("buku-kas-per-pos-{}-{}.{ext}", r.from_date, r.to_date)
+            format!("buku-kas-per-pos-{}-{}.{ext}", r.date_from, r.date_to)
         }
         ReportExportPayload::GeneralLedger(r) => {
-            format!("buku-besar-{}-{}.{ext}", r.from_date, r.to_date)
+            format!("buku-besar-{}-{}.{ext}", r.date_from, r.date_to)
         }
         ReportExportPayload::TrialBalance(r) => format!("neraca-saldo-{}.{ext}", r.as_of_date),
         ReportExportPayload::Activity(r) => {
             format!(
                 "laporan-aktivitas-isak35-{}-{}.{ext}",
-                r.from_date, r.to_date
+                r.date_from, r.date_to
             )
         }
         ReportExportPayload::BalanceSheet(r) => format!("neraca-isak35-{}.{ext}", r.as_of_date),
         ReportExportPayload::CashFlow(r) => {
-            format!("laporan-arus-kas-{}-{}.{ext}", r.from_date, r.to_date)
+            format!("laporan-arus-kas-{}-{}.{ext}", r.date_from, r.date_to)
         }
         ReportExportPayload::Arrears(r) => {
             format!("rekap-tunggakan-piutang-{}.{ext}", r.as_of_date)

@@ -70,8 +70,8 @@ const sections = computed<SectionBlock[]>(() => [
   <Card gap="none">
     <CardHeader standard>
       <CardTitle size="md">
-        Laporan Arus Kas: {{ formatDate(report.fromDate) }} s.d.
-        {{ formatDate(report.toDate) }}
+        Laporan Arus Kas: {{ formatDate(report.dateFrom) }} s.d.
+        {{ formatDate(report.dateTo) }}
       </CardTitle>
     </CardHeader>
     <CardContent variant="flush">

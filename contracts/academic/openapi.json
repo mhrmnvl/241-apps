@@ -4643,6 +4643,7 @@
             ]
           },
           "endDate": {
+            "format": "date",
             "type": "string"
           },
           "endTime": {
@@ -4659,6 +4660,7 @@
             ]
           },
           "startDate": {
+            "format": "date",
             "type": "string"
           },
           "startTime": {
@@ -4916,6 +4918,7 @@
             "type": "string"
           },
           "endDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -4928,6 +4931,7 @@
             ]
           },
           "startDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -8638,6 +8642,7 @@
             ]
           },
           "endDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -8657,6 +8662,7 @@
             ]
           },
           "startDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -8957,12 +8963,14 @@
             ]
           },
           "endDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
             ]
           },
           "startDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -19239,54 +19247,7 @@
         ]
       }
     },
-    "/schedules/by-ids": {
-      "post": {
-        "operationId": "handle_list_schedules_by_ids",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ScheduleIdsRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_ScheduleRefDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Schedules Internal"
-        ]
-      }
-    },
-    "/schedules/classroom/{classroomId}": {
+    "/schedules/by-classroom/{classroomId}": {
       "get": {
         "operationId": "handle_list_classroom_schedules",
         "parameters": [
@@ -19334,7 +19295,7 @@
         ]
       }
     },
-    "/schedules/classroom/{classroomId}/batch": {
+    "/schedules/by-classroom/{classroomId}/batch": {
       "put": {
         "operationId": "handle_batch_upsert_schedules",
         "parameters": [
@@ -19416,6 +19377,53 @@
         },
         "tags": [
           "Schedules"
+        ]
+      }
+    },
+    "/schedules/by-ids": {
+      "post": {
+        "operationId": "handle_list_schedules_by_ids",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleIdsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_ScheduleRefDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Schedules Internal"
         ]
       }
     },

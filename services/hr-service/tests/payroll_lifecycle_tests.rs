@@ -136,7 +136,7 @@ async fn mount_profiles(server: &MockServer, entries: &[(Uuid, &str)]) {
         })
         .collect();
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": data })))
         .mount(server)
         .await;
@@ -201,7 +201,11 @@ async fn payroll_component_and_assignment_routes_enforce_auth_and_permissions(
         ),
         (Method::DELETE, format!("/payroll/components/{id}"), None),
         (Method::GET, "/payroll/assignments".to_owned(), None),
-        (Method::GET, format!("/payroll/assignments/user/{id}"), None),
+        (
+            Method::GET,
+            format!("/payroll/assignments/by-user/{id}"),
+            None,
+        ),
         (
             Method::POST,
             "/payroll/assignments".to_owned(),
@@ -407,14 +411,13 @@ async fn components_patch_flip_mode_rules_and_delete_returns_200(pool: PgPool) -
         None,
     )
     .await?;
-    assert_eq!(st_del_assign, StatusCode::OK);
-    assert_eq!(del_assign["data"]["id"], assign_id);
+    assert_eq!(st_del_assign, StatusCode::NO_CONTENT);
+    assert!(del_assign.is_null());
 
     let (st_del_comp, del_comp) =
         send_json(&app, Method::DELETE, &patch_uri, Some("t"), None).await?;
-    assert_eq!(st_del_comp, StatusCode::OK);
-    assert_eq!(del_comp["data"]["id"], comp_id.to_string());
-    assert_eq!(del_comp["data"]["isActive"], false);
+    assert_eq!(st_del_comp, StatusCode::NO_CONTENT);
+    assert!(del_comp.is_null());
 
     create_component(&app, "POT_FLEX", "Potongan Flex Baru", "DEDUCTION", None).await?;
     Ok(())
@@ -512,7 +515,7 @@ async fn assignments_crud_validation_holder_enrichment_and_filtering(pool: PgPoo
     let (st_by_path, path_resp) = send_json(
         &app,
         Method::GET,
-        &format!("/payroll/assignments/user/{user_b}"),
+        &format!("/payroll/assignments/by-user/{user_b}"),
         Some("t"),
         None,
     )
@@ -625,7 +628,7 @@ async fn assignments_supersede_prior_open_row_and_resolve_same_day_newest(
     let (_, list) = send_json(
         &app,
         Method::GET,
-        &format!("/payroll/assignments/user/{uid}"),
+        &format!("/payroll/assignments/by-user/{uid}"),
         Some("t"),
         None,
     )
@@ -976,7 +979,7 @@ async fn mount_profiles_with_status(server: &MockServer, entries: &[(Uuid, &str,
         })
         .collect();
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": data })))
         .mount(server)
         .await;
@@ -1257,7 +1260,7 @@ async fn runs_create_enforces_closed_period_active_roster_unconfigured_and_kind_
     let audits = audit_events(&mock2).await?;
     assert_eq!(audits.len(), 1);
     assert_eq!(audits[0]["action"], "payroll-runs.create");
-    assert_eq!(audits[0]["resource"], "payroll");
+    assert_eq!(audits[0]["resource"], "payroll-runs");
     assert_eq!(audits[0]["metadata"]["year"], 2026);
     assert_eq!(audits[0]["metadata"]["month"], 7);
     assert_eq!(audits[0]["metadata"]["kind"], "ORIGINAL");
@@ -2137,7 +2140,7 @@ async fn run_mutations_emit_audit_even_when_post_commit_profile_lookup_fails(
     mount_monthly_summary(&mock, json!([])).await;
 
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .and(body_partial_json(json!({ "userIds": [emp] })))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
@@ -2154,7 +2157,7 @@ async fn run_mutations_emit_audit_even_when_post_commit_profile_lookup_fails(
         .mount(&mock)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(500))
         .mount(&mock)
         .await;

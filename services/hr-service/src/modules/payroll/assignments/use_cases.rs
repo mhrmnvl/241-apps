@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::repo::{self, AssignmentRecord, InsertAssignmentParams};
@@ -84,7 +85,6 @@ pub(super) async fn create(
     enrich_one(state, record).await
 }
 
-pub(super) async fn delete(state: &HrState, id: Uuid) -> Result<SalaryAssignmentDto, AppError> {
-    let record = repo::soft_delete(&state.pool, id).await?;
-    enrich_one(state, record).await
+pub(super) async fn delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
+    repo::soft_delete(pool, id).await
 }

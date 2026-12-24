@@ -34,7 +34,7 @@ pub fn router() -> Router<IdentityState> {
             "/profiles/me/addresses/{addressId}",
             patch(address_handlers::update_mine).delete(address_handlers::remove_mine),
         )
-        .route("/profiles/batch", post(batch_handlers::batch_profiles))
+        .route("/profiles/by-ids", post(batch_handlers::batch_profiles))
         .route("/profiles/names", post(batch_handlers::profile_names))
         .route(
             "/profiles/{userId}",

@@ -37,7 +37,7 @@ export const incidentsApi = {
     ),
 
   remove: (id: string) =>
-    unwrap(
+    unwrap<void>(
       counselingClient.DELETE('/counseling-incidents/{id}', {
         params: { path: { id } },
       }),
@@ -67,7 +67,7 @@ export const incidentsApi = {
   },
 
   deleteEvidence: (id: string, evidenceId: string) =>
-    unwrap(
+    unwrap<void>(
       counselingClient.DELETE(
         '/counseling-incidents/{id}/evidences/{evidenceId}',
         {

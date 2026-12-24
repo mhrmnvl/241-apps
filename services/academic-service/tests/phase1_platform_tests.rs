@@ -352,8 +352,11 @@ struct StudentFixture {
 
 async fn mount_student_read_mocks(server: &MockServer, fx: &StudentFixture) {
     let by_user = format!("/students/by-user/{}", fx.user_id);
-    let active_ok = format!("/student-enrollments/active/{}", fx.student_id);
-    let active_none = format!("/student-enrollments/active/{}", fx.inactive_student);
+    let active_ok = format!("/student-enrollments/active/by-student/{}", fx.student_id);
+    let active_none = format!(
+        "/student-enrollments/active/by-student/{}",
+        fx.inactive_student
+    );
     let by_class = format!(
         "/student-enrollments/count-by-classroom/{}",
         fx.classroom_id

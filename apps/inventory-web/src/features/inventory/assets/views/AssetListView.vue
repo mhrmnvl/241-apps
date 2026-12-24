@@ -26,7 +26,7 @@ const { metadata } = useInventoryMetadata()
 const {
   page,
   pageSize,
-  keyword,
+  search,
   categoryId,
   locationId,
   statusId,
@@ -112,10 +112,10 @@ const tableColumns = computed(() =>
             </Button>
 
             <SearchInput
-              :model-value="keyword"
+              :model-value="search"
               label="Cari aset"
               class="sm:ml-auto"
-              @update:model-value="keyword = $event ?? ''"
+              @update:model-value="search = $event ?? ''"
             />
           </div>
 

@@ -14,7 +14,7 @@ export const salaryAssignmentApi = {
     return unwrap(hrClient.POST('/payroll/assignments', { body }))
   },
 
-  remove(id: string): Promise<SalaryAssignment> {
+  remove(id: string): Promise<void> {
     return unwrap(
       hrClient.DELETE('/payroll/assignments/{id}', {
         params: { path: { id } },

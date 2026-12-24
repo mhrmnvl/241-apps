@@ -14,8 +14,8 @@ pub(crate) struct ScheduleListFilter {
     pub(crate) classroom_id: Option<Uuid>,
     pub(crate) package_id: Option<Uuid>,
     pub(crate) status: Option<ExamScheduleStatus>,
-    pub(crate) from: Option<Timestamp>,
-    pub(crate) to: Option<Timestamp>,
+    pub(crate) date_from: Option<Timestamp>,
+    pub(crate) date_to: Option<Timestamp>,
     pub(crate) category: Option<ExamCategory>,
     pub(crate) allowed_pairs: Option<Vec<TeachingAssignmentRef>>,
     pub(crate) limit: i64,
@@ -107,8 +107,8 @@ async fn count_all(
         .bind(filter.classroom_id)
         .bind(filter.package_id)
         .bind(filter.status.map(ExamScheduleStatus::as_str))
-        .bind((filter.from).map(jiff_sqlx::Timestamp::from))
-        .bind((filter.to).map(jiff_sqlx::Timestamp::from))
+        .bind((filter.date_from).map(jiff_sqlx::Timestamp::from))
+        .bind((filter.date_to).map(jiff_sqlx::Timestamp::from))
         .bind(types)
         .bind(pair_args.0)
         .bind(&pair_args.1)
@@ -135,8 +135,8 @@ pub(crate) async fn find_all(
         .bind(filter.classroom_id)
         .bind(filter.package_id)
         .bind(filter.status.map(ExamScheduleStatus::as_str))
-        .bind((filter.from).map(jiff_sqlx::Timestamp::from))
-        .bind((filter.to).map(jiff_sqlx::Timestamp::from))
+        .bind((filter.date_from).map(jiff_sqlx::Timestamp::from))
+        .bind((filter.date_to).map(jiff_sqlx::Timestamp::from))
         .bind(&types)
         .bind(pair_args.0)
         .bind(&pair_args.1)

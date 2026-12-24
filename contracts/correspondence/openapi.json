@@ -2985,6 +2985,7 @@
             "items": {
               "properties": {
                 "birthDate": {
+                  "format": "date",
                   "type": [
                     "string",
                     "null"
@@ -4276,6 +4277,7 @@
       "StudentLookupItem": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": [
               "string",
               "null"

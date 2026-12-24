@@ -49,7 +49,7 @@ pub async fn list_user_sessions(
     tag = "Sessions",
     security(("bearer_auth" = [])),
     params(("id" = Uuid, Path, description = "Session UUID")),
-    responses((status = 200), (status = 401), (status = 403), (status = 404))
+    responses((status = 204), (status = 401), (status = 403), (status = 404))
 )]
 pub async fn revoke_session(
     State(state): State<IdentityState>,
@@ -58,7 +58,7 @@ pub async fn revoke_session(
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["sessions.create"])?;
     use_cases::revoke_session::execute(&state.pool, id).await?;
-    Ok(StatusCode::OK)
+    Ok(StatusCode::NO_CONTENT)
 }
 
 #[utoipa::path(
@@ -68,7 +68,7 @@ pub async fn revoke_session(
     tag = "Sessions",
     security(("bearer_auth" = [])),
     params(("userId" = Uuid, Path, description = "User UUID")),
-    responses((status = 200), (status = 401), (status = 403), (status = 404))
+    responses((status = 204), (status = 401), (status = 403), (status = 404))
 )]
 pub async fn revoke_all_user_sessions(
     State(state): State<IdentityState>,
@@ -77,5 +77,5 @@ pub async fn revoke_all_user_sessions(
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["sessions.create"])?;
     use_cases::revoke_all_sessions::execute(&state.pool, user_id).await?;
-    Ok(StatusCode::OK)
+    Ok(StatusCode::NO_CONTENT)
 }

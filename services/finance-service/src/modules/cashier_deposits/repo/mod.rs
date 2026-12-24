@@ -60,8 +60,8 @@ pub(in crate::modules::cashier_deposits) struct ListUnremittedFilter {
     pub source_type: Option<CashierDepositSourceType>,
     pub received_by: Option<Uuid>,
     pub cash_account_id: Option<Uuid>,
-    pub from_date: Option<Date>,
-    pub to_date: Option<Date>,
+    pub date_from: Option<Date>,
+    pub date_to: Option<Date>,
     pub search_pattern: Option<String>,
     pub savings_search_user_ids: Option<Vec<Uuid>>,
 }
@@ -71,8 +71,8 @@ pub(in crate::modules::cashier_deposits) struct ListDepositsFilter {
     pub offset: i64,
     pub status: Option<CashierDepositStatus>,
     pub submitted_by: Option<Uuid>,
-    pub from_date: Option<Date>,
-    pub to_date: Option<Date>,
+    pub date_from: Option<Date>,
+    pub date_to: Option<Date>,
     pub search_pattern: Option<String>,
 }
 

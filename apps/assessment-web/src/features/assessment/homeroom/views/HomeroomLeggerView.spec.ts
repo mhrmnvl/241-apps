@@ -10,6 +10,7 @@ const { canMock } = vi.hoisted(() => ({
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
+  useAuthSession: () => ({}),
   useRoleGuard: () => ({ can: canMock }),
 }))
 

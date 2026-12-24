@@ -15,7 +15,7 @@ pub(in crate::modules::cashier_deposits) async fn execute(
     state: &FinanceState,
     query: ListUnremittedQuery,
 ) -> Result<Vec<UnremittedCashReceiptDto>, AppError> {
-    if let (Some(from), Some(to)) = (query.from_date, query.to_date)
+    if let (Some(from), Some(to)) = (query.date_from, query.date_to)
         && from > to
     {
         return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
@@ -28,8 +28,8 @@ pub(in crate::modules::cashier_deposits) async fn execute(
         source_type: query.source_type,
         received_by: query.received_by,
         cash_account_id: query.cash_account_id,
-        from_date: query.from_date,
-        to_date: query.to_date,
+        date_from: query.date_from,
+        date_to: query.date_to,
         search_pattern,
         savings_search_user_ids,
     };

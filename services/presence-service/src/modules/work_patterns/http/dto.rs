@@ -157,13 +157,14 @@ pub struct HolidayDto {
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
 pub struct ListNonWorkingDaysQuery {
-    pub from: Date,
-    pub to: Date,
+    pub date_from: Date,
+    pub date_to: Date,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct BulkNonWorkingDayItemInput {
+    #[schema(format = Date)]
     pub date: String,
     pub name: String,
 }

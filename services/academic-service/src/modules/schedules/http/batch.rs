@@ -13,7 +13,7 @@ use crate::state::AcademicState;
 
 #[utoipa::path(
     put,
-    path = "/schedules/classroom/{classroomId}/batch",
+    path = "/schedules/by-classroom/{classroomId}/batch",
     tag = "Schedules",
     params(("classroomId" = Uuid, Path)),
     request_body = BatchUpsertScheduleInput,

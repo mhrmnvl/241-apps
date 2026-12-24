@@ -572,7 +572,7 @@ async fn verify_doc_delete(
         None,
     )
     .await?;
-    assert_eq!(del_doc_ok, StatusCode::OK);
+    assert_eq!(del_doc_ok, StatusCode::NO_CONTENT);
     assert!(!storage.contains(pdf_key).await);
     Ok(())
 }
@@ -599,7 +599,7 @@ async fn verify_doc_and_activity_cleanup(
         None,
     )
     .await?;
-    assert_eq!(del_act_ok, StatusCode::OK);
+    assert_eq!(del_act_ok, StatusCode::NO_CONTENT);
     assert!(!storage.contains(&png_key).await);
 
     let (get_deleted, _) = send_json(

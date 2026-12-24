@@ -128,6 +128,14 @@
             },
             "type": "array"
           },
+          "dateFrom": {
+            "format": "date",
+            "type": "string"
+          },
+          "dateTo": {
+            "format": "date",
+            "type": "string"
+          },
           "endingNetAssets": {
             "$ref": "#/components/schemas/TriColumnAmountDto"
           },
@@ -136,10 +144,6 @@
               "$ref": "#/components/schemas/Isak35AccountRowDto"
             },
             "type": "array"
-          },
-          "fromDate": {
-            "format": "date",
-            "type": "string"
           },
           "netAssetOtherChanges": {
             "$ref": "#/components/schemas/TriColumnAmountDto"
@@ -159,10 +163,6 @@
           "surplusDeficit": {
             "$ref": "#/components/schemas/TriColumnAmountDto"
           },
-          "toDate": {
-            "format": "date",
-            "type": "string"
-          },
           "totalContraRevenue": {
             "$ref": "#/components/schemas/TriColumnAmountDto"
           },
@@ -174,8 +174,8 @@
           }
         },
         "required": [
-          "fromDate",
-          "toDate",
+          "dateFrom",
+          "dateTo",
           "revenues",
           "contraRevenues",
           "expenses",
@@ -345,6 +345,7 @@
             "type": "boolean"
           },
           "transferDate": {
+            "format": "date-time",
             "type": [
               "string",
               "null"
@@ -406,6 +407,7 @@
             "$ref": "#/components/schemas/AdmissionPaymentStatus"
           },
           "transferDate": {
+            "format": "date-time",
             "type": [
               "string",
               "null"
@@ -555,6 +557,14 @@
                 },
                 "type": "array"
               },
+              "dateFrom": {
+                "format": "date",
+                "type": "string"
+              },
+              "dateTo": {
+                "format": "date",
+                "type": "string"
+              },
               "endingNetAssets": {
                 "$ref": "#/components/schemas/TriColumnAmountDto"
               },
@@ -563,10 +573,6 @@
                   "$ref": "#/components/schemas/Isak35AccountRowDto"
                 },
                 "type": "array"
-              },
-              "fromDate": {
-                "format": "date",
-                "type": "string"
               },
               "netAssetOtherChanges": {
                 "$ref": "#/components/schemas/TriColumnAmountDto"
@@ -586,10 +592,6 @@
               "surplusDeficit": {
                 "$ref": "#/components/schemas/TriColumnAmountDto"
               },
-              "toDate": {
-                "format": "date",
-                "type": "string"
-              },
               "totalContraRevenue": {
                 "$ref": "#/components/schemas/TriColumnAmountDto"
               },
@@ -601,8 +603,8 @@
               }
             },
             "required": [
-              "fromDate",
-              "toDate",
+              "dateFrom",
+              "dateTo",
               "revenues",
               "contraRevenues",
               "expenses",
@@ -1061,6 +1063,14 @@
                 },
                 "type": "array"
               },
+              "dateFrom": {
+                "format": "date",
+                "type": "string"
+              },
+              "dateTo": {
+                "format": "date",
+                "type": "string"
+              },
               "endingCash": {
                 "format": "int64",
                 "type": "integer"
@@ -1070,10 +1080,6 @@
                   "$ref": "#/components/schemas/CashFlowItemDto"
                 },
                 "type": "array"
-              },
-              "fromDate": {
-                "format": "date",
-                "type": "string"
               },
               "fundId": {
                 "format": "uuid",
@@ -1120,15 +1126,11 @@
                   "$ref": "#/components/schemas/CashFlowItemDto"
                 },
                 "type": "array"
-              },
-              "toDate": {
-                "format": "date",
-                "type": "string"
               }
             },
             "required": [
-              "fromDate",
-              "toDate",
+              "dateFrom",
+              "dateTo",
               "openingCash",
               "operatingItems",
               "investingItems",
@@ -1419,6 +1421,14 @@
                   "null"
                 ]
               },
+              "dateFrom": {
+                "format": "date",
+                "type": "string"
+              },
+              "dateTo": {
+                "format": "date",
+                "type": "string"
+              },
               "endingBalance": {
                 "format": "int64",
                 "type": "integer"
@@ -1428,10 +1438,6 @@
                   "$ref": "#/components/schemas/CashbookEntryDto"
                 },
                 "type": "array"
-              },
-              "fromDate": {
-                "format": "date",
-                "type": "string"
               },
               "fundId": {
                 "format": "uuid",
@@ -1444,10 +1450,6 @@
                 "format": "int64",
                 "type": "integer"
               },
-              "toDate": {
-                "format": "date",
-                "type": "string"
-              },
               "totalCredit": {
                 "format": "int64",
                 "type": "integer"
@@ -1458,8 +1460,8 @@
               }
             },
             "required": [
-              "fromDate",
-              "toDate",
+              "dateFrom",
+              "dateTo",
               "openingBalance",
               "totalDebit",
               "totalCredit",
@@ -1990,6 +1992,14 @@
                 },
                 "type": "array"
               },
+              "dateFrom": {
+                "format": "date",
+                "type": "string"
+              },
+              "dateTo": {
+                "format": "date",
+                "type": "string"
+              },
               "endingBalance": {
                 "format": "int64",
                 "type": "integer"
@@ -1999,10 +2009,6 @@
                   "$ref": "#/components/schemas/CashbookEntryDto"
                 },
                 "type": "array"
-              },
-              "fromDate": {
-                "format": "date",
-                "type": "string"
               },
               "fund": {
                 "oneOf": [
@@ -2018,10 +2024,6 @@
                 "format": "int64",
                 "type": "integer"
               },
-              "toDate": {
-                "format": "date",
-                "type": "string"
-              },
               "totalCredit": {
                 "format": "int64",
                 "type": "integer"
@@ -2032,8 +2034,8 @@
               }
             },
             "required": [
-              "fromDate",
-              "toDate",
+              "dateFrom",
+              "dateTo",
               "openingBalance",
               "totalDebit",
               "totalCredit",
@@ -2251,7 +2253,11 @@
                 },
                 "type": "array"
               },
-              "fromDate": {
+              "dateFrom": {
+                "format": "date",
+                "type": "string"
+              },
+              "dateTo": {
                 "format": "date",
                 "type": "string"
               },
@@ -2261,15 +2267,11 @@
                   "string",
                   "null"
                 ]
-              },
-              "toDate": {
-                "format": "date",
-                "type": "string"
               }
             },
             "required": [
-              "fromDate",
-              "toDate",
+              "dateFrom",
+              "dateTo",
               "accounts"
             ],
             "type": "object"
@@ -3622,7 +3624,7 @@
                 "format": "date",
                 "type": "string"
               },
-              "fromDate": {
+              "dateFrom": {
                 "format": "date",
                 "type": [
                   "string",
@@ -3881,6 +3883,7 @@
                   "type": "boolean"
                 },
                 "transferDate": {
+                  "format": "date-time",
                   "type": [
                     "string",
                     "null"
@@ -4754,6 +4757,7 @@
                   ]
                 },
                 "endDate": {
+                  "format": "date",
                   "type": [
                     "string",
                     "null"
@@ -4771,6 +4775,7 @@
                   "type": "integer"
                 },
                 "startDate": {
+                  "format": "date",
                   "type": [
                     "string",
                     "null"
@@ -6108,6 +6113,14 @@
             },
             "type": "array"
           },
+          "dateFrom": {
+            "format": "date",
+            "type": "string"
+          },
+          "dateTo": {
+            "format": "date",
+            "type": "string"
+          },
           "endingCash": {
             "format": "int64",
             "type": "integer"
@@ -6117,10 +6130,6 @@
               "$ref": "#/components/schemas/CashFlowItemDto"
             },
             "type": "array"
-          },
-          "fromDate": {
-            "format": "date",
-            "type": "string"
           },
           "fundId": {
             "format": "uuid",
@@ -6167,15 +6176,11 @@
               "$ref": "#/components/schemas/CashFlowItemDto"
             },
             "type": "array"
-          },
-          "toDate": {
-            "format": "date",
-            "type": "string"
           }
         },
         "required": [
-          "fromDate",
-          "toDate",
+          "dateFrom",
+          "dateTo",
           "openingCash",
           "operatingItems",
           "investingItems",
@@ -6556,6 +6561,14 @@
               "null"
             ]
           },
+          "dateFrom": {
+            "format": "date",
+            "type": "string"
+          },
+          "dateTo": {
+            "format": "date",
+            "type": "string"
+          },
           "endingBalance": {
             "format": "int64",
             "type": "integer"
@@ -6565,10 +6578,6 @@
               "$ref": "#/components/schemas/CashbookEntryDto"
             },
             "type": "array"
-          },
-          "fromDate": {
-            "format": "date",
-            "type": "string"
           },
           "fundId": {
             "format": "uuid",
@@ -6581,10 +6590,6 @@
             "format": "int64",
             "type": "integer"
           },
-          "toDate": {
-            "format": "date",
-            "type": "string"
-          },
           "totalCredit": {
             "format": "int64",
             "type": "integer"
@@ -6595,8 +6600,8 @@
           }
         },
         "required": [
-          "fromDate",
-          "toDate",
+          "dateFrom",
+          "dateTo",
           "openingBalance",
           "totalDebit",
           "totalCredit",
@@ -8255,6 +8260,14 @@
             },
             "type": "array"
           },
+          "dateFrom": {
+            "format": "date",
+            "type": "string"
+          },
+          "dateTo": {
+            "format": "date",
+            "type": "string"
+          },
           "endingBalance": {
             "format": "int64",
             "type": "integer"
@@ -8264,10 +8277,6 @@
               "$ref": "#/components/schemas/CashbookEntryDto"
             },
             "type": "array"
-          },
-          "fromDate": {
-            "format": "date",
-            "type": "string"
           },
           "fund": {
             "oneOf": [
@@ -8283,10 +8292,6 @@
             "format": "int64",
             "type": "integer"
           },
-          "toDate": {
-            "format": "date",
-            "type": "string"
-          },
           "totalCredit": {
             "format": "int64",
             "type": "integer"
@@ -8297,8 +8302,8 @@
           }
         },
         "required": [
-          "fromDate",
-          "toDate",
+          "dateFrom",
+          "dateTo",
           "openingBalance",
           "totalDebit",
           "totalCredit",
@@ -8604,7 +8609,11 @@
             },
             "type": "array"
           },
-          "fromDate": {
+          "dateFrom": {
+            "format": "date",
+            "type": "string"
+          },
+          "dateTo": {
             "format": "date",
             "type": "string"
           },
@@ -8614,15 +8623,11 @@
               "string",
               "null"
             ]
-          },
-          "toDate": {
-            "format": "date",
-            "type": "string"
           }
         },
         "required": [
-          "fromDate",
-          "toDate",
+          "dateFrom",
+          "dateTo",
           "accounts"
         ],
         "type": "object"
@@ -11555,6 +11560,7 @@
             ]
           },
           "endDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -11572,6 +11578,7 @@
             "type": "integer"
           },
           "startDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -12886,7 +12893,7 @@
             "format": "date",
             "type": "string"
           },
-          "fromDate": {
+          "dateFrom": {
             "format": "date",
             "type": [
               "string",
@@ -15546,7 +15553,7 @@
           },
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -15555,7 +15562,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",
@@ -16584,7 +16591,7 @@
           },
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -16593,7 +16600,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",
@@ -17944,7 +17951,7 @@
           },
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -17953,7 +17960,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",
@@ -18383,7 +18390,7 @@
           },
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -18392,7 +18399,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",
@@ -18573,7 +18580,7 @@
           },
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -18582,7 +18589,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",
@@ -18745,7 +18752,7 @@
           },
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -18754,7 +18761,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",
@@ -19220,7 +19227,7 @@
           },
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -19229,7 +19236,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",
@@ -20517,7 +20524,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -20526,7 +20533,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",
@@ -20756,7 +20763,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -20765,7 +20772,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",
@@ -20840,7 +20847,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -20849,7 +20856,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",
@@ -20933,7 +20940,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -20942,7 +20949,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",
@@ -21017,7 +21024,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -21026,7 +21033,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",
@@ -21128,7 +21135,7 @@
           },
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -21137,7 +21144,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",
@@ -21387,7 +21394,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -21396,7 +21403,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",
@@ -21496,7 +21503,7 @@
           },
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -21505,7 +21512,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",
@@ -22079,7 +22086,7 @@
           },
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -22088,7 +22095,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",
@@ -22188,7 +22195,7 @@
           },
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -22197,7 +22204,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",
@@ -23207,7 +23214,7 @@
           },
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -23216,7 +23223,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",
@@ -23388,7 +23395,7 @@
           },
           {
             "in": "query",
-            "name": "fromDate",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date",
@@ -23397,7 +23404,7 @@
           },
           {
             "in": "query",
-            "name": "toDate",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date",

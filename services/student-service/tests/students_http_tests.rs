@@ -199,7 +199,7 @@ async fn mount_json_post(server: &MockServer, endpoint: &str, data: Value) {
 }
 
 async fn mount_empty_lookups(server: &MockServer) {
-    for endpoint in ["/profiles/batch", "/grades/by-ids", "/classrooms/by-ids"] {
+    for endpoint in ["/profiles/by-ids", "/grades/by-ids", "/classrooms/by-ids"] {
         mount_json_post(server, endpoint, json!([])).await;
     }
 }
@@ -387,7 +387,7 @@ async fn create_with_relations_creates_student_parents_atomically_and_compensate
         .await;
     mount_json_post(
         &server,
-        "/profiles/batch",
+        "/profiles/by-ids",
         json!([sample_profile_summary(user_ok, "Siti Aisyah")]),
     )
     .await;
@@ -990,7 +990,7 @@ async fn seed_sort_students(
 
     mount_json_post(
         server,
-        "/profiles/batch",
+        "/profiles/by-ids",
         json!([
             build_profile(u1, "Ali", "id-b", "MALE", false),
             build_profile(u2, "Ali", "id-a", "FEMALE", true),
@@ -1206,7 +1206,7 @@ async fn mount_my_classroom_batches(
     ay_id: Uuid,
     profiles: Value,
 ) {
-    mount_json_post(server, "/profiles/batch", profiles).await;
+    mount_json_post(server, "/profiles/by-ids", profiles).await;
     mount_json_post(
         server,
         "/classrooms/by-ids",
@@ -1511,7 +1511,7 @@ async fn mount_internal_mocks(
 ) {
     mount_json_post(
         server,
-        "/profiles/batch",
+        "/profiles/by-ids",
         json!([
             sample_profile_summary(users.0, "Fauzan Hakim"),
             sample_profile_summary(users.1, "Zahra Alumni"),
@@ -1952,7 +1952,7 @@ async fn create_with_relations_enrolls_student_when_classroom_id_is_provided(
     mount_classroom_detail(&server, classroom_id, grade_id, ay_id).await;
     mount_json_post(
         &server,
-        "/profiles/batch",
+        "/profiles/by-ids",
         json!([sample_profile_summary(user_id, "Nadia Putri")]),
     )
     .await;

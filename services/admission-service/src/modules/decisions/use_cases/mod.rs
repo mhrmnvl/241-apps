@@ -12,7 +12,7 @@ use crate::modules::decisions::domain::{
 use crate::modules::decisions::repo;
 use crate::modules::document_reviews::summarize_documents;
 use crate::shared::http_utils::require_trimmed_non_empty;
-use crate::shared::response::{QueueResponse, compute_total_pages, normalize_optional_note};
+use crate::shared::response::{QueueResponse, normalize_optional_note};
 use crate::state::AdmissionState;
 
 pub(in crate::modules::decisions) use batch_and_cancel::{
@@ -64,7 +64,6 @@ pub(in crate::modules::decisions) async fn get_queue(
             page,
             limit,
             total,
-            total_pages: compute_total_pages(total, limit),
             counts,
         },
     ))

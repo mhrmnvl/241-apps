@@ -4661,7 +4661,7 @@
           },
           {
             "in": "query",
-            "name": "keyword",
+            "name": "search",
             "required": false,
             "schema": {
               "type": [
@@ -6062,7 +6062,7 @@
           },
           {
             "in": "query",
-            "name": "keyword",
+            "name": "search",
             "required": false,
             "schema": {
               "type": [

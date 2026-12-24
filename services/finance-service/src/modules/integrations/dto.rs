@@ -61,6 +61,7 @@ pub struct AdmissionPaymentIntegrationItemDto {
     pub wave_name: String,
     pub amount: i64,
     pub status: AdmissionPaymentStatus,
+    #[schema(format = DateTime)]
     pub transfer_date: Option<String>,
     pub verified_at: Option<String>,
     pub bank_account: Option<AdmissionPaymentBankAccountRef>,

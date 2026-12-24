@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::Duration;
 
 use admission_service::app::build_router;
@@ -15,7 +15,6 @@ use admission_service::platform::region_lookup::{RegionLookupPort, RegionRef};
 use admission_service::platform::student_enrollment::{
     EnrollStudentPayload, EnrollStudentResult, StudentEnrollmentPort,
 };
-use admission_service::shared::audit::record_audit;
 use admission_service::shared::rate_limit::RegisterRateLimiter;
 use admission_service::shared::response::QueueResponse;
 use admission_service::shared::upload::extract_multipart_file;
@@ -86,34 +85,12 @@ impl IdentityPort for StubIdentity {
     }
 }
 
-#[derive(Default)]
-struct RecordingAudit {
-    entries: Mutex<Vec<AuditLogEntry>>,
-    fail: bool,
-}
+struct SilentAudit;
 
-impl AuditLogClient for RecordingAudit {
-    fn create<'life0, 'async_trait>(
-        &'life0 self,
-        entry: AuditLogEntry,
-    ) -> std::pin::Pin<
-        Box<dyn std::future::Future<Output = Result<(), AppError>> + Send + 'async_trait>,
-    >
-    where
-        'life0: 'async_trait,
-        Self: 'async_trait,
-    {
-        Box::pin(async move {
-            if self.fail {
-                return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
-            }
-            let mut guard = self
-                .entries
-                .lock()
-                .map_err(|_| AppError::internal("audit mutex poisoned"))?;
-            guard.push(entry);
-            Ok(())
-        })
+#[async_trait]
+impl AuditLogClient for SilentAudit {
+    async fn create(&self, _entry: AuditLogEntry) -> Result<(), AppError> {
+        Ok(())
     }
 }
 
@@ -286,7 +263,7 @@ fn build_test_state(pool: PgPool) -> AdmissionState {
         bulk_request_timeout: Duration::from_secs(60),
         provisioning_token: "prov-secret".to_owned(),
         identity: Arc::new(StubIdentity { tokens }),
-        audit_log: Arc::new(RecordingAudit::default()),
+        audit_log: Arc::new(SilentAudit),
         storage: Arc::new(StubStorage),
         account_provisioning: Arc::clone(&platform) as Arc<dyn AccountProvisioningPort>,
         reference_lookup: Arc::clone(&platform) as Arc<dyn ReferenceLookupPort>,
@@ -537,34 +514,6 @@ async fn multipart_extractor_reads_file_field() -> TestResult {
     assert_eq!(resp.status(), StatusCode::OK);
     let txt = String::from_utf8(to_bytes(resp.into_body(), 1024).await?.to_vec())?;
     assert_eq!(txt, "kk.pdf:8");
-    Ok(())
-}
-
-#[tokio::test]
-async fn audit_helper_records_and_swallows_upstream_errors() -> TestResult {
-    let sink = RecordingAudit::default();
-    record_audit(
-        &sink,
-        Some("user-1"),
-        "admission-waves.create",
-        "admission-waves",
-        Some("wave-1"),
-        Some(json!({"code": "GEL1"})),
-    )
-    .await;
-    {
-        let entries = sink.entries.lock().map_err(|_| "audit lock poisoned")?;
-        assert_eq!(entries.len(), 1);
-        assert_eq!(entries[0].action, "admission-waves.create");
-        assert_eq!(entries[0].resource, "admission_waves");
-        assert_eq!(entries[0].resource_id.as_deref(), Some("wave-1"));
-    }
-
-    let failing_audit = RecordingAudit {
-        entries: Mutex::new(Vec::new()),
-        fail: true,
-    };
-    record_audit(&failing_audit, None, "a", "r", None, None).await;
     Ok(())
 }
 

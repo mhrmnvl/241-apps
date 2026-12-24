@@ -16,6 +16,8 @@ lint() {
   python3 scripts/check-service-graph.py
   python3 scripts/test_check_permissions.py
   python3 scripts/check-permissions.py
+  python3 scripts/test_check_api_shape.py
+  python3 scripts/check-api-shape.py
   python3 scripts/test_check_error_codes.py
   python3 scripts/check-error-codes.py
   python3 scripts/test_check_clones.py

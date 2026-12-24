@@ -45,8 +45,8 @@ pub struct GeneralLedgerAccountDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct GeneralLedgerReportResponseDto {
-    pub from_date: Date,
-    pub to_date: Date,
+    pub date_from: Date,
+    pub date_to: Date,
     pub account_id: Option<Uuid>,
     pub fund_id: Option<Uuid>,
     pub accounts: Vec<GeneralLedgerAccountDto>,
@@ -71,7 +71,7 @@ pub struct TrialBalanceRowDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct TrialBalanceReportResponseDto {
-    pub from_date: Option<Date>,
+    pub date_from: Option<Date>,
     pub as_of_date: Date,
     pub fund_id: Option<Uuid>,
     pub rows: Vec<TrialBalanceRowDto>,
@@ -128,8 +128,8 @@ impl From<GeneralLedgerAccount> for GeneralLedgerAccountDto {
 impl From<GeneralLedgerReport> for GeneralLedgerReportResponseDto {
     fn from(report: GeneralLedgerReport) -> Self {
         Self {
-            from_date: report.from_date,
-            to_date: report.to_date,
+            date_from: report.date_from,
+            date_to: report.date_to,
             account_id: report.account_id,
             fund_id: report.fund_id,
             accounts: report
@@ -162,7 +162,7 @@ impl From<TrialBalanceRow> for TrialBalanceRowDto {
 impl From<TrialBalanceReport> for TrialBalanceReportResponseDto {
     fn from(report: TrialBalanceReport) -> Self {
         Self {
-            from_date: report.from_date,
+            date_from: report.date_from,
             as_of_date: report.as_of_date,
             fund_id: report.fund_id,
             rows: report

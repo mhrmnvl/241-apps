@@ -234,7 +234,7 @@ async fn mount_roster_and_profiles(
         .mount(server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": profiles })))
         .mount(server)
         .await;

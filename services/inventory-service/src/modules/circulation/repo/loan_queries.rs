@@ -10,7 +10,7 @@ use crate::modules::circulation::domain::{InventoryLoanDto, InventoryLoanItemDto
 use crate::modules::reference_data::domain::{InventoryStatusDto, InventoryStatusKey};
 
 pub(in crate::modules::circulation) struct LoanFilter {
-    pub keyword_pattern: Option<String>,
+    pub search_pattern: Option<String>,
     pub status_id: Option<Uuid>,
     pub requester_id: Option<Uuid>,
 }
@@ -157,7 +157,7 @@ pub(in crate::modules::circulation) async fn list_loans(
     let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT COUNT(*) FROM inventory_loans l {LOAN_LIST_WHERE}"
     )))
-    .bind(filter.keyword_pattern.as_deref())
+    .bind(filter.search_pattern.as_deref())
     .bind(filter.status_id)
     .bind(filter.requester_id)
     .fetch_one(&mut *conn)
@@ -169,7 +169,7 @@ pub(in crate::modules::circulation) async fn list_loans(
          ORDER BY l.created_at DESC, l.id ASC
          LIMIT $4 OFFSET $5"
     )))
-    .bind(filter.keyword_pattern.as_deref())
+    .bind(filter.search_pattern.as_deref())
     .bind(filter.status_id)
     .bind(filter.requester_id)
     .bind(page.limit)

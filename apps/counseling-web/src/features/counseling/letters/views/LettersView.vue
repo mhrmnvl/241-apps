@@ -68,10 +68,7 @@ const columns = computed(() =>
     onView: openDetail,
     onEdit: openEdit,
     onPrint: openPrint,
-    onDelete: async (row) => {
-      await deleteMutation.mutateAsync(row.id)
-      return true
-    },
+    onDelete: (row) => deleteMutation.mutateAsync(row.id),
   }),
 )
 </script>

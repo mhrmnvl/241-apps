@@ -76,7 +76,7 @@ const ROUTE_SPECS: &[(&str, &str, &str, bool, bool, bool)] = &[
     ),
     (
         "GET",
-        "/payroll/assignments/user/{id}",
+        "/payroll/assignments/by-user/{id}",
         "payroll-salaries.read",
         false,
         true,
@@ -244,7 +244,7 @@ async fn mount_audit_and_profiles(server: &MockServer) {
         .mount(server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [] })))
         .mount(server)
         .await;
@@ -326,7 +326,7 @@ fn assert_denied_audit_delta(
     assert_eq!(audits.len(), *seen + 1, "{label}: missing denied audit");
     let entry = audits.last().ok_or("missing denied audit entry")?;
     assert_eq!(entry["action"], "payroll-payslips.read-denied");
-    assert_eq!(entry["resource"], "payroll");
+    assert_eq!(entry["resource"], "payroll-payslips");
     assert_eq!(entry["userId"], actor_id.to_string());
     let expected_res = case
         .resource_id
@@ -484,7 +484,7 @@ async fn maker_checker_self_approval_returns_403_and_writes_denied_audit(
     assert_eq!(audits.len(), 2);
     for entry in &audits {
         assert_eq!(entry["action"], "payroll-payslips.read-denied");
-        assert_eq!(entry["resource"], "payroll");
+        assert_eq!(entry["resource"], "payroll-payslips");
         assert_eq!(entry["userId"], creator_id.to_string());
         assert_eq!(entry["resourceId"], run_id.to_string());
         assert_eq!(entry["metadata"]["path"], approve_path);
@@ -517,7 +517,7 @@ async fn denied_audit_omits_non_uuid_resource_id_while_preserving_raw_path(
     assert_eq!(audits.len(), 1);
     let entry = &audits[0];
     assert_eq!(entry["action"], "payroll-payslips.read-denied");
-    assert_eq!(entry["resource"], "payroll");
+    assert_eq!(entry["resource"], "payroll-payslips");
     assert_eq!(entry["userId"], actor_id.to_string());
     assert_eq!(entry["resourceId"], Value::Null);
     assert_eq!(entry["metadata"]["path"], "/payroll/payslips/not-a-uuid");

@@ -11,8 +11,8 @@ use crate::state::FinanceState;
 
 #[derive(Debug, Clone, Default)]
 pub(crate) struct GetTrialBalanceInput {
-    pub from_date: Option<Date>,
-    pub to_date: Option<Date>,
+    pub date_from: Option<Date>,
+    pub date_to: Option<Date>,
     pub as_of_date: Option<Date>,
     pub fund_id: Option<Uuid>,
 }
@@ -21,13 +21,13 @@ pub(crate) async fn execute(
     state: &FinanceState,
     input: GetTrialBalanceInput,
 ) -> Result<TrialBalanceReport, AppError> {
-    if let (Some(as_of), Some(to)) = (input.as_of_date, input.to_date)
+    if let (Some(as_of), Some(to)) = (input.as_of_date, input.date_to)
         && as_of != to
     {
         return Err(AppError::bad_request("CONFLICTING_END_DATES"));
     }
-    let as_of_date = resolve_as_of_date(input.as_of_date.or(input.to_date), &state.tz);
-    if let Some(from) = input.from_date
+    let as_of_date = resolve_as_of_date(input.as_of_date.or(input.date_to), &state.tz);
+    if let Some(from) = input.date_from
         && from > as_of_date
     {
         return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
@@ -44,14 +44,14 @@ pub(crate) async fn execute(
 
     let rows = tb_reader::read_trial_balance(
         &state.pool,
-        input.from_date,
+        input.date_from,
         as_of_date,
         fund.as_ref().map(|f| f.id),
     )
     .await?;
 
     Ok(build_trial_balance_report(
-        input.from_date,
+        input.date_from,
         as_of_date,
         fund.map(|f| f.id),
         rows,

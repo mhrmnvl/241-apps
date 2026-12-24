@@ -159,7 +159,6 @@ pub struct LateDocumentMetaDto {
     pub page: i64,
     pub limit: i64,
     pub total: i64,
-    pub total_pages: i64,
     pub year: Option<LateDocumentYearDto>,
     pub dates_missing: Vec<LateDocumentMissingDate>,
     pub counts: LateDocumentCountsDto,

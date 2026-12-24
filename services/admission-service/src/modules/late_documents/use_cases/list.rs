@@ -11,7 +11,7 @@ use crate::modules::late_documents::domain::dto::{
 use crate::modules::late_documents::domain::policy::overdue_after_of;
 use crate::modules::late_documents::repo::{self, LateDocumentPair};
 use crate::platform::reference_lookup::AcademicTimeline;
-use crate::shared::response::{QueueResponse, compute_total_pages};
+use crate::shared::response::QueueResponse;
 use crate::state::AdmissionState;
 
 async fn resolve_year_name(
@@ -36,7 +36,6 @@ fn empty_queue(page: i64, limit: i64) -> QueueResponse<LateDocumentRowDto, LateD
             page,
             limit,
             total: 0,
-            total_pages: 0,
             year: None,
             dates_missing: Vec::new(),
             counts: LateDocumentCountsDto {
@@ -85,7 +84,6 @@ pub(in crate::modules::late_documents) async fn list_late_documents(
             page,
             limit,
             total,
-            total_pages: compute_total_pages(total, limit),
             year: Some(LateDocumentYearDto {
                 id: year_id,
                 name: year_name,

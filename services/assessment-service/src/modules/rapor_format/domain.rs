@@ -16,6 +16,7 @@ pub(crate) struct SaveRaporFormatSettingsRequest {
     #[serde(default)]
     pub print_place: Option<String>,
     #[serde(default)]
+    #[schema(format = Date)]
     pub print_date: Option<String>,
     pub conduct_scale: Vec<PredicateWord>,
 }

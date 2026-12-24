@@ -733,7 +733,7 @@ async fn waves_list_patch_delete_and_audit(pool: PgPool) -> TestResult {
     .await?;
     assert_eq!(list_s, StatusCode::OK);
     assert_eq!(list_j["data"][0]["filledCount"], json!(1));
-    assert_eq!(list_j["meta"]["totalPages"], json!(1));
+    assert_eq!(list_j["meta"]["total"], json!(1));
     let (get_s, get_j) = send_json(
         &h.router,
         Method::GET,
@@ -1142,7 +1142,7 @@ async fn announcements_manage_list_patch_and_soft_delete(pool: PgPool) -> TestRe
     .await?;
     assert_eq!(m_s, StatusCode::OK);
     assert_eq!(manage["data"].as_array().map(Vec::len), Some(1));
-    assert_eq!(manage["meta"]["totalPages"], json!(1));
+    assert_eq!(manage["meta"]["total"], json!(1));
 
     let (d_s, _) = send_json(
         &h.router,

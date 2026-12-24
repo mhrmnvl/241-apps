@@ -104,13 +104,13 @@ async fn chunks_deduplicates_and_caches_found_and_missing() -> TestResult {
 async fn upstream_failure_returns_the_error_and_caches_nothing() -> TestResult {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(503))
         .up_to_n_times(1)
         .mount(&server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(echo(Uuid::nil()))
         .mount(&server)
         .await;

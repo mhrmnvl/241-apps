@@ -12,7 +12,7 @@ export type UpdateUnitInput = Schemas['UpdateUnitInput']
 export interface AssetListQuery {
   page?: number
   limit?: number
-  keyword?: string
+  search?: string
   categoryId?: string
   locationId?: string
   statusId?: string

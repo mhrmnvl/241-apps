@@ -335,7 +335,7 @@ async fn leave_types_seeded_quota_coherence_and_delete_guard(pool: PgPool) -> Te
         None,
     )
     .await?;
-    assert_eq!(st_del, StatusCode::OK);
+    assert_eq!(st_del, StatusCode::NO_CONTENT);
 
     let permit_id = leave_type_id_by_code(&pool, "PERMIT").await?;
     let (st_req, _) = create_leave_request(

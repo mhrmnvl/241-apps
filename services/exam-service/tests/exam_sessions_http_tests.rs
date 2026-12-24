@@ -217,7 +217,9 @@ async fn mount_student_mocks(
         .mount(server)
         .await;
     Mock::given(method("GET"))
-        .and(path(format!("/student-enrollments/active/{student_id}")))
+        .and(path(format!(
+            "/student-enrollments/active/by-student/{student_id}"
+        )))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": {
                 "id": enrollment_id,
@@ -1519,7 +1521,7 @@ async fn admin_recovery_audit_timeline_and_mirrors(pool: PgPool) -> TestResult {
         .mount(&server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{"userId": stu_user, "name": "Ahmad Fauzan"}]
         })))

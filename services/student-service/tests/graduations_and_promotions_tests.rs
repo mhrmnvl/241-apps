@@ -213,7 +213,7 @@ async fn graduation_candidates_selects_max_grade_level_excludes_graduated_and_at
         .mount(&mock)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "data": [
@@ -351,7 +351,7 @@ async fn bulk_graduate_rejects_duplicates_or_student_in_both_lists_400_and_atomi
         .mount(&mock)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "data": [
@@ -565,7 +565,7 @@ async fn graduation_crud_enforces_unique_student_409_uses_patch_field_and_emits_
     let enr_1 = insert_enrollment(&pool, stu_1, cls_id, sem_id, "ACTIVE").await?;
 
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "data": [
@@ -856,7 +856,7 @@ async fn promotion_recommend_excludes_final_year_matches_classroom_section_and_a
         .mount(&mock)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "data": [
@@ -1641,7 +1641,7 @@ async fn graduation_patch_cannot_reassign_student_id_and_bulk_graduate_handles_r
         .mount(&mock)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "data": [
@@ -1822,7 +1822,7 @@ async fn promotions_and_graduations_reject_or_skip_classrooms_with_null_grade_le
         .mount(&mock)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "data": [
@@ -1945,7 +1945,7 @@ async fn mount_candidates_mocks(
         .await;
     if let Some(profile_rows) = profiles {
         Mock::given(method("POST"))
-            .and(path("/profiles/batch"))
+            .and(path("/profiles/by-ids"))
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({
                 "statusCode": 200,
                 "data": profile_rows

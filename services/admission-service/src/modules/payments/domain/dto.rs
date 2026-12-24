@@ -99,6 +99,7 @@ pub(crate) struct AddPaymentForm {
     pub bank_name: String,
     pub bank_account_id: Uuid,
     pub sender_account_name: String,
+    #[schema(format = Date)]
     pub transfer_date: String,
     #[schema(value_type = String, format = Binary)]
     pub file: Vec<u8>,
@@ -126,7 +127,6 @@ pub struct PaymentQueueMetaDto {
     pub page: i64,
     pub limit: i64,
     pub total: i64,
-    pub total_pages: i64,
     pub counts: PaymentQueueCountsDto,
 }
 

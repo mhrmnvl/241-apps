@@ -18826,7 +18826,7 @@
           },
           {
             "in": "query",
-            "name": "from",
+            "name": "dateFrom",
             "required": false,
             "schema": {
               "format": "date-time",
@@ -18838,7 +18838,7 @@
           },
           {
             "in": "query",
-            "name": "to",
+            "name": "dateTo",
             "required": false,
             "schema": {
               "format": "date-time",

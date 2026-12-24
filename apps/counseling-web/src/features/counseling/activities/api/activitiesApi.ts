@@ -37,7 +37,7 @@ export const activitiesApi = {
     ),
 
   remove: (id: string) =>
-    unwrap(
+    unwrap<void>(
       counselingClient.DELETE('/counseling-activities/{id}', {
         params: { path: { id } },
       }),
@@ -72,7 +72,7 @@ export const activitiesApi = {
   },
 
   deleteDocument: (id: string, docId: string) =>
-    unwrap(
+    unwrap<void>(
       counselingClient.DELETE('/counseling-activities/{id}/documents/{docId}', {
         params: { path: { id, docId } },
       }),

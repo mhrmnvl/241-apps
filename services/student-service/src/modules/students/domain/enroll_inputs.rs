@@ -23,6 +23,7 @@ pub struct EnrollProfileInput {
     pub nik: String,
     pub gender: UserGender,
     pub birth_place: String,
+    #[schema(format = Date)]
     pub birth_date: String,
     #[serde(default)]
     pub email: Option<String>,
@@ -38,6 +39,7 @@ pub struct EnrollParentInput {
     pub name: String,
     pub nik: String,
     pub birth_place: String,
+    #[schema(format = Date)]
     pub birth_date: String,
     #[serde(default)]
     pub email: Option<String>,

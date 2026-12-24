@@ -8,7 +8,7 @@ use crate::modules::enrollments::domain::dto::{
     EnrollmentMetaDto, EnrollmentQueueQuery, EnrollmentRowDto, EnrollmentTab, EnrollmentYearDto,
 };
 use crate::modules::enrollments::repo;
-use crate::shared::response::{QueueResponse, compute_total_pages};
+use crate::shared::response::QueueResponse;
 use crate::state::AdmissionState;
 
 pub(in crate::modules::enrollments) async fn get_queue(
@@ -51,7 +51,6 @@ pub(in crate::modules::enrollments) async fn get_queue(
             page,
             limit,
             total,
-            total_pages: compute_total_pages(total, limit),
             counts,
             years,
         },

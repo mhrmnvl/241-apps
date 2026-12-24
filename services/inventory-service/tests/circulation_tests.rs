@@ -286,7 +286,7 @@ async fn create_loan_auto_approves_without_active_workflow_and_records_loan_out_
     let (st_list, body_list) = send_json(
         &app,
         Method::GET,
-        &format!("/inventory/loans?keyword=wali&statusId=all&requesterId={user_id}"),
+        &format!("/inventory/loans?search=wali&statusId=all&requesterId={user_id}"),
         Some("valid-token"),
         None,
     )

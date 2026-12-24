@@ -928,7 +928,10 @@ async fn mount_student_lookups(server: &MockServer, ids: &JobSeed) {
         .mount(server)
         .await;
     Mock::given(method("GET"))
-        .and(path(format!("/student-enrollments/active/{}", ids.student)))
+        .and(path(format!(
+            "/student-enrollments/active/by-student/{}",
+            ids.student
+        )))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": {
                 "id": ids.enrollment,

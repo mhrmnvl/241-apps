@@ -65,8 +65,8 @@ export function useJournals() {
       ...(statusFilter.value !== 'ALL' && { status: statusFilter.value }),
       ...(fundFilter.value !== 'ALL' && { fundId: fundFilter.value }),
       ...(accountFilter.value !== 'ALL' && { accountId: accountFilter.value }),
-      ...(dateRange.value.start && { fromDate: dateRange.value.start }),
-      ...(dateRange.value.end && { toDate: dateRange.value.end }),
+      ...(dateRange.value.start && { dateFrom: dateRange.value.start }),
+      ...(dateRange.value.end && { dateTo: dateRange.value.end }),
     }
   })
 

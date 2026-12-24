@@ -1873,8 +1873,8 @@ async fn cash_and_fund_transfers_balance_checks_reclassification_and_void(
     let entries = audit.snapshot()?;
     let actions: Vec<&str> = entries.iter().map(|e| e.action.as_str()).collect();
     assert!(actions.contains(&"finance-cash-transfers.create"));
-    assert!(actions.contains(&"finance-transactions.void"));
-    assert!(actions.contains(&"finance-fund-transfers.manage"));
+    assert!(actions.contains(&"finance-cash-transfers.void"));
+    assert!(actions.contains(&"finance-fund-transfers.create"));
     Ok(())
 }
 
@@ -1929,7 +1929,7 @@ async fn permission_matrix_closed_period_and_void_balance_guard(pool: PgPool) ->
     let (bad_range, _) = send_json(
         &app,
         Method::GET,
-        "/finance-transactions?fromDate=2026-12-10&toDate=2026-12-01",
+        "/finance-transactions?dateFrom=2026-12-10&dateTo=2026-12-01",
         Some("full"),
         None,
     )

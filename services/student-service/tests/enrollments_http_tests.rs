@@ -105,7 +105,7 @@ async fn mount_enrichment_mocks(
     semesters: Vec<Value>,
 ) {
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "data": profiles
@@ -956,7 +956,7 @@ async fn internal_endpoints_cover_all_11_routes_and_match_library_service_by_cla
     let (unauth_status, _) = send_json(
         &app,
         Method::GET,
-        &format!("/student-enrollments/active/{s1}"),
+        &format!("/student-enrollments/active/by-student/{s1}"),
         None,
         Some("wrong-token"),
         None,
@@ -967,7 +967,7 @@ async fn internal_endpoints_cover_all_11_routes_and_match_library_service_by_cla
     let (active_status, active_body) = send_json(
         &app,
         Method::GET,
-        &format!("/student-enrollments/active/{s1}?semesterId={sem1}"),
+        &format!("/student-enrollments/active/by-student/{s1}?semesterId={sem1}"),
         None,
         Some(PROVISIONING_TOKEN),
         None,
@@ -981,7 +981,7 @@ async fn internal_endpoints_cover_all_11_routes_and_match_library_service_by_cla
     assert!(active_body["data"]["studentGender"].is_null());
 
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "data": [

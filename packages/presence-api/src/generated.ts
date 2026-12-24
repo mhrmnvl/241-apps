@@ -1396,6 +1396,7 @@ export interface components {
             outcome: components["schemas"]["ScanOutcome"];
         };
         BulkNonWorkingDayItemInput: {
+            /** Format: date */
             date: string;
             name: string;
         };
@@ -1403,6 +1404,7 @@ export interface components {
             days: components["schemas"]["BulkNonWorkingDayItemInput"][];
         };
         ByUsersDailyPresencesInput: {
+            /** Format: date */
             date: string;
             userIds: string[];
         };
@@ -1421,6 +1423,7 @@ export interface components {
             checkInAt?: string | null;
             /** Format: date-time */
             checkOutAt?: string | null;
+            /** Format: date */
             date: string;
             note?: string | null;
             reason: string;
@@ -1436,10 +1439,12 @@ export interface components {
         CreateLeaveRequestInput: {
             /** Format: uuid */
             documentFileId?: string | null;
+            /** Format: date */
             endDate: string;
             /** Format: uuid */
             leaveTypeId: string;
             reason: string;
+            /** Format: date */
             startDate: string;
         };
         CreateLeaveTypeInput: {
@@ -1455,10 +1460,12 @@ export interface components {
         CreateStudentAbsenceInput: {
             /** Format: uuid */
             documentFileId?: string | null;
+            /** Format: date */
             endDate?: string | null;
             /** Format: uuid */
             leaveTypeId: string;
             reason: string;
+            /** Format: date */
             startDate: string;
             /** Format: uuid */
             studentUserId: string;
@@ -3214,13 +3221,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_DeviceDto"];
-                };
+                content?: never;
             };
             401: {
                 headers: {
@@ -3936,13 +3941,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_LeaveTypeDto"];
-                };
+                content?: never;
             };
             401: {
                 headers: {
@@ -4046,8 +4049,8 @@ export interface operations {
     handle_list_non_working_days: {
         parameters: {
             query: {
-                from: string;
-                to: string;
+                dateFrom: string;
+                dateTo: string;
             };
             header?: never;
             path?: never;
@@ -4108,13 +4111,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_NonWorkingDayDto"];
-                };
+                content?: never;
             };
             401: {
                 headers: {
@@ -4895,13 +4896,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_WorkPatternDto"];
-                };
+                content?: never;
             };
             401: {
                 headers: {

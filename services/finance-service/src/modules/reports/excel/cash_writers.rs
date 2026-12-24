@@ -35,7 +35,7 @@ pub(super) fn write_cashbook_sheet(
     profile: &SchoolProfileRef,
 ) -> Result<(), AppError> {
     let sheet = workbook.add_worksheet();
-    let period = format!("Periode: {} s.d. {}", report.from_date, report.to_date);
+    let period = format!("Periode: {} s.d. {}", report.date_from, report.date_to);
     let mut cur = SheetCursor::new(
         sheet,
         "Buku Kas Umum",
@@ -85,7 +85,7 @@ pub(super) fn write_fund_cashbook_sheet(
         || "BUKU KAS PER POS / DANA".to_owned(),
         |fund| format!("BUKU KAS POS {}", fund.name.to_uppercase()),
     );
-    let period = format!("Periode: {} s.d. {}", report.from_date, report.to_date);
+    let period = format!("Periode: {} s.d. {}", report.date_from, report.date_to);
     let mut cur = SheetCursor::new(
         sheet,
         "Buku Kas Per Pos",

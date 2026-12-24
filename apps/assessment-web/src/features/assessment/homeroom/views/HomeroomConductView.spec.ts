@@ -13,6 +13,7 @@ const authState = vi.hoisted(() => ({
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
+  useAuthSession: () => ({}),
   useRoleGuard: () => ({
     can: (...codes: string[]) =>
       codes.includes('homeroom-records.manage') ? authState.canManage : true,

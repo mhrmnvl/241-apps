@@ -112,7 +112,7 @@ impl IdentityPort for FakeIdentityPort {
             "staff" => (Vec::new(), base_staff),
             "signer" => {
                 let mut perms = base_staff;
-                perms.push("correspondence-letters.sign".to_owned());
+                perms.push("correspondence-letters.sign-digital".to_owned());
                 (Vec::new(), perms)
             }
             "super-admin" => (vec!["SUPER_ADMIN".to_owned()], Vec::new()),

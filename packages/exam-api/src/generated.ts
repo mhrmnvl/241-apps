@@ -9826,12 +9826,12 @@ export interface operations {
             query?: {
                 category?: components["schemas"]["ExamCategory"] | null;
                 classroomId?: string | null;
-                from?: string | null;
+                dateFrom?: string | null;
+                dateTo?: string | null;
                 limit?: number | null;
                 packageId?: string | null;
                 page?: number | null;
                 status?: components["schemas"]["ExamScheduleStatus"] | null;
-                to?: string | null;
             };
             header?: never;
             path?: never;
