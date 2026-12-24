@@ -2,7 +2,7 @@
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
-prefix="${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}"
+prefix="${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}"
 push=false
 if [[ "${1:-}" == --push ]]; then
   push=true

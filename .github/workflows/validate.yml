@@ -209,7 +209,7 @@ jobs:
       - name: Get the NestJS schemas that the move starts from
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          repository: mts241alikhlash/241-apps
+          repository: mts241alikhlash/241-apps-nestjs
           ref: deploy-2026-12-16-5511faf
           path: old
           persist-credentials: false

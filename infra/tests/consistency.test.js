@@ -88,7 +88,7 @@ describe('names', () => {
 
   test('every image is tagged with its own key', () => {
     for (const [name, { image }] of containers)
-      expect(image).toBe(`ghcr.io/mts241alikhlash/${name}:${name}`)
+      expect(image).toBe(`ghcr.io/mts241alikhlash/241-apps/${name}:${name}`)
   })
 
   test('a missing key stops Compose', () => {

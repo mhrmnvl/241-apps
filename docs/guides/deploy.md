@@ -98,4 +98,4 @@ docker logs --tail 100 241-apps-platform-identity-service-1
 - A rule for `main` that forbids force pushes and deleting. It must allow a direct push of the owner and merge commits, because the commits were checked in the other repository.
 - No pull requests of Dependabot: `target-branch` in `.github/dependabot.yml` is `dev`, which exists only in the work repository. If a run called Dependabot Updates still appears here, turn version updates off in the settings.
 - The secrets `DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `DEPLOY_PORT` and `DEPLOY_KNOWN_HOSTS`.
-- For every image package that exists already: **Package settings**, **Manage Actions access**, this repository with the role Write.
+- Nothing for the images: they live under `ghcr.io/<owner>/<repository>/<name>`, and the first run of a repository creates its own packages.

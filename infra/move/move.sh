@@ -17,7 +17,7 @@ old_settings=${OLD_SETTINGS_DIR:-/srv/241-apps/infra/compose/env}
 wait_seconds=${MOVE_WAIT:-300}
 pg=${MOVE_PG:-sudo -n -u postgres}
 export PYTHONDONTWRITEBYTECODE=1
-export IMAGE_PREFIX=${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}
+export IMAGE_PREFIX=${IMAGE_PREFIX:-ghcr.io/mts241alikhlash/241-apps}
 backup_unit=241-apps-backup.service
 read -ra pg_words <<<"$pg"
 read -ra backup <<<"${MOVE_BACKUP:-systemctl start $backup_unit}"
