@@ -23,9 +23,7 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push, replace }),
 }))
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => permissions.has(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => permissions.has(code) }),
 }))
 vi.mock('../api/examPackageApi', () => ({
   examPackageApi: {

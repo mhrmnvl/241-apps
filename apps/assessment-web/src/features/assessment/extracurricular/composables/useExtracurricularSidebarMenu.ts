@@ -2,20 +2,16 @@ import { computed } from 'vue'
 import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useQuery } from '@tanstack/vue-query'
 import { Trophy } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import type { MenuItem } from '@mts241alikhlash/web-shared/types/menu.types'
 import { useSemestersQuery } from '@/features/lookup/semester'
 import { extracurricularApi } from '../api/extracurricularApi'
 
 export function useExtracurricularSidebarMenu() {
-  const { hasPermission } = useAuthSession()
-  const canManageAll = computed(() =>
-    hasPermission('extracurricular-scores.manage-all'),
-  )
-  const canReadScores = computed(() =>
-    hasPermission('extracurricular-scores.read'),
-  )
-  const canReadSemesters = computed(() => hasPermission('semesters.read'))
+  const { can } = useRoleGuard()
+  const canManageAll = computed(() => can('extracurricular-scores.manage-all'))
+  const canReadScores = computed(() => can('extracurricular-scores.read'))
+  const canReadSemesters = computed(() => can('semesters.read'))
 
   const semestersQuery = useSemestersQuery({
     enabled: computed(() => canReadScores.value && !canManageAll.value),

@@ -2,19 +2,20 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { casesService } from '../services/casesService'
 import type { CreateSessionInput, UpdateSessionInput } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useCaseSessionsQuery(
   caseId: MaybeRefOrGetter<string>,
   enabled?: MaybeRefOrGetter<boolean>,
 ) {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const resolvedId = computed(() => toValue(caseId).trim())
   const canReadSensitive = computed(() =>
-    hasPermission('counseling-sessions.read-sensitive'),
+    can('counseling-sessions.read-sensitive'),
   )
   const isEnabled = computed(() => {
     const extra = enabled !== undefined ? Boolean(toValue(enabled)) : true
@@ -22,7 +23,7 @@ export function useCaseSessionsQuery(
   })
 
   return useQuery({
-    queryKey: ['counseling', 'case-sessions', resolvedId],
+    queryKey: queryKeys.caseSessions(resolvedId),
     queryFn: () => casesService.listSessions(resolvedId.value),
     enabled: isEnabled,
   })
@@ -35,12 +36,12 @@ export function useCaseSessionMutations(caseId: MaybeRefOrGetter<string>) {
   async function invalidate() {
     await Promise.all([
       queryClient.invalidateQueries({
-        queryKey: ['counseling', 'case-sessions', resolvedId.value],
+        queryKey: queryKeys.caseSessions(resolvedId.value),
       }),
       queryClient.invalidateQueries({
-        queryKey: ['counseling', 'case', resolvedId.value],
+        queryKey: queryKeys.case(resolvedId.value),
       }),
-      queryClient.invalidateQueries({ queryKey: ['counseling', 'cases'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.cases }),
     ])
   }
 

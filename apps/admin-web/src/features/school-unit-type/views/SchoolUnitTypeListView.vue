@@ -5,12 +5,13 @@ import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { ReferenceCrudView } from '@/features/reference-data'
 import type { ReferenceFormPayload } from '@/features/reference-data'
 import { schoolUnitTypeApi } from '../api/schoolUnitTypeApi'
+import { queryKeys } from '@/shared/queryKeys'
 
 const { can } = useRoleGuard()
 const queryClient = useQueryClient()
 
 const query = useQuery({
-  queryKey: ['school-unit-types'],
+  queryKey: queryKeys.schoolUnitTypes,
   queryFn: schoolUnitTypeApi.list,
 })
 
@@ -22,7 +23,7 @@ const createMutation = useMutation({
       isActive: payload.isActive,
     }),
   onSuccess: () => {
-    void queryClient.invalidateQueries({ queryKey: ['school-unit-types'] })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.schoolUnitTypes })
   },
 })
 
@@ -33,14 +34,14 @@ const updateMutation = useMutation({
       isActive: data.isActive,
     }),
   onSuccess: () => {
-    void queryClient.invalidateQueries({ queryKey: ['school-unit-types'] })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.schoolUnitTypes })
   },
 })
 
 const deleteMutation = useMutation({
   mutationFn: (id: string) => schoolUnitTypeApi.remove(id),
   onSuccess: () => {
-    void queryClient.invalidateQueries({ queryKey: ['school-unit-types'] })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.schoolUnitTypes })
   },
 })
 

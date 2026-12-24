@@ -15,6 +15,7 @@ import {
 } from '../schemas/classroomSchemas'
 import type { ClassroomFormValues } from '../schemas/classroomSchemas'
 import type { Classroom } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export const CLASSROOMS_QUERY_KEY = ['academic', 'classrooms'] as const
 
@@ -30,7 +31,7 @@ export function useClassrooms(
   const { grades } = useGrades()
 
   const semestersQuery = useQuery({
-    queryKey: ['academic', 'semesters'],
+    queryKey: queryKeys.semesters,
     queryFn: () => semesterApi.list(),
     enabled: canReadSemesters,
   })

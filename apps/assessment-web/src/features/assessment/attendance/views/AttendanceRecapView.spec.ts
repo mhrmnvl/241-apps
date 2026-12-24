@@ -13,9 +13,6 @@ vi.mock('@mts241alikhlash/platform/auth', () => ({
   useRoleGuard: () => ({
     can: (...perms: string[]) => perms.some((perm) => granted.has(perm)),
   }),
-  useAuthSession: () => ({
-    hasPermission: (perm: string) => granted.has(perm),
-  }),
 }))
 
 vi.mock('vue-sonner', () => ({

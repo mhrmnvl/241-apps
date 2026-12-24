@@ -14,6 +14,7 @@ import {
   EVERY_GRADE,
 } from '@/features/lookup/teaching-assignment'
 import { homeroomApi } from '../api/homeroomApi'
+import { queryKeys } from '@/shared/queryKeys'
 
 const sharedSemesterId = ref('')
 const sharedGradeId = ref(EVERY_GRADE)
@@ -52,7 +53,7 @@ export function useHomeroomSharedScope() {
   )
 
   const semestersQuery = useQuery({
-    queryKey: ['lookup', 'scoped-classrooms', 'semesters'] as const,
+    queryKey: queryKeys.scopedClassroomsSemesters,
     queryFn: () => semesterApi.listAll(),
     enabled: canSemesters,
   })

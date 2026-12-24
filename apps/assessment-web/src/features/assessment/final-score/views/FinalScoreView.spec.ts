@@ -13,7 +13,6 @@ import type { ClassFinalScoresDto, SubjectFinalScorePrintDto } from '../types'
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
   useRoleGuard: () => ({ can: () => true }),
-  useAuthSession: () => ({ hasPermission: () => true }),
 }))
 
 vi.mock('vue-sonner', () => ({

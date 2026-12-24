@@ -5,12 +5,13 @@ import { toast } from 'vue-sonner'
 import { BORROWER_TYPE_LABELS } from '@/shared/labels'
 import { policyService } from '../services/policyService'
 import type { BorrowerType, UpdatePolicyInput } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function usePolicies() {
   const queryClient = useQueryClient()
 
   const query = useQuery({
-    queryKey: ['library', 'policies'],
+    queryKey: queryKeys.policies,
     queryFn: () => policyService.list(),
   })
 
@@ -26,7 +27,7 @@ export function usePolicies() {
       toast.success(
         `Kebijakan ${BORROWER_TYPE_LABELS[updated.borrowerType]} berhasil diperbarui.`,
       )
-      await queryClient.invalidateQueries({ queryKey: ['library', 'policies'] })
+      await queryClient.invalidateQueries({ queryKey: queryKeys.policies })
     },
     onError: (error: unknown) => {
       toast.error(readServiceError(error, 'Gagal memperbarui kebijakan.'))

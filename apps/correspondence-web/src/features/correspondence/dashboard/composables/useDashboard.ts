@@ -1,16 +1,17 @@
 import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   queryInt,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { useAuthenticatedAsset } from '@mts241alikhlash/web-shared/composables/useAuthenticatedAsset'
 import { dashboardService } from '../services/dashboardService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useDashboard() {
-  const { hasPermission, hasAnyPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const currentYear = currentYearWib()
   const selectedYear = useQueryState('year', queryInt(currentYear, 2000))
 
@@ -27,32 +28,19 @@ export function useDashboard() {
     return [...new Set(years)].sort((left, right) => right - left)
   })
 
-  const canReadLetters = computed(() =>
-    hasPermission('correspondence-letters.read'),
-  )
-  const canCreateLetters = computed(() =>
-    hasPermission('correspondence-letters.create'),
-  )
-  const canReadIncoming = computed(() =>
-    hasPermission('correspondence-incoming.read'),
-  )
+  const canReadLetters = computed(() => can('correspondence-letters.read'))
+  const canCreateLetters = computed(() => can('correspondence-letters.create'))
+  const canReadIncoming = computed(() => can('correspondence-incoming.read'))
   const canCreateIncoming = computed(() =>
-    hasPermission('correspondence-incoming.create'),
+    can('correspondence-incoming.create'),
   )
   const canReadMyDispositions = computed(() =>
-    hasPermission('correspondence-dispositions.read-own'),
+    can('correspondence-dispositions.read-own'),
   )
-  const canReadTemplates = computed(() =>
-    hasPermission('correspondence-categories.read'),
-  )
-  const canReadSettings = computed(() =>
-    hasPermission('correspondence-settings.read'),
-  )
+  const canReadTemplates = computed(() => can('correspondence-categories.read'))
+  const canReadSettings = computed(() => can('correspondence-settings.read'))
   const canLoadLogoPreview = computed(() =>
-    hasAnyPermission(
-      'correspondence-settings.read',
-      'correspondence-letters.read',
-    ),
+    can('correspondence-settings.read', 'correspondence-letters.read'),
   )
 
   const summaryQuery = useQuery({
@@ -65,7 +53,7 @@ export function useDashboard() {
   })
 
   const contextQuery = useQuery({
-    queryKey: ['correspondence', 'lookups', 'context'],
+    queryKey: queryKeys.lookupsContext,
     queryFn: () => dashboardService.getContext(),
   })
 

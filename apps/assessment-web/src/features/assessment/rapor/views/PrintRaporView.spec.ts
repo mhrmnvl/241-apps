@@ -13,7 +13,6 @@ import type { RaporPrintDataDto } from '../../rapor-format/types'
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
   useRoleGuard: () => ({ can: () => true }),
-  useAuthSession: () => ({ hasPermission: () => true }),
 }))
 
 vi.mock('vue-sonner', () => ({

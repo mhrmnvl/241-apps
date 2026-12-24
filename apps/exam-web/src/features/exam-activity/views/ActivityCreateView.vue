@@ -6,7 +6,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRouteCategory } from '@/features/exam-shared/useRouteCategory'
 import { toast } from 'vue-sonner'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -32,7 +32,7 @@ import type {
   SubjectOption,
 } from '../types'
 
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 const route = useRoute()
 const router = useRouter()
 const { category, sectionPrefix } = useRouteCategory()
@@ -45,8 +45,8 @@ const classrooms = ref<ClassroomOption[]>([])
 const packages = ref<PackageOption[]>([])
 const subjects = ref<SubjectOption[]>([])
 const events = ref<EventOption[]>([])
-const isAdmin = computed(() => hasPermission('exam-schedules.manage-all'))
-const canManageEvents = computed(() => hasPermission('exam-events.manage'))
+const isAdmin = computed(() => can('exam-schedules.manage-all'))
+const canManageEvents = computed(() => can('exam-events.manage'))
 const submitting = ref(false)
 const error = ref<string | null>(null)
 

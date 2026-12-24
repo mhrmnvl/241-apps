@@ -4,9 +4,10 @@ import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
 import { useQuery } from '@tanstack/vue-query'
 import { DAY_STATUS_LABEL } from '@/shared/presenceLabels'
 import { dashboardApi } from '../api/dashboardApi'
+import { queryKeys } from '@/shared/queryKeys'
 
 const query = useQuery({
-  queryKey: ['dashboard', 'me'],
+  queryKey: queryKeys.me,
   queryFn: dashboardApi.mine,
 })
 </script>

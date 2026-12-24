@@ -13,7 +13,7 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
 import { buildRoomSummaryColumns } from '../components/roomSummaryColumns'
 import type { RoomSummary } from '../components/roomSummaryColumns'
@@ -25,7 +25,7 @@ const props = defineProps<{
 }>()
 
 const router = useRouter()
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 const semesterId = ref('')
 const rows = ref<RoomSummary[]>([])
 const loading = ref(false)
@@ -67,7 +67,7 @@ useBreadcrumbs(() => [
 watch(semesterId, load)
 
 onMounted(() => {
-  if (!hasPermission('semesters.read')) void load()
+  if (!can('semesters.read')) void load()
 })
 </script>
 

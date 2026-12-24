@@ -4,11 +4,11 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import AcademicPeriodFilter from './AcademicPeriodFilter.vue'
 
-const hasPermissionMock = vi.fn<(perm: string) => boolean>()
+const canMock = vi.fn<(perm: string) => boolean>()
 const listAllMock = vi.fn()
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({ hasPermission: hasPermissionMock }),
+  useRoleGuard: () => ({ can: canMock }),
 }))
 
 vi.mock('../api/semesterApi', () => ({
@@ -31,19 +31,19 @@ function mountFilter(props: Record<string, unknown> = {}) {
 
 describe('AcademicPeriodFilter', () => {
   beforeEach(() => {
-    hasPermissionMock.mockReset()
+    canMock.mockReset()
     listAllMock.mockReset()
   })
 
   it('does not call GET /semesters when semesters.read is missing', async () => {
-    hasPermissionMock.mockReturnValue(false)
+    canMock.mockReturnValue(false)
     mountFilter()
     await flushPromises()
     expect(listAllMock).not.toHaveBeenCalled()
   })
 
   it('loads semesters and auto-selects the active semester when semesters.read is granted', async () => {
-    hasPermissionMock.mockImplementation((perm) => perm === 'semesters.read')
+    canMock.mockImplementation((perm) => perm === 'semesters.read')
     listAllMock.mockResolvedValue([
       {
         id: 'sem-1',

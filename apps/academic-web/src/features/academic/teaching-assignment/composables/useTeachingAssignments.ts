@@ -23,6 +23,7 @@ import type {
   TeachingAssignment,
   TeachingAssignmentSubjectOption,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export const TEACHING_ASSIGNMENTS_QUERY_KEY = [
   'academic',
@@ -75,25 +76,25 @@ export function useTeachingAssignments(options: {
   })
 
   const classroomsQuery = useQuery({
-    queryKey: ['academic', 'classrooms', 'all'],
+    queryKey: queryKeys.classroomsAll,
     queryFn: () => classroomApi.list(),
     enabled: canReadClassrooms,
   })
 
   const employeesQuery = useQuery({
-    queryKey: ['hr', 'employees', 'active'],
+    queryKey: queryKeys.hrEmployeesActive,
     queryFn: () => employeeRosterApi.list({ isActive: true }),
     enabled: canReadEmployees,
   })
 
   const semestersQuery = useQuery({
-    queryKey: ['academic', 'semesters'],
+    queryKey: queryKeys.semesters,
     queryFn: () => semesterApi.list(),
     enabled: canReadSemesters,
   })
 
   const subjectsQuery = useQuery({
-    queryKey: ['academic', 'teaching-assignments', 'assignable-subjects'],
+    queryKey: queryKeys.teachingAssignmentsAssignableSubjects,
     queryFn: async (): Promise<TeachingAssignmentSubjectOption[]> => {
       if (can('curricula.read') && can('curriculum-subjects.read')) {
         const curricula = await curriculumApi.list().catch(() => [])

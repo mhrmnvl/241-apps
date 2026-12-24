@@ -9,6 +9,7 @@ import type {
   CreateAcademicCalendarTypePayload,
   UpdateAcademicCalendarTypePayload,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const { can } = useRoleGuard()
 
@@ -19,7 +20,7 @@ const config = computed<
     UpdateAcademicCalendarTypePayload
   >
 >(() => ({
-  queryKey: ['academic', 'academic-calendar-types'],
+  queryKey: queryKeys.academicCalendarTypes,
   entityLabel: { singular: 'Tipe Kalender', plural: 'Tipe Kalender' },
   permissions: {
     canCreate: can('academic-calendar-types.create'),

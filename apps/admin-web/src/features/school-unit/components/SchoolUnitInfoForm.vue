@@ -20,6 +20,7 @@ import {
 } from '../constants'
 import { schoolUnitInfoSchema } from '../schemas/schoolUnitSchemas'
 import type { CreateSchoolUnitPayload, SchoolUnitProfile } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const props = defineProps<{
   schoolUnit: SchoolUnitProfile
@@ -33,7 +34,7 @@ const emit = defineEmits<{
 }>()
 
 const typesQuery = useQuery({
-  queryKey: ['school-unit-types'],
+  queryKey: queryKeys.schoolUnitTypes,
   queryFn: schoolUnitTypeApi.list,
 })
 

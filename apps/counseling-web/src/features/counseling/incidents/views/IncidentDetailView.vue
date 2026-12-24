@@ -2,7 +2,7 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { BackButton } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -24,16 +24,14 @@ import type { UpdateIncidentInput } from '../types'
 
 const route = useRoute()
 const router = useRouter()
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 
-const canCreate = computed(() => hasPermission('counseling-incidents.create'))
-const canUpdate = computed(() => hasPermission('counseling-incidents.update'))
-const canDelete = computed(() => hasPermission('counseling-incidents.delete'))
+const canCreate = computed(() => can('counseling-incidents.create'))
+const canUpdate = computed(() => can('counseling-incidents.update'))
+const canDelete = computed(() => can('counseling-incidents.delete'))
 const canUploadEvidence = computed(() => canCreate.value || canUpdate.value)
 const canDeleteEvidence = computed(() => canUpdate.value || canDelete.value)
-const canCreateLetter = computed(() =>
-  hasPermission('counseling-letters.create'),
-)
+const canCreateLetter = computed(() => can('counseling-letters.create'))
 
 const incidentId = computed(() => String(route.params.id ?? ''))
 const {

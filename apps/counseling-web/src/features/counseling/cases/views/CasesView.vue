@@ -3,7 +3,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Plus, X } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -21,10 +21,10 @@ import { useCases } from '../composables/useCases'
 import type { CaseItem, CreateCaseInput, UpdateCaseInput } from '../types'
 
 const router = useRouter()
-const { hasPermission } = useAuthSession()
-const canCreate = computed(() => hasPermission('counseling-cases.create'))
-const canUpdate = computed(() => hasPermission('counseling-cases.update'))
-const canDelete = computed(() => hasPermission('counseling-cases.delete'))
+const { can } = useRoleGuard()
+const canCreate = computed(() => can('counseling-cases.create'))
+const canUpdate = computed(() => can('counseling-cases.update'))
+const canDelete = computed(() => can('counseling-cases.delete'))
 
 const {
   page,

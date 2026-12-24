@@ -17,9 +17,6 @@ vi.mock('@mts241alikhlash/platform/auth', () => ({
     can: (...codes: string[]) =>
       codes.includes('homeroom-records.manage') ? authState.canManage : true,
   }),
-  useAuthSession: () => ({
-    hasPermission: () => true,
-  }),
 }))
 
 vi.mock('@mts241alikhlash/web-shared/composables/useBreadcrumbs', () => ({

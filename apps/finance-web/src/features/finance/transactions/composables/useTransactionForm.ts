@@ -16,6 +16,7 @@ import {
   createTransactionFormSchema,
   validateProofFileSelection,
 } from '../schemas/transactionSchema'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useTransactionForm(
   props: {
@@ -86,7 +87,7 @@ export function useTransactionForm(
 
   const selectedFundId = computed(() => values.fundId || null)
   const categoriesQuery = useQuery({
-    queryKey: ['finance', 'fund-categories', selectedFundId],
+    queryKey: queryKeys.fundCategories(selectedFundId),
     queryFn: () => fundsService.listCategories(selectedFundId.value!),
     enabled: computed(() => Boolean(selectedFundId.value)),
   })

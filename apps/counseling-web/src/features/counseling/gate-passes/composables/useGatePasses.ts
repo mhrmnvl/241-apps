@@ -1,7 +1,7 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   queryEnum,
   queryInt,
@@ -23,6 +23,7 @@ import type {
   ListGatePassesQuery,
   UpdateGatePassInput,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const SORT_COLUMN_MAP: Record<string, GatePassSortBy> = {
   passDate: 'PASS_DATE',
@@ -33,10 +34,8 @@ const SORT_COLUMN_MAP: Record<string, GatePassSortBy> = {
 
 export function useGatePasses() {
   const queryClient = useQueryClient()
-  const { hasPermission } = useAuthSession()
-  const canReadDashboard = computed(() =>
-    hasPermission('counseling-dashboard.read'),
-  )
+  const { can } = useRoleGuard()
+  const canReadDashboard = computed(() => can('counseling-dashboard.read'))
 
   const page = useQueryState('page', queryInt(1))
   const pageSize = useQueryState('limit', queryPageSize())
@@ -89,7 +88,7 @@ export function useGatePasses() {
   }))
 
   const listQuery = useQuery({
-    queryKey: ['counseling', 'gate-passes', queryParams],
+    queryKey: queryKeys.gatePassesList(queryParams),
     queryFn: () => gatePassesService.list(queryParams.value),
   })
 
@@ -102,9 +101,9 @@ export function useGatePasses() {
   async function invalidate() {
     await Promise.all([
       queryClient.invalidateQueries({
-        queryKey: ['counseling', 'gate-passes'],
+        queryKey: queryKeys.gatePasses,
       }),
-      queryClient.invalidateQueries({ queryKey: ['counseling', 'dashboard'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
     ])
   }
 

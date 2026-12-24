@@ -14,6 +14,7 @@ import type {
   CreateStudentGraduationPayload,
   UpdateStudentGraduationPayload,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const KEY = ['academic', 'student-graduations'] as const
 
@@ -72,13 +73,13 @@ export function useStudentGraduations() {
   })
 
   const academicYearsQuery = useQuery({
-    queryKey: ['academic', 'academic-years', 'all'],
+    queryKey: queryKeys.academicYearsAll,
     queryFn: () => academicYearApi.list(),
     enabled: canReadAcademicYears,
   })
 
   const studentsQuery = useQuery({
-    queryKey: ['academic', 'roster', 'students', 'all'],
+    queryKey: queryKeys.rosterStudentsAll,
     queryFn: () => studentRosterApi.list(),
     enabled: canReadStudents,
   })

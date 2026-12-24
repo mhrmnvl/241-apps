@@ -7,6 +7,7 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { useSemestersQuery } from '@/features/counseling/references/composables/useCounselingReferences'
 import { studentProfileService } from '../services/studentProfileService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useStudentProfile(
   studentId: MaybeRefOrGetter<string | null | undefined>,
@@ -19,12 +20,7 @@ export function useStudentProfile(
 
   const semestersQuery = useSemestersQuery()
   const profileQuery = useQuery({
-    queryKey: [
-      'counseling',
-      'student-profile',
-      resolvedStudentId,
-      selectedSemesterId,
-    ],
+    queryKey: queryKeys.studentProfile(resolvedStudentId, selectedSemesterId),
     queryFn: () =>
       studentProfileService.getProfile(
         resolvedStudentId.value,

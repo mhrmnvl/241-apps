@@ -1,21 +1,20 @@
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { referencesService } from '../../shared/services/referencesService'
 import type { DashboardQuery } from '../../shared/types'
 import { dashboardService } from '../services/dashboardService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useFinanceDashboard() {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
 
-  const canViewApprovals = computed(() =>
-    hasPermission('finance-transactions.approve'),
-  )
-  const canViewBudgets = computed(() => hasPermission('finance-budgets.read'))
-  const canViewReports = computed(() => hasPermission('finance-reports.read'))
+  const canViewApprovals = computed(() => can('finance-transactions.approve'))
+  const canViewBudgets = computed(() => can('finance-budgets.read'))
+  const canViewReports = computed(() => can('finance-reports.read'))
   const canViewAcademicYears = computed(
-    () => canViewReports.value || hasPermission('finance-budgets.read'),
+    () => canViewReports.value || can('finance-budgets.read'),
   )
 
   const dailyDate = ref(todayWib())
@@ -28,13 +27,13 @@ export function useFinanceDashboard() {
   }))
 
   const query = useQuery({
-    queryKey: ['finance', 'dashboard', queryParams],
+    queryKey: queryKeys.dashboardList(queryParams),
     queryFn: () => dashboardService.getDashboard(queryParams.value),
     placeholderData: keepPreviousData,
   })
 
   const academicYearsQuery = useQuery({
-    queryKey: ['finance', 'references', 'academic-years'],
+    queryKey: queryKeys.referencesAcademicYears,
     queryFn: () => referencesService.listAcademicYears(),
     enabled: canViewAcademicYears,
   })

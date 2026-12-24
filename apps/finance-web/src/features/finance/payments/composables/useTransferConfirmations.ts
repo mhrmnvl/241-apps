@@ -17,6 +17,7 @@ import type {
   TransferConfirmationStatus,
 } from '../../shared/types'
 import { transferConfirmationsService } from '../services/transferConfirmationsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useTransferConfirmations(canRead: Ref<boolean>) {
   const queryClient = useQueryClient()
@@ -37,7 +38,7 @@ export function useTransferConfirmations(canRead: Ref<boolean>) {
   }))
 
   const listQuery = useQuery({
-    queryKey: ['finance', 'transfer-confirmations', queryParams],
+    queryKey: queryKeys.transferConfirmationsList(queryParams),
     queryFn: () => transferConfirmationsService.list(queryParams.value),
     enabled: canRead,
     placeholderData: keepPreviousData,
@@ -80,7 +81,7 @@ export function useTransferConfirmations(canRead: Ref<boolean>) {
         `Konfirmasi transfer ${rejected.confirmationNumber} ditolak.`,
       )
       void queryClient.invalidateQueries({
-        queryKey: ['finance', 'transfer-confirmations'],
+        queryKey: queryKeys.transferConfirmations,
       })
     },
   })

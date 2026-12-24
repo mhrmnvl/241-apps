@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { AlertCircle, Plus } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -27,9 +27,10 @@ import {
 } from '../components/packageSubjectColumns'
 import { examPackageService } from '../services/examPackageService'
 import { useExamPackageStore } from '../stores/examPackageStore'
+import { queryKeys } from '@/shared/queryKeys'
 
 const router = useRouter()
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 const bankStore = useExamBankStore()
 const packageStore = useExamPackageStore()
 
@@ -38,7 +39,7 @@ const createOpen = ref(false)
 const redirected = ref(false)
 
 const summaryQuery = useQuery({
-  queryKey: ['exam-package', 'subject-summary'],
+  queryKey: queryKeys.subjectSummary,
   queryFn: async () => {
     const [, , packages] = await Promise.all([
       examBankService.loadReferences(),
@@ -106,7 +107,7 @@ const columns = createPackageSubjectColumns(openSubject)
       <CardHeader standard>
         <CardTitle size="lg">Paket Soal</CardTitle>
         <Button
-          v-if="hasPermission('exam-packages.create')"
+          v-if="can('exam-packages.create')"
           class="shrink-0"
           @click="createOpen = true"
         >

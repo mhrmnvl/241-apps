@@ -1,7 +1,7 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   queryEnum,
   queryInt,
@@ -24,6 +24,7 @@ import type {
   ListIncidentsQuery,
   UpdateIncidentInput,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const SORT_COLUMN_MAP: Record<string, IncidentSortBy> = {
   occurredOn: 'OCCURRED_ON',
@@ -91,23 +92,23 @@ export function useIncidents() {
   }))
 
   const listQuery = useQuery({
-    queryKey: ['counseling', 'incidents', queryParams],
+    queryKey: queryKeys.incidentsList(queryParams),
     queryFn: () => incidentsService.list(queryParams.value),
   })
 
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const canLoadEthicsRules = computed(
     () =>
-      (hasPermission('counseling-incidents.create') ||
-        hasPermission('counseling-incidents.update')) &&
-      hasPermission('counseling-ethics.read'),
+      (can('counseling-incidents.create') ||
+        can('counseling-incidents.update')) &&
+      can('counseling-ethics.read'),
   )
 
   const classroomsQuery = useClassroomsQuery()
   const semestersQuery = useSemestersQuery()
   const schoolProfileQuery = useSchoolProfileQuery()
   const ethicsRulesQuery = useQuery({
-    queryKey: ['counseling', 'ethics', 'active-options'],
+    queryKey: queryKeys.ethicsActiveOptions,
     queryFn: () => ethicsService.listActive(),
     enabled: canLoadEthicsRules,
     staleTime: 5 * 60_000,
@@ -115,7 +116,7 @@ export function useIncidents() {
 
   async function invalidate() {
     await queryClient.invalidateQueries({
-      queryKey: ['counseling', 'incidents'],
+      queryKey: queryKeys.incidents,
     })
   }
 

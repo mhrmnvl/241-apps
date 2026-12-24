@@ -3,7 +3,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Pencil } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { BackButton } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -25,12 +25,10 @@ import type { UpdateActivityInput } from '../types'
 
 const route = useRoute()
 const router = useRouter()
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 
-const canManage = computed(() => hasPermission('counseling-activities.manage'))
-const canCreateLetter = computed(() =>
-  hasPermission('counseling-letters.create'),
-)
+const canManage = computed(() => can('counseling-activities.manage'))
+const canCreateLetter = computed(() => can('counseling-letters.create'))
 
 const activityId = computed(() => String(route.params.id ?? ''))
 const {

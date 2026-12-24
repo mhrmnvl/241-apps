@@ -15,9 +15,8 @@ import OutgoingListView from './OutgoingListView.vue'
 const held = vi.hoisted(() => ({ codes: [] as string[] }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => held.codes.includes(code),
-    hasAnyPermission: (...codes: string[]) =>
+  useRoleGuard: () => ({
+    can: (...codes: string[]) =>
       codes.some((code) => held.codes.includes(code)),
   }),
 }))

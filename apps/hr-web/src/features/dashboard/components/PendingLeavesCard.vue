@@ -3,9 +3,10 @@ import { DashboardCard } from '@mts241alikhlash/ui'
 import { useQuery } from '@tanstack/vue-query'
 import { RouterLink } from 'vue-router'
 import { dashboardApi } from '../api/dashboardApi'
+import { queryKeys } from '@/shared/queryKeys'
 
 const query = useQuery({
-  queryKey: ['dashboard', 'pending-leaves'],
+  queryKey: queryKeys.pendingLeaves,
   queryFn: dashboardApi.pendingLeaves,
 })
 </script>

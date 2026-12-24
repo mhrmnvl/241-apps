@@ -17,6 +17,7 @@ import {
   buildSubjectOptions,
   periodKeyOf,
 } from './scoreFilterOptions'
+import { queryKeys } from '@/shared/queryKeys'
 
 function pick(target: Ref<string>, options: ExamScoreOption[]) {
   const first = options[0]
@@ -48,7 +49,7 @@ export function useScoreLookups(
   const subjectId = ref('')
 
   const semestersQuery = useQuery({
-    queryKey: ['exam-score', 'lookups', 'semesters'] as const,
+    queryKey: queryKeys.examScoreLookupsSemesters,
     queryFn: () => semesterApi.listAll(),
     enabled: canSemesters,
   })

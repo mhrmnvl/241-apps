@@ -13,6 +13,7 @@ import type {
   SemesterRefItem,
   StudentBillItem,
 } from '../../shared/types'
+import { queryKeys } from '@/shared/queryKeys'
 
 interface QuickIssueBillProps {
   open: boolean
@@ -124,7 +125,7 @@ export function useQuickIssueBill(
     mutationFn: (payload: IssueBillPayload) => billsService.issue(payload),
     onSuccess: async (bill) => {
       toast.success(`Tagihan ${bill.billNumber} berhasil diterbitkan.`)
-      await queryClient.invalidateQueries({ queryKey: ['finance', 'bills'] })
+      await queryClient.invalidateQueries({ queryKey: queryKeys.bills })
       callbacks.onIssued(bill)
       callbacks.onClose()
     },

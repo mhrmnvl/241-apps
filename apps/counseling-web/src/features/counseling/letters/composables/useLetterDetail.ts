@@ -10,13 +10,14 @@ import type {
   UploadLetterAttachmentInput,
   VoidLetterInput,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useLetterDetail(letterId: MaybeRefOrGetter<string>) {
   const queryClient = useQueryClient()
   const resolvedId = computed(() => toValue(letterId).trim())
 
   const detailQuery = useQuery({
-    queryKey: ['counseling', 'letter', resolvedId],
+    queryKey: queryKeys.letter(resolvedId),
     queryFn: () => lettersService.getById(resolvedId.value),
     enabled: computed(() => resolvedId.value.length > 0),
   })
@@ -24,9 +25,9 @@ export function useLetterDetail(letterId: MaybeRefOrGetter<string>) {
   async function invalidate() {
     await Promise.all([
       queryClient.invalidateQueries({
-        queryKey: ['counseling', 'letter', resolvedId.value],
+        queryKey: queryKeys.letter(resolvedId.value),
       }),
-      queryClient.invalidateQueries({ queryKey: ['counseling', 'letters'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.letters }),
     ])
   }
 
@@ -60,7 +61,7 @@ export function useLetterDetail(letterId: MaybeRefOrGetter<string>) {
     onSuccess: async () => {
       toast.success('Draf surat berhasil dihapus.')
       await queryClient.invalidateQueries({
-        queryKey: ['counseling', 'letters'],
+        queryKey: queryKeys.letters,
       })
     },
     onError: (err: unknown) => {

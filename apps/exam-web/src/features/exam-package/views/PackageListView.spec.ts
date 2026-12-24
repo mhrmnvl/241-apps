@@ -30,10 +30,8 @@ const listState = {
 }
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    user: { value: { id: 'u1' } },
-    hasPermission: (code: string) => permissions.has(code),
-  }),
+  useAuthSession: () => ({ user: { value: { id: 'u1' } } }),
+  useRoleGuard: () => ({ can: (code: string) => permissions.has(code) }),
 }))
 vi.mock('vue-router', () => ({
   useRouter: () => ({ push }),

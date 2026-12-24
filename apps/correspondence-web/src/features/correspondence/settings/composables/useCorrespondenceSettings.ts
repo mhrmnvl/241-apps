@@ -2,7 +2,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { useAuthenticatedAsset } from '@mts241alikhlash/web-shared/composables/useAuthenticatedAsset'
 import { settingsService } from '../services/settingsService'
 import type {
@@ -13,6 +13,7 @@ import type {
   UpdateSettingPayload,
   UpdateSignerPayload,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 function toUploadError(error: unknown): Error {
   if (error instanceof Error) return error
@@ -39,20 +40,18 @@ async function saveSigner(input: {
 }
 
 export function useCorrespondenceSettings() {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const queryClient = useQueryClient()
 
-  const canManage = computed(() =>
-    hasPermission('correspondence-settings.manage'),
-  )
+  const canManage = computed(() => can('correspondence-settings.manage'))
 
   const settingQuery = useQuery({
-    queryKey: ['correspondence', 'settings'],
+    queryKey: queryKeys.settings,
     queryFn: () => settingsService.getSetting(),
   })
 
   const signersQuery = useQuery({
-    queryKey: ['correspondence', 'signers'],
+    queryKey: queryKeys.signers,
     queryFn: () => settingsService.listSigners(true),
   })
 
@@ -102,7 +101,7 @@ export function useCorrespondenceSettings() {
     onSuccess: (updated) => {
       queryClient.setQueryData(['correspondence', 'settings'], updated)
       void queryClient.invalidateQueries({
-        queryKey: ['correspondence', 'settings'],
+        queryKey: queryKeys.settings,
       })
       toast.success('Pengaturan kop surat berhasil disimpan.')
     },
@@ -124,7 +123,7 @@ export function useCorrespondenceSettings() {
       else if (input.slot === 'stamp') await stampAsset.reload()
       else await basmalahAsset.reload()
       void queryClient.invalidateQueries({
-        queryKey: ['correspondence', 'settings'],
+        queryKey: queryKeys.settings,
       })
       toast.success('Gambar aset berhasil diunggah.')
     },
@@ -145,7 +144,7 @@ export function useCorrespondenceSettings() {
     },
     onSettled: () => {
       void queryClient.invalidateQueries({
-        queryKey: ['correspondence', 'signers'],
+        queryKey: queryKeys.signers,
       })
     },
   })
@@ -173,7 +172,7 @@ export function useCorrespondenceSettings() {
     },
     onSettled: () => {
       void queryClient.invalidateQueries({
-        queryKey: ['correspondence', 'signers'],
+        queryKey: queryKeys.signers,
       })
     },
   })
@@ -182,7 +181,7 @@ export function useCorrespondenceSettings() {
     mutationFn: (id: string) => settingsService.deleteSigner(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({
-        queryKey: ['correspondence', 'signers'],
+        queryKey: queryKeys.signers,
       })
       toast.success('Penandatangan berhasil dihapus.')
     },

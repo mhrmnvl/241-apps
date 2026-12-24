@@ -8,6 +8,7 @@ import {
 } from '@/features/academic/classroom'
 import { semesterApi } from '@/features/academic/semester'
 import { achievementApi } from '../api/achievementApi'
+import { queryKeys } from '@/shared/queryKeys'
 
 const KEY = ['academic', 'achievements'] as const
 
@@ -27,7 +28,7 @@ export function useAchievements() {
   const semesterId = ref('')
 
   const semestersQuery = useQuery({
-    queryKey: ['academic', 'semesters', 'all'],
+    queryKey: queryKeys.semestersAll,
     queryFn: () => semesterApi.list(),
     enabled: canReadSemesters,
   })
@@ -43,19 +44,19 @@ export function useAchievements() {
   )
 
   const classroomsQuery = useQuery({
-    queryKey: ['academic', 'classrooms', 'all'],
+    queryKey: queryKeys.classroomsAll,
     queryFn: () => classroomApi.list(),
     enabled: canReadClassrooms,
   })
 
   const fieldsQuery = useQuery({
-    queryKey: ['academic', 'competition-fields', 'all'],
+    queryKey: queryKeys.competitionFieldsAll,
     queryFn: () => achievementApi.fields(),
     enabled: canReadFields,
   })
 
   const levelsQuery = useQuery({
-    queryKey: ['academic', 'competition-levels', 'all'],
+    queryKey: queryKeys.competitionLevelsAll,
     queryFn: () => achievementApi.levels(),
     enabled: canReadLevels,
   })

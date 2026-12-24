@@ -9,7 +9,7 @@ import {
   useQueryClient,
 } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import type { TransferConfirmationItem } from '@/features/finance/shared/types'
 import type { CreateMeTransferConfirmationPayload } from '../api/myFinanceApi'
 import { myFinanceService } from '../services/myFinanceService'
@@ -18,17 +18,16 @@ import {
   type MyFinanceTab,
   type MySortState,
 } from './useMyFinanceFilters'
+import { queryKeys } from '@/shared/queryKeys'
 
 export type { MyFinanceTab, MySortState }
 
 export function useMyFinance() {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const queryClient = useQueryClient()
 
-  const canReadBills = computed(() => hasPermission('finance-bills.read-own'))
-  const canReadSavings = computed(() =>
-    hasPermission('finance-savings.read-own'),
-  )
+  const canReadBills = computed(() => can('finance-bills.read-own'))
+  const canReadSavings = computed(() => can('finance-savings.read-own'))
 
   const activeTab = ref<MyFinanceTab>(
     !canReadBills.value && canReadSavings.value ? 'savings' : 'bills',
@@ -38,25 +37,20 @@ export function useMyFinance() {
   const filters = useMyFinanceFilters()
 
   const summaryQuery = useQuery({
-    queryKey: ['finance', 'my-finance', 'summary'],
+    queryKey: queryKeys.myFinanceSummary,
     queryFn: () => myFinanceService.getSummary(),
     enabled: canReadBills,
   })
 
   const billsQuery = useQuery({
-    queryKey: ['finance', 'my-finance', 'bills', filters.billsQueryParams],
+    queryKey: queryKeys.myFinanceBills(filters.billsQueryParams),
     queryFn: () => myFinanceService.listBills(filters.billsQueryParams.value),
     enabled: canReadBills,
     placeholderData: keepPreviousData,
   })
 
   const paymentsQuery = useQuery({
-    queryKey: [
-      'finance',
-      'my-finance',
-      'payments',
-      filters.paymentsQueryParams,
-    ],
+    queryKey: queryKeys.myFinancePayments(filters.paymentsQueryParams),
     queryFn: () =>
       myFinanceService.listPayments(filters.paymentsQueryParams.value),
     enabled: canReadBills,
@@ -64,7 +58,7 @@ export function useMyFinance() {
   })
 
   const savingsQuery = useQuery({
-    queryKey: ['finance', 'my-finance', 'savings', filters.savingsQueryParams],
+    queryKey: queryKeys.myFinanceSavings(filters.savingsQueryParams),
     queryFn: () =>
       myFinanceService.getSavings(filters.savingsQueryParams.value),
     enabled: canReadSavings,
@@ -72,7 +66,7 @@ export function useMyFinance() {
   })
 
   const transferableBillsQuery = useQuery({
-    queryKey: ['finance', 'my-finance', 'transferable-bills'],
+    queryKey: queryKeys.myFinanceTransferableBills,
     queryFn: () =>
       fetchAllPages((page, limit) =>
         myFinanceService.listBills({ page, limit }),
@@ -81,18 +75,15 @@ export function useMyFinance() {
   })
 
   const bankAccountsQuery = useQuery({
-    queryKey: ['finance', 'my-finance', 'bank-accounts'],
+    queryKey: queryKeys.myFinanceBankAccounts,
     queryFn: () => myFinanceService.listBankAccounts(),
     enabled: canReadBills,
   })
 
   const transferConfirmationsQuery = useQuery({
-    queryKey: [
-      'finance',
-      'my-finance',
-      'transfer-confirmations',
+    queryKey: queryKeys.myFinanceTransferConfirmationsList(
       filters.transferQueryParams,
-    ],
+    ),
     queryFn: () =>
       myFinanceService.listTransferConfirmations(
         filters.transferQueryParams.value,
@@ -109,7 +100,7 @@ export function useMyFinance() {
         `Konfirmasi transfer ${created.confirmationNumber} berhasil dikirim.`,
       )
       void queryClient.invalidateQueries({
-        queryKey: ['finance', 'my-finance', 'transfer-confirmations'],
+        queryKey: queryKeys.myFinanceTransferConfirmations,
       })
     },
   })

@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import {
   SessionRecoveryDialog,
@@ -24,7 +24,7 @@ import type { ScheduleSession } from '../types'
 
 const route = useRoute()
 const router = useRouter()
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 
 const scheduleId = computed(() => String(route.params.scheduleId ?? ''))
 const { sectionPrefix } = useRouteCategory()
@@ -47,18 +47,16 @@ useBreadcrumbs(() => [
   { title: title.value },
 ])
 
-const canRelease = computed(() => hasPermission('exam-sessions.release'))
+const canRelease = computed(() => can('exam-sessions.release'))
 const canRecover = computed(
-  () =>
-    hasPermission('exam-rooms.technician') ||
-    hasPermission('exam-rooms.manage-all'),
+  () => can('exam-rooms.technician') || can('exam-rooms.manage-all'),
 )
 const canReadHistory = computed(
   () =>
-    hasPermission('exam-rooms.supervise') ||
-    hasPermission('exam-rooms.technician') ||
-    hasPermission('exam-rooms.read-all') ||
-    hasPermission('exam-rooms.manage-all'),
+    can('exam-rooms.supervise') ||
+    can('exam-rooms.technician') ||
+    can('exam-rooms.read-all') ||
+    can('exam-rooms.manage-all'),
 )
 
 const columns = computed(() =>

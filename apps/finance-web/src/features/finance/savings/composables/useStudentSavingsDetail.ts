@@ -2,7 +2,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
@@ -16,16 +16,17 @@ import type {
   WithdrawSavingsPayload,
 } from '../../shared/types'
 import { savingsService } from '../services/savingsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export type SavingsLedgerSortState = { id: string; desc: boolean } | null
 
 export function useStudentSavingsDetail(userId: Ref<string>) {
   const queryClient = useQueryClient()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
 
-  const canRead = computed(() => hasPermission('finance-savings.read'))
-  const canTransact = computed(() => hasPermission('finance-savings.transact'))
-  const canVoid = computed(() => hasPermission('finance-savings.void'))
+  const canRead = computed(() => can('finance-savings.read'))
+  const canTransact = computed(() => can('finance-savings.transact'))
+  const canVoid = computed(() => can('finance-savings.void'))
 
   const page = ref(1)
   const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
@@ -65,7 +66,7 @@ export function useStudentSavingsDetail(userId: Ref<string>) {
   })
 
   const transactionsQuery = useQuery({
-    queryKey: ['finance', 'savings', 'transactions', userId, queryParams],
+    queryKey: queryKeys.savingsTransactions(userId, queryParams),
     queryFn: () =>
       savingsService.listTransactions(userId.value, queryParams.value),
     enabled: computed(() => canRead.value && Boolean(userId.value)),
@@ -96,7 +97,7 @@ export function useStudentSavingsDetail(userId: Ref<string>) {
   })
 
   const cashAccountsQuery = useQuery({
-    queryKey: ['finance', 'cash-accounts'],
+    queryKey: queryKeys.cashAccounts,
     queryFn: () => accountsService.listCashAccounts(),
   })
 

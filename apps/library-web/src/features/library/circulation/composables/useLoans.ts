@@ -21,6 +21,7 @@ import type {
   MarkLostInput,
   ReturnLoanInput,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const SORT_MAP: Record<string, LoanSortBy> = {
   borrowedAt: 'BORROWED_AT',
@@ -76,23 +77,23 @@ export function useLoans() {
   }))
 
   const query = useQuery({
-    queryKey: ['library', 'loans', queryParams],
+    queryKey: queryKeys.loansList(queryParams),
     queryFn: () => circulationService.listLoans(queryParams.value),
   })
 
   async function invalidateAll() {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['library', 'loans'] }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'fines'] }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'titles'] }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'title'] }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'title-copies'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.loans }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.fines }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.titles }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.title }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.titleCopies }),
       queryClient.invalidateQueries({
-        queryKey: ['library', 'classroom-clearance'],
+        queryKey: queryKeys.classroomClearance,
       }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'my-loans'] }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'my-fines'] }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'dashboard'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.myLoans }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.myFines }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
     ])
   }
 

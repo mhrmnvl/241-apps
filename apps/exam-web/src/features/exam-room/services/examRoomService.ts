@@ -15,12 +15,8 @@ export const examRoomService = {
 }
 
 export const abilitiesFor = (
-  hasPermission: (permission: string) => boolean,
+  can: (permission: string) => boolean,
 ): MonitorAbilities => ({
-  supervise:
-    hasPermission('exam-rooms.supervise') ||
-    hasPermission('exam-rooms.manage-all'),
-  recover:
-    hasPermission('exam-rooms.technician') ||
-    hasPermission('exam-rooms.manage-all'),
+  supervise: can('exam-rooms.supervise') || can('exam-rooms.manage-all'),
+  recover: can('exam-rooms.technician') || can('exam-rooms.manage-all'),
 })

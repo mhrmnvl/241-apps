@@ -10,6 +10,7 @@ import {
 import { toast } from 'vue-sonner'
 import { finesService } from '../services/finesService'
 import type { FineStatus, ListFinesQuery, WaiveFineInput } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const FINE_STATUS_FILTER: readonly (FineStatus | 'ALL')[] = [
   'ALL',
@@ -38,18 +39,18 @@ export function useFines() {
   }))
 
   const query = useQuery({
-    queryKey: ['library', 'fines', queryParams],
+    queryKey: queryKeys.finesList(queryParams),
     queryFn: () => finesService.list(queryParams.value),
   })
 
   async function invalidateAll() {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['library', 'fines'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.fines }),
       queryClient.invalidateQueries({
-        queryKey: ['library', 'classroom-clearance'],
+        queryKey: queryKeys.classroomClearance,
       }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'my-fines'] }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'dashboard'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.myFines }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
     ])
   }
 

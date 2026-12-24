@@ -2,7 +2,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, type ComputedRef, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { useAuthenticatedAsset } from '@mts241alikhlash/web-shared/composables/useAuthenticatedAsset'
 import { incomingService } from '../services/incomingService'
 import type {
@@ -14,19 +14,20 @@ import {
   downloadIncomingFileWithToast,
   saveIncomingWithOptionalScan,
 } from './incomingFileActions'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useIncomingLetterDetail(letterId: ComputedRef<string>) {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const queryClient = useQueryClient()
 
   const canUpdateIncoming = computed(() =>
-    hasPermission('correspondence-incoming.update'),
+    can('correspondence-incoming.update'),
   )
   const canDeleteIncoming = computed(() =>
-    hasPermission('correspondence-incoming.delete'),
+    can('correspondence-incoming.delete'),
   )
   const canManageDispositions = computed(() =>
-    hasPermission('correspondence-dispositions.manage'),
+    can('correspondence-dispositions.manage'),
   )
 
   const letterQuery = useQuery({
@@ -70,13 +71,13 @@ export function useIncomingLetterDetail(letterId: ComputedRef<string>) {
 
   function invalidateDetail(): void {
     void queryClient.invalidateQueries({
-      queryKey: ['correspondence', 'incoming-letter', letterId.value],
+      queryKey: queryKeys.incomingLetter(letterId.value),
     })
     void queryClient.invalidateQueries({
-      queryKey: ['correspondence', 'incoming-letters'],
+      queryKey: queryKeys.incomingLetters,
     })
     void queryClient.invalidateQueries({
-      queryKey: ['correspondence', 'dashboard'],
+      queryKey: queryKeys.dashboard,
     })
   }
 

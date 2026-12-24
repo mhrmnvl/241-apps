@@ -7,7 +7,7 @@ import {
   useQueryClient,
 } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import type {
   CashierDepositSourceType,
   CashierDepositStatus,
@@ -18,16 +18,15 @@ import type {
   UpdateCashierDepositPayload,
 } from '../../shared/types'
 import { depositsService } from '../services/depositsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useDeposits() {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const queryClient = useQueryClient()
 
-  const canRead = computed(() => hasPermission('finance-payments.read'))
-  const canCreate = computed(() => hasPermission('finance-payments.create'))
-  const canApprove = computed(() =>
-    hasPermission('finance-transactions.approve'),
-  )
+  const canRead = computed(() => can('finance-payments.read'))
+  const canCreate = computed(() => can('finance-payments.create'))
+  const canApprove = computed(() => can('finance-transactions.approve'))
 
   const unremittedSourceFilter = ref<'ALL' | CashierDepositSourceType>('ALL')
   const unremittedDateRange = ref<DateRangeValue>({ start: '', end: '' })
@@ -67,20 +66,20 @@ export function useDeposits() {
   }))
 
   const unremittedQuery = useQuery({
-    queryKey: ['finance', 'deposits', 'unremitted', unremittedParams],
+    queryKey: queryKeys.depositsUnremitted(unremittedParams),
     queryFn: () => depositsService.listUnremitted(unremittedParams.value),
     enabled: canRead,
   })
 
   const depositsQuery = useQuery({
-    queryKey: ['finance', 'deposits', 'list', depositsParams],
+    queryKey: queryKeys.depositsList(depositsParams),
     queryFn: () => depositsService.list(depositsParams.value),
     enabled: canRead,
     placeholderData: keepPreviousData,
   })
 
   function invalidateAll() {
-    void queryClient.invalidateQueries({ queryKey: ['finance', 'deposits'] })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.deposits })
   }
 
   const createMutation = useMutation({

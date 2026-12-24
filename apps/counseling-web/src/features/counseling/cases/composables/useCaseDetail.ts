@@ -6,13 +6,14 @@ import { toast } from 'vue-sonner'
 import { useEmployeesQuery } from '@/features/counseling/references/composables/useCounselingReferences'
 import { casesService } from '../services/casesService'
 import type { SyncCaseIncidentsInput, UpdateCaseInput } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useCaseDetail(caseId: MaybeRefOrGetter<string>) {
   const queryClient = useQueryClient()
   const resolvedId = computed(() => toValue(caseId).trim())
 
   const detailQuery = useQuery({
-    queryKey: ['counseling', 'case', resolvedId],
+    queryKey: queryKeys.case(resolvedId),
     queryFn: () => casesService.getById(resolvedId.value),
     enabled: computed(() => resolvedId.value.length > 0),
   })
@@ -22,9 +23,9 @@ export function useCaseDetail(caseId: MaybeRefOrGetter<string>) {
   async function invalidate() {
     await Promise.all([
       queryClient.invalidateQueries({
-        queryKey: ['counseling', 'case', resolvedId.value],
+        queryKey: queryKeys.case(resolvedId.value),
       }),
-      queryClient.invalidateQueries({ queryKey: ['counseling', 'cases'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.cases }),
     ])
   }
 

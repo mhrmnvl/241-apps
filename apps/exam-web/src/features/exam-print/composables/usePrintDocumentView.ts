@@ -1,7 +1,7 @@
 import { computed, ref, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import type { ExamEvent } from '@/features/exam-event/types'
 import {
   filterPrintedRooms,
@@ -16,11 +16,11 @@ import { ALL_SCOPES, usePrintScope } from './usePrintScope'
 
 export function usePrintDocumentView(doc: Ref<PrintDocumentKey>) {
   const router = useRouter()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const { scope, printWith } = usePrintScope()
   const data = usePrintDocumentData(doc)
 
-  const canManageEvents = computed(() => hasPermission('exam-events.manage'))
+  const canManageEvents = computed(() => can('exam-events.manage'))
   const printOverridePack = ref<PrintPack | null>(null)
   const resetting = ref(false)
   const confirmingReset = ref(false)

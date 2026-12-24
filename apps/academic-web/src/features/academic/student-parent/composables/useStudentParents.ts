@@ -13,6 +13,7 @@ import type {
   CreateStudentParentPayload,
   UpdateStudentParentPayload,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const KEY = ['academic', 'student-parents'] as const
 
@@ -75,13 +76,13 @@ export function useStudentParents() {
   })
 
   const studentsQuery = useQuery({
-    queryKey: ['academic', 'roster', 'students', 'all'],
+    queryKey: queryKeys.rosterStudentsAll,
     queryFn: () => studentRosterApi.list(),
     enabled: canReadStudents,
   })
 
   const parentsQuery = useQuery({
-    queryKey: ['academic', 'parents', 'all'],
+    queryKey: queryKeys.parentsAll,
     queryFn: () => parentApi.listAll(),
     enabled: canReadParents,
   })

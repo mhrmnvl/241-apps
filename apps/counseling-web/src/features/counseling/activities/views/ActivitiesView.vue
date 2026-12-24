@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -20,8 +20,8 @@ import { useActivityDialogs } from '../composables/useActivityDialogs'
 import type { Activity } from '../types'
 
 const router = useRouter()
-const { hasPermission } = useAuthSession()
-const canManage = computed(() => hasPermission('counseling-activities.manage'))
+const { can } = useRoleGuard()
+const canManage = computed(() => can('counseling-activities.manage'))
 
 const {
   page,

@@ -10,6 +10,7 @@ import type {
   PromotionPreviewResponse,
   PromotionResult,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function usePromotionMutations(options: {
   sourceAcademicYearId: Ref<string>
@@ -38,10 +39,10 @@ export function usePromotionMutations(options: {
       toast.success(`${outcome.created} kelas berhasil disalin${skippedPart}.`)
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: ['academic', 'promotion-recommendations'],
+          queryKey: queryKeys.promotionRecommendations,
         }),
         queryClient.invalidateQueries({
-          queryKey: ['academic', 'promotion-classrooms'],
+          queryKey: queryKeys.promotionClassrooms,
         }),
       ])
     },
@@ -70,7 +71,7 @@ export function usePromotionMutations(options: {
       promotionResult.value = result
       showResultDialog.value = true
       void queryClient.invalidateQueries({
-        queryKey: ['academic', 'promotion-recommendations'],
+        queryKey: queryKeys.promotionRecommendations,
       })
     },
     onError: (error: unknown) => {

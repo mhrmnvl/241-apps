@@ -2,7 +2,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
@@ -13,17 +13,16 @@ import type {
 } from '../../shared/types'
 import { transactionsService } from '../services/transactionsService'
 import { useTransactionMutations } from './useTransactionMutations'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useTransactionFormPage() {
   const route = useRoute()
   const router = useRouter()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const { createMutation, updateMutation } = useTransactionMutations()
 
-  const canSubmit = computed(() => hasPermission('finance-transactions.submit'))
-  const canApprove = computed(() =>
-    hasPermission('finance-transactions.approve'),
-  )
+  const canSubmit = computed(() => can('finance-transactions.submit'))
+  const canApprove = computed(() => can('finance-transactions.approve'))
   const txId = computed(() =>
     typeof route.params.id === 'string' && route.params.id.length > 0
       ? route.params.id
@@ -32,11 +31,11 @@ export function useTransactionFormPage() {
   const isEdit = computed(() => Boolean(txId.value))
 
   const cashAccountsQuery = useQuery({
-    queryKey: ['finance', 'cash-accounts'],
+    queryKey: queryKeys.cashAccounts,
     queryFn: () => accountsService.listCashAccounts(),
   })
   const fundsQuery = useQuery({
-    queryKey: ['finance', 'funds'],
+    queryKey: queryKeys.funds,
     queryFn: () => fundsService.listFunds(),
   })
   const transactionQuery = useQuery({

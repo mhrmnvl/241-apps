@@ -8,6 +8,7 @@ import {
   EVERY_GRADE,
 } from '@/features/lookup/teaching-assignment'
 import { buildGradeFilterOptions, filterClassroomsByGrade } from '../utils'
+import { queryKeys } from '@/shared/queryKeys'
 
 export interface ScopedClassroomOption {
   id: string
@@ -41,7 +42,7 @@ export function useScopedClassrooms(
   const selectedClassroomId = ref(initialClassroom)
 
   const semestersQuery = useQuery({
-    queryKey: ['lookup', 'scoped-classrooms', 'semesters'] as const,
+    queryKey: queryKeys.scopedClassroomsSemesters,
     queryFn: () => semesterApi.listAll(),
     enabled: canSemesters,
   })

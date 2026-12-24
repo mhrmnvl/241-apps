@@ -5,13 +5,12 @@ import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
-const { hasPermissionMock } = vi.hoisted(() => ({
-  hasPermissionMock: vi.fn(() => true),
+const { canMock } = vi.hoisted(() => ({
+  canMock: vi.fn(() => true),
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({ hasPermission: hasPermissionMock }),
-  useRoleGuard: () => ({ can: hasPermissionMock }),
+  useRoleGuard: () => ({ can: canMock }),
 }))
 
 vi.mock('@/features/lookup/semester', async (importOriginal) => ({

@@ -6,6 +6,7 @@ import { classroomApi } from '@/features/academic/classroom'
 import { semesterApi } from '@/features/academic/semester'
 import { employeeRosterApi } from '@/features/academic/shared/roster/rosterApi'
 import { extracurricularApi } from '../api/extracurricularApi'
+import { queryKeys } from '@/shared/queryKeys'
 
 const KEY = ['academic', 'extracurriculars'] as const
 
@@ -26,7 +27,7 @@ export function useExtracurriculars() {
   const semesterId = ref('')
 
   const semestersQuery = useQuery({
-    queryKey: ['academic', 'semesters', 'all'],
+    queryKey: queryKeys.semestersAll,
     queryFn: () => semesterApi.list(),
     enabled: canReadSemesters,
   })
@@ -42,13 +43,13 @@ export function useExtracurriculars() {
   )
 
   const classroomsQuery = useQuery({
-    queryKey: ['academic', 'classrooms', 'all'],
+    queryKey: queryKeys.classroomsAll,
     queryFn: () => classroomApi.list(),
     enabled: canReadClassrooms,
   })
 
   const employeesQuery = useQuery({
-    queryKey: ['academic', 'roster', 'employees', 'all'],
+    queryKey: queryKeys.rosterEmployeesAll,
     queryFn: async () => {
       const list = await employeeRosterApi.list()
       return [...list].sort((a, b) =>

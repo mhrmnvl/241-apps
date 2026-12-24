@@ -18,7 +18,6 @@ vi.mock('vue-router', () => ({
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
   useRoleGuard: () => ({ can: canMock }),
-  useAuthSession: () => ({ hasPermission: canMock }),
 }))
 
 vi.mock('@/features/lookup/semester/api/semesterApi', () => ({

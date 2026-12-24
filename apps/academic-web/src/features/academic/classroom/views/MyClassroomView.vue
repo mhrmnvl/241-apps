@@ -26,12 +26,13 @@ import { classroomApi } from '../api/classroomApi'
 import MyClassroomMembersCard from '../components/MyClassroomMembersCard.vue'
 import { resolveMyClassroomSupervisorName } from '../logic/availableStudents'
 import type { MyClassroom } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const { can } = useRoleGuard()
 const canReadOwn = computed(() => can('classrooms.read-own'))
 
 const query = useQuery({
-  queryKey: ['academic', 'my-classroom'],
+  queryKey: queryKeys.myClassroom,
   queryFn: () => classroomApi.getMyClassroom(),
   enabled: canReadOwn,
 })

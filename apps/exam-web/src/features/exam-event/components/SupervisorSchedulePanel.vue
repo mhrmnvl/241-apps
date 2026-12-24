@@ -7,7 +7,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   groupReports,
   type RoomReportSummary,
@@ -34,7 +34,7 @@ const emit = defineEmits<{
   levelChange: [title: string | null]
 }>()
 
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 const reports = ref<RoomReportSummary[]>([])
 const teachers = ref<UserOption[]>([])
 const loading = ref(false)
@@ -133,7 +133,7 @@ defineExpose({ generateSlots, openAdd, generating })
 watch(() => props.eventId, load)
 
 onMounted(async () => {
-  teachers.value = hasPermission('users.read')
+  teachers.value = can('users.read')
     ? await examEventService.loadStaff('EXAM_SUPERVISOR', true)
     : []
   await load()

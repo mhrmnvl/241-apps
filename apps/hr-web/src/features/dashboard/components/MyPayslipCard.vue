@@ -4,9 +4,10 @@ import { formatMonthYear } from '@mts241alikhlash/web-shared/utils/format'
 import { useQuery } from '@tanstack/vue-query'
 import { RouterLink } from 'vue-router'
 import { dashboardApi } from '../api/dashboardApi'
+import { queryKeys } from '@/shared/queryKeys'
 
 const query = useQuery({
-  queryKey: ['dashboard', 'latest-payslip-period'],
+  queryKey: queryKeys.latestPayslipPeriod,
   queryFn: dashboardApi.latestPayslipPeriod,
 })
 </script>

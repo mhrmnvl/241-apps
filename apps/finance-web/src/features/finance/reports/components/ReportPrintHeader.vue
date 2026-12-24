@@ -3,6 +3,7 @@ import { formatDate, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { reportsService } from '../services/reportsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 defineProps<{
   title: string
@@ -11,7 +12,7 @@ defineProps<{
 }>()
 
 const { data: letterhead } = useQuery({
-  queryKey: ['finance', 'reports', 'letterhead'],
+  queryKey: queryKeys.reportsLetterhead,
   queryFn: () => reportsService.getLetterhead(),
   staleTime: 5 * 60_000,
 })

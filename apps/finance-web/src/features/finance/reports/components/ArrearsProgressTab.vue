@@ -4,7 +4,7 @@ import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { AlertTriangle, RefreshCw } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -23,6 +23,7 @@ import {
 } from '../utils/billingRecap'
 import ArrearsFeeTypeProgressCard from './ArrearsFeeTypeProgressCard.vue'
 import ArrearsGradeProgressCard from './ArrearsGradeProgressCard.vue'
+import { queryKeys } from '@/shared/queryKeys'
 
 const props = defineProps<{
   active: boolean
@@ -30,12 +31,10 @@ const props = defineProps<{
   academicYearId: string
 }>()
 
-const { hasPermission } = useAuthSession()
-const canReadBills = computed(() => hasPermission('finance-bills.read'))
+const { can } = useRoleGuard()
+const canReadBills = computed(() => can('finance-bills.read'))
 const canReadFeeConfigs = computed(
-  () =>
-    hasPermission('finance-fee-configs.read') ||
-    hasPermission('finance-fee-configs.manage'),
+  () => can('finance-fee-configs.read') || can('finance-fee-configs.manage'),
 )
 
 const queryParams = computed(() => ({
@@ -46,19 +45,19 @@ const queryParams = computed(() => ({
 }))
 
 const billsQuery = useQuery({
-  queryKey: ['finance', 'reports', 'billing-recap-bills', queryParams],
+  queryKey: queryKeys.reportsBillingRecapBills(queryParams),
   queryFn: () => billsService.listAllForRecap(queryParams.value),
   enabled: computed(() => props.active && canReadBills.value),
 })
 
 const studentsQuery = useQuery({
-  queryKey: ['finance', 'references', 'students', 'all'],
+  queryKey: queryKeys.referencesStudentsAll,
   queryFn: () => referencesService.searchStudents(),
   enabled: computed(() => props.active && canReadBills.value),
 })
 
 const feeTypesQuery = useQuery({
-  queryKey: ['finance', 'fee-configs', 'types'],
+  queryKey: queryKeys.feeConfigsTypes,
   queryFn: () => feeConfigsService.listFeeTypes(),
   enabled: computed(() => props.active && canReadFeeConfigs.value),
 })

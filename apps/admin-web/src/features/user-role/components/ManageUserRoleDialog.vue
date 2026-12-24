@@ -24,6 +24,7 @@ import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-c
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { userRoleApi } from '../api/userRoleApi'
 import type { RoleSummary, UserAccount } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const props = defineProps<{
   open: boolean
@@ -60,7 +61,7 @@ watch(
 const assignMutation = useMutation({
   mutationFn: (roleId: string) => userRoleApi.assignRole(roleId, props.user.id),
   onSuccess: () => {
-    void queryClient.invalidateQueries({ queryKey: ['users'] })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.users })
     toast.success('Role berhasil ditetapkan ke pengguna.')
     errorMessage.value = null
   },
@@ -73,7 +74,7 @@ const unassignMutation = useMutation({
   mutationFn: (roleId: string) =>
     userRoleApi.unassignRole(roleId, props.user.id),
   onSuccess: () => {
-    void queryClient.invalidateQueries({ queryKey: ['users'] })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.users })
     toast.success('Role berhasil dicabut dari pengguna.')
     errorMessage.value = null
   },

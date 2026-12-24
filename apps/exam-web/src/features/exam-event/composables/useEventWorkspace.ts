@@ -1,6 +1,6 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useAuthSession, useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { examEventService } from '../services/examEventService'
 import type { ExamEvent, ExamRoom } from '../types'
 
@@ -25,7 +25,8 @@ function writeStored(id: string) {
 export function useEventWorkspace() {
   const route = useRoute()
   const router = useRouter()
-  const { hasPermission, user } = useAuthSession()
+  const { user } = useAuthSession()
+  const { can } = useRoleGuard()
 
   const events = ref<ExamEvent[]>([])
   const event = ref<ExamEvent | null>(null)
@@ -34,18 +35,17 @@ export function useEventWorkspace() {
   const loadFailed = ref(false)
   const supervisedRoomIds = ref<Set<string>>(new Set())
 
-  const canManage = computed(() => hasPermission('exam-events.manage'))
-  const canReadEvents = computed(() => hasPermission('exam-events.read'))
-  const canManageAll = computed(() => hasPermission('exam-rooms.manage-all'))
+  const canManage = computed(() => can('exam-events.manage'))
+  const canReadEvents = computed(() => can('exam-events.read'))
+  const canManageAll = computed(() => can('exam-rooms.manage-all'))
   const canSupervise = computed(
-    () => hasPermission('exam-rooms.supervise') || canManageAll.value,
+    () => can('exam-rooms.supervise') || canManageAll.value,
   )
   const userId = computed(() => user.value?.id ?? '')
 
   const canActOnRoom = (room: ExamRoom) =>
     canManageAll.value ||
-    (hasPermission('exam-rooms.technician') &&
-      room.technicianUserId === userId.value)
+    (can('exam-rooms.technician') && room.technicianUserId === userId.value)
 
   const visibleRooms = computed(() => {
     if (canReadEvents.value) return rooms.value

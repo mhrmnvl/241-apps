@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Plus, X } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -18,8 +18,8 @@ import { createGatePassesColumns } from '../components/gatePassesColumns'
 import { useGatePassDialogs } from '../composables/useGatePassDialogs'
 import { useGatePasses } from '../composables/useGatePasses'
 
-const { hasPermission } = useAuthSession()
-const canManage = computed(() => hasPermission('counseling-gate-passes.manage'))
+const { can } = useRoleGuard()
+const canManage = computed(() => can('counseling-gate-passes.manage'))
 
 const {
   page,

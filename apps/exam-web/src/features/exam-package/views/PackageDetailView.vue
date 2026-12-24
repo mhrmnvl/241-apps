@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { buildBuilderColumns } from '../components/builderColumns'
 import ApprovedEditNotice from '../components/ApprovedEditNotice.vue'
 import PackageDetailEmpty from '../components/PackageDetailEmpty.vue'
@@ -27,7 +27,7 @@ import type { ExamPackageItemView } from '../types'
 
 const route = useRoute()
 const router = useRouter()
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 const store = useExamPackageStore()
 
 const id = computed(() => String(route.params.id ?? ''))
@@ -37,7 +37,7 @@ const { pkg, loading, loadFailed, error, canEdit } = builder
 const takeOpen = ref(false)
 
 const status = computed(() => pkg.value?.status ?? null)
-const canImport = computed(() => hasPermission('exam-questions.create'))
+const canImport = computed(() => can('exam-questions.create'))
 const totalPoints = computed(() =>
   (pkg.value?.items ?? []).reduce((sum, item) => sum + item.points, 0),
 )
@@ -70,9 +70,7 @@ const backPath = computed(() =>
 useBreadcrumbs(() => {
   const sid = pkg.value?.subjectId
   const label = sid ? store.subjectName(sid) : '-'
-  const packagesHref = hasPermission('exam-questions.manage-all')
-    ? '/exam/packages'
-    : '#'
+  const packagesHref = can('exam-questions.manage-all') ? '/exam/packages' : '#'
   return [
     { title: 'Bank Soal', href: '#' },
     { title: 'Paket Soal', href: packagesHref },

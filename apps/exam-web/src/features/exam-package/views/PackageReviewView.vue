@@ -31,6 +31,7 @@ import ReturnPackageDialog from '../components/ReturnPackageDialog.vue'
 import { usePackageReview } from '../composables/usePackageReview'
 import { examPackageService } from '../services/examPackageService'
 import { useExamPackageStore } from '../stores/examPackageStore'
+import { queryKeys } from '@/shared/queryKeys'
 
 const route = useRoute()
 const router = useRouter()
@@ -72,7 +73,7 @@ function selectItem(index: number) {
 
 function refreshLists() {
   return queryClient.invalidateQueries({
-    queryKey: ['exam-package', 'packages'],
+    queryKey: queryKeys.packages,
   })
 }
 

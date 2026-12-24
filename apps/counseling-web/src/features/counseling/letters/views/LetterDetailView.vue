@@ -2,7 +2,7 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { BackButton } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -30,12 +30,12 @@ import { useLetterDetail } from '../composables/useLetterDetail'
 
 const route = useRoute()
 const router = useRouter()
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 
-const canUpdate = computed(() => hasPermission('counseling-letters.update'))
-const canIssue = computed(() => hasPermission('counseling-letters.issue'))
-const canVoid = computed(() => hasPermission('counseling-letters.void'))
-const canDelete = computed(() => hasPermission('counseling-letters.delete'))
+const canUpdate = computed(() => can('counseling-letters.update'))
+const canIssue = computed(() => can('counseling-letters.issue'))
+const canVoid = computed(() => can('counseling-letters.void'))
+const canDelete = computed(() => can('counseling-letters.delete'))
 
 const letterId = computed(() => String(route.params.id ?? ''))
 const {

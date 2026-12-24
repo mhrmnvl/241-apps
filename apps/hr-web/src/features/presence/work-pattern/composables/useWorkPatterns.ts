@@ -6,6 +6,7 @@ import type {
   StaffHoliday,
   WorkPatternDay,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export const workPatternKeys = {
   all: ['presence', 'work-patterns'] as const,
@@ -89,7 +90,7 @@ export function useWorkPatternMutations() {
     mutationFn: (day: StaffHoliday) => workPatternApi.addStaffHoliday(day),
     onSuccess: () =>
       queryClient.invalidateQueries({
-        queryKey: ['presence', 'non-working-days'],
+        queryKey: queryKeys.presenceNonWorkingDays,
       }),
   })
 
@@ -97,7 +98,7 @@ export function useWorkPatternMutations() {
     mutationFn: (id: string) => workPatternApi.deleteNonWorkingDay(id),
     onSuccess: () =>
       queryClient.invalidateQueries({
-        queryKey: ['presence', 'non-working-days'],
+        queryKey: queryKeys.presenceNonWorkingDays,
       }),
   })
 

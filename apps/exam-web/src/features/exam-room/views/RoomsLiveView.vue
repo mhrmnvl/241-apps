@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import RoomDrilldownTable from '../components/RoomDrilldownTable.vue'
 import RoomsLiveBody from '../components/RoomsLiveBody.vue'
 import RoomsLiveDialogs from '../components/RoomsLiveDialogs.vue'
@@ -20,8 +20,8 @@ import { useRoomsLive } from '../composables/useRoomsLive'
 import { abilitiesFor, examRoomService } from '../services/examRoomService'
 
 const router = useRouter()
-const { hasPermission } = useAuthSession()
-const abilities = computed(() => abilitiesFor(hasPermission))
+const { can } = useRoleGuard()
+const abilities = computed(() => abilitiesFor(can))
 
 function goTo(
   nextEventId: string | null,

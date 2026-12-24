@@ -9,25 +9,26 @@ import type {
   UpdateCashAccountPayload,
 } from '../../shared/types'
 import { accountsService } from '../services/accountsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useAccountsSettings() {
   const queryClient = useQueryClient()
 
   const accountsQuery = useQuery({
-    queryKey: ['finance', 'accounts'],
+    queryKey: queryKeys.accounts,
     queryFn: () => accountsService.listAccounts(),
   })
 
   const cashAccountsQuery = useQuery({
-    queryKey: ['finance', 'cash-accounts'],
+    queryKey: queryKeys.cashAccounts,
     queryFn: () => accountsService.listCashAccounts(),
   })
 
   async function invalidateAll() {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['finance', 'accounts'] }),
-      queryClient.invalidateQueries({ queryKey: ['finance', 'cash-accounts'] }),
-      queryClient.invalidateQueries({ queryKey: ['finance', 'dashboard'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.accounts }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.cashAccounts }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
     ])
   }
 

@@ -9,6 +9,7 @@ import type {
   MyLoanStatus,
   MyLoansQuery,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useMyLibrary() {
   const { can } = useRoleGuard()
@@ -42,13 +43,13 @@ export function useMyLibrary() {
   }))
 
   const loansQuery = useQuery({
-    queryKey: ['library', 'my-loans', loanParams],
+    queryKey: queryKeys.myLoansList(loanParams),
     queryFn: () => meLibraryService.listMyLoans(loanParams.value),
     enabled: canReadOwn,
   })
 
   const finesQuery = useQuery({
-    queryKey: ['library', 'my-fines', fineParams],
+    queryKey: queryKeys.myFinesList(fineParams),
     queryFn: () => meLibraryService.listMyFines(fineParams.value),
     enabled: canReadOwn,
   })

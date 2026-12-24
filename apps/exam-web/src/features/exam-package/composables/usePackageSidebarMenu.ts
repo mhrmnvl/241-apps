@@ -1,10 +1,11 @@
 import { computed, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import type { MenuSection } from '@mts241alikhlash/web-shared/types/menu.types'
 import { examBankApi } from '@/features/exam-bank/api/examBankApi'
 import { useExamBankStore } from '@/features/exam-bank/stores/examBankStore'
 import type { NamedOption, QuestionScope } from '@/features/exam-bank/types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function extractScopedSubjects(
   scope: QuestionScope | null | undefined,
@@ -58,14 +59,14 @@ export function resolvePackageMenuSections(
 }
 
 export function usePackageSidebarMenu(sections: MenuSection[]) {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const bankStore = useExamBankStore()
 
-  const canReadPackages = computed(() => hasPermission('exam-packages.read'))
-  const isManager = computed(() => hasPermission('exam-questions.manage-all'))
+  const canReadPackages = computed(() => can('exam-packages.read'))
+  const isManager = computed(() => can('exam-questions.manage-all'))
 
   const scopeQuery = useQuery({
-    queryKey: ['exam-package', 'sidebar-scope'],
+    queryKey: queryKeys.sidebarScope,
     queryFn: () => examBankApi.getScope(),
     enabled: computed(() => canReadPackages.value && !isManager.value),
     staleTime: 2 * 60_000,

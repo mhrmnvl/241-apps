@@ -7,7 +7,7 @@ import {
   useQueryClient,
 } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { fundsService } from '../../settings/services/fundsService'
 import { referencesService } from '../../shared/services/referencesService'
 import { isOperationalFund } from '../../shared/format'
@@ -18,14 +18,15 @@ import type {
   UpdateBudgetPlanPayload,
 } from '../../shared/types'
 import { budgetsService } from '../services/budgetsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useBudgets() {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const queryClient = useQueryClient()
 
-  const canRead = computed(() => hasPermission('finance-budgets.read'))
-  const canManage = computed(() => hasPermission('finance-budgets.manage'))
-  const canApprove = computed(() => hasPermission('finance-budgets.approve'))
+  const canRead = computed(() => can('finance-budgets.read'))
+  const canManage = computed(() => can('finance-budgets.manage'))
+  const canApprove = computed(() => can('finance-budgets.approve'))
 
   const academicYearFilter = ref<string>('ALL')
   const statusFilter = ref<'ALL' | BudgetPlanStatus>('ALL')
@@ -64,13 +65,13 @@ export function useBudgets() {
   })
 
   const academicYearsQuery = useQuery({
-    queryKey: ['finance', 'references', 'academic-years'],
+    queryKey: queryKeys.referencesAcademicYears,
     queryFn: () => referencesService.listAcademicYears(),
     enabled: canRead,
   })
 
   const fundsQuery = useQuery({
-    queryKey: ['finance', 'funds'],
+    queryKey: queryKeys.funds,
     queryFn: () => fundsService.listFunds(),
     enabled: canRead,
   })
@@ -80,7 +81,7 @@ export function useBudgets() {
   )
 
   const categoriesQuery = useQuery({
-    queryKey: ['finance', 'categories', 'all'],
+    queryKey: queryKeys.categoriesAll,
     queryFn: () => fundsService.listAllCategories(),
     enabled: computed(() => canRead.value && operationalFunds.value.length > 0),
   })

@@ -8,6 +8,7 @@ import { studentRosterApi } from '@/features/academic/shared/roster/rosterApi'
 import type { StudentRosterItem } from '@/features/academic/shared/roster/rosterApi'
 import { studentEnrollmentApi } from '../api/studentEnrollmentApi'
 import { filterAvailableStudents } from '../logic/availableStudents'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useClassroomEnrollments(
   classroomId: Ref<string>,
@@ -55,7 +56,7 @@ export function useClassroomEnrollments(
 
   async function invalidateEnrollments() {
     await queryClient.invalidateQueries({
-      queryKey: ['academic', 'classroom-enrollments', classroomId.value],
+      queryKey: queryKeys.classroomEnrollments(classroomId.value),
     })
   }
 

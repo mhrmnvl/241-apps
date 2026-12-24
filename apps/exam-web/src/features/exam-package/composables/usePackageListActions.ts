@@ -1,6 +1,6 @@
 import { computed, ref, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useAuthSession, useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { buildPackageColumns } from '../components/packageColumns'
 import { examPackageService } from '../services/examPackageService'
 import { useExamPackageStore } from '../stores/examPackageStore'
@@ -13,7 +13,8 @@ export function usePackageListActions(
   hideSubject?: Ref<boolean>,
 ) {
   const router = useRouter()
-  const { hasPermission, user } = useAuthSession()
+  const { user } = useAuthSession()
+  const { can } = useRoleGuard()
   const store = useExamPackageStore()
 
   const copying = ref(false)
@@ -49,20 +50,20 @@ export function usePackageListActions(
       gradeName: store.gradeName,
       hideSubject: hideSubject?.value ?? false,
       canDelete: (row) =>
-        hasPermission('exam-packages.delete') &&
+        can('exam-packages.delete') &&
         (row.createdById === user.value?.id ||
-          hasPermission('exam-questions.manage-all')),
-      canCopy: hasPermission('exam-packages.create'),
+          can('exam-questions.manage-all')),
+      canCopy: can('exam-packages.create'),
       canRename: (row) =>
-        hasPermission('exam-packages.update') &&
+        can('exam-packages.update') &&
         EDITABLE.includes(row.status) &&
         (row.createdById === user.value?.id ||
-          hasPermission('exam-questions.manage-all')),
-      canSchedule: () => hasPermission('exam-schedules.create'),
+          can('exam-questions.manage-all')),
+      canSchedule: () => can('exam-schedules.create'),
       canSubmit: (row) =>
-        hasPermission('exam-packages.update') &&
+        can('exam-packages.update') &&
         (row.createdById === user.value?.id ||
-          hasPermission('exam-questions.manage-all')),
+          can('exam-questions.manage-all')),
       onSubmit: (pkg) => {
         submitError.value = null
         submitTarget.value = pkg

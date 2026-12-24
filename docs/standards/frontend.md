@@ -33,6 +33,12 @@ Pass a picture through `compressImage` (`web-shared/utils/compress-image`) befor
 
 `scripts/check-clones.py` compares blocks of eight or more equal lines between apps and packages and fails when the total in `scripts/clone-baseline.json` grows. Share the new copy. When two files look alike but follow different rules, add them to `allow` with the reason. After removing copies run `python3 scripts/check-clones.py --update`.
 
+Three things have one form, and ESLint rejects the others:
+
+- A query key comes from `queryKeys.ts`: `src/shared/queryKeys.ts` of the app, or the file of a feature that nothing else reads. A mutation refreshes a list through the same key.
+- A permission is asked with `can(...)` from `useRoleGuard`; several names mean any of them.
+- A question before an action is a `ConfirmDialog`. A form page that can lose changes adds `UnsavedChangesDialog` from `platform/layout`.
+
 ## Rendering, lifetime and network
 
 - Write every route component lazily: `component: () => import('./View.vue')`. A wrapper that takes the loader, such as `sebGated`, is allowed. Wrap signed-in pages with `appShellRoute` and use `notFoundRoute` for the catch-all. Start an app with `mountApp` from `@mts241alikhlash/platform/app` and configure its shell once with `provideAppShell` in the `setup` option. Guard routes with `createRouteGuard` and set page titles with `installRouteTitle`, both from `@mts241alikhlash/platform/auth`. `src/app/providers/routeAccess.json` records who can open each route; update it with `vitest -u` only when an access change is intended. `bun run check:routes` rejects component identifiers and static `.vue` imports in route files.

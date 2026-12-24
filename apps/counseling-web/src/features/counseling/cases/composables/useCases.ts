@@ -21,6 +21,7 @@ import type {
   ListCasesQuery,
   UpdateCaseInput,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const SORT_COLUMN_MAP: Record<string, CaseSortBy> = {
   openedOn: 'OPENED_ON',
@@ -84,7 +85,7 @@ export function useCases() {
   }))
 
   const listQuery = useQuery({
-    queryKey: ['counseling', 'cases', queryParams],
+    queryKey: queryKeys.casesList(queryParams),
     queryFn: () => casesService.list(queryParams.value),
   })
 
@@ -92,7 +93,7 @@ export function useCases() {
   const employeesQuery = useEmployeesQuery()
 
   async function invalidate() {
-    await queryClient.invalidateQueries({ queryKey: ['counseling', 'cases'] })
+    await queryClient.invalidateQueries({ queryKey: queryKeys.cases })
   }
 
   const createMutation = useMutation({

@@ -11,6 +11,7 @@ import type {
   UpdatePostInput,
   VersionInput,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export const POSTS_KEY = ['portal', 'posts'] as const
 export const PUBLIC_POSTS_KEY = ['portal', 'public-posts'] as const
@@ -21,7 +22,7 @@ async function invalidatePostQueries(
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: POSTS_KEY }),
     queryClient.invalidateQueries({ queryKey: PUBLIC_POSTS_KEY }),
-    queryClient.invalidateQueries({ queryKey: ['portal', 'homepage'] }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.homepage }),
   ])
 }
 

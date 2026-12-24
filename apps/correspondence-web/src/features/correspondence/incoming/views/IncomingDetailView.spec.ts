@@ -36,9 +36,8 @@ vi.mock('vue-router', async () => {
 })
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => held.codes.includes(code),
-    hasAnyPermission: (...codes: string[]) =>
+  useRoleGuard: () => ({
+    can: (...codes: string[]) =>
       codes.some((code) => held.codes.includes(code)),
   }),
 }))

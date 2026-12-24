@@ -24,6 +24,7 @@ import {
   INCIDENT_KIND_LABELS,
 } from '@/shared/labels'
 import type { LinkedCaseIncident } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const props = defineProps<{
   open: boolean
@@ -50,7 +51,7 @@ watch(
 )
 
 const incidentsQuery = useQuery({
-  queryKey: ['counseling', 'student-incidents-for-case', () => props.studentId],
+  queryKey: queryKeys.studentIncidentsForCase(() => props.studentId),
   queryFn: () =>
     fetchAllPages((page, limit) =>
       incidentsService.list({ studentId: props.studentId, page, limit }),

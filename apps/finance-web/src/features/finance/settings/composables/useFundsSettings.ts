@@ -10,18 +10,19 @@ import type {
 } from '../../shared/types'
 import { accountsService } from '../services/accountsService'
 import { fundsService } from '../services/fundsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useFundsSettings() {
   const queryClient = useQueryClient()
   const selectedFundId: Ref<string | null> = ref(null)
 
   const fundsQuery = useQuery({
-    queryKey: ['finance', 'funds'],
+    queryKey: queryKeys.funds,
     queryFn: () => fundsService.listFunds(),
   })
 
   const accountsQuery = useQuery({
-    queryKey: ['finance', 'accounts', 'active-posting'],
+    queryKey: queryKeys.accountsActivePosting,
     queryFn: () =>
       accountsService.listAccounts({ isActive: true, isPosting: true }),
   })
@@ -50,21 +51,21 @@ export function useFundsSettings() {
   )
 
   const categoriesQuery = useQuery({
-    queryKey: ['finance', 'fund-categories', selectedFundId],
+    queryKey: queryKeys.fundCategories(selectedFundId),
     queryFn: () => fundsService.listCategories(selectedFundId.value!),
     enabled: computed(() => Boolean(selectedFundId.value)),
   })
 
   async function invalidateFunds() {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['finance', 'funds'] }),
-      queryClient.invalidateQueries({ queryKey: ['finance', 'dashboard'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.funds }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
     ])
   }
 
   async function invalidateCategories(fundId: string) {
     await queryClient.invalidateQueries({
-      queryKey: ['finance', 'fund-categories', fundId],
+      queryKey: queryKeys.fundCategories(fundId),
     })
   }
 

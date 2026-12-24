@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { UnsavedChangesDialog } from '@mts241alikhlash/platform/layout'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -18,7 +19,7 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, reactive, ref } from 'vue'
-import { onBeforeRouteLeave, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { LANDING_DEFAULTS } from '../../landing/data/landingDefaults'
 import { LANDING_SECTION_KEYS } from '../../landing/types'
 import type { LandingContent, LandingSectionKey } from '../../landing/types'
@@ -101,13 +102,6 @@ async function runConfirm(): Promise<void> {
   }
   confirmOpen.value = false
 }
-
-onBeforeRouteLeave(() => {
-  if (dirtyKeys.size === 0) return true
-  return window.confirm(
-    'Ada perubahan yang belum disimpan. Tinggalkan halaman ini?',
-  )
-})
 </script>
 
 <template>
@@ -229,5 +223,6 @@ onBeforeRouteLeave(() => {
       :busy="busy"
       @confirm="runConfirm"
     />
+    <UnsavedChangesDialog :is-dirty="() => dirtyKeys.size > 0" />
   </div>
 </template>

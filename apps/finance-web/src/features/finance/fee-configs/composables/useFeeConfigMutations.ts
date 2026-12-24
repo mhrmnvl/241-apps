@@ -10,13 +10,14 @@ import type {
   UpdateFeeTypePayload,
 } from '../../shared/types'
 import { feeConfigsService } from '../services/feeConfigsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useFeeConfigMutations() {
   const queryClient = useQueryClient()
 
   async function invalidateFeeConfigs() {
     await queryClient.invalidateQueries({
-      queryKey: ['finance', 'fee-configs'],
+      queryKey: queryKeys.feeConfigs,
     })
   }
 

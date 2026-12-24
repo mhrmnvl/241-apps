@@ -2,7 +2,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import type {
@@ -13,18 +13,17 @@ import type {
 } from '../../shared/types'
 import { billsService } from '../services/billsService'
 import { useBillsReferences } from './useBillsReferences'
+import { queryKeys } from '@/shared/queryKeys'
 
 export type BillSortState = { id: string; desc: boolean } | null
 
 export function useBills() {
   const queryClient = useQueryClient()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
 
-  const canRead = computed(() => hasPermission('finance-bills.read'))
-  const canCreate = computed(() => hasPermission('finance-bills.create'))
-  const canCreatePayment = computed(() =>
-    hasPermission('finance-payments.create'),
-  )
+  const canRead = computed(() => can('finance-bills.read'))
+  const canCreate = computed(() => can('finance-bills.create'))
+  const canCreatePayment = computed(() => can('finance-payments.create'))
 
   const page = ref(1)
   const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
@@ -90,7 +89,7 @@ export function useBills() {
   })
 
   const billsQuery = useQuery({
-    queryKey: ['finance', 'bills', queryParams],
+    queryKey: queryKeys.billsList(queryParams),
     queryFn: () => billsService.list(queryParams.value),
     enabled: canRead,
   })

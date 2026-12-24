@@ -7,6 +7,7 @@ import { useSemestersQuery } from '@/features/lookup/semester'
 import { subjectApi } from '@/features/lookup/subject'
 import { loadAssignments } from '@/features/lookup/teaching-assignment'
 import { assessmentItemQueryKeys } from '../queryKeys'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useAssessmentContext() {
   const { can } = useRoleGuard()
@@ -26,14 +27,14 @@ export function useAssessmentContext() {
   )
 
   const classroomsQuery = useQuery({
-    queryKey: ['lookup', 'classrooms'],
+    queryKey: queryKeys.classrooms,
     queryFn: () => classroomApi.listAll(),
     enabled: computed(() => can('classrooms.read')),
     staleTime: 5 * 60_000,
   })
 
   const subjectsQuery = useQuery({
-    queryKey: ['lookup', 'subjects'],
+    queryKey: queryKeys.subjects,
     queryFn: () => subjectApi.listAll(),
     enabled: computed(() => can('subjects.read')),
     staleTime: 5 * 60_000,

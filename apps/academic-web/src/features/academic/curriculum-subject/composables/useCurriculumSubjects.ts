@@ -9,6 +9,7 @@ import { curriculumSubjectApi } from '../api/curriculumSubjectApi'
 import { toCurriculumSubjectUpdatePayload } from '../schemas/curriculumSubjectSchema'
 import type { CurriculumSubjectFormValues } from '../schemas/curriculumSubjectSchema'
 import type { CurriculumSubject } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export const CURRICULUM_SUBJECTS_QUERY_KEY = [
   'academic',
@@ -51,7 +52,7 @@ export function useCurriculumSubjects(
   })
 
   const subjectsQuery = useQuery({
-    queryKey: ['academic', 'subjects', 'all'],
+    queryKey: queryKeys.subjectsAll,
     queryFn: () => curriculumSubjectApi.listSubjects(),
     enabled: computed(() => canReadSubjects.value && loadSubjects.value),
   })

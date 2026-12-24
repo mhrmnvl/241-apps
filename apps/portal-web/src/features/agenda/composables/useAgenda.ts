@@ -11,6 +11,7 @@ import type {
   PublishAgendaInput,
   UpdateAgendaInput,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export const AGENDA_KEY = ['portal', 'agenda'] as const
 export const PUBLIC_AGENDA_KEY = ['portal', 'public-agenda'] as const
@@ -21,7 +22,7 @@ async function invalidateAgendaQueries(
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: AGENDA_KEY }),
     queryClient.invalidateQueries({ queryKey: PUBLIC_AGENDA_KEY }),
-    queryClient.invalidateQueries({ queryKey: ['portal', 'homepage'] }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.homepage }),
   ])
 }
 

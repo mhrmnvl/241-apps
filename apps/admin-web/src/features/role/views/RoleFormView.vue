@@ -13,6 +13,7 @@ import RoleForm from '../components/RoleForm.vue'
 import { useRoles } from '../composables/useRoles'
 import type { CreateRolePayload, UpdateRolePayload } from '../types'
 import { roleUsageWarning } from '../utils/roleUsage'
+import { queryKeys } from '@/shared/queryKeys'
 
 const route = useRoute()
 const router = useRouter()
@@ -27,12 +28,12 @@ const isEditing = computed(() => Boolean(roleId.value))
 const formError = ref<string | null>(null)
 
 const permissionsQuery = useQuery({
-  queryKey: ['permissions'],
+  queryKey: queryKeys.permissions,
   queryFn: rolesApi.listPermissions,
 })
 
 const roleQuery = useQuery({
-  queryKey: ['roles', roleId],
+  queryKey: queryKeys.rolesById(roleId),
   queryFn: () => rolesApi.getRoleById(roleId.value ?? ''),
   enabled: isEditing,
 })

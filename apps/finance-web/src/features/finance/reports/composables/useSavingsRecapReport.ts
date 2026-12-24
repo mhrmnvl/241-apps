@@ -3,14 +3,15 @@ import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import type { SavingsRecapReportQuery } from '../../shared/types'
 import { reportsService } from '../services/reportsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useSavingsRecapReport() {
-  const { hasPermission } = useAuthSession()
-  const canExport = computed(() => hasPermission('finance-reports.export'))
+  const { can } = useRoleGuard()
+  const canExport = computed(() => can('finance-reports.export'))
 
   const page = ref(1)
   const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
@@ -30,7 +31,7 @@ export function useSavingsRecapReport() {
   }))
 
   const reportQuery = useQuery({
-    queryKey: ['finance', 'reports', 'savings-recap', queryParams],
+    queryKey: queryKeys.reportsSavingsRecap(queryParams),
     queryFn: () => reportsService.getSavingsRecap(queryParams.value),
     placeholderData: keepPreviousData,
   })

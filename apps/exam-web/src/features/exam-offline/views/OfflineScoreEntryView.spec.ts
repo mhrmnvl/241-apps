@@ -25,9 +25,7 @@ vi.mock('vue-router', () => ({
   useRoute: () => ({ params: { scheduleId: 's1' }, query: {} }),
 }))
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => permissions.has(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => permissions.has(code) }),
 }))
 vi.mock('../components/ScoreImportDialog.vue', () => ({
   default: defineComponent({

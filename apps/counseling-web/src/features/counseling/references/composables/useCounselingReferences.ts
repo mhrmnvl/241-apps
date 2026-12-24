@@ -2,6 +2,7 @@ import { computed, onScopeDispose, ref, toValue, watch } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { referencesApi } from '../api/referencesApi'
+import { queryKeys } from '@/shared/queryKeys'
 
 const REFERENCE_STALE_MS = 5 * 60_000
 
@@ -17,7 +18,7 @@ function resolveEnabled(options?: ReferenceQueryOptions) {
 
 export function useSemestersQuery(options?: ReferenceQueryOptions) {
   return useQuery({
-    queryKey: ['counseling', 'references', 'semesters'],
+    queryKey: queryKeys.referencesSemesters,
     queryFn: () => referencesApi.listSemesters(),
     enabled: resolveEnabled(options),
     staleTime: REFERENCE_STALE_MS,
@@ -26,7 +27,7 @@ export function useSemestersQuery(options?: ReferenceQueryOptions) {
 
 export function useClassroomsQuery(options?: ReferenceQueryOptions) {
   return useQuery({
-    queryKey: ['counseling', 'references', 'classrooms'],
+    queryKey: queryKeys.referencesClassrooms,
     queryFn: () => referencesApi.listClassrooms(),
     enabled: resolveEnabled(options),
     staleTime: REFERENCE_STALE_MS,
@@ -35,7 +36,7 @@ export function useClassroomsQuery(options?: ReferenceQueryOptions) {
 
 export function useEmployeesQuery(options?: ReferenceQueryOptions) {
   return useQuery({
-    queryKey: ['counseling', 'references', 'employees'],
+    queryKey: queryKeys.referencesEmployees,
     queryFn: () => referencesApi.listEmployees(),
     enabled: resolveEnabled(options),
     staleTime: REFERENCE_STALE_MS,
@@ -44,7 +45,7 @@ export function useEmployeesQuery(options?: ReferenceQueryOptions) {
 
 export function useSchoolProfileQuery(options?: ReferenceQueryOptions) {
   return useQuery({
-    queryKey: ['counseling', 'references', 'school-profile'],
+    queryKey: queryKeys.referencesSchoolProfile,
     queryFn: () => referencesApi.getSchoolProfile(),
     enabled: resolveEnabled(options),
     staleTime: REFERENCE_STALE_MS,
@@ -84,7 +85,7 @@ export function useStudentSearchQuery(
   })
 
   return useQuery({
-    queryKey: ['counseling', 'references', 'students', debouncedSearch, limit],
+    queryKey: queryKeys.referencesStudents(debouncedSearch, limit),
     queryFn: () =>
       referencesApi.searchStudents({
         search: debouncedSearch.value || undefined,
@@ -102,7 +103,7 @@ export function useStudentContextQuery(
   const id = computed(() => toValue(studentId)?.trim() ?? '')
 
   return useQuery({
-    queryKey: ['counseling', 'references', 'student-context', id],
+    queryKey: queryKeys.referencesStudentContext(id),
     queryFn: () => referencesApi.getStudentContext(id.value),
     enabled: computed(() => id.value.length > 0),
   })

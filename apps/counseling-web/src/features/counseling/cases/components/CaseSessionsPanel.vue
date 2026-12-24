@@ -2,7 +2,7 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { Lock, Plus } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -37,11 +37,11 @@ const props = defineProps<{
   employees: readonly EmployeeRef[]
 }>()
 
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 const canReadSensitive = computed(() =>
-  hasPermission('counseling-sessions.read-sensitive'),
+  can('counseling-sessions.read-sensitive'),
 )
-const canManage = computed(() => hasPermission('counseling-sessions.manage'))
+const canManage = computed(() => can('counseling-sessions.manage'))
 
 const {
   data: sessions,

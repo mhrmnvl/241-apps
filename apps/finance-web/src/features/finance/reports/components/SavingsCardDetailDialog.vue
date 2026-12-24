@@ -27,6 +27,7 @@ import {
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { reportsService } from '../services/reportsService'
 import SavingsCardTransactionsTable from './SavingsCardTransactionsTable.vue'
+import { queryKeys } from '@/shared/queryKeys'
 
 const props = defineProps<{
   open: boolean
@@ -39,13 +40,10 @@ const emit = defineEmits<{
 }>()
 
 const cardQuery = useQuery({
-  queryKey: [
-    'finance',
-    'reports',
-    'savings-card',
+  queryKey: queryKeys.reportsSavingsCard(
     computed(() => props.userId),
     computed(() => props.asOfDate),
-  ],
+  ),
   queryFn: () =>
     reportsService.getSavingsCard(props.userId ?? '', {
       ...(props.asOfDate && { asOfDate: props.asOfDate }),

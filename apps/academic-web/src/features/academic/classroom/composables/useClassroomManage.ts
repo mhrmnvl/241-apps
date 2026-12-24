@@ -15,6 +15,7 @@ import type { ClassroomFormValues } from '../schemas/classroomSchemas'
 import type { StructureFormValues } from '../types'
 import { CLASSROOMS_QUERY_KEY } from './useClassrooms'
 import { useClassroomEnrollments } from './useClassroomEnrollments'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useClassroomManage(classroomId: Ref<string>) {
   const queryClient = useQueryClient()
@@ -27,7 +28,7 @@ export function useClassroomManage(classroomId: Ref<string>) {
   const canReadEmployees = computed(() => can('employees.read'))
 
   const semestersQuery = useQuery({
-    queryKey: ['academic', 'semesters'],
+    queryKey: queryKeys.semesters,
     queryFn: () => semesterApi.list(),
     enabled: canReadSemesters,
   })
@@ -87,7 +88,7 @@ export function useClassroomManage(classroomId: Ref<string>) {
   })
 
   const employeesQuery = useQuery({
-    queryKey: ['hr', 'employees', 'active'],
+    queryKey: queryKeys.hrEmployeesActive,
     queryFn: () => employeeRosterApi.list({ isActive: true }),
     enabled: canReadEmployees,
   })
@@ -167,10 +168,10 @@ export function useClassroomManage(classroomId: Ref<string>) {
       toast.success('Struktur kelas berhasil disimpan.')
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: ['academic', 'classroom-supervisors', classroomId.value],
+          queryKey: queryKeys.classroomSupervisors(classroomId.value),
         }),
         queryClient.invalidateQueries({
-          queryKey: ['academic', 'classroom-structures', classroomId.value],
+          queryKey: queryKeys.classroomStructures(classroomId.value),
         }),
       ])
       return true

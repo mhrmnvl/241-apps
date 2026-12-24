@@ -17,6 +17,7 @@ import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { usePrintReport } from '../../shared/composables/usePrintReport'
 import { depositsService } from '../services/depositsService'
 import DepositSlipPrintContent from './DepositSlipPrintContent.vue'
+import { queryKeys } from '@/shared/queryKeys'
 
 const props = defineProps<{
   open: boolean
@@ -30,7 +31,7 @@ const emit = defineEmits<{
 const { printReport } = usePrintReport()
 
 const detailQuery = useQuery({
-  queryKey: ['finance', 'deposits', 'detail', computed(() => props.depositId)],
+  queryKey: queryKeys.depositsDetail(computed(() => props.depositId)),
   queryFn: () => depositsService.getById(props.depositId!),
   enabled: computed(() => props.open && Boolean(props.depositId)),
 })

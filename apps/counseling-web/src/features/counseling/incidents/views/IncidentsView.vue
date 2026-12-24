@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { X } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -23,10 +23,10 @@ import { useIncidents } from '../composables/useIncidents'
 import type { Incident } from '../types'
 
 const router = useRouter()
-const { hasPermission } = useAuthSession()
-const canCreate = computed(() => hasPermission('counseling-incidents.create'))
-const canUpdate = computed(() => hasPermission('counseling-incidents.update'))
-const canDelete = computed(() => hasPermission('counseling-incidents.delete'))
+const { can } = useRoleGuard()
+const canCreate = computed(() => can('counseling-incidents.create'))
+const canUpdate = computed(() => can('counseling-incidents.update'))
+const canDelete = computed(() => can('counseling-incidents.delete'))
 
 const {
   kind,

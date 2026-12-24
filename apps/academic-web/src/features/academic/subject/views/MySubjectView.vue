@@ -25,12 +25,13 @@ import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { formatEntityName } from '@mts241alikhlash/web-shared/utils/utils'
 import { subjectApi } from '../api/subjectApi'
 import type { MySubjectAssignment } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const { can } = useRoleGuard()
 const canReadOwn = computed(() => can('classrooms.read-own'))
 
 const query = useQuery({
-  queryKey: ['academic', 'my-classroom'],
+  queryKey: queryKeys.myClassroom,
   queryFn: () => subjectApi.getMyClassroom(),
   enabled: canReadOwn,
 })

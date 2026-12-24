@@ -13,19 +13,11 @@ export function useAuthSession() {
   const roles = computed(() => user.value?.roles ?? [])
   const permissions = computed(() => user.value?.permissions ?? [])
 
-  const hasPermission = (permission: string) =>
-    permissions.value.includes(permission)
-
-  const hasAnyPermission = (...perms: string[]) =>
-    perms.some((p) => permissions.value.includes(p))
-
   return {
     user,
     roles,
     permissions,
     isAuthenticated,
-    hasPermission,
-    hasAnyPermission,
     logoutUser: authService.logoutUser,
     syncAuthenticatedUserProfile: authService.syncAuthenticatedUserProfile,
     changePassword: accountService.changePassword,

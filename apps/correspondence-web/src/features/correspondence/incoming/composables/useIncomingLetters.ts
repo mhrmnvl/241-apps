@@ -3,7 +3,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   queryEnum,
   queryInt,
@@ -24,6 +24,7 @@ import {
   downloadIncomingFileWithToast,
   saveIncomingWithOptionalScan,
 } from './incomingFileActions'
+import { queryKeys } from '@/shared/queryKeys'
 
 const URGENCY_FILTER_VALUES = ['ALL', 'NORMAL', 'IMPORTANT', 'URGENT'] as const
 const DISPOSITION_FILTER_VALUES = [
@@ -57,7 +58,7 @@ function resolveSortField(id: string | undefined): IncomingLetterSortField {
 }
 
 export function useIncomingLetters() {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const queryClient = useQueryClient()
 
   const currentYear = currentYearWib()
@@ -85,15 +86,9 @@ export function useIncomingLetters() {
     currentYear - 2,
   ])
 
-  const canCreate = computed(() =>
-    hasPermission('correspondence-incoming.create'),
-  )
-  const canUpdate = computed(() =>
-    hasPermission('correspondence-incoming.update'),
-  )
-  const canDelete = computed(() =>
-    hasPermission('correspondence-incoming.delete'),
-  )
+  const canCreate = computed(() => can('correspondence-incoming.create'))
+  const canUpdate = computed(() => can('correspondence-incoming.update'))
+  const canDelete = computed(() => can('correspondence-incoming.delete'))
 
   const listQueryParams = computed<ListIncomingLettersQuery>(() => ({
     page: page.value,
@@ -120,14 +115,14 @@ export function useIncomingLetters() {
 
   function invalidateIncoming(letterId?: string): void {
     void queryClient.invalidateQueries({
-      queryKey: ['correspondence', 'incoming-letters'],
+      queryKey: queryKeys.incomingLetters,
     })
     void queryClient.invalidateQueries({
-      queryKey: ['correspondence', 'dashboard'],
+      queryKey: queryKeys.dashboard,
     })
     if (letterId) {
       void queryClient.invalidateQueries({
-        queryKey: ['correspondence', 'incoming-letter', letterId],
+        queryKey: queryKeys.incomingLetter(letterId),
       })
     }
   }

@@ -19,9 +19,6 @@ vi.mock('@mts241alikhlash/platform/auth', () => ({
   useRoleGuard: () => ({
     can: (perm: string) => permissionsState.granted.has(perm),
   }),
-  useAuthSession: () => ({
-    hasPermission: (perm: string) => permissionsState.granted.has(perm),
-  }),
 }))
 
 const makeRow = (id: string, batchId?: string): RdmPushStatusRowDto => ({

@@ -19,6 +19,7 @@ import type {
   UpdateAlbumInput,
   UpdateAlbumPhotoInput,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export const GALLERY_KEY = ['portal', 'albums'] as const
 export const PUBLIC_GALLERY_KEY = ['portal', 'public-albums'] as const
@@ -29,7 +30,7 @@ async function invalidateGalleryQueries(
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: GALLERY_KEY }),
     queryClient.invalidateQueries({ queryKey: PUBLIC_GALLERY_KEY }),
-    queryClient.invalidateQueries({ queryKey: ['portal', 'homepage'] }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.homepage }),
   ])
 }
 

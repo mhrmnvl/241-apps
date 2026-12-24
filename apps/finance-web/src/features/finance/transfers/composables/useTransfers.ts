@@ -1,7 +1,7 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
@@ -15,50 +15,47 @@ import {
   useTransferTabQuery,
   type TransferSortState,
 } from './useTransferTabQuery'
+import { queryKeys } from '@/shared/queryKeys'
 
 export type { TransferSortState }
 
 export function useTransfers() {
   const queryClient = useQueryClient()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
 
-  const canReadCashTransfers = computed(() =>
-    hasPermission('finance-transactions.read'),
-  )
+  const canReadCashTransfers = computed(() => can('finance-transactions.read'))
   const canCreateCashTransfer = computed(() =>
-    hasPermission('finance-transactions.approve'),
+    can('finance-transactions.approve'),
   )
-  const canVoidCashTransfer = computed(() =>
-    hasPermission('finance-transactions.void'),
-  )
+  const canVoidCashTransfer = computed(() => can('finance-transactions.void'))
   const canReadFundTransfers = computed(() =>
-    hasPermission('finance-fund-transfers.read'),
+    can('finance-fund-transfers.read'),
   )
   const canManageFundTransfer = computed(() =>
-    hasPermission('finance-fund-transfers.manage'),
+    can('finance-fund-transfers.manage'),
   )
 
   const cashTab = useTransferTabQuery()
   const fundTab = useTransferTabQuery()
 
   const cashTransfersQuery = useQuery({
-    queryKey: ['finance', 'cash-transfers', cashTab.queryParams],
+    queryKey: queryKeys.cashTransfers(cashTab.queryParams),
     queryFn: () =>
       transfersService.listCashTransfers(cashTab.queryParams.value),
     enabled: canReadCashTransfers,
   })
   const fundTransfersQuery = useQuery({
-    queryKey: ['finance', 'fund-transfers', fundTab.queryParams],
+    queryKey: queryKeys.fundTransfers(fundTab.queryParams),
     queryFn: () =>
       transfersService.listFundTransfers(fundTab.queryParams.value),
     enabled: canReadFundTransfers,
   })
   const cashAccountsQuery = useQuery({
-    queryKey: ['finance', 'cash-accounts'],
+    queryKey: queryKeys.cashAccounts,
     queryFn: () => accountsService.listCashAccounts(),
   })
   const fundsQuery = useQuery({
-    queryKey: ['finance', 'funds'],
+    queryKey: queryKeys.funds,
     queryFn: () => fundsService.listFunds(),
   })
 

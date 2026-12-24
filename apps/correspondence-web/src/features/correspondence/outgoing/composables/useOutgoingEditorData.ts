@@ -1,6 +1,6 @@
 import { computed, type ComputedRef } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { settingsService } from '@/features/correspondence/settings/services/settingsService'
 import { templatesService } from '@/features/correspondence/templates/services/templatesService'
 import { outgoingService } from '../services/outgoingService'
@@ -10,22 +10,19 @@ import type {
 } from '../types'
 import { downloadLetterArchiveWithToast } from './downloadArchive'
 import { useLetterSnapshotAssets } from './useLetterSnapshotAssets'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useOutgoingEditorData(
   letterId: ComputedRef<string | undefined>,
   selectedSignerId: ComputedRef<string | null>,
 ) {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const queryClient = useQueryClient()
 
-  const canCreate = computed(() =>
-    hasPermission('correspondence-letters.create'),
-  )
-  const canUpdate = computed(() =>
-    hasPermission('correspondence-letters.update'),
-  )
+  const canCreate = computed(() => can('correspondence-letters.create'))
+  const canUpdate = computed(() => can('correspondence-letters.update'))
   const canSignDigital = computed(() =>
-    hasPermission('correspondence-letters.sign-digital'),
+    can('correspondence-letters.sign-digital'),
   )
 
   const letterQuery = useQuery({
@@ -39,27 +36,27 @@ export function useOutgoingEditorData(
   })
 
   const categoriesQuery = useQuery({
-    queryKey: ['correspondence', 'categories', 'outgoing'],
+    queryKey: queryKeys.categoriesOutgoing,
     queryFn: () => templatesService.listCategories({ includeInactive: true }),
   })
 
   const templatesQuery = useQuery({
-    queryKey: ['correspondence', 'templates', 'outgoing'],
+    queryKey: queryKeys.templatesOutgoing,
     queryFn: () => templatesService.listTemplates({ includeInactive: true }),
   })
 
   const settingQuery = useQuery({
-    queryKey: ['correspondence', 'settings'],
+    queryKey: queryKeys.settings,
     queryFn: () => settingsService.getSetting(),
   })
 
   const signersQuery = useQuery({
-    queryKey: ['correspondence', 'signers'],
+    queryKey: queryKeys.signers,
     queryFn: () => settingsService.listSigners(true),
   })
 
   const contextQuery = useQuery({
-    queryKey: ['correspondence', 'lookup-context'],
+    queryKey: queryKeys.lookupContext,
     queryFn: () => outgoingService.getContext(),
   })
 
@@ -85,17 +82,17 @@ export function useOutgoingEditorData(
 
   function invalidateAfterSave(id?: string): void {
     void queryClient.invalidateQueries({
-      queryKey: ['correspondence', 'outgoing-letters'],
+      queryKey: queryKeys.outgoingLetters,
     })
     void queryClient.invalidateQueries({
-      queryKey: ['correspondence', 'dashboard'],
+      queryKey: queryKeys.dashboard,
     })
     void queryClient.invalidateQueries({
-      queryKey: ['correspondence', 'categories'],
+      queryKey: queryKeys.categories,
     })
     if (id) {
       void queryClient.invalidateQueries({
-        queryKey: ['correspondence', 'outgoing-letter', id],
+        queryKey: queryKeys.outgoingLetter(id),
       })
     }
   }

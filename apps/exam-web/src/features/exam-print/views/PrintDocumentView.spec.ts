@@ -18,9 +18,7 @@ const { loadAllEvents, loadPack, resetCredentials, push, permissions } =
   }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => permissions.has(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => permissions.has(code) }),
 }))
 
 const routeState = reactive<{ params: Record<string, string> }>({

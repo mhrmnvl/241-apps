@@ -2,7 +2,7 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { BackButton } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -30,14 +30,12 @@ import type { UpdateCaseInput } from '../types'
 
 const route = useRoute()
 const router = useRouter()
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 
-const canUpdate = computed(() => hasPermission('counseling-cases.update'))
-const canCreateLetter = computed(() =>
-  hasPermission('counseling-letters.create'),
-)
+const canUpdate = computed(() => can('counseling-cases.update'))
+const canCreateLetter = computed(() => can('counseling-letters.create'))
 const canReadSensitiveSessions = computed(() =>
-  hasPermission('counseling-sessions.read-sensitive'),
+  can('counseling-sessions.read-sensitive'),
 )
 
 const caseId = computed(() => String(route.params.id ?? ''))

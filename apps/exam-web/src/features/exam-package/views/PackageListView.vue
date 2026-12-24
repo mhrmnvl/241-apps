@@ -18,7 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   categoryOf,
   sectionPrefixOf,
@@ -32,7 +32,7 @@ import { usePackageListScope } from '../composables/usePackageListScope'
 import { useExamPackageStore } from '../stores/examPackageStore'
 
 const router = useRouter()
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 const store = useExamPackageStore()
 const { subjectOptions, gradeOptions } = storeToRefs(store)
 
@@ -95,7 +95,7 @@ const onScheduled = (type: ExamType) =>
           </CardTitle>
         </div>
         <Button
-          v-if="hasPermission('exam-packages.create')"
+          v-if="can('exam-packages.create')"
           class="shrink-0"
           @click="createOpen = true"
         >

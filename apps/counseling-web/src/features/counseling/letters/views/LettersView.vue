@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { FilePlus2, X } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -19,11 +19,11 @@ import { useLetters } from '../composables/useLetters'
 import type { LetterSummary } from '../types'
 
 const router = useRouter()
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 
-const canCreate = computed(() => hasPermission('counseling-letters.create'))
-const canUpdate = computed(() => hasPermission('counseling-letters.update'))
-const canDelete = computed(() => hasPermission('counseling-letters.delete'))
+const canCreate = computed(() => can('counseling-letters.create'))
+const canUpdate = computed(() => can('counseling-letters.update'))
+const canDelete = computed(() => can('counseling-letters.delete'))
 
 const {
   page,

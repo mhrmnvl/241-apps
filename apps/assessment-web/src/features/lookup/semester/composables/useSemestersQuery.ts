@@ -1,6 +1,6 @@
 import { computed, type MaybeRefOrGetter, toValue } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { semesterApi } from '../api/semesterApi'
 import type { SemesterQueryParams } from '../types'
 
@@ -14,8 +14,8 @@ export function useSemestersQuery(options?: {
   params?: MaybeRefOrGetter<SemesterQueryParams | undefined>
   enabled?: MaybeRefOrGetter<boolean>
 }) {
-  const { hasPermission } = useAuthSession()
-  const canRead = computed(() => hasPermission('semesters.read'))
+  const { can } = useRoleGuard()
+  const canRead = computed(() => can('semesters.read'))
   const isEnabled = computed(
     () =>
       canRead.value &&

@@ -1,5 +1,4 @@
 import { computed, ref, watch } from 'vue'
-import { onBeforeRouteLeave } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
@@ -126,14 +125,6 @@ export function useSchoolProfileForm() {
     form.values,
     form.setFieldValue,
   )
-
-  onBeforeRouteLeave(() => {
-    if (!form.meta.value.dirty) return true
-    if (typeof window.confirm !== 'function') return true
-    return window.confirm(
-      'Ada perubahan yang belum disimpan. Tinggalkan halaman ini?',
-    )
-  })
 
   return {
     canUpdate,

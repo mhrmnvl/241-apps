@@ -2,13 +2,13 @@ import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, onMounted, ref, watch, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { examActivityApi } from '../api/examActivityApi'
 import type { ActivityScheduleRow } from '../components/activityDetailColumns'
 import type { ExamActivityDetail, ExamPolicy } from '../types'
 
 export function useActivityDetail(activityId: Ref<string>) {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
 
   const detail = ref<ExamActivityDetail | null>(null)
   const loading = ref(false)
@@ -20,15 +20,11 @@ export function useActivityDetail(activityId: Ref<string>) {
   const autoStatusError = ref<string | null>(null)
   const autoStatusSaving = ref(false)
 
-  const canManageAll = computed(() =>
-    hasPermission('exam-schedules.manage-all'),
-  )
+  const canManageAll = computed(() => can('exam-schedules.manage-all'))
   const canManage = computed(() =>
     detail.value?.category === 'EXAM'
-      ? hasPermission('exam-schedules.manage-all') ||
-        hasPermission('exam-events.manage')
-      : hasPermission('exam-schedules.manage') ||
-        hasPermission('exam-schedules.manage-all'),
+      ? can('exam-schedules.manage-all') || can('exam-events.manage')
+      : can('exam-schedules.manage') || can('exam-schedules.manage-all'),
   )
   const isOffline = computed(() => detail.value?.deliveryMode === 'OFFLINE')
   const canAttach = computed(

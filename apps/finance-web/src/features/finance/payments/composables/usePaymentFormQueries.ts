@@ -2,7 +2,7 @@ import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { computed, type Ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { billsService } from '../../bills/services/billsService'
 import { feeConfigsService } from '../../fee-configs/services/feeConfigsService'
 import { accountsService } from '../../settings/services/accountsService'
@@ -15,19 +15,16 @@ import type {
 } from '../../shared/types'
 import { paymentsService } from '../services/paymentsService'
 import { groupPayableBillsByActivity } from '../utils/activityGroup'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function usePaymentFormQueries(selectedPayerUserId: Ref<string>) {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
 
-  const canReadBills = computed(() => hasPermission('finance-bills.read'))
-  const canCreateBills = computed(() => hasPermission('finance-bills.create'))
-  const canReadFeeConfigs = computed(() =>
-    hasPermission('finance-fee-configs.read'),
-  )
-  const canReadPayments = computed(() => hasPermission('finance-payments.read'))
-  const canReadReferences = computed(() =>
-    hasPermission('finance-reports.read'),
-  )
+  const canReadBills = computed(() => can('finance-bills.read'))
+  const canCreateBills = computed(() => can('finance-bills.create'))
+  const canReadFeeConfigs = computed(() => can('finance-fee-configs.read'))
+  const canReadPayments = computed(() => can('finance-payments.read'))
+  const canReadReferences = computed(() => can('finance-reports.read'))
   const canQuickIssueBill = computed(
     () =>
       canCreateBills.value &&
@@ -36,41 +33,41 @@ export function usePaymentFormQueries(selectedPayerUserId: Ref<string>) {
   )
 
   const cashAccountsQuery = useQuery({
-    queryKey: ['finance', 'cash-accounts'],
+    queryKey: queryKeys.cashAccounts,
     queryFn: () => accountsService.listCashAccounts(),
   })
   const feeTypesQuery = useQuery({
-    queryKey: ['finance', 'fee-configs', 'types'],
+    queryKey: queryKeys.feeConfigsTypes,
     queryFn: () => feeConfigsService.listFeeTypes(),
     enabled: canReadFeeConfigs,
   })
   const feePackagesQuery = useQuery({
-    queryKey: ['finance', 'fee-configs', 'packages'],
+    queryKey: queryKeys.feeConfigsPackages,
     queryFn: () => feeConfigsService.listFeePackages(),
     enabled: computed(() => canReadFeeConfigs.value && canCreateBills.value),
   })
   const academicYearsQuery = useQuery({
-    queryKey: ['finance', 'references', 'academic-years'],
+    queryKey: queryKeys.referencesAcademicYears,
     queryFn: () => referencesService.listAcademicYears(),
     enabled: computed(() => canReadReferences.value && canCreateBills.value),
   })
   const semestersQuery = useQuery({
-    queryKey: ['finance', 'references', 'semesters'],
+    queryKey: queryKeys.referencesSemesters,
     queryFn: () => referencesService.listSemesters(),
     enabled: computed(() => canReadReferences.value && canCreateBills.value),
   })
   const studentsQuery = useQuery({
-    queryKey: ['finance', 'references', 'students', 'all'],
+    queryKey: queryKeys.referencesStudentsAll,
     queryFn: () => referencesService.searchStudents(),
     enabled: canReadReferences,
   })
   const applicantsQuery = useQuery({
-    queryKey: ['finance', 'references', 'applicants', 'all'],
+    queryKey: queryKeys.referencesApplicantsAll,
     queryFn: () => referencesService.searchApplicants(),
     enabled: canReadReferences,
   })
   const billsQuery = useQuery({
-    queryKey: ['finance', 'bills', 'payable', selectedPayerUserId],
+    queryKey: queryKeys.billsPayable(selectedPayerUserId),
     queryFn: () =>
       fetchAllPages((page, limit) =>
         billsService.list({
@@ -84,7 +81,7 @@ export function usePaymentFormQueries(selectedPayerUserId: Ref<string>) {
     ),
   })
   const payerPaymentsQuery = useQuery({
-    queryKey: ['finance', 'payments', 'by-payer', selectedPayerUserId],
+    queryKey: queryKeys.paymentsByPayer(selectedPayerUserId),
     queryFn: () =>
       paymentsService.list({
         payerUserId: selectedPayerUserId.value,

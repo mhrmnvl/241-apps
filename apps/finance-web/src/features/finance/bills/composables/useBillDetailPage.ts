@@ -1,7 +1,7 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import type { AdjustBillPayload } from '../../shared/types'
 import {
@@ -13,11 +13,9 @@ import { useBillDetail } from './useBillDetail'
 export function useBillDetailPage() {
   const route = useRoute()
   const router = useRouter()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
 
-  const canCreatePayment = computed(() =>
-    hasPermission('finance-payments.create'),
-  )
+  const canCreatePayment = computed(() => can('finance-payments.create'))
   const billId = computed(() => String(route.params.id ?? ''))
   const detail = useBillDetail(billId)
 

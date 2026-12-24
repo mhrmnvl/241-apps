@@ -7,7 +7,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
@@ -18,18 +18,17 @@ import type {
   WithdrawSavingsPayload,
 } from '../../shared/types'
 import { savingsService } from '../services/savingsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export type SavingsAccountSortState = { id: string; desc: boolean } | null
 
 export function useSavings() {
   const queryClient = useQueryClient()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
 
-  const canRead = computed(() => hasPermission('finance-savings.read'))
-  const canTransact = computed(() => hasPermission('finance-savings.transact'))
-  const canReadReferences = computed(() =>
-    hasPermission('finance-reports.read'),
-  )
+  const canRead = computed(() => can('finance-savings.read'))
+  const canTransact = computed(() => can('finance-savings.transact'))
+  const canReadReferences = computed(() => can('finance-reports.read'))
 
   const page = ref(1)
   const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
@@ -65,19 +64,19 @@ export function useSavings() {
   })
 
   const accountsQuery = useQuery({
-    queryKey: ['finance', 'savings', 'accounts', queryParams],
+    queryKey: queryKeys.savingsAccounts(queryParams),
     queryFn: () => savingsService.listAccounts(queryParams.value),
     enabled: canRead,
     placeholderData: keepPreviousData,
   })
 
   const cashAccountsQuery = useQuery({
-    queryKey: ['finance', 'cash-accounts'],
+    queryKey: queryKeys.cashAccounts,
     queryFn: () => accountsService.listCashAccounts(),
   })
 
   const studentsQuery = useQuery({
-    queryKey: ['finance', 'references', 'students', 'all'],
+    queryKey: queryKeys.referencesStudentsAll,
     queryFn: () => referencesService.searchStudents(),
     enabled: canReadReferences,
   })
