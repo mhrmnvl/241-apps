@@ -16,7 +16,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "infra/scripts/write-env.py"
 SECRET = "made-up"
-OPTIONAL = ["GOOGLE_HOSTED_DOMAIN", "GOOGLE_SIGNUP_ENABLED", "PRINCIPAL_ROLE_CODE", "RESEND_API_KEY", "RESEND_FROM_EMAIL", "S3_REGION"]
+OPTIONAL = ["GOOGLE_HOSTED_DOMAIN", "GOOGLE_SIGNUP_ENABLED", "RESEND_API_KEY", "RESEND_FROM_EMAIL", "S3_REGION"]
 LIVE = [
     "academic", "admission", "assessment", "correspondence", "exam", "finance",
     "hr", "identity", "inventory", "portal", "presence", "student",
@@ -148,6 +148,7 @@ class WriteEnv(unittest.TestCase):
         self.assertEqual({self.values(name)["SCHOOL_TIME_ZONE"] for name in LIVE}, {"Asia/Jakarta"})
         self.assertEqual([name for name in LIVE if self.values(name).get("TRUST_PROXY") == "3"], ["admission", "identity"])
         self.assertEqual([name for name in LIVE if self.values(name).get("COOKIE_SECURE") == "true"], ["presence"])
+        self.assertEqual([name for name in LIVE if self.values(name).get("PRINCIPAL_ROLE_CODE") == "PRINCIPAL"], ["assessment"])
         self.assertEqual([name for name in LIVE if self.values(name).get("ENABLE_BACKGROUND_JOBS") == "true"], ["exam"])
         for name in LIVE:
             for absent in ("PORT", "RUST_LOG", "DB_MAX_CONNECTIONS", "S3_SIGNED_URL_EXPIRY_SECONDS", "SEED_ADMIN_PASSWORD", "DIRECT_URL"):
