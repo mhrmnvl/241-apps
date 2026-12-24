@@ -6,10 +6,8 @@ use super::inputs::{
     CreateAgendaInput, UpdateAgendaInput, ValidatedAgendaCreate, ValidatedAgendaUpdate,
 };
 use crate::shared::html_sanitizer::sanitize_html;
-use crate::shared::slug::to_slug;
+use crate::shared::slug::{MAX_SLUG_LEN, explicit_slug, to_slug};
 use crate::shared::visibility::ContentStatus;
-
-const MAX_AGENDA_SLUG_LEN: usize = 220;
 
 fn validate_required_text(raw: &str, max_len: usize, label: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
@@ -29,20 +27,6 @@ fn validate_description_html(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "agendaDescription"));
     }
     Ok(sanitized)
-}
-
-fn validate_explicit_slug(raw: &str) -> Result<String, AppError> {
-    let trimmed = raw.trim();
-    if trimmed.chars().count() > MAX_AGENDA_SLUG_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG")
-            .with("field", "slug")
-            .with("max", MAX_AGENDA_SLUG_LEN));
-    }
-    let slug = to_slug(trimmed);
-    if slug.is_empty() || slug.len() > MAX_AGENDA_SLUG_LEN {
-        return Err(AppError::bad_request("INVALID_SLUG"));
-    }
-    Ok(slug)
 }
 
 pub(crate) fn validate_time_range(
@@ -129,7 +113,7 @@ impl UpdateAgendaInput {
             None => None,
         };
         let slug = match self.slug {
-            Some(raw) => Some(validate_explicit_slug(&raw)?),
+            Some(raw) => Some(explicit_slug(&raw, MAX_SLUG_LEN)?),
             None => None,
         };
         let description = match self.description {

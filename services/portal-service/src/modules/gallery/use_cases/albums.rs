@@ -13,10 +13,10 @@ use super::super::domain::{
     to_photo_admin_dto,
 };
 use super::super::repo::albums::UpdateAlbumParams;
-use super::super::repo::{album_slugs, albums as album_repo, photos as photo_repo};
+use super::super::repo::{albums as album_repo, photos as photo_repo};
 use super::{invalidate_if_visible, sync_album_media_from_db_tx, sync_album_media_tx};
 use crate::modules::files;
-use crate::shared::slug::to_unique_slug;
+use crate::shared::unique_slug::{SlugTable, changed_slug_tx, new_slug_tx};
 use crate::state::PortalState;
 
 pub(super) fn version_conflict() -> AppError {
@@ -98,9 +98,7 @@ pub(crate) async fn create_album(
 ) -> Result<GalleryAlbumDto, AppError> {
     let cmd = input.validate()?;
     let mut tx = state.pool.begin().await?;
-    album_slugs::acquire_album_slug_lock_tx(&mut tx, &cmd.base_slug).await?;
-    let taken = album_slugs::find_taken_album_slugs_tx(&mut tx, &cmd.base_slug).await?;
-    let slug = to_unique_slug(&cmd.base_slug, &taken)?;
+    let slug = new_slug_tx(&mut tx, SlugTable::Album, &cmd.base_slug).await?;
     if let Some(cover_id) = cmd.cover_file_id {
         files::assert_active_file_tx(&mut tx, cover_id).await?;
     }
@@ -119,22 +117,6 @@ pub(crate) async fn create_album(
     Ok(to_album_dto(created))
 }
 
-async fn resolve_album_slug_tx(
-    tx: &mut Transaction<'_, Postgres>,
-    existing: &AlbumRecord,
-    requested_slug: Option<&str>,
-) -> Result<String, AppError> {
-    let Some(next_slug) = requested_slug else {
-        return Ok(existing.slug.clone());
-    };
-    if next_slug == existing.slug {
-        return Ok(existing.slug.clone());
-    }
-    album_slugs::acquire_album_slug_lock_tx(tx, next_slug).await?;
-    album_slugs::assert_explicit_slug_available_tx(tx, next_slug, existing.id).await?;
-    Ok(next_slug.to_owned())
-}
-
 async fn persist_album_update(
     state: &PortalState,
     id: Uuid,
@@ -142,7 +124,14 @@ async fn persist_album_update(
 ) -> Result<AlbumRecord, AppError> {
     let mut tx = state.pool.begin().await?;
     let existing = lock_and_check_version_tx(&mut tx, id, cmd.version).await?;
-    let slug = resolve_album_slug_tx(&mut tx, &existing, cmd.slug.as_deref()).await?;
+    let slug = changed_slug_tx(
+        &mut tx,
+        SlugTable::Album,
+        existing.id,
+        &existing.slug,
+        cmd.slug.as_deref(),
+    )
+    .await?;
     if let PatchField::Set(cover_id) = cmd.cover_file_id {
         files::assert_active_file_tx(&mut tx, cover_id).await?;
     }

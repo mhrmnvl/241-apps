@@ -5,12 +5,12 @@ use uuid::Uuid;
 use super::super::domain::{
     CreatePostInput, PostAdminDetailDto, PostRecord, ValidatedPostCreate, to_admin_detail_dto,
 };
-use super::super::repo::{commands, slugs};
+use super::super::repo::commands;
 use super::{author_name_for, resolve_author_names};
 use crate::modules::files;
 use crate::modules::media::{self, MediaOwnerColumn, SyncMediaUsageCommand};
 use crate::modules::taxonomy::{self, PostTagRefDto};
-use crate::shared::slug::to_unique_slug;
+use crate::shared::unique_slug::{SlugTable, new_slug_tx};
 use crate::shared::visibility::extract_media_ids;
 use crate::state::PortalState;
 
@@ -55,9 +55,7 @@ async fn persist_new_post(
     {
         return Err(AppError::bad_request("POST_CATEGORY_NOT_FOUND"));
     }
-    slugs::acquire_post_slug_lock_tx(&mut tx, cmd.post_type, &cmd.base_slug).await?;
-    let taken = slugs::find_taken_post_slugs_tx(&mut tx, cmd.post_type, &cmd.base_slug).await?;
-    let slug = to_unique_slug(&cmd.base_slug, &taken)?;
+    let slug = new_slug_tx(&mut tx, SlugTable::Post(cmd.post_type), &cmd.base_slug).await?;
     let required_files: Vec<Uuid> = [cmd.cover_file_id, cmd.attachment_file_id]
         .into_iter()
         .flatten()

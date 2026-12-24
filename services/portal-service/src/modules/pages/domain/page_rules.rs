@@ -5,9 +5,7 @@ use platform_core::text::{optional_text, patch_text};
 use super::inputs::{CreatePageInput, UpdatePageInput, ValidatedPageCreate, ValidatedPageUpdate};
 use super::models::PageRecord;
 use crate::shared::html_sanitizer::sanitize_html;
-use crate::shared::slug::to_slug;
-
-const MAX_PAGE_SLUG_LEN: usize = 220;
+use crate::shared::slug::{MAX_SLUG_LEN, explicit_slug, to_slug};
 
 fn validate_required_text(raw: &str, max_len: usize, label: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
@@ -27,20 +25,6 @@ fn validate_body_html(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "pageBody"));
     }
     Ok(sanitized)
-}
-
-fn validate_explicit_slug(raw: &str) -> Result<String, AppError> {
-    let trimmed = raw.trim();
-    if trimmed.chars().count() > MAX_PAGE_SLUG_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG")
-            .with("field", "slug")
-            .with("max", MAX_PAGE_SLUG_LEN));
-    }
-    let slug = to_slug(trimmed);
-    if slug.is_empty() || slug.len() > MAX_PAGE_SLUG_LEN {
-        return Err(AppError::bad_request("INVALID_SLUG"));
-    }
-    Ok(slug)
 }
 
 pub(crate) fn validate_version(version: i32) -> Result<i32, AppError> {
@@ -117,7 +101,7 @@ impl UpdatePageInput {
             None => None,
         };
         let slug = match self.slug {
-            Some(raw) => Some(validate_explicit_slug(&raw)?),
+            Some(raw) => Some(explicit_slug(&raw, MAX_SLUG_LEN)?),
             None => None,
         };
         let body = match self.body {

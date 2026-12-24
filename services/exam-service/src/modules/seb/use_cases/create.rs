@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::storage::delete_or_log;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -8,7 +9,7 @@ use crate::modules::seb::domain::{
     validate_quit_password, validate_seb_file_bytes, validate_seb_filename, validate_seb_name,
 };
 use crate::modules::seb::repo::{self, NewSebConfig};
-use crate::modules::seb::use_cases::{audit_seb_mutation, delete_storage_best_effort};
+use crate::modules::seb::use_cases::audit_seb_mutation;
 use crate::state::ExamState;
 
 const SEB_CONTENT_TYPE: &str = "application/seb";
@@ -52,7 +53,12 @@ async fn store_new_config(
     match repo::insert(&state.pool, &new_row).await {
         Ok(record) => Ok(record),
         Err(err) => {
-            delete_storage_best_effort(state, &storage_key, "seb_db_insert_rollback").await;
+            delete_or_log(
+                state.storage.as_ref(),
+                &storage_key,
+                "unsaved SEB configuration",
+            )
+            .await;
             Err(err)
         }
     }

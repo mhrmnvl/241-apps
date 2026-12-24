@@ -1,5 +1,6 @@
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
 use platform_core::error::AppError;
+use platform_core::storage::delete_or_log;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -8,12 +9,6 @@ use crate::modules::settings::repo;
 use crate::modules::settings::use_cases::get_setting;
 use crate::shared::upload::validate_image_upload;
 use crate::state::CorrespondenceState;
-
-async fn delete_best_effort(state: &CorrespondenceState, key: &str, reason: &str) {
-    if let Err(err) = state.storage.delete(key).await {
-        tracing::warn!(key = %key, error = %err, "{reason}");
-    }
-}
 
 async fn prune_old_asset_if_unreferenced(
     state: &CorrespondenceState,
@@ -27,7 +22,7 @@ async fn prune_old_asset_if_unreferenced(
     let check =
         repo::is_asset_referenced_by_snapshot(&state.pool, slot.snapshot_key(), &prev_key).await;
     match check {
-        Ok(false) => delete_best_effort(state, &prev_key, "failed to delete replaced asset").await,
+        Ok(false) => delete_or_log(state.storage.as_ref(), &prev_key, "replaced asset").await,
         Ok(true) => {}
         Err(err) => {
             tracing::warn!(key = %prev_key, error = %err, "failed to verify asset retention");
@@ -61,7 +56,7 @@ pub(crate) async fn execute(
         match repo::set_asset_key(&state.pool, slot, &new_key, actor_id).await {
             Ok((row, previous_key)) => (row.with_school(school), previous_key),
             Err(err) => {
-                delete_best_effort(state, &new_key, "failed to rollback setting asset").await;
+                delete_or_log(state.storage.as_ref(), &new_key, "unsaved setting asset").await;
                 return Err(err);
             }
         };

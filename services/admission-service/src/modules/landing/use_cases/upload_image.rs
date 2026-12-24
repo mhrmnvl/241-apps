@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::storage::delete_or_log;
 use uuid::Uuid;
 
 use crate::modules::landing::domain::{LandingImagePurpose, image_storage_key};
@@ -68,13 +69,7 @@ pub(in crate::modules::landing) async fn execute(
     {
         Ok(row) => row,
         Err(err) => {
-            if let Err(del_err) = state.storage.delete(&file_key).await {
-                tracing::warn!(
-                    file_key = %file_key,
-                    error = %del_err,
-                    "failed to remove landing image after DB error"
-                );
-            }
+            delete_or_log(state.storage.as_ref(), &file_key, "unsaved landing image").await;
             return Err(err);
         }
     };

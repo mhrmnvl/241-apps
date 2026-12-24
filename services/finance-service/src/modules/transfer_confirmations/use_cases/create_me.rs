@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use jiff::civil::Date;
 use platform_core::error::AppError;
-use platform_core::storage::ObjectStoragePort;
+use platform_core::storage::delete_or_log;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -97,7 +97,7 @@ async fn upload_and_persist(
     match persist_confirmation(state, repo_input).await {
         Ok(row) => Ok(row),
         Err(err) => {
-            delete_object_safely(state.storage.as_ref(), &storage_key).await;
+            delete_or_log(state.storage.as_ref(), &storage_key, "transfer proof").await;
             Err(err)
         }
     }
@@ -158,10 +158,4 @@ async fn persist_confirmation(
     let created = writer::create_with_proof_and_items_tx(&mut tx, &repo_input).await?;
     tx.commit().await?;
     Ok(created)
-}
-
-async fn delete_object_safely(storage: &dyn ObjectStoragePort, key: &str) {
-    if let Err(err) = storage.delete(key).await {
-        tracing::error!(storage_key = %key, error = %err, "failed to delete transfer confirmation proof object");
-    }
 }

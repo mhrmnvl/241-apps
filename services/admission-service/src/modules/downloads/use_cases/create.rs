@@ -1,9 +1,8 @@
 use platform_core::error::AppError;
-use platform_core::storage::upload_guard::file_too_large;
+use platform_core::storage::{delete_or_log, upload_guard::file_too_large};
 use serde_json::json;
 use uuid::Uuid;
 
-use super::best_effort_delete;
 use crate::modules::downloads::domain::{
     DownloadRow, clean_description, download_storage_key, parse_is_active, validate_title,
 };
@@ -75,7 +74,7 @@ async fn upload_and_insert(
     match repo::writer::create_download(&state.pool, &record).await {
         Ok(row) => Ok(row),
         Err(err) => {
-            best_effort_delete(state, &file_key).await;
+            delete_or_log(state.storage.as_ref(), &file_key, "unsaved download").await;
             Err(err)
         }
     }

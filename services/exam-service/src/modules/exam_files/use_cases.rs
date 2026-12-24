@@ -1,5 +1,5 @@
 use platform_core::error::AppError;
-use platform_core::storage::StoredObject;
+use platform_core::storage::{StoredObject, delete_or_log};
 use uuid::Uuid;
 
 use crate::modules::exam_files::domain::{
@@ -7,17 +7,6 @@ use crate::modules::exam_files::domain::{
 };
 use crate::modules::exam_files::repo::{self, NewExamFile};
 use crate::state::ExamState;
-
-async fn delete_storage_best_effort(state: &ExamState, storage_key: &str, context: &str) {
-    if let Err(err) = state.storage.delete(storage_key).await {
-        tracing::error!(
-            storage_key = %storage_key,
-            context,
-            error = %err,
-            "failed to delete S3 object"
-        );
-    }
-}
 
 pub async fn upload_exam_image(
     state: &ExamState,
@@ -45,7 +34,7 @@ pub async fn upload_exam_image(
     match repo::insert(&state.pool, &new_row).await {
         Ok(record) => Ok(record),
         Err(err) => {
-            delete_storage_best_effort(state, &storage_key, "exam_file_db_insert_rollback").await;
+            delete_or_log(state.storage.as_ref(), &storage_key, "unsaved exam file").await;
             Err(err)
         }
     }

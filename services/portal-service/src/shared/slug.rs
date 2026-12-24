@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use platform_core::error::AppError;
 
-const MAX_SLUG_LEN: usize = 220;
+pub const MAX_SLUG_LEN: usize = 220;
 pub const DEFAULT_PLAIN_SUMMARY_LIMIT: usize = 160;
 
 fn fold_latin(ch: char) -> &'static str {
@@ -58,6 +58,20 @@ pub fn to_slug(input: &str) -> String {
     let trimmed = out.trim_matches('-');
     let capped = trimmed.get(..MAX_SLUG_LEN).unwrap_or(trimmed);
     capped.trim_end_matches('-').to_owned()
+}
+
+pub fn explicit_slug(raw: &str, max: usize) -> Result<String, AppError> {
+    let trimmed = raw.trim();
+    if trimmed.chars().count() > max {
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "slug")
+            .with("max", max));
+    }
+    let slug = to_slug(trimmed);
+    if slug.is_empty() || slug.len() > max {
+        return Err(AppError::bad_request("INVALID_SLUG"));
+    }
+    Ok(slug)
 }
 
 pub fn to_unique_slug(base_input: &str, taken: &[String]) -> Result<String, AppError> {

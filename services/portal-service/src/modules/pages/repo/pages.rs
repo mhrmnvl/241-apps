@@ -4,7 +4,8 @@ use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::super::domain::PageRecord;
-use super::{PageDbRow, SELECT_PAGE_COLUMNS, map_page_records, map_slug_conflict};
+use super::{PageDbRow, SELECT_PAGE_COLUMNS, map_page_records};
+use crate::shared::unique_slug::map_slug_conflict;
 
 pub(crate) struct InsertPageParams<'a> {
     pub title: &'a str,

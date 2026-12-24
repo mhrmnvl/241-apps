@@ -1,5 +1,6 @@
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
 use platform_core::error::AppError;
+use platform_core::storage::delete_or_log;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -7,12 +8,6 @@ use crate::modules::signers::domain::CorrespondenceSigner;
 use crate::modules::signers::repo;
 use crate::shared::upload::validate_image_upload;
 use crate::state::CorrespondenceState;
-
-async fn delete_best_effort(state: &CorrespondenceState, key: &str, reason: &str) {
-    if let Err(err) = state.storage.delete(key).await {
-        tracing::warn!(key = %key, error = %err, "{reason}");
-    }
-}
 
 async fn prune_old_signature_if_unreferenced(
     state: &CorrespondenceState,
@@ -24,7 +19,7 @@ async fn prune_old_signature_if_unreferenced(
     };
     match repo::is_signature_referenced_by_snapshot(&state.pool, &prev_key).await {
         Ok(false) => {
-            delete_best_effort(state, &prev_key, "failed to delete replaced signature").await;
+            delete_or_log(state.storage.as_ref(), &prev_key, "replaced signature").await;
         }
         Ok(true) => {}
         Err(err) => {
@@ -57,7 +52,7 @@ pub(crate) async fn execute(
     let (updated, previous_key) = match repo::set_signature_key(&state.pool, id, &new_key).await {
         Ok(result) => result,
         Err(err) => {
-            delete_best_effort(state, &new_key, "failed to rollback signer signature").await;
+            delete_or_log(state.storage.as_ref(), &new_key, "unsaved signer signature").await;
             return Err(err);
         }
     };

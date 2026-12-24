@@ -1,7 +1,7 @@
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
-use platform_core::storage::upload_guard::file_too_large;
+use platform_core::storage::{delete_or_log, upload_guard::file_too_large};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -26,12 +26,6 @@ pub(crate) struct DownloadedReportFile {
     pub(crate) bytes: Vec<u8>,
     pub(crate) attachment: ExamRoomReportAttachment,
     pub(crate) room: ExamRoom,
-}
-
-pub(crate) async fn discard_object(state: &ExamState, key: &str) {
-    if let Err(err) = state.storage.delete(key).await {
-        tracing::warn!(storage_key = %key, error = %err, "failed best-effort S3 object delete");
-    }
 }
 
 async fn upload_report_attachment(
@@ -83,14 +77,24 @@ pub(crate) async fn submit_room_report(
     let (submitted, previous_key) = match result {
         Ok(pair) => pair,
         Err(err) => {
-            discard_object(state, &attachment.storage_key).await;
+            delete_or_log(
+                state.storage.as_ref(),
+                &attachment.storage_key,
+                "replaced or unsaved room report file",
+            )
+            .await;
             return Err(err);
         }
     };
     if let Some(old_key) = previous_key
         && old_key != attachment.storage_key
     {
-        discard_object(state, &old_key).await;
+        delete_or_log(
+            state.storage.as_ref(),
+            &old_key,
+            "replaced or unsaved room report file",
+        )
+        .await;
     }
     audit_mirror(
         state,
@@ -137,14 +141,24 @@ pub(crate) async fn replace_room_report_file(
     let (replaced, previous_key) = match result {
         Ok(pair) => pair,
         Err(err) => {
-            discard_object(state, &attachment.storage_key).await;
+            delete_or_log(
+                state.storage.as_ref(),
+                &attachment.storage_key,
+                "replaced or unsaved room report file",
+            )
+            .await;
             return Err(err);
         }
     };
     if let Some(old_key) = previous_key
         && old_key != attachment.storage_key
     {
-        discard_object(state, &old_key).await;
+        delete_or_log(
+            state.storage.as_ref(),
+            &old_key,
+            "replaced or unsaved room report file",
+        )
+        .await;
     }
     audit_mirror(
         state,

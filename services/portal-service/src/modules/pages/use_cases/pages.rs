@@ -11,7 +11,7 @@ use super::super::domain::{
 use super::super::repo::pages::{InsertPageParams, UpdatePageParams};
 use super::super::repo::{pages as pages_repo, slugs};
 use super::{invalidate_if_visible, sync_page_media_tx};
-use crate::shared::slug::to_unique_slug;
+use crate::shared::unique_slug::{SlugTable, changed_slug_tx, new_slug_tx};
 use crate::state::PortalState;
 
 fn version_conflict() -> AppError {
@@ -54,9 +54,7 @@ pub(crate) async fn create_page(
 ) -> Result<PortalPageDto, AppError> {
     let cmd = input.validate()?;
     let mut tx = state.pool.begin().await?;
-    slugs::acquire_page_slug_lock_tx(&mut tx, &cmd.base_slug).await?;
-    let taken = slugs::find_taken_page_slugs_tx(&mut tx, &cmd.base_slug).await?;
-    let slug = to_unique_slug(&cmd.base_slug, &taken)?;
+    let slug = new_slug_tx(&mut tx, SlugTable::Page, &cmd.base_slug).await?;
     let created = pages_repo::insert_page_tx(
         &mut tx,
         InsertPageParams {
@@ -79,19 +77,22 @@ async fn handle_slug_change_tx(
     existing: &PageRecord,
     requested_slug: Option<&str>,
 ) -> Result<String, AppError> {
-    let Some(next_slug) = requested_slug else {
-        return Ok(existing.slug.clone());
-    };
-    if next_slug == existing.slug {
-        return Ok(existing.slug.clone());
+    let next = changed_slug_tx(
+        tx,
+        SlugTable::Page,
+        existing.id,
+        &existing.slug,
+        requested_slug,
+    )
+    .await?;
+    if next == existing.slug {
+        return Ok(next);
     }
-    slugs::acquire_page_slug_lock_tx(tx, next_slug).await?;
-    slugs::assert_explicit_slug_available_tx(tx, next_slug, existing.id).await?;
-    slugs::delete_slug_history_entry_tx(tx, next_slug).await?;
+    slugs::delete_slug_history_entry_tx(tx, &next).await?;
     if existing.published_at.is_some() {
         slugs::upsert_slug_history_tx(tx, existing.id, &existing.slug).await?;
     }
-    Ok(next_slug.to_owned())
+    Ok(next)
 }
 
 async fn persist_page_update(

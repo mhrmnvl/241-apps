@@ -8,9 +8,7 @@ use super::inputs::{
     ValidatedAlbumCreate, ValidatedAlbumPhotoAdd, ValidatedAlbumPhotoUpdate, ValidatedAlbumUpdate,
 };
 use super::lifecycle_rules::validate_version;
-use crate::shared::slug::to_slug;
-
-const MAX_ALBUM_SLUG_LEN: usize = 220;
+use crate::shared::slug::{MAX_SLUG_LEN, explicit_slug, to_slug};
 
 fn validate_required_text(raw: &str, max_len: usize, label: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
@@ -51,20 +49,6 @@ fn require_date(raw: &str) -> Result<Date, AppError> {
         .ok_or_else(|| AppError::bad_request("FIELD_INVALID").with("field", "eventDate"))
 }
 
-fn validate_explicit_slug(raw: &str) -> Result<String, AppError> {
-    let trimmed = raw.trim();
-    if trimmed.chars().count() > MAX_ALBUM_SLUG_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG")
-            .with("field", "slug")
-            .with("max", MAX_ALBUM_SLUG_LEN));
-    }
-    let slug = to_slug(trimmed);
-    if slug.is_empty() || slug.len() > MAX_ALBUM_SLUG_LEN {
-        return Err(AppError::bad_request("INVALID_SLUG"));
-    }
-    Ok(slug)
-}
-
 impl CreateAlbumInput {
     pub(crate) fn validate(self) -> Result<ValidatedAlbumCreate, AppError> {
         let title = validate_required_text(&self.title, 200, "albumTitle")?;
@@ -92,7 +76,7 @@ impl UpdateAlbumInput {
             None => None,
         };
         let slug = match self.slug {
-            Some(raw) => Some(validate_explicit_slug(&raw)?),
+            Some(raw) => Some(explicit_slug(&raw, MAX_SLUG_LEN)?),
             None => None,
         };
         let event_date = match self.event_date {

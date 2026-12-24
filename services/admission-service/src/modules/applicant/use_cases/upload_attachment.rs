@@ -1,8 +1,7 @@
 use platform_core::error::AppError;
-use platform_core::storage::upload_guard::file_too_large;
+use platform_core::storage::{delete_or_log, upload_guard::file_too_large};
 use uuid::Uuid;
 
-use super::best_effort_delete_s3;
 use crate::modules::applicant::domain::dto::AdmissionAttachmentDto;
 use crate::modules::applicant::repo::models::ApplicationRef;
 use crate::modules::applicant::repo::reader_refs::{
@@ -48,7 +47,7 @@ async fn upload_for_ref(
     match save_attachment_tx(&state.pool, app.id, &record).await {
         Ok(id) => Ok(AdmissionAttachmentDto { id }),
         Err(err) => {
-            best_effort_delete_s3(state, &storage_key).await;
+            delete_or_log(state.storage.as_ref(), &storage_key, "unsaved attachment").await;
             Err(err)
         }
     }

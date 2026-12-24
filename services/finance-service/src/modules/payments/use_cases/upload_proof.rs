@@ -1,5 +1,5 @@
 use platform_core::error::AppError;
-use platform_core::storage::ObjectStoragePort;
+use platform_core::storage::delete_or_log;
 use uuid::Uuid;
 
 use crate::modules::payments::domain::assert_proof_attachable_status;
@@ -45,12 +45,12 @@ pub(in crate::modules::payments) async fn execute(
     match commit_proof_attachment(state, id, params).await {
         Ok(result) => {
             if let Some(old_key) = result.replaced_storage_key {
-                delete_object_safely(state.storage.as_ref(), &old_key).await;
+                delete_or_log(state.storage.as_ref(), &old_key, "payment proof").await;
             }
             Ok(StudentPaymentDto::from(result.payment))
         }
         Err(err) => {
-            delete_object_safely(state.storage.as_ref(), &storage_key).await;
+            delete_or_log(state.storage.as_ref(), &storage_key, "payment proof").await;
             Err(err)
         }
     }
@@ -69,10 +69,4 @@ async fn commit_proof_attachment(
     let result = attach_proof_file_tx(&mut tx, locked.id, params).await?;
     tx.commit().await?;
     Ok(result)
-}
-
-async fn delete_object_safely(storage: &dyn ObjectStoragePort, key: &str) {
-    if let Err(err) = storage.delete(key).await {
-        tracing::error!(storage_key = %key, error = %err, "failed to delete payment proof object");
-    }
 }

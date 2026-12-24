@@ -7,10 +7,8 @@ use uuid::Uuid;
 use super::inputs::{CreatePostInput, UpdatePostInput, ValidatedPostCreate, ValidatedPostUpdate};
 use super::lifecycle_rules::validate_version;
 use crate::shared::html_sanitizer::sanitize_html;
-use crate::shared::slug::to_slug;
+use crate::shared::slug::{MAX_SLUG_LEN, explicit_slug, to_slug};
 use crate::shared::visibility::PostType;
-
-const MAX_POST_SLUG_LEN: usize = 220;
 
 fn validate_required_text(raw: &str, max_len: usize, label: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
@@ -30,20 +28,6 @@ fn validate_body_html(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "postBody"));
     }
     Ok(sanitized)
-}
-
-fn validate_explicit_slug(raw: &str) -> Result<String, AppError> {
-    let trimmed = raw.trim();
-    if trimmed.chars().count() > MAX_POST_SLUG_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG")
-            .with("field", "slug")
-            .with("max", 220));
-    }
-    let slug = to_slug(trimmed);
-    if slug.is_empty() || slug.len() > MAX_POST_SLUG_LEN {
-        return Err(AppError::bad_request("INVALID_SLUG"));
-    }
-    Ok(slug)
 }
 
 fn derive_base_slug(title: &str) -> Result<String, AppError> {
@@ -115,7 +99,7 @@ impl UpdatePostInput {
             None => None,
         };
         let slug = match self.slug {
-            Some(raw) => Some(validate_explicit_slug(&raw)?),
+            Some(raw) => Some(explicit_slug(&raw, MAX_SLUG_LEN)?),
             None => None,
         };
         let summary = match self.summary {

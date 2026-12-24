@@ -1,6 +1,6 @@
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
-use platform_core::storage::upload_guard::file_too_large;
+use platform_core::storage::{delete_or_log, upload_guard::file_too_large};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -9,12 +9,6 @@ use crate::modules::incoming::repo;
 use crate::modules::incoming::use_cases::write_incoming_audit;
 use crate::shared::upload::{MAX_UPLOAD_BYTES, validate_archive_upload};
 use crate::state::CorrespondenceState;
-
-async fn delete_best_effort(state: &CorrespondenceState, key: &str, reason: &str) {
-    if let Err(err) = state.storage.delete(key).await {
-        tracing::warn!(key = %key, error = %err, "{reason}");
-    }
-}
 
 fn clamp_original_name(raw: &str) -> String {
     let trimmed = raw.trim();
@@ -57,12 +51,12 @@ pub(crate) async fn execute(
         match repo::set_incoming_file(&state.pool, id, actor_id, &meta).await {
             Ok(result) => result,
             Err(err) => {
-                delete_best_effort(state, &new_key, "failed to rollback incoming file").await;
+                delete_or_log(state.storage.as_ref(), &new_key, "unsaved incoming file").await;
                 return Err(err);
             }
         };
     if let Some(old_key) = previous_key.filter(|key| key != &new_key) {
-        delete_best_effort(state, &old_key, "failed to delete replaced incoming file").await;
+        delete_or_log(state.storage.as_ref(), &old_key, "replaced incoming file").await;
     }
     write_incoming_audit(
         state,

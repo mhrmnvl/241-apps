@@ -14,21 +14,6 @@ use crate::modules::seb::domain::{SebConfigRecord, SebProof, SebVerification};
 use crate::modules::seb::repo;
 use crate::state::ExamState;
 
-pub(super) async fn delete_storage_best_effort(
-    state: &ExamState,
-    storage_key: &str,
-    context: &str,
-) {
-    if let Err(err) = state.storage.delete(storage_key).await {
-        tracing::error!(
-            storage_key = %storage_key,
-            context,
-            error = %err,
-            "failed to delete SEB S3 object"
-        );
-    }
-}
-
 pub(super) async fn audit_seb_mutation(
     state: &ExamState,
     actor_id: Uuid,

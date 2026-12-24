@@ -132,12 +132,3 @@ impl PostDbRow {
 pub(super) fn map_post_records(rows: Vec<PostDbRow>) -> Result<Vec<PostRecord>, AppError> {
     rows.into_iter().map(PostDbRow::into_record).collect()
 }
-
-pub(super) fn map_slug_conflict(err: sqlx::Error) -> AppError {
-    if let sqlx::Error::Database(ref db) = err
-        && db.code().as_deref() == Some("23505")
-    {
-        return AppError::conflict("DUPLICATE_SLUG");
-    }
-    AppError::from(err)
-}

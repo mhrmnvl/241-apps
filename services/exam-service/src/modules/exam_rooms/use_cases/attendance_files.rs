@@ -1,6 +1,6 @@
 use jiff::Timestamp;
 use platform_core::error::AppError;
-use platform_core::storage::upload_guard::file_too_large;
+use platform_core::storage::{delete_or_log, upload_guard::file_too_large};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -14,7 +14,6 @@ use crate::shared::upload_magic::REPORT_FILE_MAX_BYTES;
 use crate::state::ExamState;
 
 use super::audit_mirror;
-use super::report_files::discard_object;
 
 pub(crate) struct AttendanceUploadInput {
     pub(crate) kind: AttendanceKind,
@@ -148,14 +147,24 @@ pub(crate) async fn upload_attendance_file(
         {
             Ok(pair) => pair,
             Err(err) => {
-                discard_object(state, &storage_key).await;
+                delete_or_log(
+                    state.storage.as_ref(),
+                    &storage_key,
+                    "replaced or unsaved attendance file",
+                )
+                .await;
                 return Err(err);
             }
         };
     if let Some(prev) = previous
         && prev.storage_key != storage_key
     {
-        discard_object(state, &prev.storage_key).await;
+        delete_or_log(
+            state.storage.as_ref(),
+            &prev.storage_key,
+            "replaced or unsaved attendance file",
+        )
+        .await;
     }
     mirror_attendance_upload(state, &saved).await;
     Ok(saved)

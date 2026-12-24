@@ -7,7 +7,7 @@ use uuid::Uuid;
 use super::super::domain::{
     PostCategoryDto, PublicPostCategoryDto, ValidatedCategoryCreate, ValidatedCategoryUpdate,
 };
-use super::map_slug_conflict;
+use crate::shared::unique_slug::map_slug_conflict;
 
 type CategoryTuple = (Uuid, String, String, Option<String>, bool, i32);
 type PublicCategoryTuple = (Uuid, String, String, Option<String>, bool, i32, i64);
