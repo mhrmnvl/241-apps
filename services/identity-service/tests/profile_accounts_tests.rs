@@ -224,7 +224,7 @@ async fn profile_photo_503_when_unconfigured_and_upload_presign_with_s3(
         bucket: "mts241".to_owned(),
         access_key_id: "ak".to_owned(),
         secret_access_key: "sk".to_owned(),
-        expiry_secs: 3600,
+        url_ttl: std::time::Duration::from_hours(1),
     };
     let storage = Arc::new(HttpS3Storage::new(
         reqwest::Client::new(),

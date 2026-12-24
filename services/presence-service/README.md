@@ -21,7 +21,7 @@ Port `3400` locally; database `presence` (14 tables, idempotent 8-row baseline s
 - Without the calendar and without last known days, a scan is judged by the work pattern and the staff days, the recap answers `workingDays: null`, and a leave request answers 503. Closing a period keeps its number of working days.
 - Closed attendance periods reject manual daily record writes, leave approvals, and student absences (`409 ATTENDANCE_PERIOD_CLOSED`), and record gate scans as `REJECTED_STALE`.
 - Gate kiosk endpoints use `AuthenticatedDevice` (`Authorization: Bearer <token>` or `HttpOnly` cookie `presence_device`, SHA-256 + constant-time verification); `POST /presence/scans` enforces `FUTURE_SCAN_TOLERANCE_SECONDS = 30`, `MAX_OFFLINE_WINDOW_HOURS = 8`, `DUPLICATE_SCAN_WINDOW_SECONDS = 60`, and `(device_id, client_event_id)` idempotency.
-- Profile-sorted lists, recaps, internal batch queries, and bulk ingestion (`POST /presence/scans/batch`, `POST /presence/non-working-days/bulk`) run on `bulk_routes` under `BULK_REQUEST_TIMEOUT_SECS` (default 60s, clamped `15..=300`) and a 2 MiB body limit (vs 1 MiB on standard routes).
+- Profile-sorted lists, recaps, internal batch queries, and bulk ingestion (`POST /presence/scans/batch`, `POST /presence/non-working-days/bulk`) run on `bulk_routes` under `BULK_REQUEST_TIMEOUT` (default 60s, clamped `15..=300`) and a 2 MiB body limit (vs 1 MiB on standard routes).
 
 ## Gotchas
 

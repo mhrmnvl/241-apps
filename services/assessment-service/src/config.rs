@@ -6,12 +6,8 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use platform_core::config::{ConfigError, EnvReader, PlatformConfig};
 
 pub const DEFAULT_PORT: u16 = 4000;
-pub const DEFAULT_PROFILE_LOOKUP_CACHE_TTL_MS: u64 = 60_000;
+pub const DEFAULT_PROFILE_LOOKUP_CACHE_TTL: Duration = Duration::from_mins(1);
 pub const DEFAULT_PROFILE_LOOKUP_CACHE_MAX_ENTRIES: usize = 2_000;
-pub const DEFAULT_UPSTREAM_TIMEOUT_MS: u64 = 10_000;
-pub const DEFAULT_BULK_REQUEST_TIMEOUT_SECS: u64 = 60;
-pub const MIN_BULK_REQUEST_TIMEOUT_SECS: u64 = 15;
-pub const MAX_BULK_REQUEST_TIMEOUT_SECS: u64 = 300;
 
 #[derive(Clone, Default)]
 pub struct RdmPushConfig {
@@ -67,31 +63,21 @@ impl AssessmentConfig {
 
     pub fn from_env_with<F: Fn(&str) -> Option<String>>(lookup: F) -> Result<Self, ConfigError> {
         let env = EnvReader::new(&lookup);
-        let ttl_ms = env.parsed(
-            "PROFILE_LOOKUP_CACHE_TTL_MS",
-            DEFAULT_PROFILE_LOOKUP_CACHE_TTL_MS,
-        )?;
         let max_entries = env.parsed(
             "PROFILE_LOOKUP_CACHE_MAX_ENTRIES",
             DEFAULT_PROFILE_LOOKUP_CACHE_MAX_ENTRIES,
         )?;
-        let upstream_ms = env.parsed("UPSTREAM_TIMEOUT_MS", DEFAULT_UPSTREAM_TIMEOUT_MS)?;
-        let bulk_secs = env
-            .parsed(
-                "BULK_REQUEST_TIMEOUT_SECS",
-                DEFAULT_BULK_REQUEST_TIMEOUT_SECS,
-            )?
-            .clamp(MIN_BULK_REQUEST_TIMEOUT_SECS, MAX_BULK_REQUEST_TIMEOUT_SECS);
         Ok(Self {
             platform: PlatformConfig::from_reader(&env, DEFAULT_PORT)?,
             academic_service_url: env.required("ACADEMIC_SERVICE_URL")?,
             student_service_url: env.required("STUDENT_SERVICE_URL")?,
             hr_service_url: env.required("HR_SERVICE_URL")?,
             presence_service_url: env.required("PRESENCE_SERVICE_URL")?,
-            profile_lookup_cache_ttl: Duration::from_millis(ttl_ms),
+            profile_lookup_cache_ttl: env
+                .duration("PROFILE_LOOKUP_CACHE_TTL", DEFAULT_PROFILE_LOOKUP_CACHE_TTL)?,
             profile_lookup_cache_max_entries: max_entries,
-            upstream_timeout: Duration::from_millis(upstream_ms),
-            bulk_request_timeout: Duration::from_secs(bulk_secs),
+            upstream_timeout: env.upstream_timeout()?,
+            bulk_request_timeout: env.bulk_request_timeout()?,
             rdm: parse_rdm_config(&env)?,
         })
     }

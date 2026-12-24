@@ -25,7 +25,7 @@ pub struct S3PresignConfig {
     pub bucket: String,
     pub access_key_id: String,
     pub secret_access_key: String,
-    pub signed_url_expiry_secs: u64,
+    pub signed_url_ttl: Duration,
 }
 
 impl S3PresignConfig {
@@ -36,7 +36,7 @@ impl S3PresignConfig {
             bucket: cfg.storage.bucket.clone(),
             access_key_id: cfg.storage.access_key_id.clone(),
             secret_access_key: cfg.storage.secret_access_key.clone(),
-            signed_url_expiry_secs: cfg.s3_signed_url_expiry_secs,
+            signed_url_ttl: cfg.s3_signed_url_ttl,
         }
     }
 
@@ -48,8 +48,7 @@ impl S3PresignConfig {
             access_key_id: self.access_key_id.clone(),
             secret_access_key: self.secret_access_key.clone(),
         };
-        let expires = Duration::from_secs(self.signed_url_expiry_secs);
-        presign_get(&storage, key, expires, now)
+        presign_get(&storage, key, self.signed_url_ttl, now)
     }
 }
 

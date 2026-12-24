@@ -458,9 +458,9 @@ fn hr_config_from_env_applies_defaults_and_clamps_bounds() -> TestResult {
     run_config_child(
         "clamp_low",
         &[
-            ("BULK_REQUEST_TIMEOUT_SECS", "5"),
+            ("BULK_REQUEST_TIMEOUT", "5s"),
             ("PASSWORD_HASH_CONCURRENCY", "0"),
-            ("PROFILE_LOOKUP_CACHE_TTL_MS", "0"),
+            ("PROFILE_LOOKUP_CACHE_TTL", "0ms"),
             ("PROFILE_LOOKUP_CACHE_MAX_ENTRIES", "0"),
         ],
         &[],
@@ -468,9 +468,9 @@ fn hr_config_from_env_applies_defaults_and_clamps_bounds() -> TestResult {
     run_config_child(
         "clamp_high",
         &[
-            ("BULK_REQUEST_TIMEOUT_SECS", "999"),
+            ("BULK_REQUEST_TIMEOUT", "999s"),
             ("PASSWORD_HASH_CONCURRENCY", "4"),
-            ("UPSTREAM_TIMEOUT_MS", "2500"),
+            ("UPSTREAM_TIMEOUT", "2500ms"),
         ],
         &[],
     )?;

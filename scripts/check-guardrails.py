@@ -298,6 +298,14 @@ def check_request_names(root: pathlib.Path, known: dict | None = None) -> list[s
     return errors
 
 
+def check_duration_names(root: pathlib.Path) -> list[str]:
+    return [
+        f"{path.relative_to(root)}: {name} has the unit in its name, write it in the value (60s, 15m)"
+        for path in sorted((root / "services").glob("*/.env.example"))
+        for name in re.findall(r"(?m)^#? ?([A-Z0-9_]+_(?:MS|SECS|SECONDS|MINUTES|HOURS|DAYS))=", path.read_text(encoding="utf-8"))
+    ]
+
+
 def check_workspace(
     root: pathlib.Path, test_size_baseline: dict[str, int] | None = None
 ) -> list[str]:
@@ -374,6 +382,7 @@ def main() -> int:
         + check_personal_lists(root)
         + check_table_writers(root)
         + check_request_names(root)
+        + check_duration_names(root)
     )
     if errors:
         for err in errors:

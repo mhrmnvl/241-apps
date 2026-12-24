@@ -5,15 +5,11 @@ use platform_core::config::{ConfigError, EnvReader, PlatformConfig};
 use platform_core::storage::S3StorageConfig;
 
 pub const DEFAULT_PORT: u16 = 4100;
-pub const DEFAULT_UPSTREAM_TIMEOUT_MS: u64 = 10_000;
-pub const MIN_UPSTREAM_TIMEOUT_MS: u64 = 1_000;
-pub const MAX_UPSTREAM_TIMEOUT_MS: u64 = 60_000;
-pub const DEFAULT_BULK_REQUEST_TIMEOUT_SECS: u64 = 60;
-pub const MIN_BULK_REQUEST_TIMEOUT_SECS: u64 = 15;
-pub const MAX_BULK_REQUEST_TIMEOUT_SECS: u64 = 300;
-pub const DEFAULT_BACKGROUND_JOB_INTERVAL_SECS: u64 = 60;
-pub const MIN_BACKGROUND_JOB_INTERVAL_SECS: u64 = 10;
-pub const MAX_BACKGROUND_JOB_INTERVAL_SECS: u64 = 3_600;
+pub const MIN_UPSTREAM_TIMEOUT: Duration = Duration::from_secs(1);
+pub const MAX_UPSTREAM_TIMEOUT: Duration = Duration::from_mins(1);
+pub const DEFAULT_BACKGROUND_JOB_INTERVAL: Duration = Duration::from_mins(1);
+pub const MIN_BACKGROUND_JOB_INTERVAL: Duration = Duration::from_secs(10);
+pub const MAX_BACKGROUND_JOB_INTERVAL: Duration = Duration::from_hours(1);
 pub const MIN_ACCESS_CODE_SECRET_LEN: usize = 32;
 
 #[derive(Clone)]
@@ -83,24 +79,12 @@ impl ExamConfig {
             ));
         }
         let allowed_origins = parse_allowed_origins(&env.required("FRONTEND_URL")?)?;
-        let upstream_ms = env
-            .parsed("UPSTREAM_TIMEOUT_MS", DEFAULT_UPSTREAM_TIMEOUT_MS)?
-            .clamp(MIN_UPSTREAM_TIMEOUT_MS, MAX_UPSTREAM_TIMEOUT_MS);
-        let bulk_secs = env
-            .parsed(
-                "BULK_REQUEST_TIMEOUT_SECS",
-                DEFAULT_BULK_REQUEST_TIMEOUT_SECS,
-            )?
-            .clamp(MIN_BULK_REQUEST_TIMEOUT_SECS, MAX_BULK_REQUEST_TIMEOUT_SECS);
-        let job_secs = env
-            .parsed(
-                "BACKGROUND_JOB_INTERVAL_SECS",
-                DEFAULT_BACKGROUND_JOB_INTERVAL_SECS,
-            )?
-            .clamp(
-                MIN_BACKGROUND_JOB_INTERVAL_SECS,
-                MAX_BACKGROUND_JOB_INTERVAL_SECS,
-            );
+        let upstream_timeout = env
+            .upstream_timeout()?
+            .clamp(MIN_UPSTREAM_TIMEOUT, MAX_UPSTREAM_TIMEOUT);
+        let background_job_interval = env
+            .duration("BACKGROUND_JOB_INTERVAL", DEFAULT_BACKGROUND_JOB_INTERVAL)?
+            .clamp(MIN_BACKGROUND_JOB_INTERVAL, MAX_BACKGROUND_JOB_INTERVAL);
         Ok(Self {
             platform: PlatformConfig::from_reader(&env, DEFAULT_PORT)?,
             academic_service_url: env.required("ACADEMIC_SERVICE_URL")?,
@@ -110,10 +94,10 @@ impl ExamConfig {
             access_code_secret,
             allowed_origins,
             s3: s3_from_lookup(&env)?,
-            upstream_timeout: Duration::from_millis(upstream_ms),
-            bulk_request_timeout: Duration::from_secs(bulk_secs),
+            upstream_timeout,
+            bulk_request_timeout: env.bulk_request_timeout()?,
             enable_background_jobs: env.parsed("ENABLE_BACKGROUND_JOBS", true)?,
-            background_job_interval: Duration::from_secs(job_secs),
+            background_job_interval,
         })
     }
 }
@@ -217,9 +201,9 @@ mod tests {
     #[test]
     fn clamps_timeouts_and_job_interval() -> Result<(), ConfigError> {
         let mut env = base_env();
-        env.insert("UPSTREAM_TIMEOUT_MS", "50".to_owned());
-        env.insert("BULK_REQUEST_TIMEOUT_SECS", "999".to_owned());
-        env.insert("BACKGROUND_JOB_INTERVAL_SECS", "2".to_owned());
+        env.insert("UPSTREAM_TIMEOUT", "50ms".to_owned());
+        env.insert("BULK_REQUEST_TIMEOUT", "999s".to_owned());
+        env.insert("BACKGROUND_JOB_INTERVAL", "2s".to_owned());
         env.insert("ENABLE_BACKGROUND_JOBS", "false".to_owned());
         let cfg = load(&env)?;
         assert_eq!(cfg.upstream_timeout, Duration::from_millis(1_000));

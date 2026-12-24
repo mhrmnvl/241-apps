@@ -254,13 +254,13 @@ fn presence_config_parses_defaults_clamps_and_cookie_secure() -> TestResult {
 
     let mut prod = base_env();
     prod.insert("APP_ENV".to_owned(), "Production".to_owned());
-    prod.insert("BULK_REQUEST_TIMEOUT_SECS".to_owned(), "999".to_owned());
+    prod.insert("BULK_REQUEST_TIMEOUT".to_owned(), "999s".to_owned());
     let prod_cfg = PresenceConfig::from_env_with(|k| prod.get(k).cloned())?;
     assert!(prod_cfg.cookie_secure);
     assert_eq!(prod_cfg.bulk_request_timeout, Duration::from_secs(300));
 
     prod.insert("COOKIE_SECURE".to_owned(), "false".to_owned());
-    prod.insert("BULK_REQUEST_TIMEOUT_SECS".to_owned(), "1".to_owned());
+    prod.insert("BULK_REQUEST_TIMEOUT".to_owned(), "1s".to_owned());
     let overridden = PresenceConfig::from_env_with(|k| prod.get(k).cloned())?;
     assert!(!overridden.cookie_secure);
     assert_eq!(overridden.bulk_request_timeout, Duration::from_secs(15));

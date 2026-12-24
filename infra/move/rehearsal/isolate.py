@@ -4,8 +4,9 @@ import sys
 
 KEPT = ("image", "command", "entrypoint", "environment", "healthcheck", "mem_limit", "deploy", "read_only", "tmpfs",
         "user", "cap_drop", "security_opt")
-LIMITS = {"THROTTLE_LIMIT": "10000", "THROTTLE_TTL": "1000", "AUTH_THROTTLE_LIMIT": "10000", "AUTH_THROTTLE_TTL": "1000",
-          "PORTAL_THROTTLE_LIMIT": "10000", "PORTAL_THROTTLE_TTL": "1000", "REGISTER_RATE_LIMIT_PER_MIN": "10000"}
+LIMITS = {"THROTTLE_LIMIT": "10000", "AUTH_THROTTLE_LIMIT": "10000", "PORTAL_THROTTLE_LIMIT": "10000",
+          "REGISTER_RATE_LIMIT_PER_MIN": "10000"}
+WINDOWS = ("THROTTLE_TTL", "AUTH_THROTTLE_TTL", "PORTAL_THROTTLE_TTL")
 REMOVED = ("RESEND_API_KEY", "RDM_BASE_URL")
 
 
@@ -19,7 +20,7 @@ def isolate(config, side, suffix, chosen):
             kept["healthcheck"]["retries"] = 60
         environment = {key: value for key, value in (service.get("environment") or {}).items() if key not in REMOVED}
         if name.endswith("-service"):
-            environment.update(LIMITS)
+            environment.update(LIMITS, **dict.fromkeys(WINDOWS, "1000" if side == "old" else "1s"))
         for key in ("DATABASE_URL", "DIRECT_URL"):
             if environment.get(key):
                 environment[key] = re.sub(r"(/[a-z]+)(\?.*)?$", lambda m: m.group(1) + suffix + (m.group(2) or ""),

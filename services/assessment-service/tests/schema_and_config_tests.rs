@@ -5,9 +5,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use assessment_service::app::build_router;
-use assessment_service::config::{
-    AssessmentConfig, DEFAULT_BULK_REQUEST_TIMEOUT_SECS, DEFAULT_PORT,
-};
+use assessment_service::config::{AssessmentConfig, DEFAULT_PORT};
 use assessment_service::openapi::build_openapi_document;
 use assessment_service::shared::types::{
     AssessmentType, AttendanceStatus, CocurricularLevel, PredicateLetter, PredicateWord,
@@ -78,7 +76,6 @@ fn assert_pg_code(result: Result<PgQueryResult, sqlx::Error>, expected: &str) ->
 #[test]
 fn config_parses_defaults_and_clamps_timeout() -> TestResult {
     assert_eq!(DEFAULT_PORT, 4000);
-    assert_eq!(DEFAULT_BULK_REQUEST_TIMEOUT_SECS, 60);
 
     let env = base_env();
     let cfg = AssessmentConfig::from_env_with(|key| env.get(key).cloned())?;
@@ -152,12 +149,12 @@ fn rdm_push_config_validates_url_key_length_and_redacts_secret_in_debug() -> Tes
 
 fn assert_config_timeout_variants() -> TestResult {
     let mut low = base_env();
-    low.insert("BULK_REQUEST_TIMEOUT_SECS", "5".to_owned());
+    low.insert("BULK_REQUEST_TIMEOUT", "5s".to_owned());
     let low_cfg = AssessmentConfig::from_env_with(|key| low.get(key).cloned())?;
     assert_eq!(low_cfg.bulk_request_timeout, Duration::from_secs(15));
 
     let mut high = base_env();
-    high.insert("BULK_REQUEST_TIMEOUT_SECS", "999".to_owned());
+    high.insert("BULK_REQUEST_TIMEOUT", "999s".to_owned());
     let high_cfg = AssessmentConfig::from_env_with(|key| high.get(key).cloned())?;
     assert_eq!(high_cfg.bulk_request_timeout, Duration::from_secs(300));
     Ok(())
@@ -185,11 +182,11 @@ fn assert_config_missing_and_invalid_vars() {
     }
 
     let mut invalid = base_env();
-    invalid.insert("BULK_REQUEST_TIMEOUT_SECS", "bad-number".to_owned());
+    invalid.insert("BULK_REQUEST_TIMEOUT", "bad-number".to_owned());
     let err = AssessmentConfig::from_env_with(|key| invalid.get(key).cloned());
     assert!(matches!(
         err,
-        Err(ConfigError::Invalid("BULK_REQUEST_TIMEOUT_SECS", _))
+        Err(ConfigError::Invalid("BULK_REQUEST_TIMEOUT", _))
     ));
 }
 

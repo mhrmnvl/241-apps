@@ -75,6 +75,33 @@ impl<'a> EnvReader<'a> {
         })
     }
 
+    pub fn duration(&self, key: &'static str, fallback: Duration) -> Result<Duration, ConfigError> {
+        self.optional(key).map_or(Ok(fallback), |raw| {
+            parse_duration(&raw).ok_or_else(|| {
+                ConfigError::Invalid(
+                    key,
+                    "must be a whole number with a unit: ms, s, m, h or d".to_owned(),
+                )
+            })
+        })
+    }
+
+    pub fn upstream_timeout(&self) -> Result<Duration, ConfigError> {
+        self.duration("UPSTREAM_TIMEOUT", Duration::from_secs(10))
+    }
+
+    pub fn bulk_request_timeout(&self) -> Result<Duration, ConfigError> {
+        Ok(self
+            .duration("BULK_REQUEST_TIMEOUT", Duration::from_mins(1))?
+            .clamp(Duration::from_secs(15), Duration::from_mins(5)))
+    }
+
+    pub fn signed_url_ttl(&self) -> Result<Duration, ConfigError> {
+        Ok(self
+            .duration("S3_SIGNED_URL_TTL", Duration::from_hours(1))?
+            .clamp(Duration::from_mins(1), Duration::from_hours(7 * 24)))
+    }
+
     pub fn time_zone(&self, key: &'static str, fallback: &str) -> Result<TimeZone, ConfigError> {
         let name = self.optional(key).unwrap_or_else(|| fallback.to_owned());
         TimeZone::get(&name).map_err(|err| ConfigError::Invalid(key, err.to_string()))
@@ -90,8 +117,8 @@ impl DbConfig {
         Ok(Self {
             url: env.required("DATABASE_URL")?,
             max_connections: env.parsed("DB_MAX_CONNECTIONS", 5u32)?,
-            idle_timeout: Duration::from_secs(env.parsed("DB_IDLE_TIMEOUT_SECS", 60u64)?),
-            acquire_timeout: Duration::from_secs(env.parsed("DB_ACQUIRE_TIMEOUT_SECS", 5u64)?),
+            idle_timeout: env.duration("DB_IDLE_TIMEOUT", Duration::from_mins(1))?,
+            acquire_timeout: env.duration("DB_ACQUIRE_TIMEOUT", Duration::from_secs(5))?,
         })
     }
 }
@@ -115,14 +142,26 @@ impl PlatformConfig {
             db,
             identity_service_url: env.required("IDENTITY_SERVICE_URL")?,
             provisioning_service_token,
-            identity_cache_ttl: Duration::from_millis(
-                env.parsed("IDENTITY_CACHE_TTL_MS", 30_000u64)?,
-            ),
-            identity_timeout: Duration::from_millis(env.parsed("IDENTITY_TIMEOUT_MS", 3_000u64)?),
+            identity_cache_ttl: env.duration("IDENTITY_CACHE_TTL", Duration::from_secs(30))?,
+            identity_timeout: env.duration("IDENTITY_TIMEOUT", Duration::from_secs(3))?,
             identity_cache_max_entries: env.parsed("IDENTITY_CACHE_MAX_ENTRIES", 1_000usize)?,
             identity_max_concurrent: env.parsed("IDENTITY_MAX_CONCURRENT_REQUESTS", 100usize)?,
         })
     }
+}
+
+fn parse_duration(raw: &str) -> Option<Duration> {
+    let (number, unit) = raw.split_at(raw.find(|c: char| !c.is_ascii_digit())?);
+    let count: u64 = number.parse().ok()?;
+    let seconds = match unit {
+        "ms" => return Some(Duration::from_millis(count)),
+        "s" => 1,
+        "m" => 60,
+        "h" => 3_600,
+        "d" => 86_400,
+        _ => return None,
+    };
+    count.checked_mul(seconds).map(Duration::from_secs)
 }
 
 pub fn required_string(key: &'static str) -> Result<String, ConfigError> {

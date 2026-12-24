@@ -18,7 +18,7 @@ Port `3800` locally; database `hr` (10 tables, idempotent reference seed in `000
 - Payroll runs enforce `DRAFT -> SUBMITTED -> APPROVED` with maker-checker separation (`createdBy != approvedBy`) and closed attendance period checks.
 - All 17 public payroll routes enforce explicit `payroll-*` permissions and record 7 `payroll.*` audit events (including `payroll.payslip.denied` on 403).
 - `positions.code` marks the official positions (`PRINCIPAL`, `VICE_PRINCIPAL_CURRICULUM`, `VICE_PRINCIPAL_STUDENT_AFFAIRS`, `TREASURER`); each code belongs to one position. `GET /employees/officials` names their active holders, the main position first and then the newest. Report cards, letters and exam documents read the names there.
-- `POST /employees/bulk-import` is strictly read-only preview (never creates unknown `employment_types`); bulk routes use `BULK_REQUEST_TIMEOUT_SECS` (default 60s).
+- `POST /employees/bulk-import` is strictly read-only preview (never creates unknown `employment_types`); bulk routes use `BULK_REQUEST_TIMEOUT` (default 60s).
 
 ## Gotchas
 

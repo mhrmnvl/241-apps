@@ -84,6 +84,12 @@ Business rules stay in their service, also when two services have a similar one.
 - Multi-write invariants use short PostgreSQL transactions with row locks (`SELECT ... FOR UPDATE`) and database unique/partial-unique constraints. Never hold a DB transaction open across HTTP calls.
 - Write the audit record with `platform_core::audit_log::audit` after the commit. An outage of the audit service is logged and never fails a saved change. The action is `<permission resource>.<verb>`, such as `counseling-cases.delete`; `check-permissions.py` checks it. Metadata holds IDs, counts and the names of changed fields (`PatchBody`), never values such as grades, NIK or notes.
 
+## Settings
+
+- A duration in an env file is a whole number with its unit: `500ms`, `60s`, `15m`, `24h`, `7d`. Read it with `EnvReader::duration`; a value without a unit stops the service at the start.
+- Its name ends in `_TTL`, `_TIMEOUT`, `_INTERVAL` or `_WINDOW` and never holds the unit. `check-guardrails.py` checks this.
+- `EnvReader::upstream_timeout`, `bulk_request_timeout` and `signed_url_ttl` hold the defaults and limits that services share.
+
 ## VPS and Runtime Budget
 
 - Default `TOKIO_WORKER_THREADS=1` (configurable via env).

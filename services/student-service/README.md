@@ -15,7 +15,7 @@ Port `3900` locally; database `student` (7 tables).
 ## Rules specific to this package
 
 - Provisioned student accounts hash passwords with Argon2id (`m=19456`, `t=2`, `p=1`) under `PASSWORD_HASH_CONCURRENCY` semaphore.
-- Bulk `.xlsx` import/export and import templates use pure-Rust `calamine` + `rust_xlsxwriter` (with hidden `Referensi` sheet for dropdown validation); bulk routes use `BULK_REQUEST_TIMEOUT_SECS` (default 60s).
+- Bulk `.xlsx` import/export and import templates use pure-Rust `calamine` + `rust_xlsxwriter` (with hidden `Referensi` sheet for dropdown validation); bulk routes use `BULK_REQUEST_TIMEOUT` (default 60s).
 - Local pagination allows `limit` `1..=1000` (default 10) for legacy academic picker/classroom compatibility without altering `platform-core`.
 - Zero role-name branching; staff access uses `students.*` permissions and student self-service uses `/students/me` + `students.read-own`.
 

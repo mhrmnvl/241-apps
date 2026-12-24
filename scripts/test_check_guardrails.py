@@ -297,6 +297,13 @@ class GuardrailsTest(unittest.TestCase):
         }
         self.write("contracts/hr/openapi.json", json.dumps(contract))
 
+    def test_a_setting_for_a_duration_has_the_unit_in_its_value(self):
+        self.write("services/x-service/.env.example", "PORT=1\nUPSTREAM_TIMEOUT_MS=10\n# KEEP_DAYS=3\nCACHE_TTL=60s\n")
+        errors = self.mod.check_duration_names(self.root)
+        self.assertEqual(len(errors), 2)
+        self.assertIn("UPSTREAM_TIMEOUT_MS", errors[0])
+        self.assertIn("KEEP_DAYS", errors[1])
+
     def test_rejects_a_list_that_shows_personal_fields_to_every_reader(self):
         self.write_list_contract("/employees", {"name": {}, "nik": {"type": "string"}})
         errors = self.mod.check_personal_lists(self.root)

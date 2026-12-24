@@ -18,7 +18,7 @@ Port `4200` locally; database `finance` (29 tables, idempotent reference seed fo
 - All monetary amounts are integer Rupiah (`BIGINT` / `i64`) across database, domain arithmetic (`HALF_UP_RUPIAH` via `i128`), and JSON API responses; floating-point numbers appear only on the five non-monetary 2-decimal display percentage fields (`absorptionPercent`, `inflowRealizationPercent`, `outflowAbsorptionPercent`, `activeBudgetAbsorptionPercent`, `progressPercent`).
 - Posted journal entries are immutable and corrected solely through linked reversal entries (`REVERSAL`); advisory locks are always acquired in lexicographical order to prevent deadlocks across periods, cash accounts, funds, sequences, and budgets.
 - All 99 routes enforce explicit `finance-*` permissions (38 permissions total, zero role-name branching) and record 34 financial audit actions post-commit.
-- Router is tiered explicitly: standard JSON/downloads (`1 MiB`, 15s), proof uploads (`6 MiB`, 15s), and bulk/export/mass-posting (`1 MiB`, `BULK_REQUEST_TIMEOUT_SECS` default 60s).
+- Router is tiered explicitly: standard JSON/downloads (`1 MiB`, 15s), proof uploads (`6 MiB`, 15s), and bulk/export/mass-posting (`1 MiB`, `BULK_REQUEST_TIMEOUT` default 60s).
 
 ## Gotchas
 

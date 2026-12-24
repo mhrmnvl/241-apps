@@ -10,11 +10,11 @@ use platform_core::secrets::validate_secret;
 use platform_core::storage::S3StorageConfig;
 
 use self::integrations::{parse_google_config, parse_optional_s3, validate_production_rules};
+pub use self::parse::parse_sso_apps;
 use self::parse::{
-    parse_clamped_u32, parse_clamped_u64, parse_frontend_urls, parse_parsed, parse_required,
-    parse_string,
+    duration_within, parse_clamped_u32, parse_frontend_urls, parse_parsed, parse_required,
+    parse_string, reader,
 };
-pub use self::parse::{parse_duration_str, parse_sso_apps};
 
 #[derive(Debug, Clone)]
 pub struct S3PresignConfig {
@@ -23,7 +23,7 @@ pub struct S3PresignConfig {
     pub bucket: String,
     pub access_key_id: String,
     pub secret_access_key: String,
-    pub expiry_secs: u64,
+    pub url_ttl: Duration,
 }
 
 #[derive(Debug, Clone)]
@@ -89,7 +89,7 @@ impl IdentityConfig {
             tokio_worker_threads: parse_parsed(map, "TOKIO_WORKER_THREADS", 1usize)?.max(1),
             school_time_zone,
             trust_proxy: parse_parsed(map, "TRUST_PROXY", 0u32)?,
-            db: parse_db_config(map)?,
+            db: DbConfig::from_reader(&reader(map))?,
             password_hash_concurrency: parse_parsed(map, "PASSWORD_HASH_CONCURRENCY", 2usize)?
                 .max(1),
             throttle_ttl: throttle.0,
@@ -135,21 +135,11 @@ impl IdentityConfig {
 fn parse_throttle(
     map: &HashMap<String, String>,
 ) -> Result<(Duration, u32, Duration, u32), ConfigError> {
-    let ttl = Duration::from_millis(parse_clamped_u64(
-        map,
-        "THROTTLE_TTL",
-        60_000,
-        1_000,
-        3_600_000,
-    )?);
+    let minute = Duration::from_mins(1);
+    let window = Duration::from_secs(1)..=Duration::from_hours(1);
+    let ttl = duration_within(map, "THROTTLE_TTL", minute, &window)?;
     let limit = parse_clamped_u32(map, "THROTTLE_LIMIT", 500, 1, 10_000)?;
-    let auth_ttl = Duration::from_millis(parse_clamped_u64(
-        map,
-        "AUTH_THROTTLE_TTL",
-        60_000,
-        1_000,
-        3_600_000,
-    )?);
+    let auth_ttl = duration_within(map, "AUTH_THROTTLE_TTL", minute, &window)?;
     let auth_limit = parse_clamped_u32(map, "AUTH_THROTTLE_LIMIT", 20, 1, 10_000)?;
     Ok((ttl, limit, auth_ttl, auth_limit))
 }
@@ -158,32 +148,18 @@ fn parse_jwt_cfg(
     map: &HashMap<String, String>,
 ) -> Result<(String, Duration, Duration, Duration), ConfigError> {
     let secret = parse_secret(map, "JWT_SECRET")?;
-    let access = parse_duration_str(
-        "JWT_ACCESS_EXPIRATION",
-        &parse_string(map, "JWT_ACCESS_EXPIRATION", "15m"),
+    let hour = Duration::from_hours(1);
+    let quarter = Duration::from_mins(15);
+    let positive = Duration::from_secs(1)..=Duration::MAX;
+    let access = duration_within(map, "JWT_ACCESS_EXPIRATION", quarter, &positive)?;
+    let refresh = duration_within(map, "JWT_REFRESH_EXPIRATION", hour, &positive)?;
+    let absolute = duration_within(
+        map,
+        "SESSION_ABSOLUTE_TTL",
+        hour * 24,
+        &(hour..=hour * 24 * 30),
     )?;
-    let refresh = parse_duration_str(
-        "JWT_REFRESH_EXPIRATION",
-        &parse_string(map, "JWT_REFRESH_EXPIRATION", "60m"),
-    )?;
-    let key = "SESSION_ABSOLUTE_TTL";
-    let absolute = parse_duration_str(key, &parse_string(map, key, "24h"))?;
-    if !(Duration::from_hours(1)..=Duration::from_hours(30 * 24)).contains(&absolute) {
-        return Err(ConfigError::Invalid(
-            key,
-            "must be between 1h and 30d".to_owned(),
-        ));
-    }
     Ok((secret, access, refresh, absolute))
-}
-
-fn parse_db_config(map: &HashMap<String, String>) -> Result<DbConfig, ConfigError> {
-    Ok(DbConfig {
-        url: parse_required(map, "DATABASE_URL")?,
-        max_connections: parse_parsed(map, "DB_MAX_CONNECTIONS", 5u32)?,
-        idle_timeout: Duration::from_secs(parse_parsed(map, "DB_IDLE_TIMEOUT_SECS", 60u64)?),
-        acquire_timeout: Duration::from_secs(parse_parsed(map, "DB_ACQUIRE_TIMEOUT_SECS", 5u64)?),
-    })
 }
 
 fn parse_secret(map: &HashMap<String, String>, key: &'static str) -> Result<String, ConfigError> {

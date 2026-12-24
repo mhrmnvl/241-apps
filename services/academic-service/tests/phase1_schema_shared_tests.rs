@@ -3,8 +3,7 @@ use std::time::Duration;
 
 use academic_service::config::{
     AcademicConfig, DEFAULT_PORT, DEFAULT_PROFILE_LOOKUP_CACHE_MAX_ENTRIES,
-    DEFAULT_PROFILE_LOOKUP_CACHE_TTL_MS, DEFAULT_ROLLOVER_REQUEST_TIMEOUT_SECS,
-    DEFAULT_UPSTREAM_TIMEOUT_MS, clamp_rollover_timeout_secs,
+    DEFAULT_PROFILE_LOOKUP_CACHE_TTL, DEFAULT_ROLLOVER_REQUEST_TIMEOUT, clamp_rollover_timeout,
 };
 use academic_service::shared::active_period::{
     resolve_active_academic_year_id, resolve_active_semester_id,
@@ -397,15 +396,21 @@ fn day_round_trip_and_order() -> TestResult {
 #[test]
 fn academic_config_defaults_and_rollover_clamping() {
     assert_eq!(DEFAULT_PORT, 3200);
-    assert_eq!(DEFAULT_PROFILE_LOOKUP_CACHE_TTL_MS, 60_000);
+    assert_eq!(DEFAULT_PROFILE_LOOKUP_CACHE_TTL, Duration::from_mins(1));
     assert_eq!(DEFAULT_PROFILE_LOOKUP_CACHE_MAX_ENTRIES, 2_000);
-    assert_eq!(DEFAULT_UPSTREAM_TIMEOUT_MS, 10_000);
-    assert_eq!(DEFAULT_ROLLOVER_REQUEST_TIMEOUT_SECS, 60);
-    assert_eq!(clamp_rollover_timeout_secs(0), Duration::from_secs(15));
-    assert_eq!(clamp_rollover_timeout_secs(14), Duration::from_secs(15));
-    assert_eq!(clamp_rollover_timeout_secs(15), Duration::from_secs(15));
-    assert_eq!(clamp_rollover_timeout_secs(60), Duration::from_secs(60));
-    assert_eq!(clamp_rollover_timeout_secs(300), Duration::from_secs(300));
-    assert_eq!(clamp_rollover_timeout_secs(999), Duration::from_secs(300));
+    assert_eq!(DEFAULT_ROLLOVER_REQUEST_TIMEOUT, Duration::from_mins(1));
+    for (secs, expected) in [
+        (0, 15),
+        (14, 15),
+        (15, 15),
+        (60, 60),
+        (300, 300),
+        (999, 300),
+    ] {
+        assert_eq!(
+            clamp_rollover_timeout(Duration::from_secs(secs)),
+            Duration::from_secs(expected)
+        );
+    }
     assert!(AcademicConfig::from_env().is_err());
 }

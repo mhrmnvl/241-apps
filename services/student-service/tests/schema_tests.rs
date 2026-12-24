@@ -353,9 +353,9 @@ fn config_uses_expected_defaults() -> TestResult {
 #[test]
 fn config_clamps_bounds_and_disables_cache() -> TestResult {
     let mut low = base_env();
-    low.insert("BULK_REQUEST_TIMEOUT_SECS", "5".to_owned());
+    low.insert("BULK_REQUEST_TIMEOUT", "5s".to_owned());
     low.insert("PASSWORD_HASH_CONCURRENCY", "0".to_owned());
-    low.insert("PROFILE_LOOKUP_CACHE_TTL_MS", "0".to_owned());
+    low.insert("PROFILE_LOOKUP_CACHE_TTL", "0ms".to_owned());
     low.insert("PROFILE_LOOKUP_CACHE_MAX_ENTRIES", "0".to_owned());
     let low_cfg = StudentConfig::from_env_with(|key| low.get(key).cloned())?;
     assert_eq!(low_cfg.bulk_request_timeout, Duration::from_secs(15));
@@ -364,7 +364,7 @@ fn config_clamps_bounds_and_disables_cache() -> TestResult {
     assert_eq!(low_cfg.profile_lookup_cache_max_entries, 0);
 
     let mut high = base_env();
-    high.insert("BULK_REQUEST_TIMEOUT_SECS", "999".to_owned());
+    high.insert("BULK_REQUEST_TIMEOUT", "999s".to_owned());
     high.insert("PASSWORD_HASH_CONCURRENCY", "4".to_owned());
     let high_cfg = StudentConfig::from_env_with(|key| high.get(key).cloned())?;
     assert_eq!(high_cfg.bulk_request_timeout, Duration::from_secs(300));
@@ -391,10 +391,10 @@ fn config_rejects_missing_service_urls_and_invalid_numbers() {
     ));
 
     let mut invalid_timeout = base_env();
-    invalid_timeout.insert("BULK_REQUEST_TIMEOUT_SECS", "not-a-number".to_owned());
+    invalid_timeout.insert("BULK_REQUEST_TIMEOUT", "not-a-number".to_owned());
     let err = StudentConfig::from_env_with(|key| invalid_timeout.get(key).cloned());
     assert!(matches!(
         err,
-        Err(ConfigError::Invalid("BULK_REQUEST_TIMEOUT_SECS", _))
+        Err(ConfigError::Invalid("BULK_REQUEST_TIMEOUT", _))
     ));
 }

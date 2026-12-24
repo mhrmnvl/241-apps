@@ -4,7 +4,7 @@ use platform_core::config::ConfigError;
 use platform_core::secrets::looks_like_placeholder;
 use platform_core::storage::S3StorageConfig;
 
-use super::parse::{parse_parsed, parse_required, parse_string};
+use super::parse::{parse_required, parse_string, reader};
 use super::{GoogleOAuthConfig, IdentityConfig, S3PresignConfig};
 
 pub(crate) fn parse_optional_s3(
@@ -22,8 +22,6 @@ pub(crate) fn parse_optional_s3(
     let access_key_id = parse_required(map, "S3_ACCESS_KEY_ID")?;
     let secret_access_key = parse_required(map, "S3_SECRET_ACCESS_KEY")?;
     let public_endpoint = parse_string(map, "S3_PUBLIC_ENDPOINT", &endpoint);
-    let expiry_secs =
-        parse_parsed(map, "S3_SIGNED_URL_EXPIRY_SECONDS", 3_600u64)?.clamp(60, 604_800);
     let storage = S3StorageConfig {
         endpoint,
         region: region.clone(),
@@ -37,7 +35,7 @@ pub(crate) fn parse_optional_s3(
         bucket,
         access_key_id,
         secret_access_key,
-        expiry_secs,
+        url_ttl: reader(map).signed_url_ttl()?,
     };
     Ok((Some(storage), Some(presign)))
 }

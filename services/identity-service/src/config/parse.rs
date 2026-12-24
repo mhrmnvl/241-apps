@@ -1,7 +1,8 @@
 use std::collections::HashMap;
+use std::ops::RangeInclusive;
 use std::time::Duration;
 
-use platform_core::config::ConfigError;
+use platform_core::config::{ConfigError, EnvReader};
 
 use crate::catalog;
 
@@ -44,23 +45,6 @@ where
     }
 }
 
-pub(crate) fn parse_clamped_u64(
-    map: &HashMap<String, String>,
-    key: &'static str,
-    fallback: u64,
-    min: u64,
-    max: u64,
-) -> Result<u64, ConfigError> {
-    let val = parse_parsed(map, key, fallback)?;
-    if val < min || val > max {
-        return Err(ConfigError::Invalid(
-            key,
-            format!("must be between {min} and {max}"),
-        ));
-    }
-    Ok(val)
-}
-
 pub(crate) fn parse_clamped_u32(
     map: &HashMap<String, String>,
     key: &'static str,
@@ -78,37 +62,24 @@ pub(crate) fn parse_clamped_u32(
     Ok(val)
 }
 
-pub fn parse_duration_str(key: &'static str, raw: &str) -> Result<Duration, ConfigError> {
-    let trimmed = raw.trim();
-    if trimmed.len() < 2 || !trimmed.is_ascii() {
-        return Err(ConfigError::Invalid(
-            key,
-            "must match <number><s|m|h|d>".to_owned(),
-        ));
+pub(crate) fn reader(map: &HashMap<String, String>) -> EnvReader<'_> {
+    EnvReader::new(|key| map.get(key).cloned())
+}
+
+pub(crate) fn duration_within(
+    map: &HashMap<String, String>,
+    key: &'static str,
+    fallback: Duration,
+    range: &RangeInclusive<Duration>,
+) -> Result<Duration, ConfigError> {
+    let value = reader(map).duration(key, fallback)?;
+    if range.contains(&value) {
+        return Ok(value);
     }
-    let (num_part, unit) = trimmed.split_at(trimmed.len() - 1);
-    let count: u64 = num_part
-        .parse()
-        .map_err(|_| ConfigError::Invalid(key, "invalid duration number".to_owned()))?;
-    if count == 0 {
-        return Err(ConfigError::Invalid(
-            key,
-            "duration must be positive".to_owned(),
-        ));
-    }
-    let multiplier = match unit {
-        "s" => 1,
-        "m" => 60,
-        "h" => 3_600,
-        "d" => 86_400,
-        _ => {
-            return Err(ConfigError::Invalid(
-                key,
-                "unit must be s, m, h, or d".to_owned(),
-            ));
-        }
-    };
-    Ok(Duration::from_secs(count.saturating_mul(multiplier)))
+    Err(ConfigError::Invalid(
+        key,
+        format!("must be between {:?} and {:?}", range.start(), range.end()),
+    ))
 }
 
 pub fn parse_sso_apps(value: &str) -> Result<HashMap<String, String>, ConfigError> {
