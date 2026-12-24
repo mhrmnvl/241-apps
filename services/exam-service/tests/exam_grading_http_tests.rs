@@ -626,7 +626,7 @@ async fn grading_endpoints_enforce_permissions_scope_makeup_superseding_and_essa
     )
     .await?;
 
-    let _superseded_ses = seed_session(
+    let superseded = seed_session(
         &pool,
         &SessionSeed {
             schedule_id: sched_a,
@@ -706,36 +706,19 @@ async fn grading_endpoints_enforce_permissions_scope_makeup_superseding_and_essa
     .await?;
     assert_eq!(st, StatusCode::FORBIDDEN);
 
-    let (st, list_t) = req_json(
-        &app,
-        Method::GET,
-        "/exam-grading/schedules?category=NON_EXAM",
-        Some("teacher"),
-        None,
-    )
-    .await?;
+    let teacher = Some("teacher");
+    let uri = "/exam-grading/schedules?category=NON_EXAM";
+    let (st, list_t) = req_json(&app, Method::GET, uri, teacher, None).await?;
     assert_eq!(st, StatusCode::OK);
     assert_eq!(list_t["meta"]["total"], 2);
 
-    let (st, list_p) = req_json(
-        &app,
-        Method::GET,
-        "/exam-grading/schedules",
-        Some("principal"),
-        None,
-    )
-    .await?;
+    let (principal, uri) = (Some("principal"), "/exam-grading/schedules");
+    let (st, list_p) = req_json(&app, Method::GET, uri, principal, None).await?;
     assert_eq!(st, StatusCode::OK);
     assert_eq!(list_p["meta"]["total"], 3);
 
-    let (st, sess_list) = req_json(
-        &app,
-        Method::GET,
-        &format!("/exam-grading/schedules/{sched_a}/sessions"),
-        Some("teacher"),
-        None,
-    )
-    .await?;
+    let sessions_uri = format!("/exam-grading/schedules/{sched_a}/sessions");
+    let (st, sess_list) = req_json(&app, Method::GET, &sessions_uri, teacher, None).await?;
     assert_eq!(st, StatusCode::OK);
     assert_eq!(sess_list["meta"]["total"], 3);
     let rows = sess_list["data"].as_array().ok_or("array")?;
@@ -750,6 +733,23 @@ async fn grading_endpoints_enforce_permissions_scope_makeup_superseding_and_essa
         .find(|r| r["studentId"] == stu3.to_string())
         .ok_or("stu3 row")?;
     assert_eq!(stu3_row["sessionId"], Value::Null);
+
+    for status in ["SUBMITTED", "EXPIRED"] {
+        sqlx::query("UPDATE exam_sessions SET status = $1 WHERE id = $2")
+            .bind(status)
+            .bind(superseded)
+            .execute(&pool)
+            .await?;
+        for (query, total) in [
+            ("status=SUBMITTED&limit=1&page=1", 2),
+            ("status=SUBMITTED&limit=1&page=2", 2),
+            ("status=EXPIRED", 0),
+        ] {
+            let uri = format!("{sessions_uri}?{query}");
+            let (_, page) = req_json(&app, Method::GET, &uri, teacher, None).await?;
+            assert_eq!(page["meta"]["total"], total, "{status} {query}");
+        }
+    }
 
     let (st, details) = req_json(
         &app,

@@ -54,38 +54,42 @@ pub(crate) async fn counts_by_schedule(
     Ok(counts)
 }
 
-pub(crate) async fn find_page_by_schedules(
+const CURRENT_SESSIONS: &str = "FROM exam_sessions s
+         WHERE s.schedule_id = ANY($1)
+           AND ($2::text IS NULL OR s.status = $2)
+           AND (s.schedule_id <> $3 OR NOT EXISTS (
+             SELECT 1 FROM exam_sessions makeup
+             WHERE makeup.schedule_id = ANY($1)
+               AND makeup.schedule_id <> $3
+               AND makeup.student_id = s.student_id
+           ))";
+
+pub(crate) async fn find_current_sessions(
     pool: &PgPool,
-    schedule_ids: &[Uuid],
+    schedule_id: Uuid,
+    makeup_ids: &[Uuid],
     status: Option<ExamSessionStatus>,
     limit: i64,
     offset: i64,
 ) -> Result<(Vec<ExamSession>, i64), AppError> {
-    if schedule_ids.is_empty() {
-        return Ok((Vec::new(), 0));
-    }
+    let schedule_ids = [&[schedule_id], makeup_ids].concat();
     let status_str = status.map(session_status_str);
-    let total: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*)
-         FROM exam_sessions
-         WHERE schedule_id = ANY($1)
-           AND ($2::text IS NULL OR status = $2)",
-    )
-    .bind(schedule_ids)
-    .bind(status_str)
-    .fetch_one(pool)
-    .await?;
+    let count = format!("SELECT COUNT(*) {CURRENT_SESSIONS}");
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count))
+        .bind(&schedule_ids)
+        .bind(status_str)
+        .bind(schedule_id)
+        .fetch_one(pool)
+        .await?;
     let sql = format!(
-        "SELECT {SESSION_COLS}
-         FROM exam_sessions
-         WHERE schedule_id = ANY($1)
-           AND ($2::text IS NULL OR status = $2)
+        "SELECT {SESSION_COLS} {CURRENT_SESSIONS}
          ORDER BY started_at ASC, id ASC
-         LIMIT $3 OFFSET $4"
+         LIMIT $4 OFFSET $5"
     );
     let rows: Vec<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(schedule_ids)
+        .bind(&schedule_ids)
         .bind(status_str)
+        .bind(schedule_id)
         .bind(limit)
         .bind(offset)
         .fetch_all(pool)
