@@ -11,7 +11,7 @@ use academic_service::seeds;
 use academic_service::state::AcademicState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::config::DbConfig;
-use platform_core::db::create_pool;
+use platform_core::db::{create_command_pool, create_pool};
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::middleware::build_runtime;
 use platform_core::service_client::ServiceClient;
@@ -39,7 +39,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 async fn run_seed_reference_data(db: &DbConfig) -> Result<(), Box<dyn std::error::Error>> {
-    let pool = create_pool(db).await?;
+    let pool = create_command_pool(db).await?;
     let report = seeds::reference_data::run(&pool).await?;
     tracing::info!(
         academic_year = %report.academic_year_name,
@@ -56,7 +56,7 @@ async fn run_seed_timetable(
     db: &DbConfig,
     employee_ids: &[Uuid],
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let pool = create_pool(db).await?;
+    let pool = create_command_pool(db).await?;
     let report = seeds::timetable::run(&pool, employee_ids).await?;
     tracing::info!(
         semester_id = %report.semester_id,

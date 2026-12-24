@@ -88,6 +88,7 @@ Business rules stay in their service, also when two services have a similar one.
 
 - Default `TOKIO_WORKER_THREADS=1` (configurable via env).
 - DB pool defaults: `min_connections = 0`, `max_connections = 5`, `idle_timeout = 60s`, `acquire_timeout = 5s`.
+- `create_pool` serves requests: Postgres stops a statement after 60 seconds. Migrations, seeds and other commands use `create_command_pool`, which has no limit.
 - No `features = ["full"]` on Cargo dependencies; use `rustls` only.
 - Production files stay `<= 200` non-empty lines (`scripts/check-guardrails.py`), functions `<= 50` lines (`clippy::too_many_lines`), zero comments in `.rs` files.
 

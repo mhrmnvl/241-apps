@@ -9,7 +9,7 @@ use tokio::sync::watch;
 use tokio::task::JoinHandle;
 
 use crate::config::{DbConfig, EnvReader};
-use crate::db::create_pool;
+use crate::db::create_command_pool;
 use crate::middleware::{build_runtime, init_tracing, shutdown_signal};
 use crate::service_client::ServiceClient;
 
@@ -57,7 +57,7 @@ pub async fn run_healthcheck(port: u16) -> ServiceResult {
 }
 
 pub async fn migrate(db: &DbConfig, migrator: &Migrator) -> ServiceResult {
-    let pool = create_pool(db).await?;
+    let pool = create_command_pool(db).await?;
     migrator.run(&pool).await?;
     tracing::info!("migrations applied");
     Ok(())
