@@ -25,7 +25,6 @@ jiff.workspace = true
 jiff-sqlx.workspace = true
 http.workspace = true
 platform-core = { path = "../../crates/platform-core" }
-reqwest.workspace = true
 rust_xlsxwriter.workspace = true
 serde.workspace = true
 serde_json.workspace = true

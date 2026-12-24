@@ -1090,7 +1090,6 @@ dependencies = [
  "jiff",
  "jiff-sqlx",
  "platform-core",
- "reqwest",
  "rust_xlsxwriter",
  "serde",
  "serde_json",
