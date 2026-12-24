@@ -34,7 +34,9 @@ chmod 700 "$tmp/241-apps"
 openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=$domain" -keyout "$tmp/nginx/origin.key" -out "$tmp/nginx/origin.pem" 2>/dev/null
 chmod 644 "$tmp/nginx/origin.key"
 cat >"$tmp/nginx/nginx.conf" <<'CONF'
-events {}
+events {
+    worker_connections 2048;
+}
 stream {
     server {
         listen 127.0.0.1:8082;
