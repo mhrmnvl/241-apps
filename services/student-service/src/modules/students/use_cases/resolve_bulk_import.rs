@@ -1,14 +1,14 @@
 use platform_core::error::AppError;
+use platform_core::fields::{parse_nik, parse_nisn};
 use platform_core::patch::PatchField;
 use uuid::Uuid;
 
 use crate::modules::enrollments::ensure;
 use crate::modules::students::domain::UpdateStudentInput;
-use crate::modules::students::domain::bulk_import_validation::{
-    build_create_input, parse_gender, validate_optional_email, validate_optional_phone,
-};
+use crate::modules::students::domain::bulk_import_validation::{build_create_input, parse_gender};
 use crate::modules::students::domain::validation::{
-    MAX_BIRTH_PLACE_LEN, MAX_NAME_LEN, MAX_NIK_LEN, MAX_NIS_LEN, validate_required_text,
+    MAX_BIRTH_PLACE_LEN, MAX_NAME_LEN, MAX_NIS_LEN, validate_email, validate_phone,
+    validate_required_text,
 };
 use crate::modules::students::http::import_export_dto::{
     BulkImportResolveAction, BulkImportStudentRowDto, ResolveBulkImportConflictDto,
@@ -171,11 +171,11 @@ fn build_profile_update(
     data: &BulkImportStudentRowDto,
 ) -> Result<(String, String, UpdateAccountProfileInput), AppError> {
     let nis = validate_required_text(&data.nis, MAX_NIS_LEN, "nis")?;
-    let nisn = validate_required_text(&data.nisn, MAX_NIS_LEN, "nisn")?;
+    let nisn = parse_nisn(&data.nisn).map_err(|e| e.at("nisn"))?;
     let gender = parse_gender(data.gender.as_deref())?;
     let profile = UpdateAccountProfileInput {
         name: Some(validate_required_text(&data.name, MAX_NAME_LEN, "Nama")?),
-        nik: Some(validate_required_text(&data.nik, MAX_NIK_LEN, "nik")?),
+        nik: Some(parse_nik(&data.nik).map_err(|e| e.at("nik"))?),
         gender: Some(gender.as_str().to_owned()),
         birth_place: Some(validate_required_text(
             &data.birth_place,
@@ -183,8 +183,8 @@ fn build_profile_update(
             "Tempat lahir",
         )?),
         birth_date: Some(require_date(&data.birth_date)?),
-        email: validate_optional_email(data.email.clone())?,
-        phone: validate_optional_phone(data.phone.clone())?,
+        email: validate_email(data.email.as_deref(), "email")?,
+        phone: validate_phone(data.phone.as_deref(), "phone")?,
     };
     Ok((nis, nisn, profile))
 }

@@ -10,6 +10,7 @@ This folder is needed once and is deleted after the old system is gone. It copie
 | `rehearse.sh` | old and new system on one laptop, without a way out to the internet |
 | `compare_answers.py`, `samples.json`, `accepted.json` | same question to both systems, same answer |
 | `open_rapors.py` | opens every published rapor in the new system |
+| `count_invalid_fields.py` | how many saved NIK, NISN, NPSN, postal codes, phones and emails the field rules would refuse |
 | `compare_schemas.py` | makes `queries/` again after a new migration |
 
 Output, logs and reports hold table names, ids and counts, never the content of a row. Passwords are read from the settings files and never appear in a command.

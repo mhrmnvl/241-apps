@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::fields::{optional, parse_nisn};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -37,16 +38,12 @@ fn resolve_enroll_fields(
         .map(str::to_owned)
         .ok_or_else(|| AppError::bad_request("NIS_NOT_COMPOSED"))?;
 
-    let req_nisn = req.nisn.as_deref().map(str::trim).filter(|s| !s.is_empty());
-    if req_nisn.is_some_and(|s| s.chars().count() > 20) {
-        return Err(AppError::bad_request("FIELD_TOO_LONG")
-            .with("field", "nisn")
-            .with("max", 20));
-    }
-    let fallback_nisn = app.nisn.as_deref().map(str::trim).filter(|s| !s.is_empty());
-    let nisn = req_nisn
-        .or(fallback_nisn)
-        .map(str::to_owned)
+    let nisn = optional(req.nisn.as_deref(), parse_nisn)
+        .and_then(|given| match given {
+            Some(nisn) => Ok(Some(nisn)),
+            None => optional(app.nisn.as_deref(), parse_nisn),
+        })
+        .map_err(|e| e.at("nisn"))?
         .ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "nisn"))?;
 
     let grade_id = req

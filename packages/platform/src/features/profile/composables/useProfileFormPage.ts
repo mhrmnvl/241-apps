@@ -26,7 +26,7 @@ export function useProfileFormPage() {
   const activeTab = ref('utama')
 
   const form = useForm({
-    validationSchema: profileFormSchema,
+    validationSchema: profileFormSchema(() => rawProfile.value),
     initialValues: {
       name: '',
       nik: '',

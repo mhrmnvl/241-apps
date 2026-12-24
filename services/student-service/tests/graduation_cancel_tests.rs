@@ -61,11 +61,8 @@ impl School {
         .bind(Uuid::new_v4())
         .execute(&pool)
         .await?;
-        let identity = MockIdentityPort::new().with_user(
-            "admin",
-            Uuid::new_v4(),
-            &["graduations.create", "graduations.delete"],
-        );
+        let grants = ["graduations.create", "graduations.delete"];
+        let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), &grants);
         let state = build_single_server_state(pool.clone(), &server.uri(), Arc::new(identity))?;
         Ok(Self {
             app: graduations::router()

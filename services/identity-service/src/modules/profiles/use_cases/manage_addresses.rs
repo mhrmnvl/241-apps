@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::fields::{optional, parse_changed, parse_postal_code};
 use platform_core::patch::PatchField;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -50,7 +51,9 @@ pub async fn add(
         district_code: None,
         village_code: None,
         country: dto.country,
-        postal_code: dto.postal_code,
+        postal_code: optional(Some(&dto.postal_code), parse_postal_code)
+            .map_err(|e| e.at("postalCode"))?
+            .unwrap_or_default(),
         is_primary: dto.is_primary,
         latitude: dto.latitude,
         longitude: dto.longitude,
@@ -82,6 +85,12 @@ pub async fn update(
     ];
     let canonical = resolve_canonical(pool, refs).await?;
     let clear_stale = canonical.is_none() && any_region_name_changed(&dto, &cur);
+    let postal_code = match dto.postal_code.as_deref().map(str::trim) {
+        None => cur.postal_code,
+        Some("") => String::new(),
+        Some(raw) => parse_changed(raw, Some(&cur.postal_code), parse_postal_code)
+            .map_err(|e| e.at("postalCode"))?,
+    };
     let mut fields = AddressFields {
         street: dto.street.unwrap_or(cur.street),
         rt: dto.rt.unwrap_or(cur.rt),
@@ -95,7 +104,7 @@ pub async fn update(
         district_code: (!clear_stale).then_some(cur.district_code).flatten(),
         village_code: (!clear_stale).then_some(cur.village_code).flatten(),
         country: dto.country.unwrap_or(cur.country),
-        postal_code: dto.postal_code.unwrap_or(cur.postal_code),
+        postal_code,
         is_primary: dto.is_primary.unwrap_or(cur.is_primary),
         latitude: apply_opt_f64(&dto.latitude, cur.latitude),
         longitude: apply_opt_f64(&dto.longitude, cur.longitude),

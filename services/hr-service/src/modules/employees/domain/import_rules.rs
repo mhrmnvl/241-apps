@@ -1,11 +1,12 @@
 use platform_core::error::{AppError, Refusal};
+use platform_core::fields::parse_nik;
 use platform_core::password_policy::check_password;
 
 use super::import_models::{BulkImportEmployeeRowDto, ResolveBulkImportConflictsDto};
 use super::models::EmployeeDto;
 use super::validation::{
-    MAX_NAME_LEN, MAX_NIK_LEN, MAX_NIP_LEN, MAX_NUPTK_LEN, MAX_PHONE_LEN, MAX_PLACE_LEN,
-    validate_email, validate_gender, validate_optional, validate_required, validate_username,
+    MAX_NAME_LEN, MAX_NIP_LEN, MAX_NUPTK_LEN, MAX_PLACE_LEN, validate_email, validate_gender,
+    validate_optional, validate_phone, validate_required, validate_username,
 };
 use crate::shared::date::require_date;
 use crate::shared::excel::parser::MAX_IMPORT_ROWS;
@@ -17,10 +18,6 @@ pub(crate) fn normalize_optional(raw: Option<&str>) -> Option<String> {
         .map(str::to_owned)
 }
 
-fn is_valid_phone(phone: &str) -> bool {
-    phone.chars().all(|ch| ch.is_ascii_digit() || ch == '+')
-}
-
 pub(crate) fn validate_import_row(row: &BulkImportEmployeeRowDto) -> Vec<Refusal> {
     let mut issues: Vec<Refusal> = [
         validate_username(row.username.trim().to_owned()).err(),
@@ -28,11 +25,11 @@ pub(crate) fn validate_import_row(row: &BulkImportEmployeeRowDto) -> Vec<Refusal
             .err()
             .map(AppError::from),
         validate_required(&row.name, "name", MAX_NAME_LEN).err(),
-        validate_required(&row.nik, "nik", MAX_NIK_LEN).err(),
+        parse_nik(&row.nik).map_err(|e| e.at("nik")).err(),
         validate_gender(&row.gender).err(),
         validate_required(&row.birth_place, "birthPlace", MAX_PLACE_LEN).err(),
-        validate_email(row.email.clone()).err(),
-        validate_optional(row.phone.clone(), "phone", MAX_PHONE_LEN).err(),
+        validate_email(row.email.as_deref()).err(),
+        validate_phone(row.phone.as_deref()).err(),
         validate_optional(row.nip.clone(), "nip", MAX_NIP_LEN).err(),
         validate_optional(row.nuptk.clone(), "nuptk", MAX_NUPTK_LEN).err(),
     ]
@@ -42,9 +39,6 @@ pub(crate) fn validate_import_row(row: &BulkImportEmployeeRowDto) -> Vec<Refusal
     .collect();
     if require_date(&row.birth_date).is_err() {
         issues.push(Refusal::new("FIELD_INVALID").with("field", "birthDate"));
-    }
-    if normalize_optional(row.phone.as_deref()).is_some_and(|phone| !is_valid_phone(&phone)) {
-        issues.push(Refusal::new("FIELD_INVALID").with("field", "phone"));
     }
     if row.employment_type_code.trim().is_empty() {
         issues.push(Refusal::new("FIELD_REQUIRED").with("field", "employmentTypeCode"));

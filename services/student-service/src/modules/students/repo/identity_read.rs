@@ -2,6 +2,7 @@ use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
+use crate::modules::students::domain::update_inputs::StoredCodes;
 use crate::modules::students::domain::{
     StudentByUserDto, StudentDirectoryItemDto, StudentIssueRef, StudentPublicSummaryDto,
     StudentStatus,
@@ -34,6 +35,22 @@ struct DirectoryRow {
 struct PublicSummaryRow {
     active_student_count: i64,
     graduated_student_count: i64,
+}
+
+pub(crate) async fn find_stored_codes(
+    pool: &PgPool,
+    id: Uuid,
+) -> Result<Option<StoredCodes>, AppError> {
+    let codes: Option<(String, Option<String>)> = sqlx::query_as(
+        "SELECT nisn, previous_school_npsn FROM students WHERE id = $1 AND deleted_at IS NULL",
+    )
+    .bind(id)
+    .fetch_optional(pool)
+    .await?;
+    Ok(codes.map(|(nisn, previous_school_npsn)| StoredCodes {
+        nisn,
+        previous_school_npsn,
+    }))
 }
 
 pub(crate) async fn find_student_id_by_user(

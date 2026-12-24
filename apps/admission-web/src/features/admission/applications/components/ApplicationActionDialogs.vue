@@ -14,6 +14,7 @@ import { FormControl, toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { computed, watch } from 'vue'
+import { optionalField } from '@mts241alikhlash/web-shared/utils/fields'
 import * as z from 'zod'
 import AdmissionField from '../../shared/components/AdmissionField.vue'
 import type { ApplicationDialogKind } from '../types'
@@ -59,13 +60,7 @@ const schema = z
   .object({
     note: z.string().trim().max(500, 'Catatan maksimal 500 karakter.'),
     nis: z.string().trim().max(30, 'NIS maksimal 30 karakter.'),
-    nisn: z
-      .string()
-      .trim()
-      .refine(
-        (v) => v === '' || /^\d{10}$/.test(v),
-        'NISN harus terdiri dari 10 digit angka.',
-      ),
+    nisn: optionalField('nisn'),
   })
   .superRefine((data, ctx) => {
     if (props.kind !== 'enroll' && noteRequired.value && !data.note) {

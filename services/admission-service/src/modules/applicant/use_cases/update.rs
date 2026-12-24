@@ -81,7 +81,7 @@ async fn apply_update(
     if !is_editable(app.status) {
         return Err(AppError::conflict("APPLICATION_NOT_EDITABLE"));
     }
-    let validated = validate_update_request(&req)?;
+    let validated = validate_update_request(&mut req)?;
     let settled_parents = settle_parents_input(&mut req, validated.parent_birth_dates);
     let scholarships =
         verify_options_and_files(state, &app, &mut req, settled_parents.as_deref()).await?;

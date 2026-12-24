@@ -6,6 +6,7 @@ pub mod caller;
 pub mod config;
 pub mod db;
 pub mod error;
+pub mod fields;
 pub mod health;
 #[cfg(feature = "html")]
 pub mod html;

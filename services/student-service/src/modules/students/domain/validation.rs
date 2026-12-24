@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::fields::{optional, parse_email, parse_phone, parse_postal_code};
 use platform_core::patch::PatchField;
 
 use crate::modules::parents::domain::ValidatedCreateParent;
@@ -8,13 +9,9 @@ use platform_core::password::random_password;
 
 pub(crate) const MAX_USERNAME_LEN: usize = 50;
 pub(crate) const MAX_NAME_LEN: usize = 100;
-pub(crate) const MAX_NIK_LEN: usize = 16;
 pub(crate) const MAX_BIRTH_PLACE_LEN: usize = 100;
-pub(crate) const MAX_EMAIL_LEN: usize = 255;
-pub(crate) const MAX_PHONE_LEN: usize = 15;
 pub(crate) const MAX_NIS_LEN: usize = 20;
 pub(crate) const MAX_PREV_SCHOOL_NAME_LEN: usize = 200;
-pub(crate) const MAX_PREV_SCHOOL_NPSN_LEN: usize = 20;
 pub(crate) const MAX_PREV_SCHOOL_ADDR_LEN: usize = 255;
 
 #[derive(Debug, Clone)]
@@ -58,6 +55,14 @@ pub(crate) fn validate_optional_text(
             .with("max", max));
     }
     Ok(Some(trimmed.to_owned()))
+}
+
+pub(crate) fn validate_email(raw: Option<&str>, field: &str) -> Result<Option<String>, AppError> {
+    optional(raw, parse_email).map_err(|e| e.at(field))
+}
+
+pub(crate) fn validate_phone(raw: Option<&str>, field: &str) -> Result<Option<String>, AppError> {
+    optional(raw, parse_phone).map_err(|e| e.at(field))
 }
 
 pub(crate) fn validate_code_allow_empty(
@@ -139,7 +144,7 @@ pub(crate) fn validate_address(
         city: validate_required_text(&address.city, 100, "city")?,
         province: validate_required_text(&address.province, 100, "province")?,
         country: validate_optional_text(address.country, 100, "country")?,
-        postal_code: validate_required_text(&address.postal_code, 20, "postalCode")?,
+        postal_code: parse_postal_code(&address.postal_code).map_err(|e| e.at("postalCode"))?,
     })
 }
 

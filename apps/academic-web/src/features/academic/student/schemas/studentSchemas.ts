@@ -1,3 +1,8 @@
+import {
+  nikSchema,
+  nisnSchema,
+  optionalField,
+} from '@mts241alikhlash/web-shared/utils/fields'
 import { z } from 'zod'
 import type { FamilyStatus, Student, UpdateStudentPayload } from '../types'
 
@@ -47,23 +52,33 @@ const smallCount = z
   .string()
   .regex(/^([0-9]|[12][0-9]|30)?$/, 'Isi angka 0 sampai 30.')
 
-export const studentPersonalSchema = z.object({
-  nis: limitedText(20),
-  nisn: limitedText(20),
-  childOrder: smallCount.refine((value) => value !== '0', 'Mulai dari 1.'),
-  siblingCount: smallCount,
-  familyStatus: z.union([
-    z.literal(''),
-    z.enum(['BIOLOGICAL', 'STEP', 'ADOPTED']),
-  ]),
-  previousSchoolName: limitedText(200),
-  previousSchoolNpsn: limitedText(20),
-  previousSchoolAddress: limitedText(255),
-  admittedAt: z.string(),
-  admittedGradeId: z.string(),
-})
+type StoredCodes = Pick<Partial<Student>, 'nisn' | 'previousSchoolNpsn'>
 
-export type StudentPersonalValues = z.infer<typeof studentPersonalSchema>
+export const studentPersonalSchema = (
+  stored: () => StoredCodes | undefined = () => undefined,
+) =>
+  z.object({
+    nis: limitedText(20),
+    nisn: optionalField('nisn', () => stored()?.nisn),
+    childOrder: smallCount.refine((value) => value !== '0', 'Mulai dari 1.'),
+    siblingCount: smallCount,
+    familyStatus: z.union([
+      z.literal(''),
+      z.enum(['BIOLOGICAL', 'STEP', 'ADOPTED']),
+    ]),
+    previousSchoolName: limitedText(200),
+    previousSchoolNpsn: optionalField(
+      'npsn',
+      () => stored()?.previousSchoolNpsn,
+    ),
+    previousSchoolAddress: limitedText(255),
+    admittedAt: z.string(),
+    admittedGradeId: z.string(),
+  })
+
+export type StudentPersonalValues = z.infer<
+  ReturnType<typeof studentPersonalSchema>
+>
 
 export function toStudentPersonalValues(
   student?: Partial<Student>,
@@ -108,10 +123,7 @@ export const studentCreateSchema = z.object({
     .trim()
     .min(1, 'Mohon masukkan nama lengkap siswa.')
     .max(100, 'Nama tidak boleh lebih dari 100 karakter.'),
-  nik: z
-    .string()
-    .trim()
-    .regex(/^\d{16}$/, 'NIK harus berjumlah tepat 16 digit angka.'),
+  nik: nikSchema,
   gender: z.enum(['MALE', 'FEMALE'], {
     message: 'Silakan pilih jenis kelamin siswa.',
   }),
@@ -121,24 +133,14 @@ export const studentCreateSchema = z.object({
     .min(1, 'Kota tempat lahir wajib dicantumkan.')
     .max(100, 'Tempat lahir tidak boleh lebih dari 100 karakter.'),
   birthDate: z.string().min(1, 'Mohon tentukan tanggal lahir siswa.'),
-  email: z
-    .string()
-    .trim()
-    .max(255)
-    .email('Format alamat email tidak valid.')
-    .optional()
-    .or(z.literal('')),
-  phone: z.string().trim().max(15).optional().or(z.literal('')),
+  email: optionalField('email'),
+  phone: optionalField('phone'),
   nis: z
     .string()
     .trim()
     .min(1, 'NIS wajib diisi.')
     .max(20, 'NIS tidak boleh lebih dari 20 karakter.'),
-  nisn: z
-    .string()
-    .trim()
-    .min(1, 'NISN wajib diisi.')
-    .max(20, 'NISN tidak boleh lebih dari 20 karakter.'),
+  nisn: nisnSchema,
   gradeId: z.string().optional().default(''),
   classroomId: z.string().optional().default(''),
 })

@@ -34,10 +34,6 @@ export function isWaveClosed(
   return dateOnly < todayWib(now)
 }
 
-export function normalizePhone(value: string): string {
-  return value.replace(/[\s-]/g, '')
-}
-
 export function presentValue(value?: string | number | null): string {
   if (value === null || value === undefined) return 'Belum diisi'
   const text = String(value).trim()

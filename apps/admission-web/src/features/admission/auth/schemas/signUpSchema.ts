@@ -1,4 +1,5 @@
 import { newPasswordSchema } from '@mts241alikhlash/platform/auth'
+import { emailSchema } from '@mts241alikhlash/web-shared/utils/fields'
 import { z } from 'zod'
 
 export const signUpSchema = z
@@ -8,7 +9,7 @@ export const signUpSchema = z
       .trim()
       .min(1, 'Nama lengkap wajib diisi')
       .max(100, 'Maksimal 100 karakter'),
-    email: z.string().trim().email('Format email tidak valid'),
+    email: emailSchema,
     password: newPasswordSchema,
     passwordConfirm: z.string().min(1, 'Konfirmasi kata sandi wajib diisi'),
     admissionType: z.enum(['NEW', 'TRANSFER'], {

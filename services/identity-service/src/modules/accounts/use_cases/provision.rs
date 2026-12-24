@@ -1,8 +1,11 @@
 use platform_core::error::AppError;
+use platform_core::fields::{optional, parse_email, parse_nik, parse_phone};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::modules::accounts::domain::{AccountProvisionResultResponseDto, ProvisionAccountDto};
+use crate::modules::accounts::domain::{
+    AccountProvisionResultResponseDto, ProvisionAccountDto, ProvisionAccountProfileDto,
+};
 use crate::modules::accounts::repo::{commands, queries};
 use crate::modules::profiles::domain::{require_date, validate_gender};
 use crate::shared::password::validate_provisioned_hash;
@@ -24,24 +27,25 @@ pub async fn execute(
     let profile_owned = if let Some(ref p) = dto.profile {
         let birth_date = require_date(&p.birth_date)?;
         let gender = validate_gender(&p.gender)?;
-        Some((p, birth_date, gender))
+        Some((p, birth_date, gender, check_contact(p)?))
     } else {
         None
     };
 
-    let params =
-        profile_owned
-            .as_ref()
-            .map(|(p, birth_date, gender)| commands::ProvisionProfileParams {
+    let params = profile_owned
+        .as_ref()
+        .map(
+            |(p, birth_date, gender, contact)| commands::ProvisionProfileParams {
                 name: p.name.trim(),
-                nik: p.nik.trim(),
+                nik: &contact.nik,
                 gender,
                 birth_place: p.birth_place.trim(),
                 birth_date: *birth_date,
-                email: p.email.as_deref().map(str::trim).filter(|s| !s.is_empty()),
-                phone: p.phone.as_deref().map(str::trim).filter(|s| !s.is_empty()),
+                email: contact.email.as_deref(),
+                phone: contact.phone.as_deref(),
                 address: p.address.as_ref(),
-            });
+            },
+        );
 
     let made = commands::provision_account_tx(
         pool,
@@ -58,6 +62,20 @@ pub async fn execute(
         return Err(err);
     }
     Ok(AccountProvisionResultResponseDto { id: id.to_string() })
+}
+
+struct Contact {
+    nik: String,
+    email: Option<String>,
+    phone: Option<String>,
+}
+
+fn check_contact(profile: &ProvisionAccountProfileDto) -> Result<Contact, AppError> {
+    Ok(Contact {
+        nik: parse_nik(&profile.nik).map_err(|e| e.at("nik"))?,
+        email: optional(profile.email.as_deref(), parse_email).map_err(|e| e.at("email"))?,
+        phone: optional(profile.phone.as_deref(), parse_phone).map_err(|e| e.at("phone"))?,
+    })
 }
 
 fn check_username(username: &str) -> Result<&str, AppError> {

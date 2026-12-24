@@ -1,5 +1,6 @@
 use jiff::civil::Date;
 use platform_core::error::AppError;
+use platform_core::fields::{parse_changed, parse_nisn, parse_npsn, parse_patch};
 use platform_core::pagination::SortOrder;
 use platform_core::patch::PatchField;
 use serde::Deserialize;
@@ -9,8 +10,8 @@ use uuid::Uuid;
 use super::enums::{FamilyStatus, StudentStatus};
 use super::sort::StudentSortKey;
 use super::validation::{
-    MAX_NIS_LEN, MAX_PREV_SCHOOL_ADDR_LEN, MAX_PREV_SCHOOL_NAME_LEN, MAX_PREV_SCHOOL_NPSN_LEN,
-    validate_patch_range, validate_patch_text,
+    MAX_NIS_LEN, MAX_PREV_SCHOOL_ADDR_LEN, MAX_PREV_SCHOOL_NAME_LEN, validate_patch_range,
+    validate_patch_text,
 };
 use crate::shared::date::require_date;
 
@@ -68,10 +69,23 @@ pub(crate) struct ValidatedUpdateStudent {
     pub admitted_grade_id: PatchField<Uuid>,
 }
 
+#[derive(Debug, Clone)]
+pub(crate) struct StoredCodes {
+    pub nisn: String,
+    pub previous_school_npsn: Option<String>,
+}
+
 impl UpdateStudentInput {
-    pub(crate) fn validate(self) -> Result<ValidatedUpdateStudent, AppError> {
+    pub(crate) fn validate(self, stored: &StoredCodes) -> Result<ValidatedUpdateStudent, AppError> {
         let nis = validate_optional_code(self.nis, MAX_NIS_LEN, "nis")?;
-        let nisn = validate_optional_code(self.nisn, MAX_NIS_LEN, "nisn")?;
+        let nisn = self
+            .nisn
+            .map(|raw| match raw.trim() {
+                "" => Ok(String::new()),
+                changed => parse_changed(changed, Some(&stored.nisn), parse_nisn),
+            })
+            .transpose()
+            .map_err(|e| e.at("nisn"))?;
         let admitted_at = match self.admitted_at.normalize() {
             PatchField::Unchanged => PatchField::Unchanged,
             PatchField::Clear => PatchField::Clear,
@@ -90,11 +104,12 @@ impl UpdateStudentInput {
                 MAX_PREV_SCHOOL_NAME_LEN,
                 "previousSchoolName",
             )?,
-            previous_school_npsn: validate_patch_text(
+            previous_school_npsn: parse_patch(
                 self.previous_school_npsn,
-                MAX_PREV_SCHOOL_NPSN_LEN,
-                "previousSchoolNpsn",
-            )?,
+                stored.previous_school_npsn.as_deref(),
+                parse_npsn,
+            )
+            .map_err(|e| e.at("previousSchoolNpsn"))?,
             previous_school_address: validate_patch_text(
                 self.previous_school_address,
                 MAX_PREV_SCHOOL_ADDR_LEN,

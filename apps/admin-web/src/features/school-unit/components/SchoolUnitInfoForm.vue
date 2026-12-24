@@ -45,7 +45,7 @@ const typeOptions = computed(() =>
 )
 
 const { handleSubmit, resetForm } = useForm({
-  validationSchema: schoolUnitInfoSchema,
+  validationSchema: schoolUnitInfoSchema(() => props.schoolUnit),
   initialValues: {
     name: '',
     surname: '',

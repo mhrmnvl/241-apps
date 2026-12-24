@@ -4,7 +4,6 @@ import {
   imageFileError,
   isWaveClosed,
   jakartaDaysUntil,
-  normalizePhone,
   pdfFileError,
   presentValue,
   standardDocumentFileName,
@@ -17,11 +16,6 @@ describe('admission format utilities', () => {
     expect(isWaveClosed('2026-10-15', now)).toBe(true)
     expect(isWaveClosed('2026-10-16', now)).toBe(false)
     expect(isWaveClosed(null, now)).toBe(false)
-  })
-
-  it('normalizes phone strings by stripping spaces and hyphens', () => {
-    expect(normalizePhone('0812-3456 7890')).toBe('081234567890')
-    expect(normalizePhone('+62 812-3456-7890')).toBe('+6281234567890')
   })
 
   it('formats empty display values, document summaries, and standard names', () => {

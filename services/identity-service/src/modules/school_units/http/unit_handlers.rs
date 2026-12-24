@@ -64,7 +64,7 @@ pub async fn create_unit(
 ) -> Result<ApiResponse<SchoolUnitDetailResponseDto>, AppError> {
     assert_permissions(&user, &["school-units.create"])?;
     Ok(ApiResponse::created(
-        manage_unit::create(&state.pool, &dto).await?,
+        manage_unit::create(&state.pool, dto).await?,
     ))
 }
 
@@ -80,6 +80,6 @@ pub async fn update_unit(
 ) -> Result<ApiResponse<SchoolUnitDetailResponseDto>, AppError> {
     assert_permissions(&user, &["school-units.update"])?;
     Ok(ApiResponse::ok(
-        manage_unit::update(&state.pool, &dto).await?,
+        manage_unit::update(&state.pool, dto).await?,
     ))
 }

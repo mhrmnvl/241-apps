@@ -102,11 +102,11 @@ async fn import_preview_fails_rows_whose_username_or_nik_is_taken(pool: PgPool) 
     let world = World::start(pool, true).await?;
     answer_account_lookups(&world).await;
     let rows = [
-        import_row("2410001", "3204010101100001", "sudah.ada"),
-        import_row("2410002", "3204010101100002", "nik.ada"),
-        import_row("2410003", "3204010101100003", "masih.baru"),
-        import_row("2410004", "3204010101100004", "Masih.Baru"),
-        import_row("2410005", "3204010101100003", "nik.kembar"),
+        import_row("0002410001", "3204010101100001", "sudah.ada"),
+        import_row("0002410002", "3204010101100002", "nik.ada"),
+        import_row("0002410003", "3204010101100003", "masih.baru"),
+        import_row("0002410004", "3204010101100004", "Masih.Baru"),
+        import_row("0002410005", "3204010101100003", "nik.kembar"),
     ];
     let results = preview_import(&world, &rows).await?;
     let statuses: Vec<&Value> = results.iter().map(|row| &row["status"]).collect();
@@ -135,7 +135,7 @@ async fn import_preview_asks_for_accounts_two_hundred_at_a_time(pool: PgPool) ->
     let codes: Vec<[String; 3]> = (0..401)
         .map(|n| {
             [
-                format!("{}", 2_420_000 + n),
+                format!("{:010}", 2_420_000 + n),
                 format!("{}", 3_204_010_101_200_000_i64 + n),
                 format!("murid.{n}"),
             ]

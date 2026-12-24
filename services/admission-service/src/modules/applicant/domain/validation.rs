@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use jiff::civil::Date;
 use platform_core::error::AppError;
+use platform_core::fields::{optional, parse_email, parse_phone};
 use uuid::Uuid;
 
 use super::dto::{RegisterApplicantInput, UploadPaymentProofInput};
@@ -10,31 +11,8 @@ use crate::shared::http_utils::{require_date, require_trimmed_non_empty};
 
 const KIP_CATEGORY: &str = "KIP/PIP";
 
-pub fn is_digits(raw: &str, min_len: usize, max_len: usize) -> bool {
+fn is_digits(raw: &str, min_len: usize, max_len: usize) -> bool {
     (min_len..=max_len).contains(&raw.len()) && raw.bytes().all(|b| b.is_ascii_digit())
-}
-
-pub fn is_valid_nik(raw: &str) -> bool {
-    is_digits(raw, 16, 16)
-}
-
-pub fn is_valid_nisn(raw: &str) -> bool {
-    is_digits(raw, 10, 10)
-}
-
-pub fn is_valid_mobile_phone(raw: &str) -> bool {
-    let Some(rest) = raw.strip_prefix("+62").or_else(|| raw.strip_prefix('0')) else {
-        return false;
-    };
-    rest.starts_with('8') && is_digits(rest, 9, 12)
-}
-
-pub fn is_valid_npsn(raw: &str) -> bool {
-    is_digits(raw, 8, 8)
-}
-
-pub fn is_valid_postal_code(raw: &str) -> bool {
-    is_digits(raw, 5, 5)
 }
 
 pub fn is_valid_rt_rw(raw: &str) -> bool {
@@ -55,24 +33,6 @@ pub fn is_valid_region_code(raw: &str) -> bool {
         }
         _ => false,
     }
-}
-
-pub fn is_valid_email(raw: &str) -> bool {
-    let trimmed = raw.trim();
-    if trimmed.is_empty()
-        || trimmed.chars().count() > 255
-        || trimmed.chars().any(char::is_whitespace)
-    {
-        return false;
-    }
-    let Some((local, domain)) = trimmed.split_once('@') else {
-        return false;
-    };
-    !local.is_empty()
-        && !domain.is_empty()
-        && !domain.contains('@')
-        && domain.contains('.')
-        && domain.split('.').all(|part| !part.is_empty())
 }
 
 pub fn settle_kip(
@@ -97,22 +57,18 @@ pub fn settle_kip(
     Ok(out)
 }
 
-pub fn validate_register_input(input: &RegisterApplicantInput) -> Result<(), AppError> {
+#[derive(Debug)]
+pub struct RegisterContact {
+    pub username: String,
+    pub phone: Option<String>,
+}
+
+pub fn validate_register_input(
+    input: &RegisterApplicantInput,
+) -> Result<RegisterContact, AppError> {
     let _ = require_trimmed_non_empty(&input.full_name, 100, "fullName")?;
-    if !is_valid_email(&input.email) {
-        return Err(AppError::bad_request("FIELD_INVALID").with("field", "email"));
-    }
-    if let Some(phone) = input
-        .phone
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        && phone.chars().count() > 15
-    {
-        return Err(AppError::bad_request("FIELD_TOO_LONG")
-            .with("field", "phone")
-            .with("max", 15));
-    }
+    let username = parse_email(&input.email).map_err(|e| e.at("email"))?;
+    let phone = optional(input.phone.as_deref(), parse_phone).map_err(|e| e.at("phone"))?;
     platform_core::password_policy::check_password(&input.password, Some(input.email.trim()))?;
     if input.password_confirm.is_empty() || input.password != input.password_confirm {
         return Err(AppError::bad_request("PASSWORD_CONFIRMATION_MISMATCH"));
@@ -120,7 +76,7 @@ pub fn validate_register_input(input: &RegisterApplicantInput) -> Result<(), App
     if input.admission_type.is_some() != input.target_grade_id.is_some() {
         return Err(AppError::bad_request("ADMISSION_TYPE_AND_GRADE_REQUIRED"));
     }
-    Ok(())
+    Ok(RegisterContact { username, phone })
 }
 
 pub fn validate_payment_fields(
@@ -143,34 +99,15 @@ mod tests {
     type TestResult = Result<(), Box<dyn std::error::Error>>;
 
     #[test]
-    fn validates_nik_nisn_npsn_postal_rt_rw() {
-        assert!(is_valid_nik("3205010101150001"));
-        assert!(!is_valid_nik("32050101011500AB"));
-        assert!(!is_valid_nik("1234"));
-        assert!(is_valid_nisn("0123456789"));
-        assert!(!is_valid_nisn("12345"));
-        assert!(is_valid_npsn("20212345"));
-        assert!(!is_valid_npsn("MI-12345"));
-        assert!(is_valid_postal_code("44151"));
-        assert!(!is_valid_postal_code("4415"));
+    fn validates_rt_rw_and_region_prefixes() {
         assert!(is_valid_rt_rw("1"));
         assert!(is_valid_rt_rw("012"));
         assert!(!is_valid_rt_rw("01/02"));
         assert!(!is_valid_rt_rw("1234"));
-    }
-
-    #[test]
-    fn validates_mobile_phone_email_and_region_prefixes() {
-        assert!(is_valid_mobile_phone("081234567890"));
-        assert!(is_valid_mobile_phone("+6281234567890"));
-        assert!(!is_valid_mobile_phone("0212345678"));
-        assert!(!is_valid_mobile_phone("0812-3456"));
         assert!(is_valid_region_code(""));
         assert!(is_valid_region_code("32"));
         assert!(is_valid_region_code("32.04.10.2001"));
         assert!(!is_valid_region_code("32.04.10.201"));
-        assert!(is_valid_email("ahmad@example.com"));
-        assert!(!is_valid_email("not-an-email"));
     }
 
     fn mk_scholarship(

@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use platform_core::error::{AppError, Refusal};
+use platform_core::fields::parse_nisn;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -12,7 +13,6 @@ use crate::modules::enrollments::domain::dto::{
 use crate::modules::enrollments::repo;
 use crate::shared::audit::record_audit;
 use crate::shared::enums::AdmissionStatus;
-use crate::shared::http_utils::require_trimmed_non_empty;
 use crate::shared::response::normalize_optional_note;
 use crate::state::AdmissionState;
 
@@ -35,7 +35,7 @@ fn parse_batch_ids(raw: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
 fn parse_nisn_map(entries: Option<&[ProcessNisnInput]>) -> Result<HashMap<Uuid, String>, AppError> {
     let mut map = HashMap::new();
     for entry in entries.unwrap_or(&[]) {
-        let clean = require_trimmed_non_empty(&entry.nisn, 20, "nisn")?;
+        let clean = parse_nisn(&entry.nisn).map_err(|e| e.at("nisn"))?;
         map.insert(entry.application_id, clean);
     }
     Ok(map)

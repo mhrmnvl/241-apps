@@ -365,7 +365,7 @@ fn sample_row_json(nis: &str, nisn: &str, username: &str, overrides: Option<Valu
         "username": username,
         "password": "SantriPass2026!",
         "name": format!("Santri {nis}"),
-        "nik": format!("32040110{nis}"),
+        "nik": format!("32040110{nis:0>8}"),
         "gender": "MALE",
         "birthPlace": "Bandung",
         "birthDate": "2011-04-12",
@@ -862,7 +862,7 @@ async fn mount_resolve_identity_mocks(mock: &MockServer, f: &ResolveFixtures) {
                 "id": Uuid::new_v4(),
                 "userId": f.existing_user,
                 "name": "Nama Diperbarui",
-                "nik": "320401102410100",
+                "nik": "3204011002410100",
                 "gender": "FEMALE",
                 "birthPlace": "Garut",
                 "birthDate": "2010-08-17"

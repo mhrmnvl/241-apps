@@ -51,7 +51,9 @@ const occupationOptions = computed<ComboboxOption[]>(() =>
 )
 
 const { handleSubmit, resetForm } = useForm({
-  validationSchema: toTypedSchema(parentFormSchema),
+  validationSchema: toTypedSchema(
+    parentFormSchema(() => props.editData?.personal),
+  ),
   initialValues: {
     name: '',
     occupationId: '',
