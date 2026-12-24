@@ -42,7 +42,10 @@ At Cloudflare R2:
    endpoint = https://<account id>.r2.cloudflarestorage.com
    acl = private
    no_check_bucket = true
+   no_head = true
    ```
+
+   `no_head` is for rclone 1.60 of Ubuntu 24.04. After an upload it asks R2 for one version of the file, R2 answers 501, and rclone reports a failed copy although the file is complete.
 
    `BACKUP_RCLONE_REMOTE` is then `offsite:<bucket>`.
 
