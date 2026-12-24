@@ -139,7 +139,7 @@ pub(crate) async fn execute(
     let mut skipped = 0;
     let mut failed = 0;
     let mut errors = Vec::new();
-    for item in &input.conflicts {
+    for (index, item) in input.conflicts.iter().enumerate() {
         if item.action == ResolveBulkImportAction::Skip {
             skipped += 1;
             continue;
@@ -160,6 +160,7 @@ pub(crate) async fn execute(
                     "failed to resolve employee bulk import row"
                 );
                 errors.push(ResolveBulkImportErrorDto {
+                    index,
                     existing_id,
                     error: err.into_refusal(),
                 });

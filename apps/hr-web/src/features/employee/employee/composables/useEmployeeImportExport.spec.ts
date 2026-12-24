@@ -49,7 +49,9 @@ describe('useEmployeeImportExport', () => {
       updated: 1,
       skipped: 0,
       failed: 1,
-      errors: [{ index: 1, error: { code: 'NIP_TAKEN' } }],
+      errors: [
+        { index: 1, existingId: 'NEW_ROW', error: { code: 'NIP_TAKEN' } },
+      ],
     })
 
     await state.handleResolveConflicts(decisions)

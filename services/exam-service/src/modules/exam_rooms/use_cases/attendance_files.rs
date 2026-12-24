@@ -1,6 +1,6 @@
 use jiff::Timestamp;
 use platform_core::error::AppError;
-use platform_core::storage::{delete_or_log, upload_guard::file_too_large};
+use platform_core::storage::upload_guard::file_too_large;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -13,7 +13,7 @@ use crate::shared::multipart::UploadedFilePart;
 use crate::shared::upload_magic::REPORT_FILE_MAX_BYTES;
 use crate::state::ExamState;
 
-use super::audit_mirror;
+use super::{audit_mirror, settle_upload};
 
 pub(crate) struct AttendanceUploadInput {
     pub(crate) kind: AttendanceKind,
@@ -142,30 +142,10 @@ pub(crate) async fn upload_attendance_file(
         uploaded_by_id: actor_id,
         uploaded_at: now,
     };
-    let (saved, previous) =
-        match repo::attendance_files::upsert_attendance_file_with_audit(&state.pool, &record).await
-        {
-            Ok(pair) => pair,
-            Err(err) => {
-                delete_or_log(
-                    state.storage.as_ref(),
-                    &storage_key,
-                    "replaced or unsaved attendance file",
-                )
-                .await;
-                return Err(err);
-            }
-        };
-    if let Some(prev) = previous
-        && prev.storage_key != storage_key
-    {
-        delete_or_log(
-            state.storage.as_ref(),
-            &prev.storage_key,
-            "replaced or unsaved attendance file",
-        )
-        .await;
-    }
+    let result = repo::attendance_files::upsert_attendance_file_with_audit(&state.pool, &record)
+        .await
+        .map(|(saved, previous)| (saved, previous.map(|file| file.storage_key)));
+    let saved = settle_upload(state, &storage_key, result).await?;
     mirror_attendance_upload(state, &saved).await;
     Ok(saved)
 }

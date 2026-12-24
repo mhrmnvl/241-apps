@@ -1,19 +1,16 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
-import { ref, type Ref } from 'vue'
+import { ref, shallowRef, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { notifyHrError } from '@/shared/api/errorMessage'
 import {
   markFailedRows,
+  type ImportPreviewRow,
   type ImportResolveDecision,
 } from '@mts241alikhlash/platform/import-preview'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { employeeApi } from '../api/employeeApi'
-import type {
-  BulkImportEmployeeRow,
-  BulkImportRowResult,
-  EmployeeExportParams,
-} from '../types'
+import type { BulkImportEmployeeRow, EmployeeExportParams } from '../types'
 
 export function useEmployeeImportExport(options: {
   exportParams: Ref<EmployeeExportParams>
@@ -23,7 +20,7 @@ export function useEmployeeImportExport(options: {
   const isImporting = ref(false)
   const isConflictDialogOpen = ref(false)
   const isResolvingConflicts = ref(false)
-  const conflictRows = ref<BulkImportRowResult[]>([])
+  const conflictRows = shallowRef<ImportPreviewRow<BulkImportEmployeeRow>[]>([])
 
   async function downloadTemplate() {
     try {

@@ -3633,9 +3633,14 @@
           },
           "existingId": {
             "type": "string"
+          },
+          "index": {
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
+          "index",
           "existingId",
           "error"
         ],

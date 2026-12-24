@@ -1,7 +1,7 @@
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
-use platform_core::storage::{delete_or_log, upload_guard::file_too_large};
+use platform_core::storage::upload_guard::file_too_large;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -20,7 +20,7 @@ use crate::state::ExamState;
 
 use super::report_context::{load_editable_context, load_report_context, report_audit_reason};
 use super::report_view::get_room_report;
-use super::{PERM_MANAGE_ALL, audit_mirror};
+use super::{PERM_MANAGE_ALL, audit_mirror, settle_upload};
 
 pub(crate) struct DownloadedReportFile {
     pub(crate) bytes: Vec<u8>,
@@ -74,28 +74,7 @@ pub(crate) async fn submit_room_report(
         &reason,
     )
     .await;
-    let (submitted, previous_key) = match result {
-        Ok(pair) => pair,
-        Err(err) => {
-            delete_or_log(
-                state.storage.as_ref(),
-                &attachment.storage_key,
-                "replaced or unsaved room report file",
-            )
-            .await;
-            return Err(err);
-        }
-    };
-    if let Some(old_key) = previous_key
-        && old_key != attachment.storage_key
-    {
-        delete_or_log(
-            state.storage.as_ref(),
-            &old_key,
-            "replaced or unsaved room report file",
-        )
-        .await;
-    }
+    let submitted = settle_upload(state, &attachment.storage_key, result).await?;
     audit_mirror(
         state,
         actor_id,
@@ -138,28 +117,7 @@ pub(crate) async fn replace_room_report_file(
         &reason,
     )
     .await;
-    let (replaced, previous_key) = match result {
-        Ok(pair) => pair,
-        Err(err) => {
-            delete_or_log(
-                state.storage.as_ref(),
-                &attachment.storage_key,
-                "replaced or unsaved room report file",
-            )
-            .await;
-            return Err(err);
-        }
-    };
-    if let Some(old_key) = previous_key
-        && old_key != attachment.storage_key
-    {
-        delete_or_log(
-            state.storage.as_ref(),
-            &old_key,
-            "replaced or unsaved room report file",
-        )
-        .await;
-    }
+    let replaced = settle_upload(state, &attachment.storage_key, result).await?;
     audit_mirror(
         state,
         actor_id,

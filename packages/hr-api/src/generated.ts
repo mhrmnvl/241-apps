@@ -1654,6 +1654,7 @@ export interface components {
         ResolveBulkImportErrorDto: {
             error: components["schemas"]["Refusal"];
             existingId: string;
+            index: number;
         };
         ResolveBulkImportResponseDto: {
             errors: components["schemas"]["ResolveBulkImportErrorDto"][];

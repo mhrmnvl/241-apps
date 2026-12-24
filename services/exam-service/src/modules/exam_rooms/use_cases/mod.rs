@@ -27,6 +27,7 @@ pub(crate) mod supervisors;
 
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
 use platform_core::error::AppError;
+use platform_core::storage::delete_or_log;
 use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -77,6 +78,21 @@ pub async fn list_absences_by_schedule_students(
     student_ids: &[Uuid],
 ) -> Result<Vec<ExamRoomReportAbsence>, AppError> {
     repo::report_absences::list_absences_by_schedule_students(pool, schedule_id, student_ids).await
+}
+
+async fn settle_upload<T>(
+    state: &ExamState,
+    new_key: &str,
+    result: Result<(T, Option<String>), AppError>,
+) -> Result<T, AppError> {
+    let unused_key = match &result {
+        Ok((_, previous_key)) => previous_key.as_deref().filter(|key| *key != new_key),
+        Err(_) => Some(new_key),
+    };
+    if let Some(key) = unused_key {
+        delete_or_log(state.storage.as_ref(), key, "unused exam room file").await;
+    }
+    result.map(|(saved, _)| saved)
 }
 
 pub(crate) async fn audit_mirror(

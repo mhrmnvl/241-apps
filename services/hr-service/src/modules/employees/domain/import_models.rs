@@ -152,6 +152,7 @@ pub struct ResolveBulkImportConflictsDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ResolveBulkImportErrorDto {
+    pub index: usize,
     pub existing_id: String,
     pub error: Refusal,
 }

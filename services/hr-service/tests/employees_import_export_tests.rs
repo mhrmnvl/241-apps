@@ -1328,7 +1328,7 @@ async fn resolve_bulk_import_handles_skip_create_unknown_et_and_update_with_cach
 
     let errors = data["errors"].as_array().ok_or("errors array")?;
     assert_eq!(errors.len(), 1);
-    assert_eq!(errors[0]["existingId"], "NEW_ROW");
+    assert_eq!(errors[0]["index"], 2);
     assert_eq!(errors[0]["error"]["code"], "EMPLOYMENT_TYPE_CODE_NOT_FOUND");
     assert_eq!(errors[0]["error"]["data"]["code"], "UNKNOWN_Z");
 

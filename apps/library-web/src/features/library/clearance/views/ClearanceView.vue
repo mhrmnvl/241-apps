@@ -12,14 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
-import type { AcceptableValue } from '@mts241alikhlash/ui/select'
+import ClearanceFilters from '../components/ClearanceFilters.vue'
 import { createClearanceColumns } from '../components/clearanceColumns'
 import { useClearance } from '../composables/useClearance'
 
@@ -37,14 +30,6 @@ const {
 
 const filterOpen = ref(false)
 const columns = computed(() => createClearanceColumns())
-
-function onSemesterChange(val: AcceptableValue) {
-  if (typeof val === 'string') selectedSemesterId.value = val
-}
-
-function onClassroomChange(val: AcceptableValue) {
-  if (typeof val === 'string') selectedClassroomId.value = val
-}
 
 function resetFilters() {
   const active = findActive(semesters.value)
@@ -121,53 +106,12 @@ function resetFilters() {
             item-label="siswa"
           >
             <template #filters>
-              <Select
-                :model-value="selectedSemesterId"
-                @update:model-value="onSemesterChange"
-              >
-                <SelectTrigger
-                  aria-label="Pilih semester"
-                  class="w-48"
-                >
-                  <SelectValue
-                    :placeholder="
-                      semesters.length
-                        ? 'Belum ada semester aktif'
-                        : 'Pilih semester'
-                    "
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem
-                    v-for="sem in semesters"
-                    :key="sem.id"
-                    :value="sem.id"
-                  >
-                    {{ sem.name }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-
-              <Select
-                :model-value="selectedClassroomId"
-                @update:model-value="onClassroomChange"
-              >
-                <SelectTrigger
-                  aria-label="Pilih kelas"
-                  class="w-40"
-                >
-                  <SelectValue placeholder="Pilih kelas" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem
-                    v-for="cls in classrooms"
-                    :key="cls.id"
-                    :value="cls.id"
-                  >
-                    {{ cls.name }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+              <ClearanceFilters
+                v-model:semester-id="selectedSemesterId"
+                v-model:classroom-id="selectedClassroomId"
+                :semesters="semesters"
+                :classrooms="classrooms"
+              />
             </template>
 
             <template #mobile-filter>
@@ -200,44 +144,13 @@ function resetFilters() {
       description="Pilih semester dan kelas untuk laporan bebas pustaka."
       @reset="resetFilters"
     >
-      <Select
-        :model-value="selectedSemesterId"
-        @update:model-value="onSemesterChange"
-      >
-        <SelectTrigger class="w-full">
-          <SelectValue
-            :placeholder="
-              semesters.length ? 'Belum ada semester aktif' : 'Pilih semester'
-            "
-          />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem
-            v-for="sem in semesters"
-            :key="sem.id"
-            :value="sem.id"
-          >
-            {{ sem.name }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-      <Select
-        :model-value="selectedClassroomId"
-        @update:model-value="onClassroomChange"
-      >
-        <SelectTrigger class="w-full">
-          <SelectValue placeholder="Pilih kelas" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem
-            v-for="cls in classrooms"
-            :key="cls.id"
-            :value="cls.id"
-          >
-            {{ cls.name }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
+      <ClearanceFilters
+        v-model:semester-id="selectedSemesterId"
+        v-model:classroom-id="selectedClassroomId"
+        :semesters="semesters"
+        :classrooms="classrooms"
+        full-width
+      />
     </FilterDialog>
   </div>
 </template>
