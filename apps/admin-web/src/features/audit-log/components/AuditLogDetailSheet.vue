@@ -97,7 +97,10 @@ async function copyMetadata() {
                 Pengguna
               </span>
               <span class="col-span-2 break-all font-mono text-xs font-medium">
-                {{ log.userId ?? 'Sistem' }}
+                {{
+                  [log.username, log.userId].filter(Boolean).join(' · ') ||
+                  'Sistem'
+                }}
               </span>
             </div>
 

@@ -1,10 +1,20 @@
 use platform_core::error::AppError;
 use platform_core::sql::contains_pattern;
+use sqlx::types::Json;
 use sqlx::{FromRow, PgPool, Postgres, QueryBuilder};
 use uuid::Uuid;
 
 use crate::catalog;
-use crate::modules::users::domain::{UserPublicResponseDto, UserStatsResponseDto};
+use crate::modules::users::domain::{
+    UserPublicResponseDto, UserRoleDto, UserStatsResponseDto, UserWithRolesDto,
+};
+
+const SELECT_USERS: &str = "SELECT u.id, u.username, p.name, u.is_active, u.last_login_at, u.created_at, u.updated_at,
+            (SELECT COALESCE(json_agg(json_build_object('id', r.id, 'code', r.code, 'name', r.name) ORDER BY r.name), '[]')
+             FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id) AS roles
+         FROM users u
+         LEFT JOIN profiles p ON p.user_id = u.id
+         WHERE u.deleted_at IS NULL";
 
 #[derive(FromRow)]
 pub(super) struct UserRow {
@@ -25,6 +35,35 @@ impl From<UserRow> for UserPublicResponseDto {
             last_login_at: r.last_login_at.map(jiff_sqlx::Timestamp::to_jiff),
             created_at: r.created_at.to_jiff(),
             updated_at: r.updated_at.to_jiff(),
+        }
+    }
+}
+
+#[derive(FromRow)]
+struct UserWithRolesRow {
+    #[sqlx(flatten)]
+    user: UserRow,
+    name: Option<String>,
+    roles: Json<Vec<UserRoleDto>>,
+}
+
+impl From<UserWithRolesRow> for UserWithRolesDto {
+    fn from(row: UserWithRolesRow) -> Self {
+        let UserWithRolesRow {
+            user,
+            name,
+            roles: Json(roles),
+        } = row;
+        let user = UserPublicResponseDto::from(user);
+        Self {
+            id: user.id,
+            username: user.username,
+            name,
+            roles,
+            is_active: user.is_active,
+            last_login_at: user.last_login_at,
+            created_at: user.created_at,
+            updated_at: user.updated_at,
         }
     }
 }
@@ -50,26 +89,21 @@ pub async fn list_users(
     search: Option<&str>,
     limit: i64,
     offset: i64,
-) -> Result<(Vec<UserPublicResponseDto>, i64), AppError> {
+) -> Result<(Vec<UserWithRolesDto>, i64), AppError> {
     let mut count_qb = QueryBuilder::<Postgres>::new(
         "SELECT COUNT(*) FROM users u LEFT JOIN profiles p ON p.user_id = u.id WHERE u.deleted_at IS NULL",
     );
     apply_filters(&mut count_qb, role_code, search);
     let total: i64 = count_qb.build_query_scalar().fetch_one(pool).await?;
 
-    let mut qb = QueryBuilder::<Postgres>::new(
-        "SELECT u.id, u.username, u.is_active, u.last_login_at, u.created_at, u.updated_at
-         FROM users u
-         LEFT JOIN profiles p ON p.user_id = u.id
-         WHERE u.deleted_at IS NULL",
-    );
+    let mut qb = QueryBuilder::<Postgres>::new(SELECT_USERS);
     apply_filters(&mut qb, role_code, search);
     qb.push(" ORDER BY u.created_at DESC, u.id ASC LIMIT ")
         .push_bind(limit)
         .push(" OFFSET ")
         .push_bind(offset);
 
-    let rows: Vec<UserRow> = qb.build_query_as().fetch_all(pool).await?;
+    let rows: Vec<UserWithRolesRow> = qb.build_query_as().fetch_all(pool).await?;
     Ok((rows.into_iter().map(Into::into).collect(), total))
 }
 
@@ -107,17 +141,12 @@ pub async fn get_stats(pool: &PgPool) -> Result<UserStatsResponseDto, AppError> 
     })
 }
 
-pub async fn find_by_id(
-    pool: &PgPool,
-    id: Uuid,
-) -> Result<Option<UserPublicResponseDto>, AppError> {
-    let row: Option<UserRow> = sqlx::query_as(
-        "SELECT id, username, is_active, last_login_at, created_at, updated_at
-         FROM users
-         WHERE id = $1 AND deleted_at IS NULL",
-    )
-    .bind(id)
-    .fetch_optional(pool)
-    .await?;
+pub async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<UserWithRolesDto>, AppError> {
+    let row: Option<UserWithRolesRow> = QueryBuilder::<Postgres>::new(SELECT_USERS)
+        .push(" AND u.id = ")
+        .push_bind(id)
+        .build_query_as()
+        .fetch_optional(pool)
+        .await?;
     Ok(row.map(Into::into))
 }

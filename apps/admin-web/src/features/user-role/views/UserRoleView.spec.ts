@@ -44,6 +44,8 @@ const sampleUsers = [
   {
     id: 'self-user',
     username: 'admin.utama',
+    name: 'Siti Aminah',
+    roles: [{ id: 'role-1', code: 'STAFF_TU', name: 'Staf Tata Usaha' }],
     isActive: true,
     lastLoginAt: '2026-05-10T01:30:00Z',
     createdAt: '2026-01-01T00:00:00Z',
@@ -52,6 +54,8 @@ const sampleUsers = [
   {
     id: 'target-user',
     username: 'guru.budi',
+    name: null,
+    roles: [],
     isActive: false,
     lastLoginAt: null,
     createdAt: '2026-01-02T00:00:00Z',
@@ -126,7 +130,7 @@ describe('UserRoleView and ManageUserRoleDialog', () => {
     vi.mocked(userRoleApi.unassignRole).mockResolvedValue(undefined)
   })
 
-  it('renders strict-contract columns (Username, Status Akun, Login Terakhir) and forwards URL filters to GET /users', async () => {
+  it('shows name, username, roles and account status, and forwards URL filters to GET /users', async () => {
     const { wrapper } = await mountUserRoleView(
       '/setting/user?roleCode=STAFF_TU&search=budi&page=2&limit=20',
     )
@@ -139,6 +143,8 @@ describe('UserRoleView and ManageUserRoleDialog', () => {
     })
     expect(wrapper.text()).toContain('admin.utama')
     expect(wrapper.text()).toContain('guru.budi')
+    expect(wrapper.get('table').text()).toContain('Siti Aminah')
+    expect(wrapper.get('table').text()).toContain('Staf Tata Usaha')
     expect(wrapper.text()).toContain('Aktif')
     expect(wrapper.text()).toContain('Nonaktif')
   })

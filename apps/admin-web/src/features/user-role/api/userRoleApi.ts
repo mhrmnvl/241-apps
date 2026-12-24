@@ -2,6 +2,7 @@ import { identityClient, unwrap, unwrapPage } from '@/shared/api/clients'
 import type {
   ListUsersQuery,
   RoleSummary,
+  UpdatedUser,
   UpdateUserPayload,
   UserAccount,
 } from '../types'
@@ -22,7 +23,7 @@ export const userRoleApi = {
     ),
 
   updateUser: (id: string, body: UpdateUserPayload) =>
-    unwrap<UserAccount>(
+    unwrap<UpdatedUser>(
       identityClient.PATCH('/users/{id}', {
         params: { path: { id } },
         body,

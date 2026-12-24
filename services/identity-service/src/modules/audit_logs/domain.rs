@@ -26,6 +26,7 @@ pub struct IngestAuditLogDto {
 pub struct AuditLogEntryResponseDto {
     pub id: String,
     pub user_id: Option<String>,
+    pub username: Option<String>,
     pub action: String,
     pub resource: String,
     pub resource_id: Option<String>,

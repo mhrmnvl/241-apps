@@ -1294,6 +1294,7 @@ export interface components {
                 resourceId?: string | null;
                 userAgent?: string | null;
                 userId?: string | null;
+                username?: string | null;
             };
             message: string;
             /** Format: int32 */
@@ -1685,6 +1686,24 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_UserWithRolesDto: {
+            data: {
+                /** Format: date-time */
+                createdAt: string;
+                id: string;
+                isActive: boolean;
+                /** Format: date-time */
+                lastLoginAt?: string | null;
+                name?: string | null;
+                roles: components["schemas"]["UserRoleDto"][];
+                /** Format: date-time */
+                updatedAt: string;
+                username: string;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_Vec_AddressesForUserDto: {
             data: {
                 addresses: components["schemas"]["ProfileAddressResponseDto"][];
@@ -1909,6 +1928,7 @@ export interface components {
             resourceId?: string | null;
             userAgent?: string | null;
             userId?: string | null;
+            username?: string | null;
         };
         AuditLogStatsResponseDto: {
             /** Format: int64 */
@@ -2138,6 +2158,7 @@ export interface components {
                 resourceId?: string | null;
                 userAgent?: string | null;
                 userId?: string | null;
+                username?: string | null;
             }[];
             message: string;
             meta: components["schemas"]["PaginationMeta"];
@@ -2166,7 +2187,7 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        PaginatedResponse_UserPublicResponseDto: {
+        PaginatedResponse_UserWithRolesDto: {
             data: {
                 /** Format: date-time */
                 createdAt: string;
@@ -2174,6 +2195,8 @@ export interface components {
                 isActive: boolean;
                 /** Format: date-time */
                 lastLoginAt?: string | null;
+                name?: string | null;
+                roles: components["schemas"]["UserRoleDto"][];
                 /** Format: date-time */
                 updatedAt: string;
                 username: string;
@@ -2599,6 +2622,11 @@ export interface components {
             updatedAt: string;
             username: string;
         };
+        UserRoleDto: {
+            code: string;
+            id: string;
+            name: string;
+        };
         UserStatsResponseDto: {
             /** Format: int64 */
             active: number;
@@ -2606,6 +2634,19 @@ export interface components {
             inactive: number;
             /** Format: int64 */
             total: number;
+        };
+        UserWithRolesDto: {
+            /** Format: date-time */
+            createdAt: string;
+            id: string;
+            isActive: boolean;
+            /** Format: date-time */
+            lastLoginAt?: string | null;
+            name?: string | null;
+            roles: components["schemas"]["UserRoleDto"][];
+            /** Format: date-time */
+            updatedAt: string;
+            username: string;
         };
     };
     responses: never;
@@ -6312,7 +6353,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedResponse_UserPublicResponseDto"];
+                    "application/json": components["schemas"]["PaginatedResponse_UserWithRolesDto"];
                 };
             };
             401: {
@@ -6387,7 +6428,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_UserPublicResponseDto"];
+                    "application/json": components["schemas"]["ApiResponse_UserWithRolesDto"];
                 };
             };
             401: {
