@@ -11,9 +11,9 @@ use super::validation::{
     MAX_PREV_SCHOOL_NAME_LEN, ValidatedParentInput, validate_address, validate_email,
     validate_optional_range, validate_optional_text, validate_phone, validate_required_text,
 };
+use crate::clients::account_provisioning::PersonAddressInput;
 use crate::modules::parents::domain::{IncomeRange, ValidatedCreateParent};
 use crate::modules::student_parents::domain::ParentRelation;
-use crate::platform::account_provisioning::PersonAddressInput;
 use crate::shared::date::require_date;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]

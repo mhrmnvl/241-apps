@@ -10,7 +10,7 @@ use super::domain::{
     NormalizedScoreRow, sort_score_rows, validate_save_scores,
 };
 use super::repo;
-use crate::platform::academic_lookup::ExtracurricularRoster;
+use crate::clients::academic_lookup::ExtracurricularRoster;
 use crate::shared::classroom_lock::{ClassScope, load_class_scope};
 use crate::shared::signers::resolve_homeroom_semester;
 use crate::state::AssessmentState;

@@ -12,13 +12,13 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::AcademicYearSummary;
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::graduations::domain::{
     GraduationStudentDto, GraduationStudentProfileDto, GraduationStudentUserDto, GraduationYearDto,
     StudentGraduationDto,
 };
 use crate::modules::graduations::repo::GraduationRow;
-use crate::platform::academic_lookup::AcademicYearSummary;
-use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::StudentState;
 
 pub(crate) fn not_found_error() -> AppError {

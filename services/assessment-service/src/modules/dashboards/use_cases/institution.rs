@@ -12,7 +12,7 @@ use super::super::dtos::{
     DashboardSemesterDto, InstitutionDashboardDto, InstitutionExamScoresDto, ScoreCompletenessDto,
 };
 use super::super::repo;
-use crate::platform::enrollment_lookup::EnrollmentSearchQuery;
+use crate::clients::enrollment_lookup::EnrollmentSearchQuery;
 use crate::state::AssessmentState;
 
 pub(crate) async fn get_institution_dashboard(

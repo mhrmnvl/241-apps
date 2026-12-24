@@ -2,9 +2,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use academic_service::platform::hr_lookup::{EmployeeRef, HrLookupPort, HttpHrLookup};
-use academic_service::platform::profile_lookup::{HttpProfileLookup, ProfileSummary};
-use academic_service::platform::student_lookup::{
+use academic_service::clients::hr_lookup::{EmployeeRef, HrLookupPort, HttpHrLookup};
+use academic_service::clients::profile_lookup::{HttpProfileLookup, ProfileSummary};
+use academic_service::clients::student_lookup::{
     HttpStudentLookup, RolloverCounts, StudentLookupPort, StudentRef,
 };
 use academic_service::shared::person_refs::{

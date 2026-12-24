@@ -5,13 +5,13 @@ use platform_core::pagination::{PaginationParams, SortOrder};
 use uuid::Uuid;
 
 use super::refs::search_students_by_query;
+use crate::clients::student_lookup::{StudentLookupRef, find_students_fail_soft};
 use crate::modules::savings::domain::{SavingsAccountRow, validate_search_term};
 use crate::modules::savings::dto::{
     ListSavingsAccountsQuery, StudentSavingsAccountDto, StudentSavingsAccountListMetaDto,
     StudentSavingsAccountListResponse,
 };
 use crate::modules::savings::repo::{ListSavingsAccountsFilter, reader};
-use crate::platform::student_lookup::{StudentLookupRef, find_students_fail_soft};
 use crate::state::FinanceState;
 
 pub(in crate::modules::savings) async fn execute(

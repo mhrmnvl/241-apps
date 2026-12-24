@@ -7,9 +7,9 @@ use super::domain::{
     AdmissionPaymentQueueItem, PayrollRunQueueItem, PostAdmissionPaymentsResult,
     PostPayrollRunResult,
 };
+use crate::clients::admission_payments::{AdmissionPaymentBankAccountRef, AdmissionPaymentStatus};
+use crate::clients::payroll_runs::{PayrollRunKind, PayrollRunStatus, PayrollRunTotalsRef};
 use crate::modules::journals::dto::JournalEntryDto;
-use crate::platform::admission_payments::{AdmissionPaymentBankAccountRef, AdmissionPaymentStatus};
-use crate::platform::payroll_runs::{PayrollRunKind, PayrollRunStatus, PayrollRunTotalsRef};
 
 #[derive(Debug, Clone, Copy, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]

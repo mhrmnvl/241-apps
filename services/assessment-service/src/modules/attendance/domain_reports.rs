@@ -6,7 +6,7 @@ use super::dtos::{
     AttendanceRecapDto, AttendanceSuggestedStatus, AttendanceSuggestionItemDto,
     AttendanceSuggestionsDto, AttendanceTrendDto,
 };
-use crate::platform::presence_lookup::{GateSuggestion, PresenceDayStatus};
+use crate::clients::presence_lookup::{GateSuggestion, PresenceDayStatus};
 use crate::shared::types::AttendanceStatus;
 
 const INDONESIAN_MONTHS: [&str; 12] = [

@@ -6,24 +6,24 @@ use async_trait::async_trait;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
 use finance_service::app::build_router;
+use finance_service::clients::academic_lookup::{
+    AcademicLookupPort, AcademicYearRef, ClassroomListQuery, ClassroomRef, GradeRef, SemesterRef,
+};
+use finance_service::clients::admission_lookup::HttpAdmissionLookup;
+use finance_service::clients::admission_payments::HttpAdmissionPayments;
+use finance_service::clients::identity_lookup::{
+    IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
+};
+use finance_service::clients::payroll_runs::HttpPayrollRuns;
+use finance_service::clients::student_lookup::{
+    EnrollmentSearchQuery, StudentEnrollmentRef, StudentLookupPort, StudentLookupRef,
+    StudentSearchQuery, StudentStatusFilter,
+};
 use finance_service::modules::payments::{
     CreatePaymentInTxInput, PaymentAllocationInput, create_payment_in_tx,
     get_payer_payment_summary, list_payments_for_payer,
 };
 use finance_service::modules::savings::sum_total_liability;
-use finance_service::platform::academic_lookup::{
-    AcademicLookupPort, AcademicYearRef, ClassroomListQuery, ClassroomRef, GradeRef, SemesterRef,
-};
-use finance_service::platform::admission_lookup::HttpAdmissionLookup;
-use finance_service::platform::admission_payments::HttpAdmissionPayments;
-use finance_service::platform::identity_lookup::{
-    IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
-};
-use finance_service::platform::payroll_runs::HttpPayrollRuns;
-use finance_service::platform::student_lookup::{
-    EnrollmentSearchQuery, StudentEnrollmentRef, StudentLookupPort, StudentLookupRef,
-    StudentSearchQuery, StudentStatusFilter,
-};
 use finance_service::shared::enums::PaymentMethod;
 use finance_service::shared::proof_upload::MAX_PROOF_BYTES;
 use finance_service::state::FinanceState;

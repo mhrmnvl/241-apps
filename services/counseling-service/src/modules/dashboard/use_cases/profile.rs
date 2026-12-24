@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::student_lookup::StudentRef;
 use crate::modules::dashboard::domain::{SemesterContext, resolve_semester_context};
 use crate::modules::dashboard::dto::{
     StudentGuidanceProfileDto, StudentProfileGatePassDto, StudentProfileIncidentDto,
@@ -17,7 +18,6 @@ use crate::modules::dashboard::use_cases::identity::{
     ResolvedIdentity, clean_opt, resolve_identity, resolve_names,
 };
 use crate::modules::incidents::IncidentKind;
-use crate::platform::student_lookup::StudentRef;
 use crate::state::CounselingState;
 
 struct ProfileRecords {

@@ -2,6 +2,7 @@ use jiff::Timestamp;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::assessment::PublishOutcome;
 use crate::modules::exam_grading::domain::{
     MAX_PUBLISH_ROUNDS, PUBLISH_BATCH, format_schedule_title,
 };
@@ -9,7 +10,6 @@ use crate::modules::exam_grading::repo::publications::{find_candidates, mark_fai
 use crate::modules::exam_grading::repo::sessions::find_session_by_id;
 use crate::modules::exam_schedules::find_schedule_by_id;
 use crate::modules::exam_sessions::{ExamSession, ExamSessionStatus};
-use crate::platform::assessment::PublishOutcome;
 use crate::shared::score_payload::{ExamScorePayload, scale_score};
 use crate::state::ExamState;
 

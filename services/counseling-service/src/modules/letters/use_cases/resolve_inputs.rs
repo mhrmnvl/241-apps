@@ -4,10 +4,10 @@ use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use crate::clients::student_lookup::StudentPersonalDataSummary;
 use crate::modules::letters::domain::{LetterType, SignerRoleSlot, truncate_chars};
 use crate::modules::letters::repo;
 use crate::modules::letters::use_cases::resolve_user_names;
-use crate::platform::student_lookup::StudentPersonalDataSummary;
 use crate::state::CounselingState;
 
 pub(super) struct ResolvedSingleStudent {

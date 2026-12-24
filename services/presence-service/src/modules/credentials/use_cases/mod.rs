@@ -9,8 +9,8 @@ use platform_core::error::AppError;
 use rand::Rng;
 use uuid::Uuid;
 
+use crate::clients::profile_lookup::ProfileLookupPort;
 use crate::modules::credentials::domain::CredentialHolderDto;
-use crate::platform::profile_lookup::ProfileLookupPort;
 
 pub(super) fn generate_credential_code() -> String {
     let mut raw = [0u8; 16];

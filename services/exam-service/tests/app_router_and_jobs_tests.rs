@@ -12,16 +12,16 @@ use axum::http::header::{
 };
 use axum::http::{Method, Request, StatusCode};
 use exam_service::app::build_router;
+use exam_service::clients::academic::HttpAcademicLookup;
+use exam_service::clients::assessment::{HttpScorePublisher, PublishOutcome, ScorePublisherPort};
+use exam_service::clients::hr::HttpHrLookup;
+use exam_service::clients::identity::HttpIdentityDirectory;
+use exam_service::clients::student::HttpStudentLookup;
 use exam_service::jobs::{
     SingleFlight, TickOutcome, activity_lifecycle, finalize_due_sessions, publish_offline_scores,
     publish_scores, spawn_all,
 };
 use exam_service::openapi::build_openapi_document;
-use exam_service::platform::academic::HttpAcademicLookup;
-use exam_service::platform::assessment::{HttpScorePublisher, PublishOutcome, ScorePublisherPort};
-use exam_service::platform::hr::HttpHrLookup;
-use exam_service::platform::identity::HttpIdentityDirectory;
-use exam_service::platform::student::HttpStudentLookup;
 use exam_service::shared::score_payload::ExamScorePayload;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use jiff::{SignedDuration, Timestamp};

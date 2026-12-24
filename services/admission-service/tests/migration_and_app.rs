@@ -3,16 +3,16 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use admission_service::app::build_router;
-use admission_service::platform::account_provisioning::{
+use admission_service::clients::account_provisioning::{
     AccountLookupResult, AccountProvisioningPort, AccountSummary, ProvisionAccountInput,
     ProvisionedAccount,
 };
-use admission_service::platform::option_lists::{OptionListKey, OptionRef};
-use admission_service::platform::reference_lookup::{
+use admission_service::clients::option_lists::{OptionListKey, OptionRef};
+use admission_service::clients::reference_lookup::{
     AcademicTimeline, GradeRef, NamedRef, ReferenceLookupPort,
 };
-use admission_service::platform::region_lookup::{RegionLookupPort, RegionRef};
-use admission_service::platform::student_enrollment::{
+use admission_service::clients::region_lookup::{RegionLookupPort, RegionRef};
+use admission_service::clients::student_enrollment::{
     EnrollStudentPayload, EnrollStudentResult, StudentEnrollmentPort,
 };
 use admission_service::shared::rate_limit::RegisterRateLimiter;

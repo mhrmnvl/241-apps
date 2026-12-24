@@ -3,15 +3,15 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use admission_service::app::build_router;
-use admission_service::openapi::build_openapi_document;
-use admission_service::platform::account_provisioning::{
+use admission_service::clients::account_provisioning::{
     AccountProvisioningPort, HttpAccountProvisioning,
 };
-use admission_service::platform::reference_lookup::{HttpReferenceLookup, ReferenceLookupPort};
-use admission_service::platform::region_lookup::{HttpRegionLookup, RegionLookupPort};
-use admission_service::platform::student_enrollment::{
+use admission_service::clients::reference_lookup::{HttpReferenceLookup, ReferenceLookupPort};
+use admission_service::clients::region_lookup::{HttpRegionLookup, RegionLookupPort};
+use admission_service::clients::student_enrollment::{
     HttpStudentEnrollment, StudentEnrollmentPort,
 };
+use admission_service::openapi::build_openapi_document;
 use admission_service::shared::rate_limit::RegisterRateLimiter;
 use admission_service::shared::time::admission_today;
 use admission_service::state::AdmissionState;

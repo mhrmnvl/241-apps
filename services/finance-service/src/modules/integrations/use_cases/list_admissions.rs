@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use platform_core::error::AppError;
 
+use crate::clients::admission_payments::AdmissionPaymentsQuery;
 use crate::modules::integrations::domain::admission::{
     ADMISSION_QUEUE_STATUSES, admission_source_ref, build_admission_payment_queue,
     validate_admission_queue_limit,
@@ -10,7 +11,6 @@ use crate::modules::integrations::dto::{
     AdmissionPaymentIntegrationItemDto, ListAdmissionPaymentsQuery,
 };
 use crate::modules::integrations::repo::find_posted_by_source_refs;
-use crate::platform::admission_payments::AdmissionPaymentsQuery;
 use crate::shared::enums::JournalSourceType;
 use crate::state::FinanceState;
 

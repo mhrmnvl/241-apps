@@ -3,10 +3,10 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::student_lookup::{StudentPersonalDataParty, StudentSearchQuery};
 use crate::modules::references::dto::{
     EmployeeReferenceDto, SearchStudentsQuery, StudentContextDto, StudentReferenceDto,
 };
-use crate::platform::student_lookup::{StudentPersonalDataParty, StudentSearchQuery};
 use crate::state::CounselingState;
 
 fn clean_opt(raw: Option<String>) -> Option<String> {

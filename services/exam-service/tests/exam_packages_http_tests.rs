@@ -8,6 +8,11 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
+use exam_service::clients::academic::HttpAcademicLookup;
+use exam_service::clients::assessment::HttpScorePublisher;
+use exam_service::clients::hr::HttpHrLookup;
+use exam_service::clients::identity::HttpIdentityDirectory;
+use exam_service::clients::student::HttpStudentLookup;
 use exam_service::modules::exam_packages::{
     ExamPackageStatus, ExamPackagesApi, PackageEdit, add_questions_atomic, bulk_router,
     find_package_detail, find_package_status, find_packages_by_ids, load_paper_sources_for_package,
@@ -18,11 +23,6 @@ use exam_service::modules::questions::{
     QuestionType, QuestionsApi, TrueFalseContent, find_pinned_versions, lookup_author_names,
     router as questions_router,
 };
-use exam_service::platform::academic::HttpAcademicLookup;
-use exam_service::platform::assessment::HttpScorePublisher;
-use exam_service::platform::hr::HttpHrLookup;
-use exam_service::platform::identity::HttpIdentityDirectory;
-use exam_service::platform::student::HttpStudentLookup;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;

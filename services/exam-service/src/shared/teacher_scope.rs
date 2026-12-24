@@ -3,8 +3,8 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::platform::academic::{AcademicLookupPort, TeachingPair};
-use crate::platform::hr::HrLookupPort;
+use crate::clients::academic::{AcademicLookupPort, TeachingPair};
+use crate::clients::hr::HrLookupPort;
 
 pub use crate::shared::grading_scope::GradingScope;
 pub use crate::shared::schedule_scope::{ActivityScopeTarget, ScheduleScope, ScheduleScopeTarget};
@@ -75,10 +75,10 @@ mod tests {
     use platform_core::error::AppError;
 
     use super::*;
-    use crate::platform::academic::{
+    use crate::clients::academic::{
         ClassroomDetail, GradeSummary, SemesterContext, SubjectSummary, TeachingAssignmentRef,
     };
-    use crate::platform::hr::EmployeeRef;
+    use crate::clients::hr::EmployeeRef;
     use crate::shared::policy::ExamType;
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;

@@ -3,15 +3,15 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::ClassroomDetail;
+use crate::clients::profile_lookup::ProfileSummary;
+use crate::clients::report_card_lookup::ReportCardAverage;
 use crate::modules::promotions::domain::{
     GenerateRecommendationInput, PromotableEnrollment, PromotionRecommendationDto, TargetClassroom,
     build_recommendations,
 };
 use crate::modules::promotions::repo::{self, ActivePromotionEnrollmentRow};
 use crate::modules::promotions::use_cases::semester_resolver;
-use crate::platform::academic_lookup::ClassroomDetail;
-use crate::platform::profile_lookup::ProfileSummary;
-use crate::platform::report_card_lookup::ReportCardAverage;
 use crate::state::StudentState;
 
 pub(crate) async fn execute(

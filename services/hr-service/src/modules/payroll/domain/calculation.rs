@@ -9,7 +9,7 @@ use super::models::{
     ComposedPayslip, ComposedPayslipLine, EffectiveAssignment, PayslipAttendance, PayslipNetChange,
     PayslipNetSnapshot, PreviousDraftComparison,
 };
-use crate::platform::presence_lookup::MonthlyPresenceSummary;
+use crate::clients::presence_lookup::MonthlyPresenceSummary;
 
 pub fn blank_presence_summary(user_id: Uuid) -> MonthlyPresenceSummary {
     MonthlyPresenceSummary {

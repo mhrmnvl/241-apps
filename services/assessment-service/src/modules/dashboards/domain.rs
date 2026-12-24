@@ -10,7 +10,7 @@ use super::dtos::{
     DashboardAttendanceRecapDto, DashboardUngradedAssessmentDto, InstitutionAttendanceTodayDto,
     ScoreCompletenessDto,
 };
-use crate::platform::academic_lookup::TeachingAssignmentDetail;
+use crate::clients::academic_lookup::TeachingAssignmentDetail;
 
 pub(crate) const LATEST_SCORE_LIMIT: i64 = 5;
 pub(crate) const UNGRADED_ASSESSMENT_LIMIT: usize = 5;

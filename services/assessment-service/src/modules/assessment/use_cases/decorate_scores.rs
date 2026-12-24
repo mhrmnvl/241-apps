@@ -4,14 +4,14 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::decorate::{dedup_ids, to_assignment_ref};
+use crate::clients::academic_lookup::TeachingAssignmentDetail;
+use crate::clients::enrollment_lookup::EnrollmentSummary;
 use crate::modules::assessment::models_items::{AssessmentUserProfileRefDto, AssessmentUserRefDto};
 use crate::modules::assessment::models_scores::{
     StudentScoreAssessmentItemDto, StudentScoreDto, StudentScoreEnrollmentDto,
     StudentScoreStudentRefDto,
 };
 use crate::modules::assessment::repo::scores::StudentScoreRow;
-use crate::platform::academic_lookup::TeachingAssignmentDetail;
-use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::shared::types::AssessmentType;
 use crate::state::AssessmentState;
 

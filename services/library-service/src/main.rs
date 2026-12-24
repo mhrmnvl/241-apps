@@ -4,11 +4,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use library_service::app::build_router;
+use library_service::clients::academic_lookup::HttpAcademicLookup;
+use library_service::clients::employee_lookup::HttpEmployeeLookup;
+use library_service::clients::profile_lookup::HttpProfileLookup;
+use library_service::clients::student_lookup::HttpStudentLookup;
 use library_service::config::LibraryConfig;
-use library_service::platform::academic_lookup::HttpAcademicLookup;
-use library_service::platform::employee_lookup::HttpEmployeeLookup;
-use library_service::platform::profile_lookup::HttpProfileLookup;
-use library_service::platform::student_lookup::HttpStudentLookup;
 use library_service::state::LibraryState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::db::create_pool;

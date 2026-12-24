@@ -6,7 +6,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::{PayrollRunQueueItem, PostedIntegrationJournalRef};
-use crate::platform::payroll_runs::{PayrollRunKind, PayrollRunRef, PayrollRunStatus};
+use crate::clients::payroll_runs::{PayrollRunKind, PayrollRunRef, PayrollRunStatus};
 
 pub const PAYROLL_SOURCE_REF_PREFIX: &str = "PAYROLL_RUN:";
 

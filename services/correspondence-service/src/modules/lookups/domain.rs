@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::platform::identity_lookup::SchoolProfileRef;
+use crate::clients::identity_lookup::SchoolProfileRef;
 
 const MAX_LOOKUP_SEARCH_CHARS: usize = 100;
 const DEFAULT_LOOKUP_LIMIT: usize = 50;

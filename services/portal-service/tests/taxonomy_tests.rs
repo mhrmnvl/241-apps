@@ -21,9 +21,9 @@ use utoipa::OpenApi;
 use uuid::Uuid;
 
 use portal_service::app::build_router;
+use portal_service::clients::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
+use portal_service::clients::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::config::PortalConfig;
-use portal_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
-use portal_service::platform::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::shared::public_cache::PublicCache;
 use portal_service::state::{PortalState, S3PresignConfig};
 

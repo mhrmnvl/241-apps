@@ -1,4 +1,4 @@
-use assessment_service::platform::academic_lookup::AcademicSettingSummary;
+use assessment_service::clients::academic_lookup::AcademicSettingSummary;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};

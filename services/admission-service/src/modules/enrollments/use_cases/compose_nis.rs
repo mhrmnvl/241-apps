@@ -5,12 +5,12 @@ use serde_json::json;
 use uuid::Uuid;
 
 use super::nis_plan::{fetch_year_and_code, plan_from_rows};
+use crate::clients::student_enrollment::StudentEnrollmentPort;
 use crate::modules::enrollments::domain::dto_nis::{
     ComposeNisRequest, NisComposeDto, NisFailureDto,
 };
 use crate::modules::enrollments::domain::nis_policy::NisPlan;
 use crate::modules::enrollments::repo::{self, ComposedNisTxResult, NisCandidateRow};
-use crate::platform::student_enrollment::StudentEnrollmentPort;
 use crate::shared::enums::AdmissionStatus;
 use crate::state::AdmissionState;
 use platform_core::audit_log::audit;
@@ -190,7 +190,7 @@ mod tests {
     use async_trait::async_trait;
 
     use super::*;
-    use crate::platform::student_enrollment::{EnrollStudentPayload, EnrollStudentResult};
+    use crate::clients::student_enrollment::{EnrollStudentPayload, EnrollStudentResult};
 
     struct StubSyncPort {
         calls: Mutex<Vec<(Uuid, String)>>,

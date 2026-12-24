@@ -4,13 +4,13 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use assessment_service::app::build_router;
-use assessment_service::platform::academic_lookup::{
+use assessment_service::clients::academic_lookup::{
     AcademicSettingSummary, ClassroomDetail, ResolvedPassingScore, SemesterContext,
     StudentAchievement, SubjectPlacementRef, SubjectSummary, SupervisedClassroom,
     TeachingAssignmentDetail,
 };
-use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
-use assessment_service::platform::profile_lookup::ProfileSummary;
+use assessment_service::clients::enrollment_lookup::EnrollmentSummary;
+use assessment_service::clients::profile_lookup::ProfileSummary;
 use axum::Router;
 use axum::http::{Method, StatusCode};
 use serde_json::{Value, json};

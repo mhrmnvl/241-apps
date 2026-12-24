@@ -1,11 +1,11 @@
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::modules::applicant::{ApplicationDetailDto, ApplicationParentDto};
-use crate::platform::student_enrollment::{
+use crate::clients::student_enrollment::{
     EnrollAddressPayload, EnrollParentPayload, EnrollProfilePayload, EnrollStudentPayload,
     legacy_income_for,
 };
+use crate::modules::applicant::{ApplicationDetailDto, ApplicationParentDto};
 
 fn non_empty_trimmed(raw: Option<&str>) -> Option<String> {
     raw.map(str::trim)
@@ -129,7 +129,7 @@ mod tests {
     use jiff::civil::Date;
 
     use super::*;
-    use crate::platform::student_enrollment::{
+    use crate::clients::student_enrollment::{
         INCOME_RANGE_ABOVE_3M, INCOME_RANGE_BELOW_500K, INCOME_RANGE_BETWEEN_1M_2M,
         INCOME_RANGE_BETWEEN_2M_3M, INCOME_RANGE_BETWEEN_500K_1M, legacy_income_for,
     };

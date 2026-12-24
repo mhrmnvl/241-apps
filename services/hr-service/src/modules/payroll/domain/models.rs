@@ -4,7 +4,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::enums::{AttendanceDriver, SalaryComponentType};
-use crate::platform::presence_lookup::MonthlyPresenceSummary;
+use crate::clients::presence_lookup::MonthlyPresenceSummary;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EffectiveAssignment {

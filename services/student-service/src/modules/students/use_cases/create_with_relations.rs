@@ -1,12 +1,12 @@
 use platform_core::error::AppError;
 
+use crate::clients::account_provisioning::{ProvisionAccountInput, ProvisionAccountProfileInput};
 use crate::modules::enrollments::ensure;
 use crate::modules::students::domain::create_inputs::ValidatedCreateWithRelations;
 use crate::modules::students::domain::{CreateStudentWithRelationsInput, StudentDto};
 use crate::modules::students::repo::{commands, queries};
 use crate::modules::students::use_cases::enrich::decorate_one;
 use crate::modules::students::use_cases::{compensate_provisioned_account, ensure_unique_nis_nisn};
-use crate::platform::account_provisioning::{ProvisionAccountInput, ProvisionAccountProfileInput};
 use crate::state::StudentState;
 
 pub(crate) async fn execute(

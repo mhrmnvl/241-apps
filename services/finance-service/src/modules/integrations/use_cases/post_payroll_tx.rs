@@ -6,6 +6,7 @@ use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 
 use super::map_duplicate_source_ref;
+use crate::clients::payroll_runs::PayrollRunRef;
 use crate::modules::accounts::{AccountRow, find_account_by_code_tx};
 use crate::modules::cash_accounts::{CashAccountRow, find_cash_account_by_id_tx};
 use crate::modules::funds::{
@@ -22,7 +23,6 @@ use crate::modules::integrations::repo::find_posted_by_source_refs;
 use crate::modules::ledger::{
     BalanceCheckMode, PostJournalInput, PostedJournal, acquire_advisory_locks_tx, post_journal_tx,
 };
-use crate::platform::payroll_runs::PayrollRunRef;
 use crate::shared::enums::{DocPrefix, JournalSourceType};
 use crate::shared::lock_keys::payroll_period_lock_key;
 use crate::state::FinanceState;

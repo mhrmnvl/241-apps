@@ -2,13 +2,13 @@ use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 
 use super::update_refs::SettledParent;
+use crate::clients::region_lookup::{RegionLookupPort, RegionRef};
 use crate::modules::applicant::domain::dto_detail::ApplicationDetailDto;
 use crate::modules::applicant::domain::dto_request::UpdateMyApplicationRequest;
 use crate::modules::applicant::domain::region::{
     RegionCodes, ResolvedRegion, collect_region_codes, resolve_region,
 };
 use crate::modules::applicant::repo::models::ParentDbInput;
-use crate::platform::region_lookup::{RegionLookupPort, RegionRef};
 
 pub type ResolvedAddresses = (Option<ResolvedRegion>, Option<Vec<ParentDbInput>>, bool);
 

@@ -9,12 +9,12 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::OptionSummary;
 use crate::modules::parents::domain::{
     IncomeRange, ParentCountDto, ParentDto, ParentNamedRefDto, ParentOccupationCountDto,
     ParentStudentLinkDto,
 };
 use crate::modules::parents::repo::{self, ParentRow};
-use crate::platform::academic_lookup::OptionSummary;
 use crate::shared::personal::PersonalDto;
 use crate::state::StudentState;
 

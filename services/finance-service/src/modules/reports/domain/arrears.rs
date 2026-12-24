@@ -7,8 +7,8 @@ use uuid::Uuid;
 use super::stage2_types::{
     ArrearsPayerItem, ArrearsReport, ArrearsReportTotals, PayerDirectoryEntry,
 };
+use crate::clients::student_lookup::StudentStatusFilter;
 use crate::modules::bills::{BillRow, compute_bill_item_remaining, compute_bill_remaining};
-use crate::platform::student_lookup::StudentStatusFilter;
 use crate::shared::enums::{BillStatus, PayerKind};
 
 fn fallback_payer_entry(bill: &BillRow) -> PayerDirectoryEntry {

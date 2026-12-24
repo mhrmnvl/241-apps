@@ -5,11 +5,11 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use assessment_service::app::build_router;
-use assessment_service::openapi::build_openapi_document;
-use assessment_service::platform::academic_lookup::{
+use assessment_service::clients::academic_lookup::{
     ClassroomDetail, SemesterContext, TeachingAssignmentDetail,
 };
-use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
+use assessment_service::clients::enrollment_lookup::EnrollmentSummary;
+use assessment_service::openapi::build_openapi_document;
 use axum::Router;
 use axum::http::{Method, StatusCode};
 use common::{

@@ -6,11 +6,11 @@ use platform_core::pagination::NormalizedPagination;
 use uuid::Uuid;
 
 use super::decorate::{decorate_cards, decorate_one};
+use crate::clients::enrollment_lookup::EnrollmentSearchQuery;
 use crate::modules::report_cards::domain::validate_averages_ids;
 use crate::modules::report_cards::dtos::{ReportCardAverageDto, ReportCardDto};
 use crate::modules::report_cards::dtos_enrollment::ReportCardSummaryDto;
 use crate::modules::report_cards::repo::queries as repo;
-use crate::platform::enrollment_lookup::EnrollmentSearchQuery;
 use crate::state::AssessmentState;
 
 #[derive(Debug, Clone, Default)]

@@ -6,13 +6,13 @@ use jiff::Timestamp;
 use jiff::civil::Date;
 use platform_core::identity::Identity;
 use platform_core::time::jakarta_tz;
+use presence_service::clients::profile_lookup::ProfileSummary;
 use presence_service::modules::credentials::PresenceSubjectType;
 use presence_service::modules::daily_records::{
     PresenceDayStatus, PresenceValueSource, UpsertScanCheckInInput, find_by_user_and_date,
     find_by_user_and_date_for_update_in_tx, judge_arrival, judge_departure,
     record_scan_check_out_in_tx, upsert_leave_day_in_tx, upsert_scan_check_in_in_tx,
 };
-use presence_service::platform::profile_lookup::ProfileSummary;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;

@@ -19,7 +19,7 @@ use super::domain::{
     to_detail_dto, to_summary_dto,
 };
 use super::repo::queries;
-use crate::platform::profile_lookup::ProfileLookupPort;
+use crate::clients::profile_lookup::ProfileLookupPort;
 use crate::shared::visibility::PostType;
 use crate::state::PortalState;
 

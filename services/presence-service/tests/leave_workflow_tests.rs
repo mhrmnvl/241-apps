@@ -6,8 +6,8 @@ use common::{
 };
 use jiff::Timestamp;
 use jiff::civil::Date;
+use presence_service::clients::profile_lookup::ProfileSummary;
 use presence_service::modules::leave::{count_pending_requests, find_balances_for_user};
-use presence_service::platform::profile_lookup::ProfileSummary;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;

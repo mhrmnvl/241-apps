@@ -8,6 +8,7 @@ use async_trait::async_trait;
 use axum::extract::OriginalUri;
 use axum::http::{Method, Uri};
 use calamine::{Data, DataType, Reader, SheetVisible, Xlsx};
+use hr_service::clients::presence_lookup::MonthlyPresenceSummary;
 use hr_service::modules::payroll::audit::{assert_payroll_permission, record_payroll_audit};
 use hr_service::modules::payroll::domain::{
     AttendanceDriver, EffectiveAssignment, MAX_MONEY_AMOUNT, PayrollRunStatus, PayslipNetChange,
@@ -16,7 +17,6 @@ use hr_service::modules::payroll::domain::{
     period_end, validate_assignment_value, validate_component_code, validate_component_driver,
     validate_component_name,
 };
-use hr_service::platform::presence_lookup::MonthlyPresenceSummary;
 use hr_service::shared::date::require_date;
 use hr_service::shared::excel::parser::{
     MAX_IMPORT_BYTES, MAX_IMPORT_ROWS, ParsedEmployeeRow, parse_employees_xlsx,

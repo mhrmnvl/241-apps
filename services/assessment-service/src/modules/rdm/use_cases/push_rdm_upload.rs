@@ -14,8 +14,8 @@ use super::super::zip_patcher::{
     RdmTemplateReadResult, patch_rdm_template, read_rdm_template_rows,
 };
 use super::push_rdm_helpers::{PushFailure, PushStop, assert_all_matched};
+use crate::clients::academic_lookup::TeachingAssignmentDetail;
 use crate::modules::homeroom::repo::find_live_scores_batch;
-use crate::platform::academic_lookup::TeachingAssignmentDetail;
 use crate::shared::grading::is_type_weighted;
 use crate::shared::signers::resolve_default_passing_score;
 use crate::shared::submission_rows::ScoreSubmissionRecord;

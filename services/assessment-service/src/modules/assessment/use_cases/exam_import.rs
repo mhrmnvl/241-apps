@@ -3,13 +3,13 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::auth_scope::ensure_can_manage_assignment;
+use crate::clients::academic_lookup::TeachingAssignmentDetail;
 use crate::modules::assessment::domain_exam::{choose_exam_import_type, validate_exam_title};
 use crate::modules::assessment::models_scores::{
     ExamImportRowDto, ExamItemImportPreviewDto, ExamItemImportResultDto,
 };
 use crate::modules::assessment::repo::{adjustments, items};
 use crate::modules::assessment::score_writer::ScoreRow;
-use crate::platform::academic_lookup::TeachingAssignmentDetail;
 use crate::shared::classroom_lock::{ClassScope, load_class_scope};
 use crate::shared::types::AssessmentType;
 use crate::state::AssessmentState;

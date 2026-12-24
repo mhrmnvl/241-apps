@@ -3,14 +3,14 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::TeachingAssignmentDetail;
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::assessment::models_items::{
     AssessmentClassroomRefDto, AssessmentEmployeeRefDto, AssessmentItemCountDto, AssessmentItemDto,
     AssessmentSubjectRefDto, AssessmentTeachingAssignmentRefDto, AssessmentUserProfileRefDto,
     AssessmentUserRefDto,
 };
 use crate::modules::assessment::repo::items::{AssessmentItemRow, count_scores_by_items};
-use crate::platform::academic_lookup::TeachingAssignmentDetail;
-use crate::platform::profile_lookup::ProfileSummary;
 use crate::shared::types::AssessmentType;
 use crate::state::AssessmentState;
 

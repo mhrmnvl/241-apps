@@ -2,11 +2,11 @@ mod common;
 #[path = "homeroom_http_tests/helpers.rs"]
 mod helpers;
 
-use assessment_service::openapi::build_openapi_document;
-use assessment_service::platform::academic_lookup::{
+use assessment_service::clients::academic_lookup::{
     AcademicSettingSummary, StudentAchievement, SubjectPlacementRef, SubjectSummary,
     TeachingAssignmentDetail,
 };
+use assessment_service::openapi::build_openapi_document;
 use axum::http::StatusCode;
 use common::{MockIdentityPort, TestResult};
 use helpers::{

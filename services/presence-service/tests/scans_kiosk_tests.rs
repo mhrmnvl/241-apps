@@ -12,7 +12,7 @@ use jiff::{SignedDuration, Timestamp};
 use platform_core::identity::Identity;
 use platform_core::time::jakarta_tz;
 use presence_service::app::build_router;
-use presence_service::platform::profile_lookup::ProfileSummary;
+use presence_service::clients::profile_lookup::ProfileSummary;
 use presence_service::shared::device_auth::{DEVICE_TOKEN_COOKIE, issue_device_token};
 use serde_json::{Value, json};
 use sqlx::PgPool;

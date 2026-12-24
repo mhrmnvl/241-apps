@@ -6,9 +6,9 @@ use serde::{Deserialize, Deserializer, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
-pub use crate::platform::academic_lookup::{AcademicYearRef, ClassroomRef, GradeRef, SemesterRef};
-pub use crate::platform::admission_lookup::{AdmissionApplicationRef, AdmissionStatusFilter};
-pub use crate::platform::student_lookup::{StudentLookupRef, StudentStatusFilter};
+pub use crate::clients::academic_lookup::{AcademicYearRef, ClassroomRef, GradeRef, SemesterRef};
+pub use crate::clients::admission_lookup::{AdmissionApplicationRef, AdmissionStatusFilter};
+pub use crate::clients::student_lookup::{StudentLookupRef, StudentStatusFilter};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

@@ -5,10 +5,10 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::{AdmissionPaymentQueueItem, PostedIntegrationJournalRef};
+use crate::clients::admission_payments::{AdmissionPaymentRef, AdmissionPaymentStatus};
 use crate::modules::cash_accounts::CashAccountRow;
 use crate::modules::funds::{CategoryRow, FundRow};
 use crate::modules::ledger::PostJournalLineInput;
-use crate::platform::admission_payments::{AdmissionPaymentRef, AdmissionPaymentStatus};
 use crate::shared::enums::CategoryDirection;
 
 pub const ADMISSION_SOURCE_REF_PREFIX: &str = "ADMISSION_PAYMENT:";

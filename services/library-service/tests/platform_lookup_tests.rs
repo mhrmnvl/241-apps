@@ -1,9 +1,9 @@
 use std::time::Duration;
 
-use library_service::platform::academic_lookup::{AcademicLookupPort, HttpAcademicLookup};
-use library_service::platform::employee_lookup::{EmployeeLookupPort, HttpEmployeeLookup};
-use library_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
-use library_service::platform::student_lookup::{
+use library_service::clients::academic_lookup::{AcademicLookupPort, HttpAcademicLookup};
+use library_service::clients::employee_lookup::{EmployeeLookupPort, HttpEmployeeLookup};
+use library_service::clients::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
+use library_service::clients::student_lookup::{
     HttpStudentLookup, StudentLookupPort, StudentSearchQuery,
 };
 use platform_core::service_client::ServiceClient;

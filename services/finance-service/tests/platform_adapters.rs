@@ -2,20 +2,20 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use axum::http::StatusCode;
-use finance_service::platform::academic_lookup::{
+use finance_service::clients::academic_lookup::{
     AcademicLookupPort, ClassroomListQuery, HttpAcademicLookup,
 };
-use finance_service::platform::admission_lookup::{
+use finance_service::clients::admission_lookup::{
     AdmissionLookupPort, AdmissionSearchQuery, AdmissionStatusFilter, HttpAdmissionLookup,
 };
-use finance_service::platform::admission_payments::{
+use finance_service::clients::admission_payments::{
     AdmissionPaymentStatus, AdmissionPaymentsPort, AdmissionPaymentsQuery, HttpAdmissionPayments,
 };
-use finance_service::platform::identity_lookup::{HttpIdentityLookup, IdentityLookupPort};
-use finance_service::platform::payroll_runs::{
+use finance_service::clients::identity_lookup::{HttpIdentityLookup, IdentityLookupPort};
+use finance_service::clients::payroll_runs::{
     HttpPayrollRuns, PayrollRunKind, PayrollRunStatus, PayrollRunsPort, PayrollRunsQuery,
 };
-use finance_service::platform::student_lookup::{
+use finance_service::clients::student_lookup::{
     EnrollmentSearchQuery, HttpStudentLookup, StudentLookupPort, StudentSearchQuery,
     StudentStatusFilter,
 };

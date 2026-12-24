@@ -2,8 +2,8 @@ use platform_core::error::AppError;
 use rust_xlsxwriter::Workbook;
 
 use super::builder::SheetCursor;
+use crate::clients::identity_lookup::SchoolProfileRef;
 use crate::modules::reports::domain::{ArrearsReport, SavingsRecapReport};
-use crate::platform::identity_lookup::SchoolProfileRef;
 use crate::shared::enums::PayerKind;
 
 const ARREARS_WIDTHS: [f64; 9] = [6.0, 14.0, 18.0, 32.0, 18.0, 14.0, 22.0, 22.0, 22.0];

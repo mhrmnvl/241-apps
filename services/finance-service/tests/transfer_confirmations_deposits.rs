@@ -7,16 +7,16 @@ use async_trait::async_trait;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
 use finance_service::app::build_router;
-use finance_service::platform::academic_lookup::{
+use finance_service::clients::academic_lookup::{
     AcademicLookupPort, AcademicYearRef, ClassroomListQuery, ClassroomRef, GradeRef, SemesterRef,
 };
-use finance_service::platform::admission_lookup::HttpAdmissionLookup;
-use finance_service::platform::admission_payments::HttpAdmissionPayments;
-use finance_service::platform::identity_lookup::{
+use finance_service::clients::admission_lookup::HttpAdmissionLookup;
+use finance_service::clients::admission_payments::HttpAdmissionPayments;
+use finance_service::clients::identity_lookup::{
     IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
 };
-use finance_service::platform::payroll_runs::HttpPayrollRuns;
-use finance_service::platform::student_lookup::{
+use finance_service::clients::payroll_runs::HttpPayrollRuns;
+use finance_service::clients::student_lookup::{
     EnrollmentSearchQuery, StudentEnrollmentRef, StudentLookupPort, StudentLookupRef,
     StudentSearchQuery, StudentStatusFilter,
 };

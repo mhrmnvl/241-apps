@@ -3,12 +3,12 @@ use platform_core::pagination::{NormalizedPagination, PaginationParams, SortOrde
 use uuid::Uuid;
 
 use super::refs::{find_optional_student_fail_soft, find_optional_student_strict};
+use crate::clients::student_lookup::StudentLookupRef;
 use crate::modules::savings::dto::{
     ListSavingsTransactionsQuery, StudentSavingsTransactionDto,
     StudentSavingsTransactionListResponse, StudentSavingsTransactionsMetaDto,
 };
 use crate::modules::savings::repo::{ListSavingsTransactionsFilter, reader, tx_reader};
-use crate::platform::student_lookup::StudentLookupRef;
 use crate::state::FinanceState;
 
 #[derive(Debug, Clone)]

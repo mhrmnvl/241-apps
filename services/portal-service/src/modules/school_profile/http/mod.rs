@@ -10,14 +10,14 @@ use super::domain::{
     SchoolProfileAccreditationDto, SchoolProfileEditorialDto, SchoolProfileHeroDto,
     SchoolProfileHeroSlideDto, SchoolProfileHighlightDto,
 };
-use crate::modules::files::{PortalFileResponseDto, UploadFileForm};
-use crate::platform::school_snapshot::{
+use crate::clients::school_snapshot::{
     SchoolAcademicExtracurricularSnapshot, SchoolAcademicGradeSnapshot, SchoolAcademicSnapshot,
     SchoolAcademicSubjectGroupSnapshot, SchoolAcademicSubjectSnapshot, SchoolAcademicYearSnapshot,
     SchoolAddressPartsSnapshot, SchoolHrSnapshot, SchoolIdentitySnapshot,
     SchoolLeadershipMemberDto, SchoolLiveSnapshotDto, SchoolSocialMediaSnapshot,
     SchoolStudentSnapshot,
 };
+use crate::modules::files::{PortalFileResponseDto, UploadFileForm};
 use crate::shared::visibility::MediaVariant;
 use crate::state::PortalState;
 

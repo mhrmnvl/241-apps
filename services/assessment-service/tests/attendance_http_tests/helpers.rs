@@ -3,9 +3,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
 
 use assessment_service::app::build_router;
-use assessment_service::platform::academic_lookup::{ScheduleRef, TeachingAssignmentDetail};
-use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
-use assessment_service::platform::presence_lookup::GateSuggestion;
+use assessment_service::clients::academic_lookup::{ScheduleRef, TeachingAssignmentDetail};
+use assessment_service::clients::enrollment_lookup::EnrollmentSummary;
+use assessment_service::clients::presence_lookup::GateSuggestion;
 use axum::Router;
 use axum::http::{Method, StatusCode};
 use jiff::civil::Date;

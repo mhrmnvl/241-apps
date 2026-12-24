@@ -4,10 +4,10 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+use crate::clients::identity_lookup::SchoolProfileRef;
 use crate::modules::cashier_deposits::domain::{
     CashierDepositItemRow, CashierDepositRow, UnremittedCashReceiptRow,
 };
-use crate::platform::identity_lookup::SchoolProfileRef;
 use crate::shared::enums::{CashierDepositSourceType, CashierDepositStatus};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

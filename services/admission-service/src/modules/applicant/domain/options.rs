@@ -3,7 +3,7 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::platform::option_lists::{OptionListKey, OptionRef};
+use crate::clients::option_lists::{OptionListKey, OptionRef};
 
 #[derive(Debug, Clone, Default)]
 pub struct OptionCheck {

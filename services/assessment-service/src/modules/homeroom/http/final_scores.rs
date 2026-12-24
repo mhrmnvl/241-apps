@@ -9,13 +9,13 @@ use platform_core::response::ApiResponse;
 use serde_json::json;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::SupervisedClassroom;
 use crate::modules::homeroom::dtos::HomeroomSemesterQuery;
 use crate::modules::homeroom::dtos_final::{
     ClassFinalScoresDto, SaveManualScoresRequest, ScoreSubmissionResultDto,
     SubjectFinalScorePrintDto,
 };
 use crate::modules::homeroom::use_cases::{classrooms, final_scores, mutations};
-use crate::platform::academic_lookup::SupervisedClassroom;
 use crate::state::AssessmentState;
 
 #[utoipa::path(

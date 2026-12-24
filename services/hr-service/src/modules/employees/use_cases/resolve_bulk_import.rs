@@ -11,7 +11,7 @@ use super::super::domain::{
     normalize_optional, validate_resolve_request,
 };
 use super::super::repo;
-use crate::platform::account_provisioning::AccountLookupResult;
+use crate::clients::account_provisioning::AccountLookupResult;
 use crate::state::HrState;
 
 enum ResolvedTarget {

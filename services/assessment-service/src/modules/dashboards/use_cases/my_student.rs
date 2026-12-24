@@ -9,8 +9,8 @@ use super::super::dtos::{
     DashboardScoreDto, MyStudentDashboardDto,
 };
 use super::super::repo;
-use crate::platform::academic_lookup::LessonScope;
-use crate::platform::enrollment_lookup::EnrollmentSearchQuery;
+use crate::clients::academic_lookup::LessonScope;
+use crate::clients::enrollment_lookup::EnrollmentSearchQuery;
 use crate::state::AssessmentState;
 
 pub(super) async fn load_student_half(

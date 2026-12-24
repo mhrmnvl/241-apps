@@ -4,6 +4,7 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, Refusal};
 use uuid::Uuid;
 
+use crate::clients::academic::ClassroomDetail;
 use crate::modules::exam_activities::domain::{
     ActivityReadiness, ExamDeliveryMode, NamedActivity, ReadinessCheck, ReadinessKey,
     parse_jakarta_day_range,
@@ -11,7 +12,6 @@ use crate::modules::exam_activities::domain::{
 use crate::modules::exam_activities::dtos::ActivityReadinessQuery;
 use crate::modules::exam_activities::repo;
 use crate::modules::exam_activities::repo::readiness::EventRoomsSnapshot;
-use crate::platform::academic::ClassroomDetail;
 use crate::state::ExamState;
 
 use super::read::list_named_with_semester;

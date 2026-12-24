@@ -1,6 +1,6 @@
 mod common;
 
-use academic_service::platform::hr_lookup::EmployeeRef;
+use academic_service::clients::hr_lookup::EmployeeRef;
 use axum::http::{Method, StatusCode};
 use common::{TestApp, TestResult, send_json};
 use platform_core::identity::Identity;

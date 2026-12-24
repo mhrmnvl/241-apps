@@ -6,7 +6,7 @@ use platform_core::service_client::ServiceClient;
 pub use service_clients::hr::EmployeeDirectoryRow;
 use service_clients::hr::HrClient;
 
-use crate::platform::{LookupOutcome, answer_or_default, normalize_optional_url};
+use crate::clients::{LookupOutcome, answer_or_default, normalize_optional_url};
 
 #[async_trait]
 pub trait HrLookupPort: Send + Sync {

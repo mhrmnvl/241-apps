@@ -7,17 +7,17 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::extract::DefaultBodyLimit;
 use axum::http::{HeaderMap, Method, Request, StatusCode, header};
+use exam_service::clients::academic::HttpAcademicLookup;
+use exam_service::clients::assessment::HttpScorePublisher;
+use exam_service::clients::hr::HttpHrLookup;
+use exam_service::clients::identity::HttpIdentityDirectory;
+use exam_service::clients::student::HttpStudentLookup;
 use exam_service::modules::exam_rooms::{
     ExamRoomsApi, bulk_router, events_router, list_absences_by_schedule_student,
     list_absences_by_schedule_students, participant_numbers_router, rooms_router,
     upload_10mb_router,
 };
 use exam_service::modules::exam_schedules::MakeupReason;
-use exam_service::platform::academic::HttpAcademicLookup;
-use exam_service::platform::assessment::HttpScorePublisher;
-use exam_service::platform::hr::HttpHrLookup;
-use exam_service::platform::identity::HttpIdentityDirectory;
-use exam_service::platform::student::HttpStudentLookup;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;

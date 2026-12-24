@@ -8,7 +8,7 @@ use super::super::match_class::{RdmClassMatch, match_rdm_class};
 use super::super::plan_sheets::snapshot_to_rdm_input;
 use super::super::repo::push_repo;
 use super::super::zip_patcher::RdmTemplateReadResult;
-use crate::platform::academic_lookup::TeachingAssignmentDetail;
+use crate::clients::academic_lookup::TeachingAssignmentDetail;
 use crate::shared::grading::{final_weights_of, round_half_up};
 use crate::shared::submission_rows::ScoreSubmissionRecord;
 use crate::state::AssessmentState;

@@ -6,9 +6,9 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use academic_service::platform::hr_lookup::EmployeeRef;
-use academic_service::platform::profile_lookup::ProfileSummary;
-use academic_service::platform::student_lookup::StudentRef;
+use academic_service::clients::hr_lookup::EmployeeRef;
+use academic_service::clients::profile_lookup::ProfileSummary;
+use academic_service::clients::student_lookup::StudentRef;
 use platform_core::identity::Identity;
 
 async fn grant_all_perms(app: &TestApp) {

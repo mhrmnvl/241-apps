@@ -3,11 +3,11 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use admission_service::app::build_router;
+use admission_service::clients::account_provisioning::HttpAccountProvisioning;
+use admission_service::clients::reference_lookup::HttpReferenceLookup;
+use admission_service::clients::region_lookup::HttpRegionLookup;
+use admission_service::clients::student_enrollment::HttpStudentEnrollment;
 use admission_service::openapi::build_openapi_document;
-use admission_service::platform::account_provisioning::HttpAccountProvisioning;
-use admission_service::platform::reference_lookup::HttpReferenceLookup;
-use admission_service::platform::region_lookup::HttpRegionLookup;
-use admission_service::platform::student_enrollment::HttpStudentEnrollment;
 use admission_service::shared::rate_limit::RegisterRateLimiter;
 use admission_service::state::AdmissionState;
 use axum::Router;

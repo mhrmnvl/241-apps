@@ -8,8 +8,8 @@ use uuid::Uuid;
 use super::super::domain::{
     LeaveBalanceRow, LeaveRequestStatus, LeaveTreatment, LeaveTypeRow, LeaveTypeSummary,
 };
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::credentials::PresenceSubjectType;
-use crate::platform::profile_lookup::ProfileSummary;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

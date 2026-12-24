@@ -5,15 +5,15 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use assessment_service::app::build_router;
-use assessment_service::platform::academic_lookup::{
+use assessment_service::clients::academic_lookup::{
     AcademicSettingSummary, ClassroomDetail, ExtracurricularRoster, HomeroomSupervisor,
     ResolvedPassingScore, SemesterContext, StudentAchievement, SubjectPlacementRef, SubjectSummary,
     TeachingAssignmentDetail,
 };
-use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
-use assessment_service::platform::hr_lookup::{EmployeeNumbers, Official};
-use assessment_service::platform::profile_lookup::ProfileSummary;
-use assessment_service::platform::student_identity::StudentPersonalDataSummary;
+use assessment_service::clients::enrollment_lookup::EnrollmentSummary;
+use assessment_service::clients::hr_lookup::{EmployeeNumbers, Official};
+use assessment_service::clients::profile_lookup::ProfileSummary;
+use assessment_service::clients::student_identity::StudentPersonalDataSummary;
 use axum::Router;
 use axum::http::{Method, StatusCode};
 use jiff::civil::Date;

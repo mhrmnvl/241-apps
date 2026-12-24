@@ -1,10 +1,10 @@
 use std::time::Duration;
 
 use axum::http::StatusCode;
-use counseling_service::platform::academic_lookup::{AcademicLookupPort, HttpAcademicLookup};
-use counseling_service::platform::hr_lookup::{HrLookupPort, HttpHrLookup};
-use counseling_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
-use counseling_service::platform::student_lookup::{
+use counseling_service::clients::academic_lookup::{AcademicLookupPort, HttpAcademicLookup};
+use counseling_service::clients::hr_lookup::{HrLookupPort, HttpHrLookup};
+use counseling_service::clients::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
+use counseling_service::clients::student_lookup::{
     HttpStudentLookup, StudentLookupPort, StudentSearchQuery,
 };
 use platform_core::service_client::ServiceClient;

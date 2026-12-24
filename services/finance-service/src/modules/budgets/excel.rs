@@ -3,10 +3,10 @@ use std::fmt::Display;
 use platform_core::error::AppError;
 use rust_xlsxwriter::{Format, FormatBorder, Workbook, Worksheet};
 
+use crate::clients::identity_lookup::SchoolProfileRef;
 use crate::modules::budgets::domain::{
     BudgetPlanRecord, BudgetRealizationLine, BudgetRealizationReport,
 };
-use crate::platform::identity_lookup::SchoolProfileRef;
 use crate::shared::enums::CategoryDirection;
 use crate::shared::excel::{
     bold_idr_format, finalize_workbook, header_format, idr_format, write_idr_amount,

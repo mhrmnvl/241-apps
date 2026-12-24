@@ -4,7 +4,7 @@ mod helpers;
 #[path = "report_cards_and_rapor_tests/one_student.rs"]
 mod one_student;
 
-use assessment_service::platform::academic_lookup::ExtracurricularRoster;
+use assessment_service::clients::academic_lookup::ExtracurricularRoster;
 use axum::http::StatusCode;
 use common::{MockIdentityPort, TestResult};
 use helpers::{TestCtx, get, patch, post, put, seed_submission, setup_app};

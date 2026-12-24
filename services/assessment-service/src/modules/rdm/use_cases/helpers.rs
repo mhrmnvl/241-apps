@@ -3,7 +3,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::super::domain::RosterStudent;
-use crate::platform::enrollment_lookup::EnrollmentSearchQuery;
+use crate::clients::enrollment_lookup::EnrollmentSearchQuery;
 use crate::state::AssessmentState;
 
 #[derive(Debug, Clone)]

@@ -14,7 +14,7 @@ mod report_cards_and_rapor_tests {
 
 use std::time::Duration;
 
-use assessment_service::platform::academic_lookup::ExtracurricularRoster;
+use assessment_service::clients::academic_lookup::ExtracurricularRoster;
 use axum::http::StatusCode;
 use common::{MockIdentityPort, TestResult};
 use extra_cocurricular_http_tests::helpers as extra;

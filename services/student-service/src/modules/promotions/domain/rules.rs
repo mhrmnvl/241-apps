@@ -6,7 +6,7 @@ use super::{
     PromotionPreviewItemDto, PromotionRecommendationDto, PromotionRecommendationItemDto,
     PromotionStudentInput, TargetClassroom, is_same_section,
 };
-use crate::platform::academic_lookup::ClassroomDetail;
+use crate::clients::academic_lookup::ClassroomDetail;
 
 pub fn assert_different_years(
     source_academic_year_id: Uuid,

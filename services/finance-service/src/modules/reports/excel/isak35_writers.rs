@@ -2,10 +2,10 @@ use platform_core::error::AppError;
 use rust_xlsxwriter::Workbook;
 
 use super::builder::SheetCursor;
+use crate::clients::identity_lookup::SchoolProfileRef;
 use crate::modules::reports::domain::{
     ActivityLineRow, ActivityReport, BalanceSheetReport, TriColumnAmount,
 };
-use crate::platform::identity_lookup::SchoolProfileRef;
 
 const ISAK35_WIDTHS: [f64; 5] = [12.0, 38.0, 18.0, 18.0, 18.0];
 const ACTIVITY_HEADERS: [&str; 5] = [

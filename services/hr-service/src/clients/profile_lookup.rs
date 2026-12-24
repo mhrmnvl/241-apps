@@ -18,7 +18,7 @@ pub struct ProfileSummary {
     pub nik: String,
     pub gender: String,
     pub birth_place: String,
-    #[serde(deserialize_with = "crate::platform::deserialize_flexible_date")]
+    #[serde(deserialize_with = "crate::clients::deserialize_flexible_date")]
     pub birth_date: Date,
     #[serde(default)]
     pub email: Option<String>,

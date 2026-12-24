@@ -9,14 +9,14 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::extract::DefaultBodyLimit;
 use axum::http::{Method, Request, StatusCode, header};
+use exam_service::clients::academic::HttpAcademicLookup;
+use exam_service::clients::assessment::HttpScorePublisher;
+use exam_service::clients::hr::HttpHrLookup;
+use exam_service::clients::identity::HttpIdentityDirectory;
+use exam_service::clients::student::HttpStudentLookup;
 use exam_service::modules::seb::{
     SebApi, SebProof, public_router, router, upload_router, verify_seb_proof,
 };
-use exam_service::platform::academic::HttpAcademicLookup;
-use exam_service::platform::assessment::HttpScorePublisher;
-use exam_service::platform::hr::HttpHrLookup;
-use exam_service::platform::identity::HttpIdentityDirectory;
-use exam_service::platform::student::HttpStudentLookup;
 use exam_service::shared::upload_magic::SEB_CONFIG_MAX_BYTES;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use flate2::read::GzDecoder;

@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use platform_core::error::AppError;
 
-use crate::platform::region_lookup::{RegionLevel, RegionRef};
+use crate::clients::region_lookup::{RegionLevel, RegionRef};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RegionCodes<'a> {

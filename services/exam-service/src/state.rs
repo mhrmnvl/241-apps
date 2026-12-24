@@ -12,12 +12,12 @@ use sqlx::PgPool;
 use tokio::sync::Semaphore;
 use uuid::Uuid;
 
+use crate::clients::academic::{AcademicLookupPort, HttpAcademicLookup};
+use crate::clients::assessment::{HttpScorePublisher, ScorePublisherPort};
+use crate::clients::hr::{HrLookupPort, HttpHrLookup};
+use crate::clients::identity::{HttpIdentityDirectory, IdentityDirectoryPort};
+use crate::clients::student::{HttpStudentLookup, StudentLookupPort};
 use crate::config::ExamConfig;
-use crate::platform::academic::{AcademicLookupPort, HttpAcademicLookup};
-use crate::platform::assessment::{HttpScorePublisher, ScorePublisherPort};
-use crate::platform::hr::{HrLookupPort, HttpHrLookup};
-use crate::platform::identity::{HttpIdentityDirectory, IdentityDirectoryPort};
-use crate::platform::student::{HttpStudentLookup, StudentLookupPort};
 use platform_core::cache::TtlCache;
 
 pub const MY_EXAMS_CACHE_TTL: Duration = Duration::from_secs(5);

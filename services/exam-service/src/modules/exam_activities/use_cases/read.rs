@@ -4,11 +4,11 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic::SemesterContext;
 use crate::modules::exam_activities::domain::{
     ActivityDetail, ActivityDetailSchedule, ExamActivity, NamedActivity,
 };
 use crate::modules::exam_activities::repo;
-use crate::platform::academic::SemesterContext;
 use crate::shared::policy::{ExamCategory, category_of};
 use crate::state::ExamState;
 

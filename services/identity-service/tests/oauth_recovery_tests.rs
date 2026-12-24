@@ -7,13 +7,13 @@ use axum::body::{Body, to_bytes};
 use axum::http::header::{CONTENT_TYPE, LOCATION, SET_COOKIE};
 use axum::http::{Method, Request, StatusCode};
 use identity_service::catalog;
+use identity_service::clients::google_oauth::{GoogleOAuthPort, HttpGoogleOAuthClient};
+use identity_service::clients::resend_email::{EmailSenderPort, ResendEmailClient};
 use identity_service::config::IdentityConfig;
 use identity_service::modules::auth;
 use identity_service::modules::auth::oauth_redirect::{
     OAuthIntent, OAuthRealm, encode_oauth_state,
 };
-use identity_service::platform::google_oauth::{GoogleOAuthPort, HttpGoogleOAuthClient};
-use identity_service::platform::resend_email::{EmailSenderPort, ResendEmailClient};
 use identity_service::shared::identity_port::LocalIdentityPort;
 use identity_service::shared::jwt::JwtManager;
 use identity_service::state::IdentityState;

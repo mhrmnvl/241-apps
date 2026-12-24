@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::platform::identity_lookup::SchoolProfileRef;
+use crate::clients::identity_lookup::SchoolProfileRef;
 
 pub const DEFAULT_SETTING_KEY: &str = "default";
 pub const DEFAULT_INSTITUTION_CODE: &str = "PPI-MTs";

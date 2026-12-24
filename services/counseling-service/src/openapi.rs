@@ -1,5 +1,7 @@
 use utoipa::OpenApi;
 
+use crate::clients::academic_lookup::{ClassroomRef, SemesterRef};
+use crate::clients::profile_lookup::SchoolProfileRef;
 use crate::modules::attachments::{AttachmentSummaryDto, OwnerModule};
 use crate::modules::cases::{
     CaseCategory, CaseDetailDto, CaseDto, CaseSortBy, CaseSource, CaseStatus, CounselingSessionDto,
@@ -24,8 +26,6 @@ use crate::modules::letters::{
     UpdateLetterSettingsInput, UpdateSignerInput, UploadBinaryFileForm, UploadLetterAttachmentForm,
     VoidLetterInput,
 };
-use crate::platform::academic_lookup::{ClassroomRef, SemesterRef};
-use crate::platform::profile_lookup::SchoolProfileRef;
 use platform_core::error::ErrorEnvelope;
 use platform_core::health::{HealthInfo, HealthResponse, HealthStatusDetail};
 use platform_core::pagination::SortOrder;

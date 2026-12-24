@@ -7,8 +7,8 @@ use uuid::Uuid;
 use super::{
     DashboardDailyReceiptSources, DashboardDailyReceipts, DashboardOpenPayerReceivableRow,
 };
-use crate::platform::academic_lookup::SemesterRef;
-use crate::platform::student_lookup::{StudentLookupRef, StudentStatusFilter};
+use crate::clients::academic_lookup::SemesterRef;
+use crate::clients::student_lookup::{StudentLookupRef, StudentStatusFilter};
 
 #[must_use]
 pub fn compute_daily_receipts(

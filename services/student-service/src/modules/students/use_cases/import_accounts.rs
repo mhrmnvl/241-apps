@@ -1,9 +1,9 @@
 use platform_core::error::{AppError, Refusal};
 
+use crate::clients::account_provisioning::AccountLookupInput;
 use crate::modules::students::http::import_export_dto::{
     BulkImportRowResultDto, BulkImportRowStatus,
 };
-use crate::platform::account_provisioning::AccountLookupInput;
 use crate::state::StudentState;
 
 pub(crate) async fn fail_taken_accounts(

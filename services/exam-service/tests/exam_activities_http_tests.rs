@@ -9,17 +9,17 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
+use exam_service::clients::academic::HttpAcademicLookup;
+use exam_service::clients::assessment::HttpScorePublisher;
+use exam_service::clients::hr::HttpHrLookup;
+use exam_service::clients::identity::HttpIdentityDirectory;
+use exam_service::clients::student::HttpStudentLookup;
 use exam_service::modules::exam_activities::{
     ActivitySessionCloser, ActivityStatus, AutoStatusReason, ExamActivitiesApi, SYSTEM_ACTOR_ID,
     advance_activity_statuses, advance_activity_statuses_with_closer, bulk_router,
     find_activities_by_ids, find_activity_by_id, router, update_activity_status_with_closer,
     update_status_if_cas, update_status_if_idle_cas,
 };
-use exam_service::platform::academic::HttpAcademicLookup;
-use exam_service::platform::assessment::HttpScorePublisher;
-use exam_service::platform::hr::HttpHrLookup;
-use exam_service::platform::identity::HttpIdentityDirectory;
-use exam_service::platform::student::HttpStudentLookup;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;

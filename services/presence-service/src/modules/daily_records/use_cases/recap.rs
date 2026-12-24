@@ -8,9 +8,9 @@ use super::super::domain::{
     compute_attendance_rate, summarize_daily_rows,
 };
 use super::super::repo;
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::credentials::PresenceSubjectType;
 use crate::modules::{attendance_periods, credentials, work_patterns};
-use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::PresenceState;
 
 pub(crate) struct RecapFilter {

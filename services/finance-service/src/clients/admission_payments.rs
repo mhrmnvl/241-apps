@@ -7,7 +7,7 @@ pub use service_clients::admission::{
     AdmissionPaymentsQuery,
 };
 
-use crate::platform::normalize_optional_url;
+use crate::clients::normalize_optional_url;
 
 #[async_trait]
 pub trait AdmissionPaymentsPort: Send + Sync {

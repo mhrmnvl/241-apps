@@ -4,8 +4,8 @@ use std::io::{Cursor, Read, Write};
 use std::sync::Arc;
 
 use assessment_service::app::build_router;
-use assessment_service::platform::academic_lookup::TeachingAssignmentDetail;
-use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
+use assessment_service::clients::academic_lookup::TeachingAssignmentDetail;
+use assessment_service::clients::enrollment_lookup::EnrollmentSummary;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, Method, Request, StatusCode};

@@ -1,9 +1,9 @@
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::platform::academic_lookup::AcademicLookupPort;
-use crate::platform::hr_lookup::HrLookupPort;
-use crate::platform::profile_lookup::ProfileLookupPort;
+use crate::clients::academic_lookup::AcademicLookupPort;
+use crate::clients::hr_lookup::HrLookupPort;
+use crate::clients::profile_lookup::ProfileLookupPort;
 use crate::shared::types::{PrintSchoolHeader, SignerDto, SignersDto};
 
 pub const DEFAULT_PASSING_SCORE: i32 = 70;

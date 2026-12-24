@@ -2,10 +2,10 @@ use jiff::Timestamp;
 use jiff::civil::Date;
 use uuid::Uuid;
 
+use crate::clients::student_lookup::StudentStatusFilter;
 use crate::modules::bills::BillRow;
 use crate::modules::payments::PaymentRow;
 use crate::modules::savings::SavingsTransactionRow;
-use crate::platform::student_lookup::StudentStatusFilter;
 use crate::shared::enums::PayerKind;
 
 #[derive(Debug, Clone, PartialEq, Eq)]

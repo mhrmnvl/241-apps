@@ -5,13 +5,13 @@ use platform_core::patch::PatchField;
 use uuid::Uuid;
 
 use super::decorate::decorate_one;
+use crate::clients::enrollment_lookup::{EnrollmentSearchQuery, EnrollmentSummary};
 use crate::modules::report_cards::domain::{
     BULK_GENERATE_ENROLLMENT_LIMIT, compute_draft_rank_updates,
 };
 use crate::modules::report_cards::dtos::{BulkGenerateReportCardDto, ReportCardDto};
 use crate::modules::report_cards::repo::commands::{self, UpsertReportCardInput};
 use crate::modules::report_cards::repo::queries;
-use crate::platform::enrollment_lookup::{EnrollmentSearchQuery, EnrollmentSummary};
 use crate::shared::grading::{
     ReportCardScoreRow, SubjectGradeRow, calculate_subject_grades, calculate_total_average,
     group_scores_by_subject,

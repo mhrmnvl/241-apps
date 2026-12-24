@@ -2,6 +2,7 @@ use jiff::Timestamp;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::student::EnrollmentSummary;
 use crate::modules::exam_rooms::{ExamRoomSeat, find_seat};
 use crate::modules::exam_schedules::{ExamSchedule, ExamScheduleStatus};
 use crate::modules::exam_sessions::domain::ExamClient;
@@ -10,7 +11,6 @@ use crate::modules::exam_sessions::domain::session_times::compute_times;
 use crate::modules::exam_sessions::dtos::{StartSessionRequest, StartedSessionDto};
 use crate::modules::exam_sessions::repo;
 use crate::modules::exam_sessions::repo::sessions::NewExamSession;
-use crate::platform::student::EnrollmentSummary;
 use crate::shared::policy::ExamPolicy;
 use crate::state::ExamState;
 

@@ -9,7 +9,7 @@ use super::super::dtos::{
     DashboardUngradedAssessmentDto, MyEmployeeDashboardDto,
 };
 use super::super::repo;
-use crate::platform::academic_lookup::LessonScope;
+use crate::clients::academic_lookup::LessonScope;
 use crate::state::AssessmentState;
 
 pub(super) async fn load_employee_half(

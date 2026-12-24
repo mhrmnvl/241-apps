@@ -1,4 +1,4 @@
-use assessment_service::platform::academic_lookup::SubjectSummary;
+use assessment_service::clients::academic_lookup::SubjectSummary;
 use uuid::Uuid;
 
 use crate::helpers::{

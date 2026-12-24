@@ -3,11 +3,11 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::catalog;
+use crate::clients::google_oauth::GoogleUserInfo;
 use crate::modules::auth::domain::VerifiedUser;
 use crate::modules::auth::oauth_redirect::{OAuthIntent, OAuthOutcome};
 use crate::modules::auth::repo::{commands, queries};
 use crate::modules::auth::session_policy::{is_applicant, is_staff, slid_expiry};
-use crate::platform::google_oauth::GoogleUserInfo;
 use crate::shared::sha256_hex;
 use crate::state::IdentityState;
 

@@ -23,6 +23,11 @@ use utoipa::OpenApi;
 use uuid::Uuid;
 
 use portal_service::app::build_router;
+use portal_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
+use portal_service::clients::school_snapshot::{
+    SchoolHrSnapshot, SchoolIdentitySnapshot, SchoolLeadershipMemberDto, SchoolSnapshot,
+    SchoolSnapshotPort, SchoolStudentSnapshot,
+};
 use portal_service::config::PortalConfig;
 use portal_service::modules::merge_openapi;
 use portal_service::modules::pages::{
@@ -30,11 +35,6 @@ use portal_service::modules::pages::{
     find_visible_for_sitemap as find_page_sitemap, search_public as search_public_pages,
 };
 use portal_service::modules::school_profile::extract_editorial_file_ids;
-use portal_service::platform::profile_lookup::{ProfileLookupPort, ProfileSummary};
-use portal_service::platform::school_snapshot::{
-    SchoolHrSnapshot, SchoolIdentitySnapshot, SchoolLeadershipMemberDto, SchoolSnapshot,
-    SchoolSnapshotPort, SchoolStudentSnapshot,
-};
 use portal_service::shared::public_cache::PublicCache;
 use portal_service::state::{PortalState, S3PresignConfig};
 

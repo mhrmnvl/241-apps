@@ -5,12 +5,12 @@ mod report_cards_and_rapor_tests {
 
 use std::sync::atomic::Ordering;
 
-use assessment_service::platform::academic_lookup::{
+use assessment_service::clients::academic_lookup::{
     AcademicSettingSummary, ExtracurricularRoster, HomeroomSupervisor, StudentAchievement,
     SubjectPlacementRef, SubjectSummary,
 };
-use assessment_service::platform::hr_lookup::{EmployeeNumbers, Official};
-use assessment_service::platform::student_identity::{
+use assessment_service::clients::hr_lookup::{EmployeeNumbers, Official};
+use assessment_service::clients::student_identity::{
     StudentPersonalDataParty, StudentPersonalDataSummary,
 };
 use axum::http::{Method, StatusCode};

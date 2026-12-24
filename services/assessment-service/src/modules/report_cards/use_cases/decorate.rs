@@ -3,6 +3,9 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::{ClassroomDetail, SemesterContext};
+use crate::clients::enrollment_lookup::EnrollmentSummary;
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::report_cards::dtos::ReportCardDto;
 use crate::modules::report_cards::dtos_enrollment::{
     ReportCardEnrollmentClassroomDto, ReportCardEnrollmentDto, ReportCardEnrollmentProfileDto,
@@ -10,9 +13,6 @@ use crate::modules::report_cards::dtos_enrollment::{
     ReportCardNamedRefDto,
 };
 use crate::modules::report_cards::repo::queries::ReportCardRow;
-use crate::platform::academic_lookup::{ClassroomDetail, SemesterContext};
-use crate::platform::enrollment_lookup::EnrollmentSummary;
-use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::AssessmentState;
 
 fn unique_ids<I: IntoIterator<Item = Uuid>>(iter: I) -> Vec<Uuid> {

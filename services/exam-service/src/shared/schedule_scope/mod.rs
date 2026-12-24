@@ -7,8 +7,8 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::platform::academic::{AcademicLookupPort, TeachingAssignmentRef};
-use crate::platform::hr::HrLookupPort;
+use crate::clients::academic::{AcademicLookupPort, TeachingAssignmentRef};
+use crate::clients::hr::HrLookupPort;
 use crate::shared::policy::{ExamCategory, ExamType, category_of};
 use crate::shared::teacher_scope::has_permission;
 

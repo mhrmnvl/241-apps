@@ -8,10 +8,10 @@ use platform_core::provisioning::HasProvisioningToken;
 use platform_core::storage::ObjectStoragePort;
 use sqlx::PgPool;
 
-use crate::platform::academic_lookup::AcademicLookupPort;
-use crate::platform::hr_lookup::HrLookupPort;
-use crate::platform::profile_lookup::ProfileLookupPort;
-use crate::platform::student_lookup::StudentLookupPort;
+use crate::clients::academic_lookup::AcademicLookupPort;
+use crate::clients::hr_lookup::HrLookupPort;
+use crate::clients::profile_lookup::ProfileLookupPort;
+use crate::clients::student_lookup::StudentLookupPort;
 
 #[derive(Clone)]
 pub struct CounselingState {

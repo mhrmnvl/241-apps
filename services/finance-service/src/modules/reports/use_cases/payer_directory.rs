@@ -4,9 +4,9 @@ use uuid::Uuid;
 
 use super::payer_mapper::to_payer_directory_entry;
 pub(super) use super::student_directory::resolve_students_by_user_ids;
+use crate::clients::admission_lookup::AdmissionApplicationRef;
 use crate::modules::bills::BillRow;
 use crate::modules::reports::domain::PayerDirectoryEntry;
-use crate::platform::admission_lookup::AdmissionApplicationRef;
 use crate::shared::enums::PayerKind;
 use crate::state::FinanceState;
 

@@ -5,12 +5,12 @@ use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use crate::clients::hr::{EmployeeRef, HrLookupPort};
+use crate::clients::identity::{IdentityDirectoryPort, ProfileSummary};
 use crate::modules::questions::domain::{
     LabelledPair, PinnedQuestion, QuestionDetail, QuestionPin, QuestionScopeView,
 };
 use crate::modules::questions::repo;
-use crate::platform::hr::{EmployeeRef, HrLookupPort};
-use crate::platform::identity::{IdentityDirectoryPort, ProfileSummary};
 use crate::shared::teacher_scope::{TeacherScope, TeacherScopeResult};
 use crate::state::ExamState;
 

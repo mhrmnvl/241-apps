@@ -4,9 +4,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use academic_service::app::build_router;
-use academic_service::platform::hr_lookup::{EmployeeRef, HrLookupPort};
-use academic_service::platform::profile_lookup::{ProfileLookupPort, ProfileSummary};
-use academic_service::platform::student_lookup::{StudentLookupPort, StudentRef};
+use academic_service::clients::hr_lookup::{EmployeeRef, HrLookupPort};
+use academic_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
+use academic_service::clients::student_lookup::{StudentLookupPort, StudentRef};
 use academic_service::state::AcademicState;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};

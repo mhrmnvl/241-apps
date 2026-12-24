@@ -10,14 +10,14 @@ use service_clients::identity::IdentityClient;
 use service_clients::student::StudentClient;
 use tokio::sync::{Mutex, watch};
 
-use crate::platform::normalize_optional_url;
-use crate::platform::profile_lookup::ProfileLookupPort;
-use crate::platform::school_snapshot::SchoolSnapshotPort;
-use crate::platform::school_snapshot::fetch::{
+use crate::clients::normalize_optional_url;
+use crate::clients::profile_lookup::ProfileLookupPort;
+use crate::clients::school_snapshot::SchoolSnapshotPort;
+use crate::clients::school_snapshot::fetch::{
     fetch_academic, fetch_hr, fetch_identity, fetch_student,
 };
-use crate::platform::school_snapshot::models::SchoolSnapshot;
-use crate::platform::school_snapshot::store::SnapshotStore;
+use crate::clients::school_snapshot::models::SchoolSnapshot;
+use crate::clients::school_snapshot::store::SnapshotStore;
 
 const DEFAULT_STALE_IF_ERROR_TTL: Duration = Duration::from_secs(3_600);
 

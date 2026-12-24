@@ -3,7 +3,7 @@ mod common;
 #[allow(dead_code, reason = "shared helpers for assessment tests")]
 mod scores;
 
-use assessment_service::platform::academic_lookup::TeachingAssignmentDetail;
+use assessment_service::clients::academic_lookup::TeachingAssignmentDetail;
 use axum::http::{Method, StatusCode};
 use common::{MockIdentityPort, PROVISIONING_TOKEN, TestResult, send_json};
 use scores::{

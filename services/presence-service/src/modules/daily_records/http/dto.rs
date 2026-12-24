@@ -9,8 +9,8 @@ pub use super::super::domain::DailyPresenceDto;
 use super::super::domain::{
     CorrectableField, PresenceCorrectionRow, PresenceDayStatus, PresenceValueSource,
 };
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::credentials::PresenceSubjectType;
-use crate::platform::profile_lookup::ProfileSummary;
 
 #[derive(Debug, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]

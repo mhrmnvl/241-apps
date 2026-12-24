@@ -16,9 +16,9 @@ pub use super::payroll_queue::{
     format_payroll_period_label, payroll_kind_label, payroll_source_ref, sum_i64_checked,
     validate_payroll_year_filter,
 };
+use crate::clients::payroll_runs::{PayrollRunRef, PayrollRunStatus};
 use crate::modules::cash_accounts::CashAccountRow;
 use crate::modules::funds::FundRow;
-use crate::platform::payroll_runs::{PayrollRunRef, PayrollRunStatus};
 use crate::shared::enums::FundKind;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -165,7 +165,7 @@ fn resolve_payroll_funds<S: BuildHasher>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::platform::payroll_runs::{PayrollRunKind, PayrollRunTotalsRef};
+    use crate::clients::payroll_runs::{PayrollRunKind, PayrollRunTotalsRef};
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
 

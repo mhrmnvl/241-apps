@@ -4,10 +4,10 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::enrich_unremitted_receipts;
+use crate::clients::student_lookup::StudentSearchQuery;
 use crate::modules::cashier_deposits::domain::normalize_search_pattern;
 use crate::modules::cashier_deposits::dto::{ListUnremittedQuery, UnremittedCashReceiptDto};
 use crate::modules::cashier_deposits::repo::{ListUnremittedFilter, unremitted};
-use crate::platform::student_lookup::StudentSearchQuery;
 use crate::shared::enums::CashierDepositSourceType;
 use crate::state::FinanceState;
 

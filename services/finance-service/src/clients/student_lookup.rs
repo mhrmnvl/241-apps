@@ -8,8 +8,8 @@ use platform_core::service_client::{Page, ServiceClient};
 use service_clients::student::{StudentClient, StudentOption};
 use uuid::Uuid;
 
-use crate::platform::identity_lookup::IdentityLookupPort;
-pub use crate::platform::student_types::{
+use crate::clients::identity_lookup::IdentityLookupPort;
+pub use crate::clients::student_types::{
     EnrollmentSearchQuery, StudentEnrollmentRef, StudentLookupRef, StudentSearchQuery,
     StudentStatusFilter,
 };

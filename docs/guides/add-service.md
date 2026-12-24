@@ -2,7 +2,7 @@
 
 1. Create `services/<name>-service/` inheriting workspace metadata and lints (`version.workspace`, `edition.workspace`, `[lints] workspace = true`).
 2. Add the member to root `Cargo.toml`.
-3. Follow `docs/standards/backend.md`: Modular Vertical Slice (`modules/<domain>/{mod,domain,repo,use_cases,http}`), narrow lookup ports under `src/platform/`, forward-only SQL in `migrations/`.
+3. Follow `docs/standards/backend.md`: Modular Vertical Slice (`modules/<domain>/{mod,domain,repo,use_cases,http}`), narrow lookup ports under `src/clients/`, forward-only SQL in `migrations/`.
 4. Expose `--migrate` and `--healthcheck` flags in `src/main.rs` and `src/bin/emit_openapi.rs` writing `contracts/<name>/openapi.json`.
 5. Write `.env.example` with a free `PORT`. Give the service its paths in `packages/vite-config/service-routes.js` and add its name to `notLive.services` in `infra/hosts.json`. It needs no Dockerfile: `services/Dockerfile` builds every service.
 6. Write unit tests, `#[sqlx::test]` repository tests, and full-router `wiremock` E2E tests.

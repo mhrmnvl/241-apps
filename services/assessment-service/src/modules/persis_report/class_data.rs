@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 use super::domain::{class_key, name_key};
 use super::package::PersisPackage;
-use crate::platform::academic_lookup::TeachingAssignmentDetail;
+use crate::clients::academic_lookup::TeachingAssignmentDetail;
 use crate::shared::grading_rdm::round_half_up;
 use crate::shared::rapor_builder::build_live_rapor;
 use crate::shared::rapor_types::{PrintedStudentDto, RaporPrintPart};

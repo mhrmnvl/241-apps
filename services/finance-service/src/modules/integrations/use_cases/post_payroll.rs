@@ -5,13 +5,13 @@ use uuid::Uuid;
 
 use super::post_payroll_tx::{PostPayrollTxParams, PostedPayrollTx, post_payroll_in_tx};
 use super::write_integration_audit;
+use crate::clients::payroll_runs::{PayrollRunRef, PayrollRunsQuery};
 use crate::modules::integrations::domain::PostPayrollRunResult;
 use crate::modules::integrations::domain::payroll::{
     PayrollFundAllocationInput, normalize_recovery_account_code, payroll_source_ref,
     validate_payroll_allocation_inputs, validate_payroll_post_target,
 };
 use crate::modules::integrations::dto::{PostPayrollRunRequest, PostPayrollRunResponseDto};
-use crate::platform::payroll_runs::{PayrollRunRef, PayrollRunsQuery};
 use crate::state::FinanceState;
 
 pub(in crate::modules::integrations) async fn execute(

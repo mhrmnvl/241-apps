@@ -6,11 +6,11 @@ use common::{
 };
 use jiff::civil::Date;
 use platform_core::identity::Identity;
+use presence_service::clients::profile_lookup::ProfileSummary;
 use presence_service::modules::work_patterns::{
     ResolvedPattern, count_working_days_in_month, is_non_working_day, load_expansion_context,
     resolve_for_user_and_date,
 };
-use presence_service::platform::profile_lookup::ProfileSummary;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;

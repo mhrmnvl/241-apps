@@ -3,8 +3,8 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+use crate::clients::student_lookup::StudentStatusFilter;
 use crate::modules::reports::domain::{ArrearsPayerItem, ArrearsReport, ArrearsReportTotals};
-use crate::platform::student_lookup::StudentStatusFilter;
 use crate::shared::enums::PayerKind;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

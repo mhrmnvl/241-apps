@@ -9,13 +9,13 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::OptionSummary;
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::student_parents::domain::{
     ParentRelation, StudentParentDto, StudentParentNamedRefDto, StudentParentParentDto,
     StudentParentStudentDto, StudentParentStudentUserDto, StudentParentStudentUserProfileDto,
 };
 use crate::modules::student_parents::repo::StudentParentRow;
-use crate::platform::academic_lookup::OptionSummary;
-use crate::platform::profile_lookup::ProfileSummary;
 use crate::shared::personal::PersonalDto;
 use crate::state::StudentState;
 

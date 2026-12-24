@@ -3,6 +3,7 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic::{ClassroomDetail, SemesterContext};
 use crate::modules::exam_activities::{
     ActivityEventRef, ActivityRuleCheck, ActivityTokenMode, assert_type_allowed,
 };
@@ -14,7 +15,6 @@ use crate::modules::exam_schedules::domain::{
 use crate::modules::exam_schedules::dtos::CreateExamScheduleRequest;
 use crate::modules::exam_schedules::repo;
 use crate::modules::exam_schedules::repo::write::NewExamSchedule;
-use crate::platform::academic::{ClassroomDetail, SemesterContext};
 use crate::shared::schedule_scope::ScheduleScopeTarget;
 use crate::shared::teacher_scope::has_permission;
 use crate::state::ExamState;

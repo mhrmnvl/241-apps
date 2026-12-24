@@ -12,8 +12,8 @@ use platform_core::error::AppError;
 use serde_json::Value;
 use uuid::Uuid;
 
+use crate::clients::student_lookup::{StudentLookupRef, find_students_fail_soft};
 use crate::modules::cashier_deposits::domain::{CashierDepositRow, UnremittedCashReceiptRow};
-use crate::platform::student_lookup::{StudentLookupRef, find_students_fail_soft};
 use crate::shared::enums::CashierDepositSourceType;
 use crate::state::FinanceState;
 

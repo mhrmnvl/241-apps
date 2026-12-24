@@ -2,9 +2,9 @@ use jiff::Timestamp;
 use jiff::civil::Date;
 use uuid::Uuid;
 
+use crate::clients::reference_lookup::ReferenceLookupPort;
 use crate::modules::applicant::domain::dto::DocumentTypeWithDueDateDto;
 use crate::modules::document_types::DocumentTypeRow;
-use crate::platform::reference_lookup::ReferenceLookupPort;
 use crate::shared::enums::AdmissionDocumentRequirement;
 use crate::shared::time::{add_months_clamped, end_of_day_jakarta};
 

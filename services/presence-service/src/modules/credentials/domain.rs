@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::platform::profile_lookup::ProfileSummary;
+use crate::clients::profile_lookup::ProfileSummary;
 
 pub const MIN_REASON_LEN: usize = 3;
 pub const MAX_REASON_LEN: usize = 255;

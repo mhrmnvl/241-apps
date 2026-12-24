@@ -3,14 +3,12 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use assessment_service::app::build_router;
-use assessment_service::platform::academic_lookup::{
+use assessment_service::clients::academic_lookup::{
     AcademicSettingSummary, ClassroomDetail, SemesterContext, SupervisedClassroom,
     TeachingAssignmentDetail, TeachingLoad, TimetableLesson,
 };
-use assessment_service::platform::enrollment_lookup::{
-    ClassroomEnrollmentCount, EnrollmentSummary,
-};
-use assessment_service::platform::profile_lookup::ProfileSummary;
+use assessment_service::clients::enrollment_lookup::{ClassroomEnrollmentCount, EnrollmentSummary};
+use assessment_service::clients::profile_lookup::ProfileSummary;
 use axum::Router;
 use jiff::Timestamp;
 use jiff::civil::{Date, Weekday};

@@ -17,9 +17,9 @@ use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use crate::clients::academic::AcademicLookupPort;
 use crate::modules::exam_activities::domain::{ActivityStatus, AutoStatusReason, ExamActivity};
 use crate::modules::exam_activities::repo;
-use crate::platform::academic::AcademicLookupPort;
 use crate::shared::schedule_scope::{ActivityScopeTarget, ScheduleScope};
 use crate::state::ExamState;
 

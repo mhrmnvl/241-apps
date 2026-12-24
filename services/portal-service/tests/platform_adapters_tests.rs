@@ -27,14 +27,14 @@ use wiremock::{Mock, MockServer, Request as WiremockRequest, Respond, ResponseTe
 
 use platform_core::cache::TtlCache;
 use portal_service::app::{build_router, build_router_with_routes};
-use portal_service::config::PortalConfig;
-use portal_service::platform::profile_lookup::{
+use portal_service::clients::profile_lookup::{
     HttpProfileLookup, ProfileLookupPort, ProfileSummary,
 };
-use portal_service::platform::school_snapshot::{
+use portal_service::clients::school_snapshot::{
     HttpSchoolSnapshot, SchoolAcademicSnapshot, SchoolHrSnapshot, SchoolIdentitySnapshot,
     SchoolLiveSnapshotDto, SchoolSnapshot, SchoolSnapshotPort, SchoolStudentSnapshot,
 };
+use portal_service::config::PortalConfig;
 use portal_service::shared::public_cache::PublicCache;
 use portal_service::shared::upload::MAX_UPLOAD_BODY_BYTES;
 use portal_service::state::{PortalState, S3PresignConfig};

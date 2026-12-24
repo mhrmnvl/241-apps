@@ -3,10 +3,10 @@ use uuid::Uuid;
 
 use super::payroll::ResolvedPayrollFundAllocation;
 use super::payroll_queue::{format_payroll_period_label, payroll_kind_label};
+use crate::clients::payroll_runs::PayrollRunRef;
 use crate::modules::accounts::AccountRow;
 use crate::modules::funds::{CategoryRow, FundRow};
 use crate::modules::ledger::PostJournalLineInput;
-use crate::platform::payroll_runs::PayrollRunRef;
 use crate::shared::enums::{AccountType, CategoryDirection};
 
 pub const MAX_RECOVERY_CODE_LEN: usize = 20;

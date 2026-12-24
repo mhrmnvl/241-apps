@@ -8,8 +8,8 @@ use platform_core::identity::IdentityPort;
 use platform_core::provisioning::HasProvisioningToken;
 use sqlx::PgPool;
 
-use crate::platform::profile_lookup::ProfileLookupPort;
-use crate::platform::school_calendar::SchoolCalendarPort;
+use crate::clients::profile_lookup::ProfileLookupPort;
+use crate::clients::school_calendar::SchoolCalendarPort;
 use crate::shared::clock::ClockPort;
 
 #[derive(Clone)]

@@ -4,10 +4,10 @@ use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use uuid::Uuid;
 
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::graduations::domain::{ListGraduationsFilter, StudentGraduationDto};
 use crate::modules::graduations::repo::{GraduationRow, queries};
 use crate::modules::graduations::use_cases::{decorate_rows, decorate_with_profiles, unique_ids};
-use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::StudentState;
 
 pub(crate) struct ListGraduationsResult {

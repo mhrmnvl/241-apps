@@ -142,13 +142,13 @@ mod tests {
     use tokio::sync::Mutex;
     use uuid::Uuid;
 
+    use crate::clients::academic_lookup::HttpAcademicLookup;
+    use crate::clients::hr_lookup::HttpHrLookup;
+    use crate::clients::profile_lookup::HttpProfileLookup;
+    use crate::clients::student_lookup::HttpStudentLookup;
     use crate::modules::attachments::{
         OwnerModule, delete_if_unreferenced, lock_active_attachment_in_tx, store_attachment,
     };
-    use crate::platform::academic_lookup::HttpAcademicLookup;
-    use crate::platform::hr_lookup::HttpHrLookup;
-    use crate::platform::profile_lookup::HttpProfileLookup;
-    use crate::platform::student_lookup::HttpStudentLookup;
     use crate::state::CounselingState;
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;

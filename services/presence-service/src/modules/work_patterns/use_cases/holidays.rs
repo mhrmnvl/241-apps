@@ -15,7 +15,7 @@ use super::super::http::dto::{
     NonWorkingDayImportDto, UpdateNonWorkingDayInput,
 };
 use super::super::repo;
-use crate::platform::school_calendar::SchoolHoliday;
+use crate::clients::school_calendar::SchoolHoliday;
 use crate::shared::date::require_date;
 use crate::state::PresenceState;
 

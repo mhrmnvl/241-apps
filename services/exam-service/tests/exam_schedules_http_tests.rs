@@ -7,6 +7,11 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
+use exam_service::clients::academic::{HttpAcademicLookup, TeachingAssignmentRef};
+use exam_service::clients::assessment::HttpScorePublisher;
+use exam_service::clients::hr::HttpHrLookup;
+use exam_service::clients::identity::HttpIdentityDirectory;
+use exam_service::clients::student::HttpStudentLookup;
 use exam_service::modules::exam_activities::ExamDeliveryMode;
 use exam_service::modules::exam_schedules::{
     ExamScheduleGradingQuery, ExamScheduleKind, ExamScheduleStatus, ExamSchedulesApi, MakeupReason,
@@ -15,11 +20,6 @@ use exam_service::modules::exam_schedules::{
     list_offline_by_semester, list_schedule_ids_by_package, list_schedule_participants,
     list_schedules_for_event_window, router,
 };
-use exam_service::platform::academic::{HttpAcademicLookup, TeachingAssignmentRef};
-use exam_service::platform::assessment::HttpScorePublisher;
-use exam_service::platform::hr::HttpHrLookup;
-use exam_service::platform::identity::HttpIdentityDirectory;
-use exam_service::platform::student::HttpStudentLookup;
 use exam_service::shared::access_code::{STATIC_SLOT_ORIGIN, derive_access_code};
 use exam_service::shared::policy::ExamCategory;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};

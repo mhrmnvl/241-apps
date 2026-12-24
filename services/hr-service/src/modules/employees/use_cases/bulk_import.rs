@@ -9,7 +9,7 @@ use super::super::domain::{
 };
 use super::super::repo;
 use super::import_duplicates::{SeenKeys, duplicate_in_file};
-use crate::platform::account_provisioning::{AccountLookupInput, AccountLookupResult};
+use crate::clients::account_provisioning::{AccountLookupInput, AccountLookupResult};
 use crate::shared::excel::parser::parse_employees_xlsx;
 use crate::state::HrState;
 

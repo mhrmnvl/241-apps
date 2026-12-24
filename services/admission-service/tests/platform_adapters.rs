@@ -1,17 +1,17 @@
 use std::net::TcpListener;
 use std::time::Duration;
 
-use admission_service::platform::account_provisioning::{
+use admission_service::clients::account_provisioning::{
     AccountLookupResult, AccountProvisioningPort, HttpAccountProvisioning, ProvisionAccountInput,
 };
-use admission_service::platform::option_lists::OptionListKey;
-use admission_service::platform::reference_lookup::{
+use admission_service::clients::option_lists::OptionListKey;
+use admission_service::clients::reference_lookup::{
     AcademicTimeline, GradeRef, HttpReferenceLookup, NamedRef, ReferenceLookupPort,
 };
-use admission_service::platform::region_lookup::{
+use admission_service::clients::region_lookup::{
     HttpRegionLookup, RegionLevel, RegionLookupPort, RegionRef,
 };
-use admission_service::platform::student_enrollment::{
+use admission_service::clients::student_enrollment::{
     EnrollAddressPayload, EnrollParentPayload, EnrollProfilePayload, EnrollStudentPayload,
     HttpStudentEnrollment, StudentEnrollmentPort,
 };

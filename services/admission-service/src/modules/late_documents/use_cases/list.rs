@@ -4,13 +4,13 @@ use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use uuid::Uuid;
 
 use super::list_rows::{build_row, compute_counts, filter_and_sort_rows, missing_dates};
+use crate::clients::reference_lookup::AcademicTimeline;
 use crate::modules::late_documents::domain::dto::{
     LateDocumentCountsDto, LateDocumentMetaDto, LateDocumentQuery, LateDocumentRowDto,
     LateDocumentYearDto,
 };
 use crate::modules::late_documents::domain::policy::overdue_after_of;
 use crate::modules::late_documents::repo::{self, LateDocumentPair};
-use crate::platform::reference_lookup::AcademicTimeline;
 use crate::shared::response::QueueResponse;
 use crate::state::AdmissionState;
 

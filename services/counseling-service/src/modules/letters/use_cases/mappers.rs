@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use uuid::Uuid;
 
+use crate::clients::profile_lookup::SchoolProfileRef;
 use crate::modules::attachments::{AttachmentRecord, AttachmentSummaryDto};
 use crate::modules::letters::repo::{
     LetterAttachmentRecord, LetterCounterRecord, LetterRecord, LetterSettingsRecord,
@@ -13,7 +14,6 @@ use crate::modules::letters::use_cases::dto::{
 use crate::modules::letters::use_cases::settings_dto::{
     LetterCounterDto, LetterSettingsDto, LetterSignerDto,
 };
-use crate::platform::profile_lookup::SchoolProfileRef;
 
 pub(super) fn map_settings_dto(
     s: LetterSettingsRecord,

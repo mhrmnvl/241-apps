@@ -3,14 +3,14 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::{ClassroomDetail, SemesterContext};
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::enrollments::domain::{
     ActiveEnrollmentSummaryDto, EnrollmentClassroomDto, EnrollmentClassroomGradeDto, EnrollmentDto,
     EnrollmentSemesterAcademicYearDto, EnrollmentSemesterDto, EnrollmentSemesterTypeDto,
     EnrollmentStatus, EnrollmentStudentDto, EnrollmentStudentProfileDto, EnrollmentStudentUserDto,
 };
 use crate::modules::enrollments::repo::EnrollmentRow;
-use crate::platform::academic_lookup::{ClassroomDetail, SemesterContext};
-use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::StudentState;
 
 pub(crate) async fn decorate_enrollments(

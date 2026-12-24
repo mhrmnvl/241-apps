@@ -6,7 +6,7 @@ use tokio::task::JoinSet;
 use uuid::Uuid;
 
 use super::queries_scores::find_submitted_scores_batch;
-use crate::platform::enrollment_lookup::{
+use crate::clients::enrollment_lookup::{
     EnrollmentLookupPort, EnrollmentSearchQuery, EnrollmentSummary,
 };
 use crate::shared::grading::{
@@ -204,7 +204,7 @@ mod tests {
     use async_trait::async_trait;
 
     use super::*;
-    use crate::platform::enrollment_lookup::ClassroomEnrollmentCount;
+    use crate::clients::enrollment_lookup::ClassroomEnrollmentCount;
 
     struct DelayedEnrollmentPort {
         inflight: AtomicUsize,

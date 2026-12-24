@@ -4,10 +4,10 @@ mod helpers;
 
 use std::sync::atomic::Ordering;
 
-use assessment_service::openapi::build_openapi_document;
-use assessment_service::platform::academic_lookup::{
+use assessment_service::clients::academic_lookup::{
     AcademicSettingSummary, SemesterContext, SupervisedClassroom, TeachingLoad, TimetableLesson,
 };
+use assessment_service::openapi::build_openapi_document;
 use axum::http::{Method, StatusCode};
 use common::{MockIdentityPort, TestResult, send_json};
 use helpers::{

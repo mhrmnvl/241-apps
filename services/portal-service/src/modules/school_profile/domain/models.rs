@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 use super::defaults::default_editorial;
 use super::merge::merge_editorial_with_defaults;
-use crate::platform::school_snapshot::{
+use crate::clients::school_snapshot::{
     SchoolAcademicSnapshot, SchoolHrSnapshot, SchoolIdentitySnapshot, SchoolLiveSnapshotDto,
     SchoolSnapshot, SchoolStudentSnapshot,
 };

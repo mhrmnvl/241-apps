@@ -3,11 +3,11 @@ use sqlx::migrate::Migrator;
 use std::sync::Arc;
 
 use hr_service::app::build_router;
+use hr_service::clients::academic_lookup::HttpAcademicLookup;
+use hr_service::clients::account_provisioning::HttpAccountProvisioning;
+use hr_service::clients::presence_lookup::HttpPresenceLookup;
+use hr_service::clients::profile_lookup::HttpProfileLookup;
 use hr_service::config::{DEFAULT_PORT, HrConfig};
-use hr_service::platform::academic_lookup::HttpAcademicLookup;
-use hr_service::platform::account_provisioning::HttpAccountProvisioning;
-use hr_service::platform::presence_lookup::HttpPresenceLookup;
-use hr_service::platform::profile_lookup::HttpProfileLookup;
 use hr_service::state::HrState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::db::create_pool;

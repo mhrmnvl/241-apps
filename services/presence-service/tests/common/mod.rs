@@ -19,10 +19,10 @@ use platform_core::identity::{HttpIdentityClient, Identity, IdentityCacheConfig,
 use platform_core::service_client::ServiceClient;
 use platform_core::time::jakarta_tz;
 use presence_service::app::build_router;
-use presence_service::platform::profile_lookup::{
+use presence_service::clients::profile_lookup::{
     HttpProfileLookup, ProfileLookupPort, ProfileSummary,
 };
-use presence_service::platform::school_calendar::{HttpSchoolCalendar, SchoolCalendarPort};
+use presence_service::clients::school_calendar::{HttpSchoolCalendar, SchoolCalendarPort};
 use presence_service::shared::clock::ClockPort;
 use presence_service::state::PresenceState;
 use serde_json::{Value, json};

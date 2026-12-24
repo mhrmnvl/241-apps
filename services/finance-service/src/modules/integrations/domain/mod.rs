@@ -5,9 +5,9 @@ mod payroll_queue;
 
 use uuid::Uuid;
 
+use crate::clients::admission_payments::{AdmissionPaymentBankAccountRef, AdmissionPaymentStatus};
+use crate::clients::payroll_runs::{PayrollRunKind, PayrollRunStatus, PayrollRunTotalsRef};
 use crate::modules::ledger::PostedJournal;
-use crate::platform::admission_payments::{AdmissionPaymentBankAccountRef, AdmissionPaymentStatus};
-use crate::platform::payroll_runs::{PayrollRunKind, PayrollRunStatus, PayrollRunTotalsRef};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PostedIntegrationJournalRef {

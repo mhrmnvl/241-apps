@@ -1,5 +1,6 @@
 use utoipa::OpenApi;
 
+use crate::clients::account_provisioning::{AccountProfile, AccountRecord};
 use crate::modules::employee_positions::domain::{
     CreateEmployeePositionInput, EmployeePositionDto, UpdateEmployeePositionInput,
 };
@@ -31,7 +32,6 @@ use crate::modules::positions::domain::{
     CreatePositionInput, OfficialCode, PositionDto, UpdatePositionInput,
 };
 use crate::modules::positions::http as pos_http;
-use crate::platform::account_provisioning::{AccountProfile, AccountRecord};
 
 #[derive(OpenApi)]
 #[openapi(

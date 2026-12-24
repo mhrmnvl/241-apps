@@ -14,11 +14,11 @@ use axum::http::header::{
 use axum::http::{Method, Request, StatusCode};
 use axum::response::Response;
 use correspondence_service::app::build_router;
+use correspondence_service::clients::academic_lookup::HttpAcademicLookup;
+use correspondence_service::clients::hr_lookup::HttpHrLookup;
+use correspondence_service::clients::identity_lookup::HttpIdentityLookup;
+use correspondence_service::clients::student_lookup::HttpStudentLookup;
 use correspondence_service::openapi::build_openapi_document;
-use correspondence_service::platform::academic_lookup::HttpAcademicLookup;
-use correspondence_service::platform::hr_lookup::HttpHrLookup;
-use correspondence_service::platform::identity_lookup::HttpIdentityLookup;
-use correspondence_service::platform::student_lookup::HttpStudentLookup;
 use correspondence_service::state::CorrespondenceState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;

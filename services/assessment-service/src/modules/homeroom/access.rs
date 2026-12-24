@@ -3,7 +3,7 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::platform::academic_lookup::ClassroomDetail;
+use crate::clients::academic_lookup::ClassroomDetail;
 use crate::shared::signers::{
     resolve_default_passing_score, resolve_homeroom_semester, resolve_print_school_header,
 };

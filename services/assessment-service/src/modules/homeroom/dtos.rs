@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
-use crate::platform::student_identity::ParentContactDto;
+use crate::clients::student_identity::ParentContactDto;
 use crate::shared::rapor_types::PrintedAbsenceDto;
 use crate::shared::types::{
     CocurricularLevel, PredicateLetter, PrintSchoolHeader, PromotionStatus,

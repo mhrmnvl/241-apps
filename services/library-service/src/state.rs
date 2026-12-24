@@ -7,10 +7,10 @@ use platform_core::identity::IdentityPort;
 use platform_core::provisioning::HasProvisioningToken;
 use sqlx::PgPool;
 
-use crate::platform::academic_lookup::AcademicLookupPort;
-use crate::platform::employee_lookup::EmployeeLookupPort;
-use crate::platform::profile_lookup::ProfileLookupPort;
-use crate::platform::student_lookup::StudentLookupPort;
+use crate::clients::academic_lookup::AcademicLookupPort;
+use crate::clients::employee_lookup::EmployeeLookupPort;
+use crate::clients::profile_lookup::ProfileLookupPort;
+use crate::clients::student_lookup::StudentLookupPort;
 
 #[derive(Clone)]
 pub struct LibraryState {

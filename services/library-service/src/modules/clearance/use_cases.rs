@@ -6,14 +6,14 @@ use platform_core::time::today_jakarta;
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::AcademicLookupPort;
+use crate::clients::profile_lookup::ProfileLookupPort;
+use crate::clients::student_lookup::{ClassroomStudentRef, StudentLookupPort};
 use crate::modules::clearance::domain::{
     BorrowerClearance, ClassroomClearanceReport, ClassroomStudentClearance, ClearanceStatus,
     evaluate_clearance,
 };
 use crate::modules::clearance::repo;
-use crate::platform::academic_lookup::AcademicLookupPort;
-use crate::platform::profile_lookup::ProfileLookupPort;
-use crate::platform::student_lookup::{ClassroomStudentRef, StudentLookupPort};
 
 const MAX_BATCH_USERS: usize = 500;
 

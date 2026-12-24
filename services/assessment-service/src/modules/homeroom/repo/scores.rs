@@ -4,7 +4,7 @@ use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::platform::academic_lookup::{AcademicLookupPort, TeachingAssignmentDetail};
+use crate::clients::academic_lookup::{AcademicLookupPort, TeachingAssignmentDetail};
 use crate::shared::grading::{
     AssessedItem, ReportCardAssessmentItem, ReportCardClassroomRef, ReportCardScoreRow,
     ReportCardSubjectRef, ReportCardTeachingAssignment, SubmissionWeight,

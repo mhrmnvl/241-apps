@@ -14,13 +14,13 @@ use platform_core::service_client::ServiceClient;
 use reqwest::StatusCode;
 use serde_json::{Value, json};
 use sqlx::postgres::PgPoolOptions;
-use student_service::platform::academic_lookup::{AcademicLookupPort, HttpAcademicLookup};
-use student_service::platform::account_provisioning::{
+use student_service::clients::academic_lookup::{AcademicLookupPort, HttpAcademicLookup};
+use student_service::clients::account_provisioning::{
     AccountLookupInput, AccountProvisioningPort, HttpAccountProvisioning, PersonAddressInput,
     ProvisionAccountInput, ProvisionAccountProfileInput, UpdateAccountProfileInput,
 };
-use student_service::platform::profile_lookup::HttpProfileLookup;
-use student_service::platform::report_card_lookup::{HttpReportCardLookup, ReportCardLookupPort};
+use student_service::clients::profile_lookup::HttpProfileLookup;
+use student_service::clients::report_card_lookup::{HttpReportCardLookup, ReportCardLookupPort};
 use uuid::Uuid;
 use wiremock::matchers::{body_json, header, method, path, query_param};
 use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};

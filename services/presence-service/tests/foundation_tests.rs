@@ -16,10 +16,10 @@ use jiff::civil::Date;
 use jiff::{SignedDuration, Timestamp};
 use platform_core::service_client::ServiceClient;
 use platform_core::time::jakarta_tz;
-use presence_service::config::{DEFAULT_PORT, PresenceConfig};
-use presence_service::platform::profile_lookup::{
+use presence_service::clients::profile_lookup::{
     HttpProfileLookup, ProfileLookupPort, ProfileSummary,
 };
+use presence_service::config::{DEFAULT_PORT, PresenceConfig};
 use presence_service::shared::clock::{
     ClockAnchor, ClockPort, ScanTimeVerdict, resolve_occurred_at,
 };

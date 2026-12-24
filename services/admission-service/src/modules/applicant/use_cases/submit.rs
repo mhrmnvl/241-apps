@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::option_lists::OptionListKey;
 use crate::modules::applicant::domain::dto_detail::ApplicationDetailDto;
 use crate::modules::applicant::domain::submit_rules::submission_problems;
 use crate::modules::applicant::repo::reader::{
@@ -12,7 +13,6 @@ use crate::modules::applicant::repo::writer::submit_application_tx;
 use crate::modules::document_types::{DocumentTypeRow, list_active_document_types};
 use crate::modules::verification::verify_when_ready;
 use crate::modules::waves::is_wave_unexpired;
-use crate::platform::option_lists::OptionListKey;
 use crate::shared::enums::{AdmissionDocumentRequirement, AdmissionStatus, assert_transition};
 use crate::shared::time::admission_today;
 use crate::state::AdmissionState;

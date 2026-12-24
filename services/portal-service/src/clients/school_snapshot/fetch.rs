@@ -5,8 +5,8 @@ use service_clients::identity::IdentityClient;
 use service_clients::student::StudentClient;
 use uuid::Uuid;
 
-use crate::platform::profile_lookup::ProfileLookupPort;
-use crate::platform::school_snapshot::models::{
+use crate::clients::profile_lookup::ProfileLookupPort;
+use crate::clients::school_snapshot::models::{
     SchoolAcademicSnapshot, SchoolHrSnapshot, SchoolIdentitySnapshot, SchoolLeadershipMemberDto,
     SchoolStudentSnapshot,
 };

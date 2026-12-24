@@ -11,9 +11,9 @@ use super::dto::{
     AcademicYearRefDto, AdmissionApplicationRef, ClassroomRef, GradeRef, ListClassroomsQuery,
     SearchApplicantsQuery, SearchStudentsQuery, SemesterRef, StudentLookupRef,
 };
-use crate::platform::academic_lookup::ClassroomListQuery;
-use crate::platform::admission_lookup::AdmissionSearchQuery;
-use crate::platform::student_lookup::StudentSearchQuery;
+use crate::clients::academic_lookup::ClassroomListQuery;
+use crate::clients::admission_lookup::AdmissionSearchQuery;
+use crate::clients::student_lookup::StudentSearchQuery;
 use crate::state::FinanceState;
 
 pub(super) fn router() -> Router<FinanceState> {

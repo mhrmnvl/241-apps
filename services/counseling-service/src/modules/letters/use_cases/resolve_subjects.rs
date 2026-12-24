@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::student_lookup::StudentRef;
 use crate::modules::letters::domain::{
     CreateLetterInput, LetterSubjectInput, LetterSubjectKind, LetterType, truncate_chars,
 };
@@ -11,7 +12,6 @@ use crate::modules::letters::use_cases::resolve_inputs::{
     classroom_name_map, resolve_single_student,
 };
 use crate::modules::letters::use_cases::resolve_user_names;
-use crate::platform::student_lookup::StudentRef;
 use crate::state::CounselingState;
 
 pub(super) struct ResolvedSubjectFields {

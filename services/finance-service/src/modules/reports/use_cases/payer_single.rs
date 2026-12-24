@@ -5,9 +5,9 @@ use uuid::Uuid;
 
 use super::payer_directory::fetch_admissions_fail_soft;
 use super::payer_mapper::{from_lookup_ref, to_payer_directory_entry};
+use crate::clients::student_lookup::StudentSearchQuery;
 use crate::modules::bills::BillRow;
 use crate::modules::reports::domain::{PayerDirectoryEntry, ResolvedStudent};
-use crate::platform::student_lookup::StudentSearchQuery;
 use crate::shared::enums::PayerKind;
 use crate::state::FinanceState;
 

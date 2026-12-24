@@ -8,13 +8,13 @@ use platform_core::response::ApiResponse;
 use serde_json::json;
 use uuid::Uuid;
 
+use crate::clients::account_provisioning::AccountRecord;
 use crate::modules::students::domain::{
     CreateStudentWithRelationsInput, EnrollExistingAccountInput, EnrollExistingAccountResultDto,
     StudentDto,
 };
 use crate::modules::students::http::dto::ToggleActiveQuery;
 use crate::modules::students::use_cases::{create_with_relations, enroll, toggle_active};
-use crate::platform::account_provisioning::AccountRecord;
 use crate::state::StudentState;
 
 #[utoipa::path(

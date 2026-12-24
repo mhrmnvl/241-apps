@@ -9,13 +9,13 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use hr_service::app::build_router;
-use hr_service::platform::academic_lookup::HttpAcademicLookup;
-use hr_service::platform::account_provisioning::{
+use hr_service::clients::academic_lookup::HttpAcademicLookup;
+use hr_service::clients::account_provisioning::{
     AccountLookupInput, AccountLookupResult, AccountProfile, AccountProvisioningPort,
     AccountRecord, HttpAccountProvisioning, ProvisionAccountInput, UpdateAccountProfileInput,
 };
-use hr_service::platform::presence_lookup::HttpPresenceLookup;
-use hr_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
+use hr_service::clients::presence_lookup::HttpPresenceLookup;
+use hr_service::clients::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
 use hr_service::state::HrState;
 use jiff::civil::Date;
 use platform_core::audit_log::HttpAuditLogClient;

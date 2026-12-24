@@ -1,7 +1,7 @@
 mod common;
 
-use academic_service::platform::hr_lookup::EmployeeRef;
-use academic_service::platform::profile_lookup::ProfileSummary;
+use academic_service::clients::hr_lookup::EmployeeRef;
+use academic_service::clients::profile_lookup::ProfileSummary;
 use axum::http::{Method, StatusCode};
 use serde_json::{Value, json};
 use sqlx::PgPool;

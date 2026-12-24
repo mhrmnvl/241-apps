@@ -1,7 +1,7 @@
 use serde::Serialize;
 use uuid::Uuid;
 
-use crate::platform::academic_lookup::ClassroomDetail;
+use crate::clients::academic_lookup::ClassroomDetail;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[expect(

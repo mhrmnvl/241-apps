@@ -8,6 +8,7 @@ use super::update_addresses::resolve_addresses;
 use super::update_refs::{
     SettledParent, build_option_checks, collect_attachment_file_ids, fetch_and_verify_options,
 };
+use crate::clients::option_lists::OptionListKey;
 use crate::modules::applicant::domain::dto_detail::ApplicationDetailDto;
 use crate::modules::applicant::domain::dto_request::{
     UpdateApplicationScholarshipRequest, UpdateMyApplicationRequest,
@@ -20,7 +21,6 @@ use crate::modules::applicant::repo::reader::find_application_detail_by_id;
 use crate::modules::applicant::repo::reader::find_application_detail_by_user;
 use crate::modules::applicant::repo::reader_refs::count_owned_files;
 use crate::modules::applicant::repo::writer::update_application_tx;
-use crate::platform::option_lists::OptionListKey;
 use crate::shared::enums::is_editable;
 use crate::state::AdmissionState;
 

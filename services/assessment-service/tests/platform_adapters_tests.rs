@@ -3,18 +3,18 @@ mod common;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use assessment_service::platform::academic_lookup::{
+use assessment_service::clients::academic_lookup::{
     AcademicLookupPort, HttpAcademicLookup, LessonScope, PassingScoreQuery,
 };
-use assessment_service::platform::enrollment_lookup::{
+use assessment_service::clients::enrollment_lookup::{
     EnrollmentLookupPort, EnrollmentSearchQuery, HttpEnrollmentLookup,
 };
-use assessment_service::platform::hr_lookup::{HrLookupPort, HttpHrLookup};
-use assessment_service::platform::presence_lookup::{
+use assessment_service::clients::hr_lookup::{HrLookupPort, HttpHrLookup};
+use assessment_service::clients::presence_lookup::{
     HttpPresenceLookup, PresenceDayStatus, PresenceLookupPort,
 };
-use assessment_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
-use assessment_service::platform::student_identity::{HttpStudentIdentity, StudentIdentityPort};
+use assessment_service::clients::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
+use assessment_service::clients::student_identity::{HttpStudentIdentity, StudentIdentityPort};
 use common::{PROVISIONING_TOKEN as TOKEN, TestResult, make_service_client as make_client};
 use jiff::Timestamp;
 use platform_core::error::AppError;

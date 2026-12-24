@@ -10,7 +10,7 @@ use super::domain_reports::{
 };
 use super::dtos::{AttendanceSuggestionsDto, AttendanceTrendDto, ClassAttendanceRecapDto};
 use super::reports_repo;
-use crate::platform::enrollment_lookup::{EnrollmentSearchQuery, EnrollmentSummary};
+use crate::clients::enrollment_lookup::{EnrollmentSearchQuery, EnrollmentSummary};
 use crate::state::AssessmentState;
 
 const SUGGESTIONS_ROSTER_LIMIT: i64 = 1_000;

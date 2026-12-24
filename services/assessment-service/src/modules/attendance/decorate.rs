@@ -9,8 +9,8 @@ use super::dtos::{
     AttendanceUserDto, AttendanceUserProfileDto,
 };
 use super::repo::AttendanceRow;
-use crate::platform::academic_lookup::{ScheduleRef, TeachingAssignmentDetail};
-use crate::platform::enrollment_lookup::EnrollmentSummary;
+use crate::clients::academic_lookup::{ScheduleRef, TeachingAssignmentDetail};
+use crate::clients::enrollment_lookup::EnrollmentSummary;
 use crate::shared::types::AttendanceStatus;
 use crate::state::AssessmentState;
 

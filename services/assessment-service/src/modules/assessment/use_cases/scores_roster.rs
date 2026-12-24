@@ -3,12 +3,12 @@ use std::collections::HashMap;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::enrollment_lookup::{EnrollmentSearchQuery, EnrollmentSummary};
 use crate::modules::assessment::models_scores::{
     RosterAssessmentItemDto, StudentScoreRosterDto, StudentScoreRosterItemDto,
 };
 use crate::modules::assessment::repo::scores::ItemEnrollmentScoreRow;
 use crate::modules::assessment::repo::{items, scores};
-use crate::platform::enrollment_lookup::{EnrollmentSearchQuery, EnrollmentSummary};
 use crate::shared::types::AssessmentType;
 use crate::state::AssessmentState;
 

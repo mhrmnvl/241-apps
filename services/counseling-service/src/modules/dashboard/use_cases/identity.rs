@@ -3,9 +3,9 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::student_lookup::StudentRef;
 use crate::modules::dashboard::repo::profile_incidents_cases::ProfileCaseRow;
 use crate::modules::dashboard::repo::profile_meta::StudentSnapshotRow;
-use crate::platform::student_lookup::StudentRef;
 use crate::state::CounselingState;
 
 pub(super) struct ResolvedIdentity {

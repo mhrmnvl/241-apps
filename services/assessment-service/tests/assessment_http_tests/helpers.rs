@@ -2,9 +2,9 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use assessment_service::app::build_router;
-use assessment_service::platform::academic_lookup::TeachingAssignmentDetail;
-use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
-use assessment_service::platform::profile_lookup::ProfileSummary;
+use assessment_service::clients::academic_lookup::TeachingAssignmentDetail;
+use assessment_service::clients::enrollment_lookup::EnrollmentSummary;
+use assessment_service::clients::profile_lookup::ProfileSummary;
 use assessment_service::state::AssessmentState;
 use axum::Router;
 use axum::http::Method;

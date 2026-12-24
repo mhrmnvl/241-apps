@@ -6,16 +6,16 @@ use async_trait::async_trait;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
 use finance_service::app::build_router;
+use finance_service::clients::academic_lookup::HttpAcademicLookup;
+use finance_service::clients::admission_lookup::HttpAdmissionLookup;
+use finance_service::clients::admission_payments::HttpAdmissionPayments;
+use finance_service::clients::identity_lookup::HttpIdentityLookup;
+use finance_service::clients::payroll_runs::HttpPayrollRuns;
+use finance_service::clients::student_lookup::HttpStudentLookup;
 use finance_service::modules::ledger::{
     BalanceCheckMode, PostJournalInput, PostJournalLineInput, ReverseJournalInput,
     next_document_number_tx, post_journal_tx, read_balances_snapshot, reverse_journal_tx,
 };
-use finance_service::platform::academic_lookup::HttpAcademicLookup;
-use finance_service::platform::admission_lookup::HttpAdmissionLookup;
-use finance_service::platform::admission_payments::HttpAdmissionPayments;
-use finance_service::platform::identity_lookup::HttpIdentityLookup;
-use finance_service::platform::payroll_runs::HttpPayrollRuns;
-use finance_service::platform::student_lookup::HttpStudentLookup;
 use finance_service::shared::enums::{DocPrefix, JournalSourceType, JournalStatus};
 use finance_service::state::FinanceState;
 use jiff::civil::Date;

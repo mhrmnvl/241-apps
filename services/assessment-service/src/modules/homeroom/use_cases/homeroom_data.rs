@@ -4,12 +4,12 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::enrollment_lookup::EnrollmentSummary;
 use crate::modules::homeroom::access::{HomeroomScope, ensure_homeroom_access};
 use crate::modules::homeroom::domain::HOMEROOM_ENROLLMENT_LIMIT;
 use crate::modules::homeroom::dtos::{HomeroomDataDto, HomeroomStudentDto};
 use crate::modules::homeroom::repo::homeroom_records::StoredHomeroomRecord;
 use crate::modules::homeroom::repo::{homeroom_extras, homeroom_records};
-use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::shared::attendance_days::absence_days;
 use crate::shared::classroom_lock::is_classroom_locked;
 use crate::shared::signers::resolve_homeroom_semester;

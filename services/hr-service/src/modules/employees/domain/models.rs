@@ -5,11 +5,11 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+use crate::clients::account_provisioning::{AccountProfile, AccountRecord};
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::employee_positions::domain::EmployeePositionDto;
 use crate::modules::employment_types::domain::EmploymentTypeDto;
 use crate::modules::positions::domain::OfficialCode;
-use crate::platform::account_provisioning::{AccountProfile, AccountRecord};
-use crate::platform::profile_lookup::ProfileSummary;
 
 pub(crate) const READ_PERSONAL: &str = "employees.read-personal";
 

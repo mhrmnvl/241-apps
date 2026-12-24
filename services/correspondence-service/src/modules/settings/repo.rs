@@ -3,11 +3,11 @@ use platform_core::patch::PatchField;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
+use crate::clients::identity_lookup::SchoolProfileRef;
 use crate::modules::settings::domain::{
     BootstrapSettingValues, CorrespondenceSetting, DEFAULT_SETTING_KEY, SettingAssetSlot,
     UpdateSettingInput,
 };
-use crate::platform::identity_lookup::SchoolProfileRef;
 
 const SETTING_COLS: &str = "id, key, institution_code, default_city, arabic_institution_name, \
     institution_title, accreditation_bar, logo_storage_key, \

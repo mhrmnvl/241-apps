@@ -4,10 +4,8 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::{ExtracurricularRoster, SemesterContext, StudentAchievement};
 use crate::modules::report_cards::dtos::MyLearningSummaryDto;
-use crate::platform::academic_lookup::{
-    ExtracurricularRoster, SemesterContext, StudentAchievement,
-};
 use crate::shared::attendance_days::absence_days;
 use crate::shared::conduct_words::word_of;
 use crate::shared::rapor_assemble::build_personality;

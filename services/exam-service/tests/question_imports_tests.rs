@@ -12,6 +12,11 @@ use axum::body::{Body, to_bytes};
 use axum::extract::DefaultBodyLimit;
 use axum::http::{Method, Request, StatusCode, header};
 use calamine::{Reader, Xlsx};
+use exam_service::clients::academic::HttpAcademicLookup;
+use exam_service::clients::assessment::HttpScorePublisher;
+use exam_service::clients::hr::HttpHrLookup;
+use exam_service::clients::identity::HttpIdentityDirectory;
+use exam_service::clients::student::HttpStudentLookup;
 use exam_service::modules::exam_packages::{
     ExamPackageStatus, find_package_detail, router as packages_router,
 };
@@ -19,11 +24,6 @@ use exam_service::modules::question_imports::{
     QuestionImportsApi, bulk_router as imports_bulk_router, upload_router as imports_upload_router,
 };
 use exam_service::modules::questions::{QuestionPin, find_pinned_versions};
-use exam_service::platform::academic::HttpAcademicLookup;
-use exam_service::platform::assessment::HttpScorePublisher;
-use exam_service::platform::hr::HttpHrLookup;
-use exam_service::platform::identity::HttpIdentityDirectory;
-use exam_service::platform::student::HttpStudentLookup;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::cache::TtlCache;

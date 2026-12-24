@@ -3,8 +3,8 @@ use serde::Deserialize;
 use utoipa::IntoParams;
 use uuid::Uuid;
 
+use crate::clients::student_lookup::StudentStatusFilter;
 use crate::modules::reports::domain::ExportFormat;
-use crate::platform::student_lookup::StudentStatusFilter;
 use crate::shared::enums::PayerKind;
 
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]

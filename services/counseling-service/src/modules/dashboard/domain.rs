@@ -4,7 +4,7 @@ use jiff::tz::TimeZone;
 use platform_core::time::jakarta_date;
 use uuid::Uuid;
 
-use crate::platform::academic_lookup::SemesterRef;
+use crate::clients::academic_lookup::SemesterRef;
 
 pub(super) struct SemesterContext {
     pub selected_semester_id: Option<Uuid>,

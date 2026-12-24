@@ -3,11 +3,11 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::modules::bills::dto::BulkSppRequest;
-use crate::modules::fee_configs::{FeeTypeRow, find_fee_type_by_id};
-use crate::platform::student_lookup::{
+use crate::clients::student_lookup::{
     EnrollmentSearchQuery, StudentLookupRef, StudentSearchQuery, StudentStatusFilter,
 };
+use crate::modules::bills::dto::BulkSppRequest;
+use crate::modules::fee_configs::{FeeTypeRow, find_fee_type_by_id};
 use crate::shared::enums::BillingCycle;
 use crate::shared::money::assert_positive_rupiah;
 use crate::state::FinanceState;

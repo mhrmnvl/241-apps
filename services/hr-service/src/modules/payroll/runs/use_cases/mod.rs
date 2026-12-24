@@ -11,13 +11,13 @@ use uuid::Uuid;
 
 use super::http::dto::{PayrollActorDto, PayrollRunDto};
 use super::repo::RunWithTotalsRecord;
+use crate::clients::presence_lookup::MonthlyPresenceSummary;
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::employees::list_roster_user_ids;
 use crate::modules::payroll::assignments::find_effective_on;
 use crate::modules::payroll::domain::{
     ComposedPayslip, EffectiveAssignment, blank_presence_summary, compose_payslip, period_end,
 };
-use crate::platform::presence_lookup::MonthlyPresenceSummary;
-use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::HrState;
 
 pub(super) struct ActiveRosterMember {

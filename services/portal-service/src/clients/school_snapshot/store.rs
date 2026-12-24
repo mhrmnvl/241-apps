@@ -2,8 +2,8 @@ use std::time::{Duration, Instant};
 
 use jiff::Timestamp;
 
-use crate::platform::school_snapshot::fetch::SliceOutcome;
-use crate::platform::school_snapshot::models::{
+use crate::clients::school_snapshot::fetch::SliceOutcome;
+use crate::clients::school_snapshot::models::{
     SchoolAcademicSnapshot, SchoolHrSnapshot, SchoolIdentitySnapshot, SchoolSnapshot,
     SchoolStudentSnapshot,
 };

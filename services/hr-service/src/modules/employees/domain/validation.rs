@@ -6,7 +6,7 @@ use super::inputs::{
     CreateEmployeeInput, UpdateEmployeeInput, UpdateEmployeeProfileInput, ValidatedCreateEmployee,
     ValidatedUpdateEmployee,
 };
-use crate::platform::account_provisioning::UpdateAccountProfileInput;
+use crate::clients::account_provisioning::UpdateAccountProfileInput;
 use crate::shared::date::require_date;
 use platform_core::password::random_password;
 

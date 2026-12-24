@@ -5,9 +5,9 @@ mod helpers;
 use std::collections::HashSet;
 use std::sync::atomic::Ordering;
 
+use assessment_service::clients::academic_lookup::ScheduleRef;
+use assessment_service::clients::presence_lookup::{GateSuggestion, PresenceDayStatus};
 use assessment_service::openapi::build_openapi_document;
-use assessment_service::platform::academic_lookup::ScheduleRef;
-use assessment_service::platform::presence_lookup::{GateSuggestion, PresenceDayStatus};
 use axum::http::StatusCode;
 use common::{MockIdentityPort, TestResult};
 use helpers::{

@@ -11,9 +11,9 @@ use super::validation::{
     resolve_username, validate_address, validate_code_allow_empty, validate_email, validate_phone,
     validate_required_text,
 };
+use crate::clients::account_provisioning::PersonAddressInput;
 use crate::modules::parents::domain::{IncomeRange, ValidatedCreateParent};
 use crate::modules::student_parents::domain::ParentRelation;
-use crate::platform::account_provisioning::PersonAddressInput;
 use crate::shared::date::require_date;
 
 const fn default_parent_relation() -> ParentRelation {

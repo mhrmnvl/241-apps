@@ -1,9 +1,9 @@
 use uuid::Uuid;
 
+use crate::clients::admission_lookup::AdmissionApplicationRef;
+use crate::clients::student_lookup::StudentLookupRef;
 use crate::modules::bills::BillRow;
 use crate::modules::reports::domain::{PayerDirectoryEntry, ResolvedStudent};
-use crate::platform::admission_lookup::AdmissionApplicationRef;
-use crate::platform::student_lookup::StudentLookupRef;
 use crate::shared::enums::PayerKind;
 
 pub(super) fn from_lookup_ref(item: StudentLookupRef) -> ResolvedStudent {
@@ -99,7 +99,7 @@ mod tests {
     use uuid::Uuid;
 
     use super::{from_lookup_ref, to_payer_directory_entry};
-    use crate::platform::student_lookup::{StudentLookupRef, StudentStatusFilter};
+    use crate::clients::student_lookup::{StudentLookupRef, StudentStatusFilter};
 
     #[test]
     fn from_lookup_ref_preserves_status_and_grade_name() {

@@ -12,6 +12,13 @@ use axum::Router;
 use axum::routing::{get, patch, post};
 use utoipa::OpenApi;
 
+use crate::clients::academic_lookup::{
+    ContextAcademicYearRef, ContextClassroomItem, ContextClassroomRef, ContextEmployeeRef,
+    ContextGradeRef, ContextProfileName, ContextSemesterRef, ContextStructureItem,
+    ContextStudentRef, ContextSubjectRef, ContextSupervisorItem, ContextTeachingAssignment,
+    ContextUserRef,
+};
+use crate::clients::account_provisioning::{AccountRecord, PersonAddressInput};
 use crate::modules::students::domain::{
     CreateStudentInput, CreateStudentWithRelationsInput, EnrollExistingAccountInput,
     EnrollExistingAccountResultDto, EnrollParentInput, EnrollProfileInput, FamilyStatus,
@@ -26,13 +33,6 @@ use crate::modules::students::http::import_export_dto::{
     BulkImportStudentsResponseDto, BulkImportUploadForm, ResolveBulkImportConflictDto,
     ResolveBulkImportConflictsDto, ResolveBulkImportErrorDto, ResolveBulkImportResponseDto,
 };
-use crate::platform::academic_lookup::{
-    ContextAcademicYearRef, ContextClassroomItem, ContextClassroomRef, ContextEmployeeRef,
-    ContextGradeRef, ContextProfileName, ContextSemesterRef, ContextStructureItem,
-    ContextStudentRef, ContextSubjectRef, ContextSupervisorItem, ContextTeachingAssignment,
-    ContextUserRef,
-};
-use crate::platform::account_provisioning::{AccountRecord, PersonAddressInput};
 use crate::state::StudentState;
 
 #[derive(OpenApi)]

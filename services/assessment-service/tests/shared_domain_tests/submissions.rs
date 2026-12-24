@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use crate::common::{PROVISIONING_TOKEN as TOKEN, TestResult, make_service_client as make_client};
-use assessment_service::platform::academic_lookup::{HttpAcademicLookup, TeachingAssignmentDetail};
+use assessment_service::clients::academic_lookup::{HttpAcademicLookup, TeachingAssignmentDetail};
 use assessment_service::shared::attendance_days::absence_days;
 use assessment_service::shared::grading::SubmissionWeight;
 use assessment_service::shared::grading_query::{

@@ -2,8 +2,8 @@ use platform_core::error::AppError;
 use rust_xlsxwriter::Workbook;
 
 use super::builder::SheetCursor;
+use crate::clients::identity_lookup::SchoolProfileRef;
 use crate::modules::reports::domain::{CashFlowItem, CashFlowReport};
-use crate::platform::identity_lookup::SchoolProfileRef;
 use crate::shared::enums::JournalSourceType;
 
 const CASH_FLOW_WIDTHS: [f64; 3] = [20.0, 42.0, 20.0];

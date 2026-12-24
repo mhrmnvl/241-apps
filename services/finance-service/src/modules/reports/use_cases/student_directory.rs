@@ -3,8 +3,8 @@ use std::collections::HashMap;
 use uuid::Uuid;
 
 use super::payer_mapper::from_lookup_ref;
+use crate::clients::student_lookup::find_students_fail_soft;
 use crate::modules::reports::domain::ResolvedStudent;
-use crate::platform::student_lookup::find_students_fail_soft;
 use crate::state::FinanceState;
 
 pub(super) async fn resolve_students_by_user_ids(

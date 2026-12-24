@@ -3,11 +3,11 @@ use std::collections::HashMap;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::LookupOutcome;
+use crate::clients::academic_lookup::ClassroomDetail;
+use crate::clients::identity_lookup::PersonProfileRef;
+use crate::clients::student_lookup::StudentRef;
 use crate::modules::lookups::domain::{StudentLookupItem, normalize_lookup_search};
-use crate::platform::LookupOutcome;
-use crate::platform::academic_lookup::ClassroomDetail;
-use crate::platform::identity_lookup::PersonProfileRef;
-use crate::platform::student_lookup::StudentRef;
 use crate::state::CorrespondenceState;
 
 fn build_classroom_map(classrooms: Vec<ClassroomDetail>) -> HashMap<Uuid, String> {

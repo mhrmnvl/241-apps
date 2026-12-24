@@ -1,9 +1,9 @@
 use std::time::Duration;
 
 use crate::common::{TestResult, make_service_client as make_client};
-use assessment_service::platform::academic_lookup::HttpAcademicLookup;
-use assessment_service::platform::hr_lookup::HttpHrLookup;
-use assessment_service::platform::profile_lookup::HttpProfileLookup;
+use assessment_service::clients::academic_lookup::HttpAcademicLookup;
+use assessment_service::clients::hr_lookup::HttpHrLookup;
+use assessment_service::clients::profile_lookup::HttpProfileLookup;
 use assessment_service::shared::signers::{
     DEFAULT_PASSING_SCORE, resolve_default_passing_score, resolve_homeroom_semester,
     resolve_print_school_header, resolve_signers,

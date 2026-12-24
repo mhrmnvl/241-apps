@@ -2,7 +2,7 @@ use platform_core::error::AppError;
 use sqlx::{PgExecutor, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::platform::enrollment_lookup::EnrollmentLookupPort;
+use crate::clients::enrollment_lookup::EnrollmentLookupPort;
 use crate::state::AssessmentState;
 
 pub(crate) const CLASS_ROSTER_LIMIT: i64 = 2_000;

@@ -3,9 +3,9 @@ use std::cmp::Reverse;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::SemesterContext;
 use crate::modules::promotions::domain::assert_different_years;
 use crate::modules::promotions::repo;
-use crate::platform::academic_lookup::SemesterContext;
 use crate::state::StudentState;
 
 pub(crate) struct ResolvedPromotionSemesters {

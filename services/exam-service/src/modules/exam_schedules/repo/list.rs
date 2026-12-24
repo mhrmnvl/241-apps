@@ -3,9 +3,9 @@ use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use crate::clients::academic::TeachingAssignmentRef;
 use crate::modules::exam_activities::types_in_category;
 use crate::modules::exam_schedules::domain::{ExamSchedule, ExamScheduleStatus};
-use crate::platform::academic::TeachingAssignmentRef;
 use crate::shared::policy::ExamCategory;
 
 use super::{SCHEDULE_SELECT, ScheduleRow};

@@ -9,16 +9,16 @@ use axum::http::header::{
     AUTHORIZATION, CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS,
 };
 use axum::http::{Method, Request, StatusCode};
-use correspondence_service::modules::{dashboard, incoming, lookups, me_dispositions, outgoing};
-use correspondence_service::platform::LookupOutcome;
-use correspondence_service::platform::academic_lookup::{
+use correspondence_service::clients::LookupOutcome;
+use correspondence_service::clients::academic_lookup::{
     AcademicLookupPort, AcademicYearSummary, ClassroomDetail,
 };
-use correspondence_service::platform::hr_lookup::{EmployeeDirectoryRow, HrLookupPort};
-use correspondence_service::platform::identity_lookup::{
+use correspondence_service::clients::hr_lookup::{EmployeeDirectoryRow, HrLookupPort};
+use correspondence_service::clients::identity_lookup::{
     IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
 };
-use correspondence_service::platform::student_lookup::{StudentLookupPort, StudentRef};
+use correspondence_service::clients::student_lookup::{StudentLookupPort, StudentRef};
+use correspondence_service::modules::{dashboard, incoming, lookups, me_dispositions, outgoing};
 use correspondence_service::state::CorrespondenceState;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;

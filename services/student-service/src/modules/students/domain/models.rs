@@ -5,11 +5,11 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::enums::{FamilyStatus, StudentStatus};
-use crate::modules::enrollments::domain::EnrollmentDto;
-use crate::platform::academic_lookup::{
+use crate::clients::academic_lookup::{
     ContextClassroomItem, ContextStructureItem, ContextSupervisorItem, ContextTeachingAssignment,
     SemesterContext,
 };
+use crate::modules::enrollments::domain::EnrollmentDto;
 use crate::shared::personal::{PersonalDto, may_read_personal};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

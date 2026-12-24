@@ -12,9 +12,9 @@ use platform_core::service_client::ServiceClient;
 use platform_core::storage::{HttpS3Storage, ObjectStoragePort};
 use sqlx::PgPool;
 
+use crate::clients::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
+use crate::clients::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use crate::config::PortalConfig;
-use crate::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
-use crate::platform::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use crate::shared::public_cache::{DEFAULT_PUBLIC_CACHE_MAX_ENTRIES, PublicCache};
 use platform_core::storage::{S3StorageConfig, presign_get};
 

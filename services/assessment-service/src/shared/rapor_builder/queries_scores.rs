@@ -4,7 +4,7 @@ use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::platform::academic_lookup::AcademicLookupPort;
+use crate::clients::academic_lookup::AcademicLookupPort;
 use crate::shared::grading::ReportCardScoreRow;
 use crate::shared::grading_query::find_latest_submissions;
 use crate::shared::rapor_assemble::cocurricular_predicate;

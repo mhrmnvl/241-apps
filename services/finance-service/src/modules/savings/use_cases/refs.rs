@@ -4,10 +4,10 @@ use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 
+use crate::clients::student_lookup::{StudentLookupRef, StudentSearchQuery};
 use crate::modules::accounts::{AccountRow, find_account_by_code_tx};
 use crate::modules::cash_accounts::{CashAccountRow, find_cash_account_by_id_tx};
 use crate::modules::funds::{FundRow, find_fund_by_code_tx};
-use crate::platform::student_lookup::{StudentLookupRef, StudentSearchQuery};
 use crate::state::FinanceState;
 
 const SAVINGS_FUND_CODE: &str = "TABUNGAN";

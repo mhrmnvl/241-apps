@@ -23,14 +23,14 @@ use utoipa::OpenApi;
 use uuid::Uuid;
 
 use portal_service::app::build_router;
+use portal_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
+use portal_service::clients::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::config::PortalConfig;
 use portal_service::modules::merge_openapi;
 use portal_service::modules::posts::{
     find_latest_public, find_public_meta, find_visible_for_sitemap, normalize_due_scheduled,
     search_public,
 };
-use portal_service::platform::profile_lookup::{ProfileLookupPort, ProfileSummary};
-use portal_service::platform::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::shared::public_cache::PublicCache;
 use portal_service::shared::visibility::PostType;
 use portal_service::state::{PortalState, S3PresignConfig};

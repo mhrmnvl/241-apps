@@ -4,13 +4,13 @@ use serde_json::Value;
 use sqlx::FromRow;
 use uuid::Uuid;
 
+use crate::clients::profile_lookup::SchoolProfileRef;
 use crate::modules::attachments::AttachmentRecord;
 use crate::modules::cases::CaseStatus;
 use crate::modules::incidents::IncidentKind;
 use crate::modules::letters::domain::{
     LetterSubjectKind, LetterType, LetterheadDto, SignerRoleSlot,
 };
-use crate::platform::profile_lookup::SchoolProfileRef;
 
 #[derive(Debug, Clone, FromRow)]
 pub(in crate::modules::letters) struct LetterSettingsRecord {

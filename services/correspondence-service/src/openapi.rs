@@ -4,6 +4,7 @@ use platform_core::pagination::SortOrder;
 use platform_core::response::PaginationMeta;
 use utoipa::OpenApi;
 
+use crate::clients::identity_lookup::SchoolProfileRef;
 use crate::modules::categories::domain::{
     CategorySequenceResponse, CreateCategoryInput, LetterCategory, LetterCategoryWithSequence,
     LetterLayoutType, SetCategorySequenceInput, TemplateEntitySource, UpdateCategoryInput,
@@ -48,7 +49,6 @@ use crate::modules::signers::domain::{CorrespondenceSigner, CreateSignerInput, U
 use crate::modules::signers::http as sig_http;
 use crate::modules::templates::domain::{CreateTemplateInput, LetterTemplate, UpdateTemplateInput};
 use crate::modules::templates::http::{read_handlers as tpl_read, write_handlers as tpl_write};
-use crate::platform::identity_lookup::SchoolProfileRef;
 use crate::shared::decree::{DecreeDecision, DecreeSections};
 
 #[derive(OpenApi)]

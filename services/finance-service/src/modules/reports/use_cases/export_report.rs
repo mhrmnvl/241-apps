@@ -3,11 +3,11 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::export_payload::load_payload;
+use crate::clients::student_lookup::StudentStatusFilter;
 use crate::modules::reports::domain::{
     build_export_filename, parse_export_format, parse_report_type,
 };
 use crate::modules::reports::excel::build_report_workbook;
-use crate::platform::student_lookup::StudentStatusFilter;
 use crate::shared::enums::PayerKind;
 use crate::state::FinanceState;
 

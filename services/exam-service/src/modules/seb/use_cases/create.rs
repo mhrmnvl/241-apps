@@ -144,12 +144,12 @@ mod tests {
     use uuid::Uuid;
 
     use super::*;
+    use crate::clients::academic::HttpAcademicLookup;
+    use crate::clients::assessment::HttpScorePublisher;
+    use crate::clients::hr::HttpHrLookup;
+    use crate::clients::identity::HttpIdentityDirectory;
+    use crate::clients::student::HttpStudentLookup;
     use crate::modules::seb::use_cases::mutate;
-    use crate::platform::academic::HttpAcademicLookup;
-    use crate::platform::assessment::HttpScorePublisher;
-    use crate::platform::hr::HttpHrLookup;
-    use crate::platform::identity::HttpIdentityDirectory;
-    use crate::platform::student::HttpStudentLookup;
     use crate::state::{MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
     use platform_core::cache::TtlCache;
 

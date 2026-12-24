@@ -2,11 +2,9 @@ use std::collections::HashMap;
 
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::{ClassroomListQuery, ClassroomRef};
+use crate::clients::student_lookup::{EnrollmentSearchQuery, StudentLookupRef, StudentSearchQuery};
 use crate::modules::dashboard::domain::{AcademicYearScope, pick_target_semester};
-use crate::platform::academic_lookup::{ClassroomListQuery, ClassroomRef};
-use crate::platform::student_lookup::{
-    EnrollmentSearchQuery, StudentLookupRef, StudentSearchQuery,
-};
 use crate::state::FinanceState;
 
 const LOOKUP_LIMIT: i64 = 1000;
@@ -85,7 +83,7 @@ pub(super) async fn load_directory_fail_soft(
 
 async fn load_classroom_map(
     state: &FinanceState,
-    semesters: &[crate::platform::academic_lookup::SemesterRef],
+    semesters: &[crate::clients::academic_lookup::SemesterRef],
     resolved_academic_year_id: Option<Uuid>,
     classrooms_by_id: &HashMap<Uuid, ClassroomRef>,
     students_by_id: &HashMap<Uuid, StudentLookupRef>,

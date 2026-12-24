@@ -15,8 +15,8 @@ pub use queries::{
 pub use queries_scores::{find_submitted_scores_batch, load_cocurriculars};
 pub use snapshots::{apply_published_snapshots, build_frozen_snapshots, read_stored_rapor};
 
-use crate::platform::academic_lookup::{ClassroomDetail, SemesterContext};
-use crate::platform::enrollment_lookup::EnrollmentSummary;
+use crate::clients::academic_lookup::{ClassroomDetail, SemesterContext};
+use crate::clients::enrollment_lookup::EnrollmentSummary;
 use crate::shared::attendance_days::absence_days;
 use crate::shared::grading::ReportCardScoreRow;
 use crate::shared::grading_query::resolve_passing_scores_for_rows;

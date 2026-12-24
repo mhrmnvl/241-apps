@@ -3,10 +3,10 @@ use sqlx::migrate::Migrator;
 use std::sync::Arc;
 
 use academic_service::app::build_router;
+use academic_service::clients::hr_lookup::HttpHrLookup;
+use academic_service::clients::profile_lookup::HttpProfileLookup;
+use academic_service::clients::student_lookup::HttpStudentLookup;
 use academic_service::config::{AcademicConfig, DEFAULT_PORT};
-use academic_service::platform::hr_lookup::HttpHrLookup;
-use academic_service::platform::profile_lookup::HttpProfileLookup;
-use academic_service::platform::student_lookup::HttpStudentLookup;
 use academic_service::seeds;
 use academic_service::state::AcademicState;
 use platform_core::audit_log::HttpAuditLogClient;

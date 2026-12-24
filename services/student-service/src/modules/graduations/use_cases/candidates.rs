@@ -3,14 +3,14 @@ use std::collections::HashMap;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::ClassroomDetail;
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::graduations::domain::{
     GraduationCandidateDto, GraduationCandidateListDto, GraduationPreviousHoldDto,
     GraduationYearDto,
 };
 use crate::modules::graduations::repo::{CandidateEnrollmentRow, LatestHoldRow, queries};
 use crate::modules::graduations::use_cases::unique_ids;
-use crate::platform::academic_lookup::ClassroomDetail;
-use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::StudentState;
 
 pub(crate) async fn execute(state: &StudentState) -> Result<GraduationCandidateListDto, AppError> {

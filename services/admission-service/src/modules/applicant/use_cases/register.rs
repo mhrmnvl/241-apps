@@ -1,12 +1,12 @@
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::account_provisioning::ProvisionAccountInput;
 use crate::modules::applicant::domain::dto::{RegisterApplicantInput, RegisteredApplicantDto};
 use crate::modules::applicant::domain::validation::{RegisterContact, validate_register_input};
 use crate::modules::applicant::repo::draft::create_draft_application;
 use crate::modules::applicant::repo::models::CreateDraftInput;
 use crate::modules::waves::{WaveRow, find_active_wave, find_open_wave, is_wave_full_by_id};
-use crate::platform::account_provisioning::ProvisionAccountInput;
 use crate::shared::time::admission_today;
 use crate::state::AdmissionState;
 

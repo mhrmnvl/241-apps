@@ -11,7 +11,7 @@ use service_clients::identity::{IdentityClient, SchoolIdentitySnapshot};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::platform::{LookupOutcome, answer_or_default, normalize_optional_url};
+use crate::clients::{LookupOutcome, answer_or_default, normalize_optional_url};
 
 const PROFILE_CACHE_MAX_ENTRIES: usize = 2_000;
 

@@ -9,10 +9,10 @@ use super::reader_queries::{
     load_wave,
 };
 use super::row_app::{APP_SELECT_COLS, AppDbRow, build_detail_base};
+use crate::clients::reference_lookup::ReferenceLookupPort;
 use crate::modules::applicant::domain::dto_detail::ApplicationDetailDto;
 use crate::modules::applicant::domain::dto_parts::NamedRefDto;
 use crate::modules::waves::dto::AcademicYearRefDto;
-use crate::platform::reference_lookup::ReferenceLookupPort;
 
 async fn attach_refs(
     detail: &mut ApplicationDetailDto,

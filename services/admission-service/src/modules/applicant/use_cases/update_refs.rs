@@ -6,6 +6,8 @@ use platform_core::error::AppError;
 use tokio::task::JoinSet;
 use uuid::Uuid;
 
+use crate::clients::option_lists::{OptionListKey, OptionRef};
+use crate::clients::reference_lookup::ReferenceLookupPort;
 use crate::modules::applicant::domain::dto_detail::ApplicationDetailDto;
 use crate::modules::applicant::domain::dto_request::{
     UpdateApplicationParentRequest, UpdateMyApplicationRequest,
@@ -14,8 +16,6 @@ use crate::modules::applicant::domain::options::{
     OptionCheck, collect_wanted_option_ids, verify_option_checks,
 };
 use crate::modules::applicant::domain::parents::GuardianCandidate;
-use crate::platform::option_lists::{OptionListKey, OptionRef};
-use crate::platform::reference_lookup::ReferenceLookupPort;
 use crate::shared::enums::ParentRelation;
 
 #[derive(Debug, Clone)]

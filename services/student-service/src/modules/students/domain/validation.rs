@@ -2,9 +2,9 @@ use platform_core::error::AppError;
 use platform_core::fields::{optional, parse_email, parse_phone, parse_postal_code};
 use platform_core::patch::PatchField;
 
+use crate::clients::account_provisioning::PersonAddressInput;
 use crate::modules::parents::domain::ValidatedCreateParent;
 use crate::modules::student_parents::domain::ParentRelation;
-use crate::platform::account_provisioning::PersonAddressInput;
 use platform_core::password::random_password;
 
 pub(crate) const MAX_USERNAME_LEN: usize = 50;

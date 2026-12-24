@@ -2,16 +2,16 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
-use hr_service::platform::academic_lookup::{AcademicLookupPort, HttpAcademicLookup};
-use hr_service::platform::account_provisioning::{
+use hr_service::clients::academic_lookup::{AcademicLookupPort, HttpAcademicLookup};
+use hr_service::clients::account_provisioning::{
     AccountLookupResult, AccountProfile, AccountProvisioningPort, AccountRecord,
     EMPLOYEE_ROLE_CODE, HttpAccountProvisioning, ProvisionAccountInput,
     ProvisionAccountProfileInput, UpdateAccountProfileInput,
 };
-use hr_service::platform::presence_lookup::{
+use hr_service::clients::presence_lookup::{
     HttpPresenceLookup, MonthlyPresenceSummary, PresenceLookupPort,
 };
-use hr_service::platform::profile_lookup::{HttpProfileLookup, ProfileSummary};
+use hr_service::clients::profile_lookup::{HttpProfileLookup, ProfileSummary};
 use http::StatusCode;
 use jiff::civil::Date;
 use platform_core::error::AppError;

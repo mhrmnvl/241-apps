@@ -8,10 +8,10 @@ use super::super::domain::{
 };
 use super::super::repo;
 use super::super::repo::commands::InsertEmployeeParams;
-use crate::platform::account_provisioning::{
+use crate::clients::account_provisioning::{
     AccountLookupResult, EMPLOYEE_ROLE_CODE, ProvisionAccountInput, ProvisionAccountProfileInput,
 };
-use crate::platform::profile_lookup::ProfileSummary;
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::state::HrState;
 
 async fn pre_check_references(

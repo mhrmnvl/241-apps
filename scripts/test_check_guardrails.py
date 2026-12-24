@@ -166,11 +166,11 @@ class GuardrailsTest(unittest.TestCase):
 
     def test_rejects_a_service_that_calls_another_service_itself(self):
         self.write(
-            "services/a/src/platform/students.rs",
+            "services/a/src/clients/students.rs",
             'pub async fn all(c: &ServiceClient) { c.get_data(BASE, "/students").await; }\n',
         )
         self.write(
-            "services/a/src/platform/raw.rs",
+            "services/a/src/clients/raw.rs",
             'pub fn raw(c: &ServiceClient) { c.request(Method::GET, BASE, "/students"); }\n',
         )
         self.write(

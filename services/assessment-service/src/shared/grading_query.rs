@@ -9,7 +9,7 @@ use super::grading_query_live::{
     build_live_report_card_rows, load_assessed_items_map, load_live_score_rows, load_weights_map,
     rehydrate_submission_item_names,
 };
-use crate::platform::academic_lookup::{AcademicLookupPort, PassingScoreQuery};
+use crate::clients::academic_lookup::{AcademicLookupPort, PassingScoreQuery};
 use crate::shared::grading::ReportCardScoreRow;
 use crate::shared::submission_rows::{
     ScoreSubmissionRecord, SubmissionWeight, SubmittedScoreRow, to_report_card_rows,

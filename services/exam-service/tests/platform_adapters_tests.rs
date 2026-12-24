@@ -1,11 +1,11 @@
 use std::time::Duration;
 
 use axum::http::StatusCode;
-use exam_service::platform::academic::{AcademicLookupPort, HttpAcademicLookup};
-use exam_service::platform::assessment::{HttpScorePublisher, PublishOutcome, ScorePublisherPort};
-use exam_service::platform::hr::{HrLookupPort, HttpHrLookup};
-use exam_service::platform::identity::{HttpIdentityDirectory, IdentityDirectoryPort};
-use exam_service::platform::student::{HttpStudentLookup, StudentLookupPort};
+use exam_service::clients::academic::{AcademicLookupPort, HttpAcademicLookup};
+use exam_service::clients::assessment::{HttpScorePublisher, PublishOutcome, ScorePublisherPort};
+use exam_service::clients::hr::{HrLookupPort, HttpHrLookup};
+use exam_service::clients::identity::{HttpIdentityDirectory, IdentityDirectoryPort};
+use exam_service::clients::student::{HttpStudentLookup, StudentLookupPort};
 use exam_service::shared::score_payload::ExamScorePayload;
 use jiff::Timestamp;
 use platform_core::cache::TtlCache;

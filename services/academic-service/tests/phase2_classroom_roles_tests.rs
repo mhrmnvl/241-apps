@@ -6,9 +6,9 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use academic_service::platform::hr_lookup::EmployeeRef;
-use academic_service::platform::profile_lookup::ProfileSummary;
-use academic_service::platform::student_lookup::StudentRef;
+use academic_service::clients::hr_lookup::EmployeeRef;
+use academic_service::clients::profile_lookup::ProfileSummary;
+use academic_service::clients::student_lookup::StudentRef;
 
 fn data_uuid(body: &Value) -> Result<Uuid, Box<dyn std::error::Error>> {
     let raw = body["data"]["id"].as_str().ok_or("missing data.id")?;

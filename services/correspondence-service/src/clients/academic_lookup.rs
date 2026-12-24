@@ -7,7 +7,7 @@ use service_clients::academic::AcademicClient;
 pub use service_clients::academic::{AcademicYearSummary, ClassroomDetail};
 use uuid::Uuid;
 
-use crate::platform::{LookupOutcome, answer_or_default, normalize_optional_url};
+use crate::clients::{LookupOutcome, answer_or_default, normalize_optional_url};
 
 const MAX_CACHE_ENTRIES: usize = 16;
 

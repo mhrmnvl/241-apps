@@ -7,14 +7,14 @@ use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
+use assessment_service::clients::academic_lookup::TeachingAssignmentDetail;
+use assessment_service::clients::enrollment_lookup::EnrollmentSummary;
 use assessment_service::config::RdmPushConfig;
 use assessment_service::modules::rdm::gateway::{
     RdmClassEntry, RdmClassWeights, RdmGateway, RdmGatewayError, RdmImportResult, RdmReportRow,
     RdmRows, RdmSession, RdmStep, RdmTemplateKind,
 };
 use assessment_service::modules::rdm::push_lock::SingleFlightPushLock;
-use assessment_service::platform::academic_lookup::TeachingAssignmentDetail;
-use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
 use assessment_service::shared::grading::SubmissionWeight;
 use assessment_service::shared::submission_rows::{SubmittedItemSnapshot, SubmittedScoreRow};
 use assessment_service::shared::types::AssessmentType;

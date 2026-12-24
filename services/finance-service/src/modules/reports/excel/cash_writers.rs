@@ -2,8 +2,8 @@ use platform_core::error::AppError;
 use rust_xlsxwriter::Workbook;
 
 use super::builder::SheetCursor;
+use crate::clients::identity_lookup::SchoolProfileRef;
 use crate::modules::reports::domain::{CashbookReport, FundCashbookReport};
-use crate::platform::identity_lookup::SchoolProfileRef;
 use crate::shared::enums::CategoryDirection;
 
 const CASHBOOK_WIDTHS: [f64; 8] = [14.0, 18.0, 22.0, 16.0, 34.0, 16.0, 16.0, 18.0];

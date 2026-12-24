@@ -8,7 +8,7 @@ pub use service_clients::academic::GradeSummary as GradeRef;
 use service_clients::identity::IdentityClient;
 use uuid::Uuid;
 
-use crate::platform::option_lists::{OptionListKey, OptionRef};
+use crate::clients::option_lists::{OptionListKey, OptionRef};
 use crate::shared::http_utils::require_date;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

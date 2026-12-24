@@ -3,12 +3,12 @@ use std::collections::HashMap;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::platform::academic_lookup::{
+use crate::clients::academic_lookup::{
     ClassroomDetail, SemesterContext, StudentAchievement, SubjectPlacementRef,
 };
-use crate::platform::enrollment_lookup::EnrollmentSummary;
-use crate::platform::profile_lookup::ProfileSummary;
-use crate::platform::student_identity::StudentPersonalDataSummary;
+use crate::clients::enrollment_lookup::EnrollmentSummary;
+use crate::clients::profile_lookup::ProfileSummary;
+use crate::clients::student_identity::StudentPersonalDataSummary;
 use crate::shared::rapor_assemble::AssembleContext;
 use crate::shared::rapor_layout::{SubjectPlacement, class_name_with_words, phase_of_grade_level};
 use crate::shared::rapor_types::{

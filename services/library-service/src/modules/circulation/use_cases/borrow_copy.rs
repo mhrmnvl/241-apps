@@ -8,13 +8,13 @@ use sqlx::{PgPool, Postgres, Transaction};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+use crate::clients::employee_lookup::EmployeeLookupPort;
+use crate::clients::student_lookup::StudentLookupPort;
 use crate::modules::catalog::domain::{CopyStatus, normalize_optional, require_non_empty};
 use crate::modules::circulation::domain::{BookLoan, compute_due_date};
 use crate::modules::circulation::repo::{commands, locks, queries};
 use crate::modules::policy::domain::{BorrowerType, LibraryPolicy};
 use crate::modules::policy::get_policy;
-use crate::platform::employee_lookup::EmployeeLookupPort;
-use crate::platform::student_lookup::StudentLookupPort;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

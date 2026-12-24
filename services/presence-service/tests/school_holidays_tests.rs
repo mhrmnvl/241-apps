@@ -9,11 +9,11 @@ use jiff::civil::{Date, date};
 use platform_core::error::AppError;
 use platform_core::service_client::ServiceClient;
 use platform_core::time::jakarta_tz;
-use presence_service::modules::daily_records::{PresenceDayStatus, judge_arrival};
-use presence_service::modules::work_patterns::is_non_working_day;
-use presence_service::platform::school_calendar::{
+use presence_service::clients::school_calendar::{
     HttpSchoolCalendar, SchoolCalendarPort, SchoolHoliday,
 };
+use presence_service::modules::daily_records::{PresenceDayStatus, judge_arrival};
+use presence_service::modules::work_patterns::is_non_working_day;
 use presence_service::state::PresenceState;
 use serde_json::{Value, json};
 use sqlx::PgPool;

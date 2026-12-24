@@ -1,5 +1,5 @@
-use crate::platform::profile_lookup::ProfileSummary;
-use crate::platform::student_identity::StudentPersonalDataSummary;
+use crate::clients::profile_lookup::ProfileSummary;
+use crate::clients::student_identity::StudentPersonalDataSummary;
 use crate::shared::rapor_types::{
     PrintedAbsenceDto, PrintedAchievementDto, PrintedCocurricularDto, RekapScores,
     StudentBiodataDto,

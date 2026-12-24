@@ -4,12 +4,12 @@ use uuid::Uuid;
 
 use super::final_scores_build::ScoreAccumulators;
 use super::final_scores_scope::EditableScope;
+use crate::clients::enrollment_lookup::EnrollmentSummary;
 use crate::modules::homeroom::domain::cmp_name;
 use crate::modules::homeroom::domain_final::has_unsent_changes;
 use crate::modules::homeroom::dtos_final::{
     FinalScoreStudentDto, FinalScoreSubjectDto, FinalScoreSubmissionDto, FinalScoreWeightsDto,
 };
-use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::shared::grading::{DEFAULT_SAS_WEIGHT, DEFAULT_SUMATIF_WEIGHT};
 use crate::shared::submission_rows::ScoreSubmissionRecord;
 

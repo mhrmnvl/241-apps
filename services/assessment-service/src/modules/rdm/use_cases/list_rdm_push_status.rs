@@ -10,13 +10,13 @@ use crate::shared::grading_query::find_latest_submissions;
 use crate::state::AssessmentState;
 
 fn map_status_row(
-    target: crate::platform::academic_lookup::TeachingAssignmentDetail,
+    target: crate::clients::academic_lookup::TeachingAssignmentDetail,
     snapshots: &std::collections::HashMap<
         Uuid,
         crate::shared::submission_rows::ScoreSubmissionRecord,
     >,
     last_pushes: &std::collections::HashMap<Uuid, push_repo::RdmPushRecord>,
-    profiles: &std::collections::HashMap<Uuid, crate::platform::profile_lookup::ProfileSummary>,
+    profiles: &std::collections::HashMap<Uuid, crate::clients::profile_lookup::ProfileSummary>,
     verified: &HashSet<Uuid>,
 ) -> RdmPushStatusRowDto {
     let last_push = last_pushes.get(&target.id).map(|rec| RdmLastPushDto {

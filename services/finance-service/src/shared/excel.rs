@@ -3,7 +3,7 @@ use std::fmt::Display;
 use platform_core::error::AppError;
 use rust_xlsxwriter::{Color, Format, FormatAlign, FormatBorder, Workbook, Worksheet};
 
-use crate::platform::identity_lookup::SchoolProfileRef;
+use crate::clients::identity_lookup::SchoolProfileRef;
 
 pub const XLSX_CONTENT_TYPE: &str =
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";

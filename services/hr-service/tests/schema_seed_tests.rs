@@ -2,11 +2,11 @@ use std::process::Command;
 use std::sync::Arc;
 use std::time::Duration;
 
+use hr_service::clients::academic_lookup::HttpAcademicLookup;
+use hr_service::clients::account_provisioning::HttpAccountProvisioning;
+use hr_service::clients::presence_lookup::HttpPresenceLookup;
+use hr_service::clients::profile_lookup::HttpProfileLookup;
 use hr_service::config::HrConfig;
-use hr_service::platform::academic_lookup::HttpAcademicLookup;
-use hr_service::platform::account_provisioning::HttpAccountProvisioning;
-use hr_service::platform::presence_lookup::HttpPresenceLookup;
-use hr_service::platform::profile_lookup::HttpProfileLookup;
 use hr_service::state::HrState;
 use jiff_sqlx::ToSqlx;
 use platform_core::audit_log::HttpAuditLogClient;

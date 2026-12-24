@@ -8,7 +8,7 @@ use super::domain::{parse_iso_date, resolve_enrollment_filter, validate_bulk_enr
 use super::dtos::{AttendanceBulkResultDto, AttendanceDto};
 use super::repo::{self, AttendanceListSqlFilter};
 use super::repo_bulk::{self, BulkAttendanceUpsertItem};
-use crate::platform::enrollment_lookup::EnrollmentSearchQuery;
+use crate::clients::enrollment_lookup::EnrollmentSearchQuery;
 use crate::shared::types::AttendanceStatus;
 use crate::state::AssessmentState;
 

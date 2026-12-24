@@ -6,6 +6,22 @@ use async_trait::async_trait;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
 use finance_service::app::build_router;
+use finance_service::clients::academic_lookup::{
+    AcademicLookupPort, AcademicYearRef, ClassroomListQuery, ClassroomRef, GradeRef, SemesterRef,
+};
+use finance_service::clients::admission_lookup::{
+    AdmissionApplicationRef, AdmissionLookupPort, AdmissionSearchQuery, AdmissionStatusFilter,
+    HttpAdmissionLookup,
+};
+use finance_service::clients::admission_payments::HttpAdmissionPayments;
+use finance_service::clients::identity_lookup::{
+    IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
+};
+use finance_service::clients::payroll_runs::HttpPayrollRuns;
+use finance_service::clients::student_lookup::{
+    EnrollmentSearchQuery, StudentEnrollmentRef, StudentLookupPort, StudentLookupRef,
+    StudentSearchQuery, StudentStatusFilter,
+};
 use finance_service::modules::bills::{
     BillItemPaidUpdate, BillItemRow, BillPaidUpdate, BillRow, PayerReceivablesSummary,
     ReceivablesSummary, apply_paid_amounts_tx, compute_bill_item_remaining, compute_bill_status,
@@ -15,22 +31,6 @@ use finance_service::modules::bills::{
 use finance_service::modules::fee_configs::{
     ConcessionRow, domain::assert_valid_concession_rule, domain::compute_concession_amount,
     find_fee_type_by_id, find_package_by_id, list_active_concessions,
-};
-use finance_service::platform::academic_lookup::{
-    AcademicLookupPort, AcademicYearRef, ClassroomListQuery, ClassroomRef, GradeRef, SemesterRef,
-};
-use finance_service::platform::admission_lookup::{
-    AdmissionApplicationRef, AdmissionLookupPort, AdmissionSearchQuery, AdmissionStatusFilter,
-    HttpAdmissionLookup,
-};
-use finance_service::platform::admission_payments::HttpAdmissionPayments;
-use finance_service::platform::identity_lookup::{
-    IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
-};
-use finance_service::platform::payroll_runs::HttpPayrollRuns;
-use finance_service::platform::student_lookup::{
-    EnrollmentSearchQuery, StudentEnrollmentRef, StudentLookupPort, StudentLookupRef,
-    StudentSearchQuery, StudentStatusFilter,
 };
 use finance_service::shared::enums::{BillStatus, DiscountType};
 use finance_service::state::FinanceState;

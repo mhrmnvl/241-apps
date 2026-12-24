@@ -4,8 +4,8 @@ use std::hash::BuildHasher;
 use uuid::Uuid;
 
 use super::{DashboardBillItemRecapRow, DashboardClassActivityRecap, PayerGroup};
-use crate::platform::academic_lookup::ClassroomRef;
-use crate::platform::student_lookup::{StudentLookupRef, StudentStatusFilter};
+use crate::clients::academic_lookup::ClassroomRef;
+use crate::clients::student_lookup::{StudentLookupRef, StudentStatusFilter};
 use crate::shared::enums::PayerKind;
 use crate::shared::money::ratio_percent_2dp;
 

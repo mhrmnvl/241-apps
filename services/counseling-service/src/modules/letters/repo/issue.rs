@@ -2,6 +2,7 @@ use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
+use crate::clients::profile_lookup::SchoolProfileRef;
 use crate::modules::attachments::lock_active_attachment_in_tx;
 use crate::modules::letters::domain::{
     LetterNumberParams, LetterStatus, LetterType, format_letter_number,
@@ -11,7 +12,6 @@ use crate::modules::letters::repo::LetterSettingsRecord;
 use crate::modules::letters::repo::issue_signers::resolve_signers_snapshot_in_tx;
 use crate::modules::letters::repo::queries::find_letter_by_id;
 use crate::modules::letters::use_cases::signer_people::SignerPeople;
-use crate::platform::profile_lookup::SchoolProfileRef;
 
 #[derive(FromRow)]
 struct LockedLetterIssueRow {

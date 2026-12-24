@@ -4,9 +4,9 @@ use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
 use super::super::domain::{ScanDirection, ScanOutcome, ScanReplayRow, ScanWithDeviceRow};
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::credentials::PresenceSubjectType;
 use crate::modules::daily_records::{DailyPresenceRow, PresenceDayStatus};
-use crate::platform::profile_lookup::ProfileSummary;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

@@ -8,12 +8,12 @@ use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::{ClassroomRef, SemesterRef};
+use crate::clients::profile_lookup::SchoolProfileRef;
 use crate::modules::references::dto::{
     EmployeeReferenceDto, SearchStudentsQuery, StudentContextDto, StudentReferenceDto,
 };
 use crate::modules::references::use_cases;
-use crate::platform::academic_lookup::{ClassroomRef, SemesterRef};
-use crate::platform::profile_lookup::SchoolProfileRef;
 use crate::state::CounselingState;
 
 #[derive(OpenApi)]

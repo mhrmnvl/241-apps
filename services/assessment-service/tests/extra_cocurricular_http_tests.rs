@@ -2,8 +2,8 @@ mod common;
 #[path = "extra_cocurricular_http_tests/helpers.rs"]
 mod helpers;
 
+use assessment_service::clients::academic_lookup::ExtracurricularRoster;
 use assessment_service::openapi::build_openapi_document;
-use assessment_service::platform::academic_lookup::ExtracurricularRoster;
 use axum::http::StatusCode;
 use common::{MockIdentityPort, TestResult};
 use helpers::{

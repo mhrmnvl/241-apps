@@ -5,6 +5,7 @@ use platform_core::patch::PatchField;
 use serde_json::json;
 use uuid::Uuid;
 
+use crate::clients::account_provisioning::UpdateAccountProfileInput;
 use crate::modules::enrollments::ensure;
 use crate::modules::students::domain::UpdateStudentInput;
 use crate::modules::students::domain::bulk_import_validation::{build_create_input, parse_gender};
@@ -19,7 +20,6 @@ use crate::modules::students::http::import_export_dto::{
 use crate::modules::students::repo::queries;
 use crate::modules::students::use_cases::academic_refs::{AcademicRefs, load_academic_refs};
 use crate::modules::students::use_cases::{create, ensure_unique_nis_nisn, update};
-use crate::platform::account_provisioning::UpdateAccountProfileInput;
 use crate::shared::date::require_date;
 use crate::state::StudentState;
 

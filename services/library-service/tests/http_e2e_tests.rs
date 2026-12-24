@@ -5,14 +5,14 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use library_service::app::build_router;
+use library_service::clients::academic_lookup::HttpAcademicLookup;
+use library_service::clients::employee_lookup::HttpEmployeeLookup;
+use library_service::clients::profile_lookup::HttpProfileLookup;
+use library_service::clients::student_lookup::HttpStudentLookup;
 use library_service::modules::catalog::domain::{AcquisitionSource, CopyCondition};
 use library_service::modules::catalog::{
     CreateCopyInput, CreateTitleInput, create_copy, create_title, list_categories,
 };
-use library_service::platform::academic_lookup::HttpAcademicLookup;
-use library_service::platform::employee_lookup::HttpEmployeeLookup;
-use library_service::platform::profile_lookup::HttpProfileLookup;
-use library_service::platform::student_lookup::HttpStudentLookup;
 use library_service::state::LibraryState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};

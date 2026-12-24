@@ -21,6 +21,8 @@ use utoipa::OpenApi;
 use uuid::Uuid;
 
 use portal_service::app::build_router;
+use portal_service::clients::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
+use portal_service::clients::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::config::PortalConfig;
 use portal_service::modules::files::{
     assert_active_file_tx, assert_active_image_files_tx, find_active_file_by_id, upload_portal_file,
@@ -29,8 +31,6 @@ use portal_service::modules::media::{
     MediaOwnerColumn, MediaUsageOwnerType, SyncMediaUsageCommand, find_file_references_tx,
     replace_usages_tx,
 };
-use portal_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
-use portal_service::platform::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::shared::public_cache::PublicCache;
 use portal_service::shared::upload::{MAX_UPLOAD_BODY_BYTES, MAX_UPLOAD_BYTES};
 use portal_service::shared::visibility::AppKey;

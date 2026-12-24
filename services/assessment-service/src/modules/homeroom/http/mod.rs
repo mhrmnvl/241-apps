@@ -5,6 +5,7 @@ use axum::Router;
 use axum::routing::{get, post, put};
 use utoipa::OpenApi;
 
+use crate::clients::academic_lookup::SupervisedClassroom;
 use crate::modules::homeroom::dtos::{
     HomeroomAchievementDto, HomeroomCocurricularDto, HomeroomDataDto, HomeroomExtracurricularDto,
     HomeroomStudentDto, HomeroomStudentInput, LeggerDto, LeggerStudentDto, LeggerSubjectDto,
@@ -15,7 +16,6 @@ use crate::modules::homeroom::dtos_final::{
     FinalScoreStudentDto, FinalScoreSubjectDto, FinalScoreSubmissionDto, FinalScoreWeightsDto,
     ManualScoreInput, SaveManualScoresRequest, ScoreSubmissionResultDto, SubjectFinalScorePrintDto,
 };
-use crate::platform::academic_lookup::SupervisedClassroom;
 use crate::shared::rapor_types::PrintedAbsenceDto;
 use crate::shared::types::{
     AssessmentType, CocurricularLevel, PredicateLetter, PrintSchoolHeader, PromotionStatus,

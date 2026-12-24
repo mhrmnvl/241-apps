@@ -3,13 +3,13 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::GradeSummary;
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::students::domain::{
     FamilyStatus, StudentDto, StudentEnrollmentClassroomDto, StudentEnrollmentItemDto,
     StudentGradeDto, StudentStatus, StudentUserDto, StudentUserProfileDto,
 };
 use crate::modules::students::repo::StudentWithEnrollments;
-use crate::platform::academic_lookup::GradeSummary;
-use crate::platform::profile_lookup::ProfileSummary;
 use crate::shared::personal::PersonalDto;
 use crate::state::StudentState;
 

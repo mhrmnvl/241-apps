@@ -2,12 +2,12 @@ use jiff::Timestamp;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::student::EnrollmentSummary;
 use crate::modules::exam_rooms::ExamRoomSeat;
 use crate::modules::exam_schedules::{ExamSchedule, find_schedule_by_id};
 use crate::modules::exam_sessions::domain::client_gate::{LateGateInput, assert_not_late};
 use crate::modules::exam_sessions::domain::{ExamSession, ExamSessionStatus};
 use crate::modules::exam_sessions::dtos::StartSessionRequest;
-use crate::platform::student::EnrollmentSummary;
 use crate::shared::policy::{ExamPolicy, ExamType, default_policy, try_parse_policy};
 use crate::state::ExamState;
 

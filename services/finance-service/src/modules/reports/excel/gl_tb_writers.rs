@@ -2,10 +2,10 @@ use platform_core::error::AppError;
 use rust_xlsxwriter::Workbook;
 
 use super::builder::SheetCursor;
+use crate::clients::identity_lookup::SchoolProfileRef;
 use crate::modules::reports::domain::{
     GeneralLedgerAccount, GeneralLedgerReport, TrialBalanceReport,
 };
-use crate::platform::identity_lookup::SchoolProfileRef;
 
 const GL_WIDTHS: [f64; 7] = [14.0, 18.0, 14.0, 36.0, 16.0, 16.0, 18.0];
 const GL_HEADERS: [&str; 7] = [

@@ -2,15 +2,15 @@ use std::collections::HashMap;
 
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::StudentAchievement;
+use crate::clients::enrollment_lookup::EnrollmentSummary;
+use crate::clients::profile_lookup::ProfileSummary;
+use crate::clients::student_identity::ParentContactDto;
 use crate::modules::homeroom::domain::{cmp_name, format_achievement_note};
 use crate::modules::homeroom::dtos::{
     HomeroomAchievementDto, HomeroomCocurricularDto, HomeroomStudentDto,
 };
 use crate::modules::homeroom::repo::homeroom_records::StoredHomeroomRecord;
-use crate::platform::academic_lookup::StudentAchievement;
-use crate::platform::enrollment_lookup::EnrollmentSummary;
-use crate::platform::profile_lookup::ProfileSummary;
-use crate::platform::student_identity::ParentContactDto;
 use crate::shared::rapor_types::PrintedAbsenceDto;
 
 pub(super) fn group_achievements(

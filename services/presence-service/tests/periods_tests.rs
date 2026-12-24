@@ -16,11 +16,11 @@ use platform_core::error::AppError;
 use platform_core::identity::Identity;
 use platform_core::time::jakarta_tz;
 use presence_service::app::build_router;
+use presence_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
 use presence_service::modules::attendance_periods::{
     AttendancePeriodStatus, any_period_closed, find_status, is_closed,
 };
 use presence_service::modules::daily_records::find_by_user_and_date;
-use presence_service::platform::profile_lookup::{ProfileLookupPort, ProfileSummary};
 use presence_service::shared::device_auth::issue_device_token;
 use serde_json::{Value, json};
 use sqlx::PgPool;

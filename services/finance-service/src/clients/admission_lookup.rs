@@ -8,7 +8,7 @@ pub use service_clients::admission::{
 };
 use uuid::Uuid;
 
-use crate::platform::normalize_optional_url;
+use crate::clients::normalize_optional_url;
 
 #[async_trait]
 pub trait AdmissionLookupPort: Send + Sync {

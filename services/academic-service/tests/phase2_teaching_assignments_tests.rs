@@ -6,8 +6,8 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use academic_service::platform::hr_lookup::EmployeeRef;
-use academic_service::platform::profile_lookup::ProfileSummary;
+use academic_service::clients::hr_lookup::EmployeeRef;
+use academic_service::clients::profile_lookup::ProfileSummary;
 use platform_core::identity::Identity;
 
 struct InternalFixture {
