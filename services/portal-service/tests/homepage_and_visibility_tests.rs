@@ -933,7 +933,7 @@ async fn seed_discovery_fixtures(
     let (page_id, page_slug) = create_page(
         app,
         "Program Khataman",
-        "<p>Panduan lengkap program khataman santri madrasah.</p>",
+        "<p>Panduan lengkap program khataman siswa madrasah.</p>",
         None,
     )
     .await?;

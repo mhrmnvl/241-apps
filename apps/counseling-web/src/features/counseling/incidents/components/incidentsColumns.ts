@@ -51,7 +51,7 @@ export function createIncidentColumns(
     },
     {
       accessorKey: 'studentNameSnapshot',
-      header: 'Santri',
+      header: 'Siswa',
       enableSorting: false,
       meta: { strong: true, mobile: 'title' },
       cell: ({ row }) =>

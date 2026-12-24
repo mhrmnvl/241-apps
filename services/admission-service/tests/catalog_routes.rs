@@ -369,7 +369,7 @@ async fn seed_application(
     let app_id = Uuid::new_v4();
     sqlx::query(
         "INSERT INTO admission_applications (id, user_id, wave_id, registration_number, full_name, status) \
-         VALUES ($1, $2, $3, $4, 'Calon Santri', $5)",
+         VALUES ($1, $2, $3, $4, 'Calon Siswa', $5)",
     )
     .bind(app_id)
     .bind(user_id)

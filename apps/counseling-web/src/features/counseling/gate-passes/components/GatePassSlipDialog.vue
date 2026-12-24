@@ -39,7 +39,7 @@ const emit = defineEmits<{
       >
         <DialogTitle>Slip Izin Keluar-Masuk</DialogTitle>
         <DialogDescription>
-          Cetak atau simpan slip izin keluar-masuk santri sebagai bukti izin
+          Cetak atau simpan slip izin keluar-masuk siswa sebagai bukti izin
           resmi di gerbang madrasah.
         </DialogDescription>
       </DialogHeader>

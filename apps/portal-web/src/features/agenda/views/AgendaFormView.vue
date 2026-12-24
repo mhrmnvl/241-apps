@@ -84,7 +84,7 @@ const {
             <Input
               v-bind="componentField"
               name="title"
-              placeholder="mis. Rapat Komite & Orang Tua Santri"
+              placeholder="mis. Rapat Komite & Orang Tua Siswa"
             />
           </FormControl>
         </FloatingField>

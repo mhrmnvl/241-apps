@@ -88,7 +88,7 @@ const printSubtitle = computed(() => {
         <div class="print-report shrink-0 space-y-4">
           <ReportPrintHeader
             class="print-only"
-            title="Laporan Rekap Tabungan Santri"
+            title="Laporan Rekap Tabungan Siswa"
             :subtitle="printSubtitle"
           />
 
@@ -98,12 +98,12 @@ const printSubtitle = computed(() => {
             role="alert"
             class="no-print"
           >
-            <AlertTitle>Gagal memuat Rekap Tabungan Santri</AlertTitle>
+            <AlertTitle>Gagal memuat Rekap Tabungan Siswa</AlertTitle>
             <AlertDescription
               class="flex flex-wrap items-center justify-between gap-2"
             >
               <span>
-                Terjadi gangguan saat mengambil rekap saldo tabungan santri.
+                Terjadi gangguan saat mengambil rekap saldo tabungan siswa.
               </span>
               <Button
                 type="button"

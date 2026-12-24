@@ -28,7 +28,7 @@ const mountSheet = () =>
     props: {
       subject: 'Tafsir',
       classroom: 'VII A',
-      kind: 'Written',
+      kind: 'Tertulis',
       maxScore: 50,
       examType: 'MIDTERM',
       semesterId: 'semester-1',
@@ -46,7 +46,7 @@ describe('ScoreSheet', () => {
     expect(text).toContain('Score Sheet')
     expect(text).toContain('Tafsir')
     expect(text).toContain('VII A')
-    expect(text).toContain('Offline · Written')
+    expect(text).toContain('Offline · Tertulis')
     expect(text).toMatch(/Nilai Maksimal\s*:\s*50/)
     expect(text).toMatch(/Mulai\s*:\s*\d{2}\.\d{2}/)
     expect(text).toMatch(/Selesai\s*:\s*\d{2}\.\d{2}/)

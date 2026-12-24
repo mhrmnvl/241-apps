@@ -72,10 +72,10 @@ describe('ImportPreviewPanel', () => {
     const rows = mountPanel().findAll('[role="status"] > div')
 
     expect(rows.map((row) => row.get('dt').text())).toEqual([
-      'Pilihan ganda',
-      'Pilihan ganda kompleks',
-      'Benar atau salah',
-      'Isian singkat',
+      'Pilihan Ganda',
+      'Pilihan Ganda Kompleks',
+      'Benar/Salah',
+      'Isian Singkat',
       'Uraian',
       'Total',
     ])

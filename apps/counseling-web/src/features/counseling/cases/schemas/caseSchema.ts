@@ -10,7 +10,7 @@ import type {
 const HH_MM_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 
 export const caseFormZod = z.object({
-  studentId: z.string().trim().min(1, 'Santri wajib dipilih'),
+  studentId: z.string().trim().min(1, 'Siswa wajib dipilih'),
   category: z.enum([
     'PERSONAL',
     'SOCIAL',

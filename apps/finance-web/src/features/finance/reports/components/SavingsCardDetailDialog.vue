@@ -67,12 +67,12 @@ const card = computed(() => cardQuery.data.value ?? null)
     >
       <DialogHeader standard>
         <DialogTitle>
-          Kartu Tabungan Santri{{
+          Kartu Tabungan Siswa{{
             card?.studentName ? `: ${card.studentName}` : ''
           }}
         </DialogTitle>
         <DialogDescription>
-          Mutasi setoran, penarikan, dan saldo tabungan santri per tanggal
+          Mutasi setoran, penarikan, dan saldo tabungan siswa per tanggal
           laporan.
         </DialogDescription>
       </DialogHeader>
@@ -91,11 +91,11 @@ const card = computed(() => cardQuery.data.value ?? null)
           variant="destructive"
           role="alert"
         >
-          <AlertTitle>Gagal memuat kartu tabungan santri</AlertTitle>
+          <AlertTitle>Gagal memuat kartu tabungan siswa</AlertTitle>
           <AlertDescription
             class="flex flex-wrap items-center justify-between gap-2"
           >
-            <span>Terjadi gangguan saat mengambil kartu tabungan santri.</span>
+            <span>Terjadi gangguan saat mengambil kartu tabungan siswa.</span>
             <Button
               type="button"
               variant="outline"
@@ -112,7 +112,7 @@ const card = computed(() => cardQuery.data.value ?? null)
             class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
           >
             <div class="flex flex-col gap-0.5">
-              <dt class="text-control text-muted-foreground">Santri</dt>
+              <dt class="text-control text-muted-foreground">Siswa</dt>
               <dd class="font-medium">
                 {{ card.studentName ?? card.userId }}
                 <span

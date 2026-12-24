@@ -483,7 +483,7 @@ async fn attendance_bulk_upsert_atomic_validation_and_null_schedule_upsert(
                 cls,
                 sem,
                 Some(Uuid::new_v4()),
-                "Santri",
+                "Siswa",
                 st,
             ),
         );
@@ -880,7 +880,7 @@ fn seed_linked_suggestions(
                 cls,
                 sem,
                 Some(user_id),
-                "Santri",
+                "Siswa",
                 "ACTIVE",
             ),
         );

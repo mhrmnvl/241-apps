@@ -66,7 +66,7 @@ describe('admission router and guard', () => {
       id: 'applicant-1',
       username: 'calon@example.com',
       isActive: true,
-      name: 'Calon Santri',
+      name: 'Calon Siswa',
       roles: [],
       permissions: ['admissions.apply'],
     })

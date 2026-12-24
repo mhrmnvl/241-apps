@@ -76,7 +76,7 @@ export function useEnrollmentList(params: Ref<EnrollmentQueueQuery>) {
       const enrolled = result.results.filter(
         (item) => item.outcome === 'ENROLLED',
       ).length
-      toast.success(`${enrolled} pendaftar berhasil diproses menjadi santri.`)
+      toast.success(`${enrolled} pendaftar berhasil diproses menjadi siswa.`)
       await invalidateRelated()
       return result
     } catch (err: unknown) {
@@ -142,9 +142,9 @@ export function useEnrollmentList(params: Ref<EnrollmentQueueQuery>) {
       syncPending.value = result.failed.length
       toast.success(
         result.failed.length
-          ? `NIS disusun, tetapi ${result.failed.length} santri perlu disinkronkan ulang.`
+          ? `NIS disusun, tetapi ${result.failed.length} siswa perlu disinkronkan ulang.`
           : syncStudents
-            ? 'Sinkronisasi NIS santri berhasil.'
+            ? 'Sinkronisasi NIS siswa berhasil.'
             : 'NIS berhasil disusun.',
       )
       await invalidateRelated()

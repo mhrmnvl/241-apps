@@ -129,7 +129,7 @@ const sampleDashboard = {
     {
       id: 'fund-2',
       code: 'TABUNGAN',
-      name: 'Tabungan Santri',
+      name: 'Tabungan Siswa',
       restriction: 'RESTRICTED' as const,
       kind: 'SAVINGS' as const,
       isActive: true,
@@ -209,7 +209,7 @@ describe('Finance DashboardView', () => {
     expect(text).toContain('2.600.000')
     expect(text).toContain('SPP & Operasional')
     expect(text).toContain('3.100.000')
-    expect(text).toContain('Tabungan Santri')
+    expect(text).toContain('Tabungan Siswa')
     expect(text).toContain('1.000.000')
     expect(text).toContain('Desember 2026')
     expect(text).toContain('3.500.000')
@@ -268,7 +268,7 @@ describe('Finance DashboardView', () => {
     const activeCard = wrapper.get(
       '[data-testid="dashboard-active-receivables-card"]',
     )
-    expect(activeCard.text()).toContain('Tunggakan Santri Aktif')
+    expect(activeCard.text()).toContain('Tunggakan Siswa Aktif')
     expect(activeCard.text()).toContain('1.250.000')
 
     const alumniCard = wrapper.get(

@@ -25,22 +25,22 @@ function makeProfile(
           'Ilmu syariah, akhlak, dan sains dalam satu keseharian madrasah.',
         description:
           'MTs Persis 241 Al-Ikhlash memadukan Kurikulum Merdeka dan kepesantrenan.',
-        primaryCtaLabel: 'Daftar Santri Baru',
+        primaryCtaLabel: 'Daftar Siswa Baru',
         primaryCtaUrl: 'https://admission.mts241alikhlash.sch.id',
         slides: [
           {
             fileId: null,
             builtInSrc: '/hero/baiat.webp',
-            title: "Bai'at Santri",
-            caption: 'Upacara ikrar kedisiplinan santri.',
-            alt: 'Santri mengikuti upacara baiat',
+            title: "Bai'at Siswa",
+            caption: 'Upacara ikrar kedisiplinan siswa.',
+            alt: 'Siswa mengikuti upacara baiat',
           },
           {
             fileId: '11111111-1111-4111-8111-111111111111',
             builtInSrc: null,
             title: "Tahfidz Al-Qur'an",
             caption: 'Hafalan rutin setiap pagi.',
-            alt: 'Santri menghafal Al-Quran',
+            alt: 'Siswa menghafal Al-Quran',
           },
         ],
       },
@@ -98,7 +98,7 @@ function makeProfile(
         },
       ],
       extracurriculars: [
-        { id: 'ex1', name: 'Pramuka', description: 'Kepanduan santri' },
+        { id: 'ex1', name: 'Pramuka', description: 'Kepanduan siswa' },
         { id: 'ex2', name: 'Tahfidz Club', description: 'Hafalan Al-Quran' },
       ],
     },

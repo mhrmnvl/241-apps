@@ -9,7 +9,6 @@ export {
   usePublicAlbumsQuery,
 } from './composables/useGallery'
 export { portalGalleryRoutes, portalPublicGalleryRoutes } from './routes'
-export { ALBUM_STATUS_LABELS } from './types'
 export type {
   AlbumStatus,
   AlbumSummary,

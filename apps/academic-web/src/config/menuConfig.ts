@@ -152,7 +152,7 @@ export const academicMenuSections: MenuSection[] = [
     items: [
       {
         key: 'settings-reference-lists',
-        title: 'Data Referensi Santri',
+        title: 'Data Referensi Siswa',
         url: '#',
         icon: ClipboardList,
         items: REFERENCE_LISTS.map((list) =>

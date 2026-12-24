@@ -65,7 +65,7 @@ impl Respond for BatchProfileResponder {
             .map(|(idx, uid)| {
                 json!({
                     "userId": uid,
-                    "name": format!("Santri {idx}"),
+                    "name": format!("Siswa {idx}"),
                     "gender": "L",
                     "birthPlace": "Bandung",
                     "birthDate": "2012-05-14",

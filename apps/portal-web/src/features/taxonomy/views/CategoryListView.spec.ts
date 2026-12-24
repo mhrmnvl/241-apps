@@ -72,7 +72,7 @@ describe('CategoryListView', () => {
         id: 'cat-1',
         name: 'Prestasi',
         slug: 'prestasi',
-        description: 'Kabar prestasi santri',
+        description: 'Kabar prestasi siswa',
         displayOrder: 1,
         isActive: true,
       },

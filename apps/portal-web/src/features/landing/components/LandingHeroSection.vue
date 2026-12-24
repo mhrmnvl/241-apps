@@ -32,8 +32,8 @@ const FALLBACK_SLIDE = {
   fileId: null,
   builtInSrc: '/hero/baiat.webp',
   title: 'Kegiatan Madrasah',
-  caption: 'Keseharian belajar dan pembinaan santri di madrasah.',
-  alt: 'Kegiatan santri MTs Persis 241 Al-Ikhlash',
+  caption: 'Keseharian belajar dan pembinaan siswa di madrasah.',
+  alt: 'Kegiatan siswa MTs Persis 241 Al-Ikhlash',
 }
 
 const slides = computed(() =>

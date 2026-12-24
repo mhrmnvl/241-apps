@@ -456,7 +456,7 @@ async fn fee_configs_crud_concessions_and_audit(pool: PgPool) -> TestResult {
             status: StudentStatusFilter::Active,
             grade_id: None,
             grade_name: None,
-            full_name: Some("Ahmad Santri".to_owned()),
+            full_name: Some("Ahmad Siswa".to_owned()),
         }],
         enrollments: Vec::new(),
     });
@@ -732,7 +732,7 @@ async fn bill_issuance_concessions_opening_balance_and_optional_admission(
                 status: StudentStatusFilter::Active,
                 grade_id: None,
                 grade_name: None,
-                full_name: Some("Budi Santri".to_owned()),
+                full_name: Some("Budi Siswa".to_owned()),
             },
             StudentLookupRef {
                 id: full_waive_student_id,
@@ -752,7 +752,7 @@ async fn bill_issuance_concessions_opening_balance_and_optional_admission(
             id: application_id,
             user_id: applicant_user_id,
             registration_number: "PPDB-2026-001".to_owned(),
-            full_name: "Calon Santri Baru".to_owned(),
+            full_name: "Calon Siswa Baru".to_owned(),
             status: AdmissionStatusFilter::Accepted,
             wave_id: Uuid::new_v4(),
             wave_name: Some("Gelombang 1".to_owned()),
@@ -1026,7 +1026,7 @@ async fn bulk_spp_idempotency_concurrency_and_abort_on_closed_period(pool: PgPoo
                 status: StudentStatusFilter::Active,
                 grade_id: None,
                 grade_name: None,
-                full_name: Some("Santri Satu".to_owned()),
+                full_name: Some("Siswa Satu".to_owned()),
             },
             StudentLookupRef {
                 id: s2_id,
@@ -1036,7 +1036,7 @@ async fn bulk_spp_idempotency_concurrency_and_abort_on_closed_period(pool: PgPoo
                 status: StudentStatusFilter::Active,
                 grade_id: None,
                 grade_name: None,
-                full_name: Some("Santri Dua".to_owned()),
+                full_name: Some("Siswa Dua".to_owned()),
             },
         ],
         enrollments: vec![
@@ -1049,7 +1049,7 @@ async fn bulk_spp_idempotency_concurrency_and_abort_on_closed_period(pool: PgPoo
                 student_user_id: Some(s1_user),
                 student_nis: Some("241101".to_owned()),
                 student_nisn: Some("0011111101".to_owned()),
-                student_name: Some("Santri Satu".to_owned()),
+                student_name: Some("Siswa Satu".to_owned()),
             },
             StudentEnrollmentRef {
                 id: Uuid::new_v4(),
@@ -1060,7 +1060,7 @@ async fn bulk_spp_idempotency_concurrency_and_abort_on_closed_period(pool: PgPoo
                 student_user_id: Some(s2_user),
                 student_nis: Some("241102".to_owned()),
                 student_nisn: Some("0011111102".to_owned()),
-                student_name: Some("Santri Dua".to_owned()),
+                student_name: Some("Siswa Dua".to_owned()),
             },
         ],
     });
@@ -1201,7 +1201,7 @@ async fn bill_adjust_void_list_and_cross_module_ports(pool: PgPool) -> TestResul
             status: StudentStatusFilter::Active,
             grade_id: None,
             grade_name: None,
-            full_name: Some("Candra Santri".to_owned()),
+            full_name: Some("Candra Siswa".to_owned()),
         }],
         enrollments: Vec::new(),
     });
@@ -1458,7 +1458,7 @@ async fn fee_configs_list_filters_and_concurrent_patch_serialization(pool: PgPoo
                 status: StudentStatusFilter::Active,
                 grade_id: None,
                 grade_name: None,
-                full_name: Some("Dina Santri".to_owned()),
+                full_name: Some("Dina Siswa".to_owned()),
             },
             StudentLookupRef {
                 id: Uuid::new_v4(),
@@ -1468,7 +1468,7 @@ async fn fee_configs_list_filters_and_concurrent_patch_serialization(pool: PgPoo
                 status: StudentStatusFilter::Active,
                 grade_id: None,
                 grade_name: None,
-                full_name: Some("Eko Santri".to_owned()),
+                full_name: Some("Eko Siswa".to_owned()),
             },
         ],
         enrollments: Vec::new(),
@@ -1612,7 +1612,7 @@ async fn bills_filters_sort_overdue_payer_summary_and_bulk_explicit_concession(
                 status: StudentStatusFilter::Active,
                 grade_id: None,
                 grade_name: None,
-                full_name: Some("Farhan Santri".to_owned()),
+                full_name: Some("Farhan Siswa".to_owned()),
             },
             StudentLookupRef {
                 id: Uuid::new_v4(),
@@ -1622,7 +1622,7 @@ async fn bills_filters_sort_overdue_payer_summary_and_bulk_explicit_concession(
                 status: StudentStatusFilter::Active,
                 grade_id: None,
                 grade_name: None,
-                full_name: Some("Gita Santri".to_owned()),
+                full_name: Some("Gita Siswa".to_owned()),
             },
         ],
         enrollments: Vec::new(),

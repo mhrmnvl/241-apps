@@ -50,7 +50,7 @@ const { mergedStudents, selectedLabel, rememberSelected } =
   )
 
 const placeholderText = computed(() =>
-  props.isPending ? 'Memuat santri...' : props.placeholder,
+  props.isPending ? 'Memuat siswa...' : props.placeholder,
 )
 
 function onSearchInput(event: Event) {
@@ -108,7 +108,7 @@ function onSelect(item: StudentSearchItem) {
             :value="searchTerm"
             type="text"
             autocomplete="off"
-            aria-label="Cari nama atau NIS santri"
+            aria-label="Cari nama atau NIS siswa"
             :placeholder="searchPlaceholder"
             class="placeholder:text-muted-foreground flex w-full bg-transparent text-control outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
             @input="onSearchInput"
@@ -126,7 +126,7 @@ function onSelect(item: StudentSearchItem) {
           class="flex flex-col items-center gap-2 px-3 py-4 text-center"
         >
           <p class="text-control text-destructive">
-            Gagal memuat daftar santri.
+            Gagal memuat daftar siswa.
           </p>
           <Button
             type="button"
@@ -142,13 +142,13 @@ function onSelect(item: StudentSearchItem) {
           v-else-if="(isPending || isFetching) && mergedStudents.length === 0"
           class="px-3 py-4 text-center text-control text-muted-foreground"
         >
-          Memuat santri...
+          Memuat siswa...
         </p>
         <p
           v-else-if="mergedStudents.length === 0"
           class="px-3 py-4 text-center text-control text-muted-foreground"
         >
-          Santri tidak ditemukan.
+          Siswa tidak ditemukan.
         </p>
         <template v-else>
           <button

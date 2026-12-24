@@ -91,7 +91,7 @@ function resetFilters() {
             class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
           >
             <div class="flex flex-col gap-0.5">
-              <dt class="text-xs text-muted-foreground">Total Santri</dt>
+              <dt class="text-xs text-muted-foreground">Total Siswa</dt>
               <dd class="text-sm font-medium tabular-nums">
                 {{ report.totalStudents }}
               </dd>
@@ -117,7 +117,7 @@ function resetFilters() {
             :is-loading="isPending"
             hide-pagination
             hide-per-page
-            item-label="santri"
+            item-label="siswa"
           >
             <template #filters>
               <Select
@@ -177,7 +177,7 @@ function resetFilters() {
 
             <template #empty>
               <DataTableEmpty
-                message="Belum ada data santri pada kelas terpilih."
+                message="Belum ada data siswa pada kelas terpilih."
               />
             </template>
           </DataTable>

@@ -147,7 +147,7 @@ mod tests {
         let empty = insert_test_wave(&pool, "WD2").await?;
         sqlx::query(
             "INSERT INTO admission_applications (user_id, wave_id, registration_number, full_name) \
-             VALUES ($1, $2, 'WD1-0001', 'Santri')",
+             VALUES ($1, $2, 'WD1-0001', 'Siswa')",
         )
         .bind(Uuid::new_v4())
         .bind(occupied)

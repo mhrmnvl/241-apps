@@ -105,7 +105,7 @@ describe('RoomReportDocument', () => {
     const line = wrapper.find('tr[data-row]')
 
     expect(line.text()).toContain('Offline')
-    expect(line.text()).toContain('Practical')
+    expect(line.text()).toContain('Praktik')
     expect(line.find('[data-cell="startsAt"]').text()).toMatch(/^\d{2}\.\d{2}$/)
     expect(line.find('[data-cell="registered"]').text()).toBe('10')
     expect(line.find('[data-cell="present"]').text()).toBe('7')

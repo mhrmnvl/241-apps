@@ -107,7 +107,7 @@ function handleExportExcel() {
       'Kelas / Kelompok',
       'Kegiatan / Biaya',
       'Pos Dana',
-      'Jumlah Santri',
+      'Jumlah Siswa',
       'Tanggungan (Rp)',
       'Terbayar (Rp)',
       'Kurang (Rp)',

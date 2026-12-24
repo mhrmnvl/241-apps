@@ -917,7 +917,7 @@ async fn student_absences_validation_closed_period_and_materialization(pool: PgP
         .await;
     let student_uid = Uuid::new_v4();
     seed_profile(&harness, teacher_uid, "Ustadz Ali", "TCH-01").await;
-    seed_profile(&harness, student_uid, "Santri Hasan", "STD-01").await;
+    seed_profile(&harness, student_uid, "Siswa Hasan", "STD-01").await;
     seed_default_mon_fri_pattern(&pool).await?;
 
     let emp_sick = leave_type_id_by_code(&pool, "SICK").await?;
@@ -996,7 +996,7 @@ async fn student_absences_validation_closed_period_and_materialization(pool: PgP
     assert_eq!(st_ok, StatusCode::CREATED);
     assert_eq!(body["data"]["status"], "APPROVED");
     assert_eq!(body["data"]["workingDayCount"], 2);
-    assert_eq!(body["data"]["requester"]["displayName"], "Santri Hasan");
+    assert_eq!(body["data"]["requester"]["displayName"], "Siswa Hasan");
     assert_eq!(body["data"]["approver"]["displayName"], "Ustadz Ali");
 
     let dp: (String, String) = sqlx::query_as(

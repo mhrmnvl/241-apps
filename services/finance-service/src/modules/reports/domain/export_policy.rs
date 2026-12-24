@@ -54,7 +54,7 @@ pub fn build_export_filename(payload: &ReportExportPayload, format: ExportFormat
             format!("rekap-tunggakan-piutang-{}.{ext}", r.as_of_date)
         }
         ReportExportPayload::SavingsRecap(r) => {
-            format!("rekap-tabungan-santri-{}.{ext}", r.as_of_date)
+            format!("rekap-tabungan-siswa-{}.{ext}", r.as_of_date)
         }
     }
 }

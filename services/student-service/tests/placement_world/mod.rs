@@ -96,7 +96,7 @@ fn semester_json(id: Uuid, year: Uuid) -> Value {
 
 pub fn profile_json() -> Value {
     json!({
-        "id": Uuid::new_v4(), "userId": Uuid::new_v4(), "name": "Santri", "nik": "3204011111111111",
+        "id": Uuid::new_v4(), "userId": Uuid::new_v4(), "name": "Siswa", "nik": "3204011111111111",
         "gender": "MALE", "birthPlace": "Bandung", "birthDate": "2011-04-12"
     })
 }
@@ -364,7 +364,7 @@ impl World {
     ) -> TestResult<(String, Value)> {
         let number = format!("{:010}", Uuid::new_v4().as_u128() % 10_000_000_000);
         let mut person = json!({
-            "username": format!("u{number}"), "password": "SantriPass2026!", "name": "Santri Baru",
+            "username": format!("u{number}"), "password": "SantriPass2026!", "name": "Siswa Baru",
             "nik": format!("320401{number}"), "gender": "MALE", "birthPlace": "Bandung",
             "birthDate": "2011-04-12", "nis": number, "nisn": number, "parents": [],
             "classroomId": class.0, "classroomCode": class.1

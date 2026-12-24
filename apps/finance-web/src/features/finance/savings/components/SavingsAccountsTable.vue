@@ -57,7 +57,7 @@ const search = defineModel<string>('search', { required: true })
       <SearchInput
         v-model="search"
         class="sm:w-44"
-        label="Cari nama atau NIS santri"
+        label="Cari nama atau NIS siswa"
       />
     </template>
 
@@ -84,7 +84,7 @@ const search = defineModel<string>('search', { required: true })
       <SearchInput
         v-model="search"
         class="w-full"
-        label="Cari nama atau NIS santri"
+        label="Cari nama atau NIS siswa"
       />
     </template>
 
@@ -108,7 +108,7 @@ const search = defineModel<string>('search', { required: true })
         :message="
           activeFiltersCount || search
             ? 'Tidak ada rekening tabungan yang cocok dengan filter saat ini.'
-            : 'Belum ada rekening tabungan santri. Gunakan tombol Setor untuk mencatat setoran pertama.'
+            : 'Belum ada rekening tabungan siswa. Gunakan tombol Setor untuk mencatat setoran pertama.'
         "
       >
         <Button

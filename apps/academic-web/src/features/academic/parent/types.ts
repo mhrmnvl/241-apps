@@ -1,3 +1,4 @@
+import { PARENT_RELATION_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import type { components } from '@mts241alikhlash/student-api'
 
@@ -38,9 +39,9 @@ export const PARENT_RELATION_OPTIONS: {
   value: ParentRelation
   label: string
 }[] = [
-  { value: 'FATHER', label: 'Ayah' },
-  { value: 'MOTHER', label: 'Ibu' },
-  { value: 'GUARDIAN', label: 'Wali' },
+  { value: 'FATHER', label: PARENT_RELATION_LABELS.FATHER },
+  { value: 'MOTHER', label: PARENT_RELATION_LABELS.MOTHER },
+  { value: 'GUARDIAN', label: PARENT_RELATION_LABELS.GUARDIAN },
 ]
 
 export function getIncomeRangeLabel(income?: IncomeRange | null): string {
@@ -51,8 +52,5 @@ export function getIncomeRangeLabel(income?: IncomeRange | null): string {
 }
 
 export function getParentRelationLabel(relation: ParentRelation): string {
-  return (
-    PARENT_RELATION_OPTIONS.find((item) => item.value === relation)?.label ??
-    relation
-  )
+  return PARENT_RELATION_LABELS[relation]
 }

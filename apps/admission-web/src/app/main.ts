@@ -13,7 +13,7 @@ void mountApp({
   auth: {
     appKey: 'admission',
     appTitle: 'PSB MTs Persis 241',
-    appSubtitle: 'Penerimaan Santri Baru',
+    appSubtitle: 'Penerimaan Siswa Baru',
     logoAlt: 'Logo MTs Persis 241 Al-Ikhlash',
     loginTitle: 'Masuk PSB',
     loginSubtitle: 'Masuk untuk melanjutkan pendaftaran atau mengelola PSB.',

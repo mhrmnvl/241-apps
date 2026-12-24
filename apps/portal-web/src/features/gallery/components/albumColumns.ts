@@ -4,7 +4,8 @@ import { h } from 'vue'
 import { ArrowDownToLine, Send } from '@lucide/vue'
 import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { ALBUM_STATUS_LABELS, type GalleryAlbumListItem } from '../types'
+import { PUBLISH_STATUS_LABELS } from '@/shared/publishStatus'
+import type { GalleryAlbumListItem } from '../types'
 
 export interface AlbumColumnHandlers {
   canUpdate: boolean
@@ -49,7 +50,7 @@ export function createAlbumColumns(
             variant:
               row.original.status === 'PUBLISHED' ? 'default' : 'secondary',
           },
-          () => ALBUM_STATUS_LABELS[row.original.status],
+          () => PUBLISH_STATUS_LABELS[row.original.status],
         ),
     },
     {

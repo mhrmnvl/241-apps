@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { STATUS_NONE_VALUE } from '../schemas/referenceSchemas'
-import { SYSTEM_KEY_OPTIONS } from '../types'
+import { SYSTEM_KEY_LABELS } from '../types'
 import type { InventoryStatus, InventoryStatusKey } from '../types'
 
 const props = defineProps<{
@@ -51,15 +51,15 @@ const takenSystemKeys = computed(() => {
           Tidak ada (status kustom)
         </SelectItem>
         <SelectItem
-          v-for="opt in SYSTEM_KEY_OPTIONS"
-          :key="opt.value"
-          :value="opt.value"
-          :disabled="takenSystemKeys.has(opt.value)"
+          v-for="(label, key) in SYSTEM_KEY_LABELS"
+          :key="key"
+          :value="key"
+          :disabled="takenSystemKeys.has(key)"
         >
-          {{ opt.label }}
+          {{ label }}
           {{
-            takenSystemKeys.has(opt.value)
-              ? `(dipakai oleh "${takenSystemKeys.get(opt.value)}")`
+            takenSystemKeys.has(key)
+              ? `(dipakai oleh "${takenSystemKeys.get(key)}")`
               : ''
           }}
         </SelectItem>

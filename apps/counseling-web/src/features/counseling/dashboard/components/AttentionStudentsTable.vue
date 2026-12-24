@@ -31,7 +31,7 @@ const columns = computed(() => createAttentionStudentColumns(openStudent))
     class="shadow-none"
   >
     <CardHeader standard>
-      <CardTitle size="md">Santri Perlu Perhatian</CardTitle>
+      <CardTitle size="md">Siswa Perlu Perhatian</CardTitle>
     </CardHeader>
     <CardContent variant="standard">
       <DataTable
@@ -41,12 +41,12 @@ const columns = computed(() => createAttentionStudentColumns(openStudent))
         :is-loading="isLoading"
         hide-pagination
         hide-per-page
-        item-label="santri"
+        item-label="siswa"
         @row-click="openStudent"
       >
         <template #empty>
           <DataTableEmpty
-            message="Belum ada santri yang perlu perhatian khusus pada periode ini."
+            message="Belum ada siswa yang perlu perhatian khusus pada periode ini."
           />
         </template>
       </DataTable>

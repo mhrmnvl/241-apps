@@ -33,7 +33,7 @@ defineProps<{
       class="grid gap-4 rounded-md border bg-muted/30 p-4 sm:grid-cols-2 lg:grid-cols-3"
     >
       <div>
-        <dt class="text-xs text-muted-foreground">Santri</dt>
+        <dt class="text-xs text-muted-foreground">Siswa</dt>
         <dd class="text-sm font-medium">
           <RouterLink
             :to="`/students/${caseDetail.studentId}`"

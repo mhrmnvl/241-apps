@@ -21,7 +21,7 @@ defineProps<{
     data-testid="total-savings-liability-card"
   >
     <CardHeader standard>
-      <CardTitle size="md">Total Kewajiban Tabungan Santri</CardTitle>
+      <CardTitle size="md">Total Kewajiban Tabungan Siswa</CardTitle>
     </CardHeader>
     <CardContent variant="standard">
       <Skeleton
@@ -36,7 +36,7 @@ defineProps<{
         {{ formatRupiah(totalSavingsLiability) }}
       </p>
       <p class="mt-1 text-control text-muted-foreground">
-        Akumulasi saldo aktif seluruh rekening tabungan santri pada pos Tabungan
+        Akumulasi saldo aktif seluruh rekening tabungan siswa pada pos Tabungan
         (akun 2101).
       </p>
     </CardContent>

@@ -80,7 +80,7 @@ const onSubmit = handleSubmit((form) => {
   <FormDialog
     :open="open"
     :title="editing ? 'Ubah Aturan Kode Etik' : 'Tambah Aturan Kode Etik'"
-    description="Kelola daftar aturan tata tertib santri, poin pelanggaran, dan sanksi bawaan."
+    description="Kelola daftar aturan tata tertib siswa, poin pelanggaran, dan sanksi bawaan."
     size="xl"
     submit-label="Simpan"
     submitting-label="Menyimpan..."

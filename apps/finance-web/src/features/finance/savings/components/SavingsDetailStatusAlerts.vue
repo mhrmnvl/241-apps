@@ -27,7 +27,7 @@ const emit = defineEmits<{
     <AlertDescription class="flex items-center justify-between gap-2">
       <span>
         Anda memerlukan izin finance-savings.read untuk melihat mutasi tabungan
-        santri.
+        siswa.
       </span>
       <Button
         type="button"
@@ -53,10 +53,10 @@ const emit = defineEmits<{
     role="alert"
     class="shrink-0"
   >
-    <AlertTitle>Gagal memuat detail tabungan santri</AlertTitle>
+    <AlertTitle>Gagal memuat detail tabungan siswa</AlertTitle>
     <AlertDescription class="flex flex-wrap items-center justify-between gap-2">
       <span>
-        Data rekening tabungan santri tidak ditemukan atau gagal diambil.
+        Data rekening tabungan siswa tidak ditemukan atau gagal diambil.
       </span>
       <div class="flex gap-2">
         <Button

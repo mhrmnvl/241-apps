@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PARENT_RELATION_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import {
@@ -22,14 +23,10 @@ const filled = (value: string | number | null | undefined) =>
     ? MISSING
     : String(value)
 
+const relationLabels: Record<string, string> = PARENT_RELATION_LABELS
+
 const dateText = (value: string | null | undefined) =>
   value ? formatDate(value, 'long') : MISSING
-
-const RELATION_LABELS: Record<string, string> = {
-  FATHER: 'Ayah',
-  MOTHER: 'Ibu',
-  GUARDIAN: 'Wali',
-}
 
 const contactRows = computed(() => {
   const contacts = props.student.parentContacts
@@ -38,7 +35,7 @@ const contactRows = computed(() => {
   return contacts.map(
     ({ relation, name, phone }) =>
       [
-        `Telepon ${RELATION_LABELS[relation] ?? relation}`,
+        `Telepon ${relationLabels[relation] ?? relation}`,
         `${phone} (${name})`,
         false,
       ] as const,

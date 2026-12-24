@@ -137,7 +137,7 @@ const search = defineModel<string>('search', { required: true })
         :message="
           activeFiltersCount || search
             ? 'Tidak ada tagihan yang cocok dengan filter saat ini.'
-            : 'Belum ada tagihan santri atau pendaftar yang diterbitkan.'
+            : 'Belum ada tagihan siswa atau pendaftar yang diterbitkan.'
         "
       >
         <Button

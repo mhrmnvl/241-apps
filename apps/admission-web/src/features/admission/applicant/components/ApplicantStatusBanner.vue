@@ -36,8 +36,8 @@ const NEXT_ACTION: Record<AdmissionStatus, string> = {
   SUBMITTED: 'Formulir sedang diverifikasi oleh panitia.',
   VERIFIED: 'Data telah terverifikasi. Mohon menunggu hasil seleksi.',
   ACCEPTED: 'Anda dinyatakan diterima. Mohon menunggu proses daftar ulang.',
-  ENROLLING: 'Data Anda sedang diproses sebagai santri baru.',
-  ENROLLED: 'Pendaftaran selesai. Anda resmi terdaftar sebagai santri.',
+  ENROLLING: 'Data Anda sedang diproses sebagai siswa baru.',
+  ENROLLED: 'Pendaftaran selesai. Anda resmi terdaftar sebagai siswa.',
   REJECTED: 'Pendaftaran Anda belum dapat diterima.',
 }
 
@@ -58,7 +58,7 @@ const TIMELINE: {
     description: 'Data dinyatakan sah',
   },
   { status: 'ACCEPTED', label: 'Diterima', description: 'Hasil seleksi' },
-  { status: 'ENROLLED', label: 'Santri', description: 'Daftar ulang selesai' },
+  { status: 'ENROLLED', label: 'Siswa', description: 'Daftar ulang selesai' },
 ]
 
 const currentStep = computed(() => {

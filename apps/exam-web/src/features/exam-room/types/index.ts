@@ -107,13 +107,6 @@ const CONDITION_LABELS: Record<RoomExecutionCondition, string> = {
   DISCIPLINARY_NOTE: 'Ada catatan kedisiplinan',
 }
 
-const REASON_LABELS: Record<string, string> = {
-  SICK: 'Sakit',
-  PERMITTED: 'Izin',
-  ABSENT: 'Tanpa keterangan',
-  OTHER: 'Lainnya',
-}
-
 const EVENT_LABELS: Record<string, string> = {
   APP_EXIT: 'Keluar aplikasi',
   APP_BACKGROUND: 'Aplikasi ke latar',
@@ -151,9 +144,6 @@ export const reportStatusLabel = (status: RoomReportStatus): string =>
 
 export const conditionLabel = (condition: RoomExecutionCondition): string =>
   CONDITION_LABELS[condition]
-
-export const reasonLabel = (reason: string): string =>
-  REASON_LABELS[reason] ?? reason
 
 export const eventLabel = (type?: string | null): string =>
   type == null ? 'Kejadian' : (EVENT_LABELS[type] ?? type)

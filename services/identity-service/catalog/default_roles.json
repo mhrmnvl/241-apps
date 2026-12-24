@@ -1263,7 +1263,7 @@
     {
       "code": "STUDENT_AFFAIRS_STAFF",
       "name": "TU Kesantrian",
-      "description": "Data santri dan PPDB",
+      "description": "Data siswa dan PPDB",
       "structural": false,
       "isBreakGlass": false,
       "grants": [

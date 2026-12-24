@@ -103,7 +103,7 @@ describe('Landing modals and header shortcuts', () => {
             type: 'BERITA',
             title: 'Olimpiade Matematika',
             slug: 'olimpiade-matematika',
-            summary: 'Santri raih medali emas.',
+            summary: 'Siswa raih medali emas.',
             coverImageUrl: null,
             coverAltText: null,
             category: null,

@@ -21,7 +21,7 @@ import { Separator } from '@mts241alikhlash/ui/separator'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { RichTextEditor } from '@/features/post'
 import { usePageForm } from '../composables/usePageForm'
-import { PAGE_STATUS_LABELS } from '../types'
+import { PUBLISH_STATUS_LABELS } from '@/shared/publishStatus'
 
 const router = useRouter()
 const { can } = useRoleGuard()
@@ -61,7 +61,7 @@ const {
           v-if="isEdit"
           variant="secondary"
         >
-          {{ PAGE_STATUS_LABELS[status] }}
+          {{ PUBLISH_STATUS_LABELS[status] }}
         </Badge>
       </CardHeader>
 

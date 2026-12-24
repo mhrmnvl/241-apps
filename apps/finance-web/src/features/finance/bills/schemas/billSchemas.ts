@@ -114,7 +114,7 @@ export const bulkSppFormSchema = toTypedSchema(
         ctx.addIssue({
           code: 'custom',
           path: ['userIds'],
-          message: 'Pilih minimal 1 santri untuk target manual',
+          message: 'Pilih minimal 1 siswa untuk target manual',
         })
       }
     }),

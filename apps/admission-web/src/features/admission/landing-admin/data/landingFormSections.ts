@@ -40,7 +40,7 @@ const EXTRA_LANDING_SECTIONS: LandingSectionConfig[] = [
   {
     key: 'faq',
     label: 'Tanya jawab',
-    hint: 'Pertanyaan yang sering diajukan calon santri dan orang tua.',
+    hint: 'Pertanyaan yang sering diajukan calon siswa dan orang tua.',
     fields: [
       textField('title', 'Judul', 80),
       textField('description', 'Deskripsi', 200, { multiline: true }),

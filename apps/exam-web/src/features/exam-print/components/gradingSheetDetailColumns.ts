@@ -4,13 +4,8 @@ import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import type { GradingSchedule } from '@/features/exam-grading/types'
 import { gradeOfClassroom } from '@/features/exam-shared/classroomName'
+import { sessionStatusLabel } from '@/features/exam-schedule/types'
 import type { SessionPerson } from '../services/gradingSheetService'
-
-const SESSION_LABELS: Record<string, string> = {
-  SUBMITTED: 'Terkumpul',
-  GRADED: 'Dinilai',
-  EXPIRED: 'Waktu habis',
-}
 
 const printItem = (onClick: () => void) => ({
   label: 'Cetak',
@@ -112,9 +107,9 @@ export function buildGradingPersonColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Status',
-        mobileValue: (row: SessionPerson) => SESSION_LABELS[row.status] ?? '-',
+        mobileValue: (row: SessionPerson) => sessionStatusLabel(row.status),
       },
-      cell: ({ row }) => SESSION_LABELS[row.original.status] ?? '-',
+      cell: ({ row }) => sessionStatusLabel(row.original.status),
     },
     {
       id: 'actions',

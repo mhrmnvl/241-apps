@@ -54,7 +54,7 @@ const {
   <FormDialog
     :open="open"
     title="Terbitkan Tagihan"
-    description="Terbitkan tagihan per jenis biaya, paket biaya PPDB, atau saldo awal piutang untuk santri atau pendaftar."
+    description="Terbitkan tagihan per jenis biaya, paket biaya PPDB, atau saldo awal piutang untuk siswa atau pendaftar."
     size="xl"
     two-columns
     data-testid="issue-bill-dialog"

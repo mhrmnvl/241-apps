@@ -268,7 +268,7 @@ async fn seed_incident(
         "INSERT INTO student_incidents
             (kind, student_id, student_user_id, student_name_snapshot, occurred_on,
              severity, points, summary, reported_by_user_id, recorded_by_user_id)
-         VALUES ('VIOLATION', $1, $2, 'Santri', '2026-08-10', 'LIGHT', 5, $3, $2, $2)
+         VALUES ('VIOLATION', $1, $2, 'Siswa', '2026-08-10', 'LIGHT', 5, $3, $2, $2)
          RETURNING id",
     )
     .bind(student_id)
@@ -472,7 +472,7 @@ async fn cases_incident_sync_and_closed_on_transitions_work(pool: PgPool) -> Tes
     mount_all_defaults(&mock, &ids).await;
     let inc1 = seed_incident(&pool, ids.student_id, "Terlambat upacara").await?;
     let inc2 = seed_incident(&pool, ids.student_id, "Seragam tidak rapi").await?;
-    let other_inc = seed_incident(&pool, Uuid::new_v4(), "Insiden santri lain").await?;
+    let other_inc = seed_incident(&pool, Uuid::new_v4(), "Insiden siswa lain").await?;
     let app = make_app(pool, &mock.uri())?;
 
     let (bad_400, _) = send_json(
@@ -484,7 +484,7 @@ async fn cases_incident_sync_and_closed_on_transitions_work(pool: PgPool) -> Tes
             "studentId": ids.student_id,
             "category": "DISCIPLINE",
             "source": "STUDENT_AFFAIRS",
-            "title": "Insiden salah santri",
+            "title": "Insiden salah siswa",
             "incidentIds": [other_inc]
         })),
     )

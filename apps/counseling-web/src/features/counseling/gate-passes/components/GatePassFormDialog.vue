@@ -111,7 +111,7 @@ const onSubmit = handleSubmit((form) => {
   <FormDialog
     :open="open"
     :title="editing ? 'Ubah Catatan Izin Keluar' : 'Catat Izin Keluar-Masuk'"
-    description="Catat izin keluar sementara atau pulang awal santri beserta jam keluar dan data penjemput."
+    description="Catat izin keluar sementara atau pulang awal siswa beserta jam keluar dan data penjemput."
     size="xl"
     submit-label="Simpan"
     submitting-label="Menyimpan..."

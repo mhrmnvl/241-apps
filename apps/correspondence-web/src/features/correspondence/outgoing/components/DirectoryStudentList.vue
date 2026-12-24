@@ -18,7 +18,7 @@ const emit = defineEmits<{
     v-if="students.length === 0"
     class="text-control text-muted-foreground"
   >
-    Tidak ada data santri yang cocok.
+    Tidak ada data siswa yang cocok.
   </p>
   <div
     v-else

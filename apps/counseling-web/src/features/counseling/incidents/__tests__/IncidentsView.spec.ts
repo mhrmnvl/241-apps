@@ -47,7 +47,7 @@ const VIOLATION_ROW: IncidentDto = {
 
 const VIOLATION_DETAIL: IncidentDetailDto = {
   ...VIOLATION_ROW,
-  chronology: 'Santri keluar gerbang belakang pukul 21.15.',
+  chronology: 'Siswa keluar gerbang belakang pukul 21.15.',
   evidences: [],
 }
 
@@ -289,9 +289,9 @@ describe('IncidentsView', () => {
     expect(dialogForm).not.toBeNull()
     const chronologyInput = Array.from(
       dialogForm?.querySelectorAll('textarea') ?? [],
-    ).find((el) => el.value.includes('Santri keluar gerbang belakang'))
+    ).find((el) => el.value.includes('Siswa keluar gerbang belakang'))
     expect(chronologyInput?.value).toBe(
-      'Santri keluar gerbang belakang pukul 21.15.',
+      'Siswa keluar gerbang belakang pukul 21.15.',
     )
 
     dialogForm?.dispatchEvent(
@@ -309,7 +309,7 @@ describe('IncidentsView', () => {
       body && typeof body === 'object'
         ? Reflect.get(body, 'chronology')
         : undefined
-    expect(chronology).toBe('Santri keluar gerbang belakang pukul 21.15.')
+    expect(chronology).toBe('Siswa keluar gerbang belakang pukul 21.15.')
 
     wrapper.unmount()
   })

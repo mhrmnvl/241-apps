@@ -49,7 +49,7 @@ useBreadcrumbs(() =>
   studentId.value
     ? [
         { title: 'Profil Pembinaan', href: '/students' },
-        { title: profile.value?.studentName ?? 'Detail Santri' },
+        { title: profile.value?.studentName ?? 'Detail Siswa' },
       ]
     : [{ title: 'Profil Pembinaan' }],
 )
@@ -83,7 +83,7 @@ function onSemesterChange(value: AcceptableValue) {
         <div class="flex min-w-0 items-center gap-3">
           <BackButton
             v-if="studentId"
-            label="Pilih Santri"
+            label="Pilih Siswa"
             @click="() => void router.push('/students')"
           />
           <CardTitle
@@ -92,8 +92,8 @@ function onSemesterChange(value: AcceptableValue) {
           >
             {{
               studentId
-                ? (profile?.studentName ?? 'Profil Pembinaan Santri')
-                : 'Profil Pembinaan Santri'
+                ? (profile?.studentName ?? 'Profil Pembinaan Siswa')
+                : 'Profil Pembinaan Siswa'
             }}
           </CardTitle>
         </div>
@@ -127,7 +127,7 @@ function onSemesterChange(value: AcceptableValue) {
         <template v-if="!studentId">
           <StudentPickerField
             v-model="selectedPickerId"
-            label="Pilih Santri"
+            label="Pilih Siswa"
             @select="onPickStudent"
           />
           <Empty>
@@ -135,9 +135,9 @@ function onSemesterChange(value: AcceptableValue) {
               <EmptyMedia variant="icon">
                 <UserCheck aria-hidden="true" />
               </EmptyMedia>
-              <EmptyTitle>Pilih Santri</EmptyTitle>
+              <EmptyTitle>Pilih Siswa</EmptyTitle>
               <EmptyDescription>
-                Cari nama atau NIS santri di atas untuk membuka profil pembinaan
+                Cari nama atau NIS siswa di atas untuk membuka profil pembinaan
                 360°.
               </EmptyDescription>
             </EmptyHeader>
@@ -149,9 +149,9 @@ function onSemesterChange(value: AcceptableValue) {
           variant="destructive"
           role="alert"
         >
-          <AlertTitle>Gagal memuat profil pembinaan santri</AlertTitle>
+          <AlertTitle>Gagal memuat profil pembinaan siswa</AlertTitle>
           <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Data pembinaan santri tidak dapat diambil.</span>
+            <span>Data pembinaan siswa tidak dapat diambil.</span>
             <Button
               type="button"
               variant="outline"

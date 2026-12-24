@@ -38,18 +38,6 @@ export const SYSTEM_KEY_LABELS: Record<InventoryStatusKey, string> = {
   LOAN_REJECTED: 'Pinjam Ditolak',
 }
 
-export const SYSTEM_KEY_OPTIONS: {
-  value: InventoryStatusKey
-  label: string
-}[] = [
-  { value: 'AVAILABLE', label: 'Tersedia (unit siap dipinjam)' },
-  { value: 'LOAN_PENDING', label: 'Menunggu Persetujuan Pinjam' },
-  { value: 'LOAN_APPROVED', label: 'Pinjam Disetujui' },
-  { value: 'LOANED', label: 'Sedang Dipinjam' },
-  { value: 'LOAN_RETURNED', label: 'Baru Dikembalikan' },
-  { value: 'LOAN_REJECTED', label: 'Pinjam Ditolak' },
-]
-
 export const LOAN_MANAGED_STATUS_KEYS: readonly InventoryStatusKey[] = [
   'LOAN_PENDING',
   'LOAN_APPROVED',

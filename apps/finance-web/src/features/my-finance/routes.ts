@@ -13,7 +13,7 @@ export const myFinanceRoutes: RouteRecordRaw[] = [
       ],
       title: 'Keuangan Saya',
       breadcrumbs: [
-        { title: 'Portal Santri', href: '#' },
+        { title: 'Portal Siswa', href: '#' },
         { title: 'Keuangan Saya' },
       ],
     },

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ATTENDANCE_STATUS_LABELS as LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
@@ -83,10 +84,11 @@ const data = computed(() => summaryQuery.data.value ?? null)
 const absenceRows = computed<MyAbsenceRow[]>(() => {
   const absence = data.value?.absence
   if (!absence) return []
+  const { sickDays, excusedDays, absentDays } = absence
   return [
-    { label: 'Sakit', count: absence.sickDays, toneClass: 'text-warning' },
-    { label: 'Izin', count: absence.excusedDays, toneClass: 'text-info' },
-    { label: 'Alpa', count: absence.absentDays, toneClass: 'text-destructive' },
+    { label: LABELS.SICK, count: sickDays, toneClass: 'text-warning' },
+    { label: LABELS.EXCUSED, count: excusedDays, toneClass: 'text-info' },
+    { label: LABELS.ABSENT, count: absentDays, toneClass: 'text-destructive' },
   ]
 })
 const errorMessage = computed(() =>

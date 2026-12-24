@@ -74,7 +74,7 @@ const onSubmit = handleSubmit(async (values) => {
       <DialogHeader standard>
         <DialogTitle>Daftar Akun PSB</DialogTitle>
         <DialogDescription>
-          Buat akun calon santri untuk mengisi formulir pendaftaran online.
+          Buat akun calon siswa untuk mengisi formulir pendaftaran online.
         </DialogDescription>
       </DialogHeader>
 

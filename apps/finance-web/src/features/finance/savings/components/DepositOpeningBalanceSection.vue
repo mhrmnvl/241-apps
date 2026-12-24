@@ -43,7 +43,7 @@ const openingBalanceId = useId()
     >
       <AlertDescription>
         Saldo awal tabungan dicatat sebagai mutasi OPENING_BALANCE pada
-        subledger santri. Pastikan kas tabungan ini tidak dicatat ganda melalui
+        subledger siswa. Pastikan kas tabungan ini tidak dicatat ganda melalui
         menu Saldo Awal Akuntansi.
       </AlertDescription>
     </Alert>

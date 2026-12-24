@@ -67,7 +67,7 @@ fn import_row<'a>(nis: &'a str, nik: &'a str, username: &'a str) -> [&'a str; 13
     [
         nis,
         nis,
-        "Santri",
+        "Siswa",
         nik,
         "L",
         "Bandung",

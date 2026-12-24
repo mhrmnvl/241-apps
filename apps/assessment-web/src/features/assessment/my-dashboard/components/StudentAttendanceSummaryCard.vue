@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ATTENDANCE_STATUS_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import { computed } from 'vue'
 import { Clock, FileText, UserCheck, UserX } from '@lucide/vue'
 import {
@@ -20,7 +21,7 @@ const attendanceItems = computed(() => {
   return [
     {
       key: 'present',
-      label: 'Hadir',
+      label: ATTENDANCE_STATUS_LABELS.PRESENT,
       value: recap.present,
       icon: UserCheck,
       iconColor: 'text-success',
@@ -29,7 +30,7 @@ const attendanceItems = computed(() => {
     },
     {
       key: 'absent',
-      label: 'Alpha',
+      label: ATTENDANCE_STATUS_LABELS.ABSENT,
       value: recap.absent,
       icon: UserX,
       iconColor: 'text-destructive',
@@ -38,7 +39,7 @@ const attendanceItems = computed(() => {
     },
     {
       key: 'late',
-      label: 'Terlambat',
+      label: ATTENDANCE_STATUS_LABELS.LATE,
       value: recap.late,
       icon: Clock,
       iconColor: 'text-warning',
@@ -47,7 +48,7 @@ const attendanceItems = computed(() => {
     },
     {
       key: 'excused',
-      label: 'Izin',
+      label: ATTENDANCE_STATUS_LABELS.EXCUSED,
       value: recap.excused,
       icon: FileText,
       iconColor: 'text-info',
@@ -56,7 +57,7 @@ const attendanceItems = computed(() => {
     },
     {
       key: 'sick',
-      label: 'Sakit',
+      label: ATTENDANCE_STATUS_LABELS.SICK,
       value: recap.sick,
       icon: FileText,
       iconColor: 'text-muted-foreground',

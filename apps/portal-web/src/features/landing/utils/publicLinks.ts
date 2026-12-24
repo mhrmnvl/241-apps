@@ -173,7 +173,7 @@ export function buildGravityPills(profile: PublicSchoolProfile): string[] {
     pushUnique(profile.academic.primaryCurriculumName)
   }
   if (profile.student && profile.student.activeStudentCount > 0) {
-    pushUnique(`${profile.student.activeStudentCount} Santri Aktif`)
+    pushUnique(`${profile.student.activeStudentCount} Siswa Aktif`)
   }
   if (profile.academic && profile.academic.subjectCount > 0) {
     pushUnique(`${profile.academic.subjectCount} Mata Pelajaran`)

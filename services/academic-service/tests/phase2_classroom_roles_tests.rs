@@ -831,8 +831,8 @@ async fn classroom_context_internal_returns_populated_supervisor_and_structure(
     let classroom_id = insert_classroom(&pool, year, grade_7, "VII-A", Some("Al-Kindi")).await?;
 
     let (emp_id, _) = seed_employee(&app, "199010", "guru.ctx", "Ustadz Context").await;
-    let (pres_id, _) = seed_student(&app, "25101", "stu.pres", "Santri Ketua").await;
-    let (sec_id, _) = seed_student(&app, "25102", "stu.sec", "Santri Sekretaris").await;
+    let (pres_id, _) = seed_student(&app, "25101", "stu.pres", "Siswa Ketua").await;
+    let (sec_id, _) = seed_student(&app, "25102", "stu.sec", "Siswa Sekretaris").await;
 
     let (st_sup, sup_body) = app
         .bearer(

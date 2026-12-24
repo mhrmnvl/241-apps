@@ -27,7 +27,7 @@ const SAMPLE_CASE_DETAIL: CaseDetailDto = {
   semesterId: 'sem-1',
   category: 'DISCIPLINE',
   source: 'HOMEROOM_REFERRAL',
-  title: 'Pendampingan Kedisiplinan Santri',
+  title: 'Pendampingan Kedisiplinan Siswa',
   summary: 'Ringkasan kasus non-sensitif untuk koordinasi wali kelas.',
   status: 'IN_PROGRESS',
   assignedCounselorUserId: 'usr-bk',
@@ -63,8 +63,8 @@ const SAMPLE_SESSIONS: CounselingSessionDto[] = [
     sessionTime: '09:30',
     method: 'INDIVIDUAL',
     location: 'Ruang BK',
-    attendeesSummary: 'Santri & Guru BK',
-    confidentialNotes: 'Santri menyampaikan tekanan keluarga di rumah.',
+    attendeesSummary: 'Siswa & Guru BK',
+    confidentialNotes: 'Siswa menyampaikan tekanan keluarga di rumah.',
     assessment: 'Butuh pendampingan rutin mingguan',
     actionPlan: 'Jadwal konseling lanjutan pekan depan',
     nextFollowUpDate: '2026-12-09',
@@ -154,7 +154,7 @@ describe('CaseDetailView confidential session privacy', () => {
     const { wrapper } = await mountCaseDetail(['counseling-cases.read'])
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Pendampingan Kedisiplinan Santri')
+    expect(wrapper.text()).toContain('Pendampingan Kedisiplinan Siswa')
     expect(wrapper.text()).toContain('BK-2026-0001')
     expect(wrapper.text()).toContain('Ringkasan & Insiden Terkait')
     expect(wrapper.text()).not.toContain('Catatan Sesi BK')
@@ -217,7 +217,7 @@ describe('CaseDetailView confidential session privacy', () => {
 
     expect(listSessionsSpy).toHaveBeenCalledWith('case-1')
     expect(wrapper.text()).toContain(
-      'Santri menyampaikan tekanan keluarga di rumah.',
+      'Siswa menyampaikan tekanan keluarga di rumah.',
     )
     expect(wrapper.find('[data-testid="add-session-button"]').exists()).toBe(
       false,

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import RichTextEditor from './RichTextEditor.vue'
 
 function mountRichEditor(
-  initial = '<p>Kepada wali santri,</p>',
+  initial = '<p>Kepada wali siswa,</p>',
   placeholders: readonly { token: string; label: string }[] = [
     { token: '{{nama_siswa}}', label: 'Nama Siswa' },
     { token: '{{nisn}}', label: 'NISN' },

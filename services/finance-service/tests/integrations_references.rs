@@ -352,7 +352,7 @@ fn admission_payment_json(id: Uuid, app_id: Uuid, amount: i64, status: &str) -> 
         "paymentId": id,
         "applicationId": app_id,
         "registrationNumber": "PPDB-2026-001",
-        "applicantName": "Ahmad Santri",
+        "applicantName": "Ahmad Siswa",
         "waveName": "Gelombang 1",
         "amount": amount,
         "status": status,

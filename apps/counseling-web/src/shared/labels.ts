@@ -70,7 +70,7 @@ export const CASE_SOURCE_LABELS: Record<Schemas['CaseSource'], string> = {
   COUNSELOR_INITIATIVE: 'Inisiatif Guru BK',
   HOMEROOM_REFERRAL: 'Rujukan Wali Kelas',
   PARENT_REQUEST: 'Permintaan Orang Tua',
-  STUDENT_REQUEST: 'Permintaan Santri',
+  STUDENT_REQUEST: 'Permintaan Siswa',
 }
 
 export const CASE_STATUS_LABELS: Record<Schemas['CaseStatus'], string> = {

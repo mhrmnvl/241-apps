@@ -50,7 +50,7 @@ export const LAUNCHER_DETAILS: Record<string, LauncherAppDetail> = {
     tile: 'bg-success',
     wash: 'from-success/8',
     mark: 'text-success',
-    description: 'Pendaftaran santri baru',
+    description: 'Pendaftaran siswa baru',
   },
   assessment: {
     icon: BookOpenCheck,
@@ -72,7 +72,7 @@ export const LAUNCHER_DETAILS: Record<string, LauncherAppDetail> = {
     wash: 'from-chart-2/8',
     mark: 'text-chart-2',
     description:
-      'Layanan bimbingan konseling, catatan pelanggaran, dan pembinaan santri',
+      'Layanan bimbingan konseling, catatan pelanggaran, dan pembinaan siswa',
   },
   exam: {
     icon: ClipboardList,

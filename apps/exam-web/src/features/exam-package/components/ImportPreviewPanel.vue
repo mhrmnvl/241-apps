@@ -9,7 +9,11 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
-import type { ImportPreview } from '@/features/exam-bank/types'
+import {
+  QUESTION_TYPES,
+  typeLabel,
+  type ImportPreview,
+} from '@/features/exam-bank/types'
 
 const props = defineProps<{
   preview: ImportPreview
@@ -18,19 +22,11 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:confirmDuplicates': [value: boolean] }>()
 
-const typeLabels = [
-  { key: 'MULTIPLE_CHOICE', label: 'Pilihan ganda' },
-  { key: 'MULTIPLE_RESPONSE', label: 'Pilihan ganda kompleks' },
-  { key: 'TRUE_FALSE', label: 'Benar atau salah' },
-  { key: 'SHORT_ANSWER', label: 'Isian singkat' },
-  { key: 'ESSAY', label: 'Uraian' },
-] as const
-
 const counts = computed(() =>
-  typeLabels.map(({ key, label }) => ({
-    label,
-    count: props.preview.counts[key],
-    points: props.preview.points[key],
+  QUESTION_TYPES.map((type) => ({
+    label: typeLabel(type),
+    count: props.preview.counts[type],
+    points: props.preview.points[type],
   })),
 )
 

@@ -34,7 +34,7 @@ describe('schoolIdentityProvider', () => {
       id: 'student-user-1',
       username: '241001',
       isActive: true,
-      name: 'Ahmad Santri',
+      name: 'Ahmad Siswa',
       roles: [],
       permissions: ['classrooms.read-own', 'schedules.read-own'],
     })

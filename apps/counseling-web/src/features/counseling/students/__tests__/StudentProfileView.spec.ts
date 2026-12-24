@@ -338,7 +338,7 @@ describe('StudentProfileView', () => {
     ])
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Pilih Santri')
+    expect(wrapper.text()).toContain('Pilih Siswa')
     await wrapper.get('[role="combobox"]').trigger('click')
     await flushPromises()
     document.body.querySelector<HTMLButtonElement>('[role="option"]')?.click()
@@ -346,13 +346,13 @@ describe('StudentProfileView', () => {
 
     expect(router.currentRoute.value.path).toBe('/students/stu-101')
 
-    const backButton = wrapper.find('button[aria-label="Pilih Santri"]')
+    const backButton = wrapper.find('button[aria-label="Pilih Siswa"]')
     expect(backButton.exists()).toBe(true)
     await backButton.trigger('click')
     await flushPromises()
 
     expect(router.currentRoute.value.path).toBe('/students')
-    expect(wrapper.get('[role="combobox"]').text()).toContain('Pilih santri')
+    expect(wrapper.get('[role="combobox"]').text()).toContain('Pilih siswa')
 
     await wrapper.get('[role="combobox"]').trigger('click')
     await flushPromises()

@@ -113,7 +113,7 @@ const stubs = {
 const sampleArrearsItems = Array.from({ length: 60 }, (_, idx) => ({
   payerUserId: `user-${idx + 1}`,
   payerKind: idx === 11 ? ('APPLICANT' as const) : ('STUDENT' as const),
-  payerName: idx === 0 ? 'Ahmad Fauzan' : `Santri Ke-${idx + 1}`,
+  payerName: idx === 0 ? 'Ahmad Fauzan' : `Siswa Ke-${idx + 1}`,
   payerCode: `241${String(idx + 1).padStart(3, '0')}`,
   nis: idx === 11 ? null : `241${String(idx + 1).padStart(3, '0')}`,
   gradeName: idx === 11 ? null : 'VII-A',

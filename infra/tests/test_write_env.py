@@ -293,5 +293,23 @@ class WriteEnv(unittest.TestCase):
         self.assertEqual(seen["JWT_SECRET"], self.values("identity")["JWT_SECRET"])
 
 
+class ExampleAddressesTest(unittest.TestCase):
+    def test_every_service_address_has_the_port_of_that_service(self):
+        texts = {
+            path.parent.name.upper().replace("-", "_"): path.read_text()
+            for path in (ROOT / "services").glob("*/.env.example")
+        }
+        ports = {
+            name: re.search(r"^PORT=(\d+)$", text, re.M).group(1)
+            for name, text in texts.items()
+        }
+        seen = 0
+        for owner, text in texts.items():
+            for name, port in re.findall(r"^([A-Z]+_SERVICE)_URL=http://[^:]+:(\d+)$", text, re.M):
+                seen += 1
+                self.assertEqual(ports[name], port, f"{name}_URL in {owner}")
+        self.assertGreater(seen, 20)
+
+
 if __name__ == "__main__":
     unittest.main()

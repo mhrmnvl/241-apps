@@ -10,18 +10,20 @@ export interface RoomOverviewRow extends RoomOverview {
   slotPhase?: RoomSlotPhase
 }
 
-const phaseLabel: Record<RoomSlotPhase, string> = {
+export const ROOM_PHASE_LABELS: Record<RoomSlotPhase, string> = {
   ACTIVE: 'Berlangsung',
   WAITING: 'Menunggu',
   FINISHED: 'Selesai',
 }
 
-const phaseVariant: Record<RoomSlotPhase, 'default' | 'outline' | 'secondary'> =
-  {
-    ACTIVE: 'default',
-    WAITING: 'outline',
-    FINISHED: 'secondary',
-  }
+export const ROOM_PHASE_VARIANTS: Record<
+  RoomSlotPhase,
+  'default' | 'outline' | 'secondary'
+> = {
+  ACTIVE: 'default',
+  WAITING: 'outline',
+  FINISHED: 'secondary',
+}
 
 const statusOf = (row: RoomOverviewRow): RoomSlotPhase =>
   row.slotPhase ?? (row.isActiveNow ? 'ACTIVE' : 'WAITING')
@@ -90,14 +92,14 @@ export function buildRoomOverviewColumns(
       meta: {
         align: 'center',
         mobileLabel: 'Status',
-        mobileValue: (row: RoomOverviewRow) => phaseLabel[statusOf(row)],
+        mobileValue: (row: RoomOverviewRow) => ROOM_PHASE_LABELS[statusOf(row)],
       },
       cell: ({ row }) => {
         const phase = statusOf(row.original)
         return h(
           Badge,
-          { variant: phaseVariant[phase] },
-          () => phaseLabel[phase],
+          { variant: ROOM_PHASE_VARIANTS[phase] },
+          () => ROOM_PHASE_LABELS[phase],
         )
       },
     },

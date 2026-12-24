@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { WEEK_DAYS } from '@/features/academic/time-slot'
 import { computed, onMounted } from 'vue'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { formatEntityName } from '@mts241alikhlash/web-shared/utils/utils'
@@ -17,7 +18,6 @@ const {
   isAdmin,
   isPersonal,
   user,
-  DAYS,
   selectedClassroom,
   lessonMap,
   sortedTimeSlots,
@@ -77,7 +77,7 @@ onMounted(() => {
       :user="user"
       :selected-classroom="selectedClassroom"
       :sorted-time-slots="sortedTimeSlots"
-      :days="DAYS"
+      :days="WEEK_DAYS"
       :lesson-map="lessonMap"
     />
   </div>

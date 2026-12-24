@@ -233,7 +233,7 @@ describe('ActivityListView', () => {
 
     expect(rowLabels(wrapper)).not.toContain('Pasang Paket')
     expect(wrapper.text()).toContain('Offline')
-    expect(wrapper.text()).toContain('Written')
+    expect(wrapper.text()).toContain('Tertulis')
     expect(wrapper.text()).not.toContain('Menunggu paket')
     wrapper.unmount()
   })
@@ -420,7 +420,7 @@ describe('ActivityDetailView', () => {
     await flushPromises()
     expect(buttonTexts(offline)).not.toContain('Pasang paket')
     expect(offline.text()).toContain('Offline')
-    expect(offline.text()).toContain('Practical')
+    expect(offline.text()).toContain('Praktik')
     expect(offline.text()).toContain('Ujian offline tidak dibuka di aplikasi')
     expect(offline.text()).toContain('80')
     offline.unmount()

@@ -74,7 +74,7 @@ const filterOpen = ref(false)
     <template #header-right>
       <SearchInput
         :model-value="search"
-        placeholder="Cari nomor, judul, santri..."
+        placeholder="Cari nomor, judul, siswa..."
         class="w-48"
         @update:model-value="emit('update:search', $event ?? '')"
       />
@@ -95,7 +95,7 @@ const filterOpen = ref(false)
     <template #mobile-toolbar>
       <SearchInput
         :model-value="search"
-        placeholder="Cari nomor, judul, santri..."
+        placeholder="Cari nomor, judul, siswa..."
         class="w-full"
         @update:model-value="emit('update:search', $event ?? '')"
       />

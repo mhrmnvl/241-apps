@@ -31,7 +31,7 @@ function toStr(val: string | number | null | undefined): string {
   <AdmissionField
     v-slot="{ componentField }"
     name="fullName"
-    label="Nama Lengkap Calon Santri"
+    label="Nama Lengkap Calon Siswa"
     required
     class="sm:col-span-2"
   >

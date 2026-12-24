@@ -10,7 +10,7 @@ export const enrollmentRoutes: RouteRecordRaw[] = [
       requiredPermission: 'admission-enrollments.read',
       title: 'Daftar Ulang',
       description:
-        'Susun NIS dan proses pendaftar yang diterima menjadi santri.',
+        'Susun NIS dan proses pendaftar yang diterima menjadi siswa.',
       breadcrumbs: [{ title: 'Daftar Ulang' }],
     },
   },

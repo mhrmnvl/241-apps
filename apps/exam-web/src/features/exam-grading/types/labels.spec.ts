@@ -1,18 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { GradingItem } from './grading'
-import {
-  answerText,
-  isCorrectable,
-  itemTypeLabel,
-  publicationLabel,
-} from './labels'
+import { answerText, isCorrectable, publicationLabel } from './labels'
 
 describe('grading labels', () => {
-  it('names the manual question types', () => {
-    expect(itemTypeLabel('ESSAY')).toBe('Uraian')
-    expect(itemTypeLabel('SHORT_ANSWER')).toBe('Jawaban singkat')
-  })
-
   it('names the state of a score publication', () => {
     expect(publicationLabel('SENT')).toBe('Terkirim ke penilaian')
     expect(publicationLabel('PENDING')).toBe('Menunggu dikirim')

@@ -388,7 +388,7 @@ async fn pages_crud_publish_slug_history_301_visibility_guard_and_body_media(
 
     let media_id = insert_test_file(&pool, "image/jpeg", "jpg").await?;
     let body_html = format!(
-        "<p>Tentang madrasah</p><img src=\"/portal/public/media/{media_id}\" alt=\"Gedung\"><script>alert(1)</script><p>Informasi lengkap kurikulum dan kegiatan harian santri.</p>"
+        "<p>Tentang madrasah</p><img src=\"/portal/public/media/{media_id}\" alt=\"Gedung\"><script>alert(1)</script><p>Informasi lengkap kurikulum dan kegiatan harian siswa.</p>"
     );
     let (st_c1, _, c1) = send_json(
         &h.app,
@@ -561,7 +561,7 @@ async fn pages_crud_publish_slug_history_301_visibility_guard_and_body_media(
     assert_eq!(pub_b["data"]["metaTitle"], "Profil Madrasah");
     assert_eq!(
         pub_b["data"]["metaDescription"],
-        "Tentang madrasah Informasi lengkap kurikulum dan kegiatan harian santri."
+        "Tentang madrasah Informasi lengkap kurikulum dan kegiatan harian siswa."
     );
 
     let (st_unpub, _, unpub) = send_json(
@@ -641,7 +641,7 @@ async fn pages_crud_publish_slug_history_301_visibility_guard_and_body_media(
     assert_eq!(search_hits[0].slug, "tentang-kami");
     assert_eq!(
         search_hits[0].summary,
-        "Tentang madrasah Informasi lengkap kurikulum dan kegiatan harian santri."
+        "Tentang madrasah Informasi lengkap kurikulum dan kegiatan harian siswa."
     );
     let sitemap = find_page_sitemap(&pool, now).await?;
     assert_eq!(sitemap.len(), 1);
@@ -1023,8 +1023,8 @@ fn valid_editorial_payload(slide_file_id: Option<Uuid>, principal_file_id: Optio
                     "fileId": slide_file_id,
                     "builtInSrc": "/hero/baiat.webp",
                     "title": "Upacara Bai'at",
-                    "caption": "Pembinaan karakter santri",
-                    "alt": "Santri mengikuti upacara bai'at"
+                    "caption": "Pembinaan karakter siswa",
+                    "alt": "Siswa mengikuti upacara bai'at"
                 }
             ]
         },

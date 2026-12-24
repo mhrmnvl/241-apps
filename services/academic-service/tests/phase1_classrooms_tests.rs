@@ -769,7 +769,7 @@ async fn seed_context_records(
     sem_active: Uuid,
     emp_id: Uuid,
 ) -> TestResult {
-    let (stu_id, _) = seed_student(app, "2025001", "santri.ketua", "Ahmad Santri").await;
+    let (stu_id, _) = seed_student(app, "2025001", "siswa.ketua", "Ahmad Siswa").await;
     sqlx::query(
         "INSERT INTO classroom_structures (classroom_id, semester_id, president_id)
          VALUES ($1, $2, $3)",
@@ -835,7 +835,7 @@ async fn assert_context_payload(
     );
     assert_eq!(
         body_ctx["data"]["structure"]["president"]["user"]["profile"]["name"],
-        json!("Ahmad Santri")
+        json!("Ahmad Siswa")
     );
     assert_eq!(
         body_ctx["data"]["subjects"].as_array().map(Vec::len),

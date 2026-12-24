@@ -71,7 +71,7 @@ function handleOpenChange(next: boolean): void {
       <DialogHeader standard>
         <DialogTitle>Tambah Pendaftar</DialogTitle>
         <DialogDescription>
-          Buat akun untuk calon santri. Setelah akun dibuat, Anda dapat langsung
+          Buat akun untuk calon siswa. Setelah akun dibuat, Anda dapat langsung
           melengkapi formulirnya.
         </DialogDescription>
       </DialogHeader>

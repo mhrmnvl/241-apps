@@ -107,7 +107,7 @@ impl Respond for BatchProfileResponder {
                     "userId": uid,
                     "username": format!("siswa-{idx}"),
                     "isActive": true,
-                    "name": format!("Santri {idx}"),
+                    "name": format!("Siswa {idx}"),
                     "nik": format!("320401010110{idx:04}"),
                     "gender": "MALE",
                     "birthPlace": "Bandung",

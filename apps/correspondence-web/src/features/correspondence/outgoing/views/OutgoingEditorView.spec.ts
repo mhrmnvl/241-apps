@@ -214,7 +214,7 @@ function makeDraft(overrides: Partial<OutgoingLetter> = {}): OutgoingLetter {
     hijriDateText: '27 Jumadil Akhir 1448 H',
     city: 'Bandung',
     subject: 'Draf Surat',
-    recipientSummary: 'Wali Santri',
+    recipientSummary: 'Wali Siswa',
     attachmentLabel: '-',
     showRecipientBlock: true,
     recipientHtml: '<p>Kepada Yth.</p>',

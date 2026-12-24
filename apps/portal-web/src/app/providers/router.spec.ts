@@ -54,7 +54,7 @@ describe('portal router, adminLandingPath, and guards', () => {
     const publicCases: readonly [string, string][] = [
       ['/', 'portal-home'],
       ['/news', 'public-news'],
-      ['/news/kegiatan-santri', 'public-news-detail'],
+      ['/news/kegiatan-siswa', 'public-news-detail'],
       ['/articles', 'public-articles'],
       ['/articles/fiqih-ibadah', 'public-article-detail'],
       ['/announcements', 'public-announcements'],

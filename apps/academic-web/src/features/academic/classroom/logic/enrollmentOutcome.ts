@@ -8,7 +8,7 @@ export interface EnrollmentOutcome {
 
 const OUTCOMES: Record<EnrollmentStatus, EnrollmentOutcome> = {
   ACTIVE: {
-    label: 'Sedang Berjalan',
+    label: 'Aktif',
     variant: 'outline',
     noteIsAReason: false,
   },

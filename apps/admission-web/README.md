@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Aplikasi Penerimaan Santri Baru (PSB) MTs Persis 241 Al-Ikhlash: halaman depan publik dan pratinjau draf CMS, registrasi dan portal pendaftar 7 langkah, pendaftaran terbantu oleh staf, dasbor statistik PSB, pengelolaan katalog (gelombang, pengumuman, rekening pembayaran, jenis berkas, unduhan, halaman depan), serta antrean operasional (pendaftar, pembayaran, verifikasi berkas, berkas susulan, keputusan, dan daftar ulang / NIS).
+Aplikasi Penerimaan Siswa Baru (PSB) MTs Persis 241 Al-Ikhlash: halaman depan publik dan pratinjau draf CMS, registrasi dan portal pendaftar 7 langkah, pendaftaran terbantu oleh staf, dasbor statistik PSB, pengelolaan katalog (gelombang, pengumuman, rekening pembayaran, jenis berkas, unduhan, halaman depan), serta antrean operasional (pendaftar, pembayaran, verifikasi berkas, berkas susulan, keputusan, dan daftar ulang / NIS).
 
 ## Depends on
 
@@ -26,7 +26,7 @@ Aplikasi Penerimaan Santri Baru (PSB) MTs Persis 241 Al-Ikhlash: halaman depan p
 
 ## Gotchas
 
-- **8 field alamat wajib (termasuk kode pos 5 digit):** formulir pendaftar (`addressSchema`) mewajibkan `street`, `rt`, `rw`, `postalCode` (`^\d{5}$`), `provinceCode`, `regencyCode`, `districtCode`, dan `villageCode` (termasuk orang tua hidup yang alamatnya tidak sama dengan santri) agar daftar ulang ke `student-service` selalu lengkap.
+- **8 field alamat wajib (termasuk kode pos 5 digit):** formulir pendaftar (`addressSchema`) mewajibkan `street`, `rt`, `rw`, `postalCode` (`^\d{5}$`), `provinceCode`, `regencyCode`, `districtCode`, dan `villageCode` (termasuk orang tua hidup yang alamatnya tidak sama dengan siswa) agar daftar ulang ke `student-service` selalu lengkap.
 - **`PatchField` explicit `null`:** perubahan formulir mengirim `null` eksplisit untuk field opsional yang dikosongkan agar `admission-service` Rust menghapus nilai di kolom terkait (bukan mengabaikannya).
 - **Landing JSONB `Record<string, never>`:** tipe OpenAPI untuk konten halaman depan (`hero`, `stats`, `about`, dst.) di-parse lewat decoder Zod di `landing/schemas/landingSchemas.ts` dengan fallback `LANDING_DEFAULTS` tanpa cast `as unknown`.
 - **QueueResponse `meta.counts`:** antrean pembayaran, verifikasi berkas, berkas susulan, keputusan, dan daftar ulang memakai `unwrapPage<Row, Meta>` agar `meta.counts`, `meta.years`, dan `meta.datesMissing` tetap bertipe ketat.

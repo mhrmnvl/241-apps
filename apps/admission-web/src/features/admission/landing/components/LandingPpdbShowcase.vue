@@ -21,32 +21,32 @@ const SLIDES: SlideItem[] = [
   {
     id: 'cover',
     src: '/slide/cover.webp',
-    title: 'Informasi Penerimaan Santri Baru',
-    alt: 'Brosur utama Penerimaan Santri Baru MTs Persis 241 Al-Ikhlash',
+    title: 'Informasi Penerimaan Siswa Baru',
+    alt: 'Brosur utama Penerimaan Siswa Baru MTs Persis 241 Al-Ikhlash',
   },
   {
     id: 'slide-1',
     src: '/slide/1.webp',
     title: 'Ketentuan dan Persyaratan',
-    alt: 'Poster ketentuan dan persyaratan pendaftaran santri baru',
+    alt: 'Poster ketentuan dan persyaratan pendaftaran siswa baru',
   },
   {
     id: 'slide-2',
     src: '/slide/2.webp',
     title: 'Jalur dan Kuota Pendaftaran',
-    alt: 'Poster jalur pendaftaran dan informasi kuota santri baru',
+    alt: 'Poster jalur pendaftaran dan informasi kuota siswa baru',
   },
   {
     id: 'slide-3',
     src: '/slide/3.webp',
     title: 'Alur dan Prosedur Seleksi',
-    alt: 'Poster alur dan tahapan seleksi penerimaan santri baru',
+    alt: 'Poster alur dan tahapan seleksi penerimaan siswa baru',
   },
   {
     id: 'slide-4',
     src: '/slide/4.webp',
     title: 'Rincian Biaya Pendidikan',
-    alt: 'Poster rincian biaya pendaftaran dan pembiayaan santri',
+    alt: 'Poster rincian biaya pendaftaran dan pembiayaan siswa',
   },
   {
     id: 'slide-5',
@@ -107,7 +107,7 @@ function moveViewer(step: 1 | -1): void {
           </h2>
           <p class="mt-2 max-w-xl text-sm leading-6 text-slate-700">
             Geser atau ketuk brosur untuk membaca rincian informasi penerimaan
-            santri baru secara lengkap.
+            siswa baru secara lengkap.
           </p>
         </div>
 

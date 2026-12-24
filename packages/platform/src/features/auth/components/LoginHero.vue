@@ -12,9 +12,9 @@ import tahfidzImg from '../../../assets/hero/tahfidz.webp'
 const slides = [
   {
     src: baiatImg,
-    title: "Bai'at Santri",
+    title: "Bai'at Siswa",
     caption:
-      'Upacara rutin tempat santri berikrar dan menumbuhkan kedisiplinan.',
+      'Upacara rutin tempat siswa berikrar dan menumbuhkan kedisiplinan.',
   },
   {
     src: tahfidzImg,
@@ -26,13 +26,13 @@ const slides = [
     src: mabitRgImg,
     title: 'Mabit Rijaalul Ghad',
     caption:
-      'Program pembentukan iman, takwa, dan karakter santri melalui bina malam.',
+      'Program pembentukan iman, takwa, dan karakter siswa melalui bina malam.',
   },
   {
     src: mabitUgImg,
     title: 'Mabit Ummahatul Ghad',
     caption:
-      'Program pembentukan iman, takwa, dan karakter santri melalui bina malam.',
+      'Program pembentukan iman, takwa, dan karakter siswa melalui bina malam.',
   },
   {
     src: rapatOrangtuaImg,

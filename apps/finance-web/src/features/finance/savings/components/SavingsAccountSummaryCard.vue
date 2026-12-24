@@ -20,7 +20,7 @@ defineProps<{
       </dd>
     </div>
     <div class="flex flex-col gap-0.5">
-      <dt class="text-control text-muted-foreground">Nama Santri</dt>
+      <dt class="text-control text-muted-foreground">Nama Siswa</dt>
       <dd class="font-medium">
         {{ accountMeta.studentName || accountMeta.userId }}
       </dd>

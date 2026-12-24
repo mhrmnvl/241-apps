@@ -291,7 +291,7 @@ async fn seed_dashboard_violations(
     for (st, pts) in [("OPEN", 10), ("FOLLOW_UP", 15), ("RESOLVED", 5)] {
         insert_incident(pool, a, ids.sem_active, ("VIOLATION", st), today, pts).await?;
     }
-    let e = (ids.stu_e, Uuid::new_v4(), "Santri E");
+    let e = (ids.stu_e, Uuid::new_v4(), "Siswa E");
     insert_incident(pool, e, ids.sem_old, ("VIOLATION", "OPEN"), prev_month, 10).await?;
     Ok(())
 }
@@ -302,11 +302,11 @@ async fn seed_dashboard_tardiness(
     today: Date,
     prev_month: Date,
 ) -> Result<(), sqlx::Error> {
-    let b = (ids.stu_b, Uuid::new_v4(), "Santri B");
+    let b = (ids.stu_b, Uuid::new_v4(), "Siswa B");
     for _ in 0..3 {
         insert_incident(pool, b, ids.sem_active, ("TARDINESS", "OPEN"), today, 2).await?;
     }
-    let e = (ids.stu_e, Uuid::new_v4(), "Santri E");
+    let e = (ids.stu_e, Uuid::new_v4(), "Siswa E");
     insert_incident(pool, e, ids.sem_old, ("TARDINESS", "OPEN"), prev_month, 2).await?;
     let a = (ids.stu_a, ids.stu_a_user, "Ahmad Fauzi");
     let del_inc = insert_incident(pool, a, ids.sem_active, ("TARDINESS", "OPEN"), today, 2).await?;
@@ -323,9 +323,9 @@ async fn seed_dashboard_warnings(
     today: Date,
     prev_month: Date,
 ) -> Result<(), sqlx::Error> {
-    let c = (ids.stu_c, "Santri C");
-    let d = (ids.stu_d, "Santri D");
-    let e = (ids.stu_e, "Santri E");
+    let c = (ids.stu_c, "Siswa C");
+    let d = (ids.stu_d, "Siswa D");
+    let e = (ids.stu_e, "Siswa E");
     insert_warning(
         pool,
         c,

@@ -10,7 +10,7 @@ import {
 import { presentValue } from '@/shared/format'
 import DetailItem from '../../shared/components/DetailItem.vue'
 import { useFormOptions } from '../../shared/composables/useFormOptions'
-import { RELATION_LABELS } from '../../shared/constants'
+import { PARENT_RELATION_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import type { ApplicationReviewDto } from '../types'
 
 defineProps<{
@@ -52,7 +52,9 @@ function optionName(
         class="space-y-3 border-b pb-4 last:border-b-0 last:pb-0"
       >
         <div class="flex items-center gap-2">
-          <p class="font-medium">{{ RELATION_LABELS[parent.relation] }}</p>
+          <p class="font-medium">
+            {{ PARENT_RELATION_LABELS[parent.relation] }}
+          </p>
           <Badge
             v-if="parent.isPrimary"
             variant="secondary"

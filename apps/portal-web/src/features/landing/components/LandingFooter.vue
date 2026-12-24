@@ -152,7 +152,7 @@ const extraNav = computed(() =>
                 rel="noopener noreferrer"
                 class="footer-link"
               >
-                Penerimaan Santri Baru (PPDB)
+                Penerimaan Siswa Baru (PPDB)
               </a>
             </li>
             <li>

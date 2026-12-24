@@ -154,7 +154,7 @@ export const letterFormZod = baseLetterZod.superRefine((data, ctx) => {
       data.subjectKind === 'STUDENT' &&
       data.subjects.some((s) => !s.studentId.trim())
     ) {
-      addIssue(ctx, 'subjects', 'Semua baris santri wajib dipilih')
+      addIssue(ctx, 'subjects', 'Semua baris siswa wajib dipilih')
     } else if (
       data.subjectKind === 'EXTERNAL_PERSON' &&
       data.subjects.some((s) => !s.name.trim())
@@ -162,7 +162,7 @@ export const letterFormZod = baseLetterZod.superRefine((data, ctx) => {
       addIssue(ctx, 'subjects', 'Nama peserta eksternal wajib diisi')
     }
   } else if (!data.studentId.trim()) {
-    addIssue(ctx, 'studentId', 'Santri wajib dipilih')
+    addIssue(ctx, 'studentId', 'Siswa wajib dipilih')
   }
 })
 

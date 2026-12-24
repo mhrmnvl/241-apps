@@ -98,7 +98,7 @@ const letterBreakdown = computed(() => {
     <Card class="shadow-none">
       <CardContent variant="standard">
         <p class="text-xs font-medium text-muted-foreground">
-          Santri Sedang Izin Keluar
+          Siswa Sedang Izin Keluar
         </p>
         <p
           class="mt-1 text-2xl font-semibold tabular-nums"

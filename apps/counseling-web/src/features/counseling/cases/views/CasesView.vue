@@ -139,10 +139,10 @@ const columns = computed(() =>
           variant="secondary"
           class="w-fit gap-2"
         >
-          <span>Filter santri aktif</span>
+          <span>Filter siswa aktif</span>
           <button
             type="button"
-            aria-label="Hapus filter santri"
+            aria-label="Hapus filter siswa"
             @click="studentId = ''"
           >
             <X class="size-3" />

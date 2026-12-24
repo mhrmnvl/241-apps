@@ -109,7 +109,7 @@ const columns = computed(() =>
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle size="lg">Tabungan Santri</CardTitle>
+        <CardTitle size="lg">Tabungan Siswa</CardTitle>
         <div
           v-if="canTransact"
           class="flex shrink-0 flex-wrap items-center gap-2"
@@ -144,7 +144,7 @@ const columns = computed(() =>
         >
           <AlertTitle>Akses daftar tabungan tidak tersedia</AlertTitle>
           <AlertDescription>
-            Anda belum memiliki izin membaca daftar rekening tabungan santri
+            Anda belum memiliki izin membaca daftar rekening tabungan siswa
             (finance-savings.read).
           </AlertDescription>
         </Alert>
@@ -155,10 +155,10 @@ const columns = computed(() =>
           role="alert"
           class="shrink-0"
         >
-          <AlertTitle>Gagal memuat data tabungan santri</AlertTitle>
+          <AlertTitle>Gagal memuat data tabungan siswa</AlertTitle>
           <AlertDescription class="flex items-center justify-between gap-2">
             <span>
-              Terjadi gangguan saat mengambil daftar rekening tabungan santri.
+              Terjadi gangguan saat mengambil daftar rekening tabungan siswa.
             </span>
             <Button
               type="button"

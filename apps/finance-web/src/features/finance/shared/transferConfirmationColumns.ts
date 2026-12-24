@@ -21,7 +21,7 @@ function withDetail(main: string, detail: string | null | undefined): VNode {
 
 const payerColumn: TableColumn<TransferConfirmationItem> = {
   id: 'payer',
-  header: 'Santri / Pendaftar',
+  header: 'Siswa / Pendaftar',
   meta: { strong: true },
   cell: ({ row }) =>
     withDetail(row.original.payerName || '-', row.original.payerCode),

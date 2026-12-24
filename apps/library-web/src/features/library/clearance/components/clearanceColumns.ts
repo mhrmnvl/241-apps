@@ -22,7 +22,7 @@ export function createClearanceColumns(): TableColumn<ClassroomStudentClearance>
     },
     {
       accessorKey: 'name',
-      header: 'Nama Santri',
+      header: 'Nama Siswa',
       meta: {
         strong: true,
         mobile: 'title',

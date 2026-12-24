@@ -115,7 +115,7 @@ export const JOURNAL_SOURCE_TYPE_LABELS: Record<
   CASH_OUTFLOW: 'Kas Keluar',
   CASH_TRANSFER: 'Pindah Kas',
   FUND_TRANSFER: 'Pindah Pos',
-  BILL_ISSUE: 'Tagihan Santri',
+  BILL_ISSUE: 'Tagihan Siswa',
   BILL_PAYMENT: 'Pembayaran Tagihan',
   BILL_WAIVER: 'Keringanan Tagihan',
   BILL_WRITEOFF: 'Penghapusan Tagihan',

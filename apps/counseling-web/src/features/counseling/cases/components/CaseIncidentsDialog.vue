@@ -84,7 +84,7 @@ function submitSelection() {
       <DialogHeader standard>
         <DialogTitle>Kelola Insiden Terkait</DialogTitle>
         <DialogDescription>
-          Pilih catatan pelanggaran atau kesiangan santri yang ditangani dalam
+          Pilih catatan pelanggaran atau kesiangan siswa yang ditangani dalam
           kasus ini.
         </DialogDescription>
       </DialogHeader>
@@ -111,7 +111,7 @@ function submitSelection() {
           variant="destructive"
           role="alert"
         >
-          <AlertTitle>Gagal memuat daftar insiden santri</AlertTitle>
+          <AlertTitle>Gagal memuat daftar insiden siswa</AlertTitle>
           <AlertDescription class="flex items-center justify-between gap-2">
             <span>Daftar insiden tidak dapat diambil saat ini.</span>
             <Button
@@ -128,7 +128,7 @@ function submitSelection() {
           v-else-if="availableIncidents.length === 0"
           class="text-sm text-muted-foreground"
         >
-          Belum ada catatan pelanggaran atau kesiangan untuk santri ini.
+          Belum ada catatan pelanggaran atau kesiangan untuk siswa ini.
         </p>
 
         <div

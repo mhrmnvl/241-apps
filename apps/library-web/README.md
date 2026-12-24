@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Perpustakaan MTs Persis 241 Al-Ikhlash: katalog buku dan eksemplar, sirkulasi peminjaman/pengembalian/perpanjangan/hilang, denda, laporan bebas pustaka per kelas, kebijakan peminjaman, dasbor ringkas, dan portal peminjam untuk santri serta pegawai.
+Perpustakaan MTs Persis 241 Al-Ikhlash: katalog buku dan eksemplar, sirkulasi peminjaman/pengembalian/perpanjangan/hilang, denda, laporan bebas pustaka per kelas, kebijakan peminjaman, dasbor ringkas, dan portal peminjam untuk siswa serta pegawai.
 
 ## Depends on
 
 - `@mts241alikhlash/ui` (komponen UI dan tema), `@mts241alikhlash/platform` (SSO auth, profil, layout), `@mts241alikhlash/web-shared` (typed `createServiceClient`, error handler, menu visibility, breadcrumbs).
 - `@mts241alikhlash/library-api` (generated client dari `contracts/library/openapi.json`).
-- Backend `library-service` (Rust, lokal di port `4300`) serta `identity-service` / `academic-service` / `student-service` untuk SSO dan referensi santri, pegawai, kelas, semester.
+- Backend `library-service` (Rust, lokal di port `4300`) serta `identity-service` / `academic-service` / `student-service` untuk SSO dan referensi siswa, pegawai, kelas, semester.
 
 ## Rules specific to this package
 

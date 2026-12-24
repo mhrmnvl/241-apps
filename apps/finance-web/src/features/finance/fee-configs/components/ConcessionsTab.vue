@@ -94,7 +94,7 @@ const columns = computed(() =>
     >
       <AlertTitle>Gagal memuat daftar keringanan</AlertTitle>
       <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Terjadi gangguan saat mengambil data keringanan santri.</span>
+        <span>Terjadi gangguan saat mengambil data keringanan siswa.</span>
         <Button
           type="button"
           variant="outline"
@@ -111,7 +111,7 @@ const columns = computed(() =>
       :columns="columns"
       :data="filteredConcessions"
       :is-loading="isLoading"
-      item-label="keringanan santri"
+      item-label="keringanan siswa"
     >
       <template #filters>
         <ConcessionsFilterFields
@@ -126,7 +126,7 @@ const columns = computed(() =>
         <SearchInput
           v-model="search"
           class="sm:w-44"
-          label="Cari santri atau alasan"
+          label="Cari siswa atau alasan"
         />
       </template>
 
@@ -153,7 +153,7 @@ const columns = computed(() =>
         <SearchInput
           v-model="search"
           class="w-full"
-          label="Cari santri atau alasan"
+          label="Cari siswa atau alasan"
         />
       </template>
 
@@ -177,7 +177,7 @@ const columns = computed(() =>
           :message="
             activeFiltersCount || search
               ? 'Tidak ada keringanan yang cocok dengan filter.'
-              : 'Belum ada keringanan santri yang terdaftar.'
+              : 'Belum ada keringanan siswa yang terdaftar.'
           "
         >
           <Button
@@ -194,7 +194,7 @@ const columns = computed(() =>
 
     <FilterDialog
       v-model:open="filterOpen"
-      title="Filter Keringanan Santri"
+      title="Filter Keringanan Siswa"
       description="Saring daftar keringanan berdasarkan jenis biaya dan status aktif."
       @reset="resetFilters"
     >

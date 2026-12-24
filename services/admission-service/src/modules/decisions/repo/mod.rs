@@ -85,7 +85,7 @@ mod tests {
         .bind(Uuid::new_v4())
         .bind(wave_id)
         .bind(reg)
-        .bind(format!("Santri {reg}"))
+        .bind(format!("Siswa {reg}"))
         .bind(status)
         .bind(nis)
         .execute(pool)

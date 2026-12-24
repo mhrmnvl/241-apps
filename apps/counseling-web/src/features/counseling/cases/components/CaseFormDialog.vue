@@ -97,7 +97,7 @@ const onSubmit = handleSubmit((form) => {
   <FormDialog
     :open="open"
     :title="editing ? 'Ubah Kasus Konseling' : 'Buka Kasus Konseling'"
-    description="Kelola data kasus pembinaan santri. Catatan sesi konseling rahasia dicatat terpisah pada detail kasus."
+    description="Kelola data kasus pembinaan siswa. Catatan sesi konseling rahasia dicatat terpisah pada detail kasus."
     size="xl"
     submit-label="Simpan"
     submitting-label="Menyimpan..."

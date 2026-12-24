@@ -14,7 +14,7 @@ export const LANDING_DEFAULTS: LandingContent = {
   faq: {
     title: 'Pertanyaan seputar pendaftaran',
     description:
-      'Jawaban singkat untuk hal yang sering ditanyakan calon santri dan orang tua.',
+      'Jawaban singkat untuk hal yang sering ditanyakan calon siswa dan orang tua.',
     items: [
       {
         question: 'Bagaimana cara memulai pendaftaran?',
@@ -80,7 +80,7 @@ export const LANDING_DEFAULTS: LandingContent = {
           'Anak kami berangkat sekolah dengan senang dan pulang membawa banyak cerita. Kami melihat sendiri ia tumbuh lebih mandiri, rajin beribadah, dan percaya diri.',
         name: 'Nama orang tua',
         position: 'Pekerjaan atau profesi saat ini',
-        tags: ['Orang tua santri aktif · Kelas 7'],
+        tags: ['Orang tua siswa aktif · Kelas 7'],
         photo: null,
         placeholder: true,
       },
@@ -90,7 +90,7 @@ export const LANDING_DEFAULTS: LandingContent = {
           'Dulu saya belajar di sini, dan sekarang saya mempercayakan anak saya di tempat yang sama. Nilai-nilai yang saya terima dulu masih terjaga, dan itu membuat kami tenang.',
         name: 'Nama orang tua',
         position: 'Pekerjaan atau profesi saat ini',
-        tags: ['Alumni · Lulus 20XX', 'Orang tua santri aktif'],
+        tags: ['Alumni · Lulus 20XX', 'Orang tua siswa aktif'],
         photo: null,
         placeholder: true,
       },
@@ -104,7 +104,7 @@ export const LANDING_DEFAULTS: LandingContent = {
     requirementsLabel: 'Periksa persyaratan terlebih dahulu',
     photo: {
       image: { src: '/hero/rapat-orangtua.webp' },
-      alt: 'Orang tua santri menghadiri pertemuan di MTs Persis 241 Al-Ikhlash',
+      alt: 'Orang tua siswa menghadiri pertemuan di MTs Persis 241 Al-Ikhlash',
     },
   },
 }

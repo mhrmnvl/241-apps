@@ -414,7 +414,7 @@ fn valid_closing(image_id: Option<Uuid>) -> Value {
         "description": "Mulai dengan satu akun.",
         "registerLabel": "Mulai pendaftaran",
         "requirementsLabel": "Periksa persyaratan",
-        "photo": { "image": img, "alt": "Orang tua santri" }
+        "photo": { "image": img, "alt": "Orang tua siswa" }
     })
 }
 

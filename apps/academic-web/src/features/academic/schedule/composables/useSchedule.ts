@@ -10,7 +10,7 @@ import { timeSlotApi } from '@/features/academic/time-slot'
 import type { TimeSlot } from '@/features/academic/time-slot'
 import { buildScheduleSheet } from '../logic/scheduleSheet'
 import { toScheduleLesson } from '../logic/toScheduleLesson'
-import { DAYS } from '../types'
+import { WEEK_DAYS } from '@/features/academic/time-slot'
 import type {
   ScheduleClassroom,
   ScheduleLesson,
@@ -100,7 +100,7 @@ export function useSchedule() {
       subtitle: showingOwnSchedule.value
         ? (user.value?.name ?? '')
         : `Kelas ${selectedClassroom.value?.code ?? ''}`.trim(),
-      days: DAYS,
+      days: WEEK_DAYS,
       timeSlots: sortedTimeSlots.value,
       lessonMap: lessonMap.value,
       isPersonal: showingOwnSchedule.value,
@@ -207,7 +207,7 @@ export function useSchedule() {
     isPersonal: computed(() => showingOwnSchedule.value),
     isAdmin,
     user,
-    DAYS,
+    WEEK_DAYS,
     selectedClassroom,
     lessonMap,
     sortedTimeSlots,

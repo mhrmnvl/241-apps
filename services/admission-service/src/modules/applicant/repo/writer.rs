@@ -158,7 +158,7 @@ mod tests {
         .await?;
         sqlx::query(
             "INSERT INTO admission_applications (id, user_id, wave_id, registration_number, full_name, status) \
-             VALUES ($1, $2, $3, 'WR-0001', 'Santri', 'DRAFT')",
+             VALUES ($1, $2, $3, 'WR-0001', 'Siswa', 'DRAFT')",
         )
         .bind(app_id)
         .bind(Uuid::new_v4())

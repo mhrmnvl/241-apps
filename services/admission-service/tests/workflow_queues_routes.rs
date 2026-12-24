@@ -888,7 +888,7 @@ async fn enrollments_process_persists_inline_nisn_and_handles_partial_success_an
         &pool,
         wave_id,
         "PRC1-0001",
-        "Santri Ok",
+        "Siswa Ok",
         "ACCEPTED",
         "VERIFIED",
     )
@@ -897,7 +897,7 @@ async fn enrollments_process_persists_inline_nisn_and_handles_partial_success_an
         &pool,
         wave_id,
         "PRC1-0002",
-        "Santri Skip",
+        "Siswa Skip",
         "ACCEPTED",
         "VERIFIED",
     )
@@ -906,7 +906,7 @@ async fn enrollments_process_persists_inline_nisn_and_handles_partial_success_an
         &pool,
         wave_id,
         "PRC1-0003",
-        "Santri Fail",
+        "Siswa Fail",
         "ACCEPTED",
         "VERIFIED",
     )

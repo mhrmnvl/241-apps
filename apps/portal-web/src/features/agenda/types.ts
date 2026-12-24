@@ -19,10 +19,3 @@ export interface PublicAgendaListQuery {
   page?: number
   limit?: number
 }
-
-export const AGENDA_STATUS_LABELS: Record<AgendaStatus, string> = {
-  DRAFT: 'Draf',
-  SCHEDULED: 'Terjadwal',
-  PUBLISHED: 'Terbit',
-  ARCHIVED: 'Arsip',
-}

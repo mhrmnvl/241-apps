@@ -1,16 +1,5 @@
 import type { GradingItem, PublicationState } from './grading'
 
-const ITEM_TYPE_LABELS: Record<GradingItem['type'], string> = {
-  MULTIPLE_CHOICE: 'Pilihan ganda',
-  MULTIPLE_RESPONSE: 'Pilihan ganda kompleks',
-  TRUE_FALSE: 'Benar atau salah',
-  SHORT_ANSWER: 'Jawaban singkat',
-  ESSAY: 'Uraian',
-}
-
-export const itemTypeLabel = (type: GradingItem['type']): string =>
-  ITEM_TYPE_LABELS[type]
-
 export function chosenKeys(answer: GradingItem['answer']): string[] {
   if (!answer) return []
   if ('key' in answer && typeof answer.key === 'string') return [answer.key]

@@ -237,7 +237,7 @@ const sampleFunds = [
   {
     id: 'fund-tab',
     code: 'TABUNGAN',
-    name: 'Tabungan Santri',
+    name: 'Tabungan Siswa',
     restriction: 'RESTRICTED' as const,
     kind: 'SAVINGS' as const,
     description: null,

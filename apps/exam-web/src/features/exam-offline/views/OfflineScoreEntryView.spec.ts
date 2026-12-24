@@ -161,7 +161,7 @@ describe('OfflineScoreEntryView', () => {
     const summary = wrapper.get('[data-test="summary"]').text()
     expect(summary).toContain('Tafsir')
     expect(summary).toContain('VII A')
-    expect(summary).toContain('Written')
+    expect(summary).toContain('Tertulis')
     expect(summary).toContain('50')
   })
 

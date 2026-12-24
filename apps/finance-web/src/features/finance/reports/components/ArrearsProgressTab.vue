@@ -98,7 +98,7 @@ function exportGradeRecap() {
     'rekap-progres-per-kelas.csv',
     [
       'Tingkat / Kelas',
-      'Jumlah Santri',
+      'Jumlah Siswa',
       'Jumlah Tagihan',
       'Total Tagihan',
       'Terbayar',

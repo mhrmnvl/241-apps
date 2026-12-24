@@ -44,7 +44,7 @@ const reasonCategoryOptions: readonly GatePassReasonCategory[] = [
     v-if="isEditing"
     class="rounded-md border bg-muted/30 px-3 py-2 text-sm"
   >
-    <p class="text-xs text-muted-foreground">Santri</p>
+    <p class="text-xs text-muted-foreground">Siswa</p>
     <p class="font-medium">{{ studentLabel || '-' }}</p>
   </div>
   <StudentPickerField
@@ -202,7 +202,7 @@ const reasonCategoryOptions: readonly GatePassReasonCategory[] = [
       <Textarea
         v-bind="componentField"
         rows="2"
-        placeholder="Jelaskan keperluan keluar atau pulang awal santri..."
+        placeholder="Jelaskan keperluan keluar atau pulang awal siswa..."
         :disabled="disabled"
       />
     </FormControl>

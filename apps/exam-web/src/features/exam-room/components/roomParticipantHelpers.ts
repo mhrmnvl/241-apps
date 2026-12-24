@@ -2,7 +2,8 @@ import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import type { RoomMonitorParticipant, RoomMonitorSession } from '../types'
-import { eventLabel, reasonLabel } from '../types'
+import { reasonLabel } from '@/features/exam-schedule/types'
+import { eventLabel } from '../types'
 
 const LOW_BATTERY = 15
 

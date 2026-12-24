@@ -3,7 +3,7 @@ import * as z from 'zod'
 
 export const depositSavingsSchema = toTypedSchema(
   z.object({
-    userId: z.string().min(1, 'Santri wajib dipilih'),
+    userId: z.string().min(1, 'Siswa wajib dipilih'),
     transactionDate: z.string().min(1, 'Tanggal transaksi wajib diisi'),
     cashAccountId: z.string().min(1, 'Akun kas wajib dipilih'),
     amount: z
@@ -25,7 +25,7 @@ export function createWithdrawSavingsSchema(
   return toTypedSchema(
     z
       .object({
-        userId: z.string().min(1, 'Santri wajib dipilih'),
+        userId: z.string().min(1, 'Siswa wajib dipilih'),
         transactionDate: z.string().min(1, 'Tanggal transaksi wajib diisi'),
         cashAccountId: z.string().min(1, 'Akun kas wajib dipilih'),
         amount: z
@@ -44,7 +44,7 @@ export function createWithdrawSavingsSchema(
           ctx.addIssue({
             code: 'custom',
             path: ['amount'],
-            message: 'Nominal penarikan melebihi saldo tabungan santri',
+            message: 'Nominal penarikan melebihi saldo tabungan siswa',
           })
         }
       }),

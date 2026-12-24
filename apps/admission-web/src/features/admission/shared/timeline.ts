@@ -107,7 +107,7 @@ function buildDecisionEvent(app: TimelineApplication): TimelineEvent {
     return {
       key: 'decided',
       title: 'Keputusan: Diterima',
-      description: 'Selamat, calon santri dinyatakan diterima.',
+      description: 'Selamat, calon siswa dinyatakan diterima.',
       timestamp: app.decidedAt,
       note: app.decisionNote,
       state: 'done',
@@ -124,8 +124,8 @@ function buildDecisionEvent(app: TimelineApplication): TimelineEvent {
 function buildEnrollmentEvent(app: TimelineApplication): TimelineEvent {
   if (app.status === 'ENROLLED') {
     const nisInfo = app.nis
-      ? `Terdaftar resmi sebagai santri dengan NIS ${app.nis}.`
-      : 'Terdaftar resmi sebagai santri baru.'
+      ? `Terdaftar resmi sebagai siswa dengan NIS ${app.nis}.`
+      : 'Terdaftar resmi sebagai siswa baru.'
     return {
       key: 'enrolled',
       title: 'Daftar Ulang Selesai',
@@ -138,14 +138,14 @@ function buildEnrollmentEvent(app: TimelineApplication): TimelineEvent {
     return {
       key: 'enrolled',
       title: 'Proses Daftar Ulang',
-      description: 'Data santri sedang diproses ke sistem akademik.',
+      description: 'Data siswa sedang diproses ke sistem akademik.',
       state: 'current',
     }
   }
   return {
     key: 'enrolled',
     title: 'Daftar Ulang',
-    description: 'Penetapan NIS dan aktivasi data santri baru.',
+    description: 'Penetapan NIS dan aktivasi data siswa baru.',
     state: app.status === 'ACCEPTED' ? 'current' : 'todo',
   }
 }

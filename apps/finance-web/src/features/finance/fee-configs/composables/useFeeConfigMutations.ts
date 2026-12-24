@@ -82,7 +82,7 @@ export function useFeeConfigMutations() {
     mutationFn: (payload: CreateConcessionPayload) =>
       feeConfigsService.createConcession(payload),
     onSuccess: async () => {
-      toast.success('Keringanan biaya santri berhasil disimpan.')
+      toast.success('Keringanan biaya siswa berhasil disimpan.')
       await invalidateFeeConfigs()
     },
     onError: (error: unknown) => {
@@ -99,7 +99,7 @@ export function useFeeConfigMutations() {
       payload: UpdateConcessionPayload
     }) => feeConfigsService.updateConcession(id, payload),
     onSuccess: async () => {
-      toast.success('Keringanan biaya santri berhasil diperbarui.')
+      toast.success('Keringanan biaya siswa berhasil diperbarui.')
       await invalidateFeeConfigs()
     },
     onError: (error: unknown) => {

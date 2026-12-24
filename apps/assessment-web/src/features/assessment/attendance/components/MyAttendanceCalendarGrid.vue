@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { WEEKDAY_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
-import { Badge } from '@mts241alikhlash/ui/badge'
 import {
-  ATTENDANCE_BADGE_VARIANT,
-  ATTENDANCE_STATUS_LABEL,
-} from '../constants/attendanceStatus'
+  ATTENDANCE_STATUS_LABELS,
+  WEEKDAY_NAMES,
+} from '@mts241alikhlash/web-shared/constants/labels'
+import { Badge } from '@mts241alikhlash/ui/badge'
+import { ATTENDANCE_BADGE_VARIANT } from '../constants/attendanceStatus'
 import type { CalendarDayCell } from '../logic/myAttendanceCalendar'
 
 const MONDAY_FIRST = [...WEEKDAY_NAMES.slice(1), WEEKDAY_NAMES[0]]
@@ -81,7 +81,7 @@ const emit = defineEmits<{ select: [day: CalendarDayCell] }>()
               <Badge
                 :variant="ATTENDANCE_BADGE_VARIANT[att.status] ?? 'outline'"
               >
-                {{ ATTENDANCE_STATUS_LABEL[att.status] ?? att.status }}
+                {{ ATTENDANCE_STATUS_LABELS[att.status] }}
               </Badge>
             </div>
             <p

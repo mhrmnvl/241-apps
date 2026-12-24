@@ -10,7 +10,7 @@ import {
 import { presentValue } from '@/shared/format'
 import DetailItem from '../../shared/components/DetailItem.vue'
 import { useFormOptions } from '../../shared/composables/useFormOptions'
-import { RELATION_LABELS } from '../../shared/constants'
+import { PARENT_RELATION_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import type { ParentForm, PersonalForm } from '../types'
 
 defineProps<{
@@ -108,7 +108,7 @@ function optionName(
         class="space-y-2 border-b pb-3 last:border-b-0 last:pb-0"
       >
         <p class="font-medium">
-          {{ RELATION_LABELS[parent.relation] }}
+          {{ PARENT_RELATION_LABELS[parent.relation] }}
           <span
             v-if="parent.isPrimary"
             class="text-xs text-muted-foreground"

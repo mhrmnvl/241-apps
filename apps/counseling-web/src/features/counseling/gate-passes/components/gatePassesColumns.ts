@@ -66,7 +66,7 @@ export function createGatePassesColumns(
     },
     {
       accessorKey: 'studentNameSnapshot',
-      header: 'Santri',
+      header: 'Siswa',
       enableSorting: false,
       meta: { strong: true, mobile: 'title' },
       cell: ({ row }) =>

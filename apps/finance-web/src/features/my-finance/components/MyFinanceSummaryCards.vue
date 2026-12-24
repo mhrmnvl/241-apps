@@ -136,7 +136,7 @@ defineProps<{
           {{ formatRupiah(savingsBalance) }}
         </p>
         <p class="mt-1 text-control text-muted-foreground">
-          Saldo aktif tabungan santri saat ini.
+          Saldo aktif tabungan siswa saat ini.
         </p>
       </CardContent>
     </Card>

@@ -134,7 +134,7 @@ const {
                   {{ formatRupiah(dashboard.totalSavingsLiability) }}
                 </p>
                 <p class="mt-1 text-control text-muted-foreground">
-                  Total saldo aktif rekening tabungan santri yang dikelola pada
+                  Total saldo aktif rekening tabungan siswa yang dikelola pada
                   pos Tabungan.
                 </p>
               </CardContent>

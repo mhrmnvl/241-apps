@@ -50,7 +50,7 @@ const {
   <FormDialog
     :open="open"
     :title="editing ? 'Ubah Keringanan Biaya' : 'Tambah Keringanan Biaya'"
-    description="Tetapkan potongan otomatis per santri atau pendaftar untuk jenis biaya tertentu pada rentang tanggal berlaku."
+    description="Tetapkan potongan otomatis per siswa atau pendaftar untuk jenis biaya tertentu pada rentang tanggal berlaku."
     size="xl"
     two-columns
     data-testid="concession-form-dialog"
@@ -85,7 +85,7 @@ const {
         data-testid="concession-payer-student"
         @click="selectPayerKind(PAYER_KINDS.STUDENT)"
       >
-        Santri Aktif
+        Siswa Aktif
       </Button>
       <Button
         type="button"
@@ -104,7 +104,7 @@ const {
       v-slot="{ value, handleChange }"
       name="userId"
       :label="
-        values.payerKind === 'APPLICANT' ? 'Pendaftar PSB' : 'Santri Aktif'
+        values.payerKind === 'APPLICANT' ? 'Pendaftar PSB' : 'Siswa Aktif'
       "
       required
       always-float

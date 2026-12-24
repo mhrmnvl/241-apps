@@ -29,7 +29,7 @@ import {
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { examRoomService } from '../services/examRoomService'
 import type { RoomMonitorParticipant } from '../types'
-import { reasonLabel } from '../types'
+import { reasonLabel } from '@/features/exam-schedule/types'
 
 const REASONS = ['SICK', 'PERMITTED', 'ABSENT'] as const
 

@@ -162,7 +162,7 @@ const sampleFunds = [
   {
     id: 'fund-tab',
     code: 'TABUNGAN',
-    name: 'Tabungan Santri',
+    name: 'Tabungan Siswa',
     restriction: 'RESTRICTED' as const,
     kind: 'SAVINGS' as const,
     description: null,
@@ -309,7 +309,7 @@ describe('BudgetsView', () => {
     const dialog = wrapper.get('[data-testid="budget-form-dialog"]')
     const fundSelect = dialog.get('[data-testid="budget-line-fund-0"]')
     expect(fundSelect.text()).toContain('SPP')
-    expect(fundSelect.text()).not.toContain('Tabungan Santri')
+    expect(fundSelect.text()).not.toContain('Tabungan Siswa')
 
     await dialog
       .get('[data-testid="budget-academic-year-select"]')

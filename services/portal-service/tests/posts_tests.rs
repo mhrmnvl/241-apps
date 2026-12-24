@@ -398,12 +398,12 @@ async fn post_create_sanitizes_html_enforces_type_specific_fields_allocates_uniq
         Some(json!({
             "type": "BERITA",
             "title": "Lomba Tahfidz Nasional",
-            "summary": "Santri meraih juara",
+            "summary": "Siswa meraih juara",
             "body": dirty_html,
             "coverFileId": cover_id,
-            "coverAltText": "Santri di panggung",
+            "coverAltText": "Siswa di panggung",
             "categoryId": cat_id,
-            "tags": ["Tahfidz", "Prestasi Santri"]
+            "tags": ["Tahfidz", "Prestasi Siswa"]
         })),
     )
     .await?;

@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { ATTENDANCE_STATUS_LABEL } from '../constants/attendanceStatus'
+import { ATTENDANCE_STATUS_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import type { Attendance } from '../types'
 
 const props = defineProps<{
@@ -61,10 +61,7 @@ const formattedDate = computed(() => formatDate(props.date, 'long'))
             <p class="font-medium text-muted-foreground">Kehadiran</p>
             <div v-if="attendances.length === 1">
               <span class="font-medium">
-                {{
-                  ATTENDANCE_STATUS_LABEL[attendances[0].status] ??
-                  attendances[0].status
-                }}
+                {{ ATTENDANCE_STATUS_LABELS[attendances[0].status] }}
               </span>
             </div>
             <div
@@ -77,7 +74,7 @@ const formattedDate = computed(() => formatDate(props.date, 'long'))
                 class="flex items-center gap-1.5"
               >
                 <span class="font-medium">
-                  {{ ATTENDANCE_STATUS_LABEL[att.status] ?? att.status }}
+                  {{ ATTENDANCE_STATUS_LABELS[att.status] }}
                 </span>
               </div>
             </div>

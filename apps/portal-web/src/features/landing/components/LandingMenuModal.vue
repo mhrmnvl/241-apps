@@ -133,7 +133,7 @@ onBeforeUnmount(() => {
             class="menu-primary-cta"
             @click="closeMenu"
           >
-            Daftar Santri Baru (PPDB)
+            Daftar Siswa Baru (PPDB)
           </a>
           <a
             :href="ssoService.accountsUrl('/')"

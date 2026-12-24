@@ -1160,7 +1160,7 @@ async fn mount_admin_detail_mocks(
     Mock::given(method("GET"))
         .and(path(format!("/accounts/{user_id}")))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": user_id, "username": "santri@test.id", "lastLoginAt": null }
+            "data": { "id": user_id, "username": "siswa@test.id", "lastLoginAt": null }
         })))
         .mount(upstream)
         .await;
@@ -1252,7 +1252,7 @@ async fn assert_stats_list_and_detail(
     assert_eq!(s_det1, StatusCode::OK);
     assert_eq!(det1["data"]["duplicateNikCount"], 1);
     assert_eq!(det1["data"]["waveIsFull"], false);
-    assert_eq!(det1["data"]["user"]["username"], "santri@test.id");
+    assert_eq!(det1["data"]["user"]["username"], "siswa@test.id");
     assert_eq!(det1["data"]["religion"]["name"], "Islam");
 
     let (s_det2, det2) = send_json(
@@ -1392,7 +1392,7 @@ async fn create_assisted_app_and_form(
         "/admissions/applications",
         Some("admin-token"),
         Some(json!({
-            "fullName": "Santri Dibantu",
+            "fullName": "Siswa Dibantu",
             "email": "bantu@example.com",
             "password": "Password123!",
             "passwordConfirm": "Password123!",

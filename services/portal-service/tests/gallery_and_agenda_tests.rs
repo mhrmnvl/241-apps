@@ -329,7 +329,7 @@ async fn create_gallery_pair(
         "/portal/albums",
         Some("tok-portal"),
         Some(json!({
-            "title": "Wisuda Santri",
+            "title": "Wisuda Siswa",
             "description": "  Dokumentasi wisuda  ",
             "eventDate": "2026-12-10T20:00:00-05:00",
             "coverFileId": cover_id
@@ -338,7 +338,7 @@ async fn create_gallery_pair(
     .await?;
     assert_eq!(st_c1, StatusCode::CREATED);
     assert_eq!(c1["data"]["eventDate"], "2026-12-11");
-    assert_eq!(c1["data"]["slug"], "wisuda-santri");
+    assert_eq!(c1["data"]["slug"], "wisuda-siswa");
     assert_eq!(c1["data"]["status"], "DRAFT");
 
     let (st_c2, _, c2) = send_json(
@@ -347,14 +347,14 @@ async fn create_gallery_pair(
         "/portal/albums",
         Some("tok-portal"),
         Some(json!({
-            "title": "Wisuda Santri",
+            "title": "Wisuda Siswa",
             "eventDate": "2026-12-15"
         })),
     )
     .await?;
     assert_eq!(st_c2, StatusCode::CREATED);
     assert_eq!(c2["data"]["eventDate"], "2026-12-15");
-    assert_eq!(c2["data"]["slug"], "wisuda-santri-2");
+    assert_eq!(c2["data"]["slug"], "wisuda-siswa-2");
     assert!(c2["data"]["coverImageUrl"].is_null());
 
     Ok((
@@ -593,7 +593,7 @@ async fn assert_gallery_public_detail(app: &Router, fx: &GalleryFixtures) -> Tes
     let (st_det, _, pub_det) = send_json(
         app,
         Method::GET,
-        "/portal/public/albums/wisuda-santri?page=1&limit=2",
+        "/portal/public/albums/wisuda-siswa?page=1&limit=2",
         None,
         None,
     )
@@ -1276,8 +1276,8 @@ async fn gallery_and_agenda_concurrent_slugs_admin_detail_and_patch_clear(
 async fn gallery_and_agenda_discovery_scheduler_and_exports(pool: PgPool) -> TestResult {
     let author_id = Uuid::new_v4();
     let now = Timestamp::now();
-    let long_album_desc = "Dokumentasi kegiatan santri madrasah ".repeat(8);
-    let long_agenda_desc = format!("<p>{}</p>", "Agenda kajian bulanan santri ".repeat(8));
+    let long_album_desc = "Dokumentasi kegiatan siswa madrasah ".repeat(8);
+    let long_agenda_desc = format!("<p>{}</p>", "Agenda kajian bulanan siswa ".repeat(8));
     sqlx::query(
         "INSERT INTO portal_gallery_albums (title, slug, description, event_date, status, published_at, scheduled_at, author_id)
          VALUES

@@ -101,7 +101,7 @@ const dateRange = defineModel<DateRangeValue>('dateRange', { required: true })
         :message="
           activeFiltersCount
             ? 'Tidak ada mutasi tabungan yang cocok dengan filter saat ini.'
-            : 'Belum ada riwayat mutasi tabungan untuk santri ini.'
+            : 'Belum ada riwayat mutasi tabungan untuk siswa ini.'
         "
       >
         <Button

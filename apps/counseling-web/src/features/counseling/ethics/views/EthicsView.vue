@@ -114,7 +114,7 @@ const columns = computed(() =>
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle size="lg">Kode Etik Santri</CardTitle>
+        <CardTitle size="lg">Kode Etik Siswa</CardTitle>
         <Button
           v-if="canManage"
           type="button"

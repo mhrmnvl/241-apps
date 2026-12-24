@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { WEEK_DAYS } from '@/features/academic/time-slot'
 import { onMounted } from 'vue'
 import {
   Card,
@@ -21,7 +22,6 @@ import { useSchedule } from '../composables/useSchedule'
 const {
   lessons,
   isLoadingSchedule,
-  DAYS,
   lessonMap,
   sortedTimeSlots,
   scheduleSheet,
@@ -69,7 +69,7 @@ onMounted(() => {
           :user="user"
           :selected-classroom="undefined"
           :sorted-time-slots="sortedTimeSlots"
-          :days="DAYS"
+          :days="WEEK_DAYS"
           :lesson-map="lessonMap"
         />
       </CardContent>

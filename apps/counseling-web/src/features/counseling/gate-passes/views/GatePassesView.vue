@@ -122,10 +122,10 @@ const columns = computed(() =>
           variant="secondary"
           class="w-fit gap-2"
         >
-          <span>Filter santri aktif</span>
+          <span>Filter siswa aktif</span>
           <button
             type="button"
-            aria-label="Hapus filter santri"
+            aria-label="Hapus filter siswa"
             @click="studentId = ''"
           >
             <X class="size-3" />
@@ -139,7 +139,7 @@ const columns = computed(() =>
         >
           <AlertTitle>Gagal memuat data izin keluar-masuk</AlertTitle>
           <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil daftar izin santri.</span>
+            <span>Terjadi kesalahan saat mengambil daftar izin siswa.</span>
             <Button
               type="button"
               variant="outline"

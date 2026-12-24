@@ -221,7 +221,7 @@ describe('PackageImportView', () => {
     await choose(wrapper, new File(['x'], 'soal.xlsx'))
 
     expect(wrapper.text()).toContain('Siti Aminah')
-    expect(wrapper.text()).toContain('Pilihan ganda')
+    expect(wrapper.text()).toContain('Pilihan Ganda')
     wrapper.unmount()
   })
 

@@ -55,12 +55,12 @@ const letterhead = computed(() => letterheadQuery.data.value ?? null)
         class="no-print"
       >
         <DialogTitle>
-          Slip Tabungan Santri{{
+          Slip Tabungan Siswa{{
             transaction ? ` (${transaction.slipNumber})` : ''
           }}
         </DialogTitle>
         <DialogDescription>
-          Pratinjau dan cetak bukti mutasi tabungan santri resmi.
+          Pratinjau dan cetak bukti mutasi tabungan siswa resmi.
         </DialogDescription>
       </DialogHeader>
 

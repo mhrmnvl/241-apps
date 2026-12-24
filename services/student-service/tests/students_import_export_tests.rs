@@ -364,7 +364,7 @@ fn sample_row_json(nis: &str, nisn: &str, username: &str, overrides: Option<Valu
     let mut base = json!({
         "username": username,
         "password": "SantriPass2026!",
-        "name": format!("Santri {nis}"),
+        "name": format!("Siswa {nis}"),
         "nik": format!("32040110{nis:0>8}"),
         "gender": "MALE",
         "birthPlace": "Bandung",
@@ -836,7 +836,7 @@ async fn mount_resolve_mocks(mock: &MockServer, f: &ResolveFixtures) {
 async fn mount_resolve_identity_mocks(mock: &MockServer, f: &ResolveFixtures) {
     Mock::given(method("POST"))
         .and(path("/accounts"))
-        .and(body_partial_json(json!({ "username": "new.santri" })))
+        .and(body_partial_json(json!({ "username": "new.siswa" })))
         .respond_with(
             ResponseTemplate::new(201)
                 .set_body_json(json!({ "statusCode": 201, "data": { "id": f.new_user } })),
@@ -885,8 +885,8 @@ fn build_resolve_payload(f: &ResolveFixtures) -> Value {
     let new_overrides = json!({ "grade": 7, "classroomCode": "VII-A" });
     json!({
         "conflicts": [
-            { "action": "update", "data": sample_row_json("2410200", "0010200001", "new.santri", Some(new_overrides)) },
-            { "existingId": f.existing_id, "action": "update", "data": sample_row_json("2410100", "0010100001", "existing.santri", Some(update_overrides)) },
+            { "action": "update", "data": sample_row_json("2410200", "0010200001", "new.siswa", Some(new_overrides)) },
+            { "existingId": f.existing_id, "action": "update", "data": sample_row_json("2410100", "0010100001", "existing.siswa", Some(update_overrides)) },
             { "action": "update", "data": sample_row_json("2410100", "0010100001", "nis.lookup", None) },
             { "existingId": f.existing_id, "action": "skip", "data": sample_row_json("2410100", "0010100001", "skip.me", None) },
             { "existingId": f.missing_id, "action": "update", "data": sample_row_json("2410300", "0010300001", "missing.row", None) },
@@ -911,10 +911,10 @@ async fn assert_resolve_argon2_and_db(
             r.url.path() == "/accounts"
                 && serde_json::from_slice::<Value>(&r.body)
                     .ok()
-                    .and_then(|v| v["username"].as_str().map(|s| s == "new.santri"))
+                    .and_then(|v| v["username"].as_str().map(|s| s == "new.siswa"))
                     .unwrap_or(false)
         })
-        .ok_or("missing POST /accounts request for new.santri")?;
+        .ok_or("missing POST /accounts request for new.siswa")?;
     let create_body: Value = serde_json::from_slice(&create_req.body)?;
     let hash = create_body["passwordHash"]
         .as_str()

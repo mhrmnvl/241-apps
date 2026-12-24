@@ -978,7 +978,7 @@ async fn letter_full_lifecycle_guards_and_settings_signers_work(pool: PgPool) ->
                 "meetingDate": "2026-08-19",
                 "meetingTime": "09.00 WIB",
                 "meetingPlace": "Ruang BK",
-                "purpose": "Konsultasi perkembangan santri"
+                "purpose": "Konsultasi perkembangan siswa"
             },
             "bodyText": "Mengharap kehadiran Bapak/Ibu."
         })),

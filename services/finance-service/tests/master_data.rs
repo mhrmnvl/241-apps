@@ -698,11 +698,11 @@ async fn funds_system_guards_categories_coa_alignment_and_live_balances(
         Method::PATCH,
         &format!("/finance-funds/{savings_id}"),
         Some("fund-manage"),
-        Some(json!({ "name": "Tabungan Santri Aktif" })),
+        Some(json!({ "name": "Tabungan Siswa Aktif" })),
     )
     .await?;
     assert_eq!(st_sys_name, StatusCode::OK);
-    assert_eq!(sys_name_body["data"]["name"], "Tabungan Santri Aktif");
+    assert_eq!(sys_name_body["data"]["name"], "Tabungan Siswa Aktif");
 
     let (st_bad_savings, _) = send_json(
         router.clone(),

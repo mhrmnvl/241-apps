@@ -63,7 +63,7 @@ const emit = defineEmits<{
   <div class="print-report shrink-0 space-y-4">
     <ReportPrintHeader
       class="print-only"
-      title="Laporan Tunggakan & Piutang Santri"
+      title="Laporan Tunggakan & Piutang Siswa"
       :subtitle="printSubtitle"
       :fund-label="selectedFundLabel"
     />

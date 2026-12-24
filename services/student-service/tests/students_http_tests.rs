@@ -496,7 +496,7 @@ async fn mount_enroll_identity_mocks(server: &MockServer, user_id: Uuid) {
             "data": {
                 "id": Uuid::new_v4(),
                 "userId": user_id,
-                "name": "PPDB Santri",
+                "name": "PPDB Siswa",
                 "nik": "3204014504100055",
                 "gender": "FEMALE",
                 "birthPlace": "Bandung",
@@ -530,7 +530,7 @@ fn enroll_payload(
         "nisn": nisn,
         "gradeId": grade_id,
         "profile": {
-            "name": "PPDB Santri",
+            "name": "PPDB Siswa",
             "nik": "3204014504100055",
             "gender": "FEMALE",
             "birthPlace": "Bandung",
@@ -1515,7 +1515,7 @@ async fn mount_internal_mocks(
         json!([
             sample_profile_summary(users.0, "Fauzan Hakim"),
             sample_profile_summary(users.1, "Zahra Alumni"),
-            sample_profile_summary(users.2, "Rafi Santri")
+            sample_profile_summary(users.2, "Rafi Siswa")
         ]),
     )
     .await;

@@ -49,8 +49,8 @@ const {
 <template>
   <FormDialog
     :open="open"
-    title="Tarik Tabungan Santri"
-    description="Catat penarikan tabungan santri sesuai saldo tabungan yang tersedia."
+    title="Tarik Tabungan Siswa"
+    description="Catat penarikan tabungan siswa sesuai saldo tabungan yang tersedia."
     data-testid="savings-withdraw-dialog"
     submit-label="Simpan Penarikan"
     submitting-label="Menyimpan..."
@@ -64,7 +64,7 @@ const {
       v-if="fixedUserId"
       class="rounded-md border bg-muted/30 px-3 py-2 text-control"
     >
-      <p class="text-muted-foreground">Santri</p>
+      <p class="text-muted-foreground">Siswa</p>
       <p class="font-medium text-foreground">
         {{ fixedStudentLabel || fixedUserId }}
       </p>
@@ -74,7 +74,7 @@ const {
       v-else
       v-slot="{ value }"
       name="userId"
-      label="Santri"
+      label="Siswa"
       required
       always-float
     >
@@ -83,7 +83,7 @@ const {
           :model-value="typeof value === 'string' ? value : ''"
           :options="studentOptions"
           :disabled="submitting"
-          placeholder="Cari nama atau NIS santri"
+          placeholder="Cari nama atau NIS siswa"
           data-testid="withdraw-student-select"
           @update:model-value="handleStudentChange"
         />

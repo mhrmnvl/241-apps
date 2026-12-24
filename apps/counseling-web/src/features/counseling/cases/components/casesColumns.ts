@@ -39,7 +39,7 @@ export function createCasesColumns(
     },
     {
       accessorKey: 'studentName',
-      header: 'Santri',
+      header: 'Siswa',
       enableSorting: false,
       meta: { strong: true, mobile: 'title' },
       cell: ({ row }) =>

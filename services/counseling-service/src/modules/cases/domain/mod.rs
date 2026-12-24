@@ -124,7 +124,7 @@ mod tests {
             session_time: Some(" 09:30 ".to_owned()),
             method: SessionMethod::Individual,
             location: Some(" Ruang BK ".to_owned()),
-            attendees_summary: Some(" Santri ".to_owned()),
+            attendees_summary: Some(" Siswa ".to_owned()),
             confidential_notes: "  Catatan rahasia sesi konseling  ".to_owned(),
             assessment: Some("  Perlu kontrol jam tidur  ".to_owned()),
             action_plan: Some("  Kontrak perilaku 2 minggu  ".to_owned()),

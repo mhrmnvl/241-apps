@@ -4,7 +4,8 @@ import { h } from 'vue'
 import { ArrowDownToLine, Send } from '@lucide/vue'
 import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { PAGE_STATUS_LABELS, type PortalPage } from '../types'
+import { PUBLISH_STATUS_LABELS } from '@/shared/publishStatus'
+import type { PortalPage } from '../types'
 
 export interface PageColumnHandlers {
   canUpdate: boolean
@@ -42,7 +43,7 @@ export function createPageColumns(
             variant:
               row.original.status === 'PUBLISHED' ? 'default' : 'secondary',
           },
-          () => PAGE_STATUS_LABELS[row.original.status],
+          () => PUBLISH_STATUS_LABELS[row.original.status],
         ),
     },
     {

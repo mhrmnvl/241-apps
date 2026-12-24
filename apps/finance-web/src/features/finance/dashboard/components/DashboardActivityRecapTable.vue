@@ -37,7 +37,7 @@ function formatRecapPercent(value: number): string {
         <TableRow class="bg-table-header hover:bg-table-header">
           <TableHead class="px-4">Kelas</TableHead>
           <TableHead class="px-4">Kegiatan / Biaya</TableHead>
-          <TableHead class="px-4 text-right">Santri</TableHead>
+          <TableHead class="px-4 text-right">Siswa</TableHead>
           <TableHead class="px-4 text-right">Tanggungan</TableHead>
           <TableHead class="px-4 text-right">Terbayar</TableHead>
           <TableHead class="px-4 text-right">Kurang</TableHead>

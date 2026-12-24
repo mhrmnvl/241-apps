@@ -73,14 +73,8 @@ export const PAYMENT_STATUS_VARIANTS: Record<
 }
 
 export const ADMISSION_TYPE_LABELS: Record<AdmissionType, string> = {
-  NEW: 'Santri Baru',
+  NEW: 'Siswa Baru',
   TRANSFER: 'Pindahan',
-}
-
-export const RELATION_LABELS: Record<string, string> = {
-  FATHER: 'Ayah',
-  MOTHER: 'Ibu',
-  GUARDIAN: 'Wali',
 }
 
 export const LIFE_STATUS = {

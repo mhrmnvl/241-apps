@@ -15,7 +15,7 @@ export function exportBillsToCsv(
   gradeNameByUserId: ReadonlyMap<string, string>,
 ) {
   downloadCsv(
-    'tagihan-santri.csv',
+    'tagihan-siswa.csv',
     [
       'No. Tagihan',
       'Nama Pembayar',

@@ -118,7 +118,7 @@ function handleAddActiveTab() {
               <TabsList class="-mb-px items-stretch border-b-0">
                 <TabsTrigger value="types">Jenis Biaya</TabsTrigger>
                 <TabsTrigger value="packages">Paket Biaya PPDB</TabsTrigger>
-                <TabsTrigger value="concessions">Keringanan Santri</TabsTrigger>
+                <TabsTrigger value="concessions">Keringanan Siswa</TabsTrigger>
               </TabsList>
               <Button
                 v-if="showAddButton"

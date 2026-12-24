@@ -103,7 +103,7 @@ export function createOutgoingEditorActions(deps: OutgoingEditorActionDeps) {
       ...generalMap(),
       ...payload.placeholders,
     })
-    toast.success(`Data santri ${payload.placeholders.nama_siswa} diterapkan.`)
+    toast.success(`Data siswa ${payload.placeholders.nama_siswa} diterapkan.`)
   }
 
   function handleApplyEmployee(payload: DirectoryEmployeePayload): void {

@@ -81,7 +81,7 @@ const loadError = computed(() =>
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle size="lg">Penerimaan Santri Baru</CardTitle>
+        <CardTitle size="lg">Penerimaan Siswa Baru</CardTitle>
       </CardHeader>
       <CardContent
         variant="standard"

@@ -1034,7 +1034,7 @@ async fn update_uploads_submit_and_auto_verify_flow(pool: PgPool) -> TestResult 
         "/admissions/my-application",
         Some("applicant-token"),
         Some(json!({
-            "fullName": "Ahmad Santri",
+            "fullName": "Ahmad Siswa",
             "gender": "MALE",
             "birthPlace": "Bandung",
             "birthDate": "2013-04-12",
@@ -1401,7 +1401,7 @@ async fn seed_complete_draft(
              district_code, village_code, province, city, district, village, \
              student_residence_id, travel_distance_id, travel_time_id, transportation_id, \
              financing_source_id, previous_school_name, graduation_year) \
-         VALUES ($1,$2,$3,'SUB-0001','Santri Uji','DRAFT','MALE','Bandung',$4,'3204101204130001',$5,\
+         VALUES ($1,$2,$3,'SUB-0001','Siswa Uji','DRAFT','MALE','Bandung',$4,'3204101204130001',$5,\
                  'Jl. Uji','01','02','32','32.04','32.04.10','32.04.10.2001','JAWA BARAT',\
                  'KAB. BANDUNG','SOREANG','PARUNGSERAB',$5,$5,$5,$5,$5,'MI Uji',2026)",
     )
@@ -1456,7 +1456,7 @@ async fn patch_clears_nullable_fields_with_null_and_preserves_omitted_fields(
         "/admissions/my-application",
         Some("applicant-token"),
         Some(json!({
-            "fullName": "Ahmad Santri",
+            "fullName": "Ahmad Siswa",
             "nickname": "Ahm",
             "gender": "MALE",
             "birthPlace": "Bandung",
@@ -1493,7 +1493,7 @@ async fn patch_clears_nullable_fields_with_null_and_preserves_omitted_fields(
     assert_eq!(cdata["nickname"], Value::Null);
     assert_eq!(cdata["disabilityTypeId"], Value::Null);
     assert_eq!(cdata["street"], Value::Null);
-    assert_eq!(cdata["fullName"], "Ahmad Santri");
+    assert_eq!(cdata["fullName"], "Ahmad Siswa");
     assert_eq!(cdata["birthPlace"], "Bandung");
     assert_eq!(cdata["nik"], "3204101204130001");
     assert_eq!(cdata["gender"], "MALE");

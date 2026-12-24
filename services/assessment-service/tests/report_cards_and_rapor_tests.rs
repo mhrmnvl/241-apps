@@ -559,13 +559,13 @@ fn seed_identitas_crowd(fx: &mut ClassFixture) {
                 fx.cls_id,
                 fx.sem_id,
                 uid,
-                &format!("Santri {idx:03}"),
+                &format!("Siswa {idx:03}"),
                 &format!("2{idx:03}"),
             ),
         );
         fx.world
             .profiles
-            .insert(uid, make_profile(uid, &format!("Santri {idx:03}"), "MALE"));
+            .insert(uid, make_profile(uid, &format!("Siswa {idx:03}"), "MALE"));
         fx.world
             .addresses
             .insert(uid, make_address_wire(uid, "Jl. Pesantren"));
@@ -1297,13 +1297,13 @@ fn seed_extra_fanout_students(
                 fx.cls_id,
                 fx.sem_id,
                 uid,
-                &format!("Santri {idx}"),
+                &format!("Siswa {idx}"),
                 &format!("300{idx}"),
             ),
         );
         fx.world
             .profiles
-            .insert(uid, make_profile(uid, &format!("Santri {idx}"), "MALE"));
+            .insert(uid, make_profile(uid, &format!("Siswa {idx}"), "MALE"));
         scores.push((eid, 80.0, None));
     }
     scores

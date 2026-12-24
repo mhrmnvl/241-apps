@@ -229,7 +229,7 @@ mod tests {
             wave_code: "OPEN".to_owned(),
             registration_fee: 150_000,
             user_id: Uuid::new_v4(),
-            full_name: "Santri".to_owned(),
+            full_name: "Siswa".to_owned(),
             username: email.to_owned(),
             phone: None,
             admission_type: None,

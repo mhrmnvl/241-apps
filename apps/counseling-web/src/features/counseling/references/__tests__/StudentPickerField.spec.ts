@@ -65,7 +65,7 @@ function mountPicker(initialModelValue = '', debounceMs = 200) {
       return () =>
         h(StudentPickerField, {
           name: 'studentId',
-          label: 'Pilih Santri',
+          label: 'Pilih Siswa',
           modelValue: modelValue.value,
           debounceMs,
           'onUpdate:modelValue': onUpdate,
@@ -98,7 +98,7 @@ function mountFormPicker(initialStudentId = '') {
       return () =>
         h(StudentPickerField, {
           name: 'studentId',
-          label: 'Pilih Santri',
+          label: 'Pilih Siswa',
           debounceMs: 200,
         })
     },
@@ -116,7 +116,7 @@ function mountFormPicker(initialStudentId = '') {
 
 function getSearchInput(): HTMLInputElement {
   const input = document.body.querySelector<HTMLInputElement>(
-    'input[aria-label="Cari nama atau NIS santri"]',
+    'input[aria-label="Cari nama atau NIS siswa"]',
   )
   if (!input) {
     throw new Error('Search input inside combobox popover not found')
@@ -167,7 +167,7 @@ describe('StudentPickerField', () => {
     await flushPromises()
 
     expect(wrapper.find('input').exists()).toBe(false)
-    expect(wrapper.text()).not.toContain('Cari Nama / NIS Santri')
+    expect(wrapper.text()).not.toContain('Cari Nama / NIS Siswa')
     expect(getSpy).toHaveBeenCalledWith('/counseling-references/students', {
       params: { query: { search: undefined, limit: 20 } },
     })
@@ -335,7 +335,7 @@ describe('StudentPickerField', () => {
     await flushPromises()
 
     expect(document.body.textContent ?? '').toContain(
-      'Gagal memuat daftar santri',
+      'Gagal memuat daftar siswa',
     )
     const retryBtn = document.body.querySelector<HTMLButtonElement>(
       '[data-testid="student-picker-retry"]',

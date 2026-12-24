@@ -25,7 +25,7 @@ export function createConcessionColumns(options: {
       id: 'payerName',
       accessorFn: (row) =>
         options.payersByUserId.get(row.userId)?.name ?? row.userId,
-      header: 'Santri / Pendaftar',
+      header: 'Siswa / Pendaftar',
       meta: { strong: true, mobile: 'title' },
       cell: ({ row }) => {
         const payer = options.payersByUserId.get(row.original.userId)

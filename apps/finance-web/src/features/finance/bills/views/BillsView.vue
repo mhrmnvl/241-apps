@@ -106,7 +106,7 @@ const columns = computed(() =>
         >
           <AlertTitle>Akses daftar tagihan tidak tersedia</AlertTitle>
           <AlertDescription>
-            Anda belum memiliki izin membaca daftar tagihan santri
+            Anda belum memiliki izin membaca daftar tagihan siswa
             (finance-bills.read).
           </AlertDescription>
         </Alert>

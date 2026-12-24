@@ -24,7 +24,7 @@ export function createSavingsRecapColumns(options: {
     {
       id: 'studentName',
       accessorFn: (row: SavingsRecapItem) => row.studentName ?? row.userId,
-      header: 'Nama Santri',
+      header: 'Nama Siswa',
       meta: {
         strong: true,
         mobile: 'title',

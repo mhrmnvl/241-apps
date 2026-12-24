@@ -20,7 +20,7 @@ function makeBill(index: number): StudentBillItem {
     billNumber: `INV-202612-${String(index).padStart(4, '0')}`,
     payerUserId: `user-${index}`,
     payerKind: 'STUDENT',
-    payerNameSnapshot: `Santri ${index}`,
+    payerNameSnapshot: `Siswa ${index}`,
     payerCodeSnapshot: `241${String(index).padStart(3, '0')}`,
     admissionApplicationId: null,
     studentId: `stu-${index}`,

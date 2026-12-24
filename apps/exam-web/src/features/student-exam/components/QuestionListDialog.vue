@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
+import { typeLabel } from '@/features/exam-bank/types'
 import { isAnswered } from '../logic/exam'
 import type { AnswerPayload, PaperQuestion } from '../types'
 
@@ -27,21 +28,13 @@ const emit = defineEmits<{
   submit: []
 }>()
 
-const TYPE_LABELS: Record<string, string> = {
-  MULTIPLE_CHOICE: 'Pilihan Ganda',
-  MULTIPLE_RESPONSE: 'Pilihan Ganda Kompleks',
-  TRUE_FALSE: 'Benar / Salah',
-  ESSAY: 'Uraian',
-  SHORT_ANSWER: 'Jawaban Singkat',
-}
-
 function answered(question: PaperQuestion): boolean {
   return isAnswered(question, props.answers.get(question.id))
 }
 
 const groups = computed(() => {
   const byType = new Map<
-    string,
+    PaperQuestion['type'],
     { position: number; question: PaperQuestion }[]
   >()
   props.questions.forEach((question, position) => {
@@ -51,7 +44,7 @@ const groups = computed(() => {
   })
   return [...byType].map(([type, items]) => ({
     type,
-    label: TYPE_LABELS[type] ?? type,
+    label: typeLabel(type),
     items,
     answeredCount: items.filter((item) => answered(item.question)).length,
   }))

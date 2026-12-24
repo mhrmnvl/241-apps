@@ -36,7 +36,7 @@ const TITLES: Record<Exclude<ApplicationDialogKind, null>, string> = {
   revision: 'Minta Revisi Pendaftar',
   reject: 'Tolak Pendaftaran',
   accept: 'Terima Pendaftar',
-  enroll: 'Proses Menjadi Santri',
+  enroll: 'Proses Menjadi Siswa',
   'reject-doc': 'Tolak Berkas',
   'reject-payment': 'Tolak Pembayaran',
 }
@@ -117,7 +117,7 @@ const onSubmit = handleSubmit((parsed) => {
         <DialogDescription>
           {{
             kind === 'enroll'
-              ? 'Masukkan NIS atau NISN jika ingin melengkapi sebelum pendaftaran santri.'
+              ? 'Masukkan NIS atau NISN jika ingin melengkapi sebelum pendaftaran siswa.'
               : 'Isi catatan yang akan dicatat untuk pendaftar.'
           }}
         </DialogDescription>

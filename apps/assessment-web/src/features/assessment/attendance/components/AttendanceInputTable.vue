@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ATTENDANCE_STATUS_LABELS as LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import { computed, ref } from 'vue'
 import {
   Button,
@@ -44,11 +45,11 @@ const statusChips = computed<
   }[]
 >(() => [
   { key: 'ALL', label: 'Semua', count: summary.value.total },
-  { key: 'PRESENT', label: 'Hadir', count: summary.value.present },
-  { key: 'LATE', label: 'Terlambat', count: summary.value.late },
-  { key: 'EXCUSED', label: 'Izin', count: summary.value.excused },
-  { key: 'SICK', label: 'Sakit', count: summary.value.sick },
-  { key: 'ABSENT', label: 'Alpa', count: summary.value.absent },
+  { key: 'PRESENT', label: LABELS.PRESENT, count: summary.value.present },
+  { key: 'LATE', label: LABELS.LATE, count: summary.value.late },
+  { key: 'EXCUSED', label: LABELS.EXCUSED, count: summary.value.excused },
+  { key: 'SICK', label: LABELS.SICK, count: summary.value.sick },
+  { key: 'ABSENT', label: LABELS.ABSENT, count: summary.value.absent },
   {
     key: 'UNDECIDED',
     label: 'Perlu Keputusan',

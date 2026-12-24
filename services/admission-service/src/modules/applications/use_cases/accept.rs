@@ -25,9 +25,9 @@ pub async fn accept_application(
 
     let msg = match clean_note.as_deref() {
         Some(n) => format!(
-            "Berdasarkan hasil seleksi, Anda dinyatakan diterima sebagai calon santri baru. Catatan panitia: {n}. Informasi daftar ulang akan disampaikan melalui akun ini."
+            "Berdasarkan hasil seleksi, Anda dinyatakan diterima sebagai calon siswa baru. Catatan panitia: {n}. Informasi daftar ulang akan disampaikan melalui akun ini."
         ),
-        None => "Berdasarkan hasil seleksi, Anda dinyatakan diterima sebagai calon santri baru. Informasi daftar ulang akan disampaikan melalui akun ini.".to_owned(),
+        None => "Berdasarkan hasil seleksi, Anda dinyatakan diterima sebagai calon siswa baru. Informasi daftar ulang akan disampaikan melalui akun ini.".to_owned(),
     };
     notifications::notify_best_effort(
         &state.pool,

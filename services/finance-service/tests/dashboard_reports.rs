@@ -526,7 +526,7 @@ async fn dashboard_aggregates_balances_receipts_receivables_budget_series_and_fa
             id: applicant_app_id,
             user_id: applicant_user,
             registration_number: "PPDB-2026-0001".to_owned(),
-            full_name: "Calon Santri".to_owned(),
+            full_name: "Calon Siswa".to_owned(),
             status: AdmissionStatusFilter::Accepted,
             wave_id: Uuid::new_v4(),
             wave_name: Some("Gelombang 1".to_owned()),
@@ -1575,7 +1575,7 @@ async fn arrears_student_bills_savings_recap_and_savings_card_reports_work_end_t
                     status: StudentStatusFilter::Active,
                     grade_id: None,
                     grade_name: Some("Kelas 7A".to_owned()),
-                    full_name: Some("Santri Pertama".to_owned()),
+                    full_name: Some("Siswa Pertama".to_owned()),
                 },
                 StudentLookupRef {
                     id: student_no_sav_id,
@@ -1585,7 +1585,7 @@ async fn arrears_student_bills_savings_recap_and_savings_card_reports_work_end_t
                     status: StudentStatusFilter::Active,
                     grade_id: None,
                     grade_name: Some("Kelas 7B".to_owned()),
-                    full_name: Some("Santri Tanpa Tabungan".to_owned()),
+                    full_name: Some("Siswa Tanpa Tabungan".to_owned()),
                 },
                 StudentLookupRef {
                     id: alumni_id,
@@ -1606,7 +1606,7 @@ async fn arrears_student_bills_savings_recap_and_savings_card_reports_work_end_t
                 id: applicant_app_id,
                 user_id: applicant_user,
                 registration_number: "PPDB-2026-0042".to_owned(),
-                full_name: "Calon Santri PPDB".to_owned(),
+                full_name: "Calon Siswa PPDB".to_owned(),
                 status: AdmissionStatusFilter::Accepted,
                 wave_id: Uuid::new_v4(),
                 wave_name: Some("Gelombang 1".to_owned()),
@@ -1795,7 +1795,7 @@ async fn arrears_student_bills_savings_recap_and_savings_card_reports_work_end_t
     )
     .await?;
     assert_eq!(st, StatusCode::OK, "sb={sb}");
-    assert_eq!(sb["data"]["payerInfo"]["name"], json!("Santri Pertama"));
+    assert_eq!(sb["data"]["payerInfo"]["name"], json!("Siswa Pertama"));
     assert_eq!(sb["data"]["summary"]["totalBilled"], json!(150_000));
     assert_eq!(sb["data"]["summary"]["totalPaid"], json!(50_000));
     assert_eq!(sb["data"]["summary"]["overdueAmount"], json!(100_000));
@@ -1909,7 +1909,7 @@ async fn arrears_student_bills_savings_recap_and_savings_card_reports_work_end_t
     )
     .await?;
     assert_eq!(st, StatusCode::OK, "sc={sc}");
-    assert_eq!(sc["data"]["studentName"], json!("Santri Pertama"));
+    assert_eq!(sc["data"]["studentName"], json!("Siswa Pertama"));
     assert_eq!(sc["data"]["totalDeposits"], json!(100_000));
     assert_eq!(sc["data"]["totalWithdrawals"], json!(40_000));
     assert_eq!(sc["data"]["currentBalance"], json!(60_000));
@@ -2649,7 +2649,7 @@ async fn savings_card_propagates_503_when_account_missing_and_stays_fail_soft_wh
                 status: StudentStatusFilter::Active,
                 grade_id: None,
                 grade_name: Some("Kelas 8".to_owned()),
-                full_name: Some("Santri Tabungan".to_owned()),
+                full_name: Some("Siswa Tabungan".to_owned()),
             }],
             enrollments: Vec::new(),
         }),

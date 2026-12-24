@@ -243,7 +243,7 @@ mod tests {
         for (aid, uid, wid, reg) in [(app1, u1, wave1, "NR1-0001"), (app2, u2, wave2, "NR2-0001")] {
             sqlx::query(
                 "INSERT INTO admission_applications (id, user_id, wave_id, registration_number, full_name) \
-                 VALUES ($1, $2, $3, $4, 'Santri')",
+                 VALUES ($1, $2, $3, $4, 'Siswa')",
             )
             .bind(aid)
             .bind(uid)

@@ -89,7 +89,7 @@ pub(super) async fn get_student_context(
         .and_then(|classroom| clean_opt(Some(classroom.name)));
     let full_name = clean_opt(names.get(&student.user_id).cloned())
         .or_else(|| clean_opt(Some(student.nis.clone())))
-        .unwrap_or_else(|| "Santri".to_owned());
+        .unwrap_or_else(|| "Siswa".to_owned());
     let bio = personal_data.into_iter().find(|b| b.id == student_id);
     let (father_name, mother_name, guardian_name) = match bio {
         Some(b) => (

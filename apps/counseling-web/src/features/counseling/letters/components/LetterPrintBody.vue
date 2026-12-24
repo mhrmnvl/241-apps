@@ -40,7 +40,7 @@ const showSingleStudentIdentity = computed(
     >
       <tbody>
         <tr>
-          <td class="w-40 py-0.5 align-top">Nama Santri</td>
+          <td class="w-40 py-0.5 align-top">Nama Siswa</td>
           <td class="pr-2 align-top">:</td>
           <td class="py-0.5 font-semibold">{{ letter.studentName }}</td>
         </tr>

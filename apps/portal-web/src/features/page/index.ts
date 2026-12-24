@@ -15,7 +15,7 @@ export {
   usePublicPageQuery,
 } from './composables/usePages'
 export { portalPageRoutes, portalPublicPageRoutes } from './routes'
-export { NAV_ROUTE_KEYS, PAGE_STATUS_LABELS } from './types'
+export { NAV_ROUTE_KEYS } from './types'
 export type {
   CreateNavItemInput,
   CreatePageInput,

@@ -70,9 +70,9 @@ async fn notify_and_audit_enroll(
         &state.pool,
         app_id,
         AdmissionNotificationType::StatusChange,
-        "Selamat bergabung sebagai santri",
+        "Selamat bergabung sebagai siswa",
         &format!(
-            "Anda telah resmi terdaftar sebagai santri dengan NIS {nis}. Akun ini kini dapat digunakan untuk mengakses aplikasi akademik."
+            "Anda telah resmi terdaftar sebagai siswa dengan NIS {nis}. Akun ini kini dapat digunakan untuk mengakses aplikasi akademik."
         ),
     )
     .await;

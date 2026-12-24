@@ -1,23 +1,16 @@
+import { ATTENDANCE_STATUS_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import type { AttendanceStatus } from '../types'
 
 export const ATTENDANCE_STATUS_OPTIONS: {
   value: AttendanceStatus
   label: string
 }[] = [
-  { value: 'PRESENT', label: 'Hadir' },
-  { value: 'SICK', label: 'Sakit' },
-  { value: 'EXCUSED', label: 'Izin' },
-  { value: 'ABSENT', label: 'Alpa' },
-  { value: 'LATE', label: 'Terlambat' },
+  { value: 'PRESENT', label: ATTENDANCE_STATUS_LABELS.PRESENT },
+  { value: 'SICK', label: ATTENDANCE_STATUS_LABELS.SICK },
+  { value: 'EXCUSED', label: ATTENDANCE_STATUS_LABELS.EXCUSED },
+  { value: 'ABSENT', label: ATTENDANCE_STATUS_LABELS.ABSENT },
+  { value: 'LATE', label: ATTENDANCE_STATUS_LABELS.LATE },
 ]
-
-export const ATTENDANCE_STATUS_LABEL: Record<AttendanceStatus, string> = {
-  PRESENT: 'Hadir',
-  LATE: 'Terlambat',
-  SICK: 'Sakit',
-  EXCUSED: 'Izin',
-  ABSENT: 'Alpa',
-}
 
 export const ATTENDANCE_BADGE_VARIANT: Record<
   AttendanceStatus,

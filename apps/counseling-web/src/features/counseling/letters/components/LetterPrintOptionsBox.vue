@@ -15,7 +15,7 @@ defineProps<{
     <FloatingField
       v-slot="{ value, handleChange }"
       name="includeStudentSignature"
-      label="TTD Santri"
+      label="TTD Siswa"
       hide-label
     >
       <Label class="flex cursor-pointer items-center gap-2 text-sm font-normal">
@@ -24,7 +24,7 @@ defineProps<{
           :disabled="disabled"
           @update:model-value="handleChange(Boolean($event))"
         />
-        <span>Sertakan kolom tanda tangan santri</span>
+        <span>Sertakan kolom tanda tangan siswa</span>
       </Label>
     </FloatingField>
 

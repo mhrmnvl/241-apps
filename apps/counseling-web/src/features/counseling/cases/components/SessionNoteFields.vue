@@ -17,7 +17,7 @@ defineProps<{
     <FormControl>
       <Input
         v-bind="componentField"
-        placeholder="Contoh: Santri &amp; Guru BK"
+        placeholder="Contoh: Siswa &amp; Guru BK"
         :disabled="disabled"
       />
     </FormControl>

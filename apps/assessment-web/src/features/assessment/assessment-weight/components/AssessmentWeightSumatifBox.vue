@@ -1,13 +1,9 @@
 <script setup lang="ts">
+import { ASSESSMENT_TYPE_LABELS } from '@/features/assessment/assessment-item/constants/category'
 import { computed } from 'vue'
 import { CheckCircle2 } from '@lucide/vue'
 import { FormattedNumberInput } from '@mts241alikhlash/ui'
-import {
-  SUMATIF_TYPES,
-  SUMATIF_TYPE_LABELS,
-  type SumatifShares,
-  type SumatifType,
-} from '../types'
+import { SUMATIF_TYPES, type SumatifShares, type SumatifType } from '../types'
 
 const props = defineProps<{
   shares: SumatifShares
@@ -38,10 +34,10 @@ const remaining = computed(() => 100 - props.sharesTotal)
           :key="type"
           class="flex items-center justify-between gap-2 text-control"
         >
-          <span class="shrink-0">{{ SUMATIF_TYPE_LABELS[type] }}</span>
+          <span class="shrink-0">{{ ASSESSMENT_TYPE_LABELS[type] }}</span>
           <FormattedNumberInput
             :model-value="shares[type]"
-            :aria-label="`Bagian ${SUMATIF_TYPE_LABELS[type]} dalam Sumatif`"
+            :aria-label="`Bagian ${ASSESSMENT_TYPE_LABELS[type]} dalam Sumatif`"
             numeric
             suffix="%"
             :max-digits="3"

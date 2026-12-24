@@ -185,7 +185,7 @@ mod tests {
             "INSERT INTO student_incidents
                 (kind, student_id, student_user_id, student_name_snapshot, occurred_on,
                  severity, points, summary, reported_by_user_id, recorded_by_user_id)
-             VALUES ('VIOLATION', $1, $2, 'Santri Uji', '2026-08-10', 'LIGHT', 5, 'Terlambat', $2, $2)
+             VALUES ('VIOLATION', $1, $2, 'Siswa Uji', '2026-08-10', 'LIGHT', 5, 'Terlambat', $2, $2)
              RETURNING id",
         )
         .bind(student_id)
@@ -207,7 +207,7 @@ mod tests {
             &input,
             Uuid::new_v4(),
             Some("2026001"),
-            "Santri Uji",
+            "Siswa Uji",
             None,
             None,
             None,
@@ -270,7 +270,7 @@ mod tests {
             &input,
             Uuid::new_v4(),
             None,
-            "Santri A",
+            "Siswa A",
             None,
             None,
             None,

@@ -191,7 +191,7 @@ mod tests {
             payment_id: id,
             application_id: Uuid::new_v4(),
             registration_number: "PPDB-2026-001".to_owned(),
-            applicant_name: "Calon Santri".to_owned(),
+            applicant_name: "Calon Siswa".to_owned(),
             wave_name: "Gelombang 1".to_owned(),
             amount,
             status,

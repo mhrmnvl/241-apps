@@ -10,7 +10,6 @@ export {
   usePublicAgendasQuery,
 } from './composables/useAgenda'
 export { portalAgendaRoutes, portalPublicAgendaRoutes } from './routes'
-export { AGENDA_STATUS_LABELS } from './types'
 export type {
   AgendaAdmin,
   AgendaStatus,

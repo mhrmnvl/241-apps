@@ -23,7 +23,7 @@ const SAVINGS_WIDTHS: [f64; 7] = [6.0, 16.0, 32.0, 14.0, 20.0, 20.0, 20.0];
 const SAVINGS_HEADERS: [&str; 7] = [
     "No",
     "NIS",
-    "Nama Santri",
+    "Nama Siswa",
     "Status",
     "Total Setoran (Rp)",
     "Total Penarikan (Rp)",
@@ -42,7 +42,7 @@ pub(super) fn write_arrears_sheet(
         "Rekap Tunggakan",
         &ARREARS_WIDTHS,
         profile,
-        "REKAP PIUTANG & TUNGGAKAN SANTRI / PPDB",
+        "REKAP PIUTANG & TUNGGAKAN SISWA / PPDB",
         &subtitle,
     )?;
     cur.write_header_row(&ARREARS_HEADERS)?;
@@ -50,7 +50,7 @@ pub(super) fn write_arrears_sheet(
     for (idx, item) in report.items.iter().enumerate() {
         let kind_label = match item.payer_kind {
             PayerKind::Applicant => "CALON PPDB",
-            PayerKind::Student => "SANTRI",
+            PayerKind::Student => "SISWA",
         };
         let group = item
             .grade_name
@@ -92,7 +92,7 @@ pub(super) fn write_savings_recap_sheet(
         "Rekap Tabungan",
         &SAVINGS_WIDTHS,
         profile,
-        "REKAP TABUNGAN SANTRI",
+        "REKAP TABUNGAN SISWA",
         &subtitle,
     )?;
     cur.write_header_row(&SAVINGS_HEADERS)?;

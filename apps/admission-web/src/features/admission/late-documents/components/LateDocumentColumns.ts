@@ -14,7 +14,7 @@ import type {
 
 type BadgeVariant = NonNullable<BadgeVariants['variant']>
 
-const STATE_LABELS: Record<LateDocumentState, string> = {
+export const STATE_LABELS: Record<LateDocumentState, string> = {
   MISSING: 'Belum diunggah',
   PENDING: 'Menunggu pemeriksaan',
   REJECTED: 'Ditolak',

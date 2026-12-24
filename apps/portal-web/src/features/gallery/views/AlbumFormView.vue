@@ -112,7 +112,7 @@ function onSaveCaption(
             <Input
               v-bind="componentField"
               name="title"
-              placeholder="mis. Dokumentasi Mabit Santri 2026"
+              placeholder="mis. Dokumentasi Mabit Siswa 2026"
             />
           </FormControl>
         </FloatingField>

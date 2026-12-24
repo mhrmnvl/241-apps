@@ -117,7 +117,7 @@ describe('ScoreSheetView', () => {
       .get('tbody tr')
       .findAll('td')
       .map((cell) => cell.text())
-    expect(cells.slice(0, 3)).toEqual(['Tafsir', 'VII A', 'Written'])
+    expect(cells.slice(0, 3)).toEqual(['Tafsir', 'VII A', 'Tertulis'])
   })
 
   it('prints the Score Sheet of one classroom from its row action', async () => {

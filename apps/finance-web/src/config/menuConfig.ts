@@ -29,7 +29,7 @@ export const menuSections: MenuSection[] = [
   },
   {
     key: 'personal',
-    label: 'Portal Santri',
+    label: 'Portal Siswa',
     items: [
       {
         key: 'my-finance',

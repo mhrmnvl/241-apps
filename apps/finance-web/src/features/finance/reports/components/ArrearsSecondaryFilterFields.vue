@@ -88,7 +88,7 @@ const asOfId = useId()
   </FloatingLabelField>
 
   <FloatingLabelField
-    label="Status Santri"
+    label="Status Siswa"
     :for="studentStatusSelectId"
     :class="inline ? 'w-fit min-w-36' : undefined"
     floating

@@ -146,7 +146,7 @@ const onSubmit = handleSubmit((form) => {
           }}
         </DialogTitle>
         <DialogDescription>
-          Catat pelanggaran tata tertib santri beserta rujukan pasal kode etik
+          Catat pelanggaran tata tertib siswa beserta rujukan pasal kode etik
           dan poin pelanggaran.
         </DialogDescription>
       </DialogHeader>

@@ -68,7 +68,7 @@ function handlePrint() {
 
       <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
         <div>
-          <dt class="text-xs text-muted-foreground">Nama Santri</dt>
+          <dt class="text-xs text-muted-foreground">Nama Siswa</dt>
           <dd class="font-semibold">{{ incident.studentNameSnapshot }}</dd>
         </div>
         <div>

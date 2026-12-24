@@ -4,7 +4,8 @@ import { h } from 'vue'
 import { Archive, ArrowDownToLine, Pin, PinOff, RotateCcw } from '@lucide/vue'
 import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { CONTENT_STATUS_LABELS, type PostAdminSummary } from '../types'
+import { PUBLISH_STATUS_LABELS } from '@/shared/publishStatus'
+import type { PostAdminSummary } from '../types'
 
 export interface PostColumnHandlers {
   canUpdate: boolean
@@ -45,7 +46,7 @@ export function createPostColumns(
         return h(
           Badge,
           { variant: post.status === 'PUBLISHED' ? 'default' : 'secondary' },
-          () => CONTENT_STATUS_LABELS[post.status],
+          () => PUBLISH_STATUS_LABELS[post.status],
         )
       },
     },

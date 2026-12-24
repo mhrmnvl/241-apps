@@ -36,10 +36,10 @@ const emit = defineEmits<{
         @submit.prevent="emit('confirm')"
       >
         <DialogHeader standard>
-          <DialogTitle>Proses jadi santri</DialogTitle>
+          <DialogTitle>Proses jadi siswa</DialogTitle>
           <DialogDescription>
-            {{ selectedCount }} pendaftar akan diproses menjadi santri dan
-            akunnya menjadi akun santri.
+            {{ selectedCount }} pendaftar akan diproses menjadi siswa dan
+            akunnya menjadi akun siswa.
           </DialogDescription>
         </DialogHeader>
         <DialogBody class="space-y-4">
@@ -48,8 +48,8 @@ const emit = defineEmits<{
               {{ selectedCount }} pendaftar dipilih
             </p>
             <p class="text-muted-foreground">
-              Semua pendaftar terpilih akan diproses menjadi santri dan akunnya
-              otomatis menjadi akun santri.
+              Semua pendaftar terpilih akan diproses menjadi siswa dan akunnya
+              otomatis menjadi akun siswa.
             </p>
           </div>
           <Alert
@@ -75,7 +75,7 @@ const emit = defineEmits<{
             type="submit"
             :disabled="acting"
           >
-            {{ acting ? 'Memproses…' : 'Proses jadi santri' }}
+            {{ acting ? 'Memproses…' : 'Proses jadi siswa' }}
           </Button>
         </DialogFooter>
       </form>

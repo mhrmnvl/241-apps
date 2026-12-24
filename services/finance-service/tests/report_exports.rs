@@ -657,7 +657,7 @@ fn rich_ports(ay_id: Uuid, student_user: Uuid, applicant_user: Uuid) -> TestPort
                 user_id: student_user,
                 nis: "241001".to_owned(),
                 nisn: "0012345678".to_owned(),
-                full_name: Some("Ahmad Santri".to_owned()),
+                full_name: Some("Ahmad Siswa".to_owned()),
                 status: StudentStatusFilter::Active,
                 grade_id: None,
                 grade_name: Some("Kelas 7".to_owned()),
@@ -1015,12 +1015,12 @@ async fn assert_stage2_exports(h: &ExportHarness) -> TestResult {
         "/finance-reports/arrears/export?format=xlsx&asOfDate=2026-12-31",
         "rekap-tunggakan-piutang-2026-12-31.xlsx",
         "Rekap Tunggakan",
-        "REKAP PIUTANG & TUNGGAKAN SANTRI / PPDB",
+        "REKAP PIUTANG & TUNGGAKAN SISWA / PPDB",
     )
     .await?;
     assert_eq!(
-        find_row_by_label(&arr, 3, "Ahmad Santri")?.get(1),
-        Some(&Data::String("SANTRI".to_owned()))
+        find_row_by_label(&arr, 3, "Ahmad Siswa")?.get(1),
+        Some(&Data::String("SISWA".to_owned()))
     );
     assert_eq!(
         find_row_by_label(&arr, 3, "Budi Calon")?.get(1),
@@ -1035,12 +1035,12 @@ async fn assert_stage2_exports(h: &ExportHarness) -> TestResult {
     let sav = fetch_xlsx_sheet(
         &h.app,
         "/finance-reports/savings-recap/export?format=xlsx&asOfDate=2026-12-31",
-        "rekap-tabungan-santri-2026-12-31.xlsx",
+        "rekap-tabungan-siswa-2026-12-31.xlsx",
         "Rekap Tabungan",
-        "REKAP TABUNGAN SANTRI",
+        "REKAP TABUNGAN SISWA",
     )
     .await?;
-    let stu_row = find_row_by_label(&sav, 2, "Ahmad Santri")?;
+    let stu_row = find_row_by_label(&sav, 2, "Ahmad Siswa")?;
     assert_eq!(stu_row.get(1), Some(&Data::String("241001".to_owned())));
     assert_eq!(stu_row.get(3), Some(&Data::String("AKTIF".to_owned())));
     let sav_total = find_row_by_label(&sav, 2, "TOTAL LIABILITAS TABUNGAN")?;
@@ -1096,7 +1096,7 @@ async fn assert_stage2_filter_variants(h: &ExportHarness) -> TestResult {
         "/finance-reports/arrears/export?asOfDate=2026-12-31&payerKind=STUDENT&overdueOnly=true",
         "rekap-tunggakan-piutang-2026-12-31.xlsx",
         "Rekap Tunggakan",
-        "REKAP PIUTANG & TUNGGAKAN SANTRI / PPDB",
+        "REKAP PIUTANG & TUNGGAKAN SISWA / PPDB",
     )
     .await?;
     let stu_total = find_row_by_label(&arr_stu, 3, "TOTAL")?;
@@ -1107,9 +1107,9 @@ async fn assert_stage2_filter_variants(h: &ExportHarness) -> TestResult {
     let sav_inactive = fetch_xlsx_sheet(
         &h.app,
         "/finance-reports/savings-recap/export?asOfDate=2026-12-31&isActive=false",
-        "rekap-tabungan-santri-2026-12-31.xlsx",
+        "rekap-tabungan-siswa-2026-12-31.xlsx",
         "Rekap Tabungan",
-        "REKAP TABUNGAN SANTRI",
+        "REKAP TABUNGAN SISWA",
     )
     .await?;
     let inactive_total = find_row_by_label(&sav_inactive, 2, "TOTAL LIABILITAS TABUNGAN")?;
@@ -1191,13 +1191,13 @@ async fn enforces_auth_validation_defaults_and_to_date_fallback(pool: PgPool) ->
             "arrears",
             "rekap-tunggakan-piutang",
             "Rekap Tunggakan",
-            "REKAP PIUTANG & TUNGGAKAN SANTRI / PPDB",
+            "REKAP PIUTANG & TUNGGAKAN SISWA / PPDB",
         ),
         (
             "savings-recap",
-            "rekap-tabungan-santri",
+            "rekap-tabungan-siswa",
             "Rekap Tabungan",
-            "REKAP TABUNGAN SANTRI",
+            "REKAP TABUNGAN SISWA",
         ),
     ] {
         let _ = fetch_xlsx_sheet(

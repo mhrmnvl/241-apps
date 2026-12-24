@@ -512,13 +512,13 @@ fn domain_cash_tx_refs_and_journal_lines() -> TestResult {
         direction: CategoryDirection::Inflow,
         amount: 75_000,
         description: "  Donasi  ",
-        counterparty: Some("  Wali Santri  "),
+        counterparty: Some("  Wali Siswa  "),
         cash_account: Some(cash.clone()),
         fund: Some(spp.clone()),
         category: Some(cat_in.clone()),
     })?;
     assert_eq!(valid.description, "Donasi");
-    assert_eq!(valid.counterparty.as_deref(), Some("Wali Santri"));
+    assert_eq!(valid.counterparty.as_deref(), Some("Wali Siswa"));
 
     let lines = build_cash_tx_journal_lines(CashTxJournalInput {
         direction: CategoryDirection::Inflow,
@@ -528,7 +528,7 @@ fn domain_cash_tx_refs_and_journal_lines() -> TestResult {
         category_id: cat_in.id,
         amount: 75_000,
         description: "Donasi".to_owned(),
-        counterparty: Some("Wali Santri".to_owned()),
+        counterparty: Some("Wali Siswa".to_owned()),
     });
     assert_eq!(lines[0].debit, 75_000);
     assert_eq!(lines[0].category_id, None);

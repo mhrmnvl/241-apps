@@ -61,7 +61,7 @@ const printedDate = computed(() => formatDate(todayWib()))
 
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div>
-        <h2 class="text-base font-semibold">SLIP TABUNGAN SANTRI</h2>
+        <h2 class="text-base font-semibold">SLIP TABUNGAN SISWA</h2>
         <p class="text-control text-muted-foreground tabular-nums">
           No. Slip: {{ transaction.slipNumber }}
         </p>
@@ -94,7 +94,7 @@ const printedDate = computed(() => formatDate(todayWib()))
 
     <dl class="grid gap-3 rounded-md border bg-muted/30 p-3 sm:grid-cols-2">
       <div>
-        <dt class="text-control text-muted-foreground">Nama Santri</dt>
+        <dt class="text-control text-muted-foreground">Nama Siswa</dt>
         <dd class="font-medium">{{ studentName || '-' }}</dd>
       </div>
       <div>
@@ -138,7 +138,7 @@ const printedDate = computed(() => formatDate(todayWib()))
 
     <div class="grid grid-cols-2 gap-6 pt-6 text-center text-control">
       <div>
-        <p class="text-muted-foreground">Santri / Wali</p>
+        <p class="text-muted-foreground">Siswa / Wali</p>
         <p class="mt-6 border-t border-border pt-1 font-medium">
           {{ studentName || '....................' }}
         </p>

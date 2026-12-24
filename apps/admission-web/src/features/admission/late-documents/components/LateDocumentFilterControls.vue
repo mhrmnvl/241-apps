@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { STATE_LABELS } from './LateDocumentColumns'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import {
   Select,
@@ -33,10 +34,10 @@ const waveId = useId()
 
 const STATE_FILTERS: { value: LateDocumentStateFilter; label: string }[] = [
   { value: 'OPEN', label: 'Belum lengkap' },
-  { value: 'MISSING', label: 'Belum diunggah' },
-  { value: 'PENDING', label: 'Menunggu pemeriksaan' },
-  { value: 'REJECTED', label: 'Ditolak' },
-  { value: 'APPROVED', label: 'Lengkap' },
+  { value: 'MISSING', label: STATE_LABELS.MISSING },
+  { value: 'PENDING', label: STATE_LABELS.PENDING },
+  { value: 'REJECTED', label: STATE_LABELS.REJECTED },
+  { value: 'APPROVED', label: STATE_LABELS.APPROVED },
 ]
 </script>
 

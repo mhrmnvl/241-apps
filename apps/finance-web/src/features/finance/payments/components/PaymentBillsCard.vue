@@ -109,7 +109,7 @@ const selectedActivityGroup = defineModel<'ALL' | ActivityGroupKey>(
         v-else-if="!selectedPayerUserId"
         class="rounded-md border border-dashed px-3 py-6 text-center text-control text-muted-foreground"
       >
-        Pilih santri atau pendaftar terlebih dahulu untuk menampilkan daftar
+        Pilih siswa atau pendaftar terlebih dahulu untuk menampilkan daftar
         tagihan.
       </p>
 
