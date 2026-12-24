@@ -4,6 +4,8 @@
 
 Local copies are kept for 14 days. Offsite, daily copies are kept for 30 days and monthly copies for 12 months. S3 objects are synced without encryption, so the offsite bucket must be private.
 
+A Telegram message also comes after every run while the offsite bucket holds more than 8 GB (`BACKUP_WARN_GB`), because R2 is free up to 10 GB and Cloudflare has no alert for that on a free plan.
+
 Offsite, every run writes to its own folder, for example `daily/2027-01-03T013000`. A second run on the same day never replaces the first one.
 
 ## Keys

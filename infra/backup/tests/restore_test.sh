@@ -32,6 +32,11 @@ export BACKUP_DATE=2026-12-21
 backup || fail "good Monday run exits non-zero"
 if grep -q '^restored ' "$tmp/out"; then fail "restore test ran on Monday"; fi
 
+[[ ! -e $SINK ]] || fail "a small bucket sent a message"
+
+BACKUP_WARN_GB=0 backup || fail "a full bucket fails the backup"
+grep -q "241-apps backup uses 0.0 GB offsite" "$SINK" || fail "no alert for a full bucket"
+
 mkdir "$tmp/broken"
 for db in "$db_a" "$db_b"; do
   pg_dump --format=custom --dbname="$db" >"$tmp/broken/$db.dump"
