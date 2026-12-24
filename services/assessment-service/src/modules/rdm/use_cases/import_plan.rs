@@ -7,8 +7,7 @@ use super::super::dtos::{RdmImportAction, RdmImportRowIssueDto, RdmImportSheetPr
 use super::super::repo::{RdmImportCreatePlan, RdmImportUpdatePlan, RdmItemRow};
 use super::super::workbook_reader::RdmParsedCellValue;
 use super::import_match::ActiveSheet;
-use super::import_scores::collect_sheet_scores;
-use crate::modules::assessment::score_writer::ScoreRow;
+use super::import_scores::{SheetScoreSummary, collect_sheet_scores};
 use crate::shared::types::AssessmentType;
 
 pub(super) struct SheetPlanOutputs {
@@ -23,10 +22,11 @@ fn push_sheet_mutation(
     active: &ActiveSheet,
     existing: Option<&RdmItemRow>,
     create_type: AssessmentType,
-    scores: Vec<ScoreRow>,
+    summary: SheetScoreSummary,
     out: &mut SheetPlanOutputs,
 ) {
     let sheet = &active.sheet;
+    let scores = summary.scores;
     let valid_kktp = match sheet.kktp {
         RdmParsedCellValue::Valid(val) => Some(val),
         _ => None,
@@ -41,9 +41,11 @@ fn push_sheet_mutation(
         if material_update.is_some() || kktp_update.is_some() || !scores.is_empty() {
             out.updates.push(RdmImportUpdatePlan {
                 item_id: item.id,
+                sheet_name: sheet.sheet_name.clone(),
                 material: material_update,
                 kktp: kktp_update,
                 scores,
+                score_rows: summary.score_rows,
             });
         }
     } else {
@@ -144,7 +146,7 @@ fn process_one_sheet(
         summary.unchanged,
         out,
     );
-    push_sheet_mutation(active, existing, create_type, summary.scores, out);
+    push_sheet_mutation(active, existing, create_type, summary, out);
 }
 
 pub(super) fn build_sheet_plans(

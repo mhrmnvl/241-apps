@@ -6,12 +6,13 @@ use uuid::Uuid;
 
 use super::super::domain::RDM_MAX_UNCOMPRESSED_BYTES;
 use super::super::domain_naming::build_class_subject_warning;
-use super::super::dtos::{RdmImportPreviewDto, RdmImportResponseDto};
-use super::super::repo::{self, RdmImportPlan, RdmImportResult};
+use super::super::dtos::{RdmImportPreviewDto, RdmImportRefusedRowDto, RdmImportResponseDto};
+use super::super::repo::{self, RdmImportPlan, RdmImportResult, RdmImportUpdatePlan};
 use super::super::workbook_reader::read_rdm_workbook;
 use super::helpers::{assert_teaches, load_active_roster, resolve_assignment_meta};
 use super::import_match::{collect_active_sheets, match_existing_items, validate_active_sheets};
 use super::import_plan::build_sheet_plans;
+use crate::modules::assessment::score_writer::{ScoreSource, find_refused_rows};
 use crate::shared::classroom_lock::ClassScope;
 use crate::state::AssessmentState;
 
@@ -27,6 +28,7 @@ fn empty_prepared_import() -> PreparedImport {
             sheets: Vec::new(),
             unmatched_rows: Vec::new(),
             invalid_values: Vec::new(),
+            refused_rows: Vec::new(),
         },
         plan: None,
     }
@@ -80,6 +82,7 @@ async fn prepare_plan(
             sheets: outputs.sheet_previews,
             unmatched_rows: outputs.unmatched_rows,
             invalid_values: outputs.invalid_values,
+            refused_rows: Vec::new(),
         },
         plan: Some(RdmImportPlan {
             teaching_assignment_id,
@@ -90,17 +93,38 @@ async fn prepare_plan(
     })
 }
 
+async fn find_refused_sheet_rows(
+    state: &AssessmentState,
+    updates: &[RdmImportUpdatePlan],
+) -> Result<Vec<RdmImportRefusedRowDto>, AppError> {
+    let mut refused = Vec::new();
+    for update in updates {
+        let source = ScoreSource::RdmImport;
+        let found = find_refused_rows(&state.pool, update.item_id, source, &update.scores).await?;
+        refused.extend(found.into_iter().filter_map(|(position, refusal)| {
+            let row = update.score_rows.get(position).copied()?;
+            Some(RdmImportRefusedRowDto {
+                sheet_name: update.sheet_name.clone(),
+                row,
+                refusal,
+            })
+        }));
+    }
+    Ok(refused)
+}
+
 pub(crate) async fn preview(
     state: &AssessmentState,
     user: &AuthenticatedUser,
     teaching_assignment_id: Uuid,
     file_bytes: &[u8],
 ) -> Result<RdmImportPreviewDto, AppError> {
-    Ok(
-        prepare_plan(state, user, teaching_assignment_id, file_bytes)
-            .await?
-            .preview,
-    )
+    let prepared = prepare_plan(state, user, teaching_assignment_id, file_bytes).await?;
+    let updates = prepared.plan.map(|plan| plan.updates).unwrap_or_default();
+    Ok(RdmImportPreviewDto {
+        refused_rows: find_refused_sheet_rows(state, &updates).await?,
+        ..prepared.preview
+    })
 }
 
 pub(crate) async fn confirm(

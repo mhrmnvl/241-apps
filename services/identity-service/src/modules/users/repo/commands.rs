@@ -4,6 +4,8 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::queries::UserRow;
+use crate::modules::auth::lockout::unlock;
+use crate::modules::auth::repo::session_repo::revoke_user_sessions;
 use crate::modules::users::domain::UserPublicResponseDto;
 
 pub async fn create_user(
@@ -56,15 +58,8 @@ pub async fn update_user(
         Err(err) => return Err(err.into()),
     };
     if password_hash.is_some() {
-        crate::modules::auth::lockout::unlock(&mut tx, id, None).await?;
-        sqlx::query(
-            "UPDATE auth_sessions
-             SET revoked_at = now(), updated_at = now()
-             WHERE user_id = $1 AND revoked_at IS NULL",
-        )
-        .bind(id)
-        .execute(&mut *tx)
-        .await?;
+        unlock(&mut tx, id, None).await?;
+        revoke_user_sessions(&mut *tx, id).await?;
     }
     tx.commit().await?;
     Ok(Some(updated.into()))
@@ -84,14 +79,7 @@ pub async fn soft_delete_user(pool: &PgPool, id: Uuid) -> Result<bool, AppError>
     if affected == 0 {
         return Ok(false);
     }
-    sqlx::query(
-        "UPDATE auth_sessions
-         SET revoked_at = now(), updated_at = now()
-         WHERE user_id = $1 AND revoked_at IS NULL",
-    )
-    .bind(id)
-    .execute(&mut *tx)
-    .await?;
+    revoke_user_sessions(&mut *tx, id).await?;
     tx.commit().await?;
     Ok(true)
 }

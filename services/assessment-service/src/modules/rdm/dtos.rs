@@ -118,6 +118,14 @@ pub(crate) struct RdmImportSheetPreviewDto {
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
+pub(crate) struct RdmImportRefusedRowDto {
+    pub sheet_name: String,
+    pub row: u32,
+    pub refusal: Refusal,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct RdmImportRowIssueDto {
     pub sheet_name: String,
     pub row: u32,
@@ -130,6 +138,7 @@ pub(crate) struct RdmImportPreviewDto {
     pub sheets: Vec<RdmImportSheetPreviewDto>,
     pub unmatched_rows: Vec<RdmImportRowIssueDto>,
     pub invalid_values: Vec<RdmImportRowIssueDto>,
+    pub refused_rows: Vec<RdmImportRefusedRowDto>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]

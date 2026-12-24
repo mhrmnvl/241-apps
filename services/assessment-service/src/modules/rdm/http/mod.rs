@@ -12,8 +12,8 @@ use super::domain::RdmKind;
 use super::dtos::{
     RdmCandidateItemDto, RdmCandidatesResponseDto, RdmFillResponseDto, RdmFillSheetSummaryDto,
     RdmFillSummaryDto, RdmFillUploadForm, RdmImportAction, RdmImportPreviewDto,
-    RdmImportResponseDto, RdmImportRowIssueDto, RdmImportSheetPreviewDto, RdmImportUploadForm,
-    RdmItemRefDto, RdmSettingDto, ReplaceRdmSettingRequest,
+    RdmImportRefusedRowDto, RdmImportResponseDto, RdmImportRowIssueDto, RdmImportSheetPreviewDto,
+    RdmImportUploadForm, RdmItemRefDto, RdmSettingDto, ReplaceRdmSettingRequest,
 };
 use super::dtos_push::{
     PushRdmAllRequest, PushRdmRequest, RdmAccountResponseDto, RdmLastPushDto,
@@ -52,6 +52,7 @@ use crate::state::AssessmentState;
         RdmFillResponseDto,
         RdmImportAction,
         RdmImportSheetPreviewDto,
+        RdmImportRefusedRowDto,
         RdmImportRowIssueDto,
         RdmImportPreviewDto,
         RdmImportResponseDto,

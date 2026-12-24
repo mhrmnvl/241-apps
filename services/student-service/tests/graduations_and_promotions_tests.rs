@@ -1498,7 +1498,7 @@ async fn promotion_execute_skips_soft_deleted_students_and_preserves_enrollment_
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn bulk_graduate_skips_soft_deleted_graduation_row_and_concurrent_duplicates_without_409(
+async fn bulk_graduate_renews_a_cancelled_graduation_and_skips_concurrent_duplicates_without_409(
     pool: PgPool,
 ) -> TestResult {
     let mock = MockServer::start().await;
@@ -1547,15 +1547,15 @@ async fn bulk_graduate_skips_soft_deleted_graduation_row_and_concurrent_duplicat
     )
     .await?;
     assert_eq!(status, StatusCode::CREATED);
-    assert_eq!(body["data"]["graduated"], 1);
-    assert_eq!(body["data"]["skipped"], 1);
+    assert_eq!(body["data"]["graduated"], 2);
+    assert_eq!(body["data"]["skipped"], 0);
     assert_eq!(body["data"]["held"], 0);
 
     let soft_grad_status: String = sqlx::query_scalar("SELECT status FROM students WHERE id = $1")
         .bind(stu_soft_grad)
         .fetch_one(&pool)
         .await?;
-    assert_eq!(soft_grad_status, "ACTIVE");
+    assert_eq!(soft_grad_status, "GRADUATED");
 
     let payload = json!({ "students": [{ "studentId": stu_race }] });
     let (res_a, res_b) = tokio::join!(

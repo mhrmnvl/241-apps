@@ -424,7 +424,9 @@ async fn assessment_score_publisher_classifies_statuses_and_network_error() -> T
         Mock::given(method("POST"))
             .and(path("/exam-scores"))
             .and(header(PROVISIONING_HEADER, TOKEN))
-            .respond_with(ResponseTemplate::new(code))
+            .respond_with(ResponseTemplate::new(code).set_body_json(json!({
+                "code": "SCORE_ABOVE_MAXIMUM", "message": "Score above maximum", "data": null
+            })))
             .expect(1)
             .mount(&server)
             .await;
@@ -432,11 +434,20 @@ async fn assessment_score_publisher_classifies_statuses_and_network_error() -> T
         let outcome = publisher.publish(&payload).await;
         match expected {
             "sent" => assert_eq!(outcome, PublishOutcome::Sent, "status {code}"),
-            "retry" => assert!(matches!(outcome, PublishOutcome::Retry(_)), "status {code}"),
-            _ => assert!(
-                matches!(outcome, PublishOutcome::Rejected(_)),
-                "status {code}"
-            ),
+            "retry" => {
+                let PublishOutcome::Retry(reason) = outcome else {
+                    panic!("status {code}")
+                };
+                let expected = format!("answered {code} SCORE_ABOVE_MAXIMUM: Score above maximum");
+                assert!(reason.ends_with(&expected), "{reason}");
+            }
+            _ => {
+                let expected =
+                    format!("refused with {code} SCORE_ABOVE_MAXIMUM: Score above maximum");
+                assert!(
+                    matches!(outcome, PublishOutcome::Rejected(reason) if reason.ends_with(&expected))
+                );
+            }
         }
     }
     let listener = std::net::TcpListener::bind("127.0.0.1:0")?;

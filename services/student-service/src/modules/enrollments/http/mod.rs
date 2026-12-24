@@ -29,7 +29,7 @@ use crate::state::StudentState;
         lifecycle_handlers::handle_transfer_enrollment,
         lifecycle_handlers::handle_bulk_transfer_enrollments,
         lifecycle_handlers::handle_drop_enrollment,
-        handlers::handle_delete_enrollment,
+        handlers::handle_bulk_delete_enrollments,
         internal_handlers::handle_search_enrollments,
         internal_count_handlers::handle_count_by_classrooms,
         internal_count_handlers::handle_count_by_semesters,
@@ -87,7 +87,8 @@ fn public_router() -> Router<StudentState> {
         )
         .route(
             "/student-enrollments/bulk",
-            post(handlers::handle_bulk_create_enrollments),
+            post(handlers::handle_bulk_create_enrollments)
+                .delete(handlers::handle_bulk_delete_enrollments),
         )
         .route(
             "/student-enrollments/bulk-transfer",
@@ -95,7 +96,7 @@ fn public_router() -> Router<StudentState> {
         )
         .route(
             "/student-enrollments/{id}",
-            get(handlers::handle_get_enrollment).delete(handlers::handle_delete_enrollment),
+            get(handlers::handle_get_enrollment),
         )
         .route(
             "/student-enrollments/{id}/transfer",

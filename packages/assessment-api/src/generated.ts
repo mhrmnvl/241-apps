@@ -1567,6 +1567,7 @@ export interface components {
             data: {
                 classSubjectWarning?: components["schemas"]["Refusal"] | null;
                 invalidValues: components["schemas"]["RdmImportRowIssueDto"][];
+                refusedRows: components["schemas"]["RdmImportRefusedRowDto"][];
                 sheets: components["schemas"]["RdmImportSheetPreviewDto"][];
                 unmatchedRows: components["schemas"]["RdmImportRowIssueDto"][];
             };
@@ -3122,8 +3123,15 @@ export interface components {
         RdmImportPreviewDto: {
             classSubjectWarning?: components["schemas"]["Refusal"] | null;
             invalidValues: components["schemas"]["RdmImportRowIssueDto"][];
+            refusedRows: components["schemas"]["RdmImportRefusedRowDto"][];
             sheets: components["schemas"]["RdmImportSheetPreviewDto"][];
             unmatchedRows: components["schemas"]["RdmImportRowIssueDto"][];
+        };
+        RdmImportRefusedRowDto: {
+            refusal: components["schemas"]["Refusal"];
+            /** Format: int32 */
+            row: number;
+            sheetName: string;
         };
         RdmImportResponseDto: {
             itemsCreated: number;

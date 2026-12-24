@@ -1438,6 +1438,12 @@
                 },
                 "type": "array"
               },
+              "refusedRows": {
+                "items": {
+                  "$ref": "#/components/schemas/RdmImportRefusedRowDto"
+                },
+                "type": "array"
+              },
               "sheets": {
                 "items": {
                   "$ref": "#/components/schemas/RdmImportSheetPreviewDto"
@@ -1454,7 +1460,8 @@
             "required": [
               "sheets",
               "unmatchedRows",
-              "invalidValues"
+              "invalidValues",
+              "refusedRows"
             ],
             "type": "object"
           },
@@ -7532,6 +7539,12 @@
             },
             "type": "array"
           },
+          "refusedRows": {
+            "items": {
+              "$ref": "#/components/schemas/RdmImportRefusedRowDto"
+            },
+            "type": "array"
+          },
           "sheets": {
             "items": {
               "$ref": "#/components/schemas/RdmImportSheetPreviewDto"
@@ -7548,7 +7561,29 @@
         "required": [
           "sheets",
           "unmatchedRows",
-          "invalidValues"
+          "invalidValues",
+          "refusedRows"
+        ],
+        "type": "object"
+      },
+      "RdmImportRefusedRowDto": {
+        "properties": {
+          "refusal": {
+            "$ref": "#/components/schemas/Refusal"
+          },
+          "row": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sheetName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sheetName",
+          "row",
+          "refusal"
         ],
         "type": "object"
       },

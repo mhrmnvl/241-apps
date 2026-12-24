@@ -94,7 +94,7 @@ export interface paths {
         get: operations["handle_get_enrollment"];
         put?: never;
         post?: never;
-        delete: operations["handle_delete_enrollment"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -158,7 +158,7 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["handle_bulk_create_enrollments"];
-        delete?: never;
+        delete: operations["handle_bulk_delete_enrollments"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2934,42 +2934,6 @@ export interface operations {
             };
         };
     };
-    handle_delete_enrollment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Enrollment deleted */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
     handle_drop_enrollment: {
         parameters: {
             query?: never;
@@ -3119,6 +3083,52 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiResponse_BulkCreateResultDto"];
                 };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_bulk_delete_enrollments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrollmentIdsInput"];
+            };
+        };
+        responses: {
+            /** @description Enrollments deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             400: {
                 headers: {

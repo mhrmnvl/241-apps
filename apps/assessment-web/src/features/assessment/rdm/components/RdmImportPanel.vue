@@ -47,6 +47,7 @@ const canConfirm = computed(
     Boolean(importer.selectedFile.value) &&
     Boolean(importer.preview.value) &&
     (importer.preview.value?.sheets.length ?? 0) > 0 &&
+    importer.preview.value?.refusedRows.length === 0 &&
     !importer.isPreviewing.value &&
     !importer.isImporting.value,
 )

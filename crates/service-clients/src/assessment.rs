@@ -1,6 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::service_client::ServiceClient;
-use reqwest::{Method, StatusCode};
+use reqwest::{Method, Response};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -46,11 +46,9 @@ impl AssessmentClient {
     pub async fn publish_exam_score<T: Serialize + Sync>(
         &self,
         score: &T,
-    ) -> Result<StatusCode, reqwest::Error> {
+    ) -> Result<Response, reqwest::Error> {
         let request = self.provider.request(Method::POST, "/exam-scores");
         let response = request.json(score).send().await;
-        response
-            .map(|response| response.status())
-            .map_err(reqwest::Error::without_url)
+        response.map_err(reqwest::Error::without_url)
     }
 }

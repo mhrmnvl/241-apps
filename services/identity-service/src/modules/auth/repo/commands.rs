@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 pub use super::session_repo::{
     NewSession, cleanup_expired_records, create_session, revoke_all_other_sessions, revoke_session,
-    revoke_session_family, slide_session, update_session_token,
+    revoke_session_family, revoke_user_sessions, slide_session, update_session_token,
 };
 
 pub async fn update_user_password(
@@ -133,14 +133,7 @@ pub async fn consume_reset_token_and_update_password(
         .bind(user_id)
         .execute(&mut *tx)
         .await?;
-    sqlx::query(
-        "UPDATE auth_sessions
-         SET revoked_at = now(), updated_at = now()
-         WHERE user_id = $1 AND revoked_at IS NULL",
-    )
-    .bind(user_id)
-    .execute(&mut *tx)
-    .await?;
+    revoke_user_sessions(&mut *tx, user_id).await?;
     tx.commit().await?;
     Ok(true)
 }

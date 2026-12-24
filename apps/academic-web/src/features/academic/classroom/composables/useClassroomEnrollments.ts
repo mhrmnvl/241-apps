@@ -117,9 +117,7 @@ export function useClassroomEnrollments(
   async function unenroll(enrollmentIds: string[]): Promise<boolean> {
     if (enrollmentIds.length === 0) return false
     try {
-      for (const id of enrollmentIds) {
-        await studentEnrollmentApi.remove(id)
-      }
+      await studentEnrollmentApi.removeBulk(enrollmentIds)
       toast.success('Siswa berhasil dikeluarkan dari kelas.')
       await invalidateEnrollments()
       return true

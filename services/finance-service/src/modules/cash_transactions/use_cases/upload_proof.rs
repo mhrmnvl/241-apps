@@ -5,9 +5,10 @@ use uuid::Uuid;
 use crate::modules::cash_transactions::domain::assert_proof_attachable_status;
 use crate::modules::cash_transactions::dto::CashTransactionDto;
 use crate::modules::cash_transactions::repo::proof_repo::{
-    AttachProofResult, NewProofFileParams, attach_proof_file_tx,
+    AttachProofResult, attach_proof_file_tx,
 };
 use crate::modules::cash_transactions::repo::reader::{find_by_id, find_by_id_for_update_tx};
+use crate::shared::proof_store::NewProofFile;
 use crate::shared::proof_upload::{build_proof_storage_key, validate_proof_upload};
 use crate::state::FinanceState;
 
@@ -34,7 +35,7 @@ pub(in crate::modules::cash_transactions) async fn execute(
         .put(&storage_key, validated.bytes, validated.mime_type)
         .await?;
 
-    let params = NewProofFileParams {
+    let params = NewProofFile {
         id: proof_id,
         original_name: validated.original_name,
         mime_type: validated.mime_type.to_owned(),
@@ -60,7 +61,7 @@ pub(in crate::modules::cash_transactions) async fn execute(
 async fn commit_proof_attachment(
     state: &FinanceState,
     id: Uuid,
-    params: NewProofFileParams,
+    params: NewProofFile,
 ) -> Result<AttachProofResult, AppError> {
     let mut tx = state.pool.begin().await?;
     let locked = find_by_id_for_update_tx(&mut tx, id)

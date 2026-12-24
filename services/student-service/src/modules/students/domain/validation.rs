@@ -1,9 +1,7 @@
-use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
-use uuid::Uuid;
 
-use crate::modules::parents::domain::IncomeRange;
+use crate::modules::parents::domain::ValidatedCreateParent;
 use crate::modules::student_parents::domain::ParentRelation;
 use crate::platform::account_provisioning::PersonAddressInput;
 use platform_core::password::random_password;
@@ -21,15 +19,7 @@ pub(crate) const MAX_PREV_SCHOOL_ADDR_LEN: usize = 255;
 
 #[derive(Debug, Clone)]
 pub(crate) struct ValidatedParentInput {
-    pub name: String,
-    pub nik: String,
-    pub birth_place: String,
-    pub birth_date: Date,
-    pub email: Option<String>,
-    pub phone: Option<String>,
-    pub occupation_id: Uuid,
-    pub education_id: Option<Uuid>,
-    pub income: Option<IncomeRange>,
+    pub person: ValidatedCreateParent,
     pub relation: ParentRelation,
     pub is_primary: bool,
 }

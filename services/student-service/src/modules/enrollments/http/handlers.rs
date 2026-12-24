@@ -9,7 +9,8 @@ use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
 use crate::modules::enrollments::domain::{
-    BulkCreateEnrollmentInput, BulkCreateResultDto, EnrollmentDto, ListEnrollmentsFilter,
+    BulkCreateEnrollmentInput, BulkCreateResultDto, EnrollmentDto, EnrollmentIdsInput,
+    ListEnrollmentsFilter,
 };
 use crate::modules::enrollments::http::dto::ListEnrollmentsQuery;
 use crate::modules::enrollments::use_cases::{bulk_create, delete, get, list};
@@ -97,21 +98,22 @@ pub(crate) async fn handle_bulk_create_enrollments(
 
 #[utoipa::path(
     delete,
-    path = "/student-enrollments/{id}",
+    path = "/student-enrollments/bulk",
     tag = "Enrollments",
-    params(("id" = Uuid, Path)),
+    request_body = EnrollmentIdsInput,
     responses(
-        (status = 204, description = "Enrollment deleted"),
+        (status = 204, description = "Enrollments deleted"),
+        (status = 400, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
-pub(crate) async fn handle_delete_enrollment(
+pub(crate) async fn handle_bulk_delete_enrollments(
     user: AuthenticatedUser,
     State(state): State<StudentState>,
-    Path(id): Path<Uuid>,
+    Json(input): Json<EnrollmentIdsInput>,
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["enrollments.delete"])?;
-    delete::execute(&state, id).await?;
+    delete::execute(&state, &input.ids).await?;
     Ok(StatusCode::NO_CONTENT)
 }

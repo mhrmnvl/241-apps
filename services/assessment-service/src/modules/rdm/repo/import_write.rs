@@ -19,9 +19,11 @@ pub(in super::super) struct RdmImportCreatePlan {
 #[derive(Debug, Clone)]
 pub(in super::super) struct RdmImportUpdatePlan {
     pub item_id: Uuid,
+    pub sheet_name: String,
     pub material: Option<String>,
     pub kktp: Option<i32>,
     pub scores: Vec<ScoreRow>,
+    pub score_rows: Vec<u32>,
 }
 
 #[derive(Debug, Clone)]

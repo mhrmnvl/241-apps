@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { AlertCircle, AlertTriangle } from '@lucide/vue'
 import { refusalSentence } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
@@ -13,9 +14,19 @@ import {
 } from '@mts241alikhlash/ui/table'
 import type { RdmImportPreviewDto } from '../types'
 
-defineProps<{
+const props = defineProps<{
   preview: RdmImportPreviewDto
 }>()
+
+const refusals = computed(() => {
+  const rowsByReason = new Map<string, string[]>()
+  for (const { sheetName, row, refusal } of props.preview.refusedRows) {
+    const reason = refusalSentence(refusal)
+    const rows = rowsByReason.get(reason) ?? []
+    rowsByReason.set(reason, [...rows, `${sheetName} baris ${row}`])
+  }
+  return [...rowsByReason]
+})
 </script>
 
 <template>
@@ -77,6 +88,23 @@ defineProps<{
       </TableBody>
     </Table>
   </div>
+
+  <Alert
+    v-if="refusals.length > 0"
+    variant="destructive"
+  >
+    <AlertCircle />
+    <AlertTitle>Impor belum bisa dilakukan</AlertTitle>
+    <AlertDescription>
+      <p
+        v-for="[reason, rows] in refusals"
+        :key="reason"
+      >
+        {{ reason }} {{ rows.join(', ') }}.
+      </p>
+      <p>Kosongkan nilai pada baris tersebut di file, lalu unggah lagi.</p>
+    </AlertDescription>
+  </Alert>
 
   <Alert
     v-if="preview.unmatchedRows.length > 0"

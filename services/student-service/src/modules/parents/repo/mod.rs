@@ -3,7 +3,7 @@ mod queries;
 
 use uuid::Uuid;
 
-pub(crate) use commands::{create, soft_delete, update};
+pub(crate) use commands::{create, find_or_insert_in_tx, insert_in_tx, soft_delete, update};
 pub(crate) use queries::{
     count_by_occupation, exists_by_nik, find_by_id, list, list_student_links,
 };

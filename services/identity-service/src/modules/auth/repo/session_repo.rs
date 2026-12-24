@@ -1,7 +1,7 @@
 use jiff::{SignedDuration, Timestamp};
 use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
-use sqlx::{FromRow, PgPool};
+use sqlx::{FromRow, PgExecutor, PgPool};
 use uuid::Uuid;
 
 use crate::modules::auth::domain::SessionRecord;
@@ -148,18 +148,35 @@ pub async fn revoke_session_family(pool: &PgPool, session_id: Uuid) -> Result<()
     Ok(())
 }
 
+pub async fn revoke_user_sessions(
+    executor: impl PgExecutor<'_>,
+    user_id: Uuid,
+) -> Result<(), AppError> {
+    sqlx::query(
+        "UPDATE auth_sessions
+         SET revoked_at = now(), updated_at = now()
+         WHERE user_id = $1 AND revoked_at IS NULL",
+    )
+    .bind(user_id)
+    .execute(executor)
+    .await?;
+    Ok(())
+}
+
 pub async fn revoke_all_other_sessions(
     pool: &PgPool,
     user_id: Uuid,
-    keep_session_id: Option<Uuid>,
+    keep_session_id: Uuid,
 ) -> Result<(), AppError> {
-    if let Some(keep) = keep_session_id {
-        sqlx::query("UPDATE auth_sessions SET revoked_at = now(), updated_at = now() WHERE user_id = $1 AND id <> $2 AND revoked_at IS NULL")
-            .bind(user_id).bind(keep).execute(pool).await?;
-    } else {
-        sqlx::query("UPDATE auth_sessions SET revoked_at = now(), updated_at = now() WHERE user_id = $1 AND revoked_at IS NULL")
-            .bind(user_id).execute(pool).await?;
-    }
+    sqlx::query(
+        "UPDATE auth_sessions
+         SET revoked_at = now(), updated_at = now()
+         WHERE user_id = $1 AND id <> $2 AND revoked_at IS NULL",
+    )
+    .bind(user_id)
+    .bind(keep_session_id)
+    .execute(pool)
+    .await?;
     Ok(())
 }
 

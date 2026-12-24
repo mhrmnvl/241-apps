@@ -5,4 +5,5 @@ pub mod http_headers;
 pub mod journal_validation;
 pub mod lock_keys;
 pub mod money;
+pub(crate) mod proof_store;
 pub mod proof_upload;

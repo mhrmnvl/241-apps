@@ -11,7 +11,7 @@ use super::validation::{
     ValidatedParentInput, validate_address, validate_optional_range, validate_optional_text,
     validate_required_text,
 };
-use crate::modules::parents::domain::IncomeRange;
+use crate::modules::parents::domain::{IncomeRange, ValidatedCreateParent};
 use crate::modules::student_parents::domain::ParentRelation;
 use crate::platform::account_provisioning::PersonAddressInput;
 use crate::shared::date::require_date;
@@ -133,19 +133,21 @@ impl EnrollProfileInput {
 impl EnrollParentInput {
     fn validate(self) -> Result<ValidatedParentInput, AppError> {
         Ok(ValidatedParentInput {
-            name: validate_required_text(&self.name, MAX_NAME_LEN, "parentName")?,
-            nik: validate_required_text(&self.nik, MAX_NIK_LEN, "parentNik")?,
-            birth_place: validate_required_text(
-                &self.birth_place,
-                MAX_BIRTH_PLACE_LEN,
-                "parentBirthPlace",
-            )?,
-            birth_date: require_date(&self.birth_date)?,
-            email: validate_optional_text(self.email, MAX_EMAIL_LEN, "parentEmail")?,
-            phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "parentPhone")?,
-            occupation_id: self.occupation_id,
-            education_id: self.education_id,
-            income: self.income,
+            person: ValidatedCreateParent {
+                name: validate_required_text(&self.name, MAX_NAME_LEN, "parentName")?,
+                nik: validate_required_text(&self.nik, MAX_NIK_LEN, "parentNik")?,
+                birth_place: validate_required_text(
+                    &self.birth_place,
+                    MAX_BIRTH_PLACE_LEN,
+                    "parentBirthPlace",
+                )?,
+                birth_date: require_date(&self.birth_date)?,
+                email: validate_optional_text(self.email, MAX_EMAIL_LEN, "parentEmail")?,
+                phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "parentPhone")?,
+                occupation_id: self.occupation_id,
+                education_id: self.education_id,
+                income: self.income,
+            },
             relation: self.relation,
             is_primary: self.is_primary.unwrap_or(false),
         })

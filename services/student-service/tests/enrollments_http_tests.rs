@@ -280,10 +280,10 @@ async fn bulk_create_restores_soft_deleted_row_skips_live_duplicate_and_single_w
     let (del_status, _) = send_json(
         &app,
         Method::DELETE,
-        &format!("/student-enrollments/{enrollment_id}"),
+        "/student-enrollments/bulk",
         Some("admin-token"),
         None,
-        None,
+        Some(json!({ "ids": [enrollment_id] })),
     )
     .await?;
     assert_eq!(del_status, StatusCode::NO_CONTENT);

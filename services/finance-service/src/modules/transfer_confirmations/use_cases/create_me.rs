@@ -16,9 +16,10 @@ use crate::modules::transfer_confirmations::domain::{
 };
 use crate::modules::transfer_confirmations::dto::TransferConfirmationDto;
 use crate::modules::transfer_confirmations::repo::{
-    CreateConfirmationRepoInput, NewConfirmationItemRepoInput, NewProofRepoInput, writer,
+    CreateConfirmationRepoInput, NewConfirmationItemRepoInput, writer,
 };
 use crate::shared::enums::DocPrefix;
+use crate::shared::proof_store::NewProofFile;
 use crate::shared::proof_upload::{build_proof_storage_key, validate_proof_upload};
 use crate::state::FinanceState;
 
@@ -55,7 +56,7 @@ pub(in crate::modules::transfer_confirmations) async fn execute(
         bank.id,
         total_amount,
         note,
-        NewProofRepoInput {
+        NewProofFile {
             id: proof_id,
             original_name: validated_proof.original_name,
             mime_type: validated_proof.mime_type.to_owned(),
@@ -123,7 +124,7 @@ fn build_repo_input(
     target_cash_account_id: Uuid,
     amount: i64,
     note: Option<String>,
-    proof_file: NewProofRepoInput,
+    proof_file: NewProofFile,
 ) -> CreateConfirmationRepoInput {
     CreateConfirmationRepoInput {
         id: Uuid::new_v4(),

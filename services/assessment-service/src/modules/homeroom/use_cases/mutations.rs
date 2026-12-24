@@ -7,11 +7,10 @@ use uuid::Uuid;
 
 use crate::modules::assessment::score_writer::ScoreRow;
 use crate::modules::homeroom::access::{assert_may_write_subject, resolve_subject_assignment};
-use crate::modules::homeroom::domain::HOMEROOM_ENROLLMENT_LIMIT;
 use crate::modules::homeroom::domain_final::validate_manual_scores;
 use crate::modules::homeroom::dtos_final::{ManualScoreInput, ScoreSubmissionResultDto};
 use crate::modules::homeroom::repo::{scores, scores_write};
-use crate::shared::classroom_lock::{ensure_enrollments_unlocked, load_class_scope};
+use crate::shared::classroom_lock::load_class_scope;
 use crate::shared::grading::ReportCardScoreRow;
 use crate::shared::grading_query::find_latest_submissions;
 use crate::shared::submission_rows::{ScoreSubmissionRecord, SubmittedScoreRow, to_submitted_rows};
@@ -74,23 +73,15 @@ pub(crate) async fn submit_scores(
 ) -> Result<ScoreSubmissionResultDto, AppError> {
     let scope = resolve_subject_assignment(state, classroom_id, subject_id, semester_id).await?;
     assert_may_write_subject(state, user, scope).await?;
-    let enrollments = state
-        .enrollments
-        .list_by_classroom(
-            classroom_id,
-            Some(scope.semester_id),
-            Some(HOMEROOM_ENROLLMENT_LIMIT),
-        )
-        .await?;
-    if enrollments.is_empty() {
+    let class =
+        load_class_scope(state.enrollments.as_ref(), classroom_id, scope.semester_id).await?;
+    if class.roster.is_empty() {
         return Err(AppError::bad_request("CLASS_HAS_NO_STUDENTS"));
     }
-    let active: HashSet<Uuid> = enrollments.iter().map(|e| e.id).collect();
-    let enrollment_ids: Vec<Uuid> = enrollments.into_iter().map(|e| e.id).collect();
-    ensure_enrollments_unlocked(state, &enrollment_ids).await?;
+    let active: HashSet<Uuid> = class.roster.iter().copied().collect();
     let ta_ids = [scope.teaching_assignment_id];
     let (live_all, latest_map, db_weights) = tokio::try_join!(
-        scores::find_live_scores_batch(&state.pool, state.academic.as_ref(), &enrollment_ids),
+        scores::find_live_scores_batch(&state.pool, state.academic.as_ref(), &class.roster),
         find_latest_submissions(&state.pool, &ta_ids),
         scores_write::load_weights_for_assignment(&state.pool, scope.teaching_assignment_id),
     )?;
@@ -111,6 +102,7 @@ pub(crate) async fn submit_scores(
     );
     let submitted_at = scores_write::create_submission(
         &state.pool,
+        &class,
         scope.teaching_assignment_id,
         user.user_uuid()?,
         &weights,

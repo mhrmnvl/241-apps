@@ -5,6 +5,7 @@ use uuid::Uuid;
 use super::batch_ta_repo::{
     resolve_active_semester_tx, resolve_or_create_ta_tx, validate_classroom_and_slots_tx,
 };
+use super::place_repo::place_schedule_tx;
 use super::{CONFLICT_SELECT, LIVE_SCHEDULE_PREDICATE, ScheduleConflictRow};
 use crate::modules::schedules::domain::schedule_dtos::ScheduleConflictInfo;
 use crate::modules::schedules::domain::schedule_inputs::{
@@ -41,42 +42,6 @@ async fn find_conflict_tx(
         .fetch_optional(&mut **tx)
         .await?;
     row.map(ScheduleConflictRow::into_info).transpose()
-}
-
-async fn restore_or_insert_schedule_tx(
-    tx: &mut Transaction<'_, Postgres>,
-    ta_id: Uuid,
-    time_slot_id: Uuid,
-    day: Day,
-) -> Result<(), AppError> {
-    let soft_id: Option<Uuid> = sqlx::query_scalar(
-        "SELECT id FROM schedules
-         WHERE teaching_assignment_id = $1 AND day = $2 AND time_slot_id = $3
-           AND deleted_at IS NOT NULL
-         ORDER BY deleted_at DESC, id ASC LIMIT 1",
-    )
-    .bind(ta_id)
-    .bind(day.as_str())
-    .bind(time_slot_id)
-    .fetch_optional(&mut **tx)
-    .await?;
-    if let Some(existing_id) = soft_id {
-        sqlx::query("UPDATE schedules SET deleted_at = NULL WHERE id = $1")
-            .bind(existing_id)
-            .execute(&mut **tx)
-            .await?;
-    } else {
-        sqlx::query(
-            "INSERT INTO schedules (teaching_assignment_id, time_slot_id, day)
-             VALUES ($1, $2, $3)",
-        )
-        .bind(ta_id)
-        .bind(time_slot_id)
-        .bind(day.as_str())
-        .execute(&mut **tx)
-        .await?;
-    }
-    Ok(())
 }
 
 async fn soft_delete_classroom_day_tx(
@@ -133,7 +98,7 @@ async fn apply_lesson_tx(
     {
         return Ok(Some(BatchOutcome::TeacherConflict(clash)));
     }
-    restore_or_insert_schedule_tx(tx, ta.id, lesson.time_slot_id, day).await?;
+    place_schedule_tx(tx, ta.id, lesson.time_slot_id, day.as_str(), None).await?;
     Ok(None)
 }
 

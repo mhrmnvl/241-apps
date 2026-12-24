@@ -1,6 +1,5 @@
-use std::collections::HashSet;
-
 use platform_core::error::AppError;
+use platform_core::ids::dedup_uuids;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -8,7 +7,7 @@ use uuid::Uuid;
 use crate::modules::curricula::domain::{
     BulkCreateCurriculumSubjectsInput, BulkCreateCurriculumSubjectsResultDto,
     CreateCurriculumSubjectInput, CurriculumSubjectDto, PagedCurriculumSubjects,
-    UpdateCurriculumSubjectInput,
+    UpdateCurriculumSubjectInput, ValidatedCreateCurriculumSubject,
 };
 use crate::modules::curricula::repo::{subjects_batch_repo, subjects_commands, subjects_queries};
 
@@ -27,74 +26,54 @@ pub(crate) async fn get_by_id(pool: &PgPool, id: Uuid) -> Result<CurriculumSubje
     subjects_queries::find_by_id(pool, id).await
 }
 
+async fn create_all(
+    pool: &PgPool,
+    items: &[ValidatedCreateCurriculumSubject],
+) -> Result<Vec<Option<Uuid>>, AppError> {
+    let curriculum_ids = dedup_uuids(items.iter().map(|item| item.curriculum_id));
+    let subject_ids = dedup_uuids(items.iter().map(|item| item.subject_id));
+    let (live_curricula, live_subjects) = tokio::try_join!(
+        subjects_batch_repo::count_live_curricula(pool, &curriculum_ids),
+        subjects_batch_repo::count_live_subjects(pool, &subject_ids),
+    )?;
+    if usize::try_from(live_curricula) != Ok(curriculum_ids.len()) {
+        return Err(AppError::not_found("CURRICULUM_NOT_FOUND"));
+    }
+    if usize::try_from(live_subjects) != Ok(subject_ids.len()) {
+        return Err(AppError::not_found("SUBJECT_NOT_FOUND"));
+    }
+    subjects_batch_repo::create_many(pool, items).await
+}
+
 pub(crate) async fn create(
     pool: &PgPool,
     input: CreateCurriculumSubjectInput,
 ) -> Result<CurriculumSubjectDto, AppError> {
-    let validated = input.validate()?;
-    let (cur_ok, sub_ok) = tokio::try_join!(
-        subjects_queries::curriculum_exists(pool, validated.curriculum_id),
-        subjects_queries::subject_exists(pool, validated.subject_id),
-    )?;
-    if !cur_ok {
-        return Err(AppError::not_found("CURRICULUM_NOT_FOUND"));
-    }
-    if !sub_ok {
-        return Err(AppError::not_found("SUBJECT_NOT_FOUND"));
-    }
-    if subjects_queries::has_active_duplicate(
-        pool,
-        validated.curriculum_id,
-        validated.subject_id,
-        None,
-    )
-    .await?
-    {
-        return Err(AppError::conflict("DUPLICATE_CURRICULUM_SUBJECT"));
-    }
-    if let Some(soft_id) =
-        subjects_queries::find_soft_deleted_id(pool, validated.curriculum_id, validated.subject_id)
-            .await?
-    {
-        return subjects_commands::restore(
-            pool,
-            soft_id,
-            validated.hours_per_week,
-            validated.passing_score,
-        )
-        .await;
-    }
-    subjects_commands::insert(pool, validated).await
+    let created = create_all(pool, &[input.validate()?]).await?;
+    let id = created
+        .into_iter()
+        .flatten()
+        .next()
+        .ok_or_else(|| AppError::conflict("DUPLICATE_CURRICULUM_SUBJECT"))?;
+    subjects_queries::find_by_id(pool, id).await
 }
 
 pub(crate) async fn bulk_create(
     pool: &PgPool,
     input: BulkCreateCurriculumSubjectsInput,
 ) -> Result<BulkCreateCurriculumSubjectsResultDto, AppError> {
-    let validated = input.validate()?;
-    let curriculum_ids: Vec<Uuid> = validated
-        .iter()
-        .map(|item| item.curriculum_id)
-        .collect::<HashSet<_>>()
-        .into_iter()
-        .collect();
-    let subject_ids: Vec<Uuid> = validated
-        .iter()
-        .map(|item| item.subject_id)
-        .collect::<HashSet<_>>()
-        .into_iter()
-        .collect();
-    let (live_curricula, live_subjects) = tokio::try_join!(
-        subjects_batch_repo::count_live_curricula(pool, &curriculum_ids),
-        subjects_batch_repo::count_live_subjects(pool, &subject_ids),
-    )?;
-    if live_curricula != i64::try_from(curriculum_ids.len()).unwrap_or(i64::MAX) {
-        return Err(AppError::not_found("CURRICULUM_NOT_FOUND"));
+    let mut result = BulkCreateCurriculumSubjectsResultDto {
+        created: 0,
+        skipped: 0,
+    };
+    for id in create_all(pool, &input.validate()?).await? {
+        if id.is_some() {
+            result.created += 1;
+        } else {
+            result.skipped += 1;
+        }
     }
-    if live_subjects != i64::try_from(subject_ids.len()).unwrap_or(i64::MAX) {
-        return Err(AppError::not_found("SUBJECT_NOT_FOUND"));
-    }
-    subjects_batch_repo::bulk_create_tx(pool, &validated).await
+    Ok(result)
 }
 
 pub(crate) async fn update(

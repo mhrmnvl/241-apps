@@ -6,10 +6,9 @@ use uuid::Uuid;
 use super::commands::{insert_student_parent_in_tx, map_student_conflict};
 use super::identity_read::find_student_id_by_user;
 use crate::modules::enrollments::ensure::{ClassTarget, ensure_in_tx};
-use crate::modules::parents::domain::IncomeRange;
+use crate::modules::parents::find_or_insert_parent_in_tx;
 use crate::modules::students::domain::EnrollExistingAccountResultDto;
 use crate::modules::students::domain::enroll_inputs::ValidatedEnrollStudent;
-use crate::modules::students::domain::validation::ValidatedParentInput;
 
 pub(crate) async fn enroll_existing_account_tx(
     pool: &PgPool,
@@ -32,7 +31,7 @@ pub(crate) async fn enroll_existing_account_tx(
 
     let mut parents_linked: i64 = 0;
     for parent in &input.parents {
-        let parent_id = find_or_insert_parent(&mut tx, parent).await?;
+        let parent_id = find_or_insert_parent_in_tx(&mut tx, &parent.person).await?;
         insert_student_parent_in_tx(
             &mut tx,
             student_id,
@@ -135,51 +134,4 @@ fn is_student_unique_race(err: &sqlx::Error) -> bool {
                     )
                 )
     )
-}
-
-async fn find_or_insert_parent(
-    tx: &mut Transaction<'_, Postgres>,
-    parent: &ValidatedParentInput,
-) -> Result<Uuid, AppError> {
-    if let Some(existing) = find_parent_by_nik_in_tx(tx, &parent.nik).await? {
-        return Ok(existing);
-    }
-    let inserted: Option<Uuid> = sqlx::query_scalar(
-        "INSERT INTO parents ( \
-           name, nik, birth_place, birth_date, email, phone, occupation_id, education_id, income \
-         ) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) \
-         ON CONFLICT (nik) WHERE deleted_at IS NULL DO NOTHING \
-         RETURNING id",
-    )
-    .bind(&parent.name)
-    .bind(&parent.nik)
-    .bind(&parent.birth_place)
-    .bind(jiff_sqlx::Date::from(parent.birth_date))
-    .bind(parent.email.as_deref())
-    .bind(parent.phone.as_deref())
-    .bind(parent.occupation_id)
-    .bind(parent.education_id)
-    .bind(parent.income.map(IncomeRange::as_str))
-    .fetch_optional(&mut **tx)
-    .await?;
-
-    if let Some(id) = inserted {
-        return Ok(id);
-    }
-    find_parent_by_nik_in_tx(tx, &parent.nik)
-        .await?
-        .ok_or_else(|| AppError::internal("failed to resolve parent by nik"))
-}
-
-async fn find_parent_by_nik_in_tx(
-    tx: &mut Transaction<'_, Postgres>,
-    nik: &str,
-) -> Result<Option<Uuid>, AppError> {
-    let id: Option<Uuid> =
-        sqlx::query_scalar("SELECT id FROM parents WHERE nik = $1 AND deleted_at IS NULL LIMIT 1")
-            .bind(nik)
-            .fetch_optional(&mut **tx)
-            .await?;
-    Ok(id)
 }

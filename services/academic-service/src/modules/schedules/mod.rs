@@ -8,6 +8,7 @@ use axum::Router;
 use crate::state::AcademicState;
 
 pub(crate) use http::SchedulesApi;
+pub(crate) use repo::place_repo::place_schedule_tx;
 
 pub(crate) fn router() -> Router<AcademicState> {
     http::router()

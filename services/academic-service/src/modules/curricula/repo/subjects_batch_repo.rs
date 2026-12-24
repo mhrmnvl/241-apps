@@ -3,8 +3,7 @@ use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use crate::modules::curricula::domain::{
-    BulkCreateCurriculumSubjectsResultDto, PassingScoreQuery, ResolvedPassingScoreDto,
-    ValidatedCreateCurriculumSubject,
+    PassingScoreQuery, ResolvedPassingScoreDto, ValidatedCreateCurriculumSubject,
 };
 
 #[derive(FromRow)]
@@ -46,71 +45,65 @@ pub(crate) async fn count_live_subjects(pool: &PgPool, ids: &[Uuid]) -> Result<i
     Ok(count)
 }
 
-async fn apply_bulk_item(
+async fn create_or_restore_tx(
     tx: &mut Transaction<'_, Postgres>,
     item: ValidatedCreateCurriculumSubject,
-) -> Result<bool, AppError> {
-    let active: Option<Uuid> = sqlx::query_scalar(
-        "SELECT id FROM curriculum_subjects
-         WHERE curriculum_id = $1 AND subject_id = $2 AND deleted_at IS NULL LIMIT 1",
+) -> Result<Option<Uuid>, AppError> {
+    let active: bool = sqlx::query_scalar(
+        "SELECT EXISTS(SELECT 1 FROM curriculum_subjects
+         WHERE curriculum_id = $1 AND subject_id = $2 AND deleted_at IS NULL)",
     )
     .bind(item.curriculum_id)
     .bind(item.subject_id)
-    .fetch_optional(&mut **tx)
+    .fetch_one(&mut **tx)
     .await?;
-    if active.is_some() {
-        return Ok(false);
+    if active {
+        return Ok(None);
     }
-    let soft_deleted: Option<Uuid> = sqlx::query_scalar(
-        "SELECT id FROM curriculum_subjects
-         WHERE curriculum_id = $1 AND subject_id = $2 AND deleted_at IS NOT NULL
-         ORDER BY deleted_at DESC, id ASC LIMIT 1",
+    let restored: Option<Uuid> = sqlx::query_scalar(
+        "UPDATE curriculum_subjects
+         SET deleted_at = NULL, hours_per_week = $3, passing_score = $4
+         WHERE id = (SELECT id FROM curriculum_subjects
+             WHERE curriculum_id = $1 AND subject_id = $2
+             ORDER BY deleted_at DESC, id ASC LIMIT 1)
+           AND deleted_at IS NOT NULL
+         RETURNING id",
     )
     .bind(item.curriculum_id)
     .bind(item.subject_id)
+    .bind(item.hours_per_week)
+    .bind(item.passing_score)
     .fetch_optional(&mut **tx)
     .await?;
-    if let Some(soft_id) = soft_deleted {
-        sqlx::query(
-            "UPDATE curriculum_subjects
-             SET deleted_at = NULL, hours_per_week = $2, passing_score = $3 WHERE id = $1",
-        )
-        .bind(soft_id)
-        .bind(item.hours_per_week)
-        .bind(item.passing_score)
-        .execute(&mut **tx)
-        .await?;
-    } else {
-        sqlx::query(
-            "INSERT INTO curriculum_subjects (curriculum_id, subject_id, hours_per_week, passing_score)
-             VALUES ($1, $2, $3, $4)",
-        )
-        .bind(item.curriculum_id)
-        .bind(item.subject_id)
-        .bind(item.hours_per_week)
-        .bind(item.passing_score)
-        .execute(&mut **tx)
-        .await?;
+    if restored.is_some() {
+        return Ok(restored);
     }
-    Ok(true)
+    let created: Option<Uuid> = sqlx::query_scalar(
+        "INSERT INTO curriculum_subjects (curriculum_id, subject_id, hours_per_week, passing_score)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (curriculum_id, subject_id) WHERE deleted_at IS NULL DO NOTHING
+         RETURNING id",
+    )
+    .bind(item.curriculum_id)
+    .bind(item.subject_id)
+    .bind(item.hours_per_week)
+    .bind(item.passing_score)
+    .fetch_optional(&mut **tx)
+    .await?;
+    Ok(created)
 }
 
-pub(crate) async fn bulk_create_tx(
+pub(crate) async fn create_many(
     pool: &PgPool,
     items: &[ValidatedCreateCurriculumSubject],
-) -> Result<BulkCreateCurriculumSubjectsResultDto, AppError> {
+) -> Result<Vec<Option<Uuid>>, AppError> {
     let mut tx = pool.begin().await?;
-    let mut created: i64 = 0;
-    let mut skipped: i64 = 0;
+    let mut created = Vec::with_capacity(items.len());
     for &item in items {
-        if apply_bulk_item(&mut tx, item).await? {
-            created += 1;
-        } else {
-            skipped += 1;
-        }
+        created.push(create_or_restore_tx(&mut tx, item).await?);
     }
     tx.commit().await?;
-    Ok(BulkCreateCurriculumSubjectsResultDto { created, skipped })
+    Ok(created)
 }
 
 pub(crate) async fn find_passing_scores(
