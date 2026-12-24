@@ -1,3 +1,4 @@
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import type { Calendar } from '@event-calendar/vue'
 import type { CalendarEventData } from '../types'
 
@@ -14,9 +15,7 @@ const EVENT_COLORS = [
 
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})/
 
-export function buildCalendarYears(
-  baseYear = new Date().getFullYear(),
-): string[] {
+export function buildCalendarYears(baseYear = currentYearWib()): string[] {
   return Array.from({ length: 15 }, (_, index) => String(baseYear - 5 + index))
 }
 

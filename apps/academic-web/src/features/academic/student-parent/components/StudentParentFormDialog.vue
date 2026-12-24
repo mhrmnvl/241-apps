@@ -101,7 +101,7 @@ const onSubmit = handleSubmit((values) => {
     <DialogContent size="md">
       <DialogHeader standard>
         <DialogTitle>
-          {{ isEditing ? 'Edit Relasi Orang Tua' : 'Tambah Relasi Orang Tua' }}
+          {{ isEditing ? 'Ubah Relasi Orang Tua' : 'Tambah Relasi Orang Tua' }}
         </DialogTitle>
         <DialogDescription>
           {{

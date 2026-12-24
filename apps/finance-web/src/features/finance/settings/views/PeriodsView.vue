@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { computed, ref } from 'vue'
@@ -23,7 +24,7 @@ import PeriodsTab from '../components/PeriodsTab.vue'
 import ReopenPeriodDialog from '../components/ReopenPeriodDialog.vue'
 import { usePeriodsSettings } from '../composables/usePeriodsSettings'
 
-const currentYear = new Date().getFullYear()
+const currentYear = currentYearWib()
 const YEAR_OPTIONS = Array.from(
   { length: 4 },
   (_, index) => currentYear - 2 + index,

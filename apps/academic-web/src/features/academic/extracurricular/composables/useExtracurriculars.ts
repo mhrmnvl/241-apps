@@ -1,4 +1,5 @@
 import { computed, ref, watch } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { classroomApi } from '@/features/academic/classroom'
@@ -34,7 +35,7 @@ export function useExtracurriculars() {
     () => semestersQuery.data.value,
     (list) => {
       if (semesterId.value || !list?.length) return
-      const current = list.find((s) => s.isActive) ?? list[0]
+      const current = findActive(list)
       if (current) semesterId.value = current.id
     },
     { immediate: true },

@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { useForm } from '@mts241alikhlash/ui/form'
@@ -36,7 +37,7 @@ export function useDepositDialogForm(
   const defaultCashAccountId = computed(
     () =>
       props.cashAccounts.find((item) => item.isActive && item.isDefault)?.id ??
-      props.cashAccounts.find((item) => item.isActive)?.id ??
+      findActive(props.cashAccounts)?.id ??
       '',
   )
 

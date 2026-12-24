@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { useForm } from '@mts241alikhlash/ui/form'
@@ -83,7 +84,7 @@ export function useBulkSppForm(
       resetForm({
         values: {
           feeTypeId: monthlyFeeTypes.value[0]?.id ?? '',
-          academicYearId: props.academicYears[0]?.id ?? '',
+          academicYearId: findActive(props.academicYears)?.id ?? '',
           semesterId: '',
           periodMonth: String(Number(today.slice(5, 7))),
           periodYear: Number(today.slice(0, 4)),

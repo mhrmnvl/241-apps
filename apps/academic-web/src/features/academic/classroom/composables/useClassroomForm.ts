@@ -1,10 +1,10 @@
 import { computed, ref, watch } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useForm } from '@mts241alikhlash/ui/form'
 import type { AcademicYear } from '@/features/academic/academic-year'
 import {
   classroomFormSchema,
   initialClassroomFormValues,
-  resolveDefaultClassroomYearId,
 } from '../schemas/classroomSchemas'
 import type { ClassroomFormValues } from '../schemas/classroomSchemas'
 import type { Classroom } from '../types'
@@ -40,11 +40,7 @@ export function useClassroomForm(options: {
   watch(options.academicYears, (years) => {
     if (!options.open() || options.editData() || values.academicYearId) return
     if (years.length > 0) {
-      setFieldValue(
-        'academicYearId',
-        resolveDefaultClassroomYearId(years),
-        false,
-      )
+      setFieldValue('academicYearId', findActive(years)?.id ?? '', false)
     }
   })
 

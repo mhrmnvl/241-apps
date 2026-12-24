@@ -1,3 +1,4 @@
+import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import {
   Calendar,
   ClipboardCheck,
@@ -30,8 +31,7 @@ export interface InstitutionKpiItem {
 export function formatSemesterName(
   semester?: { name?: string | null; academicYearName?: string | null } | null,
 ): string {
-  const raw = semester?.name?.trim() ?? ''
-  const term = raw === 'ODD' ? 'Ganjil' : raw === 'EVEN' ? 'Genap' : raw
+  const term = semester?.name?.trim() ? semesterLabel(semester.name) : ''
   const year = semester?.academicYearName?.trim() ?? ''
   if (term && year && !term.includes(year)) return `${term} ${year}`
   return term || year || '-'

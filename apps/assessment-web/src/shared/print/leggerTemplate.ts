@@ -1,3 +1,4 @@
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { escapeHtml } from '@mts241alikhlash/web-shared/utils/escape-html'
 import type { components } from '@mts241alikhlash/assessment-api'
 import {
@@ -9,14 +10,6 @@ type LeggerDto = components['schemas']['LeggerDto']
 
 const KOP_SURAT_IMG = '<img class="kop" src="/kop-surat.jpg" alt="">'
 const MAX_SUBJECT_COLUMNS = 16
-
-function formatDecimal(value: number | null | undefined): string {
-  return value === null || value === undefined ? '-' : value.toFixed(2)
-}
-
-function formatWhole(value: number | null | undefined): string {
-  return value === null || value === undefined ? '-' : String(value)
-}
 
 function infoCell(label: string, value: string): string {
   return `<td class="l">${label}</td><td class="s">:</td><td>${escapeHtml(value)}</td>`
@@ -52,13 +45,13 @@ function leggerBlock(
         ${subjects
           .map(
             (s) =>
-              `<td class="c">${formatWhole(student.scores[s.subjectId])}</td>`,
+              `<td class="c">${formatNumber(student.scores[s.subjectId])}</td>`,
           )
           .join('')}
         ${
           last
-            ? `<td class="c b">${formatWhole(student.total)}</td>
-        <td class="c b">${formatDecimal(student.average)}</td>
+            ? `<td class="c b">${formatNumber(student.total)}</td>
+        <td class="c b">${formatNumber(student.average)}</td>
         <td class="c b">${escapeHtml(student.rank ?? '-')}</td>
         <td class="c">${escapeHtml(student.absence.sickDays)}</td>
         <td class="c">${escapeHtml(student.absence.excusedDays)}</td>

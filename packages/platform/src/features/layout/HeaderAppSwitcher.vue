@@ -11,22 +11,23 @@ interface SwitcherApp {
 
 const LOGO = '/logo.webp'
 
-const props = withDefaults(defineProps<{ name: string; logo?: string }>(), {
-  logo: '/logo.webp',
-})
-
 const { apps, load } = useSsoApps()
-const currentKey = computed(() => authConfig.value.ssoApp)
+const current = computed<SwitcherApp>(() => ({
+  key: authConfig.value.ssoApp,
+  name: authConfig.value.appTitle,
+  logo: authConfig.value.logoSrc,
+}))
+const currentKey = computed(() => current.value.key)
 
 const items = computed<SwitcherApp[]>(() => {
   const listed = apps.value.map((app) => ({
     key: app.key,
     name: app.label,
-    logo: app.key === currentKey.value ? props.logo : LOGO,
+    logo: app.key === currentKey.value ? current.value.logo : LOGO,
   }))
   return listed.some((app) => app.key === currentKey.value)
     ? listed
-    : [{ key: currentKey.value, name: props.name, logo: props.logo }, ...listed]
+    : [current.value, ...listed]
 })
 
 function open(app: SwitcherApp) {

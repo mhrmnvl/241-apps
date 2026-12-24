@@ -53,7 +53,7 @@ describe('accountLoginService', () => {
   })
 
   it.each([
-    [401, { code: 'INVALID_CREDENTIALS' }, 'Username atau password salah.'],
+    [401, { code: 'INVALID_CREDENTIALS' }, 'Username atau kata sandi salah.'],
     [
       403,
       { code: 'APPLICANTS_USE_ADMISSION_LOGIN' },

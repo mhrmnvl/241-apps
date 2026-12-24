@@ -45,14 +45,14 @@ Indonesian domain terms for MTs Persis 241 Al-Ikhlash Rust services, the English
 - **Pengguna / Akun** — `User` (`users`) — single madrasah account identified by `username` with Argon2id password hash (transparently upgraded from legacy bcrypt on login), active flag, and soft deletion.
 - **Username** — `users.username` — case-insensitive account name, often an NIS or NIP. Login and password recovery accept `login` (username or profile email). An applicant without a profile email can use their email-shaped username. Ambiguous matches are rejected.
 - **Sesi Autentikasi** — `AuthSession` (`auth_sessions`) — sliding refresh-token session with absolute expiry cap, rotation grace windows (30s web reuse grace, 5m native exam recovery grace), and parent-child SSO session families (`parent_session_id`, `app_key`).
-- **SSO PKCE** — `SsoAuthorizationCode` (`sso_authorization_codes`) — single-use S256 PKCE authorization code bridging the central 241 Akun session (`central_refresh_token`) to per-app child sessions (`refresh_token`) across all 12 launchable apps.
+- **SSO PKCE** — `SsoAuthorizationCode` (`sso_authorization_codes`) — single-use S256 PKCE authorization code bridging the central Akun session (`central_refresh_token`) to per-app child sessions (`refresh_token`) across all 12 launchable apps.
 - **Aplikasi Ujian Native** — `NativeAuth` (`/auth/native/{login,refresh,logout}`) — cookie-less, device-bound (`native:{deviceId}`) tablet authentication restricted to exam roles (`STUDENT`, `TEACHER`).
 - **Peran & Hak Akses** — `Role` (`roles`), `Permission` (`permissions`), `user_roles`, `role_permissions` — RBAC catalog synced deterministically from `catalog/permissions.json` (498 permissions across 13 app buckets) and `catalog/default_roles.json` (34 roles), with break-glass role isolation and deletion protection for system/structural roles.
 - **Profil & Alamat** — `Profile` (`profiles`) & `Address` (`addresses`) — personal profile (NIK, gender, birth info, religion, blood type, S3 avatar file) and Kemendagri 4-level canonical region addresses (`regions`: `PROVINCE`, `REGENCY`, `DISTRICT`, `VILLAGE`).
 - **Data Referensi** — `Religion` (`religions`), `BloodType` (`blood_types`), `Region` (`regions`) — reference master tables with profile-usage delete protection (`409`) and internal batch lookup endpoints.
 - **Satuan Pendidikan** — `SchoolUnit` (`school_units`), `SchoolUnitType` (`school_unit_types`), `SchoolUnitSocialMedia` (`school_unit_social_medias`) — singleton madrasah identity, NSM/NPSN, primary address, formatted kop surat letterhead (`/school-units/letterhead`), public profile (`/school-units/profile`), and social links.
 - **Log Audit** — `AuditLog` (`audit_logs`) — centralized immutable audit trail ingested by services (`POST /audit-logs`) and queried by administrators (`GET /audit-logs`, `GET /audit-logs/summary`).
-- **Peluncur Aplikasi** — `apps/account-web` (`241 Akun`) — centralized SSO sign-in, self-service profile/password management, and 12-app Bento portal launcher.
+- **Peluncur Aplikasi** — `apps/account-web` (`Akun`) — centralized SSO sign-in, self-service profile/password management, and 12-app Bento portal launcher.
 
 ## Student (`student-service`)
 

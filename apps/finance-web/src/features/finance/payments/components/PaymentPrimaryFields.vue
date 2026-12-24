@@ -51,7 +51,7 @@ const emit = defineEmits<{
         </FormControl>
         <SelectContent>
           <SelectItem :value="PAYER_KINDS.STUDENT">Siswa Aktif</SelectItem>
-          <SelectItem :value="PAYER_KINDS.APPLICANT">Pendaftar PSB</SelectItem>
+          <SelectItem :value="PAYER_KINDS.APPLICANT">Pendaftar PPDB</SelectItem>
         </SelectContent>
       </Select>
     </FloatingField>
@@ -60,7 +60,7 @@ const emit = defineEmits<{
       v-slot="{ value }"
       name="payerUserId"
       :label="
-        payerKind === PAYER_KINDS.APPLICANT ? 'Pendaftar PSB' : 'Siswa Aktif'
+        payerKind === PAYER_KINDS.APPLICANT ? 'Pendaftar PPDB' : 'Siswa Aktif'
       "
       required
       always-float

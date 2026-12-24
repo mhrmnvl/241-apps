@@ -101,7 +101,7 @@ const onSubmit = handleSubmit(async (values) => {
     <DialogContent size="md">
       <DialogHeader standard>
         <DialogTitle
-          >{{ initialData ? 'Edit' : 'Tambah' }} Tipe Jam</DialogTitle
+          >{{ initialData ? 'Ubah' : 'Tambah' }} Tipe Jam</DialogTitle
         >
         <DialogDescription>
           Atur kode, nama, durasi baku, jenis, dan hari berlaku tipe jam.

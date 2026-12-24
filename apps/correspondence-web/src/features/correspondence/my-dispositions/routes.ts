@@ -8,7 +8,7 @@ export const myDispositionsRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       requiredPermission: 'correspondence-dispositions.read-own',
-      title: 'Disposisi Saya · 241 Persuratan',
+      title: 'Disposisi Saya · Persuratan',
       breadcrumbs: [
         { title: 'Disposisi', href: '#' },
         { title: 'Disposisi Saya' },

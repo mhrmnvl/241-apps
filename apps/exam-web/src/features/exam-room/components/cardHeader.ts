@@ -8,6 +8,7 @@ import {
   type InjectionKey,
   type MaybeRefOrGetter,
 } from 'vue'
+import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { EXAM_TYPE_LABEL, type ExamType } from '@/features/exam-shared/examType'
 import { examRoomApi } from '../api/examRoomApi'
 import { semesterApi, type Semester } from '@/features/lookup/semester'
@@ -29,25 +30,17 @@ const ASSESSMENT_TITLES: Partial<Record<ExamType, string>> = {
   FINAL: 'Asesmen Sumatif Akhir Semester (ASAS)',
 }
 
-const SEMESTER_TYPE_NAMES: Record<string, string> = {
-  ODD: 'Ganjil',
-  EVEN: 'Genap',
-}
-
 export function cardHeaderOf(
   source: CardHeaderSource | null,
   semester: Semester | null,
   school: string,
 ): CardHeader {
-  const typeName = semester
-    ? (SEMESTER_TYPE_NAMES[semester.type.name] ?? semester.type.name)
-    : ''
   return {
     title: source
       ? (ASSESSMENT_TITLES[source.type] ?? EXAM_TYPE_LABEL[source.type])
       : '',
     period: semester
-      ? `Semester ${typeName} Tahun Ajaran ${semester.academicYear.name}`
+      ? `Semester ${semesterLabel(semester.type.name)} Tahun Ajaran ${semester.academicYear.name}`
       : '',
     school,
   }

@@ -1,3 +1,4 @@
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -12,7 +13,7 @@ export function usePeriodsSettings() {
   const queryClient = useQueryClient()
   const { hasPermission } = useAuthSession()
 
-  const selectedYear = ref(new Date().getFullYear())
+  const selectedYear = ref(currentYearWib())
 
   const canReadPeriods = computed(
     () =>

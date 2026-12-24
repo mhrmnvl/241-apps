@@ -28,7 +28,7 @@ export const DISCOUNT_TYPE_LABELS: Record<
 
 export const PAYER_KIND_LABELS: Record<StudentBillItem['payerKind'], string> = {
   STUDENT: 'Siswa Aktif',
-  APPLICANT: 'Pendaftar PSB',
+  APPLICANT: 'Pendaftar PPDB',
 }
 
 const payerKindKeys = Object.keys(

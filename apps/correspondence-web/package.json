@@ -2,7 +2,7 @@
   "name": "correspondence-web",
   "private": true,
   "version": "0.1.0",
-  "description": "241 Persuratan: surat keluar, surat masuk, disposisi, kategori, template, dan kop surat madrasah",
+  "description": "Persuratan: surat keluar, surat masuk, disposisi, kategori, template, dan kop surat madrasah",
   "type": "module",
   "scripts": {
     "dev": "vite",

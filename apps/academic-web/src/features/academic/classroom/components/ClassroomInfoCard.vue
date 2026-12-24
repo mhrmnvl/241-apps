@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { Pencil } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -35,7 +36,7 @@ const emit = defineEmits<{
         @click="emit('manage')"
       >
         <Pencil class="size-3.5" />
-        Edit
+        Ubah
       </Button>
     </CardHeader>
     <CardContent
@@ -76,13 +77,7 @@ const emit = defineEmits<{
         <div class="flex items-center justify-between gap-2">
           <span class="text-muted-foreground">Semester</span>
           <span class="text-right font-medium">
-            {{
-              activeSemester?.type.name === 'ODD'
-                ? 'Ganjil'
-                : activeSemester?.type.name === 'EVEN'
-                  ? 'Genap'
-                  : '-'
-            }}
+            {{ semesterLabel(activeSemester?.type.name) }}
           </span>
         </div>
         <div class="flex items-center justify-between gap-2">

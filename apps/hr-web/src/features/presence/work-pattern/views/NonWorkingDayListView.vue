@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { Plus } from '@lucide/vue'
@@ -28,7 +29,7 @@ import {
 import type { Holiday, StaffHoliday } from '../types'
 
 const { can } = useRoleGuard()
-const currentYear = new Date().getFullYear()
+const currentYear = currentYearWib()
 const YEAR_OPTIONS = Array.from({ length: 5 }, (_, i) => currentYear - 2 + i)
 
 const year = ref(currentYear)

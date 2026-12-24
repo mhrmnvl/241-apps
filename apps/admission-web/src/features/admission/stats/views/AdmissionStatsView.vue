@@ -69,7 +69,7 @@ const needsAction = computed(() => {
 
 const loadError = computed(() =>
   statsQuery.isError.value
-    ? readServiceError(statsQuery.error.value, 'Gagal memuat statistik PSB.')
+    ? readServiceError(statsQuery.error.value, 'Gagal memuat statistik PPDB.')
     : null,
 )
 </script>

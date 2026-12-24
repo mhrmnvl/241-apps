@@ -17,8 +17,40 @@ class WordingTest(unittest.TestCase):
             [(1, "Santri", "siswa"), (3, "SANTRI", "siswa"), (3, "santriwati", "siswa")],
         )
 
+    def test_the_admission_has_one_name(self):
+        self.assertEqual(
+            check.problems_in("title: 'Admin PSB'\nnumber: 'PSB-2026-001'"),
+            [(1, "PSB", "PPDB")],
+        )
+
     def test_names_stay(self):
         self.assertEqual(check.problems_in("'BK & Kesantrian', 'Daurah Santri'"), [])
+
+    def test_one_word_per_action_in_shown_text(self):
+        text = "label: 'Edit Data'\n        Reset\n'Tautan reset password salah.'\n<b>Import</b>"
+        self.assertEqual(
+            check.web_problems_in(text),
+            [
+                (1, "Edit", "ubah"),
+                (2, "Reset", "atur ulang"),
+                (3, "reset", "atur ulang"),
+                (3, "password", "kata sandi"),
+                (4, "Import", "impor"),
+            ],
+        )
+
+    def test_code_is_not_shown_text(self):
+        text = "\n".join(
+            (
+                "import Edit from './Edit.vue'",
+                "const password = form.password",
+                "type=\"password\" autocomplete=\"new-password\"",
+                "router.push({ name: 'reset-password' })",
+                "<ResetPasswordForm @reset=\"reset()\" />",
+                "return api.post('/auth/password/reset', body)",
+            )
+        )
+        self.assertEqual(check.web_problems_in(text), [])
 
     def test_the_repository_uses_one_word(self):
         self.assertEqual(check.main(), 0)

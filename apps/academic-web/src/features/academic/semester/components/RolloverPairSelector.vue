@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { ArrowRight } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Label } from '@mts241alikhlash/ui/label'
@@ -10,7 +11,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import type { Semester } from '../types'
-import { formatSemesterTypeLabel } from './semesterColumns'
 
 defineProps<{
   sourceSemesterId: string
@@ -28,7 +28,7 @@ const emit = defineEmits<{
 }>()
 
 function formatSemesterLabel(semester: Semester): string {
-  return `${formatSemesterTypeLabel(semester.type.name)} – ${semester.academicYear.name}`
+  return `${semesterLabel(semester.type.name)} – ${semester.academicYear.name}`
 }
 </script>
 

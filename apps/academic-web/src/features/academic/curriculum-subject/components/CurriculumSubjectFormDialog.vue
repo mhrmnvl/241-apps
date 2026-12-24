@@ -71,7 +71,7 @@ function confirmSave() {
 <template>
   <FormDialog
     :open="open"
-    title="Edit Mata Pelajaran Kurikulum"
+    title="Ubah Mata Pelajaran Kurikulum"
     description="Perbarui jam per minggu dan KKM mata pelajaran kurikulum."
     submit-label="Simpan"
     submitting-label="Menyimpan..."

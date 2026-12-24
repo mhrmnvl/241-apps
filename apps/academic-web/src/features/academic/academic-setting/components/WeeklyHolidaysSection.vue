@@ -68,7 +68,7 @@ function handleSave() {
       class="shrink-0"
       @click="openDialog"
     >
-      Edit
+      Ubah
     </Button>
   </div>
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, useId } from 'vue'
 import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
@@ -35,7 +36,7 @@ const monthOptions: FilterOption[] = MONTH_NAMES.map((label, i) => ({
 }))
 
 const yearFilterOptions = computed<FilterOption[]>(() => {
-  const current = new Date().getFullYear()
+  const current = currentYearWib()
   return [current - 2, current - 1, current, current + 1].map((y) => ({
     value: String(y),
     label: String(y),

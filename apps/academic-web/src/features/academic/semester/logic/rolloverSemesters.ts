@@ -1,9 +1,14 @@
+import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import type { Semester } from '../types'
+
+const isOdd = (semester: Semester) =>
+  semesterLabel(semester.type.name) === 'Ganjil'
 
 export function getRolloverSourceSemesters(
   semesters: readonly Semester[],
 ): Semester[] {
-  return semesters.filter((s) => s.type.name.toUpperCase() === 'ODD')
+  return semesters.filter(isOdd)
 }
 
 export function getRolloverTargetSemesters(
@@ -17,7 +22,7 @@ export function getRolloverTargetSemesters(
 
   return semesters.filter(
     (s) =>
-      s.type.name.toUpperCase() === 'EVEN' &&
+      semesterLabel(s.type.name) === 'Genap' &&
       s.academicYearId === source.academicYearId,
   )
 }
@@ -31,16 +36,12 @@ export function resolveDefaultRolloverPair(semesters: readonly Semester[]): {
     return { sourceSemesterId: '', targetSemesterId: '' }
   }
 
-  const activeOdd = semesters.find(
-    (s) => s.isActive && s.type.name.toUpperCase() === 'ODD',
-  )
+  const activeOdd = semesters.find((s) => s.isActive && isOdd(s))
 
-  const activeSemester = semesters.find((s) => s.isActive)
+  const activeSemester = findActive(semesters)
   const sameYearOdd = activeSemester
     ? semesters.find(
-        (s) =>
-          s.academicYearId === activeSemester.academicYearId &&
-          s.type.name.toUpperCase() === 'ODD',
+        (s) => s.academicYearId === activeSemester.academicYearId && isOdd(s),
       )
     : undefined
 

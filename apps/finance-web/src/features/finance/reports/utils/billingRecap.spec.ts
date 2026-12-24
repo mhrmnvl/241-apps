@@ -236,7 +236,7 @@ describe('billingRecap utils', () => {
         progressPercent: 75,
       },
       {
-        groupName: 'Pendaftar PSB',
+        groupName: 'Pendaftar PPDB',
         payerCount: 1,
         billCount: 1,
         billed: 500000,

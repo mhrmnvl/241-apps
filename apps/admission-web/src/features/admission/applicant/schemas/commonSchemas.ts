@@ -1,4 +1,7 @@
-import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
+import {
+  currentYearWib,
+  todayWib,
+} from '@mts241alikhlash/web-shared/utils/format'
 import * as z from 'zod'
 import { LIFE_STATUS } from '../../shared/constants'
 
@@ -41,7 +44,7 @@ export function countSchema(min: number, message: string) {
 }
 
 export function currentYear(): number {
-  return new Date().getFullYear()
+  return currentYearWib()
 }
 
 export function todayJakarta(): string {

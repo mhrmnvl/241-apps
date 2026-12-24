@@ -26,8 +26,8 @@ describe('buildLeggerHtml', () => {
           studentName: 'Aisyah',
           studentNis: '1001',
           scores: { 'sub-1': 90 },
-          total: 90,
-          average: 90,
+          total: 1350.5,
+          average: 84.4,
           rank: 1,
           absence: { sickDays: 1, excusedDays: 2, absentDays: 0 },
         },
@@ -47,5 +47,7 @@ describe('buildLeggerHtml', () => {
     expect(sections).toHaveLength(2)
     expect(sections[0]).not.toContain('<span>Jumlah</span>')
     expect(sections[1]).toContain('<span>Jumlah</span>')
+    expect(sections[1]).toContain('>1.350,5<')
+    expect(sections[1]).toContain('>84,4<')
   })
 })

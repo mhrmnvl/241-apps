@@ -27,8 +27,8 @@ const queryClient = useQueryClient()
 
 const userId = computed(() => String(route.params.id ?? ''))
 const passwordLabels = {
-  password: 'Password Baru',
-  confirmPassword: 'Konfirmasi Password Baru',
+  password: 'Kata Sandi Baru',
+  confirmPassword: 'Konfirmasi Kata Sandi Baru',
 }
 const currentUsername = ref('')
 const submitError = ref<string | null>(null)

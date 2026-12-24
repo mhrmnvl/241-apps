@@ -50,7 +50,7 @@ const emit = defineEmits<{
       data-testid="issue-payer-applicant"
       @click="emit('selectPayerKind', PAYER_KINDS.APPLICANT)"
     >
-      Pendaftar PSB
+      Pendaftar PPDB
     </Button>
   </div>
 
@@ -82,7 +82,7 @@ const emit = defineEmits<{
   <FloatingField
     v-slot="{ value, handleChange }"
     name="payerUserId"
-    :label="payerKind === 'APPLICANT' ? 'Pendaftar PSB' : 'Siswa Aktif'"
+    :label="payerKind === 'APPLICANT' ? 'Pendaftar PPDB' : 'Siswa Aktif'"
     required
     always-float
   >

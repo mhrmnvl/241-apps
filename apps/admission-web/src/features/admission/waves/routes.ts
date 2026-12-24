@@ -10,7 +10,7 @@ export const waveRoutes: RouteRecordRaw[] = [
       requiredPermission: 'admission-waves.read',
       title: 'Gelombang Pendaftaran',
       breadcrumbs: [
-        { title: 'Admin PSB', href: '/admin' },
+        { title: 'Admin PPDB', href: '/admin' },
         { title: 'Gelombang', href: '/admin/waves' },
       ],
     },

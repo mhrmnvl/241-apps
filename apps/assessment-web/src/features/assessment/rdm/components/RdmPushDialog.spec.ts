@@ -104,7 +104,7 @@ describe('RdmPushDialog', () => {
     await sendBtn?.trigger('click')
     await flushPromises()
 
-    expect(wrapper.text()).toContain('capaian yang diedit di RDM')
+    expect(wrapper.text()).toContain('capaian yang diubah di RDM')
 
     const resendBtn = wrapper
       .findAll('button')

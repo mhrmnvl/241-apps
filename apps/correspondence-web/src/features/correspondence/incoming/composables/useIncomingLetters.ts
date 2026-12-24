@@ -1,3 +1,4 @@
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -59,7 +60,7 @@ export function useIncomingLetters() {
   const { hasPermission } = useAuthSession()
   const queryClient = useQueryClient()
 
-  const currentYear = new Date().getFullYear()
+  const currentYear = currentYearWib()
   const page = useQueryState('page', queryInt(1))
   const pageSize = useQueryState('limit', queryPageSize())
   const yearFilter = useQueryState('year', yearCodec)

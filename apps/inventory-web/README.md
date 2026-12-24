@@ -2,7 +2,7 @@
 
 ## Purpose
 
-241 Inventory SPA for MTs Persis 241 Al-Ikhlash: asset and unit management, physical label printing, loan circulation and history, tiered approval workflows, and inventory reference data.
+Inventaris SPA for MTs Persis 241 Al-Ikhlash: asset and unit management, physical label printing, loan circulation and history, tiered approval workflows, and inventory reference data.
 
 ## Depends on
 

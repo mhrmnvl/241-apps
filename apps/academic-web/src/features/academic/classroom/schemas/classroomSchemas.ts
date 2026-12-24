@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { z } from 'zod'
 import type { AcademicYear } from '@/features/academic/academic-year'
 import type {
@@ -15,13 +16,6 @@ function parseCapacity(value: unknown): unknown {
     return Number.isNaN(parsed) ? value : parsed
   }
   return value
-}
-
-export function resolveDefaultClassroomYearId(
-  years: readonly Pick<AcademicYear, 'id' | 'isActive'>[],
-): string {
-  const active = years.find((year) => year.isActive)
-  return active ? active.id : (years[0]?.id ?? '')
 }
 
 export const classroomFormSchema = z.object({
@@ -74,7 +68,7 @@ export function initialClassroomFormValues(
         isActive: data.isActive,
       }
     : {
-        academicYearId: resolveDefaultClassroomYearId(years),
+        academicYearId: findActive(years)?.id ?? '',
         gradeId: '',
         code: '',
         name: '',

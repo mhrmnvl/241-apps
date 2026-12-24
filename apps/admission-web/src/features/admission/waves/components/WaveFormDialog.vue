@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { Loader2 } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -50,7 +51,7 @@ watch(
   () => [props.open, props.wave] as const,
   ([isOpen, current]) => {
     if (!isOpen) return
-    const activeYear = props.academicYears.find((y) => y.isActive)?.id ?? ''
+    const activeYear = findActive(props.academicYears)?.id ?? ''
     resetForm({
       values: {
         code: current?.code ?? '',

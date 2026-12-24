@@ -1,3 +1,5 @@
+import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import type { Ref } from 'vue'
@@ -95,7 +97,7 @@ export function useTeachingAssignments(options: {
     queryFn: async (): Promise<TeachingAssignmentSubjectOption[]> => {
       if (can('curricula.read') && can('curriculum-subjects.read')) {
         const curricula = await curriculumApi.list().catch(() => [])
-        const active = curricula.find((item) => item.isActive)
+        const active = findActive(curricula)
         if (active) {
           const rows = await curriculumSubjectApi.list(active.id)
           return rows
@@ -116,13 +118,8 @@ export function useTeachingAssignments(options: {
   const semesterLabels = computed<Record<string, string>>(() => {
     const map: Record<string, string> = {}
     for (const sem of semestersQuery.data.value ?? []) {
-      const type =
-        sem.type.name === 'ODD'
-          ? 'Ganjil'
-          : sem.type.name === 'EVEN'
-            ? 'Genap'
-            : sem.type.name
-      map[sem.id] = `${type} ${sem.academicYear.name}`.trim()
+      map[sem.id] =
+        `${semesterLabel(sem.type.name)} ${sem.academicYear.name}`.trim()
     }
     return map
   })

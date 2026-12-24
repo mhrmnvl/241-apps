@@ -161,7 +161,7 @@ function asFilterValue(value: AcceptableValue): string {
           variant="outline"
           @click="emit('reset')"
         >
-          Reset Filter
+          Atur Ulang Filter
         </Button>
         <Button
           type="button"

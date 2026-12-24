@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import type { AcademicYearRef } from '../types'
 
 export interface DerivedPromotionYears {
@@ -8,7 +9,7 @@ export interface DerivedPromotionYears {
 export function derivePromotionYears(
   years: readonly AcademicYearRef[],
 ): DerivedPromotionYears {
-  const source = years.find((year) => year.isActive) ?? null
+  const source = findActive(years)
   if (source?.startYear === undefined) {
     return { source, target: null }
   }

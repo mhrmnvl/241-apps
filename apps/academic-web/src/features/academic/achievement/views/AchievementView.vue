@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, useId } from 'vue'
 import { AlertCircle, Plus } from '@lucide/vue'
@@ -52,9 +53,8 @@ const {
 const formOpen = ref(false)
 const active = ref<Achievement | null>(null)
 
-function semesterLabel(s: Semester): string {
-  const kind = s.type.name === 'EVEN' ? 'Genap' : 'Ganjil'
-  return `${s.academicYear.name} ${kind}`.trim()
+function periodLabel(s: Semester): string {
+  return `${s.academicYear.name} ${semesterLabel(s.type.name)}`.trim()
 }
 
 function enrollmentOf(row: Achievement) {
@@ -156,7 +156,13 @@ const columns = computed(() =>
                   :id="`${filterId}-semester`"
                   class="w-full"
                 >
-                  <SelectValue placeholder="Pilih semester" />
+                  <SelectValue
+                    :placeholder="
+                      semesters.length
+                        ? 'Belum ada semester aktif'
+                        : 'Pilih semester'
+                    "
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem
@@ -164,7 +170,7 @@ const columns = computed(() =>
                     :key="s.id"
                     :value="s.id"
                   >
-                    {{ semesterLabel(s) }}
+                    {{ periodLabel(s) }}
                   </SelectItem>
                 </SelectContent>
               </Select>

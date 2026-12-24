@@ -128,7 +128,7 @@ async function printSelectedLabels() {
             variant="outline"
             @click="selection.clear()"
           >
-            Reset Pilihan
+            Atur Ulang Pilihan
           </Button>
         </div>
       </CardHeader>

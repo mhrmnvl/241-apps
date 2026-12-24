@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { Filter } from '@lucide/vue'
 import { DataTable, DataTableEmpty, FilterDialog } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
@@ -46,7 +47,7 @@ function onClassroomChange(val: AcceptableValue) {
 }
 
 function resetFilters() {
-  const active = semesters.value.find((s) => s.isActive) ?? semesters.value[0]
+  const active = findActive(semesters.value)
   if (active) selectedSemesterId.value = active.id
   if (classrooms.value[0]) selectedClassroomId.value = classrooms.value[0].id
 }
@@ -128,7 +129,13 @@ function resetFilters() {
                   aria-label="Pilih semester"
                   class="w-48"
                 >
-                  <SelectValue placeholder="Pilih semester" />
+                  <SelectValue
+                    :placeholder="
+                      semesters.length
+                        ? 'Belum ada semester aktif'
+                        : 'Pilih semester'
+                    "
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem
@@ -198,7 +205,11 @@ function resetFilters() {
         @update:model-value="onSemesterChange"
       >
         <SelectTrigger class="w-full">
-          <SelectValue placeholder="Pilih semester" />
+          <SelectValue
+            :placeholder="
+              semesters.length ? 'Belum ada semester aktif' : 'Pilih semester'
+            "
+          />
         </SelectTrigger>
         <SelectContent>
           <SelectItem

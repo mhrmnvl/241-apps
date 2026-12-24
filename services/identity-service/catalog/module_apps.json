@@ -42,7 +42,7 @@
     },
     {
       "key": "portal",
-      "label": "Portal"
+      "label": "Website Sekolah"
     },
     {
       "key": "platform",
@@ -652,88 +652,62 @@
     {
       "key": "academic",
       "label": "Akademik",
-      "permissionApps": [
-        "academic"
-      ]
+      "permissionApps": ["academic"]
     },
     {
       "key": "admin",
       "label": "Administrasi",
-      "permissionApps": [
-        "platform"
-      ]
+      "permissionApps": ["platform"]
     },
     {
       "key": "admission",
       "label": "PPDB",
-      "permissionApps": [
-        "admission"
-      ]
+      "permissionApps": ["admission"]
     },
     {
       "key": "assessment",
       "label": "Penilaian",
-      "permissionApps": [
-        "academic"
-      ]
+      "permissionApps": ["academic"]
     },
     {
       "key": "correspondence",
       "label": "Persuratan",
-      "permissionApps": [
-        "correspondence"
-      ]
+      "permissionApps": ["correspondence"]
     },
     {
       "key": "counseling",
       "label": "BK & Kesantrian",
-      "permissionApps": [
-        "counseling"
-      ]
+      "permissionApps": ["counseling"]
     },
     {
       "key": "exam",
       "label": "Istiqra",
-      "permissionApps": [
-        "exam"
-      ]
+      "permissionApps": ["exam"]
     },
     {
       "key": "finance",
       "label": "Keuangan",
-      "permissionApps": [
-        "finance"
-      ]
+      "permissionApps": ["finance"]
     },
     {
       "key": "hr",
       "label": "Kepegawaian",
-      "permissionApps": [
-        "hr",
-        "presence",
-        "payroll"
-      ]
+      "permissionApps": ["hr", "presence", "payroll"]
     },
     {
       "key": "inventory",
       "label": "Inventaris",
-      "permissionApps": [
-        "inventory"
-      ]
+      "permissionApps": ["inventory"]
     },
     {
       "key": "library",
       "label": "Perpustakaan",
-      "permissionApps": [
-        "library"
-      ]
+      "permissionApps": ["library"]
     },
     {
       "key": "portal",
-      "label": "Portal",
-      "permissionApps": [
-        "portal"
-      ]
+      "label": "Website Sekolah",
+      "permissionApps": ["portal"]
     }
   ]
 }

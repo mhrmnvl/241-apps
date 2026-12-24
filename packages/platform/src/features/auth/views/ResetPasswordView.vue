@@ -31,7 +31,7 @@ const token = ref<string>('')
 onMounted(() => {
   const tokenVal = route.query.token as string
   if (!tokenVal) {
-    toast.error('Token reset password tidak ditemukan di URL.')
+    toast.error('Token atur ulang kata sandi tidak ditemukan di URL.')
   } else {
     token.value = tokenVal
   }
@@ -53,7 +53,9 @@ const verdict = usePasswordVerdict(() => fields.password)
 
 const onSubmit = handleSubmit(async (values) => {
   if (!token.value) {
-    toast.error('Token reset tidak valid. Silakan ajukan ulang lupa password.')
+    toast.error(
+      'Token atur ulang tidak valid. Silakan ajukan ulang lupa kata sandi.',
+    )
     return
   }
   try {
@@ -62,11 +64,11 @@ const onSubmit = handleSubmit(async (values) => {
       newPassword: values.password,
     })
     success.value = true
-    toast.success('Password berhasil direset')
+    toast.success('Kata sandi berhasil diatur ulang')
   } catch (error) {
     const message = passwordError(error)
     if (message && values.password === fields.password) verdict.value = message
-    else if (!message) notifyError(error, 'Gagal mereset password.')
+    else if (!message) notifyError(error, 'Gagal mengatur ulang kata sandi.')
   }
 })
 </script>
@@ -104,7 +106,7 @@ const onSubmit = handleSubmit(async (values) => {
             </div>
             <h1 class="text-2xl font-semibold">Token Tidak Valid</h1>
             <p class="text-muted-foreground text-sm">
-              Tautan reset tidak memiliki token yang valid. Silakan ajukan
+              Tautan atur ulang tidak memiliki token yang valid. Silakan ajukan
               kembali melalui halaman Lupa Password.
             </p>
             <Button
@@ -112,7 +114,7 @@ const onSubmit = handleSubmit(async (values) => {
               class="w-full"
               @click="router.push('/forgot-password')"
             >
-              Ke Halaman Lupa Password
+              Ke Halaman Lupa Kata Sandi
             </Button>
           </div>
 
@@ -125,9 +127,9 @@ const onSubmit = handleSubmit(async (values) => {
             >
               <CheckCircle2 class="size-6" />
             </div>
-            <h1 class="text-2xl font-semibold">Reset Sukses</h1>
+            <h1 class="text-2xl font-semibold">Atur Ulang Sukses</h1>
             <p class="text-muted-foreground text-sm">
-              Password Anda telah berhasil diperbarui. Silakan login kembali
+              Kata sandi Anda telah berhasil diperbarui. Silakan login kembali
               menggunakan password baru Anda.
             </p>
             <Button
@@ -145,9 +147,9 @@ const onSubmit = handleSubmit(async (values) => {
             @submit.prevent="onSubmit"
           >
             <div class="flex flex-col items-center gap-1 text-center">
-              <h1 class="text-2xl font-semibold">Reset Password</h1>
+              <h1 class="text-2xl font-semibold">Atur Ulang Kata Sandi</h1>
               <p class="text-muted-foreground text-sm text-balance">
-                Masukkan password baru Anda untuk memulihkan akses akun
+                Masukkan kata sandi baru Anda untuk memulihkan akses akun
               </p>
             </div>
 
@@ -155,7 +157,7 @@ const onSubmit = handleSubmit(async (values) => {
               <FloatingField
                 v-slot="{ componentField }"
                 name="password"
-                label="Password Baru"
+                label="Kata Sandi Baru"
                 required
               >
                 <FormControl>
@@ -173,7 +175,7 @@ const onSubmit = handleSubmit(async (values) => {
               <FloatingField
                 v-slot="{ componentField }"
                 name="confirmPassword"
-                label="Konfirmasi Password"
+                label="Konfirmasi Kata Sandi"
                 required
               >
                 <FormControl>
@@ -195,7 +197,9 @@ const onSubmit = handleSubmit(async (values) => {
                 v-if="isSubmitting"
                 class="h-4 w-4 animate-spin"
               />
-              {{ isSubmitting ? 'Mereset...' : 'Simpan Password Baru' }}
+              {{
+                isSubmitting ? 'Mengatur ulang...' : 'Simpan Kata Sandi Baru'
+              }}
             </Button>
           </form>
         </div>

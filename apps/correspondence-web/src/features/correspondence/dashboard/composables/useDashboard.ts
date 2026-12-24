@@ -1,3 +1,4 @@
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
@@ -10,7 +11,7 @@ import { dashboardService } from '../services/dashboardService'
 
 export function useDashboard() {
   const { hasPermission, hasAnyPermission } = useAuthSession()
-  const currentYear = new Date().getFullYear()
+  const currentYear = currentYearWib()
   const selectedYear = useQueryState('year', queryInt(currentYear, 2000))
 
   const yearOptions = computed(() => {

@@ -10,7 +10,7 @@ export const applicationRoutes: RouteRecordRaw[] = [
       requiredPermission: 'admissions.read',
       title: 'Daftar Pendaftar',
       breadcrumbs: [
-        { title: 'Admin PSB', href: '/admin' },
+        { title: 'Admin PPDB', href: '/admin' },
         { title: 'Pendaftar', href: '/admin/applicants' },
       ],
     },
@@ -24,7 +24,7 @@ export const applicationRoutes: RouteRecordRaw[] = [
       requiredPermission: 'admissions.read',
       title: 'Detail Pendaftar',
       breadcrumbs: [
-        { title: 'Admin PSB', href: '/admin' },
+        { title: 'Admin PPDB', href: '/admin' },
         { title: 'Pendaftar', href: '/admin/applicants' },
         { title: 'Detail' },
       ],
@@ -39,7 +39,7 @@ export const applicationRoutes: RouteRecordRaw[] = [
       requiredPermission: 'admissions.create',
       title: 'Formulir Pendaftar',
       breadcrumbs: [
-        { title: 'Admin PSB', href: '/admin' },
+        { title: 'Admin PPDB', href: '/admin' },
         { title: 'Pendaftar', href: '/admin/applicants' },
         { title: 'Formulir' },
       ],

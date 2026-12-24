@@ -125,6 +125,6 @@ describe('UserEditView', () => {
     await flushPromises()
 
     expect(userRoleApi.updateUser).not.toHaveBeenCalled()
-    expect(wrapper.text()).toContain('Konfirmasi password tidak cocok.')
+    expect(wrapper.text()).toContain('Konfirmasi kata sandi tidak cocok.')
   })
 })

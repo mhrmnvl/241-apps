@@ -104,7 +104,7 @@ const columns = computed(() =>
             @click="resetFilters"
           >
             <RotateCcw class="size-3.5" />
-            Reset
+            Atur Ulang
           </Button>
         </div>
 

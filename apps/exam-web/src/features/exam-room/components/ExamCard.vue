@@ -34,8 +34,8 @@ const rows = computed(() => [
   },
   { label: 'NIS', value: props.nis ?? '' },
   props.password
-    ? { label: 'Password', value: props.password }
-    : { label: 'Password', value: '', blank: true },
+    ? { label: 'Kata sandi', value: props.password }
+    : { label: 'Kata sandi', value: '', blank: true },
 ])
 </script>
 

@@ -10,7 +10,7 @@ export const documentTypeRoutes: RouteRecordRaw[] = [
       requiredPermission: 'admission-document-types.read',
       title: 'Jenis Berkas',
       breadcrumbs: [
-        { title: 'Admin PSB', href: '/admin' },
+        { title: 'Admin PPDB', href: '/admin' },
         { title: 'Jenis Berkas', href: '/admin/document-types' },
       ],
     },

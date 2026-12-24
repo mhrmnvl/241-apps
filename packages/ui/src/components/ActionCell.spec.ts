@@ -45,7 +45,7 @@ it('lists the extra items before edit and delete', async () => {
 
   await openMenu(wrapper)
 
-  expect(menuItems()).toEqual(['Terbitkan', 'Sematkan', 'Edit', 'Hapus'])
+  expect(menuItems()).toEqual(['Terbitkan', 'Sematkan', 'Ubah', 'Hapus'])
 })
 
 it('runs the click handler of the chosen item', async () => {
@@ -81,7 +81,7 @@ it('keeps working without any extra items', async () => {
 
   await openMenu(wrapper)
 
-  expect(menuItems()).toEqual(['Edit', 'Hapus'])
+  expect(menuItems()).toEqual(['Ubah', 'Hapus'])
 })
 
 it('locks background interaction while open and releases it cleanly after closing or deleting', async () => {

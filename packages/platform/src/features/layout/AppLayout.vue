@@ -280,7 +280,7 @@ const searchGroups = computed(() => {
   <Dialog v-model:open="isPasswordDialogOpen">
     <DialogContent class="max-h-[calc(100dvh-2rem)] overflow-y-auto">
       <DialogHeader>
-        <DialogTitle>Ganti Password</DialogTitle>
+        <DialogTitle>Ganti Kata Sandi</DialogTitle>
         <DialogDescription
           >Masukkan password saat ini dan password baru untuk akun
           Anda.</DialogDescription

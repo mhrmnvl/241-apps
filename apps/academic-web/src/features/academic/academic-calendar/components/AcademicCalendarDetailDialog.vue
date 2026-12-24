@@ -150,7 +150,7 @@ function handleEdit() {
           @click="handleEdit"
         >
           <Pencil class="size-3.5" />
-          Edit Agenda
+          Ubah Agenda
         </Button>
       </DialogFooter>
     </DialogContent>

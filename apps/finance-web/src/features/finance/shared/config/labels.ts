@@ -121,7 +121,7 @@ export const JOURNAL_SOURCE_TYPE_LABELS: Record<
   BILL_WRITEOFF: 'Penghapusan Tagihan',
   SAVINGS_DEPOSIT: 'Setoran Tabungan',
   SAVINGS_WITHDRAWAL: 'Penarikan Tabungan',
-  ADMISSION_IMPORT: 'Impor PSB',
+  ADMISSION_IMPORT: 'Impor PPDB',
   PAYROLL_IMPORT: 'Impor Gaji',
   MANUAL_ADJUSTMENT: 'Penyesuaian Manual',
   REVERSAL: 'Jurnal Pembalik',

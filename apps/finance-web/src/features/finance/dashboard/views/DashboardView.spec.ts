@@ -261,7 +261,7 @@ describe('Finance DashboardView', () => {
     wrapper.unmount()
   })
 
-  it('renders separate Active Student/PSB receivables and Alumni receivables linking to /reports/arrears?studentStatus=GRADUATED', async () => {
+  it('renders separate Active Student/PPDB receivables and Alumni receivables linking to /reports/arrears?studentStatus=GRADUATED', async () => {
     const wrapper = renderDashboard()
     await flushPromises()
 

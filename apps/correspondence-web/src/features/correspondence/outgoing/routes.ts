@@ -8,7 +8,7 @@ export const outgoingRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       requiredPermission: 'correspondence-letters.read',
-      title: 'Surat Keluar · 241 Persuratan',
+      title: 'Surat Keluar · Persuratan',
       breadcrumbs: [
         { title: 'Persuratan', href: '#' },
         { title: 'Surat Keluar' },
@@ -22,7 +22,7 @@ export const outgoingRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       requiredPermission: 'correspondence-letters.create',
-      title: 'Buat Surat Keluar · 241 Persuratan',
+      title: 'Buat Surat Keluar · Persuratan',
       breadcrumbs: [
         { title: 'Persuratan', href: '#' },
         { title: 'Surat Keluar', href: '/outgoing' },
@@ -37,7 +37,7 @@ export const outgoingRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       requiredPermission: 'correspondence-letters.read',
-      title: 'Detail Surat Keluar · 241 Persuratan',
+      title: 'Detail Surat Keluar · Persuratan',
       breadcrumbs: [
         { title: 'Persuratan', href: '#' },
         { title: 'Surat Keluar', href: '/outgoing' },
@@ -52,7 +52,7 @@ export const outgoingRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       requiredPermission: 'correspondence-letters.read',
-      title: 'Cetak Surat Keluar · 241 Persuratan',
+      title: 'Cetak Surat Keluar · Persuratan',
       breadcrumbs: [
         { title: 'Persuratan', href: '#' },
         { title: 'Surat Keluar', href: '/outgoing' },

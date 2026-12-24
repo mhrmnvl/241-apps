@@ -1,4 +1,5 @@
 import { computed, type Ref } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { fetchItemsForAssignments } from '@/features/assessment/assessment-item'
@@ -22,7 +23,7 @@ export function useTeachingClass(teachingAssignmentId: Ref<string>) {
   const semestersQuery = useSemestersQuery()
   const activeSemesterId = computed<string | null>(() => {
     const list = semestersQuery.data.value ?? []
-    const active = list.find((item) => item.isActive) ?? list[0]
+    const active = findActive(list)
     return active?.id ?? null
   })
 

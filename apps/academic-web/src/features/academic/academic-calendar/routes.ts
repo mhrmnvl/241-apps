@@ -57,7 +57,7 @@ export const academicCalendarRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       requiredPermission: 'academic-calendars.update',
-      title: 'Edit Agenda Kalender',
+      title: 'Ubah Agenda Kalender',
       breadcrumbs: [
         { title: 'Akademik', href: '#' },
         { title: 'Kalender Pendidikan', href: '#' },
@@ -65,7 +65,7 @@ export const academicCalendarRoutes: RouteRecordRaw[] = [
           title: 'Manajemen Kalender',
           href: '/academic/education-calendar/manage',
         },
-        { title: 'Edit Agenda' },
+        { title: 'Ubah Agenda' },
       ],
     },
   },

@@ -11,15 +11,11 @@ configureProfile({ schoolIdentityProvider })
 void mountApp({
   router,
   auth: {
-    appKey: 'ACADEMIC',
-    appTitle: '241 Academic',
     appSubtitle: 'Sistem Informasi Akademik',
-    logoAlt: 'Logo 241 Academic',
-    loginTitle: 'Masuk ke 241 Academic',
     loginSubtitle:
       'Sistem informasi akademik, kurikulum, jadwal, dan kesiswaan madrasah.',
     homeRoute: '/academic/info',
     ssoApp: 'academic',
   },
-  setup: (app) => provideAppShell(app, { name: '241 Academic', menuSections }),
+  setup: (app) => provideAppShell(app, { menuSections }),
 })

@@ -1,3 +1,4 @@
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { z } from 'zod'
 import type {
   AcademicYear,
@@ -5,7 +6,7 @@ import type {
   UpdateAcademicYearPayload,
 } from '../types'
 
-const CURRENT_YEAR = new Date().getFullYear()
+const CURRENT_YEAR = currentYearWib()
 
 export function initialAcademicYearFormValues(
   data?: AcademicYear | null,

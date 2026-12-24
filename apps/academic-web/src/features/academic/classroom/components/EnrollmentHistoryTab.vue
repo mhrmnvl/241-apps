@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
@@ -44,12 +45,6 @@ const outage = computed(() => {
     ? serviceUnavailableMessage(err)
     : null
 })
-
-function semesterLabel(name?: string) {
-  if (name === 'ODD') return 'Ganjil'
-  if (name === 'EVEN') return 'Genap'
-  return name ?? ''
-}
 </script>
 
 <template>

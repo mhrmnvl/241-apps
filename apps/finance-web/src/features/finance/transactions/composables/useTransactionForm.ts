@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { toDateInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
@@ -57,7 +58,7 @@ export function useTransactionForm(
   const defaultCashAccountId = computed(
     () =>
       props.cashAccounts.find((item) => item.isActive && item.isDefault)?.id ??
-      props.cashAccounts.find((item) => item.isActive)?.id ??
+      findActive(props.cashAccounts)?.id ??
       '',
   )
 

@@ -37,7 +37,7 @@ export const admissionMenuSections: MenuSection[] = [
   },
   {
     key: 'admin-psb',
-    label: 'Admin PSB',
+    label: 'Admin PPDB',
     requiredPermission: 'admissions.read',
     items: [
       {

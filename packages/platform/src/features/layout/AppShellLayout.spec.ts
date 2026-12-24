@@ -70,32 +70,27 @@ describe('AppShellLayout', () => {
   beforeEach(() => {
     document.body.innerHTML = ''
     sso.list = []
-    configureAuth({ ssoApp: 'hr' })
+    configureAuth({ ssoApp: 'hr', logoSrc: '/logo.webp' })
   })
 
   it('renders menu sections from an array and the fallback switcher name', async () => {
     const wrapper = await mountShell({
-      name: '241 HR',
       menuSections: [section('Pegawai')],
     })
     expect(wrapper.text()).toContain('Pegawai')
-    expect(wrapper.text()).toContain('241 HR')
+    expect(wrapper.text()).toContain('Kepegawaian')
     expect(wrapper.get('img').attributes('src')).toBe('/logo.webp')
   })
 
   it('shows the app logo for the current app', async () => {
-    const wrapper = await mountShell({
-      name: 'Istiqra',
-      logo: '/istiqra.webp',
-      menuSections: [],
-    })
+    configureAuth({ ssoApp: 'exam', logoSrc: '/istiqra.webp' })
+    const wrapper = await mountShell({ menuSections: [] })
     expect(wrapper.get('img').attributes('src')).toBe('/istiqra.webp')
   })
 
   it('updates the sidebar when a menu composable changes', async () => {
     const title = ref('Kelas 7A')
     const wrapper = await mountShell({
-      name: 'x',
       menuSections: () => computed(() => [section(title.value)]),
     })
     expect(wrapper.text()).toContain('Kelas 7A')
@@ -107,7 +102,6 @@ describe('AppShellLayout', () => {
 
   it('passes permissionsFor to the menu', async () => {
     const wrapper = await mountShell({
-      name: 'x',
       menuSections: [
         {
           label: 'Menu',
@@ -128,7 +122,7 @@ describe('AppShellLayout', () => {
 
   it('renders default and breadcrumb slots', async () => {
     const wrapper = await mountShell(
-      { name: 'x', menuSections: [] },
+      { menuSections: [] },
       { default: '<p>Isi halaman</p>', breadcrumb: '<p>Remah khusus</p>' },
     )
     expect(wrapper.text()).toContain('Isi halaman')
@@ -157,8 +151,7 @@ describe('AppShellLayout', () => {
           pinia,
           router,
           {
-            install: (app: App) =>
-              provideAppShell(app, { name: 'x', menuSections: [] }),
+            install: (app: App) => provideAppShell(app, { menuSections: [] }),
           },
         ],
       },

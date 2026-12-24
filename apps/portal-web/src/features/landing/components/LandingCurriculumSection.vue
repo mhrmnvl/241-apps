@@ -149,7 +149,7 @@ const {
                 class="filter-clear-btn"
                 @click="keyword = ''"
               >
-                Reset
+                Atur Ulang
               </button>
             </div>
           </div>

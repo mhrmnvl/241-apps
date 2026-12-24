@@ -3,8 +3,6 @@ import type { App, ComputedRef, InjectionKey } from 'vue'
 import type { MenuSection } from '@mts241alikhlash/web-shared/types/menu.types'
 
 export interface AppShellConfig {
-  name: string
-  logo?: string
   menuSections: MenuSection[] | (() => ComputedRef<MenuSection[]>)
   permissionsFor?: (codes: string[]) => string[]
 }

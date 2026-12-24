@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -60,12 +61,7 @@ export function useCalendarFormPage() {
   } = useAcademicCalendarMutations()
 
   const { academicYears } = useAcademicYears()
-  const activeAcademicYear = computed(
-    () =>
-      academicYears.value.find((ay) => ay.isActive) ??
-      academicYears.value[0] ??
-      null,
-  )
+  const activeAcademicYear = computed(() => findActive(academicYears.value))
 
   const calendarTypesQuery = useQuery({
     queryKey: CALENDAR_TYPES_QUERY_KEY,

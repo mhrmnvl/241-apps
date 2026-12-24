@@ -31,7 +31,7 @@ const emit = defineEmits<{
         @click="emit('openImportExport')"
       >
         <ArrowLeftRight class="size-4" />
-        Import / Export
+        Impor / Ekspor
       </Button>
       <Button
         v-if="canCreate"
@@ -75,7 +75,7 @@ const emit = defineEmits<{
             @click="emit('openImportExport')"
           >
             <ArrowLeftRight class="mr-2 size-4 text-muted-foreground" />
-            Import / Export
+            Impor / Ekspor
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

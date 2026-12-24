@@ -1,4 +1,5 @@
 import { computed, ref, watch } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { classroomApi } from '@/features/lookup/classroom'
@@ -18,7 +19,7 @@ export function useAssessmentContext() {
     semesters,
     (list) => {
       if (selectedSemesterId.value || list.length === 0) return
-      const chosen = list.find((s) => s.isActive) ?? list[0]
+      const chosen = findActive(list)
       selectedSemesterId.value = chosen?.id ?? null
     },
     { immediate: true },

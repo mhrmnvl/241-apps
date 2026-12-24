@@ -96,7 +96,7 @@ const {
         data-testid="concession-payer-applicant"
         @click="selectPayerKind(PAYER_KINDS.APPLICANT)"
       >
-        Pendaftar PSB
+        Pendaftar PPDB
       </Button>
     </div>
 
@@ -104,7 +104,7 @@ const {
       v-slot="{ value, handleChange }"
       name="userId"
       :label="
-        values.payerKind === 'APPLICANT' ? 'Pendaftar PSB' : 'Siswa Aktif'
+        values.payerKind === 'APPLICANT' ? 'Pendaftar PPDB' : 'Siswa Aktif'
       "
       required
       always-float

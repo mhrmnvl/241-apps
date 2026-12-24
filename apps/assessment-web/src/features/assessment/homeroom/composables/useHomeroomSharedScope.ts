@@ -1,4 +1,5 @@
 import { computed, ref, watch } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useQuery } from '@tanstack/vue-query'
 import { useAuthSession, useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
@@ -61,7 +62,7 @@ export function useHomeroomSharedScope() {
     semesters,
     (list) => {
       if (list.length === 0 || sharedSemesterId.value) return
-      const active = list.find((s) => s.isActive) ?? list[0]
+      const active = findActive(list)
       if (active) sharedSemesterId.value = active.id
     },
     { immediate: true },

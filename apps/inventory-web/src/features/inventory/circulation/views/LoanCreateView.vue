@@ -157,7 +157,7 @@ function handleCancel() {
                   size="sm"
                   @click="selection.clear()"
                 >
-                  Reset Pilihan
+                  Atur Ulang Pilihan
                 </Button>
                 <SearchInput
                   :model-value="search"

@@ -148,7 +148,7 @@ function confirmDelete() {
             >
               <div class="flex items-center gap-2">
                 <component :is="EditIcon" />
-                <span>{{ editLabel || 'Edit' }}</span>
+                <span>{{ editLabel || 'Ubah' }}</span>
               </div>
             </DropdownMenuItem>
             <DropdownMenuItem

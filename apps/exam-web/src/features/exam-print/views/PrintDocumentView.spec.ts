@@ -201,13 +201,13 @@ describe('PrintDocumentView', () => {
     const wrapper = mountView('cards')
     await flushPromises()
 
-    expect(wrapper.text()).not.toContain('Reset password')
+    expect(wrapper.text()).not.toContain('Atur ulang kata sandi')
     wrapper.unmount()
 
     permissions.add('exam-events.manage')
     const manager = mountView('cards')
     await flushPromises()
-    expect(manager.text()).toContain('Reset password')
+    expect(manager.text()).toContain('Atur ulang kata sandi')
     manager.unmount()
   })
 

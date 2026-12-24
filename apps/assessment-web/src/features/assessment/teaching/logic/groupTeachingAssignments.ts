@@ -1,3 +1,4 @@
+import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import type { TeachingAssignment } from '@/features/lookup/teaching-assignment'
 import type { Semester } from '@/features/lookup/semester'
@@ -52,7 +53,7 @@ export function teacherNameOf(assignment: TeachingAssignment): string {
 
 export function semesterLabelOf(semester: Semester): string {
   const year = semester.academicYear?.name ?? ''
-  const type = semester.type?.name ?? '-'
+  const type = semesterLabel(semester.type?.name)
   return year ? `${year} — ${type}` : type
 }
 

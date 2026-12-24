@@ -140,7 +140,7 @@ onBeforeUnmount(() => {
             class="menu-secondary-cta"
             @click="closeMenu"
           >
-            Masuk Portal Staf (241 Akun)
+            Masuk Portal Staf (Akun)
           </a>
         </div>
 

@@ -123,7 +123,7 @@ function confirmSave() {
     <DialogContent size="md">
       <DialogHeader standard>
         <DialogTitle>
-          {{ isEditing ? 'Edit Data Kelulusan' : 'Tambah Data Kelulusan' }}
+          {{ isEditing ? 'Ubah Data Kelulusan' : 'Tambah Data Kelulusan' }}
         </DialogTitle>
         <DialogDescription>
           {{

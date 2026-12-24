@@ -1,3 +1,4 @@
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -16,7 +17,7 @@ export function useTemplates() {
   const { hasPermission } = useAuthSession()
   const queryClient = useQueryClient()
 
-  const currentYear = new Date().getFullYear()
+  const currentYear = currentYearWib()
   const selectedYear = ref<number>(currentYear)
 
   const yearOptions = computed(() => {

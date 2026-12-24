@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  currentMonthWib,
+  currentYearWib,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { computed, ref, watch } from 'vue'
@@ -22,14 +26,13 @@ import { isHttpStatus } from '@/shared/api/errorMessage'
 import PayslipCard from '../components/PayslipCard.vue'
 import { useMyPayslip } from '../composables/usePayslips'
 
-const now = new Date()
-const year = ref(now.getFullYear())
-const month = ref(now.getMonth() + 1)
+const year = ref(currentYearWib())
+const month = ref(currentMonthWib())
 const hasManualFilter = ref(false)
 
 const years = Array.from(
   { length: 5 },
-  (_, index) => now.getFullYear() - 2 + index,
+  (_, index) => currentYearWib() - 2 + index,
 )
 
 const periodFilter = computed(() =>

@@ -111,7 +111,7 @@ describe('header controls', () => {
     const wrapper = mountLayout()
     await wrapper
       .findAll('button')
-      .find((b) => b.text() === 'Ganti Password')!
+      .find((b) => b.text() === 'Ganti Kata Sandi')!
       .trigger('click')
     expect(wrapper.find('input[name="currentPassword"]').exists()).toBe(true)
     await wrapper.get('input[name="currentPassword"]').setValue('old-password')

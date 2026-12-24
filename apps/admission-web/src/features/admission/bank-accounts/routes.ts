@@ -10,7 +10,7 @@ export const bankAccountRoutes: RouteRecordRaw[] = [
       requiredPermission: 'admission-bank-accounts.read',
       title: 'Rekening Bank',
       breadcrumbs: [
-        { title: 'Admin PSB', href: '/admin' },
+        { title: 'Admin PPDB', href: '/admin' },
         { title: 'Rekening Bank', href: '/admin/bank-accounts' },
       ],
     },

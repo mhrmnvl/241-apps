@@ -155,7 +155,7 @@ export function buildTimelineEvents(app: TimelineApplication): TimelineEvent[] {
     {
       key: 'created',
       title: 'Akun & Formulir Dibuat',
-      description: 'Pendaftaran PSB telah dimulai.',
+      description: 'Pendaftaran PPDB telah dimulai.',
       timestamp: app.createdAt,
       state: 'done',
     },

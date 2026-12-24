@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import type { Ref } from 'vue'
@@ -49,10 +50,7 @@ export function useClassrooms(
   })
 
   const activeSemesterId = computed(
-    () =>
-      semestersQuery.data.value?.find((sem) => sem.isActive)?.id ??
-      semestersQuery.data.value?.[0]?.id ??
-      '',
+    () => findActive(semestersQuery.data.value)?.id ?? '',
   )
 
   function invalidate() {

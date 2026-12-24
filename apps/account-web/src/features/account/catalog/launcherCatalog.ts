@@ -14,21 +14,6 @@ import {
 } from '@lucide/vue'
 import type { LauncherAppDetail, LauncherGroup } from '../types'
 
-export const LAUNCHER_LABELS: Record<string, string> = {
-  academic: 'Akademik',
-  admin: 'Administrasi',
-  admission: 'PPDB',
-  assessment: 'Penilaian',
-  correspondence: 'Persuratan',
-  counseling: 'BK & Kesantrian',
-  exam: 'Ujian',
-  finance: 'Keuangan',
-  hr: 'Kepegawaian',
-  inventory: 'Inventaris',
-  library: 'Perpustakaan',
-  portal: 'Website Sekolah',
-}
-
 export const LAUNCHER_DETAILS: Record<string, LauncherAppDetail> = {
   academic: {
     icon: GraduationCap,

@@ -31,7 +31,7 @@ async function mountWithPermissions(permissions: string[]) {
     id: 'admin-1',
     username: 'admin@example.com',
     isActive: true,
-    name: 'Admin PSB',
+    name: 'Admin PPDB',
     roles: [],
     permissions,
   })

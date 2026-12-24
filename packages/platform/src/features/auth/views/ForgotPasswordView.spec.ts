@@ -19,7 +19,7 @@ it('labels the login with the configured text and keeps mobile keyboards from ca
     wrapper.get(`label[for="${input.attributes('id')}"]`).text(),
   ).toContain('Username atau email')
   expect(wrapper.text()).toContain(
-    'Masukkan Username atau email Anda untuk menerima tautan reset password',
+    'Masukkan Username atau email Anda untuk menerima tautan atur ulang kata sandi',
   )
   expect(input.attributes('autocapitalize')).toBe('none')
   expect(input.attributes('autocomplete')).toBe('username')
@@ -57,7 +57,7 @@ for (const reset of [true, false]) {
       new Response(
         JSON.stringify({
           code: 'PASSWORD_TOO_COMMON',
-          message: 'Gunakan password yang lebih unik.',
+          message: 'Gunakan kata sandi yang lebih unik.',
         }),
         { status: 400, headers: { 'Content-Type': 'application/json' } },
       ),
@@ -88,19 +88,21 @@ for (const reset of [true, false]) {
       await input.setValue('🐎'.repeat(11))
       await wrapper.get('form').trigger('submit')
       await flushPromises()
-      expect(wrapper.text()).toContain('Password baru minimal 12 karakter.')
+      expect(wrapper.text()).toContain('Kata sandi baru minimal 12 karakter.')
       expect(request).not.toHaveBeenCalled()
       await input.setValue('password1234')
       await confirm.setValue('password1234')
       await wrapper.get('form').trigger('submit')
       await vi.waitFor(() =>
         expect(wrapper.get('[role="alert"]').text()).toBe(
-          'Gunakan password yang lebih unik.',
+          'Gunakan kata sandi yang lebih unik.',
         ),
       )
       expect(request).toHaveBeenCalledTimes(1)
       await input.setValue('password changed')
-      expect(wrapper.text()).not.toContain('Gunakan password yang lebih unik.')
+      expect(wrapper.text()).not.toContain(
+        'Gunakan kata sandi yang lebih unik.',
+      )
     } finally {
       wrapper.unmount()
       vi.unstubAllGlobals()

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Aplikasi Penerimaan Siswa Baru (PSB) MTs Persis 241 Al-Ikhlash: halaman depan publik dan pratinjau draf CMS, registrasi dan portal pendaftar 7 langkah, pendaftaran terbantu oleh staf, dasbor statistik PSB, pengelolaan katalog (gelombang, pengumuman, rekening pembayaran, jenis berkas, unduhan, halaman depan), serta antrean operasional (pendaftar, pembayaran, verifikasi berkas, berkas susulan, keputusan, dan daftar ulang / NIS).
+Aplikasi Penerimaan Siswa Baru (PPDB) MTs Persis 241 Al-Ikhlash: halaman depan publik dan pratinjau draf CMS, registrasi dan portal pendaftar 7 langkah, pendaftaran terbantu oleh staf, dasbor statistik PPDB, pengelolaan katalog (gelombang, pengumuman, rekening pembayaran, jenis berkas, unduhan, halaman depan), serta antrean operasional (pendaftar, pembayaran, verifikasi berkas, berkas susulan, keputusan, dan daftar ulang / NIS).
 
 ## Depends on
 
@@ -31,4 +31,4 @@ Aplikasi Penerimaan Siswa Baru (PSB) MTs Persis 241 Al-Ikhlash: halaman depan pu
 - **Landing JSONB `Record<string, never>`:** tipe OpenAPI untuk konten halaman depan (`hero`, `stats`, `about`, dst.) di-parse lewat decoder Zod di `landing/schemas/landingSchemas.ts` dengan fallback `LANDING_DEFAULTS` tanpa cast `as unknown`.
 - **QueueResponse `meta.counts`:** antrean pembayaran, verifikasi berkas, berkas susulan, keputusan, dan daftar ulang memakai `unwrapPage<Row, Meta>` agar `meta.counts`, `meta.years`, dan `meta.datesMissing` tetap bertipe ketat.
 - **Pemulihan sinkronisasi NIS 2-pass:** bila `POST /admissions/enrollments/nis` mengembalikan `failed.length > 0`, banner pemulihan memicu panggilan kedua `{ academicYearId, expectedChanges: 0, syncStudents: true }`.
-- **Fallback 403 `/academic-years`:** admin PSB tanpa izin `academic-years.read` tetap bisa membuka halaman statistik dan gelombang karena `getAcademicYears()` mengembalikan daftar kosong saat status `403/502/503`.
+- **Fallback 403 `/academic-years`:** admin PPDB tanpa izin `academic-years.read` tetap bisa membuka halaman statistik dan gelombang karena `getAcademicYears()` mengembalikan daftar kosong saat status `403/502/503`.

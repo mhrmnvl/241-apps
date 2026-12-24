@@ -227,7 +227,7 @@ defineExpose({ resetEntry })
         :disabled="submitting"
         @click="resetEntry"
       >
-        Reset
+        Atur Ulang
       </Button>
       <Button
         type="submit"

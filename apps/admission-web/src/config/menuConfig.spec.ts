@@ -16,7 +16,7 @@ describe('admission menuConfig', () => {
     expect(texts.some((t) => t.startsWith('menu.'))).toBe(false)
     expect(admissionMenuSections.map((s) => s.label)).toEqual([
       'Pendaftaran',
-      'Admin PSB',
+      'Admin PPDB',
       'Pengaturan',
     ])
   })

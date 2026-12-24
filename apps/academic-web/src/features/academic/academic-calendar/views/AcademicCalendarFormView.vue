@@ -57,7 +57,7 @@ async function confirmDelete() {
             @click="onCancel"
           />
           <CardTitle size="lg">
-            {{ isEditMode ? 'Edit Agenda Kalender' : 'Tambah Agenda Kalender' }}
+            {{ isEditMode ? 'Ubah Agenda Kalender' : 'Tambah Agenda Kalender' }}
           </CardTitle>
         </div>
       </CardHeader>

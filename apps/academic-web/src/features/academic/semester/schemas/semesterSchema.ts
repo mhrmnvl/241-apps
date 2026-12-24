@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { z } from 'zod'
 import type {
   AcademicYearRef,
@@ -8,13 +9,6 @@ import type {
 
 function toDateOnly(val?: string | null): string {
   return val ? val.slice(0, 10) : ''
-}
-
-export function resolveDefaultAcademicYearId(
-  years: readonly AcademicYearRef[],
-): string {
-  const active = years.find((ay) => ay.isActive)
-  return active?.id ?? years[0]?.id ?? ''
 }
 
 export function initialSemesterFormValues(
@@ -30,7 +24,7 @@ export function initialSemesterFormValues(
     }
   }
   return {
-    academicYearId: resolveDefaultAcademicYearId(years),
+    academicYearId: findActive(years)?.id ?? '',
     typeId: '',
     startDate: '',
     endDate: '',

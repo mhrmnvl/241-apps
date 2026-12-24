@@ -1,3 +1,4 @@
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
@@ -50,7 +51,7 @@ export function useOutgoingLetters() {
   const { hasPermission } = useAuthSession()
   const mutations = useOutgoingMutations()
 
-  const currentYear = new Date().getFullYear()
+  const currentYear = currentYearWib()
   const page = useQueryState('page', queryInt(1))
   const pageSize = useQueryState('limit', queryPageSize())
   const yearFilter = useQueryState('year', yearCodec)

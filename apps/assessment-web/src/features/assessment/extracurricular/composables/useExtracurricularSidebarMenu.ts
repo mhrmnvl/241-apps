@@ -1,4 +1,5 @@
 import { computed } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useQuery } from '@tanstack/vue-query'
 import { Trophy } from '@lucide/vue'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
@@ -22,7 +23,7 @@ export function useExtracurricularSidebarMenu() {
 
   const activeSemesterId = computed<string>(() => {
     const list = semestersQuery.data.value ?? []
-    const active = list.find((item) => item.isActive) ?? list[0]
+    const active = findActive(list)
     return active?.id ?? ''
   })
 

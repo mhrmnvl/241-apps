@@ -8,7 +8,7 @@ export const templatesRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       requiredPermission: 'correspondence-categories.read',
-      title: 'Kategori & Template · 241 Persuratan',
+      title: 'Kategori & Template · Persuratan',
       breadcrumbs: [
         { title: 'Pengaturan', href: '#' },
         { title: 'Kategori & Template' },

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { useRoute } from 'vue-router'
 import { ClipboardList, Home, Trophy } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -70,13 +71,9 @@ const {
 const activeSemester = computed(
   () => semesters.value.find((s) => s.id === semesterId.value) ?? null,
 )
-const semesterLabel = computed(() => {
-  const raw = activeSemester.value?.type?.name?.trim()
-  if (!raw) return '-'
-  if (raw.toUpperCase() === 'ODD') return 'Ganjil'
-  if (raw.toUpperCase() === 'EVEN') return 'Genap'
-  return raw
-})
+const semesterName = computed(() =>
+  semesterLabel(activeSemester.value?.type?.name),
+)
 
 async function handleConfirmSave() {
   confirmOpen.value = false
@@ -137,7 +134,7 @@ useBreadcrumbs(() => [
               <ExtracurricularOverviewTab
                 :extracurricular-name="selected.name"
                 :academic-year-name="activeSemester?.academicYear?.name ?? '-'"
-                :semester-name="semesterLabel"
+                :semester-name="semesterName"
                 :members="members"
                 :loading="loading"
                 :can-manage-members="canManageMembers"

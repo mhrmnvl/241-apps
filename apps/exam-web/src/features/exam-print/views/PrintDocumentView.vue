@@ -95,7 +95,7 @@ const roomColumns = buildPrintRoomColumns({
             :disabled="resetting || !hasContent"
             @click="confirmingReset = true"
           >
-            Reset password
+            Atur ulang kata sandi
           </Button>
           <Button
             :disabled="loading || !hasContent"

@@ -1,9 +1,12 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
-import { refusalSentence } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { ref, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { notifyHrError } from '@/shared/api/errorMessage'
+import {
+  markFailedRows,
+  type ImportResolveDecision,
+} from '@mts241alikhlash/platform/import-preview'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { employeeApi } from '../api/employeeApi'
 import type {
@@ -27,7 +30,7 @@ export function useEmployeeImportExport(options: {
       const blob = await employeeApi.downloadTemplate()
       downloadBlob(blob, 'template_import_pegawai.xlsx')
     } catch (error: unknown) {
-      notifyHrError(error, 'Gagal mengunduh template import guru')
+      notifyHrError(error, 'Gagal mengunduh template impor guru')
     }
   }
 
@@ -55,7 +58,7 @@ export function useEmployeeImportExport(options: {
       toast.error(
         readServiceError(
           error,
-          'Terjadi kesalahan saat mengunggah file import.',
+          'Terjadi kesalahan saat mengunggah file impor.',
         ),
       )
     } finally {
@@ -64,11 +67,7 @@ export function useEmployeeImportExport(options: {
   }
 
   async function handleResolveConflicts(
-    decisions: {
-      existingId?: string
-      action: 'update' | 'skip'
-      data: BulkImportEmployeeRow
-    }[],
+    decisions: ImportResolveDecision<BulkImportEmployeeRow>[],
   ) {
     isResolvingConflicts.value = true
     try {
@@ -84,17 +83,22 @@ export function useEmployeeImportExport(options: {
       if (result.skipped > 0) parts.push(`${result.skipped} dilewati`)
       if (result.failed > 0) parts.push(`${result.failed} gagal`)
       const summary = `Selesai: ${parts.join(', ') || 'tidak ada perubahan'}.`
+      options.onImportSuccess()
       if (result.failed > 0) {
-        const [first] = result.errors
+        conflictRows.value = markFailedRows(
+          conflictRows.value,
+          decisions,
+          result.errors,
+        )
         toast.warning(summary, {
-          description: first && refusalSentence(first.error),
+          description: `${result.failed} baris ditandai merah di tabel. Perbaiki datanya, lalu impor ulang baris itu saja.`,
+          duration: 10000,
         })
-      } else {
-        toast.success(summary)
+        return
       }
+      toast.success(summary)
       isConflictDialogOpen.value = false
       isImportExportOpen.value = false
-      options.onImportSuccess()
     } catch (error: unknown) {
       notifyHrError(error, 'Terjadi kesalahan saat memperbarui data.')
     } finally {

@@ -116,7 +116,7 @@ async function confirmPendingAction(): Promise<void> {
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle size="lg">Pengumuman PSB</CardTitle>
+        <CardTitle size="lg">Pengumuman PPDB</CardTitle>
         <Button
           v-if="canCreate"
           class="shrink-0"

@@ -1,4 +1,9 @@
+import {
+  currentMonthWib,
+  currentYearWib,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
@@ -24,12 +29,11 @@ export function useAttendanceRecap() {
     return missing
   })
 
-  const now = new Date()
   const selectedSemesterId = ref('')
   const selectedGradeId = ref(EVERY_GRADE)
   const selectedClassroomId = ref('')
-  const selectedMonth = ref(now.getMonth() + 1)
-  const selectedYear = ref(now.getFullYear())
+  const selectedMonth = ref(currentMonthWib())
+  const selectedYear = ref(currentYearWib())
 
   const hasRequiredLookups = computed(
     () => missingPermissions.value.length === 0,
@@ -53,7 +57,7 @@ export function useAttendanceRecap() {
     semesters,
     (list) => {
       if (list.length === 0 || selectedSemesterId.value) return
-      const active = list.find((s) => s.isActive) ?? list[0]
+      const active = findActive(list)
       if (active) selectedSemesterId.value = active.id
     },
     { immediate: true },

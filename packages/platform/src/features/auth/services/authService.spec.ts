@@ -104,7 +104,7 @@ describe('authService.loginUser', () => {
       { code: 'ACCOUNT_LOCKED', data: { minutes: 15 } },
       'Terlalu banyak percobaan login. Coba lagi dalam 15 menit.',
     ],
-    [401, { code: 'INVALID_CREDENTIALS' }, 'Username atau password salah.'],
+    [401, { code: 'INVALID_CREDENTIALS' }, 'Username atau kata sandi salah.'],
     [403, { code: 'STAFF_USE_SCHOOL_LOGIN' }, 'Staf masuk lewat akun sekolah.'],
   ])('explains a %i refusal', async (status, body, sentence) => {
     vi.mocked(authApi.login).mockRejectedValue(

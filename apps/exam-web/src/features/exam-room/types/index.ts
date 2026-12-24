@@ -116,7 +116,7 @@ const EVENT_LABELS: Record<string, string> = {
   OVERLAY_DETECTED: 'Overlay terdeteksi',
   RELEASE_DEVICE: 'Lepas perangkat',
   REOPEN_SESSION: 'Buka kembali sesi',
-  RESET_SESSION: 'Reset sesi',
+  RESET_SESSION: 'Atur ulang sesi',
   EXTEND_SESSION_TIME: 'Tambah waktu',
   ALLOW_WEB_CLIENT: 'Izinkan mode web',
   ALLOW_LATE_ENTRY: 'Izinkan masuk terlambat',

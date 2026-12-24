@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
@@ -64,11 +65,7 @@ export function useQuickIssueBill(
   })
 
   function defaultAcademicYearId(): string {
-    return (
-      props.academicYears.find((year) => year.isActive)?.id ??
-      props.academicYears[0]?.id ??
-      ''
-    )
+    return findActive(props.academicYears)?.id ?? ''
   }
 
   watch(
@@ -104,7 +101,7 @@ export function useQuickIssueBill(
     if (!ft) return
     amount.value = ft.defaultAmount
     if (ft.billingCycle === 'SEMESTER') {
-      const activeSem = filteredSemesters.value.find((sem) => sem.isActive)
+      const activeSem = findActive(filteredSemesters.value)
       semesterId.value = activeSem?.id ?? 'NONE'
     } else {
       semesterId.value = 'NONE'

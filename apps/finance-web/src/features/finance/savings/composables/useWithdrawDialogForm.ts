@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import {
   formatRupiah,
   todayWib,
@@ -58,7 +59,7 @@ export function useWithdrawDialogForm(
   const defaultCashAccountId = computed(
     () =>
       props.cashAccounts.find((item) => item.isActive && item.isDefault)?.id ??
-      props.cashAccounts.find((item) => item.isActive)?.id ??
+      findActive(props.cashAccounts)?.id ??
       '',
   )
 

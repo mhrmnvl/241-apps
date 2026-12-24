@@ -7,7 +7,7 @@ import { useAppShell } from './appShell'
 
 defineProps<{ breadcrumbs?: BreadcrumbItemType[] }>()
 
-const { name, logo, menuSections, permissionsFor } = useAppShell()
+const { menuSections, permissionsFor } = useAppShell()
 
 const sections =
   typeof menuSections === 'function'
@@ -22,10 +22,7 @@ const sections =
     :permissions-for="permissionsFor"
   >
     <template #app-switcher>
-      <HeaderAppSwitcher
-        :name="name"
-        :logo="logo"
-      />
+      <HeaderAppSwitcher />
     </template>
     <template
       v-if="$slots.breadcrumb"

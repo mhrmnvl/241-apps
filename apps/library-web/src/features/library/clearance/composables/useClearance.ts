@@ -1,4 +1,5 @@
 import { computed, ref, watch } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useQuery } from '@tanstack/vue-query'
 import { clearanceService } from '../services/clearanceService'
 
@@ -20,8 +21,8 @@ export function useClearance() {
     () => semestersQuery.data.value,
     (list) => {
       if (!list?.length || selectedSemesterId.value) return
-      const active = list.find((item) => item.isActive) ?? list[0]
-      selectedSemesterId.value = active.id
+      const active = findActive(list)
+      if (active) selectedSemesterId.value = active.id
     },
     { immediate: true },
   )

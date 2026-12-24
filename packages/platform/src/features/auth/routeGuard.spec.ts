@@ -156,10 +156,10 @@ describe('installRouteTitle', () => {
 
   it('formats every title when the app gives a format', async () => {
     const router = routerWithTitles()
-    installRouteTitle(router, (title) => (title ? `${title} | PSB` : 'PSB'))
+    installRouteTitle(router, (title) => (title ? `${title} | PPDB` : 'PPDB'))
     await router.push('/a')
-    expect(document.title).toBe('Siswa | PSB')
+    expect(document.title).toBe('Siswa | PPDB')
     await router.push('/b')
-    expect(document.title).toBe('PSB')
+    expect(document.title).toBe('PPDB')
   })
 })

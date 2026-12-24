@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
@@ -35,7 +36,7 @@ watch(
   () => semestersQuery.data.value,
   (list) => {
     if (!list?.length || selectedSemesterId.value) return
-    const active = list.find((s) => s.isActive) ?? list[0]
+    const active = findActive(list)
     if (active) selectedSemesterId.value = active.id
   },
   { immediate: true },

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  currentMonthWib,
+  currentYearWib,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { computed, ref } from 'vue'
 import { CalendarDays, Download, Lock, Unlock } from '@lucide/vue'
@@ -22,12 +26,11 @@ import { downloadCsv } from '@mts241alikhlash/web-shared/utils/download'
 import { recapColumns } from '../components/recapColumns'
 import { useMonthlyRecap } from '../composables/useEmployeeAttendance'
 
-const now = new Date()
-const currentYear = now.getFullYear()
+const currentYear = currentYearWib()
 const YEAR_OPTIONS = Array.from({ length: 5 }, (_, i) => currentYear - 2 + i)
 
 const year = ref(currentYear)
-const month = ref(now.getMonth() + 1)
+const month = ref(currentMonthWib())
 
 const recapQuery = useMonthlyRecap(year, month)
 const recap = computed(() => recapQuery.data.value ?? null)

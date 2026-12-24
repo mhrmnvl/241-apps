@@ -1,6 +1,6 @@
 # admin-web
 
-Vue 3 + Vite SPA **241 Console** (dev port `5178`, proxy ke `identity-service` :3000, `portal-service` :3600, `inventory-service` :3300) di workspace Rust + Bun `241-apps`.
+Vue 3 + Vite SPA **Administrasi** (dev port `5178`, proxy ke `identity-service` :3000, `portal-service` :3600, `inventory-service` :3300) di workspace Rust + Bun `241-apps`.
 
 - Baca [README.md](README.md) dan root [AGENTS.md](../../AGENTS.md) sebelum mengubah kode.
 - Jalankan `bun run --filter admin-web validate` sebelum menyatakan selesai.

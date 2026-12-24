@@ -176,7 +176,7 @@ export function buildSessionColumns(
         }
         if (options.canRecover && options.onReset) {
           items.push({
-            label: 'Reset',
+            label: 'Atur Ulang',
             icon: RefreshCw,
             destructive: true,
             onClick: () => options.onReset?.(session),

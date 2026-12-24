@@ -19,7 +19,6 @@ const passthrough = { template: '<div><slot /></div>' }
 
 function mountSwitcher() {
   return mount(HeaderAppSwitcher, {
-    props: { name: 'PSB MTs Persis 241' },
     global: {
       stubs: {
         DropdownMenu: passthrough,

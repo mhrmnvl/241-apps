@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { computed, type Ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
@@ -104,7 +105,7 @@ export function usePaymentFormQueries(selectedPayerUserId: Ref<string>) {
   const defaultCashAccountId = computed(
     () =>
       cashAccounts.value.find((item) => item.isActive && item.isDefault)?.id ??
-      cashAccounts.value.find((item) => item.isActive)?.id ??
+      findActive(cashAccounts.value)?.id ??
       '',
   )
   const cashAccountOptions = computed(() =>

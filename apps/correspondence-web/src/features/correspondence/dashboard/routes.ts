@@ -12,7 +12,7 @@ export const dashboardRoutes: RouteRecordRaw[] = [
         'correspondence-incoming.read',
         'correspondence-dispositions.read',
       ],
-      title: 'Dasbor · 241 Persuratan',
+      title: 'Dasbor · Persuratan',
       breadcrumbs: [{ title: 'Ringkasan', href: '#' }, { title: 'Dasbor' }],
     },
   },

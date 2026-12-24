@@ -63,7 +63,7 @@ async function mountFormView(path: string) {
           breadcrumbs: [
             { title: 'Pengaturan', href: '#' },
             { title: 'Manajemen Role', href: '/setting/role' },
-            { title: 'Edit Role' },
+            { title: 'Ubah Role' },
           ],
         },
       },

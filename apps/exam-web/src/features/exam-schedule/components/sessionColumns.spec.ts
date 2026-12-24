@@ -94,7 +94,7 @@ describe('buildSessionColumns', () => {
       }) => VNode | null
     )({ row: { original: session({ status: 'SUBMITTED' }) } })
 
-    expect(labelsOf(cell)).toEqual(['Reset', 'Riwayat'])
+    expect(labelsOf(cell)).toEqual(['Atur Ulang', 'Riwayat'])
   })
 
   it('releases the session of the row', () => {

@@ -1,4 +1,5 @@
 import { computed, ref, watch } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { semesterApi } from '@/features/lookup/semester'
@@ -50,7 +51,7 @@ export function useScopedClassrooms(
     semesters,
     (list) => {
       if (list.length === 0 || selectedSemesterId.value) return
-      const active = list.find((s) => s.isActive) ?? list[0]
+      const active = findActive(list)
       if (active) selectedSemesterId.value = active.id
     },
     { immediate: true },

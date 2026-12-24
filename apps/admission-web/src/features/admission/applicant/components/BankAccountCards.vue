@@ -31,7 +31,7 @@ async function copyNumber(value: string): Promise<void> {
       v-if="accounts.length === 0"
       class="text-control text-muted-foreground"
     >
-      Rekening tujuan belum tersedia. Hubungi panitia PSB.
+      Rekening tujuan belum tersedia. Hubungi panitia PPDB.
     </p>
     <div
       v-else

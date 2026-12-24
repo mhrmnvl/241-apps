@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, h, ref, watch } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import {
@@ -38,7 +39,7 @@ watch(
   () => semestersQuery.data.value,
   (list) => {
     if (!list?.length || selectedSemesterId.value) return
-    const active = list.find((s) => s.isActive) ?? list[0]
+    const active = findActive(list)
     if (active) selectedSemesterId.value = active.id
   },
   { immediate: true },
@@ -63,7 +64,7 @@ const rows = computed<ExtracurricularDirectoryRow[]>(() => {
 })
 
 function openDetail(id: string) {
-  const activeId = semestersQuery.data.value?.find((s) => s.isActive)?.id
+  const activeId = findActive(semestersQuery.data.value)?.id
   const query =
     selectedSemesterId.value && selectedSemesterId.value !== activeId
       ? { semesterId: selectedSemesterId.value }

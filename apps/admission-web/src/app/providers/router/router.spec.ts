@@ -84,7 +84,7 @@ describe('admission router and guard', () => {
       id: 'staff-2',
       username: 'panitia@example.com',
       isActive: true,
-      name: 'Panitia PSB',
+      name: 'Panitia PPDB',
       roles: [],
       permissions: ['admissions.read', 'admissions.apply'],
     })

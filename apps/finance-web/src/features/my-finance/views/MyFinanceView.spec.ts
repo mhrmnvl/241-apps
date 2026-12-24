@@ -647,7 +647,7 @@ describe('MyFinanceView', () => {
       'Koreksi',
       'Batalkan',
       'Hapus',
-      'Edit',
+      'Ubah',
       'Terbitkan',
       'Setujui',
       'Tolak',

@@ -14,6 +14,7 @@
     "./import-export": "./src/features/import-export/index.ts",
     "./import-preview": "./src/features/import-preview/index.ts",
     "./multi-step-form": "./src/features/multi-step-form/index.ts",
+    "./period": "./src/features/period/index.ts",
     "./layout": "./src/features/layout/index.ts",
     "./layout/shell": "./src/features/layout/shell.ts"
   },

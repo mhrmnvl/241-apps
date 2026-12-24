@@ -116,10 +116,18 @@ export const UNSAFE_CAST_SELECTORS = [
   },
 ]
 
+export const ACTIVE_ITEM_SELECTOR = {
+  selector:
+    "CallExpression[callee.property.name='find'] > ArrowFunctionExpression > MemberExpression.body[property.name='isActive']",
+  message:
+    'Use findActive from web-shared/utils/academic-period; it never falls back to an old item.',
+}
+
 export const UI_RULES = {
   'no-restricted-syntax': [
     'error',
     UNKNOWN_PARAM_SELECTOR,
+    ACTIVE_ITEM_SELECTOR,
     SLICE_PAGE_SELECTOR,
   ],
 }
@@ -128,6 +136,7 @@ export const STRICT_TS_RULES = {
   'no-restricted-syntax': [
     'error',
     UNKNOWN_PARAM_SELECTOR,
+    ACTIVE_ITEM_SELECTOR,
     ...UNSAFE_CAST_SELECTORS,
   ],
 }
@@ -136,6 +145,7 @@ export const STRICT_VUE_RULES = {
   'no-restricted-syntax': [
     'error',
     UNKNOWN_PARAM_SELECTOR,
+    ACTIVE_ITEM_SELECTOR,
     SLICE_PAGE_SELECTOR,
     ...UNSAFE_CAST_SELECTORS,
   ],

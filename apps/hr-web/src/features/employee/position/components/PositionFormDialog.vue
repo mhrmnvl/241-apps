@@ -85,7 +85,7 @@ const onSubmit = handleSubmit((values) => {
   >
     <DialogContent size="md">
       <DialogHeader standard>
-        <DialogTitle>{{ isEdit ? 'Edit' : 'Tambah' }} Jabatan</DialogTitle>
+        <DialogTitle>{{ isEdit ? 'Ubah' : 'Tambah' }} Jabatan</DialogTitle>
         <DialogDescription>Isi detail jabatan pegawai.</DialogDescription>
       </DialogHeader>
 

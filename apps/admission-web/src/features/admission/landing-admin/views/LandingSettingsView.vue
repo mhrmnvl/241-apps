@@ -29,7 +29,7 @@ import { useLandingAdmin } from '../composables/useLandingAdmin'
 import { LANDING_SECTIONS } from '../data/landingFormSections'
 
 useBreadcrumbs(() => [
-  { title: 'Admin PSB', href: '/admin' },
+  { title: 'Admin PPDB', href: '/admin' },
   { title: 'Halaman Depan', href: '/admin/landing' },
 ])
 

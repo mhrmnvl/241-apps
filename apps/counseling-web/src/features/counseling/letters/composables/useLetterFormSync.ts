@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { weekdayOrEmpty } from '@/shared/format'
 import { watch } from 'vue'
 import type { Ref } from 'vue'
@@ -65,7 +66,7 @@ export function useLetterFormSync(deps: SyncDeps) {
     deps.semesters,
     (list) => {
       if (deps.isEditing.value || deps.values.academicYearLabel.trim()) return
-      const active = list.find((s) => s.isActive) ?? list[0]
+      const active = findActive(list)
       if (active?.academicYearName) {
         deps.setFieldValue('academicYearLabel', active.academicYearName)
       }
