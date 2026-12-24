@@ -219,11 +219,6 @@
       "database": "hr",
       "sql": "SELECT user_id AS \"userId\" FROM employees WHERE deleted_at IS NULL ORDER BY (user_id = :user) DESC, id LIMIT 3"
     },
-    "hr /payroll/assignments/by-user/{userId}": {
-      "names": ["userId"],
-      "database": "hr",
-      "sql": "SELECT user_id AS \"userId\" FROM salary_assignments GROUP BY 1 ORDER BY 1 LIMIT 3"
-    },
     "hr /payroll/payslips/{id}": {
       "names": ["id"],
       "database": "hr",
