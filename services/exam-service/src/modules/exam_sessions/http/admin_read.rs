@@ -5,7 +5,7 @@ use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
-use crate::modules::exam_sessions::dtos::{
+use crate::modules::exam_sessions::dto::{
     AuditLogDto, ScheduleSessionDto, ScheduleSessionsQuery, SessionTimelineEntryDto,
 };
 use crate::modules::exam_sessions::use_cases;

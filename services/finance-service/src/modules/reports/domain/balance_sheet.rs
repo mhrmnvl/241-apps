@@ -12,7 +12,7 @@ use super::isak35_types::{
 use crate::shared::enums::{AccountType, NormalBalance};
 
 #[must_use]
-pub fn build_balance_sheet_report(
+pub(crate) fn build_balance_sheet_report(
     as_of_date: Date,
     aggregates: &[RawRestrictedAccountAggregate],
 ) -> BalanceSheetReport {

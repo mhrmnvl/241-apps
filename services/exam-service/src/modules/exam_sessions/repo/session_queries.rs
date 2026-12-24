@@ -10,12 +10,12 @@ use crate::modules::exam_sessions::domain::ExamSession;
 use super::{SESSION_COLS, SessionRow};
 
 #[derive(Debug, Clone, FromRow)]
-pub struct StudentSeatInfo {
+pub(crate) struct StudentSeatInfo {
     pub room_name: String,
     pub seat_number: i32,
 }
 
-pub async fn list_by_student_and_schedules(
+pub(crate) async fn list_by_student_and_schedules(
     pool: &PgPool,
     student_id: Uuid,
     schedule_ids: &[Uuid],
@@ -35,7 +35,7 @@ pub async fn list_by_student_and_schedules(
     rows.into_iter().map(TryInto::try_into).collect()
 }
 
-pub async fn find_page_by_schedule(
+pub(crate) async fn find_page_by_schedule(
     pool: &PgPool,
     schedule_id: Uuid,
     limit: i64,
@@ -65,7 +65,7 @@ pub async fn find_page_by_schedule(
     Ok((sessions, total))
 }
 
-pub async fn find_due_ids(
+pub(crate) async fn find_due_ids(
     pool: &PgPool,
     now: Timestamp,
     limit: i64,
@@ -87,7 +87,7 @@ pub async fn find_due_ids(
     Ok(ids)
 }
 
-pub async fn find_in_progress_ids_by_activity(
+pub(crate) async fn find_in_progress_ids_by_activity(
     pool: &PgPool,
     activity_id: Uuid,
 ) -> Result<Vec<Uuid>, AppError> {
@@ -106,7 +106,7 @@ pub async fn find_in_progress_ids_by_activity(
     Ok(ids)
 }
 
-pub async fn find_seat_with_room(
+pub(crate) async fn find_seat_with_room(
     pool: &PgPool,
     event_id: Uuid,
     student_id: Uuid,
@@ -124,7 +124,7 @@ pub async fn find_seat_with_room(
     Ok(row)
 }
 
-pub async fn find_event_names_by_ids(
+pub(crate) async fn find_event_names_by_ids(
     pool: &PgPool,
     event_ids: &[Uuid],
 ) -> Result<HashMap<Uuid, String>, AppError> {

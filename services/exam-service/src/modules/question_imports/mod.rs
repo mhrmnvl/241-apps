@@ -2,14 +2,14 @@ mod docx_reader;
 mod docx_table;
 mod docx_vertical;
 mod domain;
-mod dtos;
+mod dto;
 mod http;
 mod templates;
 mod use_cases;
 mod xlsx_guard;
 mod xlsx_parser;
 
-pub use dtos::{
+pub use dto::{
     ImportCountsDto, ImportErrorDto, ImportPointsDto, ImportPreviewDto, ImportPreviewForm,
     ImportQuestionsForm, ImportResultDto, ImportTemplateQuery, SheetIdentityDto,
     TemplateFormatParam, TemplateLayoutParam,

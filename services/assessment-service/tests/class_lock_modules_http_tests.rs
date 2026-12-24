@@ -1,15 +1,15 @@
 mod common;
 mod extra_cocurricular_http_tests {
-    pub mod helpers;
+    pub(crate) mod helpers;
 }
 mod homeroom_http_tests {
-    pub mod helpers;
+    pub(crate) mod helpers;
 }
 mod rdm_http_tests {
-    pub mod helpers;
+    pub(crate) mod helpers;
 }
 mod report_cards_and_rapor_tests {
-    pub mod helpers;
+    pub(crate) mod helpers;
 }
 
 use std::time::Duration;

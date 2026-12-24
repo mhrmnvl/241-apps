@@ -5,7 +5,7 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 
-use crate::modules::exam_rooms::dtos::{
+use crate::modules::exam_rooms::dto::{
     IssueSemesterNumbersRequest, IssueSemesterNumbersResponseDto, LookupParticipantNumbersRequest,
     LookupParticipantNumbersResponseDto,
 };

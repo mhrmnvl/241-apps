@@ -12,13 +12,13 @@ static QUESTION_NUM_RE: OnceLock<Option<Regex>> = OnceLock::new();
 static CHOICE_MARKER_RE: OnceLock<Option<Regex>> = OnceLock::new();
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum VerticalLabel {
+pub(crate) enum VerticalLabel {
     AnswerKey,
     IgnoreHarakat,
     Points,
 }
 
-pub fn section_type(line: &str) -> Option<QuestionType> {
+pub(crate) fn section_type(line: &str) -> Option<QuestionType> {
     let paren_re = TRAILING_PAREN_RE.get_or_init(|| Regex::new(r"\(\s*[^)]*\)\s*$").ok());
     let slash_re = SLASH_SPACES_RE.get_or_init(|| Regex::new(r"\s*/\s*").ok());
     let no_paren = paren_re
@@ -42,7 +42,7 @@ pub fn section_type(line: &str) -> Option<QuestionType> {
     }
 }
 
-pub fn read_label(line: &str) -> Option<(VerticalLabel, String)> {
+pub(crate) fn read_label(line: &str) -> Option<(VerticalLabel, String)> {
     let re = LABEL_RE
         .get_or_init(|| Regex::new(r"(?i)^\s*(kunci|abaikan harakat|poin)\s*:\s*(.*?)\s*$").ok());
     let caps = re.as_ref()?.captures(line)?;
@@ -56,7 +56,7 @@ pub fn read_label(line: &str) -> Option<(VerticalLabel, String)> {
     Some((label, value))
 }
 
-pub fn choice_marker(line: &str) -> Option<(ChoiceKey, String)> {
+pub(crate) fn choice_marker(line: &str) -> Option<(ChoiceKey, String)> {
     let re = CHOICE_LINE_RE.get_or_init(|| Regex::new(r"(?s)^\s*([A-Ea-e])[.):]\s*(.*)$").ok());
     let caps = re.as_ref()?.captures(line)?;
     let key = ChoiceKey::parse_key(&caps.get(1)?.as_str().to_ascii_uppercase())?;
@@ -64,14 +64,14 @@ pub fn choice_marker(line: &str) -> Option<(ChoiceKey, String)> {
     Some((key, rest))
 }
 
-pub fn strip_question_number(html: &str) -> String {
+pub(crate) fn strip_question_number(html: &str) -> String {
     let re = QUESTION_NUM_RE
         .get_or_init(|| Regex::new(r"^((?:<[^>]+>\s*)*)\d+[.)]((?:</[^>]+>)*)\s+").ok());
     re.as_ref()
         .map_or_else(|| html.to_owned(), |r| r.replace(html, "$1$2").into_owned())
 }
 
-pub fn strip_choice_marker(html: &str) -> String {
+pub(crate) fn strip_choice_marker(html: &str) -> String {
     let re = CHOICE_MARKER_RE
         .get_or_init(|| Regex::new(r"^((?:<[^>]+>\s*)*)[A-Ea-e][.):]((?:</[^>]+>)*)\s*").ok());
     re.as_ref()

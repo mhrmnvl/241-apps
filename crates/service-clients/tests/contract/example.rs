@@ -3,7 +3,7 @@ use serde_json::{Map, Value, json};
 const ID: &str = "7d1f3a52-7a0c-4a86-9f0e-0c6f1a2b3c4d";
 const MAX_DEPTH: usize = 12;
 
-pub fn resolve<'a>(contract: &'a Value, schema: &'a Value) -> &'a Value {
+pub(super) fn resolve<'a>(contract: &'a Value, schema: &'a Value) -> &'a Value {
     let mut schema = schema;
     while let Some(reference) = schema["$ref"].as_str() {
         let name = reference.rsplit('/').next().unwrap_or_default();
@@ -63,7 +63,7 @@ fn object(contract: &Value, schema: &Value, row: usize, depth: usize) -> Value {
     Value::Object(fields)
 }
 
-pub fn example(contract: &Value, schema: &Value, row: usize, depth: usize) -> Value {
+pub(super) fn example(contract: &Value, schema: &Value, row: usize, depth: usize) -> Value {
     if depth > MAX_DEPTH {
         return Value::Null;
     }
@@ -85,7 +85,7 @@ pub fn example(contract: &Value, schema: &Value, row: usize, depth: usize) -> Va
     }
 }
 
-pub fn input_problems(contract: &Value, schema: &Value, sent: &Value) -> Vec<String> {
+pub(super) fn input_problems(contract: &Value, schema: &Value, sent: &Value) -> Vec<String> {
     let schema = resolve(contract, schema);
     if let Some(rows) = sent.as_array() {
         let items = &schema["items"];

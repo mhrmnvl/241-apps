@@ -62,7 +62,7 @@ async fn submit_detail(
         .ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))
 }
 
-pub async fn submit_my_application(
+pub(crate) async fn submit_my_application(
     state: &AdmissionState,
     user_id: Uuid,
 ) -> Result<ApplicationDetailDto, AppError> {
@@ -73,7 +73,7 @@ pub async fn submit_my_application(
     submit_detail(state, app).await
 }
 
-pub async fn submit_application_by_id(
+pub(crate) async fn submit_application_by_id(
     state: &AdmissionState,
     application_id: Uuid,
 ) -> Result<ApplicationDetailDto, AppError> {

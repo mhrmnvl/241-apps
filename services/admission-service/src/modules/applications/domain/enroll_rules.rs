@@ -13,14 +13,14 @@ fn non_empty_trimmed(raw: Option<&str>) -> Option<String> {
         .map(str::to_owned)
 }
 
-pub fn is_eligible_parent(parent: &ApplicationParentDto) -> bool {
+pub(crate) fn is_eligible_parent(parent: &ApplicationParentDto) -> bool {
     non_empty_trimmed(parent.nik.as_deref()).is_some()
         && non_empty_trimmed(parent.birth_place.as_deref()).is_some()
         && parent.birth_date.is_some()
         && parent.occupation_id.is_some()
 }
 
-pub fn has_complete_address(app: &ApplicationDetailDto) -> bool {
+pub(crate) fn has_complete_address(app: &ApplicationDetailDto) -> bool {
     [
         app.street.as_deref(),
         app.rt.as_deref(),
@@ -74,7 +74,7 @@ fn map_parent(p: &ApplicationParentDto) -> Option<EnrollParentPayload> {
     })
 }
 
-pub fn build_enroll_payload(
+pub(crate) fn build_enroll_payload(
     app: &ApplicationDetailDto,
     nis: &str,
     nisn: &str,

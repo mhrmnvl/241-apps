@@ -16,7 +16,7 @@ pub(crate) struct ExportStudentsQuery {
 
 #[derive(ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct BulkImportUploadForm {
+pub(crate) struct BulkImportUploadForm {
     #[expect(dead_code, reason = "multipart schema for OpenAPI generation")]
     #[schema(value_type = String, format = Binary)]
     pub file: Vec<u8>,
@@ -24,7 +24,7 @@ pub struct BulkImportUploadForm {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum BulkImportRowStatus {
+pub(crate) enum BulkImportRowStatus {
     Success,
     Failed,
     Conflict,
@@ -32,7 +32,7 @@ pub enum BulkImportRowStatus {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct BulkImportStudentRowDto {
+pub(crate) struct BulkImportStudentRowDto {
     #[serde(default)]
     pub username: String,
     #[serde(default)]
@@ -77,7 +77,7 @@ impl From<ParsedStudentRow> for BulkImportStudentRowDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct BulkImportRowResultDto {
+pub(crate) struct BulkImportRowResultDto {
     pub row: usize,
     pub status: BulkImportRowStatus,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -91,7 +91,7 @@ pub struct BulkImportRowResultDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct BulkImportStudentsResponseDto {
+pub(crate) struct BulkImportStudentsResponseDto {
     pub total: usize,
     pub success: usize,
     pub failed: usize,
@@ -101,14 +101,14 @@ pub struct BulkImportStudentsResponseDto {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
-pub enum BulkImportResolveAction {
+pub(crate) enum BulkImportResolveAction {
     Update,
     Skip,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ResolveBulkImportConflictDto {
+pub(crate) struct ResolveBulkImportConflictDto {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub existing_id: Option<Uuid>,
     pub action: BulkImportResolveAction,
@@ -117,13 +117,13 @@ pub struct ResolveBulkImportConflictDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ResolveBulkImportConflictsDto {
+pub(crate) struct ResolveBulkImportConflictsDto {
     pub conflicts: Vec<ResolveBulkImportConflictDto>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ResolveBulkImportErrorDto {
+pub(crate) struct ResolveBulkImportErrorDto {
     pub index: usize,
     pub existing_id: String,
     pub error: Refusal,
@@ -131,7 +131,7 @@ pub struct ResolveBulkImportErrorDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ResolveBulkImportResponseDto {
+pub(crate) struct ResolveBulkImportResponseDto {
     pub total: usize,
     pub updated: usize,
     pub skipped: usize,

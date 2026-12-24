@@ -7,7 +7,7 @@ use super::batch_ta_repo::{
 };
 use super::place_repo::place_schedule_tx;
 use super::{CONFLICT_SELECT, LIVE_SCHEDULE_PREDICATE, ScheduleConflictRow};
-use crate::modules::schedules::domain::schedule_dtos::ScheduleConflictInfo;
+use crate::modules::schedules::domain::schedule_dto::ScheduleConflictInfo;
 use crate::modules::schedules::domain::schedule_inputs::{
     BatchScheduleLessonInput, ValidatedBatchUpsertSchedule,
 };

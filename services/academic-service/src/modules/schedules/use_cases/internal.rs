@@ -5,7 +5,7 @@ use platform_core::ids::unique_batch;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::modules::schedules::domain::schedule_dtos::{ScheduleRefDto, TimetableLessonDto};
+use crate::modules::schedules::domain::schedule_dto::{ScheduleRefDto, TimetableLessonDto};
 use crate::modules::schedules::domain::schedule_inputs::LessonsScope;
 use crate::modules::schedules::repo::internal_queries;
 use crate::shared::active_period::resolve_active_semester_id;

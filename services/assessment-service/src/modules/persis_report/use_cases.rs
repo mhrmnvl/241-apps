@@ -4,7 +4,7 @@ use uuid::Uuid;
 
 use super::class_data::{ClassData, ensure_same_class, load_class};
 use super::domain::{PersisReportSetting, file_segment};
-use super::dtos::{
+use super::dto::{
     PersisClassStatusDto, PersisPackageInfoDto, PersisReportSettingDto, PersisSubjectState,
     PersisSubjectStatusDto,
 };

@@ -81,7 +81,7 @@ pub(crate) async fn lock_and_claim(
     if status.as_deref() != Some(edit.expected.as_str()) {
         return Ok(false);
     }
-    sqlx::query("UPDATE exam_packages SET status = $2, updated_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE exam_packages SET status = $2, updated_at = now() WHERE id = $1")
         .bind(id)
         .bind(edit.next.as_str())
         .execute(&mut **tx)

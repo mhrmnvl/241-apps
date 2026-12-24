@@ -10,7 +10,7 @@ use serde_json::json;
 use uuid::Uuid;
 
 use crate::clients::academic_lookup::SupervisedClassroom;
-use crate::modules::homeroom::dtos::HomeroomSemesterQuery;
+use crate::modules::homeroom::dto::HomeroomSemesterQuery;
 use crate::modules::homeroom::dtos_final::{
     ClassFinalScoresDto, SaveManualScoresRequest, ScoreSubmissionResultDto,
     SubjectFinalScorePrintDto,

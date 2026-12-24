@@ -6,7 +6,7 @@ use uuid::Uuid;
 use crate::clients::academic_lookup::{ClassroomDetail, SemesterContext};
 use crate::clients::enrollment_lookup::EnrollmentSummary;
 use crate::clients::profile_lookup::ProfileSummary;
-use crate::modules::report_cards::dtos::ReportCardDto;
+use crate::modules::report_cards::dto::ReportCardDto;
 use crate::modules::report_cards::dtos_enrollment::{
     ReportCardEnrollmentClassroomDto, ReportCardEnrollmentDto, ReportCardEnrollmentProfileDto,
     ReportCardEnrollmentSemesterDto, ReportCardEnrollmentStudentDto, ReportCardEnrollmentUserDto,

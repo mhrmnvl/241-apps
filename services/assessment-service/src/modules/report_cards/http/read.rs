@@ -8,7 +8,7 @@ use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use super::query::{ReportCardQuery, parse_report_card_query};
-use crate::modules::report_cards::dtos::{
+use crate::modules::report_cards::dto::{
     MyLearningSummaryDto, ReportCardAverageDto, ReportCardDetailDto, ReportCardDto,
 };
 use crate::modules::report_cards::dtos_enrollment::{

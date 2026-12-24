@@ -7,7 +7,7 @@ use uuid::Uuid;
 use crate::clients::enrollment_lookup::EnrollmentSummary;
 use crate::modules::homeroom::access::{HomeroomScope, ensure_homeroom_access};
 use crate::modules::homeroom::domain::HOMEROOM_ENROLLMENT_LIMIT;
-use crate::modules::homeroom::dtos::{HomeroomDataDto, HomeroomStudentDto};
+use crate::modules::homeroom::dto::{HomeroomDataDto, HomeroomStudentDto};
 use crate::modules::homeroom::repo::homeroom_records::StoredHomeroomRecord;
 use crate::modules::homeroom::repo::{homeroom_extras, homeroom_records};
 use crate::shared::attendance_days::absence_days;

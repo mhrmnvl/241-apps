@@ -27,7 +27,7 @@ pub(crate) async fn queue_publication(
              publication_attempts = 0,
              publication_error = NULL,
              last_attempt_at = NULL,
-             updated_at = NOW()
+             updated_at = now()
          WHERE schedule_id = $1
            AND student_id = ANY($2)
            AND raw_score IS NOT NULL
@@ -81,7 +81,7 @@ pub(crate) async fn mark_sent(
              sent_at = $3,
              last_attempt_at = $3,
              publication_error = NULL,
-             updated_at = NOW()
+             updated_at = now()
          WHERE id = $1
            AND entered_at = $2
            AND publication_status = 'PENDING'",
@@ -109,7 +109,7 @@ pub(crate) async fn mark_failed(
              publication_attempts = publication_attempts + 1,
              last_attempt_at = $4,
              publication_error = $5,
-             updated_at = NOW()
+             updated_at = now()
          WHERE id = $1
            AND entered_at = $2
            AND publication_status = 'PENDING'",

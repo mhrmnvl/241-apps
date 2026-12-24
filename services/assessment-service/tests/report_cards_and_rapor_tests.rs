@@ -1,6 +1,6 @@
 mod common;
 mod report_cards_and_rapor_tests {
-    pub mod helpers;
+    pub(crate) mod helpers;
 }
 
 use std::sync::atomic::Ordering;
@@ -402,7 +402,7 @@ async fn seed_cocurricular_and_attendance(pool: &PgPool, fx: &ClassFixture) -> T
          (id, classroom_id, semester_id, dimension, description, created_by_user_id, \
           submitted_at, submitted_by_id, submitted_scores) \
          VALUES ($1, $2, $3, 'Cinta Ilmu', 'Projek literasi', $4, \
-                 NOW(), $4, jsonb_build_object($5::text, 'SB'))",
+                 now(), $4, jsonb_build_object($5::text, 'SB'))",
     )
     .bind(act_id)
     .bind(fx.cls_id)
@@ -710,7 +710,7 @@ async fn internal_averages_auth_schema_and_soft_delete_filter(pool: PgPool) -> T
     .bind(enr_2)
     .execute(&pool)
     .await?;
-    sqlx::query("INSERT INTO report_cards (enrollment_id, total_average, deleted_at) VALUES ($1, 91.0, NOW())")
+    sqlx::query("INSERT INTO report_cards (enrollment_id, total_average, deleted_at) VALUES ($1, 91.0, now())")
         .bind(enr_del).execute(&pool).await?;
 
     let ctx = setup_app(pool, ReportWorld::default(), MockIdentityPort::new()).await?;

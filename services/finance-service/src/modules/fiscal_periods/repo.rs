@@ -118,7 +118,7 @@ async fn upsert_closed_period_tx(
     if let Some(id) = existing_id {
         let sql = format!(
             "UPDATE fiscal_periods \
-             SET status = 'CLOSED', closed_by = $1, closed_at = NOW(), updated_at = NOW() \
+             SET status = 'CLOSED', closed_by = $1, closed_at = now(), updated_at = now() \
              WHERE id = $2 RETURNING {SELECT_COLS}"
         );
         return Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
@@ -129,7 +129,7 @@ async fn upsert_closed_period_tx(
     }
     let sql = format!(
         "INSERT INTO fiscal_periods (id, year, month, status, closed_by, closed_at) \
-         VALUES ($1, $2, $3, 'CLOSED', $4, NOW()) RETURNING {SELECT_COLS}"
+         VALUES ($1, $2, $3, 'CLOSED', $4, now()) RETURNING {SELECT_COLS}"
     );
     Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(Uuid::new_v4())
@@ -166,7 +166,7 @@ pub(super) async fn reopen(
 
     let sql = format!(
         "UPDATE fiscal_periods \
-         SET status = 'OPEN', reopen_reason = $1, reopened_by = $2, reopened_at = NOW(), updated_at = NOW() \
+         SET status = 'OPEN', reopen_reason = $1, reopened_by = $2, reopened_at = now(), updated_at = now() \
          WHERE id = $3 RETURNING {SELECT_COLS}"
     );
     let row: FiscalPeriodRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))

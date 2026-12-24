@@ -13,7 +13,7 @@ use crate::modules::reference_data::domain::{
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CirculationUnitAssetDto {
+pub(crate) struct CirculationUnitAssetDto {
     pub id: Uuid,
     pub asset_number: String,
     pub name: String,
@@ -33,7 +33,7 @@ pub struct CirculationUnitAssetDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CirculationUnitDto {
+pub(crate) struct CirculationUnitDto {
     pub id: Uuid,
     pub asset_id: Uuid,
     pub unit_number: String,
@@ -55,7 +55,7 @@ pub struct CirculationUnitDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct InventoryLoanItemDto {
+pub(crate) struct InventoryLoanItemDto {
     pub id: Uuid,
     pub loan_id: Uuid,
     pub unit_id: Uuid,
@@ -66,7 +66,7 @@ pub struct InventoryLoanItemDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct InventoryLoanDto {
+pub(crate) struct InventoryLoanDto {
     pub id: Uuid,
     pub loan_number: String,
     pub requester_id: Uuid,
@@ -83,7 +83,7 @@ pub struct InventoryLoanDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct InventoryTransactionTypeDto {
+pub(crate) struct InventoryTransactionTypeDto {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -94,7 +94,7 @@ pub struct InventoryTransactionTypeDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct InventoryHistoryDto {
+pub(crate) struct InventoryHistoryDto {
     pub id: Uuid,
     pub unit_id: Uuid,
     pub transaction_type_id: Uuid,
@@ -115,7 +115,7 @@ pub struct InventoryHistoryDto {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ReturnLoanItemInput {
+pub(crate) struct ReturnLoanItemInput {
     pub unit_id: Uuid,
     pub returned_condition_id: Uuid,
     pub notes: Option<String>,
@@ -123,7 +123,7 @@ pub struct ReturnLoanItemInput {
 
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
-pub struct LoanListQuery {
+pub(crate) struct LoanListQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     pub search: Option<String>,
@@ -133,17 +133,17 @@ pub struct LoanListQuery {
 
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
-pub struct HistoryListQuery {
+pub(crate) struct HistoryListQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     pub unit_id: Option<Uuid>,
 }
 
-pub fn format_loan_number(jakarta_day: Date, seq: i32) -> String {
+pub(crate) fn format_loan_number(jakarta_day: Date, seq: i32) -> String {
     format!("LN-{}-{seq:04}", jakarta_day.strftime("%Y%m%d"))
 }
 
-pub fn validate_unique_unit_ids(ids: &[Uuid]) -> Result<(), AppError> {
+pub(crate) fn validate_unique_unit_ids(ids: &[Uuid]) -> Result<(), AppError> {
     if ids.is_empty() {
         return Err(AppError::bad_request("LOAN_UNITS_REQUIRED"));
     }
@@ -156,7 +156,7 @@ pub fn validate_unique_unit_ids(ids: &[Uuid]) -> Result<(), AppError> {
     Ok(())
 }
 
-pub fn validate_return_item_coverage(
+pub(crate) fn validate_return_item_coverage(
     expected: &[Uuid],
     provided: &[ReturnLoanItemInput],
 ) -> Result<(), AppError> {
@@ -176,7 +176,7 @@ pub fn validate_return_item_coverage(
     Ok(())
 }
 
-pub fn parse_optional_status_id(raw: Option<&str>) -> Result<Option<Uuid>, AppError> {
+pub(crate) fn parse_optional_status_id(raw: Option<&str>) -> Result<Option<Uuid>, AppError> {
     let Some(val) = raw else {
         return Ok(None);
     };

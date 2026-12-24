@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, HashMap};
 use uuid::Uuid;
 
 use super::super::domain::{from_rdm_value, is_rdm_no_op};
-use super::super::dtos::RdmImportRowIssueDto;
+use super::super::dto::RdmImportRowIssueDto;
 use super::super::workbook_reader::{RdmParsedCellValue, RdmWorkbookRow};
 use crate::modules::assessment::score_writer::ScoreRow;
 

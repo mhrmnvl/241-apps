@@ -18,7 +18,10 @@ struct PublishedSnapshotRow {
     rapor_snapshot: Option<Value>,
 }
 
-pub fn read_stored_rapor<T: DeserializeOwned>(card_id: Uuid, stored: Value) -> Result<T, AppError> {
+pub(crate) fn read_stored_rapor<T: DeserializeOwned>(
+    card_id: Uuid,
+    stored: Value,
+) -> Result<T, AppError> {
     serde_json::from_value(stored).map_err(|_| {
         AppError::internal(format!(
             "the stored copy of report card {card_id} cannot be read"
@@ -26,7 +29,7 @@ pub fn read_stored_rapor<T: DeserializeOwned>(card_id: Uuid, stored: Value) -> R
     })
 }
 
-pub async fn apply_published_snapshots(
+pub(crate) async fn apply_published_snapshots(
     pool: &PgPool,
     students: Vec<PrintedStudentDto>,
 ) -> Result<Vec<PrintedStudentDto>, AppError> {
@@ -74,7 +77,7 @@ fn strip_biodata(student: &PrintedStudentDto) -> Result<Value, AppError> {
     Ok(val)
 }
 
-pub async fn build_frozen_snapshots(
+pub(crate) async fn build_frozen_snapshots(
     state: &AssessmentState,
     classroom_id: Uuid,
     semester_id: Uuid,

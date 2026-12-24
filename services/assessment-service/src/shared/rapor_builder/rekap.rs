@@ -149,7 +149,7 @@ fn assemble_rekap_matrices(
     out
 }
 
-pub async fn build_rekap_for_students(
+pub(super) async fn build_rekap_for_students(
     state: &AssessmentState,
     student_ids: &[Uuid],
     default_passing_score: i32,

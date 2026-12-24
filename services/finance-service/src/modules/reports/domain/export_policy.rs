@@ -2,7 +2,7 @@ use platform_core::error::AppError;
 
 use super::types::{ExportFormat, ReportExportPayload, ReportType};
 
-pub fn parse_report_type(raw: &str) -> Result<ReportType, AppError> {
+pub(crate) fn parse_report_type(raw: &str) -> Result<ReportType, AppError> {
     match raw {
         "cashbook" => Ok(ReportType::Cashbook),
         "fund-cashbook" => Ok(ReportType::FundCashbook),
@@ -17,7 +17,7 @@ pub fn parse_report_type(raw: &str) -> Result<ReportType, AppError> {
     }
 }
 
-pub fn parse_export_format(raw: Option<&str>) -> Result<ExportFormat, AppError> {
+pub(crate) fn parse_export_format(raw: Option<&str>) -> Result<ExportFormat, AppError> {
     match raw.unwrap_or("xlsx") {
         "xlsx" => Ok(ExportFormat::Xlsx),
         _ => Err(AppError::bad_request("UNSUPPORTED_EXPORT_FORMAT")),
@@ -25,7 +25,7 @@ pub fn parse_export_format(raw: Option<&str>) -> Result<ExportFormat, AppError> 
 }
 
 #[must_use]
-pub fn build_export_filename(payload: &ReportExportPayload, format: ExportFormat) -> String {
+pub(crate) fn build_export_filename(payload: &ReportExportPayload, format: ExportFormat) -> String {
     let ext = match format {
         ExportFormat::Xlsx => "xlsx",
     };

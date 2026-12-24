@@ -12,7 +12,7 @@ use super::dto_request::{
 use super::validation::{is_valid_region_code, is_valid_rt_rw};
 use crate::shared::http_utils::require_date;
 
-pub fn check_max_len(val: Option<&str>, max: usize, field: &str) -> Result<(), AppError> {
+pub(crate) fn check_max_len(val: Option<&str>, max: usize, field: &str) -> Result<(), AppError> {
     if let Some(s) = val
         && s.chars().count() > max
     {
@@ -23,7 +23,7 @@ pub fn check_max_len(val: Option<&str>, max: usize, field: &str) -> Result<(), A
     Ok(())
 }
 
-pub fn check_opt_pred(
+pub(crate) fn check_opt_pred(
     val: Option<&str>,
     pred: fn(&str) -> bool,
     field: &str,
@@ -36,7 +36,12 @@ pub fn check_opt_pred(
     Ok(())
 }
 
-pub fn check_range(val: Option<i32>, min: i32, max: i32, field: &str) -> Result<(), AppError> {
+pub(crate) fn check_range(
+    val: Option<i32>,
+    min: i32,
+    max: i32,
+    field: &str,
+) -> Result<(), AppError> {
     if let Some(n) = val
         && !(min..=max).contains(&n)
     {
@@ -48,7 +53,7 @@ pub fn check_range(val: Option<i32>, min: i32, max: i32, field: &str) -> Result<
     Ok(())
 }
 
-pub fn check_patch_max_len(
+pub(crate) fn check_patch_max_len(
     val: &PatchField<String>,
     max: usize,
     field: &str,
@@ -56,7 +61,7 @@ pub fn check_patch_max_len(
     check_max_len(val.value().map(String::as_str), max, field)
 }
 
-pub fn check_patch_pred(
+pub(crate) fn check_patch_pred(
     val: &PatchField<String>,
     pred: fn(&str) -> bool,
     field: &str,
@@ -64,7 +69,7 @@ pub fn check_patch_pred(
     check_opt_pred(val.value().map(String::as_str), pred, field)
 }
 
-pub fn normalize_patch(
+pub(crate) fn normalize_patch(
     val: &mut PatchField<String>,
     parse: Parser,
     field: &str,
@@ -78,7 +83,7 @@ fn normalize_opt(val: &mut Option<String>, parse: Parser, field: &str) -> Result
     Ok(())
 }
 
-pub fn check_patch_range(
+pub(crate) fn check_patch_range(
     val: &PatchField<i32>,
     min: i32,
     max: i32,
@@ -87,7 +92,9 @@ pub fn check_patch_range(
     check_range(val.value().copied(), min, max, field)
 }
 
-pub fn validate_parent(row: &mut UpdateApplicationParentRequest) -> Result<Option<Date>, AppError> {
+pub(crate) fn validate_parent(
+    row: &mut UpdateApplicationParentRequest,
+) -> Result<Option<Date>, AppError> {
     check_max_len(Some(&row.name), 100, "parentName")?;
     normalize_opt(&mut row.nik, parse_nik, "parentNik")?;
     check_max_len(row.birth_place.as_deref(), 100, "parentBirthPlace")?;
@@ -107,7 +114,9 @@ pub fn validate_parent(row: &mut UpdateApplicationParentRequest) -> Result<Optio
     row.birth_date.as_deref().map(require_date).transpose()
 }
 
-pub fn validate_achievement(row: &UpdateApplicationAchievementRequest) -> Result<(), AppError> {
+pub(crate) fn validate_achievement(
+    row: &UpdateApplicationAchievementRequest,
+) -> Result<(), AppError> {
     check_range(Some(row.year), 1990, 2100, "achievementYear")?;
     if row.competition_name.trim().is_empty() {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "competitionName"));
@@ -120,7 +129,9 @@ pub fn validate_achievement(row: &UpdateApplicationAchievementRequest) -> Result
     check_max_len(Some(&row.rank), 50, "competitionRank")
 }
 
-pub fn validate_scholarship(row: &UpdateApplicationScholarshipRequest) -> Result<(), AppError> {
+pub(crate) fn validate_scholarship(
+    row: &UpdateApplicationScholarshipRequest,
+) -> Result<(), AppError> {
     check_range(Some(row.year), 1990, 2100, "scholarshipYear")?;
     if row.scholarship_name.trim().is_empty() {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "scholarshipName"));

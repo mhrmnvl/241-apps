@@ -6,8 +6,8 @@ use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
-use super::dtos::AttendanceDto;
-use super::http_dtos::AttendanceQuery;
+use super::dto::AttendanceDto;
+use super::http_dto::AttendanceQuery;
 use super::use_cases::{self, AttendanceListFilter};
 use crate::state::AssessmentState;
 

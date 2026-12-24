@@ -1,5 +1,5 @@
 pub mod domain;
-pub mod dtos;
+pub mod dto;
 mod http;
 mod repo;
 mod use_cases;
@@ -14,7 +14,7 @@ pub use domain::{
     refusal_code, schedule_lifecycle, sitting_outcome, validate_min_submit_minutes,
     validate_schedule_window,
 };
-pub use dtos::{
+pub use dto::{
     AbsenteeDto, AccessCodeDto, AddParticipantsRequest, CreateExamScheduleRequest,
     CreateMakeupRequest, EventPatch, ExamScheduleDto, ExamScheduleQuery, MakeupParticipantRequest,
     ParticipantDto, UpdateExamScheduleRequest,

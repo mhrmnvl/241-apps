@@ -7,7 +7,7 @@ use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::modules::report_cards::dtos::{
+use crate::modules::report_cards::dto::{
     BulkGenerateReportCardDto, PublishClassReportCardDto, ReportCardDto,
     UnpublishClassReportCardDto,
 };

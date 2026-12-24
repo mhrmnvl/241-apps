@@ -2,7 +2,7 @@ use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use uuid::Uuid;
 
-use crate::modules::schedules::domain::schedule_dtos::{
+use crate::modules::schedules::domain::schedule_dto::{
     MySchedulesDto, PagedSchedules, ScheduleDto,
 };
 use crate::modules::schedules::domain::schedule_inputs::ScheduleListFilter;

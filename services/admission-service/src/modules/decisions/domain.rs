@@ -14,14 +14,14 @@ use crate::shared::http_utils::{deserialize_optional_from_str, deserialize_optio
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
-pub enum DecisionTab {
+pub(super) enum DecisionTab {
     Waiting,
     Accepted,
     Rejected,
 }
 
 impl DecisionTab {
-    pub const fn as_str(self) -> &'static str {
+    pub(super) const fn as_str(self) -> &'static str {
         match self {
             Self::Waiting => "waiting",
             Self::Accepted => "accepted",
@@ -52,7 +52,7 @@ impl FromStr for DecisionTab {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct DecisionQueueQuery {
+pub(super) struct DecisionQueueQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     #[serde(default, deserialize_with = "deserialize_optional_from_str")]
@@ -66,14 +66,14 @@ pub struct DecisionQueueQuery {
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AcceptDecisionRequest {
+pub(super) struct AcceptDecisionRequest {
     #[serde(default)]
     pub note: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AcceptManyRequest {
+pub(super) struct AcceptManyRequest {
     pub application_ids: Vec<Uuid>,
     #[serde(default)]
     pub note: Option<String>,
@@ -81,19 +81,19 @@ pub struct AcceptManyRequest {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct RejectDecisionRequest {
+pub(super) struct RejectDecisionRequest {
     pub reason: String,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CancelDecisionRequest {
+pub(super) struct CancelDecisionRequest {
     pub reason: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DecisionRowDto {
+pub(super) struct DecisionRowDto {
     pub application_id: Uuid,
     pub registration_number: String,
     pub applicant_name: String,
@@ -109,7 +109,7 @@ pub struct DecisionRowDto {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DecisionCountsDto {
+pub(super) struct DecisionCountsDto {
     pub waiting: i64,
     pub accepted: i64,
     pub rejected: i64,
@@ -117,7 +117,7 @@ pub struct DecisionCountsDto {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DecisionMetaDto {
+pub(super) struct DecisionMetaDto {
     pub page: i64,
     pub limit: i64,
     pub total: i64,
@@ -126,7 +126,7 @@ pub struct DecisionMetaDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DecisionOutcomeDto {
+pub(super) struct DecisionOutcomeDto {
     pub application_id: Uuid,
     pub status: AdmissionStatus,
     pub decided_at: Option<Timestamp>,
@@ -149,14 +149,14 @@ impl From<ApplicationDetailDto> for DecisionOutcomeDto {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum AcceptManyOutcome {
+pub(super) enum AcceptManyOutcome {
     Accepted,
     Skipped,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AcceptManyItemDto {
+pub(super) struct AcceptManyItemDto {
     pub application_id: Uuid,
     pub outcome: AcceptManyOutcome,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -165,6 +165,6 @@ pub struct AcceptManyItemDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AcceptManyResponseDto {
+pub(super) struct AcceptManyResponseDto {
     pub results: Vec<AcceptManyItemDto>,
 }

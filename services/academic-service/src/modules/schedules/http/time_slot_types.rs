@@ -10,7 +10,7 @@ use uuid::Uuid;
 use crate::modules::schedules::domain::time_slots::{
     CreateTimeSlotTypeInput, TimeSlotTypeDto, UpdateTimeSlotTypeInput,
 };
-use crate::modules::schedules::use_cases::time_slots_uc;
+use crate::modules::schedules::use_cases::time_slots;
 use crate::state::AcademicState;
 
 #[utoipa::path(
@@ -27,9 +27,7 @@ pub(crate) async fn handle_list_time_slot_types(
     State(state): State<AcademicState>,
 ) -> Result<ApiResponse<Vec<TimeSlotTypeDto>>, AppError> {
     assert_permissions(&user, &["time-slots.read"])?;
-    Ok(ApiResponse::ok(
-        time_slots_uc::list_types(&state.pool).await?,
-    ))
+    Ok(ApiResponse::ok(time_slots::list_types(&state.pool).await?))
 }
 
 #[utoipa::path(
@@ -51,7 +49,7 @@ pub(crate) async fn handle_create_time_slot_type(
 ) -> Result<ApiResponse<TimeSlotTypeDto>, AppError> {
     assert_permissions(&user, &["time-slots.create"])?;
     Ok(ApiResponse::created(
-        time_slots_uc::create_type(&state.pool, input).await?,
+        time_slots::create_type(&state.pool, input).await?,
     ))
 }
 
@@ -77,7 +75,7 @@ pub(crate) async fn handle_update_time_slot_type(
 ) -> Result<ApiResponse<TimeSlotTypeDto>, AppError> {
     assert_permissions(&user, &["time-slots.update"])?;
     Ok(ApiResponse::ok(
-        time_slots_uc::update_type(&state.pool, id, input).await?,
+        time_slots::update_type(&state.pool, id, input).await?,
     ))
 }
 
@@ -99,6 +97,6 @@ pub(crate) async fn handle_delete_time_slot_type(
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["time-slots.delete"])?;
-    time_slots_uc::delete_type(&state.pool, id).await?;
+    time_slots::delete_type(&state.pool, id).await?;
     Ok(StatusCode::NO_CONTENT)
 }

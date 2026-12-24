@@ -1,16 +1,16 @@
-pub mod docx;
-pub mod xlsx;
+pub(super) mod docx;
+pub(super) mod xlsx;
 
 use platform_core::error::AppError;
 
 use crate::modules::question_imports::domain::TypeCounts;
 
-pub const DOCX_CONTENT_TYPE: &str =
+pub(super) const DOCX_CONTENT_TYPE: &str =
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-pub const XLSX_CONTENT_TYPE: &str =
+pub(super) const XLSX_CONTENT_TYPE: &str =
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-pub const TEMPLATE_IDENTITY: [(&str, &str); 5] = [
+pub(super) const TEMPLATE_IDENTITY: [(&str, &str); 5] = [
     ("Versi Template", "2"),
     ("Nama Guru", "Nama guru"),
     ("NIK", "NIK 16 digit"),
@@ -18,7 +18,7 @@ pub const TEMPLATE_IDENTITY: [(&str, &str); 5] = [
     ("Tingkat", "7"),
 ];
 
-pub const QUESTION_HEADERS: [&str; 11] = [
+pub(super) const QUESTION_HEADERS: [&str; 11] = [
     "No",
     "Jenis",
     "Soal",
@@ -32,7 +32,7 @@ pub const QUESTION_HEADERS: [&str; 11] = [
     "Poin",
 ];
 
-pub struct TemplateQuestion {
+pub(super) struct TemplateQuestion {
     pub no: u32,
     pub kind: &'static str,
     pub question: &'static str,
@@ -42,7 +42,7 @@ pub struct TemplateQuestion {
     pub points: f64,
 }
 
-pub const TEMPLATE_QUESTIONS: [TemplateQuestion; 5] = [
+pub(super) const TEMPLATE_QUESTIONS: [TemplateQuestion; 5] = [
     TemplateQuestion {
         no: 1,
         kind: "PG",
@@ -90,7 +90,7 @@ pub const TEMPLATE_QUESTIONS: [TemplateQuestion; 5] = [
     },
 ];
 
-pub const TEMPLATE_NOTES: [&str; 12] = [
+pub(super) const TEMPLATE_NOTES: [&str; 12] = [
     "Tulis Mapel persis seperti tertulis pada halaman paket.",
     "Tingkat diisi 7, 8, atau 9.",
     "NIK diisi 16 digit NIK yang dipakai untuk masuk ke aplikasi.",
@@ -106,25 +106,25 @@ pub const TEMPLATE_NOTES: [&str; 12] = [
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TemplateFormat {
+pub(super) enum TemplateFormat {
     Xlsx,
     Docx,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TemplateLayout {
+pub(super) enum TemplateLayout {
     Table,
     Vertical,
 }
 
 #[derive(Debug, Clone)]
-pub struct ImportTemplate {
+pub(super) struct ImportTemplate {
     pub bytes: Vec<u8>,
     pub file_name: &'static str,
     pub content_type: &'static str,
 }
 
-pub fn build_template(
+pub(super) fn build_template(
     format: TemplateFormat,
     layout: Option<TemplateLayout>,
     counts: TypeCounts,

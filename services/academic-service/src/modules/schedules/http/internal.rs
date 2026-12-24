@@ -5,8 +5,8 @@ use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 
 use super::dto::{LessonsQuery, ScheduleIdsRequest};
-use crate::modules::schedules::domain::schedule_dtos::{ScheduleRefDto, TimetableLessonDto};
-use crate::modules::schedules::use_cases::internal_uc;
+use crate::modules::schedules::domain::schedule_dto::{ScheduleRefDto, TimetableLessonDto};
+use crate::modules::schedules::use_cases::internal;
 use crate::state::AcademicState;
 
 #[utoipa::path(
@@ -27,7 +27,7 @@ pub(crate) async fn handle_list_by_ids(
     Json(body): Json<ScheduleIdsRequest>,
 ) -> Result<ApiResponse<Vec<ScheduleRefDto>>, AppError> {
     Ok(ApiResponse::ok(
-        internal_uc::list_refs_by_ids(&state.pool, &body.ids).await?,
+        internal::list_refs_by_ids(&state.pool, &body.ids).await?,
     ))
 }
 
@@ -49,6 +49,6 @@ pub(crate) async fn handle_list_lessons(
     Query(query): Query<LessonsQuery>,
 ) -> Result<ApiResponse<Vec<TimetableLessonDto>>, AppError> {
     Ok(ApiResponse::ok(
-        internal_uc::list_lessons(&state, query.day, query.classroom_id, query.employee_id).await?,
+        internal::list_lessons(&state, query.day, query.classroom_id, query.employee_id).await?,
     ))
 }

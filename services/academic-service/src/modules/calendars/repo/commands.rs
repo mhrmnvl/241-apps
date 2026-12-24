@@ -4,7 +4,7 @@ use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::{CALENDAR_DETAIL_SELECT, CalendarDetailRow, hydrate_classrooms};
-use crate::modules::calendars::dtos::{
+use crate::modules::calendars::dto::{
     AcademicCalendarDto, ResolvedCalendarUpdate, ValidatedCreateAcademicCalendar,
 };
 

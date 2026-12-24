@@ -6,7 +6,7 @@ use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
-use super::dtos::{StudentScoreQuery, StudentScoreRosterQuery};
+use super::dto::{StudentScoreQuery, StudentScoreRosterQuery};
 use crate::modules::assessment::models_scores::{StudentScoreDto, StudentScoreRosterDto};
 use crate::modules::assessment::use_cases::scores::{self, StudentScoreListFilter};
 use crate::modules::assessment::use_cases::scores_roster;

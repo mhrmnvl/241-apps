@@ -2,7 +2,7 @@ pub mod cipher;
 pub mod domain;
 mod domain_match;
 mod domain_naming;
-mod dtos;
+mod dto;
 pub mod dtos_push;
 pub mod gateway;
 pub mod gateway_form;

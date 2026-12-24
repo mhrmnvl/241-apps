@@ -14,7 +14,9 @@ use crate::modules::cash_accounts::CashAccountRow;
 use crate::shared::enums::{BillStatus, CashAccountType, TransferConfirmationStatus};
 use crate::shared::money::assert_positive_rupiah;
 
-pub fn validate_create_items(items: &[TransferConfirmationItemInput]) -> Result<(), AppError> {
+pub(crate) fn validate_create_items(
+    items: &[TransferConfirmationItemInput],
+) -> Result<(), AppError> {
     if items.is_empty() {
         return Err(AppError::bad_request("NO_BILL_ITEM_SELECTED"));
     }
@@ -28,7 +30,7 @@ pub fn validate_create_items(items: &[TransferConfirmationItemInput]) -> Result<
     Ok(())
 }
 
-pub fn validate_optional_note(raw: Option<&str>) -> Result<Option<String>, AppError> {
+pub(crate) fn validate_optional_note(raw: Option<&str>) -> Result<Option<String>, AppError> {
     let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
         return Ok(None);
     };
@@ -40,7 +42,7 @@ pub fn validate_optional_note(raw: Option<&str>) -> Result<Option<String>, AppEr
     Ok(Some(trimmed.to_owned()))
 }
 
-pub fn resolve_override_note(
+pub(crate) fn resolve_override_note(
     current: Option<String>,
     patch: PatchField<String>,
 ) -> Result<Option<String>, AppError> {
@@ -51,7 +53,7 @@ pub fn resolve_override_note(
     }
 }
 
-pub fn validate_rejection_reason(raw: &str) -> Result<String, AppError> {
+pub(crate) fn validate_rejection_reason(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "rejectReason"));
@@ -64,7 +66,7 @@ pub fn validate_rejection_reason(raw: &str) -> Result<String, AppError> {
     Ok(trimmed.to_owned())
 }
 
-pub fn validate_target_bank_account(
+pub(crate) fn validate_target_bank_account(
     account: Option<CashAccountRow>,
 ) -> Result<CashAccountRow, AppError> {
     let account = account
@@ -76,7 +78,7 @@ pub fn validate_target_bank_account(
     Ok(account)
 }
 
-pub fn validate_create_bills<S: BuildHasher>(
+pub(crate) fn validate_create_bills<S: BuildHasher>(
     payer_user_id: Uuid,
     items: &[TransferConfirmationItemInput],
     bills_by_id: &HashMap<Uuid, BillRow, S>,
@@ -119,14 +121,14 @@ fn validate_single_bill_item<S: BuildHasher>(
     Ok(())
 }
 
-pub fn assert_pending_status(status: TransferConfirmationStatus) -> Result<(), AppError> {
+pub(crate) fn assert_pending_status(status: TransferConfirmationStatus) -> Result<(), AppError> {
     if status != TransferConfirmationStatus::Pending {
         return Err(AppError::conflict("TRANSFER_ALREADY_REVIEWED"));
     }
     Ok(())
 }
 
-pub fn sort_bank_accounts(accounts: &mut [CashAccountRow]) {
+pub(crate) fn sort_bank_accounts(accounts: &mut [CashAccountRow]) {
     accounts.sort_by(|a, b| {
         b.is_default
             .cmp(&a.is_default)
@@ -135,7 +137,7 @@ pub fn sort_bank_accounts(accounts: &mut [CashAccountRow]) {
     });
 }
 
-pub fn normalize_search_pattern(raw: Option<&str>) -> Result<Option<String>, AppError> {
+pub(crate) fn normalize_search_pattern(raw: Option<&str>) -> Result<Option<String>, AppError> {
     let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
         return Ok(None);
     };

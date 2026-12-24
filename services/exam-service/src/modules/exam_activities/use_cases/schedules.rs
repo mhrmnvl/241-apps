@@ -5,7 +5,7 @@ use uuid::Uuid;
 use crate::modules::exam_activities::domain::{
     ActivityDetail, ExamActivity, assert_can_attach_package, assert_package_status_ready,
 };
-use crate::modules::exam_activities::dtos::{
+use crate::modules::exam_activities::dto::{
     AssignActivityClassroomsRequest, AttachActivityPackageRequest,
 };
 use crate::modules::exam_activities::repo;

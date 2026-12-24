@@ -11,7 +11,7 @@ use crate::shared::enums::{AccountType, JournalSourceType, JournalStatus, Normal
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct GeneralLedgerEntryDto {
+pub(crate) struct GeneralLedgerEntryDto {
     pub journal_entry_id: Uuid,
     pub entry_number: String,
     pub entry_date: Date,
@@ -29,7 +29,7 @@ pub struct GeneralLedgerEntryDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct GeneralLedgerAccountDto {
+pub(crate) struct GeneralLedgerAccountDto {
     pub account_id: Uuid,
     pub account_code: String,
     pub account_name: String,
@@ -44,7 +44,7 @@ pub struct GeneralLedgerAccountDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct GeneralLedgerReportResponseDto {
+pub(crate) struct GeneralLedgerReportResponseDto {
     pub date_from: Date,
     pub date_to: Date,
     pub account_id: Option<Uuid>,
@@ -54,7 +54,7 @@ pub struct GeneralLedgerReportResponseDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct TrialBalanceRowDto {
+pub(crate) struct TrialBalanceRowDto {
     pub account_id: Uuid,
     pub account_code: String,
     pub account_name: String,
@@ -70,7 +70,7 @@ pub struct TrialBalanceRowDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct TrialBalanceReportResponseDto {
+pub(crate) struct TrialBalanceReportResponseDto {
     pub date_from: Option<Date>,
     pub as_of_date: Date,
     pub fund_id: Option<Uuid>,

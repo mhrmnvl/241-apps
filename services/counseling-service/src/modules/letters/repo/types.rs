@@ -30,7 +30,7 @@ pub(in crate::modules::letters) struct LetterSettingsRecord {
 }
 
 impl LetterSettingsRecord {
-    pub fn letterhead(&self, school: &SchoolProfileRef) -> LetterheadDto {
+    pub(crate) fn letterhead(&self, school: &SchoolProfileRef) -> LetterheadDto {
         let s = self;
         LetterheadDto {
             institution_code: s.institution_code.clone(),

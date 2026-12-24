@@ -18,7 +18,7 @@ use crate::modules::question_imports::use_cases::images::upload_and_substitute_i
 use crate::modules::questions::NewQuestionInput;
 use crate::state::ExamState;
 
-pub struct ImportInput {
+pub(super) struct ImportInput {
     pub bytes: Vec<u8>,
     pub file_name: String,
     pub package_id: Uuid,

@@ -43,7 +43,7 @@ pub(crate) async fn assert_no_live_makeup_clash(
          WHERE p.student_id = ANY($1)
            AND s.makeup_of_id = $2
            AND s.status = 'SCHEDULED'
-           AND s.ends_at > NOW()
+           AND s.ends_at > now()
          LIMIT 1",
     )
     .bind(student_ids)

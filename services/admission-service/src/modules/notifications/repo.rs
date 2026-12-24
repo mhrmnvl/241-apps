@@ -66,7 +66,7 @@ where
     NotificationRow::try_from(row)
 }
 
-pub async fn create_notification_in_tx(
+pub(crate) async fn create_notification_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     application_id: Uuid,
     kind: AdmissionNotificationType,
@@ -192,7 +192,7 @@ pub(super) async fn mark_all_notifications_read(
 ) -> Result<u64, AppError> {
     let result = sqlx::query(
         "UPDATE admission_notifications n \
-         SET read_at = NOW() \
+         SET read_at = now() \
          FROM admission_applications a \
          WHERE n.application_id = a.id \
            AND a.user_id = $1 \

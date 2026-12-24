@@ -1,7 +1,7 @@
 mod common;
 mod persis_report_http_tests {
-    pub mod class;
-    pub mod fixture;
+    pub(crate) mod class;
+    pub(crate) mod fixture;
 }
 #[path = "report_cards_and_rapor_tests/helpers.rs"]
 mod world_helpers;

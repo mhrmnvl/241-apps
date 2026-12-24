@@ -6,7 +6,7 @@ use crate::modules::applicant::domain::dto_detail::ApplicationDetailDto;
 use crate::shared::enums::{AdmissionStatus, AdmissionType, UserGender};
 use crate::shared::time::date_to_utc_midnight;
 
-pub const APP_SELECT_COLS: &str = "\
+pub(crate) const APP_SELECT_COLS: &str = "\
     id, user_id, wave_id, registration_number, status, admission_type, target_grade_id, \
     target_grade_level, nis, full_name, nickname, gender, birth_place, birth_date, nik, nisn, \
     religion_id, phone, email, child_order, sibling_count, street, rt, rw, village, district, \
@@ -18,7 +18,7 @@ pub const APP_SELECT_COLS: &str = "\
     decision_note, enrolled_student_id, enrolled_at, created_at, updated_at";
 
 #[derive(Debug, FromRow)]
-pub struct AppDbRow {
+pub(crate) struct AppDbRow {
     pub id: Uuid,
     pub user_id: Uuid,
     pub wave_id: Uuid,
@@ -101,7 +101,7 @@ fn parse_row_enums(
     clippy::too_many_lines,
     reason = "pure 57-column database row to DTO field mapping"
 )]
-pub fn build_detail_base(r: AppDbRow) -> Result<ApplicationDetailDto, AppError> {
+pub(crate) fn build_detail_base(r: AppDbRow) -> Result<ApplicationDetailDto, AppError> {
     let (status, admission_type, gender) =
         parse_row_enums(&r.status, r.admission_type.as_deref(), r.gender.as_deref())?;
     Ok(ApplicationDetailDto {

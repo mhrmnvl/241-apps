@@ -9,6 +9,38 @@ Applies to `crates/platform-core` and every service under `services/`.
 - **Dependencies point one way:** `http -> use_cases -> (domain + repo)`. `domain.rs` is pure Rust with zero `axum` or `sqlx` imports.
 - **One business operation per file** inside `use_cases/`.
 
+### Layout of a service
+
+```
+src/main.rs  lib.rs  app.rs  state.rs
+src/config.rs  openapi.rs      a folder once the file passes 200 lines
+src/modules/<module>/          mod.rs  domain  dto  repo  use_cases  http
+src/clients/                   ports and adapters for other services
+src/shared/                    code that several modules of this service use
+```
+
+A part that only one service has keeps a descriptive name: `seeds/` in academic, `jobs/` in exam, `catalog/` in identity.
+
+A module that owns one resource has its plural name (`students`, `payslips`). A module that groups several resources of one area has the singular name of the area (`payroll`, `ledger`, `leave`, `homeroom`). A thing that exists once is singular (`school_profile`).
+
+### Names
+
+| What              | Name                                                                     |
+| ----------------- | ------------------------------------------------------------------------ |
+| Request body      | `<Action><Resource>Request`; an upload with several parts ends in `Form` |
+| Response          | `<Resource>Dto`                                                          |
+| Query parameters  | `<Resource>Query`                                                        |
+| Database row      | `<Resource>Row`                                                          |
+| File or folder    | `dto`, never `dtos`                                                      |
+| Handler           | starts with `handle_`; `operation_id` holds the name in the contract     |
+| Use case file     | the action, such as `create.rs`                                          |
+| Integration test  | `tests/<subject>_tests.rs`                                               |
+| SQL time function | `now()`                                                                  |
+
+`scripts/check-guardrails.py` checks the file names, the handlers and the names of request bodies. Older request bodies stand in `scripts/request-names.json`; take a name out of that list when you rename it, and add none.
+
+A function, type or constant has the narrowest visibility that compiles. A module in `lib.rs`, `modules/mod.rs`, `clients/mod.rs` or `shared/mod.rs` is `pub` only when a test or a binary uses it. The lint `unreachable_pub` fails on a `pub` that nothing outside can reach, and narrow items let the compiler find unused code.
+
 ## Where Shared Code Lives
 
 Code that two services need belongs in a crate, one module per concern. Look here before writing a helper, and put a new infrastructure helper in the crate, not in the service.

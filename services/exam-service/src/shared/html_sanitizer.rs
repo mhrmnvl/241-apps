@@ -70,7 +70,7 @@ fn strip_invalid_images(html: &str) -> String {
         .into_owned()
 }
 
-pub fn sanitize_question_html(html: &str) -> String {
+pub(crate) fn sanitize_question_html(html: &str) -> String {
     let cleaned = SANITIZER
         .get_or_init(build_sanitizer)
         .clean(html)

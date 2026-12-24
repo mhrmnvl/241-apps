@@ -7,7 +7,7 @@ use axum::http::header::{
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 
-pub fn attachment_disposition(filename: &str) -> String {
+pub(crate) fn attachment_disposition(filename: &str) -> String {
     let safe = sanitize_disposition_filename(filename);
     let fallback: String = safe
         .chars()
@@ -23,7 +23,7 @@ pub fn attachment_disposition(filename: &str) -> String {
     format!("attachment; filename=\"{fallback}\"; filename*=UTF-8''{encoded}")
 }
 
-pub fn attachment_response(bytes: Vec<u8>, content_type: &str, filename: &str) -> Response {
+pub(crate) fn attachment_response(bytes: Vec<u8>, content_type: &str, filename: &str) -> Response {
     let ct = HeaderValue::from_str(content_type)
         .unwrap_or_else(|_| HeaderValue::from_static("application/octet-stream"));
     let cl = HeaderValue::from_str(&bytes.len().to_string())

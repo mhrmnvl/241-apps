@@ -7,7 +7,7 @@ use crate::modules::exam_rooms::domain::report_rules::{
     validate_absence_note, validate_field_note,
 };
 use crate::modules::exam_rooms::domain::reports::{NewExamRoomFieldNote, NewExamRoomReportAbsence};
-use crate::modules::exam_rooms::dtos::{
+use crate::modules::exam_rooms::dto::{
     RecordRoomAbsenceRequest, RecordRoomFieldNoteRequest, RoomReportDto,
 };
 use crate::modules::exam_rooms::repo;

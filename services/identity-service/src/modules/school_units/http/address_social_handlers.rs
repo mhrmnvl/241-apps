@@ -20,7 +20,7 @@ use crate::state::IdentityState;
     security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<Option<SchoolUnitAddressResponseDto>>), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn get_address(
+pub async fn handle_get_address(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
 ) -> Result<ApiResponse<Option<SchoolUnitAddressResponseDto>>, AppError> {
@@ -33,7 +33,7 @@ pub async fn get_address(
     security(("bearer_auth" = [])), request_body = CreateAddressDto,
     responses((status = 201, body = ApiResponse<SchoolUnitAddressResponseDto>), (status = 401), (status = 403), (status = 409))
 )]
-pub async fn create_address(
+pub async fn handle_create_address(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Json(dto): Json<CreateAddressDto>,
@@ -49,7 +49,7 @@ pub async fn create_address(
     security(("bearer_auth" = [])), request_body = UpdateAddressDto,
     responses((status = 200, body = ApiResponse<SchoolUnitAddressResponseDto>), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn update_address(
+pub async fn handle_update_address(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Json(dto): Json<UpdateAddressDto>,
@@ -65,7 +65,7 @@ pub async fn update_address(
     security(("bearer_auth" = [])),
     responses((status = 204), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn delete_address(
+pub async fn handle_delete_address(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
 ) -> Result<StatusCode, AppError> {
@@ -79,7 +79,7 @@ pub async fn delete_address(
     security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<Vec<SchoolUnitSocialMediaItemResponseDto>>), (status = 401), (status = 403))
 )]
-pub async fn list_socials(
+pub async fn handle_list_socials(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
 ) -> Result<ApiResponse<Vec<SchoolUnitSocialMediaItemResponseDto>>, AppError> {
@@ -94,7 +94,7 @@ pub async fn list_socials(
     security(("bearer_auth" = [])), request_body = CreateSchoolUnitSocialMediaDto,
     responses((status = 201, body = ApiResponse<SchoolUnitSocialMediaItemResponseDto>), (status = 401), (status = 403), (status = 409))
 )]
-pub async fn create_social(
+pub async fn handle_create_social(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Json(dto): Json<CreateSchoolUnitSocialMediaDto>,
@@ -111,7 +111,7 @@ pub async fn create_social(
     request_body = UpdateSchoolUnitSocialMediaDto,
     responses((status = 200, body = ApiResponse<SchoolUnitSocialMediaItemResponseDto>), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn update_social(
+pub async fn handle_update_social(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -128,7 +128,7 @@ pub async fn update_social(
     security(("bearer_auth" = [])), params(("id" = Uuid, Path, description = "Social media link UUID")),
     responses((status = 204), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn delete_social(
+pub async fn handle_delete_social(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,

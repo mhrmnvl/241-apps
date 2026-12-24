@@ -1,5 +1,5 @@
 mod domain;
-mod dtos;
+mod dto;
 mod http;
 mod http_activities;
 mod http_handlers;

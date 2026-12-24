@@ -12,7 +12,7 @@ use crate::modules::questions::content::{
     MultipleResponseContent, QuestionContent, QuestionType, ShortAnswerAnswer, ShortAnswerContent,
     SingleKeyAnswer, TrueFalseContent,
 };
-use crate::modules::questions::dtos::{
+use crate::modules::questions::dto::{
     QuestionDetailDto, QuestionScopeDto, QuestionVersionDto, ScopePairDto,
 };
 use crate::modules::questions::use_cases;

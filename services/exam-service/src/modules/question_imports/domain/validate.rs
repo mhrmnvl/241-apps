@@ -10,7 +10,7 @@ static TAG_RE: OnceLock<Option<Regex>> = OnceLock::new();
 static ENTITY_RE: OnceLock<Option<Regex>> = OnceLock::new();
 static IMG_RE: OnceLock<Option<Regex>> = OnceLock::new();
 
-pub fn parse_grade_level(raw: &str) -> Option<i32> {
+pub(crate) fn parse_grade_level(raw: &str) -> Option<i32> {
     match raw.trim().to_ascii_uppercase().as_str() {
         "7" | "VII" => Some(7),
         "8" | "VIII" => Some(8),
@@ -19,7 +19,7 @@ pub fn parse_grade_level(raw: &str) -> Option<i32> {
     }
 }
 
-pub fn identity_from_map(mut values: HashMap<String, String>) -> SheetIdentity {
+pub(crate) fn identity_from_map(mut values: HashMap<String, String>) -> SheetIdentity {
     let version_raw = values.get("versi template").map_or("", String::as_str);
     let version = (!version_raw.is_empty() && version_raw.chars().all(|c| c.is_ascii_digit()))
         .then(|| version_raw.parse::<i32>().ok())
@@ -33,7 +33,7 @@ pub fn identity_from_map(mut values: HashMap<String, String>) -> SheetIdentity {
     }
 }
 
-pub fn validate_identity(
+pub(crate) fn validate_identity(
     identity: &SheetIdentity,
     target_subject: &str,
     target_grade: i32,
@@ -82,7 +82,10 @@ fn normalise_text(html: &str) -> String {
         .to_lowercase()
 }
 
-pub fn duplicate_rows(existing_body_html: &[String], questions: &[ParsedQuestion]) -> Vec<usize> {
+pub(crate) fn duplicate_rows(
+    existing_body_html: &[String],
+    questions: &[ParsedQuestion],
+) -> Vec<usize> {
     let existing: HashSet<String> = existing_body_html
         .iter()
         .map(|h| normalise_text(h))
@@ -94,7 +97,7 @@ pub fn duplicate_rows(existing_body_html: &[String], questions: &[ParsedQuestion
         .collect()
 }
 
-pub fn plain(html: &str) -> String {
+pub(crate) fn plain(html: &str) -> String {
     let without_tags = strip_tags(html);
     let entity_re = ENTITY_RE.get_or_init(|| Regex::new(r"&(?:amp|lt|gt|quot|#39);").ok());
     let decoded = entity_re.as_ref().map_or(without_tags.clone(), |re| {
@@ -113,7 +116,7 @@ pub fn plain(html: &str) -> String {
     decoded.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-pub fn is_blank(html: &str) -> bool {
+pub(crate) fn is_blank(html: &str) -> bool {
     let has_img = IMG_RE
         .get_or_init(|| Regex::new(r"<img\b").ok())
         .as_ref()

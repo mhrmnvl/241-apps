@@ -1143,7 +1143,7 @@ async fn concurrent_first_insert_put_preserves_note_under_advisory_xact_lock(
     sqlx::query(
         "INSERT INTO exam_offline_results
          (schedule_id, student_id, raw_score, note, entered_by_id, entered_at)
-         VALUES ($1, $2, 40.0, 'catatan penting', $3, NOW())",
+         VALUES ($1, $2, 40.0, 'catatan penting', $3, now())",
     )
     .bind(w.schedule_id)
     .bind(w.ani)

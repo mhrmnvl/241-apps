@@ -1,11 +1,11 @@
-pub(crate) mod batch_uc;
-pub(crate) mod internal_uc;
-pub(crate) mod schedule_reads_uc;
-pub(crate) mod time_slots_uc;
+pub(crate) mod batch;
+pub(crate) mod internal;
+pub(crate) mod schedule_reads;
+pub(crate) mod time_slots;
 
 use platform_core::error::AppError;
 
-use crate::modules::schedules::domain::schedule_dtos::{
+use crate::modules::schedules::domain::schedule_dto::{
     ScheduleConflictInfo, teacher_conflict_error,
 };
 use crate::shared::person_refs::resolve_employee_refs;

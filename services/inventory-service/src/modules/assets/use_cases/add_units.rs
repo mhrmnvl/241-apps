@@ -12,7 +12,7 @@ use crate::modules::assets::repo::unit_commands::InsertUnitsBatchParams;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AddUnitsInput {
+pub(crate) struct AddUnitsInput {
     pub quantity: Option<i32>,
     pub condition_id: Uuid,
     pub status_id: Uuid,

@@ -80,7 +80,7 @@ pub(crate) async fn rename_package(
         tx.rollback().await?;
         return Ok(None);
     }
-    sqlx::query("UPDATE exam_packages SET title = $2, updated_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE exam_packages SET title = $2, updated_at = now() WHERE id = $1")
         .bind(id)
         .bind(title)
         .execute(&mut *tx)
@@ -93,7 +93,7 @@ pub(crate) async fn rename_package(
 pub(crate) async fn soft_delete_unscheduled(pool: &PgPool, id: Uuid) -> Result<bool, AppError> {
     let result = sqlx::query(
         "UPDATE exam_packages
-         SET deleted_at = NOW(), updated_at = NOW()
+         SET deleted_at = now(), updated_at = now()
          WHERE id = $1
            AND status IN ('DRAFT', 'RETURNED', 'APPROVED')
            AND deleted_at IS NULL",
@@ -113,8 +113,8 @@ async fn record_status_and_review(
     sqlx::query(
         "UPDATE exam_packages
          SET status = $2,
-             locked_at = CASE WHEN $2 = 'LOCKED' THEN NOW() ELSE locked_at END,
-             updated_at = NOW()
+             locked_at = CASE WHEN $2 = 'LOCKED' THEN now() ELSE locked_at END,
+             updated_at = now()
          WHERE id = $1",
     )
     .bind(id)

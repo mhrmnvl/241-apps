@@ -7,7 +7,7 @@ use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use uuid::Uuid;
 
 use crate::modules::exam_grading::domain::GradingSchedule;
-use crate::modules::exam_grading::dtos::GradingScheduleQuery;
+use crate::modules::exam_grading::dto::GradingScheduleQuery;
 use crate::modules::exam_grading::repo::sessions::counts_by_schedule;
 use crate::modules::exam_schedules::{
     ExamSchedule, ExamScheduleGradingQuery, find_schedules_for_grading,

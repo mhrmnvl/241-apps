@@ -25,9 +25,10 @@ use crate::state::HrState;
 
 const XLSX_MIME: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
+#[expect(dead_code, reason = "multipart schema for OpenAPI generation")]
 #[derive(ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct BulkImportEmployeesForm {
+pub(crate) struct BulkImportEmployeesForm {
     #[schema(value_type = String, format = Binary)]
     pub file: Vec<u8>,
 }

@@ -4,7 +4,7 @@ use jiff::Timestamp;
 use jiff::civil::Date;
 use uuid::Uuid;
 
-pub use policy::{
+pub(crate) use policy::{
     assert_pending_status, normalize_search_pattern, resolve_override_note, sort_bank_accounts,
     validate_create_bills, validate_create_items, validate_optional_note,
     validate_rejection_reason, validate_target_bank_account,
@@ -12,12 +12,12 @@ pub use policy::{
 
 use crate::shared::enums::{PayerKind, TransferConfirmationStatus};
 
-pub const MAX_NOTE_LEN: usize = 1000;
-pub const MAX_REJECTION_REASON_LEN: usize = 500;
-pub const MAX_SEARCH_LEN: usize = 100;
+pub(crate) const MAX_NOTE_LEN: usize = 1000;
+pub(crate) const MAX_REJECTION_REASON_LEN: usize = 500;
+pub(crate) const MAX_SEARCH_LEN: usize = 100;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TransferConfirmationProofFileRow {
+pub(crate) struct TransferConfirmationProofFileRow {
     pub id: Uuid,
     pub original_name: String,
     pub mime_type: String,
@@ -28,7 +28,7 @@ pub struct TransferConfirmationProofFileRow {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TransferConfirmationItemRow {
+pub(crate) struct TransferConfirmationItemRow {
     pub id: Uuid,
     pub confirmation_id: Uuid,
     pub bill_id: Uuid,
@@ -40,7 +40,7 @@ pub struct TransferConfirmationItemRow {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TransferConfirmationRow {
+pub(crate) struct TransferConfirmationRow {
     pub id: Uuid,
     pub confirmation_number: String,
     pub payer_user_id: Uuid,
@@ -68,7 +68,7 @@ pub struct TransferConfirmationRow {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TransferConfirmationItemInput {
+pub(crate) struct TransferConfirmationItemInput {
     pub bill_id: Uuid,
     pub bill_item_id: Uuid,
     pub amount: i64,

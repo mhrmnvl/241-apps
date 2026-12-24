@@ -12,14 +12,14 @@ use crate::shared::http_utils::{deserialize_optional_from_str, deserialize_optio
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
-pub enum EnrollmentTab {
+pub(crate) enum EnrollmentTab {
     Ready,
     Held,
     Done,
 }
 
 impl EnrollmentTab {
-    pub const fn as_str(self) -> &'static str {
+    pub(crate) const fn as_str(self) -> &'static str {
         match self {
             Self::Ready => "ready",
             Self::Held => "held",
@@ -50,7 +50,7 @@ impl FromStr for EnrollmentTab {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct EnrollmentQueueQuery {
+pub(crate) struct EnrollmentQueueQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     #[serde(default, deserialize_with = "deserialize_optional_from_str")]
@@ -64,7 +64,7 @@ pub struct EnrollmentQueueQuery {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EnrollmentRowDto {
+pub(crate) struct EnrollmentRowDto {
     pub application_id: Uuid,
     pub registration_number: String,
     pub applicant_name: String,
@@ -80,7 +80,7 @@ pub struct EnrollmentRowDto {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EnrollmentCountsDto {
+pub(crate) struct EnrollmentCountsDto {
     pub ready: i64,
     pub held: i64,
     pub done: i64,
@@ -88,7 +88,7 @@ pub struct EnrollmentCountsDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EnrollmentYearDto {
+pub(crate) struct EnrollmentYearDto {
     pub academic_year_id: Uuid,
     pub academic_year_name: Option<String>,
     pub locked: bool,
@@ -97,7 +97,7 @@ pub struct EnrollmentYearDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EnrollmentMetaDto {
+pub(crate) struct EnrollmentMetaDto {
     pub page: i64,
     pub limit: i64,
     pub total: i64,
@@ -107,14 +107,14 @@ pub struct EnrollmentMetaDto {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ProcessNisnInput {
+pub(crate) struct ProcessNisnInput {
     pub application_id: Uuid,
     pub nisn: String,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ProcessEnrollmentsRequest {
+pub(crate) struct ProcessEnrollmentsRequest {
     pub application_ids: Vec<Uuid>,
     #[serde(default)]
     pub nisn: Option<Vec<ProcessNisnInput>>,
@@ -122,7 +122,7 @@ pub struct ProcessEnrollmentsRequest {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum ProcessEnrollmentOutcome {
+pub(crate) enum ProcessEnrollmentOutcome {
     Enrolled,
     Skipped,
     Failed,
@@ -130,7 +130,7 @@ pub enum ProcessEnrollmentOutcome {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ProcessEnrollmentItemDto {
+pub(crate) struct ProcessEnrollmentItemDto {
     pub application_id: Uuid,
     pub outcome: ProcessEnrollmentOutcome,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -139,20 +139,20 @@ pub struct ProcessEnrollmentItemDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ProcessEnrollmentsDto {
+pub(crate) struct ProcessEnrollmentsDto {
     pub results: Vec<ProcessEnrollmentItemDto>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct SetPlacementRequest {
+pub(crate) struct SetPlacementRequest {
     pub admission_type: AdmissionType,
     pub target_grade_id: Uuid,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PlacementDto {
+pub(crate) struct PlacementDto {
     pub application_id: Uuid,
     pub admission_type: AdmissionType,
     pub target_grade_id: Uuid,

@@ -9,23 +9,23 @@ use crate::modules::gallery::AlbumSummaryDto;
 use crate::modules::pages::PublicSearchPageItemDto;
 use crate::modules::posts::PostSummaryDto;
 
-pub const DEFAULT_SITE_NAME: &str = "MTs Persis 241 Al-Ikhlash";
-pub const DEFAULT_SITE_DESCRIPTION: &str =
+pub(super) const DEFAULT_SITE_NAME: &str = "MTs Persis 241 Al-Ikhlash";
+pub(super) const DEFAULT_SITE_DESCRIPTION: &str =
     "Profil resmi, kurikulum, berita, agenda, dan informasi MTs Persis 241 Al-Ikhlash.";
-pub const MAX_SEARCH_QUERY_LEN: usize = 100;
-pub const MIN_SEARCH_QUERY_LEN: usize = 2;
-pub const SEARCH_GROUP_LIMIT: i64 = 5;
+pub(super) const MAX_SEARCH_QUERY_LEN: usize = 100;
+pub(super) const MIN_SEARCH_QUERY_LEN: usize = 2;
+pub(super) const SEARCH_GROUP_LIMIT: i64 = 5;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
-pub enum HomepageSectionKind {
+pub(crate) enum HomepageSectionKind {
     Post,
     Agenda,
     Album,
 }
 
 impl HomepageSectionKind {
-    pub fn from_section_key(key: &str) -> Option<Self> {
+    pub(crate) fn from_section_key(key: &str) -> Option<Self> {
         match key {
             "berita" | "pengumuman" => Some(Self::Post),
             "agenda" => Some(Self::Agenda),
@@ -37,7 +37,7 @@ impl HomepageSectionKind {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(untagged)]
-pub enum HomepageItemDto {
+pub(crate) enum HomepageItemDto {
     Post(PostSummaryDto),
     Agenda(AgendaSummaryDto),
     Album(AlbumSummaryDto),
@@ -45,7 +45,7 @@ pub enum HomepageItemDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct HomepageSectionSettingDto {
+pub(crate) struct HomepageSectionSettingDto {
     pub id: Uuid,
     pub key: String,
     pub item_count: i32,
@@ -55,7 +55,7 @@ pub struct HomepageSectionSettingDto {
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateHomepageSectionInput {
+pub(crate) struct UpdateHomepageSectionInput {
     pub item_count: Option<i32>,
     pub is_enabled: Option<bool>,
     pub display_order: Option<i32>,
@@ -77,7 +77,7 @@ impl UpdateHomepageSectionInput {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct HomepageSectionDto {
+pub(crate) struct HomepageSectionDto {
     pub key: String,
     pub display_order: i32,
     pub kind: HomepageSectionKind,
@@ -87,20 +87,20 @@ pub struct HomepageSectionDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct HomepageResponseDto {
+pub(crate) struct HomepageResponseDto {
     pub sections: Vec<HomepageSectionDto>,
 }
 
 #[derive(Debug, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct PublicSearchQuery {
+pub(super) struct PublicSearchQuery {
     pub q: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PublicSearchResponseDto {
+pub(crate) struct PublicSearchResponseDto {
     pub posts: Vec<PostSummaryDto>,
     pub pages: Vec<PublicSearchPageItemDto>,
     pub agendas: Vec<AgendaSummaryDto>,
@@ -121,20 +121,20 @@ impl PublicSearchResponseDto {
 #[derive(Debug, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct PublicMetaQuery {
+pub(super) struct PublicMetaQuery {
     pub path: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
-pub enum PageMetaType {
+pub(crate) enum PageMetaType {
     Website,
     Article,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PageMetaDto {
+pub(crate) struct PageMetaDto {
     pub title: String,
     pub description: String,
     pub canonical_url: String,
@@ -146,7 +146,7 @@ pub struct PageMetaDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct SitemapEntryDto {
+pub(crate) struct SitemapEntryDto {
     pub path: String,
     pub last_modified: Timestamp,
 }

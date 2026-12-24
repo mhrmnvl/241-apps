@@ -17,7 +17,7 @@ use crate::state::LibraryState;
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
-pub struct ListLoansQuery {
+pub(crate) struct ListLoansQuery {
     pub status: Option<LoanStatus>,
     pub overdue_only: Option<bool>,
     pub borrower_user_id: Option<Uuid>,

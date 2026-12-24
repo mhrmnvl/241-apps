@@ -1,6 +1,6 @@
 use platform_core::error::AppError;
 
-pub const MAX_IMAGE_PIXELS: u64 = 40_000_000;
+pub(crate) const MAX_IMAGE_PIXELS: u64 = 40_000_000;
 const PNG_SIGNATURE: [u8; 8] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -140,7 +140,7 @@ fn parse_webp_dimensions(bytes: &[u8]) -> Result<ImageDimensions, AppError> {
     }
 }
 
-pub fn parse_image_dimensions(bytes: &[u8]) -> Result<ImageDimensions, AppError> {
+pub(crate) fn parse_image_dimensions(bytes: &[u8]) -> Result<ImageDimensions, AppError> {
     if bytes.starts_with(&[0x89, b'P', b'N', b'G']) {
         return parse_png_dimensions(bytes);
     }

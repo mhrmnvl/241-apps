@@ -2,7 +2,7 @@ use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use super::dtos::CocurricularLevelInput;
+use super::dto::CocurricularLevelInput;
 
 pub(crate) async fn insert_activity(
     pool: &PgPool,
@@ -38,8 +38,8 @@ pub(crate) async fn update_activity(
         "UPDATE cocurricular_activities \
          SET dimension = COALESCE($2, dimension), \
              description = COALESCE($3, description), \
-             scores_updated_at = CASE WHEN submitted_at IS NOT NULL THEN NOW() ELSE scores_updated_at END, \
-             updated_at = NOW() \
+             scores_updated_at = CASE WHEN submitted_at IS NOT NULL THEN now() ELSE scores_updated_at END, \
+             updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
@@ -53,7 +53,7 @@ pub(crate) async fn update_activity(
 pub(crate) async fn soft_delete_activity(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
     sqlx::query(
         "UPDATE cocurricular_activities \
-         SET deleted_at = NOW(), updated_at = NOW() \
+         SET deleted_at = now(), updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
@@ -75,10 +75,10 @@ pub(crate) async fn save_scores_tx(
         if let Some(level) = row.level {
             sqlx::query(
                 "INSERT INTO cocurricular_scores (activity_id, enrollment_id, level, updated_at) \
-                 VALUES ($1, $2, $3, NOW()) \
+                 VALUES ($1, $2, $3, now()) \
                  ON CONFLICT (activity_id, enrollment_id) DO UPDATE SET \
                      level = EXCLUDED.level, \
-                     updated_at = NOW()",
+                     updated_at = now()",
             )
             .bind(activity_id)
             .bind(row.enrollment_id)
@@ -98,7 +98,7 @@ pub(crate) async fn save_scores_tx(
     }
     sqlx::query(
         "UPDATE cocurricular_activities \
-         SET scores_updated_at = NOW(), updated_at = NOW() \
+         SET scores_updated_at = now(), updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(activity_id)
@@ -115,7 +115,7 @@ pub(crate) async fn submit_activity_tx(
 ) -> Result<(), AppError> {
     sqlx::query(
         "UPDATE cocurricular_activities ca \
-         SET submitted_at = NOW(), \
+         SET submitted_at = now(), \
              submitted_by_id = $2, \
              scores_updated_at = NULL, \
              submitted_scores = COALESCE( \
@@ -124,7 +124,7 @@ pub(crate) async fn submit_activity_tx(
                   WHERE cs.activity_id = ca.id), \
                  '{}'::jsonb \
              ), \
-             updated_at = NOW() \
+             updated_at = now() \
          WHERE ca.id = $1 AND ca.deleted_at IS NULL",
     )
     .bind(activity_id)
@@ -142,7 +142,7 @@ pub(crate) async fn submit_classroom_tx(
 ) -> Result<(), AppError> {
     sqlx::query(
         "UPDATE cocurricular_activities ca \
-         SET submitted_at = NOW(), \
+         SET submitted_at = now(), \
              submitted_by_id = $3, \
              scores_updated_at = NULL, \
              submitted_scores = COALESCE( \
@@ -151,7 +151,7 @@ pub(crate) async fn submit_classroom_tx(
                   WHERE cs.activity_id = ca.id), \
                  '{}'::jsonb \
              ), \
-             updated_at = NOW() \
+             updated_at = now() \
          WHERE ca.classroom_id = $1 AND ca.semester_id = $2 AND ca.deleted_at IS NULL",
     )
     .bind(classroom_id)

@@ -5,10 +5,7 @@ use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
 
-pub use reader::{
-    find_active_by_code, list_active_document_types, list_document_types_for_review,
-    list_required_active_type_ids,
-};
+pub(crate) use reader::{find_active_by_code, list_active_document_types};
 
 use super::domain::DocumentTypeRow;
 use crate::shared::enums::AdmissionDocumentRequirement;

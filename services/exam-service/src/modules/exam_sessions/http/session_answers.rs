@@ -10,7 +10,7 @@ use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use crate::modules::exam_sessions::domain::client_gate::parse_device_id_header;
-use crate::modules::exam_sessions::dtos::{
+use crate::modules::exam_sessions::dto::{
     SaveAnswerRequest, SaveAnswersBatchRequest, SaveAnswersBatchResponseDto, SavedAnswerAckDto,
     SubmitSessionRequest, SubmitSessionResponseDto,
 };

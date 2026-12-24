@@ -532,7 +532,7 @@ async fn identity_profiles_batch_deduplicates_and_chunks_by_200() -> TestResult 
             .collect();
         Mock::given(method("POST"))
             .and(path("/profiles/by-ids"))
-            .and(body_json(json!({"userIds": chunk, "actorId": Uuid::nil()})))
+            .and(body_json(json!({"userIds": chunk})))
             .respond_with(envelope(&Value::Array(rows)))
             .expect(1)
             .mount(&server)

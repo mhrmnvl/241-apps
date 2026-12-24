@@ -86,7 +86,7 @@ pub(crate) async fn update_preset(
     let policy_json =
         serde_json::to_value(merged).map_err(|e| AppError::internal(e.to_string()))?;
     let updated: PresetRow = sqlx::query_as(
-        "UPDATE exam_policy_presets SET policy = $2, updated_at = NOW()
+        "UPDATE exam_policy_presets SET policy = $2, updated_at = now()
          WHERE name = $1
          RETURNING id, name, policy, updated_at",
     )

@@ -8,10 +8,10 @@ use uuid::Uuid;
 use super::{PayrollRunQueueItem, PostedIntegrationJournalRef};
 use crate::clients::payroll_runs::{PayrollRunKind, PayrollRunRef, PayrollRunStatus};
 
-pub const PAYROLL_SOURCE_REF_PREFIX: &str = "PAYROLL_RUN:";
+pub(crate) const PAYROLL_SOURCE_REF_PREFIX: &str = "PAYROLL_RUN:";
 
 #[must_use]
-pub const fn payroll_kind_rank(kind: PayrollRunKind) -> u8 {
+pub(super) const fn payroll_kind_rank(kind: PayrollRunKind) -> u8 {
     match kind {
         PayrollRunKind::Original => 0,
         PayrollRunKind::Adjustment => 1,
@@ -19,7 +19,7 @@ pub const fn payroll_kind_rank(kind: PayrollRunKind) -> u8 {
 }
 
 #[must_use]
-pub const fn payroll_kind_label(kind: PayrollRunKind) -> &'static str {
+pub(crate) const fn payroll_kind_label(kind: PayrollRunKind) -> &'static str {
     match kind {
         PayrollRunKind::Original => "ORIGINAL",
         PayrollRunKind::Adjustment => "ADJUSTMENT",
@@ -27,7 +27,7 @@ pub const fn payroll_kind_label(kind: PayrollRunKind) -> &'static str {
 }
 
 #[must_use]
-pub fn compare_payroll_run_order(
+pub(crate) fn compare_payroll_run_order(
     a_kind: PayrollRunKind,
     a_sequence: i32,
     b_kind: PayrollRunKind,
@@ -39,16 +39,16 @@ pub fn compare_payroll_run_order(
 }
 
 #[must_use]
-pub fn payroll_source_ref(run_id: Uuid) -> String {
+pub(crate) fn payroll_source_ref(run_id: Uuid) -> String {
     format!("{PAYROLL_SOURCE_REF_PREFIX}{run_id}")
 }
 
 #[must_use]
-pub fn format_payroll_period_label(year: i32, month: i32) -> String {
+pub(crate) fn format_payroll_period_label(year: i32, month: i32) -> String {
     format!("{year:04}-{month:02}")
 }
 
-pub fn validate_payroll_year_filter(year: Option<i32>) -> Result<Option<i32>, AppError> {
+pub(crate) fn validate_payroll_year_filter(year: Option<i32>) -> Result<Option<i32>, AppError> {
     if let Some(value) = year
         && !(2000..=2100).contains(&value)
     {
@@ -60,14 +60,14 @@ pub fn validate_payroll_year_filter(year: Option<i32>) -> Result<Option<i32>, Ap
     Ok(year)
 }
 
-pub fn sum_i64_checked(values: impl IntoIterator<Item = i64>) -> Result<i64, AppError> {
+pub(crate) fn sum_i64_checked(values: impl IntoIterator<Item = i64>) -> Result<i64, AppError> {
     values.into_iter().try_fold(0i64, |acc, value| {
         acc.checked_add(value)
             .ok_or_else(|| AppError::bad_request("AMOUNT_TOO_LARGE"))
     })
 }
 
-pub fn build_payroll_run_queue<S: BuildHasher>(
+pub(crate) fn build_payroll_run_queue<S: BuildHasher>(
     runs: &[PayrollRunRef],
     posted_by_source_ref: &HashMap<String, PostedIntegrationJournalRef, S>,
 ) -> Result<Vec<PayrollRunQueueItem>, AppError> {

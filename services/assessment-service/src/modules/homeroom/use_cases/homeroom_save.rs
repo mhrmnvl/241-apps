@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 use crate::modules::homeroom::access::{HomeroomScope, ensure_homeroom_access};
 use crate::modules::homeroom::domain::{HOMEROOM_ENROLLMENT_LIMIT, validate_homeroom_save_inputs};
-use crate::modules::homeroom::dtos::{HomeroomStudentInput, SaveHomeroomDataResponse};
+use crate::modules::homeroom::dto::{HomeroomStudentInput, SaveHomeroomDataResponse};
 use crate::modules::homeroom::dtos_final::{ClassroomLockResultDto, ClassroomUnlockResultDto};
 use crate::modules::homeroom::repo::homeroom_records;
 use crate::modules::report_cards::use_cases::publish_bulk;

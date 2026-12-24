@@ -19,13 +19,15 @@ use crate::state::IdentityState;
 
 pub fn router() -> Router<IdentityState> {
     Router::new()
-        .route("/roles", get(list_roles).post(create_role))
+        .route("/roles", get(handle_list_roles).post(handle_create_role))
         .route(
             "/roles/{id}",
-            get(get_role).patch(update_role).delete(delete_role),
+            get(handle_get_role)
+                .patch(handle_update_role)
+                .delete(handle_delete_role),
         )
-        .route("/roles/{id}/assign", post(assign_role))
-        .route("/roles/{id}/users/{userId}", delete(unassign_role))
+        .route("/roles/{id}/assign", post(handle_assign_role))
+        .route("/roles/{id}/users/{userId}", delete(handle_unassign_role))
 }
 
 #[utoipa::path(
@@ -36,7 +38,7 @@ pub fn router() -> Router<IdentityState> {
     security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<Vec<RoleWithPermissionsResponseDto>>), (status = 401), (status = 403))
 )]
-pub async fn list_roles(
+pub async fn handle_list_roles(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
 ) -> Result<ApiResponse<Vec<RoleWithPermissionsResponseDto>>, AppError> {
@@ -56,7 +58,7 @@ pub async fn list_roles(
     params(("id" = Uuid, Path, description = "Role UUID")),
     responses((status = 200, body = ApiResponse<RoleWithPermissionsResponseDto>), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn get_role(
+pub async fn handle_get_role(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -77,7 +79,7 @@ pub async fn get_role(
     request_body = CreateRoleDto,
     responses((status = 201, body = ApiResponse<RoleWithPermissionsResponseDto>), (status = 401), (status = 403), (status = 409))
 )]
-pub async fn create_role(
+pub async fn handle_create_role(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Json(dto): Json<CreateRoleDto>,
@@ -98,7 +100,7 @@ pub async fn create_role(
     request_body = UpdateRoleDto,
     responses((status = 200, body = ApiResponse<RoleWithPermissionsResponseDto>), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn update_role(
+pub async fn handle_update_role(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -120,7 +122,7 @@ pub async fn update_role(
     params(("id" = Uuid, Path, description = "Role UUID")),
     responses((status = 204), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn delete_role(
+pub async fn handle_delete_role(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -141,7 +143,7 @@ pub async fn delete_role(
     request_body = AssignRoleDto,
     responses((status = 204), (status = 401), (status = 403), (status = 404), (status = 409))
 )]
-pub async fn assign_role(
+pub async fn handle_assign_role(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -167,7 +169,7 @@ pub async fn assign_role(
     ),
     responses((status = 204), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn unassign_role(
+pub async fn handle_unassign_role(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path((id, user_id)): Path<(Uuid, Uuid)>,

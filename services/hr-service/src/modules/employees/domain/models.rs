@@ -13,19 +13,19 @@ use crate::modules::positions::domain::OfficialCode;
 
 pub(crate) const READ_PERSONAL: &str = "employees.read-personal";
 
-pub type ProfileResponseDto = AccountProfile;
-pub type EmployeeAccountStatusDto = AccountRecord;
+pub(crate) type ProfileResponseDto = AccountProfile;
+pub(crate) type EmployeeAccountStatusDto = AccountRecord;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EmployeeProfileRefDto {
+pub(crate) struct EmployeeProfileRefDto {
     pub name: String,
     pub gender: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PersonalDto {
+pub(crate) struct PersonalDto {
     pub nik: String,
     pub birth_place: String,
     pub birth_date: Date,
@@ -35,7 +35,7 @@ pub struct PersonalDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EmployeeUserDto {
+pub(crate) struct EmployeeUserDto {
     pub id: Uuid,
     pub username: String,
     pub is_active: bool,
@@ -44,7 +44,7 @@ pub struct EmployeeUserDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EmployeeDto {
+pub(crate) struct EmployeeDto {
     pub id: Uuid,
     pub user_id: Uuid,
     pub nip: Option<String>,
@@ -67,14 +67,14 @@ impl EmployeeDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct NamedTotalDto {
+pub(crate) struct NamedTotalDto {
     pub name: String,
     pub total: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EmployeeSummaryDto {
+pub(crate) struct EmployeeSummaryDto {
     pub active_total: i64,
     pub by_employment_type: Vec<NamedTotalDto>,
     pub by_position_category: Vec<NamedTotalDto>,
@@ -82,14 +82,14 @@ pub struct EmployeeSummaryDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EmployeePublicLeadershipDto {
+pub(crate) struct EmployeePublicLeadershipDto {
     pub user_id: Uuid,
     pub position_name: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EmployeePublicSummaryDto {
+pub(crate) struct EmployeePublicSummaryDto {
     pub total_employees: i64,
     pub teacher_count: i64,
     pub staff_count: i64,
@@ -98,7 +98,7 @@ pub struct EmployeePublicSummaryDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EmployeeDirectoryDto {
+pub(crate) struct EmployeeDirectoryDto {
     pub id: Uuid,
     pub user_id: Uuid,
     pub nip: Option<String>,
@@ -107,7 +107,7 @@ pub struct EmployeeDirectoryDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EmployeeRefDto {
+pub(crate) struct EmployeeRefDto {
     pub id: Uuid,
     pub user_id: Uuid,
     pub nip: Option<String>,
@@ -115,20 +115,20 @@ pub struct EmployeeRefDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EmployeeNumbersDto {
+pub(crate) struct EmployeeNumbersDto {
     pub nip: Option<String>,
     pub nuptk: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EmployeeIdByUserDto {
+pub(crate) struct EmployeeIdByUserDto {
     pub employee_id: Option<Uuid>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EmployeeExistsDto {
+pub(crate) struct EmployeeExistsDto {
     pub exists: bool,
 }
 
@@ -145,7 +145,7 @@ pub(crate) struct EmployeeRecord {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct OfficialDto {
+pub(crate) struct OfficialDto {
     pub code: OfficialCode,
     pub employee_id: Uuid,
     pub name: String,

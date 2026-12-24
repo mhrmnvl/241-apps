@@ -1,4 +1,4 @@
-mod dtos;
+mod dto;
 mod exam_adjustments;
 mod exam_import;
 mod items;
@@ -11,7 +11,7 @@ use axum::Router;
 use axum::routing::{get, post, put};
 use utoipa::OpenApi;
 
-use self::dtos::{
+use self::dto::{
     BulkStudentScoreRecordRequest, BulkUpsertStudentScoreRequest, CreateAssessmentItemRequest,
     ExamAdjustmentType, ExamItemImportRequest, ExamScoreAdjustmentInputRequest,
     ReplaceAssessmentWeightsRequest, SaveExamScoreAdjustmentsRequest, UpdateAssessmentItemRequest,
@@ -66,7 +66,7 @@ use crate::state::AssessmentState;
         AssessmentWeightDto,
         CreateAssessmentItemRequest,
         UpdateAssessmentItemRequest,
-        dtos::AssessmentWeightRecordRequest,
+        dto::AssessmentWeightRecordRequest,
         ReplaceAssessmentWeightsRequest,
         StudentScoreAssessmentItemDto,
         StudentScoreStudentRefDto,

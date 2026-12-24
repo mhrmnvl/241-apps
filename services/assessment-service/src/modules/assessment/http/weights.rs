@@ -5,7 +5,7 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 
-use super::dtos::{AssessmentWeightsQuery, ReplaceAssessmentWeightsRequest};
+use super::dto::{AssessmentWeightsQuery, ReplaceAssessmentWeightsRequest};
 use crate::modules::assessment::domain::WeightEntry;
 use crate::modules::assessment::models_items::AssessmentWeightDto;
 use crate::modules::assessment::use_cases::weights;

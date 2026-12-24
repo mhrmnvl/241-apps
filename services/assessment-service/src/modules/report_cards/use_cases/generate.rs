@@ -9,7 +9,7 @@ use crate::clients::enrollment_lookup::{EnrollmentSearchQuery, EnrollmentSummary
 use crate::modules::report_cards::domain::{
     BULK_GENERATE_ENROLLMENT_LIMIT, compute_draft_rank_updates,
 };
-use crate::modules::report_cards::dtos::{BulkGenerateReportCardDto, ReportCardDto};
+use crate::modules::report_cards::dto::{BulkGenerateReportCardDto, ReportCardDto};
 use crate::modules::report_cards::repo::commands::{self, UpsertReportCardInput};
 use crate::modules::report_cards::repo::queries;
 use crate::shared::grading::{

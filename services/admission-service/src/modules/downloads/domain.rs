@@ -6,11 +6,11 @@ use uuid::Uuid;
 
 use crate::shared::http_utils::require_trimmed_non_empty;
 
-pub const MAX_TITLE_CHARS: usize = 100;
-pub const MAX_DESCRIPTION_CHARS: usize = 255;
+pub(super) const MAX_TITLE_CHARS: usize = 100;
+pub(super) const MAX_DESCRIPTION_CHARS: usize = 255;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DownloadRow {
+pub(crate) struct DownloadRow {
     pub id: Uuid,
     pub title: String,
     pub description: Option<String>,

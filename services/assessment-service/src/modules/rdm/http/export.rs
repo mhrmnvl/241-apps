@@ -7,7 +7,7 @@ use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 
 use super::super::domain::RDM_XLSX_MIME;
-use super::super::dtos::{DownloadRdmWorkbookQuery, RdmCandidatesQuery, RdmCandidatesResponseDto};
+use super::super::dto::{DownloadRdmWorkbookQuery, RdmCandidatesQuery, RdmCandidatesResponseDto};
 use super::super::use_cases::{candidates, download_workbook};
 use crate::shared::attachment::attachment;
 use crate::state::AssessmentState;

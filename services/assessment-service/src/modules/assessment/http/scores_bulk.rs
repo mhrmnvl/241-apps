@@ -9,7 +9,7 @@ use platform_core::response::ApiResponse;
 use serde_json::json;
 use uuid::Uuid;
 
-use super::dtos::BulkUpsertStudentScoreRequest;
+use super::dto::BulkUpsertStudentScoreRequest;
 use crate::modules::assessment::models_scores::StudentScoreBulkResultDto;
 use crate::modules::assessment::score_writer::ScoreRow;
 use crate::modules::assessment::use_cases::bulk_scores;

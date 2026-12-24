@@ -6,7 +6,7 @@ use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use uuid::Uuid;
 
 use crate::modules::exam_grading::domain::GradingSessionRow;
-use crate::modules::exam_grading::dtos::GradingSessionQuery;
+use crate::modules::exam_grading::dto::GradingSessionQuery;
 use crate::modules::exam_grading::repo::sessions::find_current_sessions;
 use crate::modules::exam_schedules::{
     ExamSchedule, ExamScheduleKind, find_makeups_of, list_schedule_participants,

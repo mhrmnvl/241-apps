@@ -1,7 +1,7 @@
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-pub fn teaching_assignment(subject_id: Uuid, classroom_id: Uuid, grade_id: Uuid) -> Value {
+pub(crate) fn teaching_assignment(subject_id: Uuid, classroom_id: Uuid, grade_id: Uuid) -> Value {
     json!({
         "id": Uuid::new_v4(),
         "employeeId": Uuid::new_v4(),

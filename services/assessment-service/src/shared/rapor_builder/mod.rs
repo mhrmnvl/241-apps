@@ -8,12 +8,12 @@ mod snapshots;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-pub use queries::{
+pub(crate) use queries::{
     RAPOR_FORMAT_SETTINGS_KEY, load_extracurricular_scores, load_homeroom_records,
     load_rapor_format_settings,
 };
-pub use queries_scores::{find_submitted_scores_batch, load_cocurriculars};
-pub use snapshots::{apply_published_snapshots, build_frozen_snapshots, read_stored_rapor};
+pub(crate) use queries_scores::{find_submitted_scores_batch, load_cocurriculars};
+pub(crate) use snapshots::{apply_published_snapshots, build_frozen_snapshots, read_stored_rapor};
 
 use crate::clients::academic_lookup::{ClassroomDetail, SemesterContext};
 use crate::clients::enrollment_lookup::EnrollmentSummary;
@@ -187,7 +187,7 @@ pub(super) async fn build_live_rapor_scoped(
     })
 }
 
-pub async fn build_live_rapor(
+pub(crate) async fn build_live_rapor(
     state: &AssessmentState,
     classroom_id: Uuid,
     semester_id: Option<Uuid>,

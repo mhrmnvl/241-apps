@@ -46,7 +46,9 @@ pub(super) async fn list_all(pool: &PgPool) -> Result<Vec<BankAccountRow>, AppEr
     Ok(rows.into_iter().map(BankAccountRow::from).collect())
 }
 
-pub async fn list_active_bank_accounts(pool: &PgPool) -> Result<Vec<BankAccountRow>, AppError> {
+pub(crate) async fn list_active_bank_accounts(
+    pool: &PgPool,
+) -> Result<Vec<BankAccountRow>, AppError> {
     let sql = format!(
         "SELECT {SELECT_COLS} FROM admission_bank_accounts \
          WHERE deleted_at IS NULL AND is_active = true \
@@ -72,7 +74,7 @@ pub(super) async fn find_by_id(
     Ok(row.map(BankAccountRow::from))
 }
 
-pub async fn find_active_bank_account(
+pub(crate) async fn find_active_bank_account(
     pool: &PgPool,
     id: Uuid,
 ) -> Result<Option<BankAccountRow>, AppError> {
@@ -125,7 +127,7 @@ pub(super) async fn update(
     let sql = format!(
         "UPDATE admission_bank_accounts \
          SET bank_name = $2, account_number = $3, account_holder = $4, \
-             sort_order = $5, is_active = $6, updated_at = NOW() \
+             sort_order = $5, is_active = $6, updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {SELECT_COLS}"
     );
@@ -144,7 +146,7 @@ pub(super) async fn update(
 pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
     let res = sqlx::query(
         "UPDATE admission_bank_accounts \
-         SET deleted_at = NOW(), is_active = false, updated_at = NOW() \
+         SET deleted_at = now(), is_active = false, updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)

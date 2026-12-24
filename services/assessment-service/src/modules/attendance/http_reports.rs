@@ -5,10 +5,10 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 
-use super::dtos::{
+use super::dto::{
     AttendanceBulkResultDto, AttendanceSuggestionsDto, AttendanceTrendDto, ClassAttendanceRecapDto,
 };
-use super::http_dtos::{
+use super::http_dto::{
     AttendanceRecapQuery, AttendanceSuggestionQuery, AttendanceTrendQuery,
     BulkUpsertAttendanceRequest, parse_classroom_ids,
 };

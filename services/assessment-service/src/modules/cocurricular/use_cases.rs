@@ -6,7 +6,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::domain::sort_students;
-use super::dtos::{CocurricularActivityDto, CocurricularDetailDto, CocurricularStudentDto};
+use super::dto::{CocurricularActivityDto, CocurricularDetailDto, CocurricularStudentDto};
 use super::repo::{self, ActivityRow, ScoreRow};
 use crate::clients::enrollment_lookup::EnrollmentSummary;
 use crate::shared::classroom_lock::is_classroom_locked;

@@ -10,7 +10,7 @@ use crate::modules::exam_packages::domain::{
     PackageReviewAction, assert_can_change, assert_can_review, assert_can_submit,
     assert_not_own_review,
 };
-use crate::modules::exam_packages::dtos::{
+use crate::modules::exam_packages::dto::{
     ApproveExamPackageRequest, PackageQuestionNoteRequest, ReturnExamPackageRequest,
 };
 use crate::modules::exam_packages::repo;

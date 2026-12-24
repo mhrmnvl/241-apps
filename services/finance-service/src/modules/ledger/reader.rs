@@ -76,7 +76,6 @@ pub(super) async fn load_account_rules_tx(
             (
                 row.id,
                 AccountRuleWithCash {
-                    id: row.id,
                     is_posting: row.is_posting,
                     is_active: row.is_active,
                     cash_account_id: row.cash_account_id,
@@ -95,7 +94,6 @@ pub(super) fn to_validation_rules(
             (
                 id,
                 JournalAccountRule {
-                    id: rule.id,
                     is_posting: rule.is_posting,
                     is_active: rule.is_active,
                     is_cash_account_coa: rule.cash_account_id.is_some(),

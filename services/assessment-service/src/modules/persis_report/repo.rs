@@ -50,7 +50,7 @@ pub(super) async fn save_setting(
              band_descriptions = EXCLUDED.band_descriptions, \
              above_target_min = EXCLUDED.above_target_min, \
              on_target_min = EXCLUDED.on_target_min, \
-             updated_at = NOW()",
+             updated_at = now()",
     )
     .bind(Json(&setting.subject_mapping))
     .bind(Json(&setting.band_descriptions))
@@ -99,7 +99,7 @@ pub(super) async fn save_package(
              package_code = EXCLUDED.package_code, \
              archive = EXCLUDED.archive, \
              uploaded_by_user_id = EXCLUDED.uploaded_by_user_id, \
-             uploaded_at = NOW() \
+             uploaded_at = now() \
          RETURNING uploaded_at",
     )
     .bind(classroom_id)

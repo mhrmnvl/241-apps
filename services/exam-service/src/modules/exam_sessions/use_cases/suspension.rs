@@ -7,7 +7,7 @@ use crate::modules::exam_sessions::domain::ExamSessionStatus;
 use crate::modules::exam_sessions::domain::session_times::{
     MAX_SUSPENSION_SECONDS, MIN_SUSPENSION_SECONDS,
 };
-use crate::modules::exam_sessions::dtos::{SessionSuspensionDto, SessionSuspensionRequest};
+use crate::modules::exam_sessions::dto::{SessionSuspensionDto, SessionSuspensionRequest};
 use crate::modules::exam_sessions::repo;
 use crate::state::ExamState;
 
@@ -26,7 +26,7 @@ fn validate_suspension(req: &SessionSuspensionRequest) -> Result<(), AppError> {
     Ok(())
 }
 
-pub async fn suspend_session(
+pub(crate) async fn suspend_session(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,

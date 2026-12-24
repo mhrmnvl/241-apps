@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateEmployeeInput {
+pub(crate) struct CreateEmployeeInput {
     pub username: Option<String>,
     pub password: Option<String>,
     pub name: String,
@@ -25,7 +25,7 @@ pub struct CreateEmployeeInput {
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateEmployeeInput {
+pub(crate) struct UpdateEmployeeInput {
     #[serde(default)]
     #[schema(value_type = Option<String>)]
     pub nip: PatchField<String>,
@@ -37,7 +37,7 @@ pub struct UpdateEmployeeInput {
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateEmployeeProfileInput {
+pub(crate) struct UpdateEmployeeProfileInput {
     pub name: Option<String>,
     pub nik: Option<String>,
     pub gender: Option<String>,
@@ -50,7 +50,7 @@ pub struct UpdateEmployeeProfileInput {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EmployeeIdsInput {
+pub(crate) struct EmployeeIdsInput {
     pub ids: Vec<Uuid>,
 }
 

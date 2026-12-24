@@ -13,7 +13,7 @@ use crate::shared::enums::{PayerKind, TransferConfirmationStatus};
 
 #[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct TransferConfirmationItemInputDto {
+pub(crate) struct TransferConfirmationItemInputDto {
     pub bill_id: Uuid,
     pub bill_item_id: Uuid,
     pub amount: i64,
@@ -22,7 +22,7 @@ pub struct TransferConfirmationItemInputDto {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct ListMeTransferConfirmationsQuery {
+pub(crate) struct ListMeTransferConfirmationsQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     pub status: Option<TransferConfirmationStatus>,
@@ -31,7 +31,7 @@ pub struct ListMeTransferConfirmationsQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct ListTransferConfirmationsQuery {
+pub(crate) struct ListTransferConfirmationsQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     pub status: Option<TransferConfirmationStatus>,
@@ -42,9 +42,10 @@ pub struct ListTransferConfirmationsQuery {
     pub search: Option<String>,
 }
 
+#[expect(dead_code, reason = "multipart schema for OpenAPI generation")]
 #[derive(ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateMeTransferConfirmationForm {
+pub(crate) struct CreateMeTransferConfirmationForm {
     pub target_cash_account_id: Uuid,
     pub transfer_date: Date,
     pub items: String,
@@ -55,7 +56,7 @@ pub struct CreateMeTransferConfirmationForm {
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ApproveTransferConfirmationRequest {
+pub(crate) struct ApproveTransferConfirmationRequest {
     #[serde(default)]
     pub cash_account_id: Option<Uuid>,
     #[serde(default)]
@@ -69,13 +70,13 @@ pub struct ApproveTransferConfirmationRequest {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct RejectTransferConfirmationRequest {
+pub(crate) struct RejectTransferConfirmationRequest {
     pub rejection_reason: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct MeBankAccountDto {
+pub(crate) struct MeBankAccountDto {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -87,7 +88,7 @@ pub struct MeBankAccountDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct TransferConfirmationProofFileDto {
+pub(crate) struct TransferConfirmationProofFileDto {
     pub id: Uuid,
     pub original_name: String,
     pub mime_type: String,
@@ -97,7 +98,7 @@ pub struct TransferConfirmationProofFileDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct TransferConfirmationItemDto {
+pub(crate) struct TransferConfirmationItemDto {
     pub id: Uuid,
     pub bill_id: Uuid,
     pub bill_number: String,
@@ -108,7 +109,7 @@ pub struct TransferConfirmationItemDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct TransferConfirmationDto {
+pub(crate) struct TransferConfirmationDto {
     pub id: Uuid,
     pub confirmation_number: String,
     pub payer_user_id: Uuid,

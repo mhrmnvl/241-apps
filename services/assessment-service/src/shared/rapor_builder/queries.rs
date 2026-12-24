@@ -9,7 +9,7 @@ use crate::shared::rapor_assemble::RaporHomeroomRecord;
 use crate::shared::rapor_types::{RaporFormatSettingsDto, default_rapor_format_settings};
 use crate::shared::types::{PredicateLetter, PredicateWord, PromotionStatus};
 
-pub const RAPOR_FORMAT_SETTINGS_KEY: &str = "school";
+pub(crate) const RAPOR_FORMAT_SETTINGS_KEY: &str = "school";
 
 #[derive(sqlx::FromRow)]
 struct SettingsRow {
@@ -41,7 +41,9 @@ struct ExtraScoreRow {
     description: Option<String>,
 }
 
-pub async fn load_rapor_format_settings(pool: &PgPool) -> Result<RaporFormatSettingsDto, AppError> {
+pub(crate) async fn load_rapor_format_settings(
+    pool: &PgPool,
+) -> Result<RaporFormatSettingsDto, AppError> {
     let row = sqlx::query_as::<_, SettingsRow>(
         "SELECT print_place, print_date, conduct_scale \
          FROM rapor_format_settings \
@@ -64,7 +66,7 @@ fn parse_letter(raw: Option<&str>) -> Option<PredicateLetter> {
     raw.and_then(|v| PredicateLetter::from_db(v).ok())
 }
 
-pub async fn load_homeroom_records(
+pub(crate) async fn load_homeroom_records(
     pool: &PgPool,
     enrollment_ids: &[Uuid],
 ) -> Result<HashMap<Uuid, RaporHomeroomRecord>, AppError> {
@@ -106,7 +108,7 @@ pub async fn load_homeroom_records(
     Ok(out)
 }
 
-pub async fn load_extracurricular_scores(
+pub(crate) async fn load_extracurricular_scores(
     pool: &PgPool,
     semester_id: Uuid,
     enrollment_ids: &[Uuid],

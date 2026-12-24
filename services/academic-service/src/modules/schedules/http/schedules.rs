@@ -7,9 +7,9 @@ use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
 use super::dto::ListSchedulesQuery;
-use crate::modules::schedules::domain::schedule_dtos::{MySchedulesDto, ScheduleDto};
+use crate::modules::schedules::domain::schedule_dto::{MySchedulesDto, ScheduleDto};
 use crate::modules::schedules::domain::schedule_inputs::ScheduleListFilter;
-use crate::modules::schedules::use_cases::schedule_reads_uc;
+use crate::modules::schedules::use_cases::schedule_reads;
 use crate::state::AcademicState;
 
 #[utoipa::path(
@@ -41,7 +41,7 @@ pub(crate) async fn handle_list_schedules(
         time_slot_id: query.time_slot_id,
         semester_id: query.semester_id,
     };
-    let res = schedule_reads_uc::list_paged(&state, &filter, page).await?;
+    let res = schedule_reads::list_paged(&state, &filter, page).await?;
     Ok(PaginatedResponse::new(
         res.items, res.total, page.page, page.limit,
     ))
@@ -64,7 +64,7 @@ pub(crate) async fn handle_get_my_schedules(
     assert_permissions(&user, &["schedules.read-own"])?;
     let user_id = user.user_uuid()?;
     Ok(ApiResponse::ok(
-        schedule_reads_uc::get_mine(&state, user_id).await?,
+        schedule_reads::get_mine(&state, user_id).await?,
     ))
 }
 
@@ -86,7 +86,7 @@ pub(crate) async fn handle_list_classroom_schedules(
 ) -> Result<ApiResponse<Vec<ScheduleDto>>, AppError> {
     assert_permissions(&user, &["schedules.read"])?;
     Ok(ApiResponse::ok(
-        schedule_reads_uc::list_by_classroom(&state, classroom_id).await?,
+        schedule_reads::list_by_classroom(&state, classroom_id).await?,
     ))
 }
 
@@ -109,6 +109,6 @@ pub(crate) async fn handle_get_schedule(
 ) -> Result<ApiResponse<ScheduleDto>, AppError> {
     assert_permissions(&user, &["schedules.read"])?;
     Ok(ApiResponse::ok(
-        schedule_reads_uc::get_by_id(&state, id).await?,
+        schedule_reads::get_by_id(&state, id).await?,
     ))
 }

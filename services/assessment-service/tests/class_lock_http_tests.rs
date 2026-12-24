@@ -185,7 +185,7 @@ async fn exam_delivery_to_a_locked_class_is_stored_but_not_acknowledged(
 async fn exam_delivery_never_restores_a_deleted_score(pool: PgPool) -> TestResult {
     let class = setup_exam_class(pool.clone()).await?;
     assert_eq!(deliver_exam_score(&class, 70.0).await?.0, StatusCode::OK);
-    sqlx::query("UPDATE student_scores SET deleted_at = NOW()")
+    sqlx::query("UPDATE student_scores SET deleted_at = now()")
         .execute(&pool)
         .await?;
     let (status, body) = deliver_exam_score(&class, 78.0).await?;

@@ -7,7 +7,7 @@ use crate::modules::applicant::domain::dto_request::{
     UpdateApplicationAchievementRequest, UpdateApplicationScholarshipRequest,
 };
 
-pub async fn replace_parents_tx(
+pub(crate) async fn replace_parents_tx(
     tx: &mut Transaction<'_, Postgres>,
     application_id: Uuid,
     parents: &[ParentDbInput],
@@ -59,7 +59,7 @@ pub async fn replace_parents_tx(
     Ok(())
 }
 
-pub async fn propagate_shared_address_tx(
+pub(crate) async fn propagate_shared_address_tx(
     tx: &mut Transaction<'_, Postgres>,
     application_id: Uuid,
 ) -> Result<(), AppError> {
@@ -77,7 +77,7 @@ pub async fn propagate_shared_address_tx(
              regency_code = a.regency_code, \
              district_code = a.district_code, \
              village_code = a.village_code, \
-             updated_at = NOW() \
+             updated_at = now() \
          FROM admission_applications AS a \
          WHERE p.application_id = a.id \
            AND a.id = $1 \
@@ -89,7 +89,7 @@ pub async fn propagate_shared_address_tx(
     Ok(())
 }
 
-pub async fn replace_achievements_tx(
+pub(crate) async fn replace_achievements_tx(
     tx: &mut Transaction<'_, Postgres>,
     application_id: Uuid,
     rows: &[UpdateApplicationAchievementRequest],
@@ -122,7 +122,7 @@ pub async fn replace_achievements_tx(
     Ok(())
 }
 
-pub async fn replace_scholarships_tx(
+pub(crate) async fn replace_scholarships_tx(
     tx: &mut Transaction<'_, Postgres>,
     application_id: Uuid,
     rows: &[UpdateApplicationScholarshipRequest],

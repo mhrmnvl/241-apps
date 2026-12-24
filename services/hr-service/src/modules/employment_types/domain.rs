@@ -3,12 +3,12 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-pub const MAX_CODE_LEN: usize = 20;
-pub const MAX_NAME_LEN: usize = 100;
+pub(crate) const MAX_CODE_LEN: usize = 20;
+pub(crate) const MAX_NAME_LEN: usize = 100;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EmploymentTypeDto {
+pub(crate) struct EmploymentTypeDto {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -16,22 +16,22 @@ pub struct EmploymentTypeDto {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateEmploymentTypeInput {
+pub(crate) struct CreateEmploymentTypeInput {
     pub code: String,
     pub name: String,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateEmploymentTypeInput {
+pub(crate) struct UpdateEmploymentTypeInput {
     pub name: Option<String>,
 }
 
-pub fn validate_code(raw: &str) -> Result<String, AppError> {
+pub(crate) fn validate_code(raw: &str) -> Result<String, AppError> {
     validate_text(raw, "code", MAX_CODE_LEN)
 }
 
-pub fn validate_name(raw: &str) -> Result<String, AppError> {
+pub(crate) fn validate_name(raw: &str) -> Result<String, AppError> {
     validate_text(raw, "name", MAX_NAME_LEN)
 }
 

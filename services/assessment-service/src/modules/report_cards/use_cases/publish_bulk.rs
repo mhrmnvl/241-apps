@@ -7,7 +7,7 @@ use uuid::Uuid;
 use super::generate::bulk_generate_for_enrollments;
 use crate::modules::report_cards::domain::BULK_GENERATE_ENROLLMENT_LIMIT;
 
-use crate::modules::report_cards::dtos::{PublishClassReportCardDto, UnpublishClassReportCardDto};
+use crate::modules::report_cards::dto::{PublishClassReportCardDto, UnpublishClassReportCardDto};
 use crate::modules::report_cards::repo::commands_publish::{self, ClassKey};
 use crate::modules::report_cards::repo::queries;
 use crate::shared::rapor_builder::build_frozen_snapshots;

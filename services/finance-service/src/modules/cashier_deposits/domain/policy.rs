@@ -8,7 +8,7 @@ use crate::shared::enums::{
     CashAccountType, CashierDepositSourceType, CategoryDirection, PaymentMethod, SavingsTxType,
 };
 
-pub fn normalize_deposit_items(
+pub(crate) fn normalize_deposit_items(
     items: &[CashierDepositSourceRef],
 ) -> Result<Vec<CashierDepositSourceRef>, AppError> {
     let mut seen = HashSet::with_capacity(items.len());
@@ -24,7 +24,7 @@ pub fn normalize_deposit_items(
     Ok(unique)
 }
 
-pub fn validate_deposit_candidate_sources(
+pub(crate) fn validate_deposit_candidate_sources(
     requested: &[CashierDepositSourceRef],
     candidates: &[DepositCandidateSourceRow],
     allowed_deposit_id: Option<Uuid>,

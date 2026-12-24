@@ -12,7 +12,7 @@ use crate::modules::exam_schedules::domain::{
     ExamSchedule, ScheduleWindow, assert_window_not_past, validate_min_submit_minutes,
     validate_schedule_window,
 };
-use crate::modules::exam_schedules::dtos::CreateExamScheduleRequest;
+use crate::modules::exam_schedules::dto::CreateExamScheduleRequest;
 use crate::modules::exam_schedules::repo;
 use crate::modules::exam_schedules::repo::write::NewExamSchedule;
 use crate::shared::schedule_scope::ScheduleScopeTarget;

@@ -4,7 +4,7 @@ use platform_core::error::AppError;
 use platform_core::text::{class_cmp, natural_cmp};
 use uuid::Uuid;
 
-use super::dtos::{
+use super::dto::{
     CocurricularClassroomDto, CocurricularDimensionDto, CocurricularLevelInput,
     CocurricularStudentDto, CreateCocurricularActivityRequest, UpdateCocurricularActivityRequest,
 };

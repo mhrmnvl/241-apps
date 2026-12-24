@@ -5,7 +5,7 @@ use super::types::{GeneralLedgerAccount, GeneralLedgerEntry, GeneralLedgerReport
 use crate::shared::enums::{AccountType, JournalSourceType, JournalStatus, NormalBalance};
 
 #[derive(Debug, Clone)]
-pub struct RawGeneralLedgerLine {
+pub(crate) struct RawGeneralLedgerLine {
     pub journal_entry_id: Uuid,
     pub entry_number: String,
     pub entry_date: Date,
@@ -21,7 +21,7 @@ pub struct RawGeneralLedgerLine {
 }
 
 #[derive(Debug, Clone)]
-pub struct RawGeneralLedgerAccountInput {
+pub(crate) struct RawGeneralLedgerAccountInput {
     pub account_id: Uuid,
     pub account_code: String,
     pub account_name: String,
@@ -102,7 +102,7 @@ fn build_account_ledger(account: RawGeneralLedgerAccountInput) -> GeneralLedgerA
 }
 
 #[must_use]
-pub fn build_general_ledger_report(
+pub(crate) fn build_general_ledger_report(
     date_from: Date,
     date_to: Date,
     account_id: Option<Uuid>,

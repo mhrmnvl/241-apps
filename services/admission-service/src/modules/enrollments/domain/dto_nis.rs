@@ -7,13 +7,13 @@ use uuid::Uuid;
 #[derive(Debug, Clone, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct NisPreviewQuery {
+pub(crate) struct NisPreviewQuery {
     pub academic_year_id: Uuid,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct NisPreviewRowDto {
+pub(crate) struct NisPreviewRowDto {
     pub application_id: Uuid,
     pub applicant_name: String,
     pub registration_number: String,
@@ -25,7 +25,7 @@ pub struct NisPreviewRowDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct NisSkippedDto {
+pub(crate) struct NisSkippedDto {
     pub application_id: Uuid,
     pub applicant_name: String,
     pub registration_number: String,
@@ -34,7 +34,7 @@ pub struct NisSkippedDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct NisPreviewDto {
+pub(crate) struct NisPreviewDto {
     pub academic_year_id: Uuid,
     pub academic_year_name: String,
     pub locked: bool,
@@ -46,7 +46,7 @@ pub struct NisPreviewDto {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ComposeNisRequest {
+pub(crate) struct ComposeNisRequest {
     pub academic_year_id: Uuid,
     pub expected_changes: i64,
     #[serde(default)]
@@ -55,14 +55,14 @@ pub struct ComposeNisRequest {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct NisFailureDto {
+pub(crate) struct NisFailureDto {
     pub application_id: Uuid,
     pub refusal: Refusal,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct NisComposeDto {
+pub(crate) struct NisComposeDto {
     pub academic_year_id: Uuid,
     pub written: i64,
     pub created: i64,
@@ -72,13 +72,13 @@ pub struct NisComposeDto {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct LockNisRequest {
+pub(crate) struct LockNisRequest {
     pub academic_year_id: Uuid,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct NisLockDto {
+pub(crate) struct NisLockDto {
     pub academic_year_id: Uuid,
     pub locked_at: Timestamp,
     pub locked_by_id: Uuid,

@@ -45,7 +45,7 @@ pub(super) fn effective_bill_remaining(bill: &BillRow, fund_id: Option<Uuid>) ->
 }
 
 #[must_use]
-pub fn build_arrears_report<S: BuildHasher>(
+pub(crate) fn build_arrears_report<S: BuildHasher>(
     as_of_date: Date,
     bills: &[BillRow],
     directory: &HashMap<Uuid, PayerDirectoryEntry, S>,

@@ -10,7 +10,7 @@ use utoipa::OpenApi;
 use crate::modules::exam_activities::domain::{
     ActivityStatus, ActivityTokenMode, ExamDeliveryMode, ExamOfflineKind, ReadinessKey,
 };
-use crate::modules::exam_activities::dtos::{
+use crate::modules::exam_activities::dto::{
     ActivityReadinessCheckDto, ActivityReadinessDto, AssignActivityClassroomsRequest,
     AttachActivityPackageRequest, CreateActivityRequest, ExamActivityDetailDto, ExamActivityDto,
     ExamActivityScheduleDto, ExamPolicyPresetDto, IssueParticipantNumbersResponseDto,

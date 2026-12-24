@@ -87,7 +87,6 @@ pub struct BalancesSnapshot {
 
 #[derive(Debug, Clone)]
 pub(super) struct AccountRuleWithCash {
-    pub id: Uuid,
     pub is_posting: bool,
     pub is_active: bool,
     pub cash_account_id: Option<Uuid>,

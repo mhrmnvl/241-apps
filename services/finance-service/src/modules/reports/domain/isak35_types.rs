@@ -4,14 +4,14 @@ use uuid::Uuid;
 use crate::shared::enums::JournalSourceType;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct TriColumnAmount {
+pub(crate) struct TriColumnAmount {
     pub unrestricted: i64,
     pub restricted: i64,
     pub total: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ActivityLineRow {
+pub(crate) struct ActivityLineRow {
     pub account_id: Uuid,
     pub account_code: String,
     pub account_name: String,
@@ -21,7 +21,7 @@ pub struct ActivityLineRow {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ActivityReport {
+pub(crate) struct ActivityReport {
     pub date_from: Date,
     pub date_to: Date,
     pub revenues: Vec<ActivityLineRow>,
@@ -39,10 +39,10 @@ pub struct ActivityReport {
     pub ending_net_assets: TriColumnAmount,
 }
 
-pub type BalanceSheetAccountRow = ActivityLineRow;
+pub(crate) type BalanceSheetAccountRow = ActivityLineRow;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BalanceSheetTotals {
+pub(crate) struct BalanceSheetTotals {
     pub assets: TriColumnAmount,
     pub liabilities: TriColumnAmount,
     pub net_assets: TriColumnAmount,
@@ -50,7 +50,7 @@ pub struct BalanceSheetTotals {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BalanceSheetReport {
+pub(crate) struct BalanceSheetReport {
     pub as_of_date: Date,
     pub asset_items: Vec<BalanceSheetAccountRow>,
     pub liability_items: Vec<BalanceSheetAccountRow>,
@@ -61,7 +61,7 @@ pub struct BalanceSheetReport {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CashFlowItem {
+pub(crate) struct CashFlowItem {
     pub code: String,
     pub source_type: JournalSourceType,
     pub category_name: Option<String>,
@@ -69,7 +69,7 @@ pub struct CashFlowItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CashFlowReport {
+pub(crate) struct CashFlowReport {
     pub date_from: Date,
     pub date_to: Date,
     pub fund_id: Option<Uuid>,

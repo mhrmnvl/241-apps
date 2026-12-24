@@ -4,7 +4,7 @@ use platform_core::pagination::PaginationParams;
 use uuid::Uuid;
 
 use crate::modules::exam_schedules::domain::ExamScheduleView;
-use crate::modules::exam_schedules::dtos::ExamScheduleQuery;
+use crate::modules::exam_schedules::dto::ExamScheduleQuery;
 use crate::modules::exam_schedules::repo;
 use crate::modules::exam_schedules::repo::list::ScheduleListFilter;
 use crate::state::ExamState;

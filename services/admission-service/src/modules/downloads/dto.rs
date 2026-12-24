@@ -7,7 +7,7 @@ use super::domain::DownloadRow;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DownloadAdminDto {
+pub(crate) struct DownloadAdminDto {
     pub id: Uuid,
     pub title: String,
     pub description: Option<String>,
@@ -37,7 +37,7 @@ impl From<DownloadRow> for DownloadAdminDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ActiveDownloadDto {
+pub(crate) struct ActiveDownloadDto {
     pub id: Uuid,
     pub title: String,
     pub description: Option<String>,

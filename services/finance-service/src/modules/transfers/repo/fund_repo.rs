@@ -162,7 +162,7 @@ pub(in crate::modules::transfers) async fn mark_voided_tx(
 ) -> Result<FundTransferRecord, AppError> {
     let sql = format!(
         "UPDATE fund_transfers \
-         SET status = 'VOIDED', void_reason = $2, updated_at = NOW() \
+         SET status = 'VOIDED', void_reason = $2, updated_at = now() \
          WHERE id = $1 \
          RETURNING {COLS}"
     );

@@ -48,11 +48,11 @@ async fn submission_queries_gin_distinct_on_live_and_attendance_counts(pool: PgP
         }
     ]);
     let weights = json!([{ "type": "DAILY", "weight": 60.0 }, { "type": "FINAL", "weight": 40.0 }]);
-    sqlx::query("INSERT INTO score_submissions (teaching_assignment_id, submitted_at, weights, rows) VALUES ($1, NOW() - INTERVAL '1 hour', $2, $3)")
+    sqlx::query("INSERT INTO score_submissions (teaching_assignment_id, submitted_at, weights, rows) VALUES ($1, now() - INTERVAL '1 hour', $2, $3)")
         .bind(ta1).bind(&weights).bind(&older_rows).execute(&pool).await?;
-    let newest_id: Uuid = sqlx::query_scalar("INSERT INTO score_submissions (teaching_assignment_id, submitted_at, weights, rows) VALUES ($1, NOW(), $2, $3) RETURNING id")
+    let newest_id: Uuid = sqlx::query_scalar("INSERT INTO score_submissions (teaching_assignment_id, submitted_at, weights, rows) VALUES ($1, now(), $2, $3) RETURNING id")
         .bind(ta1).bind(&weights).bind(&newer_rows).fetch_one(&pool).await?;
-    sqlx::query("INSERT INTO score_submissions (teaching_assignment_id, submitted_at, weights, rows) VALUES ($1, NOW(), $2, $3)")
+    sqlx::query("INSERT INTO score_submissions (teaching_assignment_id, submitted_at, weights, rows) VALUES ($1, now(), $2, $3)")
         .bind(ta2).bind(&weights).bind(json!([])).execute(&pool).await?;
 
     assert_eq!(
@@ -161,7 +161,7 @@ async fn verify_live_path(
 }
 
 async fn verify_attendance_counts(pool: &PgPool, enr1: Uuid) -> TestResult {
-    sqlx::query("INSERT INTO attendances (enrollment_id, date, status, deleted_at) VALUES ($1, '2026-10-01', 'SICK', NULL), ($1, '2026-10-02', 'EXCUSED', NULL), ($1, '2026-10-03', 'ABSENT', NULL), ($1, '2026-10-04', 'PRESENT', NULL), ($1, '2026-10-05', 'SICK', NOW())")
+    sqlx::query("INSERT INTO attendances (enrollment_id, date, status, deleted_at) VALUES ($1, '2026-10-01', 'SICK', NULL), ($1, '2026-10-02', 'EXCUSED', NULL), ($1, '2026-10-03', 'ABSENT', NULL), ($1, '2026-10-04', 'PRESENT', NULL), ($1, '2026-10-05', 'SICK', now())")
         .bind(enr1).execute(pool).await?;
     assert_eq!(
         absence_days(pool, &[enr1]).await?.get(&enr1).copied(),
@@ -292,7 +292,7 @@ async fn find_latest_submissions_rehydrates_renamed_and_soft_deleted_item_names(
         .execute(&pool)
         .await?;
     sqlx::query(
-        "UPDATE assessment_items SET name = 'Tugas Baru', deleted_at = NOW() WHERE id = $1",
+        "UPDATE assessment_items SET name = 'Tugas Baru', deleted_at = now() WHERE id = $1",
     )
     .bind(item_deleted)
     .execute(&pool)

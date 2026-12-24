@@ -86,7 +86,7 @@ mod tests {
         let app_id = Uuid::new_v4();
         sqlx::query(
             "INSERT INTO admission_applications (id, user_id, wave_id, registration_number, full_name, status, submitted_at) \
-             VALUES ($1, $2, $3, $4, $5, $6, NOW())",
+             VALUES ($1, $2, $3, $4, $5, $6, now())",
         )
         .bind(app_id)
         .bind(Uuid::new_v4())

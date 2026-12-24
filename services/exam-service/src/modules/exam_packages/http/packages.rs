@@ -7,7 +7,7 @@ use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
-use crate::modules::exam_packages::dtos::{
+use crate::modules::exam_packages::dto::{
     CreateExamPackageRequest, ExamPackageDetailDto, ExamPackagePrintDto, ExamPackageQuery,
     ExamPackageSummaryDto, ExamPackageViewDto, RenameExamPackageRequest,
 };

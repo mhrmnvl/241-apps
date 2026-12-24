@@ -37,7 +37,7 @@ pub(crate) async fn lock_package_in_tx(
 ) -> Result<bool, AppError> {
     sqlx::query(
         "UPDATE exam_packages
-         SET status = 'LOCKED', locked_at = NOW(), updated_at = NOW()
+         SET status = 'LOCKED', locked_at = now(), updated_at = now()
          WHERE id = $1 AND status = 'APPROVED' AND deleted_at IS NULL",
     )
     .bind(package_id)
@@ -140,7 +140,7 @@ pub(crate) async fn cancel(pool: &PgPool, id: Uuid) -> Result<CancelOutcome, App
     }
     let res = sqlx::query(
         "UPDATE exam_schedules
-         SET status = 'CANCELLED', updated_at = NOW()
+         SET status = 'CANCELLED', updated_at = now()
          WHERE id = $1
            AND status = 'SCHEDULED'
            AND NOT EXISTS (SELECT 1 FROM exam_sessions es WHERE es.schedule_id = exam_schedules.id)",
@@ -171,7 +171,7 @@ pub(crate) async fn rotate_token(
 ) -> Result<Option<ExamSchedule>, AppError> {
     let updated: Option<Uuid> = sqlx::query_scalar(
         "UPDATE exam_schedules
-         SET token_rotation = token_rotation + 1, updated_at = NOW()
+         SET token_rotation = token_rotation + 1, updated_at = now()
          WHERE id = $1 AND status = 'SCHEDULED'
          RETURNING id",
     )

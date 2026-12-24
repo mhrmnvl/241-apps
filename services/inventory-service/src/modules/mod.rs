@@ -1,5 +1,5 @@
-pub mod approvals;
-pub mod assets;
-pub mod circulation;
-pub mod dashboard;
-pub mod reference_data;
+pub(crate) mod approvals;
+pub(crate) mod assets;
+pub(crate) mod circulation;
+pub(crate) mod dashboard;
+pub(crate) mod reference_data;

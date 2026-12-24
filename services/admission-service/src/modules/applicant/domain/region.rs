@@ -5,7 +5,7 @@ use platform_core::error::AppError;
 use crate::clients::region_lookup::{RegionLevel, RegionRef};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct RegionCodes<'a> {
+pub(crate) struct RegionCodes<'a> {
     pub province: Option<&'a str>,
     pub regency: Option<&'a str>,
     pub district: Option<&'a str>,
@@ -13,7 +13,7 @@ pub struct RegionCodes<'a> {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct ResolvedRegion {
+pub(crate) struct ResolvedRegion {
     pub province_code: Option<String>,
     pub regency_code: Option<String>,
     pub district_code: Option<String>,
@@ -54,7 +54,7 @@ fn clean_code(raw: Option<&str>) -> Option<&str> {
     raw.map(str::trim).filter(|s| !s.is_empty())
 }
 
-pub fn collect_region_codes(codes: &RegionCodes<'_>) -> Vec<String> {
+pub(crate) fn collect_region_codes(codes: &RegionCodes<'_>) -> Vec<String> {
     [codes.province, codes.regency, codes.district, codes.village]
         .into_iter()
         .filter_map(clean_code)
@@ -96,7 +96,7 @@ fn resolve_step<'a>(
     Ok((Some(code_str.to_owned()), Some(row.name.clone()), Some(row)))
 }
 
-pub fn resolve_region(
+pub(crate) fn resolve_region(
     codes: &RegionCodes<'_>,
     found: &[RegionRef],
 ) -> Result<ResolvedRegion, AppError> {

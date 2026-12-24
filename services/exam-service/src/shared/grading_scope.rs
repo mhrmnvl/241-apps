@@ -9,7 +9,7 @@ use crate::clients::academic::{AcademicLookupPort, TeachingAssignmentRef};
 use crate::clients::hr::HrLookupPort;
 use crate::shared::teacher_scope::has_permission;
 
-pub struct GradingScope {
+pub(crate) struct GradingScope {
     all: bool,
     empty: bool,
     employee_id: Option<Uuid>,
@@ -18,7 +18,7 @@ pub struct GradingScope {
 }
 
 impl GradingScope {
-    pub async fn for_read(
+    pub(crate) async fn for_read(
         hr: Arc<dyn HrLookupPort>,
         academic: Arc<dyn AcademicLookupPort>,
         user: &AuthenticatedUser,
@@ -35,7 +35,7 @@ impl GradingScope {
         Self::scoped(hr, academic, user).await
     }
 
-    pub async fn for_write(
+    pub(crate) async fn for_write(
         hr: Arc<dyn HrLookupPort>,
         academic: Arc<dyn AcademicLookupPort>,
         user: &AuthenticatedUser,
@@ -74,11 +74,11 @@ impl GradingScope {
         })
     }
 
-    pub const fn is_all(&self) -> bool {
+    pub(crate) const fn is_all(&self) -> bool {
         self.all
     }
 
-    pub async fn pairs_for(
+    pub(crate) async fn pairs_for(
         &mut self,
         semester_id: Uuid,
     ) -> Result<Vec<TeachingAssignmentRef>, AppError> {
@@ -99,7 +99,7 @@ impl GradingScope {
         Ok(pairs)
     }
 
-    pub async fn allows(
+    pub(crate) async fn allows(
         &mut self,
         subject_id: Uuid,
         classroom_id: Uuid,

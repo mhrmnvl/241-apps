@@ -36,7 +36,7 @@ pub(in crate::modules::decisions) async fn cancel_acceptance(
     sqlx::query(
         "UPDATE admission_applications \
          SET status = 'VERIFIED', decided_by_id = NULL, decided_at = NULL, \
-             decision_note = NULL, nis = NULL, updated_at = NOW() \
+             decision_note = NULL, nis = NULL, updated_at = now() \
          WHERE id = $1",
     )
     .bind(application_id)
@@ -77,7 +77,7 @@ pub(in crate::modules::decisions) async fn cancel_rejection(
     sqlx::query(
         "UPDATE admission_applications \
          SET status = 'SUBMITTED', decided_by_id = NULL, decided_at = NULL, \
-             decision_note = NULL, updated_at = NOW() \
+             decision_note = NULL, updated_at = now() \
          WHERE id = $1",
     )
     .bind(application_id)

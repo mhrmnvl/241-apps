@@ -6,7 +6,7 @@ use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::modules::exam_activities::dtos::{
+use crate::modules::exam_activities::dto::{
     ExamActivityDto, UpdateActivityAutoStatusRequest, UpdateActivityPolicyRequest,
     UpdateActivityStatusRequest,
 };

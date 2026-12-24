@@ -3,7 +3,7 @@ use platform_core::error::AppError;
 use platform_core::time::check_date_range;
 use sqlx::PgPool;
 
-use crate::modules::calendars::dtos::SchoolHolidayDto;
+use crate::modules::calendars::dto::SchoolHolidayDto;
 use crate::modules::calendars::repo::queries;
 
 const MAX_HOLIDAY_RANGE_DAYS: i64 = 731;

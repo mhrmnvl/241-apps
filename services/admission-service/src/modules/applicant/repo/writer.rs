@@ -77,7 +77,7 @@ async fn apply_children_tx(
     Ok(())
 }
 
-pub async fn update_application_tx(
+pub(crate) async fn update_application_tx(
     pool: &PgPool,
     input: &UpdateApplicationDbInput,
 ) -> Result<(), AppError> {
@@ -98,7 +98,10 @@ pub async fn update_application_tx(
     Ok(())
 }
 
-pub async fn submit_application_tx(pool: &PgPool, application_id: Uuid) -> Result<(), AppError> {
+pub(crate) async fn submit_application_tx(
+    pool: &PgPool,
+    application_id: Uuid,
+) -> Result<(), AppError> {
     let mut tx = pool.begin().await?;
     let status = lock_application_status(&mut tx, application_id).await?;
     if status == AdmissionStatus::Rejected {
@@ -106,7 +109,7 @@ pub async fn submit_application_tx(pool: &PgPool, application_id: Uuid) -> Resul
     }
     assert_transition(status, AdmissionStatus::Submitted)?;
     sqlx::query(
-        "UPDATE admission_applications SET status = 'SUBMITTED', submitted_at = NOW(), updated_at = NOW() WHERE id = $1",
+        "UPDATE admission_applications SET status = 'SUBMITTED', submitted_at = now(), updated_at = now() WHERE id = $1",
     )
     .bind(application_id)
     .execute(&mut *tx)

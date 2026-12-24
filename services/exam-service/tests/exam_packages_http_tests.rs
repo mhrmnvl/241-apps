@@ -1173,7 +1173,7 @@ async fn adjust_key_rescores_finished_sessions_requeues_publications_and_audits(
             .ok_or("q_sa")?,
     )?;
 
-    sqlx::query("UPDATE exam_packages SET status = 'LOCKED', locked_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE exam_packages SET status = 'LOCKED', locked_at = now() WHERE id = $1")
         .bind(pkg_id)
         .execute(&pool)
         .await?;

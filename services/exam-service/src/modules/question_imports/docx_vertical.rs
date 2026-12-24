@@ -31,7 +31,7 @@ fn is_numbered_line(text: &str) -> bool {
         .is_some_and(|re| re.is_match(text))
 }
 
-pub fn has_vertical_sections(blocks: &[DocBlock]) -> bool {
+pub(super) fn has_vertical_sections(blocks: &[DocBlock]) -> bool {
     blocks
         .iter()
         .any(|b| b.kind == BlockKind::Paragraph && section_type(&plain(&b.html)).is_some())
@@ -148,7 +148,7 @@ impl VerticalParser {
     }
 }
 
-pub fn read_vertical_questions(blocks: &[DocBlock]) -> ParseResult {
+pub(super) fn read_vertical_questions(blocks: &[DocBlock]) -> ParseResult {
     let mut parser = VerticalParser::default();
     for block in blocks {
         parser.feed(block);

@@ -1,10 +1,10 @@
 mod request;
 mod response;
 
-pub use request::{
+pub(crate) use request::{
     CashierDepositSourceItemRequest, CreateCashierDepositRequest, ListCashierDepositsQuery,
     ListUnremittedQuery, RejectCashierDepositRequest, UpdateCashierDepositRequest,
 };
-pub use response::{
+pub(crate) use response::{
     CashierDepositDetailDto, CashierDepositDto, CashierDepositItemDto, UnremittedCashReceiptDto,
 };

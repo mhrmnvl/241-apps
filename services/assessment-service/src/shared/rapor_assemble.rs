@@ -5,7 +5,7 @@ use uuid::Uuid;
 
 use crate::shared::conduct_words::word_of;
 use crate::shared::grading::{class_averages, competition_rank, round2};
-pub use crate::shared::rapor_biodata::{
+pub(crate) use crate::shared::rapor_biodata::{
     RaporExtracurricularInput, RaporHomeroomRecord, RaporStudentInput, RaporStudentSubjectInput,
     biodata_of, cocurricular_predicate,
 };
@@ -16,7 +16,7 @@ use crate::shared::rapor_types::{
 };
 use crate::shared::types::{PredicateWord, PromotionStatus};
 
-pub const PERSONALITY_ASPECTS: [(&str, &str); 3] = [
+pub(crate) const PERSONALITY_ASPECTS: [(&str, &str); 3] = [
     (
         "Ibadah",
         "menjalankan ibadah wajib dan sunnah, seperti shalat berjamaah, infaq, dan pengajian",
@@ -32,7 +32,7 @@ pub const PERSONALITY_ASPECTS: [(&str, &str); 3] = [
 ];
 
 #[derive(Debug, Clone)]
-pub struct AssembleContext {
+pub(crate) struct AssembleContext {
     pub class_name: String,
     pub class_code: String,
     pub phase: Option<String>,
@@ -109,7 +109,7 @@ fn build_extracurriculars(
         .collect()
 }
 
-pub fn build_personality(
+pub(crate) fn build_personality(
     record: &RaporHomeroomRecord,
     words: &[PredicateWord],
 ) -> Vec<PrintedPersonalityDto> {
@@ -181,7 +181,7 @@ fn assemble_one(
     })
 }
 
-pub fn assemble_rapor(
+pub(crate) fn assemble_rapor(
     students: Vec<RaporStudentInput>,
     context: &AssembleContext,
 ) -> Result<Vec<PrintedStudentDto>, AppError> {

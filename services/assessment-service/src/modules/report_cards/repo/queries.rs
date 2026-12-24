@@ -9,7 +9,7 @@ pub(crate) use super::models::{ReportCardRow, find_states_by_enrollment_ids};
 
 use super::models::{CardDbRow, attach_subjects};
 use crate::modules::report_cards::domain::RankCandidate;
-use crate::modules::report_cards::dtos::ReportCardAverageDto;
+use crate::modules::report_cards::dto::ReportCardAverageDto;
 use crate::modules::report_cards::dtos_enrollment::ReportCardSummaryDto;
 
 #[derive(sqlx::FromRow)]

@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 use super::super::domain::RDM_MAX_UNCOMPRESSED_BYTES;
 use super::super::domain_naming::build_class_subject_warning;
-use super::super::dtos::{RdmImportPreviewDto, RdmImportRefusedRowDto, RdmImportResponseDto};
+use super::super::dto::{RdmImportPreviewDto, RdmImportRefusedRowDto, RdmImportResponseDto};
 use super::super::repo::{self, RdmImportPlan, RdmImportResult, RdmImportUpdatePlan};
 use super::super::workbook_reader::read_rdm_workbook;
 use super::helpers::{assert_teaches, load_active_roster, resolve_assignment_meta};

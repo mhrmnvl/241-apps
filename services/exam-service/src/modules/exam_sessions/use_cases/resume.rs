@@ -7,7 +7,7 @@ use crate::modules::exam_schedules::{code_scope_of_schedule, find_schedule_by_id
 use crate::modules::exam_sessions::domain::absence_gap::ABSENCE_LOCK_MS;
 use crate::modules::exam_sessions::domain::client_gate::{ClientPlatform, assert_client_verified};
 use crate::modules::exam_sessions::domain::{ExamClient, ExamSession, ExamSessionStatus};
-use crate::modules::exam_sessions::dtos::{ResumeSessionRequest, ResumeSessionResponseDto};
+use crate::modules::exam_sessions::dto::{ResumeSessionRequest, ResumeSessionResponseDto};
 use crate::modules::exam_sessions::repo;
 use crate::modules::seb::verify_seb_proof;
 use crate::shared::access_code::verify_access_code;
@@ -95,7 +95,7 @@ fn precheck_resume(session: &ExamSession, device_id: &str) -> Result<(), AppErro
     Ok(())
 }
 
-pub async fn resume_exam_session(
+pub(crate) async fn resume_exam_session(
     state: &ExamState,
     user_id: Uuid,
     session_id: Uuid,

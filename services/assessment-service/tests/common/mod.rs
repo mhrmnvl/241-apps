@@ -30,15 +30,17 @@ use tokio::sync::RwLock;
 use tower::ServiceExt as _;
 use uuid::Uuid;
 
-pub type TestResult = Result<(), Box<dyn std::error::Error>>;
+pub(crate) type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-pub const PROVISIONING_TOKEN: &str = "prov-token";
+pub(crate) const PROVISIONING_TOKEN: &str = "prov-token";
 
-pub fn make_http_client() -> Result<reqwest::Client, Box<dyn std::error::Error>> {
+pub(crate) fn make_http_client() -> Result<reqwest::Client, Box<dyn std::error::Error>> {
     Ok(ServiceClient::build_http_client()?)
 }
 
-pub fn make_service_client(timeout: Duration) -> Result<ServiceClient, Box<dyn std::error::Error>> {
+pub(crate) fn make_service_client(
+    timeout: Duration,
+) -> Result<ServiceClient, Box<dyn std::error::Error>> {
     Ok(ServiceClient::new(
         make_http_client()?,
         PROVISIONING_TOKEN.to_owned(),
@@ -47,17 +49,17 @@ pub fn make_service_client(timeout: Duration) -> Result<ServiceClient, Box<dyn s
 }
 
 #[derive(Debug, Default)]
-pub struct MockIdentityPort {
+pub(crate) struct MockIdentityPort {
     tokens: HashMap<String, Identity>,
     fail_503: AtomicBool,
 }
 
 impl MockIdentityPort {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self::default()
     }
 
-    pub fn with_user(mut self, token: &str, user_id: Uuid, permissions: &[&str]) -> Self {
+    pub(crate) fn with_user(mut self, token: &str, user_id: Uuid, permissions: &[&str]) -> Self {
         self.tokens.insert(
             token.to_owned(),
             Identity {
@@ -71,12 +73,12 @@ impl MockIdentityPort {
         self
     }
 
-    pub fn with_identity(mut self, token: &str, identity: Identity) -> Self {
+    pub(crate) fn with_identity(mut self, token: &str, identity: Identity) -> Self {
         self.tokens.insert(token.to_owned(), identity);
         self
     }
 
-    pub fn set_fail_503(&self, fail: bool) {
+    pub(crate) fn set_fail_503(&self, fail: bool) {
         self.fail_503.store(fail, Ordering::SeqCst);
     }
 }
@@ -92,21 +94,21 @@ impl IdentityPort for MockIdentityPort {
 }
 
 #[derive(Default)]
-pub struct MockAuditLogClient {
+pub(crate) struct MockAuditLogClient {
     entries: RwLock<Vec<AuditLogEntry>>,
     fail_503: AtomicBool,
 }
 
 impl MockAuditLogClient {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self::default()
     }
 
-    pub async fn entries(&self) -> Vec<AuditLogEntry> {
+    pub(crate) async fn entries(&self) -> Vec<AuditLogEntry> {
         self.entries.read().await.clone()
     }
 
-    pub fn set_fail_503(&self, fail: bool) {
+    pub(crate) fn set_fail_503(&self, fail: bool) {
         self.fail_503.store(fail, Ordering::SeqCst);
     }
 }
@@ -122,7 +124,7 @@ impl AuditLogClient for MockAuditLogClient {
     }
 }
 
-pub fn build_wiremock_state(
+pub(crate) fn build_wiremock_state(
     pool: PgPool,
     identity_uri: &str,
     academic_uri: &str,
@@ -172,7 +174,7 @@ pub fn build_wiremock_state(
     })
 }
 
-pub fn build_single_server_state(
+pub(crate) fn build_single_server_state(
     pool: PgPool,
     mock_uri: &str,
     identity: Arc<dyn IdentityPort>,
@@ -182,7 +184,7 @@ pub fn build_single_server_state(
     )
 }
 
-pub fn json_request(
+pub(crate) fn json_request(
     method: Method,
     uri: &str,
     bearer: Option<&str>,
@@ -205,7 +207,7 @@ pub fn json_request(
     Ok(req.body(payload)?)
 }
 
-pub async fn send_json(
+pub(crate) async fn send_json(
     app: &Router,
     method: Method,
     uri: &str,
@@ -237,7 +239,7 @@ const SAFE_METADATA: [&str; 13] = [
     "withoutScores",
 ];
 
-pub async fn recorded_actions(
+pub(crate) async fn recorded_actions(
     server: &wiremock::MockServer,
 ) -> Result<Vec<String>, Box<dyn std::error::Error>> {
     let mut actions = Vec::new();

@@ -3,7 +3,7 @@ use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
 use super::LIVE_SCHEDULE_PREDICATE;
-use crate::modules::schedules::domain::schedule_dtos::{ScheduleRefDto, TimetableLessonDto};
+use crate::modules::schedules::domain::schedule_dto::{ScheduleRefDto, TimetableLessonDto};
 use crate::modules::schedules::domain::schedule_inputs::LessonsScope;
 use crate::shared::day::Day;
 use crate::shared::time_format::format_hh_mm;

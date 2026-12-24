@@ -84,7 +84,7 @@ pub struct ApplicationDetailDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct MyApplicationDto {
+pub(crate) struct MyApplicationDto {
     #[serde(flatten)]
     pub application: ApplicationDetailDto,
     pub document_types: Vec<DocumentTypeWithDueDateDto>,

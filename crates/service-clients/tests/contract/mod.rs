@@ -11,10 +11,10 @@ use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};
 
 use example::{example, input_problems, resolve};
 
-pub type TestError = Box<dyn std::error::Error>;
-pub type TestResult = Result<(), TestError>;
+pub(crate) type TestError = Box<dyn std::error::Error>;
+pub(crate) type TestResult = Result<(), TestError>;
 
-pub fn read_contract(provider: &str) -> Result<Value, TestError> {
+pub(crate) fn read_contract(provider: &str) -> Result<Value, TestError> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../contracts")
         .join(provider)
@@ -27,7 +27,7 @@ struct Answers {
     problems: Arc<Mutex<Vec<String>>>,
 }
 
-pub struct Provider {
+pub(crate) struct Provider {
     server: MockServer,
     problems: Arc<Mutex<Vec<String>>>,
 }
@@ -119,7 +119,7 @@ impl Respond for Answers {
 }
 
 impl Provider {
-    pub async fn start(contract: Value) -> Self {
+    pub(crate) async fn start(contract: Value) -> Self {
         let server = MockServer::start().await;
         let problems = Arc::new(Mutex::new(Vec::new()));
         Mock::given(any())
@@ -132,11 +132,11 @@ impl Provider {
         Self { server, problems }
     }
 
-    pub fn url(&self) -> String {
+    pub(crate) fn url(&self) -> String {
         self.server.uri()
     }
 
-    pub fn client() -> Result<ServiceClient, TestError> {
+    pub(crate) fn client() -> Result<ServiceClient, TestError> {
         Ok(ServiceClient::new(
             ServiceClient::build_http_client()?,
             "token".to_owned(),
@@ -144,7 +144,11 @@ impl Provider {
         ))
     }
 
-    pub fn check<T: Serialize, E: std::fmt::Debug>(&self, call: &str, answer: &Result<T, E>) {
+    pub(crate) fn check<T: Serialize, E: std::fmt::Debug>(
+        &self,
+        call: &str,
+        answer: &Result<T, E>,
+    ) {
         let mut found = Vec::new();
         match answer {
             Ok(answer) => match serde_json::to_value(answer) {
@@ -158,7 +162,7 @@ impl Provider {
         }
     }
 
-    pub fn problems(&self) -> Vec<String> {
+    pub(crate) fn problems(&self) -> Vec<String> {
         self.problems.lock().map_or_default(|found| found.clone())
     }
 }

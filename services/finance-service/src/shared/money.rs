@@ -1,13 +1,13 @@
 use platform_core::error::AppError;
 
-pub fn assert_positive_rupiah(amount: i64, field: &str) -> Result<i64, AppError> {
+pub(crate) fn assert_positive_rupiah(amount: i64, field: &str) -> Result<i64, AppError> {
     if amount <= 0 {
         return Err(AppError::bad_request("FIELD_NOT_POSITIVE").with("field", field));
     }
     Ok(amount)
 }
 
-pub fn compute_percentage_half_up(amount: i64, pct: i64) -> i64 {
+pub(crate) fn compute_percentage_half_up(amount: i64, pct: i64) -> i64 {
     if amount <= 0 || pct <= 0 {
         return 0;
     }
@@ -16,7 +16,7 @@ pub fn compute_percentage_half_up(amount: i64, pct: i64) -> i64 {
     i64::try_from(capped).unwrap_or(amount)
 }
 
-pub fn ratio_percent_2dp(numerator: i64, denominator: i64) -> Option<f64> {
+pub(crate) fn ratio_percent_2dp(numerator: i64, denominator: i64) -> Option<f64> {
     if denominator <= 0 {
         return None;
     }

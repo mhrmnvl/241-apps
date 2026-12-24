@@ -472,7 +472,7 @@ async fn seed_cocurricular_rows(pool: &PgPool, fx: &Fixture) -> Result<(), sqlx:
          (classroom_id, semester_id, dimension, description, created_by_user_id, created_at, \
           submitted_at, submitted_by_id, submitted_scores) \
          VALUES ($1, $2, 'Cinta Ilmu', 'Literasi pagi', $3, '2026-08-01T01:00:00Z', \
-                 NOW(), $3, jsonb_build_object($4::text, 'SB')) RETURNING id",
+                 now(), $3, jsonb_build_object($4::text, 'SB')) RETURNING id",
     )
     .bind(fx.room_a)
     .bind(fx.sem_odd)
@@ -485,7 +485,7 @@ async fn seed_cocurricular_rows(pool: &PgPool, fx: &Fixture) -> Result<(), sqlx:
          (classroom_id, semester_id, dimension, description, created_by_user_id, created_at, \
           submitted_at, submitted_by_id, submitted_scores) \
          VALUES ($1, $2, 'Kolaborasi', 'Kerja bakti', $3, '2026-08-02T01:00:00Z', \
-                 NOW(), $3, jsonb_build_object($4::text, 'K')) RETURNING id",
+                 now(), $3, jsonb_build_object($4::text, 'K')) RETURNING id",
     )
     .bind(fx.room_a)
     .bind(fx.sem_odd)
@@ -496,7 +496,7 @@ async fn seed_cocurricular_rows(pool: &PgPool, fx: &Fixture) -> Result<(), sqlx:
     sqlx::query(
         "INSERT INTO cocurricular_activities \
          (classroom_id, semester_id, dimension, description, created_by_user_id, deleted_at) \
-         VALUES ($1, $2, 'Kemandirian', 'Dihapus', $3, NOW())",
+         VALUES ($1, $2, 'Kemandirian', 'Dihapus', $3, now())",
     )
     .bind(fx.room_a)
     .bind(fx.sem_odd)
@@ -533,7 +533,7 @@ async fn seed_homeroom_data_rows(pool: &PgPool, fx: &Fixture) -> Result<(), sqlx
     ] {
         sqlx::query(
             "INSERT INTO attendances (enrollment_id, date, status, deleted_at) \
-             VALUES ($1, $2::date, $3, CASE WHEN $4 THEN NOW() ELSE NULL END)",
+             VALUES ($1, $2::date, $3, CASE WHEN $4 THEN now() ELSE NULL END)",
         )
         .bind(enr)
         .bind(date)
@@ -1157,7 +1157,7 @@ async fn assert_latest_snapshot_has_active_and_inactive(
         rows.iter()
             .any(|r| r["enrollmentId"] == fx.enr_budi.to_string() && r["score"] == 75.0)
     );
-    sqlx::query("UPDATE assessment_items SET deleted_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE assessment_items SET deleted_at = now() WHERE id = $1")
         .bind(item)
         .execute(pool)
         .await?;

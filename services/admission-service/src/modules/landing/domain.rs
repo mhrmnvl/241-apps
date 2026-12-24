@@ -7,10 +7,10 @@ use uuid::Uuid;
 
 use super::schemas::collect_image_ids;
 
-pub const UNUSED_IMAGE_MIN_AGE_HOURS: i64 = 24;
+pub(super) const UNUSED_IMAGE_MIN_AGE_HOURS: i64 = 24;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LandingSectionKey {
+pub(super) enum LandingSectionKey {
     Hero,
     Life,
     Info,
@@ -21,7 +21,7 @@ pub enum LandingSectionKey {
 }
 
 impl LandingSectionKey {
-    pub const fn as_str(self) -> &'static str {
+    pub(super) const fn as_str(self) -> &'static str {
         match self {
             Self::Hero => "hero",
             Self::Life => "life",
@@ -33,7 +33,7 @@ impl LandingSectionKey {
         }
     }
 
-    pub fn parse(raw: &str) -> Result<Self, AppError> {
+    pub(super) fn parse(raw: &str) -> Result<Self, AppError> {
         match raw {
             "hero" => Ok(Self::Hero),
             "life" => Ok(Self::Life),
@@ -51,13 +51,13 @@ impl LandingSectionKey {
     Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize, utoipa::ToSchema,
 )]
 #[serde(rename_all = "lowercase")]
-pub enum LandingImagePurpose {
+pub(crate) enum LandingImagePurpose {
     Poster,
     Photo,
 }
 
 impl LandingImagePurpose {
-    pub fn parse(raw: &str) -> Result<Self, AppError> {
+    pub(crate) fn parse(raw: &str) -> Result<Self, AppError> {
         match raw.trim() {
             "poster" => Ok(Self::Poster),
             "photo" => Ok(Self::Photo),
@@ -67,7 +67,7 @@ impl LandingImagePurpose {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LandingSectionRecord {
+pub(super) struct LandingSectionRecord {
     pub key: String,
     pub published: Option<Value>,
     pub draft: Option<Value>,
@@ -78,7 +78,7 @@ pub struct LandingSectionRecord {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LandingImageRow {
+pub(crate) struct LandingImageRow {
     pub id: Uuid,
     pub file_key: String,
     pub mime_type: String,
@@ -90,7 +90,7 @@ pub struct LandingImageRow {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LandingPublishedSections {
+pub(crate) struct LandingPublishedSections {
     pub hero: Option<Value>,
     pub life: Option<Value>,
     pub info: Option<Value>,
@@ -101,7 +101,7 @@ pub struct LandingPublishedSections {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LandingOverview {
+pub(crate) struct LandingOverview {
     pub sections: LandingPublishedSections,
     pub has_unpublished_changes: bool,
     pub published_at: Option<Timestamp>,

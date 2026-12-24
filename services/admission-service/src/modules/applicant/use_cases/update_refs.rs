@@ -19,7 +19,7 @@ use crate::modules::applicant::domain::parents::GuardianCandidate;
 use crate::shared::enums::ParentRelation;
 
 #[derive(Debug, Clone)]
-pub struct SettledParent {
+pub(crate) struct SettledParent {
     pub req: UpdateApplicationParentRequest,
     pub birth_date: Option<Date>,
     pub is_primary: bool,
@@ -119,7 +119,7 @@ fn row_pair_check(
     }
 }
 
-pub fn build_option_checks(
+pub(crate) fn build_option_checks(
     app: &ApplicationDetailDto,
     req: &UpdateMyApplicationRequest,
     parents: Option<&[SettledParent]>,
@@ -163,7 +163,7 @@ pub fn build_option_checks(
     checks
 }
 
-pub async fn fetch_and_verify_options(
+pub(crate) async fn fetch_and_verify_options(
     checks: &[OptionCheck],
     lookup: &Arc<dyn ReferenceLookupPort>,
 ) -> Result<HashMap<(OptionListKey, Uuid), OptionRef>, AppError> {
@@ -187,7 +187,7 @@ pub async fn fetch_and_verify_options(
     Ok(found)
 }
 
-pub fn collect_attachment_file_ids(req: &UpdateMyApplicationRequest) -> Vec<Uuid> {
+pub(crate) fn collect_attachment_file_ids(req: &UpdateMyApplicationRequest) -> Vec<Uuid> {
     let mut ids = HashSet::new();
     if let Some(rows) = &req.achievements {
         ids.extend(rows.iter().filter_map(|r| r.file_id));

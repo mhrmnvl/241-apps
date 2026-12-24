@@ -82,9 +82,9 @@ pub async fn next_document_number_tx(
     let (_, _, period_key) = period_of_date(date);
     let last_value: i32 = sqlx::query_scalar(
         "INSERT INTO document_sequences (prefix, period_key, last_value, updated_at) \
-         VALUES ($1, $2, 1, NOW()) \
+         VALUES ($1, $2, 1, now()) \
          ON CONFLICT (prefix, period_key) \
-         DO UPDATE SET last_value = document_sequences.last_value + 1, updated_at = NOW() \
+         DO UPDATE SET last_value = document_sequences.last_value + 1, updated_at = now() \
          RETURNING last_value",
     )
     .bind(prefix.as_str())

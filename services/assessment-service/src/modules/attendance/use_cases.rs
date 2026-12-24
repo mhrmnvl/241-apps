@@ -5,7 +5,7 @@ use uuid::Uuid;
 
 use super::decorate::decorate_attendances;
 use super::domain::{parse_iso_date, resolve_enrollment_filter, validate_bulk_enrollment_ids};
-use super::dtos::{AttendanceBulkResultDto, AttendanceDto};
+use super::dto::{AttendanceBulkResultDto, AttendanceDto};
 use super::repo::{self, AttendanceListSqlFilter};
 use super::repo_bulk::{self, BulkAttendanceUpsertItem};
 use crate::clients::enrollment_lookup::EnrollmentSearchQuery;

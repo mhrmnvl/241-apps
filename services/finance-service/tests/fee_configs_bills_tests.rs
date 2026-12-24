@@ -775,8 +775,8 @@ async fn bill_issuance_concessions_opening_balance_and_optional_admission(
         "INSERT INTO student_fee_concessions \
             (id, user_id, fee_type_id, discount_type, discount_value, effective_from, reason, is_active, approved_by, created_at) \
          VALUES \
-            ($1, $2, $3, 'PERCENTAGE', 20, '2026-01-01', 'Potongan lama', true, $4, NOW() - INTERVAL '1 hour'), \
-            ($5, $2, $3, 'PERCENTAGE', 50, '2026-01-01', 'Potongan terbaru', true, $6, NOW())",
+            ($1, $2, $3, 'PERCENTAGE', 20, '2026-01-01', 'Potongan lama', true, $4, now() - INTERVAL '1 hour'), \
+            ($5, $2, $3, 'PERCENTAGE', 50, '2026-01-01', 'Potongan terbaru', true, $6, now())",
     )
     .bind(Uuid::new_v4())
     .bind(student_user_id)

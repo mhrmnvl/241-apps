@@ -15,7 +15,7 @@ use crate::state::LibraryState;
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
-pub struct MyLoansQuery {
+pub(crate) struct MyLoansQuery {
     pub status: Option<LoanStatus>,
     pub page: Option<i64>,
     pub limit: Option<i64>,
@@ -23,7 +23,7 @@ pub struct MyLoansQuery {
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
-pub struct MyFinesQuery {
+pub(crate) struct MyFinesQuery {
     pub status: Option<FineStatus>,
     pub page: Option<i64>,
     pub limit: Option<i64>,

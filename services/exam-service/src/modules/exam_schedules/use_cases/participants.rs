@@ -9,7 +9,7 @@ use crate::modules::exam_schedules::domain::{
     ExamScheduleKind, ExamScheduleStatus, ParticipantRow, ParticipantStatus, Sitting,
     SittingOutcome, SittingStatus, assert_window_not_past, sitting_outcome,
 };
-use crate::modules::exam_schedules::dtos::MakeupParticipantRequest;
+use crate::modules::exam_schedules::dto::MakeupParticipantRequest;
 use crate::modules::exam_schedules::repo;
 use crate::state::ExamState;
 

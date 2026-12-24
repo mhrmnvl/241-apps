@@ -29,7 +29,7 @@ use crate::common::{
 };
 
 #[derive(Default, Clone)]
-pub struct ReportWorld {
+pub(crate) struct ReportWorld {
     pub setting: Option<AcademicSettingSummary>,
     pub active_semester: Option<SemesterContext>,
     pub semesters: HashMap<Uuid, SemesterContext>,
@@ -434,14 +434,14 @@ fn route_profiles_and_addresses(
     None
 }
 
-pub struct TestCtx {
+pub(crate) struct TestCtx {
     pub app: Router,
     pub world: Arc<RwLock<ReportWorld>>,
     pub audit: Arc<MockAuditLogClient>,
     pub _server: MockServer,
 }
 
-pub async fn setup_app(
+pub(crate) async fn setup_app(
     pool: PgPool,
     world: ReportWorld,
     identity: MockIdentityPort,
@@ -465,7 +465,7 @@ pub async fn setup_app(
     })
 }
 
-pub fn register_semester(
+pub(crate) fn register_semester(
     world: &mut ReportWorld,
     sem_id: Uuid,
     ay_id: Uuid,
@@ -486,7 +486,7 @@ pub fn register_semester(
     }
 }
 
-pub fn make_classroom(
+pub(crate) fn make_classroom(
     id: Uuid,
     code: &str,
     name: &str,
@@ -505,7 +505,7 @@ pub fn make_classroom(
     }
 }
 
-pub fn make_enrollment(
+pub(crate) fn make_enrollment(
     id: Uuid,
     student_id: Uuid,
     classroom_id: Uuid,
@@ -530,7 +530,7 @@ pub fn make_enrollment(
     }
 }
 
-pub fn make_assignment(
+pub(crate) fn make_assignment(
     id: Uuid,
     classroom_id: Uuid,
     subject_id: Uuid,
@@ -556,7 +556,7 @@ pub fn make_assignment(
     }
 }
 
-pub fn make_profile(user_id: Uuid, name: &str, gender: &str) -> ProfileSummary {
+pub(crate) fn make_profile(user_id: Uuid, name: &str, gender: &str) -> ProfileSummary {
     ProfileSummary {
         user_id,
         username: format!("u-{user_id}"),
@@ -573,7 +573,7 @@ pub fn make_profile(user_id: Uuid, name: &str, gender: &str) -> ProfileSummary {
     }
 }
 
-pub fn make_address_wire(user_id: Uuid, street: &str) -> Value {
+pub(crate) fn make_address_wire(user_id: Uuid, street: &str) -> Value {
     json!({
         "userId": user_id,
         "addresses": [{
@@ -590,7 +590,7 @@ pub fn make_address_wire(user_id: Uuid, street: &str) -> Value {
     })
 }
 
-pub async fn seed_submission(
+pub(crate) async fn seed_submission(
     pool: &PgPool,
     teaching_assignment_id: Uuid,
     rows: &[(Uuid, f64, Option<&str>)],
@@ -628,7 +628,7 @@ pub async fn seed_submission(
     Ok(())
 }
 
-pub async fn seed_attendance(
+pub(crate) async fn seed_attendance(
     pool: &PgPool,
     enrollment_id: Uuid,
     date: Date,
@@ -643,7 +643,7 @@ pub async fn seed_attendance(
     Ok(())
 }
 
-pub async fn get(
+pub(crate) async fn get(
     app: &Router,
     uri: &str,
     token: Option<&str>,
@@ -651,7 +651,7 @@ pub async fn get(
     send_json(app, Method::GET, uri, token, None, None).await
 }
 
-pub async fn post(
+pub(crate) async fn post(
     app: &Router,
     uri: &str,
     token: Option<&str>,
@@ -660,7 +660,7 @@ pub async fn post(
     send_json(app, Method::POST, uri, token, None, Some(body)).await
 }
 
-pub async fn put(
+pub(crate) async fn put(
     app: &Router,
     uri: &str,
     token: Option<&str>,
@@ -669,7 +669,7 @@ pub async fn put(
     send_json(app, Method::PUT, uri, token, None, Some(body)).await
 }
 
-pub async fn patch(
+pub(crate) async fn patch(
     app: &Router,
     uri: &str,
     token: Option<&str>,
@@ -678,7 +678,7 @@ pub async fn patch(
     send_json(app, Method::PATCH, uri, token, None, body).await
 }
 
-pub async fn delete(
+pub(crate) async fn delete(
     app: &Router,
     uri: &str,
     token: Option<&str>,

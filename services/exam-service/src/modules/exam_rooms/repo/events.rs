@@ -124,7 +124,7 @@ pub(crate) async fn update_event_checked(
     let updated: EventRow = sqlx::query_as(
         "UPDATE exam_events
          SET name = $2, type = $3, starts_at = $4, ends_at = $5,
-             late_tolerance_minutes = $6, min_submit_minutes = $7, status = $8, updated_at = NOW()
+             late_tolerance_minutes = $6, min_submit_minutes = $7, status = $8, updated_at = now()
          WHERE id = $1 RETURNING *",
     )
     .bind(id)

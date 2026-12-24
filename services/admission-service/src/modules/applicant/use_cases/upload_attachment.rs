@@ -53,7 +53,7 @@ async fn upload_for_ref(
     }
 }
 
-pub async fn upload_my_attachment(
+pub(crate) async fn upload_my_attachment(
     state: &AdmissionState,
     user_id: Uuid,
     file: Option<(String, Vec<u8>)>,
@@ -64,7 +64,7 @@ pub async fn upload_my_attachment(
     upload_for_ref(state, app, user_id, file).await
 }
 
-pub async fn upload_attachment_for_application(
+pub(crate) async fn upload_attachment_for_application(
     state: &AdmissionState,
     application_id: Uuid,
     uploaded_by: Uuid,

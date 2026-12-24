@@ -11,7 +11,7 @@ use crate::modules::payments::PaymentRow;
 use crate::shared::enums::{BillStatus, PaymentStatus};
 
 #[must_use]
-pub fn build_student_bills_report(
+pub(crate) fn build_student_bills_report(
     as_of_date: Date,
     payer_info: PayerDirectoryEntry,
     bills: Vec<BillRow>,

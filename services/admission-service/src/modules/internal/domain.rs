@@ -6,9 +6,9 @@ use uuid::Uuid;
 
 use crate::shared::enums::{AdmissionPaymentStatus, AdmissionStatus};
 
-pub const DEFAULT_INTERNAL_PAYMENTS_LIMIT: i64 = 200;
-pub const MAX_INTERNAL_LIMIT: i64 = 1000;
-pub const MAX_BY_USERS_IDS: usize = 500;
+pub(super) const DEFAULT_INTERNAL_PAYMENTS_LIMIT: i64 = 200;
+pub(super) const MAX_INTERNAL_LIMIT: i64 = 1000;
+pub(super) const MAX_BY_USERS_IDS: usize = 500;
 
 #[derive(Debug, Default, IntoParams)]
 #[into_params(parameter_in = Query)]

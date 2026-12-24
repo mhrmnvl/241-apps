@@ -10,7 +10,7 @@ use crate::modules::exam_schedules::{
 };
 use crate::modules::exam_sessions::domain::my_exam_status::status_rank;
 use crate::modules::exam_sessions::domain::{ExamSession, MyExamStatus};
-use crate::modules::exam_sessions::dtos::MyExamDto;
+use crate::modules::exam_sessions::dto::MyExamDto;
 use crate::modules::exam_sessions::repo;
 use crate::state::ExamState;
 
@@ -80,7 +80,7 @@ async fn compute_my_exams(
     Ok(rows)
 }
 
-pub async fn list_my_exams(
+pub(crate) async fn list_my_exams(
     state: &ExamState,
     user_id: Uuid,
     now: Timestamp,

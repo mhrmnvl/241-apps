@@ -124,7 +124,7 @@ pub(in crate::modules::fee_configs) async fn update_concession_tx(
     let sql = format!(
         "UPDATE student_fee_concessions \
          SET discount_type = $2, discount_value = $3, effective_from = $4, effective_to = $5, \
-             reason = $6, is_active = $7, approved_by = $8, updated_at = NOW() \
+             reason = $6, is_active = $7, approved_by = $8, updated_at = now() \
          WHERE id = $1 \
          RETURNING {SELECT_COLS}"
     );

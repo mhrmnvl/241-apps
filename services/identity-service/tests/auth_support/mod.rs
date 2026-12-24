@@ -12,9 +12,9 @@ use sqlx::PgPool;
 use tower::ServiceExt;
 use uuid::Uuid;
 
-pub const PROV_TOKEN: &str = "test-provisioning-token-32-chars!!";
+pub(crate) const PROV_TOKEN: &str = "test-provisioning-token-32-chars!!";
 
-pub fn test_config() -> Result<IdentityConfig, Box<dyn std::error::Error>> {
+pub(crate) fn test_config() -> Result<IdentityConfig, Box<dyn std::error::Error>> {
     let map = HashMap::from([
         ("DATABASE_URL".to_owned(), "postgresql://mts241:mts241@127.0.0.1:5433/postgres".to_owned()),
         ("NODE_ENV".to_owned(), "development".to_owned()),
@@ -30,13 +30,15 @@ pub fn test_config() -> Result<IdentityConfig, Box<dyn std::error::Error>> {
     Ok(IdentityConfig::from_map(&map)?)
 }
 
-pub fn build_auth_app(pool: PgPool) -> Result<(Router, IdentityState), Box<dyn std::error::Error>> {
+pub(crate) fn build_auth_app(
+    pool: PgPool,
+) -> Result<(Router, IdentityState), Box<dyn std::error::Error>> {
     let state = IdentityState::from_config(pool, test_config()?, reqwest::Client::new());
     let app = auth::router().with_state(state.clone());
     Ok((app, state))
 }
 
-pub async fn seed_user(
+pub(crate) async fn seed_user(
     pool: &PgPool,
     username: &str,
     password_hash: Option<&str>,
@@ -61,7 +63,7 @@ pub async fn seed_user(
     Ok(id)
 }
 
-pub async fn post_json(
+pub(crate) async fn post_json(
     app: &Router,
     uri: &str,
     body: &Value,

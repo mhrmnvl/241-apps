@@ -23,7 +23,7 @@ use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};
 use crate::common::{MockIdentityPort, PROVISIONING_TOKEN, build_single_server_state, send_json};
 
 #[derive(Default, Clone)]
-pub struct HomeroomWorld {
+pub(crate) struct HomeroomWorld {
     pub setting: Option<AcademicSettingSummary>,
     pub active_semester: Option<SemesterContext>,
     pub semesters: HashMap<Uuid, SemesterContext>,
@@ -364,13 +364,13 @@ fn route_people_enrollments(
     None
 }
 
-pub struct TestCtx {
+pub(crate) struct TestCtx {
     pub app: Router,
     pub world: Arc<RwLock<HomeroomWorld>>,
     pub server: MockServer,
 }
 
-pub async fn setup_app(
+pub(crate) async fn setup_app(
     pool: PgPool,
     world: HomeroomWorld,
     identity: MockIdentityPort,
@@ -391,7 +391,7 @@ pub async fn setup_app(
     })
 }
 
-pub fn register_semester(
+pub(crate) fn register_semester(
     world: &mut HomeroomWorld,
     sem_id: Uuid,
     ay_id: Uuid,
@@ -411,7 +411,7 @@ pub fn register_semester(
     }
 }
 
-pub fn make_classroom(
+pub(crate) fn make_classroom(
     id: Uuid,
     code: &str,
     name: &str,
@@ -437,7 +437,7 @@ pub fn make_classroom(
     (summary, supervised)
 }
 
-pub fn make_enrollment(
+pub(crate) fn make_enrollment(
     id: Uuid,
     classroom_id: Uuid,
     semester_id: Uuid,
@@ -461,7 +461,12 @@ pub fn make_enrollment(
     }
 }
 
-pub fn make_profile(user_id: Uuid, name: &str, gender: &str, birth_place: &str) -> ProfileSummary {
+pub(crate) fn make_profile(
+    user_id: Uuid,
+    name: &str,
+    gender: &str,
+    birth_place: &str,
+) -> ProfileSummary {
     ProfileSummary {
         user_id,
         username: format!("id-{user_id}"),
@@ -478,7 +483,7 @@ pub fn make_profile(user_id: Uuid, name: &str, gender: &str, birth_place: &str) 
     }
 }
 
-pub async fn get(
+pub(crate) async fn get(
     app: &Router,
     uri: &str,
     token: Option<&str>,
@@ -486,7 +491,7 @@ pub async fn get(
     send_json(app, Method::GET, uri, token, None, None).await
 }
 
-pub async fn post_empty(
+pub(crate) async fn post_empty(
     app: &Router,
     uri: &str,
     token: Option<&str>,
@@ -494,7 +499,7 @@ pub async fn post_empty(
     send_json(app, Method::POST, uri, token, None, None).await
 }
 
-pub async fn put(
+pub(crate) async fn put(
     app: &Router,
     uri: &str,
     token: Option<&str>,

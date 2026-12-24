@@ -14,13 +14,13 @@ use crate::modules::journals::dto::JournalEntryDto;
 #[derive(Debug, Clone, Copy, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct ListAdmissionPaymentsQuery {
+pub(crate) struct ListAdmissionPaymentsQuery {
     pub limit: Option<i64>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PostAdmissionPaymentsRequest {
+pub(crate) struct PostAdmissionPaymentsRequest {
     pub payment_ids: Vec<Uuid>,
     pub cash_account_id: Uuid,
     pub transaction_date: Date,
@@ -29,20 +29,20 @@ pub struct PostAdmissionPaymentsRequest {
 #[derive(Debug, Clone, Copy, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct ListPayrollRunsQuery {
+pub(crate) struct ListPayrollRunsQuery {
     pub year: Option<i32>,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PostPayrollRunAllocationRequest {
+pub(crate) struct PostPayrollRunAllocationRequest {
     pub fund_id: Uuid,
     pub amount: i64,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PostPayrollRunRequest {
+pub(crate) struct PostPayrollRunRequest {
     pub payroll_run_id: Uuid,
     pub cash_account_id: Uuid,
     pub transaction_date: Date,
@@ -53,7 +53,7 @@ pub struct PostPayrollRunRequest {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AdmissionPaymentIntegrationItemDto {
+pub(crate) struct AdmissionPaymentIntegrationItemDto {
     pub payment_id: Uuid,
     pub application_id: Uuid,
     pub registration_number: String,
@@ -92,7 +92,7 @@ impl From<AdmissionPaymentQueueItem> for AdmissionPaymentIntegrationItemDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PostAdmissionPaymentsResponseDto {
+pub(crate) struct PostAdmissionPaymentsResponseDto {
     pub imported_count: usize,
     pub total_amount: i64,
     pub entries: Vec<JournalEntryDto>,
@@ -114,7 +114,7 @@ impl From<PostAdmissionPaymentsResult> for PostAdmissionPaymentsResponseDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PayrollRunIntegrationItemDto {
+pub(crate) struct PayrollRunIntegrationItemDto {
     pub id: Uuid,
     pub year: i32,
     pub month: i32,
@@ -156,7 +156,7 @@ impl From<PayrollRunQueueItem> for PayrollRunIntegrationItemDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PostPayrollRunResponseDto {
+pub(crate) struct PostPayrollRunResponseDto {
     pub payroll_run_id: Uuid,
     pub year: i32,
     pub month: i32,

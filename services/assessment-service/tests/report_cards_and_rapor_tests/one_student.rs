@@ -5,7 +5,7 @@ use crate::helpers::{
     ReportWorld, make_assignment, make_classroom, make_enrollment, make_profile, register_semester,
 };
 
-pub struct OneStudent {
+pub(crate) struct OneStudent {
     pub world: ReportWorld,
     pub semester: Uuid,
     pub classroom: Uuid,
@@ -14,7 +14,7 @@ pub struct OneStudent {
     pub enrollment: Uuid,
 }
 
-pub fn one_student() -> OneStudent {
+pub(crate) fn one_student() -> OneStudent {
     let mut world = ReportWorld::default();
     let [year, semester, grade, classroom, subject, assignment] = [(); 6].map(|()| Uuid::new_v4());
     let [student, user, enrollment] = [(); 3].map(|()| Uuid::new_v4());

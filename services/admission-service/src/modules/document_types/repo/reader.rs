@@ -38,22 +38,13 @@ pub(in crate::modules::document_types) async fn find_by_id(
     row.map(DocumentTypeRow::try_from).transpose()
 }
 
-pub async fn list_active_document_types(pool: &PgPool) -> Result<Vec<DocumentTypeRow>, AppError> {
+pub(crate) async fn list_active_document_types(
+    pool: &PgPool,
+) -> Result<Vec<DocumentTypeRow>, AppError> {
     query_list(pool, "WHERE dt.is_active = true").await
 }
 
-pub async fn list_required_active_type_ids(pool: &PgPool) -> Result<Vec<Uuid>, AppError> {
-    let ids = sqlx::query_scalar(
-        "SELECT id FROM admission_document_types \
-         WHERE is_active = true AND requirement = 'REQUIRED' \
-         ORDER BY sort_order ASC, id ASC",
-    )
-    .fetch_all(pool)
-    .await?;
-    Ok(ids)
-}
-
-pub async fn find_active_by_code(
+pub(crate) async fn find_active_by_code(
     pool: &PgPool,
     code: &str,
 ) -> Result<Option<DocumentTypeRow>, AppError> {
@@ -63,16 +54,6 @@ pub async fn find_active_by_code(
         .fetch_optional(pool)
         .await?;
     row.map(DocumentTypeRow::try_from).transpose()
-}
-
-pub async fn list_document_types_for_review(
-    pool: &PgPool,
-) -> Result<Vec<DocumentTypeRow>, AppError> {
-    query_list(
-        pool,
-        "WHERE dt.is_active = true AND dt.requirement <> 'LATER'",
-    )
-    .await
 }
 
 pub(in crate::modules::document_types) async fn name_taken(

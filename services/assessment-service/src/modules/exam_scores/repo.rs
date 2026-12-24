@@ -14,7 +14,7 @@ const UPSERT_EXAM_SCORE_SQL: &str = "INSERT INTO exam_scores ( \
          subject_id, grade_id, classroom_id, semester_id, exam_title, \
          event_id, event_name, exam_type, raw_score, max_score, score, graded_at, updated_at \
      ) VALUES ( \
-         $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, NOW() \
+         $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, now() \
      ) \
      ON CONFLICT (exam_session_id) DO UPDATE SET \
          enrollment_id = EXCLUDED.enrollment_id, \
@@ -33,7 +33,7 @@ const UPSERT_EXAM_SCORE_SQL: &str = "INSERT INTO exam_scores ( \
          max_score = EXCLUDED.max_score, \
          score = EXCLUDED.score, \
          graded_at = EXCLUDED.graded_at, \
-         updated_at = NOW() \
+         updated_at = now() \
      RETURNING id, exam_session_id, enrollment_id, student_id, student_name, \
          student_nis, subject_id, grade_id, classroom_id, semester_id, exam_title, event_id, \
          event_name, exam_type, raw_score, max_score, score, graded_at";

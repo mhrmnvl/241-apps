@@ -5,7 +5,7 @@ use axum::routing::{get, patch};
 use utoipa::OpenApi;
 
 use crate::modules::exam_grading::domain::ScorePublicationStatus;
-use crate::modules::exam_grading::dtos::{
+use crate::modules::exam_grading::dto::{
     GradeAnswerRequest, GradingChoiceDto, GradingItemDto, GradingScheduleDto,
     GradingSessionDetailDto, GradingSessionRowDto, GradingSessionSummaryDto,
 };

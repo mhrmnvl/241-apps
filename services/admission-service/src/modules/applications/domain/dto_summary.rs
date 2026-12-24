@@ -7,7 +7,7 @@ use crate::shared::enums::{AdmissionPaymentStatus, AdmissionStatus, UserGender};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ApplicationSummaryWaveDto {
+pub(crate) struct ApplicationSummaryWaveDto {
     pub id: Uuid,
     pub name: String,
     pub code: String,
@@ -15,19 +15,19 @@ pub struct ApplicationSummaryWaveDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ApplicationSummaryPaymentDto {
+pub(crate) struct ApplicationSummaryPaymentDto {
     pub status: AdmissionPaymentStatus,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ApplicationSummaryCountDto {
+pub(crate) struct ApplicationSummaryCountDto {
     pub documents: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ApplicationSummaryDto {
+pub(crate) struct ApplicationSummaryDto {
     pub id: Uuid,
     pub user_id: Uuid,
     pub wave_id: Uuid,

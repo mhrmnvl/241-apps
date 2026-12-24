@@ -3,7 +3,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_rooms::domain::{AssignSeatInput, ExamRoomSeat, NewExamRoomSeat};
-use crate::modules::exam_rooms::dtos::AssignSeatsRequest;
+use crate::modules::exam_rooms::dto::AssignSeatsRequest;
 use crate::modules::exam_rooms::repo;
 use crate::state::ExamState;
 

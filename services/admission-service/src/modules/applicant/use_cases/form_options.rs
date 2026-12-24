@@ -105,7 +105,7 @@ async fn fetch_group_b(ref_port: &dyn ReferenceLookupPort) -> Result<GroupB, App
     })
 }
 
-pub async fn execute(state: &AdmissionState) -> Result<FormOptionsDto, AppError> {
+pub(crate) async fn execute(state: &AdmissionState) -> Result<FormOptionsDto, AppError> {
     let ref_port = state.reference_lookup.as_ref();
     let (accounts, religions, group_a, group_b) = tokio::try_join!(
         list_active_bank_accounts(&state.pool),

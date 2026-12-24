@@ -5,7 +5,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 #[derive(Debug, Clone)]
-pub struct JournalLineCandidate {
+pub(crate) struct JournalLineCandidate {
     pub account_id: Uuid,
     pub fund_id: Option<Uuid>,
     pub category_id: Option<Uuid>,
@@ -15,14 +15,13 @@ pub struct JournalLineCandidate {
 }
 
 #[derive(Debug, Clone)]
-pub struct JournalAccountRule {
-    pub id: Uuid,
+pub(crate) struct JournalAccountRule {
     pub is_posting: bool,
     pub is_active: bool,
     pub is_cash_account_coa: bool,
 }
 
-pub fn validate_journal_lines<S: BuildHasher>(
+pub(crate) fn validate_journal_lines<S: BuildHasher>(
     lines: &[JournalLineCandidate],
     accounts_by_id: &HashMap<Uuid, JournalAccountRule, S>,
     allow_inactive_or_deleted: bool,
@@ -91,9 +90,8 @@ mod tests {
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-    fn rule(id: Uuid, is_posting: bool, is_active: bool, is_cash: bool) -> JournalAccountRule {
+    fn rule(is_posting: bool, is_active: bool, is_cash: bool) -> JournalAccountRule {
         JournalAccountRule {
-            id,
             is_posting,
             is_active,
             is_cash_account_coa: is_cash,
@@ -125,10 +123,10 @@ mod tests {
         let fund = Uuid::new_v4();
 
         let accounts = HashMap::from([
-            (cash_coa, rule(cash_coa, true, true, true)),
-            (rev_coa, rule(rev_coa, true, true, false)),
-            (header_coa, rule(header_coa, false, true, false)),
-            (inactive_coa, rule(inactive_coa, true, false, false)),
+            (cash_coa, rule(true, true, true)),
+            (rev_coa, rule(true, true, false)),
+            (header_coa, rule(false, true, false)),
+            (inactive_coa, rule(true, false, false)),
         ]);
 
         let valid = vec![

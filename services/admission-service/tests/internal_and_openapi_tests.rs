@@ -205,7 +205,7 @@ async fn seed_app(pool: &PgPool, seed: AppSeed<'_>) -> Result<(Uuid, Uuid), sqlx
     sqlx::query(
         "INSERT INTO admission_applications \
          (id, user_id, wave_id, registration_number, full_name, email, status, target_grade_id, deleted_at) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, CASE WHEN $9 THEN NOW() ELSE NULL END)",
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, CASE WHEN $9 THEN now() ELSE NULL END)",
     )
     .bind(app_id)
     .bind(user_id)
@@ -235,7 +235,7 @@ async fn seed_payment(
     sqlx::query(
         "INSERT INTO admission_payments \
          (id, application_id, amount, status, bank_account_id, transfer_date, verified_at) \
-         VALUES ($1, $2, $3, $4, $5, $6, CASE WHEN $7 THEN NOW() ELSE NULL END)",
+         VALUES ($1, $2, $3, $4, $5, $6, CASE WHEN $7 THEN now() ELSE NULL END)",
     )
     .bind(payment_id)
     .bind(app_id)

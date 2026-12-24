@@ -15,16 +15,16 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 use crate::common::{MockIdentityPort, build_single_server_state};
 
-pub type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
+pub(crate) type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
 
-pub const FULL: usize = 0;
-pub const OPEN: usize = 1;
-pub const SOURCE: usize = 2;
-pub const FIRST_FREE: usize = 3;
-pub const NO_SEATS: usize = FIRST_FREE + ENTRIES.len();
+pub(crate) const FULL: usize = 0;
+pub(crate) const OPEN: usize = 1;
+pub(crate) const SOURCE: usize = 2;
+pub(crate) const FIRST_FREE: usize = 3;
+pub(crate) const NO_SEATS: usize = FIRST_FREE + ENTRIES.len();
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Entry {
+pub(crate) enum Entry {
     BulkCreate,
     Transfer,
     BulkTransfer,
@@ -36,7 +36,7 @@ pub enum Entry {
     Promotion,
 }
 
-pub const ENTRIES: [Entry; 9] = [
+pub(crate) const ENTRIES: [Entry; 9] = [
     Entry::BulkCreate,
     Entry::Transfer,
     Entry::BulkTransfer,
@@ -56,19 +56,19 @@ impl Entry {
         )
     }
 
-    pub fn needs_active_semester(self) -> bool {
+    pub(crate) fn needs_active_semester(self) -> bool {
         self.creates_account() || matches!(self, Self::ImportExisting | Self::Admission)
     }
 }
 
 #[derive(Debug, Clone)]
-pub struct Room {
+pub(crate) struct Room {
     pub id: Uuid,
     pub code: String,
     pub capacity: i32,
 }
 
-pub struct World {
+pub(crate) struct World {
     pub pool: PgPool,
     pub server: MockServer,
     pub app: Router,
@@ -80,13 +80,13 @@ pub struct World {
 }
 
 #[derive(Debug)]
-pub struct PlacementRequest {
+pub(crate) struct PlacementRequest {
     verb: Method,
     uri: String,
     body: Value,
 }
 
-pub fn ok(data: &Value) -> ResponseTemplate {
+pub(crate) fn ok(data: &Value) -> ResponseTemplate {
     ResponseTemplate::new(200).set_body_json(json!({ "statusCode": 200, "data": data }))
 }
 
@@ -94,7 +94,7 @@ fn semester_json(id: Uuid, year: Uuid) -> Value {
     json!({ "id": id, "academicYearId": year, "academicYearName": "2026/2027", "isActive": true, "sequence": 1 })
 }
 
-pub fn profile_json() -> Value {
+pub(crate) fn profile_json() -> Value {
     json!({
         "id": Uuid::new_v4(), "userId": Uuid::new_v4(), "name": "Siswa", "nik": "3204011111111111",
         "gender": "MALE", "birthPlace": "Bandung", "birthDate": "2011-04-12"
@@ -102,7 +102,7 @@ pub fn profile_json() -> Value {
 }
 
 impl World {
-    pub async fn start(pool: PgPool, has_active_semester: bool) -> TestResult<Self> {
+    pub(crate) async fn start(pool: PgPool, has_active_semester: bool) -> TestResult<Self> {
         let server = MockServer::start().await;
         let identity = Arc::new(MockIdentityPort::new().with_user(
             "admin",
@@ -189,18 +189,11 @@ impl World {
 
     async fn mount_semesters(&self, has_active_semester: bool) {
         let target = semester_json(self.semester, self.target_year);
-        let active = if has_active_semester {
-            target.clone()
-        } else {
-            Value::Null
-        };
-        self.get("/semesters/active", &active).await;
+        let active = has_active_semester.then(|| target.clone());
+        self.get("/semesters/active", &json!(active)).await;
         let year_path = "/semesters/by-academic-year";
-        self.get(
-            &format!("{year_path}/{}", self.target_year),
-            &json!([target]),
-        )
-        .await;
+        let target_path = format!("{year_path}/{}", self.target_year);
+        self.get(&target_path, &json!([target])).await;
         let source = semester_json(self.source_semester, self.source_year);
         let source_path = format!("{year_path}/{}", self.source_year);
         self.get(&source_path, &json!([source])).await;
@@ -236,14 +229,14 @@ impl World {
             .await;
     }
 
-    pub async fn get(&self, endpoint: &str, data: &Value) {
+    pub(crate) async fn get(&self, endpoint: &str, data: &Value) {
         Mock::given(path(endpoint))
             .respond_with(ok(data))
             .mount(&self.server)
             .await;
     }
 
-    pub async fn student(&self) -> TestResult<Uuid> {
+    pub(crate) async fn student(&self) -> TestResult<Uuid> {
         let digits = Uuid::new_v4().as_u128() % 10_000_000_000;
         Ok(sqlx::query_scalar(
             "INSERT INTO students (user_id, nis, nisn, status) VALUES ($1, $2, $2, 'ACTIVE') RETURNING id",
@@ -254,7 +247,12 @@ impl World {
         .await?)
     }
 
-    pub async fn enroll(&self, student: Uuid, room: usize, semester: Uuid) -> TestResult<Uuid> {
+    pub(crate) async fn enroll(
+        &self,
+        student: Uuid,
+        room: usize,
+        semester: Uuid,
+    ) -> TestResult<Uuid> {
         Ok(sqlx::query_scalar(
             "INSERT INTO student_enrollments (student_id, classroom_id, semester_id, status) \
              VALUES ($1, $2, $3, 'ACTIVE') RETURNING id",
@@ -266,7 +264,7 @@ impl World {
         .await?)
     }
 
-    pub async fn snapshot(&self) -> TestResult<String> {
+    pub(crate) async fn snapshot(&self) -> TestResult<String> {
         Ok(sqlx::query_scalar(
             "SELECT concat( \
                (SELECT string_agg(concat(id, nis, nisn, grade_id), ',' ORDER BY id) FROM students), '|', \
@@ -277,7 +275,7 @@ impl World {
         .await?)
     }
 
-    pub async fn occupancy(&self, room: usize) -> TestResult<i64> {
+    pub(crate) async fn occupancy(&self, room: usize) -> TestResult<i64> {
         Ok(sqlx::query_scalar(
             "SELECT count(*) FROM student_enrollments \
              WHERE classroom_id = $1 AND semester_id = $2 AND status = 'ACTIVE' AND deleted_at IS NULL",
@@ -288,7 +286,7 @@ impl World {
         .await?)
     }
 
-    pub async fn identity_calls(&self, verb: &str, suffix: &str) -> usize {
+    pub(crate) async fn identity_calls(&self, verb: &str, suffix: &str) -> usize {
         let requests = self.server.received_requests().await.unwrap_or_default();
         requests
             .iter()
@@ -298,7 +296,7 @@ impl World {
             .count()
     }
 
-    pub fn promotion(&self, moves: &[(Uuid, Uuid)]) -> Value {
+    pub(crate) fn promotion(&self, moves: &[(Uuid, Uuid)]) -> Value {
         let students: Vec<Value> = moves
             .iter()
             .map(|(student, target)| {
@@ -317,7 +315,11 @@ impl World {
         })
     }
 
-    pub async fn prepare(&self, entry: Entry, class: (Uuid, &str)) -> TestResult<PlacementRequest> {
+    pub(crate) async fn prepare(
+        &self,
+        entry: Entry,
+        class: (Uuid, &str),
+    ) -> TestResult<PlacementRequest> {
         let (uri, body) = match entry {
             Entry::BulkCreate | Entry::Transfer | Entry::BulkTransfer | Entry::Promotion => {
                 self.registered_request(entry, class.0).await?
@@ -392,7 +394,7 @@ impl World {
         Ok((uri.to_owned(), person))
     }
 
-    pub async fn attempt(
+    pub(crate) async fn attempt(
         &self,
         request: &PlacementRequest,
     ) -> TestResult<Result<(), (u16, String)>> {
@@ -408,7 +410,7 @@ impl World {
             .map_or(Ok(()), |error| Err((0, error.to_string()))))
     }
 
-    pub async fn post(&self, uri: &str, body: &Value) -> TestResult<(StatusCode, Value)> {
+    pub(crate) async fn post(&self, uri: &str, body: &Value) -> TestResult<(StatusCode, Value)> {
         self.call(Method::POST, uri, body).await
     }
 
@@ -422,7 +424,7 @@ impl World {
         self.send(request).await
     }
 
-    pub async fn send(&self, request: Request<Body>) -> TestResult<(StatusCode, Value)> {
+    pub(crate) async fn send(&self, request: Request<Body>) -> TestResult<(StatusCode, Value)> {
         let response = self.app.clone().oneshot(request).await?;
         let status = response.status();
         let bytes = to_bytes(response.into_body(), 1024 * 1024).await?;

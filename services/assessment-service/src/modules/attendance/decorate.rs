@@ -3,7 +3,7 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use super::dtos::{
+use super::dto::{
     AttendanceClassroomRefDto, AttendanceDto, AttendanceEnrollmentDto, AttendanceScheduleDto,
     AttendanceStudentRefDto, AttendanceSubjectRefDto, AttendanceTeachingAssignmentDto,
     AttendanceUserDto, AttendanceUserProfileDto,

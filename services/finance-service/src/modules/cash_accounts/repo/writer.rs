@@ -13,7 +13,7 @@ pub(in crate::modules::cash_accounts) async fn clear_default_tx(
     exclude_id: Option<Uuid>,
 ) -> Result<(), AppError> {
     sqlx::query(
-        "UPDATE cash_accounts SET is_default = false, updated_at = NOW() \
+        "UPDATE cash_accounts SET is_default = false, updated_at = now() \
          WHERE is_default = true AND deleted_at IS NULL AND ($1::uuid IS NULL OR id <> $1)",
     )
     .bind(exclude_id)
@@ -58,7 +58,7 @@ pub(in crate::modules::cash_accounts) async fn update_tx(
         "UPDATE cash_accounts \
          SET code = $2, name = $3, type = $4, bank_name = $5, account_number = $6, \
              account_holder = $7, is_default = COALESCE($8, is_default), \
-             is_active = COALESCE($9, is_active), updated_at = NOW() \
+             is_active = COALESCE($9, is_active), updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {SELECT_COLS}"
     );
@@ -84,7 +84,7 @@ pub(in crate::modules::cash_accounts) async fn set_status(
     is_active: bool,
 ) -> Result<CashAccountRow, AppError> {
     let sql = format!(
-        "UPDATE cash_accounts SET is_active = $2, updated_at = NOW() \
+        "UPDATE cash_accounts SET is_active = $2, updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL RETURNING {SELECT_COLS}"
     );
     let row: CashAccountDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))

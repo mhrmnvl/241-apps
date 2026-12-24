@@ -81,7 +81,7 @@ async fn hydrate_detail(
     Ok(detail)
 }
 
-pub async fn find_application_detail_by_user(
+pub(crate) async fn find_application_detail_by_user(
     pool: &PgPool,
     lookup: &dyn ReferenceLookupPort,
     user_id: Uuid,
@@ -101,7 +101,7 @@ pub async fn find_application_detail_by_user(
     Ok(Some(detail))
 }
 
-pub async fn find_application_detail_by_id(
+pub(crate) async fn find_application_detail_by_id(
     pool: &PgPool,
     lookup: &dyn ReferenceLookupPort,
     application_id: Uuid,

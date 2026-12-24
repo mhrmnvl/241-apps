@@ -1,4 +1,4 @@
-pub fn escape_html(text: &str) -> String {
+pub(crate) fn escape_html(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for ch in text.chars() {
         match ch {
@@ -33,7 +33,7 @@ fn is_valid_latex_span(inner: &str) -> bool {
     !first.is_whitespace() && !last.is_whitespace()
 }
 
-pub fn inline_to_html(escaped: &str) -> String {
+pub(crate) fn inline_to_html(escaped: &str) -> String {
     let bytes = escaped.as_bytes();
     let mut out = String::with_capacity(escaped.len());
     let mut cursor = 0;
@@ -63,7 +63,7 @@ pub fn inline_to_html(escaped: &str) -> String {
     out
 }
 
-pub fn text_to_html(text: &str) -> String {
+pub(crate) fn text_to_html(text: &str) -> String {
     let mut out = String::new();
     for raw in text.split('\n') {
         let line = raw.strip_suffix('\r').unwrap_or(raw).trim();

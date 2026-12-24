@@ -6,19 +6,19 @@ use platform_core::error::AppError;
 use super::{DashboardMonthlyPoint, MonthlyFlowRawRow};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MonthSlot {
+pub(crate) struct MonthSlot {
     pub year: i32,
     pub month_number: u32,
     pub month: String,
 }
 
 #[must_use]
-pub fn format_year_month_key(year: i32, month_number: u32) -> String {
+pub(crate) fn format_year_month_key(year: i32, month_number: u32) -> String {
     format!("{year:04}-{month_number:02}")
 }
 
 #[must_use]
-pub fn build_month_window(end_year: i32, end_month: u32, count: i32) -> Vec<MonthSlot> {
+pub(crate) fn build_month_window(end_year: i32, end_month: u32, count: i32) -> Vec<MonthSlot> {
     let end_month_i32 = end_month.cast_signed();
     let total_end_months = end_year * 12 + (end_month_i32 - 1);
     let mut slots = Vec::with_capacity(usize::try_from(count.max(0)).unwrap_or(0));
@@ -36,11 +36,11 @@ pub fn build_month_window(end_year: i32, end_month: u32, count: i32) -> Vec<Mont
 }
 
 #[must_use]
-pub fn build_year_month_window(year: i32) -> Vec<MonthSlot> {
+pub(crate) fn build_year_month_window(year: i32) -> Vec<MonthSlot> {
     build_month_window(year, 12, 12)
 }
 
-pub fn month_slot_to_range(slots: &[MonthSlot]) -> Result<(Date, Date), AppError> {
+pub(crate) fn month_slot_to_range(slots: &[MonthSlot]) -> Result<(Date, Date), AppError> {
     let first = slots
         .first()
         .ok_or_else(|| AppError::bad_request("INVALID_PERIOD"))?;
@@ -68,7 +68,7 @@ pub fn month_slot_to_range(slots: &[MonthSlot]) -> Result<(Date, Date), AppError
 }
 
 #[must_use]
-pub fn build_monthly_series(
+pub(crate) fn build_monthly_series(
     slots: &[MonthSlot],
     rows: &[MonthlyFlowRawRow],
 ) -> Vec<DashboardMonthlyPoint> {

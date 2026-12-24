@@ -1,37 +1,37 @@
-pub mod accounting;
-pub mod arrears;
-pub mod cash_flow;
-pub mod cashbook;
-pub mod isak35;
-pub mod query;
-pub mod savings;
-pub mod student_bills;
+pub(crate) mod accounting;
+pub(crate) mod arrears;
+pub(crate) mod cash_flow;
+pub(crate) mod cashbook;
+pub(crate) mod isak35;
+pub(crate) mod query;
+pub(crate) mod savings;
+pub(crate) mod student_bills;
 
-pub use accounting::{
+pub(crate) use accounting::{
     GeneralLedgerAccountDto, GeneralLedgerEntryDto, GeneralLedgerReportResponseDto,
     TrialBalanceReportResponseDto, TrialBalanceRowDto,
 };
-pub use arrears::{ArrearsPayerItemDto, ArrearsReportResponseDto, ArrearsReportTotalsDto};
-pub use cash_flow::{CashFlowItemDto, CashFlowReportResponseDto};
-pub use cashbook::{
+pub(crate) use arrears::{ArrearsPayerItemDto, ArrearsReportResponseDto, ArrearsReportTotalsDto};
+pub(crate) use cash_flow::{CashFlowItemDto, CashFlowReportResponseDto};
+pub(crate) use cashbook::{
     CashbookEntryDto, CashbookReportResponseDto, FundCashbookCategoryBreakdownDto,
     FundCashbookHeaderDto, FundCashbookReportResponseDto,
 };
-pub use isak35::{
+pub(crate) use isak35::{
     ActivityReportResponseDto, BalanceSheetReportResponseDto, BalanceSheetTotalsDto,
     Isak35AccountRowDto, TriColumnAmountDto,
 };
-pub use query::{
+pub(crate) use query::{
     ActivityReportQuery, ArrearsReportQuery, BalanceSheetReportQuery, CashFlowReportQuery,
     CashbookReportQuery, ExportReportQuery, FundCashbookReportQuery, GeneralLedgerReportQuery,
     SavingsCardReportQuery, SavingsRecapReportQuery, StudentBillsReportQuery,
     TrialBalanceReportQuery,
 };
-pub use savings::{
+pub(crate) use savings::{
     SavingsCardReportResponseDto, SavingsRecapItemDto, SavingsRecapReportResponseDto,
     SavingsRecapTotalsDto,
 };
-pub use student_bills::{
+pub(crate) use student_bills::{
     PayerDirectoryEntryDto, StudentBillsPaymentsSummaryDto, StudentBillsReportResponseDto,
     StudentBillsSummaryDto, StudentLedgerBillDto,
 };

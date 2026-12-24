@@ -6,7 +6,7 @@ use crate::shared::date::today_jakarta;
 
 const MAX_SEARCH_LENGTH: usize = 100;
 
-pub fn resolve_date_range(
+pub(crate) fn resolve_date_range(
     date_from: Option<Date>,
     date_to: Option<Date>,
     tz: &TimeZone,
@@ -20,11 +20,11 @@ pub fn resolve_date_range(
 }
 
 #[must_use]
-pub fn resolve_as_of_date(as_of_date: Option<Date>, tz: &TimeZone) -> Date {
+pub(crate) fn resolve_as_of_date(as_of_date: Option<Date>, tz: &TimeZone) -> Date {
     as_of_date.unwrap_or_else(|| today_jakarta(tz))
 }
 
-pub fn validate_optional_search(raw: Option<&str>) -> Result<Option<String>, AppError> {
+pub(crate) fn validate_optional_search(raw: Option<&str>) -> Result<Option<String>, AppError> {
     let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
         return Ok(None);
     };

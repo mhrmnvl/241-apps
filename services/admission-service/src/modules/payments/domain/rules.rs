@@ -1,6 +1,6 @@
 use crate::shared::enums::AdmissionStatus;
 
-pub const fn can_cancel_payment_verification(status: AdmissionStatus) -> bool {
+pub(crate) const fn can_cancel_payment_verification(status: AdmissionStatus) -> bool {
     matches!(
         status,
         AdmissionStatus::Draft

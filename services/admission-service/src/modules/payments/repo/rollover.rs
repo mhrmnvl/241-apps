@@ -101,14 +101,14 @@ async fn move_unverified_applications(
 
     if !moved_ids.is_empty() {
         sqlx::query(
-            "UPDATE admission_applications SET wave_id = $1, updated_at = NOW() WHERE id = ANY($2)",
+            "UPDATE admission_applications SET wave_id = $1, updated_at = now() WHERE id = ANY($2)",
         )
         .bind(target_wave_id)
         .bind(&moved_ids)
         .execute(&mut **tx)
         .await?;
         sqlx::query(
-            "UPDATE admission_payments SET amount = $1, updated_at = NOW() WHERE application_id = ANY($2)",
+            "UPDATE admission_payments SET amount = $1, updated_at = now() WHERE application_id = ANY($2)",
         )
         .bind(registration_fee)
         .bind(&moved_ids)

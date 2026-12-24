@@ -10,7 +10,7 @@ use crate::modules::applicant::domain::region::{
 };
 use crate::modules::applicant::repo::models::ParentDbInput;
 
-pub type ResolvedAddresses = (Option<ResolvedRegion>, Option<Vec<ParentDbInput>>, bool);
+pub(crate) type ResolvedAddresses = (Option<ResolvedRegion>, Option<Vec<ParentDbInput>>, bool);
 
 fn clean_patch(field: &PatchField<String>) -> Option<&str> {
     field
@@ -91,7 +91,7 @@ fn gather_wanted_codes(
     wanted
 }
 
-pub async fn resolve_addresses(
+pub(crate) async fn resolve_addresses(
     app: &ApplicationDetailDto,
     req: &UpdateMyApplicationRequest,
     parents: Option<&[SettledParent]>,

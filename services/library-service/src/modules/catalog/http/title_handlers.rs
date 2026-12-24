@@ -20,7 +20,7 @@ use crate::state::LibraryState;
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
-pub struct ListTitlesQuery {
+pub(crate) struct ListTitlesQuery {
     pub search: Option<String>,
     pub category_id: Option<Uuid>,
     pub available_only: Option<bool>,

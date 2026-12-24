@@ -13,7 +13,7 @@ use crate::shared::enums::PayerKind;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PayerDirectoryEntryDto {
+pub(crate) struct PayerDirectoryEntryDto {
     pub user_id: Uuid,
     pub payer_kind: PayerKind,
     pub name: String,
@@ -28,7 +28,7 @@ pub struct PayerDirectoryEntryDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct StudentBillsSummaryDto {
+pub(crate) struct StudentBillsSummaryDto {
     pub total_billed: i64,
     pub total_waived: i64,
     pub total_written_off: i64,
@@ -41,7 +41,7 @@ pub struct StudentBillsSummaryDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct StudentLedgerBillDto {
+pub(crate) struct StudentLedgerBillDto {
     pub bill: StudentBillDto,
     pub remaining_amount: i64,
     pub is_overdue: bool,
@@ -49,7 +49,7 @@ pub struct StudentLedgerBillDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct StudentBillsPaymentsSummaryDto {
+pub(crate) struct StudentBillsPaymentsSummaryDto {
     pub total_posted_amount: i64,
     pub posted_count: usize,
     pub voided_count: usize,
@@ -58,7 +58,7 @@ pub struct StudentBillsPaymentsSummaryDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct StudentBillsReportResponseDto {
+pub(crate) struct StudentBillsReportResponseDto {
     pub as_of_date: Date,
     pub payer_info: PayerDirectoryEntryDto,
     pub summary: StudentBillsSummaryDto,

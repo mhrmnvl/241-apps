@@ -4,7 +4,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_rooms::domain::{AssignSeatInput, ExamRoom};
-use crate::modules::exam_rooms::dtos::{
+use crate::modules::exam_rooms::dto::{
     GenerateSeatRulesInput, GenerateSeatStudentInput, GenerateSeatsMode, GenerateSeatsRequest,
     GenerateSeatsResponseDto,
 };

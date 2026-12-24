@@ -15,11 +15,11 @@ fn is_digits(raw: &str, min_len: usize, max_len: usize) -> bool {
     (min_len..=max_len).contains(&raw.len()) && raw.bytes().all(|b| b.is_ascii_digit())
 }
 
-pub fn is_valid_rt_rw(raw: &str) -> bool {
+pub(crate) fn is_valid_rt_rw(raw: &str) -> bool {
     is_digits(raw, 1, 3)
 }
 
-pub fn is_valid_region_code(raw: &str) -> bool {
+pub(crate) fn is_valid_region_code(raw: &str) -> bool {
     if raw.is_empty() {
         return true;
     }
@@ -35,7 +35,7 @@ pub fn is_valid_region_code(raw: &str) -> bool {
     }
 }
 
-pub fn settle_kip(
+pub(crate) fn settle_kip(
     scholarships: Vec<UpdateApplicationScholarshipRequest>,
     category_names: &HashMap<Uuid, String>,
 ) -> Result<Vec<UpdateApplicationScholarshipRequest>, AppError> {
@@ -58,12 +58,12 @@ pub fn settle_kip(
 }
 
 #[derive(Debug)]
-pub struct RegisterContact {
+pub(crate) struct RegisterContact {
     pub username: String,
     pub phone: Option<String>,
 }
 
-pub fn validate_register_input(
+pub(crate) fn validate_register_input(
     input: &RegisterApplicantInput,
 ) -> Result<RegisterContact, AppError> {
     let _ = require_trimmed_non_empty(&input.full_name, 100, "fullName")?;
@@ -79,7 +79,7 @@ pub fn validate_register_input(
     Ok(RegisterContact { username, phone })
 }
 
-pub fn validate_payment_fields(
+pub(crate) fn validate_payment_fields(
     input: &UploadPaymentProofInput,
     today: Date,
 ) -> Result<(String, String, Date), AppError> {

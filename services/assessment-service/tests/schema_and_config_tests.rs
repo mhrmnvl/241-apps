@@ -522,7 +522,7 @@ async fn migration_0002_backfills_unique_exam_event_ids_and_skips_ambiguous_or_o
     ] {
         sqlx::query(
             "INSERT INTO exam_scores (exam_session_id, enrollment_id, student_id, subject_id, grade_id, classroom_id, semester_id, exam_title, event_id, event_name, exam_type, raw_score, max_score, score, graded_at) \
-             VALUES ($1::uuid, $2::uuid, gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Ujian', $3::uuid, $4, $5, 85, 100, 85, NOW())",
+             VALUES ($1::uuid, $2::uuid, gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Ujian', $3::uuid, $4, $5, 85, 100, 85, now())",
         )
         .bind(sess)
         .bind(enr)

@@ -5,8 +5,8 @@ use jiff::Timestamp;
 use jiff::civil::Date;
 use uuid::Uuid;
 
-pub use policy::{normalize_deposit_items, validate_deposit_candidate_sources};
-pub use transitions::{
+pub(crate) use policy::{normalize_deposit_items, validate_deposit_candidate_sources};
+pub(crate) use transitions::{
     assert_editable_status, assert_receivable_status, assert_rejectable_status,
     assert_submittable_status, checked_sum_rupiah, normalize_search_pattern,
     validate_optional_note, validate_rejection_reason,
@@ -17,18 +17,18 @@ use crate::shared::enums::{
     PaymentMethod, SavingsTxType,
 };
 
-pub const MAX_NOTE_LEN: usize = 1000;
-pub const MAX_REJECTION_REASON_LEN: usize = 500;
-pub const MAX_SEARCH_LEN: usize = 100;
+pub(crate) const MAX_NOTE_LEN: usize = 1000;
+pub(crate) const MAX_REJECTION_REASON_LEN: usize = 500;
+pub(crate) const MAX_SEARCH_LEN: usize = 100;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct CashierDepositSourceRef {
+pub(crate) struct CashierDepositSourceRef {
     pub source_type: CashierDepositSourceType,
     pub source_id: Uuid,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UnremittedCashReceiptRow {
+pub(crate) struct UnremittedCashReceiptRow {
     pub source_type: CashierDepositSourceType,
     pub source_id: Uuid,
     pub document_number: String,
@@ -46,7 +46,7 @@ pub struct UnremittedCashReceiptRow {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DepositCandidateSourceRow {
+pub(crate) struct DepositCandidateSourceRow {
     pub source_type: CashierDepositSourceType,
     pub source_id: Uuid,
     pub document_number: String,
@@ -60,7 +60,7 @@ pub struct DepositCandidateSourceRow {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CashierDepositItemRow {
+pub(crate) struct CashierDepositItemRow {
     pub id: Uuid,
     pub deposit_id: Uuid,
     pub source_type: CashierDepositSourceType,
@@ -78,7 +78,7 @@ pub struct CashierDepositItemRow {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CashierDepositRow {
+pub(crate) struct CashierDepositRow {
     pub id: Uuid,
     pub deposit_number: String,
     pub deposit_date: Date,

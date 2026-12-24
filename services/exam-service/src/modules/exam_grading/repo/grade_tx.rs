@@ -62,7 +62,7 @@ async fn upsert_graded_answer_tx(
              grade_note = EXCLUDED.grade_note,
              graded_by_id = EXCLUDED.graded_by_id,
              graded_at = EXCLUDED.graded_at,
-             updated_at = NOW()
+             updated_at = now()
          RETURNING {ANSWER_COLS}"
     );
     let row: AnswerRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
@@ -119,7 +119,7 @@ async fn queue_score_publication_tx(
              last_error = NULL,
              last_attempt_at = NULL,
              sent_at = NULL,
-             updated_at = NOW()",
+             updated_at = now()",
     )
     .bind(session_id)
     .execute(&mut **tx)
@@ -171,7 +171,7 @@ pub(crate) async fn apply_grade(
     };
     let update_sql = format!(
         "UPDATE exam_sessions
-         SET raw_score = $2, max_score = $3, status = $4, graded_at = $5, updated_at = NOW()
+         SET raw_score = $2, max_score = $3, status = $4, graded_at = $5, updated_at = now()
          WHERE id = $1
          RETURNING {SESSION_COLS}"
     );

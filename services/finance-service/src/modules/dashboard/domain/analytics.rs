@@ -11,7 +11,7 @@ use crate::clients::academic_lookup::SemesterRef;
 use crate::clients::student_lookup::{StudentLookupRef, StudentStatusFilter};
 
 #[must_use]
-pub fn compute_daily_receipts(
+pub(crate) fn compute_daily_receipts(
     date: Date,
     sources: &DashboardDailyReceiptSources,
 ) -> DashboardDailyReceipts {
@@ -57,7 +57,7 @@ pub fn compute_daily_receipts(
 }
 
 #[must_use]
-pub fn split_active_and_alumni_receivables<S: BuildHasher>(
+pub(crate) fn split_active_and_alumni_receivables<S: BuildHasher>(
     rows: &[DashboardOpenPayerReceivableRow],
     students_by_user_id: &HashMap<Uuid, StudentLookupRef, S>,
     total_receivables: i64,
@@ -90,7 +90,7 @@ pub fn split_active_and_alumni_receivables<S: BuildHasher>(
 }
 
 #[must_use]
-pub fn pick_target_semester(
+pub(crate) fn pick_target_semester(
     semesters: &[SemesterRef],
     resolved_academic_year_id: Option<Uuid>,
 ) -> Option<&SemesterRef> {

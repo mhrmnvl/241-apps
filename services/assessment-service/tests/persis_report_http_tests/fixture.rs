@@ -8,7 +8,7 @@ use zip::{ZipArchive, ZipWriter};
 
 type Error = Box<dyn std::error::Error>;
 
-pub const PROGRAMS: [(&str, &str, bool); 4] = [
+pub(crate) const PROGRAMS: [(&str, &str, bool); 4] = [
     ("PU01", "Daurah Santri", true),
     ("PU02", "Daurah Ramadhan", true),
     (
@@ -19,13 +19,13 @@ pub const PROGRAMS: [(&str, &str, bool); 4] = [
     ("PU06", "Program Latihan Khidmat Jamiyyah", false),
 ];
 
-pub const SUBJECTS: [(&str, &str); 3] = [
+pub(crate) const SUBJECTS: [(&str, &str); 3] = [
     ("MTS-TAFSIR", "Tafsir"),
     ("MTS-TAHSIN", "Tahsin dan Tahfiz"),
     ("MTS-HADISADAB", "Hadis Adab"),
 ];
 
-pub struct PackageOptions<'a> {
+pub(crate) struct PackageOptions<'a> {
     pub class_name: &'a str,
     pub semester: &'a str,
     pub student_numbers: &'a [&'a str],
@@ -101,7 +101,7 @@ fn program_workbook(options: &PackageOptions<'_>) -> Result<Vec<u8>, XlsxError> 
     book.save_to_buffer()
 }
 
-pub fn build_package(options: &PackageOptions<'_>) -> Result<Vec<u8>, Error> {
+pub(crate) fn build_package(options: &PackageOptions<'_>) -> Result<Vec<u8>, Error> {
     let manifest = json!({ "manifest": {
         "packageCode": "PKT-FIXTURE1",
         "className": options.class_name,
@@ -127,7 +127,7 @@ pub fn build_package(options: &PackageOptions<'_>) -> Result<Vec<u8>, Error> {
     Ok(zip.finish()?.into_inner())
 }
 
-pub fn zip_names(bytes: &[u8]) -> Result<Vec<String>, Error> {
+pub(crate) fn zip_names(bytes: &[u8]) -> Result<Vec<String>, Error> {
     let archive = ZipArchive::new(Cursor::new(bytes))?;
     let mut names = Vec::new();
     for name in archive.file_names() {
@@ -137,14 +137,19 @@ pub fn zip_names(bytes: &[u8]) -> Result<Vec<String>, Error> {
     Ok(names)
 }
 
-pub fn zip_entry(bytes: &[u8], name: &str) -> Result<Vec<u8>, Error> {
+pub(crate) fn zip_entry(bytes: &[u8], name: &str) -> Result<Vec<u8>, Error> {
     let mut archive = ZipArchive::new(Cursor::new(bytes))?;
     let mut out = Vec::new();
     std::io::copy(&mut archive.by_name(name)?, &mut out)?;
     Ok(out)
 }
 
-pub fn column(book: &[u8], sheet: &str, col: u32, rows: &[u32]) -> Result<Vec<String>, Error> {
+pub(crate) fn column(
+    book: &[u8],
+    sheet: &str,
+    col: u32,
+    rows: &[u32],
+) -> Result<Vec<String>, Error> {
     let mut workbook: Xlsx<_> = Xlsx::new(Cursor::new(book))?;
     let name = workbook
         .sheet_names()

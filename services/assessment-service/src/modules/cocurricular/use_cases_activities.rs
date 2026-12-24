@@ -5,7 +5,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::domain::{validate_create_activity, validate_save_scores, validate_update_activity};
-use super::dtos::{
+use super::dto::{
     CocurricularDetailDto, CocurricularLevelInput, CreateCocurricularActivityRequest,
     UpdateCocurricularActivityRequest,
 };

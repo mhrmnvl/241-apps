@@ -8,7 +8,7 @@ use crate::modules::exam_rooms::domain::report_rules::{
     assert_verifiable_status, report_locked_error, validate_incident_notes,
 };
 use crate::modules::exam_rooms::domain::reports::{ExamRoomReportDraft, RoomReportStatus};
-use crate::modules::exam_rooms::dtos::{RoomReportDto, UpdateRoomReportRequest};
+use crate::modules::exam_rooms::dto::{RoomReportDto, UpdateRoomReportRequest};
 use crate::modules::exam_rooms::repo;
 use crate::shared::teacher_scope::has_permission;
 use crate::state::ExamState;

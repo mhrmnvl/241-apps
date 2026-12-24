@@ -8,6 +8,7 @@ MAX_PROD_LINES = 200
 MAX_TEST_LINES = 400
 TEST_SIZE_BASELINE_PATH = pathlib.Path(__file__).with_name("test-size-baseline.json")
 TABLE_WRITERS_PATH = pathlib.Path(__file__).with_name("table-writers.json")
+REQUEST_NAMES_PATH = pathlib.Path(__file__).with_name("request-names.json")
 TABLE_WRITE_RE = re.compile(
     r"(?<!FOR )(?<!KEY )(?<!DO )\b(?:INSERT\s+INTO|UPDATE)[\s\\]+(?!OF\b|SET\b|SKIP\b|NOWAIT\b)([a-z_]+)"
 )
@@ -36,6 +37,10 @@ ROLE_LITERAL_RE = re.compile(
     r'"(' + "|".join(FORBIDDEN_ROLE_LITERALS) + r')"'
 )
 ROLES_FIELD_RE = re.compile(r"\.roles\b")
+HANDLER_RE = re.compile(
+    r"#\[utoipa::path\(.*?\)\]\s*(?:#\[[^\]]*\]\s*)*pub(?:\([^)]*\))? (?:async )?fn (\w+)",
+    re.DOTALL,
+)
 STANDARD_LAYERS = ("envelope_rejection", "apply_standard_layers")
 SERVICE_CALL_RE = re.compile(
     r"\.(get_data|get_optional|get_page|get_all|post_data|request|request_as)\("
@@ -262,6 +267,37 @@ def check_table_writers(root: pathlib.Path, listed: dict | None = None) -> list[
     return errors
 
 
+def check_file_name(rel: pathlib.PurePosixPath) -> str | None:
+    if rel.match("services/*/tests/*.rs") and not rel.stem.endswith("_tests"):
+        return f"{rel}: name an integration test file <subject>_tests.rs"
+    if "dtos" in rel.parts or re.search(r"(^|_)dtos$", rel.stem):
+        return f"{rel}: call the file or folder dto"
+    if rel.stem.endswith("_uc"):
+        return f"{rel}: name a use case after its action, without _uc"
+    if rel.parts[0] == "services" and rel.parts[2:4] == ("src", "platform"):
+        return f"{rel}: clients of other services live in src/clients"
+    return None
+
+
+def check_request_names(root: pathlib.Path, known: dict | None = None) -> list[str]:
+    if known is None:
+        known = json.loads(REQUEST_NAMES_PATH.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    for path in sorted((root / "contracts").glob("*/openapi.json")):
+        service = path.parent.name
+        found = set()
+        for methods in json.loads(path.read_text(encoding="utf-8"))["paths"].values():
+            for operation in methods.values():
+                content = operation.get("requestBody", {}).get("content", {})
+                if "$ref" in (schema := content.get("application/json", {}).get("schema", {})):
+                    found.add(schema["$ref"].rsplit("/", 1)[1])
+        old = {name for name in found if not name.endswith("Request")}
+        frozen = set(known.get(service, []))
+        errors += [f"{service}: name the request body {n} <Action><Resource>Request" for n in sorted(old - frozen)]
+        errors += [f"{service}: {n} is gone, take it out of request-names.json" for n in sorted(frozen - old)]
+    return errors
+
+
 def check_workspace(
     root: pathlib.Path, test_size_baseline: dict[str, int] | None = None
 ) -> list[str]:
@@ -277,6 +313,9 @@ def check_workspace(
             rel = pathlib.PurePosixPath(rs_file.relative_to(root).as_posix())
             if "target" in rel.parts:
                 continue
+            name_error = check_file_name(rel)
+            if name_error is not None:
+                errors.append(name_error)
             source = rs_file.read_text(encoding="utf-8")
             comment_line = find_comment_line(source)
             if comment_line is not None:
@@ -308,6 +347,9 @@ def check_workspace(
                     errors.append(
                         f"{rel}: call other services through crates/service-clients"
                     )
+                for handler in HANDLER_RE.findall(source):
+                    if not handler.startswith("handle_"):
+                        errors.append(f"{rel}: handler {handler} must start with handle_")
                 if rel != SUPER_ADMIN_ALLOWED:
                     match = ROLE_LITERAL_RE.search(source)
                     if match is not None:
@@ -328,7 +370,10 @@ def main() -> int:
         else pathlib.Path(__file__).resolve().parent.parent
     )
     errors = (
-        check_workspace(root) + check_personal_lists(root) + check_table_writers(root)
+        check_workspace(root)
+        + check_personal_lists(root)
+        + check_table_writers(root)
+        + check_request_names(root)
     )
     if errors:
         for err in errors:

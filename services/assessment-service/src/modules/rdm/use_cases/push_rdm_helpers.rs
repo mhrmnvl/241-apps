@@ -21,7 +21,7 @@ pub(super) struct PushStop {
 }
 
 impl PushStop {
-    pub fn failed(step: RdmPushStep, refusal: Refusal) -> Self {
+    pub(super) fn failed(step: RdmPushStep, refusal: Refusal) -> Self {
         Self {
             status: RdmPushStatus::Failed,
             step,
@@ -30,7 +30,7 @@ impl PushStop {
         }
     }
 
-    pub fn skipped(step: RdmPushStep, code: &str) -> Self {
+    pub(super) fn skipped(step: RdmPushStep, code: &str) -> Self {
         Self {
             status: RdmPushStatus::Skipped,
             ..Self::failed(step, Refusal::new(code))

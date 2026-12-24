@@ -4,7 +4,7 @@ use std::collections::HashSet;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use super::dtos::{HomeroomExtracurricularDto, HomeroomStudentInput, LeggerSubjectDto};
+use super::dto::{HomeroomExtracurricularDto, HomeroomStudentInput, LeggerSubjectDto};
 use crate::shared::rapor_layout::ArrangeableSubject;
 
 pub(crate) const HOMEROOM_ENROLLMENT_LIMIT: i64 = 200;

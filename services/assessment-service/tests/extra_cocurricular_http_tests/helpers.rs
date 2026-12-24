@@ -22,7 +22,7 @@ use crate::common::{
 };
 
 #[derive(Default, Clone)]
-pub struct ExtraCocurrWorld {
+pub(crate) struct ExtraCocurrWorld {
     pub active_semester: Option<SemesterContext>,
     pub semesters: HashMap<Uuid, SemesterContext>,
     pub academic_year_classrooms: HashMap<Uuid, Vec<SupervisedClassroom>>,
@@ -237,12 +237,12 @@ fn route_enrollments(
     None
 }
 
-pub struct TestCtx {
+pub(crate) struct TestCtx {
     pub app: Router,
     pub server: MockServer,
 }
 
-pub async fn setup_app(
+pub(crate) async fn setup_app(
     pool: PgPool,
     world: ExtraCocurrWorld,
     identity: MockIdentityPort,
@@ -260,7 +260,7 @@ pub async fn setup_app(
     })
 }
 
-pub fn register_semester(
+pub(crate) fn register_semester(
     world: &mut ExtraCocurrWorld,
     sem_id: Uuid,
     ay_id: Uuid,
@@ -280,7 +280,7 @@ pub fn register_semester(
     }
 }
 
-pub fn make_classroom(
+pub(crate) fn make_classroom(
     id: Uuid,
     code: &str,
     grade_id: Uuid,
@@ -307,7 +307,7 @@ pub fn make_classroom(
     (summary, supervised)
 }
 
-pub fn make_enrollment(
+pub(crate) fn make_enrollment(
     id: Uuid,
     classroom_id: Uuid,
     semester_id: Uuid,
@@ -332,7 +332,7 @@ pub fn make_enrollment(
     }
 }
 
-pub async fn get(
+pub(crate) async fn get(
     app: &Router,
     uri: &str,
     token: Option<&str>,
@@ -340,7 +340,7 @@ pub async fn get(
     send_json(app, Method::GET, uri, token, None, None).await
 }
 
-pub async fn post(
+pub(crate) async fn post(
     app: &Router,
     uri: &str,
     token: Option<&str>,
@@ -349,7 +349,7 @@ pub async fn post(
     send_json(app, Method::POST, uri, token, None, Some(body)).await
 }
 
-pub async fn put(
+pub(crate) async fn put(
     app: &Router,
     uri: &str,
     token: Option<&str>,
@@ -358,7 +358,7 @@ pub async fn put(
     send_json(app, Method::PUT, uri, token, None, Some(body)).await
 }
 
-pub async fn patch(
+pub(crate) async fn patch(
     app: &Router,
     uri: &str,
     token: Option<&str>,
@@ -367,7 +367,7 @@ pub async fn patch(
     send_json(app, Method::PATCH, uri, token, None, Some(body)).await
 }
 
-pub async fn del(
+pub(crate) async fn del(
     app: &Router,
     uri: &str,
     token: Option<&str>,
@@ -375,6 +375,6 @@ pub async fn del(
     send_json(app, Method::DELETE, uri, token, None, None).await
 }
 
-pub fn assert_err_result(res: TestResult) -> TestResult {
+pub(crate) fn assert_err_result(res: TestResult) -> TestResult {
     res
 }

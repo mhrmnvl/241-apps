@@ -23,7 +23,7 @@ async fn apply_late_for_session_tx(
 ) -> Result<Option<Uuid>, AppError> {
     if let Some((session_id, schedule_id, user_id)) = active {
         sqlx::query(
-            "UPDATE exam_sessions SET allow_late_entry = TRUE, updated_at = NOW() WHERE id = $1",
+            "UPDATE exam_sessions SET allow_late_entry = TRUE, updated_at = now() WHERE id = $1",
         )
         .bind(session_id)
         .execute(&mut *conn)

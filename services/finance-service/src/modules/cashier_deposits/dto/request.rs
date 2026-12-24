@@ -8,7 +8,7 @@ use crate::shared::enums::{CashierDepositSourceType, CashierDepositStatus};
 
 #[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CashierDepositSourceItemRequest {
+pub(crate) struct CashierDepositSourceItemRequest {
     pub source_type: CashierDepositSourceType,
     pub source_id: Uuid,
 }
@@ -25,7 +25,7 @@ impl From<CashierDepositSourceItemRequest> for CashierDepositSourceRef {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct ListUnremittedQuery {
+pub(crate) struct ListUnremittedQuery {
     pub source_type: Option<CashierDepositSourceType>,
     pub received_by: Option<Uuid>,
     pub cash_account_id: Option<Uuid>,
@@ -37,7 +37,7 @@ pub struct ListUnremittedQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct ListCashierDepositsQuery {
+pub(crate) struct ListCashierDepositsQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     pub status: Option<CashierDepositStatus>,
@@ -49,7 +49,7 @@ pub struct ListCashierDepositsQuery {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateCashierDepositRequest {
+pub(crate) struct CreateCashierDepositRequest {
     pub deposit_date: Date,
     pub items: Vec<CashierDepositSourceItemRequest>,
     #[serde(default)]
@@ -58,7 +58,7 @@ pub struct CreateCashierDepositRequest {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateCashierDepositRequest {
+pub(crate) struct UpdateCashierDepositRequest {
     pub deposit_date: Date,
     pub items: Vec<CashierDepositSourceItemRequest>,
     #[serde(default)]
@@ -67,6 +67,6 @@ pub struct UpdateCashierDepositRequest {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct RejectCashierDepositRequest {
+pub(crate) struct RejectCashierDepositRequest {
     pub rejection_reason: String,
 }

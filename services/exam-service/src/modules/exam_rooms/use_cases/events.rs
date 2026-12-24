@@ -8,7 +8,7 @@ use uuid::Uuid;
 
 use crate::modules::exam_activities::assert_exam_event_type;
 use crate::modules::exam_rooms::domain::{ExamEvent, ExamEventEdit, NewExamEvent};
-use crate::modules::exam_rooms::dtos::{
+use crate::modules::exam_rooms::dto::{
     CreateExamEventRequest, ExamEventQuery, UpdateExamEventRequest,
 };
 use crate::modules::exam_rooms::repo;

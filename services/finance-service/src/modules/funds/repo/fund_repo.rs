@@ -125,7 +125,7 @@ pub(in crate::modules::funds) async fn update(
     let sql = format!(
         "UPDATE funds \
          SET code = $2, name = $3, restriction = $4, kind = $5, description = $6, \
-             sort_order = $7, is_active = COALESCE($8, is_active), updated_at = NOW() \
+             sort_order = $7, is_active = COALESCE($8, is_active), updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {SELECT_COLS}"
     );
@@ -155,7 +155,7 @@ pub(in crate::modules::funds) async fn set_status(
     is_active: bool,
 ) -> Result<FundRow, AppError> {
     let sql = format!(
-        "UPDATE funds SET is_active = $2, updated_at = NOW() \
+        "UPDATE funds SET is_active = $2, updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL RETURNING {SELECT_COLS}"
     );
     let row: FundDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
@@ -171,7 +171,7 @@ pub(in crate::modules::funds) async fn soft_delete(
     id: Uuid,
 ) -> Result<(), AppError> {
     sqlx::query(
-        "UPDATE funds SET deleted_at = NOW(), is_active = false, updated_at = NOW() \
+        "UPDATE funds SET deleted_at = now(), is_active = false, updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)

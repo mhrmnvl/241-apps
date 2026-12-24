@@ -10,7 +10,7 @@ use super::domain::{
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct LandingPublishedDto {
+pub(crate) struct LandingPublishedDto {
     #[schema(value_type = Option<Object>)]
     pub hero: Option<Value>,
     #[schema(value_type = Option<Object>)]
@@ -43,7 +43,7 @@ impl From<LandingPublishedSections> for LandingPublishedDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct LandingDraftOverviewDto {
+pub(crate) struct LandingDraftOverviewDto {
     pub sections: LandingPublishedDto,
     pub has_unpublished_changes: bool,
     pub published_at: Option<Timestamp>,
@@ -61,7 +61,7 @@ impl From<LandingOverview> for LandingDraftOverviewDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct LandingImageDto {
+pub(crate) struct LandingImageDto {
     pub id: Uuid,
     pub width: i32,
     pub height: i32,

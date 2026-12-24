@@ -7,7 +7,7 @@ use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::modules::exam_rooms::dtos::{
+use crate::modules::exam_rooms::dto::{
     RecordRoomAbsenceRequest, RecordRoomFieldNoteRequest, RoomReportDto, UpdateRoomReportRequest,
 };
 use crate::modules::exam_rooms::use_cases;

@@ -12,22 +12,22 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 use super::TEST_PROVISIONING_TOKEN;
 
 #[derive(Default)]
-pub struct MockSchoolCalendar {
+pub(crate) struct MockSchoolCalendar {
     holidays: Mutex<Vec<SchoolHoliday>>,
     fail_503: AtomicBool,
     calls: AtomicUsize,
 }
 
 impl MockSchoolCalendar {
-    pub fn set(&self, holidays: Vec<SchoolHoliday>) {
+    pub(crate) fn set(&self, holidays: Vec<SchoolHoliday>) {
         *self.holidays.lock().unwrap_or_else(PoisonError::into_inner) = holidays;
     }
 
-    pub fn call_count(&self) -> usize {
+    pub(crate) fn call_count(&self) -> usize {
         self.calls.load(Ordering::SeqCst)
     }
 
-    pub fn set_fail_503(&self, fail: bool) {
+    pub(crate) fn set_fail_503(&self, fail: bool) {
         self.fail_503.store(fail, Ordering::SeqCst);
     }
 }
@@ -48,7 +48,7 @@ impl SchoolCalendarPort for MockSchoolCalendar {
     }
 }
 
-pub async fn mock_empty_calendar(server: &MockServer) {
+pub(crate) async fn mock_empty_calendar(server: &MockServer) {
     Mock::given(method("GET"))
         .and(path("/academic-calendars/holidays"))
         .and(header("x-provisioning-token", TEST_PROVISIONING_TOKEN))

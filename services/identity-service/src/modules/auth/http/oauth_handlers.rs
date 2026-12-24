@@ -18,7 +18,7 @@ use crate::state::IdentityState;
 
 #[utoipa::path(
     get,
-    path = "/auth/google",
+    path = "/auth/google", operation_id = "google_start",
     tag = "Authentication",
     params(
         ("redirect" = Option<String>, Query, description = "Allowed redirect origin"),
@@ -29,7 +29,7 @@ use crate::state::IdentityState;
         (status = 503, description = "Google OAuth is not configured")
     )
 )]
-pub async fn google_start(
+pub async fn handle_google_start(
     State(state): State<IdentityState>,
     OptionalPeerIp(peer_ip): OptionalPeerIp,
     headers: HeaderMap,
@@ -60,7 +60,7 @@ pub async fn google_start(
 
 #[utoipa::path(
     get,
-    path = "/auth/google/callback",
+    path = "/auth/google/callback", operation_id = "google_callback",
     tag = "Authentication",
     params(
         ("code" = Option<String>, Query, description = "OAuth authorization code"),
@@ -72,7 +72,7 @@ pub async fn google_start(
         (status = 503, description = "Google OAuth is not configured")
     )
 )]
-pub async fn google_callback(
+pub async fn handle_google_callback(
     State(state): State<IdentityState>,
     OptionalPeerIp(peer_ip): OptionalPeerIp,
     headers: HeaderMap,

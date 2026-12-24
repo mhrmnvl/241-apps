@@ -285,7 +285,7 @@ async fn seed_app(
     sqlx::query(
         "INSERT INTO admission_applications \
             (id, user_id, wave_id, registration_number, full_name, status, gender, birth_place, birth_date, nik, submitted_at, verified_at) \
-         VALUES ($1, $2, $3, $4, $5, $6, 'MALE', 'Garut', '2014-05-01', $7, NOW(), NOW())",
+         VALUES ($1, $2, $3, $4, $5, $6, 'MALE', 'Garut', '2014-05-01', $7, now(), now())",
     )
     .bind(app_id)
     .bind(Uuid::new_v4())

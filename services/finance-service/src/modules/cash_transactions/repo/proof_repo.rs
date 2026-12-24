@@ -31,7 +31,7 @@ pub(in crate::modules::cash_transactions) async fn attach_proof_file_tx(
     insert_proof_file_tx(tx, &proof).await?;
 
     sqlx::query(
-        "UPDATE cash_transactions SET proof_file_id = $2, updated_at = NOW() WHERE id = $1",
+        "UPDATE cash_transactions SET proof_file_id = $2, updated_at = now() WHERE id = $1",
     )
     .bind(transaction_id)
     .bind(proof.id)

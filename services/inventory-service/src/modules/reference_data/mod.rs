@@ -1,4 +1,4 @@
-pub mod domain;
+pub(crate) mod domain;
 pub(crate) mod http;
 mod repo;
 mod use_cases;
@@ -7,12 +7,11 @@ use axum::Router;
 
 use crate::state::InventoryState;
 
-pub use domain::{
+pub(crate) use domain::{
     InventoryCategoryDto, InventoryConditionDto, InventoryFundingSourceDto, InventoryLocationDto,
-    InventoryMetadataDto, InventoryStatusDto, InventoryStatusKey, SearchQuery, bps_to_percent,
-    percent_to_bps, require_trimmed_len,
+    InventoryMetadataDto, InventoryStatusDto, InventoryStatusKey,
 };
-pub use use_cases::{
+pub(crate) use use_cases::{
     CreateCategoryInput, CreateConditionInput, CreateFundingSourceInput, CreateLocationInput,
     CreateStatusInput, UpdateCategoryInput, UpdateConditionInput, UpdateFundingSourceInput,
     UpdateLocationInput, UpdateStatusInput,

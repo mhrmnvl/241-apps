@@ -12,19 +12,19 @@ use crate::shared::archive_guard::{ArchiveLimits, XmlBudget, inflate_archive, re
 use self::rels::validate_package_rels;
 use self::xml::{assert_well_formed, strip_layout};
 
-pub const UNREADABLE_XLSX: &str = "INVALID_EXCEL_FILE";
+pub(crate) const UNREADABLE_XLSX: &str = "INVALID_EXCEL_FILE";
 
 static READ_AS_WS_RE: OnceLock<Option<Regex>> = OnceLock::new();
 static WS_RE: OnceLock<Option<Regex>> = OnceLock::new();
 static KEPT_RE: OnceLock<Option<Regex>> = OnceLock::new();
 
-pub struct CountedPartLimit<'a> {
+pub(crate) struct CountedPartLimit<'a> {
     pub part: &'a str,
     pub max_elements: usize,
     pub code: &'a str,
 }
 
-pub struct XlsxGuardConfig<'a> {
+pub(crate) struct XlsxGuardConfig<'a> {
     pub xml_budget: &'a XmlBudget,
     pub archive_limits: Option<&'a ArchiveLimits>,
     pub max_worksheets: Option<(usize, &'a str)>,
@@ -34,25 +34,25 @@ pub struct XlsxGuardConfig<'a> {
     pub book_layout_drop: &'a [&'a str],
 }
 
-pub fn strip_leading_slash(name: &str) -> &str {
+pub(crate) fn strip_leading_slash(name: &str) -> &str {
     name.strip_prefix('/').unwrap_or(name)
 }
 
-pub fn is_read_as_worksheet(name: &str) -> bool {
+pub(crate) fn is_read_as_worksheet(name: &str) -> bool {
     READ_AS_WS_RE
         .get_or_init(|| Regex::new(r"(?i)xl/worksheets/sheet\d+\.xml").ok())
         .as_ref()
         .is_some_and(|re| re.is_match(name))
 }
 
-pub fn is_worksheet(name: &str) -> bool {
+pub(crate) fn is_worksheet(name: &str) -> bool {
     WS_RE
         .get_or_init(|| Regex::new(r"^/?xl/worksheets/sheet\d+\.xml$").ok())
         .as_ref()
         .is_some_and(|re| re.is_match(name))
 }
 
-pub fn is_kept_part(name: &str) -> bool {
+pub(crate) fn is_kept_part(name: &str) -> bool {
     is_read_as_worksheet(name)
         || KEPT_RE
             .get_or_init(|| {
@@ -123,7 +123,7 @@ fn check_sheet_limits(
     Ok(())
 }
 
-pub fn sanitize_xlsx(
+pub(crate) fn sanitize_xlsx(
     bytes: &[u8],
     config: &XlsxGuardConfig<'_>,
     mut on_sheet_open: impl FnMut(&str, Option<&str>) -> Result<(), AppError>,

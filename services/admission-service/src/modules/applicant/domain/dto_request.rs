@@ -7,7 +7,7 @@ use crate::shared::enums::{ParentRelation, UserGender};
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateApplicationParentRequest {
+pub(crate) struct UpdateApplicationParentRequest {
     pub relation: ParentRelation,
     pub name: String,
     #[serde(default)]
@@ -55,7 +55,7 @@ pub struct UpdateApplicationParentRequest {
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateApplicationAchievementRequest {
+pub(crate) struct UpdateApplicationAchievementRequest {
     pub year: i32,
     pub competition_name: String,
     pub competition_field_id: Uuid,
@@ -69,7 +69,7 @@ pub struct UpdateApplicationAchievementRequest {
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateApplicationScholarshipRequest {
+pub(crate) struct UpdateApplicationScholarshipRequest {
     pub year: i32,
     pub category_id: Uuid,
     pub scholarship_name: String,
@@ -87,7 +87,7 @@ pub struct UpdateApplicationScholarshipRequest {
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateMyApplicationRequest {
+pub(crate) struct UpdateMyApplicationRequest {
     #[serde(default)]
     pub full_name: Option<String>,
     #[serde(default)]

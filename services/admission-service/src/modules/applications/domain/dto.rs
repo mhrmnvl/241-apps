@@ -12,7 +12,7 @@ use crate::shared::http_utils::{deserialize_optional_from_str, deserialize_optio
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct StatsQuery {
+pub(crate) struct StatsQuery {
     #[serde(default, deserialize_with = "deserialize_optional_uuid")]
     #[param(value_type = Option<Uuid>)]
     pub wave_id: Option<Uuid>,
@@ -23,7 +23,7 @@ pub struct StatsQuery {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct WaveStatsDto {
+pub(crate) struct WaveStatsDto {
     pub id: Uuid,
     pub name: String,
     pub code: String,
@@ -35,7 +35,7 @@ pub struct WaveStatsDto {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AdmissionStatsDto {
+pub(crate) struct AdmissionStatsDto {
     pub total: i64,
     pub by_status: BTreeMap<String, i64>,
     pub waves: Vec<WaveStatsDto>,
@@ -44,7 +44,7 @@ pub struct AdmissionStatsDto {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct ListApplicationsQuery {
+pub(crate) struct ListApplicationsQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     pub search: Option<String>,
@@ -58,7 +58,7 @@ pub struct ListApplicationsQuery {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AdminRegisterApplicantRequest {
+pub(crate) struct AdminRegisterApplicantRequest {
     pub full_name: String,
     pub email: String,
     #[serde(default)]
@@ -74,14 +74,14 @@ pub struct AdminRegisterApplicantRequest {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum VerifyDocumentStatus {
+pub(crate) enum VerifyDocumentStatus {
     Approved,
     Rejected,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct VerifyDocumentRequest {
+pub(crate) struct VerifyDocumentRequest {
     pub status: VerifyDocumentStatus,
     #[serde(default)]
     pub note: Option<String>,
@@ -89,20 +89,20 @@ pub struct VerifyDocumentRequest {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct RequestRevisionRequest {
+pub(crate) struct RequestRevisionRequest {
     pub note: String,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AcceptApplicationRequest {
+pub(crate) struct AcceptApplicationRequest {
     #[serde(default)]
     pub note: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct RejectApplicationRequest {
+pub(crate) struct RejectApplicationRequest {
     pub reason: String,
 }
 
@@ -121,7 +121,7 @@ pub struct EnrollApplicantRequest {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ApplicationReviewDto {
+pub(crate) struct ApplicationReviewDto {
     #[serde(flatten)]
     pub application: ApplicationDetailDto,
     pub duplicate_nik_count: i64,

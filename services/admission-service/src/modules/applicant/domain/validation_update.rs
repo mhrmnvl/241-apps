@@ -14,7 +14,7 @@ use super::validation_rows::{
 use crate::shared::http_utils::require_date;
 
 #[derive(Debug, Clone)]
-pub struct ValidatedUpdateInput {
+pub(crate) struct ValidatedUpdateInput {
     pub birth_date: PatchField<Date>,
     pub parent_birth_dates: Vec<Option<Date>>,
 }
@@ -64,7 +64,7 @@ fn validate_student_address_and_school(
     check_patch_range(&req.graduation_year, 1990, 2100, "graduationYear")
 }
 
-pub fn validate_update_request(
+pub(crate) fn validate_update_request(
     req: &mut UpdateMyApplicationRequest,
 ) -> Result<ValidatedUpdateInput, AppError> {
     let birth_date = validate_student_identity(req)?;

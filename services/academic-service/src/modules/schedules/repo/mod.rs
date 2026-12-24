@@ -10,7 +10,7 @@ use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
 
-use crate::modules::schedules::domain::schedule_dtos::{
+use crate::modules::schedules::domain::schedule_dto::{
     ScheduleClassroomRefDto, ScheduleConflictInfo, ScheduleDto, ScheduleGradeRefDto,
     ScheduleSubjectRefDto, ScheduleTeachingAssignmentDto, ScheduleTimeSlotRefDto,
 };

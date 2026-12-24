@@ -9,7 +9,7 @@ use utoipa::OpenApi;
 use crate::modules::exam_packages::domain::{
     ExamPackageStatus, PackageReviewAction, QuestionMarker,
 };
-use crate::modules::exam_packages::dtos::{
+use crate::modules::exam_packages::dto::{
     AddPackageQuestionRequest, AdjustPackageItemKeyRequest, AdjustedPackageItemKeyDto,
     ApproveExamPackageRequest, CreateExamPackageRequest, ExamPackageDetailDto, ExamPackageItemDto,
     ExamPackageItemViewDto, ExamPackagePrintDto, ExamPackagePrintItemDto, ExamPackageSummaryDto,

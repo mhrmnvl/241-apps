@@ -12,7 +12,7 @@ use crate::modules::reference_data::repo;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateCategoryInput {
+pub(crate) struct CreateCategoryInput {
     pub code: String,
     pub name: String,
     pub parent_id: Option<Uuid>,
@@ -22,7 +22,7 @@ pub struct CreateCategoryInput {
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateCategoryInput {
+pub(crate) struct UpdateCategoryInput {
     pub code: Option<String>,
     pub name: Option<String>,
     #[serde(default)]

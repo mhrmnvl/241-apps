@@ -121,7 +121,7 @@ pub(in crate::modules::downloads) async fn update_download(
 
     let updated: DownloadDbRow = sqlx::query_as(
         "UPDATE admission_downloads \
-         SET title = $2, description = $3, file_key = $4, file_name = $5, size_bytes = $6, is_active = $7, updated_at = NOW() \
+         SET title = $2, description = $3, file_key = $4, file_name = $5, size_bytes = $6, is_active = $7, updated_at = now() \
          WHERE id = $1 \
          RETURNING id, title, description, file_key, file_name, size_bytes, sort_order, is_active, created_at, updated_at",
     )
@@ -146,7 +146,7 @@ pub(in crate::modules::downloads) async fn reorder_downloads(
     let mut tx = pool.begin().await?;
     sqlx::query(
         "UPDATE admission_downloads AS d \
-         SET sort_order = v.ord, updated_at = NOW() \
+         SET sort_order = v.ord, updated_at = now() \
          FROM UNNEST($1::uuid[], $2::int4[]) AS v(id, ord) \
          WHERE d.id = v.id",
     )

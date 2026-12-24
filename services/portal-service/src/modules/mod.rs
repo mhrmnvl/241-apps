@@ -1,12 +1,12 @@
 pub mod agenda;
 pub mod files;
 pub mod gallery;
-pub mod homepage;
+pub(crate) mod homepage;
 pub mod media;
 pub mod pages;
 pub mod posts;
 pub mod school_profile;
-pub mod taxonomy;
+pub(crate) mod taxonomy;
 
 use utoipa::OpenApi;
 

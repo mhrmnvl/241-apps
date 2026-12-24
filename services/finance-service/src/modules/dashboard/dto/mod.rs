@@ -11,7 +11,7 @@ use crate::shared::enums::{CashAccountType, FundKind, FundRestriction};
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct DashboardQuery {
+pub(crate) struct DashboardQuery {
     pub year: Option<i32>,
     pub months: Option<i32>,
     pub date: Option<Date>,
@@ -20,7 +20,7 @@ pub struct DashboardQuery {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DashboardCashAccountDto {
+pub(crate) struct DashboardCashAccountDto {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -33,7 +33,7 @@ pub struct DashboardCashAccountDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DashboardFundDto {
+pub(crate) struct DashboardFundDto {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -45,7 +45,7 @@ pub struct DashboardFundDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DashboardMonthlyPointDto {
+pub(crate) struct DashboardMonthlyPointDto {
     pub month: String,
     pub year: i32,
     pub month_number: u32,
@@ -56,7 +56,7 @@ pub struct DashboardMonthlyPointDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DashboardDailyReceiptsDto {
+pub(crate) struct DashboardDailyReceiptsDto {
     pub date: Date,
     pub spp: i64,
     pub ppdb: i64,
@@ -67,7 +67,7 @@ pub struct DashboardDailyReceiptsDto {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DashboardClassActivityRecapDto {
+pub(crate) struct DashboardClassActivityRecapDto {
     pub payer_group: PayerGroup,
     pub class_label: Option<String>,
     pub grade_level: Option<i32>,
@@ -84,7 +84,7 @@ pub struct DashboardClassActivityRecapDto {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DashboardResponseDto {
+pub(crate) struct DashboardResponseDto {
     pub total_cash_balance: i64,
     pub total_fund_cash_balance: i64,
     pub pending_approval_count: i64,

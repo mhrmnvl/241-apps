@@ -128,12 +128,12 @@ class GuardrailsTest(unittest.TestCase):
         self.assertIn("services/a/src/app.rs", errors[0])
 
     def test_accepts_test_file_within_limit(self):
-        self.write("services/a/tests/small.rs", self.rust_lines(10))
+        self.write("services/a/tests/small_tests.rs", self.rust_lines(10))
         self.assertEqual(self.mod.check_workspace(self.root, {}), [])
 
     def test_rejects_unlisted_test_file_over_limit(self):
         self.write(
-            "services/a/tests/big.rs",
+            "services/a/tests/big_tests.rs",
             self.rust_lines(self.mod.MAX_TEST_LINES + 1),
         )
         errors = self.mod.check_workspace(self.root, {})
@@ -141,13 +141,13 @@ class GuardrailsTest(unittest.TestCase):
         self.assertIn("exceeds limit", errors[0])
 
     def test_accepts_baselined_test_file_at_frozen_size(self):
-        self.write("services/a/tests/legacy.rs", self.rust_lines(900))
-        baseline = {"services/a/tests/legacy.rs": 900}
+        self.write("services/a/tests/legacy_tests.rs", self.rust_lines(900))
+        baseline = {"services/a/tests/legacy_tests.rs": 900}
         self.assertEqual(self.mod.check_workspace(self.root, baseline), [])
 
     def test_rejects_baselined_test_file_that_grew(self):
-        self.write("services/a/tests/legacy.rs", self.rust_lines(901))
-        baseline = {"services/a/tests/legacy.rs": 900}
+        self.write("services/a/tests/legacy_tests.rs", self.rust_lines(901))
+        baseline = {"services/a/tests/legacy_tests.rs": 900}
         errors = self.mod.check_workspace(self.root, baseline)
         self.assertEqual(len(errors), 1)
         self.assertIn("frozen baseline 900", errors[0])
@@ -188,6 +188,52 @@ class GuardrailsTest(unittest.TestCase):
         errors = self.mod.check_workspace(self.root)
         self.assertEqual(len(errors), 2)
         self.assertTrue(all("crates/service-clients" in e for e in errors))
+
+    def test_rejects_a_file_name_that_has_another_form_elsewhere(self):
+        for rel in (
+            "services/a/src/modules/x/dtos.rs",
+            "services/a/src/modules/x/dtos/list.rs",
+            "services/a/src/modules/x/http_dtos.rs",
+            "services/a/src/modules/x/use_cases/create_uc.rs",
+            "services/a/src/platform/students.rs",
+            "services/a/tests/routes.rs",
+        ):
+            self.write(rel, "fn f() {}\n")
+        for rel in (
+            "services/a/src/modules/x/dto.rs",
+            "services/a/src/clients/students.rs",
+            "services/a/tests/routes_tests.rs",
+            "services/a/tests/common/mod.rs",
+        ):
+            self.write(rel, "fn f() {}\n")
+        errors = self.mod.check_workspace(self.root)
+        self.assertEqual(len(errors), 6, errors)
+
+    def test_a_handler_starts_with_handle(self):
+        path = '#[utoipa::path(\n    get,\n    path = "/a/{id}",\n)]\n'
+        self.write("services/a/src/modules/x/http.rs", path + "pub(crate) async fn list() {}\n")
+        self.write("services/a/src/modules/y/http.rs", path + "pub(super) async fn handle_list() {}\n")
+        errors = self.mod.check_workspace(self.root)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("list", errors[0])
+
+    def test_a_new_request_body_ends_in_request(self):
+        def body(name, kind="application/json"):
+            return {"post": {"requestBody": {"content": {kind: {"schema": {"$ref": f"#/components/schemas/{name}"}}}}}}
+
+        paths = {
+            "/a": body("CreateAInput"),
+            "/b": body("CreateBInput"),
+            "/c": body("CreateCRequest"),
+            "/d": body("PhotoForm", "multipart/form-data"),
+        }
+        self.write("contracts/a/openapi.json", json.dumps({"paths": paths}))
+        errors = self.mod.check_request_names(self.root, {"a": ["CreateAInput"]})
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("CreateBInput", errors[0])
+        errors = self.mod.check_request_names(self.root, {"a": ["CreateAInput", "CreateBInput", "Gone"]})
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("Gone", errors[0])
 
     def write_sql(self, module: str, sql: str) -> None:
         self.write(

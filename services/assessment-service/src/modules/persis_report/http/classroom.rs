@@ -9,7 +9,7 @@ use platform_core::storage::upload_guard::invalid_file_type;
 use uuid::Uuid;
 
 use super::super::domain::MAX_PACKAGE_BYTES;
-use super::super::dtos::{PersisClassStatusDto, PersisPackageUploadForm};
+use super::super::dto::{PersisClassStatusDto, PersisPackageUploadForm};
 use super::super::use_cases;
 use super::PERMISSION;
 use crate::shared::attachment::attachment;

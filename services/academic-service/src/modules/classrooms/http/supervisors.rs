@@ -14,7 +14,7 @@ use crate::modules::classrooms::domain::context::ClassroomContextSupervisorDto;
 use crate::modules::classrooms::domain::roles::{
     ClassroomSupervisorListFilter, CreateClassroomSupervisorInput, UpdateClassroomSupervisorInput,
 };
-use crate::modules::classrooms::use_cases::supervisors_uc;
+use crate::modules::classrooms::use_cases::supervisors;
 use crate::state::AcademicState;
 
 #[utoipa::path(
@@ -45,7 +45,7 @@ pub(crate) async fn handle_list_classroom_supervisors(
         employee_id: query.employee_id,
         semester_id: query.semester_id,
     };
-    let res = supervisors_uc::list_paged(&state, &filter, page).await?;
+    let res = supervisors::list_paged(&state, &filter, page).await?;
     Ok(PaginatedResponse::new(
         res.items, res.total, page.page, page.limit,
     ))
@@ -69,9 +69,7 @@ pub(crate) async fn handle_get_classroom_supervisor(
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<ClassroomContextSupervisorDto>, AppError> {
     assert_permissions(&user, &["classrooms.read"])?;
-    Ok(ApiResponse::ok(
-        supervisors_uc::get_by_id(&state, id).await?,
-    ))
+    Ok(ApiResponse::ok(supervisors::get_by_id(&state, id).await?))
 }
 
 #[utoipa::path(
@@ -95,7 +93,7 @@ pub(crate) async fn handle_create_classroom_supervisor(
 ) -> Result<ApiResponse<ClassroomContextSupervisorDto>, AppError> {
     assert_permissions(&user, &["classrooms.create"])?;
     Ok(ApiResponse::created(
-        supervisors_uc::create(&state, input).await?,
+        supervisors::create(&state, input).await?,
     ))
 }
 
@@ -122,7 +120,7 @@ pub(crate) async fn handle_update_classroom_supervisor(
 ) -> Result<ApiResponse<ClassroomContextSupervisorDto>, AppError> {
     assert_permissions(&user, &["classrooms.update"])?;
     Ok(ApiResponse::ok(
-        supervisors_uc::update(&state, id, input).await?,
+        supervisors::update(&state, id, input).await?,
     ))
 }
 
@@ -143,7 +141,7 @@ pub(crate) async fn handle_delete_classroom_supervisor(
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["classrooms.delete"])?;
-    supervisors_uc::delete(&state, id).await?;
+    supervisors::delete(&state, id).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

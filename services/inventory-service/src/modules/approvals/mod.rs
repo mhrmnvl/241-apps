@@ -1,4 +1,4 @@
-pub mod domain;
+pub(crate) mod domain;
 mod dto;
 pub(crate) mod http;
 mod repo;
@@ -8,14 +8,14 @@ use axum::Router;
 
 use crate::state::InventoryState;
 
-pub use domain::{
-    APPROVE_ACTION_ID, ApprovalConsequenceDto, ApprovalConsequenceStatus, ApprovalConsequenceType,
-    ApprovalDecision, ApprovalLogDto, ApprovalProcessAction, ApprovalProcessResultDto,
-    ApprovalStepDto, ApprovalWorkflowDto, CreateWorkflowStepInput, PendingApprovalDto,
+pub(crate) use domain::{
+    ApprovalConsequenceDto, ApprovalConsequenceStatus, ApprovalConsequenceType, ApprovalDecision,
+    ApprovalLogDto, ApprovalProcessAction, ApprovalProcessResultDto, ApprovalStepDto,
+    ApprovalWorkflowDto, CreateWorkflowStepInput, PendingApprovalDto,
     PendingApprovalLoanDetailsDto, PendingApprovalLoanItemAssetDto, PendingApprovalLoanItemDto,
-    PendingApprovalLoanItemUnitDto, PendingApprovalsQuery, REJECT_ACTION_ID, RoleUsageDto,
+    PendingApprovalLoanItemUnitDto, RoleUsageDto,
 };
-pub use use_cases::{ApproveActionInput, CreateWorkflowInput};
+pub(crate) use use_cases::{ApproveActionInput, CreateWorkflowInput};
 
 pub(crate) fn router() -> Router<InventoryState> {
     http::router()

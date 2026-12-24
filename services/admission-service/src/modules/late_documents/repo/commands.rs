@@ -91,7 +91,7 @@ pub(in crate::modules::late_documents) async fn save_late_document_tx(
          VALUES ($1, $2, $3, $4, 'PENDING') \
          ON CONFLICT (application_id, document_type_id) DO UPDATE SET \
             file_id = EXCLUDED.file_id, status = 'PENDING', note = NULL, \
-            verified_by_id = NULL, verified_at = NULL, updated_at = NOW() \
+            verified_by_id = NULL, verified_at = NULL, updated_at = now() \
          RETURNING id",
     )
     .bind(Uuid::new_v4())
@@ -142,7 +142,7 @@ pub(in crate::modules::late_documents) async fn decide_late_document_tx(
     }
     let verified_at: jiff_sqlx::Timestamp = sqlx::query_scalar(
         "UPDATE admission_documents \
-         SET status = $2, note = $3, verified_by_id = $4, verified_at = NOW(), updated_at = NOW() \
+         SET status = $2, note = $3, verified_by_id = $4, verified_at = now(), updated_at = now() \
          WHERE id = $1 RETURNING verified_at",
     )
     .bind(id)

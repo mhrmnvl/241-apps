@@ -19,7 +19,7 @@ use crate::state::LibraryState;
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
-pub struct ListFinesQuery {
+pub(crate) struct ListFinesQuery {
     pub status: Option<FineStatus>,
     pub borrower_user_id: Option<Uuid>,
     pub page: Option<i64>,

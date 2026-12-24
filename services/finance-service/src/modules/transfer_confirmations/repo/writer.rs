@@ -79,7 +79,7 @@ pub(in crate::modules::transfer_confirmations) async fn mark_approved_tx(
              reviewed_by = $3, \
              reviewed_at = $4, \
              rejection_reason = NULL, \
-             updated_at = NOW() \
+             updated_at = now() \
          WHERE id = $1",
     )
     .bind(id)
@@ -107,7 +107,7 @@ pub(in crate::modules::transfer_confirmations) async fn mark_rejected_tx(
              rejection_reason = $2, \
              reviewed_by = $3, \
              reviewed_at = $4, \
-             updated_at = NOW() \
+             updated_at = now() \
          WHERE id = $1",
     )
     .bind(id)

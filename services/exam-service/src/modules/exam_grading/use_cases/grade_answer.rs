@@ -4,7 +4,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_grading::domain::{GradingItem, by_position, to_grading_item};
-use crate::modules::exam_grading::dtos::GradeAnswerRequest;
+use crate::modules::exam_grading::dto::GradeAnswerRequest;
 use crate::modules::exam_grading::repo::grade_tx::{GradeAnswerWrite, apply_grade};
 use crate::modules::exam_grading::repo::sessions::find_session_by_id;
 use crate::modules::exam_schedules::find_schedule_by_id;

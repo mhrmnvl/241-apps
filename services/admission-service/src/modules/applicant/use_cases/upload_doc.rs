@@ -61,7 +61,7 @@ async fn upload_for_ref(
     }
 }
 
-pub async fn upload_my_document(
+pub(crate) async fn upload_my_document(
     state: &AdmissionState,
     user_id: Uuid,
     type_code: &str,
@@ -73,7 +73,7 @@ pub async fn upload_my_document(
     upload_for_ref(state, app, user_id, type_code, file).await
 }
 
-pub async fn upload_document_for_application(
+pub(crate) async fn upload_document_for_application(
     state: &AdmissionState,
     application_id: Uuid,
     uploaded_by: Uuid,

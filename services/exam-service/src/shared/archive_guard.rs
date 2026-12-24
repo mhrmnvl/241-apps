@@ -7,33 +7,33 @@ use regex::Regex;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
-pub const MAX_ENTRIES: usize = 1_000;
-pub const MAX_EXPANDED_BYTES: u64 = 60 * 1024 * 1024;
-pub const MAX_XML_BYTES: u64 = 20 * 1024 * 1024;
+pub(crate) const MAX_ENTRIES: usize = 1_000;
+pub(crate) const MAX_EXPANDED_BYTES: u64 = 60 * 1024 * 1024;
+pub(crate) const MAX_XML_BYTES: u64 = 20 * 1024 * 1024;
 
-pub const TOO_BIG: &str = "EXPANDED_FILE_TOO_LARGE";
-pub const TOO_MANY_ENTRIES: &str = "TOO_MANY_FILE_PARTS";
-pub const INVALID_ARCHIVE: &str = "FILE_CONTENT_MISMATCH";
+pub(crate) const TOO_BIG: &str = "EXPANDED_FILE_TOO_LARGE";
+pub(crate) const TOO_MANY_ENTRIES: &str = "TOO_MANY_FILE_PARTS";
+pub(crate) const INVALID_ARCHIVE: &str = "FILE_CONTENT_MISMATCH";
 
 const READ_CHUNK_BYTES: usize = 16 * 1024;
 static WORKSHEET_RE: OnceLock<Option<Regex>> = OnceLock::new();
 
 #[derive(Debug, Clone, Copy)]
-pub struct XmlBudget {
+pub(crate) struct XmlBudget {
     pub is_xml: fn(&str) -> bool,
     pub part_limit: fn(&str) -> u64,
     pub total: u64,
 }
 
 #[derive(Debug, Clone, Copy)]
-pub struct ArchiveLimits {
+pub(crate) struct ArchiveLimits {
     pub part_bytes: u64,
     pub total_bytes: u64,
     pub max_sheets: usize,
     pub code: &'static str,
 }
 
-pub fn is_xml_entry(name: &str) -> bool {
+pub(crate) fn is_xml_entry(name: &str) -> bool {
     std::path::Path::new(name)
         .extension()
         .is_some_and(|ext| ext.eq_ignore_ascii_case("xml") || ext.eq_ignore_ascii_case("rels"))
@@ -43,7 +43,7 @@ fn default_part_limit(_name: &str) -> u64 {
     MAX_XML_BYTES
 }
 
-pub const DEFAULT_XML_BUDGET: XmlBudget = XmlBudget {
+pub(crate) const DEFAULT_XML_BUDGET: XmlBudget = XmlBudget {
     is_xml: is_xml_entry,
     part_limit: default_part_limit,
     total: MAX_EXPANDED_BYTES,
@@ -127,7 +127,7 @@ fn read_within(
     Ok((seen, collected))
 }
 
-pub fn inflate_archive<F>(
+pub(crate) fn inflate_archive<F>(
     bytes: &[u8],
     xml: &XmlBudget,
     keep: F,
@@ -175,7 +175,7 @@ where
     Ok(files)
 }
 
-pub fn rebuild_archive(files: &BTreeMap<String, Vec<u8>>) -> Result<Vec<u8>, AppError> {
+pub(crate) fn rebuild_archive(files: &BTreeMap<String, Vec<u8>>) -> Result<Vec<u8>, AppError> {
     let mut cursor = Cursor::new(Vec::new());
     {
         let mut writer = ZipWriter::new(&mut cursor);
@@ -193,19 +193,6 @@ pub fn rebuild_archive(files: &BTreeMap<String, Vec<u8>>) -> Result<Vec<u8>, App
             .map_err(|err| AppError::internal(format!("rebuild zip finish: {err}")))?;
     }
     Ok(cursor.into_inner())
-}
-
-pub fn assert_safe_archive(bytes: &[u8]) -> Result<(), AppError> {
-    let _ = inflate_archive(bytes, &DEFAULT_XML_BUDGET, |_| false, None)?;
-    Ok(())
-}
-
-pub fn normalize_archive(
-    bytes: &[u8],
-    limits: Option<&ArchiveLimits>,
-) -> Result<Vec<u8>, AppError> {
-    let files = inflate_archive(bytes, &DEFAULT_XML_BUDGET, |_| true, limits)?;
-    rebuild_archive(&files)
 }
 
 #[cfg(test)]
@@ -246,6 +233,19 @@ mod tests {
             }
         }
         out
+    }
+
+    fn assert_safe_archive(bytes: &[u8]) -> Result<(), AppError> {
+        let _ = inflate_archive(bytes, &DEFAULT_XML_BUDGET, |_| false, None)?;
+        Ok(())
+    }
+
+    fn normalize_archive(
+        bytes: &[u8],
+        limits: Option<&ArchiveLimits>,
+    ) -> Result<Vec<u8>, AppError> {
+        let files = inflate_archive(bytes, &DEFAULT_XML_BUDGET, |_| true, limits)?;
+        rebuild_archive(&files)
     }
 
     #[test]

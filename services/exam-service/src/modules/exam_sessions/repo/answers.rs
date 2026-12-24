@@ -7,17 +7,17 @@ use uuid::Uuid;
 use crate::modules::exam_sessions::domain::ExamAnswerRecord;
 use crate::modules::questions::AnswerPayload;
 
-pub use super::answers_batch::{SessionTelemetryUpdate, save_answers_batch};
+pub(crate) use super::answers_batch::{SessionTelemetryUpdate, save_answers_batch};
 use super::{ANSWER_COLS, AnswerRow, is_pg_unique_violation};
 
-pub struct SaveAnswerItem {
+pub(crate) struct SaveAnswerItem {
     pub question_id: Uuid,
     pub client_id: String,
     pub answer: AnswerPayload,
     pub received_after_deadline: bool,
 }
 
-pub async fn find_answer_by_client_id(
+pub(crate) async fn find_answer_by_client_id(
     pool: &PgPool,
     session_id: Uuid,
     client_id: &str,
@@ -32,7 +32,7 @@ pub async fn find_answer_by_client_id(
     row.map(TryInto::try_into).transpose()
 }
 
-pub async fn list_answers(
+pub(crate) async fn list_answers(
     pool: &PgPool,
     session_id: Uuid,
 ) -> Result<Vec<ExamAnswerRecord>, AppError> {
@@ -46,7 +46,7 @@ pub async fn list_answers(
     rows.into_iter().map(TryInto::try_into).collect()
 }
 
-pub async fn count_answers(pool: &PgPool, session_id: Uuid) -> Result<i64, AppError> {
+pub(crate) async fn count_answers(pool: &PgPool, session_id: Uuid) -> Result<i64, AppError> {
     let count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM exam_answers WHERE session_id = $1")
         .bind(session_id)
         .fetch_one(pool)
@@ -54,7 +54,7 @@ pub async fn count_answers(pool: &PgPool, session_id: Uuid) -> Result<i64, AppEr
     Ok(count)
 }
 
-pub async fn count_answers_by_sessions(
+pub(crate) async fn count_answers_by_sessions(
     pool: &PgPool,
     session_ids: &[Uuid],
 ) -> Result<HashMap<Uuid, i64>, AppError> {
@@ -85,7 +85,7 @@ pub(super) async fn upsert_answer_tx(
              client_id = EXCLUDED.client_id,
              received_after_deadline = EXCLUDED.received_after_deadline,
              score = NULL,
-             updated_at = NOW()
+             updated_at = now()
          RETURNING {ANSWER_COLS}"
     );
     sqlx::query_as(sqlx::AssertSqlSafe(sql))
@@ -98,7 +98,7 @@ pub(super) async fn upsert_answer_tx(
         .await
 }
 
-pub async fn upsert_answer(
+pub(crate) async fn upsert_answer(
     pool: &PgPool,
     session_id: Uuid,
     item: &SaveAnswerItem,

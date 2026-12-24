@@ -8,7 +8,7 @@ use uuid::Uuid;
 
 use crate::modules::exam_rooms::domain::monitor::{MONITOR_DEFAULT_LIMIT, MonitorStatus};
 use crate::modules::exam_rooms::domain::{ExamRoom, ExamRoomSupervisor};
-use crate::modules::exam_rooms::dtos::{
+use crate::modules::exam_rooms::dto::{
     RoomMonitorMetaDto, RoomMonitorQuery, RoomMonitorResponseDto,
 };
 use crate::modules::exam_rooms::repo;

@@ -8,7 +8,7 @@ use crate::shared::visibility::ContentStatus;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PortalPageDto {
+pub(crate) struct PortalPageDto {
     pub id: Uuid,
     pub title: String,
     pub slug: String,
@@ -25,7 +25,7 @@ pub struct PortalPageDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PublicPageDto {
+pub(crate) struct PublicPageDto {
     pub id: Uuid,
     pub title: String,
     pub slug: String,
@@ -38,7 +38,7 @@ pub struct PublicPageDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct NavItemDto {
+pub(crate) struct NavItemDto {
     pub id: Uuid,
     pub label: String,
     pub page_id: Option<Uuid>,
@@ -50,7 +50,7 @@ pub struct NavItemDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PublicNavItemDto {
+pub(crate) struct PublicNavItemDto {
     pub id: Uuid,
     pub label: String,
     pub href: String,

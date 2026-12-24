@@ -8,7 +8,7 @@ use super::super::domain::{
     ENROLLMENT_SCAN_LIMIT, build_score_completeness, group_classroom_item_counts,
     institution_attendance_from_counts,
 };
-use super::super::dtos::{
+use super::super::dto::{
     DashboardSemesterDto, InstitutionDashboardDto, InstitutionExamScoresDto, ScoreCompletenessDto,
 };
 use super::super::repo;

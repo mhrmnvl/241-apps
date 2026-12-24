@@ -1,5 +1,5 @@
 pub mod domain;
-pub mod dtos;
+pub mod dto;
 mod http;
 mod repo;
 mod seat_apportion;
@@ -38,7 +38,7 @@ pub use domain::{
     assert_extra_minutes, assert_recovery_reason, assert_total_extra_minutes,
     interleave_by_classroom, past_end_limit, room_scope,
 };
-pub use dtos::{
+pub use dto::{
     AssignSeatsRequest, AssignSupervisorRequest, AttendanceFileDto, AttendanceListQuery,
     AttendanceUploadForm, AuditLogDto, CreateExamEventRequest, CreateExamRoomRequest, ExamEventDto,
     ExamEventQuery, ExamRoomDto, ExamRoomSeatInput, ExamRoomSeatResponseDto, ExtendRoomTimeRequest,

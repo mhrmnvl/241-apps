@@ -6,7 +6,7 @@ use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use serde_json::json;
 
-use super::super::dtos::{
+use super::super::dto::{
     RdmFillResponseDto, RdmFillUploadForm, RdmImportPreviewDto, RdmImportResponseDto,
     RdmImportUploadForm,
 };

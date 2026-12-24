@@ -4,7 +4,7 @@ use platform_core::sql::contains_pattern;
 use super::{MAX_NOTE_LEN, MAX_REJECTION_REASON_LEN, MAX_SEARCH_LEN};
 use crate::shared::enums::CashierDepositStatus;
 
-pub fn assert_editable_status(status: CashierDepositStatus) -> Result<(), AppError> {
+pub(crate) fn assert_editable_status(status: CashierDepositStatus) -> Result<(), AppError> {
     if !matches!(
         status,
         CashierDepositStatus::Draft | CashierDepositStatus::Rejected
@@ -14,7 +14,7 @@ pub fn assert_editable_status(status: CashierDepositStatus) -> Result<(), AppErr
     Ok(())
 }
 
-pub fn assert_submittable_status(
+pub(crate) fn assert_submittable_status(
     status: CashierDepositStatus,
     has_items: bool,
 ) -> Result<(), AppError> {
@@ -27,21 +27,21 @@ pub fn assert_submittable_status(
     Ok(())
 }
 
-pub fn assert_receivable_status(status: CashierDepositStatus) -> Result<(), AppError> {
+pub(crate) fn assert_receivable_status(status: CashierDepositStatus) -> Result<(), AppError> {
     if status != CashierDepositStatus::Submitted {
         return Err(AppError::conflict("DEPOSIT_NOT_SUBMITTED"));
     }
     Ok(())
 }
 
-pub fn assert_rejectable_status(status: CashierDepositStatus) -> Result<(), AppError> {
+pub(crate) fn assert_rejectable_status(status: CashierDepositStatus) -> Result<(), AppError> {
     if status != CashierDepositStatus::Submitted {
         return Err(AppError::conflict("DEPOSIT_NOT_SUBMITTED"));
     }
     Ok(())
 }
 
-pub fn checked_sum_rupiah(amounts: impl IntoIterator<Item = i64>) -> Result<i64, AppError> {
+pub(crate) fn checked_sum_rupiah(amounts: impl IntoIterator<Item = i64>) -> Result<i64, AppError> {
     let mut total = 0_i64;
     for amount in amounts {
         total = total
@@ -51,7 +51,7 @@ pub fn checked_sum_rupiah(amounts: impl IntoIterator<Item = i64>) -> Result<i64,
     Ok(total)
 }
 
-pub fn validate_optional_note(raw: Option<&str>) -> Result<Option<String>, AppError> {
+pub(crate) fn validate_optional_note(raw: Option<&str>) -> Result<Option<String>, AppError> {
     let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
         return Ok(None);
     };
@@ -63,7 +63,7 @@ pub fn validate_optional_note(raw: Option<&str>) -> Result<Option<String>, AppEr
     Ok(Some(trimmed.to_owned()))
 }
 
-pub fn validate_rejection_reason(raw: &str) -> Result<String, AppError> {
+pub(crate) fn validate_rejection_reason(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "rejectReason"));
@@ -76,7 +76,7 @@ pub fn validate_rejection_reason(raw: &str) -> Result<String, AppError> {
     Ok(trimmed.to_owned())
 }
 
-pub fn normalize_search_pattern(raw: Option<&str>) -> Result<Option<String>, AppError> {
+pub(crate) fn normalize_search_pattern(raw: Option<&str>) -> Result<Option<String>, AppError> {
     let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
         return Ok(None);
     };

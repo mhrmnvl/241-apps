@@ -8,14 +8,14 @@ use crate::shared::visibility::{ContentStatus, PostType};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
-pub enum AnnouncementScope {
+pub(crate) enum AnnouncementScope {
     #[default]
     Active,
     Archive,
 }
 
 impl AnnouncementScope {
-    pub fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             Self::Active => "active",
             Self::Archive => "archive",
@@ -66,7 +66,7 @@ pub struct PostDetailDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PostAdminSummaryDto {
+pub(crate) struct PostAdminSummaryDto {
     pub id: Uuid,
     #[serde(rename = "type")]
     pub post_type: PostType,
@@ -84,7 +84,7 @@ pub struct PostAdminSummaryDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PostAdminDetailDto {
+pub(crate) struct PostAdminDetailDto {
     pub id: Uuid,
     #[serde(rename = "type")]
     pub post_type: PostType,

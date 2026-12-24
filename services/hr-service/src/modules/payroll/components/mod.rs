@@ -13,7 +13,7 @@ use crate::state::HrState;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct SalaryComponentDto {
+pub(crate) struct SalaryComponentDto {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -25,7 +25,7 @@ pub struct SalaryComponentDto {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateSalaryComponentInput {
+pub(crate) struct CreateSalaryComponentInput {
     pub code: String,
     pub name: String,
     #[serde(rename = "type")]
@@ -36,7 +36,7 @@ pub struct CreateSalaryComponentInput {
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateSalaryComponentInput {
+pub(crate) struct UpdateSalaryComponentInput {
     pub code: Option<String>,
     pub name: Option<String>,
     #[serde(rename = "type")]

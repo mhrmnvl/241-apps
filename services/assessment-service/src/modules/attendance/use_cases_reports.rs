@@ -8,7 +8,7 @@ use super::domain_reports::{
     build_recap_rows, build_trend_points, class_percentage, degraded_gate_suggestions,
     map_gate_suggestions,
 };
-use super::dtos::{AttendanceSuggestionsDto, AttendanceTrendDto, ClassAttendanceRecapDto};
+use super::dto::{AttendanceSuggestionsDto, AttendanceTrendDto, ClassAttendanceRecapDto};
 use super::reports_repo;
 use crate::clients::enrollment_lookup::{EnrollmentSearchQuery, EnrollmentSummary};
 use crate::state::AssessmentState;

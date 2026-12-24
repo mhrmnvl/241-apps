@@ -99,7 +99,7 @@ async fn extend_one_session_tx(
     let delta = SignedDuration::from_mins(i64::from(added_minutes));
     let next_row: SessionRow = sqlx::query_as(
         "UPDATE exam_sessions
-         SET extra_minutes = extra_minutes + $2, deadline = $3, finalize_at = $4, updated_at = NOW()
+         SET extra_minutes = extra_minutes + $2, deadline = $3, finalize_at = $4, updated_at = now()
          WHERE id = $1
          RETURNING id, schedule_id, user_id, room_id, seat_number, status, violation_count,
                    locked_by_violation, requires_token_reentry, extra_minutes, allow_late_entry,

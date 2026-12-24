@@ -1572,7 +1572,7 @@ async fn fee_types_and_budget_references_block_account_and_fund_soft_delete(
     .await?;
     assert_eq!(st_del_rev, StatusCode::CONFLICT);
 
-    sqlx::query("UPDATE transaction_categories SET deleted_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE transaction_categories SET deleted_at = now() WHERE id = $1")
         .bind(cat_id)
         .execute(&pool)
         .await?;
@@ -1587,7 +1587,7 @@ async fn fee_types_and_budget_references_block_account_and_fund_soft_delete(
     .await?;
     assert_eq!(st_del_fund, StatusCode::CONFLICT);
 
-    sqlx::query("UPDATE fee_types SET deleted_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE fee_types SET deleted_at = now() WHERE id = $1")
         .bind(fee_type_id)
         .execute(&pool)
         .await?;

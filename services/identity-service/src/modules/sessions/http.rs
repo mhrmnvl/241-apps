@@ -14,11 +14,11 @@ use crate::state::IdentityState;
 
 pub fn router() -> Router<IdentityState> {
     Router::new()
-        .route("/sessions/users/{userId}", get(list_user_sessions))
-        .route("/sessions/{id}/revoke", post(revoke_session))
+        .route("/sessions/users/{userId}", get(handle_list_user_sessions))
+        .route("/sessions/{id}/revoke", post(handle_revoke_session))
         .route(
             "/sessions/users/{userId}/revoke-all",
-            post(revoke_all_user_sessions),
+            post(handle_revoke_all_user_sessions),
         )
 }
 
@@ -31,7 +31,7 @@ pub fn router() -> Router<IdentityState> {
     params(("userId" = Uuid, Path, description = "User UUID")),
     responses((status = 200, body = ApiResponse<Vec<AuthSessionResponseDto>>), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn list_user_sessions(
+pub async fn handle_list_user_sessions(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(user_id): Path<Uuid>,
@@ -51,7 +51,7 @@ pub async fn list_user_sessions(
     params(("id" = Uuid, Path, description = "Session UUID")),
     responses((status = 204), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn revoke_session(
+pub async fn handle_revoke_session(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -70,7 +70,7 @@ pub async fn revoke_session(
     params(("userId" = Uuid, Path, description = "User UUID")),
     responses((status = 204), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn revoke_all_user_sessions(
+pub async fn handle_revoke_all_user_sessions(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(user_id): Path<Uuid>,

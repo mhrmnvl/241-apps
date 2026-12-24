@@ -1,6 +1,6 @@
 mod content;
 mod domain;
-mod dtos;
+mod dto;
 mod http;
 mod override_content;
 mod prepare;
@@ -20,7 +20,7 @@ pub use domain::{
     PaperSource, PinnedQuestion, QuestionDetail, QuestionPin, QuestionScopeView, QuestionVersion,
     ScoredAnswer, SessionResult, VersionFields,
 };
-pub use dtos::{QuestionDetailDto, QuestionScopeDto, QuestionVersionDto, ScopePairDto};
+pub use dto::{QuestionDetailDto, QuestionScopeDto, QuestionVersionDto, ScopePairDto};
 pub use http::{QuestionsApi, router};
 pub use override_content::prepare_key_override;
 pub use prepare::{PreparedQuestion, has_html_content, prepare_question};

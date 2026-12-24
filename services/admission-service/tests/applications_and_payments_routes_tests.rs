@@ -1604,7 +1604,7 @@ async fn internal_query_helpers_match_finance_contract(pool: PgPool) -> TestResu
     )
     .await?;
     sqlx::query(
-        "UPDATE admission_payments SET bank_account_id = $2, transfer_date = '2026-03-01', verified_at = NOW() WHERE application_id = $1",
+        "UPDATE admission_payments SET bank_account_id = $2, transfer_date = '2026-03-01', verified_at = now() WHERE application_id = $1",
     )
     .bind(app_id)
     .bind(bank_id)

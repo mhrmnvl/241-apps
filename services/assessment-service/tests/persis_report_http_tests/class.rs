@@ -13,9 +13,9 @@ use crate::world_helpers::{
     register_semester, seed_submission, setup_app,
 };
 
-pub const OPERATOR: Option<&str> = Some("operator");
+pub(crate) const OPERATOR: Option<&str> = Some("operator");
 
-pub struct ClassSetup {
+pub(crate) struct ClassSetup {
     pub ctx: TestCtx,
     pub url: String,
     pub last_student: Uuid,
@@ -30,7 +30,7 @@ async fn seed_levels(
     sqlx::query(
         "INSERT INTO cocurricular_activities (classroom_id, semester_id, dimension, description, \
          created_by_user_id, submitted_at, submitted_by_id, submitted_scores) \
-         VALUES ($1, $2, 'Kebersihan', 'Piket', gen_random_uuid(), NOW(), gen_random_uuid(), $3)",
+         VALUES ($1, $2, 'Kebersihan', 'Piket', gen_random_uuid(), now(), gen_random_uuid(), $3)",
     )
     .bind(classroom_id)
     .bind(semester_id)
@@ -98,7 +98,7 @@ fn add_subject(world: &mut ReportWorld, ids: &ClassIds, name: &str, teacher: &st
     id
 }
 
-pub async fn setup(pool: PgPool) -> Result<ClassSetup, Box<dyn std::error::Error>> {
+pub(crate) async fn setup(pool: PgPool) -> Result<ClassSetup, Box<dyn std::error::Error>> {
     let [year, semester, grade, classroom] = std::array::from_fn(|_| Uuid::new_v4());
     let ids = ClassIds {
         year,
@@ -132,7 +132,7 @@ pub async fn setup(pool: PgPool) -> Result<ClassSetup, Box<dyn std::error::Error
     })
 }
 
-pub async fn upload(
+pub(crate) async fn upload(
     app: &Router,
     url: &str,
     file_name: &str,
@@ -155,7 +155,7 @@ pub async fn upload(
     Ok((status, serde_json::from_slice(&bytes)?))
 }
 
-pub async fn download(
+pub(crate) async fn download(
     app: &Router,
     uri: &str,
 ) -> Result<(StatusCode, String, Vec<u8>), Box<dyn std::error::Error>> {
@@ -173,7 +173,7 @@ pub async fn download(
     Ok((status, name, bytes.to_vec()))
 }
 
-pub async fn stored_packages(pool: &PgPool) -> Result<i64, sqlx::Error> {
+pub(crate) async fn stored_packages(pool: &PgPool) -> Result<i64, sqlx::Error> {
     sqlx::query_scalar("SELECT count(*) FROM persis_report_packages")
         .fetch_one(pool)
         .await

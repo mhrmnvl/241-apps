@@ -5,7 +5,7 @@ use serde_json::json;
 use uuid::Uuid;
 
 use crate::modules::exam_rooms::domain::{ExamRoomSupervisor, assert_recovery_reason};
-use crate::modules::exam_rooms::dtos::{
+use crate::modules::exam_rooms::dto::{
     AssignSupervisorRequest, GenerateRoomSlotsResponseDto, SubstituteSupervisorRequest,
 };
 use crate::modules::exam_rooms::repo;

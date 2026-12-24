@@ -1,5 +1,5 @@
 pub(crate) mod assignments_holidays;
-pub mod dto;
+pub(crate) mod dto;
 pub(crate) mod patterns;
 
 use axum::Router;

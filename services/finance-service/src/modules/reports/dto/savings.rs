@@ -10,7 +10,7 @@ use crate::modules::savings::dto::StudentSavingsTransactionDto;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct SavingsRecapItemDto {
+pub(crate) struct SavingsRecapItemDto {
     pub account_id: Uuid,
     pub user_id: Uuid,
     pub student_id: Option<Uuid>,
@@ -25,7 +25,7 @@ pub struct SavingsRecapItemDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct SavingsRecapTotalsDto {
+pub(crate) struct SavingsRecapTotalsDto {
     pub account_count: usize,
     pub total_deposits: i64,
     pub total_withdrawals: i64,
@@ -34,7 +34,7 @@ pub struct SavingsRecapTotalsDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct SavingsRecapReportResponseDto {
+pub(crate) struct SavingsRecapReportResponseDto {
     pub as_of_date: Date,
     pub items: Vec<SavingsRecapItemDto>,
     pub totals: SavingsRecapTotalsDto,
@@ -42,7 +42,7 @@ pub struct SavingsRecapReportResponseDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct SavingsCardReportResponseDto {
+pub(crate) struct SavingsCardReportResponseDto {
     pub as_of_date: Date,
     pub account_id: Option<Uuid>,
     pub user_id: Uuid,

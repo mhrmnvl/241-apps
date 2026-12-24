@@ -80,7 +80,7 @@ fn build_release_patch(
     })
 }
 
-pub async fn release_session(
+pub(crate) async fn release_session(
     state: &ExamState,
     user: &AuthenticatedUser,
     session_id: Uuid,
@@ -140,7 +140,7 @@ fn build_extend_patch(
     })
 }
 
-pub async fn extend_session_time(
+pub(crate) async fn extend_session_time(
     state: &ExamState,
     user: &AuthenticatedUser,
     session_id: Uuid,

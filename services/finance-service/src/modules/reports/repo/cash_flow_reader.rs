@@ -38,7 +38,6 @@ const CASH_FLOW_AGG_SQL: &str = "SELECT COALESCE(orig.source_type, je.source_typ
 #[derive(FromRow)]
 struct CashFlowDbRow {
     effective_source_type: String,
-    category_id: Option<Uuid>,
     category_code: Option<String>,
     category_name: Option<String>,
     net_amount: i64,
@@ -79,7 +78,6 @@ pub(in crate::modules::reports) async fn read_cash_flow(
                 .map_err(|err| AppError::internal(format!("invalid source_type: {err}")))?;
             Ok(RawCashFlowAggregate {
                 effective_source_type,
-                category_id: row.category_id,
                 category_code: row.category_code,
                 category_name: row.category_name,
                 net: row.net_amount,

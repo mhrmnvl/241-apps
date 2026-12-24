@@ -178,7 +178,7 @@ async fn assert_category_partial_unique_index(pool: &PgPool) -> TestResult {
     .await;
     assert!(dup_active.is_err());
 
-    sqlx::query("UPDATE portal_post_categories SET deleted_at = NOW() WHERE slug = 'kegiatan'")
+    sqlx::query("UPDATE portal_post_categories SET deleted_at = now() WHERE slug = 'kegiatan'")
         .execute(pool)
         .await?;
 

@@ -7,7 +7,7 @@ use crate::modules::daily_records::PresenceDayStatus;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AttendanceTodayDto {
+pub(crate) struct AttendanceTodayDto {
     pub present: i64,
     pub late: i64,
     pub on_leave: i64,
@@ -17,13 +17,13 @@ pub struct AttendanceTodayDto {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PendingLeavesDto {
+pub(crate) struct PendingLeavesDto {
     pub total: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct MyTodayPresenceDto {
+pub(crate) struct MyTodayPresenceDto {
     pub status: PresenceDayStatus,
     pub clock_in: Option<Timestamp>,
     pub clock_out: Option<Timestamp>,
@@ -31,27 +31,27 @@ pub struct MyTodayPresenceDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct MyLeaveBalanceItemDto {
+pub(crate) struct MyLeaveBalanceItemDto {
     pub leave_type_name: String,
     pub remaining_days: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct MyPresenceDashboardDto {
+pub(crate) struct MyPresenceDashboardDto {
     pub today: Option<MyTodayPresenceDto>,
     pub leave_balance: Vec<MyLeaveBalanceItemDto>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct TodayStatusCounts {
+pub(crate) struct TodayStatusCounts {
     pub present: i64,
     pub late: i64,
     pub on_leave: i64,
     pub not_expected: i64,
 }
 
-pub fn compute_attendance_today(
+pub(crate) fn compute_attendance_today(
     date: Date,
     counts: TodayStatusCounts,
     active_employee_holders: i64,

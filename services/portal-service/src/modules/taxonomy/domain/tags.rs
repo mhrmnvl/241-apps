@@ -12,7 +12,7 @@ const MAX_TAG_SLUG_LEN: usize = 80;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PostTagDto {
+pub(crate) struct PostTagDto {
     pub id: Uuid,
     pub name: String,
     pub slug: String,

@@ -2,7 +2,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::resolve_teacher_conflict_error;
-use crate::modules::schedules::domain::schedule_dtos::{
+use crate::modules::schedules::domain::schedule_dto::{
     BatchScheduleResultDto, classroom_conflict_error,
 };
 use crate::modules::schedules::domain::schedule_inputs::BatchUpsertScheduleInput;

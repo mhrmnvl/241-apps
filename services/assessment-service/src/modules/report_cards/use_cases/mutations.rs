@@ -3,7 +3,7 @@ use platform_core::patch::PatchField;
 use uuid::Uuid;
 
 use super::decorate::decorate_one;
-use crate::modules::report_cards::dtos::ReportCardDto;
+use crate::modules::report_cards::dto::ReportCardDto;
 use crate::modules::report_cards::dtos_enrollment::UpdateReportCardRequest;
 use crate::modules::report_cards::repo::{commands, commands_publish, queries};
 use crate::state::AssessmentState;

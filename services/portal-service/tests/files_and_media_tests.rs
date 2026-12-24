@@ -751,7 +751,7 @@ async fn public_media_authorizes_all_five_owners_and_blocks_delete_when_in_use(
     assert_public_media_302(&app, post_file).await?;
     assert_usage_and_delete_blocked(&app, post_file, true, "post", "Berita Uji").await?;
 
-    sqlx::query("UPDATE portal_posts SET deleted_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE portal_posts SET deleted_at = now() WHERE id = $1")
         .bind(post_id)
         .execute(&pool)
         .await?;
@@ -927,7 +927,7 @@ async fn replace_usages_tx_ignores_dangling_or_deleted_body_media_uuids(
     let att_id = upload_fixture_file(&pool, "att").await?;
     let body_ok = upload_fixture_file(&pool, "body-ok").await?;
     let body_deleted = upload_fixture_file(&pool, "body-del").await?;
-    sqlx::query("UPDATE files SET deleted_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE files SET deleted_at = now() WHERE id = $1")
         .bind(body_deleted)
         .execute(&pool)
         .await?;

@@ -50,7 +50,7 @@ fn missing_student_fields(app: &ApplicationDetailDto) -> Vec<&'static str> {
     missing
 }
 
-pub fn submission_problems(
+pub(crate) fn submission_problems(
     app: &ApplicationDetailDto,
     life_status_names: &HashMap<Uuid, String>,
     required_doc_types: &[DocumentTypeRow],

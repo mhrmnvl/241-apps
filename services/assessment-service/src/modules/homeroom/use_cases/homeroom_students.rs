@@ -7,7 +7,7 @@ use crate::clients::enrollment_lookup::EnrollmentSummary;
 use crate::clients::profile_lookup::ProfileSummary;
 use crate::clients::student_identity::ParentContactDto;
 use crate::modules::homeroom::domain::{cmp_name, format_achievement_note};
-use crate::modules::homeroom::dtos::{
+use crate::modules::homeroom::dto::{
     HomeroomAchievementDto, HomeroomCocurricularDto, HomeroomStudentDto,
 };
 use crate::modules::homeroom::repo::homeroom_records::StoredHomeroomRecord;

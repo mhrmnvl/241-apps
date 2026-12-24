@@ -12,7 +12,7 @@ use crate::shared::enums::{
 };
 
 #[derive(Debug, Clone)]
-pub struct CreateDraftInput {
+pub(crate) struct CreateDraftInput {
     pub wave_id: Uuid,
     pub wave_code: String,
     pub registration_fee: i64,
@@ -26,19 +26,19 @@ pub struct CreateDraftInput {
 }
 
 #[derive(Debug, Clone)]
-pub struct CreatedApplication {
+pub(crate) struct CreatedApplication {
     pub id: Uuid,
     pub registration_number: String,
 }
 
 #[derive(Debug, Clone)]
-pub struct ApplicationRef {
+pub(crate) struct ApplicationRef {
     pub id: Uuid,
     pub status: AdmissionStatus,
 }
 
 #[derive(Debug, Clone)]
-pub struct ApplicationPaymentRef {
+pub(crate) struct ApplicationPaymentRef {
     pub application_id: Uuid,
     pub wave_id: Uuid,
     pub status: AdmissionStatus,
@@ -47,7 +47,7 @@ pub struct ApplicationPaymentRef {
 }
 
 #[derive(Debug, Clone)]
-pub struct ParentDbInput {
+pub(crate) struct ParentDbInput {
     pub relation: ParentRelation,
     pub name: String,
     pub nik: Option<String>,
@@ -70,7 +70,7 @@ pub struct ParentDbInput {
 }
 
 #[derive(Debug, Clone)]
-pub struct UpdateApplicationDbInput {
+pub(crate) struct UpdateApplicationDbInput {
     pub application_id: Uuid,
     pub scalar: UpdateMyApplicationRequest,
     pub birth_date: PatchField<Date>,
@@ -82,7 +82,7 @@ pub struct UpdateApplicationDbInput {
 }
 
 #[derive(Debug, Clone)]
-pub struct SaveDocumentDbInput {
+pub(crate) struct SaveDocumentDbInput {
     pub application_id: Uuid,
     pub document_type_id: Uuid,
     pub uploaded_by: Uuid,
@@ -94,7 +94,7 @@ pub struct SaveDocumentDbInput {
 }
 
 #[derive(Debug, Clone)]
-pub struct SavePaymentProofDbInput {
+pub(crate) struct SavePaymentProofDbInput {
     pub application_id: Uuid,
     pub payment_id: Uuid,
     pub uploaded_by: Uuid,

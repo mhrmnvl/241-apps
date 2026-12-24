@@ -9,7 +9,10 @@ use crate::modules::waves::is_wave_full_by_id;
 use crate::shared::enums::AdmissionPaymentStatus;
 use crate::state::AdmissionState;
 
-pub async fn execute(state: &AdmissionState, user_id: Uuid) -> Result<MyApplicationDto, AppError> {
+pub(crate) async fn execute(
+    state: &AdmissionState,
+    user_id: Uuid,
+) -> Result<MyApplicationDto, AppError> {
     let application =
         find_application_detail_by_user(&state.pool, state.reference_lookup.as_ref(), user_id)
             .await?

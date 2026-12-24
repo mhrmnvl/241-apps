@@ -43,7 +43,7 @@ pub struct AddressesForUserDto {
     request_body = RecordAddressDto,
     responses((status = 201, body = ApiResponse<ProfileAddressResponseDto>), (status = 400), (status = 401), (status = 404))
 )]
-pub async fn record_address(
+pub async fn handle_record_address(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Json(dto): Json<RecordAddressDto>,
@@ -61,7 +61,7 @@ pub async fn record_address(
     request_body = BatchAddressLookupDto,
     responses((status = 200, body = ApiResponse<Vec<AddressesForUserDto>>), (status = 400), (status = 401))
 )]
-pub async fn batch_addresses(
+pub async fn handle_batch_addresses(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Json(dto): Json<BatchAddressLookupDto>,

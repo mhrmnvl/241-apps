@@ -8,14 +8,14 @@ use crate::modules::exam_sessions::domain::paper::{
     PaperOptions, build_paper, referenced_file_ids,
 };
 use crate::modules::exam_sessions::domain::session_times::effective_min_submit;
-use crate::modules::exam_sessions::dtos::{PaperQuestionDto, SavedAnswerDto, SessionPaperDto};
+use crate::modules::exam_sessions::dto::{PaperQuestionDto, SavedAnswerDto, SessionPaperDto};
 use crate::modules::exam_sessions::repo;
 use crate::state::ExamState;
 
 use super::load_paper_sources_for_schedule;
 use super::session_access::{SessionActor, load_readable};
 
-pub async fn get_paper(
+pub(crate) async fn get_paper(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,
@@ -43,7 +43,7 @@ pub async fn get_paper(
     })
 }
 
-pub async fn list_saved_answers(
+pub(crate) async fn list_saved_answers(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,
@@ -60,7 +60,7 @@ pub async fn list_saved_answers(
         .collect())
 }
 
-pub async fn get_session_file(
+pub(crate) async fn get_session_file(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,

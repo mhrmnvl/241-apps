@@ -10,7 +10,7 @@ use crate::modules::exam_schedules::domain::{
     AbsenteeRow, ExamSchedule, ExamScheduleKind, ExamScheduleStatus, MakeupReason, NewParticipant,
     ScheduleWindow, assert_window_not_past, validate_schedule_window,
 };
-use crate::modules::exam_schedules::dtos::{CreateMakeupRequest, MakeupParticipantRequest};
+use crate::modules::exam_schedules::dto::{CreateMakeupRequest, MakeupParticipantRequest};
 use crate::modules::exam_schedules::repo;
 use crate::modules::exam_schedules::repo::makeups::NewMakeupSchedule;
 use crate::state::ExamState;

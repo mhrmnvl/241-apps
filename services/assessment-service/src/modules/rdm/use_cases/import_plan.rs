@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use uuid::Uuid;
 
 use super::super::domain::{RDM_DEFAULT_MAX_SCORE, RosterStudent, StudentMatchRow, match_students};
-use super::super::dtos::{RdmImportAction, RdmImportRowIssueDto, RdmImportSheetPreviewDto};
+use super::super::dto::{RdmImportAction, RdmImportRowIssueDto, RdmImportSheetPreviewDto};
 use super::super::repo::{RdmImportCreatePlan, RdmImportUpdatePlan, RdmItemRow};
 use super::super::workbook_reader::RdmParsedCellValue;
 use super::import_match::ActiveSheet;

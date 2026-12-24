@@ -9,7 +9,7 @@ use crate::shared::enums::PayerKind;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ArrearsPayerItemDto {
+pub(crate) struct ArrearsPayerItemDto {
     pub payer_user_id: Uuid,
     pub payer_kind: PayerKind,
     pub payer_name: String,
@@ -27,7 +27,7 @@ pub struct ArrearsPayerItemDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ArrearsReportTotalsDto {
+pub(crate) struct ArrearsReportTotalsDto {
     pub payer_count: usize,
     pub open_bill_count: usize,
     pub running_installment_remaining: i64,
@@ -37,7 +37,7 @@ pub struct ArrearsReportTotalsDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ArrearsReportResponseDto {
+pub(crate) struct ArrearsReportResponseDto {
     pub as_of_date: Date,
     pub items: Vec<ArrearsPayerItemDto>,
     pub totals: ArrearsReportTotalsDto,

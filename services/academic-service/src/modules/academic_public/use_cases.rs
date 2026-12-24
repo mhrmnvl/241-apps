@@ -2,7 +2,7 @@ use platform_core::error::AppError;
 use sqlx::PgPool;
 
 use super::domain::build_summary;
-use super::dtos::AcademicPublicSummaryDto;
+use super::dto::AcademicPublicSummaryDto;
 use super::repo;
 
 pub(crate) async fn get_summary(pool: &PgPool) -> Result<AcademicPublicSummaryDto, AppError> {

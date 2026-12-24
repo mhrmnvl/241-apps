@@ -98,7 +98,7 @@ pub(super) async fn mark_verified(
 
     let result = sqlx::query(
         "UPDATE admission_applications \
-         SET status = 'VERIFIED', verified_by_id = $2, verified_at = NOW(), updated_at = NOW() \
+         SET status = 'VERIFIED', verified_by_id = $2, verified_at = now(), updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL AND status = 'SUBMITTED' \
            AND EXISTS ( \
              SELECT 1 FROM admission_payments p \

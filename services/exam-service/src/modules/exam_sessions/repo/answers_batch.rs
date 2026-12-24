@@ -10,7 +10,7 @@ use crate::modules::exam_sessions::domain::ExamAnswerRecord;
 use super::answers::{SaveAnswerItem, upsert_answer_tx};
 
 #[derive(Debug, Clone, Default)]
-pub struct SessionTelemetryUpdate {
+pub(crate) struct SessionTelemetryUpdate {
     pub now: Timestamp,
     pub unsynced_count: Option<i32>,
     pub battery_level: Option<i32>,
@@ -20,12 +20,12 @@ pub struct SessionTelemetryUpdate {
     pub battery_unrestricted: Option<bool>,
 }
 
-pub struct SkippedBatchItem {
+pub(crate) struct SkippedBatchItem {
     pub question_id: Uuid,
     pub client_id: String,
 }
 
-pub struct SaveBatchRepoResult {
+pub(crate) struct SaveBatchRepoResult {
     pub saved: Vec<ExamAnswerRecord>,
     pub skipped: Vec<SkippedBatchItem>,
     pub total_confirmed_count: i64,
@@ -48,7 +48,7 @@ async fn update_telemetry_tx(
              lock_task_active = COALESCE($7, lock_task_active),
              battery_unrestricted = COALESCE($8, battery_unrestricted),
              last_seen_at = $9,
-             updated_at = NOW()
+             updated_at = now()
          WHERE id = $1",
     )
     .bind(session_id)
@@ -100,7 +100,7 @@ async fn apply_batch_items_tx(
     Ok((saved, skipped))
 }
 
-pub async fn save_answers_batch(
+pub(crate) async fn save_answers_batch(
     pool: &PgPool,
     session_id: Uuid,
     items: &[SaveAnswerItem],

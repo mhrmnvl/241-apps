@@ -18,7 +18,7 @@ use crate::state::IdentityState;
     security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<Vec<SchoolUnitTypeItemResponseDto>>), (status = 401), (status = 403))
 )]
-pub async fn list_types(
+pub async fn handle_list_types(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
 ) -> Result<ApiResponse<Vec<SchoolUnitTypeItemResponseDto>>, AppError> {
@@ -31,7 +31,7 @@ pub async fn list_types(
     security(("bearer_auth" = [])), request_body = CreateSchoolUnitTypeDto,
     responses((status = 201, body = ApiResponse<SchoolUnitTypeItemResponseDto>), (status = 401), (status = 403), (status = 409))
 )]
-pub async fn create_type(
+pub async fn handle_create_type(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Json(dto): Json<CreateSchoolUnitTypeDto>,
@@ -47,7 +47,7 @@ pub async fn create_type(
     security(("bearer_auth" = [])), params(("id" = Uuid, Path, description = "School unit type UUID")),
     responses((status = 200, body = ApiResponse<SchoolUnitTypeItemResponseDto>), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn get_type(
+pub async fn handle_get_type(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -64,7 +64,7 @@ pub async fn get_type(
     request_body = UpdateSchoolUnitTypeDto,
     responses((status = 200, body = ApiResponse<SchoolUnitTypeItemResponseDto>), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn update_type(
+pub async fn handle_update_type(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -81,7 +81,7 @@ pub async fn update_type(
     security(("bearer_auth" = [])), params(("id" = Uuid, Path, description = "School unit type UUID")),
     responses((status = 204), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn delete_type(
+pub async fn handle_delete_type(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,

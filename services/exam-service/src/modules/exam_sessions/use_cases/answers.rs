@@ -7,7 +7,7 @@ use uuid::Uuid;
 use crate::modules::exam_sessions::domain::ExamSessionStatus;
 use crate::modules::exam_sessions::domain::answer_shape::assert_answer_shape;
 use crate::modules::exam_sessions::domain::session_times::is_working_time_over;
-use crate::modules::exam_sessions::dtos::{
+use crate::modules::exam_sessions::dto::{
     ConfirmedAnswerDto, SaveAnswerItemRequest, SaveAnswerRequest, SaveAnswersBatchRequest,
     SaveAnswersBatchResponseDto, SavedAnswerAckDto, SkippedAnswerItemDto,
 };
@@ -74,7 +74,7 @@ fn ack_from(record: crate::modules::exam_sessions::domain::ExamAnswerRecord) -> 
     }
 }
 
-pub async fn save_answer(
+pub(crate) async fn save_answer(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,
@@ -137,7 +137,7 @@ fn validate_batch_items(
     Ok(validated)
 }
 
-pub async fn save_answers_batch(
+pub(crate) async fn save_answers_batch(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,

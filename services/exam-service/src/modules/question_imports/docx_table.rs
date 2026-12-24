@@ -18,7 +18,7 @@ use crate::modules::questions::{Choice, ChoiceKey};
 use crate::shared::archive_guard::{DEFAULT_XML_BUDGET, inflate_archive};
 
 #[derive(Debug, Clone)]
-pub struct ParsedWordDocument {
+pub(super) struct ParsedWordDocument {
     pub sheet: ImportSheet,
     pub images: Vec<ExtractedImage>,
 }
@@ -201,7 +201,7 @@ fn build_sheet_from_doc(doc: DocxDocument) -> Result<ParsedWordDocument, AppErro
     }
 }
 
-pub fn parse_word_sheet_safe(bytes: &[u8]) -> Result<ParsedWordDocument, AppError> {
+pub(super) fn parse_word_sheet_safe(bytes: &[u8]) -> Result<ParsedWordDocument, AppError> {
     let parts = inflate_archive(bytes, &DEFAULT_XML_BUDGET, is_docx_kept_entry, None)?;
     let doc = read_docx_parts(&parts)?;
     build_sheet_from_doc(doc)

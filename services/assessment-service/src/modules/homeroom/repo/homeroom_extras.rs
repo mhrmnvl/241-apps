@@ -4,7 +4,7 @@ use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::modules::homeroom::dtos::HomeroomCocurricularDto;
+use crate::modules::homeroom::dto::HomeroomCocurricularDto;
 use crate::shared::rapor_biodata::cocurricular_predicate;
 use crate::shared::types::CocurricularLevel;
 

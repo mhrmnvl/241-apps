@@ -19,7 +19,7 @@ struct ActivityRow {
     submitted_scores: Option<serde_json::Value>,
 }
 
-pub async fn load_cocurriculars(
+pub(crate) async fn load_cocurriculars(
     pool: &PgPool,
     classroom_id: Uuid,
     semester_id: Uuid,
@@ -73,7 +73,7 @@ pub async fn load_cocurriculars(
     Ok(out)
 }
 
-pub async fn find_submitted_scores_batch(
+pub(crate) async fn find_submitted_scores_batch(
     pool: &PgPool,
     academic: &dyn AcademicLookupPort,
     enrollment_ids: &[Uuid],

@@ -19,15 +19,17 @@ use student_service::clients::report_card_lookup::HttpReportCardLookup;
 use student_service::state::StudentState;
 use uuid::Uuid;
 
-pub type TestResult = Result<(), Box<dyn std::error::Error>>;
+pub(crate) type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-pub const PROVISIONING_TOKEN: &str = "prov-token";
+pub(crate) const PROVISIONING_TOKEN: &str = "prov-token";
 
-pub fn make_http_client() -> Result<reqwest::Client, Box<dyn std::error::Error>> {
+pub(crate) fn make_http_client() -> Result<reqwest::Client, Box<dyn std::error::Error>> {
     Ok(ServiceClient::build_http_client()?)
 }
 
-pub fn make_service_client(timeout: Duration) -> Result<ServiceClient, Box<dyn std::error::Error>> {
+pub(crate) fn make_service_client(
+    timeout: Duration,
+) -> Result<ServiceClient, Box<dyn std::error::Error>> {
     Ok(ServiceClient::new(
         make_http_client()?,
         PROVISIONING_TOKEN.to_owned(),
@@ -36,16 +38,16 @@ pub fn make_service_client(timeout: Duration) -> Result<ServiceClient, Box<dyn s
 }
 
 #[derive(Debug, Clone, Default)]
-pub struct MockIdentityPort {
+pub(crate) struct MockIdentityPort {
     tokens: HashMap<String, Identity>,
 }
 
 impl MockIdentityPort {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self::default()
     }
 
-    pub fn with_user(mut self, token: &str, user_id: Uuid, permissions: &[&str]) -> Self {
+    pub(crate) fn with_user(mut self, token: &str, user_id: Uuid, permissions: &[&str]) -> Self {
         self.tokens.insert(
             token.to_owned(),
             Identity {
@@ -59,7 +61,7 @@ impl MockIdentityPort {
         self
     }
 
-    pub fn with_identity(mut self, token: &str, identity: Identity) -> Self {
+    pub(crate) fn with_identity(mut self, token: &str, identity: Identity) -> Self {
         self.tokens.insert(token.to_owned(), identity);
         self
     }
@@ -72,7 +74,7 @@ impl IdentityPort for MockIdentityPort {
     }
 }
 
-pub fn build_wiremock_state(
+pub(crate) fn build_wiremock_state(
     pool: PgPool,
     identity_uri: &str,
     academic_uri: &str,
@@ -113,7 +115,7 @@ pub fn build_wiremock_state(
     })
 }
 
-pub fn build_single_server_state(
+pub(crate) fn build_single_server_state(
     pool: PgPool,
     mock_uri: &str,
     identity: Arc<dyn IdentityPort>,
@@ -121,7 +123,7 @@ pub fn build_single_server_state(
     build_wiremock_state(pool, mock_uri, mock_uri, mock_uri, identity)
 }
 
-pub fn sample_profile_summary(user_id: Uuid, name: &str) -> ProfileSummary {
+pub(crate) fn sample_profile_summary(user_id: Uuid, name: &str) -> ProfileSummary {
     ProfileSummary {
         user_id,
         username: "241001".to_owned(),

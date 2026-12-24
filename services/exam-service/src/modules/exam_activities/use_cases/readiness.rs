@@ -9,7 +9,7 @@ use crate::modules::exam_activities::domain::{
     ActivityReadiness, ExamDeliveryMode, NamedActivity, ReadinessCheck, ReadinessKey,
     parse_jakarta_day_range,
 };
-use crate::modules::exam_activities::dtos::ActivityReadinessQuery;
+use crate::modules::exam_activities::dto::ActivityReadinessQuery;
 use crate::modules::exam_activities::repo;
 use crate::modules::exam_activities::repo::readiness::EventRoomsSnapshot;
 use crate::state::ExamState;

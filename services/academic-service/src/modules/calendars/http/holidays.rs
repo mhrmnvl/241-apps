@@ -4,7 +4,7 @@ use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 
 use super::dto::SchoolHolidaysQuery;
-use crate::modules::calendars::dtos::SchoolHolidayDto;
+use crate::modules::calendars::dto::SchoolHolidayDto;
 use crate::modules::calendars::use_cases::holidays;
 use crate::state::AcademicState;
 

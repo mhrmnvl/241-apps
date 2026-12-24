@@ -6,7 +6,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::modules::exam_packages::domain::AdjustedPackageItemKey;
-use crate::modules::exam_packages::dtos::AdjustPackageItemKeyRequest;
+use crate::modules::exam_packages::dto::AdjustPackageItemKeyRequest;
 use crate::modules::exam_packages::repo;
 use crate::modules::exam_packages::repo::rescore::ItemKeyAdjustment;
 use crate::modules::exam_packages::use_cases::audit_package_action;

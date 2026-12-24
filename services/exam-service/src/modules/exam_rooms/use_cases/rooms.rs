@@ -7,7 +7,7 @@ use uuid::Uuid;
 use crate::modules::exam_rooms::domain::{
     ExamRoom, ExamRoomEdit, ExamSessionAuditLog, NewExamRoom,
 };
-use crate::modules::exam_rooms::dtos::{CreateExamRoomRequest, UpdateExamRoomRequest};
+use crate::modules::exam_rooms::dto::{CreateExamRoomRequest, UpdateExamRoomRequest};
 use crate::modules::exam_rooms::repo;
 use crate::shared::teacher_scope::has_permission;
 use crate::state::ExamState;

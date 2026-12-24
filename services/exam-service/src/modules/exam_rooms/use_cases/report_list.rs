@@ -8,7 +8,7 @@ use uuid::Uuid;
 use crate::modules::exam_rooms::domain::monitor::ExamRoomActivityRef;
 use crate::modules::exam_rooms::domain::reports::ExamRoomReport;
 use crate::modules::exam_rooms::domain::{ExamRoom, ExamRoomSeat, ExamRoomSupervisor};
-use crate::modules::exam_rooms::dtos::RoomReportSummaryDto;
+use crate::modules::exam_rooms::dto::RoomReportSummaryDto;
 use crate::modules::exam_rooms::repo;
 use crate::modules::exam_schedules::{ExamSchedule, list_schedules_for_event_window};
 use crate::shared::teacher_scope::has_permission;

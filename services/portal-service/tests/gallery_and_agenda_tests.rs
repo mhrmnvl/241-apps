@@ -710,7 +710,7 @@ async fn gallery_album_photo_crud_reorder_publish_422_and_media_auth(pool: PgPoo
     let f2 = insert_test_file(&pool, "f2").await?;
     let f3 = insert_test_file(&pool, "f3").await?;
     let deleted_file_id = insert_test_file(&pool, "del").await?;
-    sqlx::query("UPDATE files SET deleted_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE files SET deleted_at = now() WHERE id = $1")
         .bind(deleted_file_id)
         .execute(&pool)
         .await?;
@@ -952,7 +952,7 @@ async fn assert_agenda_delete_and_restore(
 
     let uuid1 = Uuid::parse_str(id1)?;
     sqlx::query(
-        "UPDATE portal_agenda_entries SET deleted_at = NOW() - INTERVAL '45 days' WHERE id = $1",
+        "UPDATE portal_agenda_entries SET deleted_at = now() - INTERVAL '45 days' WHERE id = $1",
     )
     .bind(uuid1)
     .execute(pool)

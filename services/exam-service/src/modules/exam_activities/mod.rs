@@ -1,5 +1,5 @@
 pub mod domain;
-pub mod dtos;
+pub mod dto;
 mod http;
 mod repo;
 mod use_cases;
@@ -23,7 +23,7 @@ pub use domain::{
     ExamEventStatus, ExamOfflineKind, NamedActivity, NewExamActivity, PolicyPresetRecord,
     ReadinessCheck, ReadinessKey, SYSTEM_ACTOR_ID,
 };
-pub use dtos::{
+pub use dto::{
     ActivityReadinessCheckDto, ActivityReadinessDto, ActivityReadinessQuery,
     AssignActivityClassroomsRequest, AttachActivityPackageRequest, CreateActivityRequest,
     ExamActivityDetailDto, ExamActivityDto, ExamActivityQuery, ExamActivityScheduleDto,

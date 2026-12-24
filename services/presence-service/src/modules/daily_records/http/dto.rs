@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
-pub use super::super::domain::DailyPresenceDto;
+pub(crate) use super::super::domain::DailyPresenceDto;
 use super::super::domain::{
     CorrectableField, PresenceCorrectionRow, PresenceDayStatus, PresenceValueSource,
 };
@@ -47,14 +47,14 @@ pub(crate) struct RecapQuery {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DailyPresenceHolderDto {
+pub(crate) struct DailyPresenceHolderDto {
     pub id: Uuid,
     pub username: String,
     pub display_name: Option<String>,
 }
 
 impl DailyPresenceHolderDto {
-    pub fn from_profile(user_id: Uuid, profile: Option<&ProfileSummary>) -> Self {
+    pub(crate) fn from_profile(user_id: Uuid, profile: Option<&ProfileSummary>) -> Self {
         match profile {
             Some(found) => Self {
                 id: user_id,
@@ -72,7 +72,7 @@ impl DailyPresenceHolderDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DailyPresenceListItemDto {
+pub(crate) struct DailyPresenceListItemDto {
     pub id: Uuid,
     pub user_id: Uuid,
     pub subject_type: PresenceSubjectType,
@@ -96,13 +96,13 @@ pub struct DailyPresenceListItemDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PresenceActorDto {
+pub(crate) struct PresenceActorDto {
     pub id: Uuid,
     pub display_name: Option<String>,
 }
 
 impl PresenceActorDto {
-    pub fn from_profile(user_id: Uuid, profile: Option<&ProfileSummary>) -> Self {
+    pub(crate) fn from_profile(user_id: Uuid, profile: Option<&ProfileSummary>) -> Self {
         Self {
             id: user_id,
             display_name: profile.map(|p| p.name.clone()),
@@ -112,7 +112,7 @@ impl PresenceActorDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PresenceCorrectionDto {
+pub(crate) struct PresenceCorrectionDto {
     pub id: Uuid,
     pub daily_presence_id: Uuid,
     pub field: CorrectableField,
@@ -125,7 +125,7 @@ pub struct PresenceCorrectionDto {
 }
 
 impl PresenceCorrectionDto {
-    pub fn from_row(row: PresenceCorrectionRow, actor: PresenceActorDto) -> Self {
+    pub(crate) fn from_row(row: PresenceCorrectionRow, actor: PresenceActorDto) -> Self {
         Self {
             id: row.id,
             daily_presence_id: row.daily_presence_id,
@@ -142,7 +142,7 @@ impl PresenceCorrectionDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DailyPresenceDetailDto {
+pub(crate) struct DailyPresenceDetailDto {
     pub id: Uuid,
     pub user_id: Uuid,
     pub subject_type: PresenceSubjectType,
@@ -165,7 +165,7 @@ pub struct DailyPresenceDetailDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct MyDailyPresenceDto {
+pub(crate) struct MyDailyPresenceDto {
     pub year: i32,
     pub month: i32,
     pub days: Vec<DailyPresenceDto>,
@@ -173,7 +173,7 @@ pub struct MyDailyPresenceDto {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateDailyPresenceInput {
+pub(crate) struct CreateDailyPresenceInput {
     pub user_id: Uuid,
     pub subject_type: PresenceSubjectType,
     #[schema(format = Date)]
@@ -190,7 +190,7 @@ pub struct CreateDailyPresenceInput {
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateDailyPresenceInput {
+pub(crate) struct UpdateDailyPresenceInput {
     #[serde(default)]
     #[schema(value_type = Option<Timestamp>)]
     pub check_in_at: PatchField<Timestamp>,

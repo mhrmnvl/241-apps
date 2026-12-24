@@ -2,7 +2,7 @@ use axum::Router;
 use axum::routing::{get, post};
 use utoipa::OpenApi;
 
-use super::dtos::{
+use super::dto::{
     AttendanceBulkResultDto, AttendanceClassroomRefDto, AttendanceDto, AttendanceEnrollmentDto,
     AttendanceRecapDto, AttendanceScheduleDto, AttendanceStudentRefDto, AttendanceSubjectRefDto,
     AttendanceSuggestedStatus, AttendanceSuggestionItemDto, AttendanceSuggestionsDto,
@@ -10,7 +10,7 @@ use super::dtos::{
     AttendanceUserProfileDto, ClassAttendanceRecapDto,
 };
 use super::http_crud;
-use super::http_dtos::{BulkAttendanceRecordRequest, BulkUpsertAttendanceRequest};
+use super::http_dto::{BulkAttendanceRecordRequest, BulkUpsertAttendanceRequest};
 use super::http_reports;
 use crate::shared::types::AttendanceStatus;
 use crate::state::AssessmentState;

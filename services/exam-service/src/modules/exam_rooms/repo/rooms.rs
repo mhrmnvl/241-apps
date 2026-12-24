@@ -81,7 +81,7 @@ pub(crate) async fn update_room(
     let updated: RoomRow = sqlx::query_as(
         "UPDATE exam_rooms
          SET code = $2, name = $3, building = $4, capacity = $5,
-             technician_user_id = $6, updated_at = NOW()
+             technician_user_id = $6, updated_at = now()
          WHERE id = $1
          RETURNING id, event_id, code, name, building, capacity, technician_user_id,
                    token_rotation, created_at, updated_at",
@@ -187,7 +187,7 @@ pub(crate) async fn rotate_room_token(
     let mut tx = pool.begin().await?;
     let row: Option<RoomRow> = sqlx::query_as(
         "UPDATE exam_rooms
-         SET token_rotation = token_rotation + 1, updated_at = NOW()
+         SET token_rotation = token_rotation + 1, updated_at = now()
          WHERE id = $1
          RETURNING id, event_id, code, name, building, capacity, technician_user_id,
                    token_rotation, created_at, updated_at",

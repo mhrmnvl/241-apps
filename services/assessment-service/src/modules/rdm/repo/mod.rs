@@ -100,11 +100,11 @@ pub(super) async fn replace_setting(
         .collect();
     let row = sqlx::query_as::<_, RdmSettingRow>(
         "INSERT INTO rdm_settings (id, sumatif_types, sas_type, updated_at) \
-         VALUES (1, $1, $2, NOW()) \
+         VALUES (1, $1, $2, now()) \
          ON CONFLICT (id) DO UPDATE SET \
              sumatif_types = EXCLUDED.sumatif_types, \
              sas_type = EXCLUDED.sas_type, \
-             updated_at = NOW() \
+             updated_at = now() \
          RETURNING sumatif_types, sas_type",
     )
     .bind(&sumatif_raw)

@@ -3,18 +3,18 @@ mod reversal;
 
 use platform_core::error::AppError;
 
-pub use opening_balance::{
+pub(crate) use opening_balance::{
     OpeningAccountRef, OpeningBalanceBucket, OpeningFundRef, OpeningLineCandidate,
     build_opening_offset_lines, compute_opening_buckets, validate_opening_line_amounts,
     validate_opening_references,
 };
-pub use reversal::{assert_directly_reversible, resolve_subledger_void_endpoint};
+pub(crate) use reversal::assert_directly_reversible;
 
 const MAX_DESCRIPTION_LEN: usize = 1000;
 const MAX_REASON_LEN: usize = 500;
 const MAX_MEMO_LEN: usize = 500;
 
-pub fn validate_description(raw: &str) -> Result<String, AppError> {
+pub(crate) fn validate_description(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "journalDescription"));
@@ -27,7 +27,7 @@ pub fn validate_description(raw: &str) -> Result<String, AppError> {
     Ok(trimmed.to_owned())
 }
 
-pub fn validate_reason(raw: &str) -> Result<String, AppError> {
+pub(crate) fn validate_reason(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "reversalReason"));
@@ -40,7 +40,7 @@ pub fn validate_reason(raw: &str) -> Result<String, AppError> {
     Ok(trimmed.to_owned())
 }
 
-pub fn normalize_memo(raw: Option<&str>) -> Result<Option<String>, AppError> {
+pub(crate) fn normalize_memo(raw: Option<&str>) -> Result<Option<String>, AppError> {
     let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
         return Ok(None);
     };

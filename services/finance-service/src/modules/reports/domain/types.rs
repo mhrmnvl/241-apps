@@ -12,7 +12,7 @@ use crate::shared::enums::{
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "kebab-case")]
-pub enum ReportType {
+pub(crate) enum ReportType {
     Cashbook,
     FundCashbook,
     GeneralLedger,
@@ -26,13 +26,13 @@ pub enum ReportType {
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
-pub enum ExportFormat {
+pub(crate) enum ExportFormat {
     #[default]
     Xlsx,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CashbookEntry {
+pub(crate) struct CashbookEntry {
     pub journal_entry_id: Uuid,
     pub entry_number: String,
     pub entry_date: Date,
@@ -57,7 +57,7 @@ pub struct CashbookEntry {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CashbookReport {
+pub(crate) struct CashbookReport {
     pub date_from: Date,
     pub date_to: Date,
     pub cash_account_id: Option<Uuid>,
@@ -70,7 +70,7 @@ pub struct CashbookReport {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct FundCashbookHeader {
+pub(crate) struct FundCashbookHeader {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -79,7 +79,7 @@ pub struct FundCashbookHeader {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct FundCashbookCategoryBreakdown {
+pub(crate) struct FundCashbookCategoryBreakdown {
     pub category_id: Option<Uuid>,
     pub category_code: Option<String>,
     pub category_name: Option<String>,
@@ -91,7 +91,7 @@ pub struct FundCashbookCategoryBreakdown {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct FundCashbookReport {
+pub(crate) struct FundCashbookReport {
     pub date_from: Date,
     pub date_to: Date,
     pub fund: Option<FundCashbookHeader>,
@@ -104,7 +104,7 @@ pub struct FundCashbookReport {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct GeneralLedgerEntry {
+pub(crate) struct GeneralLedgerEntry {
     pub journal_entry_id: Uuid,
     pub entry_number: String,
     pub entry_date: Date,
@@ -121,7 +121,7 @@ pub struct GeneralLedgerEntry {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct GeneralLedgerAccount {
+pub(crate) struct GeneralLedgerAccount {
     pub account_id: Uuid,
     pub account_code: String,
     pub account_name: String,
@@ -135,7 +135,7 @@ pub struct GeneralLedgerAccount {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct GeneralLedgerReport {
+pub(crate) struct GeneralLedgerReport {
     pub date_from: Date,
     pub date_to: Date,
     pub account_id: Option<Uuid>,
@@ -144,7 +144,7 @@ pub struct GeneralLedgerReport {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TrialBalanceRow {
+pub(crate) struct TrialBalanceRow {
     pub account_id: Uuid,
     pub account_code: String,
     pub account_name: String,
@@ -159,7 +159,7 @@ pub struct TrialBalanceRow {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TrialBalanceReport {
+pub(crate) struct TrialBalanceReport {
     pub date_from: Option<Date>,
     pub as_of_date: Date,
     pub fund_id: Option<Uuid>,
@@ -174,7 +174,7 @@ pub struct TrialBalanceReport {
 }
 
 #[derive(Debug, Clone)]
-pub enum ReportExportPayload {
+pub(crate) enum ReportExportPayload {
     Cashbook(CashbookReport),
     FundCashbook(FundCashbookReport),
     GeneralLedger(GeneralLedgerReport),

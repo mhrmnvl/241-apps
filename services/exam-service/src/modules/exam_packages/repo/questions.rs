@@ -75,7 +75,7 @@ pub(crate) async fn change_question(
     }
     let next_version: Option<i32> = sqlx::query_scalar(
         "UPDATE questions
-         SET current_version = current_version + 1, revision = revision + 1, updated_at = NOW()
+         SET current_version = current_version + 1, revision = revision + 1, updated_at = now()
          WHERE id = $1 AND package_id = $2 AND deleted_at IS NULL AND revision = $3
          RETURNING current_version",
     )
@@ -128,7 +128,7 @@ pub(crate) async fn remove_question(
         .bind(item_id)
         .execute(&mut *tx)
         .await?;
-    sqlx::query("UPDATE questions SET deleted_at = NOW(), updated_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE questions SET deleted_at = now(), updated_at = now() WHERE id = $1")
         .bind(question_id)
         .execute(&mut *tx)
         .await?;

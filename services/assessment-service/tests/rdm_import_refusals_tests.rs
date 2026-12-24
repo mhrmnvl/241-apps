@@ -1,6 +1,6 @@
 mod common;
 mod rdm_http_tests {
-    pub mod helpers;
+    pub(crate) mod helpers;
 }
 
 use axum::http::StatusCode;

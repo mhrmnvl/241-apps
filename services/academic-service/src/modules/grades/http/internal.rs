@@ -6,7 +6,7 @@ use platform_core::response::ApiResponse;
 
 use super::dto::GradeIdsRequest;
 use crate::modules::grades::domain::GradeSummaryDto;
-use crate::modules::grades::use_cases::grades_uc;
+use crate::modules::grades::use_cases::grades;
 use crate::state::AcademicState;
 
 #[utoipa::path(
@@ -22,7 +22,7 @@ pub(crate) async fn handle_list_active_grades(
     _token: ProvisioningToken,
     State(state): State<AcademicState>,
 ) -> Result<ApiResponse<Vec<GradeSummaryDto>>, AppError> {
-    Ok(ApiResponse::ok(grades_uc::list_active(&state.pool).await?))
+    Ok(ApiResponse::ok(grades::list_active(&state.pool).await?))
 }
 
 #[utoipa::path(
@@ -42,6 +42,6 @@ pub(crate) async fn handle_list_grades_by_ids(
     Json(body): Json<GradeIdsRequest>,
 ) -> Result<ApiResponse<Vec<GradeSummaryDto>>, AppError> {
     Ok(ApiResponse::ok(
-        grades_uc::list_by_ids(&state.pool, &body.ids).await?,
+        grades::list_by_ids(&state.pool, &body.ids).await?,
     ))
 }

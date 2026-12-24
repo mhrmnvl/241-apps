@@ -77,13 +77,13 @@ pub struct AcademicYearRefDto {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct WaveCountDto {
+pub(crate) struct WaveCountDto {
     pub applications: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct WaveDto {
+pub(crate) struct WaveDto {
     pub academic_year: Option<AcademicYearRefDto>,
     #[serde(rename = "_count", skip_serializing_if = "Option::is_none")]
     pub count: Option<WaveCountDto>,
@@ -103,7 +103,7 @@ pub struct WaveDto {
 }
 
 impl WaveDto {
-    pub fn from_row(
+    pub(crate) fn from_row(
         row: WaveRow,
         academic_year: Option<AcademicYearRefDto>,
         applications_count: Option<i64>,
@@ -130,7 +130,7 @@ impl WaveDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct WaveSummaryDto {
+pub(crate) struct WaveSummaryDto {
     pub academic_year: Option<AcademicYearRefDto>,
     #[serde(rename = "_count")]
     pub count: WaveCountDto,
@@ -152,7 +152,7 @@ pub struct WaveSummaryDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ActiveWaveDto {
+pub(crate) struct ActiveWaveDto {
     pub id: Uuid,
     pub name: String,
     pub code: String,
@@ -167,7 +167,7 @@ pub struct ActiveWaveDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ActiveWavesResponseDto {
+pub(crate) struct ActiveWavesResponseDto {
     pub waves: Vec<ActiveWaveDto>,
     pub document_types: Vec<DocumentTypeSummaryDto>,
 }

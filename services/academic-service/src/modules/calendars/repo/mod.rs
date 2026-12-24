@@ -7,7 +7,7 @@ use platform_core::error::AppError;
 use sqlx::{Executor, FromRow, Postgres};
 use uuid::Uuid;
 
-use super::dtos::{
+use super::dto::{
     AcademicCalendarDto, CalendarAcademicYearRefDto, CalendarClassroomRefDto,
     CalendarSemesterRefDto, CalendarSemesterTypeRefDto, CalendarTypeRefDto,
 };

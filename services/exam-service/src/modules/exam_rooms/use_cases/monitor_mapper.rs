@@ -9,7 +9,7 @@ use crate::modules::exam_rooms::domain::monitor::{
     MonitorSessionRecord, SessionEventSummary, exam_window_of,
 };
 use crate::modules::exam_rooms::domain::{ExamRoom, ExamRoomSupervisor, room_scope};
-use crate::modules::exam_rooms::dtos::{
+use crate::modules::exam_rooms::dto::{
     RoomMonitorAbsenceDto, RoomMonitorLastEventDto, RoomMonitorParticipantDto, RoomMonitorRoomDto,
     RoomMonitorSessionDto, RoomMonitorTokenDto, RoomMonitorWindowDto,
 };

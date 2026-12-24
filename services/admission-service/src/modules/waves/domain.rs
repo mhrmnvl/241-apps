@@ -5,7 +5,7 @@ use uuid::Uuid;
 
 use crate::shared::enums::AdmissionStatus;
 
-pub const MOVABLE_STATUSES: [AdmissionStatus; 4] = [
+pub(crate) const MOVABLE_STATUSES: [AdmissionStatus; 4] = [
     AdmissionStatus::Draft,
     AdmissionStatus::Submitted,
     AdmissionStatus::RevisionNeeded,
@@ -13,13 +13,13 @@ pub const MOVABLE_STATUSES: [AdmissionStatus; 4] = [
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct WaveCapacity {
+pub(crate) struct WaveCapacity {
     pub quota: i32,
     pub filled_count: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TargetWaveCandidate {
+pub(crate) struct TargetWaveCandidate {
     pub id: Uuid,
     pub academic_year_id: Uuid,
     pub start_date: Date,
@@ -28,7 +28,7 @@ pub struct TargetWaveCandidate {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct WaveRow {
+pub(crate) struct WaveRow {
     pub id: Uuid,
     pub name: String,
     pub code: String,
@@ -44,11 +44,11 @@ pub struct WaveRow {
     pub updated_at: Timestamp,
 }
 
-pub fn is_wave_full(wave: &WaveCapacity) -> bool {
+pub(crate) fn is_wave_full(wave: &WaveCapacity) -> bool {
     wave.filled_count >= i64::from(wave.quota)
 }
 
-pub fn pick_target_wave(
+pub(crate) fn pick_target_wave(
     source_id: Uuid,
     source_academic_year_id: Uuid,
     source_start_date: Date,

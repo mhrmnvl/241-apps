@@ -9,7 +9,7 @@ use axum::routing::{get, post};
 use utoipa::OpenApi;
 
 use super::domain::RdmKind;
-use super::dtos::{
+use super::dto::{
     RdmCandidateItemDto, RdmCandidatesResponseDto, RdmFillResponseDto, RdmFillSheetSummaryDto,
     RdmFillSummaryDto, RdmFillUploadForm, RdmImportAction, RdmImportPreviewDto,
     RdmImportRefusedRowDto, RdmImportResponseDto, RdmImportRowIssueDto, RdmImportSheetPreviewDto,

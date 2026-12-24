@@ -5,5 +5,5 @@ pub(super) mod list_pending;
 pub(super) mod list_workflows;
 pub(super) mod process_approval;
 
-pub use create_workflow::CreateWorkflowInput;
-pub use process_approval::ApproveActionInput;
+pub(crate) use create_workflow::CreateWorkflowInput;
+pub(crate) use process_approval::ApproveActionInput;

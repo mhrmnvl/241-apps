@@ -13,14 +13,14 @@ use crate::shared::http_utils::{deserialize_optional_from_str, deserialize_optio
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum PaymentQueueStatus {
+pub(crate) enum PaymentQueueStatus {
     Pending,
     Verified,
     Rejected,
 }
 
 impl PaymentQueueStatus {
-    pub const fn as_str(self) -> &'static str {
+    pub(crate) const fn as_str(self) -> &'static str {
         match self {
             Self::Pending => "PENDING",
             Self::Verified => "VERIFIED",
@@ -58,7 +58,7 @@ pub enum VerifyPaymentStatus {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct PaymentQueueQuery {
+pub(crate) struct PaymentQueueQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     #[serde(default, deserialize_with = "deserialize_optional_from_str")]
@@ -73,7 +73,7 @@ pub struct PaymentQueueQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct EligibleApplicationsQuery {
+pub(crate) struct EligibleApplicationsQuery {
     pub search: Option<String>,
 }
 
@@ -87,7 +87,7 @@ pub struct VerifyPaymentRequest {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CancelPaymentRequest {
+pub(crate) struct CancelPaymentRequest {
     pub note: String,
 }
 
@@ -115,7 +115,7 @@ pub struct VerifyPaymentInput {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PaymentQueueCountsDto {
+pub(crate) struct PaymentQueueCountsDto {
     pub pending: i64,
     pub verified: i64,
     pub rejected: i64,
@@ -123,7 +123,7 @@ pub struct PaymentQueueCountsDto {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PaymentQueueMetaDto {
+pub(crate) struct PaymentQueueMetaDto {
     pub page: i64,
     pub limit: i64,
     pub total: i64,
@@ -132,7 +132,7 @@ pub struct PaymentQueueMetaDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PaymentQueueProofFileDto {
+pub(crate) struct PaymentQueueProofFileDto {
     pub id: Uuid,
     pub original_name: String,
     pub mime_type: String,
@@ -141,7 +141,7 @@ pub struct PaymentQueueProofFileDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PaymentQueueRowDto {
+pub(crate) struct PaymentQueueRowDto {
     pub payment_id: Uuid,
     pub application_id: Uuid,
     pub registration_number: String,
@@ -165,7 +165,7 @@ pub struct PaymentQueueRowDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EligibleApplicationDto {
+pub(crate) struct EligibleApplicationDto {
     pub application_id: Uuid,
     pub registration_number: String,
     pub applicant_name: String,

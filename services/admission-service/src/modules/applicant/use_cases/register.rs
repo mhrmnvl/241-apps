@@ -89,7 +89,7 @@ async fn insert_draft_or_deprovision(
     }
 }
 
-pub async fn register_applicant(
+pub(crate) async fn register_applicant(
     state: &AdmissionState,
     input: RegisterApplicantInput,
 ) -> Result<RegisteredApplicantDto, AppError> {

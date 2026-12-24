@@ -15,8 +15,6 @@ pub(crate) use lifecycle_rules::{
 pub(crate) use mappers::{
     PostRecord, to_admin_detail_dto, to_admin_summary_dto, to_detail_dto, to_summary_dto,
 };
-pub use models::{
-    AnnouncementScope, PostAdminDetailDto, PostAdminSummaryDto, PostDetailDto, PostMetaRecord,
-    PostSummaryDto,
-};
+pub(crate) use models::{AnnouncementScope, PostAdminDetailDto, PostAdminSummaryDto};
+pub use models::{PostDetailDto, PostMetaRecord, PostSummaryDto};
 pub(crate) use validation::validate_type_specific_update;

@@ -115,7 +115,7 @@ fn push_patch_fields(
 
 pub(crate) async fn soft_delete_item(pool: &PgPool, id: Uuid) -> Result<bool, AppError> {
     let result = sqlx::query(
-        "UPDATE assessment_items SET deleted_at = NOW() WHERE id = $1 AND deleted_at IS NULL",
+        "UPDATE assessment_items SET deleted_at = now() WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
     .execute(pool)

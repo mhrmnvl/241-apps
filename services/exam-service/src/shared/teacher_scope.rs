@@ -6,21 +6,18 @@ use uuid::Uuid;
 use crate::clients::academic::{AcademicLookupPort, TeachingPair};
 use crate::clients::hr::HrLookupPort;
 
-pub use crate::shared::grading_scope::GradingScope;
-pub use crate::shared::schedule_scope::{ActivityScopeTarget, ScheduleScope, ScheduleScopeTarget};
-
-pub fn has_permission(user: &AuthenticatedUser, code: &str) -> bool {
+pub(crate) fn has_permission(user: &AuthenticatedUser, code: &str) -> bool {
     assert_permissions(user, &[code]).is_ok()
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum TeacherScopeResult {
+pub(crate) enum TeacherScopeResult {
     All,
     Scoped(Vec<TeachingPair>),
 }
 
 impl TeacherScopeResult {
-    pub fn assert_covers(&self, subject_id: Uuid, grade_id: Uuid) -> Result<(), AppError> {
+    pub(crate) fn assert_covers(&self, subject_id: Uuid, grade_id: Uuid) -> Result<(), AppError> {
         let Self::Scoped(pairs) = self else {
             return Ok(());
         };
@@ -35,10 +32,10 @@ impl TeacherScopeResult {
     }
 }
 
-pub struct TeacherScope;
+pub(crate) struct TeacherScope;
 
 impl TeacherScope {
-    pub async fn for_user(
+    pub(crate) async fn for_user(
         hr: &dyn HrLookupPort,
         academic: &dyn AcademicLookupPort,
         user: &AuthenticatedUser,
@@ -53,16 +50,6 @@ impl TeacherScope {
         Ok(TeacherScopeResult::Scoped(
             academic.teaching_pairs_of(emp_id).await?,
         ))
-    }
-
-    pub async fn employee_id_of(
-        hr: &dyn HrLookupPort,
-        user: &AuthenticatedUser,
-    ) -> Result<Uuid, AppError> {
-        let user_id = user.user_uuid()?;
-        hr.find_employee_id_by_user_id(user_id)
-            .await?
-            .ok_or_else(|| AppError::forbidden("ACCOUNT_NOT_LINKED_TO_EMPLOYEE"))
     }
 }
 
@@ -79,7 +66,9 @@ mod tests {
         ClassroomDetail, GradeSummary, SemesterContext, SubjectSummary, TeachingAssignmentRef,
     };
     use crate::clients::hr::EmployeeRef;
+    use crate::shared::grading_scope::GradingScope;
     use crate::shared::policy::ExamType;
+    use crate::shared::schedule_scope::{ActivityScopeTarget, ScheduleScope, ScheduleScopeTarget};
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -179,7 +168,6 @@ mod tests {
         scoped.assert_covers(subject, grade)?;
         let err = scoped.assert_covers(Uuid::new_v4(), grade).err();
         assert_eq!(err.map(|e| e.status_code()), Some(StatusCode::FORBIDDEN));
-        assert_eq!(TeacherScope::employee_id_of(&hr, &teacher).await?, emp);
         Ok(())
     }
 
@@ -231,7 +219,6 @@ mod tests {
         let mut scope = ScheduleScope::for_user(f.hr, f.academic, &teacher)?;
         assert!(!scope.all_read());
         assert!(!scope.all_manage());
-        assert!(scope.non_exam_only());
 
         let base = ActivityScopeTarget {
             exam_type: ExamType::Final,

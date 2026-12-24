@@ -6,9 +6,9 @@ use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::modules::schedules::domain::schedule_dtos::BatchScheduleResultDto;
+use crate::modules::schedules::domain::schedule_dto::BatchScheduleResultDto;
 use crate::modules::schedules::domain::schedule_inputs::BatchUpsertScheduleInput;
-use crate::modules::schedules::use_cases::batch_uc;
+use crate::modules::schedules::use_cases::batch;
 use crate::state::AcademicState;
 
 #[utoipa::path(
@@ -34,6 +34,6 @@ pub(crate) async fn handle_batch_upsert_schedules(
 ) -> Result<ApiResponse<BatchScheduleResultDto>, AppError> {
     assert_permissions(&user, &["schedules.update"])?;
     Ok(ApiResponse::ok(
-        batch_uc::batch_upsert(&state, classroom_id, input).await?,
+        batch::batch_upsert(&state, classroom_id, input).await?,
     ))
 }

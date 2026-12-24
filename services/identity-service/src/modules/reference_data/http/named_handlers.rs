@@ -21,7 +21,7 @@ use crate::state::IdentityState;
     security(("bearer_auth" = [])), params(ReferenceListQuery),
     responses((status = 200, body = PaginatedResponse<ReligionResponseDto>), (status = 401), (status = 403))
 )]
-pub async fn get_religions(
+pub async fn handle_get_religions(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Query(query): Query<ReferenceListQuery>,
@@ -37,7 +37,7 @@ pub async fn get_religions(
     security(("bearer_auth" = [])), request_body = CreateReligionDto,
     responses((status = 201, body = ApiResponse<ReligionResponseDto>), (status = 401), (status = 403), (status = 409))
 )]
-pub async fn create_religion(
+pub async fn handle_create_religion(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Json(dto): Json<CreateReligionDto>,
@@ -53,7 +53,7 @@ pub async fn create_religion(
     security(("bearer_auth" = [])), params(("id" = Uuid, Path, description = "Religion UUID")),
     responses((status = 200, body = ApiResponse<ReligionResponseDto>), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn get_religion(
+pub async fn handle_get_religion(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -70,7 +70,7 @@ pub async fn get_religion(
     request_body = UpdateReligionDto,
     responses((status = 200, body = ApiResponse<ReligionResponseDto>), (status = 401), (status = 403), (status = 404), (status = 409))
 )]
-pub async fn update_religion(
+pub async fn handle_update_religion(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -87,7 +87,7 @@ pub async fn update_religion(
     security(("bearer_auth" = [])), params(("id" = Uuid, Path, description = "Religion UUID")),
     responses((status = 204), (status = 401), (status = 403), (status = 404), (status = 409))
 )]
-pub async fn delete_religion(
+pub async fn handle_delete_religion(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -102,7 +102,7 @@ pub async fn delete_religion(
     security(("bearer_auth" = [])), params(ReferenceListQuery),
     responses((status = 200, body = PaginatedResponse<BloodTypeResponseDto>), (status = 401), (status = 403))
 )]
-pub async fn get_blood_types(
+pub async fn handle_get_blood_types(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Query(query): Query<ReferenceListQuery>,
@@ -118,7 +118,7 @@ pub async fn get_blood_types(
     security(("bearer_auth" = [])), request_body = CreateBloodTypeDto,
     responses((status = 201, body = ApiResponse<BloodTypeResponseDto>), (status = 401), (status = 403), (status = 409))
 )]
-pub async fn create_blood_type(
+pub async fn handle_create_blood_type(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Json(dto): Json<CreateBloodTypeDto>,
@@ -134,7 +134,7 @@ pub async fn create_blood_type(
     security(("bearer_auth" = [])), params(("id" = Uuid, Path, description = "Blood type UUID")),
     responses((status = 200, body = ApiResponse<BloodTypeResponseDto>), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn get_blood_type(
+pub async fn handle_get_blood_type(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -151,7 +151,7 @@ pub async fn get_blood_type(
     request_body = UpdateBloodTypeDto,
     responses((status = 200, body = ApiResponse<BloodTypeResponseDto>), (status = 401), (status = 403), (status = 404), (status = 409))
 )]
-pub async fn update_blood_type(
+pub async fn handle_update_blood_type(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -168,7 +168,7 @@ pub async fn update_blood_type(
     security(("bearer_auth" = [])), params(("id" = Uuid, Path, description = "Blood type UUID")),
     responses((status = 204), (status = 401), (status = 403), (status = 404), (status = 409))
 )]
-pub async fn delete_blood_type(
+pub async fn handle_delete_blood_type(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,

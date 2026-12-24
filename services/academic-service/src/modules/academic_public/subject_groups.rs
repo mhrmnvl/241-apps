@@ -3,7 +3,7 @@ use std::collections::{HashMap, HashSet};
 
 use uuid::Uuid;
 
-use super::dtos::{
+use super::dto::{
     AcademicPublicSubjectDto, AcademicPublicSubjectGroupDto, RawActiveSubject,
     RawCurriculumSubject, RawGradeCurriculum, RawGradeSubjectLayout,
 };

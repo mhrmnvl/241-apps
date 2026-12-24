@@ -5,7 +5,7 @@ use jiff::civil::Date;
 use sqlx::FromRow;
 use uuid::Uuid;
 
-pub use reader::{
+pub(crate) use reader::{
     count_filled_by_wave, find_active_wave, find_open_wave, is_wave_full_by_id, is_wave_unexpired,
 };
 

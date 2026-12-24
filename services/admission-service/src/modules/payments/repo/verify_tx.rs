@@ -130,7 +130,7 @@ async fn apply_verify_and_rollover(
 ) -> Result<(AdmissionPaymentDto, Vec<Uuid>, Option<TargetWaveSummary>), AppError> {
     sqlx::query(
         "UPDATE admission_payments \
-         SET status = 'VERIFIED', note = $2, verified_by_id = $3, verified_at = NOW(), updated_at = NOW() \
+         SET status = 'VERIFIED', note = $2, verified_by_id = $3, verified_at = now(), updated_at = now() \
          WHERE id = $1",
     )
     .bind(payment_id)

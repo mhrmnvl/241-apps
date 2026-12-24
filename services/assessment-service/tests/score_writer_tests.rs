@@ -243,7 +243,7 @@ async fn a_deleted_score_stays_deleted_and_rolls_back_its_batch(pool: PgPool) ->
     for item in [class.item, class.final_item] {
         class.seed(item, 10.0, None, false).await?;
     }
-    sqlx::query("UPDATE student_scores SET deleted_at = NOW()")
+    sqlx::query("UPDATE student_scores SET deleted_at = now()")
         .execute(&class.pool)
         .await?;
     let before = class.snapshot(class.item).await?;

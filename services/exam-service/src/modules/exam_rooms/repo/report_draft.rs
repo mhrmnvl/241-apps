@@ -53,7 +53,7 @@ pub(crate) async fn save_report_draft(
     let next_notes = draft.incident_notes.clone().unwrap_or(cur_notes);
     let sql = format!(
         "UPDATE exam_room_reports
-         SET condition = $2, incident_notes = $3, updated_at = NOW()
+         SET condition = $2, incident_notes = $3, updated_at = now()
          WHERE id = $1 AND status = 'DRAFT'
          RETURNING {REPORT_COLS}"
     );
@@ -84,7 +84,7 @@ pub(crate) async fn reopen_and_save_report(
         "UPDATE exam_room_reports
          SET status = 'DRAFT', submitted_by_user_id = NULL, submitted_at = NULL,
              verified_by_user_id = NULL, verified_at = NULL,
-             condition = $2, incident_notes = $3, updated_at = NOW()
+             condition = $2, incident_notes = $3, updated_at = now()
          WHERE id = $1 RETURNING {REPORT_COLS}"
     );
     let updated: ReportRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
@@ -125,7 +125,7 @@ pub(crate) async fn verify_report_tx(
     assert_verifiable_status(status)?;
     let sql = format!(
         "UPDATE exam_room_reports
-         SET status = 'VERIFIED', verified_by_user_id = $2, verified_at = $3, updated_at = NOW()
+         SET status = 'VERIFIED', verified_by_user_id = $2, verified_at = $3, updated_at = now()
          WHERE id = $1 AND status = 'SUBMITTED'
          RETURNING {REPORT_COLS}"
     );

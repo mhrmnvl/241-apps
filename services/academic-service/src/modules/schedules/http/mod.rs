@@ -9,7 +9,7 @@ use axum::Router;
 use axum::routing::{get, patch, post, put};
 use utoipa::OpenApi;
 
-use crate::modules::schedules::domain::schedule_dtos::{
+use crate::modules::schedules::domain::schedule_dto::{
     BatchScheduleResultDto, MySchedulesDto, ScheduleClassroomRefDto, ScheduleDto,
     ScheduleGradeRefDto, ScheduleRefDto, ScheduleSubjectRefDto, ScheduleTeachingAssignmentDto,
     ScheduleTimeSlotRefDto, TimetableLessonDto,

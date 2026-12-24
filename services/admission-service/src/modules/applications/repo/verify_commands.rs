@@ -106,7 +106,7 @@ pub(in crate::modules::applications) async fn set_verified_tx(
 
     sqlx::query(
         "UPDATE admission_applications \
-         SET status = 'VERIFIED', verified_by_id = $2, verified_at = NOW(), updated_at = NOW() \
+         SET status = 'VERIFIED', verified_by_id = $2, verified_at = now(), updated_at = now() \
          WHERE id = $1",
     )
     .bind(application_id)

@@ -6,7 +6,7 @@ use super::EmployeeDto;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EmployeeOptionDto {
+pub(crate) struct EmployeeOptionDto {
     pub id: Uuid,
     pub user_id: Uuid,
     pub name: Option<String>,

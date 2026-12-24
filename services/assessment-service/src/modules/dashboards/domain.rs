@@ -6,7 +6,7 @@ use jiff::tz::TimeZone;
 use platform_core::time::jakarta_date;
 use uuid::Uuid;
 
-use super::dtos::{
+use super::dto::{
     DashboardAttendanceRecapDto, DashboardUngradedAssessmentDto, InstitutionAttendanceTodayDto,
     ScoreCompletenessDto,
 };

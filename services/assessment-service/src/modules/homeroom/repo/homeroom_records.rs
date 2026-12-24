@@ -5,7 +5,7 @@ use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::modules::homeroom::dtos::{HomeroomExtracurricularDto, HomeroomStudentInput};
+use crate::modules::homeroom::dto::{HomeroomExtracurricularDto, HomeroomStudentInput};
 use crate::shared::types::{PredicateLetter, PromotionStatus};
 
 #[derive(Debug, Clone)]
@@ -124,7 +124,7 @@ const UPSERT_HOMEROOM_SQL: &str = "INSERT INTO homeroom_records \
     (enrollment_id, extracurriculars, worship_conduct, moral_conduct, diligence, \
      discipline, neatness, cleanliness, sick_days, excused_days, absent_days, \
      homeroom_note, cocurricular_note, promotion_status, promotion_target, updated_at) \
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, NOW()) \
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, now()) \
     ON CONFLICT (enrollment_id) DO UPDATE SET \
      extracurriculars = EXCLUDED.extracurriculars, \
      worship_conduct = EXCLUDED.worship_conduct, \
@@ -140,7 +140,7 @@ const UPSERT_HOMEROOM_SQL: &str = "INSERT INTO homeroom_records \
      cocurricular_note = EXCLUDED.cocurricular_note, \
      promotion_status = EXCLUDED.promotion_status, \
      promotion_target = EXCLUDED.promotion_target, \
-     updated_at = NOW()";
+     updated_at = now()";
 
 pub(crate) async fn upsert_many_tx(
     pool: &PgPool,

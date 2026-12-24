@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use super::class_data::ClassData;
 use super::domain::{PersisReportSetting, TAHFIZ_SUBJECT, name_key, program_category};
-use super::dtos::{PersisProgramStatusDto, PersisSubjectState, PersisSubjectStatusDto};
+use super::dto::{PersisProgramStatusDto, PersisSubjectState, PersisSubjectStatusDto};
 use super::package::PersisPackage;
 use super::workbook::CategoriesByProgram;
 

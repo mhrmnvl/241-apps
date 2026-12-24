@@ -10,7 +10,7 @@ use crate::modules::exam_rooms::domain::monitor::ExamRoomActivityRef;
 use crate::modules::exam_rooms::domain::report_rules::report_locked_error;
 use crate::modules::exam_rooms::domain::reports::{ExamRoomReport, RoomReportStatus};
 use crate::modules::exam_rooms::domain::{ExamRoom, ExamRoomSupervisor};
-use crate::modules::exam_rooms::dtos::RoomReportSummaryDto;
+use crate::modules::exam_rooms::dto::RoomReportSummaryDto;
 use crate::modules::exam_rooms::repo;
 use crate::modules::exam_schedules::ExamSchedule;
 

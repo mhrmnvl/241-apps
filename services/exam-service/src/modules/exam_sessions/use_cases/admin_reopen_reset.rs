@@ -53,7 +53,7 @@ fn build_reopen(
     })
 }
 
-pub async fn reopen_session(
+pub(crate) async fn reopen_session(
     state: &ExamState,
     user: &AuthenticatedUser,
     session_id: Uuid,
@@ -144,7 +144,7 @@ async fn compute_reset_times(
     Ok((times.deadline, times.finalize_at))
 }
 
-pub async fn reset_session(
+pub(crate) async fn reset_session(
     state: &ExamState,
     user: &AuthenticatedUser,
     session_id: Uuid,

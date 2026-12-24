@@ -375,7 +375,7 @@ async fn seed_posts_for_delete_guard(pool: &PgPool, cat_id: Uuid) -> TestResult 
     }
     sqlx::query(
         "INSERT INTO portal_posts (type, title, slug, summary, body, category_id, author_id, deleted_at)
-         VALUES ('BERITA', 'Terhapus', 'terhapus', 'S', '<p>B</p>', $1, $2, NOW())",
+         VALUES ('BERITA', 'Terhapus', 'terhapus', 'S', '<p>B</p>', $1, $2, now())",
     )
     .bind(cat_id)
     .bind(author_id)
@@ -435,7 +435,7 @@ async fn categories_crud_permissions_partial_unique_slug_and_delete_guard(
         .collect();
     assert_eq!(titles, ["Judul 6", "Judul 5", "Judul 4"]);
 
-    sqlx::query("UPDATE portal_posts SET deleted_at = NOW() WHERE category_id = $1")
+    sqlx::query("UPDATE portal_posts SET deleted_at = now() WHERE category_id = $1")
         .bind(cat_id)
         .execute(&pool)
         .await?;

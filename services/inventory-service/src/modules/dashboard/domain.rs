@@ -3,21 +3,21 @@ use utoipa::ToSchema;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct InventoryNamedTotalDto {
+pub(crate) struct InventoryNamedTotalDto {
     pub name: String,
     pub total: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AssetDashboardDto {
+pub(crate) struct AssetDashboardDto {
     pub total: i64,
     pub by_status: Vec<InventoryNamedTotalDto>,
     pub by_condition: Vec<InventoryNamedTotalDto>,
 }
 
 impl AssetDashboardDto {
-    pub fn from_groups(
+    pub(crate) fn from_groups(
         by_status: Vec<InventoryNamedTotalDto>,
         by_condition: Vec<InventoryNamedTotalDto>,
     ) -> Self {
@@ -32,7 +32,7 @@ impl AssetDashboardDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct LoanDashboardDto {
+pub(crate) struct LoanDashboardDto {
     pub active: i64,
     pub overdue: i64,
 }

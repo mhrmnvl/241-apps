@@ -27,13 +27,13 @@ async fn write_nis_in_tx(
     }
     let ids: Vec<Uuid> = changes.iter().map(|(id, _)| *id).collect();
     sqlx::query(
-        "UPDATE admission_applications SET nis = NULL, updated_at = NOW() WHERE id = ANY($1)",
+        "UPDATE admission_applications SET nis = NULL, updated_at = now() WHERE id = ANY($1)",
     )
     .bind(&ids)
     .execute(&mut **tx)
     .await?;
     for (app_id, nis) in changes {
-        sqlx::query("UPDATE admission_applications SET nis = $2, updated_at = NOW() WHERE id = $1")
+        sqlx::query("UPDATE admission_applications SET nis = $2, updated_at = now() WHERE id = $1")
             .bind(app_id)
             .bind(nis)
             .execute(&mut **tx)
@@ -108,7 +108,7 @@ pub(in crate::modules::enrollments) async fn set_nisn(
     nisn: &str,
 ) -> Result<(), AppError> {
     sqlx::query(
-        "UPDATE admission_applications SET nisn = $2, updated_at = NOW() \
+        "UPDATE admission_applications SET nisn = $2, updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL AND (nisn IS NULL OR BTRIM(nisn) = '')",
     )
     .bind(application_id)

@@ -23,20 +23,20 @@ pub fn router() -> Router<IdentityState> {
     Router::new()
         .route(
             "/permissions",
-            get(list_permissions).post(create_permission),
+            get(handle_list_permissions).post(handle_create_permission),
         )
-        .route("/permissions/sync", post(sync_permissions))
+        .route("/permissions/sync", post(handle_sync_permissions))
         .route(
             "/permissions/{id}",
-            patch(update_permission).delete(delete_permission),
+            patch(handle_update_permission).delete(handle_delete_permission),
         )
         .route(
             "/permissions/roles/{roleId}",
-            post(assign_permission_to_role),
+            post(handle_assign_permission_to_role),
         )
         .route(
             "/permissions/roles/{roleId}/permissions/{permissionId}",
-            delete(remove_permission_from_role),
+            delete(handle_remove_permission_from_role),
         )
 }
 
@@ -48,7 +48,7 @@ pub fn router() -> Router<IdentityState> {
     security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<Vec<PermissionCatalogItemResponseDto>>), (status = 401), (status = 403))
 )]
-pub async fn list_permissions(
+pub async fn handle_list_permissions(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
 ) -> Result<ApiResponse<Vec<PermissionCatalogItemResponseDto>>, AppError> {
@@ -67,7 +67,7 @@ pub async fn list_permissions(
     request_body = CreatePermissionDto,
     responses((status = 201, body = ApiResponse<PermissionItemResponseDto>), (status = 401), (status = 403), (status = 409))
 )]
-pub async fn create_permission(
+pub async fn handle_create_permission(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Json(dto): Json<CreatePermissionDto>,
@@ -86,7 +86,7 @@ pub async fn create_permission(
     security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<PermissionSyncResponseDto>), (status = 401), (status = 403))
 )]
-pub async fn sync_permissions(
+pub async fn handle_sync_permissions(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
 ) -> Result<ApiResponse<PermissionSyncResponseDto>, AppError> {
@@ -113,7 +113,7 @@ pub async fn sync_permissions(
     request_body = UpdatePermissionDto,
     responses((status = 200, body = ApiResponse<PermissionItemResponseDto>), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn update_permission(
+pub async fn handle_update_permission(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -135,7 +135,7 @@ pub async fn update_permission(
     params(("id" = Uuid, Path, description = "Permission UUID")),
     responses((status = 204), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn delete_permission(
+pub async fn handle_delete_permission(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -156,7 +156,7 @@ pub async fn delete_permission(
     request_body = AssignPermissionDto,
     responses((status = 204), (status = 401), (status = 403), (status = 404), (status = 409))
 )]
-pub async fn assign_permission_to_role(
+pub async fn handle_assign_permission_to_role(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(role_id): Path<Uuid>,
@@ -181,7 +181,7 @@ pub async fn assign_permission_to_role(
     ),
     responses((status = 204), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn remove_permission_from_role(
+pub async fn handle_remove_permission_from_role(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path((role_id, permission_id)): Path<(Uuid, Uuid)>,

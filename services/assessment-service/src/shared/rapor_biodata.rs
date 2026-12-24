@@ -8,14 +8,14 @@ use crate::shared::types::{CocurricularLevel, PredicateLetter, PromotionStatus};
 use uuid::Uuid;
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct RaporExtracurricularInput {
+pub(crate) struct RaporExtracurricularInput {
     pub name: String,
     pub grade: Option<PredicateLetter>,
     pub description: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
-pub struct RaporHomeroomRecord {
+pub(crate) struct RaporHomeroomRecord {
     pub extracurriculars: Vec<RaporExtracurricularInput>,
     pub worship_conduct: Option<PredicateLetter>,
     pub moral_conduct: Option<PredicateLetter>,
@@ -30,7 +30,7 @@ pub struct RaporHomeroomRecord {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct RaporStudentSubjectInput {
+pub(crate) struct RaporStudentSubjectInput {
     pub subject_id: Uuid,
     pub name: String,
     pub code: Option<String>,
@@ -40,7 +40,7 @@ pub struct RaporStudentSubjectInput {
 }
 
 #[derive(Debug, Clone)]
-pub struct RaporStudentInput {
+pub(crate) struct RaporStudentInput {
     pub enrollment_id: Uuid,
     pub student_name: String,
     pub student_nis: String,
@@ -54,7 +54,7 @@ pub struct RaporStudentInput {
     pub record: RaporHomeroomRecord,
 }
 
-pub const fn cocurricular_predicate(level: CocurricularLevel) -> &'static str {
+pub(crate) const fn cocurricular_predicate(level: CocurricularLevel) -> &'static str {
     match level {
         CocurricularLevel::Sb => "sangat baik",
         CocurricularLevel::B => "baik",
@@ -71,7 +71,7 @@ fn non_empty_str(raw: &str) -> Option<String> {
     }
 }
 
-pub fn biodata_of(
+pub(crate) fn biodata_of(
     profile: Option<&ProfileSummary>,
     student: Option<&StudentPersonalDataSummary>,
     address: Option<&str>,

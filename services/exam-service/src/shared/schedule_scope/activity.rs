@@ -6,7 +6,7 @@ use crate::shared::policy::{ExamCategory, ExamType, category_of};
 use super::{ScheduleScope, forbidden_schedule};
 
 #[derive(Debug, Clone)]
-pub struct ActivityScopeTarget {
+pub(crate) struct ActivityScopeTarget {
     pub exam_type: ExamType,
     pub semester_id: Uuid,
     pub grade_id: Uuid,
@@ -38,7 +38,7 @@ impl ScheduleScope {
             .await
     }
 
-    pub async fn assert_can_read_activity(
+    pub(crate) async fn assert_can_read_activity(
         &mut self,
         act: &ActivityScopeTarget,
     ) -> Result<(), AppError> {
@@ -48,7 +48,7 @@ impl ScheduleScope {
         Err(forbidden_schedule())
     }
 
-    pub async fn assert_can_manage_activity(
+    pub(crate) async fn assert_can_manage_activity(
         &mut self,
         act: &ActivityScopeTarget,
         classroom_ids: Option<&[Uuid]>,
@@ -84,7 +84,7 @@ impl ScheduleScope {
         ok.then_some(()).ok_or_else(forbidden_schedule)
     }
 
-    pub async fn filter_activities<T>(
+    pub(crate) async fn filter_activities<T>(
         &mut self,
         activities: Vec<T>,
         target: impl Fn(&T) -> ActivityScopeTarget,

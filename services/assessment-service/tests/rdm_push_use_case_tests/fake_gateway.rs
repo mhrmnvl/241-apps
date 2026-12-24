@@ -32,7 +32,7 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 use crate::common::{MockIdentityPort, build_single_server_state};
 
-pub struct FakeSessionState {
+pub(crate) struct FakeSessionState {
     pub classes: Vec<RdmClassEntry>,
     pub templates: HashMap<RdmTemplateKind, Vec<u8>>,
     pub rows_queue: VecDeque<RdmRows>,
@@ -86,7 +86,7 @@ impl Default for FakeSessionState {
 }
 
 #[derive(Clone, Default)]
-pub struct FakeRdmGateway {
+pub(crate) struct FakeRdmGateway {
     pub inner: Arc<Mutex<FakeSessionState>>,
 }
 
@@ -207,7 +207,7 @@ impl RdmSession for FakeRdmSession {
     }
 }
 
-pub fn build_template_xlsx(
+pub(crate) fn build_template_xlsx(
     kind: RdmTemplateKind,
     sheet_count: usize,
     students: &[(&str, &str, &str)],
@@ -248,7 +248,7 @@ pub fn build_template_xlsx(
     Ok(wb.save_to_buffer()?)
 }
 
-pub fn make_detail(
+pub(crate) fn make_detail(
     ta_id: Uuid,
     semester_id: Uuid,
     classroom_id: Uuid,
@@ -274,7 +274,7 @@ pub fn make_detail(
     }
 }
 
-pub fn make_enr(
+pub(crate) fn make_enr(
     classroom_id: Uuid,
     semester_id: Uuid,
     nis: Option<&str>,
@@ -297,7 +297,7 @@ pub fn make_enr(
     }
 }
 
-pub fn build_state_with_fake(
+pub(crate) fn build_state_with_fake(
     pool: PgPool,
     server: &MockServer,
     gateway: FakeRdmGateway,
@@ -331,7 +331,7 @@ fn profile_json(user_id: Uuid, name: &str) -> serde_json::Value {
     })
 }
 
-pub async fn mount_basic_peers(
+pub(crate) async fn mount_basic_peers(
     server: &MockServer,
     details: &[TeachingAssignmentDetail],
     enrollments: &[EnrollmentSummary],
@@ -383,7 +383,7 @@ pub async fn mount_basic_peers(
         .await;
 }
 
-pub async fn seed_submission(
+pub(crate) async fn seed_submission(
     pool: &PgPool,
     ta_id: Uuid,
     weights: Vec<SubmissionWeight>,
@@ -402,7 +402,7 @@ pub async fn seed_submission(
     Ok(())
 }
 
-pub fn sub_row(
+pub(crate) fn sub_row(
     enrollment_id: Uuid,
     item_id: Uuid,
     name: &str,

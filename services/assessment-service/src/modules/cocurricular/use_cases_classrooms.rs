@@ -5,7 +5,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::domain::{dedup_teacher_ids, sort_classrooms};
-use super::dtos::CocurricularClassroomDto;
+use super::dto::CocurricularClassroomDto;
 use super::use_cases::{PERM_MANAGE, PERM_MANAGE_ALL, has_permission};
 use super::{repo, repo_activities};
 use crate::clients::academic_lookup::SupervisedClassroom;

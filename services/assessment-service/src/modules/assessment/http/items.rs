@@ -11,7 +11,7 @@ use platform_core::response::{ApiResponse, PaginatedResponse};
 use serde_json::json;
 use uuid::Uuid;
 
-use super::dtos::{CreateAssessmentItemRequest, UpdateAssessmentItemRequest};
+use super::dto::{CreateAssessmentItemRequest, UpdateAssessmentItemRequest};
 use super::query::{AssessmentItemQuery, parse_item_query};
 use crate::modules::assessment::models_items::AssessmentItemDto;
 use crate::modules::assessment::use_cases::items::{self, CreateItemCmd, UpdateItemCmd};

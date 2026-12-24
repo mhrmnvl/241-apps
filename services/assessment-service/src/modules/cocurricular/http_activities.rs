@@ -8,7 +8,7 @@ use platform_core::response::ApiResponse;
 use serde_json::json;
 use uuid::Uuid;
 
-use super::dtos::{
+use super::dto::{
     CocurricularDetailDto, CocurricularSemesterQuery, CreateCocurricularActivityRequest,
     SaveCocurricularScoresRequest, UpdateCocurricularActivityRequest,
 };

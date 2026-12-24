@@ -6,7 +6,7 @@ use uuid::Uuid;
 use crate::modules::exam_rooms::domain::{
     RecoverySession, assert_extra_minutes, assert_recovery_reason,
 };
-use crate::modules::exam_rooms::dtos::{ExtendRoomTimeRequest, SeatFlagDto};
+use crate::modules::exam_rooms::dto::{ExtendRoomTimeRequest, SeatFlagDto};
 use crate::modules::exam_rooms::repo;
 use crate::state::ExamState;
 

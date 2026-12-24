@@ -1626,7 +1626,7 @@ async fn school_profile_publish_validates_images_on_single_connection_pool_witho
         Some(valid_editorial_payload(Some(deleted_later_id), None)),
     )
     .await?;
-    sqlx::query("UPDATE files SET deleted_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE files SET deleted_at = now() WHERE id = $1")
         .bind(deleted_later_id)
         .execute(&single_pool)
         .await?;

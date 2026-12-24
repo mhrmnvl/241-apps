@@ -127,7 +127,7 @@ pub(crate) async fn update_category(
              END,
              is_active = COALESCE($6, is_active),
              display_order = COALESCE($7, display_order),
-             updated_at = NOW()
+             updated_at = now()
          WHERE id = $1 AND deleted_at IS NULL
          RETURNING id, name, slug, description, is_active, display_order",
     )

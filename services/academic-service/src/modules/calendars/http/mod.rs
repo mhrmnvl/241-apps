@@ -7,7 +7,7 @@ use axum::routing::{delete, get};
 use utoipa::OpenApi;
 
 use crate::modules::calendars::domain::{CreateAcademicCalendarInput, UpdateAcademicCalendarInput};
-use crate::modules::calendars::dtos::{
+use crate::modules::calendars::dto::{
     AcademicCalendarDto, CalendarAcademicYearRefDto, CalendarClassroomRefDto,
     CalendarSemesterRefDto, CalendarSemesterTypeRefDto, CalendarTypeRefDto, SchoolHolidayDto,
 };

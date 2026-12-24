@@ -8,7 +8,7 @@ use uuid::Uuid;
 use crate::modules::exam_rooms::domain::{
     ExamRoomSeat, NewExamSessionAuditLog, SessionAuditAction,
 };
-use crate::modules::exam_rooms::dtos::{
+use crate::modules::exam_rooms::dto::{
     ResetCredentialsDto, ResetCredentialsItemDto, ResetCredentialsRequest,
 };
 use crate::modules::exam_rooms::repo;

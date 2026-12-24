@@ -13,7 +13,7 @@ use crate::modules::curricula::domain::{
     BulkCreateCurriculumSubjectsInput, BulkCreateCurriculumSubjectsResultDto,
     CreateCurriculumSubjectInput, CurriculumSubjectDto, UpdateCurriculumSubjectInput,
 };
-use crate::modules::curricula::use_cases::subjects_uc;
+use crate::modules::curricula::use_cases::subjects;
 use crate::state::AcademicState;
 
 #[utoipa::path(
@@ -39,7 +39,7 @@ pub(crate) async fn handle_list_curriculum_subjects(
     }
     .validated()?;
     let res =
-        subjects_uc::list_paged(&state.pool, query.curriculum_id, query.subject_id, page).await?;
+        subjects::list_paged(&state.pool, query.curriculum_id, query.subject_id, page).await?;
     Ok(PaginatedResponse::new(
         res.items, res.total, page.page, page.limit,
     ))
@@ -62,9 +62,7 @@ pub(crate) async fn handle_get_curriculum_subject(
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<CurriculumSubjectDto>, AppError> {
     assert_permissions(&user, &["curriculum-subjects.read"])?;
-    Ok(ApiResponse::ok(
-        subjects_uc::get_by_id(&state.pool, id).await?,
-    ))
+    Ok(ApiResponse::ok(subjects::get_by_id(&state.pool, id).await?))
 }
 
 #[utoipa::path(
@@ -87,7 +85,7 @@ pub(crate) async fn handle_create_curriculum_subject(
 ) -> Result<ApiResponse<CurriculumSubjectDto>, AppError> {
     assert_permissions(&user, &["curriculum-subjects.create"])?;
     Ok(ApiResponse::created(
-        subjects_uc::create(&state.pool, input).await?,
+        subjects::create(&state.pool, input).await?,
     ))
 }
 
@@ -110,7 +108,7 @@ pub(crate) async fn handle_bulk_create_curriculum_subjects(
 ) -> Result<ApiResponse<BulkCreateCurriculumSubjectsResultDto>, AppError> {
     assert_permissions(&user, &["curriculum-subjects.create"])?;
     Ok(ApiResponse::created(
-        subjects_uc::bulk_create(&state.pool, input).await?,
+        subjects::bulk_create(&state.pool, input).await?,
     ))
 }
 
@@ -136,7 +134,7 @@ pub(crate) async fn handle_update_curriculum_subject(
 ) -> Result<ApiResponse<CurriculumSubjectDto>, AppError> {
     assert_permissions(&user, &["curriculum-subjects.update"])?;
     Ok(ApiResponse::ok(
-        subjects_uc::update(&state.pool, id, input).await?,
+        subjects::update(&state.pool, id, input).await?,
     ))
 }
 
@@ -157,6 +155,6 @@ pub(crate) async fn handle_delete_curriculum_subject(
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["curriculum-subjects.delete"])?;
-    subjects_uc::delete(&state.pool, id).await?;
+    subjects::delete(&state.pool, id).await?;
     Ok(StatusCode::NO_CONTENT)
 }

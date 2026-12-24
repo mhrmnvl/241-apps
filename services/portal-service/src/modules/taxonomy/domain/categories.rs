@@ -11,7 +11,7 @@ const MAX_CATEGORY_SLUG_LEN: usize = 120;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PostCategoryDto {
+pub(crate) struct PostCategoryDto {
     pub id: Uuid,
     pub name: String,
     pub slug: String,
@@ -22,7 +22,7 @@ pub struct PostCategoryDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PublicPostCategoryDto {
+pub(crate) struct PublicPostCategoryDto {
     pub id: Uuid,
     pub name: String,
     pub slug: String,

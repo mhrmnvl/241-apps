@@ -10,7 +10,7 @@ use self::curriculum_queries::{
     GradeYearRow, fetch_active_subjects, fetch_curriculum_subjects_map,
     fetch_grade_subject_layouts, fetch_grade_year_rows,
 };
-use super::dtos::{
+use super::dto::{
     RawAcademicPublicSummary, RawActiveAcademicYear, RawActiveClassroom, RawActiveCurriculum,
     RawActiveExtracurricular, RawCurriculumSubject, RawGradeAcademicYear, RawGradeCurriculum,
     RawGradeRef,

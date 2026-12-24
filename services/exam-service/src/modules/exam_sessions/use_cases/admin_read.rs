@@ -9,12 +9,12 @@ use uuid::Uuid;
 use crate::modules::exam_rooms::{ExamSessionAuditLog, RoomAccessService};
 use crate::modules::exam_schedules::{ExamScheduleKind, find_schedule_by_id};
 use crate::modules::exam_sessions::domain::{ExamSession, SessionTimelineEntry, TimelineKind};
-use crate::modules::exam_sessions::dtos::{ScheduleSessionDto, ScheduleSessionsQuery};
+use crate::modules::exam_sessions::dto::{ScheduleSessionDto, ScheduleSessionsQuery};
 use crate::modules::exam_sessions::repo;
 use crate::shared::schedule_scope::{ScheduleScope, ScheduleScopeTarget};
 use crate::state::ExamState;
 
-pub struct PaginatedScheduleSessions {
+pub(crate) struct PaginatedScheduleSessions {
     pub data: Vec<ScheduleSessionDto>,
     pub total: i64,
     pub page: i64,
@@ -59,7 +59,7 @@ async fn resolve_student_meta(
     Ok((refs, numbers))
 }
 
-pub async fn list_schedule_sessions(
+pub(crate) async fn list_schedule_sessions(
     state: &ExamState,
     user: &AuthenticatedUser,
     schedule_id: Uuid,
@@ -127,7 +127,7 @@ async fn authorize_session_view(
     }
 }
 
-pub async fn list_session_audit_logs(
+pub(crate) async fn list_session_audit_logs(
     state: &ExamState,
     user: &AuthenticatedUser,
     session_id: Uuid,
@@ -139,7 +139,7 @@ pub async fn list_session_audit_logs(
     repo::events::list_audit_logs_by_session(&state.pool, session_id).await
 }
 
-pub async fn get_session_timeline(
+pub(crate) async fn get_session_timeline(
     state: &ExamState,
     user: &AuthenticatedUser,
     session_id: Uuid,

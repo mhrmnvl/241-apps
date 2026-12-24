@@ -7,7 +7,7 @@ use serde::Deserialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use super::dtos::{ValidatedCreateAcademicCalendar, ValidatedUpdateAcademicCalendar};
+use super::dto::{ValidatedCreateAcademicCalendar, ValidatedUpdateAcademicCalendar};
 use crate::shared::time_format::{parse_hh_mm, require_date};
 
 pub(crate) const MAX_TITLE_CHARS: usize = 200;

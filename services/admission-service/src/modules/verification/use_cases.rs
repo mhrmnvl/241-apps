@@ -9,7 +9,7 @@ use crate::modules::notifications;
 use crate::shared::enums::AdmissionNotificationType;
 use crate::state::AdmissionState;
 
-pub async fn verify_when_ready(
+pub(crate) async fn verify_when_ready(
     state: &AdmissionState,
     application_id: Uuid,
     verified_by_id: Option<Uuid>,

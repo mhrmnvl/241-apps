@@ -6,7 +6,7 @@ use axum::routing::{get, post, put};
 use utoipa::OpenApi;
 
 use crate::clients::academic_lookup::SupervisedClassroom;
-use crate::modules::homeroom::dtos::{
+use crate::modules::homeroom::dto::{
     HomeroomAchievementDto, HomeroomCocurricularDto, HomeroomDataDto, HomeroomExtracurricularDto,
     HomeroomStudentDto, HomeroomStudentInput, LeggerDto, LeggerStudentDto, LeggerSubjectDto,
     SaveHomeroomDataRequest, SaveHomeroomDataResponse,

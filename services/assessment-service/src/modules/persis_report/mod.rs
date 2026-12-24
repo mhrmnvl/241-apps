@@ -1,6 +1,6 @@
 mod class_data;
 mod domain;
-mod dtos;
+mod dto;
 mod http;
 mod package;
 mod repo;

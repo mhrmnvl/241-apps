@@ -146,7 +146,7 @@ pub(in crate::modules::funds) async fn update(
     let sql = format!(
         "UPDATE transaction_categories \
          SET code = $2, name = $3, direction = $4, scope = $5, coa_account_id = $6, \
-             is_active = COALESCE($7, is_active), updated_at = NOW() \
+             is_active = COALESCE($7, is_active), updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {SELECT_COLS}"
     );
@@ -175,7 +175,7 @@ pub(in crate::modules::funds) async fn set_status(
     is_active: bool,
 ) -> Result<CategoryRow, AppError> {
     let sql = format!(
-        "UPDATE transaction_categories SET is_active = $2, updated_at = NOW() \
+        "UPDATE transaction_categories SET is_active = $2, updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL RETURNING {SELECT_COLS}"
     );
     let row: CategoryDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))

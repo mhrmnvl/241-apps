@@ -9,9 +9,9 @@ use crate::modules::funds::{CategoryRow, FundRow};
 use crate::modules::ledger::PostJournalLineInput;
 use crate::shared::enums::{AccountType, CategoryDirection};
 
-pub const MAX_RECOVERY_CODE_LEN: usize = 20;
-pub const PAYROLL_EXPENSE_COA_CODE: &str = "5101";
-pub const PREFERRED_PAYROLL_CATEGORY_CODES: [&str; 4] = [
+pub(crate) const MAX_RECOVERY_CODE_LEN: usize = 20;
+pub(crate) const PAYROLL_EXPENSE_COA_CODE: &str = "5101";
+pub(crate) const PREFERRED_PAYROLL_CATEGORY_CODES: [&str; 4] = [
     "GAJI_HONOR_PEGAWAI",
     "BELANJA_HONOR_BOS",
     "KEPANITIAAN_PPDB",
@@ -19,13 +19,15 @@ pub const PREFERRED_PAYROLL_CATEGORY_CODES: [&str; 4] = [
 ];
 
 #[derive(Debug, Clone)]
-pub struct PayrollLineAllocation {
+pub(crate) struct PayrollLineAllocation {
     pub fund: FundRow,
     pub amount: i64,
     pub category_id: Uuid,
 }
 
-pub fn normalize_recovery_account_code(raw: Option<&str>) -> Result<Option<String>, AppError> {
+pub(crate) fn normalize_recovery_account_code(
+    raw: Option<&str>,
+) -> Result<Option<String>, AppError> {
     let Some(value) = raw else {
         return Ok(None);
     };
@@ -39,7 +41,7 @@ pub fn normalize_recovery_account_code(raw: Option<&str>) -> Result<Option<Strin
     Ok(Some(trimmed.to_owned()))
 }
 
-pub fn validate_payroll_contra_account(
+pub(crate) fn validate_payroll_contra_account(
     account: Option<AccountRow>,
     code: &str,
     is_recovery: bool,
@@ -70,7 +72,7 @@ pub fn validate_payroll_contra_account(
 }
 
 #[must_use]
-pub fn pick_payroll_category_id_for_fund(
+pub(crate) fn pick_payroll_category_id_for_fund(
     categories: &[CategoryRow],
     target_account: &AccountRow,
     fund_id: Uuid,
@@ -97,7 +99,7 @@ pub fn pick_payroll_category_id_for_fund(
     matches.first().map(|cat| cat.id)
 }
 
-pub fn resolve_payroll_line_allocations(
+pub(crate) fn resolve_payroll_line_allocations(
     resolved_allocations: &[ResolvedPayrollFundAllocation],
     categories: &[CategoryRow],
     contra_account: &AccountRow,
@@ -121,7 +123,7 @@ pub fn resolve_payroll_line_allocations(
 }
 
 #[must_use]
-pub fn build_payroll_import_journal_lines(
+pub(crate) fn build_payroll_import_journal_lines(
     run: &PayrollRunRef,
     delta_net: i64,
     cash_coa_account_id: Uuid,
@@ -178,7 +180,7 @@ pub fn build_payroll_import_journal_lines(
 }
 
 #[must_use]
-pub fn build_payroll_journal_description(run: &PayrollRunRef, is_negative: bool) -> String {
+pub(crate) fn build_payroll_journal_description(run: &PayrollRunRef, is_negative: bool) -> String {
     let period_label = format_payroll_period_label(run.year, run.month);
     let kind_label = payroll_kind_label(run.kind);
     if is_negative {

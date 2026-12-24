@@ -11,7 +11,7 @@ use crate::modules::reference_data::domain::{optional_trimmed_len, require_trimm
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateWorkflowInput {
+pub(crate) struct CreateWorkflowInput {
     pub name: String,
     pub target_entity: String,
     pub description: Option<String>,

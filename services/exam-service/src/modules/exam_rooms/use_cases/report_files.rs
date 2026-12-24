@@ -11,7 +11,7 @@ use crate::modules::exam_rooms::domain::attendance_scope::{
 };
 use crate::modules::exam_rooms::domain::report_rules::assert_replaceable_status;
 use crate::modules::exam_rooms::domain::reports::ExamRoomReportAttachment;
-use crate::modules::exam_rooms::dtos::RoomReportDto;
+use crate::modules::exam_rooms::dto::RoomReportDto;
 use crate::modules::exam_rooms::repo;
 use crate::shared::multipart::UploadedFilePart;
 use crate::shared::teacher_scope::has_permission;

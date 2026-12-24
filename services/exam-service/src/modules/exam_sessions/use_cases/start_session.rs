@@ -8,7 +8,7 @@ use crate::modules::exam_schedules::{ExamSchedule, ExamScheduleStatus};
 use crate::modules::exam_sessions::domain::ExamClient;
 use crate::modules::exam_sessions::domain::client_gate::ClientPlatform;
 use crate::modules::exam_sessions::domain::session_times::compute_times;
-use crate::modules::exam_sessions::dtos::{StartSessionRequest, StartedSessionDto};
+use crate::modules::exam_sessions::dto::{StartSessionRequest, StartedSessionDto};
 use crate::modules::exam_sessions::repo;
 use crate::modules::exam_sessions::repo::sessions::NewExamSession;
 use crate::shared::policy::ExamPolicy;
@@ -143,7 +143,7 @@ async fn start_inner(
     verify_and_open(state, user_id, &schedule, &enrollment, platform, &req, now).await
 }
 
-pub async fn start_exam_session(
+pub(crate) async fn start_exam_session(
     state: &ExamState,
     user_id: Uuid,
     schedule_id: Uuid,

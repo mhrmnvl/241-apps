@@ -47,7 +47,7 @@ pub(in crate::modules::accounts) async fn update(
     let sql = format!(
         "UPDATE accounts \
          SET code = $2, name = $3, type = $4, normal_balance = $5, restriction = $6, \
-             parent_id = $7, is_posting = $8, is_active = COALESCE($9, is_active), updated_at = NOW() \
+             parent_id = $7, is_posting = $8, is_active = COALESCE($9, is_active), updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {SELECT_COLS}"
     );
@@ -73,7 +73,7 @@ pub(in crate::modules::accounts) async fn set_status(
     is_active: bool,
 ) -> Result<AccountRow, AppError> {
     let sql = format!(
-        "UPDATE accounts SET is_active = $2, updated_at = NOW() \
+        "UPDATE accounts SET is_active = $2, updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL RETURNING {SELECT_COLS}"
     );
     let row: AccountDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
@@ -89,7 +89,7 @@ pub(in crate::modules::accounts) async fn soft_delete(
     id: Uuid,
 ) -> Result<(), AppError> {
     sqlx::query(
-        "UPDATE accounts SET deleted_at = NOW(), is_active = false, updated_at = NOW() \
+        "UPDATE accounts SET deleted_at = now(), is_active = false, updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)

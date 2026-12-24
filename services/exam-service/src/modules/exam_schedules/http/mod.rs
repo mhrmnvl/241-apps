@@ -9,7 +9,7 @@ use crate::modules::exam_activities::ExamDeliveryMode;
 use crate::modules::exam_schedules::domain::{
     ExamScheduleKind, ExamScheduleStatus, MakeupReason, MakeupRefusal, ParticipantStatus,
 };
-use crate::modules::exam_schedules::dtos::{
+use crate::modules::exam_schedules::dto::{
     AbsenteeDto, AccessCodeDto, AddParticipantsRequest, CreateExamScheduleRequest,
     CreateMakeupRequest, ExamScheduleDto, MakeupParticipantRequest, ParticipantDto,
     UpdateExamScheduleRequest,

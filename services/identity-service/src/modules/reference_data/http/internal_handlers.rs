@@ -16,7 +16,7 @@ use crate::state::IdentityState;
     security(("provisioning_token" = [])),
     responses((status = 200, body = ApiResponse<Vec<ReligionResponseDto>>), (status = 401))
 )]
-pub async fn get_active_religions(
+pub async fn handle_get_active_religions(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
 ) -> Result<ApiResponse<Vec<ReligionResponseDto>>, AppError> {
@@ -30,7 +30,7 @@ pub async fn get_active_religions(
     security(("provisioning_token" = [])), request_body = BatchIdsDto,
     responses((status = 200, body = ApiResponse<Vec<ReligionResponseDto>>), (status = 400), (status = 401))
 )]
-pub async fn batch_religions_by_ids(
+pub async fn handle_batch_religions_by_ids(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Json(dto): Json<BatchIdsDto>,
@@ -45,7 +45,7 @@ pub async fn batch_religions_by_ids(
     security(("provisioning_token" = [])), request_body = BatchIdsDto,
     responses((status = 200, body = ApiResponse<Vec<BloodTypeResponseDto>>), (status = 400), (status = 401))
 )]
-pub async fn batch_blood_types_by_ids(
+pub async fn handle_batch_blood_types_by_ids(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Json(dto): Json<BatchIdsDto>,
@@ -60,7 +60,7 @@ pub async fn batch_blood_types_by_ids(
     security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<Vec<RegionNodeResponseDto>>), (status = 401))
 )]
-pub async fn get_provinces(
+pub async fn handle_get_provinces(
     State(state): State<IdentityState>,
     _user: AuthenticatedUser,
 ) -> Result<ApiResponse<Vec<RegionNodeResponseDto>>, AppError> {
@@ -73,7 +73,7 @@ pub async fn get_provinces(
     params(("code" = String, Path, description = "Parent Kemendagri region code")),
     responses((status = 200, body = ApiResponse<Vec<RegionNodeResponseDto>>), (status = 401))
 )]
-pub async fn get_region_children(
+pub async fn handle_get_region_children(
     State(state): State<IdentityState>,
     _user: AuthenticatedUser,
     Path(code): Path<String>,
@@ -88,7 +88,7 @@ pub async fn get_region_children(
     security(("provisioning_token" = [])), request_body = RegionCodesDto,
     responses((status = 200, body = ApiResponse<Vec<RegionNodeResponseDto>>), (status = 400), (status = 401))
 )]
-pub async fn batch_regions_by_codes(
+pub async fn handle_batch_regions_by_codes(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Json(dto): Json<RegionCodesDto>,

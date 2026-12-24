@@ -7,7 +7,7 @@ use uuid::Uuid;
 use crate::modules::exam_activities::domain::{
     ActivitySessionCloser, ActivityStatus, ExamActivity, assert_status_transition_allowed,
 };
-use crate::modules::exam_activities::dtos::UpdateActivityPolicyRequest;
+use crate::modules::exam_activities::dto::UpdateActivityPolicyRequest;
 use crate::modules::exam_activities::repo;
 use crate::modules::exam_sessions::ExamSessionsActivityCloser;
 use crate::state::ExamState;

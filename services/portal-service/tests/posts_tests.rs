@@ -300,7 +300,7 @@ async fn post_create_sanitizes_html_enforces_type_specific_fields_allocates_uniq
     let body_file_id = insert_test_file(&pool, "body").await?;
     let att_id = insert_test_file(&pool, "att").await?;
     let deleted_file_id = insert_test_file(&pool, "deleted").await?;
-    sqlx::query("UPDATE files SET deleted_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE files SET deleted_at = now() WHERE id = $1")
         .bind(deleted_file_id)
         .execute(&pool)
         .await?;
@@ -840,7 +840,7 @@ async fn post_publish_validation_422_schedule_audit_unpublish_archive_pin_delete
     .await?;
     assert_eq!(st_del2, StatusCode::NO_CONTENT);
 
-    sqlx::query("UPDATE portal_posts SET deleted_at = NOW() - INTERVAL '31 days' WHERE id = $1")
+    sqlx::query("UPDATE portal_posts SET deleted_at = now() - INTERVAL '31 days' WHERE id = $1")
         .bind(Uuid::parse_str(&id)?)
         .execute(&pool)
         .await?;
@@ -1349,7 +1349,7 @@ async fn restored_post_with_soft_deleted_category_fails_publish_422(pool: PgPool
     .await?;
     assert_eq!(st_del, StatusCode::NO_CONTENT);
 
-    sqlx::query("UPDATE portal_post_categories SET deleted_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE portal_post_categories SET deleted_at = now() WHERE id = $1")
         .bind(cat_id)
         .execute(&pool)
         .await?;

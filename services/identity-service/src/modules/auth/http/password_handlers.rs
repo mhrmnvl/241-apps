@@ -17,7 +17,7 @@ use crate::state::IdentityState;
 
 #[utoipa::path(
     post,
-    path = "/auth/change-password",
+    path = "/auth/change-password", operation_id = "change_password",
     tag = "Authentication",
     security(("bearer_auth" = [])),
     request_body = ChangePasswordDto,
@@ -27,7 +27,7 @@ use crate::state::IdentityState;
         (status = 401)
     )
 )]
-pub async fn change_password(
+pub async fn handle_change_password(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Json(dto): Json<ChangePasswordDto>,
@@ -44,7 +44,7 @@ pub async fn change_password(
 
 #[utoipa::path(
     post,
-    path = "/auth/forgot-password",
+    path = "/auth/forgot-password", operation_id = "forgot_password",
     tag = "Authentication",
     request_body = ForgotPasswordDto,
     responses(
@@ -52,7 +52,7 @@ pub async fn change_password(
         (status = 429)
     )
 )]
-pub async fn forgot_password(
+pub async fn handle_forgot_password(
     State(state): State<IdentityState>,
     OptionalPeerIp(peer_ip): OptionalPeerIp,
     headers: HeaderMap,
@@ -72,7 +72,7 @@ pub async fn forgot_password(
 
 #[utoipa::path(
     post,
-    path = "/auth/reset-password",
+    path = "/auth/reset-password", operation_id = "reset_password",
     tag = "Authentication",
     request_body = ResetPasswordDto,
     responses(
@@ -81,7 +81,7 @@ pub async fn forgot_password(
         (status = 429)
     )
 )]
-pub async fn reset_password(
+pub async fn handle_reset_password(
     State(state): State<IdentityState>,
     OptionalPeerIp(peer_ip): OptionalPeerIp,
     headers: HeaderMap,

@@ -17,7 +17,7 @@ use crate::state::IdentityState;
 
 #[utoipa::path(
     post,
-    path = "/accounts",
+    path = "/accounts", operation_id = "provision",
     tag = "Accounts",
     security(("provisioning_token" = [])),
     request_body = ProvisionAccountDto,
@@ -28,7 +28,7 @@ use crate::state::IdentityState;
         (status = 409)
     )
 )]
-pub async fn provision(
+pub async fn handle_provision(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Json(dto): Json<ProvisionAccountDto>,
@@ -40,13 +40,13 @@ pub async fn provision(
 
 #[utoipa::path(
     get,
-    path = "/accounts/lookup",
+    path = "/accounts/lookup", operation_id = "lookup",
     tag = "Accounts",
     security(("provisioning_token" = [])),
     params(AccountLookupQuery),
     responses((status = 200, body = ApiResponse<AccountLookupResponseDto>), (status = 401))
 )]
-pub async fn lookup(
+pub async fn handle_lookup(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Query(query): Query<AccountLookupQuery>,
@@ -59,7 +59,7 @@ pub async fn lookup(
 
 #[utoipa::path(
     post,
-    path = "/accounts/lookups",
+    path = "/accounts/lookups", operation_id = "lookups",
     tag = "Accounts",
     security(("provisioning_token" = [])),
     request_body = AccountLookupsDto,
@@ -69,7 +69,7 @@ pub async fn lookup(
         (status = 401)
     )
 )]
-pub async fn lookups(
+pub async fn handle_lookups(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Json(dto): Json<AccountLookupsDto>,
@@ -81,7 +81,7 @@ pub async fn lookups(
 
 #[utoipa::path(
     post,
-    path = "/accounts/passwords/reset",
+    path = "/accounts/passwords/reset", operation_id = "reset_passwords",
     tag = "Accounts",
     security(("provisioning_token" = [])),
     request_body = ResetPasswordsDto,
@@ -91,7 +91,7 @@ pub async fn lookups(
         (status = 401)
     )
 )]
-pub async fn reset_passwords(
+pub async fn handle_reset_passwords(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Json(dto): Json<ResetPasswordsDto>,

@@ -11,14 +11,14 @@ use crate::shared::http_utils::{deserialize_optional_from_str, deserialize_optio
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
-pub enum DocumentReviewTab {
+pub(crate) enum DocumentReviewTab {
     Waiting,
     Revision,
     Done,
 }
 
 impl DocumentReviewTab {
-    pub const fn as_str(self) -> &'static str {
+    pub(crate) const fn as_str(self) -> &'static str {
         match self {
             Self::Waiting => "waiting",
             Self::Revision => "revision",
@@ -49,7 +49,7 @@ impl FromStr for DocumentReviewTab {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct DocumentReviewQuery {
+pub(crate) struct DocumentReviewQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     #[serde(default, deserialize_with = "deserialize_optional_from_str")]
@@ -63,14 +63,14 @@ pub struct DocumentReviewQuery {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum SaveDocumentDecisionStatus {
+pub(crate) enum SaveDocumentDecisionStatus {
     Approved,
     Rejected,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct SaveDocumentDecisionRequest {
+pub(crate) struct SaveDocumentDecisionRequest {
     pub status: SaveDocumentDecisionStatus,
     #[serde(default)]
     pub note: Option<String>,
@@ -78,14 +78,14 @@ pub struct SaveDocumentDecisionRequest {
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct SendDocumentReviewRequest {
+pub(crate) struct SendDocumentReviewRequest {
     #[serde(default)]
     pub data_note: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DocumentSummaryDto {
+pub(crate) struct DocumentSummaryDto {
     pub approved: i64,
     pub rejected: i64,
     pub pending: i64,
@@ -95,7 +95,7 @@ pub struct DocumentSummaryDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ReviewFileDto {
+pub(crate) struct ReviewFileDto {
     pub id: Uuid,
     pub original_name: String,
     pub mime_type: String,
@@ -104,7 +104,7 @@ pub struct ReviewFileDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ReviewDocumentDto {
+pub(crate) struct ReviewDocumentDto {
     pub id: Uuid,
     pub document_type_id: Uuid,
     pub status: AdmissionDocumentStatus,
@@ -115,7 +115,7 @@ pub struct ReviewDocumentDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ReviewDocumentSlotDto {
+pub(crate) struct ReviewDocumentSlotDto {
     pub document_type_id: Uuid,
     pub code: String,
     pub name: String,
@@ -125,7 +125,7 @@ pub struct ReviewDocumentSlotDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DocumentReviewDto {
+pub(crate) struct DocumentReviewDto {
     pub application_id: Uuid,
     pub registration_number: String,
     pub applicant_name: String,
@@ -140,7 +140,7 @@ pub struct DocumentReviewDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DocumentReviewRowDto {
+pub(crate) struct DocumentReviewRowDto {
     pub application_id: Uuid,
     pub registration_number: String,
     pub applicant_name: String,
@@ -153,7 +153,7 @@ pub struct DocumentReviewRowDto {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DocumentReviewCountsDto {
+pub(crate) struct DocumentReviewCountsDto {
     pub waiting: i64,
     pub revision: i64,
     pub done: i64,
@@ -161,7 +161,7 @@ pub struct DocumentReviewCountsDto {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DocumentReviewMetaDto {
+pub(crate) struct DocumentReviewMetaDto {
     pub page: i64,
     pub limit: i64,
     pub total: i64,
@@ -170,14 +170,14 @@ pub struct DocumentReviewMetaDto {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum DocumentReviewSendOutcome {
+pub(crate) enum DocumentReviewSendOutcome {
     Approved,
     RevisionRequested,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DocumentReviewSendDto {
+pub(crate) struct DocumentReviewSendDto {
     pub status: AdmissionStatus,
     pub outcome: DocumentReviewSendOutcome,
     pub verified: bool,

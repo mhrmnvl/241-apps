@@ -3,7 +3,7 @@ use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use super::dtos::InstitutionExamScoresDto;
+use super::dto::InstitutionExamScoresDto;
 use crate::shared::attendance_days::attendance_days;
 
 #[derive(Debug, Clone, sqlx::FromRow)]

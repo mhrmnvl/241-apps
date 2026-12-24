@@ -108,7 +108,7 @@ async fn update_session_answer_scores(
     }
     sqlx::query(
         "UPDATE exam_answers a
-         SET score = u.score, updated_at = NOW()
+         SET score = u.score, updated_at = now()
          FROM UNNEST($1::uuid[], $2::float8[]) AS u(id, score)
          WHERE a.id = u.id AND a.score IS DISTINCT FROM u.score",
     )
@@ -178,7 +178,7 @@ pub(super) async fn rescore_one_session(
     let (next_status, next_graded_at) = next_session_state(session, result.pending_manual, now);
     sqlx::query(
         "UPDATE exam_sessions
-         SET raw_score = $1, max_score = $2, status = $3, graded_at = $4, updated_at = NOW()
+         SET raw_score = $1, max_score = $2, status = $3, graded_at = $4, updated_at = now()
          WHERE id = $5",
     )
     .bind(result.raw_score)

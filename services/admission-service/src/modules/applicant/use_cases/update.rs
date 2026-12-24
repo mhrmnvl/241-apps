@@ -115,7 +115,7 @@ async fn apply_update(
         .ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))
 }
 
-pub async fn update_my_application(
+pub(crate) async fn update_my_application(
     state: &AdmissionState,
     user_id: Uuid,
     req: UpdateMyApplicationRequest,
@@ -127,7 +127,7 @@ pub async fn update_my_application(
     apply_update(state, app, req).await
 }
 
-pub async fn update_application_by_id(
+pub(crate) async fn update_application_by_id(
     state: &AdmissionState,
     application_id: Uuid,
     req: UpdateMyApplicationRequest,

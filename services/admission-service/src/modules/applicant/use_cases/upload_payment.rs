@@ -95,7 +95,7 @@ async fn upload_for_payment(
     saved
 }
 
-pub async fn upload_my_payment_proof(
+pub(crate) async fn upload_my_payment_proof(
     state: &AdmissionState,
     user_id: Uuid,
     input: UploadPaymentProofInput,
@@ -106,7 +106,7 @@ pub async fn upload_my_payment_proof(
     upload_for_payment(state, app, input).await
 }
 
-pub async fn upload_payment_proof_for_application(
+pub(crate) async fn upload_payment_proof_for_application(
     state: &AdmissionState,
     input: UploadPaymentProofInput,
 ) -> Result<AdmissionPaymentDto, AppError> {

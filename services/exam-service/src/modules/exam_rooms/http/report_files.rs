@@ -14,7 +14,7 @@ use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use crate::modules::exam_rooms::domain::attendance_scope::report_file_name;
-use crate::modules::exam_rooms::dtos::{ReportFileUploadForm, RoomReportDto};
+use crate::modules::exam_rooms::dto::{ReportFileUploadForm, RoomReportDto};
 use crate::modules::exam_rooms::use_cases;
 use crate::modules::exam_rooms::use_cases::PERM_MANAGE_ALL;
 use crate::shared::multipart::extract_single_file;

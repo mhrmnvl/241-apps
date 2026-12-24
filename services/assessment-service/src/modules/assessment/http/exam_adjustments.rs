@@ -9,7 +9,7 @@ use platform_core::response::ApiResponse;
 use serde_json::json;
 use uuid::Uuid;
 
-use super::dtos::{ExamScoreAdjustmentScopeQuery, SaveExamScoreAdjustmentsRequest};
+use super::dto::{ExamScoreAdjustmentScopeQuery, SaveExamScoreAdjustmentsRequest};
 use crate::modules::assessment::domain_exam::validate_adjustment_scope;
 use crate::modules::assessment::models_scores::ExamScoreAdjustmentsDto;
 use crate::modules::assessment::use_cases::exam_adjustments;

@@ -10,7 +10,7 @@ use uuid::Uuid;
 
 use super::dto::ListGradesQuery;
 use crate::modules::grades::domain::{CreateGradeInput, GradeDto, UpdateGradeInput};
-use crate::modules::grades::use_cases::grades_uc;
+use crate::modules::grades::use_cases::grades;
 use crate::state::AcademicState;
 
 #[utoipa::path(
@@ -36,7 +36,7 @@ pub(crate) async fn handle_list_grades(
     }
     .validated()?;
     let res =
-        grades_uc::list_paged(&state.pool, query.search.as_deref(), query.is_active, page).await?;
+        grades::list_paged(&state.pool, query.search.as_deref(), query.is_active, page).await?;
     Ok(PaginatedResponse::new(
         res.items, res.total, page.page, page.limit,
     ))
@@ -59,9 +59,7 @@ pub(crate) async fn handle_get_grade(
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<GradeDto>, AppError> {
     assert_permissions(&user, &["classrooms.read"])?;
-    Ok(ApiResponse::ok(
-        grades_uc::get_by_id(&state.pool, id).await?,
-    ))
+    Ok(ApiResponse::ok(grades::get_by_id(&state.pool, id).await?))
 }
 
 #[utoipa::path(
@@ -83,7 +81,7 @@ pub(crate) async fn handle_create_grade(
 ) -> Result<ApiResponse<GradeDto>, AppError> {
     assert_permissions(&user, &["classrooms.create"])?;
     Ok(ApiResponse::created(
-        grades_uc::create(&state.pool, input).await?,
+        grades::create(&state.pool, input).await?,
     ))
 }
 
@@ -109,7 +107,7 @@ pub(crate) async fn handle_update_grade(
 ) -> Result<ApiResponse<GradeDto>, AppError> {
     assert_permissions(&user, &["classrooms.update"])?;
     Ok(ApiResponse::ok(
-        grades_uc::update(&state.pool, id, input).await?,
+        grades::update(&state.pool, id, input).await?,
     ))
 }
 
@@ -130,6 +128,6 @@ pub(crate) async fn handle_delete_grade(
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["classrooms.delete"])?;
-    grades_uc::delete(&state.pool, id).await?;
+    grades::delete(&state.pool, id).await?;
     Ok(StatusCode::NO_CONTENT)
 }

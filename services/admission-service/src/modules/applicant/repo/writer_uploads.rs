@@ -24,7 +24,7 @@ async fn lock_status(
         .map_err(|e| AppError::internal(e.to_string()))
 }
 
-pub async fn save_document_tx(
+pub(crate) async fn save_document_tx(
     pool: &PgPool,
     input: &SaveDocumentDbInput,
 ) -> Result<AdmissionDocumentDto, AppError> {
@@ -51,7 +51,7 @@ pub async fn save_document_tx(
          VALUES ($1, $2, $3, $4, 'PENDING') \
          ON CONFLICT (application_id, document_type_id) DO UPDATE SET \
             file_id = EXCLUDED.file_id, status = 'PENDING', note = NULL, \
-            verified_by_id = NULL, verified_at = NULL, updated_at = NOW() \
+            verified_by_id = NULL, verified_at = NULL, updated_at = now() \
          RETURNING id",
     )
     .bind(Uuid::new_v4())
@@ -65,7 +65,7 @@ pub async fn save_document_tx(
     Ok(dto)
 }
 
-pub async fn save_attachment_tx(
+pub(crate) async fn save_attachment_tx(
     pool: &PgPool,
     application_id: Uuid,
     file: &SaveFileRecordInput,
@@ -80,7 +80,7 @@ pub async fn save_attachment_tx(
     Ok(saved.id)
 }
 
-pub async fn save_payment_proof_tx(
+pub(crate) async fn save_payment_proof_tx(
     pool: &PgPool,
     input: &SavePaymentProofDbInput,
 ) -> Result<Option<AdmissionPaymentDto>, AppError> {
@@ -95,7 +95,7 @@ pub async fn save_payment_proof_tx(
     let claimed = sqlx::query(
         "UPDATE admission_payments SET \
             bank_name = $2, bank_account_id = $3, sender_account_name = $4, transfer_date = $5, \
-            status = 'PENDING', note = NULL, verified_by_id = NULL, verified_at = NULL, updated_at = NOW() \
+            status = 'PENDING', note = NULL, verified_by_id = NULL, verified_at = NULL, updated_at = now() \
          WHERE id = $1 AND status <> 'VERIFIED'",
     )
     .bind(input.payment_id)

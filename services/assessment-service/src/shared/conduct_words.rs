@@ -8,7 +8,7 @@ const DEFAULT_WORDS: [(PredicateLetter, &str); 4] = [
     (PredicateLetter::D, "Perlu bimbingan"),
 ];
 
-pub fn default_conduct_words() -> Vec<PredicateWord> {
+pub(crate) fn default_conduct_words() -> Vec<PredicateWord> {
     DEFAULT_WORDS
         .map(|(letter, label)| PredicateWord {
             letter,
@@ -17,7 +17,7 @@ pub fn default_conduct_words() -> Vec<PredicateWord> {
         .to_vec()
 }
 
-pub fn word_of(letter: Option<PredicateLetter>, words: &[PredicateWord]) -> Option<String> {
+pub(crate) fn word_of(letter: Option<PredicateLetter>, words: &[PredicateWord]) -> Option<String> {
     let letter = letter?;
     words
         .iter()
@@ -25,7 +25,7 @@ pub fn word_of(letter: Option<PredicateLetter>, words: &[PredicateWord]) -> Opti
         .map(|item| item.label.clone())
 }
 
-pub fn fill_missing_words(
+pub(crate) fn fill_missing_words(
     personality: &mut [PrintedPersonalityDto],
     extracurriculars: &mut [PrintedExtracurricularDto],
 ) {

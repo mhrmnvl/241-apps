@@ -28,7 +28,7 @@ fn parse_app_ref(row: &AppRefRow) -> Result<ApplicationRef, AppError> {
     Ok(ApplicationRef { id: row.id, status })
 }
 
-pub async fn find_application_ref_by_user(
+pub(crate) async fn find_application_ref_by_user(
     pool: &PgPool,
     user_id: Uuid,
 ) -> Result<Option<ApplicationRef>, AppError> {
@@ -41,7 +41,7 @@ pub async fn find_application_ref_by_user(
     row.as_ref().map(parse_app_ref).transpose()
 }
 
-pub async fn find_application_ref_by_id(
+pub(crate) async fn find_application_ref_by_id(
     pool: &PgPool,
     application_id: Uuid,
 ) -> Result<Option<ApplicationRef>, AppError> {
@@ -72,7 +72,7 @@ fn parse_payment_ref(row: &AppPaymentRefRow) -> Result<ApplicationPaymentRef, Ap
     })
 }
 
-pub async fn find_application_payment_by_user(
+pub(crate) async fn find_application_payment_by_user(
     pool: &PgPool,
     user_id: Uuid,
 ) -> Result<Option<ApplicationPaymentRef>, AppError> {
@@ -88,7 +88,7 @@ pub async fn find_application_payment_by_user(
     row.as_ref().map(parse_payment_ref).transpose()
 }
 
-pub async fn find_application_payment_by_id(
+pub(crate) async fn find_application_payment_by_id(
     pool: &PgPool,
     application_id: Uuid,
 ) -> Result<Option<ApplicationPaymentRef>, AppError> {
@@ -104,7 +104,7 @@ pub async fn find_application_payment_by_id(
     row.as_ref().map(parse_payment_ref).transpose()
 }
 
-pub async fn count_owned_files(
+pub(crate) async fn count_owned_files(
     pool: &PgPool,
     application_id: Uuid,
     file_ids: &[Uuid],

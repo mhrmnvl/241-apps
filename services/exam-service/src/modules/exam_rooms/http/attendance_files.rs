@@ -12,7 +12,7 @@ use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use crate::modules::exam_rooms::domain::attendance_scope::{AttendanceKind, attendance_file_name};
-use crate::modules::exam_rooms::dtos::{
+use crate::modules::exam_rooms::dto::{
     AttendanceFileDto, AttendanceListQuery, AttendanceUploadForm,
 };
 use crate::modules::exam_rooms::use_cases;

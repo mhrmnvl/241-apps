@@ -6,13 +6,15 @@ use serde::{Deserialize, Deserializer, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
-pub use crate::clients::academic_lookup::{AcademicYearRef, ClassroomRef, GradeRef, SemesterRef};
-pub use crate::clients::admission_lookup::{AdmissionApplicationRef, AdmissionStatusFilter};
-pub use crate::clients::student_lookup::{StudentLookupRef, StudentStatusFilter};
+pub(crate) use crate::clients::academic_lookup::{
+    AcademicYearRef, ClassroomRef, GradeRef, SemesterRef,
+};
+pub(crate) use crate::clients::admission_lookup::{AdmissionApplicationRef, AdmissionStatusFilter};
+pub(crate) use crate::clients::student_lookup::{StudentLookupRef, StudentStatusFilter};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AcademicYearRefDto {
+pub(crate) struct AcademicYearRefDto {
     pub id: Uuid,
     pub name: String,
     pub is_active: bool,
@@ -20,7 +22,7 @@ pub struct AcademicYearRefDto {
 
 impl AcademicYearRefDto {
     #[must_use]
-    pub fn from_ref(item: AcademicYearRef, is_active: bool) -> Self {
+    pub(crate) fn from_ref(item: AcademicYearRef, is_active: bool) -> Self {
         Self {
             id: item.id,
             name: item.name,
@@ -32,7 +34,7 @@ impl AcademicYearRefDto {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct ListClassroomsQuery {
+pub(crate) struct ListClassroomsQuery {
     #[serde(default, deserialize_with = "deserialize_opt_from_str")]
     pub academic_year_id: Option<Uuid>,
     #[serde(default, deserialize_with = "deserialize_opt_from_str")]
@@ -42,7 +44,7 @@ pub struct ListClassroomsQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct SearchStudentsQuery {
+pub(crate) struct SearchStudentsQuery {
     #[serde(default, deserialize_with = "deserialize_opt_string")]
     pub search: Option<String>,
     #[serde(default, deserialize_with = "deserialize_opt_enum")]
@@ -60,7 +62,7 @@ pub struct SearchStudentsQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct SearchApplicantsQuery {
+pub(crate) struct SearchApplicantsQuery {
     #[serde(default, deserialize_with = "deserialize_opt_string")]
     pub search: Option<String>,
     #[serde(default, deserialize_with = "deserialize_opt_enum")]

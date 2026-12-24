@@ -9,7 +9,7 @@ use crate::modules::homeroom::access::{
     HomeroomScope, ensure_homeroom_access, resolve_print_header,
 };
 use crate::modules::homeroom::domain::{HOMEROOM_ENROLLMENT_LIMIT, cmp_name};
-use crate::modules::homeroom::dtos::{LeggerDto, LeggerStudentDto, LeggerSubjectDto};
+use crate::modules::homeroom::dto::{LeggerDto, LeggerStudentDto, LeggerSubjectDto};
 use crate::shared::attendance_days::absence_days;
 use crate::shared::grading::{
     ReportCardScoreRow, SubjectGradeRow, calculate_subject_grades, class_averages,

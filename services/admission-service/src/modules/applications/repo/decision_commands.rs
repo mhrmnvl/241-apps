@@ -82,8 +82,8 @@ pub(in crate::modules::applications) async fn set_accepted_tx(
     lock_for_decision(&mut tx, application_id, &[AdmissionStatus::Verified], true).await?;
     sqlx::query(
         "UPDATE admission_applications \
-         SET status = 'ACCEPTED', decided_by_id = $2, decided_at = NOW(), \
-             decision_note = $3, updated_at = NOW() \
+         SET status = 'ACCEPTED', decided_by_id = $2, decided_at = now(), \
+             decision_note = $3, updated_at = now() \
          WHERE id = $1",
     )
     .bind(application_id)
@@ -112,8 +112,8 @@ pub(in crate::modules::applications) async fn set_rejected_tx(
     lock_for_decision(&mut tx, application_id, allowed, false).await?;
     sqlx::query(
         "UPDATE admission_applications \
-         SET status = 'REJECTED', decided_by_id = $2, decided_at = NOW(), \
-             decision_note = $3, updated_at = NOW() \
+         SET status = 'REJECTED', decided_by_id = $2, decided_at = now(), \
+             decision_note = $3, updated_at = now() \
          WHERE id = $1",
     )
     .bind(application_id)

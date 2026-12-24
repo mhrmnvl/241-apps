@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use uuid::Uuid;
 
-use super::dtos::{
+use super::dto::{
     AttendanceRecapDto, AttendanceSuggestedStatus, AttendanceSuggestionItemDto,
     AttendanceSuggestionsDto, AttendanceTrendDto,
 };

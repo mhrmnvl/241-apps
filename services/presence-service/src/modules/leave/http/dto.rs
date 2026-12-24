@@ -13,7 +13,7 @@ use crate::modules::credentials::PresenceSubjectType;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct LeaveTypeDto {
+pub(crate) struct LeaveTypeDto {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -43,7 +43,7 @@ impl From<LeaveTypeRow> for LeaveTypeDto {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateLeaveTypeInput {
+pub(crate) struct CreateLeaveTypeInput {
     pub code: String,
     pub name: String,
     pub treatment: LeaveTreatment,
@@ -56,7 +56,7 @@ pub struct CreateLeaveTypeInput {
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateLeaveTypeInput {
+pub(crate) struct UpdateLeaveTypeInput {
     pub name: Option<String>,
     pub treatment: Option<LeaveTreatment>,
     pub consumes_quota: Option<bool>,
@@ -70,13 +70,13 @@ pub struct UpdateLeaveTypeInput {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct LeaveActorDto {
+pub(crate) struct LeaveActorDto {
     pub id: Uuid,
     pub display_name: Option<String>,
 }
 
 impl LeaveActorDto {
-    pub fn from_profile(user_id: Uuid, profile: Option<&ProfileSummary>) -> Self {
+    pub(crate) fn from_profile(user_id: Uuid, profile: Option<&ProfileSummary>) -> Self {
         Self {
             id: user_id,
             display_name: profile.map(|p| p.name.clone()),
@@ -86,7 +86,7 @@ impl LeaveActorDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct LeaveRequestTypeSummaryDto {
+pub(crate) struct LeaveRequestTypeSummaryDto {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -106,7 +106,7 @@ impl From<LeaveTypeSummary> for LeaveRequestTypeSummaryDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct LeaveRequestDto {
+pub(crate) struct LeaveRequestDto {
     pub id: Uuid,
     pub requester_id: Uuid,
     pub leave_type_id: Uuid,
@@ -129,7 +129,7 @@ pub struct LeaveRequestDto {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateLeaveRequestInput {
+pub(crate) struct CreateLeaveRequestInput {
     pub leave_type_id: Uuid,
     #[schema(format = Date)]
     pub start_date: String,
@@ -142,13 +142,13 @@ pub struct CreateLeaveRequestInput {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct RejectLeaveRequestInput {
+pub(crate) struct RejectLeaveRequestInput {
     pub reason: String,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateStudentAbsenceInput {
+pub(crate) struct CreateStudentAbsenceInput {
     pub student_user_id: Uuid,
     pub leave_type_id: Uuid,
     #[schema(format = Date)]
@@ -163,7 +163,7 @@ pub struct CreateStudentAbsenceInput {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct LeaveBalanceDto {
+pub(crate) struct LeaveBalanceDto {
     pub leave_type_id: Uuid,
     pub code: String,
     pub name: String,

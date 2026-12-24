@@ -99,7 +99,7 @@ pub(crate) async fn attach_package(
     let before = before_row.into_entity()?;
     assert_can_attach_package(before.delivery_mode, before.package_id)?;
     let upd_sql = format!(
-        "UPDATE exam_activities SET package_id = $2, updated_at = NOW()
+        "UPDATE exam_activities SET package_id = $2, updated_at = now()
          WHERE id = $1 RETURNING {ACTIVITY_COLS}"
     );
     let updated = sqlx::query_as::<_, ActivityRow>(sqlx::AssertSqlSafe(upd_sql))
@@ -109,7 +109,7 @@ pub(crate) async fn attach_package(
         .await?
         .into_entity()?;
     sqlx::query(
-        "UPDATE exam_schedules SET package_id = $2, updated_at = NOW()
+        "UPDATE exam_schedules SET package_id = $2, updated_at = now()
          WHERE activity_id = $1 AND kind = 'REGULAR' AND package_id IS NULL",
     )
     .bind(activity_id)

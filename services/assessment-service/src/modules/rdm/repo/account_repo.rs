@@ -75,12 +75,12 @@ pub async fn upsert_account(
 ) -> Result<(), AppError> {
     sqlx::query(
         "INSERT INTO rdm_accounts (user_id, username, password_ciphertext, verified_at, updated_at) \
-         VALUES ($1, $2, $3, $4, NOW()) \
+         VALUES ($1, $2, $3, $4, now()) \
          ON CONFLICT (user_id) DO UPDATE SET \
              username = EXCLUDED.username, \
              password_ciphertext = EXCLUDED.password_ciphertext, \
              verified_at = EXCLUDED.verified_at, \
-             updated_at = NOW()",
+             updated_at = now()",
     )
     .bind(user_id)
     .bind(username)
@@ -93,7 +93,7 @@ pub async fn upsert_account(
 
 pub async fn mark_account_unverified(pool: &PgPool, user_id: Uuid) -> Result<(), AppError> {
     sqlx::query(
-        "UPDATE rdm_accounts SET verified_at = NULL, updated_at = NOW() WHERE user_id = $1",
+        "UPDATE rdm_accounts SET verified_at = NULL, updated_at = now() WHERE user_id = $1",
     )
     .bind(user_id)
     .execute(pool)

@@ -3,7 +3,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::decorate::decorate_one;
-use crate::modules::report_cards::dtos::ReportCardDetailDto;
+use crate::modules::report_cards::dto::ReportCardDetailDto;
 use crate::modules::report_cards::repo::models::ReportCardRow;
 use crate::modules::report_cards::repo::{queries as repo, snapshot};
 use crate::shared::attendance_days::absence_days;

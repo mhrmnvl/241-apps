@@ -7,7 +7,7 @@ use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use serde_json::json;
 
-use super::dtos::{ExamItemImportRequest, ExamItemImportTitlesQuery};
+use super::dto::{ExamItemImportRequest, ExamItemImportTitlesQuery};
 use crate::modules::assessment::models_scores::{
     ExamItemImportPreviewDto, ExamItemImportResultDto, ExamItemImportTitlesDto,
 };

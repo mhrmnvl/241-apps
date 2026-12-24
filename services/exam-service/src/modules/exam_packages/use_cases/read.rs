@@ -9,7 +9,7 @@ use crate::modules::exam_packages::domain::{
     ExamPackagePrintView, ExamPackageSummary, ExamPackageView, PackageItemView, PackagePrintItem,
     question_marker,
 };
-use crate::modules::exam_packages::dtos::ExamPackageQuery;
+use crate::modules::exam_packages::dto::ExamPackageQuery;
 use crate::modules::exam_packages::repo;
 use crate::modules::exam_packages::repo::list::PackageListFilter;
 use crate::modules::exam_packages::use_cases::{can_manage_all, ensure_visible};
@@ -22,7 +22,7 @@ use crate::state::ExamState;
 const MAX_SEARCH_LENGTH: usize = 100;
 const SUMMARY_LIMIT: usize = 160;
 
-pub struct PaginatedPackages {
+pub(crate) struct PaginatedPackages {
     pub data: Vec<ExamPackageSummary>,
     pub total: i64,
     pub page: i64,

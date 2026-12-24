@@ -21,7 +21,7 @@ fn compute_due_date(
     Some(end_of_day_jakarta(add_months_clamped(start, months)))
 }
 
-pub async fn with_late_due_dates(
+pub(crate) async fn with_late_due_dates(
     types: &[DocumentTypeRow],
     academic_year_id: Option<Uuid>,
     lookup: &dyn ReferenceLookupPort,
