@@ -16,6 +16,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@mts241alikhlash/ui/dropdown-menu'
+import { usePredicateWords } from '@/features/assessment/rapor-format'
 import {
   EXTRA_ALL_VALUE,
   useExtracurricularScoreFilter,
@@ -23,11 +24,7 @@ import {
 import ExtracurricularDescriptionDialog from './ExtracurricularDescriptionDialog.vue'
 import ExtracurricularScoreFilters from './ExtracurricularScoreFilters.vue'
 import { createExtracurricularColumns } from './extracurricularColumns'
-import {
-  EXTRACURRICULAR_GRADES,
-  type ExtracurricularGrade,
-  type ExtracurricularScore,
-} from '../types'
+import type { ExtracurricularGrade, ExtracurricularScore } from '../types'
 
 const props = defineProps<{
   extracurricularId: string
@@ -46,6 +43,7 @@ const emit = defineEmits<{
   save: []
 }>()
 
+const { predicateOptions } = usePredicateWords()
 const descriptionDialogOpen = ref(false)
 const descriptionTarget = ref<ExtracurricularScore | null>(null)
 
@@ -82,6 +80,7 @@ function handleSaveDescription(enrollmentId: string, description: string) {
 
 const memberColumns = computed(() =>
   createExtracurricularColumns({
+    predicateOptions: () => predicateOptions.value,
     canManage: () => props.canManage,
     onUpdate: (enrollmentId, patch) => emit('updateRow', enrollmentId, patch),
     onEditDescription: openDescriptionDialog,
@@ -131,7 +130,7 @@ const memberColumns = computed(() =>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem
-                  v-for="opt in EXTRACURRICULAR_GRADES"
+                  v-for="opt in predicateOptions"
                   :key="opt.value"
                   @click="applyBulkGrade(opt.value)"
                 >

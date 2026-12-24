@@ -3,6 +3,8 @@ import type { components } from '@mts241alikhlash/assessment-api'
 export type AttendanceStatus = components['schemas']['AttendanceStatus']
 export type Attendance = components['schemas']['AttendanceDto']
 export type AttendanceRecapItem = components['schemas']['AttendanceRecapDto']
+export type ClassAttendanceRecap =
+  components['schemas']['ClassAttendanceRecapDto']
 export type AttendanceTrendPoint = components['schemas']['AttendanceTrendDto']
 export type AttendanceSuggestionResult =
   components['schemas']['AttendanceSuggestionsDto']

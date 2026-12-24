@@ -4,15 +4,17 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { DatePicker } from '@mts241alikhlash/ui'
 import RaporFormatSettingsView from './RaporFormatSettingsView.vue'
-import { raporFormatApi } from '../api/raporFormatApi'
+import { reportFormatApi } from '../api/reportFormatApi'
 import type { RaporFormatSettingsDto } from '../types'
 
 const sampleSettings: RaporFormatSettingsDto = {
   printPlace: 'Bandung',
   printDate: '2026-12-19',
   conductScale: [
-    { minScore: 90, letter: 'A', label: 'Sangat Baik' },
-    { minScore: 0, letter: 'D', label: 'Kurang' },
+    { letter: 'A', label: 'Sangat baik' },
+    { letter: 'B', label: 'Baik' },
+    { letter: 'C', label: 'Cukup' },
+    { letter: 'D', label: 'Perlu bimbingan' },
   ],
 }
 
@@ -31,7 +33,7 @@ describe('RaporFormatSettingsView', () => {
   })
 
   it('displays print place, formatted print date, and conduct scale without signers', async () => {
-    vi.spyOn(raporFormatApi, 'getSettings').mockResolvedValue(
+    vi.spyOn(reportFormatApi, 'getSettings').mockResolvedValue(
       structuredClone(sampleSettings),
     )
 
@@ -42,18 +44,19 @@ describe('RaporFormatSettingsView', () => {
     expect(wrapper.text()).toContain('Bandung')
     expect(wrapper.text()).toContain('19 Desember 2026')
     expect(wrapper.text()).toContain('Predikat Sikap dan Ekstrakurikuler')
-    expect(wrapper.text()).toContain('Sangat Baik')
+    expect(wrapper.text()).toContain('Sangat baik')
+    expect(wrapper.text()).not.toContain('Minimum')
     for (const gone of ['Mudir', 'NIAT', 'Wali Kelas']) {
       expect(wrapper.text()).not.toContain(gone)
     }
   })
 
   it('edits print date with shared DatePicker and saves edited conduct scale', async () => {
-    vi.spyOn(raporFormatApi, 'getSettings').mockResolvedValue(
+    vi.spyOn(reportFormatApi, 'getSettings').mockResolvedValue(
       structuredClone(sampleSettings),
     )
     const saveSpy = vi
-      .spyOn(raporFormatApi, 'saveSettings')
+      .spyOn(reportFormatApi, 'saveSettings')
       .mockResolvedValue(structuredClone(sampleSettings))
 
     const wrapper = mountView()
@@ -82,7 +85,10 @@ describe('RaporFormatSettingsView', () => {
     await scaleEditButtons[1]?.trigger('click')
     await flushPromises()
 
-    await wrapper.find('input[type="number"]').setValue('92')
+    const wordInputs = wrapper.findAll('input')
+    expect(wordInputs).toHaveLength(4)
+    expect(wrapper.text()).not.toContain('Tambah Predikat')
+    await wordInputs[3]?.setValue('Kurang')
     await wrapper
       .findAll('button')
       .find((btn) => btn.text().trim() === 'Simpan')
@@ -93,21 +99,26 @@ describe('RaporFormatSettingsView', () => {
       expect.objectContaining({
         printPlace: 'Bandung',
         printDate: '2026-12-19',
-        conductScale: expect.arrayContaining([
-          expect.objectContaining({ minScore: 92, letter: 'A' }),
-        ]),
+        conductScale: [
+          { letter: 'A', label: 'Sangat baik' },
+          { letter: 'B', label: 'Baik' },
+          { letter: 'C', label: 'Cukup' },
+          { letter: 'D', label: 'Kurang' },
+        ],
       }),
     )
   })
 
   it('sends null instead of empty string when printDate is cleared', async () => {
-    vi.spyOn(raporFormatApi, 'getSettings').mockResolvedValue(
+    vi.spyOn(reportFormatApi, 'getSettings').mockResolvedValue(
       structuredClone(sampleSettings),
     )
-    const saveSpy = vi.spyOn(raporFormatApi, 'saveSettings').mockResolvedValue({
-      ...structuredClone(sampleSettings),
-      printDate: null,
-    })
+    const saveSpy = vi
+      .spyOn(reportFormatApi, 'saveSettings')
+      .mockResolvedValue({
+        ...structuredClone(sampleSettings),
+        printDate: null,
+      })
 
     const wrapper = mountView()
     await flushPromises()

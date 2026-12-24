@@ -28,7 +28,7 @@
     ]
   },
   "frozen": {
-    "apps/assessment-web": 778,
+    "apps/assessment-web": 752,
     "services/assessment-service": 804
   }
 }

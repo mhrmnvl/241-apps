@@ -128,6 +128,9 @@ fn route_academic_core(
     query: &HashMap<String, String>,
     body: &Value,
 ) -> Option<ResponseTemplate> {
+    if verb == "GET" && path == "/schedules/lessons" {
+        return Some(ok_json(&json!([])));
+    }
     if verb == "GET" && path == "/academic-settings/summary" {
         return Some(ok_json(&json!(world.setting)));
     }

@@ -10,10 +10,7 @@ import {
 import { semesterApi } from '@/features/lookup/semester'
 import { EVERY_GRADE } from '@/features/lookup/teaching-assignment'
 import { attendanceApi } from '../api/attendanceApi'
-import {
-  computeClassPercentage,
-  computeMonthDelta,
-} from '../logic/gateSuggestionMerge'
+import { computeMonthDelta } from '../logic/gateSuggestionMerge'
 import { attendanceQueryKeys } from '../queryKeys'
 
 export function useAttendanceRecap() {
@@ -140,10 +137,10 @@ export function useAttendanceRecap() {
     enabled: isFilterReady,
   })
 
-  const recapItems = computed(() => recapQuery.data.value ?? [])
+  const recapItems = computed(() => recapQuery.data.value?.students ?? [])
   const trendData = computed(() => trendQuery.data.value ?? [])
-  const classPercentage = computed(() =>
-    computeClassPercentage(recapItems.value),
+  const classPercentage = computed(
+    () => recapQuery.data.value?.classPercentage ?? 0,
   )
   const monthDelta = computed(() =>
     computeMonthDelta(trendData.value, selectedMonth.value, selectedYear.value),

@@ -8,7 +8,7 @@ use crate::platform::academic_lookup::AcademicLookupPort;
 use crate::shared::grading::ReportCardScoreRow;
 use crate::shared::grading_query::find_latest_submissions;
 use crate::shared::rapor_assemble::cocurricular_predicate;
-use crate::shared::rapor_types::{PrintedAbsenceDto, PrintedCocurricularDto};
+use crate::shared::rapor_types::PrintedCocurricularDto;
 use crate::shared::submission_rows::to_report_card_rows;
 use crate::shared::types::CocurricularLevel;
 
@@ -17,14 +17,6 @@ struct ActivityRow {
     dimension: String,
     description: String,
     submitted_scores: Option<serde_json::Value>,
-}
-
-#[derive(sqlx::FromRow)]
-struct AttendanceRow {
-    enrollment_id: Uuid,
-    sick: i64,
-    excused: i64,
-    absent: i64,
 }
 
 pub async fn load_cocurriculars(
@@ -77,39 +69,6 @@ pub async fn load_cocurriculars(
             })
             .collect();
         out.insert(enr_id, items);
-    }
-    Ok(out)
-}
-
-pub async fn load_attendance_counts(
-    pool: &PgPool,
-    enrollment_ids: &[Uuid],
-) -> Result<HashMap<Uuid, PrintedAbsenceDto>, AppError> {
-    if enrollment_ids.is_empty() {
-        return Ok(HashMap::new());
-    }
-    let rows = sqlx::query_as::<_, AttendanceRow>(
-        "SELECT enrollment_id, \
-         COUNT(*) FILTER (WHERE status = 'SICK') AS sick, \
-         COUNT(*) FILTER (WHERE status = 'EXCUSED') AS excused, \
-         COUNT(*) FILTER (WHERE status = 'ABSENT') AS absent \
-         FROM attendances \
-         WHERE enrollment_id = ANY($1) AND deleted_at IS NULL \
-         GROUP BY enrollment_id",
-    )
-    .bind(enrollment_ids)
-    .fetch_all(pool)
-    .await?;
-    let mut out = HashMap::with_capacity(rows.len());
-    for row in rows {
-        out.insert(
-            row.enrollment_id,
-            PrintedAbsenceDto {
-                sick_days: i32::try_from(row.sick).unwrap_or(i32::MAX),
-                excused_days: i32::try_from(row.excused).unwrap_or(i32::MAX),
-                absent_days: i32::try_from(row.absent).unwrap_or(i32::MAX),
-            },
-        );
     }
     Ok(out)
 }

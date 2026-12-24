@@ -6,7 +6,7 @@ use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 
 use super::dtos::{
-    AttendanceBulkResultDto, AttendanceRecapDto, AttendanceSuggestionsDto, AttendanceTrendDto,
+    AttendanceBulkResultDto, AttendanceSuggestionsDto, AttendanceTrendDto, ClassAttendanceRecapDto,
 };
 use super::http_dtos::{
     AttendanceRecapQuery, AttendanceSuggestionQuery, AttendanceTrendQuery,
@@ -55,7 +55,7 @@ pub(crate) async fn handle_bulk_upsert(
     tag = "Attendances",
     params(AttendanceRecapQuery),
     responses(
-        (status = 200, body = ApiResponse<Vec<AttendanceRecapDto>>),
+        (status = 200, body = ApiResponse<ClassAttendanceRecapDto>),
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope)
@@ -65,9 +65,9 @@ pub(crate) async fn handle_recap(
     user: AuthenticatedUser,
     State(state): State<AssessmentState>,
     Query(query): Query<AttendanceRecapQuery>,
-) -> Result<ApiResponse<Vec<AttendanceRecapDto>>, AppError> {
+) -> Result<ApiResponse<ClassAttendanceRecapDto>, AppError> {
     assert_permissions(&user, &["attendances.read"])?;
-    let rows = use_cases_reports::get_attendance_recap(
+    let recap = use_cases_reports::get_attendance_recap(
         &state,
         &parse_classroom_ids(&query.classroom_ids)?,
         query.semester_id,
@@ -75,7 +75,7 @@ pub(crate) async fn handle_recap(
         query.year,
     )
     .await?;
-    Ok(ApiResponse::ok(rows))
+    Ok(ApiResponse::ok(recap))
 }
 
 #[utoipa::path(

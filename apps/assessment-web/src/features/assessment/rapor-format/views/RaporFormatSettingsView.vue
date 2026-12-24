@@ -162,14 +162,12 @@ const printedValue = (key: SettingsTextField) => {
 
           <ConductScaleEditor
             title="Predikat Sikap dan Ekstrakurikuler"
-            :bands="state.settings.value.conductScale"
+            :words="state.settings.value.conductScale"
             :editing="state.editing.value === 'conductScale'"
             :saving="state.saving.value"
             @start-edit="state.startEdit('conductScale')"
             @cancel-edit="state.cancelEdit"
             @save="state.save"
-            @add-band="state.addBand"
-            @remove-band="state.removeBand"
           />
         </template>
       </CardContent>

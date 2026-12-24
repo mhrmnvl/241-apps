@@ -172,10 +172,9 @@ impl CocurricularLevel {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ScaleBand {
-    pub min_score: f64,
+pub struct PredicateWord {
     pub letter: PredicateLetter,
     pub label: String,
 }

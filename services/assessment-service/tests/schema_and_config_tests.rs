@@ -10,8 +10,8 @@ use assessment_service::config::{
 };
 use assessment_service::openapi::build_openapi_document;
 use assessment_service::shared::types::{
-    AssessmentType, AttendanceStatus, CocurricularLevel, PredicateLetter, PrintSchoolHeader,
-    PromotionStatus, ScaleBand, SignerDto, SignersDto,
+    AssessmentType, AttendanceStatus, CocurricularLevel, PredicateLetter, PredicateWord,
+    PrintSchoolHeader, PromotionStatus, SignerDto, SignersDto,
 };
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
@@ -208,8 +208,7 @@ fn shared_types_serialize_screaming_snake_case_and_parse_db_values() -> TestResu
     );
     assert_eq!(CocurricularLevel::from_db("SB")?, CocurricularLevel::Sb);
 
-    let band = ScaleBand {
-        min_score: 90.0,
+    let band = PredicateWord {
         letter: PredicateLetter::A,
         label: "Sangat Baik".to_owned(),
     };

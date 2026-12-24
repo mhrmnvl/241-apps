@@ -1,5 +1,7 @@
 pub(crate) mod attachment;
+pub mod attendance_days;
 pub mod classroom_lock;
+pub mod conduct_words;
 pub mod exam_sync;
 pub mod grading;
 pub mod grading_group;

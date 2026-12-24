@@ -613,7 +613,7 @@ async fn verify_recap_whole_semester(
     )
     .await?;
     assert_eq!(st, StatusCode::OK);
-    let items = recap["data"].as_array().ok_or("recap array")?;
+    let items = recap["data"]["students"].as_array().ok_or("recap array")?;
     assert_eq!(items.len(), 2);
     let first_student = items
         .iter()
@@ -646,7 +646,7 @@ async fn verify_recap_monthly_and_invalid(
     )
     .await?;
     assert_eq!(st_may, StatusCode::OK);
-    let may_entry = may["data"]
+    let may_entry = may["data"]["students"]
         .as_array()
         .ok_or("may array")?
         .iter()
@@ -731,7 +731,10 @@ async fn verify_empty_classroom_reports(ctx: &TestCtx, sem: Uuid) -> TestResult 
     .await?;
     assert_eq!(
         (recap_status, &recap_body["data"]),
-        (StatusCode::OK, &json!([]))
+        (
+            StatusCode::OK,
+            &json!({ "classPercentage": 0.0, "students": [] })
+        )
     );
     assert_eq!(
         (trend_status, &trend_body["data"]),
@@ -793,7 +796,7 @@ async fn one_recap_request_holds_every_asked_classroom_in_order(pool: PgPool) ->
     let recap_uri = format!("/attendances/recap?{both}&month=8&year=2026");
     let (status, recap) = get(&ctx, &recap_uri, Some("reader")).await?;
     assert_eq!(status, StatusCode::OK);
-    let rows = recap["data"].as_array().ok_or("no rows")?;
+    let rows = recap["data"]["students"].as_array().ok_or("no rows")?;
     let mut names: Vec<&str> = rows
         .iter()
         .filter_map(|r| r["studentName"].as_str())

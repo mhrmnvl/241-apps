@@ -23,7 +23,7 @@ pub(crate) async fn get_institution_dashboard(
     let semester_id = active_semester.as_ref().map(|s| s.id);
     let (score_completeness, attendance_rows, exam_scores) = tokio::try_join!(
         load_score_completeness(state, semester_id),
-        repo::count_attendance_distinct_on(&state.pool, today),
+        repo::count_attendance_on(&state.pool, today),
         load_report_card_counts(state, semester_id),
     )?;
     let semester = active_semester.map(|sem| DashboardSemesterDto {

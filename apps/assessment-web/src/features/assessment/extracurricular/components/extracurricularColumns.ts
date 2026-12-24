@@ -11,8 +11,8 @@ import {
 } from '@mts241alikhlash/ui/select'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import {
-  EXTRACURRICULAR_GRADES,
   toExtracurricularGrade,
+  type ExtracurricularGrade,
   type ExtracurricularScore,
 } from '../types'
 import { createExtracurricularDescriptionColumn } from './extracurricularDescriptionColumn'
@@ -21,6 +21,7 @@ const NONE = 'none'
 
 export function createExtracurricularColumns(options: {
   canManage: () => boolean
+  predicateOptions: () => { value: ExtracurricularGrade; label: string }[]
   onUpdate: (enrollmentId: string, patch: Partial<ExtracurricularScore>) => void
   onEditDescription?: (row: ExtracurricularScore) => void
 }): DataTableColumnDef<ExtracurricularScore>[] {
@@ -130,9 +131,9 @@ export function createExtracurricularColumns(options: {
             ),
             h(SelectContent, null, () => [
               h(SelectItem, { value: NONE }, () => 'Belum dinilai'),
-              ...EXTRACURRICULAR_GRADES.map((g) =>
-                h(SelectItem, { value: g.value }, () => g.label),
-              ),
+              ...options
+                .predicateOptions()
+                .map((g) => h(SelectItem, { value: g.value }, () => g.label)),
             ]),
           ],
         ),

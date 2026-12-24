@@ -7,7 +7,7 @@ use super::dtos::{
     AttendanceRecapDto, AttendanceScheduleDto, AttendanceStudentRefDto, AttendanceSubjectRefDto,
     AttendanceSuggestedStatus, AttendanceSuggestionItemDto, AttendanceSuggestionsDto,
     AttendanceTeachingAssignmentDto, AttendanceTrendDto, AttendanceUserDto,
-    AttendanceUserProfileDto,
+    AttendanceUserProfileDto, ClassAttendanceRecapDto,
 };
 use super::http_crud;
 use super::http_dtos::{BulkAttendanceRecordRequest, BulkUpsertAttendanceRequest};
@@ -39,6 +39,7 @@ use crate::state::AssessmentState;
         AttendanceDto,
         AttendanceBulkResultDto,
         AttendanceRecapDto,
+        ClassAttendanceRecapDto,
         AttendanceTrendDto,
         AttendanceSuggestedStatus,
         AttendanceSuggestionItemDto,

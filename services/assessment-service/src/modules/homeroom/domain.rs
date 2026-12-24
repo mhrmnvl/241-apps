@@ -6,7 +6,6 @@ use uuid::Uuid;
 
 use super::dtos::{HomeroomExtracurricularDto, HomeroomStudentInput, LeggerSubjectDto};
 use crate::shared::rapor_layout::ArrangeableSubject;
-use crate::shared::types::CocurricularLevel;
 
 pub(crate) const HOMEROOM_ENROLLMENT_LIMIT: i64 = 200;
 
@@ -24,15 +23,6 @@ impl ArrangeableSubject for LeggerSubjectDto {
 
     fn subject_name(&self) -> &str {
         &self.name
-    }
-}
-
-pub(crate) const fn cocurricular_predicate(level: CocurricularLevel) -> &'static str {
-    match level {
-        CocurricularLevel::Sb => "sangat baik",
-        CocurricularLevel::B => "baik",
-        CocurricularLevel::C => "cukup",
-        CocurricularLevel::K => "perlu bimbingan",
     }
 }
 

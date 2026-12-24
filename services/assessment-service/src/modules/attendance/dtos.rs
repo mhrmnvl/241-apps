@@ -120,6 +120,13 @@ pub(crate) struct AttendanceRecapDto {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
+pub(crate) struct ClassAttendanceRecapDto {
+    pub class_percentage: f64,
+    pub students: Vec<AttendanceRecapDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct AttendanceTrendDto {
     pub year: i32,
     pub month: i32,

@@ -91,18 +91,11 @@ pub(crate) struct ReportCardDetailDto {
 impl ReportCardDetailDto {
     pub(crate) fn from_card(
         card: ReportCardDto,
-        fallback_attendance: ReportCardAttendanceDto,
+        counted_absence: PrintedAbsenceDto,
         snapshot: Option<ReportCardSnapshotSections>,
     ) -> Self {
         let sections = snapshot.unwrap_or_default();
-        let attendance =
-            sections
-                .absence
-                .map_or(fallback_attendance, |abs| ReportCardAttendanceDto {
-                    sick: i64::from(abs.sick_days),
-                    excused: i64::from(abs.excused_days),
-                    absent: i64::from(abs.absent_days),
-                });
+        let absence = sections.absence.unwrap_or(counted_absence);
         Self {
             id: card.id,
             enrollment_id: card.enrollment_id,
@@ -114,7 +107,11 @@ impl ReportCardDetailDto {
             updated_at: card.updated_at,
             subjects: card.subjects,
             enrollment: card.enrollment,
-            attendance,
+            attendance: ReportCardAttendanceDto {
+                sick: i64::from(absence.sick_days),
+                excused: i64::from(absence.excused_days),
+                absent: i64::from(absence.absent_days),
+            },
             personality: sections.personality,
             extracurriculars: sections.extracurriculars,
             cocurriculars: sections.cocurriculars,

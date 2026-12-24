@@ -75,7 +75,14 @@
       "rapor_format_settings.principal_niat": "not read by the NestJS code",
       "rapor_format_settings.homeroom_name": "not read by the NestJS code",
       "rapor_format_settings.homeroom_niat": "not read by the NestJS code",
-      "rapor_format_settings.subject_scale": "not read by the NestJS code"
+      "rapor_format_settings.subject_scale": "not read by the NestJS code",
+      "rapor_format_settings.conduct_scale": "never printed by the NestJS code: the report starts with the four words it prints today"
+    },
+    "values": {
+      "rapor_format_settings.conduct_scale": {
+        "copy": "'[{\"letter\":\"A\",\"label\":\"Sangat baik\"},{\"letter\":\"B\",\"label\":\"Baik\"},{\"letter\":\"C\",\"label\":\"Cukup\"},{\"letter\":\"D\",\"label\":\"Perlu bimbingan\"}]'::jsonb",
+        "back": {}
+      }
     },
     "defaults": {
       "rdm_pushes.refusal": "empty for an old push: its reason stays in the column message"

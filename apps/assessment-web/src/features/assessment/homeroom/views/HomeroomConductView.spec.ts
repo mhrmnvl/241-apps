@@ -5,6 +5,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { semesterApi } from '@/features/lookup/semester'
+import { reportFormatApi } from '@/features/assessment/rapor-format'
 import { homeroomApi } from '../api/homeroomApi'
 
 const authState = vi.hoisted(() => ({
@@ -43,7 +44,7 @@ vi.mock('@mts241alikhlash/ui/select', () => {
       disabled: { type: Boolean, default: false },
     },
     emits: ['update:modelValue'],
-    setup(props, { emit }) {
+    setup(props, { emit, slots }) {
       return () =>
         h(
           'select',
@@ -56,10 +57,15 @@ vi.mock('@mts241alikhlash/ui/select', () => {
                 (event.target as HTMLSelectElement).value,
               ),
           },
-          ['none', 'A', 'B', 'C', 'D'].map((val) =>
-            h('option', { value: val }, val),
-          ),
+          slots.default?.(),
         )
+    },
+  })
+  const OptionStub = defineComponent({
+    name: 'OptionStub',
+    props: { value: { type: String, required: true } },
+    setup(props, { slots }) {
+      return () => h('option', { value: props.value }, slots.default?.())
     },
   })
   return {
@@ -67,7 +73,7 @@ vi.mock('@mts241alikhlash/ui/select', () => {
     SelectTrigger: PassThrough,
     SelectValue: PassThrough,
     SelectContent: PassThrough,
-    SelectItem: PassThrough,
+    SelectItem: OptionStub,
   }
 })
 
@@ -136,6 +142,16 @@ describe('HomeroomConductView', () => {
     vi.restoreAllMocks()
     authState.canManage = true
     isLocked = false
+    vi.spyOn(reportFormatApi, 'getSettings').mockResolvedValue({
+      printPlace: null,
+      printDate: null,
+      conductScale: [
+        { letter: 'A', label: 'Sangat baik' },
+        { letter: 'B', label: 'Baik' },
+        { letter: 'C', label: 'Cukup' },
+        { letter: 'D', label: 'Kurang' },
+      ],
+    })
     vi.spyOn(semesterApi, 'listAll').mockResolvedValue([
       {
         id: 'sem-1',
@@ -186,6 +202,9 @@ describe('HomeroomConductView', () => {
     expect((selects[0].element as HTMLSelectElement).value).toBe('B')
     expect((selects[1].element as HTMLSelectElement).value).toBe('A')
     expect((selects[2].element as HTMLSelectElement).value).toBe('none')
+
+    expect(wrapper.find('table').text()).toContain('Kurang')
+    expect(wrapper.find('table').text()).not.toContain('Perlu bimbingan')
 
     const saveButton = () =>
       wrapper.findAll('button').find((b) => b.text().includes('Simpan'))

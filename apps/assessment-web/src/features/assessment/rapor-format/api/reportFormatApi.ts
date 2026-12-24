@@ -6,7 +6,7 @@ import type {
   SaveRaporFormatSettingsRequest,
 } from '../types'
 
-export const raporFormatApi = {
+export const reportFormatApi = {
   getSettings: (): Promise<RaporFormatSettingsDto> =>
     unwrap(assessmentClient.GET('/report-card-formats/settings')),
 

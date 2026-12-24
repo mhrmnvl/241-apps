@@ -6,7 +6,7 @@ import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { defineComponent, h } from 'vue'
 import PrintRaporView from './PrintRaporView.vue'
 import { homeroomApi } from '../../homeroom/api/homeroomApi'
-import { raporFormatApi } from '../../rapor-format/api/raporFormatApi'
+import { reportFormatApi } from '../../rapor-format/api/reportFormatApi'
 import { semesterApi } from '@/features/lookup/semester'
 import * as printModule from '@/shared/print'
 import type { RaporPrintDataDto } from '../../rapor-format/types'
@@ -134,7 +134,7 @@ describe('PrintRaporView', () => {
       .spyOn(printModule, 'closePrintTab')
       .mockImplementation(() => undefined)
     const classDataSpy = vi
-      .spyOn(raporFormatApi, 'getClassData')
+      .spyOn(reportFormatApi, 'getClassData')
       .mockResolvedValueOnce(samplePrintData)
       .mockRejectedValueOnce(new Error('network error'))
 

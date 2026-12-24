@@ -82,7 +82,12 @@ const sampleData: RaporPrintDataDto = {
       ],
       unscoredSubjects: [],
       extracurriculars: [
-        { name: 'Pramuka', predicate: 'A', description: 'Sangat aktif' },
+        {
+          name: 'Pramuka',
+          predicate: 'A',
+          word: 'Istimewa sekali',
+          description: 'Sangat aktif',
+        },
       ],
       cocurriculars: [
         {
@@ -93,7 +98,12 @@ const sampleData: RaporPrintDataDto = {
         },
       ],
       personality: [
-        { aspect: 'Ibadah', letter: 'A', description: 'menjalankan shalat' },
+        {
+          aspect: 'Ibadah',
+          letter: 'A',
+          word: 'Luar biasa',
+          description: 'menjalankan shalat',
+        },
       ],
       achievements: [
         {
@@ -155,10 +165,17 @@ describe('buildRaporHtml', () => {
     expect(html).toContain('>85<')
   })
 
+  it('prints the words of the response', () => {
+    const html = buildRaporHtml(sampleData, 'rapor')
+    expect(html).toContain('<td class="center">Istimewa sekali</td>')
+    expect(html).toContain('Luar biasa dalam menjalankan shalat')
+  })
+
   it('escapes unmapped personality letter values to prevent HTML injection', () => {
     const payload: RaporPrintDataDto = structuredClone(sampleData)
     Object.assign(payload.students[0].personality[0], {
       letter: '<img src=x onerror=alert(1)>',
+      word: null,
     })
     const html = buildRaporHtml(payload, 'rapor')
     expect(html).not.toContain('<img src=x onerror=alert(1)>')

@@ -1208,14 +1208,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        AbsenceTotalsDto: {
-            /** Format: int32 */
-            absentDays: number;
-            /** Format: int32 */
-            excusedDays: number;
-            /** Format: int32 */
-            sickDays: number;
-        };
         ApiResponse_AssessmentItemDto: {
             data: {
                 _count?: components["schemas"]["AssessmentItemCountDto"] | null;
@@ -1289,6 +1281,16 @@ export interface components {
                 skipped: number;
                 skippedEnrollmentIds: string[];
                 total: number;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_ClassAttendanceRecapDto: {
+            data: {
+                /** Format: double */
+                classPercentage: number;
+                students: components["schemas"]["AttendanceRecapDto"][];
             };
             message: string;
             /** Format: int32 */
@@ -1509,7 +1511,7 @@ export interface components {
         };
         ApiResponse_RaporFormatSettingsDto: {
             data: {
-                conductScale: components["schemas"]["ScaleBand"][];
+                conductScale: components["schemas"]["PredicateWord"][];
                 printDate?: string | null;
                 printPlace?: string | null;
             };
@@ -1764,30 +1766,6 @@ export interface components {
                 type: components["schemas"]["AssessmentType"];
                 /** Format: double */
                 weight: number;
-            }[];
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
-        ApiResponse_Vec_AttendanceRecapDto: {
-            data: {
-                /** Format: int64 */
-                ABSENT: number;
-                /** Format: uuid */
-                enrollmentId: string;
-                /** Format: int64 */
-                EXCUSED: number;
-                /** Format: int64 */
-                LATE: number;
-                /** Format: double */
-                percentage: number;
-                /** Format: int64 */
-                PRESENT: number;
-                /** Format: int64 */
-                SICK: number;
-                studentName?: string | null;
-                /** Format: int64 */
-                total: number;
             }[];
             message: string;
             /** Format: int32 */
@@ -2206,6 +2184,11 @@ export interface components {
             /** Format: uuid */
             assessmentItemId: string;
             records: components["schemas"]["BulkStudentScoreRecordRequest"][];
+        };
+        ClassAttendanceRecapDto: {
+            /** Format: double */
+            classPercentage: number;
+            students: components["schemas"]["AttendanceRecapDto"][];
         };
         ClassFinalScoresDto: {
             academicYearName: string;
@@ -2713,7 +2696,7 @@ export interface components {
             subjects: components["schemas"]["LeggerSubjectDto"][];
         };
         LeggerStudentDto: {
-            absence: components["schemas"]["AbsenceTotalsDto"];
+            absence: components["schemas"]["PrintedAbsenceDto"];
             /** Format: double */
             average?: number | null;
             /** Format: uuid */
@@ -2956,6 +2939,10 @@ export interface components {
         };
         /** @enum {string} */
         PredicateLetter: "A" | "B" | "C" | "D";
+        PredicateWord: {
+            label: string;
+            letter: components["schemas"]["PredicateLetter"];
+        };
         PrintedAbsenceDto: {
             /** Format: int32 */
             absentDays: number;
@@ -2980,11 +2967,13 @@ export interface components {
             description?: string | null;
             name: string;
             predicate?: string | null;
+            word?: string | null;
         };
         PrintedPersonalityDto: {
             aspect: string;
             description: string;
             letter?: components["schemas"]["PredicateLetter"] | null;
+            word?: string | null;
         };
         PrintedStudentDto: {
             absence: components["schemas"]["PrintedAbsenceDto"];
@@ -3053,7 +3042,7 @@ export interface components {
             confirmResend?: boolean;
         };
         RaporFormatSettingsDto: {
-            conductScale: components["schemas"]["ScaleBand"][];
+            conductScale: components["schemas"]["PredicateWord"][];
             printDate?: string | null;
             printPlace?: string | null;
         };
@@ -3432,19 +3421,13 @@ export interface components {
             scores: components["schemas"]["ManualScoreInput"][];
         };
         SaveRaporFormatSettingsRequest: {
-            conductScale: components["schemas"]["ScaleBand"][];
+            conductScale: components["schemas"]["PredicateWord"][];
             printDate?: string | null;
             printPlace?: string | null;
         };
         SaveRdmAccountRequest: {
             password: string;
             username: string;
-        };
-        ScaleBand: {
-            label: string;
-            letter: components["schemas"]["PredicateLetter"];
-            /** Format: double */
-            minScore: number;
         };
         ScoreCompletenessDto: {
             /** Format: uuid */
@@ -4790,7 +4773,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_AttendanceRecapDto"];
+                    "application/json": components["schemas"]["ApiResponse_ClassAttendanceRecapDto"];
                 };
             };
             400: {

@@ -1,7 +1,7 @@
 use axum::extract::{Path, Query, State};
 use axum::routing::get;
 use axum::{Json, Router};
-use platform_core::access_control::assert_permissions;
+use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
@@ -17,7 +17,7 @@ use crate::shared::rapor_types::{
     RaporPrintDataDto, RaporPrintPart, StudentBiodataDto, UnscoredSubjectDto,
 };
 use crate::shared::types::{
-    CocurricularLevel, PredicateLetter, PrintSchoolHeader, ScaleBand, SignerDto, SignersDto,
+    CocurricularLevel, PredicateLetter, PredicateWord, PrintSchoolHeader, SignerDto, SignersDto,
 };
 use crate::state::AssessmentState;
 
@@ -31,7 +31,7 @@ use crate::state::AssessmentState;
     ),
     components(schemas(
         RaporPrintPart,
-        ScaleBand,
+        PredicateWord,
         PredicateLetter,
         CocurricularLevel,
         PrintSchoolHeader,
@@ -87,7 +87,14 @@ pub(crate) async fn handle_get_settings(
     user: AuthenticatedUser,
     State(state): State<AssessmentState>,
 ) -> Result<ApiResponse<RaporFormatSettingsDto>, AppError> {
-    assert_permissions(&user, &["report-cards.read"])?;
+    assert_any_permission(
+        &user,
+        &[
+            "report-cards.read",
+            "homeroom-records.read",
+            "extracurricular-scores.read",
+        ],
+    )?;
     Ok(ApiResponse::ok(use_cases::get_settings(&state).await?))
 }
 

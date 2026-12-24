@@ -14,7 +14,7 @@ import { homeroomApi } from '../../homeroom/api/homeroomApi'
 import { useHomeroomClassroom } from '../../homeroom/composables/useHomeroomClassroom'
 import { useHomeroomSharedScope } from '../../homeroom/composables/useHomeroomSharedScope'
 import type { HomeroomStudentDto } from '../../homeroom/types'
-import { raporFormatApi } from '../../rapor-format/api/raporFormatApi'
+import { reportFormatApi } from '../../rapor-format/api/reportFormatApi'
 import type { RaporPrintPart } from '../../rapor-format/types'
 import { raporKeys } from '../queryKeys'
 
@@ -84,7 +84,7 @@ export function usePrintRapor(options?: {
 
   async function runPrint(
     part: RaporPrintPart,
-    fetchData: () => ReturnType<typeof raporFormatApi.getClassData>,
+    fetchData: () => ReturnType<typeof reportFormatApi.getClassData>,
     fallbackError: string,
   ) {
     const tab = openPrintTab()
@@ -115,7 +115,7 @@ export function usePrintRapor(options?: {
     return runPrint(
       part,
       () =>
-        raporFormatApi.getClassData(
+        reportFormatApi.getClassData(
           id,
           scope.selectedSemesterId.value || undefined,
           part,
@@ -130,7 +130,7 @@ export function usePrintRapor(options?: {
     return runPrint(
       part,
       () =>
-        raporFormatApi.getStudentData(
+        reportFormatApi.getStudentData(
           id,
           enrollmentId,
           scope.selectedSemesterId.value || undefined,

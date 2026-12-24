@@ -16,13 +16,6 @@ export type HomeroomConductField =
 
 export const CONDUCT_NONE = 'none'
 
-export const CONDUCT_PREDICATES: { value: PredicateLetter; label: string }[] = [
-  { value: 'A', label: 'Sangat baik' },
-  { value: 'B', label: 'Baik' },
-  { value: 'C', label: 'Cukup' },
-  { value: 'D', label: 'Perlu bimbingan' },
-]
-
 export function parseConductPredicate(
   raw: AcceptableValue,
 ): PredicateLetter | null {
@@ -32,6 +25,7 @@ export function parseConductPredicate(
 
 export function createHomeroomConductColumns(options: {
   canEdit: () => boolean
+  predicateOptions: () => { value: PredicateLetter; label: string }[]
   readValue: (
     row: HomeroomStudentRow,
     field: HomeroomConductField,
@@ -72,13 +66,15 @@ export function createHomeroomConductColumns(options: {
             ),
             h(SelectContent, null, () => [
               h(SelectItem, { value: CONDUCT_NONE }, () => 'Belum dinilai'),
-              ...CONDUCT_PREDICATES.map((predicate) =>
-                h(
-                  SelectItem,
-                  { value: predicate.value },
-                  () => predicate.label,
+              ...options
+                .predicateOptions()
+                .map((predicate) =>
+                  h(
+                    SelectItem,
+                    { value: predicate.value },
+                    () => predicate.label,
+                  ),
                 ),
-              ),
             ]),
           ],
         ),

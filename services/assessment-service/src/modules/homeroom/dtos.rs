@@ -5,6 +5,7 @@ use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
 use crate::platform::student_identity::ParentContactDto;
+use crate::shared::rapor_types::PrintedAbsenceDto;
 use crate::shared::types::{
     CocurricularLevel, PredicateLetter, PrintSchoolHeader, PromotionStatus,
 };
@@ -141,18 +142,6 @@ pub(crate) struct SaveHomeroomDataResponse {
     pub saved: i64,
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-#[expect(
-    clippy::struct_field_names,
-    reason = "matches camelCase wire schema sickDays/excusedDays/absentDays"
-)]
-pub(crate) struct AbsenceTotalsDto {
-    pub sick_days: i32,
-    pub excused_days: i32,
-    pub absent_days: i32,
-}
-
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct LeggerSubjectDto {
@@ -172,7 +161,7 @@ pub(crate) struct LeggerStudentDto {
     pub total: f64,
     pub average: Option<f64>,
     pub rank: Option<i32>,
-    pub absence: AbsenceTotalsDto,
+    pub absence: PrintedAbsenceDto,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]

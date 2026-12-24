@@ -64,6 +64,15 @@ pub(crate) fn calc_attendance_percentage(present: i64, late: i64, total: i64) ->
     ((((present + late) as f64) / (total as f64)) * 1000.0).round() / 10.0
 }
 
+pub(crate) fn class_percentage(rows: &[AttendanceRecapDto]) -> f64 {
+    let sum = |count: fn(&AttendanceRecapDto) -> i64| rows.iter().map(count).sum();
+    calc_attendance_percentage(
+        sum(|row| row.present),
+        sum(|row| row.late),
+        sum(|row| row.total),
+    )
+}
+
 pub(crate) fn format_month_label(year: i32, month: i32) -> String {
     let idx = usize::try_from(month.saturating_sub(1)).unwrap_or(0);
     let label = INDONESIAN_MONTHS.get(idx).copied().unwrap_or("Jan");

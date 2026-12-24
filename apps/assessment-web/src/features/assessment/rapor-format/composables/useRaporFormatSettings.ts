@@ -1,9 +1,10 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { raporFormatApi } from '../api/raporFormatApi'
-import { raporFormatKeys } from '../queryKeys'
-import type { RaporFormatSettingsDto, ScaleBand } from '../types'
+import { reportFormatApi } from '../api/reportFormatApi'
+import { reportFormatKeys } from '../queryKeys'
+import type { RaporFormatSettingsDto } from '../types'
 
 export type SettingsSection = 'identity' | 'conductScale'
 export type SettingsTextField = 'printPlace' | 'printDate'
@@ -13,7 +14,7 @@ const cloneSettings = (
 ): RaporFormatSettingsDto => ({
   printPlace: data.printPlace ?? null,
   printDate: data.printDate ?? null,
-  conductScale: data.conductScale.map((band) => ({ ...band })),
+  conductScale: data.conductScale.map((word) => ({ ...word })),
 })
 
 export function useRaporFormatSettings() {
@@ -25,8 +26,8 @@ export function useRaporFormatSettings() {
   const saved = ref(false)
 
   const settingsQuery = useQuery({
-    queryKey: raporFormatKeys.settings(),
-    queryFn: () => raporFormatApi.getSettings(),
+    queryKey: reportFormatKeys.settings(),
+    queryFn: () => reportFormatApi.getSettings(),
   })
 
   watch(
@@ -65,25 +66,10 @@ export function useRaporFormatSettings() {
     settings.value = { ...settings.value, [field]: String(value) }
   }
 
-  function addBand() {
-    if (!settings.value) return
-    settings.value.conductScale.push({ minScore: 0, letter: 'D', label: '' })
-  }
-
-  function removeBand(index: number) {
-    if (!settings.value) return
-    settings.value.conductScale.splice(index, 1)
-  }
-
-  function updateBands(next: ScaleBand[]) {
-    if (!settings.value) return
-    settings.value = { ...settings.value, conductScale: next }
-  }
-
   const saveMutation = useMutation({
     mutationFn: async () => {
       if (!settings.value) return null
-      return raporFormatApi.saveSettings({
+      return reportFormatApi.saveSettings({
         printPlace: settings.value.printPlace?.trim() || null,
         printDate: settings.value.printDate?.trim() || null,
         conductScale: settings.value.conductScale,
@@ -92,7 +78,7 @@ export function useRaporFormatSettings() {
     onSuccess: (updated) => {
       if (updated) {
         settings.value = cloneSettings(updated)
-        queryClient.setQueryData(raporFormatKeys.settings(), updated)
+        queryClient.setQueryData(reportFormatKeys.settings(), updated)
       }
       snapshot.value = null
       editing.value = null
@@ -100,9 +86,8 @@ export function useRaporFormatSettings() {
       saved.value = true
       toast.success('Pengaturan rapor berhasil disimpan.')
     },
-    onError: () => {
-      error.value =
-        'Pengaturan gagal disimpan. Periksa skala nilai (mulai 0, urut dari nilai tertinggi).'
+    onError: (err) => {
+      error.value = readServiceError(err, 'Pengaturan gagal disimpan.')
     },
   })
 
@@ -116,9 +101,6 @@ export function useRaporFormatSettings() {
     startEdit,
     cancelEdit,
     updateField,
-    addBand,
-    removeBand,
-    updateBands,
     save: () => saveMutation.mutateAsync(),
   }
 }

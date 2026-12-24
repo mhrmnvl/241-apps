@@ -10,6 +10,7 @@ use crate::modules::homeroom::dtos::{HomeroomDataDto, HomeroomStudentDto};
 use crate::modules::homeroom::repo::homeroom_records::StoredHomeroomRecord;
 use crate::modules::homeroom::repo::{homeroom_extras, homeroom_records};
 use crate::platform::enrollment_lookup::EnrollmentSummary;
+use crate::shared::attendance_days::absence_days;
 use crate::shared::classroom_lock::is_classroom_locked;
 use crate::shared::signers::resolve_homeroom_semester;
 use crate::state::AssessmentState;
@@ -66,8 +67,7 @@ async fn load_homeroom_students(
         is_classroom_locked(state, &enrollment_ids),
     )?;
     let prefill_ids = collect_prefill_ids(enrollments, &saved);
-    let attendance_map =
-        homeroom_extras::get_attendance_counts_batch(&state.pool, &prefill_ids).await?;
+    let attendance_map = absence_days(&state.pool, &prefill_ids).await?;
     let mut achievements = group_achievements(raw_achievements);
     let mut contacts: HashMap<_, _> = biodata
         .into_iter()

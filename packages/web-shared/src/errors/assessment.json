@@ -27,7 +27,7 @@
   "FINAL_TYPE_USED_AS_SUMMATIVE": "Jenis penilaian SAS tidak boleh juga dipakai untuk Sumatif.",
   "HOMEROOM_TEACHER_ONLY": "Hanya wali kelas dari kelas ini yang dapat membuka data wali kelas.",
   "INVALID_EXAM_TYPE": "Jenis ujian harus ASTS atau ASAS.",
-  "INVALID_PREDICATE_SCALE": "Skala predikat harus diurutkan dari nilai minimum tertinggi dan berakhir di 0.",
+  "INVALID_PREDICATE_SCALE": "Isi satu kata untuk setiap huruf A sampai D, paling panjang 60 karakter.",
   "INVALID_WEIGHT_COUNT": "Isi bobot untuk 1 sampai 5 jenis penilaian.",
   "MANUAL_FINAL_REVIEW_REQUIRED": "Nilai akhir manual ini memiliki nilai ubah yang perlu ditinjau. Tidak ada nilai yang disimpan.",
   "MATERIAL_TOO_LONG_IN_SHEET": "Materi pada sheet {sheet} maksimal {max} karakter.",

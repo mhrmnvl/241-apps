@@ -11,13 +11,6 @@ import {
   type RaporPrintDataDto,
 } from './shared'
 
-const CONDUCT_WORDS: Record<string, string> = {
-  A: 'Sangat baik',
-  B: 'Baik',
-  C: 'Cukup',
-  D: 'Perlu bimbingan',
-}
-
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
@@ -50,7 +43,7 @@ function raporPageTwo(
     ? student.extracurriculars
         .map(
           (item, index) =>
-            `<tr><td class="center">${index + 1}</td><td>${escapeHtml(item.name)}</td><td class="center">${item.predicate ? escapeHtml(CONDUCT_WORDS[item.predicate] ?? item.predicate) : '-'}</td><td>${item.description ? escapeHtml(item.description) : '-'}</td></tr>`,
+            `<tr><td class="center">${index + 1}</td><td>${escapeHtml(item.name)}</td><td class="center">${dash(item.word ?? item.predicate)}</td><td>${item.description ? escapeHtml(item.description) : '-'}</td></tr>`,
         )
         .join('')
     : '<tr><td colspan="4" class="center"><i>Tidak ada data</i></td></tr>'
@@ -68,7 +61,7 @@ function raporPageTwo(
   const personality = student.personality
     .map(
       (item, index) =>
-        `<tr><td class="center">${index + 1}</td><td>${escapeHtml(item.aspect)}</td><td class="center">${dash(item.letter)}</td><td>${item.letter ? `${escapeHtml(CONDUCT_WORDS[item.letter] ?? item.letter)} dalam ${escapeHtml(item.description)}` : '-'}</td></tr>`,
+        `<tr><td class="center">${index + 1}</td><td>${escapeHtml(item.aspect)}</td><td class="center">${dash(item.letter)}</td><td>${item.letter ? `${escapeHtml(item.word ?? item.letter)} dalam ${escapeHtml(item.description)}` : '-'}</td></tr>`,
     )
     .join('')
   const achievementList = student.achievements ?? []

@@ -5,9 +5,10 @@ use uuid::Uuid;
 
 use super::domain::{date_to_utc_midnight, parse_iso_date, validate_recap_range};
 use super::domain_reports::{
-    build_recap_rows, build_trend_points, degraded_gate_suggestions, map_gate_suggestions,
+    build_recap_rows, build_trend_points, class_percentage, degraded_gate_suggestions,
+    map_gate_suggestions,
 };
-use super::dtos::{AttendanceRecapDto, AttendanceSuggestionsDto, AttendanceTrendDto};
+use super::dtos::{AttendanceSuggestionsDto, AttendanceTrendDto, ClassAttendanceRecapDto};
 use super::reports_repo;
 use crate::platform::enrollment_lookup::{EnrollmentSearchQuery, EnrollmentSummary};
 use crate::state::AssessmentState;
@@ -46,12 +47,9 @@ pub(crate) async fn get_attendance_recap(
     semester_id: Uuid,
     month: Option<i32>,
     year: Option<i32>,
-) -> Result<Vec<AttendanceRecapDto>, AppError> {
+) -> Result<ClassAttendanceRecapDto, AppError> {
     let date_range = validate_recap_range(month, year)?;
     let enrollments = find_enrollments(state, classroom_ids, semester_id).await?;
-    if enrollments.is_empty() {
-        return Ok(Vec::new());
-    }
     let enrollment_ids: Vec<Uuid> = enrollments.iter().map(|e| e.id).collect();
     let classroom_order: HashMap<Uuid, Option<usize>> = enrollments
         .iter()
@@ -69,7 +67,10 @@ pub(crate) async fn get_attendance_recap(
     let counts = reports_repo::find_recap_counts(&state.pool, &enrollment_ids, date_range).await?;
     let mut rows = build_recap_rows(&counts, &student_names);
     rows.sort_by_key(|row| classroom_order.get(&row.enrollment_id).copied().flatten());
-    Ok(rows)
+    Ok(ClassAttendanceRecapDto {
+        class_percentage: class_percentage(&rows),
+        students: rows,
+    })
 }
 
 pub(crate) async fn get_attendance_trend(

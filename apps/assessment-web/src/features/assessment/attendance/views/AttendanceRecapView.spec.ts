@@ -103,19 +103,22 @@ describe('AttendanceRecapView', () => {
 
     mockedSemesters.mockResolvedValue([semester])
     mockedClassrooms.mockResolvedValue([classroom])
-    mockedGetRecap.mockResolvedValue([
-      {
-        enrollmentId: 'enr-1',
-        studentName: 'Ahmad Fauzi',
-        PRESENT: 18,
-        SICK: 1,
-        EXCUSED: 0,
-        ABSENT: 1,
-        LATE: 0,
-        total: 20,
-        percentage: 90,
-      },
-    ])
+    mockedGetRecap.mockResolvedValue({
+      classPercentage: 87.5,
+      students: [
+        {
+          enrollmentId: 'enr-1',
+          studentName: 'Ahmad Fauzi',
+          PRESENT: 18,
+          SICK: 1,
+          EXCUSED: 0,
+          ABSENT: 1,
+          LATE: 0,
+          total: 20,
+          percentage: 90,
+        },
+      ],
+    })
     mockedGetTrend.mockResolvedValue([
       {
         year: 2026,
@@ -139,6 +142,7 @@ describe('AttendanceRecapView', () => {
     expect(headers).not.toContain('NIS')
     expect(wrapper.html()).toContain('Cari nama siswa')
     expect(wrapper.text()).toContain('Ahmad Fauzi')
+    expect(wrapper.text()).toContain('87.5%')
   })
 
   it('asks for every classroom in one recap and one trend request', async () => {
@@ -150,7 +154,7 @@ describe('AttendanceRecapView', () => {
       classroom,
       { ...classroom, id: 'cls-2', code: '7B' },
     ])
-    mockedGetRecap.mockResolvedValue([])
+    mockedGetRecap.mockResolvedValue({ classPercentage: 0, students: [] })
     mockedGetTrend.mockResolvedValue([])
 
     mountView()

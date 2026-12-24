@@ -36,6 +36,13 @@ fn all_perms() -> &'static [&'static str] {
     ]
 }
 
+fn conduct_words() -> Value {
+    ["A", "B", "C", "D"]
+        .map(|letter| json!({ "letter": letter, "label": "Baik" }))
+        .into_iter()
+        .collect()
+}
+
 struct ClassFixture {
     world: ReportWorld,
     ay_id: Uuid,
@@ -228,25 +235,23 @@ async fn rapor_settings_defaults_and_validation(pool: PgPool) -> TestResult {
         body["data"]["conductScale"].as_array().map(Vec::len),
         Some(4)
     );
-    assert_eq!(body["data"]["conductScale"][3]["minScore"], 0.0);
+    assert_eq!(
+        body["data"]["conductScale"][3],
+        json!({ "letter": "D", "label": "Perlu bimbingan" })
+    );
 
     let (st, _) = put(
         &ctx.app,
         "/report-card-formats/settings",
         Some("reader"),
-        json!({ "conductScale": [{ "minScore": 0, "letter": "D", "label": "Kurang" }] }),
+        json!({ "conductScale": conduct_words() }),
     )
     .await?;
     assert_eq!(st, StatusCode::FORBIDDEN);
 
     for bad in [
-        json!({ "conductScale": [{ "minScore": 10, "letter": "D", "label": "Kurang" }] }),
-        json!({ "conductScale": [
-            { "minScore": 80, "letter": "B", "label": "Baik" },
-            { "minScore": 80, "letter": "C", "label": "Cukup" },
-            { "minScore": 0, "letter": "D", "label": "Kurang" }
-        ]}),
-        json!({ "printDate": "2026-02-30", "conductScale": [{ "minScore": 0, "letter": "D", "label": "Kurang" }] }),
+        json!({ "conductScale": [] }),
+        json!({ "printDate": "2026-02-30", "conductScale": conduct_words() }),
     ] {
         let (st, _) = put(
             &ctx.app,
@@ -261,10 +266,7 @@ async fn rapor_settings_defaults_and_validation(pool: PgPool) -> TestResult {
     let valid = json!({
         "printPlace": "  Bandung  ",
         "printDate": "2026-12-20",
-        "conductScale": [
-            { "minScore": 85, "letter": "A", "label": "Sangat Baik" },
-            { "minScore": 0, "letter": "B", "label": "Baik" }
-        ]
+        "conductScale": conduct_words()
     });
     let (st, saved) = put(
         &ctx.app,

@@ -2,7 +2,6 @@ import type { StudentEnrollment } from '@/features/lookup/classroom'
 import type {
   Attendance,
   AttendanceInputRow,
-  AttendanceRecapItem,
   AttendanceStatus,
   AttendanceSuggestionResult,
   AttendanceTrendPoint,
@@ -40,22 +39,6 @@ export function mergeGateSuggestions(
       needsDecision: !existing && unscanned.has(enrollment.id),
     }
   })
-}
-
-export function computeClassPercentage(
-  recapItems: AttendanceRecapItem[],
-): number {
-  if (recapItems.length === 0) return 0
-  const totals = recapItems.reduce(
-    (acc, item) => {
-      acc.attended += item.PRESENT + item.LATE
-      acc.total += item.total
-      return acc
-    },
-    { attended: 0, total: 0 },
-  )
-  if (totals.total === 0) return 0
-  return Math.round((totals.attended / totals.total) * 1000) / 10
 }
 
 export function computeMonthDelta(

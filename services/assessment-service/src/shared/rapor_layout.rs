@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 use std::hash::BuildHasher;
-use std::sync::LazyLock;
 
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -9,7 +8,6 @@ use uuid::Uuid;
 pub use super::rapor_layout_words::{
     class_name_with_words, number_to_indonesian_words, phase_of_grade_level,
 };
-use crate::shared::types::{PredicateLetter, ScaleBand};
 
 const PAI: &str = "Pendidikan Agama Islam";
 const MUATAN_LOKAL: &str = "Muatan Lokal";
@@ -34,31 +32,6 @@ const NILAI_STRUCTURE: [(&str, Option<&str>); 17] = [
     ("bahasa sunda", Some(MUATAN_LOKAL)),
     ("tahfidz", Some(MUATAN_LOKAL)),
 ];
-
-pub static DEFAULT_CONDUCT_SCALE: LazyLock<[ScaleBand; 4]> = LazyLock::new(|| {
-    [
-        ScaleBand {
-            min_score: 90.0,
-            letter: PredicateLetter::A,
-            label: "Sangat Baik".to_owned(),
-        },
-        ScaleBand {
-            min_score: 80.0,
-            letter: PredicateLetter::B,
-            label: "Baik".to_owned(),
-        },
-        ScaleBand {
-            min_score: 70.0,
-            letter: PredicateLetter::C,
-            label: "Cukup".to_owned(),
-        },
-        ScaleBand {
-            min_score: 0.0,
-            letter: PredicateLetter::D,
-            label: "Kurang".to_owned(),
-        },
-    ]
-});
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SubjectPlacement {
@@ -185,15 +158,4 @@ pub fn arrange_nilai_subjects<T: ArrangeableSubject>(subjects: Vec<T>) -> Vec<Ar
         placements.insert(subject.subject_id(), placement);
     }
     arrange_subjects(subjects, &placements)
-}
-
-pub fn band_for_score(score: f64, bands: &[ScaleBand]) -> ScaleBand {
-    let mut sorted = bands.to_vec();
-    sorted.sort_by(|a, b| b.min_score.total_cmp(&a.min_score));
-    sorted
-        .iter()
-        .find(|band| score >= band.min_score)
-        .or_else(|| sorted.last())
-        .cloned()
-        .unwrap_or_else(|| DEFAULT_CONDUCT_SCALE[3].clone())
 }

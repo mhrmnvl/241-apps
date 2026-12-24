@@ -10,7 +10,6 @@ use uuid::Uuid;
 #[derive(Debug, Clone, PartialEq)]
 pub struct RaporExtracurricularInput {
     pub name: String,
-    pub score: Option<f64>,
     pub grade: Option<PredicateLetter>,
     pub description: Option<String>,
 }

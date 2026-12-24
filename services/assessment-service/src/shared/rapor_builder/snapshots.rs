@@ -7,6 +7,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::build_live_rapor_scoped;
+use crate::shared::conduct_words::fill_missing_words;
 use crate::shared::rapor_types::{PrintedStudentDto, RaporPrintPart};
 use crate::state::AssessmentState;
 
@@ -53,6 +54,7 @@ pub async fn apply_published_snapshots(
             };
             if let Some(stored) = card.rapor_snapshot {
                 let mut frozen: PrintedStudentDto = read_stored_rapor(card.id, stored)?;
+                fill_missing_words(&mut frozen.personality, &mut frozen.extracurriculars);
                 frozen.is_draft = false;
                 frozen.biodata = student.biodata;
                 return Ok(frozen);

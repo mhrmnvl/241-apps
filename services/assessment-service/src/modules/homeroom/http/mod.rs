@@ -6,9 +6,9 @@ use axum::routing::{get, post, put};
 use utoipa::OpenApi;
 
 use crate::modules::homeroom::dtos::{
-    AbsenceTotalsDto, HomeroomAchievementDto, HomeroomCocurricularDto, HomeroomDataDto,
-    HomeroomExtracurricularDto, HomeroomStudentDto, HomeroomStudentInput, LeggerDto,
-    LeggerStudentDto, LeggerSubjectDto, SaveHomeroomDataRequest, SaveHomeroomDataResponse,
+    HomeroomAchievementDto, HomeroomCocurricularDto, HomeroomDataDto, HomeroomExtracurricularDto,
+    HomeroomStudentDto, HomeroomStudentInput, LeggerDto, LeggerStudentDto, LeggerSubjectDto,
+    SaveHomeroomDataRequest, SaveHomeroomDataResponse,
 };
 use crate::modules::homeroom::dtos_final::{
     ClassFinalScoresDto, ClassroomLockResultDto, ClassroomUnlockResultDto, FinalScoreItemDto,
@@ -16,6 +16,7 @@ use crate::modules::homeroom::dtos_final::{
     ManualScoreInput, SaveManualScoresRequest, ScoreSubmissionResultDto, SubjectFinalScorePrintDto,
 };
 use crate::platform::academic_lookup::SupervisedClassroom;
+use crate::shared::rapor_types::PrintedAbsenceDto;
 use crate::shared::types::{
     AssessmentType, CocurricularLevel, PredicateLetter, PrintSchoolHeader, PromotionStatus,
 };
@@ -51,7 +52,7 @@ use crate::state::AssessmentState;
         HomeroomStudentInput,
         SaveHomeroomDataRequest,
         SaveHomeroomDataResponse,
-        AbsenceTotalsDto,
+        PrintedAbsenceDto,
         LeggerSubjectDto,
         LeggerStudentDto,
         LeggerDto,

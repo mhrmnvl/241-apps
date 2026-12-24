@@ -7,7 +7,7 @@ use uuid::Uuid;
 
 use crate::shared::rapor_assemble::RaporHomeroomRecord;
 use crate::shared::rapor_types::{RaporFormatSettingsDto, default_rapor_format_settings};
-use crate::shared::types::{PredicateLetter, PromotionStatus, ScaleBand};
+use crate::shared::types::{PredicateLetter, PredicateWord, PromotionStatus};
 
 pub const RAPOR_FORMAT_SETTINGS_KEY: &str = "school";
 
@@ -15,7 +15,7 @@ pub const RAPOR_FORMAT_SETTINGS_KEY: &str = "school";
 struct SettingsRow {
     print_place: Option<String>,
     print_date: Option<String>,
-    conduct_scale: Json<Vec<ScaleBand>>,
+    conduct_scale: Json<Vec<PredicateWord>>,
 }
 
 #[derive(sqlx::FromRow)]

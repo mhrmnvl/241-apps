@@ -4,9 +4,10 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::shared::rapor_layout::{ArrangeableSubject, ArrangedEntry, DEFAULT_CONDUCT_SCALE};
+use crate::shared::conduct_words::default_conduct_words;
+use crate::shared::rapor_layout::{ArrangeableSubject, ArrangedEntry};
 use crate::shared::types::{
-    CocurricularLevel, PredicateLetter, PrintSchoolHeader, ScaleBand, SignersDto,
+    CocurricularLevel, PredicateLetter, PredicateWord, PrintSchoolHeader, SignersDto,
 };
 
 pub type RekapScores = BTreeMap<String, BTreeMap<String, f64>>;
@@ -27,14 +28,14 @@ pub enum RaporPrintPart {
 pub struct RaporFormatSettingsDto {
     pub print_place: Option<String>,
     pub print_date: Option<String>,
-    pub conduct_scale: Vec<ScaleBand>,
+    pub conduct_scale: Vec<PredicateWord>,
 }
 
 pub fn default_rapor_format_settings() -> RaporFormatSettingsDto {
     RaporFormatSettingsDto {
         print_place: None,
         print_date: None,
-        conduct_scale: DEFAULT_CONDUCT_SCALE.to_vec(),
+        conduct_scale: default_conduct_words(),
     }
 }
 
@@ -73,6 +74,8 @@ pub struct UnscoredSubjectDto {
 pub struct PrintedExtracurricularDto {
     pub name: String,
     pub predicate: Option<String>,
+    #[serde(default)]
+    pub word: Option<String>,
     pub description: Option<String>,
 }
 
@@ -82,6 +85,8 @@ pub struct PrintedPersonalityDto {
     pub aspect: String,
     pub description: String,
     pub letter: Option<PredicateLetter>,
+    #[serde(default)]
+    pub word: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

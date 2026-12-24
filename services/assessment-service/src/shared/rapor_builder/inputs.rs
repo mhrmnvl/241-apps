@@ -113,7 +113,6 @@ fn reconcile_extras(enr_id: Uuid, inputs: &BuildInputs) -> Vec<RaporExtracurricu
                 .unwrap_or((None, None));
             RaporExtracurricularInput {
                 name: roster.name.clone(),
-                score: None,
                 grade,
                 description,
             }

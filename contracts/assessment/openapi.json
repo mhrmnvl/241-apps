@@ -1,28 +1,6 @@
 {
   "components": {
     "schemas": {
-      "AbsenceTotalsDto": {
-        "properties": {
-          "absentDays": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "excusedDays": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "sickDays": {
-            "format": "int32",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "sickDays",
-          "excusedDays",
-          "absentDays"
-        ],
-        "type": "object"
-      },
       "ApiResponse_AssessmentItemDto": {
         "properties": {
           "data": {
@@ -314,6 +292,43 @@
               "generated",
               "skipped",
               "skippedEnrollmentIds"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_ClassAttendanceRecapDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "classPercentage": {
+                "format": "double",
+                "type": "number"
+              },
+              "students": {
+                "items": {
+                  "$ref": "#/components/schemas/AttendanceRecapDto"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "classPercentage",
+              "students"
             ],
             "type": "object"
           },
@@ -1204,7 +1219,7 @@
             "properties": {
               "conductScale": {
                 "items": {
-                  "$ref": "#/components/schemas/ScaleBand"
+                  "$ref": "#/components/schemas/PredicateWord"
                 },
                 "type": "array"
               },
@@ -2204,80 +2219,6 @@
               "required": [
                 "type",
                 "weight"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
-      "ApiResponse_Vec_AttendanceRecapDto": {
-        "properties": {
-          "data": {
-            "items": {
-              "properties": {
-                "ABSENT": {
-                  "format": "int64",
-                  "type": "integer"
-                },
-                "EXCUSED": {
-                  "format": "int64",
-                  "type": "integer"
-                },
-                "LATE": {
-                  "format": "int64",
-                  "type": "integer"
-                },
-                "PRESENT": {
-                  "format": "int64",
-                  "type": "integer"
-                },
-                "SICK": {
-                  "format": "int64",
-                  "type": "integer"
-                },
-                "enrollmentId": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "percentage": {
-                  "format": "double",
-                  "type": "number"
-                },
-                "studentName": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "total": {
-                  "format": "int64",
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "enrollmentId",
-                "PRESENT",
-                "SICK",
-                "EXCUSED",
-                "ABSENT",
-                "LATE",
-                "total",
-                "percentage"
               ],
               "type": "object"
             },
@@ -3836,6 +3777,25 @@
         "required": [
           "assessmentItemId",
           "records"
+        ],
+        "type": "object"
+      },
+      "ClassAttendanceRecapDto": {
+        "properties": {
+          "classPercentage": {
+            "format": "double",
+            "type": "number"
+          },
+          "students": {
+            "items": {
+              "$ref": "#/components/schemas/AttendanceRecapDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "classPercentage",
+          "students"
         ],
         "type": "object"
       },
@@ -5835,7 +5795,7 @@
       "LeggerStudentDto": {
         "properties": {
           "absence": {
-            "$ref": "#/components/schemas/AbsenceTotalsDto"
+            "$ref": "#/components/schemas/PrintedAbsenceDto"
           },
           "average": {
             "format": "double",
@@ -6831,6 +6791,21 @@
         ],
         "type": "string"
       },
+      "PredicateWord": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "letter": {
+            "$ref": "#/components/schemas/PredicateLetter"
+          }
+        },
+        "required": [
+          "letter",
+          "label"
+        ],
+        "type": "object"
+      },
       "PrintSchoolHeader": {
         "properties": {
           "addressLines": {
@@ -6941,6 +6916,12 @@
               "string",
               "null"
             ]
+          },
+          "word": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -6964,6 +6945,12 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "word": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         },
@@ -7229,7 +7216,7 @@
         "properties": {
           "conductScale": {
             "items": {
-              "$ref": "#/components/schemas/ScaleBand"
+              "$ref": "#/components/schemas/PredicateWord"
             },
             "type": "array"
           },
@@ -8753,7 +8740,7 @@
         "properties": {
           "conductScale": {
             "items": {
-              "$ref": "#/components/schemas/ScaleBand"
+              "$ref": "#/components/schemas/PredicateWord"
             },
             "type": "array"
           },
@@ -8787,26 +8774,6 @@
         "required": [
           "username",
           "password"
-        ],
-        "type": "object"
-      },
-      "ScaleBand": {
-        "properties": {
-          "label": {
-            "type": "string"
-          },
-          "letter": {
-            "$ref": "#/components/schemas/PredicateLetter"
-          },
-          "minScore": {
-            "format": "double",
-            "type": "number"
-          }
-        },
-        "required": [
-          "minScore",
-          "letter",
-          "label"
         ],
         "type": "object"
       },
@@ -11040,7 +11007,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_AttendanceRecapDto"
+                  "$ref": "#/components/schemas/ApiResponse_ClassAttendanceRecapDto"
                 }
               }
             }

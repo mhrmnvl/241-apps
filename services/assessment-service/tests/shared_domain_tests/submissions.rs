@@ -2,12 +2,13 @@ use std::time::Duration;
 
 use crate::common::{PROVISIONING_TOKEN as TOKEN, TestResult, make_service_client as make_client};
 use assessment_service::platform::academic_lookup::{HttpAcademicLookup, TeachingAssignmentDetail};
+use assessment_service::shared::attendance_days::absence_days;
 use assessment_service::shared::grading::SubmissionWeight;
 use assessment_service::shared::grading_query::{
-    AttendanceStatusCounts, find_assignment_ids_for_enrollment, find_latest_submissions,
-    find_live_scores_for_report_card, find_submitted_scores_for_report_card,
-    get_attendance_status_counts, resolve_passing_scores_for_rows,
+    find_assignment_ids_for_enrollment, find_latest_submissions, find_live_scores_for_report_card,
+    find_submitted_scores_for_report_card, resolve_passing_scores_for_rows,
 };
+use assessment_service::shared::rapor_types::PrintedAbsenceDto;
 use assessment_service::shared::submission_rows::{
     ScoreSubmissionRecord, SubmittedItemSnapshot, SubmittedScoreRow, to_report_card_rows,
     to_submitted_rows,
@@ -163,12 +164,12 @@ async fn verify_attendance_counts(pool: &PgPool, enr1: Uuid) -> TestResult {
     sqlx::query("INSERT INTO attendances (enrollment_id, date, status, deleted_at) VALUES ($1, '2026-10-01', 'SICK', NULL), ($1, '2026-10-02', 'EXCUSED', NULL), ($1, '2026-10-03', 'ABSENT', NULL), ($1, '2026-10-04', 'PRESENT', NULL), ($1, '2026-10-05', 'SICK', NOW())")
         .bind(enr1).execute(pool).await?;
     assert_eq!(
-        get_attendance_status_counts(pool, enr1).await?,
-        AttendanceStatusCounts {
-            sick: 1,
-            excused: 1,
-            absent: 1
-        }
+        absence_days(pool, &[enr1]).await?.get(&enr1).copied(),
+        Some(PrintedAbsenceDto {
+            sick_days: 1,
+            excused_days: 1,
+            absent_days: 1
+        })
     );
     Ok(())
 }
