@@ -33,6 +33,15 @@ ROLE_LITERAL_RE = re.compile(
 )
 ROLES_FIELD_RE = re.compile(r"\.roles\b")
 STANDARD_LAYERS = ("envelope_rejection", "apply_standard_layers")
+SERVICE_CALL_RE = re.compile(
+    r"\.(get_data|get_optional|get_page|get_all|post_data|request|request_as)\("
+)
+PERSONAL_FIELDS = {"nik", "birthPlace", "birthDate", "email", "phone", "kkNumber", "npwp"}
+APPLICANT_FIELDS = {"nik", "birthPlace", "birthDate", "email", "phone"}
+PERSONAL_LIST_EXCEPTIONS = {
+    ("admission", "/admissions/applications"): APPLICANT_FIELDS,
+    ("correspondence", "/correspondence/lookups/students"): {"birthPlace", "birthDate"},
+}
 
 
 def find_comment_line(source: str) -> int | None:
@@ -160,6 +169,59 @@ def check_test_file_size(
     return None
 
 
+def personal_fields(schema: dict, schemas: dict, seen: frozenset = frozenset()) -> set[str]:
+    if "$ref" in schema:
+        name = schema["$ref"].rsplit("/", 1)[-1]
+        if name in seen or name not in schemas:
+            return set()
+        return personal_fields(schemas[name], schemas, seen | {name})
+    found: set[str] = set()
+    for part in ("allOf", "oneOf", "anyOf"):
+        for option in schema.get(part, []):
+            found |= personal_fields(option, schemas, seen)
+    if isinstance(schema.get("items"), dict):
+        found |= personal_fields(schema["items"], schemas, seen)
+    for name, child in schema.get("properties", {}).items():
+        if name in PERSONAL_FIELDS:
+            found.add(name)
+        elif name not in ("personal", "letterheadSnapshot"):
+            found |= personal_fields(child, schemas, seen)
+    return found
+
+
+def check_personal_lists(
+    root: pathlib.Path, exceptions: dict[tuple[str, str], set[str]] | None = None
+) -> list[str]:
+    allowed = PERSONAL_LIST_EXCEPTIONS if exceptions is None else exceptions
+    errors: list[str] = []
+    returned: dict[tuple[str, str], set[str]] = {}
+    for contract in sorted((root / "contracts").glob("*/openapi.json")):
+        document = json.loads(contract.read_text(encoding="utf-8"))
+        schemas = document.get("components", {}).get("schemas", {})
+        service = contract.parent.name
+        for path, operations in document["paths"].items():
+            answer = operations.get("get", {}).get("responses", {}).get("200", {})
+            schema = answer.get("content", {}).get("application/json", {}).get("schema", {})
+            schema = schemas.get(schema.get("$ref", "").rsplit("/", 1)[-1], schema)
+            fields = schema.get("properties", {})
+            if "meta" not in fields or fields.get("data", {}).get("type") != "array":
+                continue
+            found = personal_fields(fields["data"], schemas)
+            returned[(service, path)] = found
+            extra = sorted(found - allowed.get((service, path), set()))
+            if extra:
+                errors.append(
+                    f"{service} GET {path}: a list must not return {', '.join(extra)} outside personal"
+                )
+    for (service, path), fields in sorted(allowed.items()):
+        gone = sorted(fields - returned.get((service, path), set()))
+        if gone and (root / "contracts" / service).exists():
+            errors.append(
+                f"{service} {path} no longer returns {', '.join(gone)}: remove the exception"
+            )
+    return errors
+
+
 def check_workspace(
     root: pathlib.Path, test_size_baseline: dict[str, int] | None = None
 ) -> list[str]:
@@ -198,6 +260,14 @@ def check_workspace(
                     errors.append(
                         f"{rel}: router needs envelope_rejection or apply_standard_layers"
                     )
+                if (
+                    rel.parts[0] == "services"
+                    and "ServiceClient" in source
+                    and SERVICE_CALL_RE.search(source)
+                ):
+                    errors.append(
+                        f"{rel}: call other services through crates/service-clients"
+                    )
                 if rel != SUPER_ADMIN_ALLOWED:
                     match = ROLE_LITERAL_RE.search(source)
                     if match is not None:
@@ -217,7 +287,7 @@ def main() -> int:
         if len(sys.argv) > 1
         else pathlib.Path(__file__).resolve().parent.parent
     )
-    errors = check_workspace(root)
+    errors = check_workspace(root) + check_personal_lists(root)
     if errors:
         for err in errors:
             print(err, file=sys.stderr)

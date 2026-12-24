@@ -39,8 +39,10 @@ Business rules stay in their service, also when two services have a similar one.
 ## Boundaries and Inter-Service Calls
 
 - Each service owns one PostgreSQL database named after its domain and migrates it via forward-only SQL in `migrations/` (`sqlx::migrate!`).
-- Services communicate only over HTTP using `x-provisioning-token` through narrow trait ports under `src/platform/` with `reqwest` (`rustls-tls`) adapters.
-- Every cross-service call fails closed with `503` on network/timeout/non-2xx/schema mismatch.
+- Services communicate only over HTTP with `x-provisioning-token`, through the clients of [`service-clients`](../../crates/service-clients/README.md). Its README holds the limits, the caching and the time limits. A service may keep a narrow port trait under `src/platform/` for its tests; the adapter only maps. `scripts/check-guardrails.py` fails when a service calls `ServiceClient` itself.
+- When the data decides something (exists, belongs to, amount, permission), a failed call fails the request with `503`. When it only decorates a list, such as a name or a class code, the row shows `-` and the log gets a warning.
+- Data that a write depends on is read fresh. Scores, money, permissions, counts used as guards and existence checks are never cached.
+- Services do not call each other in a circle, and identity calls no service. `scripts/check-service-graph.py` reads the calls from the source and prints the circle. It knows two edges that stay for now, academic to student and student to assessment, and counts what hr needs from academic and presence as payroll. Do not add an edge to that list; pass the value in the request or move the question to the service that owns the answer.
 
 ## Data, Time, and Money
 
@@ -62,7 +64,7 @@ Business rules stay in their service, also when two services have a similar one.
 - Determine which fields affect visibility, inclusion, order and totals before paging. Apply those decisions to the complete eligible set. Fetch display-only details for the returned page. Reassemble by stable identity and preserve the original ordering.
 - Join locally owned tables with explicit projections. Use an existence check or distinct keys for membership. Keep full snapshots for consumers that require their contents. Avoid fetching or deserializing blobs merely to check presence.
 - For remote attributes, batch distinct keys with bounded fan-out. Distinguish a successful missing record from a failed dependency. An optional display fallback must be explicit in the endpoint contract and cannot grant access or change totals. Verify completeness at the upstream page limit and one row beyond.
-- Never call another service inside a loop over rows, classes or accounts. Collect the distinct keys first, then send one batch request per 200 keys. When the provider has no batch endpoint for the lookup, add one there and test the number of requests.
+- Never call another service inside a loop over rows, classes or accounts. Collect the distinct keys first, then send them in one call of the shared client, which splits long lists. When the provider has no batch endpoint for the lookup, add one there and test the number of requests.
 - A call that creates a record in another service sends the identifier it wants. Repeating the same call then returns the first record, so one retry after a timeout cannot leave a second one behind.
 - Build a page in one of two ways. When every sorted and searched field is in the own database, count and page in SQL. When a name from another service decides order or search, read the matching rows, add the names, filter and sort, then cut the page with `NormalizedPagination::slice`. Never cut a page before a filter, and never correct a total from the rows of one page.
 - Prefer one local query for a single consumer. A view can share repeated local definitions. Compare plans and row counts before introducing a stored projection. Require a freshness limit, update and delete handling, authorization, rebuild, reconciliation and a recovery owner. Keep authoritative writes in the original service.

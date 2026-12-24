@@ -23,6 +23,20 @@ Applies to every HTTP handler, response DTO, and emitted OpenAPI contract in `co
 
 Endpoints older than these rules keep their shape until the planned contract cleanup. New and changed endpoints follow them.
 
+## One endpoint per question
+
+- `GET /<resource>/options` feeds a picker: ID, name, number and whether it is active, paged and searchable.
+- `POST /<resource>/by-ids` and `/by-user-ids` answer a known set of records, 1 to 500 IDs; more is `400 TOO_MANY_IDS` (`platform_core::ids::check_batch`).
+- `GET /<resource>/directory` returns every active record for a service that searches in fields of several services.
+- Before adding an endpoint between services, extend one of these with the missing field.
+
+## Personal data
+
+- NIK, birth place and date, email, phone, KK number and NPWP have their own permission (`students.read-personal`, `employees.read-personal`).
+- A response puts them in an object `personal`, which is `null` without the permission. A search by NIK without the permission finds nothing.
+- A list never returns them outside `personal`. `scripts/check-guardrails.py` reads the contracts and knows two exceptions: the applications that admission staff check, and the birth place and date that correspondence prints in a letter.
+- An endpoint between services returns only the fields its callers read.
+
 ## Pagination and Sorting
 
 - Paginated lists accept `page` (>= 1) and `limit` (1..=100, default 20). `PaginationParams::validated()` is the only place with this rule: a value outside it is a `400 INVALID_PAGINATION`, never a silently shortened list. A service that needs every row calls `ServiceClient::get_all`, a web app calls `fetchAllPages`.

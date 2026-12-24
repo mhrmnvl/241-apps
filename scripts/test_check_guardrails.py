@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import pathlib
 import tempfile
 import unittest
@@ -162,6 +163,65 @@ class GuardrailsTest(unittest.TestCase):
                 target.read_text(encoding="utf-8")
             )
             self.assertLessEqual(actual, frozen, f"{rel} grew beyond baseline")
+
+    def test_rejects_a_service_that_calls_another_service_itself(self):
+        self.write(
+            "services/a/src/platform/students.rs",
+            'pub async fn all(c: &ServiceClient) { c.get_data(BASE, "/students").await; }\n',
+        )
+        self.write(
+            "services/a/src/platform/raw.rs",
+            'pub fn raw(c: &ServiceClient) { c.request(Method::GET, BASE, "/students"); }\n',
+        )
+        self.write(
+            "services/a/src/main.rs",
+            "fn main() { StudentClient::new(ServiceClient::new(http, token, limit), url); }\n",
+        )
+        self.write(
+            "services/a/src/gateway.rs",
+            "pub fn page(&self) { self.http.request(Method::GET, url); }\n",
+        )
+        self.write(
+            "crates/service-clients/src/provider.rs",
+            'pub async fn all(c: &ServiceClient) { c.get_data(BASE, "/students").await; }\n',
+        )
+        errors = self.mod.check_workspace(self.root)
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(all("crates/service-clients" in e for e in errors))
+
+    def write_list_contract(self, path: str, row: dict, listed: bool = True) -> None:
+        page = {"data": {"type": "array", "items": {"$ref": "#/components/schemas/Row"}}}
+        if listed:
+            page["meta"] = {"type": "object"}
+        answer = {"200": {"content": {"application/json": {"schema": {"properties": page}}}}}
+        contract = {
+            "paths": {path: {"get": {"responses": answer}}},
+            "components": {"schemas": {"Row": {"properties": row}}},
+        }
+        self.write("contracts/hr/openapi.json", json.dumps(contract))
+
+    def test_rejects_a_list_that_shows_personal_fields_to_every_reader(self):
+        self.write_list_contract("/employees", {"name": {}, "nik": {"type": "string"}})
+        errors = self.mod.check_personal_lists(self.root)
+        self.assertEqual(errors, ["hr GET /employees: a list must not return nik outside personal"])
+
+    def test_accepts_personal_fields_behind_their_own_permission(self):
+        personal = {"properties": {"nik": {}, "birthDate": {}}}
+        self.write_list_contract("/employees", {"name": {}, "personal": personal})
+        self.assertEqual(self.mod.check_personal_lists(self.root), [])
+
+    def test_accepts_one_record_and_listed_exceptions(self):
+        self.write_list_contract("/employees/me", {"nik": {}}, listed=False)
+        self.assertEqual(self.mod.check_personal_lists(self.root), [])
+        self.write_list_contract("/employees", {"nik": {}})
+        allowed = {("hr", "/employees"): {"nik"}}
+        self.assertEqual(self.mod.check_personal_lists(self.root, allowed), [])
+
+    def test_an_exception_that_is_no_longer_needed_must_go(self):
+        self.write_list_contract("/employees", {"name": {}})
+        allowed = {("hr", "/employees"): {"nik"}}
+        errors = self.mod.check_personal_lists(self.root, allowed)
+        self.assertEqual(errors, ["hr /employees no longer returns nik: remove the exception"])
 
 
 if __name__ == "__main__":
