@@ -3,7 +3,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use jiff::Timestamp;
 use platform_core::error::AppError;
-use platform_core::provisioning::PROVISIONING_HEADER;
+use platform_core::provisioning::{NewAccount, PROVISIONING_HEADER, make_account_once};
 use reqwest::StatusCode;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -102,17 +102,19 @@ impl AccountProvisioningPort for HttpAccountProvisioning {
         input: &ProvisionAccountInput,
     ) -> Result<ProvisionedAccount, AppError> {
         let path = "/accounts";
-        let resp = self
-            .send(self.http.post(self.url(path)).json(input), path)
-            .await?;
-        if resp.status() == StatusCode::CONFLICT {
-            return Err(AppError::conflict("EMAIL_ALREADY_REGISTERED"));
-        }
-        if !resp.status().is_success() {
-            tracing::error!(path = %path, status = resp.status().as_u16(), "identity non-2xx");
-            return Err(AppError::service_unavailable("IDENTITY_UNAVAILABLE"));
-        }
-        parse_data_envelope(resp, path, SERVICE).await
+        make_account_once(async |id| {
+            let req = self.http.post(self.url(path));
+            let resp = self.send(req.json(&NewAccount { id, input }), path).await?;
+            if resp.status() == StatusCode::CONFLICT {
+                return Err(AppError::conflict("EMAIL_ALREADY_REGISTERED"));
+            }
+            if !resp.status().is_success() {
+                tracing::error!(path = %path, status = resp.status().as_u16(), "identity non-2xx");
+                return Err(AppError::service_unavailable("IDENTITY_UNAVAILABLE"));
+            }
+            parse_data_envelope(resp, path, SERVICE).await
+        })
+        .await
     }
 
     async fn deprovision(&self, user_id: Uuid) -> Result<(), AppError> {

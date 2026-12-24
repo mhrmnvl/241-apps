@@ -10,6 +10,7 @@ pub fn router() -> Router<IdentityState> {
     Router::new()
         .route("/accounts", post(handlers::provision))
         .route("/accounts/lookup", get(handlers::lookup))
+        .route("/accounts/lookups", post(handlers::lookups))
         .route(
             "/accounts/{userId}",
             get(lifecycle_handlers::get_one)

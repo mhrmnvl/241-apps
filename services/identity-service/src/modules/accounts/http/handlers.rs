@@ -8,8 +8,9 @@ use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 
 use crate::modules::accounts::domain::{
-    AccountLookupQuery, AccountLookupResponseDto, AccountProvisionResultResponseDto,
-    ProvisionAccountDto, ResetPasswordEntryDto, ResetPasswordsDto,
+    AccountLookupQuery, AccountLookupResponseDto, AccountLookupsDto,
+    AccountProvisionResultResponseDto, ProvisionAccountDto, ResetPasswordEntryDto,
+    ResetPasswordsDto,
 };
 use crate::modules::accounts::use_cases::{lookup, provision, reset_passwords};
 use crate::state::IdentityState;
@@ -50,7 +51,32 @@ pub async fn lookup(
     _prov: ProvisioningToken,
     Query(query): Query<AccountLookupQuery>,
 ) -> Result<ApiResponse<AccountLookupResponseDto>, AppError> {
-    Ok(ApiResponse::ok(lookup::execute(&state.pool, &query).await?))
+    let found = lookup::execute(&state.pool, &[query]).await?.pop();
+    Ok(ApiResponse::ok(found.ok_or_else(|| {
+        AppError::internal("missing account lookup")
+    })?))
+}
+
+#[utoipa::path(
+    post,
+    path = "/accounts/lookups",
+    tag = "Accounts",
+    security(("provisioning_token" = [])),
+    request_body = AccountLookupsDto,
+    responses(
+        (status = 200, body = ApiResponse<Vec<AccountLookupResponseDto>>),
+        (status = 400),
+        (status = 401)
+    )
+)]
+pub async fn lookups(
+    State(state): State<IdentityState>,
+    _prov: ProvisioningToken,
+    Json(dto): Json<AccountLookupsDto>,
+) -> Result<ApiResponse<Vec<AccountLookupResponseDto>>, AppError> {
+    Ok(ApiResponse::ok(
+        lookup::execute(&state.pool, &dto.accounts).await?,
+    ))
 }
 
 #[utoipa::path(

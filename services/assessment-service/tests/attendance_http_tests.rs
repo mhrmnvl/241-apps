@@ -609,7 +609,7 @@ async fn verify_recap_whole_semester(
 ) -> TestResult {
     let (st, recap) = get(
         ctx,
-        &format!("/attendances/recap?classroomId={cls}&semesterId={sem}"),
+        &format!("/attendances/recap?classroomIds={cls}&semesterId={sem}"),
         Some("reader"),
     )
     .await?;
@@ -642,7 +642,7 @@ async fn verify_recap_monthly_and_invalid(
 ) -> TestResult {
     let (st_may, may) = get(
         ctx,
-        &format!("/attendances/recap?classroomId={cls}&semesterId={sem}&month=5&year=2026"),
+        &format!("/attendances/recap?classroomIds={cls}&semesterId={sem}&month=5&year=2026"),
         Some("reader"),
     )
     .await?;
@@ -660,7 +660,7 @@ async fn verify_recap_monthly_and_invalid(
     assert_eq!(
         get(
             ctx,
-            &format!("/attendances/recap?classroomId={cls}&semesterId={sem}&month=13&year=2026"),
+            &format!("/attendances/recap?classroomIds={cls}&semesterId={sem}&month=13&year=2026"),
             Some("reader"),
         )
         .await?
@@ -673,7 +673,7 @@ async fn verify_recap_monthly_and_invalid(
 async fn verify_trend_series(ctx: &TestCtx, cls: Uuid, sem: Uuid) -> TestResult {
     let (st_trend, trend) = get(
         ctx,
-        &format!("/attendances/recap/trend?classroomId={cls}&semesterId={sem}"),
+        &format!("/attendances/recap/trend?classroomIds={cls}&semesterId={sem}"),
         Some("reader"),
     )
     .await?;
@@ -720,13 +720,13 @@ async fn verify_empty_classroom_reports(ctx: &TestCtx, sem: Uuid) -> TestResult 
     let empty_cls = Uuid::new_v4();
     let (recap_status, recap_body) = get(
         ctx,
-        &format!("/attendances/recap?classroomId={empty_cls}&semesterId={sem}"),
+        &format!("/attendances/recap?classroomIds={empty_cls}&semesterId={sem}"),
         Some("reader"),
     )
     .await?;
     let (trend_status, trend_body) = get(
         ctx,
-        &format!("/attendances/recap/trend?classroomId={empty_cls}&semesterId={sem}"),
+        &format!("/attendances/recap/trend?classroomIds={empty_cls}&semesterId={sem}"),
         Some("reader"),
     )
     .await?;
@@ -766,6 +766,58 @@ async fn attendance_recap_and_trend_count_late_as_present_with_indonesian_months
     verify_recap_monthly_and_invalid(&ctx, cls, sem, enr_1).await?;
     verify_trend_series(&ctx, cls, sem).await?;
     verify_empty_classroom_reports(&ctx, sem).await
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn one_recap_request_holds_every_asked_classroom_in_order(pool: PgPool) -> TestResult {
+    let sem = Uuid::new_v4();
+    let (first, second, other) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
+    let mut world = AttendanceWorld::default();
+    for (classroom, name, status) in [
+        (second, "Bilal", "PRESENT"),
+        (first, "Aisyah", "PRESENT"),
+        (other, "Citra", "PRESENT"),
+        (first, "Dina", "ABSENT"),
+        (second, "Eka", "LATE"),
+    ] {
+        let id = Uuid::new_v4();
+        let enrollment = make_enrollment(id, Uuid::new_v4(), classroom, sem, None, name, "ACTIVE");
+        world.enrollments.insert(id, enrollment);
+        let row = Uuid::new_v4();
+        insert_attendance_row(&pool, row, id, None, "2026-08-12", status, false).await?;
+    }
+    let identity =
+        MockIdentityPort::new().with_user("reader", Uuid::new_v4(), &["attendances.read"]);
+    let ctx = setup_app(pool, world, identity, None).await?;
+
+    let both = format!("classroomIds={first},{second}&semesterId={sem}");
+    let recap_uri = format!("/attendances/recap?{both}&month=8&year=2026");
+    let (status, recap) = get(&ctx, &recap_uri, Some("reader")).await?;
+    assert_eq!(status, StatusCode::OK);
+    let rows = recap["data"].as_array().ok_or("no rows")?;
+    let mut names: Vec<&str> = rows
+        .iter()
+        .filter_map(|r| r["studentName"].as_str())
+        .collect();
+    assert_eq!(names.len(), 4);
+    names[..2].sort_unstable();
+    names[2..].sort_unstable();
+    assert_eq!(names, ["Aisyah", "Dina", "Bilal", "Eka"]);
+
+    let trend_uri = format!("/attendances/recap/trend?{both}");
+    let (status, trend) = get(&ctx, &trend_uri, Some("reader")).await?;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(trend["data"].as_array().map(Vec::len), Some(1));
+    assert_eq!(trend["data"][0]["total"], 4);
+    assert_eq!(trend["data"][0]["percentage"], 75.0);
+
+    let too_many = vec![first.to_string(); 51].join(",");
+    for ids in ["", "x", too_many.as_str()] {
+        let uri = format!("/attendances/recap?classroomIds={ids}&semesterId={sem}");
+        let (status, _) = get(&ctx, &uri, Some("reader")).await?;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{ids}");
+    }
+    Ok(())
 }
 
 struct SuggestionsFixture {

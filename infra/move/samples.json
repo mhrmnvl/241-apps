@@ -86,20 +86,6 @@
     }
   },
   "endpoints": {
-    "academic /classrooms/by-code/{code}": {
-      "names": [
-        "code"
-      ],
-      "database": "academic",
-      "sql": "SELECT DISTINCT code FROM classrooms WHERE deleted_at IS NULL ORDER BY code LIMIT 3"
-    },
-    "academic /grades/by-level/{level}": {
-      "names": [
-        "level"
-      ],
-      "database": "academic",
-      "sql": "SELECT DISTINCT level FROM grades WHERE deleted_at IS NULL ORDER BY level LIMIT 3"
-    },
     "admission /admissions/landing/images/{id}": {
       "names": [
         "id"

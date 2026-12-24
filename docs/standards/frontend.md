@@ -48,7 +48,7 @@ Pass a picture through `compressImage` (`web-shared/utils/compress-image`) befor
 
 Use the [measurement protocol](performance.md) for performance claims and cross-app changes. For implementation-only work preserve layout, labels, focus, navigation, event ordering and existing user actions. Record any required behavior change as a separate decision.
 
-Avoid per-row requests. Batch distinct keys and request only necessary fields. Keep heavy optional editors and print tools outside unrelated entry paths. Before sharing code, compare behavior, ownership, cleanup and all consumers.
+Avoid per-row requests. Batch distinct keys and request only necessary fields. A page about several classes, funds or students sends one request with the whole list; the service adds the results up. Keep heavy optional editors and print tools outside unrelated entry paths. Before sharing code, compare behavior, ownership, cleanup and all consumers.
 
 Isolate component tests from live services. Stub the transport, including secondary lookups and background refreshes. Fail the affected test on unexpected requests. Exercise expected errors explicitly. Restore clocks, unsubscribe listeners, stop polling and dispose query clients after each test. Report any unexpected network activity even when the suite exits successfully.
 

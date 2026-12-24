@@ -22,18 +22,20 @@ pub struct ProvisionProfileParams<'a> {
 
 pub async fn provision_account_tx(
     pool: &PgPool,
+    user_id: Uuid,
     username: &str,
     password_hash: &str,
     role_code: Option<&str>,
     profile: Option<&ProvisionProfileParams<'_>>,
-) -> Result<Uuid, AppError> {
+) -> Result<(), AppError> {
     let mut tx = pool.begin().await?;
-    let user_id: Uuid = sqlx::query_scalar(
-        "INSERT INTO users (username, password_hash, is_active) VALUES ($1, $2, true) RETURNING id",
+    sqlx::query(
+        "INSERT INTO users (id, username, password_hash, is_active) VALUES ($1, $2, $3, true)",
     )
+    .bind(user_id)
     .bind(username)
     .bind(password_hash)
-    .fetch_one(&mut *tx)
+    .execute(&mut *tx)
     .await?;
 
     if let Some(code) = role_code {
@@ -71,7 +73,7 @@ pub async fn provision_account_tx(
     }
 
     tx.commit().await?;
-    Ok(user_id)
+    Ok(())
 }
 
 pub async fn set_account_active(

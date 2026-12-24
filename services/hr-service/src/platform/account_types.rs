@@ -83,6 +83,12 @@ pub struct AccountLookupResult {
     pub nik_owner_id: Option<Uuid>,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct AccountLookupInput {
+    pub username: String,
+    pub nik: String,
+}
+
 #[async_trait]
 pub trait AccountProvisioningPort: Send + Sync {
     async fn provision(&self, input: ProvisionAccountInput) -> Result<Uuid, AppError>;
@@ -98,4 +104,8 @@ pub trait AccountProvisioningPort: Send + Sync {
         username: Option<&str>,
         nik: Option<&str>,
     ) -> Result<AccountLookupResult, AppError>;
+    async fn lookup_many(
+        &self,
+        accounts: &[AccountLookupInput],
+    ) -> Result<Vec<AccountLookupResult>, AppError>;
 }

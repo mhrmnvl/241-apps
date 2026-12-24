@@ -25,14 +25,14 @@ export interface AttendanceQueryParams {
 }
 
 export interface AttendanceRecapQueryParams {
-  classroomId: string
+  classroomIds: string
   semesterId: string
   month?: number
   year?: number
 }
 
 export interface AttendanceTrendQueryParams {
-  classroomId: string
+  classroomIds: string
   semesterId: string
 }
 

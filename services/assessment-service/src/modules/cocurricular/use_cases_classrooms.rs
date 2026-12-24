@@ -130,10 +130,9 @@ pub(crate) async fn set_teachers(
 ) -> Result<Vec<Uuid>, AppError> {
     let semester = resolve_homeroom_semester(state.academic.as_ref(), semester_id).await?;
     let unique = dedup_teacher_ids(&employee_ids)?;
-    for &employee_id in &unique {
-        if !state.hr.employee_exists(employee_id).await? {
-            return Err(AppError::bad_request("TEACHER_NOT_FOUND"));
-        }
+    let known = state.hr.list_known_employees(&unique).await?;
+    if unique.iter().any(|id| !known.contains(id)) {
+        return Err(AppError::bad_request("TEACHER_NOT_FOUND"));
     }
     repo_activities::replace_teachers_tx(&state.pool, classroom_id, semester.id, &unique).await?;
     Ok(unique)

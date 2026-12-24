@@ -1928,6 +1928,89 @@
         ],
         "type": "object"
       },
+      "ApiResponse_Vec_StudentOptionDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "gender": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gradeId": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gradeName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "isActive": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "nis": {
+                  "type": "string"
+                },
+                "nisn": {
+                  "type": "string"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/StudentStatus"
+                },
+                "userId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "username": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "userId",
+                "username",
+                "nis",
+                "nisn",
+                "status",
+                "isActive"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ApiResponse_Vec_StudentPersonalDataDto": {
         "properties": {
           "data": {
@@ -6696,6 +6779,21 @@
         ],
         "type": "object"
       },
+      "StudentUserIdsInput": {
+        "properties": {
+          "userIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "userIds"
+        ],
+        "type": "object"
+      },
       "StudentUserProfileDto": {
         "properties": {
           "gender": {
@@ -9628,6 +9726,53 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponse_Vec_StudentRefDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/students/by-user-ids": {
+      "post": {
+        "operationId": "handle_by_user_ids",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentUserIdsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_StudentOptionDto"
                 }
               }
             }

@@ -190,3 +190,51 @@ async fn every_page_together_holds_each_student_once(pool: PgPool) -> TestResult
     }
     Ok(())
 }
+
+async fn post_user_ids(
+    app: &Router,
+    token: &str,
+    user_ids: &[Uuid],
+) -> Result<(StatusCode, Value), Box<dyn std::error::Error>> {
+    let request = Request::post("/students/by-user-ids")
+        .header("x-provisioning-token", token)
+        .header("content-type", "application/json")
+        .body(Body::from(json!({ "userIds": user_ids }).to_string()))?;
+    let response = app.clone().oneshot(request).await?;
+    let status = response.status();
+    let bytes = to_bytes(response.into_body(), 1 << 20).await?;
+    Ok((status, serde_json::from_slice(&bytes)?))
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn accounts_find_their_students_in_one_request(pool: PgPool) -> TestResult {
+    let server = MockServer::start().await;
+    let app = build_app(pool.clone(), &server).await?;
+    sqlx::query("UPDATE students SET status = 'GRADUATED' WHERE nis = 'N1'")
+        .execute(&pool)
+        .await?;
+    sqlx::query("UPDATE students SET deleted_at = now() WHERE nis = 'N2'")
+        .execute(&pool)
+        .await?;
+    let mut asked: Vec<Uuid> = sqlx::query_scalar("SELECT user_id FROM students")
+        .fetch_all(&pool)
+        .await?;
+    asked.push(Uuid::new_v4());
+
+    let (status, body) = post_user_ids(&app, PROVISIONING_TOKEN, &asked).await?;
+    assert_eq!(status, StatusCode::OK);
+    let mut found = names(&body);
+    found.sort_unstable();
+    assert_eq!(found, ["Budi", "Zaki"]);
+    let rows = body["data"].as_array().ok_or("no rows")?;
+    assert!(rows.iter().any(|row| row["status"] == "GRADUATED"));
+    assert!(rows.iter().all(|row| row["gradeName"] == "VII"));
+
+    let (status, _) = post_user_ids(&app, "wrong", &asked).await?;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let too_many = vec![Uuid::new_v4(); 201];
+    let (status, body) = post_user_ids(&app, PROVISIONING_TOKEN, &too_many).await?;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body["code"], "TOO_MANY_IDS");
+    Ok(())
+}

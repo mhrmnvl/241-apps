@@ -548,6 +548,23 @@ export interface paths {
         patch: operations["handle_set_fund_status"];
         trace?: never;
     };
+    "/finance-funds/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Categories of every fund */
+        get: operations["handle_list_all_categories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/finance-integrations/admission-payments": {
         parameters: {
             query?: never;
@@ -5160,14 +5177,6 @@ export interface components {
             updatedAt: string;
             voidReason?: string | null;
         };
-        StudentRef: {
-            fullName?: string | null;
-            /** Format: uuid */
-            id: string;
-            nis: string;
-            /** Format: uuid */
-            userId: string;
-        };
         StudentSavingsAccountDto: {
             /** Format: date-time */
             createdAt: string;
@@ -8323,6 +8332,53 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_list_all_categories: {
+        parameters: {
+            query?: {
+                direction?: components["schemas"]["CategoryDirection"];
+                isActive?: boolean;
+                scope?: components["schemas"]["CategoryScope"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_TransactionCategoryDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

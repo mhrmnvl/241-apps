@@ -3,15 +3,18 @@ use std::time::Duration;
 use async_trait::async_trait;
 use http::StatusCode;
 use platform_core::error::{AppError, Refusal};
-use platform_core::provisioning::PROVISIONING_HEADER;
+use platform_core::provisioning::{
+    MAX_ACCOUNT_LOOKUPS, NewAccount, PROVISIONING_HEADER, make_account_once,
+};
 use platform_core::service_client::read_refusal;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
+use serde_json::json;
 use uuid::Uuid;
 
 pub use super::account_types::{
-    AccountLookupResult, AccountProfile, AccountProvisioningPort, AccountRecord,
-    EMPLOYEE_ROLE_CODE, ProvisionAccountInput, ProvisionAccountProfileInput,
+    AccountLookupInput, AccountLookupResult, AccountProfile, AccountProvisioningPort,
+    AccountRecord, EMPLOYEE_ROLE_CODE, ProvisionAccountInput, ProvisionAccountProfileInput,
     UpdateAccountProfileInput,
 };
 
@@ -99,10 +102,11 @@ async fn parse_data<T: DeserializeOwned>(
 impl AccountProvisioningPort for HttpAccountProvisioning {
     async fn provision(&self, input: ProvisionAccountInput) -> Result<Uuid, AppError> {
         let url = self.url("/accounts");
-        let resp = self
-            .send_request(self.http.post(&url).json(&input), &url)
-            .await?;
-        let created: CreatedAccount = parse_data(resp, &url, true).await?;
+        let created: CreatedAccount = make_account_once(async |id| {
+            let req = self.http.post(&url).json(&NewAccount { id, input: &input });
+            parse_data(self.send_request(req, &url).await?, &url, true).await
+        })
+        .await?;
         Ok(created.id)
     }
 
@@ -157,5 +161,24 @@ impl AccountProvisioningPort for HttpAccountProvisioning {
         let req = self.http.get(&url).query(&query);
         let resp = self.send_request(req, &url).await?;
         parse_data(resp, &url, false).await
+    }
+
+    async fn lookup_many(
+        &self,
+        accounts: &[AccountLookupInput],
+    ) -> Result<Vec<AccountLookupResult>, AppError> {
+        let url = self.url("/accounts/lookups");
+        let mut found: Vec<AccountLookupResult> = Vec::with_capacity(accounts.len());
+        for chunk in accounts.chunks(MAX_ACCOUNT_LOOKUPS) {
+            let req = self.http.post(&url).json(&json!({ "accounts": chunk }));
+            let resp = self.send_request(req, &url).await?;
+            let answers: Vec<_> = parse_data(resp, &url, false).await?;
+            found.extend(answers);
+        }
+        if found.len() == accounts.len() {
+            return Ok(found);
+        }
+        tracing::error!(url = %url, "identity answered another number of accounts");
+        Err(AppError::service_unavailable("IDENTITY_UNAVAILABLE"))
     }
 }

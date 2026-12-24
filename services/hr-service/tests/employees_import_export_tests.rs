@@ -602,13 +602,7 @@ async fn bulk_import_is_strictly_read_only_and_rejects_unknown_or_blank_employme
 
     mock.reset().await;
     mount_identity(&mock, &["employees.create"]).await;
-    Mock::given(method("GET"))
-        .and(path("/accounts/lookup"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "usernameTaken": false, "nikOwnerId": null }
-        })))
-        .mount(&mock)
-        .await;
+    mount_account_lookups(&mock, "", vec![]).await;
 
     let et_before: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM employment_types")
         .fetch_one(&pool)
@@ -712,6 +706,34 @@ async fn bulk_import_is_strictly_read_only_and_rejects_unknown_or_blank_employme
     Ok(())
 }
 
+async fn mount_account_lookups(
+    mock: &MockServer,
+    taken: &'static str,
+    nik_owners: Vec<(&'static str, Uuid)>,
+) {
+    Mock::given(method("POST"))
+        .and(path("/accounts/lookups"))
+        .respond_with(move |request: &wiremock::Request| {
+            let asked: Value = serde_json::from_slice(&request.body).unwrap_or_default();
+            let found: Vec<Value> = asked["accounts"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|account| {
+                    let owner = nik_owners.iter().find(|(nik, _)| account["nik"] == *nik);
+                    json!({
+                        "usernameTaken": account["username"] == taken,
+                        "nikOwnerId": owner.map(|(_, id)| id)
+                    })
+                })
+                .collect();
+            ResponseTemplate::new(200).set_body_json(json!({ "data": found }))
+        })
+        .expect(1)
+        .mount(mock)
+        .await;
+}
+
 #[sqlx::test(migrations = "./migrations")]
 async fn bulk_import_detects_in_file_duplicates_db_conflicts_and_identity_failures(
     pool: PgPool,
@@ -729,37 +751,11 @@ async fn bulk_import_detects_in_file_duplicates_db_conflicts_and_identity_failur
     let emp_nik = insert_employee_row(&pool, nik_emp_user, None, None, pns_id).await?;
     let unrelated_user = Uuid::new_v4();
 
-    Mock::given(method("GET"))
-        .and(path("/accounts/lookup"))
-        .and(query_param("nik", "3578000000000003"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "usernameTaken": false, "nikOwnerId": nik_emp_user.to_string() }
-        })))
-        .mount(&mock)
-        .await;
-    Mock::given(method("GET"))
-        .and(path("/accounts/lookup"))
-        .and(query_param("username", "taken.user"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "usernameTaken": true, "nikOwnerId": null }
-        })))
-        .mount(&mock)
-        .await;
-    Mock::given(method("GET"))
-        .and(path("/accounts/lookup"))
-        .and(query_param("nik", "3578000000000099"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "usernameTaken": false, "nikOwnerId": unrelated_user.to_string() }
-        })))
-        .mount(&mock)
-        .await;
-    Mock::given(method("GET"))
-        .and(path("/accounts/lookup"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "usernameTaken": false, "nikOwnerId": null }
-        })))
-        .mount(&mock)
-        .await;
+    let nik_owners = vec![
+        ("3578000000000003", nik_emp_user),
+        ("3578000000000099", unrelated_user),
+    ];
+    mount_account_lookups(&mock, "taken.user", nik_owners).await;
 
     let xlsx = build_xlsx(
         &TEMPLATE_HEADERS,
@@ -789,7 +785,7 @@ async fn bulk_import_detects_in_file_duplicates_db_conflicts_and_identity_failur
                 "1990-01-01",
                 "",
                 "",
-                "fresh.one",
+                "Fresh.One",
                 "Password123!",
             ],
             vec![
@@ -1030,8 +1026,8 @@ async fn bulk_import_rejects_bad_uploads_and_fails_closed_503(pool: PgPool) -> T
     assert_eq!(st_rows, StatusCode::BAD_REQUEST);
     assert_eq!(body_rows["code"], "TOO_MANY_ROWS");
 
-    Mock::given(method("GET"))
-        .and(path("/accounts/lookup"))
+    Mock::given(method("POST"))
+        .and(path("/accounts/lookups"))
         .respond_with(ResponseTemplate::new(500))
         .mount(&mock)
         .await;
@@ -1467,7 +1463,7 @@ async fn resolve_bulk_import_aborts_immediately_with_503_when_identity_fails(
     )
     .await?;
     assert_eq!(status_prov, StatusCode::SERVICE_UNAVAILABLE);
-    assert_eq!(provision_hits.load(Ordering::SeqCst), 1);
+    assert_eq!(provision_hits.load(Ordering::SeqCst), 2);
     Ok(())
 }
 
@@ -1492,6 +1488,7 @@ async fn resolve_bulk_import_resolves_fallback_id_continues_after_4xx_and_roundt
         })))
         .mount(&mock)
         .await;
+    mount_account_lookups(&mock, "", vec![]).await;
     Mock::given(method("POST"))
         .and(path("/profiles/batch"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
@@ -1759,8 +1756,8 @@ async fn bulk_import_fails_unknown_employment_type_even_when_nip_collides_withou
     insert_employee_row(&pool, Uuid::new_v4(), Some("19809999"), None, pns_id).await?;
 
     let lookup_hits = Arc::new(AtomicUsize::new(0));
-    Mock::given(method("GET"))
-        .and(path("/accounts/lookup"))
+    Mock::given(method("POST"))
+        .and(path("/accounts/lookups"))
         .respond_with(CountingFailResponder {
             hits: Arc::clone(&lookup_hits),
         })
@@ -1814,13 +1811,7 @@ async fn bulk_import_invalid_or_failed_rows_do_not_poison_duplicate_detection(
     let app = make_app(pool, &mock.uri())?;
     mount_identity(&mock, &["employees.create"]).await;
 
-    Mock::given(method("GET"))
-        .and(path("/accounts/lookup"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "usernameTaken": false, "nikOwnerId": null }
-        })))
-        .mount(&mock)
-        .await;
+    mount_account_lookups(&mock, "", vec![]).await;
 
     let xlsx = build_xlsx(
         &TEMPLATE_HEADERS,
@@ -2201,13 +2192,7 @@ async fn bulk_import_response_sets_private_no_store_cache_control(pool: PgPool) 
     let mock = MockServer::start().await;
     let app = make_app(pool, &mock.uri())?;
     mount_identity(&mock, &["employees.create"]).await;
-    Mock::given(method("GET"))
-        .and(path("/accounts/lookup"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "usernameTaken": false, "nikOwnerId": null }
-        })))
-        .mount(&mock)
-        .await;
+    mount_account_lookups(&mock, "", vec![]).await;
 
     let xlsx = build_xlsx(
         &TEMPLATE_HEADERS,

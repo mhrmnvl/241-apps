@@ -53,11 +53,12 @@ pub(in crate::modules::late_documents) async fn list_late_documents(
     state: &AdmissionState,
     query: LateDocumentQuery,
 ) -> Result<QueueResponse<LateDocumentRowDto, LateDocumentMetaDto>, AppError> {
-    let NormalizedPagination { page, limit, .. } = PaginationParams {
+    let paging = PaginationParams {
         page: query.page,
         limit: query.limit,
     }
     .validated()?;
+    let NormalizedPagination { page, limit, .. } = paging;
     let Some(year_id) = repo::resolve_ppdb_year_id(&state.pool).await? else {
         return Ok(empty_queue(page, limit));
     };
@@ -77,10 +78,7 @@ pub(in crate::modules::late_documents) async fn list_late_documents(
         .collect();
     let counts = compute_counts(&all);
     let matched = filter_and_sort_rows(all, &query);
-    let total = i64::try_from(matched.len()).unwrap_or(i64::MAX);
-    let skip = usize::try_from((page - 1).saturating_mul(limit)).unwrap_or(0);
-    let take = usize::try_from(limit).unwrap_or(0);
-    let page_rows = matched.into_iter().skip(skip).take(take).collect();
+    let (page_rows, total) = paging.slice(matched);
     Ok(QueueResponse::new(
         page_rows,
         LateDocumentMetaDto {

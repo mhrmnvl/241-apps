@@ -182,14 +182,14 @@ fn assert_refs_and_operation_ids(doc: &OpenApi, json_doc: &Value) {
         duplicates.is_empty(),
         "duplicate operationIds: {duplicates:?}"
     );
-    assert_eq!(operation_ids.len(), 282);
+    assert_eq!(operation_ids.len(), 278);
 }
 
 #[test]
-fn openapi_document_has_exact_180_paths_282_operations_and_package_version() -> TestResult {
+fn openapi_document_has_exact_176_paths_278_operations_and_package_version() -> TestResult {
     let doc = build_openapi_document();
     assert_eq!(doc.info.version, env!("CARGO_PKG_VERSION"));
-    assert_eq!(doc.paths.paths.len(), 180);
+    assert_eq!(doc.paths.paths.len(), 176);
 
     let op_count: usize = doc
         .paths
@@ -197,7 +197,7 @@ fn openapi_document_has_exact_180_paths_282_operations_and_package_version() -> 
         .values()
         .map(|item| path_operations(item).len())
         .sum();
-    assert_eq!(op_count, 282);
+    assert_eq!(op_count, 278);
 
     assert_simple_list_paths(&doc);
 
@@ -244,12 +244,10 @@ fn static_route_cases(id: Uuid) -> Vec<(Method, String, Option<Value>)> {
         "/semesters/active".to_owned(),
         "/semesters/list".to_owned(),
         "/classrooms/list".to_owned(),
-        "/classrooms/codes".to_owned(),
         "/classrooms/grade-levels".to_owned(),
         format!("/classrooms/supervised?employeeId={id}&semesterId={id}"),
         format!("/classrooms/supervises?employeeId={id}&classroomId={id}&semesterId={id}"),
         "/grades/active".to_owned(),
-        "/grades/levels".to_owned(),
         "/teaching-assignments/me".to_owned(),
         format!("/teaching-assignments/find?classroomId={id}&subjectId={id}&semesterId={id}"),
         format!("/teaching-assignments/employee-ids?academicYearId={id}"),

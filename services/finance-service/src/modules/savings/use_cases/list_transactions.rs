@@ -8,7 +8,7 @@ use crate::modules::savings::dto::{
     StudentSavingsTransactionListResponse, StudentSavingsTransactionsMetaDto,
 };
 use crate::modules::savings::repo::{ListSavingsTransactionsFilter, reader, tx_reader};
-use crate::platform::student_lookup::StudentRef;
+use crate::platform::student_lookup::StudentLookupRef;
 use crate::state::FinanceState;
 
 #[derive(Debug, Clone)]
@@ -128,7 +128,7 @@ fn build_tx_filter(
 
 fn build_empty_account_response(
     user_id: Uuid,
-    student: Option<StudentRef>,
+    student: Option<StudentLookupRef>,
     pagination: NormalizedPagination,
 ) -> Result<StudentSavingsTransactionListResponse, AppError> {
     let Some(student) = student else {

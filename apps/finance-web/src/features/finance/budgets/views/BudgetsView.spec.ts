@@ -39,7 +39,7 @@ vi.mock('../api/budgetsApi', () => ({
 vi.mock('../../settings/api/fundsApi', () => ({
   fundsApi: {
     listFunds: vi.fn(),
-    listCategories: vi.fn(),
+    listAllCategories: vi.fn(),
   },
 }))
 
@@ -278,9 +278,7 @@ describe('BudgetsView', () => {
     ]
     vi.mocked(budgetsApi.list).mockResolvedValue(samplePlans)
     vi.mocked(fundsApi.listFunds).mockResolvedValue(sampleFunds)
-    vi.mocked(fundsApi.listCategories).mockImplementation((fundId) =>
-      Promise.resolve(sampleCategories.filter((cat) => cat.fundId === fundId)),
-    )
+    vi.mocked(fundsApi.listAllCategories).mockResolvedValue(sampleCategories)
     vi.mocked(referencesApi.listAcademicYears).mockResolvedValue([
       { id: 'ay-1', name: '2026/2027', isActive: true },
     ])

@@ -11,8 +11,8 @@ use axum::http::{Method, Request, StatusCode};
 use hr_service::app::build_router;
 use hr_service::platform::academic_lookup::HttpAcademicLookup;
 use hr_service::platform::account_provisioning::{
-    AccountLookupResult, AccountProfile, AccountProvisioningPort, AccountRecord,
-    HttpAccountProvisioning, ProvisionAccountInput, UpdateAccountProfileInput,
+    AccountLookupInput, AccountLookupResult, AccountProfile, AccountProvisioningPort,
+    AccountRecord, HttpAccountProvisioning, ProvisionAccountInput, UpdateAccountProfileInput,
 };
 use hr_service::platform::presence_lookup::HttpPresenceLookup;
 use hr_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
@@ -282,6 +282,13 @@ impl AccountProvisioningPort for SoftDeleteAfterProvision {
         nik: Option<&str>,
     ) -> Result<AccountLookupResult, AppError> {
         self.inner.lookup(username, nik).await
+    }
+
+    async fn lookup_many(
+        &self,
+        accounts: &[AccountLookupInput],
+    ) -> Result<Vec<AccountLookupResult>, AppError> {
+        self.inner.lookup_many(accounts).await
     }
 }
 

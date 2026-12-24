@@ -1790,52 +1790,6 @@
         ],
         "type": "object"
       },
-      "ApiResponse_Option_GradeSummaryDto": {
-        "properties": {
-          "data": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "properties": {
-                  "id": {
-                    "format": "uuid",
-                    "type": "string"
-                  },
-                  "level": {
-                    "format": "int32",
-                    "type": "integer"
-                  },
-                  "name": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "id",
-                  "level",
-                  "name"
-                ],
-                "type": "object"
-              }
-            ]
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
       "ApiResponse_Option_SemesterContextDto": {
         "properties": {
           "data": {
@@ -3713,31 +3667,6 @@
                 "classroomGradeName"
               ],
               "type": "object"
-            },
-            "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
-      "ApiResponse_Vec_i32": {
-        "properties": {
-          "data": {
-            "items": {
-              "format": "int32",
-              "type": "integer"
             },
             "type": "array"
           },
@@ -11708,44 +11637,6 @@
         ]
       }
     },
-    "/classrooms/by-code/{code}": {
-      "get": {
-        "operationId": "handle_get_classroom_by_code",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "code",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Option_ClassroomSummaryDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Classrooms Internal"
-        ]
-      }
-    },
     "/classrooms/by-ids": {
       "post": {
         "operationId": "handle_list_classrooms_by_ids",
@@ -11774,34 +11665,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Classrooms Internal"
-        ]
-      }
-    },
-    "/classrooms/codes": {
-      "get": {
-        "operationId": "handle_list_classroom_codes",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_String"
                 }
               }
             }
@@ -16914,73 +16777,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Grades Internal"
-        ]
-      }
-    },
-    "/grades/by-level/{level}": {
-      "get": {
-        "operationId": "handle_get_grade_by_level",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "level",
-            "required": true,
-            "schema": {
-              "format": "int32",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Option_GradeSummaryDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Grades Internal"
-        ]
-      }
-    },
-    "/grades/levels": {
-      "get": {
-        "operationId": "handle_list_grade_levels",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_i32"
                 }
               }
             }

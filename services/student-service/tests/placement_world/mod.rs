@@ -1,3 +1,5 @@
+#![allow(dead_code, reason = "shared across integration tests")]
+
 use std::sync::Arc;
 
 use axum::Router;
@@ -164,11 +166,12 @@ impl World {
                 })
             })
             .collect();
-        for detail in &details {
-            let code = detail["code"].as_str().unwrap_or_default();
-            self.get(&format!("/classrooms/by-code/{code}"), detail)
-                .await;
-        }
+        let this_year: Vec<&Value> = details
+            .iter()
+            .filter(|detail| detail["academicYearId"] == json!(self.target_year))
+            .collect();
+        self.get("/classrooms/list", &json!(this_year)).await;
+        self.get("/grades/active", &json!([])).await;
         Mock::given(method("POST"))
             .and(path("/classrooms/by-ids"))
             .respond_with(move |request: &wiremock::Request| {
@@ -182,7 +185,6 @@ impl World {
             })
             .mount(&self.server)
             .await;
-        self.get("/classrooms/by-code/HILANG", &Value::Null).await;
     }
 
     async fn mount_semesters(&self, has_active_semester: bool) {

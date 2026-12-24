@@ -1,5 +1,3 @@
-use std::fmt::Write as _;
-
 use async_trait::async_trait;
 use platform_core::error::AppError;
 use platform_core::service_client::ServiceClient;
@@ -63,18 +61,6 @@ impl HttpAcademicLookup {
             .post_data(&self.base_url, path, &IdsRequest { ids })
             .await
     }
-}
-
-fn encode_path_segment(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'~') {
-            out.push(char::from(byte));
-        } else {
-            let _ = write!(out, "%{byte:02X}");
-        }
-    }
-    out
 }
 
 fn classroom_context_path(
@@ -155,21 +141,8 @@ impl AcademicLookupPort for HttpAcademicLookup {
             .await
     }
 
-    async fn find_classroom_by_code(
-        &self,
-        code: &str,
-    ) -> Result<Option<ClassroomSummary>, AppError> {
-        let trimmed = code.trim();
-        if trimmed.is_empty() || trimmed == "." || trimmed == ".." {
-            return Ok(None);
-        }
-        let encoded = encode_path_segment(trimmed);
-        self.get_nullable(&format!("/classrooms/by-code/{encoded}"))
-            .await
-    }
-
-    async fn list_classroom_codes(&self) -> Result<Vec<String>, AppError> {
-        self.get("/classrooms/codes").await
+    async fn list_active_classrooms(&self) -> Result<Vec<ClassroomDetail>, AppError> {
+        self.get("/classrooms/list").await
     }
 
     async fn list_grade_levels_for_year(
@@ -196,13 +169,8 @@ impl AcademicLookupPort for HttpAcademicLookup {
         self.post_ids("/grades/by-ids", ids).await
     }
 
-    async fn list_grade_levels(&self) -> Result<Vec<i32>, AppError> {
-        self.get("/grades/levels").await
-    }
-
-    async fn find_grade_by_level(&self, level: i32) -> Result<Option<GradeSummary>, AppError> {
-        self.get_nullable(&format!("/grades/by-level/{level}"))
-            .await
+    async fn list_active_grades(&self) -> Result<Vec<GradeSummary>, AppError> {
+        self.get("/grades/active").await
     }
 
     async fn find_occupation(&self, id: Uuid) -> Result<Option<OccupationSummary>, AppError> {

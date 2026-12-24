@@ -15,9 +15,7 @@ use crate::modules::students::http::import_export_dto::{
     ResolveBulkImportConflictsDto, ResolveBulkImportErrorDto, ResolveBulkImportResponseDto,
 };
 use crate::modules::students::repo::queries;
-use crate::modules::students::use_cases::academic_refs::{
-    ResolvedAcademicRefs, resolve_academic_refs,
-};
+use crate::modules::students::use_cases::academic_refs::{AcademicRefs, load_academic_refs};
 use crate::modules::students::use_cases::{create, ensure_unique_nis_nisn, update};
 use crate::platform::account_provisioning::UpdateAccountProfileInput;
 use crate::shared::date::require_date;
@@ -32,15 +30,11 @@ pub(crate) async fn execute(
     if input.conflicts.len() > MAX_RESOLVE_CONFLICTS {
         return Err(AppError::bad_request("TOO_MANY_ROWS").with("max", MAX_RESOLVE_CONFLICTS));
     }
-    let refs = resolve_academic_refs(
-        state,
-        input
-            .conflicts
-            .iter()
-            .filter(|item| item.action == BulkImportResolveAction::Update)
-            .map(|item| &item.data),
-    )
-    .await?;
+    let changes = input
+        .conflicts
+        .iter()
+        .filter(|item| item.action == BulkImportResolveAction::Update);
+    let refs = load_academic_refs(state, changes.map(|item| &item.data)).await?;
 
     let total = input.conflicts.len();
     let mut updated = 0usize;
@@ -101,24 +95,23 @@ fn record_row_error(
 async fn apply_item(
     state: &StudentState,
     item: &ResolveBulkImportConflictDto,
-    refs: &ResolvedAcademicRefs,
+    refs: &AcademicRefs,
 ) -> Result<(), AppError> {
     let grade_id = item
         .data
         .grade
         .and_then(|level| refs.grades.get(&level).copied());
-    let classroom_id =
-        item.data
-            .classroom_code
-            .as_deref()
-            .map(str::trim)
-            .filter(|code| !code.is_empty())
-            .map(|code| {
-                refs.classrooms.get(code).copied().ok_or_else(|| {
-                    AppError::not_found("CLASSROOM_CODE_NOT_FOUND").with("code", code)
-                })
-            })
-            .transpose()?;
+    let classroom_id = item
+        .data
+        .classroom_code
+        .as_deref()
+        .map(str::trim)
+        .filter(|code| !code.is_empty())
+        .map(|code| {
+            refs.classroom(code)
+                .ok_or_else(|| AppError::not_found("CLASSROOM_CODE_NOT_FOUND").with("code", code))
+        })
+        .transpose()?;
 
     if let Some(existing_id) = resolve_target_id(state, item).await? {
         update_existing_student(state, existing_id, &item.data, grade_id, classroom_id).await

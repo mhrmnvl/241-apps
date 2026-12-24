@@ -3,7 +3,8 @@ use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
 use crate::modules::accounts::domain::{
-    AccountProfileResponseDto, AccountSummaryResponseDto, UserPublicResponseDto,
+    AccountLookupQuery, AccountLookupResponseDto, AccountProfileResponseDto,
+    AccountSummaryResponseDto, UserPublicResponseDto,
 };
 
 #[derive(FromRow)]
@@ -74,12 +75,25 @@ pub async fn username_exists(pool: &PgPool, username: &str) -> Result<bool, AppE
     Ok(exists)
 }
 
-pub async fn find_nik_owner(pool: &PgPool, nik: &str) -> Result<Option<Uuid>, AppError> {
-    let owner: Option<Uuid> = sqlx::query_scalar("SELECT user_id FROM profiles WHERE nik = $1")
-        .bind(nik)
-        .fetch_optional(pool)
-        .await?;
-    Ok(owner)
+pub async fn look_up_accounts(
+    pool: &PgPool,
+    accounts: &[AccountLookupQuery],
+) -> Result<Vec<AccountLookupResponseDto>, AppError> {
+    let usernames: Vec<_> = accounts.iter().map(|a| a.username.as_deref()).collect();
+    let niks: Vec<_> = accounts.iter().map(|a| a.nik.as_deref()).collect();
+    let rows = sqlx::query_as(
+        "SELECT EXISTS(SELECT 1 FROM users WHERE lower(username) = lower(btrim(asked.username)))
+                OR EXISTS(SELECT 1 FROM profiles WHERE lower(email) = lower(btrim(asked.username)))
+                AS username_taken,
+                (SELECT user_id FROM profiles WHERE nik = btrim(asked.nik)) AS nik_owner_id
+         FROM unnest($1::text[], $2::text[]) WITH ORDINALITY AS asked(username, nik, position)
+         ORDER BY asked.position",
+    )
+    .bind(usernames)
+    .bind(niks)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows)
 }
 
 pub async fn user_exists(pool: &PgPool, user_id: Uuid) -> Result<bool, AppError> {

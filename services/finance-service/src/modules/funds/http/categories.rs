@@ -16,6 +16,7 @@ use crate::state::FinanceState;
 
 pub(super) fn router() -> Router<FinanceState> {
     Router::new()
+        .route("/finance-funds/categories", get(handle_list_all_categories))
         .route(
             "/finance-funds/{fundId}/categories",
             get(handle_list_categories).post(handle_create_category),
@@ -28,6 +29,29 @@ pub(super) fn router() -> Router<FinanceState> {
             "/finance-funds/{fundId}/categories/{categoryId}",
             patch(handle_update_category),
         )
+}
+
+#[utoipa::path(
+    get,
+    path = "/finance-funds/categories",
+    tag = "Finance Funds",
+    summary = "Categories of every fund",
+    params(ListCategoriesQuery),
+    responses(
+        (status = 200, body = ApiResponse<Vec<TransactionCategoryDto>>),
+        (status = 400, body = ErrorEnvelope),
+        (status = 401, body = ErrorEnvelope),
+        (status = 403, body = ErrorEnvelope)
+    )
+)]
+pub(crate) async fn handle_list_all_categories(
+    user: AuthenticatedUser,
+    State(state): State<FinanceState>,
+    Query(query): Query<ListCategoriesQuery>,
+) -> Result<ApiResponse<Vec<TransactionCategoryDto>>, AppError> {
+    assert_permissions(&user, &["finance-funds.read"])?;
+    let items = use_cases::list_categories::execute(&state, None, query).await?;
+    Ok(ApiResponse::ok(items))
 }
 
 #[utoipa::path(
@@ -50,7 +74,7 @@ pub(crate) async fn handle_list_categories(
     Query(query): Query<ListCategoriesQuery>,
 ) -> Result<ApiResponse<Vec<TransactionCategoryDto>>, AppError> {
     assert_permissions(&user, &["finance-funds.read"])?;
-    let items = use_cases::list_categories::execute(&state, fund_id, query).await?;
+    let items = use_cases::list_categories::execute(&state, Some(fund_id), query).await?;
     Ok(ApiResponse::ok(items))
 }
 

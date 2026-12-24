@@ -826,6 +826,16 @@ async fn funds_system_guards_categories_coa_alignment_and_live_balances(
     assert_eq!(st_list_cats, StatusCode::OK);
     assert_eq!(list_cats_body["data"].as_array().map(Vec::len), Some(1));
 
+    let every_fund = "/finance-funds/categories";
+    let (status, _) = send_json(router.clone(), Method::GET, every_fund, None, None).await?;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let reader = Some("fund-read");
+    let (status, body) = send_json(router.clone(), Method::GET, every_fund, reader, None).await?;
+    assert_eq!(status, StatusCode::OK);
+    let rows = body["data"].as_array().ok_or("no categories")?;
+    assert!(rows.iter().any(|row| row["id"] == cat_id));
+    assert!(rows.iter().any(|row| row["fundId"] != json!(extra_fund_id)));
+
     let coa_1101_id: Uuid = sqlx::query_scalar("SELECT id FROM accounts WHERE code = '1101'")
         .fetch_one(&pool)
         .await?;

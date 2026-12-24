@@ -895,7 +895,7 @@ fn openapi_registers_classroom_supervisors_and_structures_operations() {
     };
     assert_eq!(count_for("/classroom-supervisors"), 5);
     assert_eq!(count_for("/classroom-structures"), 4);
-    assert_eq!(count_for("/classrooms"), 17);
+    assert_eq!(count_for("/classrooms"), 15);
     let structure_item = doc.paths.paths.get("/classroom-structures/{id}");
     assert!(structure_item.is_some());
     assert!(structure_item.is_some_and(|item| item.get.is_none()));

@@ -53,20 +53,8 @@ export function useBudgetDetail(budgetId: () => string) {
   )
 
   const categoriesQuery = useQuery({
-    queryKey: computed(() => [
-      'finance',
-      'categories',
-      'by-funds',
-      operationalFunds.value.map((fund) => fund.id).join(','),
-    ]),
-    queryFn: async () => {
-      const lists = await Promise.all(
-        operationalFunds.value.map((fund) =>
-          fundsService.listCategories(fund.id),
-        ),
-      )
-      return lists.flat()
-    },
+    queryKey: ['finance', 'categories', 'all'],
+    queryFn: () => fundsService.listAllCategories(),
     enabled: computed(
       () => canManage.value && operationalFunds.value.length > 0,
     ),

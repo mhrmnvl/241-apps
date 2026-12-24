@@ -21,7 +21,9 @@ use platform_core::error::Refusal;
 use platform_core::service_client::ServiceClient;
 use serde_json::json;
 use uuid::Uuid;
-use wiremock::matchers::{bearer_token, body_json, header, method, path, query_param};
+use wiremock::matchers::{
+    bearer_token, body_json, body_partial_json, header, method, path, query_param,
+};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -164,7 +166,7 @@ async fn account_provision_sends_applicant_role() -> TestResult {
     Mock::given(method("POST"))
         .and(path("/accounts"))
         .and(header("x-provisioning-token", PROV_TOKEN))
-        .and(body_json(json!({
+        .and(body_partial_json(json!({
             "username": "calon@mts241.sch.id",
             "passwordHash": "$argon2id$v=19$m=19456,t=2,p=1$salt$hash",
             "roleCode": "APPLICANT"

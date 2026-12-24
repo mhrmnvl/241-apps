@@ -24,9 +24,7 @@ use crate::platform::identity_lookup::SchoolProfileRef;
 use crate::platform::payroll_runs::{
     PayrollRunKind, PayrollRunRef, PayrollRunStatus, PayrollRunTotalsRef,
 };
-use crate::platform::student_types::{
-    StudentEnrollmentRef, StudentLookupRef, StudentRef, StudentStatusFilter,
-};
+use crate::platform::student_types::{StudentEnrollmentRef, StudentLookupRef, StudentStatusFilter};
 use crate::shared::enums::{
     AccountType, BillAdjustmentKind, BillStatus, BillingCycle, BudgetPlanStatus, CashAccountType,
     CashTransactionStatus, CashierDepositSourceType, CashierDepositStatus, CategoryDirection,
@@ -87,7 +85,6 @@ use crate::shared::enums::{
         PayrollRunRef,
         StudentStatusFilter,
         StudentLookupRef,
-        StudentRef,
         StudentEnrollmentRef,
     ))
 )]

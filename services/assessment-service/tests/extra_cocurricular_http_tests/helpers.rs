@@ -55,7 +55,7 @@ impl Respond for WorldResponder {
         let verb = req.method.as_str();
         route_semesters_and_rosters(&world, verb, path, &query)
             .or_else(|| route_classrooms(&world, verb, path, &query, &body))
-            .or_else(|| route_hr(&world, verb, path))
+            .or_else(|| route_hr(&world, verb, path, &body))
             .or_else(|| route_enrollments(&world, verb, path, &query, &body))
             .unwrap_or_else(|| ResponseTemplate::new(404))
     }
@@ -171,7 +171,12 @@ fn route_classrooms(
     None
 }
 
-fn route_hr(world: &ExtraCocurrWorld, verb: &str, path: &str) -> Option<ResponseTemplate> {
+fn route_hr(
+    world: &ExtraCocurrWorld,
+    verb: &str,
+    path: &str,
+    body: &Value,
+) -> Option<ResponseTemplate> {
     if verb == "GET" && path.starts_with("/employees/by-user/") {
         let uid = path
             .trim_start_matches("/employees/by-user/")
@@ -181,14 +186,13 @@ fn route_hr(world: &ExtraCocurrWorld, verb: &str, path: &str) -> Option<Response
             &json!({ "employeeId": world.employee_by_user.get(&uid) }),
         ));
     }
-    if verb == "GET" && path.starts_with("/employees/") && path.ends_with("/exists") {
-        let id = path
-            .trim_start_matches("/employees/")
-            .trim_end_matches("/exists")
-            .parse::<Uuid>()
-            .ok()?;
-        let exists = world.existing_employees.contains(&id);
-        return Some(ok_json(&json!({ "exists": exists })));
+    if verb == "POST" && path == "/employees/by-ids" {
+        let known: Vec<Value> = extract_ids(body, "ids")
+            .into_iter()
+            .filter(|id| world.existing_employees.contains(id))
+            .map(|id| json!({ "id": id, "userId": id }))
+            .collect();
+        return Some(ok_json(&json!(known)));
     }
     None
 }

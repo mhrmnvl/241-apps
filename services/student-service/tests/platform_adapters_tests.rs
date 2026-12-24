@@ -240,15 +240,13 @@ async fn mount_account_lifecycle_mocks(server: &MockServer, user_id: Uuid) {
         .respond_with(ResponseTemplate::new(204))
         .mount(server)
         .await;
-    Mock::given(method("GET"))
-        .and(path("/accounts/lookup"))
-        .and(query_param("username", "241001"))
-        .and(query_param("nik", "3204011204110001"))
+    let asked = json!({ "username": "241001", "nik": "3204011204110001" });
+    let found = json!({ "usernameTaken": true, "nikOwnerId": user_id });
+    Mock::given(method("POST"))
+        .and(path("/accounts/lookups"))
+        .and(body_json(json!({ "accounts": [asked] })))
         .and(header("x-provisioning-token", TOKEN))
-        .respond_with(
-            ResponseTemplate::new(200)
-                .set_body_json(json!({ "data": { "usernameTaken": true, "nikOwnerId": user_id } })),
-        )
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [found] })))
         .mount(server)
         .await;
     Mock::given(method("POST"))
@@ -300,14 +298,13 @@ async fn account_provisioning_supports_provision_deprovision_lookup_role_and_add
         user_id
     );
     adapter.deprovision(user_id).await?;
-    let lookup = adapter
-        .lookup(&AccountLookupInput {
-            username: Some("241001".to_owned()),
-            nik: Some("3204011204110001".to_owned()),
-        })
-        .await?;
-    assert!(lookup.username_taken);
-    assert_eq!(lookup.nik_owner_id, Some(user_id));
+    let asked = AccountLookupInput {
+        username: "241001".to_owned(),
+        nik: "3204011204110001".to_owned(),
+    };
+    let found = adapter.lookup(&[asked]).await?;
+    assert!(found[0].username_taken);
+    assert_eq!(found[0].nik_owner_id, Some(user_id));
     adapter.assign_role(user_id, "STUDENT").await?;
     adapter
         .record_address(user_id, &sample_address_input())
@@ -631,11 +628,10 @@ async fn mount_classroom_mocks(
         server,
         "GET",
         &format!("/classrooms/{classroom_id}/summary"),
-        summary.clone(),
+        summary,
     )
     .await;
-    mount_json_data(server, "GET", "/classrooms/by-code/VII%20A", summary).await;
-    mount_json_data(server, "GET", "/classrooms/codes", json!(["VII A"])).await;
+    mount_json_data(server, "GET", "/classrooms/list", json!([detail])).await;
 }
 
 async fn mount_classroom_query_mocks(
@@ -673,8 +669,7 @@ async fn mount_classroom_query_mocks(
 async fn mount_grade_mocks(server: &MockServer, grade_id: Uuid) {
     let grade = json!({ "id": grade_id, "level": 7, "name": "Kelas 7" });
     mount_json_data(server, "POST", "/grades/by-ids", json!([grade])).await;
-    mount_json_data(server, "GET", "/grades/levels", json!([7, 8, 9])).await;
-    mount_json_data(server, "GET", "/grades/by-level/7", grade).await;
+    mount_json_data(server, "GET", "/grades/active", json!([grade])).await;
 }
 
 async fn mount_occupation_and_education_mocks(server: &MockServer, occ_id: Uuid, edu_id: Uuid) {
@@ -712,9 +707,7 @@ async fn assert_classroom_lookups(
     assert_eq!(acad.list_classrooms_by_ids(&[classroom_id]).await?.len(), 1);
     let summary = acad.find_classroom(classroom_id).await?;
     assert_eq!(summary.map(|c| c.code), Some("VII A".to_owned()));
-    let by_code = acad.find_classroom_by_code("VII A").await?;
-    assert_eq!(by_code.map(|c| c.id), Some(classroom_id));
-    assert_eq!(acad.list_classroom_codes().await?, vec!["VII A".to_owned()]);
+    assert_eq!(acad.list_active_classrooms().await?[0].id, classroom_id);
     let ctx = acad
         .find_classroom_context(classroom_id, Some(semester_id), Some(60))
         .await?
@@ -732,9 +725,7 @@ async fn assert_grade_and_ref_lookups(
 ) -> TestResult {
     assert_eq!(acad.list_grade_levels_for_year(year_id).await?[0].level, 7);
     assert_eq!(acad.list_grades_by_ids(&[grade_id]).await?.len(), 1);
-    assert_eq!(acad.list_grade_levels().await?, vec![7, 8, 9]);
-    let by_level = acad.find_grade_by_level(7).await?;
-    assert_eq!(by_level.map(|g| g.id), Some(grade_id));
+    assert_eq!(acad.list_active_grades().await?[0].id, grade_id);
     let occ = acad.find_occupation(occ_id).await?;
     assert_eq!(occ.map(|o| o.is_active), Some(true));
     assert_eq!(acad.list_occupations_by_ids(&[occ_id]).await?.len(), 1);
@@ -794,41 +785,5 @@ async fn student_state_exposes_identity_and_provisioning_token() -> TestResult {
     let profile = sample_profile_summary(user_id, "Ahmad");
     assert_eq!(profile.user_id, user_id);
     assert_eq!(profile.name, "Ahmad");
-    Ok(())
-}
-
-#[tokio::test]
-async fn academic_lookup_rejects_dot_segment_classroom_codes_without_network_call() -> TestResult {
-    let server = MockServer::start().await;
-    let classroom_id = Uuid::new_v4();
-    Mock::given(method("GET"))
-        .and(path("/classrooms/"))
-        .respond_with(ResponseTemplate::new(500))
-        .expect(0)
-        .mount(&server)
-        .await;
-    Mock::given(method("GET"))
-        .and(path("/classrooms/by-code/"))
-        .respond_with(ResponseTemplate::new(500))
-        .expect(0)
-        .mount(&server)
-        .await;
-    mount_json_data(
-        &server,
-        "GET",
-        "/classrooms/by-code/7%2EA",
-        json!({ "id": classroom_id, "code": "7.A", "name": "Kelas 7.A" }),
-    )
-    .await;
-
-    let acad = HttpAcademicLookup::new(make_client(Duration::from_secs(3))?, server.uri());
-    assert!(acad.find_classroom_by_code("..").await?.is_none());
-    assert!(acad.find_classroom_by_code(".").await?.is_none());
-    assert!(acad.find_classroom_by_code("  ..  ").await?.is_none());
-    assert!(acad.find_classroom_by_code("   ").await?.is_none());
-
-    let dotted = acad.find_classroom_by_code("7.A").await?;
-    assert_eq!(dotted.map(|c| c.id), Some(classroom_id));
-    server.verify().await;
     Ok(())
 }

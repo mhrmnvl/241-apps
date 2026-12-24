@@ -7,14 +7,12 @@ pub(super) use super::student_directory::resolve_students_by_user_ids;
 use crate::modules::bills::BillRow;
 use crate::modules::reports::domain::PayerDirectoryEntry;
 use crate::platform::admission_lookup::AdmissionApplicationRef;
-use crate::platform::student_lookup::StudentStatusFilter;
 use crate::shared::enums::PayerKind;
 use crate::state::FinanceState;
 
 pub(super) async fn resolve_for_bills(
     state: &FinanceState,
     bills: &[BillRow],
-    status_hint: Option<StudentStatusFilter>,
 ) -> HashMap<Uuid, PayerDirectoryEntry> {
     let mut result = HashMap::new();
     if bills.is_empty() {
@@ -29,22 +27,12 @@ pub(super) async fn resolve_for_bills(
         .collect();
     let admissions = fetch_admissions_fail_soft(state, &applicant_ids).await;
 
-    let mut known_student_ids = HashMap::new();
-    for bill in bills {
-        if bill.payer_kind == PayerKind::Student
-            && let Some(sid) = bill.student_id
-        {
-            known_student_ids.entry(bill.payer_user_id).or_insert(sid);
-        }
-    }
-
     let student_uids: Vec<Uuid> = bills
         .iter()
         .map(|b| b.payer_user_id)
         .filter(|uid| !admissions.contains_key(uid))
         .collect();
-    let students =
-        resolve_students_by_user_ids(state, &student_uids, &known_student_ids, status_hint).await;
+    let students = resolve_students_by_user_ids(state, &student_uids).await;
 
     for bill in bills {
         result.entry(bill.payer_user_id).or_insert_with(|| {

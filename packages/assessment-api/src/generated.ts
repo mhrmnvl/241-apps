@@ -4766,7 +4766,7 @@ export interface operations {
     handle_recap: {
         parameters: {
             query: {
-                classroomId: string;
+                classroomIds: string;
                 month?: number;
                 semesterId: string;
                 year?: number;
@@ -4814,7 +4814,7 @@ export interface operations {
     handle_trend: {
         parameters: {
             query: {
-                classroomId: string;
+                classroomIds: string;
                 semesterId: string;
             };
             header?: never;

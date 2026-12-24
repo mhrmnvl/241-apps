@@ -42,6 +42,29 @@ const mockedClassrooms = vi.mocked(classroomApi.listAll)
 const mockedGetRecap = vi.mocked(attendanceApi.getRecap)
 const mockedGetTrend = vi.mocked(attendanceApi.getMonthlyTrend)
 
+const semester = {
+  id: 'sem-1',
+  academicYearId: 'ay-1',
+  typeId: 'st-1',
+  startDate: '2026-07-01',
+  endDate: '2026-12-31',
+  isActive: true,
+  academicYear: { id: 'ay-1', name: '2026/2027' },
+  type: { id: 'st-1', name: 'Ganjil', sequence: 1 },
+}
+const classroom = {
+  id: 'cls-1',
+  code: '7A',
+  displayName: '7A',
+  academicYearId: 'ay-1',
+  academicYear: { id: 'ay-1', name: '2026/2027', isActive: true },
+  gradeId: 'grd-1',
+  grade: { id: 'grd-1', level: 7, name: 'Kelas 7', isActive: true },
+  capacity: 30,
+  isActive: true,
+  classroomSupervisors: [],
+}
+
 function mountView() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -78,32 +101,8 @@ describe('AttendanceRecapView', () => {
     granted.add('semesters.read')
     granted.add('classrooms.read')
 
-    mockedSemesters.mockResolvedValue([
-      {
-        id: 'sem-1',
-        academicYearId: 'ay-1',
-        typeId: 'st-1',
-        startDate: '2026-07-01',
-        endDate: '2026-12-31',
-        isActive: true,
-        academicYear: { id: 'ay-1', name: '2026/2027' },
-        type: { id: 'st-1', name: 'Ganjil', sequence: 1 },
-      },
-    ])
-    mockedClassrooms.mockResolvedValue([
-      {
-        id: 'cls-1',
-        code: '7A',
-        displayName: '7A',
-        academicYearId: 'ay-1',
-        academicYear: { id: 'ay-1', name: '2026/2027', isActive: true },
-        gradeId: 'grd-1',
-        grade: { id: 'grd-1', level: 7, name: 'Kelas 7', isActive: true },
-        capacity: 30,
-        isActive: true,
-        classroomSupervisors: [],
-      },
-    ])
+    mockedSemesters.mockResolvedValue([semester])
+    mockedClassrooms.mockResolvedValue([classroom])
     mockedGetRecap.mockResolvedValue([
       {
         enrollmentId: 'enr-1',
@@ -140,5 +139,30 @@ describe('AttendanceRecapView', () => {
     expect(headers).not.toContain('NIS')
     expect(wrapper.html()).toContain('Cari nama siswa')
     expect(wrapper.text()).toContain('Ahmad Fauzi')
+  })
+
+  it('asks for every classroom in one recap and one trend request', async () => {
+    for (const code of ['attendances', 'semesters', 'classrooms']) {
+      granted.add(`${code}.read`)
+    }
+    mockedSemesters.mockResolvedValue([semester])
+    mockedClassrooms.mockResolvedValue([
+      classroom,
+      { ...classroom, id: 'cls-2', code: '7B' },
+    ])
+    mockedGetRecap.mockResolvedValue([])
+    mockedGetTrend.mockResolvedValue([])
+
+    mountView()
+    await flushPromises()
+
+    expect(mockedGetRecap).toHaveBeenCalledTimes(1)
+    expect(mockedGetRecap.mock.calls[0]?.[0]).toMatchObject({
+      classroomIds: 'cls-1,cls-2',
+      semesterId: 'sem-1',
+    })
+    expect(mockedGetTrend.mock.calls.map(([params]) => params)).toEqual([
+      { classroomIds: 'cls-1,cls-2', semesterId: 'sem-1' },
+    ])
   })
 })

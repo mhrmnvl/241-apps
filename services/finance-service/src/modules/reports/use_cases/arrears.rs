@@ -42,7 +42,7 @@ pub(crate) async fn execute(
     )
     .await?;
 
-    let directory = resolve_for_bills(state, &bills, input.student_status).await;
+    let directory = resolve_for_bills(state, &bills).await;
     Ok(build_arrears_report(
         as_of_date,
         &bills,

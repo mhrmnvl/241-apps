@@ -34,6 +34,20 @@ fn a_page_outside_the_limit_is_refused_and_never_cut() -> TestResult {
     Ok(())
 }
 
+#[test]
+fn a_slice_holds_one_page_and_the_whole_total() -> TestResult {
+    for (page, expected) in [
+        (1, vec![0, 1]),
+        (3, vec![4]),
+        (4, vec![]),
+        (i64::MAX, vec![]),
+    ] {
+        let page = params(Some(page), Some(2)).validated()?;
+        assert_eq!(page.slice((0..5).collect()), (expected, 5));
+    }
+    Ok(())
+}
+
 #[tokio::test]
 async fn a_service_follows_every_page_or_fails() -> TestResult {
     let server = MockServer::start().await;

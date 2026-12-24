@@ -40,9 +40,7 @@ use crate::state::AcademicState;
         crud::handle_update_classroom,
         crud::handle_delete_classroom,
         internal::handle_list_classrooms_internal,
-        internal::handle_list_classroom_codes,
         internal::handle_list_grade_levels,
-        internal::handle_get_classroom_by_code,
         internal::handle_list_classrooms_by_ids,
         internal::handle_list_classrooms_by_academic_year,
         internal_lookups::handle_list_supervised_classrooms,
@@ -117,10 +115,6 @@ fn internal_router() -> Router<AcademicState> {
             get(internal::handle_list_classrooms_internal),
         )
         .route(
-            "/classrooms/codes",
-            get(internal::handle_list_classroom_codes),
-        )
-        .route(
             "/classrooms/grade-levels",
             get(internal::handle_list_grade_levels),
         )
@@ -131,10 +125,6 @@ fn internal_router() -> Router<AcademicState> {
         .route(
             "/classrooms/supervises",
             get(internal_lookups::handle_check_supervises_classroom),
-        )
-        .route(
-            "/classrooms/by-code/{code}",
-            get(internal::handle_get_classroom_by_code),
         )
         .route(
             "/classrooms/by-ids",

@@ -1,9 +1,27 @@
 {
   "components": {
     "schemas": {
+      "AccountLookupQuery": {
+        "properties": {
+          "nik": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "AccountLookupResponseDto": {
         "properties": {
           "nikOwnerId": {
+            "format": "uuid",
             "type": [
               "string",
               "null"
@@ -15,6 +33,20 @@
         },
         "required": [
           "usernameTaken"
+        ],
+        "type": "object"
+      },
+      "AccountLookupsDto": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountLookupQuery"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "accounts"
         ],
         "type": "object"
       },
@@ -122,6 +154,7 @@
           "data": {
             "properties": {
               "nikOwnerId": {
+                "format": "uuid",
                 "type": [
                   "string",
                   "null"
@@ -1910,6 +1943,45 @@
               "inactive"
             ],
             "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_Vec_AccountLookupResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "nikOwnerId": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "usernameTaken": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "usernameTaken"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           },
           "message": {
             "type": "string"
@@ -4405,6 +4477,13 @@
       },
       "ProvisionAccountDto": {
         "properties": {
+          "id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "passwordHash": {
             "type": "string"
           },
@@ -5817,6 +5896,42 @@
               }
             }
           },
+          "401": {}
+        },
+        "security": [
+          {
+            "provisioning_token": []
+          }
+        ],
+        "tags": [
+          "Accounts"
+        ]
+      }
+    },
+    "/accounts/lookups": {
+      "post": {
+        "operationId": "lookups",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountLookupsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_AccountLookupResponseDto"
+                }
+              }
+            }
+          },
+          "400": {},
           "401": {}
         },
         "security": [

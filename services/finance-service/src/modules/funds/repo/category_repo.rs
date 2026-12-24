@@ -9,16 +9,17 @@ use crate::shared::enums::{CategoryDirection, CategoryScope};
 const SELECT_COLS: &str = "id, fund_id, code, name, direction, scope, coa_account_id, \
     is_active, created_at, updated_at";
 
-pub(in crate::modules::funds) async fn find_all_by_fund(
+pub(in crate::modules::funds) async fn list_categories(
     pool: &PgPool,
-    fund_id: Uuid,
+    fund_id: Option<Uuid>,
     direction: Option<CategoryDirection>,
     scope: Option<CategoryScope>,
     is_active: Option<bool>,
 ) -> Result<Vec<CategoryRow>, AppError> {
     let sql = format!(
         "SELECT {SELECT_COLS} FROM transaction_categories \
-         WHERE fund_id = $1 AND deleted_at IS NULL \
+         WHERE deleted_at IS NULL \
+           AND ($1::uuid IS NULL OR fund_id = $1) \
            AND ($2::text IS NULL OR direction = $2) \
            AND ($3::text IS NULL OR scope = $3) \
            AND ($4::bool IS NULL OR is_active = $4) \

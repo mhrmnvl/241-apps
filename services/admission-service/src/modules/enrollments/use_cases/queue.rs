@@ -15,19 +15,19 @@ pub(in crate::modules::enrollments) async fn get_queue(
     state: &AdmissionState,
     query: EnrollmentQueueQuery,
 ) -> Result<QueueResponse<EnrollmentRowDto, EnrollmentMetaDto>, AppError> {
-    let NormalizedPagination { page, limit, .. } = PaginationParams {
+    let paging = PaginationParams {
         page: query.page,
         limit: query.limit,
     }
     .validated()?;
+    let NormalizedPagination { page, limit, .. } = paging;
     let tab = query.tab.unwrap_or(EnrollmentTab::Ready);
     let (records, total, counts, year_locks) = repo::find_queue(
         &state.pool,
         tab,
         query.search.as_deref(),
         query.wave_id,
-        page,
-        limit,
+        paging,
     )
     .await?;
     let year_ids: Vec<Uuid> = year_locks.iter().map(|y| y.academic_year_id).collect();

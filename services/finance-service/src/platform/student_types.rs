@@ -46,16 +46,6 @@ pub struct StudentLookupRef {
     pub full_name: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct StudentRef {
-    pub id: Uuid,
-    pub user_id: Uuid,
-    pub nis: String,
-    #[serde(default)]
-    pub full_name: Option<String>,
-}
-
 #[derive(Debug, Default, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct EnrollmentSearchQuery {

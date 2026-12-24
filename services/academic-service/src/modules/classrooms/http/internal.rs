@@ -6,9 +6,7 @@ use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use super::dto::{ClassroomIdsRequest, InternalClassroomListQuery, InternalGradeLevelsQuery};
-use crate::modules::classrooms::domain::{
-    ClassroomDetailDto, ClassroomSummaryDto, GradeLevelRefDto,
-};
+use crate::modules::classrooms::domain::{ClassroomDetailDto, GradeLevelRefDto};
 use crate::modules::classrooms::use_cases::internal;
 use crate::state::AcademicState;
 
@@ -35,24 +33,6 @@ pub(crate) async fn handle_list_classrooms_internal(
 
 #[utoipa::path(
     get,
-    path = "/classrooms/codes",
-    tag = "Classrooms Internal",
-    responses(
-        (status = 200, body = ApiResponse<Vec<String>>),
-        (status = 401, body = ErrorEnvelope)
-    )
-)]
-pub(crate) async fn handle_list_classroom_codes(
-    _token: ProvisioningToken,
-    State(state): State<AcademicState>,
-) -> Result<ApiResponse<Vec<String>>, AppError> {
-    Ok(ApiResponse::ok(
-        internal::list_active_codes(&state.pool).await?,
-    ))
-}
-
-#[utoipa::path(
-    get,
     path = "/classrooms/grade-levels",
     operation_id = "handle_list_classroom_grade_levels",
     tag = "Classrooms Internal",
@@ -70,26 +50,6 @@ pub(crate) async fn handle_list_grade_levels(
 ) -> Result<ApiResponse<Vec<GradeLevelRefDto>>, AppError> {
     Ok(ApiResponse::ok(
         internal::list_grade_levels(&state.pool, query.academic_year_id).await?,
-    ))
-}
-
-#[utoipa::path(
-    get,
-    path = "/classrooms/by-code/{code}",
-    tag = "Classrooms Internal",
-    params(("code" = String, Path)),
-    responses(
-        (status = 200, body = ApiResponse<Option<ClassroomSummaryDto>>),
-        (status = 401, body = ErrorEnvelope)
-    )
-)]
-pub(crate) async fn handle_get_classroom_by_code(
-    _token: ProvisioningToken,
-    State(state): State<AcademicState>,
-    Path(code): Path<String>,
-) -> Result<ApiResponse<Option<ClassroomSummaryDto>>, AppError> {
-    Ok(ApiResponse::ok(
-        internal::find_by_code(&state.pool, &code).await?,
     ))
 }
 

@@ -78,7 +78,7 @@ pub(crate) async fn list(
         )
         .await?;
         let all = map_rows(state, rows).await?;
-        let filtered: Vec<CredentialDto> = all
+        let filtered = all
             .into_iter()
             .filter(|item| {
                 item.holder
@@ -87,11 +87,7 @@ pub(crate) async fn list(
                     .is_some_and(|name| name.to_lowercase().contains(&needle))
             })
             .collect();
-        let total = i64::try_from(filtered.len())
-            .map_err(|_| AppError::internal("Credential result count overflow"))?;
-        let offset = usize::try_from(page.offset).unwrap_or(usize::MAX);
-        let limit = usize::try_from(page.limit).unwrap_or(20);
-        let items = filtered.into_iter().skip(offset).take(limit).collect();
+        let (items, total) = page.slice(filtered);
         return Ok(CredentialPage { items, total });
     }
     let (rows, total) = repo::queries::list_paged(

@@ -884,21 +884,6 @@ async fn assert_grades_internal_by_ids(app: &TestApp, g7: Uuid, g8: Uuid) -> Tes
     Ok(())
 }
 
-async fn assert_grades_internal_by_level(app: &TestApp, g8: Uuid) -> TestResult {
-    let (by_lvl_st, by_lvl_body) = app
-        .internal(Method::GET, "/grades/by-level/8", None)
-        .await?;
-    assert_eq!(by_lvl_st, StatusCode::OK);
-    assert_eq!(by_lvl_body["data"]["id"], json!(g8));
-
-    let (miss_lvl_st, miss_lvl_body) = app
-        .internal(Method::GET, "/grades/by-level/12", None)
-        .await?;
-    assert_eq!(miss_lvl_st, StatusCode::OK);
-    assert!(miss_lvl_body["data"].is_null());
-    Ok(())
-}
-
 async fn assert_grades_internal(app: &TestApp, g7: Uuid, g8: Uuid) -> TestResult {
     assert_eq!(
         send_json(&app.router, Method::GET, "/grades/active", None, None, None)
@@ -913,11 +898,6 @@ async fn assert_grades_internal(app: &TestApp, g7: Uuid, g8: Uuid) -> TestResult
         json!([{ "id": g7, "level": 7, "name": "VII" }])
     );
 
-    let (lvl_st, lvl_body) = app.internal(Method::GET, "/grades/levels", None).await?;
-    assert_eq!(lvl_st, StatusCode::OK);
-    assert_eq!(lvl_body["data"], json!([7]));
-
-    assert_grades_internal_by_level(app, g8).await?;
     assert_grades_internal_by_ids(app, g7, g8).await
 }
 
@@ -1319,5 +1299,5 @@ fn openapi_registers_semesters_and_grades_operations() {
             .sum()
     };
     assert_eq!(count_for(&["/semesters"]), 13);
-    assert_eq!(count_for(&["/grades", "/grade-academic-years"]), 12);
+    assert_eq!(count_for(&["/grades", "/grade-academic-years"]), 10);
 }

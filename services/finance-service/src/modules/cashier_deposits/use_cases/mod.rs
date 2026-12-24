@@ -7,15 +7,13 @@ pub(in crate::modules::cashier_deposits) mod submit;
 pub(in crate::modules::cashier_deposits) mod unremitted;
 pub(in crate::modules::cashier_deposits) mod update;
 
-use std::collections::HashMap;
-
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
 use platform_core::error::AppError;
 use serde_json::Value;
 use uuid::Uuid;
 
 use crate::modules::cashier_deposits::domain::{CashierDepositRow, UnremittedCashReceiptRow};
-use crate::platform::student_lookup::{StudentLookupRef, StudentSearchQuery};
+use crate::platform::student_lookup::{StudentLookupRef, find_students_fail_soft};
 use crate::shared::enums::CashierDepositSourceType;
 use crate::state::FinanceState;
 
@@ -41,32 +39,22 @@ pub(super) async fn write_deposit_audit(
     .await;
 }
 
-async fn load_students_by_user_id_fail_soft(
-    state: &FinanceState,
-) -> HashMap<Uuid, StudentLookupRef> {
-    let query = StudentSearchQuery::default();
-    match state.student_lookup.search_students(&query).await {
-        Ok(rows) => rows.into_iter().map(|row| (row.user_id, row)).collect(),
-        Err(err) => {
-            tracing::warn!(error = %err, "student lookup failed for cashier deposit enrichment");
-            HashMap::new()
-        }
-    }
-}
-
 pub(super) async fn enrich_unremitted_receipts(
     state: &FinanceState,
     mut rows: Vec<UnremittedCashReceiptRow>,
 ) -> Vec<UnremittedCashReceiptRow> {
-    let needs_lookup = rows.iter().any(|row| {
-        row.source_type == CashierDepositSourceType::SavingsDeposit
-            && row.counterparty_name.trim().is_empty()
-            && row.counterparty_user_id.is_some()
-    });
-    if !needs_lookup {
+    let unnamed: Vec<Uuid> = rows
+        .iter()
+        .filter(|row| {
+            row.source_type == CashierDepositSourceType::SavingsDeposit
+                && row.counterparty_name.trim().is_empty()
+        })
+        .filter_map(|row| row.counterparty_user_id)
+        .collect();
+    if unnamed.is_empty() {
         return rows;
     }
-    let by_user = load_students_by_user_id_fail_soft(state).await;
+    let by_user = find_students_fail_soft(&*state.student_lookup, &unnamed).await;
     for row in &mut rows {
         if row.source_type == CashierDepositSourceType::SavingsDeposit
             && row.counterparty_name.trim().is_empty()
@@ -86,17 +74,19 @@ pub(super) async fn enrich_cashier_deposits(
     state: &FinanceState,
     mut deposits: Vec<CashierDepositRow>,
 ) -> Vec<CashierDepositRow> {
-    let needs_lookup = deposits.iter().any(|dep| {
-        dep.items.iter().any(|item| {
+    let unnamed: Vec<Uuid> = deposits
+        .iter()
+        .flat_map(|dep| &dep.items)
+        .filter(|item| {
             item.source_type == CashierDepositSourceType::SavingsDeposit
                 && item.counterparty_name.trim().is_empty()
-                && item.counterparty_user_id.is_some()
         })
-    });
-    if !needs_lookup {
+        .filter_map(|item| item.counterparty_user_id)
+        .collect();
+    if unnamed.is_empty() {
         return deposits;
     }
-    let by_user = load_students_by_user_id_fail_soft(state).await;
+    let by_user = find_students_fail_soft(&*state.student_lookup, &unnamed).await;
     for dep in &mut deposits {
         for item in &mut dep.items {
             if item.source_type == CashierDepositSourceType::SavingsDeposit

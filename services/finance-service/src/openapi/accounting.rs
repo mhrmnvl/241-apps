@@ -52,6 +52,7 @@ use crate::modules::transfers::http::{cash as tr_cash, fund as tr_fund};
         fund_http::handle_update_fund,
         fund_http::handle_set_fund_status,
         fund_http::handle_delete_fund,
+        cat_http::handle_list_all_categories,
         cat_http::handle_list_categories,
         cat_http::handle_create_category,
         cat_http::handle_update_category,

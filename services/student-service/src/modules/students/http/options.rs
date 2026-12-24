@@ -1,15 +1,18 @@
+use axum::Json;
 use axum::extract::{Query, State};
 use platform_core::caller::Caller;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::pagination::{PaginationParams, SortOrder};
-use platform_core::response::PaginatedResponse;
+use platform_core::provisioning::ProvisioningToken;
+use platform_core::response::{ApiResponse, PaginatedResponse};
 use serde::Deserialize;
-use utoipa::IntoParams;
+use utoipa::{IntoParams, ToSchema};
+use uuid::Uuid;
 
 use super::dto::{parse_optional_status, parse_optional_uuid};
 use crate::modules::students::domain::update_inputs::ListStudentsFilter;
 use crate::modules::students::domain::{StudentOptionDto, StudentSortKey, StudentStatus};
-use crate::modules::students::use_cases::list;
+use crate::modules::students::use_cases::{internal_reads, list};
 use crate::state::StudentState;
 
 #[derive(Debug, Deserialize, IntoParams)]
@@ -68,5 +71,32 @@ pub(crate) async fn handle_student_options(
         result.total,
         page.page,
         page.limit,
+    ))
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct StudentUserIdsInput {
+    pub user_ids: Vec<Uuid>,
+}
+
+#[utoipa::path(
+    post,
+    path = "/students/by-user-ids",
+    tag = "Students",
+    request_body = StudentUserIdsInput,
+    responses(
+        (status = 200, body = ApiResponse<Vec<StudentOptionDto>>),
+        (status = 400, body = ErrorEnvelope),
+        (status = 401, body = ErrorEnvelope)
+    )
+)]
+pub(crate) async fn handle_by_user_ids(
+    _token: ProvisioningToken,
+    State(state): State<StudentState>,
+    Json(input): Json<StudentUserIdsInput>,
+) -> Result<ApiResponse<Vec<StudentOptionDto>>, AppError> {
+    Ok(ApiResponse::ok(
+        internal_reads::by_user_ids(&state, &input.user_ids).await?,
     ))
 }

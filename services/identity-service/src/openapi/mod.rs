@@ -105,6 +105,7 @@ fn health_spec() {}
         crate::modules::school_units::http::unit_handlers::get_profile,
         crate::modules::accounts::http::handlers::provision,
         crate::modules::accounts::http::handlers::lookup,
+        crate::modules::accounts::http::handlers::lookups,
         crate::modules::accounts::http::handlers::reset_passwords,
         crate::modules::accounts::http::lifecycle_handlers::get_one,
         crate::modules::accounts::http::lifecycle_handlers::set_active,

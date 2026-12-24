@@ -1,33 +1,22 @@
-use platform_core::ids::dedup_uuids;
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use async_trait::async_trait;
 use platform_core::error::AppError;
+use platform_core::ids::dedup_uuids;
 use platform_core::pagination::NormalizedPagination;
 use platform_core::service_client::{Page, ServiceClient};
-use serde::{Deserialize, Serialize};
+use serde_json::json;
 use uuid::Uuid;
 
 use crate::platform::build_path_with_query;
 use crate::platform::identity_lookup::IdentityLookupPort;
 pub use crate::platform::student_types::{
-    EnrollmentSearchQuery, StudentEnrollmentRef, StudentLookupRef, StudentRef, StudentSearchQuery,
+    EnrollmentSearchQuery, StudentEnrollmentRef, StudentLookupRef, StudentSearchQuery,
     StudentStatusFilter,
 };
 
-const STUDENT_BATCH_LIMIT: usize = 500;
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct StudentByUserDto {
-    #[serde(default)]
-    student_id: Option<Uuid>,
-}
-
-#[derive(Serialize)]
-struct StudentIdsRequest<'a> {
-    ids: &'a [Uuid],
-}
+const STUDENT_BATCH_LIMIT: usize = 200;
 
 #[async_trait]
 pub trait StudentLookupPort: Send + Sync {
@@ -40,12 +29,27 @@ pub trait StudentLookupPort: Send + Sync {
         query: &StudentSearchQuery,
         page: NormalizedPagination,
     ) -> Result<Page<StudentLookupRef>, AppError>;
-    async fn find_student_id_by_user_id(&self, user_id: Uuid) -> Result<Option<Uuid>, AppError>;
-    async fn list_by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentRef>, AppError>;
+    async fn find_by_user_ids(&self, user_ids: &[Uuid]) -> Result<Vec<StudentLookupRef>, AppError>;
+    async fn find_by_user_id(&self, user_id: Uuid) -> Result<Option<StudentLookupRef>, AppError> {
+        Ok(self.find_by_user_ids(&[user_id]).await?.pop())
+    }
     async fn search_enrollments(
         &self,
         query: &EnrollmentSearchQuery,
     ) -> Result<Vec<StudentEnrollmentRef>, AppError>;
+}
+
+pub async fn find_students_fail_soft(
+    lookup: &dyn StudentLookupPort,
+    user_ids: &[Uuid],
+) -> HashMap<Uuid, StudentLookupRef> {
+    match lookup.find_by_user_ids(user_ids).await {
+        Ok(rows) => rows.into_iter().map(|row| (row.user_id, row)).collect(),
+        Err(err) => {
+            tracing::warn!(error = %err, "students are shown without their names");
+            HashMap::new()
+        }
+    }
 }
 
 pub struct HttpStudentLookup {
@@ -126,36 +130,20 @@ impl StudentLookupPort for HttpStudentLookup {
         Ok(found)
     }
 
-    async fn find_student_id_by_user_id(&self, user_id: Uuid) -> Result<Option<Uuid>, AppError> {
-        let path = format!("/students/by-user/{user_id}");
-        let resp: Option<StudentByUserDto> = self.client.get_data(&self.base_url, &path).await?;
-        Ok(resp.and_then(|item| item.student_id))
-    }
-
-    async fn list_by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentRef>, AppError> {
-        let unique = dedup_uuids(ids.iter().copied());
-        if unique.is_empty() {
-            return Ok(Vec::new());
-        }
-        let mut rows = Vec::with_capacity(unique.len());
-        for chunk in unique.chunks(STUDENT_BATCH_LIMIT) {
-            let batch: Vec<StudentRef> = self
+    async fn find_by_user_ids(&self, user_ids: &[Uuid]) -> Result<Vec<StudentLookupRef>, AppError> {
+        let mut rows = Vec::with_capacity(user_ids.len());
+        for chunk in dedup_uuids(user_ids.iter().copied()).chunks(STUDENT_BATCH_LIMIT) {
+            let batch: Vec<StudentLookupRef> = self
                 .client
                 .post_data(
                     &self.base_url,
-                    "/students/by-ids",
-                    &StudentIdsRequest { ids: chunk },
+                    "/students/by-user-ids",
+                    &json!({ "userIds": chunk }),
                 )
                 .await?;
             rows.extend(batch);
         }
-        let user_ids: Vec<Uuid> = rows.iter().map(|r| r.user_id).collect();
-        let names = self.identity_lookup.resolve_profiles(&user_ids).await?;
-        for row in &mut rows {
-            if row.full_name.is_none() {
-                row.full_name = names.get(&row.user_id).map(|p| p.name.clone());
-            }
-        }
+        self.fill_names(&mut rows).await?;
         Ok(rows)
     }
 

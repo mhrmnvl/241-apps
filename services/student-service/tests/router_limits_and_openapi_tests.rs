@@ -83,7 +83,7 @@ fn collect_schema_refs(value: &Value, refs: &mut Vec<String>) {
 }
 
 #[test]
-fn openapi_document_contains_all_66_operations_across_53_paths_and_matches_crate_version()
+fn openapi_document_contains_all_67_operations_across_54_paths_and_matches_crate_version()
 -> TestResult {
     let doc = build_openapi_document();
     assert_eq!(doc.info.title, "241 Student Service API");
@@ -94,8 +94,8 @@ fn openapi_document_contains_all_66_operations_across_53_paths_and_matches_crate
         .get("paths")
         .and_then(Value::as_object)
         .ok_or("missing paths in OpenAPI document")?;
-    assert_eq!(paths.len(), 53);
-    assert_eq!(count_operations(paths), 66);
+    assert_eq!(paths.len(), 54);
+    assert_eq!(count_operations(paths), 67);
 
     for (route_path, verb) in MANDATORY_OPERATIONS {
         let item = paths
@@ -147,20 +147,20 @@ async fn mount_timeout_mocks(server: &MockServer) {
         .mount(server)
         .await;
     Mock::given(method("GET"))
-        .and(path("/grades/levels"))
+        .and(path("/grades/active"))
         .respond_with(
             ResponseTemplate::new(200)
                 .set_delay(Duration::from_millis(350))
-                .set_body_json(json!({ "data": [7, 8, 9] })),
+                .set_body_json(json!({ "data": [] })),
         )
         .mount(server)
         .await;
     Mock::given(method("GET"))
-        .and(path("/classrooms/codes"))
+        .and(path("/classrooms/list"))
         .respond_with(
             ResponseTemplate::new(200)
                 .set_delay(Duration::from_millis(350))
-                .set_body_json(json!({ "data": ["7A"] })),
+                .set_body_json(json!({ "data": [] })),
         )
         .mount(server)
         .await;

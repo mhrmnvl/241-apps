@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use sqlx::PgPool;
+use uuid::Uuid;
 
 use crate::modules::accounts::domain::{AccountProvisionResultResponseDto, ProvisionAccountDto};
 use crate::modules::accounts::repo::{commands, queries};
@@ -10,14 +11,12 @@ pub async fn execute(
     pool: &PgPool,
     dto: &ProvisionAccountDto,
 ) -> Result<AccountProvisionResultResponseDto, AppError> {
-    let username = dto.username.trim();
-    if username.len() < 3 || username.len() > 100 {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
-            .with("field", "username")
-            .with("min", 3)
-            .with("max", 100));
-    }
+    let username = check_username(&dto.username)?;
     validate_provisioned_hash(&dto.password_hash)?;
+    let id = dto.id.unwrap_or_else(Uuid::new_v4);
+    if is_made(pool, id, username).await? {
+        return Ok(AccountProvisionResultResponseDto { id: id.to_string() });
+    }
     if queries::username_exists(pool, username).await? {
         return Err(AppError::conflict("USER_USERNAME_EXISTS"));
     }
@@ -44,13 +43,35 @@ pub async fn execute(
                 address: p.address.as_ref(),
             });
 
-    let id = commands::provision_account_tx(
+    let made = commands::provision_account_tx(
         pool,
+        id,
         username,
         &dto.password_hash,
         dto.role_code.as_deref(),
         params.as_ref(),
     )
-    .await?;
+    .await;
+    if let Err(err) = made
+        && !is_made(pool, id, username).await?
+    {
+        return Err(err);
+    }
     Ok(AccountProvisionResultResponseDto { id: id.to_string() })
+}
+
+fn check_username(username: &str) -> Result<&str, AppError> {
+    let username = username.trim();
+    if username.len() < 3 || username.len() > 100 {
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "username")
+            .with("min", 3)
+            .with("max", 100));
+    }
+    Ok(username)
+}
+
+async fn is_made(pool: &PgPool, id: Uuid, username: &str) -> Result<bool, AppError> {
+    let account = queries::find_account_summary(pool, id).await?;
+    Ok(account.is_some_and(|made| made.username == username))
 }

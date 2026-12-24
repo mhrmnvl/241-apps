@@ -4,14 +4,14 @@ use platform_core::error::AppError;
 use platform_core::pagination::{PaginationParams, SortOrder};
 use uuid::Uuid;
 
-use super::refs::{resolve_students_fail_soft, search_students_by_query};
+use super::refs::search_students_by_query;
 use crate::modules::savings::domain::{SavingsAccountRow, validate_search_term};
 use crate::modules::savings::dto::{
     ListSavingsAccountsQuery, StudentSavingsAccountDto, StudentSavingsAccountListMetaDto,
     StudentSavingsAccountListResponse,
 };
 use crate::modules::savings::repo::{ListSavingsAccountsFilter, reader};
-use crate::platform::student_lookup::StudentRef;
+use crate::platform::student_lookup::{StudentLookupRef, find_students_fail_soft};
 use crate::state::FinanceState;
 
 pub(in crate::modules::savings) async fn execute(
@@ -54,7 +54,7 @@ pub(in crate::modules::savings) async fn execute(
         map
     } else {
         let uids: Vec<Uuid> = rows.iter().map(|a| a.user_id).collect();
-        resolve_students_fail_soft(state, &uids).await
+        find_students_fail_soft(&*state.student_lookup, &uids).await
     };
     let data = enrich_accounts(rows, &by_user_id);
 
@@ -69,7 +69,7 @@ pub(in crate::modules::savings) async fn execute(
     ))
 }
 
-type SearchFilterResult = Option<(Option<Vec<Uuid>>, Option<HashMap<Uuid, StudentRef>>)>;
+type SearchFilterResult = Option<(Option<Vec<Uuid>>, Option<HashMap<Uuid, StudentLookupRef>>)>;
 
 async fn resolve_search_filter(
     state: &FinanceState,
@@ -87,7 +87,7 @@ async fn resolve_search_filter(
 
 fn enrich_accounts(
     rows: Vec<SavingsAccountRow>,
-    by_user_id: &HashMap<Uuid, StudentRef>,
+    by_user_id: &HashMap<Uuid, StudentLookupRef>,
 ) -> Vec<StudentSavingsAccountDto> {
     rows.into_iter()
         .map(|acc| {

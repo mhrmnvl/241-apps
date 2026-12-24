@@ -13,7 +13,6 @@ import { attendanceApi } from '../api/attendanceApi'
 import {
   computeClassPercentage,
   computeMonthDelta,
-  mergeTrend,
 } from '../logic/gateSuggestionMerge'
 import { attendanceQueryKeys } from '../queryKeys'
 
@@ -119,19 +118,13 @@ export function useAttendanceRecap() {
         selectedYear.value,
       ),
     ),
-    queryFn: async () => {
-      const results = await Promise.all(
-        recapTargetIds.value.map((classroomId) =>
-          attendanceApi.getRecap({
-            classroomId,
-            semesterId: selectedSemesterId.value,
-            month: selectedMonth.value,
-            year: selectedYear.value,
-          }),
-        ),
-      )
-      return results.flat()
-    },
+    queryFn: () =>
+      attendanceApi.getRecap({
+        classroomIds: recapTargetIds.value.join(','),
+        semesterId: selectedSemesterId.value,
+        month: selectedMonth.value,
+        year: selectedYear.value,
+      }),
     enabled: isFilterReady,
   })
 
@@ -139,17 +132,11 @@ export function useAttendanceRecap() {
     queryKey: computed(() =>
       attendanceQueryKeys.trend(selectedSemesterId.value, recapTargetIds.value),
     ),
-    queryFn: async () => {
-      const results = await Promise.all(
-        recapTargetIds.value.map((classroomId) =>
-          attendanceApi.getMonthlyTrend({
-            classroomId,
-            semesterId: selectedSemesterId.value,
-          }),
-        ),
-      )
-      return mergeTrend(results)
-    },
+    queryFn: () =>
+      attendanceApi.getMonthlyTrend({
+        classroomIds: recapTargetIds.value.join(','),
+        semesterId: selectedSemesterId.value,
+      }),
     enabled: isFilterReady,
   })
 

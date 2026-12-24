@@ -415,28 +415,41 @@ fn assert_template_headers_and_60_classrooms(
     Ok(headers)
 }
 
+fn room_json(id: Uuid, code: &str, grade_id: Uuid) -> Value {
+    json!({
+        "id": id,
+        "code": code,
+        "gradeId": grade_id,
+        "academicYearId": Uuid::new_v4(),
+        "capacity": 30
+    })
+}
+
 async fn mount_round_trip_mocks(
     mock: &MockServer,
     classrooms: &[String],
     grade_id: Uuid,
     classroom_id: Uuid,
 ) {
-    mount_get(mock, "/grades/levels", json!([7, 8, 9])).await;
-    mount_get(mock, "/accounts/lookup", json!({ "usernameTaken": false })).await;
-    mount_get(mock, "/classrooms/codes", json!(classrooms)).await;
-    mount_get_once(
-        mock,
-        "/grades/by-level/7",
-        json!({ "id": grade_id, "name": "Kelas 7", "level": 7 }),
-    )
-    .await;
-    mount_get_once(
-        mock,
-        "/classrooms/by-code/IX-A20",
-        json!({ "id": classroom_id, "code": "IX-A20", "gradeId": grade_id }),
-    )
-    .await;
-    mount_get_once(mock, "/classrooms/by-code/NO-CLASS", Value::Null).await;
+    let grades = [7, 8, 9].map(|level| {
+        let id = if level == 7 { grade_id } else { Uuid::new_v4() };
+        json!({ "id": id, "name": format!("Kelas {level}"), "level": level })
+    });
+    mount_get(mock, "/grades/active", json!(grades)).await;
+    let rooms: Vec<Value> = classrooms
+        .iter()
+        .map(|code| {
+            let id = if code == "IX-A20" {
+                classroom_id
+            } else {
+                Uuid::new_v4()
+            };
+            room_json(id, code, grade_id)
+        })
+        .collect();
+    mount_get(mock, "/classrooms/list", json!(rooms)).await;
+    let free = json!({ "usernameTaken": false });
+    mount_post(mock, "/accounts/lookups", json!([free, free])).await;
 }
 
 fn assert_dry_run_results(body: &Value, existing_id: Uuid) -> TestResult {
@@ -798,18 +811,10 @@ async fn bulk_import_resolve_requires_both_create_and_update_permissions_and_cap
 }
 
 async fn mount_resolve_mocks(mock: &MockServer, f: &ResolveFixtures) {
-    mount_get_once(
-        mock,
-        "/grades/by-level/7",
-        json!({ "id": f.grade_id, "name": "Kelas 7", "level": 7 }),
-    )
-    .await;
-    mount_get_once(
-        mock,
-        "/classrooms/by-code/VII-A",
-        json!({ "id": f.classroom_id, "code": "VII-A", "gradeId": f.grade_id }),
-    )
-    .await;
+    let grade = json!({ "id": f.grade_id, "name": "Kelas 7", "level": 7 });
+    mount_get_once(mock, "/grades/active", json!([grade])).await;
+    let room = room_json(f.classroom_id, "VII-A", f.grade_id);
+    mount_get_once(mock, "/classrooms/list", json!([room])).await;
     mount_get(
         mock,
         "/semesters/active",
@@ -824,13 +829,6 @@ async fn mount_resolve_mocks(mock: &MockServer, f: &ResolveFixtures) {
         }),
     )
     .await;
-    let room = json!({
-        "id": f.classroom_id,
-        "code": "VII-A",
-        "gradeId": f.grade_id,
-        "academicYearId": Uuid::new_v4(),
-        "capacity": 30
-    });
     mount_post(mock, "/classrooms/by-ids", json!([room])).await;
     mount_resolve_identity_mocks(mock, f).await;
 }
@@ -1012,7 +1010,7 @@ fn assert_students_openapi_20_ops() {
             .count()
         })
         .sum();
-    assert_eq!(op_count, 20);
+    assert_eq!(op_count, 21);
 }
 
 #[sqlx::test(migrations = "./migrations")]
@@ -1023,7 +1021,7 @@ async fn bulk_import_resolve_fails_fast_503_immediately_when_identity_service_is
     Mock::given(method("POST"))
         .and(path("/accounts"))
         .respond_with(ResponseTemplate::new(500).set_body_string("identity exploded"))
-        .expect(1)
+        .expect(2)
         .mount(&mock)
         .await;
 
@@ -1063,7 +1061,7 @@ async fn bulk_import_resolve_fails_fast_503_immediately_when_identity_service_is
         .iter()
         .filter(|r| r.url.path() == "/accounts")
         .count();
-    assert_eq!(account_calls, 1);
+    assert_eq!(account_calls, 2, "one row, asked again once");
 
     let student_count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM students")
         .fetch_one(&pool)
@@ -1100,23 +1098,11 @@ fn build_single_row_workbook(row: &[&str]) -> Result<Vec<u8>, Box<dyn std::error
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn bulk_import_classifies_dot_segment_classroom_code_as_failed_row_not_503(
-    pool: PgPool,
-) -> TestResult {
+async fn bulk_import_fails_a_row_with_an_unknown_classroom_code(pool: PgPool) -> TestResult {
     let mock = MockServer::start().await;
-    let grade_id = Uuid::new_v4();
-    mount_get_once(
-        &mock,
-        "/grades/by-level/7",
-        json!({ "id": grade_id, "name": "Kelas 7", "level": 7 }),
-    )
-    .await;
-    Mock::given(method("GET"))
-        .and(path("/classrooms/"))
-        .respond_with(ResponseTemplate::new(500))
-        .expect(0)
-        .mount(&mock)
-        .await;
+    let grade = json!({ "id": Uuid::new_v4(), "name": "Kelas 7", "level": 7 });
+    mount_get_once(&mock, "/grades/active", json!([grade])).await;
+    mount_get_once(&mock, "/classrooms/list", json!([])).await;
 
     let xlsx = build_single_row_workbook(&[
         "2410901",
@@ -1164,12 +1150,9 @@ async fn bulk_import_resolve_update_leaves_postgres_untouched_when_identity_upda
     )
     .await?;
 
-    mount_get_once(
-        &mock,
-        "/grades/by-level/8",
-        json!({ "id": new_grade_id, "name": "Kelas 8", "level": 8 }),
-    )
-    .await;
+    let grade = json!({ "id": new_grade_id, "name": "Kelas 8", "level": 8 });
+    mount_get_once(&mock, "/grades/active", json!([grade])).await;
+    mount_get_once(&mock, "/classrooms/list", json!([])).await;
     Mock::given(method("PATCH"))
         .and(path(format!("/accounts/{existing_user}/profile")))
         .respond_with(ResponseTemplate::new(409).set_body_json(json!({

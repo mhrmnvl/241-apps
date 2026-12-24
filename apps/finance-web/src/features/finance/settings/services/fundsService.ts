@@ -23,6 +23,9 @@ export const fundsService = {
   removeFund: (id: string): Promise<void> =>
     fundsApi.removeFund(id).then(() => undefined),
 
+  listAllCategories: (): Promise<TransactionCategoryItem[]> =>
+    fundsApi.listAllCategories(),
+
   listCategories: (fundId: string): Promise<TransactionCategoryItem[]> =>
     fundsApi.listCategories(fundId),
 

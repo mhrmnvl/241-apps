@@ -21,11 +21,6 @@ pub(crate) async fn list_active_details(
     internal_queries::list_active_details(pool, resolved_year, grade_id).await
 }
 
-pub(crate) async fn list_active_codes(pool: &PgPool) -> Result<Vec<String>, AppError> {
-    let resolved_year = resolve_active_academic_year_id(pool).await?;
-    internal_queries::list_active_codes(pool, resolved_year).await
-}
-
 pub(crate) async fn list_grade_levels(
     pool: &PgPool,
     academic_year_id: Option<Uuid>,
@@ -54,17 +49,6 @@ pub(crate) async fn supervises(
     let value =
         supervisor_queries::supervises(pool, employee_id, classroom_id, semester_id).await?;
     Ok(SupervisesClassroomDto { supervises: value })
-}
-
-pub(crate) async fn find_by_code(
-    pool: &PgPool,
-    code: &str,
-) -> Result<Option<ClassroomSummaryDto>, AppError> {
-    let trimmed = code.trim();
-    if trimmed.is_empty() {
-        return Ok(None);
-    }
-    internal_queries::find_by_code(pool, trimmed).await
 }
 
 pub(crate) async fn list_details_by_ids(

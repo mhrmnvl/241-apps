@@ -37,6 +37,15 @@ pub struct NormalizedPagination {
     pub offset: i64,
 }
 
+impl NormalizedPagination {
+    pub fn slice<T>(&self, rows: Vec<T>) -> (Vec<T>, i64) {
+        let total = i64::try_from(rows.len()).unwrap_or(i64::MAX);
+        let start = usize::try_from(self.offset).unwrap_or(usize::MAX);
+        let limit = usize::try_from(self.limit).unwrap_or(0);
+        (rows.into_iter().skip(start).take(limit).collect(), total)
+    }
+}
+
 impl PaginationParams {
     pub fn validated(self) -> Result<NormalizedPagination, AppError> {
         let page = self.page.unwrap_or(1);

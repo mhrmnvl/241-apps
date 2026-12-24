@@ -628,6 +628,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/students/by-user-ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_by_user_ids"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/students/by-user/{userId}": {
         parameters: {
             query?: never;
@@ -1331,6 +1347,27 @@ export interface components {
                 nisn: string;
                 /** Format: uuid */
                 userId: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_StudentOptionDto: {
+            data: {
+                gender?: string | null;
+                /** Format: uuid */
+                gradeId?: string | null;
+                gradeName?: string | null;
+                /** Format: uuid */
+                id: string;
+                isActive: boolean;
+                name?: string | null;
+                nis: string;
+                nisn: string;
+                status: components["schemas"]["StudentStatus"];
+                /** Format: uuid */
+                userId: string;
+                username: string;
             }[];
             message: string;
             /** Format: int32 */
@@ -2503,6 +2540,9 @@ export interface components {
             isActive: boolean;
             profile?: components["schemas"]["StudentUserProfileDto"] | null;
             username: string;
+        };
+        StudentUserIdsInput: {
+            userIds: string[];
         };
         StudentUserProfileDto: {
             gender?: string | null;
@@ -4667,6 +4707,45 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_Vec_StudentRefDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_by_user_ids: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentUserIdsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_StudentOptionDto"];
                 };
             };
             400: {

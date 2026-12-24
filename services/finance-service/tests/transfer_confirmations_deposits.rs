@@ -17,7 +17,7 @@ use finance_service::platform::identity_lookup::{
 };
 use finance_service::platform::payroll_runs::HttpPayrollRuns;
 use finance_service::platform::student_lookup::{
-    EnrollmentSearchQuery, StudentEnrollmentRef, StudentLookupPort, StudentLookupRef, StudentRef,
+    EnrollmentSearchQuery, StudentEnrollmentRef, StudentLookupPort, StudentLookupRef,
     StudentSearchQuery, StudentStatusFilter,
 };
 use finance_service::shared::proof_upload::MAX_PROOF_BYTES;
@@ -270,32 +270,15 @@ impl StudentLookupPort for FakeStudentLookup {
         Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
 
-    async fn find_student_id_by_user_id(&self, user_id: Uuid) -> Result<Option<Uuid>, AppError> {
+    async fn find_by_user_ids(&self, user_ids: &[Uuid]) -> Result<Vec<StudentLookupRef>, AppError> {
         if self.fail_reads.load(Ordering::SeqCst) {
             return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
-        Ok(self
+        let found = self
             .students
             .iter()
-            .find(|s| s.user_id == user_id)
-            .map(|s| s.id))
-    }
-
-    async fn list_by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentRef>, AppError> {
-        if self.fail_reads.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
-        }
-        Ok(self
-            .students
-            .iter()
-            .filter(|s| ids.contains(&s.id))
-            .map(|s| StudentRef {
-                id: s.id,
-                user_id: s.user_id,
-                nis: s.nis.clone(),
-                full_name: s.full_name.clone(),
-            })
-            .collect())
+            .filter(|s| user_ids.contains(&s.user_id));
+        Ok(found.cloned().collect())
     }
 
     async fn search_enrollments(

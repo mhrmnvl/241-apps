@@ -44,10 +44,6 @@ pub(crate) async fn list_active(pool: &PgPool) -> Result<Vec<GradeSummaryDto>, A
     grades_repo::list_active_summaries(pool).await
 }
 
-pub(crate) async fn list_levels(pool: &PgPool) -> Result<Vec<i32>, AppError> {
-    grades_repo::list_active_levels(pool).await
-}
-
 pub(crate) async fn list_by_ids(
     pool: &PgPool,
     ids: &[Uuid],
@@ -57,11 +53,4 @@ pub(crate) async fn list_by_ids(
         return Ok(Vec::new());
     }
     grades_repo::list_summaries_by_ids(pool, &unique).await
-}
-
-pub(crate) async fn get_by_level(
-    pool: &PgPool,
-    level: i32,
-) -> Result<Option<GradeSummaryDto>, AppError> {
-    grades_repo::find_summary_by_level(pool, level).await
 }

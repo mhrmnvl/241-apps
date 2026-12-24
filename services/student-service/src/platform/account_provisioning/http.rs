@@ -2,7 +2,9 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use platform_core::error::{AppError, Refusal};
-use platform_core::provisioning::PROVISIONING_HEADER;
+use platform_core::provisioning::{
+    MAX_ACCOUNT_LOOKUPS, NewAccount, PROVISIONING_HEADER, make_account_once,
+};
 use platform_core::service_client::read_refusal;
 use reqwest::StatusCode;
 use serde::de::DeserializeOwned;
@@ -119,8 +121,11 @@ impl AccountProvisioningPort for HttpAccountProvisioning {
         input: &ProvisionAccountInput,
     ) -> Result<ProvisionedAccount, AppError> {
         let path = "/accounts";
-        self.send_and_parse(self.http.post(self.url(path)).json(input), path, true)
-            .await
+        make_account_once(|id| {
+            let req = self.http.post(self.url(path));
+            self.send_and_parse(req.json(&NewAccount { id, input }), path, true)
+        })
+        .await
     }
 
     async fn deprovision(&self, user_id: Uuid) -> Result<(), AppError> {
@@ -149,17 +154,23 @@ impl AccountProvisioningPort for HttpAccountProvisioning {
             .await
     }
 
-    async fn lookup(&self, input: &AccountLookupInput) -> Result<AccountLookupResult, AppError> {
-        let path = "/accounts/lookup";
-        let params: Vec<(&str, &str)> = [
-            input.username.as_deref().map(|v| ("username", v)),
-            input.nik.as_deref().map(|v| ("nik", v)),
-        ]
-        .into_iter()
-        .flatten()
-        .collect();
-        self.send_and_parse(self.http.get(self.url(path)).query(&params), path, false)
-            .await
+    async fn lookup(
+        &self,
+        accounts: &[AccountLookupInput],
+    ) -> Result<Vec<AccountLookupResult>, AppError> {
+        let path = "/accounts/lookups";
+        let mut found = Vec::with_capacity(accounts.len());
+        for chunk in accounts.chunks(MAX_ACCOUNT_LOOKUPS) {
+            let body = serde_json::json!({ "accounts": chunk });
+            let req = self.http.post(self.url(path)).json(&body);
+            let answers: Vec<AccountLookupResult> = self.send_and_parse(req, path, false).await?;
+            if answers.len() != chunk.len() {
+                tracing::error!(path = %path, "identity answered another number of accounts");
+                return Err(AppError::service_unavailable("IDENTITY_UNAVAILABLE"));
+            }
+            found.extend(answers);
+        }
+        Ok(found)
     }
 
     async fn assign_role(&self, user_id: Uuid, role_code: &str) -> Result<(), AppError> {

@@ -332,9 +332,9 @@ async fn mount_role_hr_and_student_mocks(
     .await;
     mount_json(
         server,
-        "GET",
-        &format!("/employees/{emp_id}/exists"),
-        json!({ "exists": true }),
+        "POST",
+        "/employees/by-ids",
+        json!([{ "id": emp_id }]),
     )
     .await;
     mount_json(
@@ -374,7 +374,8 @@ async fn profile_lookup_role_holder_and_hr_and_student_identity_match_contract()
         (numbers.nip.as_deref(), numbers.nuptk.as_deref()),
         (Some("19800101"), None)
     );
-    assert!(hr.employee_exists(emp_id).await?);
+    let known = hr.list_known_employees(&[emp_id, Uuid::new_v4()]).await?;
+    assert_eq!(known, [emp_id].into());
 
     verify_student_identity_and_biodata_chunks(&server, user_id, student_id).await
 }
@@ -1220,7 +1221,7 @@ async fn verify_malformed_and_timeout_503(uid: Uuid) -> TestResult {
     let client = make_client(Duration::from_secs(3))?;
     assert_status(
         HttpHrLookup::new(client.clone(), bad_server.uri())
-            .employee_exists(uid)
+            .find_employee_id_by_user_id(uid)
             .await,
         StatusCode::SERVICE_UNAVAILABLE,
     )?;

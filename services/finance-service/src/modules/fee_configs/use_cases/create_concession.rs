@@ -59,15 +59,15 @@ async fn validate_target_fee_and_user(
     fee_type_id: Uuid,
     user_id: Uuid,
 ) -> Result<(), AppError> {
-    let (fee_type, student_id) = tokio::try_join!(
+    let (fee_type, student) = tokio::try_join!(
         find_fee_type_by_id(&state.pool, fee_type_id),
-        state.student_lookup.find_student_id_by_user_id(user_id),
+        state.student_lookup.find_by_user_id(user_id),
     )?;
     let fee_type = fee_type.ok_or_else(|| AppError::not_found("FEE_TYPE_NOT_FOUND"))?;
     if !fee_type.is_active {
         return Err(AppError::bad_request("FEE_TYPE_INACTIVE").with("feeTypeCode", &fee_type.code));
     }
-    if student_id.is_none() {
+    if student.is_none() {
         let applications = state.admission_lookup.find_by_user_ids(&[user_id]).await?;
         if applications.is_empty() {
             return Err(AppError::not_found("STUDENT_OR_APPLICANT_NOT_FOUND"));

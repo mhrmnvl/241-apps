@@ -53,7 +53,7 @@ const REPRESENTATIVE_INT64_MONEY_FIELDS: [(&str, &str); 11] = [
     ("PayrollRunTotalsRef", "net"),
 ];
 
-const EXPECTED_OPERATIONS: [(&str, &str); 122] = [
+const EXPECTED_OPERATIONS: [(&str, &str); 123] = [
     ("get", "/health"),
     ("get", "/finance-accounts"),
     ("post", "/finance-accounts"),
@@ -69,6 +69,7 @@ const EXPECTED_OPERATIONS: [(&str, &str); 122] = [
     ("patch", "/finance-funds/{id}"),
     ("patch", "/finance-funds/{id}/status"),
     ("delete", "/finance-funds/{id}"),
+    ("get", "/finance-funds/categories"),
     ("get", "/finance-funds/{fundId}/categories"),
     ("post", "/finance-funds/{fundId}/categories"),
     ("patch", "/finance-funds/{fundId}/categories/{categoryId}"),
@@ -334,7 +335,7 @@ fn audit_float_fields(
 fn openapi_document_contains_exact_99_paths_122_operations_and_roundtrips() -> TestResult {
     let doc = build_openapi_document();
     assert_eq!(doc.info.version, env!("CARGO_PKG_VERSION"));
-    assert_eq!(doc.paths.paths.len(), 99);
+    assert_eq!(doc.paths.paths.len(), 100);
 
     let serialized = serde_json::to_string(&doc)?;
     let doc_json: Value = serde_json::from_str(&serialized)?;
@@ -342,7 +343,7 @@ fn openapi_document_contains_exact_99_paths_122_operations_and_roundtrips() -> T
     let paths = doc_json["paths"]
         .as_object()
         .ok_or("OpenAPI paths missing")?;
-    assert_eq!(paths.len(), 99);
+    assert_eq!(paths.len(), 100);
 
     let mut actual_ops = BTreeSet::new();
     for (route, item) in paths {
@@ -357,7 +358,7 @@ fn openapi_document_contains_exact_99_paths_122_operations_and_roundtrips() -> T
         .iter()
         .map(|(m, p)| ((*m).to_owned(), (*p).to_owned()))
         .collect();
-    assert_eq!(actual_ops.len(), 122);
+    assert_eq!(actual_ops.len(), 123);
     assert_eq!(actual_ops, expected_ops);
 
     let health_get = paths
@@ -417,7 +418,7 @@ fn openapi_refs_resolve_operation_ids_unique_and_params_match() -> TestResult {
             }
         }
     }
-    assert_eq!(op_ids.len(), 122);
+    assert_eq!(op_ids.len(), 123);
     Ok(())
 }
 

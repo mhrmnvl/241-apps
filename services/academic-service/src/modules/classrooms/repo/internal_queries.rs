@@ -39,26 +39,6 @@ pub(crate) async fn list_active_details(
     Ok(rows.into_iter().map(ClassroomDetailDto::from).collect())
 }
 
-pub(crate) async fn list_active_codes(
-    pool: &PgPool,
-    academic_year_id: Option<Uuid>,
-) -> Result<Vec<String>, AppError> {
-    let codes: Vec<String> = sqlx::query_scalar(
-        "SELECT DISTINCT c.code
-         FROM classrooms c
-         JOIN academic_years ay ON ay.id = c.academic_year_id
-         WHERE c.deleted_at IS NULL
-           AND c.is_active = true
-           AND ay.deleted_at IS NULL
-           AND ($1::uuid IS NULL OR c.academic_year_id = $1)
-         ORDER BY c.code ASC",
-    )
-    .bind(academic_year_id)
-    .fetch_all(pool)
-    .await?;
-    Ok(codes)
-}
-
 pub(crate) async fn list_grade_levels(
     pool: &PgPool,
     academic_year_id: Option<Uuid>,
@@ -83,26 +63,6 @@ pub(crate) async fn list_grade_levels(
             name: row.name,
         })
         .collect())
-}
-
-pub(crate) async fn find_by_code(
-    pool: &PgPool,
-    code: &str,
-) -> Result<Option<ClassroomSummaryDto>, AppError> {
-    let row: Option<ClassroomSummaryRow> = sqlx::query_as(
-        "SELECT c.id, c.code, c.name
-         FROM classrooms c
-         JOIN academic_years ay ON ay.id = c.academic_year_id
-         WHERE LOWER(c.code) = LOWER($1)
-           AND c.deleted_at IS NULL
-           AND ay.deleted_at IS NULL
-         ORDER BY ay.is_active DESC, ay.start_year DESC, c.id ASC
-         LIMIT 1",
-    )
-    .bind(code)
-    .fetch_optional(pool)
-    .await?;
-    Ok(row.map(ClassroomSummaryDto::from))
 }
 
 pub(crate) async fn list_details_by_ids(

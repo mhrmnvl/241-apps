@@ -93,10 +93,10 @@ pub struct AccountProfile {
     pub phone: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct AccountLookupInput {
-    pub username: Option<String>,
-    pub nik: Option<String>,
+    pub username: String,
+    pub nik: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -132,7 +132,10 @@ pub trait AccountProvisioningPort: Send + Sync {
         user_id: Uuid,
         data: &UpdateAccountProfileInput,
     ) -> Result<AccountProfile, AppError>;
-    async fn lookup(&self, input: &AccountLookupInput) -> Result<AccountLookupResult, AppError>;
+    async fn lookup(
+        &self,
+        accounts: &[AccountLookupInput],
+    ) -> Result<Vec<AccountLookupResult>, AppError>;
     async fn assign_role(&self, user_id: Uuid, role_code: &str) -> Result<(), AppError>;
     async fn record_address(
         &self,

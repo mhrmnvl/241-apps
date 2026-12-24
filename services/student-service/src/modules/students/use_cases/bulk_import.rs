@@ -10,9 +10,7 @@ use crate::modules::students::http::import_export_dto::{
     BulkImportStudentsResponseDto,
 };
 use crate::modules::students::repo::queries;
-use crate::modules::students::use_cases::academic_refs::{
-    ResolvedAcademicRefs, resolve_academic_refs,
-};
+use crate::modules::students::use_cases::academic_refs::{AcademicRefs, load_academic_refs};
 use crate::modules::students::use_cases::import_accounts::fail_taken_accounts;
 use crate::shared::excel::parser::parse_students_xlsx;
 use crate::state::StudentState;
@@ -33,7 +31,7 @@ pub(crate) async fn execute(
         .into_iter()
         .map(BulkImportStudentRowDto::from)
         .collect();
-    let refs = resolve_academic_refs(state, dtos.iter()).await?;
+    let refs = load_academic_refs(state, dtos.iter()).await?;
     let existing = load_existing_students(state, &dtos).await?;
 
     let mut seen = HashMap::new();
@@ -90,11 +88,20 @@ async fn load_existing_students(
 fn evaluate_row(
     row: usize,
     dto: BulkImportStudentRowDto,
-    refs: &ResolvedAcademicRefs,
+    refs: &AcademicRefs,
     existing_lookup: &ExistingStudentLookup,
     seen: &mut HashMap<String, usize>,
 ) -> BulkImportRowResultDto {
-    let duplicate = track_file_duplicate(&dto, row, seen);
+    let duplicate = track_file_duplicate(
+        [("nis", dto.nis.clone()), ("nisn", dto.nisn.clone())],
+        row,
+        seen,
+    );
+    let account = [
+        ("username", dto.username.trim().to_lowercase()),
+        ("nik", dto.nik.trim().to_owned()),
+    ];
+    let same_account = track_file_duplicate(account, row, seen);
     let dup_nis = existing_lookup.by_nis.get(&dto.nis).copied();
     let dup_nisn = existing_lookup.by_nisn.get(&dto.nisn).copied();
     let existing = dup_nis.or(dup_nisn);
@@ -117,16 +124,19 @@ fn evaluate_row(
             dto,
         );
     }
+    if let Some(issue) = same_account {
+        return build_result(row, BulkImportRowStatus::Failed, vec![issue], None, dto);
+    }
     build_result(row, BulkImportRowStatus::Success, Vec::new(), None, dto)
 }
 
 fn track_file_duplicate(
-    dto: &BulkImportStudentRowDto,
+    fields: [(&str, String); 2],
     row_number: usize,
     seen: &mut HashMap<String, usize>,
 ) -> Option<Refusal> {
     let mut duplicate = None;
-    for (field, value) in [("nis", dto.nis.as_str()), ("nisn", dto.nisn.as_str())] {
+    for (field, value) in fields {
         if value.is_empty() {
             continue;
         }
@@ -145,10 +155,7 @@ fn track_file_duplicate(
     duplicate
 }
 
-fn missing_academic_ref(
-    dto: &BulkImportStudentRowDto,
-    refs: &ResolvedAcademicRefs,
-) -> Option<Refusal> {
+fn missing_academic_ref(dto: &BulkImportStudentRowDto, refs: &AcademicRefs) -> Option<Refusal> {
     if let Some(level) = dto.grade
         && !refs.grades.contains_key(&level)
     {
@@ -160,7 +167,7 @@ fn missing_academic_ref(
     }
     if let Some(code) = dto.classroom_code.as_deref().map(str::trim)
         && !code.is_empty()
-        && !refs.classrooms.contains_key(code)
+        && refs.classroom(code).is_none()
     {
         return Some(
             Refusal::new("CLASSROOM_CODE_NOT_FOUND")

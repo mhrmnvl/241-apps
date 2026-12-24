@@ -1,9 +1,15 @@
+use std::collections::HashSet;
+
 use async_trait::async_trait;
 use platform_core::error::AppError;
 use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
+
+use super::http_helpers::post_ids_chunked;
+
+const EMPLOYEE_BATCH_LIMIT: usize = 500;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -16,7 +22,7 @@ pub struct EmployeeNumbers {
 pub trait HrLookupPort: Send + Sync {
     async fn find_employee_id_by_user_id(&self, user_id: Uuid) -> Result<Option<Uuid>, AppError>;
     async fn find_numbers(&self, user_id: Uuid) -> Result<EmployeeNumbers, AppError>;
-    async fn employee_exists(&self, id: Uuid) -> Result<bool, AppError>;
+    async fn list_known_employees(&self, ids: &[Uuid]) -> Result<HashSet<Uuid>, AppError>;
 }
 
 #[derive(Deserialize)]
@@ -26,8 +32,8 @@ struct EmployeeByUserWire {
 }
 
 #[derive(Deserialize)]
-struct EmployeeExistsWire {
-    exists: bool,
+struct EmployeeWire {
+    id: Uuid,
 }
 
 pub struct HttpHrLookup {
@@ -60,11 +66,16 @@ impl HrLookupPort for HttpHrLookup {
             .await
     }
 
-    async fn employee_exists(&self, id: Uuid) -> Result<bool, AppError> {
-        let resp: EmployeeExistsWire = self
-            .client
-            .get_data(&self.base_url, &format!("/employees/{id}/exists"))
-            .await?;
-        Ok(resp.exists)
+    async fn list_known_employees(&self, ids: &[Uuid]) -> Result<HashSet<Uuid>, AppError> {
+        let path = "/employees/by-ids";
+        let found: Vec<EmployeeWire> = post_ids_chunked(
+            &self.client,
+            &self.base_url,
+            path,
+            ids,
+            EMPLOYEE_BATCH_LIMIT,
+        )
+        .await?;
+        Ok(found.into_iter().map(|employee| employee.id).collect())
     }
 }

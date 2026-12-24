@@ -10,7 +10,7 @@ use super::dtos::{
 };
 use super::http_dtos::{
     AttendanceRecapQuery, AttendanceSuggestionQuery, AttendanceTrendQuery,
-    BulkUpsertAttendanceRequest,
+    BulkUpsertAttendanceRequest, parse_classroom_ids,
 };
 use super::repo_bulk::BulkAttendanceUpsertItem;
 use super::{use_cases, use_cases_reports};
@@ -69,7 +69,7 @@ pub(crate) async fn handle_recap(
     assert_permissions(&user, &["attendances.read"])?;
     let rows = use_cases_reports::get_attendance_recap(
         &state,
-        query.classroom_id,
+        &parse_classroom_ids(&query.classroom_ids)?,
         query.semester_id,
         query.month,
         query.year,
@@ -96,9 +96,9 @@ pub(crate) async fn handle_trend(
     Query(query): Query<AttendanceTrendQuery>,
 ) -> Result<ApiResponse<Vec<AttendanceTrendDto>>, AppError> {
     assert_permissions(&user, &["attendances.read"])?;
+    let classroom_ids = parse_classroom_ids(&query.classroom_ids)?;
     let points =
-        use_cases_reports::get_attendance_trend(&state, query.classroom_id, query.semester_id)
-            .await?;
+        use_cases_reports::get_attendance_trend(&state, &classroom_ids, query.semester_id).await?;
     Ok(ApiResponse::ok(points))
 }
 

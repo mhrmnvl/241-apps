@@ -89,13 +89,6 @@ pub(crate) async fn execute(
             .cmp(&b.holder.username)
             .then_with(|| a.id.cmp(&b.id))
     });
-    let total = i64::try_from(items.len())
-        .map_err(|_| AppError::internal("Daily records result count overflow"))?;
-    let offset = usize::try_from(page.offset).unwrap_or(usize::MAX);
-    let limit = usize::try_from(page.limit).unwrap_or(50);
-    let paged = items.into_iter().skip(offset).take(limit).collect();
-    Ok(DailyRecordPage {
-        items: paged,
-        total,
-    })
+    let (items, total) = page.slice(items);
+    Ok(DailyRecordPage { items, total })
 }

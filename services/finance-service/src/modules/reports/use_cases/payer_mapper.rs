@@ -3,7 +3,7 @@ use uuid::Uuid;
 use crate::modules::bills::BillRow;
 use crate::modules::reports::domain::{PayerDirectoryEntry, ResolvedStudent};
 use crate::platform::admission_lookup::AdmissionApplicationRef;
-use crate::platform::student_lookup::{StudentLookupRef, StudentRef};
+use crate::platform::student_lookup::StudentLookupRef;
 use crate::shared::enums::PayerKind;
 
 pub(super) fn from_lookup_ref(item: StudentLookupRef) -> ResolvedStudent {
@@ -14,17 +14,6 @@ pub(super) fn from_lookup_ref(item: StudentLookupRef) -> ResolvedStudent {
         status: Some(item.status),
         grade_name: item.grade_name,
         full_name: item.full_name,
-    }
-}
-
-pub(super) fn from_student_ref(ref_item: &StudentRef) -> ResolvedStudent {
-    ResolvedStudent {
-        id: ref_item.id,
-        user_id: ref_item.user_id,
-        nis: ref_item.nis.clone(),
-        status: None,
-        grade_name: None,
-        full_name: ref_item.full_name.clone(),
     }
 }
 
@@ -109,26 +98,8 @@ fn from_fallback(user_id: Uuid, fallback: Option<&BillRow>) -> PayerDirectoryEnt
 mod tests {
     use uuid::Uuid;
 
-    use super::{from_lookup_ref, from_student_ref, to_payer_directory_entry};
-    use crate::platform::student_lookup::{StudentLookupRef, StudentRef, StudentStatusFilter};
-
-    #[test]
-    fn from_student_ref_does_not_fabricate_active_status() {
-        let user_id = Uuid::new_v4();
-        let student_ref = StudentRef {
-            id: Uuid::new_v4(),
-            user_id,
-            nis: "2410099".to_owned(),
-            full_name: Some("Alumni Satu".to_owned()),
-        };
-        let resolved = from_student_ref(&student_ref);
-        assert_eq!(resolved.status, None);
-        assert_eq!(resolved.grade_name, None);
-        assert_eq!(resolved.full_name.as_deref(), Some("Alumni Satu"));
-        let entry = to_payer_directory_entry(user_id, Some(&resolved), None, None);
-        assert_eq!(entry.student_status, None);
-        assert_eq!(entry.nis.as_deref(), Some("2410099"));
-    }
+    use super::{from_lookup_ref, to_payer_directory_entry};
+    use crate::platform::student_lookup::{StudentLookupRef, StudentStatusFilter};
 
     #[test]
     fn from_lookup_ref_preserves_status_and_grade_name() {

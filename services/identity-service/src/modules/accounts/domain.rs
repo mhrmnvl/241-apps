@@ -42,6 +42,8 @@ pub struct ProvisionAccountProfileDto {
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ProvisionAccountDto {
+    #[serde(default)]
+    pub id: Option<Uuid>,
     pub username: String,
     pub password_hash: String,
     #[serde(default)]
@@ -50,10 +52,15 @@ pub struct ProvisionAccountDto {
     pub profile: Option<ProvisionAccountProfileDto>,
 }
 
-#[derive(Debug, Deserialize, IntoParams)]
+#[derive(Debug, Deserialize, IntoParams, ToSchema)]
 pub struct AccountLookupQuery {
     pub username: Option<String>,
     pub nik: Option<String>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct AccountLookupsDto {
+    pub accounts: Vec<AccountLookupQuery>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -92,11 +99,11 @@ pub struct AccountProvisionResultResponseDto {
     pub id: String,
 }
 
-#[derive(Debug, Serialize, ToSchema)]
+#[derive(Debug, Serialize, ToSchema, sqlx::FromRow)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountLookupResponseDto {
     pub username_taken: bool,
-    pub nik_owner_id: Option<String>,
+    pub nik_owner_id: Option<Uuid>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]

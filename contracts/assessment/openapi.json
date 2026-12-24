@@ -10966,10 +10966,9 @@
         "parameters": [
           {
             "in": "query",
-            "name": "classroomId",
+            "name": "classroomIds",
             "required": true,
             "schema": {
-              "format": "uuid",
               "type": "string"
             }
           },
@@ -11050,10 +11049,9 @@
         "parameters": [
           {
             "in": "query",
-            "name": "classroomId",
+            "name": "classroomIds",
             "required": true,
             "schema": {
-              "format": "uuid",
               "type": "string"
             }
           },

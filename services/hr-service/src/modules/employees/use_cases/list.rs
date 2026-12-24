@@ -60,9 +60,6 @@ pub(crate) async fn execute(
         .collect();
 
     let sorted = filter_and_sort_employees(dtos, filter.search.as_deref(), filter.is_active);
-    let total = i64::try_from(sorted.len()).unwrap_or(i64::MAX);
-    let offset = usize::try_from(page.offset).unwrap_or(usize::MAX);
-    let limit = usize::try_from(page.limit).unwrap_or(0);
-    let items = sorted.into_iter().skip(offset).take(limit).collect();
+    let (items, total) = page.slice(sorted);
     Ok(EmployeePage { items, total })
 }

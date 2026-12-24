@@ -9,7 +9,6 @@ import {
   computeClassPercentage,
   computeMonthDelta,
   mergeGateSuggestions,
-  mergeTrend,
 } from './gateSuggestionMerge'
 
 function makeEnrollment(
@@ -126,17 +125,6 @@ describe('gateSuggestionMerge', () => {
         (r) => r.status === 'PRESENT' && !r.fromGate && !r.needsDecision,
       ),
     ).toBe(true)
-  })
-
-  it('merges multi-classroom monthly trends and recomputes percentages', () => {
-    const merged = mergeTrend([
-      [makeTrendPoint(9, 9, 10), makeTrendPoint(8, 5, 10)],
-      [makeTrendPoint(9, 1, 10)],
-    ])
-    expect(merged.map((p) => [p.month, p.total, p.percentage])).toEqual([
-      [8, 10, 50],
-      [9, 20, 50],
-    ])
   })
 
   it('computes class percentage and month delta', () => {

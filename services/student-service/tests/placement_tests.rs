@@ -5,7 +5,6 @@ use std::time::Duration;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
-use rust_xlsxwriter::Workbook;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -281,7 +280,10 @@ async fn an_import_waits_for_the_enrollment_without_holding_the_student(
         .prepare(Entry::ImportExisting, (room.id, &room.code))
         .await?;
     let dropping = async {
-        while world.identity_calls("PATCH", "/profile").await == 0 {
+        for _ in 0..500 {
+            if world.identity_calls("PATCH", "/profile").await > 0 {
+                break;
+            }
             tokio::time::sleep(Duration::from_millis(20)).await;
         }
         let mut tx = world.pool.begin().await?;
@@ -300,90 +302,5 @@ async fn an_import_waits_for_the_enrollment_without_holding_the_student(
     let (imported, dropped) = tokio::join!(world.attempt(&request), dropping);
     dropped?;
     assert_eq!(imported?, Ok(()));
-    Ok(())
-}
-
-fn import_file(rows: &[[&str; 13]]) -> TestResult<Vec<u8>> {
-    let headers = [
-        "NIS",
-        "NISN",
-        "Nama",
-        "NIK",
-        "Jenis Kelamin",
-        "Tempat Lahir",
-        "Tanggal Lahir",
-        "Email",
-        "Telepon",
-        "Tingkat",
-        "Kelas",
-        "Username",
-        "Password",
-    ];
-    let mut book = Workbook::new();
-    let sheet = book.add_worksheet().set_name("Template Import Siswa")?;
-    for (row, cells) in (0_u32..).zip(std::iter::once(&headers).chain(rows)) {
-        for (column, cell) in (0_u16..).zip(cells) {
-            sheet.write_string(row, column, *cell)?;
-        }
-    }
-    let mut body =
-        b"--edge\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.xlsx\"\r\n\r\n"
-            .to_vec();
-    body.extend(book.save_to_buffer()?);
-    body.extend(b"\r\n--edge--\r\n");
-    Ok(body)
-}
-
-#[sqlx::test(migrations = "./migrations")]
-async fn import_preview_fails_rows_whose_username_or_nik_is_taken(pool: PgPool) -> TestResult {
-    use wiremock::matchers::{method, path};
-    let world = World::start(pool, true).await?;
-    wiremock::Mock::given(method("GET"))
-        .and(path("/accounts/lookup"))
-        .respond_with(|request: &wiremock::Request| {
-            let has = |value: &str| request.url.query_pairs().any(|(_, found)| found == value);
-            let owner = has("3204010101100002").then(Uuid::new_v4);
-            wiremock::ResponseTemplate::new(200).set_body_json(json!({
-                "data": { "usernameTaken": has("sudah.ada"), "nikOwnerId": owner }
-            }))
-        })
-        .mount(&world.server)
-        .await;
-    let row = |nis, nik, username| {
-        [
-            nis,
-            nis,
-            "Santri",
-            nik,
-            "L",
-            "Bandung",
-            "2010-05-17",
-            "",
-            "",
-            "",
-            "",
-            username,
-            "TrainRide1234!",
-        ]
-    };
-    let body = import_file(&[
-        row("2410001", "3204010101100001", "sudah.ada"),
-        row("2410002", "3204010101100002", "nik.ada"),
-        row("2410003", "3204010101100003", "masih.baru"),
-    ])?;
-    let request = Request::post("/students/bulk-import")
-        .header("authorization", "Bearer admin")
-        .header("content-type", "multipart/form-data; boundary=edge")
-        .body(Body::from(body))?;
-    let (status, body) = world.send(request).await?;
-    assert_eq!(status, StatusCode::CREATED);
-    let results = body["data"]["results"].as_array().ok_or("no results")?;
-    let statuses: Vec<&Value> = results.iter().map(|row| &row["status"]).collect();
-    assert_eq!(statuses, ["FAILED", "FAILED", "SUCCESS"]);
-    for (row, value) in ["sudah.ada", "3204010101100002"].into_iter().enumerate() {
-        let issue = &results[row]["issues"][0];
-        assert_eq!(issue["code"], "REGISTERED_TO_OTHER_ACCOUNT");
-        assert_eq!(issue["data"]["value"], value);
-    }
     Ok(())
 }

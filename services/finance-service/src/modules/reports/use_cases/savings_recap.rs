@@ -1,5 +1,3 @@
-use std::collections::HashMap;
-
 use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
@@ -60,7 +58,7 @@ pub(crate) async fn execute(
         by_user_id
     } else {
         let uids: Vec<Uuid> = accounts.iter().map(|a| a.user_id).collect();
-        resolve_students_by_user_ids(state, &uids, &HashMap::new(), None).await
+        resolve_students_by_user_ids(state, &uids).await
     };
 
     Ok(build_savings_recap_report(

@@ -29,21 +29,9 @@ pub(crate) async fn execute(
     let mut filtered = filter_students(decorated, filter.search.as_deref(), filter.is_active);
     sort_students(&mut filtered, filter.sort_by, filter.sort_order);
 
-    let total = i64::try_from(filtered.len()).unwrap_or(i64::MAX);
-    let offset = usize::try_from(page.offset).unwrap_or(usize::MAX);
-    let limit = usize::try_from(page.limit).unwrap_or(0);
-    let items = if offset >= filtered.len() {
-        Vec::new()
-    } else {
-        filtered
-            .into_iter()
-            .skip(offset)
-            .take(limit)
-            .map(|item| StudentDto {
-                personal: None,
-                ..item
-            })
-            .collect()
-    };
+    let (mut items, total) = page.slice(filtered);
+    for item in &mut items {
+        item.personal = None;
+    }
     Ok(ListStudentsResult { items, total })
 }

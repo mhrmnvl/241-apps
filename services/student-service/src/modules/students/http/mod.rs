@@ -40,6 +40,7 @@ use crate::state::StudentState;
     paths(
         crud_handlers::handle_list_students,
         options::handle_student_options,
+        options::handle_by_user_ids,
         me_handlers::handle_get_my_student,
         me_handlers::handle_get_my_classroom,
         crud_handlers::handle_get_student,
@@ -189,6 +190,7 @@ fn internal_router() -> Router<StudentState> {
             get(internal_handlers::handle_directory),
         )
         .route("/students/by-ids", post(internal_handlers::handle_by_ids))
+        .route("/students/by-user-ids", post(options::handle_by_user_ids))
         .route(
             "/students/personal-data/by-ids",
             post(internal_handlers::handle_personal_data_by_ids),
