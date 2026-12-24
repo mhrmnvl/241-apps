@@ -137,7 +137,10 @@ function handleExport() {
               class="flex items-center gap-1.5 rounded-md border bg-muted/40 px-2.5 py-1 text-xs font-medium text-muted-foreground"
             >
               <CalendarDays class="h-3.5 w-3.5 text-foreground/70" />
-              <span>
+              <span v-if="recap.period.workingDays == null">
+                Hari kerja belum diketahui (kalender akademik tidak terbaca)
+              </span>
+              <span v-else>
                 Total:
                 <strong class="font-semibold text-foreground">
                   {{ recap.period.workingDays }} Hari Kerja

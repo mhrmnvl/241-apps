@@ -137,7 +137,7 @@ pub struct RecapPeriodDto {
     pub year: i32,
     pub month: i32,
     pub status: AttendancePeriodStatus,
-    pub working_days: i32,
+    pub working_days: Option<i32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]

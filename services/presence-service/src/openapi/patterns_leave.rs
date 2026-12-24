@@ -12,10 +12,10 @@ use crate::modules::leave::http::types as leave_types;
 use crate::modules::work_patterns::http::assignments_holidays as wp_assign_http;
 use crate::modules::work_patterns::http::dto::{
     BulkNonWorkingDayItemInput, BulkNonWorkingDaysInput, CreateWorkPatternAssignmentInput,
-    CreateWorkPatternInput, NonWorkingDayDto, NonWorkingDayImportDto, ReplaceWorkPatternDaysInput,
-    UpdateNonWorkingDayInput, UpdateWorkPatternInput, WorkPatternAssignmentDto,
-    WorkPatternAssignmentHolderDto, WorkPatternDayDto, WorkPatternDayInput, WorkPatternDto,
-    WorkPatternWithDaysDto,
+    CreateWorkPatternInput, HolidayDto, NonWorkingDayDto, NonWorkingDayImportDto,
+    ReplaceWorkPatternDaysInput, UpdateNonWorkingDayInput, UpdateWorkPatternInput,
+    WorkPatternAssignmentDto, WorkPatternAssignmentHolderDto, WorkPatternDayDto,
+    WorkPatternDayInput, WorkPatternDto, WorkPatternWithDaysDto,
 };
 use crate::modules::work_patterns::http::patterns as wp_http;
 
@@ -58,6 +58,7 @@ use crate::modules::work_patterns::http::patterns as wp_http;
         WorkPatternAssignmentHolderDto,
         WorkPatternAssignmentDto,
         CreateWorkPatternAssignmentInput,
+        HolidayDto,
         NonWorkingDayDto,
         NonWorkingDayImportDto,
         BulkNonWorkingDayItemInput,

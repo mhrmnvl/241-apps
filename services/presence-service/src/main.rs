@@ -10,8 +10,10 @@ use platform_core::service_client::ServiceClient;
 use presence_service::app::build_router;
 use presence_service::config::{DEFAULT_PORT, PresenceConfig};
 use presence_service::platform::profile_lookup::HttpProfileLookup;
+use presence_service::platform::school_calendar::HttpSchoolCalendar;
 use presence_service::shared::clock::SystemClock;
 use presence_service::state::PresenceState;
+use service_clients::REFERENCE_TTL;
 
 static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 
@@ -54,10 +56,15 @@ async fn build_state(cfg: PresenceConfig) -> Result<PresenceState, Box<dyn std::
             cfg.platform.identity_timeout,
         )),
         profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
-            service_client,
+            service_client.clone(),
             id_url.clone(),
             cfg.profile_cache_ttl,
             cfg.profile_cache_max_entries,
+        )),
+        school_calendar: Arc::new(HttpSchoolCalendar::new(
+            service_client,
+            cfg.academic_service_url,
+            REFERENCE_TTL,
         )),
         clock: Arc::new(SystemClock),
     })

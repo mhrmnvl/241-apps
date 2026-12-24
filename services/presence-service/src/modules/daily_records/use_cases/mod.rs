@@ -8,30 +8,28 @@ pub(super) mod update;
 
 use jiff::Timestamp;
 use jiff::civil::Date;
-use jiff::tz::TimeZone;
 use platform_core::error::AppError;
-use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::domain::{ArrivalVerdict, evaluate_arrival, evaluate_departure};
 use crate::modules::work_patterns::ResolvedPattern;
 use crate::modules::{credentials, work_patterns};
 use crate::shared::date::month_bounds;
+use crate::state::PresenceState;
 
 async fn load_day_context(
-    pool: &PgPool,
-    tz: &TimeZone,
+    state: &PresenceState,
     user_id: Uuid,
     date: Date,
 ) -> Result<(ResolvedPattern, bool, bool), AppError> {
-    let pattern = work_patterns::resolve_for_user_and_date(pool, user_id, date).await?;
+    let pattern = work_patterns::resolve_for_user_and_date(&state.pool, user_id, date).await?;
     let is_holiday = if pattern.is_working_day {
-        work_patterns::is_non_working_day(pool, date).await?
+        work_patterns::is_non_working_day(state, date).await?
     } else {
         false
     };
     let valid_cred = if pattern.is_working_day && !is_holiday {
-        credentials::was_valid_on_date(pool, user_id, date, tz).await?
+        credentials::was_valid_on_date(&state.pool, user_id, date, &state.tz).await?
     } else {
         false
     };
@@ -39,25 +37,23 @@ async fn load_day_context(
 }
 
 pub(super) async fn judge_arrival(
-    pool: &PgPool,
-    tz: &TimeZone,
+    state: &PresenceState,
     user_id: Uuid,
     date: Date,
     arrived_at: Timestamp,
 ) -> Result<ArrivalVerdict, AppError> {
-    let (pattern, is_holiday, valid_cred) = load_day_context(pool, tz, user_id, date).await?;
-    evaluate_arrival(&pattern, is_holiday, valid_cred, arrived_at, tz)
+    let (pattern, is_holiday, valid_cred) = load_day_context(state, user_id, date).await?;
+    evaluate_arrival(&pattern, is_holiday, valid_cred, arrived_at, &state.tz)
 }
 
 pub(super) async fn judge_departure(
-    pool: &PgPool,
-    tz: &TimeZone,
+    state: &PresenceState,
     user_id: Uuid,
     date: Date,
     left_at: Timestamp,
 ) -> Result<i32, AppError> {
-    let (pattern, is_holiday, valid_cred) = load_day_context(pool, tz, user_id, date).await?;
-    evaluate_departure(&pattern, is_holiday, valid_cred, left_at, tz)
+    let (pattern, is_holiday, valid_cred) = load_day_context(state, user_id, date).await?;
+    evaluate_departure(&pattern, is_holiday, valid_cred, left_at, &state.tz)
 }
 
 pub(super) fn parse_period_bounds(year: i32, month: i32) -> Result<(Date, Date, u32), AppError> {

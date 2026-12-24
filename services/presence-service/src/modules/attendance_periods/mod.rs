@@ -23,6 +23,14 @@ pub async fn find_status(
     repo::queries::find_status(pool, year, month).await
 }
 
+pub async fn find_kept_working_days(
+    pool: &PgPool,
+    year: i32,
+    month: i32,
+) -> Result<Option<i32>, AppError> {
+    repo::queries::find_kept_working_days(pool, year, month).await
+}
+
 pub async fn is_closed(pool: &PgPool, year: i32, month: i32) -> Result<bool, AppError> {
     Ok(find_status(pool, year, month).await? == AttendancePeriodStatus::Closed)
 }

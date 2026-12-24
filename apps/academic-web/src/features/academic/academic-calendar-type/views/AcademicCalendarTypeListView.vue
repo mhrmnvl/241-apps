@@ -32,8 +32,16 @@ const config = computed<
       kind: 'text',
       label: 'Tipe Kalender',
       required: true,
-      maxLength: 100,
+      maxLength: 50,
       placeholder: 'Misal: Libur Nasional',
+    },
+    {
+      key: 'isHoliday',
+      kind: 'boolean',
+      label: 'Hari Libur',
+      default: false,
+      trueLabel: 'Libur',
+      falseLabel: 'Bukan Libur',
     },
     {
       key: 'isActive',
@@ -48,10 +56,12 @@ const config = computed<
   remove: (id) => academicCalendarTypeApi.remove(id),
   toCreatePayload: (values) => ({
     name: String(values.name ?? ''),
+    isHoliday: Boolean(values.isHoliday),
     isActive: Boolean(values.isActive ?? true),
   }),
   toUpdatePayload: (values) => ({
     name: String(values.name ?? ''),
+    isHoliday: Boolean(values.isHoliday),
     isActive: Boolean(values.isActive ?? true),
   }),
 }))

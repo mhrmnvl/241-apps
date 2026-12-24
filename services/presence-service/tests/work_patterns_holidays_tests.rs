@@ -2,8 +2,7 @@ mod common;
 
 use axum::http::{Method, StatusCode};
 use common::{
-    TEST_PROVISIONING_TOKEN, TestHarness, TestResult, mock_introspect, mock_profiles_batch,
-    send_json,
+    TEST_PROVISIONING_TOKEN, TestHarness, TestResult, mock_introspect, mock_neighbours, send_json,
 };
 use jiff::civil::Date;
 use platform_core::identity::Identity;
@@ -17,6 +16,8 @@ use sqlx::PgPool;
 use uuid::Uuid;
 use wiremock::matchers::{body_json, header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
+
+const NON_WORKING_AUGUST: &str = "/presence/non-working-days?from=2026-08-01&to=2026-08-31";
 
 fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
     Ok(Date::new(y, m, day)?)
@@ -670,7 +671,6 @@ async fn non_working_days_bulk_range_patch_and_delete_follow_contract(pool: PgPo
     assert_eq!(empty_s, StatusCode::CREATED);
     assert_eq!(empty_b["data"], json!({ "imported": 0, "skipped": 0 }));
 
-    let cal_id = Uuid::new_v4();
     let (bulk1_s, bulk1_b) = send_json(
         &harness.router,
         Method::POST,
@@ -679,7 +679,7 @@ async fn non_working_days_bulk_range_patch_and_delete_follow_contract(pool: PgPo
         None,
         Some(json!({
             "days": [
-                { "date": "2026-08-17", "name": "HUT RI ke-81", "sourceCalendarId": cal_id },
+                { "date": "2026-08-17", "name": "HUT RI ke-81" },
                 { "date": "2026-08-17T00:00:00.000Z", "name": "Duplikat Dalam Payload" },
                 { "date": "2026-08-20", "name": "Cuti Bersama" }
             ]
@@ -720,7 +720,7 @@ async fn non_working_days_bulk_range_patch_and_delete_follow_contract(pool: PgPo
     assert_eq!(items.len(), 2);
     assert_eq!(items[0]["date"], "2026-08-17");
     assert_eq!(items[0]["name"], "HUT RI ke-81");
-    assert_eq!(items[0]["sourceCalendarId"], cal_id.to_string());
+    assert_eq!(items[0]["sourceCalendarId"], Value::Null);
     assert_eq!(items[1]["date"], "2026-08-20");
 
     let aug17_id = Uuid::parse_str(items[0]["id"].as_str().ok_or("id")?)?;
@@ -803,7 +803,8 @@ async fn facades_resolve_pattern_expansion_context_and_count_working_days_accura
         .insert(profile(user_id, "EMP-7", "Budi"))
         .await;
 
-    assert_eq!(count_working_days_in_month(&pool, 2026, 8).await?, 0);
+    let state = &harness.state;
+    assert_eq!(count_working_days_in_month(state, 2026, 8).await?, 0);
     assert_eq!(
         resolve_for_user_and_date(&pool, user_id, d(2026, 8, 10)?).await?,
         ResolvedPattern {
@@ -836,7 +837,7 @@ async fn facades_resolve_pattern_expansion_context_and_count_working_days_accura
     )
     .await?;
 
-    assert_eq!(count_working_days_in_month(&pool, 2026, 8).await?, 21);
+    assert_eq!(count_working_days_in_month(state, 2026, 8).await?, 21);
 
     let (_, sat_b) = send_json(
         &harness.router,
@@ -897,9 +898,9 @@ async fn facades_resolve_pattern_expansion_context_and_count_working_days_accura
     )
     .await?;
 
-    assert_eq!(count_working_days_in_month(&pool, 2026, 8).await?, 20);
-    assert!(is_non_working_day(&pool, d(2026, 8, 16)?).await?);
-    assert!(!is_non_working_day(&pool, d(2026, 8, 18)?).await?);
+    assert_eq!(count_working_days_in_month(state, 2026, 8).await?, 20);
+    assert!(is_non_working_day(state, d(2026, 8, 16)?).await?);
+    assert!(!is_non_working_day(state, d(2026, 8, 18)?).await?);
 
     let before_switch = resolve_for_user_and_date(&pool, user_id, d(2026, 8, 14)?).await?;
     assert_eq!(before_switch.work_pattern_id, Some(def_id));
@@ -915,7 +916,7 @@ async fn facades_resolve_pattern_expansion_context_and_count_working_days_accura
     assert!(sat_after_switch.is_working_day);
     assert_eq!(sat_after_switch.start_time.as_deref(), Some("08:00"));
 
-    let ctx = load_expansion_context(&pool, user_id, d(2026, 8, 8)?, d(2026, 8, 18)?).await?;
+    let ctx = load_expansion_context(state, user_id, d(2026, 8, 8)?, d(2026, 8, 18)?).await?;
     assert!(!ctx.resolve_is_working_day(d(2026, 8, 8)?));
     assert!(!ctx.resolve_is_working_day(d(2026, 8, 9)?));
     assert!(ctx.resolve_is_working_day(d(2026, 8, 14)?));
@@ -931,7 +932,7 @@ async fn work_patterns_enforce_rbac_and_wiremock_pre_tx_lookup(pool: PgPool) -> 
     let mock = MockServer::start().await;
     let admin_id = Uuid::new_v4();
     let denied_id = Uuid::new_v4();
-    mock_profiles_batch(&mock).await;
+    mock_neighbours(&mock).await;
     Mock::given(method("POST"))
         .and(path("/auth/introspect"))
         .and(header("x-provisioning-token", TEST_PROVISIONING_TOKEN))
@@ -984,7 +985,7 @@ async fn work_patterns_enforce_rbac_and_wiremock_pre_tx_lookup(pool: PgPool) -> 
                 "effectiveFrom": "2026-08-01"
             })),
         ),
-        (Method::GET, "/presence/non-working-days", None),
+        (Method::GET, NON_WORKING_AUGUST, None),
         (
             Method::POST,
             "/presence/non-working-days/bulk",

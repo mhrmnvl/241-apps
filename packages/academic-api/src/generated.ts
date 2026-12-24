@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/academic-calendars/holidays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_school_holidays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/academic-public/summary": {
         parameters: {
             query?: never;
@@ -3061,6 +3077,7 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 isActive: boolean;
+                isHoliday: boolean;
                 name: string;
             };
             message: string;
@@ -3694,6 +3711,20 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_Vec_SchoolHolidayDto: {
+            data: {
+                /** Format: date */
+                endDate: string;
+                /** Format: uuid */
+                id: string;
+                /** Format: date */
+                startDate: string;
+                title: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_Vec_SemesterContextDto: {
             data: {
                 /** Format: uuid */
@@ -3907,6 +3938,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             isActive: boolean;
+            isHoliday: boolean;
             name: string;
         };
         CalendarTypeRefDto: {
@@ -4121,6 +4153,7 @@ export interface components {
         };
         CreateCalendarTypeInput: {
             isActive?: boolean | null;
+            isHoliday?: boolean | null;
             name: string;
         };
         CreateClassroomInput: {
@@ -4466,6 +4499,7 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 isActive: boolean;
+                isHoliday: boolean;
                 name: string;
             }[];
             message: string;
@@ -4893,6 +4927,15 @@ export interface components {
             /** Format: uuid */
             typeId: string;
         };
+        SchoolHolidayDto: {
+            /** Format: date */
+            endDate: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            startDate: string;
+            title: string;
+        };
         SemesterAcademicYearRefDto: {
             /** Format: uuid */
             id: string;
@@ -5246,6 +5289,7 @@ export interface components {
         };
         UpdateCalendarTypeInput: {
             isActive?: boolean | null;
+            isHoliday?: boolean | null;
             name?: string | null;
         };
         UpdateClassroomInput: {
@@ -5839,6 +5883,44 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_list_school_holidays: {
+        parameters: {
+            query: {
+                dateFrom: string;
+                dateTo: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_SchoolHolidayDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

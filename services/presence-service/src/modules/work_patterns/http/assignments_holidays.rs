@@ -9,7 +9,7 @@ use uuid::Uuid;
 
 use super::super::use_cases;
 use super::dto::{
-    BulkNonWorkingDaysInput, CreateWorkPatternAssignmentInput, ListAssignmentsQuery,
+    BulkNonWorkingDaysInput, CreateWorkPatternAssignmentInput, HolidayDto, ListAssignmentsQuery,
     ListNonWorkingDaysQuery, NonWorkingDayDto, NonWorkingDayImportDto, UpdateNonWorkingDayInput,
     WorkPatternAssignmentDto,
 };
@@ -83,19 +83,19 @@ pub(crate) async fn handle_assign_pattern(
     get, path = "/presence/non-working-days", tag = "Non-Working Days",
     params(ListNonWorkingDaysQuery),
     responses(
-        (status = 200, body = ApiResponse<Vec<NonWorkingDayDto>>),
+        (status = 200, body = ApiResponse<Vec<HolidayDto>>),
         (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
+        (status = 403, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_non_working_days(
     user: AuthenticatedUser,
     State(state): State<PresenceState>,
     Query(query): Query<ListNonWorkingDaysQuery>,
-) -> Result<ApiResponse<Vec<NonWorkingDayDto>>, AppError> {
+) -> Result<ApiResponse<Vec<HolidayDto>>, AppError> {
     assert_permissions(&user, &["non-working-days.read"])?;
     Ok(ApiResponse::ok(
-        use_cases::holidays::list(&state.pool, query).await?,
+        use_cases::holidays::list(&state, query).await?,
     ))
 }
 

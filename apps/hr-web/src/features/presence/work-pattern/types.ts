@@ -12,8 +12,8 @@ export type WorkPatternAssignment =
 export type CreateWorkPatternAssignmentInput =
   components['schemas']['CreateWorkPatternAssignmentInput']
 export type NonWorkingDay = components['schemas']['NonWorkingDayDto']
-export type BulkNonWorkingDayItem =
-  components['schemas']['BulkNonWorkingDayItemInput']
+export type Holiday = components['schemas']['HolidayDto']
+export type StaffHoliday = components['schemas']['BulkNonWorkingDayItemInput']
 export type NonWorkingDayImportResult =
   components['schemas']['NonWorkingDayImportDto']
 export type AttendancePeriod = components['schemas']['AttendancePeriodDto']

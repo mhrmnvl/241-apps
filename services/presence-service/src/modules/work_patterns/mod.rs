@@ -29,23 +29,23 @@ pub async fn resolve_for_user_and_date(
     use_cases::resolve_for_user_and_date(pool, user_id, date).await
 }
 
-pub async fn is_non_working_day(pool: &PgPool, date: Date) -> Result<bool, AppError> {
-    use_cases::is_non_working_day(pool, date).await
+pub async fn is_non_working_day(state: &PresenceState, date: Date) -> Result<bool, AppError> {
+    use_cases::is_non_working_day(state, date).await
 }
 
 pub async fn load_expansion_context(
-    pool: &PgPool,
+    state: &PresenceState,
     user_id: Uuid,
     start: Date,
     end: Date,
 ) -> Result<ExpansionContext, AppError> {
-    use_cases::load_expansion_context(pool, user_id, start, end).await
+    use_cases::load_expansion_context(state, user_id, start, end).await
 }
 
 pub async fn count_working_days_in_month(
-    pool: &PgPool,
+    state: &PresenceState,
     year: i32,
     month: u32,
 ) -> Result<i32, AppError> {
-    use_cases::count_working_days_in_month(pool, year, month).await
+    use_cases::count_working_days_in_month(state, year, month).await
 }

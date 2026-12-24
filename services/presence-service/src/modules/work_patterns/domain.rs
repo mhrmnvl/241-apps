@@ -102,7 +102,6 @@ pub(super) struct ValidatedDayInput {
 pub(super) struct ValidatedHolidayInput {
     pub date: Date,
     pub name: String,
-    pub source_calendar_id: Option<Uuid>,
 }
 
 pub(super) fn validate_trimmed_len(

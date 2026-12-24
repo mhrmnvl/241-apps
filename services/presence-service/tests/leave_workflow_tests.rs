@@ -2,7 +2,7 @@ mod common;
 
 use axum::http::{Method, StatusCode};
 use common::{
-    TEST_PROVISIONING_TOKEN, TestHarness, TestResult, make_app, mock_profiles_batch, send_json,
+    TEST_PROVISIONING_TOKEN, TestHarness, TestResult, make_app, mock_neighbours, send_json,
 };
 use jiff::Timestamp;
 use jiff::civil::Date;
@@ -1051,7 +1051,7 @@ async fn query_isolation_balances_and_wiremock_identity_integration(pool: PgPool
         })
         .mount(&server)
         .await;
-    mock_profiles_batch(&server).await;
+    mock_neighbours(&server).await;
 
     let app = make_app(pool.clone(), &server.uri())?;
     seed_default_mon_fri_pattern(&pool).await?;

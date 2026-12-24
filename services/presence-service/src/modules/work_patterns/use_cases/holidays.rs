@@ -1,4 +1,8 @@
+use std::collections::{BTreeMap, HashSet};
+
+use jiff::civil::Date;
 use platform_core::error::AppError;
+use platform_core::time::check_date_range;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -7,19 +11,76 @@ use super::super::domain::{
     deduplicate_holiday_inputs, validate_trimmed_len,
 };
 use super::super::http::dto::{
-    BulkNonWorkingDaysInput, ListNonWorkingDaysQuery, NonWorkingDayDto, NonWorkingDayImportDto,
-    UpdateNonWorkingDayInput,
+    BulkNonWorkingDaysInput, HolidayDto, ListNonWorkingDaysQuery, NonWorkingDayDto,
+    NonWorkingDayImportDto, UpdateNonWorkingDayInput,
 };
 use super::super::repo;
+use crate::platform::school_calendar::SchoolHoliday;
 use crate::shared::date::require_date;
+use crate::state::PresenceState;
+
+const MAX_LISTED_DAYS: i64 = 366;
 
 pub(crate) async fn list(
-    pool: &PgPool,
+    state: &PresenceState,
     query: ListNonWorkingDaysQuery,
-) -> Result<Vec<NonWorkingDayDto>, AppError> {
-    let from = query.from.as_deref().map(require_date).transpose()?;
-    let to = query.to.as_deref().map(require_date).transpose()?;
-    repo::holidays::list_holidays(pool, from, to).await
+) -> Result<Vec<HolidayDto>, AppError> {
+    check_date_range(query.from, query.to, MAX_LISTED_DAYS)?;
+    let calendar = state.school_calendar.holidays(query.from, query.to).await?;
+    list_with_calendar(&state.pool, &calendar, query.from, query.to).await
+}
+
+pub(super) async fn dates_in_months(
+    state: &PresenceState,
+    start: Date,
+    end: Date,
+) -> Result<HashSet<Date>, AppError> {
+    let (first, last) = (start.first_of_month(), end.last_of_month());
+    let calendar = state.school_calendar.holidays(first, last).await?;
+    let days = list_with_calendar(&state.pool, &calendar, first, last).await?;
+    Ok(days.into_iter().map(|day| day.date).collect())
+}
+
+pub(super) async fn is_non_working_day(
+    state: &PresenceState,
+    date: Date,
+) -> Result<bool, AppError> {
+    let (first, last) = (date.first_of_month(), date.last_of_month());
+    let calendar = state.school_calendar.holidays(first, last).await;
+    let calendar = calendar.unwrap_or_else(|error| {
+        tracing::warn!(%date, %error, "day judged without the academic calendar");
+        Vec::new()
+    });
+    let days = list_with_calendar(&state.pool, &calendar, first, last).await?;
+    Ok(days.iter().any(|day| day.date == date))
+}
+
+async fn list_with_calendar(
+    pool: &PgPool,
+    calendar: &[SchoolHoliday],
+    from: Date,
+    to: Date,
+) -> Result<Vec<HolidayDto>, AppError> {
+    let mut days = BTreeMap::new();
+    for entry in calendar {
+        let mut cursor = Some(entry.start_date.max(from));
+        while let Some(date) = cursor.filter(|date| *date <= entry.end_date.min(to)) {
+            days.entry(date).or_insert_with(|| HolidayDto {
+                id: None,
+                date,
+                name: entry.title.clone(),
+                source_calendar_id: Some(entry.id),
+            });
+            cursor = date.tomorrow().ok();
+        }
+    }
+    let live: HashSet<Uuid> = calendar.iter().map(|entry| entry.id).collect();
+    for day in repo::holidays::list_staff_holidays(pool, from, to).await? {
+        if day.source_calendar_id.is_none_or(|id| !live.contains(&id)) {
+            days.entry(day.date).or_insert(day);
+        }
+    }
+    Ok(days.into_values().collect())
 }
 
 pub(crate) async fn bulk_import(
@@ -34,11 +95,7 @@ pub(crate) async fn bulk_import(
     for item in input.days {
         let date = require_date(&item.date)?;
         let name = validate_trimmed_len(&item.name, 1, MAX_HOLIDAY_NAME_LEN, "holidayName")?;
-        validated.push(ValidatedHolidayInput {
-            date,
-            name,
-            source_calendar_id: item.source_calendar_id,
-        });
+        validated.push(ValidatedHolidayInput { date, name });
     }
     let deduped = deduplicate_holiday_inputs(validated);
     let imported = repo::holidays::bulk_insert_holidays(pool, &deduped).await?;

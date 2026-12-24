@@ -1,5 +1,6 @@
 use jiff::civil::Date;
 use platform_core::error::AppError;
+use platform_core::time::check_date_range;
 
 pub const MIN_LEAVE_TYPE_NAME_LEN: usize = 2;
 pub const MAX_LEAVE_TYPE_NAME_LEN: usize = 100;
@@ -53,14 +54,7 @@ pub fn validate_quota_config(
 }
 
 pub fn validate_date_range(start: Date, end: Date) -> Result<(), AppError> {
-    if end < start {
-        return Err(AppError::bad_request("END_DATE_BEFORE_START"));
-    }
-    let span_days = i64::from((end - start).get_days()) + 1;
-    if span_days > MAX_LEAVE_SPAN_DAYS {
-        return Err(AppError::bad_request("DATE_RANGE_TOO_LARGE").with("max", MAX_LEAVE_SPAN_DAYS));
-    }
-    Ok(())
+    check_date_range(start, end, MAX_LEAVE_SPAN_DAYS)
 }
 
 fn validate_trimmed_reason(raw: &str, max_len: usize) -> Result<String, AppError> {

@@ -381,7 +381,6 @@
       "version": "0.1.0",
       "dependencies": {
         "@lucide/vue": "catalog:",
-        "@mts241alikhlash/academic-api": "workspace:*",
         "@mts241alikhlash/hr-api": "workspace:*",
         "@mts241alikhlash/platform": "workspace:*",
         "@mts241alikhlash/presence-api": "workspace:*",

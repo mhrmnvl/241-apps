@@ -144,12 +144,21 @@ pub struct NonWorkingDayImportDto {
     pub skipped: i32,
 }
 
-#[derive(Debug, Default, Deserialize, IntoParams)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct HolidayDto {
+    pub id: Option<Uuid>,
+    pub date: Date,
+    pub name: String,
+    pub source_calendar_id: Option<Uuid>,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
 pub struct ListNonWorkingDaysQuery {
-    pub from: Option<String>,
-    pub to: Option<String>,
+    pub from: Date,
+    pub to: Date,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -157,8 +166,6 @@ pub struct ListNonWorkingDaysQuery {
 pub struct BulkNonWorkingDayItemInput {
     pub date: String,
     pub name: String,
-    #[serde(default)]
-    pub source_calendar_id: Option<Uuid>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]

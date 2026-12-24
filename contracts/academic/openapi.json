@@ -843,6 +843,9 @@
               "isActive": {
                 "type": "boolean"
               },
+              "isHoliday": {
+                "type": "boolean"
+              },
               "name": {
                 "type": "string"
               }
@@ -850,6 +853,7 @@
             "required": [
               "id",
               "name",
+              "isHoliday",
               "isActive"
             ],
             "type": "object"
@@ -3182,6 +3186,53 @@
         ],
         "type": "object"
       },
+      "ApiResponse_Vec_SchoolHolidayDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "endDate": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "startDate": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "startDate",
+                "endDate"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ApiResponse_Vec_SemesterContextDto": {
         "properties": {
           "data": {
@@ -3929,6 +3980,9 @@
           "isActive": {
             "type": "boolean"
           },
+          "isHoliday": {
+            "type": "boolean"
+          },
           "name": {
             "type": "string"
           }
@@ -3936,6 +3990,7 @@
         "required": [
           "id",
           "name",
+          "isHoliday",
           "isActive"
         ],
         "type": "object"
@@ -4702,6 +4757,12 @@
       "CreateCalendarTypeInput": {
         "properties": {
           "isActive": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "isHoliday": {
             "type": [
               "boolean",
               "null"
@@ -5922,6 +5983,9 @@
                 "isActive": {
                   "type": "boolean"
                 },
+                "isHoliday": {
+                  "type": "boolean"
+                },
                 "name": {
                   "type": "string"
                 }
@@ -5929,6 +5993,7 @@
               "required": [
                 "id",
                 "name",
+                "isHoliday",
                 "isActive"
               ],
               "type": "object"
@@ -7453,6 +7518,32 @@
         ],
         "type": "object"
       },
+      "SchoolHolidayDto": {
+        "properties": {
+          "endDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "startDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "startDate",
+          "endDate"
+        ],
+        "type": "object"
+      },
       "SemesterAcademicYearRefDto": {
         "properties": {
           "id": {
@@ -8702,6 +8793,12 @@
               "null"
             ]
           },
+          "isHoliday": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "name": {
             "type": [
               "string",
@@ -9672,6 +9769,63 @@
             }
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Academic Calendar"
+        ]
+      }
+    },
+    "/academic-calendars/holidays": {
+      "get": {
+        "operationId": "handle_list_school_holidays",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dateFrom",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dateTo",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_SchoolHolidayDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
             "content": {
               "application/json": {
                 "schema": {

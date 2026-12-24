@@ -13,6 +13,7 @@ pub const MAX_BULK_REQUEST_TIMEOUT_SECS: u64 = 300;
 #[derive(Debug, Clone)]
 pub struct PresenceConfig {
     pub platform: PlatformConfig,
+    pub academic_service_url: String,
     pub profile_cache_ttl: Duration,
     pub profile_cache_max_entries: usize,
     pub upstream_timeout: Duration,
@@ -47,6 +48,7 @@ impl PresenceConfig {
 
         Ok(Self {
             platform: PlatformConfig::from_reader(&env, DEFAULT_PORT)?,
+            academic_service_url: env.required("ACADEMIC_SERVICE_URL")?,
             profile_cache_ttl,
             profile_cache_max_entries,
             upstream_timeout,

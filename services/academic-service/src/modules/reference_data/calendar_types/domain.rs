@@ -10,6 +10,7 @@ pub(crate) const MAX_NAME_CHARS: usize = 50;
 pub(crate) struct CalendarTypeDto {
     pub id: Uuid,
     pub name: String,
+    pub is_holiday: bool,
     pub is_active: bool,
 }
 
@@ -17,6 +18,7 @@ pub(crate) struct CalendarTypeDto {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct CreateCalendarTypeInput {
     pub name: String,
+    pub is_holiday: Option<bool>,
     pub is_active: Option<bool>,
 }
 
@@ -24,6 +26,7 @@ pub(crate) struct CreateCalendarTypeInput {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct UpdateCalendarTypeInput {
     pub name: Option<String>,
+    pub is_holiday: Option<bool>,
     pub is_active: Option<bool>,
 }
 
@@ -75,6 +78,7 @@ mod tests {
     fn validates_name_trim_non_empty_and_max_len() -> TestResult {
         let created = CreateCalendarTypeInput {
             name: "  Libur Nasional  ".to_owned(),
+            is_holiday: None,
             is_active: None,
         }
         .validate()?;
@@ -83,6 +87,7 @@ mod tests {
 
         let blank = CreateCalendarTypeInput {
             name: "   ".to_owned(),
+            is_holiday: None,
             is_active: Some(true),
         };
         assert_eq!(
@@ -92,7 +97,7 @@ mod tests {
 
         let over = UpdateCalendarTypeInput {
             name: Some("x".repeat(51)),
-            is_active: None,
+            ..UpdateCalendarTypeInput::default()
         };
         assert_eq!(
             over.validate().err().map(|e| e.status_code()),

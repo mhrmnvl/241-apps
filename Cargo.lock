@@ -2003,6 +2003,7 @@ dependencies = [
  "rand",
  "serde",
  "serde_json",
+ "service-clients",
  "sha2",
  "sqlx",
  "subtle",

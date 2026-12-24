@@ -1,7 +1,6 @@
 import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import * as z from 'zod'
-import type { CalendarEntry } from '@/features/lookup/types'
-import type { BulkNonWorkingDayItem, WorkPatternDay } from '../types'
+import type { WorkPatternDay } from '../types'
 
 export function defaultWeek(): WorkPatternDay[] {
   return [
@@ -41,23 +40,13 @@ export const assignWorkPatternTypedSchema = toTypedSchema(
   assignWorkPatternSchema,
 )
 
-export function expandCalendarEntriesToDays(
-  entries: CalendarEntry[],
-): BulkNonWorkingDayItem[] {
-  const result: BulkNonWorkingDayItem[] = []
-  for (const entry of entries) {
-    const start = new Date(`${entry.startDate.slice(0, 10)}T00:00:00Z`)
-    const end = new Date(`${entry.endDate.slice(0, 10)}T00:00:00Z`)
-    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) continue
-    const cursor = new Date(start)
-    while (cursor <= end) {
-      result.push({
-        date: cursor.toISOString().slice(0, 10),
-        name: entry.title,
-        sourceCalendarId: entry.id,
-      })
-      cursor.setUTCDate(cursor.getUTCDate() + 1)
-    }
-  }
-  return result
-}
+export const staffHolidaySchema = z.object({
+  date: z.string().min(10, 'Pilih tanggal.'),
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Keterangan minimal 2 karakter.')
+    .max(150, 'Keterangan maksimal 150 karakter.'),
+})
+
+export const staffHolidayTypedSchema = toTypedSchema(staffHolidaySchema)

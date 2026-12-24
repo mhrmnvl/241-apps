@@ -10,7 +10,7 @@ use axum::http::header::{AUTHORIZATION, COOKIE};
 use axum::http::{HeaderMap, HeaderValue, Method, Request, StatusCode};
 use axum::routing::get;
 use common::{
-    FixedClock, TEST_PROVISIONING_TOKEN, TestHarness, TestResult, mock_profiles_batch, send_request,
+    FixedClock, TEST_PROVISIONING_TOKEN, TestHarness, TestResult, mock_neighbours, send_request,
 };
 use jiff::civil::Date;
 use jiff::{SignedDuration, Timestamp};
@@ -55,6 +55,10 @@ fn base_env() -> HashMap<String, String> {
         (
             "IDENTITY_SERVICE_URL".to_owned(),
             "http://127.0.0.1:3100".to_owned(),
+        ),
+        (
+            "ACADEMIC_SERVICE_URL".to_owned(),
+            "http://127.0.0.1:3200".to_owned(),
         ),
         (
             "PROVISIONING_SERVICE_TOKEN".to_owned(),
@@ -423,7 +427,7 @@ async fn migration_seeds_8_leave_types_idempotently(pool: PgPool) -> TestResult 
 #[tokio::test]
 async fn http_profile_lookup_chunks_batches_over_200_and_deduplicates() -> TestResult {
     let server = MockServer::start().await;
-    mock_profiles_batch(&server).await;
+    mock_neighbours(&server).await;
     let client = ServiceClient::new(
         ServiceClient::build_http_client()?,
         TEST_PROVISIONING_TOKEN.to_owned(),
@@ -458,7 +462,7 @@ async fn http_profile_lookup_chunks_batches_over_200_and_deduplicates() -> TestR
 #[tokio::test]
 async fn http_profile_lookup_caches_within_ttl_and_evicts_oldest() -> TestResult {
     let server = MockServer::start().await;
-    mock_profiles_batch(&server).await;
+    mock_neighbours(&server).await;
     let client = ServiceClient::new(
         ServiceClient::build_http_client()?,
         TEST_PROVISIONING_TOKEN.to_owned(),

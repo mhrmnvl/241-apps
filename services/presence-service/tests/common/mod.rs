@@ -1,5 +1,7 @@
 #![allow(dead_code, reason = "shared across integration test binaries")]
 
+pub mod calendar;
+
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -9,6 +11,7 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, HeaderName, Method, Request, StatusCode};
+use calendar::MockSchoolCalendar;
 use jiff::Timestamp;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry, HttpAuditLogClient};
 use platform_core::error::AppError;
@@ -19,6 +22,7 @@ use presence_service::app::build_router;
 use presence_service::platform::profile_lookup::{
     HttpProfileLookup, ProfileLookupPort, ProfileSummary,
 };
+use presence_service::platform::school_calendar::{HttpSchoolCalendar, SchoolCalendarPort};
 use presence_service::shared::clock::ClockPort;
 use presence_service::state::PresenceState;
 use serde_json::{Value, json};
@@ -191,6 +195,7 @@ pub struct TestHarness {
     pub identity: Arc<StubIdentityPort>,
     pub profile_lookup: Arc<MockProfileLookup>,
     pub audit_log: Arc<MockAuditLogClient>,
+    pub calendar: Arc<MockSchoolCalendar>,
 }
 
 impl TestHarness {
@@ -199,6 +204,7 @@ impl TestHarness {
         let identity = Arc::new(StubIdentityPort::new());
         let profile_lookup = Arc::new(MockProfileLookup::new());
         let audit_log = Arc::new(MockAuditLogClient::new());
+        let calendar = Arc::new(MockSchoolCalendar::default());
         let state = PresenceState {
             pool: pool.clone(),
             tz: jakarta_tz(),
@@ -208,6 +214,7 @@ impl TestHarness {
             identity: Arc::clone(&identity) as Arc<dyn IdentityPort>,
             audit_log: Arc::clone(&audit_log) as Arc<dyn AuditLogClient>,
             profile_lookup: Arc::clone(&profile_lookup) as Arc<dyn ProfileLookupPort>,
+            school_calendar: Arc::clone(&calendar) as Arc<dyn SchoolCalendarPort>,
             clock: Arc::clone(&clock) as Arc<dyn ClockPort>,
         };
         let router = build_router(state.clone());
@@ -219,6 +226,7 @@ impl TestHarness {
             identity,
             profile_lookup,
             audit_log,
+            calendar,
         }
     }
 
@@ -249,11 +257,12 @@ impl TestHarness {
                 timeout,
             )),
             profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
-                client,
+                client.clone(),
                 mock_uri.to_owned(),
                 Duration::ZERO,
                 0,
             )),
+            school_calendar: Arc::new(HttpSchoolCalendar::new(client, mock_uri, Duration::ZERO)),
             clock: Arc::clone(&clock) as Arc<dyn ClockPort>,
         };
         let router = build_router(state.clone());
@@ -265,6 +274,7 @@ impl TestHarness {
             identity: Arc::new(StubIdentityPort::new()),
             profile_lookup: Arc::new(MockProfileLookup::new()),
             audit_log: Arc::new(MockAuditLogClient::new()),
+            calendar: Arc::new(MockSchoolCalendar::default()),
         })
     }
 }
@@ -399,13 +409,14 @@ impl Respond for BatchProfileResponder {
     }
 }
 
-pub async fn mock_profiles_batch(server: &MockServer) {
+pub async fn mock_neighbours(server: &MockServer) {
     Mock::given(method("POST"))
         .and(path("/profiles/names"))
         .and(header("x-provisioning-token", TEST_PROVISIONING_TOKEN))
         .respond_with(BatchProfileResponder)
         .mount(server)
         .await;
+    calendar::mock_empty_calendar(server).await;
 }
 
 pub async fn mock_audit_log(server: &MockServer) {

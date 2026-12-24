@@ -8,6 +8,7 @@
   "CLASSROOM_NOT_FOUND": "Kelas tidak ditemukan.",
   "CLASSROOM_NOT_IN_ACTIVE_YEAR": "Kelas tidak berada pada tahun ajaran semester aktif.",
   "CONCURRENT_MODIFICATION": "Data baru saja berubah. Muat ulang halaman lalu coba lagi.",
+  "DATE_RANGE_TOO_LARGE": "Rentang tanggal maksimal {max} hari.",
   "DUPLICATE_IN_FILE": "{field} {value} ganda di berkas ini (baris {row}).",
   "DUPLICATE_NIK": "NIK sudah terdaftar.",
   "DUPLICATE_RECORD": "Data tersebut sudah terdaftar.",

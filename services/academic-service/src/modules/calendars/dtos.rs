@@ -110,6 +110,15 @@ pub(crate) struct AcademicCalendarDto {
     pub classrooms: Vec<CalendarClassroomRefDto>,
 }
 
+#[derive(Debug, Clone, Serialize, ToSchema, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct SchoolHolidayDto {
+    pub id: Uuid,
+    pub title: String,
+    pub start_date: Date,
+    pub end_date: Date,
+}
+
 #[derive(Debug, Clone)]
 pub(crate) struct PagedAcademicCalendars {
     pub items: Vec<AcademicCalendarDto>,

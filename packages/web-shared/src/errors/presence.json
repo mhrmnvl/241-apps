@@ -8,7 +8,6 @@
   "CREDENTIAL_INACTIVE": "Hanya kartu presensi aktif yang dapat dicabut atau diganti.",
   "CREDENTIAL_NOT_FOUND": "Kartu presensi tidak ditemukan.",
   "DAILY_PRESENCE_NOT_FOUND": "Catatan presensi harian tidak ditemukan.",
-  "DATE_RANGE_TOO_LARGE": "Rentang tanggal maksimal {max} hari.",
   "DEFAULT_PATTERN_EXISTS": "Sudah ada pola kerja default aktif; nonaktifkan pola default sebelumnya terlebih dahulu.",
   "DEVICE_NOT_FOUND": "Perangkat tidak ditemukan.",
   "DOCUMENT_REQUIRED": "Jenis cuti/izin ini memerlukan lampiran dokumen pendukung.",

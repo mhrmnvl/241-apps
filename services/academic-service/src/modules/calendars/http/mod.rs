@@ -1,5 +1,6 @@
 mod dto;
 mod handlers;
+mod holidays;
 
 use axum::Router;
 use axum::routing::{delete, get};
@@ -8,7 +9,7 @@ use utoipa::OpenApi;
 use crate::modules::calendars::domain::{CreateAcademicCalendarInput, UpdateAcademicCalendarInput};
 use crate::modules::calendars::dtos::{
     AcademicCalendarDto, CalendarAcademicYearRefDto, CalendarClassroomRefDto,
-    CalendarSemesterRefDto, CalendarSemesterTypeRefDto, CalendarTypeRefDto,
+    CalendarSemesterRefDto, CalendarSemesterTypeRefDto, CalendarTypeRefDto, SchoolHolidayDto,
 };
 use crate::modules::calendars::http::dto::BulkDeleteAcademicCalendarsRequest;
 use crate::state::AcademicState;
@@ -17,6 +18,7 @@ use crate::state::AcademicState;
 #[openapi(
     paths(
         handlers::handle_list_academic_calendars,
+        holidays::handle_list_school_holidays,
         handlers::handle_get_academic_calendar,
         handlers::handle_create_academic_calendar,
         handlers::handle_update_academic_calendar,
@@ -30,6 +32,7 @@ use crate::state::AcademicState;
         CalendarTypeRefDto,
         CalendarClassroomRefDto,
         AcademicCalendarDto,
+        SchoolHolidayDto,
         CreateAcademicCalendarInput,
         UpdateAcademicCalendarInput,
         BulkDeleteAcademicCalendarsRequest,
@@ -43,6 +46,10 @@ pub(crate) fn router() -> Router<AcademicState> {
             "/academic-calendars",
             get(handlers::handle_list_academic_calendars)
                 .post(handlers::handle_create_academic_calendar),
+        )
+        .route(
+            "/academic-calendars/holidays",
+            get(holidays::handle_list_school_holidays),
         )
         .route(
             "/academic-calendars/bulk",

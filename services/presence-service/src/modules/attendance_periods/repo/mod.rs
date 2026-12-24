@@ -54,6 +54,7 @@ pub(super) struct ClosePeriodParams {
     pub last: Date,
     pub actor_id: Uuid,
     pub closed_at: Timestamp,
+    pub working_days: i32,
 }
 
 pub(super) enum CloseTxOutcome {

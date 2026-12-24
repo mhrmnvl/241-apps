@@ -1,10 +1,13 @@
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::{Executor, FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::{CALENDAR_DETAIL_SELECT, CalendarDetailRow, hydrate_classrooms};
-use crate::modules::calendars::dtos::{AcademicCalendarDto, CalendarListFilter, CalendarState};
+use crate::modules::calendars::dtos::{
+    AcademicCalendarDto, CalendarListFilter, CalendarState, SchoolHolidayDto,
+};
 
 #[derive(FromRow)]
 struct CalendarStateRow {
@@ -103,6 +106,38 @@ pub(crate) async fn list_paged(
         rows.into_iter().map(AcademicCalendarDto::from).collect();
     hydrate_classrooms(pool, &mut items).await?;
     Ok((items, total))
+}
+
+pub(crate) async fn list_school_holidays(
+    pool: &PgPool,
+    from: Date,
+    to: Date,
+) -> Result<Vec<SchoolHolidayDto>, AppError> {
+    let rows: Vec<(Uuid, String, jiff_sqlx::Date, jiff_sqlx::Date)> = sqlx::query_as(
+        "SELECT ac.id, ac.title, ac.start_date, ac.end_date
+         FROM academic_calendars ac
+         JOIN academic_calendar_types act ON act.id = ac.type_id
+         WHERE ac.deleted_at IS NULL AND act.is_holiday AND ac.start_time IS NULL
+           AND ac.start_date <= $2 AND ac.end_date >= $1
+           AND NOT EXISTS (
+             SELECT 1 FROM academic_calendar_classrooms acc
+             WHERE acc.academic_calendar_id = ac.id
+           )
+         ORDER BY ac.start_date ASC, ac.id ASC",
+    )
+    .bind(jiff_sqlx::Date::from(from))
+    .bind(jiff_sqlx::Date::from(to))
+    .fetch_all(pool)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|(id, title, start_date, end_date)| SchoolHolidayDto {
+            id,
+            title,
+            start_date: start_date.to_jiff(),
+            end_date: end_date.to_jiff(),
+        })
+        .collect())
 }
 
 pub(crate) async fn academic_year_exists<'e, E>(exec: E, id: Uuid) -> Result<bool, AppError>

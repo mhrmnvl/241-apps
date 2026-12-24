@@ -1,11 +1,12 @@
 import { presenceClient, unwrap } from '@/shared/api/clients'
 import type {
   AttendancePeriod,
-  BulkNonWorkingDayItem,
   CreateWorkPatternAssignmentInput,
   CreateWorkPatternInput,
+  Holiday,
   NonWorkingDay,
   NonWorkingDayImportResult,
+  StaffHoliday,
   UpdateWorkPatternInput,
   WorkPattern,
   WorkPatternAssignment,
@@ -63,7 +64,7 @@ export const workPatternApi = {
     )
   },
 
-  listNonWorkingDays(year: number): Promise<NonWorkingDay[]> {
+  listNonWorkingDays(year: number): Promise<Holiday[]> {
     return unwrap(
       presenceClient.GET('/presence/non-working-days', {
         params: {
@@ -76,12 +77,10 @@ export const workPatternApi = {
     )
   },
 
-  bulkImportNonWorkingDays(
-    days: BulkNonWorkingDayItem[],
-  ): Promise<NonWorkingDayImportResult> {
+  addStaffHoliday(day: StaffHoliday): Promise<NonWorkingDayImportResult> {
     return unwrap(
       presenceClient.POST('/presence/non-working-days/bulk', {
-        body: { days },
+        body: { days: [day] },
       }),
     )
   },

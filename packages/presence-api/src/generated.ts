@@ -1151,6 +1151,20 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_Vec_HolidayDto: {
+            data: {
+                /** Format: date */
+                date: string;
+                /** Format: uuid */
+                id?: string | null;
+                name: string;
+                /** Format: uuid */
+                sourceCalendarId?: string | null;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_Vec_LeaveBalanceDto: {
             data: {
                 code: string;
@@ -1242,24 +1256,6 @@ export interface components {
                 presentDays: number;
                 /** Format: uuid */
                 userId: string;
-            }[];
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
-        ApiResponse_Vec_NonWorkingDayDto: {
-            data: {
-                /** Format: date-time */
-                createdAt: string;
-                /** Format: date */
-                date: string;
-                /** Format: uuid */
-                id: string;
-                name: string;
-                /** Format: uuid */
-                sourceCalendarId?: string | null;
-                /** Format: date-time */
-                updatedAt: string;
             }[];
             message: string;
             /** Format: int32 */
@@ -1402,8 +1398,6 @@ export interface components {
         BulkNonWorkingDayItemInput: {
             date: string;
             name: string;
-            /** Format: uuid */
-            sourceCalendarId?: string | null;
         };
         BulkNonWorkingDaysInput: {
             days: components["schemas"]["BulkNonWorkingDayItemInput"][];
@@ -1700,6 +1694,15 @@ export interface components {
         };
         HealthStatusDetail: {
             status: string;
+        };
+        HolidayDto: {
+            /** Format: date */
+            date: string;
+            /** Format: uuid */
+            id?: string | null;
+            name: string;
+            /** Format: uuid */
+            sourceCalendarId?: string | null;
         };
         IssueCredentialInput: {
             subjectType: components["schemas"]["PresenceSubjectType"];
@@ -2029,7 +2032,7 @@ export interface components {
             month: number;
             status: components["schemas"]["AttendancePeriodStatus"];
             /** Format: int32 */
-            workingDays: number;
+            workingDays?: number | null;
             /** Format: int32 */
             year: number;
         };
@@ -4042,9 +4045,9 @@ export interface operations {
     };
     handle_list_non_working_days: {
         parameters: {
-            query?: {
-                from?: string;
-                to?: string;
+            query: {
+                from: string;
+                to: string;
             };
             header?: never;
             path?: never;
@@ -4057,7 +4060,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_NonWorkingDayDto"];
+                    "application/json": components["schemas"]["ApiResponse_Vec_HolidayDto"];
                 };
             };
             400: {
@@ -4077,6 +4080,14 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1,5 +1,6 @@
 mod classrooms;
 mod context;
+mod holidays;
 mod public_summary;
 mod teaching;
 mod teaching_types;
@@ -14,6 +15,7 @@ use crate::REFERENCE_TTL;
 use crate::provider::Provider;
 
 pub use context::*;
+pub use holidays::*;
 pub use public_summary::*;
 pub use teaching_types::*;
 pub use types::*;

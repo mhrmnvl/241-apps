@@ -10,6 +10,7 @@ use super::domain::{CalendarTypeDto, CreateCalendarTypeInput, UpdateCalendarType
 struct CalendarTypeRow {
     id: Uuid,
     name: String,
+    is_holiday: bool,
     is_active: bool,
 }
 
@@ -18,6 +19,7 @@ impl From<CalendarTypeRow> for CalendarTypeDto {
         Self {
             id: row.id,
             name: row.name,
+            is_holiday: row.is_holiday,
             is_active: row.is_active,
         }
     }
@@ -25,7 +27,7 @@ impl From<CalendarTypeRow> for CalendarTypeDto {
 
 pub(super) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<CalendarTypeDto, AppError> {
     let row: Option<CalendarTypeRow> = sqlx::query_as(
-        "SELECT id, name, is_active
+        "SELECT id, name, is_holiday, is_active
          FROM academic_calendar_types
          WHERE id = $1 AND deleted_at IS NULL",
     )
@@ -56,7 +58,7 @@ pub(super) async fn list_paged(
     .await?;
 
     let rows: Vec<CalendarTypeRow> = sqlx::query_as(
-        "SELECT id, name, is_active
+        "SELECT id, name, is_holiday, is_active
          FROM academic_calendar_types
          WHERE deleted_at IS NULL
            AND ($1::bool IS NULL OR is_active = $1)
@@ -79,11 +81,12 @@ pub(super) async fn insert(
     input: &CreateCalendarTypeInput,
 ) -> Result<CalendarTypeDto, AppError> {
     let row: CalendarTypeRow = sqlx::query_as(
-        "INSERT INTO academic_calendar_types (name, is_active)
-         VALUES ($1, $2)
-         RETURNING id, name, is_active",
+        "INSERT INTO academic_calendar_types (name, is_holiday, is_active)
+         VALUES ($1, $2, $3)
+         RETURNING id, name, is_holiday, is_active",
     )
     .bind(&input.name)
+    .bind(input.is_holiday.unwrap_or(false))
     .bind(input.is_active.unwrap_or(true))
     .fetch_one(pool)
     .await?;
@@ -98,12 +101,14 @@ pub(super) async fn update(
     let row: Option<CalendarTypeRow> = sqlx::query_as(
         "UPDATE academic_calendar_types
          SET name = COALESCE($2, name),
-             is_active = COALESCE($3, is_active)
+             is_holiday = COALESCE($3, is_holiday),
+             is_active = COALESCE($4, is_active)
          WHERE id = $1 AND deleted_at IS NULL
-         RETURNING id, name, is_active",
+         RETURNING id, name, is_holiday, is_active",
     )
     .bind(id)
     .bind(&input.name)
+    .bind(input.is_holiday)
     .bind(input.is_active)
     .fetch_optional(pool)
     .await?;

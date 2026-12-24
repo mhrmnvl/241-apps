@@ -50,6 +50,22 @@ pub(in crate::modules::attendance_periods) async fn find_status(
     }
 }
 
+pub(in crate::modules::attendance_periods) async fn find_kept_working_days(
+    pool: &PgPool,
+    year: i32,
+    month: i32,
+) -> Result<Option<i32>, AppError> {
+    let kept: Option<Option<i32>> = sqlx::query_scalar(
+        "SELECT working_days FROM attendance_periods \
+         WHERE year = $1 AND month = $2 AND status = 'CLOSED'",
+    )
+    .bind(year)
+    .bind(month)
+    .fetch_optional(pool)
+    .await?;
+    Ok(kept.flatten())
+}
+
 pub(in crate::modules::attendance_periods) async fn any_period_closed(
     pool: &PgPool,
     months: &[(i32, i32)],
