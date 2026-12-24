@@ -66,7 +66,8 @@ export function createAuditLogColumns(
       id: 'userId',
       header: 'Pengguna',
       cell: ({ row }) => {
-        const userId = row.original.userId
+        const { userId, username } = row.original
+        if (username) return username
         if (!userId) {
           return h('span', { class: 'text-muted-foreground' }, 'Sistem')
         }

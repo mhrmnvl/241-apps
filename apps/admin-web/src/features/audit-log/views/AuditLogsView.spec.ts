@@ -33,6 +33,7 @@ vi.mock('@/shared/api/clients', async (importOriginal) => {
 const LOG_WITH_USER = {
   id: 'log-1',
   userId: '550e8400-e29b-41d4-a716-446655440000',
+  username: 'admin.utama',
   action: 'role.update',
   resource: 'roles',
   resourceId: 'role-99',
@@ -45,6 +46,7 @@ const LOG_WITH_USER = {
 const LOG_SYSTEM = {
   id: 'log-2',
   userId: null,
+  username: null,
   action: 'permissions.sync',
   resource: 'permissions',
   resourceId: null,
@@ -139,14 +141,15 @@ describe('AuditLogsView', () => {
     )
   })
 
-  it('renders paginated audit logs using userId and Sistem fallback without user.username', async () => {
+  it('names the account, or Sistem when nobody was signed in', async () => {
     const { wrapper } = await mountView()
 
     expect(clientMocks.get).toHaveBeenCalledWith('/audit-logs', {
       params: { query: { page: 1, limit: 50 } },
     })
     const tableText = wrapper.get('table').text()
-    expect(tableText).toContain('550e8400…')
+    expect(tableText).toContain('admin.utama')
+    expect(tableText).not.toContain('550e8400')
     expect(tableText).toContain('Sistem')
     expect(tableText).toContain('role.update')
     expect(tableText).toContain('roles')
@@ -224,6 +227,7 @@ describe('AuditLogsView', () => {
 
     expect(wrapper.text()).toContain('Detail Log Aktivitas')
     expect(wrapper.text()).toContain(LOG_WITH_USER.userId)
+    expect(wrapper.text()).toContain(LOG_WITH_USER.username)
     expect(wrapper.text()).toContain('role-99')
     expect(wrapper.text()).toContain('Mozilla/5.0 TestBrowser')
     expect(wrapper.text()).toContain('"Staf TU"')

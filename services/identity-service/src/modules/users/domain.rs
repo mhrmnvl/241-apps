@@ -1,9 +1,30 @@
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 
 pub use crate::modules::accounts::domain::UserPublicResponseDto;
+
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
+pub struct UserRoleDto {
+    pub id: String,
+    pub code: String,
+    pub name: String,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct UserWithRolesDto {
+    pub id: String,
+    pub username: String,
+    pub name: Option<String>,
+    pub roles: Vec<UserRoleDto>,
+    pub is_active: bool,
+    pub last_login_at: Option<Timestamp>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]

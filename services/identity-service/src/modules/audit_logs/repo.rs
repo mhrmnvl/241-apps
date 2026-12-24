@@ -11,6 +11,7 @@ use super::domain::{
 struct AuditLogRow {
     id: Uuid,
     user_id: Option<Uuid>,
+    username: Option<String>,
     action: String,
     resource: String,
     resource_id: Option<Uuid>,
@@ -25,6 +26,7 @@ impl From<AuditLogRow> for AuditLogEntryResponseDto {
         Self {
             id: r.id.to_string(),
             user_id: r.user_id.map(|u| u.to_string()),
+            username: r.username,
             action: r.action,
             resource: r.resource,
             resource_id: r.resource_id.map(|u| u.to_string()),
@@ -44,7 +46,7 @@ pub async fn insert_audit_log<'c>(
         "INSERT INTO audit_logs
             (user_id, action, resource, resource_id, metadata, ip_address, user_agent)
          VALUES ($1, $2, $3, $4, $5, $6, $7)
-         RETURNING id, user_id, action, resource, resource_id, metadata, ip_address, user_agent, created_at",
+         RETURNING id, user_id, (SELECT u.username FROM users u WHERE u.id = user_id) AS username, action, resource, resource_id, metadata, ip_address, user_agent, created_at",
     )
     .bind(dto.user_id)
     .bind(dto.action.trim())
@@ -69,7 +71,7 @@ pub async fn list_audit_logs(
     let total: i64 = count_qb.build_query_scalar().fetch_one(pool).await?;
 
     let mut qb = QueryBuilder::<Postgres>::new(
-        "SELECT id, user_id, action, resource, resource_id, metadata, ip_address, user_agent, created_at
+        "SELECT id, user_id, (SELECT u.username FROM users u WHERE u.id = user_id) AS username, action, resource, resource_id, metadata, ip_address, user_agent, created_at
          FROM audit_logs WHERE 1=1",
     );
     apply_filters(&mut qb, query);

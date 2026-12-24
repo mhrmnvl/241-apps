@@ -10,9 +10,29 @@ export function createUserColumns(
 ): TableColumn<UserAccount>[] {
   return [
     {
+      accessorKey: 'name',
+      header: 'Nama',
+      meta: { align: 'left', strong: true, mobile: 'title' },
+      cell: ({ row }) => row.original.name ?? '-',
+    },
+    {
       accessorKey: 'username',
       header: 'Username',
-      meta: { align: 'left', strong: true, mobile: 'title' },
+      meta: { align: 'left', mobileLabel: 'Username' },
+    },
+    {
+      id: 'roles',
+      header: 'Role',
+      enableSorting: false,
+      meta: { align: 'left', mobileLabel: 'Role' },
+      cell: ({ row }) =>
+        h(
+          'div',
+          { class: 'flex flex-wrap gap-1.5' },
+          row.original.roles.map((role) =>
+            h(Badge, { key: role.id, variant: 'secondary' }, () => role.name),
+          ),
+        ),
     },
     {
       accessorKey: 'isActive',
