@@ -1,5 +1,6 @@
 use std::time::Duration;
 
+use reqwest::{Method, RequestBuilder, StatusCode};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value};
@@ -65,6 +66,34 @@ impl ServiceClient {
         }
     }
 
+    #[must_use]
+    pub fn with_timeout(&self, timeout: Duration) -> Self {
+        Self {
+            timeout,
+            ..self.clone()
+        }
+    }
+
+    pub fn request(&self, method: Method, base_url: &str, path: &str) -> RequestBuilder {
+        self.http
+            .request(method, full_url(base_url, path))
+            .header(PROVISIONING_HEADER, &self.provisioning_token)
+            .timeout(self.timeout)
+    }
+
+    pub fn request_as(
+        &self,
+        bearer: &str,
+        method: Method,
+        base_url: &str,
+        path: &str,
+    ) -> RequestBuilder {
+        self.http
+            .request(method, full_url(base_url, path))
+            .bearer_auth(bearer)
+            .timeout(self.timeout)
+    }
+
     pub async fn get_data<T: DeserializeOwned>(
         &self,
         base_url: &str,
@@ -72,6 +101,19 @@ impl ServiceClient {
     ) -> Result<T, AppError> {
         let envelope: DataEnvelope<T> = self.get_json(base_url, path).await?;
         Ok(envelope.data)
+    }
+
+    pub async fn get_optional<T: DeserializeOwned>(
+        &self,
+        base_url: &str,
+        path: &str,
+    ) -> Result<Option<T>, AppError> {
+        let resp = send(self.request(Method::GET, base_url, path), path).await?;
+        if resp.status() == StatusCode::NOT_FOUND {
+            return Ok(None);
+        }
+        let envelope: DataEnvelope<T> = parse_json(resp, path).await?;
+        Ok(Some(envelope.data))
     }
 
     pub async fn get_page<T: DeserializeOwned>(
@@ -108,19 +150,11 @@ impl ServiceClient {
         base_url: &str,
         path: &str,
     ) -> Result<T, AppError> {
-        let url = format!("{}{}", base_url.trim_end_matches('/'), path);
-        let resp = self
-            .http
-            .get(&url)
-            .header(PROVISIONING_HEADER, &self.provisioning_token)
-            .timeout(self.timeout)
-            .send()
-            .await
-            .map_err(|err| {
-                tracing::error!(url = %url, error = %err, "upstream GET failed");
-                AppError::service_unavailable("UPSTREAM_UNREACHABLE")
-            })?;
-        parse_json(resp, &url).await
+        parse_json(
+            send(self.request(Method::GET, base_url, path), path).await?,
+            path,
+        )
+        .await
     }
 
     pub async fn post_data<B: Serialize + Sync, T: DeserializeOwned>(
@@ -129,34 +163,42 @@ impl ServiceClient {
         path: &str,
         body: &B,
     ) -> Result<T, AppError> {
-        let url = format!("{}{}", base_url.trim_end_matches('/'), path);
-        let resp = self
-            .http
-            .post(&url)
-            .header(PROVISIONING_HEADER, &self.provisioning_token)
-            .timeout(self.timeout)
-            .json(body)
-            .send()
-            .await
-            .map_err(|err| {
-                tracing::error!(url = %url, error = %err, "upstream POST failed");
-                AppError::service_unavailable("UPSTREAM_UNREACHABLE")
-            })?;
-        let envelope: DataEnvelope<T> = parse_json(resp, &url).await?;
+        let request = self.request(Method::POST, base_url, path).json(body);
+        let envelope: DataEnvelope<T> = parse_json(send(request, path).await?, path).await?;
         Ok(envelope.data)
     }
 }
 
+fn full_url(base_url: &str, path: &str) -> String {
+    format!("{}{path}", base_url.trim_end_matches('/'))
+}
+
+fn without_query(path: &str) -> &str {
+    path.split_once('?').map_or(path, |(path, _)| path)
+}
+
+async fn send(request: RequestBuilder, path: &str) -> Result<reqwest::Response, AppError> {
+    request.send().await.map_err(|err| {
+        tracing::error!(path = without_query(path), error = %err.without_url(), "service unreachable");
+        AppError::service_unavailable("UPSTREAM_UNREACHABLE")
+    })
+}
+
 async fn parse_json<T: DeserializeOwned>(
     resp: reqwest::Response,
-    url: &str,
+    path: &str,
 ) -> Result<T, AppError> {
+    let path = without_query(path);
     if !resp.status().is_success() {
-        tracing::error!(url = %url, status = resp.status().as_u16(), "upstream non-2xx");
+        tracing::error!(
+            path,
+            status = resp.status().as_u16(),
+            "service answered an error"
+        );
         return Err(AppError::service_unavailable("UPSTREAM_FAILED"));
     }
     resp.json().await.map_err(|err| {
-        tracing::error!(url = %url, error = %err, "upstream invalid json");
+        tracing::error!(path, error = %err.without_url(), "service answered unreadable data");
         AppError::service_unavailable("UPSTREAM_UNREADABLE")
     })
 }

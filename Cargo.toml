@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
   "crates/platform-core",
+  "crates/service-clients",
   "services/library-service",
   "services/counseling-service",
   "services/correspondence-service",
