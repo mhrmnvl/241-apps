@@ -11,7 +11,30 @@ Applies to `crates/platform-core` and every service under `services/`.
 
 ## Where Shared Code Lives
 
-Code that two services need belongs in `crates/platform-core`, one module per concern. Look there before writing a helper. `scripts/check-clones.py` compares blocks of eight or more equal lines between services and fails when the Rust total in `scripts/clone-baseline.json` grows. Share the new copy, or add the files to `allow` with the reason they must differ. After removing copies run `python3 scripts/check-clones.py --update`.
+Code that two services need belongs in a crate, one module per concern. Look here before writing a helper, and put a new infrastructure helper in the crate, not in the service.
+
+| Need                                                      | Module                                                                        |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Configuration, database pool, start and stop of a service | `platform_core::config`, `db`, `service`, `health`                            |
+| Router layers, time limit, body size, logs                | `platform_core::middleware`                                                   |
+| Success and error answers, reading a refusal              | `platform_core::response`, `error`                                            |
+| Who is calling and what they may do                       | `platform_core::auth`, `identity`, `caller`, `access_control`, `provisioning` |
+| Pages, search text, sort order                            | `platform_core::pagination`, `sql`, `text`                                    |
+| Fields a PATCH may leave out or empty                     | `platform_core::patch`                                                        |
+| Lists of IDs: repeats and the limit of a batch            | `platform_core::ids`                                                          |
+| Values kept in memory for a while                         | `platform_core::cache`                                                        |
+| Names and photos of people                                | `platform_core::profiles`                                                     |
+| Uploads, file checks and object storage                   | `platform_core::multipart`, `storage`                                         |
+| Passwords and secrets                                     | `platform_core::password`, `password_policy`, `secrets`                       |
+| Dates and Excel dates                                     | `platform_core::time`                                                         |
+| HTML written by users                                     | `platform_core::html`                                                         |
+| Audit log                                                 | `platform_core::audit_log`                                                    |
+| Emitting the OpenAPI contract                             | `platform_core::openapi`                                                      |
+| Data of another service                                   | [`service-clients`](../../crates/service-clients/README.md)                   |
+
+Business rules stay in their service, also when two services have a similar one.
+
+`scripts/check-clones.py` compares blocks of eight or more equal lines between services and fails when the Rust total in `scripts/clone-baseline.json` grows. Share the new copy, or add the files to `allow` with the reason they must differ. After removing copies run `python3 scripts/check-clones.py --update`.
 
 ## Boundaries and Inter-Service Calls
 
