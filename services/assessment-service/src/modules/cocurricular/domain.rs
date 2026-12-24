@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use platform_core::error::AppError;
-use platform_core::text::natural_cmp;
+use platform_core::text::{class_cmp, natural_cmp};
 use uuid::Uuid;
 
 use super::dtos::{
@@ -116,7 +116,7 @@ pub(crate) fn dedup_teacher_ids(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
 }
 
 pub(crate) fn sort_classrooms(rows: &mut [CocurricularClassroomDto]) {
-    rows.sort_by(|a, b| natural_cmp(&a.code, &b.code).then_with(|| a.id.cmp(&b.id)));
+    rows.sort_by(|a, b| class_cmp(&a.code, &b.code).then_with(|| a.id.cmp(&b.id)));
 }
 
 pub(crate) fn sort_students(rows: &mut [CocurricularStudentDto]) {
@@ -157,5 +157,23 @@ mod tests {
         );
         let too_many: Vec<Uuid> = (0..51).map(|_| Uuid::new_v4()).collect();
         assert!(dedup_teacher_ids(&too_many).is_err());
+    }
+
+    #[test]
+    fn classes_are_listed_by_grade_level() {
+        let mut rows: Vec<CocurricularClassroomDto> = ["VIII-A", "IX-B", "VII-10", "VII-2", "IX-A"]
+            .map(|code| CocurricularClassroomDto {
+                id: Uuid::new_v4(),
+                code: code.to_owned(),
+                grade_id: None,
+                grade_name: None,
+                grade_level: None,
+                activity_count: 0,
+                can_manage: false,
+            })
+            .into();
+        sort_classrooms(&mut rows);
+        let codes: Vec<&str> = rows.iter().map(|row| row.code.as_str()).collect();
+        assert_eq!(codes, ["VII-2", "VII-10", "VIII-A", "IX-A", "IX-B"]);
     }
 }

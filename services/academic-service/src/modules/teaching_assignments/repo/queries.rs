@@ -58,7 +58,7 @@ pub(crate) async fn list_paged(
            AND ($2::uuid IS NULL OR ta.classroom_id = $2)
            AND ($3::uuid IS NULL OR ta.subject_id = $3)
            AND ($4::uuid IS NULL OR ta.semester_id = $4)
-         ORDER BY c.name ASC NULLS LAST, c.code ASC, ta.id ASC
+         ORDER BY g.level ASC, length(c.code) ASC, c.code ASC, ta.id ASC
          LIMIT $5 OFFSET $6"
     );
     let rows: Vec<TeachingAssignmentRow> = sqlx::query_as(sqlx::AssertSqlSafe(rows_sql))

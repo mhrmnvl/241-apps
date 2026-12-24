@@ -1,3 +1,4 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, ref, watch, type Ref } from 'vue'
 import type { ExtracurricularScore } from '../types'
 
@@ -76,11 +77,7 @@ export function useExtracurricularScoreFilter(
           .includes(keyword)
       })
       .sort((left, right) => {
-        const clsCmp = (left.classroomCode ?? '').localeCompare(
-          right.classroomCode ?? '',
-          'id',
-          { numeric: true },
-        )
+        const clsCmp = compareGrades(left.classroomCode, right.classroomCode)
         if (clsCmp !== 0) return clsCmp
         return (left.studentName ?? '').localeCompare(
           right.studentName ?? '',

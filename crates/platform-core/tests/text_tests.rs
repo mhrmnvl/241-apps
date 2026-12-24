@@ -2,7 +2,9 @@ use std::cmp::Ordering;
 
 use platform_core::error::{AppError, Refusal};
 use platform_core::patch::PatchField;
-use platform_core::text::{natural_cmp, optional_text, patch_text, uri_encode};
+use platform_core::text::{
+    class_cmp, grade_level, natural_cmp, optional_text, patch_text, uri_encode,
+};
 use serde_json::json;
 
 fn assert_too_long(err: Option<AppError>) {
@@ -51,6 +53,33 @@ fn numbers_inside_a_text_sort_by_value() {
         assert_eq!(natural_cmp(left, right), Ordering::Less, "{left} {right}");
         assert_eq!(natural_cmp(right, left), Ordering::Greater);
         assert_eq!(natural_cmp(left, left), Ordering::Equal);
+    }
+}
+
+#[test]
+fn classes_sort_by_grade_level_first() {
+    let mut classes = [
+        "Tahfidz", "VIII-A", "IX-B", "VII-10", "", "VII-2", "IX-A", "7-3", "Kelas 10",
+    ];
+    classes.sort_by(|left, right| class_cmp(left, right));
+    assert_eq!(
+        classes,
+        [
+            "7-3", "VII-2", "VII-10", "VIII-A", "IX-A", "IX-B", "Kelas 10", "", "Tahfidz",
+        ]
+    );
+}
+
+#[test]
+fn a_grade_reads_the_same_in_numbers_and_roman_numerals() {
+    for name in ["7", "Kelas 7", "VII", "kelas vii", "VII-A", "VII A", "7B"] {
+        assert_eq!(grade_level(name), Some(7), "{name}");
+    }
+    for (name, level) in [("VIII-10", 8), ("IX", 9), ("Kelas X", 10), ("XII IPA", 12)] {
+        assert_eq!(grade_level(name), Some(level), "{name}");
+    }
+    for name in ["", "Tahfidz", "Civil"] {
+        assert_eq!(grade_level(name), None, "{name}");
     }
 }
 

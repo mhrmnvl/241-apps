@@ -435,11 +435,11 @@ async fn assessment_score_publisher_classifies_statuses_and_network_error() -> T
         match expected {
             "sent" => assert_eq!(outcome, PublishOutcome::Sent, "status {code}"),
             "retry" => {
-                let PublishOutcome::Retry(reason) = outcome else {
-                    panic!("status {code}")
-                };
                 let expected = format!("answered {code} SCORE_ABOVE_MAXIMUM: Score above maximum");
-                assert!(reason.ends_with(&expected), "{reason}");
+                assert!(
+                    matches!(outcome, PublishOutcome::Retry(reason) if reason.ends_with(&expected)),
+                    "status {code}"
+                );
             }
             _ => {
                 let expected =

@@ -112,9 +112,10 @@ pub(crate) async fn list_active_assignments_for_subjects(
                 c.id AS classroom_id, c.name AS classroom_name
          FROM teaching_assignments ta
          JOIN classrooms c ON c.id = ta.classroom_id
+         JOIN grades g ON g.id = c.grade_id
          WHERE ta.subject_id = ANY($1) AND ta.semester_id = $2
            AND ta.deleted_at IS NULL AND c.deleted_at IS NULL
-         ORDER BY c.name ASC, ta.id ASC",
+         ORDER BY g.level ASC, length(c.code) ASC, c.code ASC, ta.id ASC",
     )
     .bind(subject_ids)
     .bind(semester_id)

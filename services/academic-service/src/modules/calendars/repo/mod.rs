@@ -133,9 +133,10 @@ where
         "SELECT acc.academic_calendar_id, c.id, c.code, c.name
          FROM academic_calendar_classrooms acc
          JOIN classrooms c ON c.id = acc.classroom_id
+         JOIN grades g ON g.id = c.grade_id
          WHERE acc.academic_calendar_id = ANY($1)
            AND c.deleted_at IS NULL
-         ORDER BY acc.academic_calendar_id ASC, c.code ASC, c.id ASC",
+         ORDER BY acc.academic_calendar_id ASC, g.level ASC, length(c.code) ASC, c.code ASC, c.id ASC",
     )
     .bind(&ids)
     .fetch_all(exec)

@@ -103,7 +103,7 @@ async fn fetch_active_classrooms(
            AND cl.deleted_at IS NULL
            AND g.is_active = true
            AND g.deleted_at IS NULL
-         ORDER BY g.level ASC, cl.code ASC, cl.name ASC",
+         ORDER BY g.level ASC, length(cl.code) ASC, cl.code ASC, cl.name ASC",
     )
     .bind(year_id)
     .fetch_all(pool)

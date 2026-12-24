@@ -1688,6 +1688,9 @@
                   "code": {
                     "type": "string"
                   },
+                  "displayName": {
+                    "type": "string"
+                  },
                   "gradeId": {
                     "format": "uuid",
                     "type": "string"
@@ -1719,6 +1722,7 @@
                 "required": [
                   "id",
                   "code",
+                  "displayName",
                   "gradeId",
                   "academicYearId",
                   "capacity"
@@ -2772,6 +2776,9 @@
                 "code": {
                   "type": "string"
                 },
+                "displayName": {
+                  "type": "string"
+                },
                 "gradeId": {
                   "format": "uuid",
                   "type": "string"
@@ -2803,6 +2810,7 @@
               "required": [
                 "id",
                 "code",
+                "displayName",
                 "gradeId",
                 "academicYearId",
                 "capacity"
@@ -4371,6 +4379,9 @@
           "code": {
             "type": "string"
           },
+          "displayName": {
+            "type": "string"
+          },
           "gradeId": {
             "format": "uuid",
             "type": "string"
@@ -4402,6 +4413,7 @@
         "required": [
           "id",
           "code",
+          "displayName",
           "gradeId",
           "academicYearId",
           "capacity"

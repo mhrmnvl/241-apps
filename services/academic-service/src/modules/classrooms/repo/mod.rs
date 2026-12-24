@@ -115,10 +115,16 @@ pub(crate) struct ClassroomDetailRow {
 
 impl From<ClassroomDetailRow> for ClassroomDetailDto {
     fn from(row: ClassroomDetailRow) -> Self {
+        let display_name = classroom_display_name(
+            Some(&row.code),
+            row.name.as_deref(),
+            row.grade_name.as_deref(),
+        );
         Self {
             id: row.id,
             code: row.code,
             name: row.name,
+            display_name,
             grade_id: row.grade_id,
             academic_year_id: row.academic_year_id,
             capacity: row.capacity,

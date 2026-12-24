@@ -1,3 +1,4 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import {
   gradeIdOf,
   gradeLabelOf,
@@ -67,7 +68,7 @@ export function buildGradeWeightRows(
     .filter(
       (row) => !keyword || row.name.toLocaleLowerCase('id').includes(keyword),
     )
-    .sort((a, b) => a.name.localeCompare(b.name, 'id', { numeric: true }))
+    .sort((a, b) => compareGrades(a.name, b.name))
 }
 
 export function buildClassroomWeightRows(
@@ -93,7 +94,5 @@ export function buildClassroomWeightRows(
       (row) =>
         !keyword || row.classroomCode.toLocaleLowerCase('id').includes(keyword),
     )
-    .sort((a, b) =>
-      a.classroomCode.localeCompare(b.classroomCode, 'id', { numeric: true }),
-    )
+    .sort((a, b) => compareGrades(a.classroomCode, b.classroomCode))
 }

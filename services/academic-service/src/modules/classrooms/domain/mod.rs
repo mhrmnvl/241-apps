@@ -63,6 +63,7 @@ pub(crate) struct ClassroomDetailDto {
     pub id: Uuid,
     pub code: String,
     pub name: Option<String>,
+    pub display_name: String,
     pub grade_id: Uuid,
     pub academic_year_id: Uuid,
     pub capacity: i32,

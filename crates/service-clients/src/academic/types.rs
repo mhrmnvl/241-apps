@@ -36,6 +36,8 @@ pub struct ClassroomDetail {
     pub code: String,
     #[serde(default)]
     pub name: Option<String>,
+    #[serde(default)]
+    pub display_name: Option<String>,
     pub grade_id: Uuid,
     pub academic_year_id: Uuid,
     #[serde(default)]
@@ -133,9 +135,6 @@ impl SemesterContext {
 impl ClassroomDetail {
     #[must_use]
     pub fn display_name(&self) -> String {
-        let name = self.name.as_deref().map(str::trim);
-        name.filter(|name| !name.is_empty())
-            .unwrap_or(&self.code)
-            .to_owned()
+        self.display_name.as_ref().unwrap_or(&self.code).clone()
     }
 }

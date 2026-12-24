@@ -18,7 +18,7 @@ pub(crate) async fn find_details_by_ids(
     let sql = format!(
         "{DETAIL_SELECT}
          WHERE ta.id = ANY($1) AND ta.deleted_at IS NULL
-         ORDER BY c.name ASC NULLS LAST, c.code ASC, ta.id ASC"
+         ORDER BY g.level ASC, length(c.code) ASC, c.code ASC, ta.id ASC"
     );
     let rows: Vec<TeachingAssignmentDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(ids)
@@ -37,7 +37,7 @@ pub(crate) async fn find_details_by_employee(
          WHERE ta.employee_id = $1
            AND ta.semester_id = $2
            AND ta.deleted_at IS NULL
-         ORDER BY c.name ASC NULLS LAST, c.code ASC, ta.id ASC"
+         ORDER BY g.level ASC, length(c.code) ASC, c.code ASC, ta.id ASC"
     );
     let rows: Vec<TeachingAssignmentDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(employee_id)

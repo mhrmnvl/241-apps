@@ -144,7 +144,7 @@ async fn academic_lookup_matches_real_internal_contracts() -> TestResult {
     Mock::given(method("GET"))
         .and(path("/classrooms/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": classroom_id, "code": "7A", "name": null, "gradeId": year_id, "academicYearId": year_id, "capacity": 32, "gradeLevel": 7, "gradeName": "Kelas 7" }]
+            "data": [{ "id": classroom_id, "code": "7A", "name": "Al-Farabi", "displayName": "7A (Al-Farabi)", "gradeId": year_id, "academicYearId": year_id, "capacity": 32, "gradeLevel": 7, "gradeName": "Kelas 7" }]
         })))
         .mount(&server)
         .await;
@@ -152,7 +152,7 @@ async fn academic_lookup_matches_real_internal_contracts() -> TestResult {
     let acad = HttpAcademicLookup::new(make_client()?, server.uri());
     assert_eq!(acad.active_semester_id().await?, Some(semester_id));
     assert_eq!(acad.list_semesters().await?[0].name, "Ganjil 2026/2027");
-    assert_eq!(acad.list_classrooms().await?[0].name, "7A");
+    assert_eq!(acad.list_classrooms().await?[0].name, "7A (Al-Farabi)");
     Ok(())
 }
 

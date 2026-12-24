@@ -3284,6 +3284,7 @@ export interface components {
                 /** Format: int32 */
                 capacity: number;
                 code: string;
+                displayName: string;
                 /** Format: uuid */
                 gradeId: string;
                 /** Format: int32 */
@@ -3583,6 +3584,7 @@ export interface components {
                 /** Format: int32 */
                 capacity: number;
                 code: string;
+                displayName: string;
                 /** Format: uuid */
                 gradeId: string;
                 /** Format: int32 */
@@ -4029,6 +4031,7 @@ export interface components {
             /** Format: int32 */
             capacity: number;
             code: string;
+            displayName: string;
             /** Format: uuid */
             gradeId: string;
             /** Format: int32 */

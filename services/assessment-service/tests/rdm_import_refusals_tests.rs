@@ -35,7 +35,7 @@ fn workbook(scores: [u32; 3]) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
     let text = |cell: &str, value: &str| {
         format!("<c r=\"{cell}\" t=\"inlineStr\"><is><t>{value}</t></is></c>")
     };
-    let rows: String = scores
+    let rows = scores
         .iter()
         .enumerate()
         .map(|(index, score)| {
@@ -43,7 +43,8 @@ fn workbook(scores: [u32; 3]) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
             let nis = text(&format!("C{row}"), &(index + 1).to_string());
             format!("<row r=\"{row}\">{nis}<c r=\"F{row}\"><v>{score}</v></c></row>")
         })
-        .collect();
+        .collect::<Vec<_>>()
+        .concat();
     let sheet = format!(
         "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">\
          <sheetData><row r=\"2\">{}{}</row>{rows}</sheetData></worksheet>",

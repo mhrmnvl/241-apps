@@ -30,7 +30,7 @@ pub(crate) async fn list_supervised(
            AND cs.semester_id = $2
            AND cs.deleted_at IS NULL
            AND c.deleted_at IS NULL
-         ORDER BY g.level ASC, c.code ASC, c.id ASC",
+         ORDER BY g.level ASC, length(c.code) ASC, c.code ASC, c.id ASC",
     )
     .bind(employee_id)
     .bind(semester_id)

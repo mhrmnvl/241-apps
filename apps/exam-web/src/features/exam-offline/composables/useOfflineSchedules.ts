@@ -1,3 +1,4 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import { ref } from 'vue'
 import { examOfflineService } from '../services/examOfflineService'
 import type { OfflineSchedule } from '../types'
@@ -20,11 +21,7 @@ export function useOfflineSchedules() {
       (left, right) =>
         right.startsAt.localeCompare(left.startsAt) ||
         (left.subjectName ?? '').localeCompare(right.subjectName ?? '', 'id') ||
-        (left.classroomName ?? '').localeCompare(
-          right.classroomName ?? '',
-          'id',
-          { numeric: true },
-        ),
+        compareGrades(left.classroomName, right.classroomName),
     )
   }
 

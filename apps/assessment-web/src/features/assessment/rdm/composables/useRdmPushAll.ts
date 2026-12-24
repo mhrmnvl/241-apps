@@ -88,9 +88,7 @@ export function useRdmPushAll() {
       const cls = row.className.trim()
       if (cls) set.add(cls)
     }
-    return Array.from(set).sort((a, b) =>
-      a.localeCompare(b, 'id', { numeric: true }),
-    )
+    return Array.from(set).sort(compareGrades)
   })
 
   watch(semesterId, (next, prev) => {

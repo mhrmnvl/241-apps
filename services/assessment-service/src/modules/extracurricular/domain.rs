@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use platform_core::error::AppError;
-use platform_core::text::natural_cmp;
+use platform_core::text::{class_cmp, natural_cmp};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use utoipa::ToSchema;
@@ -124,7 +124,7 @@ pub(crate) fn merge_homeroom_extracurriculars(
 
 pub(crate) fn sort_score_rows(rows: &mut [ExtracurricularScoreDto]) {
     rows.sort_by(|a, b| {
-        natural_cmp(
+        class_cmp(
             a.classroom_code.as_deref().unwrap_or(""),
             b.classroom_code.as_deref().unwrap_or(""),
         )
@@ -211,5 +211,33 @@ mod tests {
             cleared,
             json!([{ "name": "Silat", "score": null, "grade": "A" }])
         );
+    }
+
+    #[test]
+    fn members_are_listed_by_grade_level_then_class_then_name() {
+        let mut rows: Vec<ExtracurricularScoreDto> = [
+            ("IX-A", "Ali"),
+            ("VIII-A", "Budi"),
+            ("VII-2", "Dewi"),
+            ("VII-2", "Citra"),
+        ]
+        .map(|(class, name)| ExtracurricularScoreDto {
+            enrollment_id: Uuid::new_v4(),
+            student_name: Some(name.to_owned()),
+            student_nis: None,
+            student_nisn: None,
+            student_gender: None,
+            classroom_code: Some(class.to_owned()),
+            grade_name: None,
+            grade: None,
+            description: None,
+        })
+        .into();
+        sort_score_rows(&mut rows);
+        let names: Vec<_> = rows
+            .iter()
+            .filter_map(|row| row.student_name.as_deref())
+            .collect();
+        assert_eq!(names, ["Citra", "Dewi", "Budi", "Ali"]);
     }
 }

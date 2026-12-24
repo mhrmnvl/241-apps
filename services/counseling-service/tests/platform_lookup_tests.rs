@@ -159,7 +159,7 @@ async fn academic_lookup_fetches_active_semester_list_and_classrooms() -> TestRe
     Mock::given(method("GET"))
         .and(path("/classrooms/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": classroom_id, "code": "8A", "name": null, "gradeId": Uuid::new_v4(), "academicYearId": year_id, "gradeLevel": 8, "gradeName": "Kelas 8" }]
+            "data": [{ "id": classroom_id, "code": "8A", "name": "Al-Farabi", "displayName": "8A (Al-Farabi)", "gradeId": Uuid::new_v4(), "academicYearId": year_id, "gradeLevel": 8, "gradeName": "Kelas 8" }]
         })))
         .mount(&server)
         .await;
@@ -172,7 +172,7 @@ async fn academic_lookup_fetches_active_semester_list_and_classrooms() -> TestRe
     assert_eq!(active.name, "Ganjil 2026/2027");
     assert_eq!(active.academic_year_id, Some(year_id));
     assert_eq!(acad.list_semesters().await?.len(), 1);
-    assert_eq!(acad.list_classrooms().await?[0].name, "8A");
+    assert_eq!(acad.list_classrooms().await?[0].name, "8A (Al-Farabi)");
     Ok(())
 }
 

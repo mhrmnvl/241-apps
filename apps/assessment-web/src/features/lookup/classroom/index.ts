@@ -13,7 +13,6 @@ export {
   gradeIdOf,
   gradeLabelOf,
   gradeLevelOf,
-  sortClassrooms,
 } from './utils'
 export type { GradeRef } from './utils'
 export type * from './types'

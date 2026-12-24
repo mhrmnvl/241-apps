@@ -7,7 +7,6 @@ use crate::modules::enrollments::domain::{
     ActiveEnrollmentSummaryDto, EnrollmentClassroomDto, EnrollmentClassroomGradeDto, EnrollmentDto,
     EnrollmentSemesterAcademicYearDto, EnrollmentSemesterDto, EnrollmentSemesterTypeDto,
     EnrollmentStatus, EnrollmentStudentDto, EnrollmentStudentProfileDto, EnrollmentStudentUserDto,
-    classroom_display_name,
 };
 use crate::modules::enrollments::repo::EnrollmentRow;
 use crate::platform::academic_lookup::{ClassroomDetail, SemesterContext};
@@ -151,10 +150,7 @@ fn to_classroom_dto(classroom: ClassroomDetail) -> EnrollmentClassroomDto {
             name: classroom.grade_name.clone().unwrap_or_default(),
         })
     };
-    let display_name = classroom_display_name(
-        grade.as_ref().map(|g| g.name.as_str()),
-        classroom.name.as_deref(),
-    );
+    let display_name = classroom.display_name();
     EnrollmentClassroomDto {
         id: classroom.id,
         code: classroom.code,

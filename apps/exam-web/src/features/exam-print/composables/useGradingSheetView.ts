@@ -1,3 +1,4 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import { nextTick, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import type { ExamEvent } from '@/features/exam-event/types'
@@ -46,11 +47,7 @@ export function useGradingSheetView() {
         (left, right) =>
           left.startsAt.localeCompare(right.startsAt) ||
           data.subjectName(left).localeCompare(data.subjectName(right), 'id') ||
-          (left.classroomName ?? '').localeCompare(
-            right.classroomName ?? '',
-            'id',
-            { numeric: true },
-          ),
+          compareGrades(left.classroomName, right.classroomName),
       )
       const loaded = await loadSheets(sorted, onlyStudentId)
       if (loaded.length === 0) {

@@ -8,7 +8,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use serde_json::{Value, json};
 use sqlx::PgPool;
-use student_service::modules::enrollments::domain::{EnrollmentStatus, classroom_display_name};
+use student_service::modules::enrollments::domain::EnrollmentStatus;
 use student_service::modules::enrollments::{
     EnrollmentsApi, bulk_router, find_active_semester_for_student, list_active_for_semester, router,
 };
@@ -142,6 +142,7 @@ fn classroom_json(
         "id": id,
         "code": "7A",
         "name": name,
+        "displayName": name.map(|alias| format!("7A ({alias})")),
         "gradeId": grade_id,
         "academicYearId": academic_year_id,
         "capacity": capacity,
@@ -271,7 +272,7 @@ async fn bulk_create_restores_soft_deleted_row_skips_live_duplicate_and_single_w
     assert_eq!(kept_status, StatusCode::OK);
     assert_eq!(kept["data"]["status"], "ACTIVE");
     assert_eq!(kept["data"]["classroomId"], classroom1.to_string());
-    assert_eq!(kept["data"]["classroom"]["displayName"], "Kelas 7 A");
+    assert_eq!(kept["data"]["classroom"]["displayName"], "7A (A)");
     assert_eq!(
         kept["data"]["student"]["user"]["profile"]["name"],
         "Ahmad Fauzi"
@@ -534,14 +535,6 @@ async fn concurrent_enrollment_create_and_transfer_respect_classroom_capacity_ad
 async fn list_enrollments_defaults_to_active_semester_and_formats_display_name(
     pool: PgPool,
 ) -> TestResult {
-    assert_eq!(
-        classroom_display_name(Some("Kelas 7"), Some("A")),
-        "Kelas 7 A"
-    );
-    assert_eq!(classroom_display_name(Some("Kelas 7"), None), "Kelas 7");
-    assert_eq!(classroom_display_name(None, Some("7A")), "7A");
-    assert_eq!(classroom_display_name(None, None), "");
-
     let server = MockServer::start().await;
     let reader_id = Uuid::new_v4();
     let identity =
@@ -641,8 +634,8 @@ async fn list_enrollments_defaults_to_active_semester_and_formats_display_name(
         .iter()
         .filter_map(|item| item["classroom"]["displayName"].as_str().map(str::to_owned))
         .collect();
-    assert!(names.contains("Kelas 7 A"));
-    assert!(names.contains("Kelas 8"));
+    assert!(names.contains("7A (A)"));
+    assert!(names.contains("7A"));
 
     let (ay_status, ay_body) = send_json(
         &app,

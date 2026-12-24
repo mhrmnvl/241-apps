@@ -53,6 +53,35 @@ pub fn uri_encode(value: &str) -> String {
     encoded
 }
 
+const ROMAN_NUMERALS: [&str; 12] = [
+    "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII",
+];
+
+pub fn grade_level(name: &str) -> Option<u32> {
+    let roman = name
+        .split(|letter: char| !letter.is_ascii_alphanumeric())
+        .find_map(|word| {
+            ROMAN_NUMERALS
+                .iter()
+                .position(|numeral| numeral.eq_ignore_ascii_case(word))
+        });
+    if let Some(index) = roman {
+        return u32::try_from(index + 1).ok();
+    }
+    let digits = name.trim_start_matches(|letter: char| !letter.is_ascii_digit());
+    let end = digits
+        .find(|letter: char| !letter.is_ascii_digit())
+        .unwrap_or(digits.len());
+    digits[..end].parse().ok()
+}
+
+pub fn class_cmp(left: &str, right: &str) -> Ordering {
+    let level = |name| grade_level(name).unwrap_or(u32::MAX);
+    level(left)
+        .cmp(&level(right))
+        .then_with(|| natural_cmp(left, right))
+}
+
 pub fn natural_cmp(left: &str, right: &str) -> Ordering {
     let mut a = left.as_bytes();
     let mut b = right.as_bytes();

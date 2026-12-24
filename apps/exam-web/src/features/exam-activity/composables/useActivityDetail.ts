@@ -1,3 +1,4 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, onMounted, ref, watch, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
@@ -41,18 +42,9 @@ export function useActivityDetail(activityId: Ref<string>) {
   )
 
   const sortedSchedules = computed<ActivityScheduleRow[]>(() =>
-    [...(detail.value?.schedules ?? [])].sort((left, right) => {
-      const grade = (name: string | null | undefined): number =>
-        Number(/(\d+)/.exec(name ?? '')?.[1] ?? Number.MAX_SAFE_INTEGER)
-      return (
-        grade(left.classroomName) - grade(right.classroomName) ||
-        (left.classroomName ?? '').localeCompare(
-          right.classroomName ?? '',
-          'id',
-          { numeric: true },
-        )
-      )
-    }),
+    [...(detail.value?.schedules ?? [])].sort((left, right) =>
+      compareGrades(left.classroomName, right.classroomName),
+    ),
   )
 
   async function toggleAutoStatus(next: boolean): Promise<void> {

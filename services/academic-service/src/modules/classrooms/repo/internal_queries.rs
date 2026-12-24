@@ -30,7 +30,7 @@ pub(crate) async fn list_active_details(
            AND ay.deleted_at IS NULL
            AND ($1::uuid IS NULL OR c.academic_year_id = $1)
            AND ($2::uuid IS NULL OR c.grade_id = $2)
-         ORDER BY g.level ASC, c.code ASC, c.id ASC",
+         ORDER BY g.level ASC, length(c.code) ASC, c.code ASC, c.id ASC",
     )
     .bind(academic_year_id)
     .bind(grade_id)
@@ -72,7 +72,7 @@ pub(crate) async fn list_details_by_ids(
     let sql = format!(
         "{CLASSROOM_DETAIL_SELECT}
          WHERE c.id = ANY($1) AND c.deleted_at IS NULL
-         ORDER BY g.level ASC, c.code ASC, c.id ASC"
+         ORDER BY g.level ASC, length(c.code) ASC, c.code ASC, c.id ASC"
     );
     let rows: Vec<ClassroomDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(ids)
@@ -88,7 +88,7 @@ pub(crate) async fn list_details_by_academic_year(
     let sql = format!(
         "{CLASSROOM_DETAIL_SELECT}
          WHERE c.academic_year_id = $1 AND c.deleted_at IS NULL
-         ORDER BY g.level ASC, c.code ASC, c.id ASC"
+         ORDER BY g.level ASC, length(c.code) ASC, c.code ASC, c.id ASC"
     );
     let rows: Vec<ClassroomDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(academic_year_id)
