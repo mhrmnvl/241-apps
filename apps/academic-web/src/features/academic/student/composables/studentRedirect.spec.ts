@@ -3,13 +3,13 @@ import { studentProfilePath } from '@/shared/profileRoute'
 import { resolvePostCreatePath } from './studentRedirect'
 
 describe('resolvePostCreatePath', () => {
-  it('returns studentProfilePath when user has profiles.read and userId exists', () => {
+  it('returns studentProfilePath when user has users.read and userId exists', () => {
     expect(resolvePostCreatePath('u-123', true)).toBe(
       studentProfilePath('u-123'),
     )
   })
 
-  it('falls back to /student when user lacks profiles.read', () => {
+  it('falls back to /student when user lacks users.read', () => {
     expect(resolvePostCreatePath('u-123', false)).toBe('/student')
   })
 

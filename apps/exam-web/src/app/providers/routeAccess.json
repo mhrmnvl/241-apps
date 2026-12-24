@@ -435,13 +435,13 @@
   "/profile/1/1/edit": {
     "no session": "login /login",
     "no permission": "profile-view /profile",
-    "profiles.update": "profile-other-edit /profile/1/1/edit",
+    "users.update": "profile-other-edit /profile/1/1/edit",
     "unrelated exam-events.manage": "profile-view /profile"
   },
   "/profile/1/1": {
     "no session": "login /login",
     "no permission": "profile-view /profile",
-    "profiles.read": "profile-other-view /profile/1/1",
+    "users.read": "profile-other-view /profile/1/1",
     "unrelated exam-events.manage": "profile-view /profile"
   },
   "/profile": {

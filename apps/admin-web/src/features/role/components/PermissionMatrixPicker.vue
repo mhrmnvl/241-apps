@@ -11,7 +11,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
-import { translatePermission } from '../constants/permissionLabels'
 import { usePermissionMatrix } from '../composables/usePermissionMatrix'
 import type { PermissionCatalogItem } from '../types'
 
@@ -212,12 +211,7 @@ const {
               />
               <div class="select-none flex-1 min-w-0">
                 <div class="text-xs font-semibold truncate">
-                  {{
-                    translatePermission(
-                      perm.code,
-                      perm.description ?? undefined,
-                    )
-                  }}
+                  {{ perm.actionLabel }}
                 </div>
                 <div class="text-xs text-muted-foreground truncate">
                   {{ perm.code }}

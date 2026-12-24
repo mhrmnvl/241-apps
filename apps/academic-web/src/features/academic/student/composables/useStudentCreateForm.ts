@@ -36,7 +36,7 @@ export function useStudentCreateForm() {
 
   const canReadClassrooms = computed(() => can('classrooms.read'))
   const canReadOccupations = computed(() => can('occupations.read'))
-  const canReadProfiles = computed(() => can('profiles.read'))
+  const canReadProfiles = computed(() => can('users.read'))
 
   const { values, validateField, setFieldValue } = useForm({
     validationSchema: toTypedSchema(studentCreateSchema),

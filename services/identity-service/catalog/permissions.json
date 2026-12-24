@@ -84,30 +84,6 @@
     "description": "Update academic years"
   },
   {
-    "module": "achievement-types",
-    "action": "create",
-    "code": "achievement-types.create",
-    "description": "Create achievement types"
-  },
-  {
-    "module": "achievement-types",
-    "action": "delete",
-    "code": "achievement-types.delete",
-    "description": "Delete achievement types"
-  },
-  {
-    "module": "achievement-types",
-    "action": "read",
-    "code": "achievement-types.read",
-    "description": "Read achievement types"
-  },
-  {
-    "module": "achievement-types",
-    "action": "update",
-    "code": "achievement-types.update",
-    "description": "Update achievement types"
-  },
-  {
     "module": "achievements",
     "action": "create",
     "code": "achievements.create",
@@ -361,57 +337,9 @@
   },
   {
     "module": "admissions",
-    "action": "decide",
-    "code": "admissions.decide",
-    "description": "Decide admissions"
-  },
-  {
-    "module": "admissions",
-    "action": "enroll",
-    "code": "admissions.enroll",
-    "description": "Enroll admissions"
-  },
-  {
-    "module": "admissions",
     "action": "read",
     "code": "admissions.read",
     "description": "Read admissions"
-  },
-  {
-    "module": "admissions",
-    "action": "verify",
-    "code": "admissions.verify",
-    "description": "Verify admissions"
-  },
-  {
-    "module": "announcements",
-    "action": "create",
-    "code": "announcements.create",
-    "description": "Create announcements"
-  },
-  {
-    "module": "announcements",
-    "action": "delete",
-    "code": "announcements.delete",
-    "description": "Delete announcements"
-  },
-  {
-    "module": "announcements",
-    "action": "read",
-    "code": "announcements.read",
-    "description": "Read announcements"
-  },
-  {
-    "module": "announcements",
-    "action": "read-own",
-    "code": "announcements.read-own",
-    "description": "Read the announcements addressed to you"
-  },
-  {
-    "module": "announcements",
-    "action": "update",
-    "code": "announcements.update",
-    "description": "Update announcements"
   },
   {
     "module": "assessment-items",
@@ -463,12 +391,6 @@
   },
   {
     "module": "attendances",
-    "action": "delete",
-    "code": "attendances.delete",
-    "description": "Delete attendances"
-  },
-  {
-    "module": "attendances",
     "action": "manage",
     "code": "attendances.manage",
     "description": "Manage attendances"
@@ -484,12 +406,6 @@
     "action": "read-own",
     "code": "attendances.read-own",
     "description": "Read your own attendance"
-  },
-  {
-    "module": "attendances",
-    "action": "update",
-    "code": "attendances.update",
-    "description": "Update attendances"
   },
   {
     "module": "audit-logs",
@@ -978,30 +894,6 @@
     "description": "Update domiciles"
   },
   {
-    "module": "educational-histories",
-    "action": "create",
-    "code": "educational-histories.create",
-    "description": "Create educational histories"
-  },
-  {
-    "module": "educational-histories",
-    "action": "delete",
-    "code": "educational-histories.delete",
-    "description": "Delete educational histories"
-  },
-  {
-    "module": "educational-histories",
-    "action": "read",
-    "code": "educational-histories.read",
-    "description": "Read educational histories"
-  },
-  {
-    "module": "educational-histories",
-    "action": "update",
-    "code": "educational-histories.update",
-    "description": "Update educational histories"
-  },
-  {
     "module": "educations",
     "action": "create",
     "code": "educations.create",
@@ -1189,12 +1081,6 @@
   },
   {
     "module": "exam-questions",
-    "action": "delete",
-    "code": "exam-questions.delete",
-    "description": "Delete exam questions that were never approved"
-  },
-  {
-    "module": "exam-questions",
     "action": "manage-all",
     "code": "exam-questions.manage-all",
     "description": "Work on exam questions of every teacher"
@@ -1204,12 +1090,6 @@
     "action": "read",
     "code": "exam-questions.read",
     "description": "Read exam questions"
-  },
-  {
-    "module": "exam-questions",
-    "action": "update",
-    "code": "exam-questions.update",
-    "description": "Update and submit exam questions"
   },
   {
     "module": "exam-rooms",
@@ -2305,12 +2185,6 @@
   },
   {
     "module": "presence-credentials",
-    "action": "delete",
-    "code": "presence-credentials.delete",
-    "description": "Delete presence credentials"
-  },
-  {
-    "module": "presence-credentials",
     "action": "read",
     "code": "presence-credentials.read",
     "description": "Read presence credentials"
@@ -2380,30 +2254,6 @@
     "action": "read",
     "code": "presence-scans.read",
     "description": "Read the gate scan log, including rejected attempts"
-  },
-  {
-    "module": "profiles",
-    "action": "create",
-    "code": "profiles.create",
-    "description": "Create profiles"
-  },
-  {
-    "module": "profiles",
-    "action": "delete",
-    "code": "profiles.delete",
-    "description": "Delete profiles"
-  },
-  {
-    "module": "profiles",
-    "action": "read",
-    "code": "profiles.read",
-    "description": "Read profiles"
-  },
-  {
-    "module": "profiles",
-    "action": "update",
-    "code": "profiles.update",
-    "description": "Update profiles"
   },
   {
     "module": "religions",
@@ -2497,18 +2347,6 @@
   },
   {
     "module": "schedules",
-    "action": "create",
-    "code": "schedules.create",
-    "description": "Create schedules"
-  },
-  {
-    "module": "schedules",
-    "action": "delete",
-    "code": "schedules.delete",
-    "description": "Delete schedules"
-  },
-  {
-    "module": "schedules",
     "action": "read",
     "code": "schedules.read",
     "description": "Read schedules"
@@ -2574,30 +2412,6 @@
     "description": "Update scholarship provider types"
   },
   {
-    "module": "scholarships",
-    "action": "create",
-    "code": "scholarships.create",
-    "description": "Create scholarships"
-  },
-  {
-    "module": "scholarships",
-    "action": "delete",
-    "code": "scholarships.delete",
-    "description": "Delete scholarships"
-  },
-  {
-    "module": "scholarships",
-    "action": "read",
-    "code": "scholarships.read",
-    "description": "Read scholarships"
-  },
-  {
-    "module": "scholarships",
-    "action": "update",
-    "code": "scholarships.update",
-    "description": "Update scholarships"
-  },
-  {
     "module": "school-units",
     "action": "create",
     "code": "school-units.create",
@@ -2658,36 +2472,6 @@
     "description": "Read sessions"
   },
   {
-    "module": "settings",
-    "action": "update",
-    "code": "settings.update",
-    "description": "Update app settings"
-  },
-  {
-    "module": "social-media",
-    "action": "create",
-    "code": "social-media.create",
-    "description": "Create social media"
-  },
-  {
-    "module": "social-media",
-    "action": "delete",
-    "code": "social-media.delete",
-    "description": "Delete social media"
-  },
-  {
-    "module": "social-media",
-    "action": "read",
-    "code": "social-media.read",
-    "description": "Read social media"
-  },
-  {
-    "module": "social-media",
-    "action": "update",
-    "code": "social-media.update",
-    "description": "Update social media"
-  },
-  {
     "module": "special-needs",
     "action": "create",
     "code": "special-needs.create",
@@ -2740,12 +2524,6 @@
     "action": "create",
     "code": "student-scores.create",
     "description": "Create student scores"
-  },
-  {
-    "module": "student-scores",
-    "action": "delete",
-    "code": "student-scores.delete",
-    "description": "Delete student scores"
   },
   {
     "module": "student-scores",

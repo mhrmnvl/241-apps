@@ -121,7 +121,7 @@ export const admissionMenuSections: MenuSection[] = [
   {
     key: 'settings',
     label: 'Pengaturan',
-    requiredPermission: 'profiles.read',
+    requiredPermission: 'users.read',
     items: [
       {
         title: 'Sistem',

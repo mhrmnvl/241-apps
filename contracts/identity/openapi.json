@@ -2173,7 +2173,13 @@
                 "action": {
                   "type": "string"
                 },
+                "actionLabel": {
+                  "type": "string"
+                },
                 "app": {
+                  "type": "string"
+                },
+                "appLabel": {
                   "type": "string"
                 },
                 "code": {
@@ -2195,6 +2201,9 @@
                 "module": {
                   "type": "string"
                 },
+                "moduleLabel": {
+                  "type": "string"
+                },
                 "updatedAt": {
                   "format": "date-time",
                   "type": "string"
@@ -2202,9 +2211,12 @@
               },
               "required": [
                 "app",
+                "appLabel",
                 "id",
                 "module",
+                "moduleLabel",
                 "action",
+                "actionLabel",
                 "code",
                 "createdAt",
                 "updatedAt"
@@ -3993,7 +4005,13 @@
           "action": {
             "type": "string"
           },
+          "actionLabel": {
+            "type": "string"
+          },
           "app": {
+            "type": "string"
+          },
+          "appLabel": {
             "type": "string"
           },
           "code": {
@@ -4015,6 +4033,9 @@
           "module": {
             "type": "string"
           },
+          "moduleLabel": {
+            "type": "string"
+          },
           "updatedAt": {
             "format": "date-time",
             "type": "string"
@@ -4022,9 +4043,12 @@
         },
         "required": [
           "app",
+          "appLabel",
           "id",
           "module",
+          "moduleLabel",
           "action",
+          "actionLabel",
           "code",
           "createdAt",
           "updatedAt"

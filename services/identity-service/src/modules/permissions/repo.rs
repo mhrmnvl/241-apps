@@ -8,6 +8,8 @@ use crate::modules::permissions::domain::{
     PermissionCatalogItemResponseDto, PermissionItemResponseDto,
 };
 
+const MAIN_ACTIONS: [&str; 4] = ["read", "create", "update", "delete"];
+
 #[derive(FromRow)]
 struct PermissionRow {
     id: Uuid,
@@ -41,22 +43,36 @@ pub async fn list_all(pool: &PgPool) -> Result<Vec<PermissionCatalogItemResponse
     )
     .fetch_all(pool)
     .await?;
-    Ok(rows
-        .into_iter()
-        .map(|r| {
-            let app = catalog::app_for_module(&r.module).to_owned();
-            PermissionCatalogItemResponseDto {
-                app,
-                id: r.id.to_string(),
-                module: r.module,
-                action: r.action,
-                code: r.code,
-                description: r.description,
-                created_at: r.created_at.to_jiff(),
-                updated_at: r.updated_at.to_jiff(),
-            }
-        })
-        .collect())
+    let mut items: Vec<_> = rows.into_iter().map(named).collect();
+    items.sort_by_cached_key(|item| {
+        let app = catalog::permission_apps()
+            .iter()
+            .position(|meta| meta.key == item.app);
+        let action = MAIN_ACTIONS
+            .iter()
+            .position(|action| *action == item.action)
+            .unwrap_or(MAIN_ACTIONS.len());
+        (app, item.module_label.to_lowercase(), action)
+    });
+    Ok(items)
+}
+
+fn named(row: PermissionRow) -> PermissionCatalogItemResponseDto {
+    let label = |known: Option<&str>, raw: &str| known.unwrap_or(raw).to_owned();
+    let app = catalog::app_for_module(&row.module);
+    PermissionCatalogItemResponseDto {
+        app: app.to_owned(),
+        app_label: label(catalog::app_label(app), app),
+        id: row.id.to_string(),
+        module_label: label(catalog::module_label(&row.module), &row.module),
+        action_label: label(catalog::action_label(&row.action), &row.action),
+        module: row.module,
+        action: row.action,
+        code: row.code,
+        description: row.description,
+        created_at: row.created_at.to_jiff(),
+        updated_at: row.updated_at.to_jiff(),
+    }
 }
 
 pub async fn create_permission(

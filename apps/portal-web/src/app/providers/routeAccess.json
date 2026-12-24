@@ -127,13 +127,13 @@
   "/profile/1/1/edit": {
     "no session": "login /login",
     "no permission": "portal-home /",
-    "profiles.update": "profile-other-edit /profile/1/1/edit",
+    "users.update": "profile-other-edit /profile/1/1/edit",
     "unrelated portal-agendas.create": "portal-home /"
   },
   "/profile/1/1": {
     "no session": "login /login",
     "no permission": "portal-home /",
-    "profiles.read": "profile-other-view /profile/1/1",
+    "users.read": "profile-other-view /profile/1/1",
     "unrelated portal-agendas.create": "portal-home /"
   },
   "/login": {

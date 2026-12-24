@@ -1749,13 +1749,16 @@ export interface components {
         ApiResponse_Vec_PermissionCatalogItemResponseDto: {
             data: {
                 action: string;
+                actionLabel: string;
                 app: string;
+                appLabel: string;
                 code: string;
                 /** Format: date-time */
                 createdAt: string;
                 description?: string | null;
                 id: string;
                 module: string;
+                moduleLabel: string;
                 /** Format: date-time */
                 updatedAt: string;
             }[];
@@ -2208,13 +2211,16 @@ export interface components {
         };
         PermissionCatalogItemResponseDto: {
             action: string;
+            actionLabel: string;
             app: string;
+            appLabel: string;
             code: string;
             /** Format: date-time */
             createdAt: string;
             description?: string | null;
             id: string;
             module: string;
+            moduleLabel: string;
             /** Format: date-time */
             updatedAt: string;
         };

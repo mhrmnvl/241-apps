@@ -1,11 +1,4 @@
 import { type Ref, computed, ref, watch } from 'vue'
-import {
-  PERMISSION_APP_LABELS,
-  getPermissionOrder,
-  resolveAppKey,
-  resolveAppLabel,
-  translateModule,
-} from '../constants/permissionLabels'
 import type { PermissionCatalogItem } from '../types'
 
 export interface AppBucketOption {
@@ -14,6 +7,9 @@ export interface AppBucketOption {
   total: number
   selected: number
 }
+
+const groupKeyOf = (permission: PermissionCatalogItem) =>
+  `${permission.appLabel} · ${permission.moduleLabel}`
 
 export function usePermissionMatrix(
   permissions: Ref<PermissionCatalogItem[]>,
@@ -29,7 +25,7 @@ export function usePermissionMatrix(
       if (newPerms.length === 0) return
       const groups: Record<string, boolean> = {}
       for (const perm of newPerms) {
-        const key = `${resolveAppLabel(perm.app)} · ${translateModule(perm.module || 'Lainnya')}`
+        const key = groupKeyOf(perm)
         groups[key] = expandedGroups.value[key] ?? true
       }
       expandedGroups.value = groups
@@ -38,25 +34,19 @@ export function usePermissionMatrix(
   )
 
   const appBuckets = computed<AppBucketOption[]>(() => {
-    const counts = new Map<string, { total: number; selected: number }>()
-    for (const perm of permissions.value) {
-      const key = resolveAppKey(perm.app)
-      const current = counts.get(key) ?? { total: 0, selected: 0 }
-      current.total += 1
-      if (permissionIds.value.includes(perm.id)) current.selected += 1
-      counts.set(key, current)
+    const buckets = new Map<string, AppBucketOption>()
+    for (const { id, app, appLabel } of permissions.value) {
+      const bucket = buckets.get(app) ?? {
+        key: app,
+        label: appLabel,
+        total: 0,
+        selected: 0,
+      }
+      bucket.total += 1
+      if (permissionIds.value.includes(id)) bucket.selected += 1
+      buckets.set(app, bucket)
     }
-    return PERMISSION_APP_LABELS.filter((entry) => counts.has(entry.key)).map(
-      (entry) => {
-        const stat = counts.get(entry.key) ?? { total: 0, selected: 0 }
-        return {
-          key: entry.key,
-          label: entry.label,
-          total: stat.total,
-          selected: stat.selected,
-        }
-      },
-    )
+    return [...buckets.values()]
   })
 
   function toggleGroup(groupKey: string) {
@@ -68,44 +58,15 @@ export function usePermissionMatrix(
     const groups: Record<string, PermissionCatalogItem[]> = {}
 
     for (const perm of permissions.value) {
-      const appKey = resolveAppKey(perm.app)
-      if (selectedApp.value !== 'ALL' && appKey !== selectedApp.value) continue
-      const mod = perm.module || 'Lainnya'
-      const translatedMod = translateModule(mod)
-      const appLabel = resolveAppLabel(perm.app)
-      const matchesQuery =
-        !query ||
-        (perm.description ?? '').toLowerCase().includes(query) ||
-        perm.code.toLowerCase().includes(query) ||
-        mod.toLowerCase().includes(query) ||
-        translatedMod.toLowerCase().includes(query) ||
-        appLabel.toLowerCase().includes(query)
-
-      if (matchesQuery) {
-        const key = `${appLabel} · ${translatedMod}`
-        groups[key] ??= []
-        groups[key].push(perm)
-      }
+      if (selectedApp.value !== 'ALL' && perm.app !== selectedApp.value)
+        continue
+      const key = groupKeyOf(perm)
+      const text = `${key} ${perm.module} ${perm.code} ${perm.description ?? ''}`
+      if (!text.toLowerCase().includes(query)) continue
+      groups[key] ??= []
+      groups[key].push(perm)
     }
-
-    for (const groupName in groups) {
-      groups[groupName]?.sort(
-        (a, b) => getPermissionOrder(a.code) - getPermissionOrder(b.code),
-      )
-    }
-
-    const appOrder = new Map(
-      PERMISSION_APP_LABELS.map((entry, index) => [entry.label, index]),
-    )
-    return Object.fromEntries(
-      Object.entries(groups).sort(([left], [right]) => {
-        const [appLeft = '', modLeft = ''] = left.split(' · ')
-        const [appRight = '', modRight = ''] = right.split(' · ')
-        const byApp =
-          (appOrder.get(appLeft) ?? 99) - (appOrder.get(appRight) ?? 99)
-        return byApp !== 0 ? byApp : modLeft.localeCompare(modRight, 'id')
-      }),
-    )
+    return groups
   })
 
   const totalFilteredPermissionsCount = computed(

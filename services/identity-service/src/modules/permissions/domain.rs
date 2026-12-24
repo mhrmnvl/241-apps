@@ -21,9 +21,12 @@ pub struct PermissionItemResponseDto {
 #[serde(rename_all = "camelCase")]
 pub struct PermissionCatalogItemResponseDto {
     pub app: String,
+    pub app_label: String,
     pub id: String,
     pub module: String,
+    pub module_label: String,
     pub action: String,
+    pub action_label: String,
     pub code: String,
     pub description: Option<String>,
     pub created_at: Timestamp,

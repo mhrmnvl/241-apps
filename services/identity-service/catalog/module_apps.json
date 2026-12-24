@@ -53,150 +53,595 @@
       "label": "Perpustakaan"
     }
   ],
-  "moduleApp": {
-    "academic-calendar-types": "academic",
-    "academic-calendars": "academic",
-    "academic-settings": "academic",
-    "academic-years": "academic",
-    "achievement-types": "platform",
-    "achievements": "platform",
-    "admission-announcements": "admission",
-    "admission-bank-accounts": "admission",
-    "admission-decisions": "admission",
-    "admission-document-types": "admission",
-    "admission-documents": "admission",
-    "admission-downloads": "admission",
-    "admission-enrollments": "admission",
-    "admission-landing": "admission",
-    "admission-late-documents": "admission",
-    "admission-payments": "admission",
-    "admission-waves": "admission",
-    "admissions": "admission",
-    "announcements": "platform",
-    "assessment-items": "academic",
-    "assessment-settings": "academic",
-    "attendances": "academic",
-    "audit-logs": "platform",
-    "blood-types": "platform",
-    "classrooms": "academic",
-    "cocurricular-scores": "academic",
-    "competition-fields": "academic",
-    "competition-levels": "academic",
-    "correspondence-categories": "correspondence",
-    "correspondence-dispositions": "correspondence",
-    "correspondence-incoming": "correspondence",
-    "correspondence-letters": "correspondence",
-    "correspondence-settings": "correspondence",
-    "counseling-activities": "counseling",
-    "counseling-cases": "counseling",
-    "counseling-dashboard": "counseling",
-    "counseling-ethics": "counseling",
-    "counseling-gate-passes": "counseling",
-    "counseling-incidents": "counseling",
-    "counseling-letters": "counseling",
-    "counseling-sessions": "counseling",
-    "curricula": "academic",
-    "curriculum-subjects": "academic",
-    "dashboards": "platform",
-    "disability-types": "academic",
-    "domiciles": "academic",
-    "educational-histories": "platform",
-    "educations": "academic",
-    "employees": "hr",
-    "employment-types": "hr",
-    "enrollments": "academic",
-    "exam-events": "exam",
-    "exam-grading": "exam",
-    "exam-packages": "exam",
-    "exam-questions": "exam",
-    "exam-rooms": "exam",
-    "exam-schedules": "exam",
-    "exam-scores": "academic",
-    "exam-sessions": "exam",
-    "exam-settings": "exam",
-    "extracurricular-members": "academic",
-    "extracurricular-scores": "academic",
-    "extracurriculars": "academic",
-    "files": "platform",
-    "finance-accounts": "finance",
-    "finance-bills": "finance",
-    "finance-budgets": "finance",
-    "finance-dashboards": "finance",
-    "finance-fee-configs": "finance",
-    "finance-fund-transfers": "finance",
-    "finance-funds": "finance",
-    "finance-integrations": "finance",
-    "finance-journals": "finance",
-    "finance-payments": "finance",
-    "finance-periods": "finance",
-    "finance-reports": "finance",
-    "finance-savings": "finance",
-    "finance-transactions": "finance",
-    "financing-sources": "academic",
-    "graduations": "academic",
-    "homeroom-records": "academic",
-    "income-ranges": "academic",
-    "inventory-approvals": "inventory",
-    "inventory-assets": "inventory",
-    "inventory-loans": "inventory",
-    "inventory-reference-data": "inventory",
-    "leave-requests": "presence",
-    "leave-types": "presence",
-    "library-catalog": "library",
-    "library-clearance": "library",
-    "library-dashboards": "library",
-    "library-fines": "library",
-    "library-loans": "library",
-    "library-policies": "library",
-    "non-working-days": "presence",
-    "occupations": "academic",
-    "parent-life-statuses": "academic",
-    "parent-residences": "academic",
-    "parents": "academic",
-    "payroll-components": "payroll",
-    "payroll-payslips": "payroll",
-    "payroll-runs": "payroll",
-    "payroll-salaries": "payroll",
-    "permissions": "platform",
-    "persis-reports": "academic",
-    "portal-agendas": "portal",
-    "portal-albums": "portal",
-    "portal-categories": "portal",
-    "portal-pages": "portal",
-    "portal-posts": "portal",
-    "portal-settings": "portal",
-    "portal-tags": "portal",
-    "positions": "hr",
-    "presence-credentials": "presence",
-    "presence-devices": "presence",
-    "presence-periods": "presence",
-    "presence-records": "presence",
-    "presence-scans": "presence",
-    "profiles": "platform",
-    "religions": "platform",
-    "report-cards": "academic",
-    "roles": "platform",
-    "schedules": "academic",
-    "scholarship-categories": "academic",
-    "scholarship-provider-types": "academic",
-    "scholarships": "platform",
-    "school-units": "platform",
-    "semesters": "academic",
-    "sessions": "platform",
-    "settings": "platform",
-    "social-media": "platform",
-    "special-needs": "academic",
-    "student-residences": "academic",
-    "student-scores": "academic",
-    "students": "academic",
-    "subjects": "academic",
-    "teaching-assignments": "academic",
-    "time-slots": "academic",
-    "transportations": "academic",
-    "travel-distances": "academic",
-    "travel-times": "academic",
-    "users": "platform",
-    "work-patterns": "presence"
+  "actions": {
+    "read": "Lihat",
+    "read-own": "Lihat milik sendiri",
+    "read-all": "Lihat semua",
+    "read-personal": "Lihat data pribadi",
+    "read-sensitive": "Lihat catatan rahasia",
+    "create": "Tambah",
+    "update": "Ubah",
+    "update-own": "Ubah milik sendiri",
+    "delete": "Hapus",
+    "manage": "Kelola",
+    "manage-assigned": "Kelola yang diampu",
+    "manage-all": "Kelola semua",
+    "access-code": "Kelola kode masuk",
+    "adjust": "Sesuaikan",
+    "adjust-key": "Ubah kunci jawaban",
+    "apply": "Daftar",
+    "approve": "Setujui",
+    "assign": "Tetapkan",
+    "cancel": "Batalkan",
+    "close": "Tutup",
+    "decide": "Tetapkan hasil",
+    "export": "Ekspor",
+    "grade": "Beri nilai",
+    "issue": "Terbitkan",
+    "nis": "Kelola NIS",
+    "post": "Catat ke jurnal",
+    "process": "Proses",
+    "publish": "Terbitkan",
+    "rdm": "Kirim ke RDM",
+    "rdm-push-all": "Kirim semua ke RDM",
+    "release": "Buka kunci sesi",
+    "reopen": "Buka kembali",
+    "settings": "Atur kop dan penandatangan",
+    "sign-digital": "Tanda tangan digital",
+    "submit": "Ajukan",
+    "supervise": "Awasi",
+    "take": "Kerjakan",
+    "technician": "Bantu sebagai teknisi",
+    "transact": "Setor dan tarik",
+    "upload": "Unggah",
+    "verify": "Verifikasi",
+    "void": "Batalkan"
+  },
+  "modules": {
+    "academic-calendar-types": {
+      "app": "academic",
+      "label": "Tipe Kalender Akademik"
+    },
+    "academic-calendars": {
+      "app": "academic",
+      "label": "Kalender Akademik"
+    },
+    "academic-settings": {
+      "app": "academic",
+      "label": "Pengaturan Akademik"
+    },
+    "academic-years": {
+      "app": "academic",
+      "label": "Tahun Ajaran"
+    },
+    "achievements": {
+      "app": "platform",
+      "label": "Prestasi Siswa"
+    },
+    "admission-announcements": {
+      "app": "admission",
+      "label": "Pengumuman PPDB"
+    },
+    "admission-bank-accounts": {
+      "app": "admission",
+      "label": "Rekening PPDB"
+    },
+    "admission-decisions": {
+      "app": "admission",
+      "label": "Keputusan PPDB"
+    },
+    "admission-document-types": {
+      "app": "admission",
+      "label": "Jenis Berkas PPDB"
+    },
+    "admission-documents": {
+      "app": "admission",
+      "label": "Berkas Pendaftar"
+    },
+    "admission-downloads": {
+      "app": "admission",
+      "label": "Unduhan PPDB"
+    },
+    "admission-enrollments": {
+      "app": "admission",
+      "label": "Daftar Ulang"
+    },
+    "admission-landing": {
+      "app": "admission",
+      "label": "Halaman Depan PPDB"
+    },
+    "admission-late-documents": {
+      "app": "admission",
+      "label": "Berkas Susulan"
+    },
+    "admission-payments": {
+      "app": "admission",
+      "label": "Pembayaran PPDB"
+    },
+    "admission-waves": {
+      "app": "admission",
+      "label": "Gelombang PPDB"
+    },
+    "admissions": {
+      "app": "admission",
+      "label": "Pendaftar"
+    },
+    "assessment-items": {
+      "app": "academic",
+      "label": "Item Penilaian"
+    },
+    "assessment-settings": {
+      "app": "academic",
+      "label": "Pengaturan Penilaian"
+    },
+    "attendances": {
+      "app": "academic",
+      "label": "Kehadiran Siswa"
+    },
+    "audit-logs": {
+      "app": "platform",
+      "label": "Log Aktivitas"
+    },
+    "blood-types": {
+      "app": "platform",
+      "label": "Golongan Darah"
+    },
+    "classrooms": {
+      "app": "academic",
+      "label": "Kelas"
+    },
+    "cocurricular-scores": {
+      "app": "academic",
+      "label": "Nilai Kokurikuler"
+    },
+    "competition-fields": {
+      "app": "academic",
+      "label": "Bidang Lomba"
+    },
+    "competition-levels": {
+      "app": "academic",
+      "label": "Tingkat Lomba"
+    },
+    "correspondence-categories": {
+      "app": "correspondence",
+      "label": "Kategori & Template Surat"
+    },
+    "correspondence-dispositions": {
+      "app": "correspondence",
+      "label": "Disposisi"
+    },
+    "correspondence-incoming": {
+      "app": "correspondence",
+      "label": "Surat Masuk"
+    },
+    "correspondence-letters": {
+      "app": "correspondence",
+      "label": "Surat Keluar"
+    },
+    "correspondence-settings": {
+      "app": "correspondence",
+      "label": "Pengaturan Persuratan"
+    },
+    "counseling-activities": {
+      "app": "counseling",
+      "label": "Kegiatan BK"
+    },
+    "counseling-cases": {
+      "app": "counseling",
+      "label": "Kasus Siswa"
+    },
+    "counseling-dashboard": {
+      "app": "counseling",
+      "label": "Dasbor BK"
+    },
+    "counseling-ethics": {
+      "app": "counseling",
+      "label": "Tata Tertib"
+    },
+    "counseling-gate-passes": {
+      "app": "counseling",
+      "label": "Izin Keluar"
+    },
+    "counseling-incidents": {
+      "app": "counseling",
+      "label": "Catatan Kejadian"
+    },
+    "counseling-letters": {
+      "app": "counseling",
+      "label": "Surat BK"
+    },
+    "counseling-sessions": {
+      "app": "counseling",
+      "label": "Sesi Konseling"
+    },
+    "curricula": {
+      "app": "academic",
+      "label": "Kurikulum"
+    },
+    "curriculum-subjects": {
+      "app": "academic",
+      "label": "Mata Pelajaran Kurikulum"
+    },
+    "dashboards": {
+      "app": "platform",
+      "label": "Dasbor"
+    },
+    "disability-types": {
+      "app": "academic",
+      "label": "Jenis Disabilitas"
+    },
+    "domiciles": {
+      "app": "academic",
+      "label": "Tempat Tinggal"
+    },
+    "educations": {
+      "app": "academic",
+      "label": "Pendidikan"
+    },
+    "employees": {
+      "app": "hr",
+      "label": "Pegawai"
+    },
+    "employment-types": {
+      "app": "hr",
+      "label": "Status Kepegawaian"
+    },
+    "enrollments": {
+      "app": "academic",
+      "label": "Penempatan Kelas"
+    },
+    "exam-events": {
+      "app": "exam",
+      "label": "Periode Ujian"
+    },
+    "exam-grading": {
+      "app": "exam",
+      "label": "Koreksi Ujian"
+    },
+    "exam-packages": {
+      "app": "exam",
+      "label": "Paket Soal"
+    },
+    "exam-questions": {
+      "app": "exam",
+      "label": "Bank Soal"
+    },
+    "exam-rooms": {
+      "app": "exam",
+      "label": "Ruang Ujian"
+    },
+    "exam-schedules": {
+      "app": "exam",
+      "label": "Jadwal Ujian"
+    },
+    "exam-scores": {
+      "app": "academic",
+      "label": "Nilai Ujian"
+    },
+    "exam-sessions": {
+      "app": "exam",
+      "label": "Sesi Ujian"
+    },
+    "exam-settings": {
+      "app": "exam",
+      "label": "Pengaturan Ujian"
+    },
+    "extracurricular-members": {
+      "app": "academic",
+      "label": "Anggota Ekstrakurikuler"
+    },
+    "extracurricular-scores": {
+      "app": "academic",
+      "label": "Nilai Ekstrakurikuler"
+    },
+    "extracurriculars": {
+      "app": "academic",
+      "label": "Ekstrakurikuler"
+    },
+    "files": {
+      "app": "platform",
+      "label": "Berkas"
+    },
+    "finance-accounts": {
+      "app": "finance",
+      "label": "Bagan Akun"
+    },
+    "finance-bills": {
+      "app": "finance",
+      "label": "Tagihan Siswa"
+    },
+    "finance-budgets": {
+      "app": "finance",
+      "label": "Anggaran"
+    },
+    "finance-dashboards": {
+      "app": "finance",
+      "label": "Dasbor Keuangan"
+    },
+    "finance-fee-configs": {
+      "app": "finance",
+      "label": "Tarif Biaya"
+    },
+    "finance-fund-transfers": {
+      "app": "finance",
+      "label": "Pindah Dana"
+    },
+    "finance-funds": {
+      "app": "finance",
+      "label": "Dana"
+    },
+    "finance-integrations": {
+      "app": "finance",
+      "label": "Integrasi Keuangan"
+    },
+    "finance-journals": {
+      "app": "finance",
+      "label": "Jurnal"
+    },
+    "finance-payments": {
+      "app": "finance",
+      "label": "Pembayaran Siswa"
+    },
+    "finance-periods": {
+      "app": "finance",
+      "label": "Periode Keuangan"
+    },
+    "finance-reports": {
+      "app": "finance",
+      "label": "Laporan Keuangan"
+    },
+    "finance-savings": {
+      "app": "finance",
+      "label": "Tabungan Siswa"
+    },
+    "finance-transactions": {
+      "app": "finance",
+      "label": "Transaksi Kas"
+    },
+    "financing-sources": {
+      "app": "academic",
+      "label": "Sumber Pembiayaan"
+    },
+    "graduations": {
+      "app": "academic",
+      "label": "Kelulusan & Alumni"
+    },
+    "homeroom-records": {
+      "app": "academic",
+      "label": "Catatan Wali Kelas"
+    },
+    "income-ranges": {
+      "app": "academic",
+      "label": "Rentang Penghasilan"
+    },
+    "inventory-approvals": {
+      "app": "inventory",
+      "label": "Persetujuan Inventaris"
+    },
+    "inventory-assets": {
+      "app": "inventory",
+      "label": "Aset Inventaris"
+    },
+    "inventory-loans": {
+      "app": "inventory",
+      "label": "Peminjaman Inventaris"
+    },
+    "inventory-reference-data": {
+      "app": "inventory",
+      "label": "Referensi Inventaris"
+    },
+    "leave-requests": {
+      "app": "presence",
+      "label": "Pengajuan Cuti"
+    },
+    "leave-types": {
+      "app": "presence",
+      "label": "Jenis Cuti"
+    },
+    "library-catalog": {
+      "app": "library",
+      "label": "Katalog Perpustakaan"
+    },
+    "library-clearance": {
+      "app": "library",
+      "label": "Bebas Pustaka"
+    },
+    "library-dashboards": {
+      "app": "library",
+      "label": "Dasbor Perpustakaan"
+    },
+    "library-fines": {
+      "app": "library",
+      "label": "Denda Perpustakaan"
+    },
+    "library-loans": {
+      "app": "library",
+      "label": "Peminjaman Perpustakaan"
+    },
+    "library-policies": {
+      "app": "library",
+      "label": "Kebijakan Perpustakaan"
+    },
+    "non-working-days": {
+      "app": "presence",
+      "label": "Hari Libur Pegawai"
+    },
+    "occupations": {
+      "app": "academic",
+      "label": "Pekerjaan"
+    },
+    "parent-life-statuses": {
+      "app": "academic",
+      "label": "Status Hidup Orang Tua"
+    },
+    "parent-residences": {
+      "app": "academic",
+      "label": "Tempat Tinggal Orang Tua"
+    },
+    "parents": {
+      "app": "academic",
+      "label": "Orang Tua"
+    },
+    "payroll-components": {
+      "app": "payroll",
+      "label": "Komponen Gaji"
+    },
+    "payroll-payslips": {
+      "app": "payroll",
+      "label": "Slip Gaji"
+    },
+    "payroll-runs": {
+      "app": "payroll",
+      "label": "Proses Penggajian"
+    },
+    "payroll-salaries": {
+      "app": "payroll",
+      "label": "Gaji Pegawai"
+    },
+    "permissions": {
+      "app": "platform",
+      "label": "Hak Akses"
+    },
+    "persis-reports": {
+      "app": "academic",
+      "label": "Rapor Digital PERSIS"
+    },
+    "portal-agendas": {
+      "app": "portal",
+      "label": "Agenda"
+    },
+    "portal-albums": {
+      "app": "portal",
+      "label": "Album Foto"
+    },
+    "portal-categories": {
+      "app": "portal",
+      "label": "Kategori Berita"
+    },
+    "portal-pages": {
+      "app": "portal",
+      "label": "Halaman Portal"
+    },
+    "portal-posts": {
+      "app": "portal",
+      "label": "Berita"
+    },
+    "portal-settings": {
+      "app": "portal",
+      "label": "Pengaturan Portal"
+    },
+    "portal-tags": {
+      "app": "portal",
+      "label": "Tag Berita"
+    },
+    "positions": {
+      "app": "hr",
+      "label": "Jabatan"
+    },
+    "presence-credentials": {
+      "app": "presence",
+      "label": "Kartu Presensi"
+    },
+    "presence-devices": {
+      "app": "presence",
+      "label": "Perangkat Presensi"
+    },
+    "presence-periods": {
+      "app": "presence",
+      "label": "Periode Presensi"
+    },
+    "presence-records": {
+      "app": "presence",
+      "label": "Kehadiran Pegawai"
+    },
+    "presence-scans": {
+      "app": "presence",
+      "label": "Riwayat Pemindaian"
+    },
+    "religions": {
+      "app": "platform",
+      "label": "Agama"
+    },
+    "report-cards": {
+      "app": "academic",
+      "label": "Rapor"
+    },
+    "roles": {
+      "app": "platform",
+      "label": "Role"
+    },
+    "schedules": {
+      "app": "academic",
+      "label": "Jadwal Pelajaran"
+    },
+    "scholarship-categories": {
+      "app": "academic",
+      "label": "Kategori Beasiswa"
+    },
+    "scholarship-provider-types": {
+      "app": "academic",
+      "label": "Jenis Pemberi Beasiswa"
+    },
+    "school-units": {
+      "app": "platform",
+      "label": "Profil Sekolah"
+    },
+    "semesters": {
+      "app": "academic",
+      "label": "Semester"
+    },
+    "sessions": {
+      "app": "platform",
+      "label": "Sesi Login"
+    },
+    "special-needs": {
+      "app": "academic",
+      "label": "Kebutuhan Khusus"
+    },
+    "student-residences": {
+      "app": "academic",
+      "label": "Tempat Tinggal Siswa"
+    },
+    "student-scores": {
+      "app": "academic",
+      "label": "Nilai Siswa"
+    },
+    "students": {
+      "app": "academic",
+      "label": "Siswa"
+    },
+    "subjects": {
+      "app": "academic",
+      "label": "Mata Pelajaran"
+    },
+    "teaching-assignments": {
+      "app": "academic",
+      "label": "Penugasan Mengajar"
+    },
+    "time-slots": {
+      "app": "academic",
+      "label": "Jam Pelajaran"
+    },
+    "transportations": {
+      "app": "academic",
+      "label": "Transportasi"
+    },
+    "travel-distances": {
+      "app": "academic",
+      "label": "Jarak Tempuh"
+    },
+    "travel-times": {
+      "app": "academic",
+      "label": "Waktu Tempuh"
+    },
+    "users": {
+      "app": "platform",
+      "label": "Pengguna"
+    },
+    "work-patterns": {
+      "app": "presence",
+      "label": "Pola Kerja"
+    }
   },
   "ssoApps": [
     {

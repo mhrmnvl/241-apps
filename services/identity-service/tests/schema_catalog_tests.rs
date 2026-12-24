@@ -33,9 +33,9 @@ async fn migration_seeds_lightweight_reference_rows_and_enforces_enum_checks(
 }
 
 #[test]
-fn catalog_merges_501_unique_permissions_34_roles_and_13_sso_apps() {
+fn catalog_merges_465_unique_permissions_34_roles_and_13_sso_apps() {
     let perms = catalog::system_permissions();
-    assert_eq!(perms.len(), 502);
+    assert_eq!(perms.len(), 465);
     assert_eq!(catalog::break_glass_role_code(), "SUPER_ADMIN");
     assert_eq!(catalog::applicant_role_code(), "APPLICANT");
     assert_eq!(catalog::native_exam_role_codes(), &["STUDENT", "TEACHER"]);
@@ -59,6 +59,24 @@ fn catalog_merges_501_unique_permissions_34_roles_and_13_sso_apps() {
         "correspondence"
     );
     assert_eq!(catalog::app_for_module("counseling-cases"), "counseling");
+}
+
+#[test]
+fn every_permission_has_a_name_for_its_app_module_and_action() {
+    for permission in catalog::system_permissions() {
+        let app = catalog::app_for_module(&permission.module);
+        assert!(catalog::app_label(app).is_some(), "{}", permission.code);
+        assert!(
+            catalog::module_label(&permission.module).is_some(),
+            "{}",
+            permission.code
+        );
+        assert!(
+            catalog::action_label(&permission.action).is_some(),
+            "{}",
+            permission.code
+        );
+    }
 }
 
 #[test]
@@ -187,7 +205,7 @@ async fn a_new_permission_reaches_existing_default_roles_once(pool: PgPool) -> T
 async fn sync_catalog_seed_admin_and_seed_regions_are_idempotent(pool: PgPool) -> TestResult {
     let first = catalog::sync::sync_catalog(&pool).await?;
     let second = catalog::sync::sync_catalog(&pool).await?;
-    assert_eq!(first.total_permissions, 502);
+    assert_eq!(first.total_permissions, 465);
     assert_eq!(first.newly_created_roles, 34);
     assert_eq!(second.newly_created_roles, 0);
 
