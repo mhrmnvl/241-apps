@@ -695,9 +695,7 @@ async fn mount_academic_settings_and_years(server: &MockServer, ids: &AcademicId
         "/academic-settings/summary",
         json!({
             "defaultPassingScore": 75,
-            "weeklyHolidays": [0],
-            "schoolName": "MTs Persis 241",
-            "schoolAddress": "Garut"
+            "weeklyHolidays": [0]
         }),
     )
     .await;

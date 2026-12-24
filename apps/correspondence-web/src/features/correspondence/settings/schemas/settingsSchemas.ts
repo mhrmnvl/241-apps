@@ -12,20 +12,6 @@ export const letterheadFormZod = z.object({
     .trim()
     .min(1, 'Nama lembaga (Arab) wajib diisi')
     .max(200, 'Maksimal 200 karakter'),
-  addressLines: z
-    .string()
-    .trim()
-    .min(1, 'Alamat kop wajib diisi')
-    .max(2000, 'Maksimal 2000 karakter'),
-  phone: z.string().trim().max(40, 'Maksimal 40 karakter'),
-  email: z
-    .string()
-    .trim()
-    .max(150, 'Maksimal 150 karakter')
-    .refine(
-      (value) => value === '' || z.email().safeParse(value).success,
-      'Format email tidak valid',
-    ),
   accreditationBar: z.string().trim().max(255, 'Maksimal 255 karakter'),
   institutionCode: z
     .string()

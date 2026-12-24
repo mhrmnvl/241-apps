@@ -13,7 +13,7 @@ use crate::shared::excel::{
 
 pub(crate) fn build_report_workbook(
     payload: &ReportExportPayload,
-    profile: Option<&SchoolProfileRef>,
+    profile: &SchoolProfileRef,
 ) -> Result<Vec<u8>, AppError> {
     let mut workbook = Workbook::new();
     match payload {
@@ -63,7 +63,7 @@ impl<'a> SheetCursor<'a> {
         sheet: &'a mut Worksheet,
         name: &str,
         widths: &[f64],
-        profile: Option<&SchoolProfileRef>,
+        profile: &SchoolProfileRef,
         title: &str,
         subtitle: &str,
     ) -> Result<Self, AppError> {

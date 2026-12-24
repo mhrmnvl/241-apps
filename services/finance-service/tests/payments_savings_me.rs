@@ -220,9 +220,9 @@ struct FakeIdentityLookup {
 
 #[async_trait]
 impl IdentityLookupPort for FakeIdentityLookup {
-    async fn get_school_profile(&self) -> Result<Option<SchoolProfileRef>, AppError> {
+    async fn get_school_profile(&self) -> Result<SchoolProfileRef, AppError> {
         match &self.mode {
-            FakeSchoolProfileMode::Some(profile) => Ok(Some(profile.clone())),
+            FakeSchoolProfileMode::Some(profile) => Ok(profile.clone()),
             FakeSchoolProfileMode::Failing => {
                 Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
             }
@@ -1045,11 +1045,8 @@ async fn payment_receipt_enriches_school_and_fails_soft_on_outage(pool: PgPool) 
         None,
     )
     .await?;
-    assert_eq!(fail_st, StatusCode::OK);
-    assert_eq!(
-        fail_receipt["data"]["school"]["name"],
-        "MTs Persis 241 Al-Ikhlash"
-    );
+    assert_eq!(fail_st, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(fail_receipt["code"], "UPSTREAM_UNREACHABLE");
     Ok(())
 }
 

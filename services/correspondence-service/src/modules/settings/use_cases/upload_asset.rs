@@ -45,6 +45,7 @@ pub(crate) async fn execute(
 ) -> Result<CorrespondenceSetting, AppError> {
     let validated = validate_image_upload(file_name, bytes)?;
     let _ = get_setting::execute(state).await?;
+    let school = state.identity_lookup.required_school_profile().await?;
     let new_key = format!(
         "correspondence/assets/{}-{}.{}",
         slot.as_str(),
@@ -58,7 +59,7 @@ pub(crate) async fn execute(
         .await?;
     let (updated, previous_key) =
         match repo::set_asset_key(&state.pool, slot, &new_key, actor_id).await {
-            Ok(result) => result,
+            Ok((row, previous_key)) => (row.with_school(school), previous_key),
             Err(err) => {
                 delete_best_effort(state, &new_key, "failed to rollback setting asset").await;
                 return Err(err);

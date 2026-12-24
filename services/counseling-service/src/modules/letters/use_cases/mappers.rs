@@ -13,9 +13,11 @@ use crate::modules::letters::use_cases::dto::{
 use crate::modules::letters::use_cases::settings_dto::{
     LetterCounterDto, LetterSettingsDto, LetterSignerDto,
 };
+use crate::platform::profile_lookup::SchoolProfileRef;
 
 pub(super) fn map_settings_dto(
     s: LetterSettingsRecord,
+    school: SchoolProfileRef,
     att_map: &HashMap<Uuid, AttachmentRecord>,
 ) -> LetterSettingsDto {
     let logo_attachment = s
@@ -34,9 +36,9 @@ pub(super) fn map_settings_dto(
         default_city: s.default_city,
         arabic_institution_name: s.arabic_institution_name,
         institution_title: s.institution_title,
-        address_lines: s.address_lines,
-        phone: s.phone,
-        email: s.email,
+        address_lines: school.address.unwrap_or_default(),
+        phone: school.phone,
+        email: school.email,
         accreditation_bar: s.accreditation_bar,
         closing_motto_arabic: s.closing_motto_arabic,
         logo_attachment_id: s.logo_attachment_id,

@@ -35,11 +35,12 @@ describe('TardinessEntrySlip', () => {
           actionTaken: 'Teguran lisan dan masuk kelas',
           recordedByName: 'Ustadz Ahmad',
         },
+        schoolProfile: { name: 'MTs Contoh' },
       },
     })
 
     const text = wrapper.text()
-    expect(text).toContain('MTs Persis 241 Al-Ikhlash')
+    expect(text).toContain('MTs Contoh')
     expect(text.toUpperCase()).toContain('SLIP IZIN MASUK KELAS')
     expect(text).toContain('Zaid Al-Ghazali')
     expect(text).toContain('241101')

@@ -15,11 +15,12 @@ describe('cardHeaderOf', () => {
       cardHeaderOf(
         { type: 'MIDTERM', semesterId: 'semester-1' },
         semester('Ganjil', '2026/2027'),
+        'MTs Persis 241',
       ),
     ).toEqual({
       title: 'Asesmen Sumatif Tengah Semester (ASTS)',
       period: 'Semester Ganjil Tahun Ajaran 2026/2027',
-      school: 'MTs Persis 241 Al-Ikhlash',
+      school: 'MTs Persis 241',
     })
   })
 
@@ -27,12 +28,16 @@ describe('cardHeaderOf', () => {
     const header = cardHeaderOf(
       { type: 'FINAL', semesterId: 'semester-1' },
       semester('EVEN', '2026/2027'),
+      '',
     )
     expect(header.title).toBe('Asesmen Sumatif Akhir Semester (ASAS)')
     expect(header.period).toBe('Semester Genap Tahun Ajaran 2026/2027')
   })
 
   it('leaves the title and period empty when the period is unknown', () => {
-    expect(cardHeaderOf(null, null)).toMatchObject({ title: '', period: '' })
+    expect(cardHeaderOf(null, null, '')).toMatchObject({
+      title: '',
+      period: '',
+    })
   })
 })

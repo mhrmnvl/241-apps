@@ -175,11 +175,6 @@ export const academicMenuSections: MenuSection[] = [
             '/setting/weekly-holiday',
             'academic-settings.read',
           ),
-          sub(
-            'Identitas Madrasah',
-            '/setting/school-identity',
-            'academic-settings.read',
-          ),
           sub('Nilai KKM', '/setting/passing-score', 'academic-settings.read'),
           sub('Tipe Jam', '/setting/time-slot-type', 'time-slots.read'),
           sub(

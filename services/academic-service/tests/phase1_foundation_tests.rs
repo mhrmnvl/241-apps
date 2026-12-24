@@ -86,8 +86,6 @@ async fn assert_settings_rejections(app: &TestApp) -> TestResult {
         json!({ "weeklyHolidays": [0, 1, 2, 3, 4, 5, 6, 0] }),
         json!({ "defaultPassingScore": 0 }),
         json!({ "defaultPassingScore": 101 }),
-        json!({ "schoolName": "a".repeat(151) }),
-        json!({ "schoolAddress": "b".repeat(401) }),
     ];
     for payload in bad_payloads {
         let (st, _) = app
@@ -127,8 +125,6 @@ async fn assert_settings_summary_auth(app: &TestApp) -> TestResult {
     assert_eq!(ok_st, StatusCode::OK);
     assert_eq!(summary["data"]["defaultPassingScore"], json!(80));
     assert_eq!(summary["data"]["weeklyHolidays"], json!([0, 5]));
-    assert!(summary["data"]["schoolName"].is_null());
-    assert!(summary["data"]["schoolAddress"].is_null());
     Ok(())
 }
 
@@ -167,22 +163,16 @@ async fn assert_settings_patch_flow(app: &TestApp) -> TestResult {
             "upd",
             Some(json!({
                 "weeklyHolidays": [0, 5],
-                "defaultPassingScore": 80,
-                "schoolName": "  MTs Persis 241  ",
-                "schoolAddress": "  Jl. Raya Al-Ikhlash  "
+                "defaultPassingScore": 80
             })),
         )
         .await?;
     assert_eq!(st_set, StatusCode::OK);
-    assert_eq!(set_body["data"]["schoolName"], json!("MTs Persis 241"));
-    assert_eq!(
-        set_body["data"]["schoolAddress"],
-        json!("Jl. Raya Al-Ikhlash")
-    );
-    assert_settings_patch_preserve_and_clear(app).await
+    assert_eq!(set_body["data"]["weeklyHolidays"], json!([0, 5]));
+    assert_settings_patch_keeps_the_rest(app).await
 }
 
-async fn assert_settings_patch_preserve_and_clear(app: &TestApp) -> TestResult {
+async fn assert_settings_patch_keeps_the_rest(app: &TestApp) -> TestResult {
     let (st_keep, keep_body) = app
         .bearer(
             Method::PATCH,
@@ -192,19 +182,9 @@ async fn assert_settings_patch_preserve_and_clear(app: &TestApp) -> TestResult {
         )
         .await?;
     assert_eq!(st_keep, StatusCode::OK);
-    assert_eq!(keep_body["data"]["schoolName"], json!("MTs Persis 241"));
-
-    let (st_clear, clear_body) = app
-        .bearer(
-            Method::PATCH,
-            "/academic-settings",
-            "upd",
-            Some(json!({ "schoolName": "   ", "schoolAddress": " \t " })),
-        )
-        .await?;
-    assert_eq!(st_clear, StatusCode::OK);
-    assert!(clear_body["data"]["schoolName"].is_null());
-    assert!(clear_body["data"]["schoolAddress"].is_null());
+    assert_eq!(keep_body["data"]["weeklyHolidays"], json!([0, 5]));
+    assert!(keep_body["data"]["schoolName"].is_null());
+    assert!(keep_body["data"]["schoolAddress"].is_null());
     Ok(())
 }
 
@@ -244,8 +224,6 @@ async fn academic_settings_get_patch_and_internal_summary(pool: PgPool) -> TestR
     assert_eq!(st_get, StatusCode::OK);
     assert_eq!(body["data"]["weeklyHolidays"], json!([0]));
     assert_eq!(body["data"]["defaultPassingScore"], json!(75));
-    assert!(body["data"]["schoolName"].is_null());
-    assert!(body["data"]["schoolAddress"].is_null());
 
     assert_settings_patch_flow(&app).await?;
     assert_settings_rejections(&app).await?;

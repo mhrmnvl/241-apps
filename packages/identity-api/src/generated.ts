@@ -1635,9 +1635,11 @@ export interface components {
         ApiResponse_SchoolUnitLetterheadResponseDto: {
             data: {
                 address: string;
+                email?: string | null;
                 name: string;
                 npsn?: string | null;
                 nsm?: string | null;
+                phone?: string | null;
             };
             message: string;
             /** Format: int32 */
@@ -2464,9 +2466,11 @@ export interface components {
         };
         SchoolUnitLetterheadResponseDto: {
             address: string;
+            email?: string | null;
             name: string;
             npsn?: string | null;
             nsm?: string | null;
+            phone?: string | null;
         };
         SchoolUnitProfileResponseDto: {
             address?: string | null;

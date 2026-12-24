@@ -36,7 +36,7 @@ defineProps<{
         />
         <div class="min-w-0 space-y-1">
           <p class="truncate text-md font-semibold text-foreground">
-            {{ context?.schoolProfile?.name ?? 'MTs Persis 241 Al-Ikhlash' }}
+            {{ context?.schoolProfile?.name ?? '-' }}
           </p>
           <p class="text-control text-muted-foreground">
             Tahun Ajaran Aktif:

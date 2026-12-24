@@ -399,6 +399,12 @@ fn route_profiles_and_addresses(
     path: &str,
     body: &Value,
 ) -> Option<ResponseTemplate> {
+    if path == "/school-units/profile" {
+        return Some(ok_json(&json!({
+            "name": "MTs Persis 241 Al-Ikhlash",
+            "address": "Jl. Raya Cisurupan No. 1, Garut, 44163"
+        })));
+    }
     if verb == "POST" && path == "/profiles/batch" {
         world.profile_batch_calls.fetch_add(1, Ordering::SeqCst);
         let list: Vec<_> = extract_ids(body, "userIds")

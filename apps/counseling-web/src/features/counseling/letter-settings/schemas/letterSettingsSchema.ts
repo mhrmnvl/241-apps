@@ -41,19 +41,6 @@ export const letterSettingsFormZod = z.object({
     .trim()
     .min(1, 'Judul kop surat wajib diisi')
     .max(200, 'Judul kop maksimal 200 karakter'),
-  addressLines: z
-    .string()
-    .trim()
-    .min(1, 'Alamat kop surat wajib diisi')
-    .max(1000, 'Alamat maksimal 1000 karakter'),
-  phone: z.string().max(40, 'Nomor telepon maksimal 40 karakter'),
-  email: z
-    .string()
-    .max(150, 'Email maksimal 150 karakter')
-    .refine(
-      (val) => !val.trim() || z.string().email().safeParse(val.trim()).success,
-      'Format email tidak valid',
-    ),
   accreditationBar: z
     .string()
     .max(255, 'Baris akreditasi maksimal 255 karakter'),
@@ -104,9 +91,6 @@ export function toUpdateLetterSettingsInput(
     defaultCity: form.defaultCity.trim(),
     arabicInstitutionName: form.arabicInstitutionName.trim(),
     institutionTitle: form.institutionTitle.trim(),
-    addressLines: form.addressLines.trim(),
-    phone: emptyToNull(form.phone),
-    email: emptyToNull(form.email),
     accreditationBar: emptyToNull(form.accreditationBar),
     closingMottoArabic: form.closingMottoArabic.trim(),
   }

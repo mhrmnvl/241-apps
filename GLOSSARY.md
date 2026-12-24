@@ -78,7 +78,7 @@ Indonesian domain terms for MTs Persis 241 Al-Ikhlash Rust services, the English
 
 ## Academic (`academic-service`)
 
-- **Pengaturan Akademik** — `AcademicSettingDto` (`academic_settings`) — singleton (`singleton = true`) madrasah academic configuration with `defaultPassingScore`, `weeklyHolidays`, `schoolName`, and `schoolAddress`.
+- **Pengaturan Akademik** — `AcademicSettingDto` (`academic_settings`) — singleton (`singleton = true`) madrasah academic configuration with `defaultPassingScore` and `weeklyHolidays`. The name, address, phone and email of the school come from identity (`GET /school-units/profile`).
 - **Tahun Ajaran** — `AcademicYearDto` (`academic_years`) — school year record (`name` in `YYYY/YYYY`, `startYear`, `isActive`) where at most one academic year is active at a time.
 - **Semester** — `SemesterDto` (`semesters`) & `SemesterTypeDto` (`semester_types`) — term (`Ganjil` / `Genap`, `startDate`, `endDate`) within an academic year where at most one semester is active, supporting atomic rollover via `POST /semester-rollovers`.
 - **Tingkat** — `GradeDto` (`grades`) & `GradeAcademicYearDto` (`grade_academic_years`) — grade level (e.g., VII, VIII, IX) mapped to an active curriculum per academic year.

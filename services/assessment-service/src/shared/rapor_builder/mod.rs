@@ -156,7 +156,7 @@ pub(super) async fn build_live_rapor_scoped(
         ),
         load_grade_layout(state, Some(classroom.grade_id)),
         load_rapor_format_settings(&state.pool),
-        resolve_print_school_header(academic),
+        resolve_print_school_header(state.profiles.as_ref()),
     )?;
     let signers = resolve_signers(
         academic,

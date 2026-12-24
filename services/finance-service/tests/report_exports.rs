@@ -29,7 +29,7 @@ use finance_service::platform::student_lookup::{
     StudentSearchQuery, StudentStatusFilter,
 };
 use finance_service::shared::enums::{DocPrefix, JournalSourceType};
-use finance_service::shared::excel::{DEFAULT_SCHOOL_NAME, XLSX_CONTENT_TYPE};
+use finance_service::shared::excel::XLSX_CONTENT_TYPE;
 use finance_service::state::FinanceState;
 use jiff::civil::Date;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
@@ -113,13 +113,13 @@ impl ObjectStoragePort for StubStorage {
 }
 
 struct StubIdentityLookup {
-    profile: Result<Option<SchoolProfileRef>, AppError>,
+    profile: Result<SchoolProfileRef, AppError>,
     delay: Duration,
 }
 
 #[async_trait]
 impl IdentityLookupPort for StubIdentityLookup {
-    async fn get_school_profile(&self) -> Result<Option<SchoolProfileRef>, AppError> {
+    async fn get_school_profile(&self) -> Result<SchoolProfileRef, AppError> {
         if !self.delay.is_zero() {
             tokio::time::sleep(self.delay).await;
         }
@@ -261,9 +261,11 @@ fn identity_with(user_id: Uuid, perms: &[&str]) -> Identity {
     }
 }
 
+const SCHOOL_NAME: &str = "MTs Persis 241 Al-Ikhlash";
+
 fn sample_profile() -> SchoolProfileRef {
     SchoolProfileRef {
-        name: DEFAULT_SCHOOL_NAME.to_owned(),
+        name: SCHOOL_NAME.to_owned(),
         email: Some("info@mts241.sch.id".to_owned()),
         phone: Some("0262-123456".to_owned()),
         nsm: Some("121232050001".to_owned()),
@@ -640,7 +642,7 @@ fn default_tokens(actor: Uuid) -> Vec<(String, Identity)> {
 fn rich_ports(ay_id: Uuid, student_user: Uuid, applicant_user: Uuid) -> TestPorts {
     TestPorts {
         identity_lookup: Arc::new(StubIdentityLookup {
-            profile: Ok(Some(sample_profile())),
+            profile: Ok(sample_profile()),
             delay: Duration::ZERO,
         }),
         academic: Arc::new(StubAcademicLookup {
@@ -759,7 +761,7 @@ async fn fetch_xlsx_sheet(
     let range = reader.worksheet_range(expected_sheet)?;
     assert_eq!(
         range.get((0, 0)),
-        Some(&Data::String(DEFAULT_SCHOOL_NAME.to_owned()))
+        Some(&Data::String(SCHOOL_NAME.to_owned()))
     );
     let meta = match range.get((1, 0)) {
         Some(Data::String(s)) => s.as_str(),
@@ -1222,7 +1224,9 @@ fn empty_ports(identity_lookup: Arc<dyn IdentityLookupPort>) -> TestPorts {
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn handles_fail_soft_school_profile_and_bulk_router_timeout(pool: PgPool) -> TestResult {
+async fn an_export_needs_the_school_profile_and_respects_the_time_limit(
+    pool: PgPool,
+) -> TestResult {
     let actor = Uuid::new_v4();
     let tokens = vec![(
         "export-only".to_owned(),
@@ -1244,20 +1248,16 @@ async fn handles_fail_soft_school_profile_and_bulk_router_timeout(pool: PgPool) 
         Some("export-only"),
     )
     .await?;
-    assert_eq!(st, StatusCode::OK);
-    let mut reader = Xlsx::new(Cursor::new(bytes))?;
-    let range = reader.worksheet_range("Neraca Saldo")?;
-    assert_eq!(
-        range.get((0, 0)),
-        Some(&Data::String(DEFAULT_SCHOOL_NAME.to_owned()))
-    );
+    assert_eq!(st, StatusCode::SERVICE_UNAVAILABLE);
+    let refusal: Value = serde_json::from_slice(&bytes)?;
+    assert_eq!(refusal["code"], "UPSTREAM_UNREACHABLE");
 
     let state_slow = build_state(
         pool,
         tokens,
         Arc::new(RecordingAudit::default()),
         empty_ports(Arc::new(StubIdentityLookup {
-            profile: Ok(None),
+            profile: Ok(sample_profile()),
             delay: Duration::from_millis(150),
         })),
         Duration::from_millis(25),

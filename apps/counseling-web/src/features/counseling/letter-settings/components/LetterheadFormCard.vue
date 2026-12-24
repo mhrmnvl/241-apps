@@ -45,9 +45,6 @@ const { handleSubmit, resetForm, values } = useForm({
     defaultCity: '',
     arabicInstitutionName: '',
     institutionTitle: '',
-    addressLines: '',
-    phone: '',
-    email: '',
     accreditationBar: '',
     closingMottoArabic: '',
   },
@@ -64,15 +61,18 @@ watch(
         defaultCity: next.defaultCity,
         arabicInstitutionName: next.arabicInstitutionName,
         institutionTitle: next.institutionTitle,
-        addressLines: next.addressLines,
-        phone: next.phone ?? '',
-        email: next.email ?? '',
         accreditationBar: next.accreditationBar ?? '',
         closingMottoArabic: next.closingMottoArabic,
       },
     })
   },
   { immediate: true },
+)
+
+const contact = computed(() =>
+  [props.settings.addressLines, props.settings.phone, props.settings.email]
+    .filter(Boolean)
+    .join(' · '),
 )
 
 const previewNumber = computed(() => {
@@ -110,6 +110,7 @@ const onSubmit = handleSubmit((form) => {
           <LetterheadFormFields
             :disabled="saving"
             :preview-number="previewNumber"
+            :contact="contact"
           />
 
           <div class="flex justify-end">

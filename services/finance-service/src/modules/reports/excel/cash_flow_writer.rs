@@ -12,7 +12,7 @@ const CASH_FLOW_HEADERS: [&str; 3] = ["Kode", "Uraian Arus Kas", "Jumlah (Rp)"];
 pub(super) fn write_cash_flow_sheet(
     workbook: &mut Workbook,
     report: &CashFlowReport,
-    profile: Option<&SchoolProfileRef>,
+    profile: &SchoolProfileRef,
 ) -> Result<(), AppError> {
     let sheet = workbook.add_worksheet();
     let period = format!("Periode: {} s.d. {}", report.from_date, report.to_date);

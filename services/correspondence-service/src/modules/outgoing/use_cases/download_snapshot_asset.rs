@@ -27,8 +27,7 @@ async fn resolve_live_key(
     slot: SnapshotAssetSlot,
 ) -> Result<Option<String>, AppError> {
     if let Some(setting_slot) = slot.as_setting_slot() {
-        let setting = settings::get_or_bootstrap_setting(state).await?;
-        return Ok(setting.storage_key(setting_slot).map(str::to_owned));
+        return settings::find_asset_key(&state.pool, setting_slot).await;
     }
     let Some(signer_id) = letter.signer_id else {
         return Ok(None);

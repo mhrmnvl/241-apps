@@ -48,7 +48,7 @@ pub struct PersonProfileRef {
 
 #[async_trait]
 pub trait IdentityLookupPort: Send + Sync {
-    async fn get_school_profile(&self) -> Result<Option<SchoolProfileRef>, AppError>;
+    async fn get_school_profile(&self) -> Result<SchoolProfileRef, AppError>;
     async fn resolve_profiles(
         &self,
         user_ids: &[Uuid],
@@ -80,9 +80,8 @@ impl HttpIdentityLookup {
 
 #[async_trait]
 impl IdentityLookupPort for HttpIdentityLookup {
-    async fn get_school_profile(&self) -> Result<Option<SchoolProfileRef>, AppError> {
-        let school = self.identity.school_profile().await?;
-        Ok(school.map(SchoolProfileRef::from))
+    async fn get_school_profile(&self) -> Result<SchoolProfileRef, AppError> {
+        Ok(self.identity.required_school_profile().await?.into())
     }
 
     async fn resolve_profiles(

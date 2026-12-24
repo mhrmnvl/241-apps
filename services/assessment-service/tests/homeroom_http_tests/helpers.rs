@@ -328,6 +328,12 @@ fn route_people_enrollments(
             &json!({ "employeeId": world.employee_by_user.get(&uid) }),
         ));
     }
+    if path == "/school-units/profile" {
+        return Some(ok_json(&json!({
+            "name": "MTs Persis 241 Al-Ikhlash",
+            "address": "Jl. Raya Cisurupan No. 1, Garut, 44163"
+        })));
+    }
     if verb == "POST" && path == "/profiles/batch" {
         return Some(ok_json(&json!(collect_by_ids(
             &world.profiles,

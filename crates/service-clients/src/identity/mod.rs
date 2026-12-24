@@ -47,6 +47,12 @@ impl IdentityClient {
             .await
     }
 
+    pub async fn required_school_profile(&self) -> Result<SchoolIdentitySnapshot, AppError> {
+        self.school_profile_cached()
+            .await?
+            .ok_or_else(|| AppError::not_found("SCHOOL_UNIT_NOT_SET_UP"))
+    }
+
     pub async fn active_religions(&self) -> Result<Vec<OptionSummary>, AppError> {
         self.provider.get("/religions/active").await
     }

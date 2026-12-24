@@ -14,7 +14,8 @@ pub(crate) async fn execute(
     actor_uuid: Uuid,
     id: Uuid,
 ) -> Result<LetterDetailDto, AppError> {
-    let issued = repo::issue::issue_letter(&state.pool, id, actor_uuid).await?;
+    let school = state.profile_lookup.get_school_profile().await?;
+    let issued = repo::issue::issue_letter(&state.pool, id, actor_uuid, &school).await?;
     write_letter_audit(
         state.audit_log.as_ref(),
         actor_user_id,

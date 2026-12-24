@@ -179,7 +179,7 @@ async fn mount_academic_and_profile_mocks(server: &MockServer, ids: &TestIds) {
     Mock::given(method("GET"))
         .and(path("/classrooms/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": ids.classroom_id, "code": "7A", "name": "VII-A", "gradeId": Uuid::new_v4(), "academicYearId": Uuid::new_v4() }]
+            "data": [{ "id": ids.classroom_id, "code": "7A", "name": "VII-A", "displayName": "VII-A", "gradeId": Uuid::new_v4(), "academicYearId": Uuid::new_v4() }]
         })))
         .mount(server)
         .await;

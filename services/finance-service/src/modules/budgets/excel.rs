@@ -34,7 +34,7 @@ pub(super) fn realization_export_filename(plan: &BudgetPlanRecord) -> String {
 
 pub(super) fn build_realization_workbook(
     report: &BudgetRealizationReport,
-    profile: Option<&SchoolProfileRef>,
+    profile: &SchoolProfileRef,
 ) -> Result<Vec<u8>, AppError> {
     let mut workbook = Workbook::new();
     let sheet = workbook.add_worksheet();
@@ -71,7 +71,7 @@ impl<'a> SheetWriter<'a> {
     fn new(
         sheet: &'a mut Worksheet,
         report: &BudgetRealizationReport,
-        profile: Option<&SchoolProfileRef>,
+        profile: &SchoolProfileRef,
     ) -> Result<Self, AppError> {
         sheet.set_name("Realisasi RAPBM").map_err(xlsx_err)?;
         for (i, &width) in COL_WIDTHS.iter().enumerate() {

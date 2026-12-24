@@ -2075,73 +2075,66 @@
         ],
         "type": "object"
       },
-      "ApiResponse_Option_SchoolProfileRef": {
+      "ApiResponse_SchoolProfileRef": {
         "properties": {
           "data": {
-            "oneOf": [
-              {
-                "type": "null"
+            "properties": {
+              "address": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
-              {
-                "properties": {
-                  "address": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "email": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "name": {
-                    "type": "string"
-                  },
-                  "npsn": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "nsm": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "phone": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "surname": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "typeName": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "website": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                },
-                "required": [
-                  "name"
-                ],
-                "type": "object"
+              "email": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "npsn": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "nsm": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "surname": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "typeName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "website": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
-            ]
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
           },
           "message": {
             "type": "string"
@@ -8691,9 +8684,6 @@
               "null"
             ]
           },
-          "addressLines": {
-            "type": "string"
-          },
           "arabicInstitutionName": {
             "type": "string"
           },
@@ -8703,12 +8693,6 @@
           "defaultCity": {
             "type": "string"
           },
-          "email": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "institutionCode": {
             "type": "string"
           },
@@ -8717,12 +8701,6 @@
           },
           "numberPattern": {
             "type": "string"
-          },
-          "phone": {
-            "type": [
-              "string",
-              "null"
-            ]
           }
         },
         "required": [
@@ -8732,7 +8710,6 @@
           "defaultCity",
           "arabicInstitutionName",
           "institutionTitle",
-          "addressLines",
           "closingMottoArabic"
         ],
         "type": "object"
@@ -12645,12 +12622,21 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Option_SchoolProfileRef"
+                  "$ref": "#/components/schemas/ApiResponse_SchoolProfileRef"
                 }
               }
             }
           },
           "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
             "content": {
               "application/json": {
                 "schema": {

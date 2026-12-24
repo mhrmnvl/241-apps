@@ -21,8 +21,11 @@ async fn hydrate_settings(
     let mut ids = Vec::new();
     ids.extend(record.logo_attachment_id);
     ids.extend(record.stamp_attachment_id);
-    let att_map = repo::relations::find_attachments_map_by_ids(&state.pool, &ids).await?;
-    Ok(map_settings_dto(record, &att_map))
+    let (att_map, school) = tokio::try_join!(
+        repo::relations::find_attachments_map_by_ids(&state.pool, &ids),
+        state.profile_lookup.get_school_profile(),
+    )?;
+    Ok(map_settings_dto(record, school, &att_map))
 }
 
 pub(crate) async fn get_settings(state: &CounselingState) -> Result<LetterSettingsDto, AppError> {

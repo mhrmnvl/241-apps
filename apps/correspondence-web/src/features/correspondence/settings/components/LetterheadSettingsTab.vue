@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+import { computed, watch } from 'vue'
 import { RefreshCw, Save } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -33,14 +33,17 @@ const emit = defineEmits<{
   retry: []
 }>()
 
+const contact = computed(() =>
+  [props.setting?.addressLines, props.setting?.phone, props.setting?.email]
+    .filter(Boolean)
+    .join(' · '),
+)
+
 const { handleSubmit, resetForm } = useForm({
   validationSchema: letterheadFormSchema,
   initialValues: {
     institutionTitle: '',
     arabicInstitutionName: '',
-    addressLines: '',
-    phone: '',
-    email: '',
     accreditationBar: '',
     institutionCode: '',
     defaultCity: '',
@@ -57,9 +60,6 @@ watch(
       values: {
         institutionTitle: setting.institutionTitle,
         arabicInstitutionName: setting.arabicInstitutionName,
-        addressLines: setting.addressLines,
-        phone: setting.phone ?? '',
-        email: setting.email ?? '',
         accreditationBar: setting.accreditationBar ?? '',
         institutionCode: setting.institutionCode,
         defaultCity: setting.defaultCity,
@@ -76,9 +76,6 @@ const onSubmit = handleSubmit((form) => {
   emit('save', {
     institutionTitle: form.institutionTitle.trim(),
     arabicInstitutionName: form.arabicInstitutionName.trim(),
-    addressLines: form.addressLines.trim(),
-    phone: form.phone.trim() || null,
-    email: form.email.trim() || null,
     accreditationBar: form.accreditationBar.trim() || null,
     institutionCode: form.institutionCode.trim(),
     defaultCity: form.defaultCity.trim(),
@@ -136,7 +133,10 @@ const onSubmit = handleSubmit((form) => {
         @submit.prevent="onSubmit"
       >
         <div class="grid gap-4 lg:grid-cols-2">
-          <LetterheadIdentityCard :disabled="!canManage || saving" />
+          <LetterheadIdentityCard
+            :disabled="!canManage || saving"
+            :contact="contact"
+          />
           <LetterheadNumberingCard :disabled="!canManage || saving" />
         </div>
 

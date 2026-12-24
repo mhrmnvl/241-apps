@@ -159,7 +159,7 @@ struct StubIdentityLookup;
 #[async_trait]
 impl IdentityLookupPort for StubIdentityLookup {
     async fn get_school_profile(&self) -> LookupOutcome<Option<SchoolProfileRef>> {
-        LookupOutcome::ok(None)
+        LookupOutcome::ok(serde_json::from_value(json!({ "name": "MTs Persis 241" })).ok())
     }
 
     async fn resolve_profiles(

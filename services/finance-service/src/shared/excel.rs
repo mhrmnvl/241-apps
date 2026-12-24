@@ -8,7 +8,6 @@ use crate::platform::identity_lookup::SchoolProfileRef;
 pub const XLSX_CONTENT_TYPE: &str =
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 pub const IDR_NUM_FORMAT: &str = "#,##0;(#,##0);\"-\"";
-pub const DEFAULT_SCHOOL_NAME: &str = "MTs Persis 241 Al-Ikhlash";
 
 pub fn idr_format() -> Format {
     Format::new().set_num_format(IDR_NUM_FORMAT)
@@ -32,15 +31,11 @@ pub fn header_format() -> Format {
 
 pub fn write_idr_header(
     sheet: &mut Worksheet,
-    profile: Option<&SchoolProfileRef>,
+    profile: &SchoolProfileRef,
     title: &str,
     subtitle: &str,
     col_count: u16,
 ) -> Result<u32, AppError> {
-    let school_name = profile
-        .map(|p| p.name.trim())
-        .filter(|name| !name.is_empty())
-        .unwrap_or(DEFAULT_SCHOOL_NAME);
     let meta = build_profile_meta(profile);
     let last_col = col_count.saturating_sub(1);
 
@@ -60,7 +55,7 @@ pub fn write_idr_header(
         .set_font_size(10)
         .set_align(FormatAlign::Center);
 
-    write_centered_row(sheet, 0, last_col, school_name, &name_fmt)?;
+    write_centered_row(sheet, 0, last_col, profile.name.trim(), &name_fmt)?;
     write_centered_row(sheet, 1, last_col, &meta, &meta_fmt)?;
     write_centered_row(sheet, 2, last_col, title, &title_fmt)?;
     write_centered_row(sheet, 3, last_col, subtitle, &sub_fmt)?;
@@ -108,10 +103,7 @@ fn write_centered_row(
     Ok(())
 }
 
-fn build_profile_meta(profile: Option<&SchoolProfileRef>) -> String {
-    let Some(p) = profile else {
-        return String::new();
-    };
+fn build_profile_meta(p: &SchoolProfileRef) -> String {
     let mut parts = Vec::new();
     if let Some(addr) = p
         .address
@@ -162,7 +154,7 @@ mod tests {
         };
         let next_row = write_idr_header(
             sheet,
-            Some(&profile),
+            &profile,
             "Buku Kas",
             "Periode 2026-12-01 s.d. 2026-12-31",
             3,

@@ -39,7 +39,6 @@ describe('academic router landingPath and guards', () => {
     for (const [path, name] of [
       ['/setting/weekly-holiday', 'weekly-holiday'],
       ['/setting/passing-score', 'passing-score'],
-      ['/setting/school-identity', 'school-identity'],
     ] as const) {
       const resolved = router.resolve(path)
       expect(resolved.name, path).toBe(name)
@@ -207,7 +206,6 @@ describe('academic router landingPath and guards', () => {
       '/academic/info',
       '/setting/weekly-holiday',
       '/setting/passing-score',
-      '/setting/school-identity',
       '/setting/academic-calendar-type',
       '/setting/semester-type',
       ...REFERENCE_LISTS.map((list) => `/setting/${list.path}`),

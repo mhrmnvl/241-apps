@@ -80,8 +80,6 @@ async fn me_neither_student_nor_employee_and_jakarta_holiday_flag(pool: PgPool) 
         setting: Some(AcademicSettingSummary {
             default_passing_score: Some(75),
             weekly_holidays: vec![today_wd],
-            school_name: None,
-            school_address: None,
         }),
         ..DashboardsWorld::default()
     };
@@ -115,8 +113,6 @@ async fn me_neither_student_nor_employee_and_jakarta_holiday_flag(pool: PgPool) 
         setting: Some(AcademicSettingSummary {
             default_passing_score: Some(75),
             weekly_holidays: vec![(today_wd + 1) % 7],
-            school_name: None,
-            school_address: None,
         }),
         ..DashboardsWorld::default()
     };

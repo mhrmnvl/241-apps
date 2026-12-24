@@ -16,7 +16,10 @@ pub(crate) async fn execute(
 ) -> Result<CorrespondenceSetting, AppError> {
     let validated = input.validate()?;
     let _ = get_setting::execute(state).await?;
-    let updated = repo::update_default(&state.pool, &validated, actor_id).await?;
+    let school = state.identity_lookup.required_school_profile().await?;
+    let updated = repo::update_default(&state.pool, &validated, actor_id)
+        .await?
+        .with_school(school);
     safe_write_audit(
         state.audit_log.as_ref(),
         AuditLogEntry {

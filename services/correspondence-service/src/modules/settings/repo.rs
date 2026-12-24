@@ -7,29 +7,26 @@ use crate::modules::settings::domain::{
     BootstrapSettingValues, CorrespondenceSetting, DEFAULT_SETTING_KEY, SettingAssetSlot,
     UpdateSettingInput,
 };
+use crate::platform::identity_lookup::SchoolProfileRef;
 
 const SETTING_COLS: &str = "id, key, institution_code, default_city, arabic_institution_name, \
-    institution_title, address_lines, phone, email, accreditation_bar, logo_storage_key, \
+    institution_title, accreditation_bar, logo_storage_key, \
     stamp_storage_key, basmalah_storage_key, closing_motto_arabic, default_number_pattern, \
     updated_by_id, created_at, updated_at";
 
 const SETTING_ALIAS_COLS: &str = "cs.id, cs.key, cs.institution_code, cs.default_city, \
-    cs.arabic_institution_name, cs.institution_title, cs.address_lines, cs.phone, cs.email, \
-    cs.accreditation_bar, cs.logo_storage_key, cs.stamp_storage_key, cs.basmalah_storage_key, \
+    cs.arabic_institution_name, cs.institution_title, cs.accreditation_bar, cs.logo_storage_key, cs.stamp_storage_key, cs.basmalah_storage_key, \
     cs.closing_motto_arabic, cs.default_number_pattern, cs.updated_by_id, cs.created_at, \
     cs.updated_at";
 
 #[derive(FromRow)]
-struct SettingRow {
+pub(super) struct SettingRow {
     id: Uuid,
     key: String,
     institution_code: String,
     default_city: String,
     arabic_institution_name: String,
     institution_title: String,
-    address_lines: String,
-    phone: Option<String>,
-    email: Option<String>,
     accreditation_bar: Option<String>,
     logo_storage_key: Option<String>,
     stamp_storage_key: Option<String>,
@@ -41,18 +38,27 @@ struct SettingRow {
     updated_at: jiff_sqlx::Timestamp,
 }
 
-impl From<SettingRow> for CorrespondenceSetting {
-    fn from(r: SettingRow) -> Self {
-        Self {
+impl SettingRow {
+    pub(super) fn storage_key(&self, slot: SettingAssetSlot) -> Option<&str> {
+        match slot {
+            SettingAssetSlot::Logo => self.logo_storage_key.as_deref(),
+            SettingAssetSlot::Stamp => self.stamp_storage_key.as_deref(),
+            SettingAssetSlot::Basmalah => self.basmalah_storage_key.as_deref(),
+        }
+    }
+
+    pub(super) fn with_school(self, school: SchoolProfileRef) -> CorrespondenceSetting {
+        let r = self;
+        CorrespondenceSetting {
             id: r.id,
             key: r.key,
             institution_code: r.institution_code,
             default_city: r.default_city,
             arabic_institution_name: r.arabic_institution_name,
             institution_title: r.institution_title,
-            address_lines: r.address_lines,
-            phone: r.phone,
-            email: r.email,
+            address_lines: school.address.unwrap_or_default(),
+            phone: school.phone,
+            email: school.email,
             accreditation_bar: r.accreditation_bar,
             logo_storage_key: r.logo_storage_key,
             stamp_storage_key: r.stamp_storage_key,
@@ -77,13 +83,12 @@ fn patch_pair(patch: &PatchField<String>) -> (bool, Option<&str>) {
     (patch.is_changed(), patch.value().map(String::as_str))
 }
 
-pub(super) async fn find_default(pool: &PgPool) -> Result<Option<CorrespondenceSetting>, AppError> {
+pub(super) async fn find_default(pool: &PgPool) -> Result<Option<SettingRow>, AppError> {
     let sql = format!("SELECT {SETTING_COLS} FROM correspondence_settings WHERE key = $1");
-    let row: Option<SettingRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(DEFAULT_SETTING_KEY)
         .fetch_optional(pool)
-        .await?;
-    Ok(row.map(CorrespondenceSetting::from))
+        .await?)
 }
 
 pub(super) async fn insert_default_if_missing(
@@ -93,9 +98,9 @@ pub(super) async fn insert_default_if_missing(
     sqlx::query(
         "INSERT INTO correspondence_settings (
             key, institution_code, default_city, arabic_institution_name,
-            institution_title, address_lines, phone, email, accreditation_bar,
+            institution_title, address_lines, accreditation_bar,
             closing_motto_arabic, default_number_pattern
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+         ) VALUES ($1, $2, $3, $4, $5, '', $6, $7, $8)
          ON CONFLICT (key) DO NOTHING",
     )
     .bind(DEFAULT_SETTING_KEY)
@@ -103,9 +108,6 @@ pub(super) async fn insert_default_if_missing(
     .bind(&values.default_city)
     .bind(&values.arabic_institution_name)
     .bind(&values.institution_title)
-    .bind(&values.address_lines)
-    .bind(&values.phone)
-    .bind(&values.email)
     .bind(&values.accreditation_bar)
     .bind(&values.closing_motto_arabic)
     .bind(&values.default_number_pattern)
@@ -118,9 +120,7 @@ pub(super) async fn update_default(
     pool: &PgPool,
     input: &UpdateSettingInput,
     actor_id: Uuid,
-) -> Result<CorrespondenceSetting, AppError> {
-    let (phone_set, phone_val) = patch_pair(&input.phone);
-    let (email_set, email_val) = patch_pair(&input.email);
+) -> Result<SettingRow, AppError> {
     let (acc_set, acc_val) = patch_pair(&input.accreditation_bar);
     let sql = format!(
         "UPDATE correspondence_settings
@@ -128,34 +128,25 @@ pub(super) async fn update_default(
              default_city = COALESCE($3, default_city),
              arabic_institution_name = COALESCE($4, arabic_institution_name),
              institution_title = COALESCE($5, institution_title),
-             address_lines = COALESCE($6, address_lines),
-             phone = CASE WHEN $7 THEN $8 ELSE phone END,
-             email = CASE WHEN $9 THEN $10 ELSE email END,
-             accreditation_bar = CASE WHEN $11 THEN $12 ELSE accreditation_bar END,
-             closing_motto_arabic = COALESCE($13, closing_motto_arabic),
-             default_number_pattern = COALESCE($14, default_number_pattern),
-             updated_by_id = $15, updated_at = now()
+             accreditation_bar = CASE WHEN $6 THEN $7 ELSE accreditation_bar END,
+             closing_motto_arabic = COALESCE($8, closing_motto_arabic),
+             default_number_pattern = COALESCE($9, default_number_pattern),
+             updated_by_id = $10, updated_at = now()
          WHERE key = $1 RETURNING {SETTING_COLS}"
     );
-    let row: SettingRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(DEFAULT_SETTING_KEY)
         .bind(&input.institution_code)
         .bind(&input.default_city)
         .bind(&input.arabic_institution_name)
         .bind(&input.institution_title)
-        .bind(&input.address_lines)
-        .bind(phone_set)
-        .bind(phone_val)
-        .bind(email_set)
-        .bind(email_val)
         .bind(acc_set)
         .bind(acc_val)
         .bind(&input.closing_motto_arabic)
         .bind(&input.default_number_pattern)
         .bind(actor_id)
         .fetch_one(pool)
-        .await?;
-    Ok(CorrespondenceSetting::from(row))
+        .await?)
 }
 
 pub(super) async fn set_asset_key(
@@ -163,7 +154,7 @@ pub(super) async fn set_asset_key(
     slot: SettingAssetSlot,
     new_key: &str,
     actor_id: Uuid,
-) -> Result<(CorrespondenceSetting, Option<String>), AppError> {
+) -> Result<(SettingRow, Option<String>), AppError> {
     let column = match slot {
         SettingAssetSlot::Logo => "logo_storage_key",
         SettingAssetSlot::Stamp => "stamp_storage_key",
@@ -182,7 +173,7 @@ pub(super) async fn set_asset_key(
         .bind(actor_id)
         .fetch_one(pool)
         .await?;
-    Ok((CorrespondenceSetting::from(row.setting), row.previous_key))
+    Ok((row.setting, row.previous_key))
 }
 
 pub(super) async fn is_asset_referenced_by_snapshot(

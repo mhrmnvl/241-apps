@@ -26,10 +26,6 @@ const props = defineProps<{
   schoolProfile?: SchoolProfileRef | null
 }>()
 
-const schoolName = computed(
-  () => props.schoolProfile?.name || 'MTs Persis 241 Al-Ikhlash',
-)
-
 const arrivalTime = computed(() => {
   const formatted = formatTime(props.incident.occurredTime)
   return formatted === '-' ? '-' : `${formatted} WIB`
@@ -63,7 +59,7 @@ function handlePrint() {
         <p
           class="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
         >
-          {{ schoolName }}
+          {{ schoolProfile?.name }}
         </p>
         <h3 class="mt-1 text-base font-bold uppercase tracking-wider">
           SLIP IZIN MASUK KELAS

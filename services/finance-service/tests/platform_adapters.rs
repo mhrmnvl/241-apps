@@ -64,10 +64,7 @@ async fn identity_lookup_fetches_school_profile_and_chunks_profiles_batch() -> T
         .await;
 
     let adapter = HttpIdentityLookup::new(make_client()?, server.uri());
-    let profile = adapter
-        .get_school_profile()
-        .await?
-        .ok_or("expected profile")?;
+    let profile = adapter.get_school_profile().await?;
     assert_eq!(profile.name, "MTs Persis 241 Al-Ikhlash");
     assert_eq!(profile.npsn.as_deref(), Some("20278001"));
 

@@ -1686,6 +1686,12 @@
               "address": {
                 "type": "string"
               },
+              "email": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "name": {
                 "type": "string"
               },
@@ -1696,6 +1702,12 @@
                 ]
               },
               "nsm": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "phone": {
                 "type": [
                   "string",
                   "null"
@@ -4999,6 +5011,12 @@
           "address": {
             "type": "string"
           },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "name": {
             "type": "string"
           },
@@ -5009,6 +5027,12 @@
             ]
           },
           "nsm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
             "type": [
               "string",
               "null"

@@ -60,8 +60,6 @@ describe('useAcademicSetting', () => {
       id: 'set-1',
       weeklyHolidays: [0],
       defaultPassingScore: 75,
-      schoolName: 'MTs Persis 241 Al-Ikhlash',
-      schoolAddress: 'Jl. Madrasah No. 1',
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
     }
@@ -69,8 +67,6 @@ describe('useAcademicSetting', () => {
       ...initial,
       weeklyHolidays: [0, 6],
       defaultPassingScore: 80,
-      schoolName: 'MTs Persis 241',
-      schoolAddress: null,
     }
 
     vi.spyOn(academicSettingApi, 'getAcademicSetting').mockResolvedValue(
@@ -92,7 +88,6 @@ describe('useAcademicSetting', () => {
     expect(state.isValid.value).toBe(true)
     expect(state.draftHolidays.value).toEqual([0])
     expect(state.draftPassingScore.value).toBe(75)
-    expect(state.draftSchoolName.value).toBe('MTs Persis 241 Al-Ikhlash')
 
     state.setPassingScore(0)
     expect(state.isValid.value).toBe(false)
@@ -112,8 +107,6 @@ describe('useAcademicSetting', () => {
 
     state.toggleHoliday(6)
     state.setPassingScore(80)
-    state.draftSchoolName.value = '  MTs Persis 241  '
-    state.draftSchoolAddress.value = '   '
 
     await state.save()
     await flushPromises()
@@ -121,8 +114,6 @@ describe('useAcademicSetting', () => {
     expect(updateSpy).toHaveBeenCalledWith({
       weeklyHolidays: [0, 6],
       defaultPassingScore: 80,
-      schoolName: 'MTs Persis 241',
-      schoolAddress: null,
     })
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: ACADEMIC_SETTING_QUERY_KEY,

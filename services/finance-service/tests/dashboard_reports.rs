@@ -94,8 +94,8 @@ struct StubIdentityLookup;
 
 #[async_trait]
 impl IdentityLookupPort for StubIdentityLookup {
-    async fn get_school_profile(&self) -> Result<Option<SchoolProfileRef>, AppError> {
-        Ok(None)
+    async fn get_school_profile(&self) -> Result<SchoolProfileRef, AppError> {
+        Err(AppError::not_found("SCHOOL_UNIT_NOT_SET_UP"))
     }
 
     async fn resolve_profiles(

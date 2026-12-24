@@ -52,8 +52,6 @@ fn class_world(ids: &ClassIds) -> ReportWorld {
         setting: Some(AcademicSettingSummary {
             default_passing_score: Some(75),
             weekly_holidays: vec![5],
-            school_name: None,
-            school_address: None,
         }),
         ..ReportWorld::default()
     };

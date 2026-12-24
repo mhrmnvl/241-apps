@@ -46,7 +46,6 @@
   "SCHOOL_ADDRESS_NOT_FOUND": "Alamat sekolah tidak ditemukan.",
   "SCHOOL_UNIT_ADDRESS_EXISTS": "Alamat utama sekolah sudah terdaftar.",
   "SCHOOL_UNIT_EXISTS": "Profil sekolah sudah terdaftar.",
-  "SCHOOL_UNIT_NOT_SET_UP": "Profil sekolah belum diisi. Admin dapat melengkapinya di menu Profil Sekolah.",
   "SCHOOL_UNIT_NPSN_EXISTS": "NPSN sudah terdaftar.",
   "SCHOOL_UNIT_TYPE_EXISTS": "Kode tipe sekolah sudah terdaftar.",
   "SCHOOL_UNIT_TYPE_NOT_FOUND": "Tipe sekolah tidak ditemukan.",

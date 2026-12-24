@@ -74,7 +74,7 @@ describe('ReportPrintHeader & usePrintReport', () => {
     wrapper.unmount()
   })
 
-  it('falls back gracefully when letterhead returns null or fails', async () => {
+  it('prints no typed school name when the letterhead cannot be read', async () => {
     clientMocks.identityGet.mockRejectedValue(new Error('Not Found'))
 
     const wrapper = mountHeader({
@@ -82,7 +82,7 @@ describe('ReportPrintHeader & usePrintReport', () => {
     })
     await flushPromises()
 
-    expect(wrapper.text()).toContain('MTs Persis 241 Al-Ikhlash')
+    expect(wrapper.text()).not.toContain('MTs')
     expect(wrapper.text()).toContain('Laporan Neraca ISAK 35')
     wrapper.unmount()
   })

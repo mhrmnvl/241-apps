@@ -20,7 +20,6 @@ use crate::shared::enums::{
 pub const MAX_NOTE_LEN: usize = 1000;
 pub const MAX_REJECTION_REASON_LEN: usize = 500;
 pub const MAX_SEARCH_LEN: usize = 100;
-pub const DEFAULT_SCHOOL_NAME: &str = "MTs Persis 241 Al-Ikhlash";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct CashierDepositSourceRef {

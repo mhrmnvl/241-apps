@@ -243,8 +243,6 @@ fn populate_world(ids: &FixtureIds) -> HomeroomWorld {
         setting: Some(AcademicSettingSummary {
             default_passing_score: Some(72),
             weekly_holidays: vec![5],
-            school_name: Some("MTs Persis 241 Al-Ikhlash".to_owned()),
-            school_address: Some("Jl. Raya Cisurupan No. 1\nGarut 44163".to_owned()),
         }),
         ..HomeroomWorld::default()
     };
@@ -803,7 +801,7 @@ async fn legger_reads_only_latest_submissions_orders_subjects_ranks_and_print_he
     assert_eq!(data["school"]["name"], "MTs Persis 241 Al-Ikhlash");
     assert_eq!(
         data["school"]["addressLines"],
-        json!(["Jl. Raya Cisurupan No. 1", "Garut 44163"])
+        json!(["Jl. Raya Cisurupan No. 1, Garut, 44163"])
     );
     let subject_names: Vec<&str> = data["subjects"]
         .as_array()

@@ -24,10 +24,6 @@ pub struct AcademicSettingSummary {
     #[serde(default)]
     pub default_passing_score: Option<i32>,
     pub weekly_holidays: Vec<i32>,
-    #[serde(default)]
-    pub school_name: Option<String>,
-    #[serde(default)]
-    pub school_address: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

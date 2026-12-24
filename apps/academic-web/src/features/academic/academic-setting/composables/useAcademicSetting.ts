@@ -40,25 +40,15 @@ export function useAcademicSetting() {
   const defaultPassingScore = computed<number>(
     () => query.data.value?.defaultPassingScore ?? FALLBACK_PASSING_SCORE,
   )
-  const schoolName = computed<string | null>(
-    () => query.data.value?.schoolName ?? null,
-  )
-  const schoolAddress = computed<string | null>(
-    () => query.data.value?.schoolAddress ?? null,
-  )
 
   const draftHolidays = ref<number[]>([...weeklyHolidays.value])
   const draftPassingScore = ref<number>(defaultPassingScore.value)
-  const draftSchoolName = ref<string>(schoolName.value ?? '')
-  const draftSchoolAddress = ref<string>(schoolAddress.value ?? '')
   const formError = ref<string | null>(null)
 
   function syncDrafts(saved: AcademicSetting | undefined) {
     if (!saved) return
     draftHolidays.value = [...saved.weeklyHolidays]
     draftPassingScore.value = saved.defaultPassingScore
-    draftSchoolName.value = saved.schoolName ?? ''
-    draftSchoolAddress.value = saved.schoolAddress ?? ''
   }
 
   watch(() => query.data.value, syncDrafts, { immediate: true })
@@ -86,9 +76,7 @@ export function useAcademicSetting() {
   const isDirty = computed(
     () =>
       !sameHolidays(draftHolidays.value, weeklyHolidays.value) ||
-      draftPassingScore.value !== defaultPassingScore.value ||
-      draftSchoolName.value.trim() !== (schoolName.value ?? '') ||
-      draftSchoolAddress.value.trim() !== (schoolAddress.value ?? ''),
+      draftPassingScore.value !== defaultPassingScore.value,
   )
 
   const isValid = computed(
@@ -112,8 +100,6 @@ export function useAcademicSetting() {
     formError.value = null
     draftHolidays.value = [...weeklyHolidays.value]
     draftPassingScore.value = defaultPassingScore.value
-    draftSchoolName.value = schoolName.value ?? ''
-    draftSchoolAddress.value = schoolAddress.value ?? ''
   }
 
   async function save(): Promise<boolean> {
@@ -122,8 +108,6 @@ export function useAcademicSetting() {
       await mutation.mutateAsync({
         weeklyHolidays: [...draftHolidays.value],
         defaultPassingScore: draftPassingScore.value,
-        schoolName: draftSchoolName.value.trim() || null,
-        schoolAddress: draftSchoolAddress.value.trim() || null,
       })
       toast.success('Pengaturan akademik berhasil disimpan.')
       return true
@@ -146,12 +130,8 @@ export function useAcademicSetting() {
   return {
     draftHolidays,
     draftPassingScore,
-    draftSchoolName,
-    draftSchoolAddress,
     weeklyHolidays,
     defaultPassingScore,
-    schoolName,
-    schoolAddress,
     loading,
     isSaving,
     loadError,

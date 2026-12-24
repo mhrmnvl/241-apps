@@ -1692,15 +1692,12 @@ export interface components {
         };
         UpdateSettingInput: {
             accreditationBar?: string | null;
-            addressLines?: string | null;
             arabicInstitutionName?: string | null;
             closingMottoArabic?: string | null;
             defaultCity?: string | null;
             defaultNumberPattern?: string | null;
-            email?: string | null;
             institutionCode?: string | null;
             institutionTitle?: string | null;
-            phone?: string | null;
         };
         UpdateSignerInput: {
             /** Format: uuid */

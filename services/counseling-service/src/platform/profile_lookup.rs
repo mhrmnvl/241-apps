@@ -12,7 +12,7 @@ use uuid::Uuid;
 
 const DEFAULT_MAX_ENTRIES: usize = 2_000;
 
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct SchoolProfileRef {
     pub name: String,
@@ -53,7 +53,7 @@ impl From<SchoolIdentitySnapshot> for SchoolProfileRef {
 #[async_trait]
 pub trait ProfileLookupPort: Send + Sync {
     async fn resolve_names(&self, user_ids: &[Uuid]) -> Result<HashMap<Uuid, String>, AppError>;
-    async fn get_school_profile(&self) -> Result<Option<SchoolProfileRef>, AppError>;
+    async fn get_school_profile(&self) -> Result<SchoolProfileRef, AppError>;
 }
 
 #[derive(Clone, Deserialize)]
@@ -106,8 +106,7 @@ impl ProfileLookupPort for HttpProfileLookup {
         Ok(rows.into_iter().map(|(id, row)| (id, row.name)).collect())
     }
 
-    async fn get_school_profile(&self) -> Result<Option<SchoolProfileRef>, AppError> {
-        let school = self.identity.school_profile().await?;
-        Ok(school.map(SchoolProfileRef::from))
+    async fn get_school_profile(&self) -> Result<SchoolProfileRef, AppError> {
+        Ok(self.identity.required_school_profile().await?.into())
     }
 }

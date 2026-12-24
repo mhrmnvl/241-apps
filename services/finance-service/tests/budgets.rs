@@ -145,12 +145,12 @@ impl AcademicLookupPort for StubAcademicLookup {
 }
 
 struct StubIdentityLookup {
-    profile: Result<Option<SchoolProfileRef>, AppError>,
+    profile: Result<SchoolProfileRef, AppError>,
 }
 
 #[async_trait]
 impl IdentityLookupPort for StubIdentityLookup {
-    async fn get_school_profile(&self) -> Result<Option<SchoolProfileRef>, AppError> {
+    async fn get_school_profile(&self) -> Result<SchoolProfileRef, AppError> {
         self.profile.clone()
     }
 
@@ -637,7 +637,7 @@ async fn budget_lifecycle_versioning_permissions_and_audit_logs(pool: PgPool) ->
         }]),
     });
     let id_lookup = Arc::new(StubIdentityLookup {
-        profile: Ok(Some(sample_profile())),
+        profile: Ok(sample_profile()),
     });
     let state = build_state(pool.clone(), identity, audit.clone(), academic, id_lookup)?;
     let router = build_router(state);
@@ -848,7 +848,9 @@ async fn concurrent_approve_leaves_exactly_one_approved_plan_per_academic_year(
             name: "2026/2027".to_owned(),
         }]),
     });
-    let id_lookup = Arc::new(StubIdentityLookup { profile: Ok(None) });
+    let id_lookup = Arc::new(StubIdentityLookup {
+        profile: Ok(sample_profile()),
+    });
     let state = build_state(pool.clone(), identity, audit, academic, id_lookup)?;
     let router = build_router(state);
 
@@ -947,7 +949,7 @@ async fn realization_nets_reversals_checks_outflow_with_lock_and_exports_xlsx(
         }]),
     });
     let id_lookup = Arc::new(StubIdentityLookup {
-        profile: Ok(Some(sample_profile())),
+        profile: Ok(sample_profile()),
     });
     let state = build_state(pool.clone(), identity, audit, academic, id_lookup)?;
     let router = build_router(state);
@@ -1511,7 +1513,7 @@ async fn http_validation_fail_closed_academic_and_fail_soft_export_profile(
         Some("full"),
         Some(json!({
             "academicYearId": ay_id,
-            "name": "RAPBM Fail-Soft Export",
+            "name": "RAPBM Tanpa Kop",
             "startDate": "2026-07-01",
             "endDate": "2027-06-30",
             "lines": [{ "fundId": fund_spp, "categoryId": cat_spp_out, "plannedAmount": 100_000 }]
@@ -1528,13 +1530,9 @@ async fn http_validation_fail_closed_academic_and_fail_soft_export_profile(
         Some("full"),
     )
     .await?;
-    assert_eq!(st_exp, StatusCode::OK);
-    let mut reader = Xlsx::new(Cursor::new(bytes))?;
-    let range = reader.worksheet_range("Realisasi RAPBM")?;
-    assert_eq!(
-        range.get((0, 0)),
-        Some(&Data::String("MTs Persis 241 Al-Ikhlash".to_owned()))
-    );
+    assert_eq!(st_exp, StatusCode::SERVICE_UNAVAILABLE);
+    let refusal: Value = serde_json::from_slice(&bytes)?;
+    assert_eq!(refusal["code"], "UPSTREAM_UNREACHABLE");
 
     let approve_url = format!("/finance-budgets/{plan_id}/approve");
     let (r1, r2) = tokio::join!(
@@ -1629,7 +1627,9 @@ async fn payroll_import_and_overlapping_academic_years_tie_breaker(pool: PgPool)
             },
         ]),
     });
-    let id_lookup = Arc::new(StubIdentityLookup { profile: Ok(None) });
+    let id_lookup = Arc::new(StubIdentityLookup {
+        profile: Ok(sample_profile()),
+    });
     let state = build_state(pool.clone(), identity, audit, academic, id_lookup)?;
     let router = build_router(state);
 

@@ -68,6 +68,7 @@
   "POSTAL_CODE_INVALID": "{field} harus 5 digit angka.",
   "RECORD_NOT_FOUND": "Data tidak ditemukan.",
   "REGISTERED_TO_OTHER_ACCOUNT": "{field} {value} sudah terdaftar pada akun lain.",
+  "SCHOOL_UNIT_NOT_SET_UP": "Profil sekolah belum diisi. Admin dapat melengkapinya di menu Profil Sekolah.",
   "SEARCH_TOO_LONG": "Kata kunci pencarian maksimal {max} karakter.",
   "SEMESTER_NOT_FOUND": "Semester tidak ditemukan.",
   "SIGNER_NOT_FOUND": "Penandatangan tidak ditemukan.",

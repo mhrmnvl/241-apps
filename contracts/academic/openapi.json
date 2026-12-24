@@ -266,18 +266,6 @@
             "format": "uuid",
             "type": "string"
           },
-          "schoolAddress": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "schoolName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "updatedAt": {
             "format": "date-time",
             "type": "string"
@@ -304,18 +292,6 @@
           "defaultPassingScore": {
             "format": "int32",
             "type": "integer"
-          },
-          "schoolAddress": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "schoolName": {
-            "type": [
-              "string",
-              "null"
-            ]
           },
           "weeklyHolidays": {
             "items": {
@@ -670,18 +646,6 @@
               "id": {
                 "format": "uuid",
                 "type": "string"
-              },
-              "schoolAddress": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "schoolName": {
-                "type": [
-                  "string",
-                  "null"
-                ]
               },
               "updatedAt": {
                 "format": "date-time",
@@ -1523,18 +1487,6 @@
                   "defaultPassingScore": {
                     "format": "int32",
                     "type": "integer"
-                  },
-                  "schoolAddress": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "schoolName": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
                   },
                   "weeklyHolidays": {
                     "items": {
@@ -8738,18 +8690,6 @@
             "format": "int32",
             "type": [
               "integer",
-              "null"
-            ]
-          },
-          "schoolAddress": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "schoolName": {
-            "type": [
-              "string",
               "null"
             ]
           },

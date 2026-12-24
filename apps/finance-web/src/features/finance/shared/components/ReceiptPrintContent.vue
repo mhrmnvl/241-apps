@@ -49,7 +49,7 @@ const printedDate = computed(() => formatDate(todayWib()))
   >
     <header class="border-b-2 border-foreground pb-2 text-center">
       <p class="text-lg font-semibold uppercase tracking-wide">
-        {{ receipt.school.name || 'MTs Persis 241 Al-Ikhlash' }}
+        {{ receipt.school.name }}
       </p>
       <p
         v-if="receipt.school.address"

@@ -26,10 +26,6 @@ const props = defineProps<{
   cashAccountName: string | null
 }>()
 
-const schoolName = computed(
-  () => props.letterhead?.name?.trim() || 'MTs Persis 241 Al-Ikhlash',
-)
-
 const schoolCodesLine = computed(() => {
   const parts: string[] = []
   if (props.letterhead?.nsm) parts.push(`NSM: ${props.letterhead.nsm}`)
@@ -47,7 +43,7 @@ const printedDate = computed(() => formatDate(todayWib()))
   >
     <header class="border-b-2 border-foreground pb-2 text-center">
       <p class="text-lg font-semibold uppercase tracking-wide">
-        {{ schoolName }}
+        {{ letterhead?.name }}
       </p>
       <p
         v-if="letterhead?.address"

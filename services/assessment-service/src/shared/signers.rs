@@ -138,23 +138,11 @@ pub async fn resolve_default_passing_score(
 }
 
 pub async fn resolve_print_school_header(
-    academic: &dyn AcademicLookupPort,
+    profiles: &dyn ProfileLookupPort,
 ) -> Result<PrintSchoolHeader, AppError> {
-    let setting = academic.find_setting().await?;
-    let name = setting
-        .as_ref()
-        .and_then(|summary| summary.school_name.clone());
-    let address_lines = setting
-        .and_then(|summary| summary.school_address)
-        .map_or_default(|raw| {
-            raw.lines()
-                .map(str::trim)
-                .filter(|line| !line.is_empty())
-                .map(str::to_owned)
-                .collect()
-        });
+    let school = profiles.find_school().await?;
     Ok(PrintSchoolHeader {
-        name,
-        address_lines,
+        name: Some(school.name),
+        address_lines: school.address.into_iter().collect(),
     })
 }

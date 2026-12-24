@@ -6,7 +6,7 @@ use async_trait::async_trait;
 use platform_core::error::AppError;
 use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
-use service_clients::identity::{IdentityClient, UserAddress};
+use service_clients::identity::{IdentityClient, SchoolIdentitySnapshot, UserAddress};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -40,6 +40,7 @@ pub trait ProfileLookupPort: Send + Sync {
         user_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, ProfileSummary>, AppError>;
     async fn find_user_ids_by_role(&self, role_code: &str) -> Result<Vec<Uuid>, AppError>;
+    async fn find_school(&self) -> Result<SchoolIdentitySnapshot, AppError>;
     async fn find_addresses_by_user_ids(
         &self,
         user_ids: &[Uuid],
@@ -121,6 +122,10 @@ impl ProfileLookupPort for HttpProfileLookup {
             return Ok(Vec::new());
         }
         self.identity.user_ids_by_role(trimmed).await
+    }
+
+    async fn find_school(&self) -> Result<SchoolIdentitySnapshot, AppError> {
+        self.identity.required_school_profile().await
     }
 
     async fn find_addresses_by_user_ids(

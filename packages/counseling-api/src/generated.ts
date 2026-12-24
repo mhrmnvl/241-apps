@@ -1213,8 +1213,8 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_Option_SchoolProfileRef: {
-            data: null | {
+        ApiResponse_SchoolProfileRef: {
+            data: {
                 address?: string | null;
                 email?: string | null;
                 name: string;
@@ -2898,15 +2898,12 @@ export interface components {
         UpdateLetterSettingsInput: {
             academicYearCode: string;
             accreditationBar?: string | null;
-            addressLines: string;
             arabicInstitutionName: string;
             closingMottoArabic: string;
             defaultCity: string;
-            email?: string | null;
             institutionCode: string;
             institutionTitle: string;
             numberPattern: string;
-            phone?: string | null;
         };
         UpdateSessionInput: {
             actionPlan?: string | null;
@@ -5255,10 +5252,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_Option_SchoolProfileRef"];
+                    "application/json": components["schemas"]["ApiResponse_SchoolProfileRef"];
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

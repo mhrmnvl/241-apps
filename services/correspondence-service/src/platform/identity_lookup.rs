@@ -3,6 +3,7 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use platform_core::cache::TtlCache;
+use platform_core::error::AppError;
 use platform_core::profiles::{Profile, ProfileBatchClient, ProfileView};
 use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
@@ -59,6 +60,17 @@ pub struct PersonProfileRef {
 #[async_trait]
 pub trait IdentityLookupPort: Send + Sync {
     async fn get_school_profile(&self) -> LookupOutcome<Option<SchoolProfileRef>>;
+
+    async fn required_school_profile(&self) -> Result<SchoolProfileRef, AppError> {
+        let found = self.get_school_profile().await;
+        if found.degraded {
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
+        }
+        found
+            .data
+            .ok_or_else(|| AppError::not_found("SCHOOL_UNIT_NOT_SET_UP"))
+    }
+
     async fn resolve_profiles(
         &self,
         user_ids: &[Uuid],

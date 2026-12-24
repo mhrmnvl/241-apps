@@ -26,7 +26,7 @@ const BALANCE_SHEET_HEADERS: [&str; 5] = [
 pub(super) fn write_activity_sheet(
     workbook: &mut Workbook,
     report: &ActivityReport,
-    profile: Option<&SchoolProfileRef>,
+    profile: &SchoolProfileRef,
 ) -> Result<(), AppError> {
     let sheet = workbook.add_worksheet();
     let period = format!("Periode: {} s.d. {}", report.from_date, report.to_date);
@@ -110,7 +110,7 @@ fn write_activity_summary(
 pub(super) fn write_balance_sheet_sheet(
     workbook: &mut Workbook,
     report: &BalanceSheetReport,
-    profile: Option<&SchoolProfileRef>,
+    profile: &SchoolProfileRef,
 ) -> Result<(), AppError> {
     let sheet = workbook.add_worksheet();
     let period = format!("Per Tanggal: {}", report.as_of_date);

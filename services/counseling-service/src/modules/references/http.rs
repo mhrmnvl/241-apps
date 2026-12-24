@@ -188,15 +188,16 @@ pub(crate) async fn handle_list_employees(
     path = "/counseling-references/school-profile",
     tag = "Counseling References",
     responses(
-        (status = 200, body = ApiResponse<Option<SchoolProfileRef>>),
+        (status = 200, body = ApiResponse<SchoolProfileRef>),
         (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_school_profile(
     user: AuthenticatedUser,
     State(state): State<CounselingState>,
-) -> Result<ApiResponse<Option<SchoolProfileRef>>, AppError> {
+) -> Result<ApiResponse<SchoolProfileRef>, AppError> {
     assert_references_read(&user)?;
     Ok(ApiResponse::ok(
         state.profile_lookup.get_school_profile().await?,

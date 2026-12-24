@@ -89,7 +89,6 @@ describe('academic menuConfig', () => {
       })),
     ).toEqual([
       { title: 'Hari Libur Mingguan', url: '/setting/weekly-holiday' },
-      { title: 'Identitas Madrasah', url: '/setting/school-identity' },
       { title: 'Nilai KKM', url: '/setting/passing-score' },
     ])
   })

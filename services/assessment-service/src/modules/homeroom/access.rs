@@ -124,7 +124,7 @@ pub(crate) async fn resolve_print_header(
     let (classrooms, semester, school, default_passing_score) = tokio::try_join!(
         academic.list_classrooms(&cls_ids),
         academic.find_semester(semester_id),
-        resolve_print_school_header(academic),
+        resolve_print_school_header(state.profiles.as_ref()),
         resolve_default_passing_score(academic),
     )?;
     let classroom = classrooms.into_iter().next();

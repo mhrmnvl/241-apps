@@ -182,6 +182,10 @@ describe('SettingsView', () => {
     ]
     const { wrapper } = await mountSettingsView()
 
+    expect(wrapper.text()).toContain(
+      'Bandung, Jawa Barat · 022-5550101 · surat@mts241.sch.id',
+    )
+    expect(wrapper.find('[name="addressLines"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="save-settings-button"]').exists()).toBe(
       true,
     )

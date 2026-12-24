@@ -213,9 +213,9 @@ struct FakeIdentityLookup {
 
 #[async_trait]
 impl IdentityLookupPort for FakeIdentityLookup {
-    async fn get_school_profile(&self) -> Result<Option<SchoolProfileRef>, AppError> {
+    async fn get_school_profile(&self) -> Result<SchoolProfileRef, AppError> {
         match &self.mode {
-            FakeSchoolProfileMode::Some(profile) => Ok(Some(profile.clone())),
+            FakeSchoolProfileMode::Some(profile) => Ok(profile.clone()),
             FakeSchoolProfileMode::Failing => {
                 Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
             }
@@ -1929,14 +1929,7 @@ async fn static_routes_do_not_collide_with_payment_id_and_fail_soft_enrichment(
         None,
     )
     .await?;
-    assert_eq!(st_det, StatusCode::OK);
-    assert_eq!(
-        det_body["data"]["school"]["name"],
-        "MTs Persis 241 Al-Ikhlash"
-    );
-    assert_eq!(
-        det_body["data"]["deposit"]["items"][0]["counterpartyName"],
-        ""
-    );
+    assert_eq!(st_det, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(det_body["code"], "UPSTREAM_UNREACHABLE");
     Ok(())
 }

@@ -32,7 +32,7 @@ const FUND_CASHBOOK_HEADERS: [&str; 6] = [
 pub(super) fn write_cashbook_sheet(
     workbook: &mut Workbook,
     report: &CashbookReport,
-    profile: Option<&SchoolProfileRef>,
+    profile: &SchoolProfileRef,
 ) -> Result<(), AppError> {
     let sheet = workbook.add_worksheet();
     let period = format!("Periode: {} s.d. {}", report.from_date, report.to_date);
@@ -78,7 +78,7 @@ pub(super) fn write_cashbook_sheet(
 pub(super) fn write_fund_cashbook_sheet(
     workbook: &mut Workbook,
     report: &FundCashbookReport,
-    profile: Option<&SchoolProfileRef>,
+    profile: &SchoolProfileRef,
 ) -> Result<(), AppError> {
     let sheet = workbook.add_worksheet();
     let title = report.fund.as_ref().map_or_else(

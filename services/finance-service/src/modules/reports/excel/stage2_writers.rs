@@ -33,7 +33,7 @@ const SAVINGS_HEADERS: [&str; 7] = [
 pub(super) fn write_arrears_sheet(
     workbook: &mut Workbook,
     report: &ArrearsReport,
-    profile: Option<&SchoolProfileRef>,
+    profile: &SchoolProfileRef,
 ) -> Result<(), AppError> {
     let sheet = workbook.add_worksheet();
     let subtitle = format!("Per Tanggal: {}", report.as_of_date);
@@ -83,7 +83,7 @@ pub(super) fn write_arrears_sheet(
 pub(super) fn write_savings_recap_sheet(
     workbook: &mut Workbook,
     report: &SavingsRecapReport,
-    profile: Option<&SchoolProfileRef>,
+    profile: &SchoolProfileRef,
 ) -> Result<(), AppError> {
     let sheet = workbook.add_worksheet();
     let subtitle = format!("Per Tanggal: {}", report.as_of_date);

@@ -183,8 +183,6 @@ fn build_class_fixture(semester_type: &str) -> ClassFixture {
     world.setting = Some(AcademicSettingSummary {
         default_passing_score: Some(75),
         weekly_holidays: vec![5],
-        school_name: Some("MTs Persis 241 Al-Ikhlash".to_owned()),
-        school_address: Some("Jl. Pesantren No. 1\nBandung".to_owned()),
     });
     register_semester(&mut world, sem_id, ay_id, semester_type, "2026/2027", true);
     world.classrooms.insert(

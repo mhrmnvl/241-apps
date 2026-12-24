@@ -150,6 +150,12 @@ async fn mount_identity(
         })))
         .mount(server)
         .await;
+    let school = json!({ "name": "MTs Persis 241 Al-Ikhlash" });
+    Mock::given(method("GET"))
+        .and(path("/school-units/profile"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": school })))
+        .mount(server)
+        .await;
 }
 
 async fn mount_audit_ok(server: &MockServer) {
@@ -983,14 +989,8 @@ async fn lookups_degrade_to_200_when_upstream_services_fail(pool: PgPool) -> Tes
     assert!(ctx_body["data"]["activeAcademicYearName"].is_null());
     assert!(ctx_body["data"]["schoolProfile"].is_null());
 
-    let (stu_200, stu_body) = send_json(
-        &app,
-        Method::GET,
-        "/correspondence/lookups/students",
-        Some("tok-lookup"),
-        None,
-    )
-    .await?;
+    let uri = "/correspondence/lookups/students";
+    let (stu_200, stu_body) = send_json(&app, Method::GET, uri, Some("tok-lookup"), None).await?;
     assert_eq!(stu_200, StatusCode::OK);
     assert_eq!(stu_body["meta"]["degraded"], true);
     assert_eq!(stu_body["data"], json!([]));

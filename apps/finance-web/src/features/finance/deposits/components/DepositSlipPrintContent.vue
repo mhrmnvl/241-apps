@@ -50,7 +50,7 @@ const printedDate = computed(() => formatDate(todayWib()))
   >
     <header class="border-b-2 border-foreground pb-2 text-center">
       <p class="text-lg font-semibold uppercase tracking-wide">
-        {{ detail.school.name || 'MTs Persis 241 Al-Ikhlash' }}
+        {{ detail.school.name }}
       </p>
       <p
         v-if="detail.school.address"

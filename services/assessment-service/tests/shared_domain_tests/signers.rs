@@ -29,7 +29,7 @@ async fn signers_and_homeroom_helpers_resolve_and_fallback() -> TestResult {
     let prof = HttpProfileLookup::new(client.clone(), server.uri(), Duration::ZERO);
     let hr = HttpHrLookup::new(client, server.uri());
     verify_signers_cases(&acad, &prof, &hr, cls_id, sem_id).await?;
-    verify_homeroom_and_header(&acad, sem_id).await
+    verify_homeroom_and_header(&acad, &prof, sem_id).await
 }
 
 async fn verify_signers_cases(
@@ -82,7 +82,11 @@ async fn verify_signers_cases(
     Ok(())
 }
 
-async fn verify_homeroom_and_header(acad: &HttpAcademicLookup, sem_id: Uuid) -> TestResult {
+async fn verify_homeroom_and_header(
+    acad: &HttpAcademicLookup,
+    prof: &HttpProfileLookup,
+    sem_id: Uuid,
+) -> TestResult {
     let sem = resolve_homeroom_semester(acad, None).await?;
     assert_eq!(sem.id, sem_id);
     assert!(sem.is_even);
@@ -93,10 +97,10 @@ async fn verify_homeroom_and_header(acad: &HttpAcademicLookup, sem_id: Uuid) -> 
         DEFAULT_PASSING_SCORE
     );
     assert_eq!(
-        resolve_print_school_header(acad).await?,
+        resolve_print_school_header(prof).await?,
         PrintSchoolHeader {
             name: Some("MTs Persis 241".to_owned()),
-            address_lines: vec!["Jl. Satu".to_owned(), "Garut".to_owned()],
+            address_lines: vec!["Jl. Satu, Garut".to_owned()],
         }
     );
     Ok(())
@@ -120,11 +124,13 @@ async fn mount_signer_mocks(
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": null })))
         .mount(server)
         .await;
-    Mock::given(method("GET")).and(path("/academic-settings/summary"))
+    Mock::given(method("GET"))
+        .and(path("/academic-settings/summary"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "defaultPassingScore": null, "weeklyHolidays": [5], "schoolName": "MTs Persis 241", "schoolAddress": "  Jl. Satu  \r\n\n Garut " }
+            "data": { "defaultPassingScore": null, "weeklyHolidays": [5] }
         })))
-        .mount(server).await;
+        .mount(server)
+        .await;
 }
 
 async fn mount_signer_profile_mocks(
@@ -133,6 +139,13 @@ async fn mount_signer_profile_mocks(
     principal_uid: Uuid,
     wali_uid: Uuid,
 ) {
+    Mock::given(method("GET"))
+        .and(path("/school-units/profile"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "data": { "name": "MTs Persis 241", "address": "Jl. Satu, Garut" }
+        })))
+        .mount(server)
+        .await;
     Mock::given(method("GET"))
         .and(path("/profiles/by-role/HEAD_ROLE"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [principal_uid] })))

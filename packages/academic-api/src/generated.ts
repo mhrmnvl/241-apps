@@ -2924,8 +2924,6 @@ export interface components {
             defaultPassingScore: number;
             /** Format: uuid */
             id: string;
-            schoolAddress?: string | null;
-            schoolName?: string | null;
             /** Format: date-time */
             updatedAt: string;
             weeklyHolidays: number[];
@@ -2933,8 +2931,6 @@ export interface components {
         AcademicSettingSummaryDto: {
             /** Format: int32 */
             defaultPassingScore: number;
-            schoolAddress?: string | null;
-            schoolName?: string | null;
             weeklyHolidays: number[];
         };
         AcademicYearDto: {
@@ -3028,8 +3024,6 @@ export interface components {
                 defaultPassingScore: number;
                 /** Format: uuid */
                 id: string;
-                schoolAddress?: string | null;
-                schoolName?: string | null;
                 /** Format: date-time */
                 updatedAt: string;
                 weeklyHolidays: number[];
@@ -3265,8 +3259,6 @@ export interface components {
             data: null | {
                 /** Format: int32 */
                 defaultPassingScore: number;
-                schoolAddress?: string | null;
-                schoolName?: string | null;
                 weeklyHolidays: number[];
             };
             message: string;
@@ -5278,8 +5270,6 @@ export interface components {
         UpdateAcademicSettingInput: {
             /** Format: int32 */
             defaultPassingScore?: number | null;
-            schoolAddress?: string | null;
-            schoolName?: string | null;
             weeklyHolidays?: number[] | null;
         };
         UpdateAcademicYearInput: {

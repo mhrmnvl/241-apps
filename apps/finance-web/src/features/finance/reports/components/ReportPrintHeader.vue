@@ -16,10 +16,6 @@ const { data: letterhead } = useQuery({
   staleTime: 5 * 60_000,
 })
 
-const schoolName = computed(
-  () => letterhead.value?.name?.trim() || 'MTs Persis 241 Al-Ikhlash',
-)
-
 const codesLine = computed(() => {
   const parts: string[] = []
   if (letterhead.value?.nsm) parts.push(`NSM: ${letterhead.value.nsm}`)
@@ -37,7 +33,7 @@ const printedDate = computed(() => formatDate(todayWib()))
   >
     <div class="border-b-2 border-foreground pb-2 text-center">
       <p class="text-lg font-semibold uppercase tracking-wide">
-        {{ schoolName }}
+        {{ letterhead?.name }}
       </p>
       <p
         v-if="letterhead?.address"

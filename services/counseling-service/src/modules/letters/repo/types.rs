@@ -10,6 +10,7 @@ use crate::modules::incidents::IncidentKind;
 use crate::modules::letters::domain::{
     LetterSubjectKind, LetterType, LetterheadDto, SignerRoleSlot,
 };
+use crate::platform::profile_lookup::SchoolProfileRef;
 
 #[derive(Debug, Clone, FromRow)]
 pub(in crate::modules::letters) struct LetterSettingsRecord {
@@ -20,9 +21,6 @@ pub(in crate::modules::letters) struct LetterSettingsRecord {
     pub default_city: String,
     pub arabic_institution_name: String,
     pub institution_title: String,
-    pub address_lines: String,
-    pub phone: Option<String>,
-    pub email: Option<String>,
     pub accreditation_bar: Option<String>,
     pub closing_motto_arabic: String,
     pub logo_attachment_id: Option<Uuid>,
@@ -31,18 +29,19 @@ pub(in crate::modules::letters) struct LetterSettingsRecord {
     pub updated_at: jiff_sqlx::Timestamp,
 }
 
-impl From<&LetterSettingsRecord> for LetterheadDto {
-    fn from(s: &LetterSettingsRecord) -> Self {
-        Self {
+impl LetterSettingsRecord {
+    pub fn letterhead(&self, school: &SchoolProfileRef) -> LetterheadDto {
+        let s = self;
+        LetterheadDto {
             institution_code: s.institution_code.clone(),
             academic_year_code: s.academic_year_code.clone(),
             number_pattern: s.number_pattern.clone(),
             default_city: s.default_city.clone(),
             arabic_institution_name: s.arabic_institution_name.clone(),
             institution_title: s.institution_title.clone(),
-            address_lines: s.address_lines.clone(),
-            phone: s.phone.clone(),
-            email: s.email.clone(),
+            address_lines: school.address.clone().unwrap_or_default(),
+            phone: school.phone.clone(),
+            email: school.email.clone(),
             accreditation_bar: s.accreditation_bar.clone(),
             closing_motto_arabic: s.closing_motto_arabic.clone(),
             logo_attachment_id: s.logo_attachment_id,

@@ -9,10 +9,9 @@ import {
   type MaybeRefOrGetter,
 } from 'vue'
 import { EXAM_TYPE_LABEL, type ExamType } from '@/features/exam-shared/examType'
+import { examRoomApi } from '../api/examRoomApi'
 import { semesterApi, type Semester } from '@/features/lookup/semester'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
-
-export const SCHOOL_NAME = 'MTs Persis 241 Al-Ikhlash'
 
 export const SCHOOL_SIGNERS = {
   principal: 'Abdul Mugni Lutfi, S.Pd.I',
@@ -43,6 +42,7 @@ const SEMESTER_TYPE_NAMES: Record<string, string> = {
 export function cardHeaderOf(
   source: CardHeaderSource | null,
   semester: Semester | null,
+  school: string,
 ): CardHeader {
   const typeName = semester
     ? (SEMESTER_TYPE_NAMES[semester.type.name] ?? semester.type.name)
@@ -54,7 +54,7 @@ export function cardHeaderOf(
     period: semester
       ? `Semester ${typeName} Tahun Ajaran ${semester.academicYear.name}`
       : '',
-    school: SCHOOL_NAME,
+    school,
   }
 }
 
@@ -70,6 +70,19 @@ function loadSemesters(): Promise<Semester[]> {
   return semestersRequest
 }
 
+let schoolNameRequest: Promise<string> | null = null
+
+function loadSchoolName(): Promise<string> {
+  schoolNameRequest ??= examRoomApi.getLetterhead().then(
+    (school) => school.name,
+    () => {
+      schoolNameRequest = null
+      return ''
+    },
+  )
+  return schoolNameRequest
+}
+
 const CARD_HEADER_KEY: InjectionKey<ComputedRef<CardHeader>> =
   Symbol('cardHeader')
 
@@ -77,14 +90,18 @@ export function useCardHeaderFor(
   source: MaybeRefOrGetter<CardHeaderSource | null>,
 ): ComputedRef<CardHeader> {
   const semesters = ref<Semester[]>([])
+  const school = ref('')
   void loadSemesters().then((list) => {
     semesters.value = list
+  })
+  void loadSchoolName().then((name) => {
+    school.value = name
   })
   return computed(() => {
     const value = toValue(source)
     const semester =
       semesters.value.find((item) => item.id === value?.semesterId) ?? null
-    return cardHeaderOf(value, semester)
+    return cardHeaderOf(value, semester, school.value)
   })
 }
 
@@ -99,7 +116,7 @@ export function provideCardHeader(
 export function useCardHeader(): ComputedRef<CardHeader> {
   return inject(
     CARD_HEADER_KEY,
-    () => computed(() => cardHeaderOf(null, null)),
+    () => computed(() => cardHeaderOf(null, null, '')),
     true,
   )
 }

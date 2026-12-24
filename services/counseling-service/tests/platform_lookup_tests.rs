@@ -245,7 +245,7 @@ async fn profile_lookup_resolves_cached_names() -> TestResult {
 }
 
 #[tokio::test]
-async fn profile_lookup_fetches_school_profile_and_null() -> TestResult {
+async fn profile_lookup_fetches_the_school_profile_or_refuses() -> TestResult {
     let server = MockServer::start().await;
     Mock::given(method("GET"))
         .and(path("/school-units/profile"))
@@ -264,10 +264,7 @@ async fn profile_lookup_fetches_school_profile_and_null() -> TestResult {
         .await;
 
     let prof = HttpProfileLookup::new(make_client()?, server.uri(), Duration::from_secs(60));
-    let school = prof
-        .get_school_profile()
-        .await?
-        .ok_or("expected school profile")?;
+    let school = prof.get_school_profile().await?;
     assert_eq!(school.name, "MTs Persis 241 Al-Ikhlash");
     assert_eq!(school.nsm.as_deref(), Some("121232040123"));
 
@@ -279,6 +276,10 @@ async fn profile_lookup_fetches_school_profile_and_null() -> TestResult {
         .await;
     let empty_prof =
         HttpProfileLookup::new(make_client()?, null_server.uri(), Duration::from_secs(60));
-    assert!(empty_prof.get_school_profile().await?.is_none());
+    let missing = empty_prof.get_school_profile().await.err();
+    assert_eq!(
+        missing.map(|err| err.into_refusal().code).as_deref(),
+        Some("SCHOOL_UNIT_NOT_SET_UP")
+    );
     Ok(())
 }
