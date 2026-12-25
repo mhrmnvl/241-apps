@@ -5,6 +5,7 @@ use platform_core::access_control::assert_permissions;
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -50,7 +51,7 @@ pub(crate) async fn handle_borrow(
     )
     .await?;
     write_loan_audit(&state, user.user_id, "library.loan.created", loan.id).await;
-    Ok(ApiResponse::created(loan))
+    Ok(with_actor_names(&state, ApiResponse::created(loan)).await)
 }
 
 #[utoipa::path(
@@ -77,7 +78,7 @@ pub(crate) async fn handle_return(
         settled.loan.id,
     )
     .await;
-    Ok(ApiResponse::ok(settled))
+    Ok(with_actor_names(&state, ApiResponse::ok(settled)).await)
 }
 
 #[utoipa::path(
@@ -113,7 +114,7 @@ pub(crate) async fn handle_return_by_code(
         settled.loan.id,
     )
     .await;
-    Ok(ApiResponse::ok(settled))
+    Ok(with_actor_names(&state, ApiResponse::ok(settled)).await)
 }
 
 #[utoipa::path(
@@ -131,7 +132,7 @@ pub(crate) async fn handle_renew(
     assert_permissions(&user, &["library-loans.manage"])?;
     let loan = renew_loan(&state.pool, &state.tz, id).await?;
     write_loan_audit(&state, user.user_id, "library.loan.renewed", loan.id).await;
-    Ok(ApiResponse::ok(loan))
+    Ok(with_actor_names(&state, ApiResponse::ok(loan)).await)
 }
 
 #[utoipa::path(
@@ -158,7 +159,7 @@ pub(crate) async fn handle_mark_lost(
         settled.loan.id,
     )
     .await;
-    Ok(ApiResponse::ok(settled))
+    Ok(with_actor_names(&state, ApiResponse::ok(settled)).await)
 }
 
 async fn write_loan_audit(state: &LibraryState, user_id: String, action: &str, loan_id: Uuid) {

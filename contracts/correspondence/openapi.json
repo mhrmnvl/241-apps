@@ -301,6 +301,12 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "assignedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "assigneeNameSnapshot": {
                 "type": "string"
               },
@@ -362,6 +368,12 @@
                   "string",
                   "null"
                 ]
+              },
+              "updatedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "required": [
@@ -412,6 +424,12 @@
               "createdById": {
                 "format": "uuid",
                 "type": "string"
+              },
+              "createdByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "dispositionStatus": {
                 "$ref": "#/components/schemas/IncomingDispositionStatus"
@@ -480,6 +498,12 @@
               },
               "updatedById": {
                 "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "updatedByName": {
                 "type": [
                   "string",
                   "null"
@@ -789,6 +813,12 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "assignedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "assigneeNameSnapshot": {
                 "type": "string"
               },
@@ -849,6 +879,12 @@
               },
               "updatedById": {
                 "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "updatedByName": {
                 "type": [
                   "string",
                   "null"
@@ -950,6 +986,12 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "createdByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "decreeSections": {
                 "oneOf": [
                   {
@@ -982,6 +1024,12 @@
               },
               "issuedById": {
                 "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "issuedByName": {
                 "type": [
                   "string",
                   "null"
@@ -1108,6 +1156,12 @@
                   "null"
                 ]
               },
+              "updatedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "useDigitalSignature": {
                 "type": "boolean"
               },
@@ -1129,6 +1183,12 @@
               },
               "voidedById": {
                 "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidedByName": {
                 "type": [
                   "string",
                   "null"
@@ -2263,6 +2323,12 @@
             "format": "uuid",
             "type": "string"
           },
+          "assignedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "assigneeNameSnapshot": {
             "type": "string"
           },
@@ -2320,6 +2386,12 @@
           },
           "updatedById": {
             "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updatedByName": {
             "type": [
               "string",
               "null"
@@ -2469,6 +2541,12 @@
             "format": "uuid",
             "type": "string"
           },
+          "createdByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "dispositionStatus": {
             "$ref": "#/components/schemas/IncomingDispositionStatus"
           },
@@ -2536,6 +2614,12 @@
           },
           "updatedById": {
             "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updatedByName": {
             "type": [
               "string",
               "null"
@@ -3082,6 +3166,12 @@
             "format": "uuid",
             "type": "string"
           },
+          "assignedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "assigneeNameSnapshot": {
             "type": "string"
           },
@@ -3142,6 +3232,12 @@
           },
           "updatedById": {
             "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updatedByName": {
             "type": [
               "string",
               "null"
@@ -3304,6 +3400,12 @@
             "format": "uuid",
             "type": "string"
           },
+          "createdByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "decreeSections": {
             "oneOf": [
               {
@@ -3336,6 +3438,12 @@
           },
           "issuedById": {
             "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issuedByName": {
             "type": [
               "string",
               "null"
@@ -3462,6 +3570,12 @@
               "null"
             ]
           },
+          "updatedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "useDigitalSignature": {
             "type": "boolean"
           },
@@ -3483,6 +3597,12 @@
           },
           "voidedById": {
             "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voidedByName": {
             "type": [
               "string",
               "null"
@@ -3559,6 +3679,12 @@
                   "format": "uuid",
                   "type": "string"
                 },
+                "createdByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "dispositionStatus": {
                   "$ref": "#/components/schemas/IncomingDispositionStatus"
                 },
@@ -3631,6 +3757,12 @@
                     "null"
                   ]
                 },
+                "updatedByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "urgency": {
                   "$ref": "#/components/schemas/IncomingLetterUrgency"
                 }
@@ -3683,6 +3815,12 @@
                 "assignedById": {
                   "format": "uuid",
                   "type": "string"
+                },
+                "assignedByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "assigneeNameSnapshot": {
                   "type": "string"
@@ -3744,6 +3882,12 @@
                 },
                 "updatedById": {
                   "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "updatedByName": {
                   "type": [
                     "string",
                     "null"
@@ -3852,6 +3996,12 @@
                   "format": "uuid",
                   "type": "string"
                 },
+                "createdByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "decreeSections": {
                   "oneOf": [
                     {
@@ -3884,6 +4034,12 @@
                 },
                 "issuedById": {
                   "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "issuedByName": {
                   "type": [
                     "string",
                     "null"
@@ -4010,6 +4166,12 @@
                     "null"
                   ]
                 },
+                "updatedByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "useDigitalSignature": {
                   "type": "boolean"
                 },
@@ -4031,6 +4193,12 @@
                 },
                 "voidedById": {
                   "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "voidedByName": {
                   "type": [
                     "string",
                     "null"

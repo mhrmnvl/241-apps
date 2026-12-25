@@ -1162,6 +1162,7 @@ export interface components {
             changedAt: string;
             /** Format: uuid */
             changedById: string;
+            changedByName?: string | null;
             /** Format: uuid */
             id: string;
             /** Format: uuid */
@@ -1357,6 +1358,7 @@ export interface components {
                 changedAt: string;
                 /** Format: uuid */
                 changedById: string;
+                changedByName?: string | null;
                 /** Format: uuid */
                 id: string;
                 /** Format: uuid */

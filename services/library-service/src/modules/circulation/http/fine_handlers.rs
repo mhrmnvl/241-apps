@@ -6,6 +6,7 @@ use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
+use platform_core::profiles::with_actor_names;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -52,9 +53,11 @@ pub(crate) async fn handle_list_fines(
     }
     .normalize();
     let res = list_fines(&state.pool, query.status, query.borrower_user_id, page).await?;
-    Ok(PaginatedResponse::new(
-        res.items, res.total, page.page, page.limit,
-    ))
+    Ok(with_actor_names(
+        &state,
+        PaginatedResponse::new(res.items, res.total, page.page, page.limit),
+    )
+    .await)
 }
 
 #[utoipa::path(
@@ -85,7 +88,7 @@ pub(crate) async fn handle_pay_fine(
         },
     )
     .await;
-    Ok(ApiResponse::ok(fine))
+    Ok(with_actor_names(&state, ApiResponse::ok(fine)).await)
 }
 
 #[utoipa::path(
@@ -118,5 +121,5 @@ pub(crate) async fn handle_waive_fine(
         },
     )
     .await;
-    Ok(ApiResponse::ok(fine))
+    Ok(with_actor_names(&state, ApiResponse::ok(fine)).await)
 }

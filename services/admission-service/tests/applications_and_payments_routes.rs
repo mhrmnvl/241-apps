@@ -15,6 +15,7 @@ use admission_service::platform::student_enrollment::{
 use admission_service::shared::rate_limit::RegisterRateLimiter;
 use admission_service::shared::time::admission_today;
 use admission_service::state::AdmissionState;
+use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
@@ -45,28 +46,22 @@ const ADMIN_PERMS: [&str; 8] = [
     "admission-enrollments.process",
 ];
 
+fn staff_name(user_id: Uuid) -> String {
+    format!("Staff {user_id}")
+}
+
 struct StubIdentity {
     tokens: HashMap<String, Identity>,
 }
 
+#[async_trait]
 impl IdentityPort for StubIdentity {
-    fn resolve<'life0, 'life1, 'async_trait>(
-        &'life0 self,
-        access_token: &'life1 str,
-    ) -> std::pin::Pin<
-        Box<
-            dyn std::future::Future<Output = Result<Option<Identity>, AppError>>
-                + Send
-                + 'async_trait,
-        >,
-    >
-    where
-        'life0: 'async_trait,
-        'life1: 'async_trait,
-        Self: 'async_trait,
-    {
-        let found = self.tokens.get(access_token).cloned();
-        Box::pin(async move { Ok(found) })
+    async fn resolve(&self, access_token: &str) -> Result<Option<Identity>, AppError> {
+        Ok(self.tokens.get(access_token).cloned())
+    }
+
+    async fn names(&self, user_ids: &[Uuid]) -> HashMap<Uuid, String> {
+        user_ids.iter().map(|id| (*id, staff_name(*id))).collect()
     }
 }
 
@@ -1289,6 +1284,8 @@ async fn assert_verify_and_decision_race(h: &Harness, app1: Uuid, app2: Uuid) ->
     .await?;
     assert_eq!(s_ver, StatusCode::CREATED);
     assert_eq!(ver["data"]["status"], "VERIFIED");
+    assert_eq!(ver["data"]["verifiedByName"], staff_name(h.admin_id));
+    assert_eq!(ver["data"]["decidedByName"], Value::Null);
 
     let u_acc = format!("/admissions/applications/{app1}/accept");
     let u_rej = format!("/admissions/applications/{app1}/reject");
@@ -1321,6 +1318,7 @@ async fn assert_verify_and_decision_race(h: &Harness, app1: Uuid, app2: Uuid) ->
     .await?;
     assert_eq!(s_rej2, StatusCode::CREATED);
     assert_eq!(rej2["data"]["status"], "REJECTED");
+    assert_eq!(rej2["data"]["decidedByName"], staff_name(h.admin_id));
     Ok(())
 }
 

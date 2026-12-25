@@ -65,6 +65,7 @@ impl TryFrom<DocumentDbRow> for AdmissionDocumentDto {
             status,
             note: r.note,
             verified_by_id: r.verified_by_id,
+            verified_by_name: None,
             verified_at: r.verified_at.map(jiff_sqlx::Timestamp::to_jiff),
             document_type: DocumentTypeSummaryDto {
                 id: r.dt_id,
@@ -157,6 +158,7 @@ impl TryFrom<PaymentDbRow> for AdmissionPaymentDto {
             created_at: r.created_at.to_jiff(),
             updated_at: r.updated_at.to_jiff(),
             verified_by_id: r.verified_by_id,
+            verified_by_name: None,
             verified_at: r.verified_at.map(jiff_sqlx::Timestamp::to_jiff),
         })
     }

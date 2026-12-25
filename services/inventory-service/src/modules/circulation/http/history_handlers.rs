@@ -4,6 +4,7 @@ use axum::routing::get;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::PaginatedResponse;
 
 use crate::modules::circulation::domain::{HistoryListQuery, InventoryHistoryDto};
@@ -32,5 +33,5 @@ pub(crate) async fn handle_list_histories(
 ) -> Result<PaginatedResponse<InventoryHistoryDto>, AppError> {
     assert_permissions(&user, &["inventory-loans.read"])?;
     let (items, total, page, limit) = list_histories::execute(&state.pool, query).await?;
-    Ok(PaginatedResponse::new(items, total, page, limit))
+    Ok(with_actor_names(&state, PaginatedResponse::new(items, total, page, limit)).await)
 }

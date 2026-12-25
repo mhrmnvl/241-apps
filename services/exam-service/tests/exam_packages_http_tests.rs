@@ -125,24 +125,28 @@ async fn mount_identity(server: &MockServer, token: &str, user_id: Uuid, perms: 
         .await;
 }
 
-async fn mount_employee(server: &MockServer, user_id: Uuid, employee_id: Option<Uuid>) {
-    Mock::given(method("GET"))
-        .and(path(format!("/employees/by-user/{user_id}")))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "employeeId": employee_id }
-        })))
+async fn mount_json(server: &MockServer, verb: &str, route: String, body: Value) {
+    Mock::given(method(verb))
+        .and(path(route))
+        .respond_with(ResponseTemplate::new(200).set_body_json(body))
         .mount(server)
         .await;
 }
 
+async fn mount_employee(server: &MockServer, user_id: Uuid, employee_id: Option<Uuid>) {
+    let body = json!({ "data": { "employeeId": employee_id } });
+    mount_json(server, "GET", format!("/employees/by-user/{user_id}"), body).await;
+}
+
 async fn mount_employee_exists(server: &MockServer, employee_id: Uuid, exists: bool) {
-    Mock::given(method("GET"))
-        .and(path(format!("/employees/{employee_id}/exists")))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "exists": exists }
-        })))
-        .mount(server)
-        .await;
+    let body = json!({ "data": { "exists": exists } });
+    mount_json(
+        server,
+        "GET",
+        format!("/employees/{employee_id}/exists"),
+        body,
+    )
+    .await;
 }
 
 async fn mount_teaching_scope(
@@ -152,13 +156,8 @@ async fn mount_teaching_scope(
     subject_id: Uuid,
     grade_id: Uuid,
 ) {
-    Mock::given(method("GET"))
-        .and(path("/semesters/active"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": semester_id, "academicYearId": Uuid::new_v4() }
-        })))
-        .mount(server)
-        .await;
+    let semester = json!({ "data": { "id": semester_id, "academicYearId": Uuid::new_v4() } });
+    mount_json(server, "GET", "/semesters/active".to_owned(), semester).await;
     Mock::given(method("GET"))
         .and(path("/teaching-assignments/by-employee"))
         .and(query_param("employeeId", employee_id.to_string()))
@@ -172,13 +171,8 @@ async fn mount_teaching_scope(
         })))
         .mount(server)
         .await;
-    Mock::given(method("POST"))
-        .and(path("/grades/by-ids"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": grade_id, "level": 7, "name": "Kelas 7" }]
-        })))
-        .mount(server)
-        .await;
+    let grades = json!({ "data": [{ "id": grade_id, "level": 7, "name": "Kelas 7" }] });
+    mount_json(server, "POST", "/grades/by-ids".to_owned(), grades).await;
 }
 
 async fn mount_audit(server: &MockServer, status: u16) {
@@ -968,6 +962,15 @@ async fn review_workflow_submit_return_approve_and_audit(pool: PgPool) -> TestRe
     mount_employee(&server, author, Some(emp)).await;
     mount_teaching_scope(&server, sem_id, emp, subj, grade).await;
     mount_audit(&server, 201).await;
+    Mock::given(method("POST"))
+        .and(path("/profiles/names"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [
+            { "userId": author, "name": "Ani" },
+            { "userId": reviewer, "name": "Budi" }
+        ] })))
+        .expect(1)
+        .mount(&server)
+        .await;
 
     let app = make_app(make_state(pool.clone(), &server.uri())?);
 
@@ -1086,16 +1089,14 @@ async fn review_workflow_submit_return_approve_and_audit(pool: PgPool) -> TestRe
         None,
     )
     .await?;
-    let review_actions: Vec<&str> = view["data"]["reviews"]
-        .as_array()
-        .ok_or("reviews")?
+    let reviews = view["data"]["reviews"].as_array().ok_or("reviews")?;
+    let who: Vec<String> = reviews
         .iter()
-        .filter_map(|r| r["action"].as_str())
+        .map(|r| format!("{} {}", r["action"], r["actorName"]).replace('"', ""))
         .collect();
-    assert_eq!(
-        review_actions,
-        vec!["SUBMIT", "RETURN", "SUBMIT", "APPROVE"]
-    );
+    let expected = "SUBMIT Ani, RETURN Budi, SUBMIT Ani, APPROVE Budi";
+    assert_eq!(who.join(", "), expected);
+    assert_eq!(view["data"]["createdByName"], "Ani");
     assert_eq!(
         view["data"]["reviews"][1]["questionNotes"][0]["questionId"],
         q1_id

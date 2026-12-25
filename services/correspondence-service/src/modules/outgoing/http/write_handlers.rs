@@ -4,6 +4,7 @@ use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -36,7 +37,7 @@ pub(crate) async fn handle_create_outgoing_letter(
 ) -> Result<ApiResponse<OutgoingLetter>, AppError> {
     assert_permissions(&user, &["correspondence-letters.create"])?;
     let created = create_letter::execute(&state, &user, input).await?;
-    Ok(ApiResponse::created(created))
+    Ok(with_actor_names(&state, ApiResponse::created(created)).await)
 }
 
 #[utoipa::path(
@@ -59,7 +60,7 @@ pub(crate) async fn handle_reserve_outgoing_letter(
 ) -> Result<ApiResponse<OutgoingLetter>, AppError> {
     assert_permissions(&user, &["correspondence-letters.create"])?;
     let reserved = reserve_letter::execute(&state, &user, input).await?;
-    Ok(ApiResponse::created(reserved))
+    Ok(with_actor_names(&state, ApiResponse::created(reserved)).await)
 }
 
 #[utoipa::path(
@@ -84,7 +85,7 @@ pub(crate) async fn handle_update_outgoing_letter(
 ) -> Result<ApiResponse<OutgoingLetter>, AppError> {
     assert_permissions(&user, &["correspondence-letters.update"])?;
     let updated = update_letter::execute(&state, &user, id, input).await?;
-    Ok(ApiResponse::ok(updated))
+    Ok(with_actor_names(&state, ApiResponse::ok(updated)).await)
 }
 
 #[utoipa::path(

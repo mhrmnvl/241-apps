@@ -172,6 +172,12 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "issuedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "notes": {
                 "type": [
                   "string",
@@ -201,6 +207,12 @@
               },
               "returnedById": {
                 "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "returnedByName": {
                 "type": [
                   "string",
                   "null"
@@ -639,6 +651,12 @@
               },
               "handledById": {
                 "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "handledByName": {
                 "type": [
                   "string",
                   "null"
@@ -1316,6 +1334,12 @@
             "format": "uuid",
             "type": "string"
           },
+          "issuedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "notes": {
             "type": [
               "string",
@@ -1345,6 +1369,12 @@
           },
           "returnedById": {
             "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "returnedByName": {
             "type": [
               "string",
               "null"
@@ -2029,6 +2059,12 @@
               "null"
             ]
           },
+          "handledByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "id": {
             "format": "uuid",
             "type": "string"
@@ -2173,6 +2209,12 @@
                   "format": "uuid",
                   "type": "string"
                 },
+                "issuedByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "notes": {
                   "type": [
                     "string",
@@ -2202,6 +2244,12 @@
                 },
                 "returnedById": {
                   "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "returnedByName": {
                   "type": [
                     "string",
                     "null"
@@ -2392,6 +2440,12 @@
                 },
                 "handledById": {
                   "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "handledByName": {
                   "type": [
                     "string",
                     "null"

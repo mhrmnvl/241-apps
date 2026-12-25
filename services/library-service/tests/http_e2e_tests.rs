@@ -106,6 +106,24 @@ async fn mount_identity(server: &MockServer, user_id: Uuid, roles: &[&str], perm
         .await;
 }
 
+async fn mount_json(server: &MockServer, verb: &str, route: String, body: Value) {
+    Mock::given(method(verb))
+        .and(path(route))
+        .respond_with(ResponseTemplate::new(200).set_body_json(body))
+        .mount(server)
+        .await;
+}
+
+async fn mount_name(server: &MockServer, user_id: Uuid, name: &str) {
+    let body = json!({ "data": [{ "userId": user_id, "name": name }] });
+    mount_json(server, "POST", "/profiles/names".to_owned(), body).await;
+}
+
+async fn mount_student(server: &MockServer, id: Uuid) {
+    let body = json!({ "data": { "studentId": id, "status": "ACTIVE" } });
+    mount_json(server, "GET", format!("/students/by-user/{id}"), body).await;
+}
+
 async fn seed_copy(pool: &PgPool, code: &str) -> Result<(), Box<dyn std::error::Error>> {
     let cats = list_categories(pool).await?;
     let title = create_title(
@@ -201,22 +219,17 @@ async fn borrow_survives_audit_outage_and_me_library_is_isolated(pool: PgPool) -
     seed_copy(&pool, "E2E-001").await?;
     let student_a = Uuid::new_v4();
     let student_b = Uuid::new_v4();
+    let librarian = Uuid::new_v4();
     let mock = MockServer::start().await;
     mount_identity(
         &mock,
-        Uuid::new_v4(),
+        librarian,
         &["LIBRARIAN"],
         &["library-loans.manage", "library-loans.read"],
     )
     .await;
-    Mock::given(method("GET"))
-        .and(path(format!("/students/by-user/{student_a}")))
-        .respond_with(
-            ResponseTemplate::new(200)
-                .set_body_json(json!({ "data": { "studentId": student_a, "status": "ACTIVE" } })),
-        )
-        .mount(&mock)
-        .await;
+    mount_name(&mock, librarian, "Petugas Perpustakaan").await;
+    mount_student(&mock, student_a).await;
     Mock::given(method("POST"))
         .and(path("/audit-logs"))
         .respond_with(ResponseTemplate::new(503))
@@ -224,7 +237,7 @@ async fn borrow_survives_audit_outage_and_me_library_is_isolated(pool: PgPool) -
         .await;
 
     let app = make_app(pool.clone(), &mock.uri())?;
-    let (status, _) = send_json(
+    let (status, loan) = send_json(
         &app,
         Method::POST,
         "/library/loans",
@@ -234,8 +247,11 @@ async fn borrow_survives_audit_outage_and_me_library_is_isolated(pool: PgPool) -
     )
     .await?;
     assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(loan["data"]["issuedByName"], "Petugas Perpustakaan");
+    assert_eq!(loan["data"]["returnedByName"], Value::Null);
 
     let mock_a = MockServer::start().await;
+    mount_name(&mock_a, librarian, "Petugas Perpustakaan").await;
     mount_identity(
         &mock_a,
         student_a,
@@ -255,6 +271,7 @@ async fn borrow_survives_audit_outage_and_me_library_is_isolated(pool: PgPool) -
     .await?;
     assert_eq!(sa, StatusCode::OK);
     assert_eq!(body_a["meta"]["total"], 1);
+    assert_eq!(body_a["data"][0]["issuedByName"], Value::Null);
 
     let mock_b = MockServer::start().await;
     mount_identity(
@@ -298,14 +315,7 @@ async fn clearance_classroom_internal_and_references_work_end_to_end(pool: PgPoo
         ],
     )
     .await;
-    Mock::given(method("GET"))
-        .and(path(format!("/students/by-user/{s_blocked}")))
-        .respond_with(
-            ResponseTemplate::new(200)
-                .set_body_json(json!({ "data": { "studentId": s_blocked, "status": "ACTIVE" } })),
-        )
-        .mount(&mock)
-        .await;
+    mount_student(&mock, s_blocked).await;
     Mock::given(method("GET"))
         .and(path("/semesters/active"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
@@ -415,15 +425,7 @@ async fn reference_routes_and_policy_audit_match_real_upstream_contracts(
         )
         .mount(&mock)
         .await;
-    Mock::given(method("POST"))
-        .and(path("/profiles/names"))
-        .respond_with(
-            ResponseTemplate::new(200).set_body_json(
-                json!({ "data": [{ "userId": emp_user, "name": "Ustadzah Sari" }] }),
-            ),
-        )
-        .mount(&mock)
-        .await;
+    mount_name(&mock, emp_user, "Ustadzah Sari").await;
     Mock::given(method("POST"))
         .and(path("/audit-logs"))
         .and(wiremock::matchers::body_partial_json(

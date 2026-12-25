@@ -3,6 +3,7 @@ use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -30,7 +31,7 @@ pub(crate) async fn handle_issue_outgoing_letter(
 ) -> Result<ApiResponse<OutgoingLetter>, AppError> {
     assert_permissions(&user, &["correspondence-letters.create"])?;
     let issued = issue_letter::execute(&state, &user, id).await?;
-    Ok(ApiResponse::ok(issued))
+    Ok(with_actor_names(&state, ApiResponse::ok(issued)).await)
 }
 
 #[utoipa::path(
@@ -55,7 +56,7 @@ pub(crate) async fn handle_void_outgoing_letter(
 ) -> Result<ApiResponse<OutgoingLetter>, AppError> {
     assert_permissions(&user, &["correspondence-letters.void"])?;
     let voided = void_letter::execute(&state, &user, id, input).await?;
-    Ok(ApiResponse::ok(voided))
+    Ok(with_actor_names(&state, ApiResponse::ok(voided)).await)
 }
 
 #[utoipa::path(
@@ -76,5 +77,5 @@ pub(crate) async fn handle_duplicate_outgoing_letter(
 ) -> Result<ApiResponse<OutgoingLetter>, AppError> {
     assert_permissions(&user, &["correspondence-letters.create"])?;
     let duplicated = duplicate_letter::execute(&state, &user, id).await?;
-    Ok(ApiResponse::created(duplicated))
+    Ok(with_actor_names(&state, ApiResponse::created(duplicated)).await)
 }

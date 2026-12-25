@@ -4,6 +4,7 @@ use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -87,7 +88,7 @@ pub(crate) async fn handle_get_package(
 ) -> Result<ApiResponse<ExamPackageViewDto>, AppError> {
     assert_permissions(&user, &["exam-packages.read"])?;
     let view = use_cases::get_package(&state, &user, id).await?;
-    Ok(ApiResponse::ok(ExamPackageViewDto::from(view)))
+    Ok(with_actor_names(&state, ApiResponse::ok(ExamPackageViewDto::from(view))).await)
 }
 
 #[utoipa::path(

@@ -5,6 +5,7 @@ use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -74,7 +75,7 @@ pub(crate) async fn handle_list_my_dispositions(
         search_agenda_number: None,
     };
     let (items, total, page, limit) = list_mine::execute(&state, &user, filter).await?;
-    Ok(PaginatedResponse::new(items, total, page, limit))
+    Ok(with_actor_names(&state, PaginatedResponse::new(items, total, page, limit)).await)
 }
 
 #[utoipa::path(
@@ -95,7 +96,7 @@ pub(crate) async fn handle_get_my_disposition(
 ) -> Result<ApiResponse<MyDisposition>, AppError> {
     assert_permissions(&user, &["correspondence-dispositions.read-own"])?;
     let item = get_mine::execute(&state, &user, id).await?;
-    Ok(ApiResponse::ok(item))
+    Ok(with_actor_names(&state, ApiResponse::ok(item)).await)
 }
 
 #[utoipa::path(
@@ -119,7 +120,7 @@ pub(crate) async fn handle_update_my_disposition(
 ) -> Result<ApiResponse<MyDisposition>, AppError> {
     assert_permissions(&user, &["correspondence-dispositions.update-own"])?;
     let updated = update_mine::execute(&state, &user, id, input).await?;
-    Ok(ApiResponse::ok(updated))
+    Ok(with_actor_names(&state, ApiResponse::ok(updated)).await)
 }
 
 #[utoipa::path(

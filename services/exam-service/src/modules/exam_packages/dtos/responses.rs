@@ -1,4 +1,5 @@
 use jiff::Timestamp;
+use platform_core::actor_names;
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -16,6 +17,9 @@ pub struct ExamPackageItemDto {
     pub question_version: i32,
     pub position: i32,
 }
+
+actor_names!(PackageReviewDto { actor_id => actor_name });
+actor_names!(ExamPackageViewDto { created_by_id => created_by_name; reviews });
 
 impl From<PackageItem> for ExamPackageItemDto {
     fn from(item: PackageItem) -> Self {
@@ -144,6 +148,7 @@ pub struct PackageReviewDto {
     pub id: Uuid,
     pub action: PackageReviewAction,
     pub actor_id: Uuid,
+    pub actor_name: Option<String>,
     pub note: Option<String>,
     pub question_notes: Vec<PackageQuestionNoteResponseDto>,
     pub created_at: Timestamp,
@@ -155,6 +160,7 @@ impl From<PackageReview> for PackageReviewDto {
             id: row.id,
             action: row.action,
             actor_id: row.actor_id,
+            actor_name: None,
             note: row.note,
             question_notes: row
                 .question_notes
@@ -176,6 +182,7 @@ pub struct ExamPackageViewDto {
     pub status: ExamPackageStatus,
     pub locked_at: Option<Timestamp>,
     pub created_by_id: Uuid,
+    pub created_by_name: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
     pub items: Vec<ExamPackageItemViewDto>,
@@ -192,18 +199,11 @@ impl From<ExamPackageView> for ExamPackageViewDto {
             status: row.package.status,
             locked_at: row.package.locked_at,
             created_by_id: row.package.created_by_id,
+            created_by_name: None,
             created_at: row.package.created_at,
             updated_at: row.package.updated_at,
-            items: row
-                .items
-                .into_iter()
-                .map(ExamPackageItemViewDto::from)
-                .collect(),
-            reviews: row
-                .reviews
-                .into_iter()
-                .map(PackageReviewDto::from)
-                .collect(),
+            items: row.items.into_iter().map(Into::into).collect(),
+            reviews: row.reviews.into_iter().map(Into::into).collect(),
         }
     }
 }
