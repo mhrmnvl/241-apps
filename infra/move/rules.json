@@ -79,7 +79,8 @@
       "rapor_format_settings.subject_scale": "not read by the NestJS code"
     },
     "defaults": {
-      "rdm_pushes.refusal": "empty for an old push: its reason stays in the column message"
+      "rdm_pushes.refusal": "empty for an old push: its reason stays in the column message",
+      "score_submissions.enrollment_ids": "computed by the database from rows"
     },
     "startKeys": {
       "rdm_settings": null

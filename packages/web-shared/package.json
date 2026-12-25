@@ -2,6 +2,9 @@
   "name": "@mts241alikhlash/web-shared",
   "version": "0.4.0",
   "private": true,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

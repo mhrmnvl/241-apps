@@ -128,6 +128,7 @@ export function renderConfig({ hosts, routes, apps }) {
     ]),
   ]
   return `resolver 127.0.0.11 valid=10s ipv6=off;
+resolver_timeout 2s;
 server_tokens off;
 client_max_body_size 11m;
 
