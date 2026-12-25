@@ -4,6 +4,7 @@ use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -36,7 +37,7 @@ pub(crate) async fn handle_create_disposition(
 ) -> Result<ApiResponse<DispositionDto>, AppError> {
     assert_permissions(&user, &["correspondence-dispositions.manage"])?;
     let created = create_disposition::execute(&state, &user, incoming_letter_id, input).await?;
-    Ok(ApiResponse::created(created))
+    Ok(with_actor_names(&state, ApiResponse::created(created)).await)
 }
 
 #[utoipa::path(
@@ -60,7 +61,7 @@ pub(crate) async fn handle_update_disposition(
 ) -> Result<ApiResponse<DispositionDto>, AppError> {
     assert_permissions(&user, &["correspondence-dispositions.manage"])?;
     let updated = update_disposition::execute(&state, &user, id, input).await?;
-    Ok(ApiResponse::ok(updated))
+    Ok(with_actor_names(&state, ApiResponse::ok(updated)).await)
 }
 
 #[utoipa::path(

@@ -31,7 +31,7 @@ pub(in crate::modules::bills) async fn execute(
         .ok_or_else(|| AppError::not_found("BILL_NOT_FOUND"))?;
     assert_bill_voidable(&bill)?;
     reverse_bill_journals_tx(&mut tx, &bill, req.reversal_date, &void_reason, actor_id).await?;
-    let voided = mark_voided_tx(&mut tx, bill.id, &void_reason).await?;
+    let voided = mark_voided_tx(&mut tx, bill.id, &void_reason, actor_id).await?;
     tx.commit().await?;
 
     write_bill_audit(

@@ -1,18 +1,94 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use serde::Serialize;
 use serde::de::DeserializeOwned;
+use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+use crate::auth::HasIdentityPort;
 use crate::cache::TtlCache;
 use crate::error::AppError;
+use crate::response::{ApiResponse, PaginatedResponse};
 use crate::service_client::ServiceClient;
 
 const BATCH_LIMIT: usize = 200;
 
 pub trait HasUserId {
     fn user_id(&self) -> Uuid;
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ProfileName {
+    user_id: Uuid,
+    pub(crate) name: String,
+}
+
+impl HasUserId for ProfileName {
+    fn user_id(&self) -> Uuid {
+        self.user_id
+    }
+}
+
+pub type ActorName<'a> = (Option<Uuid>, &'a mut Option<String>);
+
+pub trait HasActorNames {
+    fn actor_names(&mut self) -> Vec<ActorName<'_>>;
+}
+
+#[macro_export]
+macro_rules! actor_names {
+    ($dto:ty { $($id:ident => $name:ident),* $(; $($nested:ident),+)? }) => {
+        impl $crate::profiles::HasActorNames for $dto {
+            fn actor_names(&mut self) -> Vec<$crate::profiles::ActorName<'_>> {
+                let own = [$((self.$id.into(), &mut self.$name)),*];
+                own.into_iter()$($(.chain(self.$nested.actor_names()))+)?.collect()
+            }
+        }
+    };
+}
+
+impl<T: HasActorNames> HasActorNames for Option<T> {
+    fn actor_names(&mut self) -> Vec<ActorName<'_>> {
+        self.iter_mut().flat_map(T::actor_names).collect()
+    }
+}
+
+impl<T: HasActorNames> HasActorNames for Vec<T> {
+    fn actor_names(&mut self) -> Vec<ActorName<'_>> {
+        self.iter_mut().flat_map(T::actor_names).collect()
+    }
+}
+
+impl<T: HasActorNames> HasActorNames for ApiResponse<T> {
+    fn actor_names(&mut self) -> Vec<ActorName<'_>> {
+        self.data.actor_names()
+    }
+}
+
+impl<T: HasActorNames> HasActorNames for PaginatedResponse<T> {
+    fn actor_names(&mut self) -> Vec<ActorName<'_>> {
+        self.data.actor_names()
+    }
+}
+
+pub async fn with_actor_names<T: HasActorNames + Send>(
+    state: &(impl HasIdentityPort + Sync),
+    mut body: T,
+) -> T {
+    let ids: Vec<Uuid> = body
+        .actor_names()
+        .iter()
+        .filter_map(|(id, _)| *id)
+        .collect();
+    if ids.is_empty() {
+        return body;
+    }
+    let names = state.identity_port().names(&ids).await;
+    for (id, name) in body.actor_names() {
+        *name = id.and_then(|id| names.get(&id).cloned());
+    }
+    body
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

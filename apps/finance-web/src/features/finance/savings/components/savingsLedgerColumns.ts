@@ -4,43 +4,21 @@ import {
 } from '@mts241alikhlash/web-shared/utils/format'
 import { h, type Component } from 'vue'
 import { Printer, XCircle } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, createPersonColumn } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@mts241alikhlash/ui/tooltip'
 import {
   SAVINGS_TX_STATUS_LABELS,
   SAVINGS_TX_STATUS_VARIANTS,
   SAVINGS_TX_TYPE_LABELS,
   SAVINGS_TX_TYPE_VARIANTS,
 } from '../../shared/config'
+import { statusBadge, voidNote } from '../../shared/statusBadge'
 import type {
   CashAccountItem,
   StudentSavingsTransactionItem,
   TableColumn,
 } from '../../shared/types'
-
-function renderLedgerStatusBadge(row: StudentSavingsTransactionItem) {
-  const badge = h(
-    Badge,
-    { variant: SAVINGS_TX_STATUS_VARIANTS[row.status] },
-    () => SAVINGS_TX_STATUS_LABELS[row.status],
-  )
-  if (!row.voidReason) return badge
-  return h(TooltipProvider, null, () =>
-    h(Tooltip, null, {
-      default: () => [
-        h(TooltipTrigger, { asChild: true }, () => badge),
-        h(TooltipContent, null, () => row.voidReason),
-      ],
-    }),
-  )
-}
 
 export function createSavingsLedgerColumns(options: {
   cashAccountsById: ReadonlyMap<string, CashAccountItem>
@@ -137,6 +115,11 @@ export function createSavingsLedgerColumns(options: {
           formatRupiah(row.original.balanceAfter),
         ),
     },
+    createPersonColumn<StudentSavingsTransactionItem>(
+      'processedByName',
+      'Petugas',
+      (row) => row.processedByName,
+    ),
     {
       id: 'status',
       accessorKey: 'status',
@@ -147,7 +130,12 @@ export function createSavingsLedgerColumns(options: {
         mobileValue: (row: StudentSavingsTransactionItem) =>
           SAVINGS_TX_STATUS_LABELS[row.status],
       },
-      cell: ({ row }) => renderLedgerStatusBadge(row.original),
+      cell: ({ row }) =>
+        statusBadge(
+          SAVINGS_TX_STATUS_LABELS[row.original.status],
+          SAVINGS_TX_STATUS_VARIANTS[row.original.status],
+          voidNote(row.original),
+        ),
     },
     {
       id: 'actions',

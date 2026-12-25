@@ -1,5 +1,6 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
+use platform_core::actor_names;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -63,9 +64,12 @@ pub struct StudentFeeConcessionDto {
     pub reason: String,
     pub is_active: bool,
     pub approved_by_id: Uuid,
+    pub approved_by_name: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
+
+actor_names!(StudentFeeConcessionDto { approved_by_id => approved_by_name });
 
 impl From<ConcessionRow> for StudentFeeConcessionDto {
     fn from(row: ConcessionRow) -> Self {
@@ -80,6 +84,7 @@ impl From<ConcessionRow> for StudentFeeConcessionDto {
             reason: row.reason,
             is_active: row.is_active,
             approved_by_id: row.approved_by_id,
+            approved_by_name: None,
             created_at: row.created_at,
             updated_at: row.updated_at,
         }

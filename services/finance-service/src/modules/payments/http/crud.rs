@@ -3,6 +3,7 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -30,7 +31,8 @@ pub(crate) async fn handle_list_payments(
     Query(query): Query<ListPaymentsQuery>,
 ) -> Result<PaginatedResponse<StudentPaymentDto>, AppError> {
     assert_permissions(&user, &["finance-payments.read"])?;
-    use_cases::list::execute(&state, query).await
+    let page = use_cases::list::execute(&state, query).await?;
+    Ok(with_actor_names(&state, page).await)
 }
 
 #[utoipa::path(
@@ -52,7 +54,7 @@ pub(crate) async fn handle_get_payment(
 ) -> Result<ApiResponse<StudentPaymentDto>, AppError> {
     assert_permissions(&user, &["finance-payments.read"])?;
     let payment = use_cases::get::execute(&state, id).await?;
-    Ok(ApiResponse::ok(payment))
+    Ok(with_actor_names(&state, ApiResponse::ok(payment)).await)
 }
 
 #[utoipa::path(
@@ -74,7 +76,7 @@ pub(crate) async fn handle_get_payment_receipt(
 ) -> Result<ApiResponse<PaymentReceiptDto>, AppError> {
     assert_permissions(&user, &["finance-payments.read"])?;
     let receipt = use_cases::receipt::execute(&state, id, None).await?;
-    Ok(ApiResponse::ok(receipt))
+    Ok(with_actor_names(&state, ApiResponse::ok(receipt)).await)
 }
 
 #[utoipa::path(
@@ -99,5 +101,5 @@ pub(crate) async fn handle_create_payment(
     assert_permissions(&user, &["finance-payments.create"])?;
     let actor_id = user.user_uuid()?;
     let created = use_cases::create::execute(&state, body, actor_id).await?;
-    Ok(ApiResponse::created(created))
+    Ok(with_actor_names(&state, ApiResponse::created(created)).await)
 }

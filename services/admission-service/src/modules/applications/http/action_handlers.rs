@@ -4,6 +4,7 @@ use axum::http::HeaderMap;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -40,9 +41,9 @@ pub(crate) async fn handle_request_revision(
 ) -> Result<ApiResponse<ApplicationDetailDto>, AppError> {
     assert_permissions(&user, &["admission-documents.verify"])?;
     let actor_id = user.user_uuid()?;
-    Ok(ApiResponse::created(
-        use_cases::request_revision::execute(&state, id, actor_id, &body.note).await?,
-    ))
+    let application =
+        use_cases::request_revision::execute(&state, id, actor_id, &body.note).await?;
+    Ok(with_actor_names(&state, ApiResponse::created(application)).await)
 }
 
 #[utoipa::path(
@@ -66,9 +67,8 @@ pub(crate) async fn handle_verify_application(
 ) -> Result<ApiResponse<ApplicationDetailDto>, AppError> {
     assert_permissions(&user, &["admission-documents.verify"])?;
     let admin_id = user.user_uuid()?;
-    Ok(ApiResponse::created(
-        use_cases::verify_app::execute(&state, id, admin_id).await?,
-    ))
+    let application = use_cases::verify_app::execute(&state, id, admin_id).await?;
+    Ok(with_actor_names(&state, ApiResponse::created(application)).await)
 }
 
 #[utoipa::path(
@@ -95,9 +95,9 @@ pub(crate) async fn handle_accept_application(
     assert_permissions(&user, &["admission-decisions.decide"])?;
     let admin_id = user.user_uuid()?;
     let req = body.map_or_default(|Json(b)| b);
-    Ok(ApiResponse::created(
-        use_cases::accept::accept_application(&state, id, req.note.as_deref(), admin_id).await?,
-    ))
+    let application =
+        use_cases::accept::accept_application(&state, id, req.note.as_deref(), admin_id).await?;
+    Ok(with_actor_names(&state, ApiResponse::created(application)).await)
 }
 
 #[utoipa::path(
@@ -124,9 +124,9 @@ pub(crate) async fn handle_reject_application(
 ) -> Result<ApiResponse<ApplicationDetailDto>, AppError> {
     assert_permissions(&user, &["admission-decisions.decide"])?;
     let admin_id = user.user_uuid()?;
-    Ok(ApiResponse::created(
-        use_cases::reject::reject_application(&state, id, &body.reason, admin_id, false).await?,
-    ))
+    let application =
+        use_cases::reject::reject_application(&state, id, &body.reason, admin_id, false).await?;
+    Ok(with_actor_names(&state, ApiResponse::created(application)).await)
 }
 
 #[utoipa::path(

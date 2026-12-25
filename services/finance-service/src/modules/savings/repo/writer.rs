@@ -76,14 +76,17 @@ pub(in crate::modules::savings) async fn mark_voided_and_recalculate_tx(
     tx_id: Uuid,
     savings_account_id: Uuid,
     void_reason: &str,
+    actor_id: Uuid,
 ) -> Result<SavingsTransactionRow, AppError> {
     sqlx::query(
         "UPDATE student_savings_transactions \
-         SET status = 'VOIDED', void_reason = $2, updated_at = NOW() \
+         SET status = 'VOIDED', void_reason = $2, voided_by_id = $3, voided_at = NOW(), \
+             updated_at = NOW() \
          WHERE id = $1",
     )
     .bind(tx_id)
     .bind(void_reason)
+    .bind(actor_id)
     .execute(&mut **tx)
     .await?;
 

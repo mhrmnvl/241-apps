@@ -11,7 +11,9 @@ defineProps<{ review: PackageReview | null }>()
     variant="destructive"
     class="shrink-0 grid-cols-1"
   >
-    <AlertTitle>Dikembalikan oleh penyetuju</AlertTitle>
+    <AlertTitle
+      >Dikembalikan oleh {{ review.actorName || 'penyetuju' }}</AlertTitle
+    >
     <AlertDescription class="space-y-1">
       <p>{{ review.note }}</p>
       <p

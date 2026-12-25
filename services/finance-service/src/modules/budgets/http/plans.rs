@@ -4,6 +4,7 @@ use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -52,7 +53,7 @@ pub(crate) async fn handle_list_budget_plans(
 ) -> Result<ApiResponse<Vec<BudgetPlanDto>>, AppError> {
     assert_permissions(&user, &["finance-budgets.read"])?;
     let plans = use_cases::list::execute(&state, query).await?;
-    Ok(ApiResponse::ok(plans))
+    Ok(with_actor_names(&state, ApiResponse::ok(plans)).await)
 }
 
 #[utoipa::path(
@@ -74,7 +75,7 @@ pub(crate) async fn handle_get_budget_plan(
 ) -> Result<ApiResponse<BudgetPlanDto>, AppError> {
     assert_permissions(&user, &["finance-budgets.read"])?;
     let plan = use_cases::get::execute(&state, id).await?;
-    Ok(ApiResponse::ok(plan))
+    Ok(with_actor_names(&state, ApiResponse::ok(plan)).await)
 }
 
 #[utoipa::path(
@@ -100,7 +101,7 @@ pub(crate) async fn handle_create_budget_plan(
     assert_permissions(&user, &["finance-budgets.manage"])?;
     let actor_id = user.user_uuid()?;
     let created = use_cases::create::execute(&state, body, actor_id).await?;
-    Ok(ApiResponse::created(created))
+    Ok(with_actor_names(&state, ApiResponse::created(created)).await)
 }
 
 #[utoipa::path(
@@ -127,7 +128,7 @@ pub(crate) async fn handle_update_budget_plan(
     assert_permissions(&user, &["finance-budgets.manage"])?;
     let actor_id = user.user_uuid()?;
     let updated = use_cases::update::execute(&state, id, body, actor_id).await?;
-    Ok(ApiResponse::ok(updated))
+    Ok(with_actor_names(&state, ApiResponse::ok(updated)).await)
 }
 
 #[utoipa::path(
@@ -152,7 +153,7 @@ pub(crate) async fn handle_approve_budget_plan(
     assert_permissions(&user, &["finance-budgets.approve"])?;
     let actor_id = user.user_uuid()?;
     let approved = use_cases::approve::execute(&state, id, actor_id).await?;
-    Ok(ApiResponse::ok(approved))
+    Ok(with_actor_names(&state, ApiResponse::ok(approved)).await)
 }
 
 #[utoipa::path(
@@ -176,5 +177,5 @@ pub(crate) async fn handle_revise_budget_plan(
     assert_permissions(&user, &["finance-budgets.manage"])?;
     let actor_id = user.user_uuid()?;
     let revised = use_cases::revise::execute(&state, id, actor_id).await?;
-    Ok(ApiResponse::created(revised))
+    Ok(with_actor_names(&state, ApiResponse::created(revised)).await)
 }

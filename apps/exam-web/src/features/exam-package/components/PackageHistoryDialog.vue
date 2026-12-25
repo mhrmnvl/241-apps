@@ -161,6 +161,12 @@ onBeforeUnmount(() => {
                 </span>
               </div>
               <p
+                v-if="review.actorName"
+                class="mt-1.5"
+              >
+                Oleh {{ review.actorName }}
+              </p>
+              <p
                 v-if="review.note"
                 class="mt-1.5 whitespace-pre-wrap text-muted-foreground"
               >

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
+import { ActionTrail } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   DISPOSITION_STATUS_LABELS,
@@ -93,6 +94,11 @@ defineProps<{
       <p class="whitespace-pre-line text-control text-foreground">
         {{ disposition.instruction }}
       </p>
+      <ActionTrail
+        :actions="[
+          ['Diberikan', disposition.assignedByName, disposition.createdAt],
+        ]"
+      />
     </div>
 
     <div

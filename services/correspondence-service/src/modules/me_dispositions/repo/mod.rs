@@ -37,7 +37,9 @@ pub(super) fn map_my_disposition(row: &PgRow) -> Result<MyDisposition, AppError>
         status: DispositionStatus::from_db(&status_raw)?,
         completion_note: row.try_get("completion_note")?,
         assigned_by_id: row.try_get("assigned_by_id")?,
+        assigned_by_name: None,
         updated_by_id: row.try_get("updated_by_id")?,
+        updated_by_name: None,
         completed_at: row
             .try_get::<Option<jiff_sqlx::Timestamp>, _>("completed_at")?
             .map(jiff_sqlx::Timestamp::to_jiff),

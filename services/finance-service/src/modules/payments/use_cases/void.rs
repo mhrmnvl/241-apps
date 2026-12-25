@@ -75,7 +75,7 @@ async fn execute_void_tx(
     .await?;
 
     apply_paid_amounts_tx(&mut tx, &bill_updates).await?;
-    let voided = writer::mark_voided_tx(&mut tx, payment.id, void_reason).await?;
+    let voided = writer::mark_voided_tx(&mut tx, payment.id, void_reason, actor_id).await?;
     tx.commit().await?;
     Ok(voided)
 }

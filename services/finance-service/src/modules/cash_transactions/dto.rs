@@ -1,5 +1,6 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
+use platform_core::actor_names;
 use platform_core::pagination::SortOrder;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
@@ -135,15 +136,22 @@ pub struct CashTransactionDto {
     pub status: CashTransactionStatus,
     pub budget_warning_confirmed: bool,
     pub created_by_id: Uuid,
+    pub created_by_name: Option<String>,
     pub submitted_at: Option<Timestamp>,
     pub approved_by_id: Option<Uuid>,
+    pub approved_by_name: Option<String>,
     pub approved_at: Option<Timestamp>,
     pub rejection_reason: Option<String>,
     pub void_reason: Option<String>,
+    pub voided_by_id: Option<Uuid>,
+    pub voided_by_name: Option<String>,
+    pub voided_at: Option<Timestamp>,
     pub journal_entry_id: Option<Uuid>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
+
+actor_names!(CashTransactionDto { created_by_id => created_by_name, approved_by_id => approved_by_name, voided_by_id => voided_by_name });
 
 impl From<FinanceProofFileRecord> for FinanceProofFileDto {
     fn from(file: FinanceProofFileRecord) -> Self {
@@ -177,11 +185,16 @@ impl From<CashTransactionRecord> for CashTransactionDto {
             status: tx.status,
             budget_warning_confirmed: tx.budget_warning_confirmed,
             created_by_id: tx.created_by_id,
+            created_by_name: None,
             submitted_at: tx.submitted_at,
             approved_by_id: tx.approved_by_id,
+            approved_by_name: None,
             approved_at: tx.approved_at,
             rejection_reason: tx.rejection_reason,
             void_reason: tx.void_reason,
+            voided_by_id: tx.voided_by_id,
+            voided_by_name: None,
+            voided_at: tx.voided_at,
             journal_entry_id: tx.journal_entry_id,
             created_at: tx.created_at,
             updated_at: tx.updated_at,

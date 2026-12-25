@@ -3,6 +3,7 @@ use axum::response::Response;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -46,7 +47,7 @@ pub(crate) async fn handle_upload_outgoing_archive(
     assert_permissions(&user, &["correspondence-letters.update"])?;
     let (file_name, bytes) = extract_single_file(multipart).await?;
     let updated = upload_archive::execute(&state, &user, id, &file_name, bytes).await?;
-    Ok(ApiResponse::ok(updated))
+    Ok(with_actor_names(&state, ApiResponse::ok(updated)).await)
 }
 
 #[utoipa::path(

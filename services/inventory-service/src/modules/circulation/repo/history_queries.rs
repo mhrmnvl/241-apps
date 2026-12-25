@@ -59,6 +59,7 @@ fn assemble_history(r: HistoryJoinedRow, unit: Option<CirculationUnitDto>) -> In
         new_custodian_id: r.new_custodian_id,
         note: r.note,
         changed_by_id: r.changed_by_id,
+        changed_by_name: None,
         changed_at: r.changed_at.to_jiff(),
         transaction_type: InventoryTransactionTypeDto {
             id: r.transaction_type_id,

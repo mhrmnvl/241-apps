@@ -4,6 +4,7 @@ import {
 } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Check, Pencil, Printer, Send, X } from '@lucide/vue'
+import { createPersonColumn } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   CASHIER_DEPOSIT_STATUS_LABELS,
@@ -79,6 +80,16 @@ export function createDepositColumns(options: {
       cell: ({ row }) =>
         h('span', { class: 'text-muted-foreground' }, row.original.note || '-'),
     },
+    createPersonColumn<CashierDepositItem>(
+      'submittedByName',
+      'Penyetor',
+      (row) => row.submittedByName,
+    ),
+    createPersonColumn<CashierDepositItem>(
+      'receivedByName',
+      'Penerima',
+      (row) => row.receivedByName,
+    ),
     {
       id: 'status',
       accessorKey: 'status',

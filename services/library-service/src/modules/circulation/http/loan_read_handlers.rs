@@ -5,6 +5,7 @@ use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use platform_core::pagination::{PaginationParams, SortOrder};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -63,9 +64,11 @@ pub(crate) async fn handle_list_loans(
         sort_order: query.sort_order.unwrap_or(SortOrder::Desc),
     };
     let res = list_loans(&state.pool, &state.tz, &filter, page).await?;
-    Ok(PaginatedResponse::new(
-        res.items, res.total, page.page, page.limit,
-    ))
+    Ok(with_actor_names(
+        &state,
+        PaginatedResponse::new(res.items, res.total, page.page, page.limit),
+    )
+    .await)
 }
 
 #[utoipa::path(
@@ -81,5 +84,6 @@ pub(crate) async fn handle_get_loan(
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<BookLoan>, AppError> {
     assert_permissions(&user, &["library-loans.read"])?;
-    Ok(ApiResponse::ok(get_loan(&state.pool, &state.tz, id).await?))
+    let loan = get_loan(&state.pool, &state.tz, id).await?;
+    Ok(with_actor_names(&state, ApiResponse::ok(loan)).await)
 }

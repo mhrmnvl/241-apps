@@ -3,6 +3,7 @@ use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -34,7 +35,7 @@ pub(crate) async fn handle_adjust_bill(
     assert_permissions(&user, &["finance-bills.adjust"])?;
     let actor_id = user.user_uuid()?;
     let updated = use_cases::adjust::execute(&state, id, body, actor_id).await?;
-    Ok(ApiResponse::ok(updated))
+    Ok(with_actor_names(&state, ApiResponse::ok(updated)).await)
 }
 
 #[utoipa::path(
@@ -61,5 +62,5 @@ pub(crate) async fn handle_void_bill(
     assert_permissions(&user, &["finance-bills.void"])?;
     let actor_id = user.user_uuid()?;
     let voided = use_cases::void::execute(&state, id, body, actor_id).await?;
-    Ok(ApiResponse::ok(voided))
+    Ok(with_actor_names(&state, ApiResponse::ok(voided)).await)
 }

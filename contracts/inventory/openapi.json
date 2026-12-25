@@ -2684,6 +2684,12 @@
             "format": "uuid",
             "type": "string"
           },
+          "changedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "id": {
             "format": "uuid",
             "type": "string"
@@ -3426,6 +3432,12 @@
                 "changedById": {
                   "format": "uuid",
                   "type": "string"
+                },
+                "changedByName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "id": {
                   "format": "uuid",

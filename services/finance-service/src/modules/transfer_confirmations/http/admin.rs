@@ -5,6 +5,7 @@ use axum::response::Response;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -34,7 +35,8 @@ pub(crate) async fn handle_list_transfer_confirmations(
     Query(query): Query<ListTransferConfirmationsQuery>,
 ) -> Result<PaginatedResponse<TransferConfirmationDto>, AppError> {
     assert_permissions(&user, &["finance-payments.read"])?;
-    use_cases::list::execute(&state, query).await
+    let page = use_cases::list::execute(&state, query).await?;
+    Ok(with_actor_names(&state, page).await)
 }
 
 #[utoipa::path(
@@ -89,7 +91,7 @@ pub(crate) async fn handle_approve_transfer_confirmation(
     let actor_id = user.user_uuid()?;
     let req = parse_optional_approve_body(&body)?;
     let approved = use_cases::approve::execute(&state, id, req, actor_id).await?;
-    Ok(ApiResponse::ok(approved))
+    Ok(with_actor_names(&state, ApiResponse::ok(approved)).await)
 }
 
 #[utoipa::path(
@@ -116,7 +118,7 @@ pub(crate) async fn handle_reject_transfer_confirmation(
     assert_permissions(&user, &["finance-payments.create"])?;
     let actor_id = user.user_uuid()?;
     let rejected = use_cases::reject::execute(&state, id, body, actor_id).await?;
-    Ok(ApiResponse::ok(rejected))
+    Ok(with_actor_names(&state, ApiResponse::ok(rejected)).await)
 }
 
 fn parse_optional_approve_body(

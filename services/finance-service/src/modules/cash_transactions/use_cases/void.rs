@@ -43,7 +43,7 @@ pub(in crate::modules::cash_transactions) async fn execute(
     )
     .await?;
 
-    let voided = void_tx(&mut tx, existing.id, &void_reason).await?;
+    let voided = void_tx(&mut tx, existing.id, &void_reason, actor_id).await?;
     tx.commit().await?;
 
     write_tx_audit(

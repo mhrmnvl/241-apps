@@ -3,6 +3,7 @@ use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -73,9 +74,8 @@ pub(crate) async fn handle_admin_update_form(
     Json(body): Json<UpdateMyApplicationRequest>,
 ) -> Result<ApiResponse<ApplicationDetailDto>, AppError> {
     assert_permissions(&user, &["admissions.create"])?;
-    Ok(ApiResponse::ok(
-        update_application_by_id(&state, id, body).await?,
-    ))
+    let application = update_application_by_id(&state, id, body).await?;
+    Ok(with_actor_names(&state, ApiResponse::ok(application)).await)
 }
 
 #[utoipa::path(
@@ -99,7 +99,6 @@ pub(crate) async fn handle_admin_submit(
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<ApplicationDetailDto>, AppError> {
     assert_permissions(&user, &["admissions.create"])?;
-    Ok(ApiResponse::created(
-        submit_application_by_id(&state, id).await?,
-    ))
+    let application = submit_application_by_id(&state, id).await?;
+    Ok(with_actor_names(&state, ApiResponse::created(application)).await)
 }

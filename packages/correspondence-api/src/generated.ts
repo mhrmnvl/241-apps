@@ -592,6 +592,7 @@ export interface components {
             data: {
                 /** Format: uuid */
                 assignedById: string;
+                assignedByName?: string | null;
                 assigneeNameSnapshot: string;
                 assigneePositionSnapshot?: string | null;
                 /** Format: uuid */
@@ -613,6 +614,7 @@ export interface components {
                 updatedAt: string;
                 /** Format: uuid */
                 updatedById?: string | null;
+                updatedByName?: string | null;
             };
             message: string;
             /** Format: int32 */
@@ -628,6 +630,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById: string;
+                createdByName?: string | null;
                 dispositions: components["schemas"]["DispositionDto"][];
                 dispositionStatus: components["schemas"]["IncomingDispositionStatus"];
                 fileMimeType?: string | null;
@@ -649,6 +652,7 @@ export interface components {
                 updatedAt: string;
                 /** Format: uuid */
                 updatedById?: string | null;
+                updatedByName?: string | null;
                 urgency: components["schemas"]["IncomingLetterUrgency"];
             };
             message: string;
@@ -727,6 +731,7 @@ export interface components {
             data: {
                 /** Format: uuid */
                 assignedById: string;
+                assignedByName?: string | null;
                 assigneeNameSnapshot: string;
                 assigneePositionSnapshot?: string | null;
                 /** Format: uuid */
@@ -749,6 +754,7 @@ export interface components {
                 updatedAt: string;
                 /** Format: uuid */
                 updatedById?: string | null;
+                updatedByName?: string | null;
             };
             message: string;
             /** Format: int32 */
@@ -772,6 +778,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById: string;
+                createdByName?: string | null;
                 decreeSections?: components["schemas"]["DecreeSections"] | null;
                 hasAppendix: boolean;
                 hijriDateText?: string | null;
@@ -781,6 +788,7 @@ export interface components {
                 issuedAt?: string | null;
                 /** Format: uuid */
                 issuedById?: string | null;
+                issuedByName?: string | null;
                 layoutType: components["schemas"]["LetterLayoutType"];
                 /** Format: date */
                 letterDate: string;
@@ -812,12 +820,14 @@ export interface components {
                 updatedAt: string;
                 /** Format: uuid */
                 updatedById?: string | null;
+                updatedByName?: string | null;
                 useDigitalSignature: boolean;
                 useDigitalStamp: boolean;
                 /** Format: date-time */
                 voidedAt?: string | null;
                 /** Format: uuid */
                 voidedById?: string | null;
+                voidedByName?: string | null;
                 voidReason?: string | null;
             };
             message: string;
@@ -1088,6 +1098,7 @@ export interface components {
         DispositionDto: {
             /** Format: uuid */
             assignedById: string;
+            assignedByName?: string | null;
             assigneeNameSnapshot: string;
             assigneePositionSnapshot?: string | null;
             /** Format: uuid */
@@ -1109,6 +1120,7 @@ export interface components {
             updatedAt: string;
             /** Format: uuid */
             updatedById?: string | null;
+            updatedByName?: string | null;
         };
         /** @enum {string} */
         DispositionStatus: "PENDING" | "IN_PROGRESS" | "COMPLETED";
@@ -1149,6 +1161,7 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             createdById: string;
+            createdByName?: string | null;
             dispositions: components["schemas"]["DispositionDto"][];
             dispositionStatus: components["schemas"]["IncomingDispositionStatus"];
             fileMimeType?: string | null;
@@ -1170,6 +1183,7 @@ export interface components {
             updatedAt: string;
             /** Format: uuid */
             updatedById?: string | null;
+            updatedByName?: string | null;
             urgency: components["schemas"]["IncomingLetterUrgency"];
         };
         /** @enum {string} */
@@ -1307,6 +1321,7 @@ export interface components {
         MyDisposition: {
             /** Format: uuid */
             assignedById: string;
+            assignedByName?: string | null;
             assigneeNameSnapshot: string;
             assigneePositionSnapshot?: string | null;
             /** Format: uuid */
@@ -1329,6 +1344,7 @@ export interface components {
             updatedAt: string;
             /** Format: uuid */
             updatedById?: string | null;
+            updatedByName?: string | null;
         };
         MyDispositionIncomingLetter: {
             /** Format: int32 */
@@ -1369,6 +1385,7 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             createdById: string;
+            createdByName?: string | null;
             decreeSections?: components["schemas"]["DecreeSections"] | null;
             hasAppendix: boolean;
             hijriDateText?: string | null;
@@ -1378,6 +1395,7 @@ export interface components {
             issuedAt?: string | null;
             /** Format: uuid */
             issuedById?: string | null;
+            issuedByName?: string | null;
             layoutType: components["schemas"]["LetterLayoutType"];
             /** Format: date */
             letterDate: string;
@@ -1409,12 +1427,14 @@ export interface components {
             updatedAt: string;
             /** Format: uuid */
             updatedById?: string | null;
+            updatedByName?: string | null;
             useDigitalSignature: boolean;
             useDigitalStamp: boolean;
             /** Format: date-time */
             voidedAt?: string | null;
             /** Format: uuid */
             voidedById?: string | null;
+            voidedByName?: string | null;
             voidReason?: string | null;
         };
         /** @enum {string} */
@@ -1433,6 +1453,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById: string;
+                createdByName?: string | null;
                 dispositions: components["schemas"]["DispositionDto"][];
                 dispositionStatus: components["schemas"]["IncomingDispositionStatus"];
                 fileMimeType?: string | null;
@@ -1454,6 +1475,7 @@ export interface components {
                 updatedAt: string;
                 /** Format: uuid */
                 updatedById?: string | null;
+                updatedByName?: string | null;
                 urgency: components["schemas"]["IncomingLetterUrgency"];
             }[];
             message: string;
@@ -1465,6 +1487,7 @@ export interface components {
             data: {
                 /** Format: uuid */
                 assignedById: string;
+                assignedByName?: string | null;
                 assigneeNameSnapshot: string;
                 assigneePositionSnapshot?: string | null;
                 /** Format: uuid */
@@ -1487,6 +1510,7 @@ export interface components {
                 updatedAt: string;
                 /** Format: uuid */
                 updatedById?: string | null;
+                updatedByName?: string | null;
             }[];
             message: string;
             meta: components["schemas"]["PaginationMeta"];
@@ -1511,6 +1535,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById: string;
+                createdByName?: string | null;
                 decreeSections?: components["schemas"]["DecreeSections"] | null;
                 hasAppendix: boolean;
                 hijriDateText?: string | null;
@@ -1520,6 +1545,7 @@ export interface components {
                 issuedAt?: string | null;
                 /** Format: uuid */
                 issuedById?: string | null;
+                issuedByName?: string | null;
                 layoutType: components["schemas"]["LetterLayoutType"];
                 /** Format: date */
                 letterDate: string;
@@ -1551,12 +1577,14 @@ export interface components {
                 updatedAt: string;
                 /** Format: uuid */
                 updatedById?: string | null;
+                updatedByName?: string | null;
                 useDigitalSignature: boolean;
                 useDigitalStamp: boolean;
                 /** Format: date-time */
                 voidedAt?: string | null;
                 /** Format: uuid */
                 voidedById?: string | null;
+                voidedByName?: string | null;
                 voidReason?: string | null;
             }[];
             message: string;

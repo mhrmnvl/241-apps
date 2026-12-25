@@ -5,16 +5,11 @@ import {
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@mts241alikhlash/ui/tooltip'
-import {
   CASH_TRANSACTION_STATUS_LABELS,
   CASH_TRANSACTION_STATUS_VARIANTS,
   CATEGORY_DIRECTION_LABELS,
 } from '../../shared/config'
+import { statusBadge, voidNote } from '../../shared/statusBadge'
 import type {
   CashAccountItem,
   CashTransactionItem,
@@ -29,24 +24,6 @@ import {
 export interface TransactionColumnOptions extends TransactionActionOptions {
   cashAccountsById: ReadonlyMap<string, CashAccountItem>
   fundsById: ReadonlyMap<string, FundItem>
-}
-
-function renderStatusBadge(row: CashTransactionItem) {
-  const badge = h(
-    Badge,
-    { variant: CASH_TRANSACTION_STATUS_VARIANTS[row.status] },
-    () => CASH_TRANSACTION_STATUS_LABELS[row.status],
-  )
-  const note = row.rejectionReason ?? row.voidReason
-  if (!note) return badge
-  return h(TooltipProvider, null, () =>
-    h(Tooltip, null, {
-      default: () => [
-        h(TooltipTrigger, { asChild: true }, () => badge),
-        h(TooltipContent, null, () => note),
-      ],
-    }),
-  )
 }
 
 export function createTransactionColumns(
@@ -158,7 +135,12 @@ export function createTransactionColumns(
         mobileValue: (row: CashTransactionItem) =>
           CASH_TRANSACTION_STATUS_LABELS[row.status],
       },
-      cell: ({ row }) => renderStatusBadge(row.original),
+      cell: ({ row }) =>
+        statusBadge(
+          CASH_TRANSACTION_STATUS_LABELS[row.original.status],
+          CASH_TRANSACTION_STATUS_VARIANTS[row.original.status],
+          row.original.rejectionReason ?? voidNote(row.original),
+        ),
     },
     createTransactionActionColumn(options),
   ]

@@ -5,6 +5,7 @@ import {
   todayWib,
 } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
+import { ActionTrail } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
@@ -214,5 +215,12 @@ const printedDate = computed(() => formatDate(todayWib()))
     >
       Catatan: {{ receipt.note }}
     </p>
+
+    <ActionTrail
+      :actions="[
+        ['Diterima', receipt.receivedByName, receipt.createdAt],
+        ['Dibatalkan', receipt.voidedByName, receipt.voidedAt],
+      ]"
+    />
   </div>
 </template>

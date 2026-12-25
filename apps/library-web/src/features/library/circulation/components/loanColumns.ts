@@ -2,7 +2,7 @@ import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { AlertTriangle, CheckCircle2, RefreshCw } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, createPersonColumn } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   BORROWER_TYPE_LABELS,
@@ -73,6 +73,16 @@ export function createLoanColumns(
           formatDate(row.original.dueDate),
         ),
     },
+    createPersonColumn<BookLoan>(
+      'issuedByName',
+      'Dipinjamkan Oleh',
+      (row) => row.issuedByName,
+    ),
+    createPersonColumn<BookLoan>(
+      'returnedByName',
+      'Diterima Oleh',
+      (row) => row.returnedByName,
+    ),
     {
       accessorKey: 'status',
       header: 'Status',

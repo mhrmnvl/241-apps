@@ -3,6 +3,7 @@ import {
   formatRupiah,
 } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
+import { createPersonColumn } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { BILL_ADJUSTMENT_KIND_LABELS } from '../../shared/config'
 import type {
@@ -186,5 +187,10 @@ export function createBillAdjustmentColumns(
       meta: { mobileLabel: 'Alasan' },
       cell: ({ row }) => row.original.reason,
     },
+    createPersonColumn<BillAdjustmentItem>(
+      'approvedByName',
+      'Disetujui Oleh',
+      (row) => row.approvedByName,
+    ),
   ]
 }

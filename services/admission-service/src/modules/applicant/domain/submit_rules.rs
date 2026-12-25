@@ -200,8 +200,10 @@ mod tests {
             submitted_at: None,
             revision_note: None,
             verified_by_id: None,
+            verified_by_name: None,
             verified_at: None,
             decided_by_id: None,
+            decided_by_name: None,
             decided_at: None,
             decision_note: None,
             enrolled_student_id: None,
@@ -277,6 +279,7 @@ mod tests {
             status: AdmissionDocumentStatus::Rejected,
             note: None,
             verified_by_id: None,
+            verified_by_name: None,
             verified_at: None,
             document_type: DocumentTypeSummaryDto {
                 id: doc_type_id,

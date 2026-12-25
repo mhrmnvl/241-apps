@@ -1373,6 +1373,7 @@ export interface components {
             verifiedAt?: string | null;
             /** Format: uuid */
             verifiedById?: string | null;
+            verifiedByName?: string | null;
         };
         /** @enum {string} */
         AdmissionDocumentRequirement: "REQUIRED" | "LATER" | "OPTIONAL";
@@ -1414,6 +1415,7 @@ export interface components {
             verifiedAt?: string | null;
             /** Format: uuid */
             verifiedById?: string | null;
+            verifiedByName?: string | null;
         };
         /** @enum {string} */
         AdmissionPaymentStatus: "UNPAID" | "PENDING" | "VERIFIED" | "REJECTED";
@@ -1497,6 +1499,7 @@ export interface components {
                 verifiedAt?: string | null;
                 /** Format: uuid */
                 verifiedById?: string | null;
+                verifiedByName?: string | null;
             };
             message: string;
             /** Format: int32 */
@@ -1530,6 +1533,7 @@ export interface components {
                 verifiedAt?: string | null;
                 /** Format: uuid */
                 verifiedById?: string | null;
+                verifiedByName?: string | null;
             };
             message: string;
             /** Format: int32 */
@@ -1588,6 +1592,7 @@ export interface components {
                 decidedAt?: string | null;
                 /** Format: uuid */
                 decidedById?: string | null;
+                decidedByName?: string | null;
                 decisionNote?: string | null;
                 /** Format: uuid */
                 disabilityTypeId?: string | null;
@@ -1659,6 +1664,7 @@ export interface components {
                 verifiedAt?: string | null;
                 /** Format: uuid */
                 verifiedById?: string | null;
+                verifiedByName?: string | null;
                 village?: string | null;
                 villageCode?: string | null;
                 wave?: components["schemas"]["ApplicationWaveDto"] | null;
@@ -2252,6 +2258,7 @@ export interface components {
             decidedAt?: string | null;
             /** Format: uuid */
             decidedById?: string | null;
+            decidedByName?: string | null;
             decisionNote?: string | null;
             /** Format: uuid */
             disabilityTypeId?: string | null;
@@ -2323,6 +2330,7 @@ export interface components {
             verifiedAt?: string | null;
             /** Format: uuid */
             verifiedById?: string | null;
+            verifiedByName?: string | null;
             village?: string | null;
             villageCode?: string | null;
             wave?: components["schemas"]["ApplicationWaveDto"] | null;

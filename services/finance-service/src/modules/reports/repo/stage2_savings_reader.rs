@@ -32,6 +32,8 @@ struct SavingsTxDbRow {
     note: Option<String>,
     status: String,
     void_reason: Option<String>,
+    voided_by_id: Option<Uuid>,
+    voided_at: Option<jiff_sqlx::Timestamp>,
     processed_by_id: Uuid,
     journal_entry_id: Uuid,
     created_at: jiff_sqlx::Timestamp,
@@ -101,7 +103,7 @@ pub(in crate::modules::reports) async fn read_all_savings_transactions_by_accoun
     let rows: Vec<SavingsTxDbRow> = sqlx::query_as(
         "SELECT id, slip_number, savings_account_id, transaction_date, \
                 type AS tx_type, cash_account_id, amount, balance_after, note, \
-                status, void_reason, processed_by_id, journal_entry_id, \
+                status, void_reason, voided_by_id, voided_at, processed_by_id, journal_entry_id, \
                 created_at, updated_at \
          FROM student_savings_transactions \
          WHERE savings_account_id = $1 \
@@ -137,6 +139,8 @@ pub(in crate::modules::reports) async fn read_all_savings_transactions_by_accoun
                 note: row.note,
                 status,
                 void_reason: row.void_reason,
+                voided_by_id: row.voided_by_id,
+                voided_at: row.voided_at.map(jiff_sqlx::Timestamp::to_jiff),
                 processed_by_id: row.processed_by_id,
                 journal_entry_id: row.journal_entry_id,
                 created_at: row.created_at.to_jiff(),

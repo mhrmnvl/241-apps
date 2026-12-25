@@ -3,6 +3,7 @@ import {
   formatDate,
   formatRupiah,
 } from '@mts241alikhlash/web-shared/utils/format'
+import { ActionTrail } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   Card,
@@ -57,6 +58,13 @@ defineProps<{
       </dd>
     </div>
   </dl>
+
+  <ActionTrail
+    :actions="[
+      ['Disusun', plan.createdByName, plan.createdAt],
+      ['Disetujui', plan.approvedByName, plan.approvedAt],
+    ]"
+  />
 
   <div
     class="grid gap-4 md:grid-cols-3"

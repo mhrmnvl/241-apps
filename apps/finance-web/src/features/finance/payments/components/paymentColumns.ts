@@ -3,19 +3,13 @@ import {
   formatRupiah,
 } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
-import { Badge } from '@mts241alikhlash/ui/badge'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@mts241alikhlash/ui/tooltip'
 import {
   PAYER_KIND_LABELS,
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
   PAYMENT_STATUS_VARIANTS,
 } from '../../shared/config'
+import { statusBadge, voidNote } from '../../shared/statusBadge'
 import type {
   CashAccountItem,
   StudentPaymentItem,
@@ -33,23 +27,6 @@ export interface PaymentColumnOptions {
   onUploadProof: (row: StudentPaymentItem) => void
   onDownloadProof: (row: StudentPaymentItem) => void
   onVoid: (row: StudentPaymentItem) => void
-}
-
-function renderStatusBadge(row: StudentPaymentItem) {
-  const badge = h(
-    Badge,
-    { variant: PAYMENT_STATUS_VARIANTS[row.status] },
-    () => PAYMENT_STATUS_LABELS[row.status],
-  )
-  if (!row.voidReason) return badge
-  return h(TooltipProvider, null, () =>
-    h(Tooltip, null, {
-      default: () => [
-        h(TooltipTrigger, { asChild: true }, () => badge),
-        h(TooltipContent, null, () => row.voidReason),
-      ],
-    }),
-  )
 }
 
 export function createPaymentColumns(
@@ -159,7 +136,12 @@ export function createPaymentColumns(
         mobileValue: (row: StudentPaymentItem) =>
           PAYMENT_STATUS_LABELS[row.status],
       },
-      cell: ({ row }) => renderStatusBadge(row.original),
+      cell: ({ row }) =>
+        statusBadge(
+          PAYMENT_STATUS_LABELS[row.original.status],
+          PAYMENT_STATUS_VARIANTS[row.original.status],
+          voidNote(row.original),
+        ),
     },
     createPaymentActionColumn(options),
   ]

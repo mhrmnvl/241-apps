@@ -2,6 +2,7 @@
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { RotateCcw } from '@lucide/vue'
+import { ActionTrail } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -121,6 +122,10 @@ const totals = computed(() =>
           </dl>
 
           <p class="font-medium">{{ entry.description }}</p>
+
+          <ActionTrail
+            :actions="[['Dicatat', entry.createdByName, entry.createdAt]]"
+          />
 
           <Alert v-if="isSubledger">
             <AlertDescription>

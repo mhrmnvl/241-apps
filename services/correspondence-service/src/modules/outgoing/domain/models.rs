@@ -1,6 +1,7 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
+use platform_core::actor_names;
 use platform_core::error::AppError;
 use platform_core::pagination::SortOrder;
 use platform_core::time::jakarta_date;
@@ -62,12 +63,16 @@ pub struct OutgoingLetter {
     pub archive_file_size_bytes: Option<i32>,
     pub issued_at: Option<Timestamp>,
     pub issued_by_id: Option<Uuid>,
+    pub issued_by_name: Option<String>,
     pub voided_at: Option<Timestamp>,
     pub voided_by_id: Option<Uuid>,
+    pub voided_by_name: Option<String>,
     pub void_reason: Option<String>,
     pub notes: Option<String>,
     pub created_by_id: Uuid,
+    pub created_by_name: Option<String>,
     pub updated_by_id: Option<Uuid>,
+    pub updated_by_name: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
@@ -84,6 +89,8 @@ pub struct ListOutgoingLettersFilter {
     pub sort_by: OutgoingLetterSortBy,
     pub sort_order: SortOrder,
 }
+
+actor_names!(OutgoingLetter { issued_by_id => issued_by_name, voided_by_id => voided_by_name, created_by_id => created_by_name, updated_by_id => updated_by_name });
 
 impl ListOutgoingLettersFilter {
     pub fn normalize(mut self) -> Result<Self, AppError> {

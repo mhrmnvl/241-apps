@@ -5,7 +5,7 @@ import {
 } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Banknote, ShieldOff } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, createPersonColumn } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   FINE_REASON_LABELS,
@@ -100,6 +100,11 @@ export function createFineColumns(
       },
       cell: ({ row }) => row.original.waiveReason ?? '-',
     },
+    createPersonColumn<LoanFine>(
+      'handledByName',
+      'Petugas',
+      (row) => row.handledByName,
+    ),
   ]
 
   if (handlers.canManage) {

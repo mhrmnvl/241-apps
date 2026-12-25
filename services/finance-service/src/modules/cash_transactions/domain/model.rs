@@ -43,6 +43,8 @@ pub struct CashTransactionRecord {
     pub approved_at: Option<Timestamp>,
     pub rejection_reason: Option<String>,
     pub void_reason: Option<String>,
+    pub voided_by_id: Option<Uuid>,
+    pub voided_at: Option<Timestamp>,
     pub journal_entry_id: Option<Uuid>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,

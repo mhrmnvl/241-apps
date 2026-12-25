@@ -58,7 +58,9 @@ impl LoanRow {
             return_condition,
             renewal_count: self.renewal_count,
             issued_by_id: self.issued_by_id,
+            issued_by_name: None,
             returned_by_id: self.returned_by_id,
+            returned_by_name: None,
             notes: self.notes,
         })
     }

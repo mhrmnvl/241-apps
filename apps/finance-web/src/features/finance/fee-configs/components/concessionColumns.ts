@@ -4,7 +4,7 @@ import {
 } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Power } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, createPersonColumn } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import type {
   FeeTypeItem,
@@ -99,6 +99,11 @@ export function createConcessionColumns(options: {
       meta: { truncate: true, mobileLabel: 'Alasan' },
       cell: ({ row }) => row.original.reason,
     },
+    createPersonColumn<StudentFeeConcessionItem>(
+      'approvedByName',
+      'Disetujui Oleh',
+      (row) => row.approvedByName,
+    ),
     {
       accessorKey: 'isActive',
       header: 'Status',

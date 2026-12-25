@@ -18,6 +18,7 @@ pub(super) const SELECT_JOIN_SQL: &str = "\
            ct.description, ct.counterparty, ct.proof_file_id, ct.status, \
            ct.budget_warning_confirmed, ct.created_by_id, ct.submitted_at, \
            ct.approved_by_id, ct.approved_at, ct.rejection_reason, ct.void_reason, \
+           ct.voided_by_id, ct.voided_at, \
            ct.journal_entry_id, ct.created_at, ct.updated_at, \
            pf.id AS pf_id, pf.original_name AS pf_original_name, \
            pf.mime_type AS pf_mime_type, pf.size_bytes AS pf_size_bytes, \
@@ -62,6 +63,8 @@ pub(super) struct CashTransactionJoinRow {
     pub approved_at: Option<jiff_sqlx::Timestamp>,
     pub rejection_reason: Option<String>,
     pub void_reason: Option<String>,
+    pub voided_by_id: Option<Uuid>,
+    pub voided_at: Option<jiff_sqlx::Timestamp>,
     pub journal_entry_id: Option<Uuid>,
     pub created_at: jiff_sqlx::Timestamp,
     pub updated_at: jiff_sqlx::Timestamp,
@@ -122,6 +125,8 @@ impl TryFrom<CashTransactionJoinRow> for CashTransactionRecord {
             approved_at: row.approved_at.map(jiff_sqlx::Timestamp::to_jiff),
             rejection_reason: row.rejection_reason,
             void_reason: row.void_reason,
+            voided_by_id: row.voided_by_id,
+            voided_at: row.voided_at.map(jiff_sqlx::Timestamp::to_jiff),
             journal_entry_id: row.journal_entry_id,
             created_at: row.created_at.to_jiff(),
             updated_at: row.updated_at.to_jiff(),

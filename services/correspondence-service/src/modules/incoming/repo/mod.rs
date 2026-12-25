@@ -60,7 +60,9 @@ pub(super) fn map_incoming_letter(row: &PgRow) -> Result<IncomingLetter, AppErro
         disposition_status: IncomingDispositionStatus::None,
         dispositions: Vec::new(),
         created_by_id: row.try_get("created_by_id")?,
+        created_by_name: None,
         updated_by_id: row.try_get("updated_by_id")?,
+        updated_by_name: None,
         created_at: row
             .try_get::<jiff_sqlx::Timestamp, _>("created_at")?
             .to_jiff(),
@@ -85,7 +87,9 @@ pub(super) fn map_disposition(row: &PgRow) -> Result<DispositionDto, AppError> {
         status: DispositionStatus::from_db(&status_raw)?,
         completion_note: row.try_get("completion_note")?,
         assigned_by_id: row.try_get("assigned_by_id")?,
+        assigned_by_name: None,
         updated_by_id: row.try_get("updated_by_id")?,
+        updated_by_name: None,
         completed_at: row
             .try_get::<Option<jiff_sqlx::Timestamp>, _>("completed_at")?
             .map(jiff_sqlx::Timestamp::to_jiff),

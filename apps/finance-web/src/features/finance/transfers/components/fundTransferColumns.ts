@@ -4,15 +4,15 @@ import {
 } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { XCircle } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, createPersonColumn } from '@mts241alikhlash/ui'
 import { TRANSFER_STATUS_LABELS } from '../../shared/config'
+import { statusBadge, voidNote } from '../../shared/statusBadge'
 import type {
   CashAccountItem,
   FundItem,
   FundTransferItem,
   TableColumn,
 } from '../../shared/types'
-import { renderTransferStatus } from './renderTransferStatus'
 
 export function createFundTransferColumns(options: {
   cashAccountsById: ReadonlyMap<string, CashAccountItem>
@@ -106,6 +106,11 @@ export function createFundTransferColumns(options: {
           formatRupiah(row.original.amount),
         ),
     },
+    createPersonColumn<FundTransferItem>(
+      'createdByName',
+      'Dibuat Oleh',
+      (row) => row.createdByName,
+    ),
     {
       id: 'status',
       accessorKey: 'status',
@@ -116,7 +121,12 @@ export function createFundTransferColumns(options: {
         mobileValue: (row: FundTransferItem) =>
           TRANSFER_STATUS_LABELS[row.status],
       },
-      cell: ({ row }) => renderTransferStatus(row.original),
+      cell: ({ row }) =>
+        statusBadge(
+          TRANSFER_STATUS_LABELS[row.original.status],
+          row.original.status === 'POSTED' ? 'success' : 'outline',
+          voidNote(row.original),
+        ),
     },
   ]
 
