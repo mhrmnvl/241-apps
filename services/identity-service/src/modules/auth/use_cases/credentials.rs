@@ -35,8 +35,9 @@ pub async fn verify_credentials_with_upgrade(
 }
 
 async fn rehash_in_place(state: &IdentityState, user_id: uuid::Uuid, password: &str) {
-    let result = match state.password.hash(password).await {
-        Ok(upgraded) => commands::update_user_password(&state.pool, user_id, &upgraded).await,
+    let result = match state.password.hash_if_idle(password).await {
+        Ok(Some(upgraded)) => commands::update_user_password(&state.pool, user_id, &upgraded).await,
+        Ok(None) => Ok(()),
         Err(err) => Err(err),
     };
     if let Err(err) = result {

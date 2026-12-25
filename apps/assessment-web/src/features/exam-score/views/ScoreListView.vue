@@ -13,6 +13,7 @@ import {
 } from '@mts241alikhlash/ui/card'
 import ScoreAdjustmentTable from '../components/ScoreAdjustmentTable.vue'
 import ScoreListFilterDialog from '../components/ScoreListFilterDialog.vue'
+import { useGroupScores } from '../composables/useGroupScores'
 import { useScoreAdjustments } from '../composables/useScoreAdjustments'
 import { useScoreList } from '../composables/useScoreList'
 import { useScoreLookups } from '../composables/useScoreLookups'
@@ -23,7 +24,12 @@ const semesterId = ref('')
 const search = ref('')
 const filterOpen = ref(false)
 
-const { scores, loading, listError, refresh } = useScoreList({ semesterId })
+const {
+  groups,
+  loading: groupsLoading,
+  listError: groupsError,
+  refresh,
+} = useScoreList({ semesterId })
 const {
   canSemesters,
   hasLimitedLookups,
@@ -35,23 +41,21 @@ const {
   gradeOptions,
   classroomOptions,
   subjectOptions,
-  inClassroom,
+  selectedGroup,
   roster,
   nisnByStudent,
-  isSelectionComplete,
   adjustmentScope,
   activeFiltersCount,
   emptyMessage,
   resetFilters,
-} = useScoreLookups(semesterId, scores, search)
+} = useScoreLookups(semesterId, groups, search)
+const { groupScores, scoresError, scoresLoading } =
+  useGroupScores(selectedGroup)
+const loading = computed(() => groupsLoading.value || scoresLoading.value)
+const listError = computed(() => groupsError.value ?? scoresError.value)
 
 const rawSelectedRows = computed<ExamScore[]>(() =>
-  isSelectionComplete.value
-    ? withAbsentStudents(
-        inClassroom.value.filter((row) => row.subjectId === subjectId.value),
-        roster.value,
-      )
-    : [],
+  withAbsentStudents(groupScores.value, roster.value),
 )
 
 const {

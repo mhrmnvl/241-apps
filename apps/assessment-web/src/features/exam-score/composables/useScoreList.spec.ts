@@ -8,40 +8,29 @@ import { useScoreList } from './useScoreList'
 
 vi.mock('../api/examScoreApi', () => ({
   examScoreApi: {
-    listAllScores: vi.fn(),
+    listGroups: vi.fn(),
   },
 }))
 
-const mockedListAll = vi.mocked(examScoreApi.listAllScores)
+const mockedListGroups = vi.mocked(examScoreApi.listGroups)
 
 describe('useScoreList', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
 
-  it('loads scores for selected semester via listAllScores', async () => {
-    mockedListAll.mockResolvedValue([
+  it('loads the exams of the selected semester', async () => {
+    mockedListGroups.mockResolvedValue([
       {
-        id: 'es-1',
-        examSessionId: 'sess-1',
-        enrollmentId: 'enr-1',
-        studentId: 'stu-1',
-        studentName: 'Ahmad',
-        studentNis: '241001',
-        studentGender: 'MALE',
-        subjectId: 'sub-1',
-        gradeId: 'grd-1',
-        classroomId: 'cls-1',
-        classroomName: '7A',
         semesterId: 'sem-1',
-        examTitle: 'ASAS',
         eventId: 'ev-1',
         eventName: 'ASAS Ganjil',
         examType: 'FINAL',
-        rawScore: 80,
-        maxScore: 100,
-        score: 80,
-        gradedAt: '2026-01-01T00:00:00Z',
+        examTitle: 'ASAS',
+        gradeId: 'grd-1',
+        classroomId: 'cls-1',
+        classroomName: '7A',
+        subjectId: 'sub-1',
       },
     ])
 
@@ -66,8 +55,8 @@ describe('useScoreList', () => {
     )
 
     await flushPromises()
-    expect(mockedListAll).toHaveBeenCalledWith({ semesterId: 'sem-1' })
-    expect(result?.scores.value).toHaveLength(1)
+    expect(mockedListGroups).toHaveBeenCalledWith('sem-1')
+    expect(result?.groups.value).toHaveLength(1)
     expect(result?.listError.value).toBeNull()
   })
 })

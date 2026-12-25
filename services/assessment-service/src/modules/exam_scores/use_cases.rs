@@ -51,7 +51,7 @@ pub(crate) async fn upsert_exam_score(
     })
 }
 
-async fn resolve_read_scope(
+pub(super) async fn resolve_read_scope(
     state: &AssessmentState,
     user: &AuthenticatedUser,
     requested_semester_id: Option<Uuid>,
@@ -89,12 +89,11 @@ async fn resolve_read_scope(
     Ok((Some(sem_id), Some(pairs)))
 }
 
-async fn fetch_classroom_names(
+pub(super) async fn fetch_classroom_names(
     state: &AssessmentState,
-    rows: &[ExamScoreRow],
+    ids: &[Uuid],
 ) -> HashMap<Uuid, String> {
-    let ids: Vec<Uuid> = rows.iter().map(|row| row.classroom_id).collect();
-    match state.academic.list_classrooms(&ids).await {
+    match state.academic.list_classrooms(ids).await {
         Ok(rooms) => rooms
             .into_iter()
             .filter_map(|room| room.name.or(room.code).map(|label| (room.id, label)))
@@ -172,8 +171,9 @@ pub(crate) async fn list_exam_scores(
     if rows.is_empty() {
         return Ok((Vec::new(), total));
     }
+    let classroom_ids: Vec<Uuid> = rows.iter().map(|row| row.classroom_id).collect();
     let (classroom_names, student_genders) = tokio::join!(
-        fetch_classroom_names(state, &rows),
+        fetch_classroom_names(state, &classroom_ids),
         fetch_student_genders(state, &rows),
     );
     let data = rows

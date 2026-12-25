@@ -8,6 +8,7 @@ use assessment_service::shared::grading_query::{
     find_live_scores_for_report_card, find_submitted_scores_for_report_card,
     get_attendance_status_counts, resolve_passing_scores_for_rows,
 };
+use assessment_service::shared::rapor_builder::find_submitted_scores_batch;
 use assessment_service::shared::submission_rows::{
     ScoreSubmissionRecord, SubmittedItemSnapshot, SubmittedScoreRow, to_report_card_rows,
     to_submitted_rows,
@@ -65,7 +66,7 @@ async fn submission_queries_gin_distinct_on_live_and_attendance_counts(pool: PgP
     verify_attendance_counts(&pool, enr1).await
 }
 
-async fn mount_assignment_and_kkm_mocks(server: &MockServer, ta1: Uuid, sub_id: Uuid) {
+async fn mount_assignment_and_passing_score_mocks(server: &MockServer, ta1: Uuid, sub_id: Uuid) {
     Mock::given(method("POST"))
         .and(path("/teaching-assignments/by-ids"))
         .and(header("x-provisioning-token", TOKEN))
@@ -100,9 +101,10 @@ async fn mount_assignment_and_kkm_mocks(server: &MockServer, ta1: Uuid, sub_id: 
 
 async fn verify_submitted_and_live(pool: &PgPool, ta1: Uuid, enr1: Uuid, enr2: Uuid) -> TestResult {
     let server = MockServer::start().await;
-    mount_assignment_and_kkm_mocks(&server, ta1, Uuid::new_v4()).await;
+    mount_assignment_and_passing_score_mocks(&server, ta1, Uuid::new_v4()).await;
     let acad = HttpAcademicLookup::new(make_client(Duration::from_secs(3))?, server.uri());
     verify_submitted_path(pool, &acad, enr1).await?;
+    verify_submitted_batch(pool, &acad, enr1, enr2).await?;
     verify_live_path(pool, &acad, ta1, enr1, enr2).await
 }
 
@@ -121,8 +123,32 @@ async fn verify_submitted_path(pool: &PgPool, acad: &HttpAcademicLookup, enr1: U
         vec![AssessmentType::Daily, AssessmentType::Final]
     );
     assert_eq!(to_submitted_rows(&submitted).len(), 1);
-    let kkm_map = resolve_passing_scores_for_rows(acad, &submitted).await?;
-    assert_eq!(kkm_map.values().copied().collect::<Vec<_>>(), vec![78]);
+    let passing_scores = resolve_passing_scores_for_rows(acad, &submitted).await?;
+    assert_eq!(
+        passing_scores.values().copied().collect::<Vec<_>>(),
+        vec![78]
+    );
+    Ok(())
+}
+
+async fn verify_submitted_batch(
+    pool: &PgPool,
+    acad: &HttpAcademicLookup,
+    enr1: Uuid,
+    enr2: Uuid,
+) -> TestResult {
+    let stranger = Uuid::new_v4();
+    let batch = find_submitted_scores_batch(pool, acad, &[enr1, enr2, stranger]).await?;
+    let scores = |id: Uuid| -> Vec<Option<f64>> {
+        batch
+            .get(&id)
+            .map_or_else(Vec::new, |rows| rows.iter().map(|row| row.score).collect())
+    };
+    assert_eq!(scores(enr1), vec![Some(85.0)]);
+    assert_eq!(scores(enr2), vec![Some(90.0)]);
+    assert_eq!(scores(stranger), Vec::new());
+    let nobody = find_submitted_scores_batch(pool, acad, &[stranger]).await?;
+    assert!(nobody.values().all(Vec::is_empty));
     Ok(())
 }
 

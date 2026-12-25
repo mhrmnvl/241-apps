@@ -10,19 +10,15 @@ export interface ScoreFilters {
 
 export function useScoreList(filters: ScoreFilters) {
   const queryClient = useQueryClient()
+  const semesterId = computed(() => filters.semesterId.value.trim())
 
   const query = useQuery({
-    queryKey: computed(() =>
-      examScoreQueryKeys.scores(filters.semesterId.value),
-    ),
-    queryFn: () => {
-      const semesterId = filters.semesterId.value.trim()
-      return examScoreApi.listAllScores(semesterId ? { semesterId } : {})
-    },
+    queryKey: computed(() => examScoreQueryKeys.groups(semesterId.value)),
+    queryFn: () => examScoreApi.listGroups(semesterId.value),
     placeholderData: (previous) => previous,
   })
 
-  const scores = computed(() => query.data.value ?? [])
+  const groups = computed(() => query.data.value ?? [])
   const listError = computed(() =>
     query.error.value
       ? readServiceError(query.error.value, 'Gagal memuat nilai ujian.')
@@ -34,7 +30,7 @@ export function useScoreList(filters: ScoreFilters) {
   }
 
   return {
-    scores,
+    groups,
     listError,
     loading: query.isPending,
     refresh,

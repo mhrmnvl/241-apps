@@ -7,14 +7,14 @@ import {
 import type {
   ExamAdjustmentScope,
   ExamAdjustmentType,
-  ExamScoreDto,
+  ExamScoreGroup,
   ExamScoreOption,
 } from '../types'
 
 const NO_PERIOD = 'tanpa-periode'
 const PERIOD_ORDER: Record<string, number> = { MIDTERM: 0, FINAL: 1 }
 
-export function periodKeyOf(row: ExamScoreDto): string {
+export function periodKeyOf(row: Pick<ExamScoreGroup, 'eventId'>): string {
   return row.eventId ?? NO_PERIOD
 }
 
@@ -39,7 +39,9 @@ export function buildGradeLabelMap(
   return map
 }
 
-export function buildPeriodOptions(scores: ExamScoreDto[]): ExamScoreOption[] {
+export function buildPeriodOptions(
+  scores: ExamScoreGroup[],
+): ExamScoreOption[] {
   const seen = new Map<string, { label: string; order: number }>()
   for (const row of scores) {
     const key = periodKeyOf(row)
@@ -60,7 +62,7 @@ export function buildPeriodOptions(scores: ExamScoreDto[]): ExamScoreOption[] {
 }
 
 export function buildGradeOptions(
-  inPeriod: ExamScoreDto[],
+  inPeriod: ExamScoreGroup[],
   gradeLabelById: Map<string, string>,
   classroomById: Map<string, Classroom>,
 ): ExamScoreOption[] {
@@ -85,7 +87,7 @@ export function buildGradeOptions(
 }
 
 export function buildClassroomOptions(
-  inGrade: ExamScoreDto[],
+  inGrade: ExamScoreGroup[],
   classroomById: Map<string, Classroom>,
 ): ExamScoreOption[] {
   const seen = new Map<string, string>()
@@ -103,7 +105,7 @@ export function buildClassroomOptions(
 }
 
 export function buildSubjectOptions(
-  inClassroom: ExamScoreDto[],
+  inClassroom: ExamScoreGroup[],
   subjectById: Map<string, string>,
 ): ExamScoreOption[] {
   const seen = new Map<string, string>()
@@ -119,17 +121,14 @@ export function buildSubjectOptions(
 }
 
 export function buildAdjustmentScope(
-  inClassroom: ExamScoreDto[],
-  subjectId: string,
-): ExamAdjustmentScope | null {
-  const first = inClassroom.find((row) => row.subjectId === subjectId)
-  if (!first) return null
+  group: ExamScoreGroup,
+): ExamAdjustmentScope {
   return {
-    classroomId: first.classroomId,
-    subjectId: first.subjectId,
-    semesterId: first.semesterId,
-    examTitle: first.examTitle,
-    eventName: first.eventName ?? undefined,
-    examType: toAdjustmentType(first.examType),
+    classroomId: group.classroomId,
+    subjectId: group.subjectId,
+    semesterId: group.semesterId,
+    examTitle: group.examTitle,
+    eventName: group.eventName ?? undefined,
+    examType: toAdjustmentType(group.examType),
   }
 }

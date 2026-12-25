@@ -1,4 +1,5 @@
 mod domain;
+mod groups;
 mod http;
 mod repo;
 mod use_cases;

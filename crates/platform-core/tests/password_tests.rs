@@ -29,6 +29,32 @@ async fn old_hashes_verify_and_new_ones_keep_the_parameters()
     Ok(())
 }
 
+#[tokio::test]
+async fn an_optional_hash_is_skipped_while_every_slot_is_taken()
+-> Result<(), Box<dyn std::error::Error>> {
+    let hasher = PasswordHasher::new(1);
+    let (release, wait) = std::sync::mpsc::channel::<()>();
+    let (taken, running) = tokio::sync::oneshot::channel();
+    let busy = tokio::spawn({
+        let hasher = hasher.clone();
+        async move {
+            hasher
+                .run_bounded(move || {
+                    let _ = taken.send(());
+                    let _ = wait.recv();
+                })
+                .await
+        }
+    });
+    running.await?;
+    assert_eq!(hasher.hash_if_idle(PLAIN).await?, None);
+    release.send(())?;
+    busy.await??;
+    let digest = hasher.hash_if_idle(PLAIN).await?.ok_or("no hash")?;
+    assert!(verifies(&digest));
+    Ok(())
+}
+
 #[test]
 fn random_passwords_pass_the_policy() {
     let passwords: std::collections::HashSet<String> =
