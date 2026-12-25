@@ -97,8 +97,9 @@ describe('gateway', () => {
   test('has no block for an app that is not live', () => {
     for (const name of [...hosts.notLive.apps, ...hosts.notLive.services])
       expect(config).not.toContain(name)
+    const apps = Object.values(hosts.apps)
     expect(config.match(/^server \{$/gm)).toHaveLength(
-      2 + Object.keys(hosts.apps).length,
+      1 + apps.length + apps.filter((app) => app.redirects).length,
     )
   })
 
