@@ -1059,7 +1059,7 @@ async fn openapi_document_contains_all_correspondence_paths(pool: PgPool) -> Tes
     let mut operation_count = 0usize;
     for (route_path, item) in paths {
         assert!(
-            route_path.starts_with("/correspondence/"),
+            route_path == "/health" || route_path.starts_with("/correspondence/"),
             "unexpected OpenAPI path {route_path}"
         );
         let obj = item.as_object().ok_or("path item must be an object")?;

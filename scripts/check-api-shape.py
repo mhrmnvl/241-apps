@@ -9,6 +9,7 @@ SEARCH_NAMES = {"keyword", "q", "query", "term"}
 RANGE_NAMES = {"from", "to", "dateFrom", "dateTo", "startDate", "endDate"}
 DATE_FORMATS = {"date", "date-time"}
 DATE_NAME_RE = re.compile(r"^date$|Date$")
+PLACEHOLDER_RE = re.compile(r"\{([^}]+)\}")
 OWNER_RE = re.compile(r"/(?:user|classroom|active)/\{")
 EXCEPTIONS = {
     "assessment DELETE /cocurricular-scores/activities/{id}: answers with a body": "the page shows the list that is left",
@@ -71,6 +72,43 @@ def operation_errors(document: dict, name: str, method: str, operation: dict) ->
     return errors
 
 
+def references(value: object) -> set[str]:
+    if isinstance(value, list):
+        return {found for item in value for found in references(item)}
+    if not isinstance(value, dict):
+        return set()
+    own = {value["$ref"]} if isinstance(value.get("$ref"), str) else set()
+    return own | references(list(value.values()))
+
+
+def exists(document: dict, reference: str) -> bool:
+    value: object = document
+    for part in reference.removeprefix("#/").split("/"):
+        value = value.get(part) if isinstance(value, dict) else None
+    return value is not None
+
+
+def link_errors(service: str, document: dict) -> list[str]:
+    missing = sorted(name for name in references(document) if not exists(document, name))
+    errors = [f"{service}: {name} does not exist" for name in missing]
+    seen: set[str] = set()
+    for path, operations in document["paths"].items():
+        for method in METHODS:
+            if method not in operations:
+                continue
+            name = f"{service} {method.upper()} {path}"
+            identifier = operations[method].get("operationId", "")
+            if not identifier or identifier in seen:
+                errors.append(f"{name}: operationId '{identifier}' is empty or used twice")
+            seen.add(identifier)
+            parameters = operations.get("parameters", []) + operations[method].get("parameters", [])
+            if len({(item["name"], item["in"]) for item in parameters}) != len(parameters):
+                errors.append(f"{name}: a parameter stands there twice")
+            if {item["name"] for item in parameters if item["in"] == "path"} != set(PLACEHOLDER_RE.findall(path)):
+                errors.append(f"{name}: path parameters differ from the path")
+    return errors
+
+
 def contract_errors(service: str, document: dict) -> list[str]:
     errors = []
     for path, operations in document["paths"].items():
@@ -94,7 +132,7 @@ def check(root: pathlib.Path, exceptions: dict[str, str] | None = None) -> list[
     found = []
     for path in sorted((root / "contracts").glob("*/openapi.json")):
         document = json.loads(path.read_text(encoding="utf-8"))
-        found += contract_errors(path.parent.name, document)
+        found += contract_errors(path.parent.name, document) + link_errors(path.parent.name, document)
     errors = [error for error in found if error not in allowed]
     return errors + [f"{name}: remove the exception" for name in sorted(allowed.keys() - set(found))]
 

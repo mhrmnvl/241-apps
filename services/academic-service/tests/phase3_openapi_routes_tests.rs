@@ -1,6 +1,6 @@
 mod common;
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::BTreeMap;
 
 use academic_service::openapi::build_openapi_document;
 use axum::http::{Method, StatusCode};
@@ -59,25 +59,6 @@ fn path_operations(item: &PathItem) -> Vec<&utoipa::openapi::path::Operation> {
     .into_iter()
     .flatten()
     .collect()
-}
-
-fn collect_refs(value: &Value, refs: &mut Vec<String>) {
-    match value {
-        Value::Object(map) => {
-            if let Some(Value::String(target)) = map.get("$ref") {
-                refs.push(target.clone());
-            }
-            for child in map.values() {
-                collect_refs(child, refs);
-            }
-        }
-        Value::Array(items) => {
-            for item in items {
-                collect_refs(item, refs);
-            }
-        }
-        _ => {}
-    }
 }
 
 fn canonicalize(value: Value) -> Value {
@@ -146,45 +127,6 @@ fn assert_simple_list_paths(doc: &OpenApi) {
     }
 }
 
-fn assert_refs_and_operation_ids(doc: &OpenApi, json_doc: &Value) {
-    let schemas = json_doc
-        .get("components")
-        .and_then(|c| c.get("schemas"))
-        .and_then(Value::as_object);
-    assert!(schemas.is_some(), "components.schemas must exist");
-
-    let mut refs = Vec::new();
-    collect_refs(json_doc, &mut refs);
-    let mut dangling = Vec::new();
-    for target in refs {
-        if let Some(name) = target.strip_prefix("#/components/schemas/") {
-            if !schemas.is_some_and(|map| map.contains_key(name)) {
-                dangling.push(target);
-            }
-        } else {
-            dangling.push(target);
-        }
-    }
-    assert!(dangling.is_empty(), "dangling schema refs: {dangling:?}");
-
-    let mut operation_ids = HashSet::new();
-    let mut duplicates = Vec::new();
-    for (path, item) in &doc.paths.paths {
-        for op in path_operations(item) {
-            let op_id = op.operation_id.as_deref().unwrap_or("");
-            assert!(!op_id.is_empty(), "missing operationId on {path}");
-            if !operation_ids.insert(op_id.to_owned()) {
-                duplicates.push(op_id.to_owned());
-            }
-        }
-    }
-    assert!(
-        duplicates.is_empty(),
-        "duplicate operationIds: {duplicates:?}"
-    );
-    assert_eq!(operation_ids.len(), 279);
-}
-
 #[test]
 fn openapi_document_has_exact_177_paths_279_operations_and_package_version() -> TestResult {
     let doc = build_openapi_document();
@@ -227,7 +169,6 @@ fn openapi_document_has_exact_177_paths_279_operations_and_package_version() -> 
     }
 
     let first_json = canonicalize(serde_json::to_value(&doc)?);
-    assert_refs_and_operation_ids(&doc, &first_json);
 
     let second_json = canonicalize(serde_json::to_value(build_openapi_document())?);
     assert_eq!(

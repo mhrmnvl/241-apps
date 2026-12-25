@@ -1,6 +1,6 @@
 mod common;
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -112,82 +112,6 @@ fn canonicalize(value: Value) -> Value {
     }
 }
 
-fn extract_placeholders(route: &str) -> BTreeSet<String> {
-    let mut out = BTreeSet::new();
-    let mut rest = route;
-    while let Some(start) = rest.find('{') {
-        let after = &rest[start + 1..];
-        let Some(end) = after.find('}') else {
-            break;
-        };
-        out.insert(after[..end].to_owned());
-        rest = &after[end + 1..];
-    }
-    out
-}
-
-fn collect_refs(value: &Value, refs: &mut BTreeSet<String>) {
-    match value {
-        Value::Object(map) => {
-            if let Some(Value::String(r)) = map.get("$ref") {
-                refs.insert(r.clone());
-            }
-            for v in map.values() {
-                collect_refs(v, refs);
-            }
-        }
-        Value::Array(items) => {
-            for item in items {
-                collect_refs(item, refs);
-            }
-        }
-        _ => {}
-    }
-}
-
-fn collect_operation_params<'a>(item: &'a Map<String, Value>, op: &'a Value) -> Vec<&'a Value> {
-    let mut params = Vec::new();
-    if let Some(list) = item.get("parameters").and_then(Value::as_array) {
-        params.extend(list);
-    }
-    if let Some(list) = op.get("parameters").and_then(Value::as_array) {
-        params.extend(list);
-    }
-    params
-}
-
-fn assert_operation_path_params(
-    route: &str,
-    method: &str,
-    placeholders: &BTreeSet<String>,
-    params: &[&Value],
-) -> TestResult {
-    let mut path_params = BTreeSet::new();
-    let mut seen = BTreeSet::new();
-    for param in params {
-        let name = param["name"]
-            .as_str()
-            .ok_or("OpenAPI parameter missing name")?;
-        let location = param["in"].as_str().ok_or("OpenAPI parameter missing in")?;
-        assert!(
-            seen.insert((name.to_owned(), location.to_owned())),
-            "duplicate parameter {name} in {location} on {method} {route}"
-        );
-        if location == "path" {
-            assert!(
-                placeholders.contains(name),
-                "path parameter '{name}' on {method} {route} not in route template"
-            );
-            path_params.insert(name.to_owned());
-        }
-    }
-    assert_eq!(
-        path_params, *placeholders,
-        "route template placeholders mismatch path params on {method} {route}"
-    );
-    Ok(())
-}
-
 fn count_operations(paths: &Map<String, Value>) -> Result<usize, Box<dyn std::error::Error>> {
     let mut count = 0usize;
     for item in paths.values() {
@@ -235,43 +159,6 @@ fn openapi_document_contains_all_43_paths_and_56_operations() -> TestResult {
         health_get["responses"]["503"]["content"]["application/json"]["schema"]["$ref"],
         "#/components/schemas/HealthResponse"
     );
-    Ok(())
-}
-
-#[test]
-fn openapi_path_parameters_match_path_templates_and_refs_resolve() -> TestResult {
-    let doc_json = serde_json::to_value(build_openapi_document())?;
-    let paths = doc_json["paths"]
-        .as_object()
-        .ok_or("OpenAPI paths missing")?;
-    for (route, item) in paths {
-        let obj = item.as_object().ok_or("path item must be an object")?;
-        let placeholders = extract_placeholders(route);
-        for verb in HTTP_METHODS {
-            if let Some(op) = obj.get(verb) {
-                let params = collect_operation_params(obj, op);
-                assert_operation_path_params(route, verb, &placeholders, &params)?;
-            }
-        }
-    }
-
-    let schemas = doc_json["components"]["schemas"]
-        .as_object()
-        .ok_or("OpenAPI components.schemas missing")?;
-    let mut refs = BTreeSet::new();
-    collect_refs(&doc_json, &mut refs);
-    if refs.is_empty() {
-        return Err("expected OpenAPI document to contain schema refs".into());
-    }
-    for target in refs {
-        let name = target
-            .strip_prefix("#/components/schemas/")
-            .ok_or_else(|| format!("unexpected $ref target: {target}"))?;
-        assert!(
-            schemas.contains_key(name),
-            "dangling $ref target {target}: schema '{name}' missing"
-        );
-    }
     Ok(())
 }
 

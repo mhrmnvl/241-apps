@@ -1,10 +1,10 @@
-use std::collections::{BTreeMap, HashSet};
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::PathBuf;
 
 use assessment_service::openapi::build_openapi_document;
 use serde_json::{Map, Value};
-use utoipa::openapi::{OpenApi, PathItem};
+use utoipa::openapi::PathItem;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -119,25 +119,6 @@ fn render_canonical_openapi() -> Result<String, Box<dyn std::error::Error>> {
     Ok(format!("{}\n", serde_json::to_string_pretty(&value)?))
 }
 
-fn collect_refs(value: &Value, refs: &mut Vec<String>) {
-    match value {
-        Value::Object(map) => {
-            if let Some(Value::String(target)) = map.get("$ref") {
-                refs.push(target.clone());
-            }
-            for child in map.values() {
-                collect_refs(child, refs);
-            }
-        }
-        Value::Array(items) => {
-            for item in items {
-                collect_refs(item, refs);
-            }
-        }
-        _ => {}
-    }
-}
-
 fn assert_required_and_forbidden_paths(paths: &Map<String, Value>) -> TestResult {
     for (route_path, verb, operation_id) in REQUIRED_OPERATIONS {
         let item = paths
@@ -169,43 +150,6 @@ fn assert_required_and_forbidden_paths(paths: &Map<String, Value>) -> TestResult
     Ok(())
 }
 
-fn assert_refs_and_operation_ids(doc: &OpenApi, raw: &Value) {
-    let schemas = raw
-        .pointer("/components/schemas")
-        .and_then(Value::as_object);
-    assert!(schemas.is_some(), "components.schemas must exist");
-
-    let mut refs = Vec::new();
-    collect_refs(raw, &mut refs);
-    let mut dangling = Vec::new();
-    for target in refs {
-        let resolved = target
-            .strip_prefix("#/components/schemas/")
-            .is_some_and(|name| schemas.is_some_and(|map| map.contains_key(name)));
-        if !resolved {
-            dangling.push(target);
-        }
-    }
-    assert!(dangling.is_empty(), "dangling schema refs: {dangling:?}");
-
-    let mut operation_ids = HashSet::new();
-    let mut duplicates = Vec::new();
-    for (path, item) in &doc.paths.paths {
-        for op in path_operations(item) {
-            let op_id = op.operation_id.as_deref().unwrap_or("");
-            assert!(!op_id.is_empty(), "missing operationId on {path}");
-            if !operation_ids.insert(op_id.to_owned()) {
-                duplicates.push(op_id.to_owned());
-            }
-        }
-    }
-    assert!(
-        duplicates.is_empty(),
-        "duplicate operationIds: {duplicates:?}"
-    );
-    assert_eq!(operation_ids.len(), 92);
-}
-
 #[test]
 fn openapi_document_has_exact_76_paths_92_operations_and_valid_schema() -> TestResult {
     let doc = build_openapi_document();
@@ -227,7 +171,6 @@ fn openapi_document_has_exact_76_paths_92_operations_and_valid_schema() -> TestR
         .and_then(Value::as_object)
         .ok_or("missing paths object in OpenAPI document")?;
     assert_required_and_forbidden_paths(paths)?;
-    assert_refs_and_operation_ids(&doc, &raw);
 
     let second = render_canonical_openapi()?;
     assert_eq!(format!("{}\n", serde_json::to_string_pretty(&raw)?), second);
