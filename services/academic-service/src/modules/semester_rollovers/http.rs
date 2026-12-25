@@ -31,8 +31,6 @@ pub(crate) fn router() -> Router<AcademicState> {
     responses(
         (status = 201, body = ApiResponse<RolloverSummaryDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )

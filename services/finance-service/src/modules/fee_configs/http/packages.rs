@@ -20,8 +20,6 @@ use crate::state::FinanceState;
     responses(
         (status = 200, body = ApiResponse<Vec<FeePackageDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_fee_packages(
@@ -42,8 +40,6 @@ pub(crate) async fn handle_list_fee_packages(
     responses(
         (status = 201, body = ApiResponse<FeePackageDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -67,8 +63,6 @@ pub(crate) async fn handle_create_fee_package(
     responses(
         (status = 200, body = ApiResponse<FeePackageDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

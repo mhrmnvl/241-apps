@@ -17,7 +17,6 @@ use crate::state::AdmissionState;
     tag = "Admission — Applicant",
     responses(
         (status = 200, body = ApiResponse<FormOptionsDto>),
-        (status = 401, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -34,8 +33,6 @@ pub(crate) async fn handle_get_form_options(
     tag = "Admission — Applicant",
     responses(
         (status = 200, body = ApiResponse<MyApplicationDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -55,8 +52,6 @@ pub(crate) async fn handle_get_my_application(
     responses(
         (status = 200, body = ApiResponse<MyApplicationDto>),
         (status = 201, body = ApiResponse<MyApplicationDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -82,8 +77,6 @@ pub(crate) async fn handle_ensure_my_application(
     responses(
         (status = 200, body = ApiResponse<ApplicationDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -107,8 +100,6 @@ pub(crate) async fn handle_update_my_application(
     responses(
         (status = 201, body = ApiResponse<ApplicationDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

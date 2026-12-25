@@ -21,7 +21,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = PaginatedResponse<GradeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_grades(
@@ -49,7 +48,6 @@ pub(crate) async fn handle_list_grades(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<GradeDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -70,7 +68,6 @@ pub(crate) async fn handle_get_grade(
     responses(
         (status = 201, body = ApiResponse<GradeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -94,7 +91,6 @@ pub(crate) async fn handle_create_grade(
     responses(
         (status = 200, body = ApiResponse<GradeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -118,7 +114,6 @@ pub(crate) async fn handle_update_grade(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Grade deleted"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

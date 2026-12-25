@@ -19,7 +19,6 @@ use crate::state::EmployeeState;
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<EmployeePublicSummaryDto>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_public_summary(
@@ -38,7 +37,6 @@ pub(crate) async fn handle_public_summary(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<EmployeeDirectoryDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_directory(
@@ -59,7 +57,6 @@ pub(crate) async fn handle_directory(
     responses(
         (status = 200, body = ApiResponse<Vec<EmployeeRefDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_by_ids(
@@ -80,7 +77,6 @@ pub(crate) async fn handle_by_ids(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<EmployeeNumbersDto>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_numbers_by_user(
@@ -101,7 +97,6 @@ pub(crate) async fn handle_numbers_by_user(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<EmployeeIdByUserDto>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_by_user(
@@ -122,7 +117,6 @@ pub(crate) async fn handle_by_user(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<EmployeeExistsDto>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_exists(

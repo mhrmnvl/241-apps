@@ -25,8 +25,6 @@ use crate::state::AdmissionState;
     responses(
         (status = 200, body = QueueResponse<LateDocumentRowDto, LateDocumentMetaDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -51,8 +49,6 @@ pub(crate) async fn handle_list_late_documents(
     responses(
         (status = 201, body = ApiResponse<LateDocumentSavedDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
@@ -86,8 +82,6 @@ pub(crate) async fn handle_upload_late_document(
     responses(
         (status = 200, body = ApiResponse<LateDocumentSavedDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

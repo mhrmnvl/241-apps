@@ -20,8 +20,6 @@ use crate::state::AssessmentState;
     tag = "Cocurricular",
     responses(
         (status = 200, body = ApiResponse<Vec<CocurricularDimensionDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_dimensions(
@@ -39,8 +37,6 @@ pub(crate) async fn handle_dimensions(
     params(CocurricularClassroomsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<CocurricularClassroomDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -69,8 +65,6 @@ pub(crate) async fn handle_classrooms(
     params(("classroomId" = Uuid, Path), CocurricularSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<CocurricularDetailDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -93,8 +87,6 @@ pub(crate) async fn handle_detail(
     params(("classroomId" = Uuid, Path), CocurricularSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<Uuid>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -119,8 +111,6 @@ pub(crate) async fn handle_list_teachers(
     responses(
         (status = 200, body = ApiResponse<Vec<Uuid>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

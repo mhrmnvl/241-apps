@@ -21,7 +21,6 @@ use crate::state::StudentState;
     responses(
         (status = 200, body = ApiResponse<Vec<ClassroomCountDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_count_by_classrooms(
@@ -43,7 +42,6 @@ pub(crate) async fn handle_count_by_classrooms(
     responses(
         (status = 200, body = ApiResponse<Vec<SemesterCountDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_count_by_semesters(
@@ -65,7 +63,6 @@ pub(crate) async fn handle_count_by_semesters(
     responses(
         (status = 200, body = ApiResponse<EnrollmentCountDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_count_active(
@@ -86,7 +83,6 @@ pub(crate) async fn handle_count_active(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<EnrollmentCountDto>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_count_by_classroom(
@@ -107,7 +103,6 @@ pub(crate) async fn handle_count_by_classroom(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<EnrollmentCountDto>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_count_by_semester(

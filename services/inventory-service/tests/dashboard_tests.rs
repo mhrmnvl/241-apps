@@ -451,7 +451,7 @@ async fn dashboard_enforces_auth_permissions_body_limit_and_openapi(pool: PgPool
         .filter_map(Value::as_object)
         .map(serde_json::Map::len)
         .sum();
-    assert_eq!(op_count, 43);
+    assert_eq!(op_count, 44);
 
     let schemas = json["components"]["schemas"]
         .as_object()

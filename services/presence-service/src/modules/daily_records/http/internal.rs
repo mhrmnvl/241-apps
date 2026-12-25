@@ -53,7 +53,7 @@ pub(super) fn bulk_router() -> Router<PresenceState> {
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<GateSuggestionDto>>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope)
+        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_by_users(
@@ -81,7 +81,7 @@ pub(crate) async fn handle_by_users(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<MonthlyPresenceSummaryDto>>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope)
+        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_monthly_summary(

@@ -21,8 +21,6 @@ use crate::state::FinanceState;
     responses(
         (status = 200, body = ApiResponse<Vec<UnremittedCashReceiptDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_unremitted_cash_receipts(
@@ -43,8 +41,6 @@ pub(crate) async fn handle_list_unremitted_cash_receipts(
     responses(
         (status = 200, body = PaginatedResponse<CashierDepositDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_cashier_deposits(
@@ -64,8 +60,6 @@ pub(crate) async fn handle_list_cashier_deposits(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CashierDepositDetailDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

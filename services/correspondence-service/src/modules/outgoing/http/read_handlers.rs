@@ -36,7 +36,6 @@ pub(crate) struct ListOutgoingLettersQuery {
     responses(
         (status = 200, body = PaginatedResponse<OutgoingLetter>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_outgoing_letters(
@@ -72,7 +71,6 @@ pub(crate) async fn handle_list_outgoing_letters(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<OutgoingLetter>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

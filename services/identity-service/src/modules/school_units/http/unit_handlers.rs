@@ -16,7 +16,7 @@ use crate::state::IdentityState;
 #[utoipa::path(
     get, path = "/school-units/profile", operation_id = "get_school_unit_profile", tag = "School Unit",
     security(("provisioningToken" = [])),
-    responses((status = 200, body = ApiResponse<Option<SchoolUnitProfileResponseDto>>), (status = 401))
+    responses((status = 200, body = ApiResponse<Option<SchoolUnitProfileResponseDto>>),)
 )]
 pub async fn handle_get_profile(
     State(state): State<IdentityState>,
@@ -29,7 +29,7 @@ pub async fn handle_get_profile(
 
 #[utoipa::path(
     get, path = "/school-units/letterhead", operation_id = "get_school_unit_letterhead", tag = "School Unit",
-    responses((status = 200, body = ApiResponse<SchoolUnitLetterheadResponseDto>), (status = 401), (status = 404))
+    responses((status = 200, body = ApiResponse<SchoolUnitLetterheadResponseDto>), (status = 404))
 )]
 pub async fn handle_get_letterhead(
     State(state): State<IdentityState>,
@@ -40,7 +40,7 @@ pub async fn handle_get_letterhead(
 
 #[utoipa::path(
     get, path = "/school-units", operation_id = "get_school_unit", tag = "School Unit",
-    responses((status = 200, body = ApiResponse<SchoolUnitDetailResponseDto>), (status = 401), (status = 403), (status = 404))
+    responses((status = 200, body = ApiResponse<SchoolUnitDetailResponseDto>), (status = 404))
 )]
 pub async fn handle_get_unit(
     State(state): State<IdentityState>,
@@ -52,7 +52,7 @@ pub async fn handle_get_unit(
 
 #[utoipa::path(
     post, path = "/school-units", operation_id = "create_school_unit", tag = "School Unit", request_body = CreateSchoolUnitDto,
-    responses((status = 201, body = ApiResponse<SchoolUnitDetailResponseDto>), (status = 401), (status = 403), (status = 409))
+    responses((status = 201, body = ApiResponse<SchoolUnitDetailResponseDto>), (status = 409))
 )]
 pub async fn handle_create_unit(
     State(state): State<IdentityState>,
@@ -67,7 +67,7 @@ pub async fn handle_create_unit(
 
 #[utoipa::path(
     patch, path = "/school-units", operation_id = "update_school_unit", tag = "School Unit", request_body = UpdateSchoolUnitDto,
-    responses((status = 200, body = ApiResponse<SchoolUnitDetailResponseDto>), (status = 401), (status = 403), (status = 404), (status = 409))
+    responses((status = 200, body = ApiResponse<SchoolUnitDetailResponseDto>), (status = 404), (status = 409))
 )]
 pub async fn handle_update_unit(
     State(state): State<IdentityState>,

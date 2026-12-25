@@ -258,6 +258,7 @@ async fn mount_all_snapshot_mocks(
                     "data": [{
                         "userId": leader_a,
                         "username": "19850101",
+                        "isActive": true,
                         "name": "Ustadz Ahmad"
                     }]
                 })),
@@ -468,7 +469,7 @@ async fn mount_stale_recovery_mocks(server: &MockServer, leader_a: Uuid, leader_
     Mock::given(method("POST"))
         .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "userId": leader_a, "username": "19850101", "name": "Ustadz Ahmad" }]
+            "data": [{ "userId": leader_a, "username": "19850101", "isActive": true, "name": "Ustadz Ahmad" }]
         })))
         .mount(server)
         .await;
@@ -529,7 +530,7 @@ async fn mount_profile_ok_then_500(server: &MockServer, leader_a: Uuid) {
     Mock::given(method("POST"))
         .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "userId": leader_a, "username": "19850101", "name": "Ustadz Ahmad" }]
+            "data": [{ "userId": leader_a, "username": "19850101", "isActive": true, "name": "Ustadz Ahmad" }]
         })))
         .up_to_n_times(1)
         .mount(server)

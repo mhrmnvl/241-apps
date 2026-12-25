@@ -1047,16 +1047,14 @@ async fn migrate_cli_runs_with_only_database_url(pool: PgPool) -> TestResult {
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn openapi_document_contains_all_31_correspondence_paths_and_51_operations(
-    pool: PgPool,
-) -> TestResult {
+async fn openapi_document_contains_all_correspondence_paths(pool: PgPool) -> TestResult {
     let doc = build_openapi_document();
     assert_eq!(doc.info.version, env!("CARGO_PKG_VERSION"));
     let doc_json = serde_json::to_value(&doc)?;
     let paths = doc_json["paths"]
         .as_object()
         .ok_or("OpenAPI paths missing")?;
-    assert_eq!(paths.len(), 31);
+    assert_eq!(paths.len(), 32);
 
     let mut operation_count = 0usize;
     for (route_path, item) in paths {
@@ -1071,7 +1069,7 @@ async fn openapi_document_contains_all_31_correspondence_paths_and_51_operations
             }
         }
     }
-    assert_eq!(operation_count, 51);
+    assert_eq!(operation_count, 52);
 
     let mock = MockServer::start().await;
     let app = make_app(

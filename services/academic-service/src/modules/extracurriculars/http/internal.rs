@@ -17,7 +17,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = ApiResponse<Vec<ExtracurricularRosterDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_rosters(

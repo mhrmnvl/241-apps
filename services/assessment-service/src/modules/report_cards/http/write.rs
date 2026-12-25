@@ -24,8 +24,6 @@ use crate::state::AssessmentState;
     request_body = GenerateReportCardRequest,
     responses(
         (status = 201, body = ApiResponse<ReportCardDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -53,8 +51,6 @@ pub(crate) async fn handle_generate(
     request_body = BulkClassroomReportCardRequest,
     responses(
         (status = 201, body = ApiResponse<BulkGenerateReportCardDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_bulk_generate(
@@ -76,8 +72,6 @@ pub(crate) async fn handle_bulk_generate(
     request_body = UpdateReportCardRequest,
     responses(
         (status = 200, body = ApiResponse<ReportCardDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -102,8 +96,6 @@ pub(crate) async fn handle_update(
     responses(
         (status = 200, body = ApiResponse<ReportCardDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -125,8 +117,6 @@ pub(crate) async fn handle_toggle_publish(
     request_body = BulkClassroomReportCardRequest,
     responses(
         (status = 201, body = ApiResponse<PublishClassReportCardDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_publish_bulk(
@@ -147,8 +137,6 @@ pub(crate) async fn handle_publish_bulk(
     request_body = BulkClassroomReportCardRequest,
     responses(
         (status = 201, body = ApiResponse<UnpublishClassReportCardDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_unpublish_bulk(
@@ -169,8 +157,6 @@ pub(crate) async fn handle_unpublish_bulk(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

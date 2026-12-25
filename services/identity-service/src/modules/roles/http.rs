@@ -35,7 +35,7 @@ pub fn router() -> Router<IdentityState> {
     path = "/roles",
     operation_id = "list_roles",
     tag = "Roles",
-    responses((status = 200, body = ApiResponse<Vec<RoleWithPermissionsResponseDto>>), (status = 401), (status = 403))
+    responses((status = 200, body = ApiResponse<Vec<RoleWithPermissionsResponseDto>>),)
 )]
 pub async fn handle_list_roles(
     State(state): State<IdentityState>,
@@ -54,7 +54,7 @@ pub async fn handle_list_roles(
     operation_id = "get_role",
     tag = "Roles",
     params(("id" = Uuid, Path, description = "Role UUID")),
-    responses((status = 200, body = ApiResponse<RoleWithPermissionsResponseDto>), (status = 401), (status = 403), (status = 404))
+    responses((status = 200, body = ApiResponse<RoleWithPermissionsResponseDto>), (status = 404))
 )]
 pub async fn handle_get_role(
     State(state): State<IdentityState>,
@@ -74,7 +74,7 @@ pub async fn handle_get_role(
     operation_id = "create_role",
     tag = "Roles",
     request_body = CreateRoleDto,
-    responses((status = 201, body = ApiResponse<RoleWithPermissionsResponseDto>), (status = 401), (status = 403), (status = 409))
+    responses((status = 201, body = ApiResponse<RoleWithPermissionsResponseDto>), (status = 409))
 )]
 pub async fn handle_create_role(
     State(state): State<IdentityState>,
@@ -94,7 +94,7 @@ pub async fn handle_create_role(
     tag = "Roles",
     params(("id" = Uuid, Path, description = "Role UUID")),
     request_body = UpdateRoleDto,
-    responses((status = 200, body = ApiResponse<RoleWithPermissionsResponseDto>), (status = 401), (status = 403), (status = 404))
+    responses((status = 200, body = ApiResponse<RoleWithPermissionsResponseDto>), (status = 404))
 )]
 pub async fn handle_update_role(
     State(state): State<IdentityState>,
@@ -115,7 +115,7 @@ pub async fn handle_update_role(
     operation_id = "delete_role",
     tag = "Roles",
     params(("id" = Uuid, Path, description = "Role UUID")),
-    responses((status = 204), (status = 401), (status = 403), (status = 404))
+    responses((status = 204), (status = 404))
 )]
 pub async fn handle_delete_role(
     State(state): State<IdentityState>,
@@ -135,7 +135,7 @@ pub async fn handle_delete_role(
     tag = "Roles",
     params(("id" = Uuid, Path, description = "Role UUID")),
     request_body = AssignRoleDto,
-    responses((status = 204), (status = 401), (status = 403), (status = 404), (status = 409))
+    responses((status = 204), (status = 404), (status = 409))
 )]
 pub async fn handle_assign_role(
     State(state): State<IdentityState>,
@@ -160,7 +160,7 @@ pub async fn handle_assign_role(
         ("id" = Uuid, Path, description = "Role UUID"),
         ("userId" = Uuid, Path, description = "User UUID")
     ),
-    responses((status = 204), (status = 401), (status = 403), (status = 404))
+    responses((status = 204), (status = 404))
 )]
 pub async fn handle_unassign_role(
     State(state): State<IdentityState>,

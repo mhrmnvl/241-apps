@@ -27,8 +27,6 @@ use crate::state::AdmissionState;
     responses(
         (status = 200, body = QueueResponse<PaymentQueueRowDto, PaymentQueueMetaDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_queue(
@@ -47,8 +45,6 @@ pub(crate) async fn handle_get_queue(
     params(EligibleApplicationsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<EligibleApplicationDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_eligible(
@@ -70,8 +66,6 @@ pub(crate) async fn handle_get_eligible(
     responses(
         (status = 201, body = ApiResponse<PaymentDecisionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
@@ -116,8 +110,6 @@ pub(crate) async fn handle_add_payment(
     responses(
         (status = 200, body = ApiResponse<PaymentDecisionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -152,8 +144,6 @@ pub(crate) async fn handle_verify_payment(
     responses(
         (status = 201, body = ApiResponse<PaymentDecisionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

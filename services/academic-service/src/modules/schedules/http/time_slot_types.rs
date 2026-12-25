@@ -19,7 +19,6 @@ use crate::state::AcademicState;
     tag = "Time Slots",
     responses(
         (status = 200, body = ApiResponse<Vec<TimeSlotTypeDto>>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_time_slot_types(
@@ -38,7 +37,6 @@ pub(crate) async fn handle_list_time_slot_types(
     responses(
         (status = 201, body = ApiResponse<TimeSlotTypeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -62,7 +60,6 @@ pub(crate) async fn handle_create_time_slot_type(
     responses(
         (status = 200, body = ApiResponse<TimeSlotTypeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -86,7 +83,6 @@ pub(crate) async fn handle_update_time_slot_type(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Time slot type deleted"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

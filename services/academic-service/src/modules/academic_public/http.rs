@@ -1,7 +1,7 @@
 use axum::Router;
 use axum::extract::State;
 use axum::routing::get;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
@@ -38,7 +38,6 @@ pub(crate) fn router() -> Router<AcademicState> {
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<AcademicPublicSummaryDto>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_summary(

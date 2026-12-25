@@ -350,6 +350,9 @@ def check_endpoint_callers(root: pathlib.Path) -> list[str]:
             described, name, arguments = ENDPOINT_RE.match(part).groups()
             caller = next((c for c in CALLERS if c in arguments), None)
             wanted = CALLERS[caller] if caller else "security(())"
+            if caller and re.search(r"status = 40[13]\b", described):
+                where = path.relative_to(root).as_posix()
+                errors.append(f"{where}: {name} gets its 401 and 403 from platform_core::openapi::document")
             if wanted is None and "security(" not in described:
                 continue
             if wanted is None or wanted not in " ".join(described.split()):

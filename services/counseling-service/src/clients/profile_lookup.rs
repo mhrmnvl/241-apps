@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use platform_core::error::AppError;
-use platform_core::profiles::{Profile, ProfileBatchClient, ProfileView};
+use platform_core::profiles::{NameProfile, ProfileBatchClient};
 use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use service_clients::identity::{IdentityClient, SchoolIdentitySnapshot};
@@ -56,24 +56,9 @@ pub trait ProfileLookupPort: Send + Sync {
     async fn get_school_profile(&self) -> Result<SchoolProfileRef, AppError>;
 }
 
-#[derive(Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct ProfileRow {
-    user_id: Uuid,
-    name: String,
-}
-
-impl Profile for ProfileRow {
-    const VIEW: ProfileView = ProfileView::Names;
-
-    fn user_id(&self) -> Uuid {
-        self.user_id
-    }
-}
-
 pub struct HttpProfileLookup {
     identity: IdentityClient,
-    profiles: ProfileBatchClient<ProfileRow>,
+    profiles: ProfileBatchClient<NameProfile>,
 }
 
 impl HttpProfileLookup {

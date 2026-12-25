@@ -25,7 +25,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = PaginatedResponse<ClassroomContextStructureDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -58,7 +57,6 @@ pub(crate) async fn handle_list_classroom_structures(
     responses(
         (status = 201, body = ApiResponse<ClassroomContextStructureDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
@@ -84,7 +82,6 @@ pub(crate) async fn handle_create_classroom_structure(
     responses(
         (status = 200, body = ApiResponse<ClassroomContextStructureDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
@@ -109,7 +106,6 @@ pub(crate) async fn handle_update_classroom_structure(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Classroom structure deleted"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

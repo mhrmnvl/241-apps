@@ -23,8 +23,6 @@ use crate::state::AssessmentState;
     tag = "RDM",
     responses(
         (status = 200, body = ApiResponse<RdmAccountResponseDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(super) async fn handle_get_rdm_account(
@@ -45,8 +43,6 @@ pub(super) async fn handle_get_rdm_account(
     responses(
         (status = 200, body = ApiResponse<RdmAccountResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -67,8 +63,6 @@ pub(super) async fn handle_save_rdm_account(
     params(RdmPushStatusQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<RdmPushStatusRowDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(super) async fn handle_list_rdm_push_status(
@@ -89,8 +83,6 @@ pub(super) async fn handle_list_rdm_push_status(
     request_body = PushRdmAllRequest,
     responses(
         (status = 202, body = ApiResponse<RdmPushBatchResponseDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
@@ -124,8 +116,6 @@ pub(super) async fn handle_push_rdm_all(
     request_body = PushRdmRequest,
     responses(
         (status = 200, body = ApiResponse<RdmPushResponseDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)

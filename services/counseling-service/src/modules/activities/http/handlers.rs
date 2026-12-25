@@ -24,7 +24,6 @@ use crate::state::CounselingState;
     params(ListActivitiesQuery),
     responses(
         (status = 200, body = PaginatedResponse<ActivityDto>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_activities(
@@ -57,7 +56,6 @@ pub(crate) async fn handle_list_activities(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ActivityDetailDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -76,7 +74,6 @@ pub(crate) async fn handle_get_activity(
     responses(
         (status = 201, body = ApiResponse<ActivityDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_activity(
@@ -96,7 +93,6 @@ pub(crate) async fn handle_create_activity(
     responses(
         (status = 200, body = ApiResponse<ActivityDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -117,7 +113,6 @@ pub(crate) async fn handle_update_activity(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -139,7 +134,6 @@ pub(crate) async fn handle_delete_activity(
     responses(
         (status = 201, body = ApiResponse<ActivityDocumentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -161,7 +155,6 @@ pub(crate) async fn handle_upload_activity_document(
     params(("id" = Uuid, Path), ("docId" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

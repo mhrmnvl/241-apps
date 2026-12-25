@@ -8,7 +8,7 @@ use library_service::clients::academic_lookup::HttpAcademicLookup;
 use library_service::clients::employee_lookup::HttpEmployeeLookup;
 use library_service::clients::profile_lookup::HttpProfileLookup;
 use library_service::clients::student_lookup::HttpStudentLookup;
-use library_service::config::LibraryConfig;
+use library_service::config::{DEFAULT_PORT, LibraryConfig};
 use library_service::state::LibraryState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::db::create_pool;
@@ -19,7 +19,7 @@ use platform_core::service_client::ServiceClient;
 static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    dispatch(4300, &MIGRATOR, || {
+    dispatch(DEFAULT_PORT, &MIGRATOR, || {
         let cfg = LibraryConfig::from_env()?;
         build_runtime(cfg.platform.tokio_worker_threads)?.block_on(run_server(cfg))
     })

@@ -21,7 +21,6 @@ use crate::state::StudentState;
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<StudentPublicSummaryDto>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_public_summary(
@@ -42,7 +41,6 @@ pub(crate) async fn handle_public_summary(
     responses(
         (status = 200, body = ApiResponse<Vec<StudentDirectoryItemDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_directory(
@@ -65,7 +63,6 @@ pub(crate) async fn handle_directory(
     responses(
         (status = 200, body = ApiResponse<Vec<StudentDirectoryItemDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_by_ids(
@@ -87,7 +84,6 @@ pub(crate) async fn handle_by_ids(
     responses(
         (status = 200, body = ApiResponse<Vec<StudentPersonalDataDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_personal_data_by_ids(
@@ -108,7 +104,6 @@ pub(crate) async fn handle_personal_data_by_ids(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<StudentByUserDto>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_by_user(

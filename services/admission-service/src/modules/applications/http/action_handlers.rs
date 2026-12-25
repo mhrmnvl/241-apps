@@ -26,8 +26,6 @@ use crate::state::AdmissionState;
     responses(
         (status = 201, body = ApiResponse<ApplicationDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -52,8 +50,6 @@ pub(crate) async fn handle_request_revision(
     params(("id" = Uuid, Path, description = "Application ID")),
     responses(
         (status = 201, body = ApiResponse<ApplicationDetailDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -77,8 +73,6 @@ pub(crate) async fn handle_verify_application(
     request_body = AcceptApplicationRequest,
     responses(
         (status = 201, body = ApiResponse<ApplicationDetailDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -106,8 +100,6 @@ pub(crate) async fn handle_accept_application(
     responses(
         (status = 201, body = ApiResponse<ApplicationDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -134,8 +126,6 @@ pub(crate) async fn handle_reject_application(
     responses(
         (status = 201, body = ApiResponse<EnrolledApplicationDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)

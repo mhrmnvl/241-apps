@@ -27,8 +27,6 @@ const ZIP_MIME: &str = "application/zip";
     responses(
         (status = 200, description = "Class list in the PERSIS layout", content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -51,8 +49,6 @@ pub(super) async fn handle_persis_roster(
     responses(
         (status = 200, body = ApiResponse<PersisClassStatusDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
     )
@@ -87,8 +83,6 @@ pub(super) async fn handle_persis_upload(
     responses(
         (status = 200, body = ApiResponse<PersisClassStatusDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -111,8 +105,6 @@ pub(super) async fn handle_persis_status(
     responses(
         (status = 200, description = "The package filled from the app", content_type = "application/zip"),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

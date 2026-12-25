@@ -25,8 +25,6 @@ use crate::state::AssessmentState;
     responses(
         (status = 201, body = ApiResponse<AttendanceBulkResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_bulk_upsert(
@@ -57,8 +55,6 @@ pub(crate) async fn handle_bulk_upsert(
     responses(
         (status = 200, body = ApiResponse<ClassAttendanceRecapDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_recap(
@@ -86,8 +82,6 @@ pub(crate) async fn handle_recap(
     responses(
         (status = 200, body = ApiResponse<Vec<AttendanceTrendDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_trend(
@@ -110,8 +104,6 @@ pub(crate) async fn handle_trend(
     responses(
         (status = 200, body = ApiResponse<AttendanceSuggestionsDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_suggestions(

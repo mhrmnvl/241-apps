@@ -24,8 +24,6 @@ use crate::state::AdmissionState;
     responses(
         (status = 200, body = QueueResponse<DocumentReviewRowDto, DocumentReviewMetaDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_queue(
@@ -44,8 +42,6 @@ pub(crate) async fn handle_get_queue(
     params(("applicationId" = Uuid, Path, description = "Application ID")),
     responses(
         (status = 200, body = ApiResponse<DocumentReviewDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -72,8 +68,6 @@ pub(crate) async fn handle_get_detail(
     responses(
         (status = 200, body = ApiResponse<ReviewDocumentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -100,8 +94,6 @@ pub(crate) async fn handle_save_decision(
     responses(
         (status = 201, body = ApiResponse<DocumentReviewSendDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

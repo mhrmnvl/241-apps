@@ -19,7 +19,6 @@ use crate::state::CorrespondenceState;
     responses(
         (status = 200, body = ApiResponse<OutgoingLetter>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -43,7 +42,6 @@ pub(crate) async fn handle_issue_outgoing_letter(
     responses(
         (status = 200, body = ApiResponse<OutgoingLetter>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -66,7 +64,6 @@ pub(crate) async fn handle_void_outgoing_letter(
     params(("id" = Uuid, Path)),
     responses(
         (status = 201, body = ApiResponse<OutgoingLetter>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

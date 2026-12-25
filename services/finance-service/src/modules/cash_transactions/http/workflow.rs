@@ -23,8 +23,6 @@ use crate::state::FinanceState;
     responses(
         (status = 200, body = ApiResponse<CashTransactionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -49,8 +47,6 @@ pub(crate) async fn handle_submit_cash_transaction(
     responses(
         (status = 200, body = ApiResponse<CashTransactionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)
@@ -78,8 +74,6 @@ pub(crate) async fn handle_approve_cash_transaction(
     responses(
         (status = 200, body = ApiResponse<CashTransactionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -105,8 +99,6 @@ pub(crate) async fn handle_reject_cash_transaction(
     responses(
         (status = 200, body = ApiResponse<CashTransactionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

@@ -22,8 +22,6 @@ pub(super) fn router() -> Router<FinanceState> {
     responses(
         (status = 200, body = ApiResponse<DashboardResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_dashboard(

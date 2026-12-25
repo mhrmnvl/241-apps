@@ -3,7 +3,7 @@ use axum::extract::State;
 use axum::routing::get;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::middleware::{DEFAULT_BODY_LIMIT_BYTES, body_limit_layer};
 use platform_core::response::ApiResponse;
 
@@ -27,8 +27,6 @@ pub(super) fn router() -> Router<InventoryState> {
     tag = "Inventory Dashboard",
     responses(
         (status = 200, body = ApiResponse<AssetDashboardDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_asset_dashboard(
@@ -47,8 +45,6 @@ pub(crate) async fn handle_get_asset_dashboard(
     tag = "Inventory Dashboard",
     responses(
         (status = 200, body = ApiResponse<LoanDashboardDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_loan_dashboard(

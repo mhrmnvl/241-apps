@@ -42,7 +42,6 @@ pub(crate) fn upload_router() -> Router<CorrespondenceState> {
     tag = "Correspondence Settings",
     responses(
         (status = 200, body = ApiResponse<CorrespondenceSetting>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_setting(
@@ -67,7 +66,6 @@ pub(crate) async fn handle_get_setting(
     responses(
         (status = 200, body = ApiResponse<CorrespondenceSetting>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_update_setting(
@@ -90,7 +88,6 @@ pub(crate) async fn handle_update_setting(
     responses(
         (status = 200, body = ApiResponse<CorrespondenceSetting>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_upload_setting_asset(
@@ -116,7 +113,6 @@ pub(crate) async fn handle_upload_setting_asset(
     responses(
         (status = 200, description = "Asset image bytes", content_type = "application/octet-stream"),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

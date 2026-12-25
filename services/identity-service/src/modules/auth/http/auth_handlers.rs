@@ -117,7 +117,6 @@ pub async fn handle_refresh(
     tag = "Authentication",
     responses(
         (status = 200, body = ApiResponse<AuthMessageResponseDto>),
-        (status = 401)
     )
 )]
 pub async fn handle_logout(
@@ -151,7 +150,6 @@ pub async fn handle_logout(
     tag = "Authentication",
     responses(
         (status = 200, body = ApiResponse<AuthMeResponseDto>),
-        (status = 401)
     )
 )]
 pub async fn handle_get_me(
@@ -170,7 +168,6 @@ pub async fn handle_get_me(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<AuthIntrospectionResponseDto>),
-        (status = 401)
     )
 )]
 pub async fn handle_introspect(

@@ -23,8 +23,6 @@ use crate::state::ExamState;
     params(ExamScheduleQuery),
     responses(
         (status = 200, body = PaginatedResponse<ExamScheduleDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_schedules(
@@ -51,8 +49,6 @@ pub(crate) async fn handle_list_schedules(
     responses(
         (status = 201, body = ApiResponse<ExamScheduleDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)
@@ -76,8 +72,6 @@ pub(crate) async fn handle_create_schedule(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ExamScheduleDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -101,8 +95,6 @@ pub(crate) async fn handle_get_schedule(
     responses(
         (status = 200, body = ApiResponse<ExamScheduleDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)
@@ -127,8 +119,6 @@ pub(crate) async fn handle_update_schedule(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -152,8 +142,6 @@ pub(crate) async fn handle_cancel_schedule(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<AccessCodeDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -176,8 +164,6 @@ pub(crate) async fn handle_get_access_code(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<AccessCodeDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

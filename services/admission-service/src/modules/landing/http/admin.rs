@@ -20,8 +20,6 @@ use crate::state::AdmissionState;
     tag = "Admission — Landing",
     responses(
         (status = 200, body = ApiResponse<LandingDraftOverviewDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_landing_draft(
@@ -43,8 +41,6 @@ pub(crate) async fn handle_get_landing_draft(
     responses(
         (status = 200, body = ApiResponse<LandingDraftOverviewDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_save_landing_section(
@@ -68,8 +64,6 @@ pub(crate) async fn handle_save_landing_section(
     responses(
         (status = 201, body = ApiResponse<LandingImageDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
     )
 )]
@@ -97,8 +91,6 @@ pub(crate) async fn handle_upload_landing_image(
     tag = "Admission — Landing",
     responses(
         (status = 200, body = ApiResponse<LandingDraftOverviewDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -119,8 +111,6 @@ pub(crate) async fn handle_publish_landing(
     tag = "Admission — Landing",
     responses(
         (status = 200, body = ApiResponse<LandingDraftOverviewDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_discard_landing(

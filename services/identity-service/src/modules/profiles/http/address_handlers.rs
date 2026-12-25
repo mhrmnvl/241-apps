@@ -94,7 +94,7 @@ pub async fn handle_remove_mine(
     operation_id = "list_user_addresses",
     tag = "Profiles",
     params(("userId" = Uuid, Path, description = "User UUID")),
-    responses((status = 200, body = ApiResponse<Vec<ProfileAddressResponseDto>>), (status = 401), (status = 403), (status = 404))
+    responses((status = 200, body = ApiResponse<Vec<ProfileAddressResponseDto>>), (status = 404))
 )]
 pub async fn handle_list_for_user(
     State(state): State<IdentityState>,
@@ -114,7 +114,7 @@ pub async fn handle_list_for_user(
     tag = "Profiles",
     params(("userId" = Uuid, Path, description = "User UUID")),
     request_body = CreateAddressDto,
-    responses((status = 201, body = ApiResponse<ProfileAddressResponseDto>), (status = 400), (status = 401), (status = 403), (status = 404))
+    responses((status = 201, body = ApiResponse<ProfileAddressResponseDto>), (status = 400), (status = 404))
 )]
 pub async fn handle_add_for_user(
     State(state): State<IdentityState>,
@@ -138,7 +138,7 @@ pub async fn handle_add_for_user(
         ("addressId" = Uuid, Path, description = "Address UUID")
     ),
     request_body = UpdateAddressDto,
-    responses((status = 200, body = ApiResponse<ProfileAddressResponseDto>), (status = 400), (status = 401), (status = 403), (status = 404))
+    responses((status = 200, body = ApiResponse<ProfileAddressResponseDto>), (status = 400), (status = 404))
 )]
 pub async fn handle_update_for_user(
     State(state): State<IdentityState>,
@@ -161,7 +161,7 @@ pub async fn handle_update_for_user(
         ("userId" = Uuid, Path, description = "User UUID"),
         ("addressId" = Uuid, Path, description = "Address UUID")
     ),
-    responses((status = 204), (status = 401), (status = 403), (status = 404))
+    responses((status = 204), (status = 404))
 )]
 pub async fn handle_remove_for_user(
     State(state): State<IdentityState>,

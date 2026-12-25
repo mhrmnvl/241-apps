@@ -3,7 +3,7 @@ use axum::extract::State;
 use axum::routing::get;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use super::domain::{AttendanceTodayDto, MyPresenceDashboardDto, PendingLeavesDto};
@@ -27,7 +27,6 @@ pub(super) fn router() -> Router<PresenceState> {
     get, path = "/presence/dashboard/attendance-today", tag = "Dashboard",
     responses(
         (status = 200, body = ApiResponse<AttendanceTodayDto>),
-        (status = 401, body = ErrorEnvelope), (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_attendance_today(
@@ -42,7 +41,6 @@ pub(crate) async fn handle_attendance_today(
     get, path = "/presence/dashboard/pending-leaves", tag = "Dashboard",
     responses(
         (status = 200, body = ApiResponse<PendingLeavesDto>),
-        (status = 401, body = ErrorEnvelope), (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_pending_leaves(
@@ -57,7 +55,6 @@ pub(crate) async fn handle_pending_leaves(
     get, path = "/presence/dashboard/me", tag = "Dashboard",
     responses(
         (status = 200, body = ApiResponse<MyPresenceDashboardDto>),
-        (status = 401, body = ErrorEnvelope), (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_my_dashboard(

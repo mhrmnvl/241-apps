@@ -23,8 +23,6 @@ use crate::state::FinanceState;
     tag = "My Finance (Student Self-Service)",
     responses(
         (status = 200, body = ApiResponse<Vec<MeBankAccountDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_bank_accounts(
@@ -44,8 +42,6 @@ pub(crate) async fn handle_list_bank_accounts(
     responses(
         (status = 200, body = PaginatedResponse<TransferConfirmationDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_me_transfer_confirmations(
@@ -76,8 +72,6 @@ pub(crate) async fn handle_list_me_transfer_confirmations(
     responses(
         (status = 201, body = ApiResponse<TransferConfirmationDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope),
@@ -104,8 +98,6 @@ pub(crate) async fn handle_create_me_transfer_confirmation(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "Proof file bytes", content_type = "application/octet-stream"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

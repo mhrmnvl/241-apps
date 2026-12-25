@@ -33,8 +33,6 @@ pub(super) fn router() -> Router<FinanceState> {
     tag = "My Finance (Student Self-Service)",
     responses(
         (status = 200, body = ApiResponse<MeFinanceSummaryDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_me_finance_summary(
@@ -55,8 +53,6 @@ pub(crate) async fn handle_me_finance_summary(
     responses(
         (status = 200, body = PaginatedResponse<StudentBillDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_me_bills(
@@ -77,8 +73,6 @@ pub(crate) async fn handle_list_me_bills(
     responses(
         (status = 200, body = PaginatedResponse<StudentPaymentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_me_payments(
@@ -98,8 +92,6 @@ pub(crate) async fn handle_list_me_payments(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<PaymentReceiptDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -122,8 +114,6 @@ pub(crate) async fn handle_get_me_payment_receipt(
     responses(
         (status = 200, body = MeSavingsListResponse),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_me_savings(

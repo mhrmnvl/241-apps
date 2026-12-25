@@ -35,7 +35,6 @@ pub(super) fn router() -> Router<PresenceState> {
     get, path = "/presence/work-patterns", tag = "Work Patterns",
     responses(
         (status = 200, body = ApiResponse<Vec<WorkPatternWithDaysDto>>),
-        (status = 401, body = ErrorEnvelope), (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_patterns(
@@ -53,8 +52,7 @@ pub(crate) async fn handle_list_patterns(
     request_body = CreateWorkPatternInput,
     responses(
         (status = 201, body = ApiResponse<WorkPatternDto>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope)
+        (status = 400, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_pattern(
@@ -73,8 +71,7 @@ pub(crate) async fn handle_create_pattern(
     params(("id" = Uuid, Path)), request_body = UpdateWorkPatternInput,
     responses(
         (status = 200, body = ApiResponse<WorkPatternDto>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
+        (status = 400, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -95,7 +92,6 @@ pub(crate) async fn handle_update_pattern(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 401, body = ErrorEnvelope), (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -114,8 +110,7 @@ pub(crate) async fn handle_delete_pattern(
     params(("id" = Uuid, Path)), request_body = ReplaceWorkPatternDaysInput,
     responses(
         (status = 200, body = ApiResponse<Vec<WorkPatternDayDto>>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
+        (status = 400, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]

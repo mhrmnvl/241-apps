@@ -18,7 +18,7 @@ use crate::state::IdentityState;
 
 #[utoipa::path(
     get, path = "/religions", operation_id = "list_religions", tag = "Religions", params(ReferenceListQuery),
-    responses((status = 200, body = PaginatedResponse<ReligionResponseDto>), (status = 401), (status = 403))
+    responses((status = 200, body = PaginatedResponse<ReligionResponseDto>),)
 )]
 pub async fn handle_get_religions(
     State(state): State<IdentityState>,
@@ -33,7 +33,7 @@ pub async fn handle_get_religions(
 
 #[utoipa::path(
     post, path = "/religions", operation_id = "create_religion", tag = "Religions", request_body = CreateReligionDto,
-    responses((status = 201, body = ApiResponse<ReligionResponseDto>), (status = 401), (status = 403), (status = 409))
+    responses((status = 201, body = ApiResponse<ReligionResponseDto>), (status = 409))
 )]
 pub async fn handle_create_religion(
     State(state): State<IdentityState>,
@@ -48,7 +48,7 @@ pub async fn handle_create_religion(
 
 #[utoipa::path(
     get, path = "/religions/{id}", operation_id = "get_religion", tag = "Religions", params(("id" = Uuid, Path, description = "Religion UUID")),
-    responses((status = 200, body = ApiResponse<ReligionResponseDto>), (status = 401), (status = 403), (status = 404))
+    responses((status = 200, body = ApiResponse<ReligionResponseDto>), (status = 404))
 )]
 pub async fn handle_get_religion(
     State(state): State<IdentityState>,
@@ -64,7 +64,7 @@ pub async fn handle_get_religion(
 #[utoipa::path(
     patch, path = "/religions/{id}", operation_id = "update_religion", tag = "Religions", params(("id" = Uuid, Path, description = "Religion UUID")),
     request_body = UpdateReligionDto,
-    responses((status = 200, body = ApiResponse<ReligionResponseDto>), (status = 401), (status = 403), (status = 404), (status = 409))
+    responses((status = 200, body = ApiResponse<ReligionResponseDto>), (status = 404), (status = 409))
 )]
 pub async fn handle_update_religion(
     State(state): State<IdentityState>,
@@ -80,7 +80,7 @@ pub async fn handle_update_religion(
 
 #[utoipa::path(
     delete, path = "/religions/{id}", operation_id = "delete_religion", tag = "Religions", params(("id" = Uuid, Path, description = "Religion UUID")),
-    responses((status = 204), (status = 401), (status = 403), (status = 404), (status = 409))
+    responses((status = 204), (status = 404), (status = 409))
 )]
 pub async fn handle_delete_religion(
     State(state): State<IdentityState>,
@@ -94,7 +94,7 @@ pub async fn handle_delete_religion(
 
 #[utoipa::path(
     get, path = "/blood-types", operation_id = "list_blood_types", tag = "Blood Types", params(ReferenceListQuery),
-    responses((status = 200, body = PaginatedResponse<BloodTypeResponseDto>), (status = 401), (status = 403))
+    responses((status = 200, body = PaginatedResponse<BloodTypeResponseDto>),)
 )]
 pub async fn handle_get_blood_types(
     State(state): State<IdentityState>,
@@ -109,7 +109,7 @@ pub async fn handle_get_blood_types(
 
 #[utoipa::path(
     post, path = "/blood-types", operation_id = "create_blood_type", tag = "Blood Types", request_body = CreateBloodTypeDto,
-    responses((status = 201, body = ApiResponse<BloodTypeResponseDto>), (status = 401), (status = 403), (status = 409))
+    responses((status = 201, body = ApiResponse<BloodTypeResponseDto>), (status = 409))
 )]
 pub async fn handle_create_blood_type(
     State(state): State<IdentityState>,
@@ -124,7 +124,7 @@ pub async fn handle_create_blood_type(
 
 #[utoipa::path(
     get, path = "/blood-types/{id}", operation_id = "get_blood_type", tag = "Blood Types", params(("id" = Uuid, Path, description = "Blood type UUID")),
-    responses((status = 200, body = ApiResponse<BloodTypeResponseDto>), (status = 401), (status = 403), (status = 404))
+    responses((status = 200, body = ApiResponse<BloodTypeResponseDto>), (status = 404))
 )]
 pub async fn handle_get_blood_type(
     State(state): State<IdentityState>,
@@ -140,7 +140,7 @@ pub async fn handle_get_blood_type(
 #[utoipa::path(
     patch, path = "/blood-types/{id}", operation_id = "update_blood_type", tag = "Blood Types", params(("id" = Uuid, Path, description = "Blood type UUID")),
     request_body = UpdateBloodTypeDto,
-    responses((status = 200, body = ApiResponse<BloodTypeResponseDto>), (status = 401), (status = 403), (status = 404), (status = 409))
+    responses((status = 200, body = ApiResponse<BloodTypeResponseDto>), (status = 404), (status = 409))
 )]
 pub async fn handle_update_blood_type(
     State(state): State<IdentityState>,
@@ -156,7 +156,7 @@ pub async fn handle_update_blood_type(
 
 #[utoipa::path(
     delete, path = "/blood-types/{id}", operation_id = "delete_blood_type", tag = "Blood Types", params(("id" = Uuid, Path, description = "Blood type UUID")),
-    responses((status = 204), (status = 401), (status = 403), (status = 404), (status = 409))
+    responses((status = 204), (status = 404), (status = 409))
 )]
 pub async fn handle_delete_blood_type(
     State(state): State<IdentityState>,

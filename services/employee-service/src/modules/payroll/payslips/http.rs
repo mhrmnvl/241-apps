@@ -52,8 +52,6 @@ async fn check_perm(
     responses(
         (status = 200, body = ApiResponse<PayslipDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
@@ -87,8 +85,6 @@ pub(crate) async fn handle_my_payslip(
     tag = "Payroll Payslips",
     responses(
         (status = 200, body = ApiResponse<Option<LatestPayslipPeriodDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_my_latest_period(
@@ -120,8 +116,6 @@ pub(crate) async fn handle_my_latest_period(
     responses(
         (status = 200, body = ApiResponse<PayslipDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
@@ -157,8 +151,6 @@ pub(crate) async fn handle_get_payslip(
     responses(
         (status = 200, body = ApiResponse<Vec<PayslipSummaryDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]

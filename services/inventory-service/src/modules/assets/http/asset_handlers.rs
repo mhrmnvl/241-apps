@@ -38,8 +38,6 @@ pub(super) fn router() -> Router<InventoryState> {
     responses(
         (status = 200, body = PaginatedResponse<InventoryAssetDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_assets(
@@ -60,8 +58,6 @@ pub(crate) async fn handle_list_assets(
     responses(
         (status = 201, body = ApiResponse<InventoryAssetDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -83,8 +79,6 @@ pub(crate) async fn handle_create_asset(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<InventoryAssetDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -106,8 +100,6 @@ pub(crate) async fn handle_get_asset(
     responses(
         (status = 200, body = ApiResponse<InventoryAssetDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -131,8 +123,6 @@ pub(crate) async fn handle_update_asset(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Asset deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

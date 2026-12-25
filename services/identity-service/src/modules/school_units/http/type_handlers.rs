@@ -15,7 +15,7 @@ use crate::state::IdentityState;
 
 #[utoipa::path(
     get, path = "/school-unit-types", operation_id = "list_school_unit_types", tag = "School Unit Types",
-    responses((status = 200, body = ApiResponse<Vec<SchoolUnitTypeItemResponseDto>>), (status = 401), (status = 403))
+    responses((status = 200, body = ApiResponse<Vec<SchoolUnitTypeItemResponseDto>>),)
 )]
 pub async fn handle_list_types(
     State(state): State<IdentityState>,
@@ -27,7 +27,7 @@ pub async fn handle_list_types(
 
 #[utoipa::path(
     post, path = "/school-unit-types", operation_id = "create_school_unit_type", tag = "School Unit Types", request_body = CreateSchoolUnitTypeDto,
-    responses((status = 201, body = ApiResponse<SchoolUnitTypeItemResponseDto>), (status = 401), (status = 403), (status = 409))
+    responses((status = 201, body = ApiResponse<SchoolUnitTypeItemResponseDto>), (status = 409))
 )]
 pub async fn handle_create_type(
     State(state): State<IdentityState>,
@@ -42,7 +42,7 @@ pub async fn handle_create_type(
 
 #[utoipa::path(
     get, path = "/school-unit-types/{id}", operation_id = "get_school_unit_type", tag = "School Unit Types", params(("id" = Uuid, Path, description = "School unit type UUID")),
-    responses((status = 200, body = ApiResponse<SchoolUnitTypeItemResponseDto>), (status = 401), (status = 403), (status = 404))
+    responses((status = 200, body = ApiResponse<SchoolUnitTypeItemResponseDto>), (status = 404))
 )]
 pub async fn handle_get_type(
     State(state): State<IdentityState>,
@@ -58,7 +58,7 @@ pub async fn handle_get_type(
 #[utoipa::path(
     patch, path = "/school-unit-types/{id}", operation_id = "update_school_unit_type", tag = "School Unit Types", params(("id" = Uuid, Path, description = "School unit type UUID")),
     request_body = UpdateSchoolUnitTypeDto,
-    responses((status = 200, body = ApiResponse<SchoolUnitTypeItemResponseDto>), (status = 401), (status = 403), (status = 404))
+    responses((status = 200, body = ApiResponse<SchoolUnitTypeItemResponseDto>), (status = 404))
 )]
 pub async fn handle_update_type(
     State(state): State<IdentityState>,
@@ -74,7 +74,7 @@ pub async fn handle_update_type(
 
 #[utoipa::path(
     delete, path = "/school-unit-types/{id}", operation_id = "delete_school_unit_type", tag = "School Unit Types", params(("id" = Uuid, Path, description = "School unit type UUID")),
-    responses((status = 204), (status = 401), (status = 403), (status = 404))
+    responses((status = 204), (status = 404))
 )]
 pub async fn handle_delete_type(
     State(state): State<IdentityState>,

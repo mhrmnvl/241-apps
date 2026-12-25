@@ -44,7 +44,6 @@ pub(super) fn bulk_router() -> Router<PresenceState> {
     params(ListAssignmentsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<WorkPatternAssignmentDto>>),
-        (status = 401, body = ErrorEnvelope), (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -64,8 +63,7 @@ pub(crate) async fn handle_list_assignments(
     request_body = CreateWorkPatternAssignmentInput,
     responses(
         (status = 201, body = ApiResponse<WorkPatternAssignmentDto>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
+        (status = 400, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -85,8 +83,7 @@ pub(crate) async fn handle_assign_pattern(
     params(ListNonWorkingDaysQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<HolidayDto>>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
+        (status = 400, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_non_working_days(
@@ -105,8 +102,7 @@ pub(crate) async fn handle_list_non_working_days(
     request_body = BulkNonWorkingDaysInput,
     responses(
         (status = 201, body = ApiResponse<NonWorkingDayImportDto>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
+        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_bulk_non_working_days(
@@ -125,8 +121,7 @@ pub(crate) async fn handle_bulk_non_working_days(
     params(("id" = Uuid, Path)), request_body = UpdateNonWorkingDayInput,
     responses(
         (status = 200, body = ApiResponse<NonWorkingDayDto>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope)
+        (status = 400, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_update_non_working_day(
@@ -146,7 +141,6 @@ pub(crate) async fn handle_update_non_working_day(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 401, body = ErrorEnvelope), (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

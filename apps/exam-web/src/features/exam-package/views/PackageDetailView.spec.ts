@@ -7,7 +7,7 @@ import * as vueRouter from 'vue-router'
 import PackageDetailView from './PackageDetailView.vue'
 import { useExamPackageStore } from '../stores/examPackageStore'
 import type { ExamPackageView } from '../types'
-import { CARDS, cardRows } from '@/test/dataTableCards'
+import { CARDS, cardRows } from '@mts241alikhlash/ui/test/data-table-cards'
 
 type Wrapper = Pick<VueWrapper, 'findAll' | 'get'>
 

@@ -27,8 +27,6 @@ pub(crate) struct EmployeeOptionsQuery {
     security(("bearerAuth" = []), ("provisioningToken" = [])),
     responses(
         (status = 200, body = PaginatedResponse<EmployeeOptionDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]

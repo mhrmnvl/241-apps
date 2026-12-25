@@ -79,8 +79,6 @@ pub(crate) fn bulk_router() -> Router<AssessmentState> {
     tag = "Report Card Format",
     responses(
         (status = 200, body = ApiResponse<RaporFormatSettingsDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_settings(
@@ -106,8 +104,6 @@ pub(crate) async fn handle_get_settings(
     responses(
         (status = 200, body = ApiResponse<RaporFormatSettingsDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_save_settings(
@@ -129,8 +125,6 @@ pub(crate) async fn handle_save_settings(
     responses(
         (status = 200, body = ApiResponse<RaporPrintDataDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -156,8 +150,6 @@ pub(crate) async fn handle_classroom_data(
     responses(
         (status = 200, body = ApiResponse<RaporPrintDataDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

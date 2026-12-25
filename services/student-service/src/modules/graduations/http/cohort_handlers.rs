@@ -21,7 +21,6 @@ use crate::state::StudentState;
     tag = "Graduations",
     responses(
         (status = 200, body = ApiResponse<GraduationCandidateListDto>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_candidates(
@@ -39,7 +38,6 @@ pub(crate) async fn handle_list_candidates(
     params(ListGraduationHoldsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<GraduationHoldDto>>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_holds(
@@ -61,7 +59,6 @@ pub(crate) async fn handle_list_holds(
     responses(
         (status = 201, body = ApiResponse<BulkGraduationResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

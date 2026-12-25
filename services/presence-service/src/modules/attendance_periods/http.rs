@@ -41,8 +41,6 @@ pub(super) fn router() -> Router<PresenceState> {
     responses(
         (status = 200, body = ApiResponse<Vec<AttendancePeriodDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_periods(
@@ -64,8 +62,6 @@ pub(crate) async fn handle_list_periods(
     responses(
         (status = 200, body = ApiResponse<AttendancePeriodDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
@@ -91,7 +87,6 @@ pub(crate) async fn handle_close_period(
     responses(
         (status = 200, body = ApiResponse<PeriodClosedDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_is_period_closed(

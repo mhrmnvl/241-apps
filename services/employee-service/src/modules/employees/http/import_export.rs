@@ -59,8 +59,6 @@ async fn extract_xlsx_file(multipart: Multipart) -> Result<Vec<u8>, AppError> {
             description = "Employee list as an Excel file (.xlsx)",
             content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         ),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -85,8 +83,6 @@ pub(crate) async fn handle_export_employees(
             description = "Employee import template as an Excel file (.xlsx)",
             content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         ),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_import_template(
@@ -106,8 +102,6 @@ pub(crate) async fn handle_import_template(
     responses(
         (status = 201, body = ApiResponse<BulkImportEmployeesResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -135,8 +129,6 @@ pub(crate) async fn handle_bulk_import(
     responses(
         (status = 201, body = ApiResponse<ResolveBulkImportResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]

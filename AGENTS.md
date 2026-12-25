@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repository holds the next-generation monorepo for MTs Persis 241 Al-Ikhlash: Rust microservices (`crates/platform-core`, `services/*`), deterministic OpenAPI contracts (`contracts/*`), and Bun-managed Vue 3 + Vite 8 web apps (`packages/*`, `apps/*`).
+This repository holds the next-generation monorepo for MTs Persis 241 Al-Ikhlash: Rust microservices (`services/*`) on shared crates (`crates/*`), deterministic OpenAPI contracts (`contracts/*`), and Bun-managed Vue 3 + Vite 8 web apps (`packages/*`, `apps/*`).
 
 ## Before you edit
 

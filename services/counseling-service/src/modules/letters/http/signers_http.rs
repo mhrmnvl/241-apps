@@ -22,7 +22,6 @@ use crate::state::CounselingState;
     params(ListSignersQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<LetterSignerDto>>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_signers(
@@ -44,7 +43,6 @@ pub(crate) async fn handle_list_signers(
     responses(
         (status = 201, body = ApiResponse<LetterSignerDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_signer(
@@ -66,7 +64,6 @@ pub(crate) async fn handle_create_signer(
     responses(
         (status = 200, body = ApiResponse<LetterSignerDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -88,7 +85,6 @@ pub(crate) async fn handle_update_signer(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -111,7 +107,6 @@ pub(crate) async fn handle_delete_signer(
     responses(
         (status = 200, body = ApiResponse<LetterSignerDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

@@ -42,8 +42,6 @@ pub(super) fn router() -> Router<FinanceState> {
     responses(
         (status = 200, body = ApiResponse<GeneralLedgerReportResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -76,8 +74,6 @@ pub(crate) async fn handle_get_general_ledger(
     responses(
         (status = 200, body = ApiResponse<TrialBalanceReportResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -108,8 +104,6 @@ pub(crate) async fn handle_get_trial_balance(
     responses(
         (status = 200, body = ApiResponse<ActivityReportResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_activity(
@@ -137,8 +131,6 @@ pub(crate) async fn handle_get_activity(
     responses(
         (status = 200, body = ApiResponse<BalanceSheetReportResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_balance_sheet(

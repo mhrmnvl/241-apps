@@ -58,8 +58,6 @@ fn parse_slot_ids_query(raw: Option<&str>) -> Result<Option<Vec<Uuid>>, AppError
     params(RoomOverviewQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<RoomOverviewDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_rooms_overview(
@@ -85,8 +83,6 @@ pub(crate) async fn handle_list_rooms_overview(
     responses(
         (status = 200, body = ApiResponse<Vec<RoomFieldNoteDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_field_notes(
@@ -109,8 +105,6 @@ pub(crate) async fn handle_list_field_notes(
     params(RoomReportListQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<RoomReportSummaryDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_room_reports(
@@ -131,8 +125,6 @@ pub(crate) async fn handle_list_room_reports(
     params(("roomId" = Uuid, Path), RoomMonitorQuery),
     responses(
         (status = 200, body = RoomMonitorResponseDto),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

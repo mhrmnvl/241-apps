@@ -22,7 +22,6 @@ use crate::state::StudentState;
     responses(
         (status = 200, body = ApiResponse<Vec<ActiveEnrollmentSummaryDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_search_enrollments(
@@ -41,7 +40,6 @@ pub(crate) async fn handle_search_enrollments(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<ActiveEnrollmentSummaryDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_active_enrollment(
@@ -63,7 +61,6 @@ pub(crate) async fn handle_get_active_enrollment(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<ActiveEnrollmentSummaryDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_enrollment_summary(
@@ -82,7 +79,6 @@ pub(crate) async fn handle_get_enrollment_summary(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ActiveEnrollmentSummaryDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_by_classroom(
@@ -112,7 +108,6 @@ pub(crate) async fn handle_list_by_classroom(
     responses(
         (status = 200, body = ApiResponse<Vec<ActiveEnrollmentSummaryDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_by_ids(
@@ -133,7 +128,6 @@ pub(crate) async fn handle_list_by_ids(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<RolloverResultDto>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_rollover_enrollments(

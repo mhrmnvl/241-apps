@@ -21,8 +21,6 @@ use crate::state::PortalState;
     params(AdminAlbumListQuery),
     responses(
         (status = 200, body = PaginatedResponse<GalleryAlbumListItemDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_albums(
@@ -41,8 +39,6 @@ pub(crate) async fn handle_list_albums(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<GalleryAlbumDetailDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -63,8 +59,6 @@ pub(crate) async fn handle_get_album(
     responses(
         (status = 201, body = ApiResponse<GalleryAlbumDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_album(
@@ -88,8 +82,6 @@ pub(crate) async fn handle_create_album(
     responses(
         (status = 200, body = ApiResponse<GalleryAlbumDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -115,8 +107,6 @@ pub(crate) async fn handle_update_album(
     responses(
         (status = 200, body = ApiResponse<GalleryAlbumDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)
@@ -143,8 +133,6 @@ pub(crate) async fn handle_publish_album(
     responses(
         (status = 200, body = ApiResponse<GalleryAlbumDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -168,8 +156,6 @@ pub(crate) async fn handle_unpublish_album(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Album deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

@@ -23,8 +23,6 @@ use crate::state::ExamState;
     params(ExamPackageQuery),
     responses(
         (status = 200, body = PaginatedResponse<ExamPackageSummaryDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_packages(
@@ -54,8 +52,6 @@ pub(crate) async fn handle_list_packages(
     responses(
         (status = 201, body = ApiResponse<ExamPackageDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_package(
@@ -76,8 +72,6 @@ pub(crate) async fn handle_create_package(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ExamPackageViewDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -101,8 +95,6 @@ pub(crate) async fn handle_get_package(
     responses(
         (status = 200, body = ApiResponse<ExamPackageDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -126,8 +118,6 @@ pub(crate) async fn handle_rename_package(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -150,8 +140,6 @@ pub(crate) async fn handle_delete_package(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ExamPackagePrintDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -173,8 +161,6 @@ pub(crate) async fn handle_get_package_print(
     params(("id" = Uuid, Path)),
     responses(
         (status = 201, body = ApiResponse<ExamPackageDetailDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

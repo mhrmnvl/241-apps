@@ -21,8 +21,6 @@ use crate::state::FinanceState;
     params(ListStudentFeeConcessionsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<StudentFeeConcessionDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_concessions(
@@ -43,8 +41,6 @@ pub(crate) async fn handle_list_concessions(
     responses(
         (status = 201, body = ApiResponse<StudentFeeConcessionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
@@ -69,8 +65,6 @@ pub(crate) async fn handle_create_concession(
     responses(
         (status = 200, body = ApiResponse<StudentFeeConcessionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

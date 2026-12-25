@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
-import { rowActionProps } from '@/test/dataTableCards'
+import { rowActionProps } from '@mts241alikhlash/ui/test/data-table-cards'
 import PackageReviewListView from './PackageReviewListView.vue'
 import type { ExamPackageSummary } from '../types'
 

@@ -23,8 +23,6 @@ use crate::state::AssessmentState;
     responses(
         (status = 200, body = ApiResponse<RdmFillResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
     )
 )]
@@ -57,8 +55,6 @@ pub(super) async fn handle_fill(
     responses(
         (status = 200, body = ApiResponse<RdmImportPreviewDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
     )
@@ -88,8 +84,6 @@ pub(super) async fn handle_import_preview(
     responses(
         (status = 200, body = ApiResponse<RdmImportResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
     )

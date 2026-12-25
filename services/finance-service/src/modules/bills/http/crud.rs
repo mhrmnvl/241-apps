@@ -21,8 +21,6 @@ use crate::state::FinanceState;
     responses(
         (status = 200, body = PaginatedResponse<StudentBillDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_bills(
@@ -42,8 +40,6 @@ pub(crate) async fn handle_list_bills(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<StudentBillDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -65,8 +61,6 @@ pub(crate) async fn handle_get_bill(
     responses(
         (status = 201, body = ApiResponse<StudentBillDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
@@ -91,8 +85,6 @@ pub(crate) async fn handle_issue_bill(
     responses(
         (status = 201, body = ApiResponse<BulkSppResponse>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)

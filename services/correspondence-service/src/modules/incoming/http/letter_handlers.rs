@@ -41,7 +41,6 @@ pub(crate) struct ListIncomingLettersQuery {
     responses(
         (status = 200, body = PaginatedResponse<IncomingLetter>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_incoming_letters(
@@ -79,7 +78,6 @@ pub(crate) async fn handle_list_incoming_letters(
     responses(
         (status = 201, body = ApiResponse<IncomingLetter>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_incoming_letter(
@@ -99,7 +97,6 @@ pub(crate) async fn handle_create_incoming_letter(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<IncomingLetter>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -122,7 +119,6 @@ pub(crate) async fn handle_get_incoming_letter(
     responses(
         (status = 200, body = ApiResponse<IncomingLetter>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -145,7 +141,6 @@ pub(crate) async fn handle_update_incoming_letter(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Incoming letter deleted"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

@@ -22,7 +22,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = PaginatedResponse<AcademicCalendarDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_academic_calendars(
@@ -54,7 +53,6 @@ pub(crate) async fn handle_list_academic_calendars(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<AcademicCalendarDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -75,7 +73,6 @@ pub(crate) async fn handle_get_academic_calendar(
     responses(
         (status = 201, body = ApiResponse<AcademicCalendarDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -99,7 +96,6 @@ pub(crate) async fn handle_create_academic_calendar(
     responses(
         (status = 200, body = ApiResponse<AcademicCalendarDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -121,7 +117,6 @@ pub(crate) async fn handle_update_academic_calendar(
     responses(
         (status = 204, description = "Calendar entry deleted"),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -142,7 +137,6 @@ pub(crate) async fn handle_bulk_delete_academic_calendars(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Calendar entry deleted"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

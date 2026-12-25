@@ -23,7 +23,6 @@ use crate::state::StudentState;
     responses(
         (status = 200, body = ApiResponse<PromotionRecommendationDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_recommend_promotions(
@@ -43,7 +42,6 @@ pub(crate) async fn handle_recommend_promotions(
     responses(
         (status = 200, body = ApiResponse<PromotionPreviewDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -64,7 +62,6 @@ pub(crate) async fn handle_preview_promotions(
     responses(
         (status = 200, body = ApiResponse<PromotionResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

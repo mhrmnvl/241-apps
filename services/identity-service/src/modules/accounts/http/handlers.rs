@@ -24,7 +24,6 @@ use crate::state::IdentityState;
     responses(
         (status = 201, body = ApiResponse<AccountProvisionResultResponseDto>),
         (status = 400),
-        (status = 401),
         (status = 409)
     )
 )]
@@ -44,7 +43,7 @@ pub async fn handle_provision(
     tag = "Accounts",
     params(AccountLookupQuery),
     security(("provisioningToken" = [])),
-    responses((status = 200, body = ApiResponse<AccountLookupResponseDto>), (status = 401))
+    responses((status = 200, body = ApiResponse<AccountLookupResponseDto>),)
 )]
 pub async fn handle_lookup(
     State(state): State<IdentityState>,
@@ -66,7 +65,6 @@ pub async fn handle_lookup(
     responses(
         (status = 200, body = ApiResponse<Vec<AccountLookupResponseDto>>),
         (status = 400),
-        (status = 401)
     )
 )]
 pub async fn handle_lookups(
@@ -88,7 +86,6 @@ pub async fn handle_lookups(
     responses(
         (status = 200, body = ApiResponse<Vec<ResetPasswordEntryDto>>),
         (status = 400),
-        (status = 401)
     )
 )]
 pub async fn handle_reset_passwords(

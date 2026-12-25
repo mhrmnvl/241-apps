@@ -6,7 +6,11 @@ import { createPinia, setActivePinia } from 'pinia'
 import PackageListView from './PackageListView.vue'
 import { useExamPackageStore } from '../stores/examPackageStore'
 import type { ExamPackageSummary } from '../types'
-import { CARDS, cardRows, rowActionProps } from '@/test/dataTableCards'
+import {
+  CARDS,
+  cardRows,
+  rowActionProps,
+} from '@mts241alikhlash/ui/test/data-table-cards'
 
 const { filters, loadReferences, push, permissions, refresh, copyPackage } =
   vi.hoisted(() => ({

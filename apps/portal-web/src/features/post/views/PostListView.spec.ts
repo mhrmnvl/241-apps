@@ -7,7 +7,7 @@ import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { useAuthStore } from '@mts241alikhlash/platform/auth'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
-import { makeTestUser } from '@/__tests__/fixtures'
+import { makeTestUser } from '@/test/fixtures'
 import { postApi } from '../api/postApi'
 import PostListView from './PostListView.vue'
 

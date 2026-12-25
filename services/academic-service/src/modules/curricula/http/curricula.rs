@@ -23,7 +23,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = PaginatedResponse<CurriculumDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_curricula(
@@ -57,7 +56,6 @@ pub(crate) async fn handle_list_curricula(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CurriculumDetailDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -80,7 +78,6 @@ pub(crate) async fn handle_get_curriculum(
     responses(
         (status = 201, body = ApiResponse<CurriculumDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -105,7 +102,6 @@ pub(crate) async fn handle_create_curriculum(
     responses(
         (status = 200, body = ApiResponse<CurriculumDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -129,7 +125,6 @@ pub(crate) async fn handle_update_curriculum(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Curriculum deleted"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

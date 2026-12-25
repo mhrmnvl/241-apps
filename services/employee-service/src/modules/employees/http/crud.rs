@@ -24,8 +24,6 @@ const DEFAULT_LIMIT: i64 = 10;
     params(ListEmployeesQuery),
     responses(
         (status = 200, body = PaginatedResponse<EmployeeDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -60,8 +58,6 @@ pub(crate) async fn handle_list_employees(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<EmployeeDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
@@ -85,8 +81,6 @@ pub(crate) async fn handle_get_employee(
     responses(
         (status = 201, body = ApiResponse<EmployeeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
@@ -114,8 +108,6 @@ pub(crate) async fn handle_create_employee(
     responses(
         (status = 200, body = ApiResponse<EmployeeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
@@ -142,8 +134,6 @@ pub(crate) async fn handle_update_employee(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Employee deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )

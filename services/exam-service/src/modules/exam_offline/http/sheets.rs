@@ -32,8 +32,6 @@ use super::{GRADE_PERMS, READ_PERMS};
     responses(
         (status = 200, body = ApiResponse<OfflineImportResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
@@ -61,8 +59,6 @@ pub(crate) async fn handle_import_scores(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "The score sheet", content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

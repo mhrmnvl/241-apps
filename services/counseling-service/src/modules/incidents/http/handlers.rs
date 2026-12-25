@@ -26,7 +26,6 @@ use crate::state::CounselingState;
     params(ListIncidentsQuery),
     responses(
         (status = 200, body = PaginatedResponse<IncidentDto>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_incidents(
@@ -66,7 +65,6 @@ pub(crate) async fn handle_list_incidents(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<IncidentDetailDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -87,7 +85,6 @@ pub(crate) async fn handle_get_incident(
     responses(
         (status = 201, body = ApiResponse<IncidentDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_incident(
@@ -110,7 +107,6 @@ pub(crate) async fn handle_create_incident(
     responses(
         (status = 200, body = ApiResponse<IncidentDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -132,7 +128,6 @@ pub(crate) async fn handle_update_incident(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -155,7 +150,6 @@ pub(crate) async fn handle_delete_incident(
     responses(
         (status = 201, body = ApiResponse<IncidentEvidenceDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -182,7 +176,6 @@ pub(crate) async fn handle_upload_incident_evidence(
     params(("id" = Uuid, Path), ("evidenceId" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

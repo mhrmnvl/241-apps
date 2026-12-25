@@ -44,8 +44,6 @@ pub fn upload_router() -> Router<ExamState> {
     responses(
         (status = 201, body = ApiResponse<ExamFileDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
     )
 )]
@@ -70,8 +68,6 @@ pub(crate) async fn handle_upload_exam_file(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "The image bytes", content_type = "image/png"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

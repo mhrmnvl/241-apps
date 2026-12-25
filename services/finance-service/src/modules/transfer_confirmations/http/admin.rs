@@ -25,8 +25,6 @@ use crate::state::FinanceState;
     responses(
         (status = 200, body = PaginatedResponse<TransferConfirmationDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_transfer_confirmations(
@@ -46,8 +44,6 @@ pub(crate) async fn handle_list_transfer_confirmations(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "Proof file bytes", content_type = "application/octet-stream"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -74,8 +70,6 @@ pub(crate) async fn handle_download_transfer_confirmation_proof(
     responses(
         (status = 200, body = ApiResponse<TransferConfirmationDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)
@@ -103,8 +97,6 @@ pub(crate) async fn handle_approve_transfer_confirmation(
     responses(
         (status = 200, body = ApiResponse<TransferConfirmationDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

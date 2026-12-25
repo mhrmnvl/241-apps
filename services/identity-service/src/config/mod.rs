@@ -16,6 +16,8 @@ use self::parse::{
     parse_string, reader,
 };
 
+pub const DEFAULT_PORT: u16 = 3000;
+
 #[derive(Debug, Clone)]
 pub struct S3PresignConfig {
     pub public_endpoint: String,
@@ -85,7 +87,7 @@ impl IdentityConfig {
         let jwt = parse_jwt_cfg(map)?;
         let cfg = Self {
             node_env: parse_string(map, "NODE_ENV", "development"),
-            port: parse_parsed(map, "PORT", 3000u16)?,
+            port: parse_parsed(map, "PORT", DEFAULT_PORT)?,
             tokio_worker_threads: parse_parsed(map, "TOKIO_WORKER_THREADS", 1usize)?.max(1),
             school_time_zone,
             trust_proxy: parse_parsed(map, "TRUST_PROXY", 0u32)?,

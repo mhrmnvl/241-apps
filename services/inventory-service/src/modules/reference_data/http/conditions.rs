@@ -34,8 +34,6 @@ pub(super) fn router() -> Router<InventoryState> {
     params(SearchQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<InventoryConditionDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_conditions(
@@ -57,8 +55,6 @@ pub(crate) async fn handle_list_conditions(
     responses(
         (status = 201, body = ApiResponse<InventoryConditionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -88,8 +84,6 @@ pub(crate) async fn handle_create_condition(
     responses(
         (status = 200, body = ApiResponse<InventoryConditionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -119,8 +113,6 @@ pub(crate) async fn handle_update_condition(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Condition deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

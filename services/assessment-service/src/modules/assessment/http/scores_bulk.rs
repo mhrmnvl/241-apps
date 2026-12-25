@@ -38,8 +38,6 @@ fn map_records(body: BulkUpsertStudentScoreRequest) -> (uuid::Uuid, Vec<ScoreRow
     responses(
         (status = 201, body = ApiResponse<StudentScoreBulkResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -71,8 +69,6 @@ pub(crate) async fn handle_bulk_upsert(
     responses(
         (status = 201, body = ApiResponse<StudentScoreBulkResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]

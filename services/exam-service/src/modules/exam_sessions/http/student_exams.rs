@@ -20,8 +20,6 @@ use crate::state::ExamState;
     summary = "The exams of the classroom the student is in",
     responses(
         (status = 200, body = ApiResponse<Vec<MyExamDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_my_exams(
@@ -44,8 +42,6 @@ pub(crate) async fn handle_list_my_exams(
     responses(
         (status = 201, body = ApiResponse<StartedSessionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 429, body = ErrorEnvelope)

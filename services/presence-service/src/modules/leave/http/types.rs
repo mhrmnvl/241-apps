@@ -37,7 +37,6 @@ pub(super) fn router() -> Router<PresenceState> {
     get, path = "/presence/leave-types", tag = "Leave", params(ListLeaveTypesQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<LeaveTypeDto>>),
-        (status = 401, body = ErrorEnvelope), (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_leave_types(
@@ -55,8 +54,7 @@ pub(crate) async fn handle_list_leave_types(
     post, path = "/presence/leave-types", tag = "Leave", request_body = CreateLeaveTypeInput,
     responses(
         (status = 201, body = ApiResponse<LeaveTypeDto>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope),
+        (status = 400, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)
     )
 )]
@@ -76,8 +74,7 @@ pub(crate) async fn handle_create_leave_type(
     params(("id" = Uuid, Path)), request_body = UpdateLeaveTypeInput,
     responses(
         (status = 200, body = ApiResponse<LeaveTypeDto>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
+        (status = 400, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)
     )
 )]
@@ -97,7 +94,6 @@ pub(crate) async fn handle_update_leave_type(
     delete, path = "/presence/leave-types/{id}", tag = "Leave", params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 401, body = ErrorEnvelope), (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope)
     )
 )]

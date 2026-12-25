@@ -20,8 +20,6 @@ use crate::state::FinanceState;
     responses(
         (status = 200, body = ApiResponse<StudentPaymentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

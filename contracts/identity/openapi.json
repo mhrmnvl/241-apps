@@ -1,5 +1,27 @@
 {
   "components": {
+    "responses": {
+      "Forbidden": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        },
+        "description": "The caller may not do this"
+      },
+      "Unauthorized": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        },
+        "description": "The caller is not signed in"
+      }
+    },
     "schemas": {
       "AccountLookupQuery": {
         "properties": {
@@ -6061,7 +6083,9 @@
             }
           },
           "400": {},
-          "401": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
           "409": {}
         },
         "security": [
@@ -6111,7 +6135,9 @@
               }
             }
           },
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         },
         "security": [
           {
@@ -6147,7 +6173,9 @@
             }
           },
           "400": {},
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         },
         "security": [
           {
@@ -6183,7 +6211,9 @@
             }
           },
           "400": {},
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         },
         "security": [
           {
@@ -6212,7 +6242,9 @@
         ],
         "responses": {
           "204": {},
-          "401": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
           "404": {}
         },
         "security": [
@@ -6248,7 +6280,9 @@
               }
             }
           },
-          "401": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
           "404": {}
         },
         "security": [
@@ -6294,7 +6328,9 @@
               }
             }
           },
-          "401": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
           "404": {}
         },
         "security": [
@@ -6343,7 +6379,9 @@
             }
           },
           "400": {},
-          "401": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
           "404": {},
           "409": {}
         },
@@ -6384,7 +6422,9 @@
         },
         "responses": {
           "204": {},
-          "401": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
           "404": {}
         },
         "security": [
@@ -6421,7 +6461,9 @@
             }
           },
           "400": {},
-          "401": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
           "404": {}
         },
         "security": [
@@ -6458,7 +6500,9 @@
             }
           },
           "400": {},
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         },
         "security": [
           {
@@ -6554,8 +6598,12 @@
               }
             }
           },
-          "401": {},
-          "403": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         },
         "tags": [
           "Audit Logs"
@@ -6583,7 +6631,9 @@
               }
             }
           },
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         },
         "security": [
           {
@@ -6608,8 +6658,12 @@
               }
             }
           },
-          "401": {},
-          "403": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         },
         "tags": [
           "Audit Logs"
@@ -6640,7 +6694,12 @@
             }
           },
           "400": {},
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         },
         "tags": [
           "Authentication"
@@ -6791,7 +6850,9 @@
               }
             }
           },
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         },
         "security": [
           {
@@ -6859,7 +6920,12 @@
               }
             }
           },
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         },
         "tags": [
           "Authentication"
@@ -6879,7 +6945,12 @@
               }
             }
           },
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         },
         "tags": [
           "Authentication"
@@ -7108,8 +7179,12 @@
               }
             }
           },
-          "401": {},
-          "403": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         },
         "tags": [
           "Blood Types"
@@ -7137,8 +7212,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "409": {}
         },
         "tags": [
@@ -7170,7 +7249,9 @@
             }
           },
           "400": {},
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         },
         "security": [
           {
@@ -7199,8 +7280,12 @@
         ],
         "responses": {
           "204": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {},
           "409": {}
         },
@@ -7232,8 +7317,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -7274,8 +7363,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {},
           "409": {}
         },
@@ -7330,8 +7423,12 @@
               }
             }
           },
-          "401": {},
-          "403": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         },
         "tags": [
           "Permissions"
@@ -7359,8 +7456,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "409": {}
         },
         "tags": [
@@ -7395,8 +7496,12 @@
         },
         "responses": {
           "204": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {},
           "409": {}
         },
@@ -7432,8 +7537,12 @@
         ],
         "responses": {
           "204": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -7454,8 +7563,12 @@
               }
             }
           },
-          "401": {},
-          "403": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         },
         "tags": [
           "Permissions"
@@ -7479,8 +7592,12 @@
         ],
         "responses": {
           "204": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -7521,8 +7638,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -7554,7 +7675,9 @@
             }
           },
           "400": {},
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         },
         "security": [
           {
@@ -7578,6 +7701,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {}
         },
@@ -7608,6 +7737,12 @@
             }
           },
           "400": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {},
           "409": {}
         },
@@ -7628,6 +7763,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
         },
         "tags": [
@@ -7656,7 +7797,13 @@
               }
             }
           },
-          "400": {}
+          "400": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         },
         "tags": [
           "Profiles"
@@ -7680,6 +7827,12 @@
         ],
         "responses": {
           "204": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -7721,6 +7874,12 @@
             }
           },
           "400": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -7740,6 +7899,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "503": {}
         },
@@ -7770,6 +7935,12 @@
             }
           },
           "400": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "503": {}
         },
         "tags": [
@@ -7801,7 +7972,9 @@
             }
           },
           "400": {},
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         },
         "security": [
           {
@@ -7838,8 +8011,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -7881,8 +8058,12 @@
             }
           },
           "400": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {},
           "409": {}
         },
@@ -7916,8 +8097,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -7959,8 +8144,12 @@
             }
           },
           "400": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -7995,8 +8184,12 @@
         ],
         "responses": {
           "204": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -8048,8 +8241,12 @@
             }
           },
           "400": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -8081,7 +8278,9 @@
             }
           },
           "400": {},
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         },
         "security": [
           {
@@ -8106,7 +8305,12 @@
               }
             }
           },
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         },
         "tags": [
           "Regions"
@@ -8137,7 +8341,12 @@
               }
             }
           },
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         },
         "tags": [
           "Regions"
@@ -8205,8 +8414,12 @@
               }
             }
           },
-          "401": {},
-          "403": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         },
         "tags": [
           "Religions"
@@ -8234,8 +8447,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "409": {}
         },
         "tags": [
@@ -8256,7 +8473,9 @@
               }
             }
           },
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         },
         "security": [
           {
@@ -8292,7 +8511,9 @@
             }
           },
           "400": {},
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         },
         "security": [
           {
@@ -8321,8 +8542,12 @@
         ],
         "responses": {
           "204": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {},
           "409": {}
         },
@@ -8354,8 +8579,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -8396,8 +8625,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {},
           "409": {}
         },
@@ -8419,8 +8652,12 @@
               }
             }
           },
-          "401": {},
-          "403": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         },
         "tags": [
           "Roles"
@@ -8448,8 +8685,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "409": {}
         },
         "tags": [
@@ -8474,8 +8715,12 @@
         ],
         "responses": {
           "204": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -8506,8 +8751,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -8548,8 +8797,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -8584,8 +8837,12 @@
         },
         "responses": {
           "204": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {},
           "409": {}
         },
@@ -8621,8 +8878,12 @@
         ],
         "responses": {
           "204": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -8635,8 +8896,12 @@
         "operationId": "delete_school_unit_address",
         "responses": {
           "204": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -8655,8 +8920,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -8685,8 +8954,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -8715,8 +8988,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "409": {}
         },
         "tags": [
@@ -8737,8 +9014,12 @@
               }
             }
           },
-          "401": {},
-          "403": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         },
         "tags": [
           "School Unit Social Media"
@@ -8766,8 +9047,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "409": {}
         },
         "tags": [
@@ -8792,8 +9077,12 @@
         ],
         "responses": {
           "204": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -8834,8 +9123,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -8856,8 +9149,12 @@
               }
             }
           },
-          "401": {},
-          "403": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         },
         "tags": [
           "School Unit Types"
@@ -8885,8 +9182,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "409": {}
         },
         "tags": [
@@ -8911,8 +9212,12 @@
         ],
         "responses": {
           "204": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -8943,8 +9248,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -8985,8 +9294,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -9007,8 +9320,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -9037,8 +9354,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {},
           "409": {}
         },
@@ -9068,8 +9389,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "409": {}
         },
         "tags": [
@@ -9090,7 +9415,12 @@
               }
             }
           },
-          "401": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -9111,7 +9441,9 @@
               }
             }
           },
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         },
         "security": [
           {
@@ -9148,8 +9480,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -9174,8 +9510,12 @@
         ],
         "responses": {
           "204": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -9200,8 +9540,12 @@
         ],
         "responses": {
           "204": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -9247,7 +9591,12 @@
               }
             }
           },
-          "401": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         },
         "tags": [
           "Single sign-on"
@@ -9465,8 +9814,12 @@
               }
             }
           },
-          "401": {},
-          "403": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         },
         "tags": [
           "Users"
@@ -9494,8 +9847,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "409": {}
         },
         "tags": [
@@ -9516,8 +9873,12 @@
               }
             }
           },
-          "401": {},
-          "403": {}
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
         },
         "tags": [
           "Users"
@@ -9541,8 +9902,12 @@
         ],
         "responses": {
           "204": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -9573,8 +9938,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [
@@ -9615,8 +9984,12 @@
               }
             }
           },
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {},
           "409": {}
         },
@@ -9642,8 +10015,12 @@
         ],
         "responses": {
           "204": {},
-          "401": {},
-          "403": {},
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {}
         },
         "tags": [

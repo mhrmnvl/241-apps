@@ -11,7 +11,7 @@ import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import portalErrors from '@mts241alikhlash/web-shared/errors/portal.json'
 import { addErrorSentences } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
-import { makeTestUser } from '@/__tests__/fixtures'
+import { makeTestUser } from '@/test/fixtures'
 import { taxonomyApi } from '../api/taxonomyApi'
 import CategoryListView from './CategoryListView.vue'
 

@@ -22,8 +22,6 @@ use crate::state::PortalState;
     responses(
         (status = 201, body = ApiResponse<GalleryPhotoAdminDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -48,8 +46,6 @@ pub(crate) async fn handle_add_album_photo(
     responses(
         (status = 204, description = "Photo order updated"),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -73,8 +69,6 @@ pub(crate) async fn handle_reorder_album_photos(
     responses(
         (status = 200, body = ApiResponse<GalleryPhotoAdminDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -97,8 +91,6 @@ pub(crate) async fn handle_update_album_photo(
     params(("id" = Uuid, Path), ("photoId" = Uuid, Path)),
     responses(
         (status = 204, description = "Album photo deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

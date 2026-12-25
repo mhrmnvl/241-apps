@@ -21,8 +21,6 @@ use crate::state::ExamState;
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ExamPackageDetailDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -47,8 +45,6 @@ pub(crate) async fn handle_submit_package(
     responses(
         (status = 200, body = ApiResponse<ExamPackageDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -74,8 +70,6 @@ pub(crate) async fn handle_approve_package(
     responses(
         (status = 200, body = ApiResponse<ExamPackageDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -104,8 +98,6 @@ pub(crate) async fn handle_return_package(
     responses(
         (status = 200, body = ApiResponse<AdjustedPackageItemKeyDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

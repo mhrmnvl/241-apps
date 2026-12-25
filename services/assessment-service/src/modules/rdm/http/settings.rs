@@ -15,8 +15,6 @@ use crate::state::AssessmentState;
     tag = "RDM Settings",
     responses(
         (status = 200, body = ApiResponse<RdmSettingDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(super) async fn handle_get_setting(
@@ -35,8 +33,6 @@ pub(super) async fn handle_get_setting(
     responses(
         (status = 200, body = ApiResponse<RdmSettingDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(super) async fn handle_replace_setting(

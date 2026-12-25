@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { useAuthStore } from '@mts241alikhlash/platform/auth'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
-import { makeTestUser } from '@/__tests__/fixtures'
+import { makeTestUser } from '@/test/fixtures'
 import {
   rememberDraftMediaPreview,
   resetDraftMediaPreviewsForTest,

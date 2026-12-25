@@ -30,8 +30,6 @@ pub(super) fn router() -> Router<InventoryState> {
     params(PendingApprovalsQuery),
     responses(
         (status = 200, body = PaginatedResponse<PendingApprovalDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_pending_approvals(
@@ -53,8 +51,6 @@ pub(crate) async fn handle_list_pending_approvals(
     responses(
         (status = 200, body = ApiResponse<ApprovalProcessResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

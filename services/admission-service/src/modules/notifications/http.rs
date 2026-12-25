@@ -46,8 +46,6 @@ pub(super) fn router() -> Router<AdmissionState> {
     tag = "Admission — Applicant",
     responses(
         (status = 200, body = QueueResponse<NotificationDto, NotificationListMeta>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -66,8 +64,6 @@ pub(crate) async fn handle_get_my_notifications(
     tag = "Admission — Applicant",
     responses(
         (status = 200, body = ApiResponse<NotificationsReadDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_mark_all_notifications_read(
@@ -88,8 +84,6 @@ pub(crate) async fn handle_mark_all_notifications_read(
     params(("id" = Uuid, Path, description = "Notification ID")),
     responses(
         (status = 200, body = ApiResponse<NotificationDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

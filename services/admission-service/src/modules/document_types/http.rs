@@ -63,8 +63,6 @@ pub(super) fn bulk_router() -> Router<AdmissionState> {
     tag = "Admission — Document types",
     responses(
         (status = 200, body = ApiResponse<Vec<DocumentTypeDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_document_types(
@@ -83,8 +81,6 @@ pub(crate) async fn handle_list_document_types(
     responses(
         (status = 201, body = ApiResponse<DocumentTypeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -108,8 +104,6 @@ pub(crate) async fn handle_create_document_type(
     responses(
         (status = 200, body = ApiResponse<Vec<DocumentTypeDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_reorder_document_types(
@@ -133,8 +127,6 @@ pub(crate) async fn handle_reorder_document_types(
     responses(
         (status = 200, body = ApiResponse<DocumentTypeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -159,8 +151,6 @@ pub(crate) async fn handle_update_document_type(
     params(("id" = Uuid, Path, description = "Document type ID")),
     responses(
         (status = 204, description = "Document type deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

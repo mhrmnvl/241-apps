@@ -6,12 +6,12 @@ use exam_service::clients::assessment::{HttpScorePublisher, PublishOutcome, Scor
 use exam_service::clients::employee::{EmployeeLookupPort, HttpEmployeeLookup};
 use exam_service::clients::identity::{HttpIdentityDirectory, IdentityDirectoryPort};
 use exam_service::clients::student::{HttpStudentLookup, StudentLookupPort};
-use exam_service::shared::score_payload::ExamScorePayload;
 use jiff::Timestamp;
 use platform_core::cache::TtlCache;
 use platform_core::provisioning::PROVISIONING_HEADER;
 use platform_core::service_client::ServiceClient;
 use serde_json::{Value, json};
+use service_clients::assessment::ReceiveExamScoreRequest;
 use uuid::Uuid;
 use wiremock::matchers::{body_json, header, method, path, query_param};
 use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -388,8 +388,8 @@ async fn student_participant_number_lookup_chunks_by_500() -> TestResult {
     Ok(())
 }
 
-fn sample_score_payload() -> ExamScorePayload {
-    ExamScorePayload {
+fn sample_score_payload() -> ReceiveExamScoreRequest {
+    ReceiveExamScoreRequest {
         exam_session_id: Uuid::new_v4(),
         enrollment_id: Uuid::new_v4(),
         student_id: Uuid::new_v4(),

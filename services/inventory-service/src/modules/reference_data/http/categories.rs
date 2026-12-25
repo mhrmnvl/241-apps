@@ -34,8 +34,6 @@ pub(super) fn router() -> Router<InventoryState> {
     params(SearchQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<InventoryCategoryDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_categories(
@@ -57,8 +55,6 @@ pub(crate) async fn handle_list_categories(
     responses(
         (status = 201, body = ApiResponse<InventoryCategoryDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -88,8 +84,6 @@ pub(crate) async fn handle_create_category(
     responses(
         (status = 200, body = ApiResponse<InventoryCategoryDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -119,8 +113,6 @@ pub(crate) async fn handle_update_category(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Category deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

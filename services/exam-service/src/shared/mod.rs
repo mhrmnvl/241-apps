@@ -5,7 +5,7 @@ pub(crate) mod html_sanitizer;
 pub(crate) mod multipart;
 pub mod policy;
 pub(crate) mod schedule_scope;
-pub mod score_payload;
+pub(crate) mod score_scale;
 pub(crate) mod shuffle;
 pub(crate) mod teacher_scope;
 pub mod upload_magic;

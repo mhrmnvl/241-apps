@@ -41,8 +41,6 @@ fn session_actor(user: &AuthenticatedUser, headers: &HeaderMap) -> Result<Sessio
     responses(
         (status = 200, body = ApiResponse<ViolationCountDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -79,8 +77,6 @@ pub(crate) async fn handle_record_violations(
     responses(
         (status = 200, body = ApiResponse<RecordSessionEventsResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -111,8 +107,6 @@ pub(crate) async fn handle_record_events(
     responses(
         (status = 200, body = ApiResponse<SessionHeartbeatDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -143,8 +137,6 @@ pub(crate) async fn handle_heartbeat(
     responses(
         (status = 201, body = ApiResponse<SessionSuspensionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -173,8 +165,6 @@ pub(crate) async fn handle_suspension(
     responses(
         (status = 200, body = ApiResponse<ResumeSessionResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

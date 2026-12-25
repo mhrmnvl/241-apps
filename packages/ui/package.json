@@ -13,6 +13,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./*": "./src/components/ui/*/index.ts",
+    "./test/*": "./src/test/*.ts",
     "./utils": "./src/utils/index.ts",
     "./theme.css": "./src/theme.css",
     "./app-base.css": "./src/app-base.css",
