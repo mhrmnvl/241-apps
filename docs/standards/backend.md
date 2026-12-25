@@ -89,6 +89,7 @@ Business rules stay in their service, also when two services have a similar one.
 - A duration in an env file is a whole number with its unit: `500ms`, `60s`, `15m`, `24h`, `7d`. Read it with `EnvReader::duration`; a value without a unit stops the service at the start.
 - Its name ends in `_TTL`, `_TIMEOUT`, `_INTERVAL` or `_WINDOW` and never holds the unit. `check-guardrails.py` checks this.
 - `EnvReader::upstream_timeout`, `bulk_request_timeout` and `signed_url_ttl` hold the defaults and limits that services share.
+- Every service wraps its router in `platform_core::change_log::with_change_log`. Each successful change by a signed-in user becomes one row in the central audit log: who, which action, which record and when. Add what the address does not say with `add_change_detail`, never a password, a personal value or the whole body. A handler that writes its own entry with `safe_write_audit` replaces the general one. Only addresses with constant traffic from students during an exam use `skip_change_log`. A `POST` that only reads ends in a word of `READ_ENDINGS`.
 
 ## VPS and Runtime Budget
 

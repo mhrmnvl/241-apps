@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use std::time::Duration;
 
 use axum::Router;
@@ -6,6 +7,7 @@ use axum::http::header::CONTENT_TYPE;
 use axum::http::{HeaderName, StatusCode};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
+use platform_core::change_log::with_change_log;
 use platform_core::error::AppError;
 use platform_core::health::health_router;
 use platform_core::middleware::{
@@ -125,6 +127,7 @@ fn build_api_routes(standard_timeout: Duration, bulk_timeout: Duration) -> Route
 }
 
 pub fn build_router(state: ExamState) -> Router {
+    let audit_log = Arc::clone(&state.audit_log);
     let standard_timeout = Duration::from_secs(DEFAULT_REQUEST_TIMEOUT_SECS);
     let bulk_timeout = state.bulk_request_timeout;
     let cors = CorsOrigins::from_origins(&state.allowed_origins);
@@ -138,7 +141,7 @@ pub fn build_router(state: ExamState) -> Router {
         .with_state(state)
         .merge(health)
         .layer(middleware::from_fn_with_state(cors, cors_mw));
-    apply_shared_layers(router)
+    apply_shared_layers(with_change_log(router, audit_log))
 }
 
 fn apply_shared_layers(router: Router) -> Router {

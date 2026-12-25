@@ -3,7 +3,8 @@
     reason = "shared test harness helpers used across integration test crates"
 )]
 
-mod callers;
+mod audit;
+mod identity;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -29,7 +30,8 @@ use tokio::sync::RwLock;
 use tower::ServiceExt;
 use uuid::Uuid;
 
-pub(crate) use callers::{RecordedAudit, StubIdentityPort};
+pub use audit::RecordedAuditLog;
+pub use identity::StubIdentityPort;
 
 pub(crate) type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -339,8 +341,8 @@ impl StudentLookupPort for MockStudentLookup {
 
 pub(crate) struct TestApp {
     pub router: Router,
-    pub audit_log: Arc<RecordedAudit>,
     pub identity: Arc<StubIdentityPort>,
+    pub audit_log: Arc<RecordedAuditLog>,
     pub profile_lookup: Arc<MockProfileLookup>,
     pub employee_lookup: Arc<MockEmployeeLookup>,
     pub student_lookup: Arc<MockStudentLookup>,
@@ -349,7 +351,7 @@ pub(crate) struct TestApp {
 impl TestApp {
     pub(crate) fn new(pool: PgPool) -> Self {
         let identity = Arc::new(StubIdentityPort::new());
-        let audit_log = Arc::new(RecordedAudit::default());
+        let audit_log = RecordedAuditLog::shared();
         let profile_lookup = Arc::new(MockProfileLookup::new());
         let employee_lookup = Arc::new(MockEmployeeLookup::new());
         let student_lookup = Arc::new(MockStudentLookup::new());
@@ -367,8 +369,8 @@ impl TestApp {
         let router = build_router(state);
         Self {
             router,
-            audit_log,
             identity,
+            audit_log,
             profile_lookup,
             employee_lookup,
             student_lookup,

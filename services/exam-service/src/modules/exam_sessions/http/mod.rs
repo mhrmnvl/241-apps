@@ -6,7 +6,9 @@ mod session_telemetry;
 mod student_exams;
 
 use axum::Router;
+use axum::middleware::from_fn;
 use axum::routing::{get, post};
+use platform_core::change_log::skip_change_log;
 use utoipa::OpenApi;
 
 use crate::modules::exam_activities::{ActivityStatus, ExamDeliveryMode, ExamOfflineKind};
@@ -150,6 +152,7 @@ fn student_router() -> Router<ExamState> {
             "/student-exams/{sessionId}/resume",
             post(session_telemetry::handle_resume),
         )
+        .layer(from_fn(skip_change_log))
 }
 
 fn admin_router() -> Router<ExamState> {
@@ -198,4 +201,5 @@ pub fn bulk_router() -> Router<ExamState> {
             "/student-exams/{sessionId}/submit",
             post(session_answers::handle_submit_session),
         )
+        .layer(from_fn(skip_change_log))
 }

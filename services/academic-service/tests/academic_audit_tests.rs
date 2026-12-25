@@ -19,10 +19,10 @@ const PERMISSIONS: &[&str] = &[
 
 type Record = (String, Option<String>, Option<Value>);
 
-async fn records(app: &TestApp, admin: Uuid) -> Vec<Record> {
-    let mut entries = app.audit_log.entries.write().await;
+fn records(app: &TestApp, admin: Uuid) -> Vec<Record> {
+    let entries = app.audit_log.take().unwrap_or_default();
     entries
-        .drain(..)
+        .into_iter()
         .filter(|entry| entry.user_id == Some(admin.to_string()))
         .map(|entry| (entry.action, entry.resource_id, entry.metadata))
         .collect()
@@ -74,7 +74,7 @@ async fn period_switches_are_recorded(pool: PgPool) -> TestResult {
         .bearer(Method::PATCH, &only_active, "admin", None)
         .await?;
     assert_eq!(refused, StatusCode::BAD_REQUEST);
-    assert_eq!(records(&app, admin).await, []);
+    assert_eq!(records(&app, admin), []);
 
     for (resource, id) in [
         ("semesters", period.semester),
@@ -87,7 +87,7 @@ async fn period_switches_are_recorded(pool: PgPool) -> TestResult {
             let (status, body) = app.bearer(Method::PATCH, &uri, "admin", None).await?;
             assert_eq!(status, StatusCode::OK, "{uri} {body}");
             let expected = (format!("{resource}.{verb}"), Some(id.to_string()), None);
-            assert_eq!(records(&app, admin).await, [expected]);
+            assert_eq!(records(&app, admin), [expected]);
         }
     }
     Ok(())
@@ -148,7 +148,7 @@ async fn teaching_assignment_changes_are_recorded(pool: PgPool) -> TestResult {
         .to_owned();
     let created = json!({ "count": 1, "ids": [id] });
     assert_eq!(
-        records(&app, admin).await,
+        records(&app, admin),
         [(
             "teaching-assignments.create".to_owned(),
             None,
@@ -164,7 +164,7 @@ async fn teaching_assignment_changes_are_recorded(pool: PgPool) -> TestResult {
     assert_eq!(status, StatusCode::NO_CONTENT);
     let fields = json!({ "fields": ["passingScore"] });
     assert_eq!(
-        records(&app, admin).await,
+        records(&app, admin),
         [
             (
                 "teaching-assignments.update".to_owned(),

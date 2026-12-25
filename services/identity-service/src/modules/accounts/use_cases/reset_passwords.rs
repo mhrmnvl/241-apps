@@ -47,7 +47,7 @@ pub async fn execute(
     }
 
     audit(
-        &LocalAuditLog(&state.pool),
+        &LocalAuditLog::new(state.pool.clone()),
         actor_id.map(|id| id.to_string()),
         "users.reset-passwords",
         None,

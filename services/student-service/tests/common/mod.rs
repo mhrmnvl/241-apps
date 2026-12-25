@@ -1,5 +1,7 @@
 #![allow(dead_code, reason = "shared across integration tests")]
 
+mod audit;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
@@ -19,6 +21,8 @@ use student_service::clients::report_card_lookup::HttpReportCardLookup;
 use student_service::state::StudentState;
 use uuid::Uuid;
 
+pub use audit::RecordedAuditLog;
+
 pub(crate) type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 pub(crate) const PROVISIONING_TOKEN: &str = "prov-token";
@@ -27,9 +31,7 @@ pub(crate) fn make_http_client() -> Result<reqwest::Client, Box<dyn std::error::
     Ok(ServiceClient::build_http_client()?)
 }
 
-pub(crate) fn make_service_client(
-    timeout: Duration,
-) -> Result<ServiceClient, Box<dyn std::error::Error>> {
+pub(crate) fn make_service_client(timeout: Duration) -> Result<ServiceClient, Box<dyn std::error::Error>> {
     Ok(ServiceClient::new(
         make_http_client()?,
         PROVISIONING_TOKEN.to_owned(),
@@ -91,12 +93,7 @@ pub(crate) fn build_wiremock_state(
         bulk_request_timeout: Duration::from_secs(60),
         password_hasher: PasswordHasher::new(2),
         identity,
-        audit_log: Arc::new(HttpAuditLogClient::new(
-            make_http_client()?,
-            identity_uri,
-            PROVISIONING_TOKEN.to_owned(),
-            timeout,
-        )),
+        audit_log: RecordedAuditLog::shared(),
         account_provisioning: Arc::new(HttpAccountProvisioning::new(
             ServiceClient::new(http, PROVISIONING_TOKEN.to_owned(), timeout),
             identity_uri,

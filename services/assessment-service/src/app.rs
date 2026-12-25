@@ -1,8 +1,10 @@
+use std::sync::Arc;
 use std::time::Duration;
 
 use axum::Router;
 use axum::extract::DefaultBodyLimit;
 use axum::http::{HeaderName, StatusCode};
+use platform_core::change_log::with_change_log;
 use platform_core::health::health_router;
 use platform_core::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, DEFAULT_REQUEST_TIMEOUT_SECS, body_limit_layer, envelope_rejection,
@@ -20,6 +22,7 @@ const MAX_UPLOAD_BODY_BYTES: usize = 3 * 1024 * 1024;
 const MAX_PACKAGE_BODY_BYTES: usize = 6 * 1024 * 1024;
 
 pub fn build_router(state: AssessmentState) -> Router {
+    let audit_log = Arc::clone(&state.audit_log);
     let standard_timeout = Duration::from_secs(DEFAULT_REQUEST_TIMEOUT_SECS);
     let bulk_timeout = state.bulk_request_timeout;
     let health = health_router(state.pool.clone()).layer(TimeoutLayer::with_status_code(
@@ -53,7 +56,7 @@ pub fn build_router(state: AssessmentState) -> Router {
         .with_state(state)
         .merge(health);
 
-    apply_shared_layers(router)
+    apply_shared_layers(with_change_log(router, audit_log))
 }
 
 fn apply_shared_layers(router: Router) -> Router {

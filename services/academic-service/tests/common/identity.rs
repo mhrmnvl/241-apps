@@ -2,41 +2,27 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use async_trait::async_trait;
-use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use tokio::sync::RwLock;
 use uuid::Uuid;
 
 #[derive(Default)]
-pub(crate) struct RecordedAudit {
-    pub entries: RwLock<Vec<AuditLogEntry>>,
-}
-
-#[async_trait]
-impl AuditLogClient for RecordedAudit {
-    async fn create(&self, entry: AuditLogEntry) -> Result<(), AppError> {
-        self.entries.write().await.push(entry);
-        Ok(())
-    }
-}
-
-#[derive(Default)]
-pub(crate) struct StubIdentityPort {
+pub struct StubIdentityPort {
     tokens: RwLock<HashMap<String, Identity>>,
     fail_503: AtomicBool,
 }
 
 impl StubIdentityPort {
-    pub(crate) fn new() -> Self {
+    pub fn new() -> Self {
         Self::default()
     }
 
-    pub(crate) async fn insert(&self, token: &str, identity: Identity) {
+    pub async fn insert(&self, token: &str, identity: Identity) {
         self.tokens.write().await.insert(token.to_owned(), identity);
     }
 
-    pub(crate) async fn grant(&self, token: &str, permissions: &[&str]) -> Uuid {
+    pub async fn grant(&self, token: &str, permissions: &[&str]) -> Uuid {
         let user_id = Uuid::new_v4();
         self.insert(
             token,
@@ -52,7 +38,7 @@ impl StubIdentityPort {
         user_id
     }
 
-    pub(crate) fn set_fail_503(&self, fail: bool) {
+    pub fn set_fail_503(&self, fail: bool) {
         self.fail_503.store(fail, Ordering::SeqCst);
     }
 }
