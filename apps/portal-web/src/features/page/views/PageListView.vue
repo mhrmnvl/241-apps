@@ -4,16 +4,13 @@ import { Plus } from '@lucide/vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { createPageColumns } from '../components/pageColumns'
 import { usePageMutations, usePagesListQuery } from '../composables/usePages'
@@ -58,60 +55,39 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Halaman</CardTitle>
-        <Button
-          v-if="canCreate"
-          type="button"
-          @click="void router.push({ name: 'admin-page-new' })"
-        >
-          <Plus aria-hidden="true" />
-          Halaman Baru
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+  <PageCard title="Halaman">
+    <template #actions>
+      <Button
+        v-if="canCreate"
+        type="button"
+        @click="void router.push({ name: 'admin-page-new' })"
       >
-        <Alert
-          v-if="pagesQuery.isError.value"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat halaman</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil daftar halaman.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void pagesQuery.refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Plus aria-hidden="true" />
+        Halaman Baru
+      </Button>
+    </template>
 
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="items"
-          :is-loading="pagesQuery.isPending.value"
-          hide-pagination
-          hide-per-page
-          item-label="halaman"
-        >
-          <template #empty>
-            <DataTableEmpty message="Belum ada halaman statis." />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+    <ServiceUnavailable
+      v-if="pagesQuery.isError.value"
+      subject="Halaman"
+      message="Terjadi kesalahan saat mengambil daftar halaman."
+      :retry="() => void pagesQuery.refetch()"
+      :is-retrying="pagesQuery.isFetching.value"
+    />
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="items"
+      :is-loading="pagesQuery.isPending.value"
+      hide-pagination
+      hide-per-page
+      item-label="halaman"
+    >
+      <template #empty>
+        <DataTableEmpty message="Belum ada halaman statis." />
+      </template>
+    </DataTable>
+  </PageCard>
 </template>

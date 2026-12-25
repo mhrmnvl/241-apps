@@ -4,16 +4,14 @@ import { Plus } from '@lucide/vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import {
   queryInt,
   queryPageSize,
@@ -84,30 +82,48 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Galeri</CardTitle>
-        <Button
-          v-if="canCreate"
-          type="button"
-          @click="void router.push({ name: 'admin-album-new' })"
-        >
-          <Plus aria-hidden="true" />
-          Album Baru
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+  <PageCard title="Galeri">
+    <template #actions>
+      <Button
+        v-if="canCreate"
+        type="button"
+        @click="void router.push({ name: 'admin-album-new' })"
       >
+        <Plus aria-hidden="true" />
+        Album Baru
+      </Button>
+    </template>
+
+    <ServiceUnavailable
+      v-if="albumsQuery.isError.value"
+      subject="Galeri"
+      message="Terjadi kesalahan saat mengambil daftar album."
+      :retry="() => void albumsQuery.refetch()"
+      :is-retrying="albumsQuery.isFetching.value"
+    />
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="items"
+      :is-loading="albumsQuery.isPending.value"
+      :total-items="total"
+      :page="page"
+      :page-size="pageSize"
+      item-label="album"
+      @update:page="page = $event"
+      @update:page-size="
+        (size) => {
+          page = 1
+          pageSize = size
+        }
+      "
+    >
+      <template #header-right>
         <SearchInput
           :model-value="search"
-          placeholder="Cari album…"
-          class="max-w-sm"
+          label="Cari album"
           @update:model-value="
             (val) => {
               search = String(val ?? '')
@@ -115,49 +131,11 @@ const columns = computed(() =>
             }
           "
         />
+      </template>
 
-        <Alert
-          v-if="albumsQuery.isError.value"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat galeri</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil daftar album.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void albumsQuery.refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
-
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="items"
-          :is-loading="albumsQuery.isPending.value"
-          :total-items="total"
-          :page="page"
-          :page-size="pageSize"
-          item-label="album"
-          @update:page="page = $event"
-          @update:page-size="
-            (size) => {
-              page = 1
-              pageSize = size
-            }
-          "
-        >
-          <template #empty>
-            <DataTableEmpty message="Belum ada album galeri." />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+      <template #empty>
+        <DataTableEmpty message="Belum ada album galeri." />
+      </template>
+    </DataTable>
+  </PageCard>
 </template>

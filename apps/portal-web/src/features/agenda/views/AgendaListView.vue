@@ -4,16 +4,14 @@ import { Plus } from '@lucide/vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import {
   queryInt,
   queryPageSize,
@@ -83,30 +81,48 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Agenda</CardTitle>
-        <Button
-          v-if="canCreate"
-          type="button"
-          @click="void router.push({ name: 'admin-agenda-new' })"
-        >
-          <Plus aria-hidden="true" />
-          Agenda Baru
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+  <PageCard title="Agenda">
+    <template #actions>
+      <Button
+        v-if="canCreate"
+        type="button"
+        @click="void router.push({ name: 'admin-agenda-new' })"
       >
+        <Plus aria-hidden="true" />
+        Agenda Baru
+      </Button>
+    </template>
+
+    <ServiceUnavailable
+      v-if="agendasQuery.isError.value"
+      subject="Agenda"
+      message="Terjadi kesalahan saat mengambil daftar agenda."
+      :retry="() => void agendasQuery.refetch()"
+      :is-retrying="agendasQuery.isFetching.value"
+    />
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="items"
+      :is-loading="agendasQuery.isPending.value"
+      :total-items="total"
+      :page="page"
+      :page-size="pageSize"
+      item-label="agenda"
+      @update:page="page = $event"
+      @update:page-size="
+        (size) => {
+          page = 1
+          pageSize = size
+        }
+      "
+    >
+      <template #header-right>
         <SearchInput
           :model-value="search"
-          placeholder="Cari agenda…"
-          class="max-w-sm"
+          label="Cari agenda"
           @update:model-value="
             (val) => {
               search = String(val ?? '')
@@ -114,49 +130,11 @@ const columns = computed(() =>
             }
           "
         />
+      </template>
 
-        <Alert
-          v-if="agendasQuery.isError.value"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat agenda</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil daftar agenda.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void agendasQuery.refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
-
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="items"
-          :is-loading="agendasQuery.isPending.value"
-          :total-items="total"
-          :page="page"
-          :page-size="pageSize"
-          item-label="agenda"
-          @update:page="page = $event"
-          @update:page-size="
-            (size) => {
-              page = 1
-              pageSize = size
-            }
-          "
-        >
-          <template #empty>
-            <DataTableEmpty message="Belum ada agenda madrasah." />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+      <template #empty>
+        <DataTableEmpty message="Belum ada agenda madrasah." />
+      </template>
+    </DataTable>
+  </PageCard>
 </template>
