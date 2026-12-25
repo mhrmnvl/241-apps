@@ -50,7 +50,7 @@ Run the 90/60 fixture with A missing a generated card and B published first. Com
 ### Score write priorities
 
 1. Reconcile the 70-path, 91-operation baseline independently of any retirement.
-2. Close the [score access gaps](#score-access-and-contract-retirement) on list, count and roster reads. This server-side work can proceed independently of contract reconciliation. POST, PATCH and DELETE of single scores are gone; GET `/student-scores/{id}` stays and follows the same read scope.
+2. Done in December 2026: list, count, roster and single score reads follow the [student score read policy](#student-score-read-policy). POST, PATCH and DELETE of single scores are gone; GET `/student-scores/{id}` stays and follows the same read scope.
 3. Retire the four proposed operations only after the baseline review and caller support decision. Pending external evidence must not delay independent safeguards.
 4. Establish [effective score semantics](#effective-score-semantics), inventory existing records and verify durable history. Enforce [score ownership and deletion](#score-ownership-and-deletion) in every database writer. Then send only changed fields from all three editors as described in [concurrent grading](#preserve-corrections-during-concurrent-grading).
 5. Serialize publication and grade mutations under the same classroom and semester guard. Recheck the publication predicate inside the write transaction. Keep the read-side status projection out of every writer.
@@ -64,7 +64,7 @@ Run the 90/60 fixture with A missing a generated card and B published first. Com
 
 A denied write must leave scores and attribution unchanged. A missing employee mapping must deny an unprivileged caller, and a failed ownership lookup must never allow a write. For GET by ID enforce the same read scope as the list before decoration.
 
-**Required even after retirement.** The staff list and roster currently receive no caller in `use_cases/scores.rs::list_scores` and `use_cases/scores_roster.rs::get_roster`. Client filters select records and cannot establish authority. Intersect authorized scope with filters before counting, pagination and decoration. Check the requested item's assignment before exposing roster metadata or pupils. Fail closed on missing scope or dependency errors. Preserve the independent identity binding on `/student-scores/me`.
+**Required even after retirement.** `use_cases/auth_scope.rs` decides which assignments a staff caller may read, and `use_cases/scores.rs::list_staff_scores`, `get_score` and `use_cases/scores_roster.rs::get_roster` ask it first. Client filters select records and cannot establish authority. Intersect authorized scope with filters before counting, pagination and decoration. Check the requested item's assignment before exposing roster metadata or pupils. Fail closed on missing scope or dependency errors. Preserve the independent identity binding on `/student-scores/me`.
 
 ### Student score read policy
 

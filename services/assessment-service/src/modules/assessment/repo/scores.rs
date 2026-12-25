@@ -63,6 +63,7 @@ fn push_score_filters(
     qb: &mut QueryBuilder<Postgres>,
     assessment_item_id: Option<Uuid>,
     enrollment_filter: Option<&[Uuid]>,
+    assignment_filter: Option<&[Uuid]>,
 ) {
     qb.push(" WHERE ss.deleted_at IS NULL AND ai.deleted_at IS NULL");
     if let Some(aid) = assessment_item_id {
@@ -73,12 +74,18 @@ fn push_score_filters(
             .push_bind(ids)
             .push(")");
     }
+    if let Some(ids) = assignment_filter {
+        qb.push(" AND ai.teaching_assignment_id = ANY(")
+            .push_bind(ids)
+            .push(")");
+    }
 }
 
 pub(crate) async fn find_scores_page(
     pool: &PgPool,
     assessment_item_id: Option<Uuid>,
     enrollment_filter: Option<&[Uuid]>,
+    assignment_filter: Option<&[Uuid]>,
     page: NormalizedPagination,
 ) -> Result<(Vec<StudentScoreRow>, i64), AppError> {
     if matches!(enrollment_filter, Some([])) {
@@ -88,11 +95,21 @@ pub(crate) async fn find_scores_page(
         "SELECT COUNT(*) FROM student_scores ss \
          INNER JOIN assessment_items ai ON ai.id = ss.assessment_item_id",
     );
-    push_score_filters(&mut count_qb, assessment_item_id, enrollment_filter);
+    push_score_filters(
+        &mut count_qb,
+        assessment_item_id,
+        enrollment_filter,
+        assignment_filter,
+    );
     let total: i64 = count_qb.build_query_scalar().fetch_one(pool).await?;
 
     let mut list_qb = QueryBuilder::<Postgres>::new(SCORE_SELECT);
-    push_score_filters(&mut list_qb, assessment_item_id, enrollment_filter);
+    push_score_filters(
+        &mut list_qb,
+        assessment_item_id,
+        enrollment_filter,
+        assignment_filter,
+    );
     list_qb
         .push(" ORDER BY ss.id ASC LIMIT ")
         .push_bind(page.limit)

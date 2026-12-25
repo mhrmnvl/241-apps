@@ -2757,7 +2757,13 @@
     "module": "student-scores",
     "action": "read",
     "code": "student-scores.read",
-    "description": "Read student scores"
+    "description": "Read the scores of the classes you teach or supervise"
+  },
+  {
+    "module": "student-scores",
+    "action": "read-all",
+    "code": "student-scores.read-all",
+    "description": "Read the scores of every class"
   },
   {
     "module": "student-scores",

@@ -46,7 +46,7 @@ pub(crate) async fn handle_list_scores(
     assert_permissions(&user, &["student-scores.read"])?;
     let (filter, params) = query_to_filter(query);
     let page = params.normalize();
-    let (data, total) = scores::list_scores(&state, &filter, page).await?;
+    let (data, total) = scores::list_staff_scores(&state, &user, &filter, page).await?;
     Ok(PaginatedResponse::new(data, total, page.page, page.limit))
 }
 
@@ -92,7 +92,7 @@ pub(crate) async fn handle_get_roster(
 ) -> Result<ApiResponse<StudentScoreRosterDto>, AppError> {
     assert_permissions(&user, &["student-scores.read"])?;
     Ok(ApiResponse::ok(
-        scores_roster::get_roster(&state, query.assessment_item_id).await?,
+        scores_roster::get_roster(&state, &user, query.assessment_item_id).await?,
     ))
 }
 
@@ -114,5 +114,5 @@ pub(crate) async fn handle_get_score(
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<StudentScoreDto>, AppError> {
     assert_permissions(&user, &["student-scores.read"])?;
-    Ok(ApiResponse::ok(scores::get_score(&state, id).await?))
+    Ok(ApiResponse::ok(scores::get_score(&state, &user, id).await?))
 }
