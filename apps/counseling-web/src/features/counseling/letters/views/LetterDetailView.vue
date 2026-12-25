@@ -3,16 +3,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { BackButton } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import {
   Tabs,
@@ -87,146 +78,98 @@ async function handleVoid(voidReason: string) {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      data-print-shell
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader
-        standard
-        class="print:hidden"
-      >
-        <div class="flex min-w-0 items-center gap-3">
-          <BackButton
-            label="Surat Internal"
-            @click="() => void router.push('/letters')"
-          />
-          <CardTitle
-            size="lg"
-            class="truncate"
-          >
-            {{ letter?.letterNumber ?? letter?.subject ?? 'Detail Surat' }}
-          </CardTitle>
-        </div>
-        <LetterDetailActions
-          v-if="letter"
-          :letter="letter"
-          :can-update="canUpdate"
-          :can-issue="canIssue"
-          :can-void="canVoid"
-          :can-delete="canDelete"
-          :issuing="issueMutation.isPending.value"
-          :deleting="deleteMutation.isPending.value"
-          @issue="issueMutation.mutate()"
-          @delete="handleDelete"
-          @open-upload-scan="uploadScanOpen = true"
-          @open-void="
-            () => {
-              voidError = null
-              voidOpen = true
-            }
-          "
-        />
-      </CardHeader>
-
-      <CardContent
-        data-print-shell
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
-      >
-        <Alert
-          v-if="isError"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat detail surat</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Surat tidak ditemukan atau gagal diambil.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
-
-        <div
-          v-else-if="isPending"
-          class="space-y-4"
-        >
-          <Skeleton class="h-32 w-full rounded-lg" />
-          <Skeleton class="h-64 w-full rounded-lg" />
-        </div>
-
-        <template v-else-if="letter">
-          <Tabs v-model="activeTab">
-            <TabsList class="print:hidden">
-              <TabsTrigger value="summary"
-                >Ringkasan &amp; Lampiran</TabsTrigger
-              >
-              <TabsTrigger value="preview">Pratinjau Cetak</TabsTrigger>
-            </TabsList>
-
-            <TabsContent
-              value="summary"
-              class="mt-4 space-y-4"
-            >
-              <LetterSummaryBox :letter="letter" />
-
-              <LetterEvidencePanel
-                :letter="letter"
-                :can-update="canUpdate"
-                :uploading="uploadAttachmentMutation.isPending.value"
-                :linking="linkEvidenceMutation.isPending.value"
-                :busy="
-                  updateAttachmentMutation.isPending.value ||
-                  deleteAttachmentMutation.isPending.value
-                "
-                :upload-attachment="
-                  (input) => uploadAttachmentMutation.mutateAsync(input)
-                "
-                :link-evidence="
-                  (input) => linkEvidenceMutation.mutateAsync(input)
-                "
-                @toggle-print="
-                  updateAttachmentMutation.mutate({
-                    entryId: $event.entryId,
-                    data: { includeInPrint: $event.includeInPrint },
-                  })
-                "
-                @delete-attachment="deleteAttachmentMutation.mutate($event)"
-              />
-            </TabsContent>
-
-            <TabsContent
-              value="preview"
-              class="mt-4 print:mt-0"
-            >
-              <CounselingLetterPrintDocument
-                v-if="activeTab === 'preview'"
-                :letter="letter"
-              />
-            </TabsContent>
-          </Tabs>
-        </template>
-      </CardContent>
-      <CardFooter
-        plain
-        class="print:hidden"
+  <PageCard
+    data-print-shell
+    :title="letter?.letterNumber ?? letter?.subject ?? 'Detail Surat'"
+    back-label="Surat Internal"
+    @back="() => void router.push('/letters')"
+  >
+    <template #actions>
+      <LetterDetailActions
+        v-if="letter"
+        :letter="letter"
+        :can-update="canUpdate"
+        :can-issue="canIssue"
+        :can-void="canVoid"
+        :can-delete="canDelete"
+        :issuing="issueMutation.isPending.value"
+        :deleting="deleteMutation.isPending.value"
+        @issue="issueMutation.mutate()"
+        @delete="handleDelete"
+        @open-upload-scan="uploadScanOpen = true"
+        @open-void=" () => { voidError = null voidOpen = true } "
       />
-    </Card>
-
-    <LetterDetailDialogs
-      v-model:upload-scan-open="uploadScanOpen"
-      v-model:void-open="voidOpen"
-      :letter="letter"
-      :uploading-archive="uploadArchiveMutation.isPending.value"
-      :voiding="voidMutation.isPending.value"
-      :void-error="voidError"
-      :upload-signed-archive="(file) => uploadArchiveMutation.mutateAsync(file)"
-      @void="handleVoid"
+    </template>
+    <ServiceUnavailable
+      v-if="isError"
+      subject="Detail surat"
+      message="Surat tidak ditemukan atau gagal diambil."
+      :retry="() => void refetch()"
     />
-  </div>
+    <div
+      v-else-if="isPending"
+      class="space-y-4"
+    >
+      <Skeleton class="h-32 w-full rounded-lg" />
+      <Skeleton class="h-64 w-full rounded-lg" />
+    </div>
+    <template v-else-if="letter">
+      <Tabs v-model="activeTab">
+        <TabsList class="print:hidden">
+          <TabsTrigger value="summary">Ringkasan &amp; Lampiran</TabsTrigger>
+          <TabsTrigger value="preview">Pratinjau Cetak</TabsTrigger>
+        </TabsList>
+        <TabsContent
+          value="summary"
+          class="mt-4 space-y-4"
+        >
+          <LetterSummaryBox :letter="letter" />
+          <LetterEvidencePanel
+            :letter="letter"
+            :can-update="canUpdate"
+            :uploading="uploadAttachmentMutation.isPending.value"
+            :linking="linkEvidenceMutation.isPending.value"
+            :busy="
+              updateAttachmentMutation.isPending.value ||
+              deleteAttachmentMutation.isPending.value
+            "
+            :upload-attachment="
+              (input) => uploadAttachmentMutation.mutateAsync(input)
+            "
+            :link-evidence="(input) => linkEvidenceMutation.mutateAsync(input)"
+            @toggle-print="
+              updateAttachmentMutation.mutate({
+                entryId: $event.entryId,
+                data: { includeInPrint: $event.includeInPrint },
+              })
+            "
+            @delete-attachment="deleteAttachmentMutation.mutate($event)"
+          />
+        </TabsContent>
+        <TabsContent
+          value="preview"
+          class="mt-4 print:mt-0"
+        >
+          <CounselingLetterPrintDocument
+            v-if="activeTab === 'preview'"
+            :letter="letter"
+          />
+        </TabsContent>
+      </Tabs>
+    </template>
+    <template #dialogs>
+      <LetterDetailDialogs
+        v-model:upload-scan-open="uploadScanOpen"
+        v-model:void-open="voidOpen"
+        :letter="letter"
+        :uploading-archive="uploadArchiveMutation.isPending.value"
+        :voiding="voidMutation.isPending.value"
+        :void-error="voidError"
+        :upload-signed-archive="
+          (file) => uploadArchiveMutation.mutateAsync(file)
+        "
+        @void="handleVoid"
+      />
+    </template>
+  </PageCard>
 </template>

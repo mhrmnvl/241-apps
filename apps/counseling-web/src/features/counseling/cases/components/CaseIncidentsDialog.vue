@@ -3,7 +3,8 @@ import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
@@ -89,7 +90,6 @@ function submitSelection() {
           kasus ini.
         </DialogDescription>
       </DialogHeader>
-
       <DialogBody class="space-y-4">
         <Alert
           v-if="errorMessage"
@@ -98,40 +98,25 @@ function submitSelection() {
         >
           <AlertDescription>{{ errorMessage }}</AlertDescription>
         </Alert>
-
         <div
           v-if="incidentsQuery.isPending.value"
           class="space-y-2"
         >
-          <Skeleton class="h-14 w-full" />
-          <Skeleton class="h-14 w-full" />
+          <Skeleton class="h-14 w-full" /> <Skeleton class="h-14 w-full" />
         </div>
-
-        <Alert
+        <ServiceUnavailable
           v-else-if="incidentsQuery.isError.value"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat daftar insiden siswa</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Daftar insiden tidak dapat diambil saat ini.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void incidentsQuery.refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
-
+          subject="Daftar insiden siswa"
+          message="Daftar insiden tidak dapat diambil saat ini."
+          :retry="() => void incidentsQuery.refetch()"
+          :is-retrying="incidentsQuery.isFetching.value"
+        />
         <p
           v-else-if="availableIncidents.length === 0"
           class="text-sm text-muted-foreground"
         >
           Belum ada catatan pelanggaran atau kesiangan untuk siswa ini.
         </p>
-
         <div
           v-else
           class="max-h-80 space-y-2 overflow-auto pr-1"
@@ -157,15 +142,13 @@ function submitSelection() {
                 </Badge>
               </div>
               <p class="text-xs text-muted-foreground tabular-nums">
-                {{ formatDate(item.occurredOn) }} · {{ item.points }}
-                poin
+                {{ formatDate(item.occurredOn) }} · {{ item.points }} poin
                 {{ item.ethicsRuleCode ? `· ${item.ethicsRuleCode}` : '' }}
               </p>
             </div>
           </label>
         </div>
       </DialogBody>
-
       <DialogFooter
         standard
         class="justify-between"

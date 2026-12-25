@@ -33,7 +33,7 @@ async fn migration_seeds_lightweight_reference_rows_and_enforces_enum_checks(
 }
 
 #[test]
-fn catalog_merges_466_unique_permissions_34_roles_and_13_sso_apps() {
+fn catalog_merges_466_unique_permissions_35_roles_and_13_sso_apps() {
     let perms = catalog::system_permissions();
     assert_eq!(perms.len(), 466);
     assert_eq!(catalog::break_glass_role_code(), "SUPER_ADMIN");
@@ -46,7 +46,7 @@ fn catalog_merges_466_unique_permissions_34_roles_and_13_sso_apps() {
     );
     assert!(perms.iter().any(|p| p.code == "library-catalog.read"));
     assert!(perms.iter().any(|p| p.code == "counseling-cases.read"));
-    assert_eq!(catalog::default_roles().len(), 34);
+    assert_eq!(catalog::default_roles().len(), 35);
     assert!(
         catalog::default_roles()
             .iter()
@@ -107,15 +107,24 @@ fn every_role_that_asks_for_leave_reads_the_leave_types() {
     assert!(without.is_empty(), "{without:?}");
 }
 
+fn holders(code: &str) -> Vec<&'static str> {
+    catalog::default_roles()
+        .iter()
+        .filter(|role| role.grants.iter().any(|grant| grant == code))
+        .map(|role| role.code.as_str())
+        .collect()
+}
+
+#[test]
+fn only_inventory_and_facilities_decide_asset_loans_by_default() {
+    assert_eq!(
+        holders("inventory-approvals.update"),
+        ["INVENTORY_ADMIN", "VICE_PRINCIPAL_FACILITIES"]
+    );
+}
+
 #[test]
 fn only_office_roles_read_personal_data_by_default() {
-    let holders = |code: &str| -> Vec<&str> {
-        catalog::default_roles()
-            .iter()
-            .filter(|role| role.grants.iter().any(|grant| grant == code))
-            .map(|role| role.code.as_str())
-            .collect()
-    };
     assert_eq!(
         holders("students.read-personal"),
         [
@@ -202,6 +211,41 @@ async fn a_new_permission_reaches_existing_default_roles_once(pool: PgPool) -> T
 }
 
 #[sqlx::test(migrations = "./migrations")]
+async fn existing_operator_and_principal_lose_only_the_loan_decision(pool: PgPool) -> TestResult {
+    let migration = include_str!("../migrations/0005_limit_inventory_approval_roles.sql");
+    let decision = "inventory-approvals.update".to_owned();
+    catalog::sync::sync_catalog(&pool).await?;
+    sqlx::query(
+        "INSERT INTO roles (name, code, updated_at) VALUES ('Panitia', 'COMMITTEE', now())",
+    )
+    .execute(&pool)
+    .await?;
+    sqlx::query(
+        "INSERT INTO role_permissions (role_id, permission_id)
+         SELECT r.id, p.id FROM roles r, permissions p
+         WHERE r.code IN ('OPERATOR', 'PRINCIPAL', 'COMMITTEE') AND p.code = $1
+         ON CONFLICT DO NOTHING",
+    )
+    .bind(&decision)
+    .execute(&pool)
+    .await?;
+    let before = grants_of(&pool, "PRINCIPAL").await?;
+
+    for _ in 0..2 {
+        sqlx::raw_sql(migration).execute(&pool).await?;
+    }
+
+    let principal = grants_of(&pool, "PRINCIPAL").await?;
+    assert_eq!(principal.len() + 1, before.len());
+    assert!(!principal.contains(&decision));
+    assert!(!grants_of(&pool, "OPERATOR").await?.contains(&decision));
+    for role in ["INVENTORY_ADMIN", "VICE_PRINCIPAL_FACILITIES", "COMMITTEE"] {
+        assert!(grants_of(&pool, role).await?.contains(&decision), "{role}");
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
 async fn the_old_code_of_the_employee_admin_role_is_renamed_once(pool: PgPool) -> TestResult {
     let migration = include_str!("../migrations/0004_rename_hr_admin_role.sql");
     let role: uuid::Uuid = sqlx::query_scalar(
@@ -227,7 +271,7 @@ async fn sync_catalog_seed_admin_and_seed_regions_are_idempotent(pool: PgPool) -
     let first = catalog::sync::sync_catalog(&pool).await?;
     let second = catalog::sync::sync_catalog(&pool).await?;
     assert_eq!(first.total_permissions, 466);
-    assert_eq!(first.newly_created_roles, 34);
+    assert_eq!(first.newly_created_roles, 35);
     assert_eq!(second.newly_created_roles, 0);
 
     let short_err = catalog::seed_admin::seed_admin(&pool, "short", false, |raw| {

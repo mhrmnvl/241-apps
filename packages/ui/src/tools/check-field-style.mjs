@@ -26,6 +26,15 @@ export function findPlainLabelFields(source) {
   return found
 }
 
+const STUCK_LABEL =
+  /<FloatingLabelField\b[^>]*?\s:?(?:always-?float|has-?value)\b/gi
+
+export function findStuckLabelFields(source) {
+  return [...source.matchAll(STUCK_LABEL)].map((match) => ({
+    line: source.slice(0, match.index).split('\n').length,
+  }))
+}
+
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name)
@@ -47,9 +56,16 @@ if (
     ? process.argv.slice(2)
     : ['src']) {
     for (const file of walk(root)) {
-      for (const hit of findPlainLabelFields(readFileSync(file, 'utf8'))) {
+      const source = readFileSync(file, 'utf8')
+      for (const hit of findPlainLabelFields(source)) {
         console.log(
           `${file}:${hit.line}: field "${hit.name}" uses FormLabel; use FloatingField`,
+        )
+        count += 1
+      }
+      for (const hit of findStuckLabelFields(source)) {
+        console.log(
+          `${file}:${hit.line}: FloatingLabelField has no always-float or has-value; use floating`,
         )
         count += 1
       }

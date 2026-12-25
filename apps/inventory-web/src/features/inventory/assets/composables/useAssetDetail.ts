@@ -16,22 +16,14 @@ import { queryKeys } from '@/shared/queryKeys'
 export function useAssetMutations() {
   const queryClient = useQueryClient()
 
-  async function invalidateAssets(assetId?: string) {
-    const tasks = [
+  async function invalidateAssets() {
+    await Promise.all([
       queryClient.invalidateQueries({ queryKey: ASSETS_QUERY_KEY }),
       queryClient.invalidateQueries({ queryKey: ASSET_UNITS_QUERY_KEY }),
       queryClient.invalidateQueries({
         queryKey: queryKeys.dashboardAssets,
       }),
-    ]
-    if (assetId) {
-      tasks.push(
-        queryClient.invalidateQueries({
-          queryKey: [...ASSETS_QUERY_KEY, 'detail', assetId],
-        }),
-      )
-    }
-    await Promise.all(tasks)
+    ])
   }
 
   const createMutation = useMutation({
@@ -48,9 +40,9 @@ export function useAssetMutations() {
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateAssetInput }) =>
       assetService.update(id, data),
-    onSuccess: async (_, variables) => {
+    onSuccess: async () => {
       toast.success('Detail aset berhasil diperbarui.')
-      await invalidateAssets(variables.id)
+      await invalidateAssets()
     },
     onError: (error: unknown) => {
       toast.error(readServiceError(error, 'Gagal memperbarui data aset.'))
@@ -60,9 +52,9 @@ export function useAssetMutations() {
   const addUnitMutation = useMutation({
     mutationFn: ({ assetId, data }: { assetId: string; data: AddUnitsInput }) =>
       assetService.addUnits(assetId, data),
-    onSuccess: async (_, variables) => {
+    onSuccess: async () => {
       toast.success('Unit baru berhasil ditambahkan.')
-      await invalidateAssets(variables.assetId)
+      await invalidateAssets()
     },
     onError: (error: unknown) => {
       toast.error(readServiceError(error, 'Gagal menambah unit.'))
@@ -70,17 +62,11 @@ export function useAssetMutations() {
   })
 
   const updateUnitMutation = useMutation({
-    mutationFn: ({
-      unitId,
-      data,
-    }: {
-      assetId: string
-      unitId: string
-      data: UpdateUnitInput
-    }) => assetService.updateUnit(unitId, data),
-    onSuccess: async (_, variables) => {
+    mutationFn: ({ unitId, data }: { unitId: string; data: UpdateUnitInput }) =>
+      assetService.updateUnit(unitId, data),
+    onSuccess: async () => {
       toast.success('Unit berhasil diperbarui.')
-      await invalidateAssets(variables.assetId)
+      await invalidateAssets()
     },
     onError: (error: unknown) => {
       toast.error(readServiceError(error, 'Gagal memperbarui unit.'))
@@ -88,11 +74,10 @@ export function useAssetMutations() {
   })
 
   const removeUnitMutation = useMutation({
-    mutationFn: ({ unitId }: { assetId: string; unitId: string }) =>
-      assetService.removeUnit(unitId),
-    onSuccess: async (_, variables) => {
+    mutationFn: (unitId: string) => assetService.removeUnit(unitId),
+    onSuccess: async () => {
       toast.success('Unit berhasil dihapus.')
-      await invalidateAssets(variables.assetId)
+      await invalidateAssets()
     },
     onError: (error: unknown) => {
       toast.error(readServiceError(error, 'Gagal menghapus unit.'))
@@ -127,7 +112,7 @@ export function useAssetDetail(assetId: Ref<string>) {
   return {
     asset: computed(() => detailQuery.data.value ?? null),
     isPending: detailQuery.isPending,
-    isError: detailQuery.isError,
+    isFetching: detailQuery.isFetching,
     loadError,
     refetch: detailQuery.refetch,
   }

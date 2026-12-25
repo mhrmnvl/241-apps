@@ -168,9 +168,9 @@ function toggleAllVisible() {
       @bulk-action="handleBulkAction"
     />
 
-    <div class="overflow-x-auto rounded-xl border bg-background">
+    <div class="overflow-x-auto rounded-md border bg-card">
       <Table class="min-w-[650px]">
-        <TableHeader class="bg-muted/50">
+        <TableHeader class="bg-table-header">
           <TableRow>
             <TableHead class="w-[36px] px-3">
               <Checkbox

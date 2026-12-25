@@ -8,7 +8,7 @@ export const statsRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       requiredPermission: 'admissions.read',
-      title: 'Dashboard PPDB',
+      title: 'Dasbor PPDB',
       breadcrumbs: [{ title: 'Admin PPDB', href: '/admin' }],
     },
   },

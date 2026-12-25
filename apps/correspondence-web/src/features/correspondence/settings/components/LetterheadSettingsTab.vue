@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { RefreshCw, Save } from '@lucide/vue'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { Save } from '@lucide/vue'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Card, CardContent } from '@mts241alikhlash/ui/card'
 import { useForm } from '@mts241alikhlash/ui/form'
@@ -99,34 +99,17 @@ const onSubmit = handleSubmit((form) => {
           variant="standard"
           class="space-y-3"
         >
-          <Skeleton class="h-6 w-48" />
-          <Skeleton class="h-10 w-full" />
+          <Skeleton class="h-6 w-48" /> <Skeleton class="h-10 w-full" />
           <Skeleton class="h-10 w-full" />
         </CardContent>
       </Card>
     </div>
-
-    <Alert
+    <ServiceUnavailable
       v-else-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat pengaturan kop surat</AlertTitle>
-      <AlertDescription
-        class="flex flex-wrap items-center justify-between gap-2"
-      >
-        <span>Terjadi gangguan saat mengambil pengaturan persuratan.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('retry')"
-        >
-          <RefreshCw aria-hidden="true" />
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
-
+      subject="Pengaturan kop surat"
+      message="Terjadi gangguan saat mengambil pengaturan persuratan."
+      :retry="() => emit('retry')"
+    />
     <template v-else-if="setting">
       <form
         class="space-y-4"
@@ -139,7 +122,6 @@ const onSubmit = handleSubmit((form) => {
           />
           <LetterheadNumberingCard :disabled="!canManage || saving" />
         </div>
-
         <div
           v-if="canManage"
           class="flex justify-end"
@@ -154,7 +136,6 @@ const onSubmit = handleSubmit((form) => {
           </Button>
         </div>
       </form>
-
       <LetterheadAssetsCard
         :can-manage="canManage"
         :uploading-slot="uploadingSlot"

@@ -9,6 +9,7 @@ import {
 import type { Semester } from '@/features/lookup/semester'
 import { EVERY_CLASSROOM } from '@/features/lookup/teaching-assignment'
 import { notifyAssessmentError } from '@/shared/api/errorMessage'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { homeroomApi } from '../../homeroom/api/homeroomApi'
 import { useHomeroomClassroom } from '../../homeroom/composables/useHomeroomClassroom'
 import { raporApi } from '../api/raporApi'
@@ -179,6 +180,7 @@ export function useRaporList() {
 
   return {
     ...scope,
+    failure: loadFailure(scope.failure, raporsQuery),
     classroomId,
     canPublish,
     rows,

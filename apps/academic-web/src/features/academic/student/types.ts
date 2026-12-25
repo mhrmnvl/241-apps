@@ -28,6 +28,7 @@ export interface StudentListParams {
   limit?: number
   search?: string
   classroomId?: string
+  gradeId?: string
   sortBy?: StudentSortBy
   sortOrder?: 'asc' | 'desc'
 }
@@ -35,6 +36,7 @@ export interface StudentListParams {
 export interface StudentExportParams {
   search?: string
   classroomId?: string
+  gradeId?: string
   isActive?: boolean
 }
 

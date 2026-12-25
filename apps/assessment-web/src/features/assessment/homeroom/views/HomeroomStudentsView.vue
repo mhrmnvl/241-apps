@@ -4,20 +4,14 @@ import { computed, h, ref, watch } from 'vue'
 import { Filter } from '@lucide/vue'
 import {
   ActionCell,
-  BackButton,
   DataTable,
-  DataTableEmpty,
-  SearchInput,
   type DataTableColumnDef,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import HomeroomBiodataSection from '../components/HomeroomBiodataSection.vue'
 import HomeroomScopeFilterDialog from '../components/HomeroomScopeFilterDialog.vue'
@@ -105,104 +99,94 @@ useBreadcrumbs(() => [
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <div class="flex min-w-0 items-center gap-3">
-          <BackButton
-            v-if="hr.editing.value"
-            label="Kembali ke Data Siswa"
-            @click="selectedStudentId = null"
-          />
-          <CardTitle size="lg">
-            {{
-              hr.editing.value
-                ? (hr.editing.value.studentName ?? 'Detail Siswa')
-                : 'Data Siswa'
-            }}
-          </CardTitle>
-        </div>
-      </CardHeader>
-
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
-      >
-        <HomeroomBiodataSection
-          v-if="hr.editing.value"
-          :student="hr.editing.value"
-          :student-nisn="hr.studentNisn.value"
-          :biodata="selectedBiodata"
-        />
-
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="filteredRows"
-          :is-loading="hr.loading.value"
-          item-label="siswa"
-          hide-pagination
-          :row-clickable="() => true"
-          @row-click="
-            (row: HomeroomStudentRow) => (selectedStudentId = row.enrollmentId)
-          "
-        >
-          <template
-            v-if="hr.showFilters.value"
-            #filters
-          >
-            <HomeroomScopeFilters />
-          </template>
-          <template #header-right>
-            <SearchInput
-              v-model="search"
-              class="sm:w-48"
-              label="Cari nama, NIS, NISN"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              v-model="search"
-              class="w-full"
-              label="Cari nama, NIS, NISN"
-            />
-          </template>
-          <template
-            v-if="hr.showFilters.value"
-            #mobile-filter
-          >
-            <Button
-              variant="outline"
-              class="shrink-0"
-              @click="filterOpen = true"
-            >
-              <Filter />
-              Filter
-            </Button>
-          </template>
-          <template #empty>
-            <DataTableEmpty
-              :message="
-                !hr.classroomId.value
-                  ? 'Pilih tingkat dan kelas terlebih dahulu.'
-                  : search.trim()
-                    ? 'Tidak ada siswa yang cocok dengan pencarian.'
-                    : 'Belum ada siswa terdaftar.'
-              "
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <HomeroomScopeFilterDialog
-      v-if="hr.showFilters.value"
-      v-model:open="filterOpen"
+  <PageCard
+    :title="
+      hr.editing.value
+        ? (hr.editing.value.studentName ?? 'Detail Siswa')
+        : 'Data Siswa'
+    "
+    :back-label="hr.editing.value ? 'Kembali ke Data Siswa' : undefined"
+    @back="selectedStudentId = null"
+  >
+    <HomeroomBiodataSection
+      v-if="hr.editing.value"
+      :student="hr.editing.value"
+      :student-nisn="hr.studentNisn.value"
+      :biodata="selectedBiodata"
     />
-  </div>
+
+    <ServiceUnavailable
+      v-else-if="hr.failure.isLoadingError.value"
+      subject="Daftar siswa"
+      message="Terjadi gangguan saat mengambil daftar siswa."
+      :retry="hr.failure.refetch"
+      :is-retrying="hr.failure.isFetching.value"
+    />
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="filteredRows"
+      :is-loading="hr.loading.value"
+      item-label="siswa"
+      hide-pagination
+      :row-clickable="() => true"
+      @row-click="
+        (row: HomeroomStudentRow) => (selectedStudentId = row.enrollmentId)
+      "
+    >
+      <template
+        v-if="hr.showFilters.value"
+        #filters
+      >
+        <HomeroomScopeFilters />
+      </template>
+      <template #header-right>
+        <SearchInput
+          v-model="search"
+          class="sm:w-48"
+          label="Cari nama, NIS, NISN"
+        />
+      </template>
+      <template #mobile-toolbar>
+        <SearchInput
+          v-model="search"
+          class="w-full"
+          label="Cari nama, NIS, NISN"
+        />
+      </template>
+      <template
+        v-if="hr.showFilters.value"
+        #mobile-filter
+      >
+        <Button
+          variant="outline"
+          class="shrink-0"
+          @click="filterOpen = true"
+        >
+          <Filter />
+          Filter
+        </Button>
+      </template>
+      <template #empty>
+        <DataTableEmpty
+          :message="
+            !hr.classroomId.value
+              ? 'Pilih tingkat dan kelas terlebih dahulu.'
+              : search.trim()
+                ? 'Tidak ada siswa yang cocok dengan pencarian.'
+                : 'Belum ada siswa terdaftar.'
+          "
+        />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <HomeroomScopeFilterDialog
+        v-if="hr.showFilters.value"
+        v-model:open="filterOpen"
+      />
+    </template>
+  </PageCard>
 </template>

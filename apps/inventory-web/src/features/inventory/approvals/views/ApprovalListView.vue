@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import ApprovalActionDialog from '../components/ApprovalActionDialog.vue'
 import { createApprovalColumns } from '../components/approvalColumns'
 import { useApprovals } from '../composables/useApprovals'
@@ -18,8 +15,17 @@ import type { ApproveActionInput, PendingApproval } from '../types'
 const { can } = useRoleGuard()
 const canProcess = computed(() => can('inventory-approvals.update'))
 
-const { approvals, isPending, loadError, refetch, processMutation } =
-  useApprovals()
+const {
+  page,
+  pageSize,
+  approvals,
+  totalItems,
+  isPending,
+  isFetching,
+  loadError,
+  refetch,
+  processMutation,
+} = useApprovals()
 
 const isDialogOpen = ref(false)
 const selectedApproval = ref<PendingApproval | null>(null)
@@ -43,6 +49,7 @@ async function handleProcess(payload: {
 
 const columns = computed(() =>
   createApprovalColumns({
+    rowOffset: (page.value - 1) * pageSize.value,
     canProcess: canProcess.value,
     onInspect: openInspect,
   }),
@@ -50,53 +57,41 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="space-y-6 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Card gap="none">
-      <CardHeader standard>
-        <div>
-          <CardTitle size="lg">Daftar Persetujuan</CardTitle>
-          <p class="mt-1 text-sm text-muted-foreground">
-            Periksa dan proses pengajuan peminjaman aset logistik sekolah.
-          </p>
-        </div>
-      </CardHeader>
-
-      <CardContent variant="standard">
-        <div class="space-y-4">
-          <Alert
-            v-if="loadError"
-            variant="destructive"
-          >
-            <AlertTitle>Gagal Memuat Daftar Persetujuan</AlertTitle>
-            <AlertDescription class="flex items-center justify-between gap-4">
-              <span>{{ loadError }}</span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                @click="void refetch()"
-              >
-                Coba Lagi
-              </Button>
-            </AlertDescription>
-          </Alert>
-
-          <DataTable
-            :columns="columns"
-            :data="approvals"
-            :is-loading="isPending"
-            item-label="persetujuan"
-          />
-        </div>
-      </CardContent>
-    </Card>
-
-    <ApprovalActionDialog
-      v-model:open="isDialogOpen"
-      :approval="selectedApproval"
-      :is-submitting="processMutation.isPending.value"
-      :can-process="canProcess"
-      @process="void handleProcess($event)"
+  <PageCard title="Daftar Persetujuan">
+    <ServiceUnavailable
+      v-if="loadError"
+      subject="Daftar persetujuan"
+      :message="loadError"
+      :retry="() => void refetch()"
+      :is-retrying="isFetching"
     />
-  </div>
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="approvals"
+      :total-items="totalItems"
+      :page="page"
+      :page-size="pageSize"
+      :is-loading="isPending"
+      item-label="persetujuan"
+      @update:page="page = $event"
+      @update:page-size="pageSize = $event"
+    >
+      <template #empty>
+        <DataTableEmpty message="Tidak ada pengajuan yang menunggu." />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <ApprovalActionDialog
+        v-model:open="isDialogOpen"
+        :approval="selectedApproval"
+        :is-submitting="processMutation.isPending.value"
+        :can-process="canProcess"
+        @process="void handleProcess($event)"
+      />
+    </template>
+  </PageCard>
 </template>

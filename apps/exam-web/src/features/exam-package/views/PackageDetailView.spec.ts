@@ -353,7 +353,7 @@ describe('PackageDetailView', () => {
   it('offers a retry when the package cannot be loaded', async () => {
     loadPackage.mockRejectedValueOnce(new Error('down'))
     const wrapper = await mountView()
-    expect(wrapper.text()).toContain('Paket tidak dapat dimuat.')
+    expect(wrapper.text()).toContain('Paket belum bisa dimuat')
 
     loadPackage.mockResolvedValue(view())
     await buttonByText(wrapper, 'Coba lagi')!.trigger('click')

@@ -4,18 +4,13 @@ import { Filter } from '@lucide/vue'
 import {
   ActionCell,
   DataTable,
-  DataTableEmpty,
-  SearchInput,
   type DataTableColumnDef,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import HomeroomAchievementsDialog from '../components/HomeroomAchievementsDialog.vue'
 import HomeroomScopeFilterDialog from '../components/HomeroomScopeFilterDialog.vue'
@@ -93,86 +88,81 @@ useBreadcrumbs(() => [
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Prestasi">
+    <ServiceUnavailable
+      v-if="hr.failure.isLoadingError.value"
+      subject="Data prestasi"
+      message="Terjadi gangguan saat mengambil data prestasi."
+      :retry="hr.failure.refetch"
+      :is-retrying="hr.failure.isFetching.value"
+    />
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="filteredRows"
+      :is-loading="hr.loading.value"
+      item-label="siswa"
+      hide-pagination
+      :row-clickable="() => true"
+      @row-click="openDialog"
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Prestasi</CardTitle>
-      </CardHeader>
-
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+      <template
+        v-if="hr.showFilters.value"
+        #filters
       >
-        <DataTable
-          mobile="cards"
-          :columns="columns"
-          :data="filteredRows"
-          :is-loading="hr.loading.value"
-          item-label="siswa"
-          hide-pagination
-          :row-clickable="() => true"
-          @row-click="openDialog"
+        <HomeroomScopeFilters />
+      </template>
+      <template #header-right>
+        <SearchInput
+          v-model="search"
+          class="sm:w-48"
+          label="Cari nama, NIS, NISN"
+        />
+      </template>
+      <template #mobile-toolbar>
+        <SearchInput
+          v-model="search"
+          class="w-full"
+          label="Cari nama, NIS, NISN"
+        />
+      </template>
+      <template
+        v-if="hr.showFilters.value"
+        #mobile-filter
+      >
+        <Button
+          variant="outline"
+          class="shrink-0"
+          @click="filterOpen = true"
         >
-          <template
-            v-if="hr.showFilters.value"
-            #filters
-          >
-            <HomeroomScopeFilters />
-          </template>
-          <template #header-right>
-            <SearchInput
-              v-model="search"
-              class="sm:w-48"
-              label="Cari nama, NIS, NISN"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              v-model="search"
-              class="w-full"
-              label="Cari nama, NIS, NISN"
-            />
-          </template>
-          <template
-            v-if="hr.showFilters.value"
-            #mobile-filter
-          >
-            <Button
-              variant="outline"
-              class="shrink-0"
-              @click="filterOpen = true"
-            >
-              <Filter />
-              Filter
-            </Button>
-          </template>
-          <template #empty>
-            <DataTableEmpty
-              :message="
-                !hr.classroomId.value
-                  ? 'Pilih tingkat dan kelas terlebih dahulu.'
-                  : search.trim()
-                    ? 'Tidak ada siswa yang cocok dengan pencarian.'
-                    : 'Belum ada siswa terdaftar.'
-              "
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
+          <Filter />
+          Filter
+        </Button>
+      </template>
+      <template #empty>
+        <DataTableEmpty
+          :message="
+            !hr.classroomId.value
+              ? 'Pilih tingkat dan kelas terlebih dahulu.'
+              : search.trim()
+                ? 'Tidak ada siswa yang cocok dengan pencarian.'
+                : 'Belum ada siswa terdaftar.'
+          "
+        />
+      </template>
+    </DataTable>
 
-    <HomeroomAchievementsDialog
-      v-model:open="dialogOpen"
-      :student="dialogStudent"
-    />
-
-    <HomeroomScopeFilterDialog
-      v-if="hr.showFilters.value"
-      v-model:open="filterOpen"
-    />
-  </div>
+    <template #dialogs>
+      <HomeroomAchievementsDialog
+        v-model:open="dialogOpen"
+        :student="dialogStudent"
+      />
+      <HomeroomScopeFilterDialog
+        v-if="hr.showFilters.value"
+        v-model:open="filterOpen"
+      />
+    </template>
+  </PageCard>
 </template>

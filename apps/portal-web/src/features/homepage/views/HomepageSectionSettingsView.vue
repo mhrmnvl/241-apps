@@ -1,12 +1,7 @@
 <script setup lang="ts">
+import { PageCard } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import HomepageSectionRow from '../components/HomepageSectionRow.vue'
 import {
   useHomepageSectionsQuery,
@@ -41,37 +36,21 @@ function handleSave(payload: {
 </script>
 
 <template>
-  <div class="space-y-6 p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="w-full overflow-hidden"
+  <PageCard title="Beranda">
+    <p
+      v-if="sectionsQuery.isPending.value"
+      class="text-sm text-muted-foreground"
     >
-      <CardHeader standard>
-        <div>
-          <CardTitle size="lg">Beranda</CardTitle>
-        </div>
-      </CardHeader>
+      Memuat…
+    </p>
 
-      <CardContent
-        variant="standard"
-        class="space-y-4"
-      >
-        <p
-          v-if="sectionsQuery.isPending.value"
-          class="text-sm text-muted-foreground"
-        >
-          Memuat…
-        </p>
-
-        <HomepageSectionRow
-          v-for="section in sections"
-          v-else
-          :key="section.key"
-          :section="section"
-          :disabled="isDisabled"
-          @save="handleSave"
-        />
-      </CardContent>
-    </Card>
-  </div>
+    <HomepageSectionRow
+      v-for="section in sections"
+      v-else
+      :key="section.key"
+      :section="section"
+      :disabled="isDisabled"
+      @save="handleSave"
+    />
+  </PageCard>
 </template>

@@ -45,6 +45,7 @@ export function useHistories() {
     histories,
     totalItems,
     isPending: listQuery.isPending,
+    isFetching: listQuery.isFetching,
     loadError,
     refetch: listQuery.refetch,
   }

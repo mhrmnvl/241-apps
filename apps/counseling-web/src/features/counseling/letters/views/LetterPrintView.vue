@@ -2,8 +2,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Printer } from '@lucide/vue'
-import { BackButton } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { BackButton, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
@@ -58,24 +57,13 @@ function triggerPrint() {
       </Button>
     </div>
 
-    <Alert
+    <ServiceUnavailable
       v-if="isError"
-      variant="destructive"
-      role="alert"
       class="print:hidden"
-    >
-      <AlertTitle>Gagal memuat surat untuk dicetak</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Data surat tidak ditemukan atau gagal diambil.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="() => void refetch()"
-        >
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Surat untuk dicetak"
+      message="Data surat tidak ditemukan atau gagal diambil."
+      :retry="() => void refetch()"
+    />
 
     <Skeleton
       v-else-if="isPending"

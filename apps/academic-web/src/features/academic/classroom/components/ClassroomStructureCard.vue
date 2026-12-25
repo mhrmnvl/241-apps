@@ -51,39 +51,33 @@ function officerName(
         Kelola
       </Button>
     </CardHeader>
-    <CardContent
-      variant="standard"
-      class="space-y-3"
-    >
-      <div class="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
-        <div
-          class="col-span-1 mb-1 flex items-center justify-between gap-2 border-b pb-2 sm:col-span-2"
-        >
-          <span class="text-muted-foreground">Wali Kelas</span>
-          <span class="text-right font-medium">
+    <CardContent variant="standard">
+      <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <dt class="text-muted-foreground">Wali Kelas</dt>
+          <dd class="font-medium">
             {{
               classroomSupervisorLabel && classroomSupervisorLabel !== '-'
                 ? formatEntityName(classroomSupervisorLabel)
                 : '-'
             }}
-          </span>
+          </dd>
         </div>
         <div
           v-for="item in OFFICER_FIELDS"
           :key="item.field"
-          class="flex items-center justify-between gap-2"
         >
-          <span class="text-muted-foreground">{{ item.label }}</span>
-          <span
+          <dt class="text-muted-foreground">{{ item.label }}</dt>
+          <dd
             :class="[
-              'text-right font-medium',
+              'font-medium',
               officerName(item.field) ? '' : 'text-muted-foreground italic',
             ]"
           >
             {{ officerName(item.field) || 'Belum diatur' }}
-          </span>
+          </dd>
         </div>
-      </div>
+      </dl>
     </CardContent>
   </Card>
 </template>

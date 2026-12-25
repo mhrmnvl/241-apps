@@ -52,7 +52,7 @@ watch(
         <FloatingLabelField
           label="Alasan / Catatan"
           for="graduation-decline-reason"
-          :has-value="Boolean(reason)"
+          :floating="Boolean(reason)"
         >
           <Textarea
             id="graduation-decline-reason"

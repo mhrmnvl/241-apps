@@ -1,13 +1,22 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import * as z from 'zod'
 import { blankToUndefined } from '@/shared/format'
 import type { InventoryStatus } from '../../reference-data/types'
 import type { InventoryLoan, ReturnLoanInput } from '../types'
 
 export const createLoanSchema = z.object({
-  purpose: z.string().trim().min(1, 'Tujuan peminjaman wajib diisi.'),
+  purpose: z
+    .string()
+    .trim()
+    .min(1, 'Tujuan peminjaman wajib diisi.')
+    .max(500, 'Tujuan peminjaman maksimal 500 karakter.'),
   expectedReturnDate: z
     .string()
-    .min(1, 'Rencana tanggal pengembalian wajib diisi.'),
+    .min(1, 'Rencana tanggal pengembalian wajib diisi.')
+    .refine(
+      (value) => !value || value >= todayWib(),
+      'Rencana tanggal pengembalian tidak boleh sebelum hari ini.',
+    ),
 })
 
 export type CreateLoanFormValues = z.infer<typeof createLoanSchema>

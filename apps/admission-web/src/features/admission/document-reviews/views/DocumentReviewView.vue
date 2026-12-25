@@ -1,19 +1,11 @@
 <script setup lang="ts">
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { BackButton } from '@mts241alikhlash/ui'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { errorStatus } from '@/shared/error'
-import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import FilePreviewDialog from '../../shared/components/FilePreviewDialog.vue'
 import { useFilePreview } from '../../shared/composables/useFilePreview'
 import DocumentReviewDialogs from '../components/DocumentReviewDialogs.vue'
@@ -125,104 +117,83 @@ function handleOpenFile(slot: ReviewDocumentSlotDto): void {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard
+    title="Periksa Berkas"
+    back-label="Kembali ke Verifikasi Berkas"
+    @back="router.push('/admin/document-reviews')"
+  >
+    <p
+      v-if="detailQuery.isLoading.value"
+      class="text-control text-muted-foreground"
     >
-      <CardHeader standard>
-        <div class="flex min-w-0 items-center gap-3">
-          <BackButton
-            label="Kembali ke Verifikasi Berkas"
-            @click="router.push('/admin/document-reviews')"
-          />
-          <CardTitle size="lg">Periksa Berkas</CardTitle>
-        </div>
-      </CardHeader>
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
-      >
-        <p
-          v-if="detailQuery.isLoading.value"
-          class="text-control text-muted-foreground"
-        >
-          Memuat berkas pendaftar…
-        </p>
+      Memuat berkas pendaftar…
+    </p>
 
-        <AdmissionLoadError
-          v-else-if="loadError"
-          :message="isNotFound ? 'Pendaftar tidak ditemukan.' : loadError"
-          :action-label="
-            isNotFound ? 'Kembali ke Verifikasi Berkas' : 'Coba lagi'
-          "
-          @retry="
-            isNotFound
-              ? router.push('/admin/document-reviews')
-              : detailQuery.refetch()
-          "
+    <ServiceUnavailable
+      v-else-if="loadError"
+      :message="isNotFound ? 'Pendaftar tidak ditemukan.' : loadError"
+      :retry="isNotFound ? undefined : () => void detailQuery.refetch()"
+      :is-retrying="detailQuery.isFetching.value"
+    />
+
+    <template v-else-if="review">
+      <div
+        class="grid shrink-0 grid-cols-1 items-stretch gap-4 lg:grid-cols-12"
+      >
+        <DocumentReviewSlotList
+          :review="review"
+          :active-slot-id="activeSlot?.documentTypeId ?? null"
+          :editable="editable"
+          :acting="acting"
+          @select="activeSlotId = $event.documentTypeId"
+          @open-detail="router.push(`/admin/applicants/${$event}`)"
+          @open-file="handleOpenFile"
+          @approve="handleApprove"
+          @reject="rejectSlot = $event"
         />
 
-        <template v-else-if="review">
-          <div
-            class="grid shrink-0 grid-cols-1 items-stretch gap-4 lg:grid-cols-12"
-          >
-            <DocumentReviewSlotList
-              :review="review"
-              :active-slot-id="activeSlot?.documentTypeId ?? null"
-              :editable="editable"
-              :acting="acting"
-              @select="activeSlotId = $event.documentTypeId"
-              @open-detail="router.push(`/admin/applicants/${$event}`)"
-              @open-file="handleOpenFile"
-              @approve="handleApprove"
-              @reject="rejectSlot = $event"
-            />
+        <DocumentReviewPreviewPane
+          :applicant-name="review.applicantName"
+          :active-slot="activeSlot"
+          :editable="editable"
+          :acting="acting"
+          @expand="preview.show"
+          @approve="handleApprove"
+          @reject="rejectSlot = $event"
+        />
+      </div>
 
-            <DocumentReviewPreviewPane
-              :applicant-name="review.applicantName"
-              :active-slot="activeSlot"
-              :editable="editable"
-              :acting="acting"
-              @expand="preview.show"
-              @approve="handleApprove"
-              @reject="rejectSlot = $event"
-            />
-          </div>
+      <DocumentReviewSendBar
+        class="shrink-0"
+        :editable="editable"
+        :can-send="canSend"
+        :undecided="undecided"
+        :rejected="rejected"
+        :acting="acting"
+        @open-note="noteOpen = true"
+        @open-send="sendOpen = true"
+      />
+    </template>
 
-          <DocumentReviewSendBar
-            class="shrink-0"
-            :editable="editable"
-            :can-send="canSend"
-            :undecided="undecided"
-            :rejected="rejected"
-            :acting="acting"
-            @open-note="noteOpen = true"
-            @open-send="sendOpen = true"
-          />
-        </template>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <DocumentReviewDialogs
-      v-if="review"
-      :reject-slot="rejectSlot"
-      :send-open="sendOpen"
-      :note-open="noteOpen"
-      :rejected-count="rejected"
-      :acting="acting"
-      @close-reject="rejectSlot = null"
-      @confirm-reject="handleConfirmReject"
-      @close-send="sendOpen = false"
-      @confirm-send="handleConfirmSend"
-      @close-note="noteOpen = false"
-      @confirm-note="handleConfirmNote"
-    />
-
-    <FilePreviewDialog
-      v-model:open="preview.open.value"
-      :file="preview.file.value"
-    />
-  </div>
+    <template #dialogs>
+      <DocumentReviewDialogs
+        v-if="review"
+        :reject-slot="rejectSlot"
+        :send-open="sendOpen"
+        :note-open="noteOpen"
+        :rejected-count="rejected"
+        :acting="acting"
+        @close-reject="rejectSlot = null"
+        @confirm-reject="handleConfirmReject"
+        @close-send="sendOpen = false"
+        @confirm-send="handleConfirmSend"
+        @close-note="noteOpen = false"
+        @confirm-note="handleConfirmNote"
+      />
+      <FilePreviewDialog
+        v-model:open="preview.open.value"
+        :file="preview.file.value"
+      />
+    </template>
+  </PageCard>
 </template>

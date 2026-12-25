@@ -158,4 +158,18 @@ describe('RoleFormView', () => {
     })
     expect(router.currentRoute.value.path).toBe('/setting/role')
   })
+
+  it('offers a retry instead of an empty form when the role fails to load', async () => {
+    vi.mocked(rolesApi.getRoleById).mockRejectedValueOnce(new Error('offline'))
+    const { wrapper } = await mountFormView('/setting/role/r-1/edit')
+
+    expect(wrapper.find('form').exists()).toBe(false)
+    expect(
+      wrapper.get('button[form="role-form"]').attributes('disabled'),
+    ).toBeDefined()
+
+    await wrapper.get('[role="alert"] button').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('form').exists()).toBe(true)
+  })
 })

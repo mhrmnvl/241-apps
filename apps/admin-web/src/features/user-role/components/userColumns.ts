@@ -62,18 +62,14 @@ export function createUserColumns(
     },
     {
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       enableSorting: false,
       meta: { align: 'center' },
       cell: ({ row }) =>
-        h(
-          'div',
-          { class: 'flex justify-center' },
-          h(UserRoleActionCell, {
-            user: row.original,
-            roles: availableRoles,
-          }),
-        ),
+        h(UserRoleActionCell, {
+          user: row.original,
+          roles: availableRoles,
+        }),
     },
   ]
 }

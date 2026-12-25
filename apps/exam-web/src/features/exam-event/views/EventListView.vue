@@ -1,23 +1,14 @@
 <script setup lang="ts">
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, onMounted, ref, watch } from 'vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SelectFilter,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardFooter,
-} from '@mts241alikhlash/ui/card'
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
@@ -28,6 +19,11 @@ import { EVENT_STATUSES, eventStatusLabel } from '../types'
 import type { ExamEvent } from '../types'
 
 const { can } = useRoleGuard()
+
+const statusOptions = [
+  { value: 'ALL', label: 'Semua' },
+  ...EVENT_STATUSES.map((value) => ({ value, label: eventStatusLabel(value) })),
+]
 
 const status = ref('ALL')
 const semesterId = ref('')
@@ -75,100 +71,59 @@ onMounted(refresh)
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Periode Ujian</CardTitle>
-        <Button
-          v-if="canManage && semesterId"
-          class="shrink-0"
-          @click="openCreate"
-        >
-          <Plus class="size-4" />
-          Tambah
-        </Button>
-      </CardHeader>
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col overflow-auto"
+  <PageCard title="Periode Ujian">
+    <template #actions>
+      <Button
+        v-if="canManage && semesterId"
+        class="shrink-0"
+        @click="openCreate"
       >
-        <div
-          v-if="listError"
-          class="space-y-3 rounded-md border p-4"
-          role="alert"
-        >
-          <p class="text-control">
-            {{ listError }}
-          </p>
-          <Button
-            variant="outline"
-            @click="refresh()"
-          >
-            Coba lagi
-          </Button>
-        </div>
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="filtersPending ? [] : events"
-          :page="page"
-          :page-size="pageSize"
-          :total-items="totalItems"
-          :is-loading="loading || filtersPending"
-          item-label="periode ujian"
-          :row-clickable="() => canManage"
-          @row-click="(event) => canManage && openEdit(event)"
-          @update:page="page = $event"
-          @update:page-size="changePageSize"
-        >
-          <template #filters>
-            <AcademicPeriodFilter v-model:semester-id="semesterId" />
-            <FloatingLabelField
-              label="Status"
-              :for="'event-status'"
-              class="w-fit min-w-28"
-              floating
-            >
-              <Select v-model="status">
-                <SelectTrigger
-                  id="event-status"
-                  class="w-full"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">Semua</SelectItem>
-                  <SelectItem
-                    v-for="option in EVENT_STATUSES"
-                    :key="option"
-                    :value="option"
-                  >
-                    {{ eventStatusLabel(option) }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FloatingLabelField>
-          </template>
-          <template #empty>
-            <DataTableEmpty
-              message="Belum ada periode ujian pada semester ini."
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
+        <Plus class="size-4" />
+        Tambah
+      </Button>
+    </template>
 
-    <EventFormDialog
-      v-if="formOpen"
-      v-model:open="formOpen"
-      :semester-id="semesterId"
-      :event="editing"
-      @saved="refresh()"
+    <ServiceUnavailable
+      v-if="listError"
+      :message="listError"
+      :retry="() => void refresh()"
     />
-  </div>
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="filtersPending ? [] : events"
+      :page="page"
+      :page-size="pageSize"
+      :total-items="totalItems"
+      :is-loading="loading || filtersPending"
+      item-label="periode ujian"
+      :row-clickable="() => canManage"
+      @row-click="(event) => canManage && openEdit(event)"
+      @update:page="page = $event"
+      @update:page-size="changePageSize"
+    >
+      <template #filters>
+        <AcademicPeriodFilter v-model:semester-id="semesterId" />
+        <SelectFilter
+          v-model="status"
+          label="Status"
+          :options="statusOptions"
+        />
+      </template>
+      <template #empty>
+        <DataTableEmpty message="Belum ada periode ujian pada semester ini." />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <EventFormDialog
+        v-if="formOpen"
+        v-model:open="formOpen"
+        :semester-id="semesterId"
+        :event="editing"
+        @saved="refresh()"
+      />
+    </template>
+  </PageCard>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PrimitiveProps } from 'reka-ui'
+import { Primitive, type PrimitiveProps } from 'reka-ui'
 import type { HTMLAttributes } from 'vue'
 import { cn } from '@mts241alikhlash/ui/utils'
 

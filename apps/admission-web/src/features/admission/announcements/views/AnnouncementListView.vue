@@ -7,16 +7,11 @@ import {
   ConfirmDialog,
   DataTable,
   FilterDialog,
+  PageCard,
   SearchInput,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import {
   queryEnum,
   queryInt,
@@ -25,7 +20,6 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, ref, watch } from 'vue'
-import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import { buildAnnouncementColumns } from '../components/AnnouncementColumns'
 import AnnouncementFilterControls from '../components/AnnouncementFilterControls.vue'
@@ -110,117 +104,106 @@ async function confirmPendingAction(): Promise<void> {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Pengumuman PPDB</CardTitle>
-        <Button
-          v-if="canCreate"
-          class="shrink-0"
-          @click="((selected = null), (isFormOpen = true))"
-        >
-          <Plus class="size-4" />
-          Buat Pengumuman
-        </Button>
-      </CardHeader>
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+  <PageCard title="Pengumuman PPDB">
+    <template #actions>
+      <Button
+        v-if="canCreate"
+        class="shrink-0"
+        @click="((selected = null), (isFormOpen = true))"
       >
-        <AdmissionLoadError
-          v-if="loadError"
-          :message="loadError"
-          @retry="listQuery.refetch()"
-        />
-        <DataTable
-          v-else
-          :columns="columns"
-          :data="listQuery.data.value?.data ?? []"
-          :total-items="listQuery.data.value?.meta.total ?? 0"
-          :page="page"
-          :page-size="limit"
-          :is-loading="listQuery.isLoading.value"
-          mobile="cards"
-          item-label="pengumuman"
-          @update:page="page = $event"
-          @update:page-size="(size) => ((limit = size), (page = 1))"
-        >
-          <template #filters>
-            <AnnouncementFilterControls
-              v-model:status-filter="statusFilter"
-              v-model:wave-filter="waveFilter"
-              :waves="waves"
-            />
-          </template>
-          <template #header-right>
-            <SearchInput
-              :model-value="search"
-              class="sm:w-48"
-              label="Cari pengumuman"
-              @update:model-value="search = $event ?? ''"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              :model-value="search"
-              class="w-full"
-              label="Cari pengumuman"
-              @update:model-value="search = $event ?? ''"
-            />
-          </template>
-          <template #mobile-filter>
-            <AdmissionMobileFilterButton
-              :active-count="activeFilterCount"
-              @click="filterOpen = true"
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <FilterDialog
-      v-model:open="filterOpen"
-      title="Filter Pengumuman"
-      description="Saring pengumuman berdasarkan status dan gelombang."
-      @reset="((statusFilter = 'ALL'), (waveFilter = 'ALL'))"
+        <Plus class="size-4" /> Buat Pengumuman
+      </Button>
+    </template>
+    <ServiceUnavailable
+      v-if="loadError"
+      :message="loadError"
+      :retry="() => void listQuery.refetch()"
+      :is-retrying="listQuery.isFetching.value"
+    />
+    <DataTable
+      v-else
+      :columns="columns"
+      :data="listQuery.data.value?.data ?? []"
+      :total-items="listQuery.data.value?.meta.total ?? 0"
+      :page="page"
+      :page-size="limit"
+      :is-loading="listQuery.isLoading.value"
+      mobile="cards"
+      item-label="pengumuman"
+      @update:page="page = $event"
+      @update:page-size="(size) => ((limit = size), (page = 1))"
     >
-      <AnnouncementFilterControls
-        v-model:status-filter="statusFilter"
-        v-model:wave-filter="waveFilter"
+      <template #filters>
+        <AnnouncementFilterControls
+          v-model:status-filter="statusFilter"
+          v-model:wave-filter="waveFilter"
+          :waves="waves"
+        />
+      </template>
+      <template #header-right>
+        <SearchInput
+          :model-value="search"
+          class="sm:w-48"
+          label="Cari pengumuman"
+          @update:model-value="search = $event ?? ''"
+        />
+      </template>
+      <template #mobile-toolbar>
+        <SearchInput
+          :model-value="search"
+          class="w-full"
+          label="Cari pengumuman"
+          @update:model-value="search = $event ?? ''"
+        />
+      </template>
+      <template #mobile-filter>
+        <AdmissionMobileFilterButton
+          :active-count="activeFilterCount"
+          @click="filterOpen = true"
+        />
+      </template>
+    </DataTable>
+    <template #dialogs>
+      <FilterDialog
+        v-model:open="filterOpen"
+        title="Filter Pengumuman"
+        description="Saring pengumuman berdasarkan status dan gelombang."
+        @reset="((statusFilter = 'ALL'), (waveFilter = 'ALL'))"
+      >
+        <AnnouncementFilterControls
+          v-model:status-filter="statusFilter"
+          v-model:wave-filter="waveFilter"
+          :waves="waves"
+          full-width
+        />
+      </FilterDialog>
+      <AnnouncementFormDialog
+        v-model:open="isFormOpen"
+        :announcement="selected"
         :waves="waves"
-        full-width
+        :is-saving="isSaving"
+        @save="handleSave"
       />
-    </FilterDialog>
-
-    <AnnouncementFormDialog
-      v-model:open="isFormOpen"
-      :announcement="selected"
-      :waves="waves"
-      :is-saving="isSaving"
-      @save="handleSave"
-    />
-
-    <ConfirmDialog
-      :open="pendingAction !== null"
-      :title="
-        pendingAction?.kind === 'publish'
-          ? 'Terbitkan pengumuman?'
-          : 'Hapus pengumuman?'
-      "
-      :description="
-        pendingAction?.kind === 'publish'
-          ? 'Pendaftar dalam cakupan pengumuman akan menerima notifikasi.'
-          : 'Pengumuman ini akan dihapus permanen.'
-      "
-      :confirm-label="pendingAction?.kind === 'publish' ? 'Terbitkan' : 'Hapus'"
-      :destructive="pendingAction?.kind !== 'publish'"
-      :busy="isActing"
-      @update:open="!$event && (pendingAction = null)"
-      @confirm="confirmPendingAction"
-    />
-  </div>
+      <ConfirmDialog
+        :open="pendingAction !== null"
+        :title="
+          pendingAction?.kind === 'publish'
+            ? 'Terbitkan pengumuman?'
+            : 'Hapus pengumuman?'
+        "
+        :description="
+          pendingAction?.kind === 'publish'
+            ? 'Pendaftar dalam cakupan pengumuman akan menerima notifikasi.'
+            : 'Pengumuman ini akan dihapus permanen.'
+        "
+        :confirm-label="
+          pendingAction?.kind === 'publish' ? 'Terbitkan' : 'Hapus'
+        "
+        :destructive="pendingAction?.kind !== 'publish'"
+        :busy="isActing"
+        @update:open="!$event && (pendingAction = null)"
+        @confirm="confirmPendingAction"
+      />
+    </template>
+  </PageCard>
 </template>

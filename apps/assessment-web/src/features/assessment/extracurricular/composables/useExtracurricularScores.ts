@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { semesterApi } from '@/features/lookup/semester'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { extracurricularApi } from '../api/extracurricularApi'
 import { extracurricularQueryKeys } from '../queryKeys'
 import type { ExtracurricularScore } from '../types'
@@ -182,6 +183,7 @@ export function useExtracurricularScores(
   }
 
   return {
+    failure: loadFailure(semestersQuery, listQuery, scoresQuery),
     semesters,
     semesterId,
     selectedId,

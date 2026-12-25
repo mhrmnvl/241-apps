@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
@@ -43,24 +42,12 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <Alert
+  <ServiceUnavailable
     v-if="hasQueryError"
-    variant="destructive"
-    role="alert"
-  >
-    <AlertTitle>Gagal memuat data bukti insiden</AlertTitle>
-    <AlertDescription class="flex items-center justify-between gap-2">
-      <span>Daftar insiden atau bukti tidak dapat diambil.</span>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        @click="emit('retry')"
-      >
-        Muat Ulang
-      </Button>
-    </AlertDescription>
-  </Alert>
+    subject="Data bukti insiden"
+    message="Daftar insiden atau bukti tidak dapat diambil."
+    :retry="() => emit('retry')"
+  />
 
   <FloatingField
     name="_linkIncidentId"

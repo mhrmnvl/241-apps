@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { AlertCircle } from '@lucide/vue'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
   DialogBody,
@@ -133,22 +131,12 @@ onBeforeUnmount(() => {
           >
             Memuat riwayat tinjauan…
           </p>
-          <Alert
+          <ServiceUnavailable
             v-else-if="loadFailed"
-            variant="destructive"
-          >
-            <AlertCircle class="size-4" />
-            <AlertDescription class="flex items-center justify-between gap-3">
-              <span>Gagal memuat riwayat tinjauan.</span>
-              <Button
-                variant="outline"
-                size="sm"
-                @click="load()"
-              >
-                Coba lagi
-              </Button>
-            </AlertDescription>
-          </Alert>
+            subject="Riwayat tinjauan"
+            message="Terjadi gangguan saat mengambil data."
+            :retry="() => void load()"
+          />
           <p
             v-else-if="reviews.length === 0"
             class="text-control text-muted-foreground"

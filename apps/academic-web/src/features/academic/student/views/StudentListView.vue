@@ -3,14 +3,13 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, SearchInput } from '@mts241alikhlash/ui'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { watchDebounced } from '@vueuse/core'
 import { toast } from 'vue-sonner'
 import {
@@ -20,7 +19,7 @@ import {
 import { ImportPreviewDialog } from '@mts241alikhlash/platform/import-preview'
 import { studentProfilePath } from '@/shared/profileRoute'
 import EditStudentIdentityDialog from '../components/EditStudentIdentityDialog.vue'
-import StudentFilterDialog from '../components/StudentFilterDialog.vue'
+import StudentFilters from '../components/StudentFilters.vue'
 import { createStudentColumns } from '../components/studentColumns'
 import { useStudentImportExport } from '../composables/useStudentImportExport'
 import { useStudents } from '../composables/useStudents'
@@ -33,6 +32,9 @@ const {
   students,
   totalStudents,
   isLoading,
+  isError,
+  isFetching,
+  refetch,
   grades,
   classrooms,
   canReadClassrooms,
@@ -66,6 +68,7 @@ watchDebounced(
 const importExport = useStudentImportExport({
   search,
   classroomId,
+  gradeId,
   onImportSuccess: invalidateStudents,
 })
 
@@ -109,99 +112,99 @@ function handleClassroomChange(val: string) {
   classroomId.value = val
   page.value = 1
 }
-
-function resetFilters() {
-  gradeId.value = 'all'
-  classroomId.value = 'all'
-  page.value = 1
-}
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Daftar Siswa</CardTitle>
-        <ImportExportActions
-          create-label="Tambah Siswa"
-          :can-create="can('students.create')"
-          :can-import="canImport"
-          @create="router.push('/student/create')"
-          @open-import-export="importExport.isImportExportOpen.value = true"
-        />
-      </CardHeader>
+  <PageCard title="Daftar Siswa">
+    <template #actions>
+      <ImportExportActions
+        create-label="Tambah Siswa"
+        :can-create="can('students.create')"
+        :can-import="canImport"
+        @create="router.push('/student/create')"
+        @open-import-export="importExport.isImportExportOpen.value = true"
+      />
+    </template>
 
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-2 pb-4"
+    <ServiceUnavailable
+      v-if="isError"
+      subject="Data siswa"
+      message="Terjadi kesalahan saat mengambil daftar siswa."
+      :retry="() => void refetch()"
+      :is-retrying="isFetching"
+    />
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="students"
+      :is-loading="isLoading"
+      :total-items="totalStudents"
+      :page="page"
+      :page-size="pageSize"
+      :sort="sort"
+      item-label="siswa"
+      @update:page="(p) => (page = p)"
+      @update:page-size="
+        (s) => {
+          pageSize = s
+          page = 1
+        }
+      "
+      @update:sort="setSort"
+    >
+      <template
+        v-if="canReadClassrooms"
+        #filters
       >
-        <StudentFilterDialog
-          v-if="canReadClassrooms"
+        <StudentFilters
           :grade-id="gradeId"
           :classroom-id="classroomId"
           :grades="grades"
           :classrooms="classrooms"
           @update:grade-id="handleGradeChange"
           @update:classroom-id="handleClassroomChange"
-          @reset="resetFilters"
         />
+      </template>
+      <template #header-right>
+        <SearchInput
+          v-model="searchInput"
+          label="Cari siswa"
+        />
+      </template>
+      <template #empty>
+        <DataTableEmpty message="Belum ada data siswa yang sesuai." />
+      </template>
+    </DataTable>
 
-        <DataTable
-          :columns="columns"
-          :data="students"
-          :is-loading="isLoading"
-          :total-items="totalStudents"
-          :page="page"
-          :page-size="pageSize"
-          :sort="sort"
-          item-label="siswa"
-          @update:page="(p) => (page = p)"
-          @update:page-size="
-            (s) => {
-              pageSize = s
-              page = 1
-            }
-          "
-          @update:sort="setSort"
-        >
-          <template #header-right>
-            <SearchInput
-              v-model="searchInput"
-              label="Cari siswa"
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
+    <template #dialogs>
+      <ImportExportDialog
+        v-if="canImport"
+        v-model:open="importExport.isImportExportOpen.value"
+        :is-processing="importExport.isImporting.value"
+        :labels="studentImportExportLabels"
+        :hide-export="!can('students.read-personal')"
+        @download-template="importExport.downloadTemplate"
+        @export-data="importExport.exportData"
+        @import-data="importExport.handleFileUpload"
+      />
 
-    <ImportExportDialog
-      v-if="canImport"
-      v-model:open="importExport.isImportExportOpen.value"
-      :is-processing="importExport.isImporting.value"
-      :labels="studentImportExportLabels"
-      :hide-export="!can('students.read-personal')"
-      @download-template="importExport.downloadTemplate"
-      @export-data="importExport.exportData"
-      @import-data="importExport.handleFileUpload"
-    />
+      <ImportPreviewDialog
+        v-model:open="importExport.isConflictDialogOpen.value"
+        :rows="importExport.conflictRows.value"
+        :columns="studentImportColumns"
+        :loading="importExport.isResolvingConflicts.value"
+        :progress="importExport.resolveProgress.value"
+        @resolve="importExport.handleResolveConflicts"
+      />
 
-    <ImportPreviewDialog
-      v-model:open="importExport.isConflictDialogOpen.value"
-      :rows="importExport.conflictRows.value"
-      :columns="studentImportColumns"
-      :loading="importExport.isResolvingConflicts.value"
-      :progress="importExport.resolveProgress.value"
-      @resolve="importExport.handleResolveConflicts"
-    />
-
-    <EditStudentIdentityDialog
-      v-model:open="isPersonalOpen"
-      :student-id="editingStudentId"
-      :grades="grades"
-      @reload="invalidateStudents"
-    />
-  </div>
+      <EditStudentIdentityDialog
+        v-model:open="isPersonalOpen"
+        :student-id="editingStudentId"
+        :grades="grades"
+        @reload="invalidateStudents"
+      />
+    </template>
+  </PageCard>
 </template>

@@ -56,6 +56,7 @@ const stepLabel = (step: string | null | undefined) =>
   </Alert>
   <DataTable
     v-if="result.differences.length > 0"
+    mobile="cards"
     :columns="rdmDifferenceColumns"
     :data="result.differences"
     hide-pagination

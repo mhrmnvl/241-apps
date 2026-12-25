@@ -33,6 +33,15 @@ export function useGraduationWorkflow() {
     queryFn: () => studentGraduationApi.candidates(),
   })
 
+  const candidatesError = computed(() =>
+    candidatesQuery.error.value
+      ? readServiceError(
+          candidatesQuery.error.value,
+          'Gagal memuat calon lulusan.',
+        )
+      : null,
+  )
+
   const bulkMutation = useMutation({
     mutationFn: (payload: BulkGraduatePayload) =>
       studentGraduationApi.bulkGraduate(payload),
@@ -128,6 +137,9 @@ export function useGraduationWorkflow() {
 
   return {
     candidates,
+    candidatesError,
+    isFetchingCandidates: candidatesQuery.isFetching,
+    refetchCandidates: candidatesQuery.refetch,
     graduationTerm,
     isLoadingCandidates: computed(() => candidatesQuery.isPending.value),
     isGraduating: computed(() => bulkMutation.isPending.value),

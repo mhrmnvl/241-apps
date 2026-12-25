@@ -9,6 +9,7 @@ import {
 import { EVERY_CLASSROOM } from '@/features/lookup/teaching-assignment'
 import { notifyAssessmentError } from '@/shared/api/errorMessage'
 import { arrangeNilaiSubjects } from '@/shared/print/arrangeRaporSubjects'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { homeroomApi } from '../api/homeroomApi'
 import type { ScoreStatusRow } from '../components/homeroomScoreStatusColumns'
 import { homeroomKeys } from '../queryKeys'
@@ -177,6 +178,7 @@ export function useHomeroomScoreStatus() {
   })
 
   return {
+    failure: loadFailure(scope.failure, scoresQuery),
     showFilters: scope.showFilters,
     classroomId,
     search,

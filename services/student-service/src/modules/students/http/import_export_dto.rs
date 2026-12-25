@@ -11,6 +11,8 @@ pub(crate) struct ExportStudentsQuery {
     pub search: Option<String>,
     #[param(value_type = Option<Uuid>)]
     pub classroom_id: Option<String>,
+    #[param(value_type = Option<Uuid>)]
+    pub grade_id: Option<String>,
     pub is_active: Option<bool>,
 }
 

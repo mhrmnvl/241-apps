@@ -12,7 +12,6 @@ const { can } = useRoleGuard()
   <AcademicSettingCard
     title="Hari Libur Mingguan"
     :setting="setting"
-    loading-text="Memuat hari libur mingguan..."
     hide-controls
   >
     <WeeklyHolidaysSection

@@ -89,18 +89,12 @@ const memberColumns = computed(() =>
 </script>
 
 <template>
-  <Card
-    gap="none"
-    class="flex min-h-0 flex-1 flex-col overflow-hidden"
-  >
+  <Card gap="none">
     <CardHeader standard>
       <CardTitle size="md">Penilaian</CardTitle>
     </CardHeader>
 
-    <CardContent
-      variant="standard"
-      class="flex min-h-0 flex-1 flex-col overflow-auto"
-    >
+    <CardContent variant="standard">
       <DataTable
         mobile="cards"
         :columns="memberColumns"

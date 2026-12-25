@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
@@ -38,45 +39,18 @@ const emit = defineEmits<{
       </Button>
     </AlertDescription>
   </Alert>
-
   <div
     v-else-if="isPending"
     class="shrink-0 space-y-3"
   >
-    <Skeleton class="h-20 w-full" />
-    <Skeleton class="h-48 w-full" />
+    <Skeleton class="h-20 w-full" /> <Skeleton class="h-48 w-full" />
   </div>
-
-  <Alert
+  <ServiceUnavailable
     v-else-if="isError && !hasAccountMeta"
-    variant="destructive"
-    role="alert"
-    class="shrink-0"
-  >
-    <AlertTitle>Gagal memuat detail tabungan siswa</AlertTitle>
-    <AlertDescription class="flex flex-wrap items-center justify-between gap-2">
-      <span>
-        Data rekening tabungan siswa tidak ditemukan atau gagal diambil.
-      </span>
-      <div class="flex gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('back')"
-        >
-          Kembali ke Tabungan
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('refetch')"
-        >
-          Muat Ulang
-        </Button>
-      </div>
-    </AlertDescription>
-  </Alert>
-
+    subject="Detail tabungan siswa"
+    message="Data rekening tabungan siswa tidak ditemukan atau gagal diambil."
+    :retry="() => emit('refetch')"
+  />
   <Alert
     v-else-if="isError && hasAccountMeta"
     variant="destructive"

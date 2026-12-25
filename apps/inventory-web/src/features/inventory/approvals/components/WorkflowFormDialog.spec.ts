@@ -24,11 +24,14 @@ describe('WorkflowFormDialog', () => {
       },
     })
 
-    const deleteButtons = wrapper.findAll('button[aria-label="Hapus tahap"]')
+    const deleteButtons = wrapper.findAll('button[aria-label^="Hapus tahap"]')
     expect(deleteButtons).toHaveLength(2)
     await deleteButtons[0].trigger('click')
 
-    const roleInput = wrapper.find('input[placeholder="Kode role penyetuju"]')
+    const roleLabel = wrapper
+      .findAll('label')
+      .find((label) => label.text().includes('Kode role penyetuju tahap 1'))
+    const roleInput = wrapper.find(`#${roleLabel?.attributes('for')}`)
     await roleInput.setValue('SARPRAS')
 
     expect(wrapper.text()).not.toContain('Tahap pertama tidak bisa opsional')

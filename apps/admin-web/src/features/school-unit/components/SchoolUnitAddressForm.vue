@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { watch } from 'vue'
-import { Loader2 } from '@lucide/vue'
-import { Button } from '@mts241alikhlash/ui/button'
+import { AlertCircle } from '@lucide/vue'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
@@ -16,7 +16,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   save: [payload: CreateAddressPayload]
-  cancel: []
 }>()
 
 const ADDRESS_FIELDS = [
@@ -92,89 +91,67 @@ const onSave = handleSubmit((values) => {
 </script>
 
 <template>
-  <div>
-    <div class="px-6 pt-4 pb-6">
-      <div class="grid gap-4 md:grid-cols-2">
-        <FloatingField
-          v-slot="{ componentField }"
-          name="street"
-          label="Alamat"
-          required
-          class="md:col-span-2"
-        >
-          <FormControl>
-            <Textarea
-              v-bind="componentField"
-              :disabled="isSaving"
-            />
-          </FormControl>
-        </FloatingField>
-
-        <FloatingField
-          v-for="field in ADDRESS_FIELDS"
-          :key="field.name"
-          v-slot="{ componentField }"
-          :name="field.name"
-          :label="field.label"
-          :required="field.required"
-        >
-          <FormControl>
-            <Input
-              v-bind="componentField"
-              :disabled="isSaving"
-            />
-          </FormControl>
-        </FloatingField>
-
-        <FloatingField
-          v-for="field in COORDINATE_FIELDS"
-          :key="field.name"
-          v-slot="{ componentField }"
-          :name="field.name"
-          :label="field.label"
-        >
-          <FormControl>
-            <Input
-              type="text"
-              inputmode="decimal"
-              v-bind="componentField"
-              :disabled="isSaving"
-            />
-          </FormControl>
-        </FloatingField>
-      </div>
-
-      <p
-        v-if="formError"
-        class="text-sm font-medium text-destructive mt-4"
-      >
-        {{ formError }}
-      </p>
-    </div>
-
-    <div
-      class="px-6 py-4 border-t bg-muted/20 flex items-center justify-end gap-2"
+  <form
+    class="space-y-4"
+    @submit.prevent="onSave"
+  >
+    <Alert
+      v-if="formError"
+      variant="destructive"
+      role="alert"
     >
-      <Button
-        type="button"
-        variant="outline"
-        :disabled="isSaving"
-        @click="emit('cancel')"
+      <AlertCircle class="size-4" />
+      <AlertDescription>{{ formError }}</AlertDescription>
+    </Alert>
+
+    <div class="grid gap-4 md:grid-cols-2">
+      <FloatingField
+        v-slot="{ componentField }"
+        name="street"
+        label="Alamat"
+        required
+        class="md:col-span-2"
       >
-        Batal
-      </Button>
-      <Button
-        type="button"
-        data-testid="save-address-button"
-        :disabled="isSaving"
-        @click="onSave"
+        <FormControl>
+          <Textarea
+            v-bind="componentField"
+            :disabled="isSaving"
+          />
+        </FormControl>
+      </FloatingField>
+
+      <FloatingField
+        v-for="field in ADDRESS_FIELDS"
+        :key="field.name"
+        v-slot="{ componentField }"
+        :name="field.name"
+        :label="field.label"
+        :required="field.required"
       >
-        <Loader2
-          v-if="isSaving"
-          class="size-4 animate-spin"
-        />
-        {{ isSaving ? 'Menyimpan...' : 'Simpan & Selesai' }}
-      </Button>
+        <FormControl>
+          <Input
+            v-bind="componentField"
+            :disabled="isSaving"
+          />
+        </FormControl>
+      </FloatingField>
+
+      <FloatingField
+        v-for="field in COORDINATE_FIELDS"
+        :key="field.name"
+        v-slot="{ componentField }"
+        :name="field.name"
+        :label="field.label"
+      >
+        <FormControl>
+          <Input
+            type="text"
+            inputmode="decimal"
+            v-bind="componentField"
+            :disabled="isSaving"
+          />
+        </FormControl>
+      </FloatingField>
     </div>
-  </div>
+  </form>
 </template>

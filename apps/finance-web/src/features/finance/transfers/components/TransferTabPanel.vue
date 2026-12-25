@@ -5,7 +5,12 @@
 >
 import { computed, ref } from 'vue'
 import { Filter, Plus } from '@lucide/vue'
-import { DataTable, DataTableEmpty, FilterDialog } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  FilterDialog,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import type {
@@ -23,7 +28,7 @@ defineProps<{
   title: string
   itemLabel: string
   emptyMessage: string
-  errorTitle: string
+  errorSubject: string
   mobileFilterTestId: string
   addTestId: string
   columns: TableColumn<TRow>[]
@@ -92,23 +97,12 @@ function resetFilters() {
       </Alert>
     </div>
 
-    <Alert
+    <ServiceUnavailable
       v-else-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>{{ errorTitle }}</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Terjadi gangguan saat mengambil data {{ itemLabel }}.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('retry')"
-        >
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      :subject="errorSubject"
+      :message="`Terjadi gangguan saat mengambil data ${itemLabel}.`"
+      :retry="() => emit('retry')"
+    />
 
     <DataTable
       v-else

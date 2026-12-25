@@ -50,6 +50,7 @@ pub(crate) async fn handle_export_students(
     let filter = ExportStudentsFilter {
         search: query.search,
         classroom_id: parse_optional_uuid(query.classroom_id.as_deref(), "classroomId")?,
+        grade_id: parse_optional_uuid(query.grade_id.as_deref(), "gradeId")?,
         is_active: query.is_active,
     };
     let bytes = export_students::execute(&state, &filter).await?;

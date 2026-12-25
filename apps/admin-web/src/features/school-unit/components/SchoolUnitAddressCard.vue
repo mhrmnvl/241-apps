@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { MapPin, MapPinned, Maximize2 } from '@lucide/vue'
+import { Maximize2 } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -30,112 +30,55 @@ const hasValidAddress = computed(() => {
   )
 })
 
-const rtRwText = computed(() =>
-  props.address.rt || props.address.rw
-    ? `${props.address.rt || '-'} / ${props.address.rw || '-'}`
-    : '-',
-)
+const rows = computed(() => {
+  const a = props.address
+  return [
+    ['Jalan / Gedung', a.street],
+    ['RT / RW', a.rt || a.rw ? `${a.rt || '-'} / ${a.rw || '-'}` : ''],
+    ['Kelurahan / Desa', a.village],
+    ['Kecamatan', a.district],
+    ['Kota / Kabupaten', a.city],
+    ['Provinsi', a.province],
+    ['Negara', a.country],
+    ['Kode Pos', a.postalCode],
+  ]
+})
 </script>
 
 <template>
-  <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-    <Card
-      gap="none"
-      class="shadow-xs"
-    >
+  <div class="grid gap-4 lg:grid-cols-2">
+    <Card gap="none">
       <CardHeader standard>
-        <div class="flex items-center gap-3">
-          <MapPin class="size-4 text-primary shrink-0" />
-          <CardTitle size="md">Alamat Lembaga</CardTitle>
-        </div>
+        <CardTitle size="md">Alamat Lembaga</CardTitle>
       </CardHeader>
-
       <CardContent variant="standard">
         <dl
           v-if="hasValidAddress"
-          class="grid grid-cols-2 gap-x-6 gap-y-4 text-sm"
+          class="grid gap-x-6 gap-y-3 sm:grid-cols-2"
         >
-          <div>
-            <dt class="text-xs font-medium text-muted-foreground">
-              Jalan / Gedung
-            </dt>
-            <dd class="font-medium text-foreground mt-0.5">
-              {{ formatValue(address.street) }}
-            </dd>
-          </div>
-
-          <div>
-            <dt class="text-xs font-medium text-muted-foreground">RT / RW</dt>
-            <dd class="font-medium text-foreground mt-0.5">
-              {{ rtRwText }}
-            </dd>
-          </div>
-
-          <div>
-            <dt class="text-xs font-medium text-muted-foreground">
-              Kelurahan / Desa
-            </dt>
-            <dd class="font-medium text-foreground mt-0.5">
-              {{ formatValue(address.village) }}
-            </dd>
-          </div>
-
-          <div>
-            <dt class="text-xs font-medium text-muted-foreground">Kecamatan</dt>
-            <dd class="font-medium text-foreground mt-0.5">
-              {{ formatValue(address.district) }}
-            </dd>
-          </div>
-
-          <div>
-            <dt class="text-xs font-medium text-muted-foreground">
-              Kota / Kabupaten
-            </dt>
-            <dd class="font-medium text-foreground mt-0.5">
-              {{ formatValue(address.city) }}
-            </dd>
-          </div>
-
-          <div>
-            <dt class="text-xs font-medium text-muted-foreground">Provinsi</dt>
-            <dd class="font-medium text-foreground mt-0.5">
-              {{ formatValue(address.province) }}
-            </dd>
-          </div>
-
-          <div>
-            <dt class="text-xs font-medium text-muted-foreground">Negara</dt>
-            <dd class="font-medium text-foreground mt-0.5">
-              {{ formatValue(address.country) }}
-            </dd>
-          </div>
-
-          <div>
-            <dt class="text-xs font-medium text-muted-foreground">Kode Pos</dt>
-            <dd class="font-medium text-foreground mt-0.5">
-              {{ formatValue(address.postalCode) }}
+          <div
+            v-for="[label, value] in rows"
+            :key="label"
+            class="flex min-w-0 flex-col gap-0.5"
+          >
+            <dt class="text-muted-foreground">{{ label }}</dt>
+            <dd class="font-medium wrap-break-word">
+              {{ formatValue(value) }}
             </dd>
           </div>
         </dl>
-
         <p
           v-else
-          class="py-8 text-center text-sm text-muted-foreground"
+          class="py-8 text-center text-muted-foreground"
         >
           Alamat lembaga belum diisi.
         </p>
       </CardContent>
     </Card>
 
-    <Card
-      gap="none"
-      class="shadow-xs"
-    >
+    <Card gap="none">
       <CardHeader standard>
-        <div class="flex items-center gap-3">
-          <MapPinned class="size-4 text-primary shrink-0" />
-          <CardTitle size="md">Peta Lokasi</CardTitle>
-        </div>
+        <CardTitle size="md">Peta Lokasi</CardTitle>
         <Button
           type="button"
           variant="outline"
@@ -146,14 +89,13 @@ const rtRwText = computed(() =>
           Perbesar
         </Button>
       </CardHeader>
-
       <CardContent
         variant="standard"
         class="space-y-4"
       >
         <div
           v-if="hasPin"
-          class="h-[220px] w-full overflow-hidden rounded-xl border"
+          class="h-[220px] w-full overflow-hidden rounded-md border"
         >
           <SchoolLocationMap
             :latitude="address.latitude ?? 0"
@@ -162,26 +104,23 @@ const rtRwText = computed(() =>
             :title="mapTitle"
           />
         </div>
-        <div
+        <p
           v-else
-          class="flex h-[220px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-center"
+          class="py-8 text-center text-muted-foreground"
         >
-          <MapPin class="size-6 text-muted-foreground" />
-          <p class="text-sm text-muted-foreground">
-            Titik koordinat lokasi belum diatur.
-          </p>
-        </div>
+          Titik koordinat lokasi belum diatur.
+        </p>
 
-        <dl class="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <dt class="text-xs font-medium text-muted-foreground">Latitude</dt>
-            <dd class="font-semibold text-foreground tabular-nums">
+        <dl class="grid grid-cols-2 gap-x-6 gap-y-3">
+          <div class="flex flex-col gap-0.5">
+            <dt class="text-muted-foreground">Latitude</dt>
+            <dd class="font-medium tabular-nums">
               {{ formatCoordinate(address.latitude) }}
             </dd>
           </div>
-          <div>
-            <dt class="text-xs font-medium text-muted-foreground">Longitude</dt>
-            <dd class="font-semibold text-foreground tabular-nums">
+          <div class="flex flex-col gap-0.5">
+            <dt class="text-muted-foreground">Longitude</dt>
+            <dd class="font-medium tabular-nums">
               {{ formatCoordinate(address.longitude) }}
             </dd>
           </div>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TableColumn } from '@mts241alikhlash/ui'
 import { computed, h, reactive, watch } from 'vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import { DataTable, DataTableEmpty, SelectFilter } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -10,13 +10,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { Input } from '@mts241alikhlash/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
 import { LETTER_TYPE_LABELS } from '@/shared/labels'
 import type {
   LetterCounter,
@@ -139,26 +132,17 @@ const columns = computed<TableColumn<LetterCounter>[]>(() => [
   >
     <CardHeader standard>
       <CardTitle size="md">Urutan Nomor Surat per Tahun</CardTitle>
-      <div class="flex items-center gap-2">
-        <span class="text-xs text-muted-foreground">Tahun Kalender</span>
-        <Select
-          :model-value="String(year)"
-          @update:model-value="emit('update:year', Number($event))"
-        >
-          <SelectTrigger class="w-28">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem
-              v-for="yr in yearOptions"
-              :key="yr"
-              :value="String(yr)"
-            >
-              {{ yr }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <SelectFilter
+        :model-value="String(year)"
+        label="Tahun kalender"
+        :options="
+          yearOptions.map((option) => ({
+            value: String(option),
+            label: String(option),
+          }))
+        "
+        @update:model-value="emit('update:year', Number($event))"
+      />
     </CardHeader>
     <CardContent
       variant="standard"

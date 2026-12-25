@@ -1,17 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { AlertCircle } from '@lucide/vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
@@ -72,55 +67,29 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard :title="title">
+    <ServiceUnavailable
+      v-if="loadFailed"
+      subject="Periode ujian"
+      message="Terjadi gangguan saat mengambil data."
+      :retry="() => void load()"
+    />
+    <DataTable
+      v-else
+      mobile="cards"
+      hide-pagination
+      :columns="columns"
+      :data="rows"
+      :is-loading="loading"
+      item-label="periode ujian"
+      @row-click="(row) => void router.push(`${detailBase}/${row.event.id}`)"
     >
-      <CardHeader standard>
-        <CardTitle size="lg">{{ title }}</CardTitle>
-      </CardHeader>
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
-      >
-        <Alert
-          v-if="loadFailed"
-          variant="destructive"
-        >
-          <AlertCircle class="size-4" />
-          <AlertDescription class="flex items-center justify-between gap-3">
-            <span>Periode ujian tidak dapat dimuat.</span>
-            <Button
-              variant="outline"
-              size="sm"
-              @click="load()"
-            >
-              Coba lagi
-            </Button>
-          </AlertDescription>
-        </Alert>
-        <DataTable
-          v-else
-          mobile="cards"
-          hide-pagination
-          :columns="columns"
-          :data="rows"
-          :is-loading="loading"
-          item-label="periode ujian"
-          @row-click="
-            (row) => void router.push(`${detailBase}/${row.event.id}`)
-          "
-        >
-          <template #filters>
-            <AcademicPeriodFilter v-model:semester-id="semesterId" />
-          </template>
-          <template #empty>
-            <DataTableEmpty message="Belum ada periode ujian." />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+      <template #filters>
+        <AcademicPeriodFilter v-model:semester-id="semesterId" />
+      </template>
+      <template #empty>
+        <DataTableEmpty message="Belum ada periode ujian." />
+      </template>
+    </DataTable>
+  </PageCard>
 </template>

@@ -94,9 +94,7 @@ function handleYearChange(val: string) {
 </script>
 
 <template>
-  <div
-    class="calendar-override relative min-h-[500px] w-full rounded-b-2xl bg-background p-3 sm:p-6"
-  >
+  <div class="calendar-override relative min-h-[500px] w-full">
     <CalendarToolbar
       :current-month="currentMonth"
       :current-year="currentYear"
@@ -111,7 +109,7 @@ function handleYearChange(val: string) {
 
     <div
       v-if="isLoading"
-      class="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-background/50 backdrop-blur-sm"
+      class="absolute inset-0 z-10 flex items-center justify-center rounded-md bg-background/50 backdrop-blur-sm"
     >
       <div class="flex items-center gap-2 text-primary">
         <Loader2 class="size-6 animate-spin" />

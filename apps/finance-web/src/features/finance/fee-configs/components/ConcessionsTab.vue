@@ -6,8 +6,8 @@ import {
   DataTableEmpty,
   FilterDialog,
   SearchInput,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { FeeTypeItem, StudentFeeConcessionItem } from '../../shared/types'
 import type { PayerLookupDisplay } from '../composables/useFeeConfigs'
@@ -87,24 +87,12 @@ const columns = computed(() =>
 
 <template>
   <div class="space-y-4">
-    <Alert
+    <ServiceUnavailable
       v-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat daftar keringanan</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Terjadi gangguan saat mengambil data keringanan siswa.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('retry')"
-        >
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
-
+      subject="Daftar keringanan"
+      message="Terjadi gangguan saat mengambil data keringanan siswa."
+      :retry="() => emit('retry')"
+    />
     <DataTable
       v-else
       mobile="cards"
@@ -121,7 +109,6 @@ const columns = computed(() =>
           inline
         />
       </template>
-
       <template #header-right>
         <SearchInput
           v-model="search"
@@ -129,7 +116,6 @@ const columns = computed(() =>
           label="Cari siswa atau alasan"
         />
       </template>
-
       <template #mobile-filter>
         <Button
           type="button"
@@ -138,8 +124,7 @@ const columns = computed(() =>
           data-testid="concessions-mobile-filter"
           @click="filterOpen = true"
         >
-          <Filter aria-hidden="true" />
-          Filter
+          <Filter aria-hidden="true" /> Filter
           <span
             v-if="activeFiltersCount"
             class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
@@ -148,7 +133,6 @@ const columns = computed(() =>
           </span>
         </Button>
       </template>
-
       <template #mobile-toolbar>
         <SearchInput
           v-model="search"
@@ -156,7 +140,6 @@ const columns = computed(() =>
           label="Cari siswa atau alasan"
         />
       </template>
-
       <template #mobile-chips>
         <div
           v-if="activeFiltersCount"
@@ -171,7 +154,6 @@ const columns = computed(() =>
           </Button>
         </div>
       </template>
-
       <template #empty>
         <DataTableEmpty
           :message="
@@ -191,7 +173,6 @@ const columns = computed(() =>
         </DataTableEmpty>
       </template>
     </DataTable>
-
     <FilterDialog
       v-model:open="filterOpen"
       title="Filter Keringanan Siswa"

@@ -6,8 +6,8 @@ import {
   DataTableEmpty,
   FilterDialog,
   SearchInput,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import { isOperationalFund } from '../../shared/format'
 import type { AccountItem, FeeTypeItem, FundItem } from '../../shared/types'
@@ -90,23 +90,12 @@ const columns = computed(() =>
 
 <template>
   <div class="space-y-4">
-    <Alert
+    <ServiceUnavailable
       v-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat jenis biaya</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Terjadi gangguan saat mengambil daftar jenis biaya.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('retry')"
-        >
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Jenis biaya"
+      message="Terjadi gangguan saat mengambil daftar jenis biaya."
+      :retry="() => emit('retry')"
+    />
 
     <DataTable
       v-else

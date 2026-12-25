@@ -171,5 +171,7 @@ pub(crate) struct CreateWorkflowStepInput {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct PendingApprovalsQuery {
+    pub page: Option<i64>,
+    pub limit: Option<i64>,
     pub role_code: Option<String>,
 }

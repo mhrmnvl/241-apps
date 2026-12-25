@@ -87,7 +87,7 @@ function formatSemesterLabel(semester: Semester): string {
     </div>
 
     <div
-      class="flex items-center justify-between gap-3 rounded-lg border bg-muted/30 p-3"
+      class="flex items-center justify-between gap-3 rounded-md border bg-muted/30 p-3"
     >
       <Badge
         variant="outline"

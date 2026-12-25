@@ -2,12 +2,16 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { CalendarCheck, PackagePlus, Users } from '@lucide/vue'
-import { BackButton, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
   CardContent,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
@@ -30,150 +34,128 @@ const state = useActivityDetail(activityId)
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <div class="flex min-w-0 items-center gap-3">
-          <BackButton
-            label="Kembali ke Kegiatan"
-            @click="router.push(`${sectionPrefix}/activities`)"
-          />
-          <CardTitle size="lg">
-            {{ state.detail.value?.subjectName ?? 'Detail Kegiatan' }}
-          </CardTitle>
-        </div>
-        <div
-          v-if="state.detail.value && state.canManage.value"
-          class="flex shrink-0 flex-wrap gap-2"
-        >
-          <Button
-            v-if="state.detail.value.status === 'DRAFT'"
-            @click="state.statusOpen.value = true"
-          >
-            <CalendarCheck class="size-4" />
-            Bagikan jadwal
-          </Button>
-          <Button
-            v-if="state.canAttach.value"
-            variant="outline"
-            @click="state.attachOpen.value = true"
-          >
-            <PackagePlus class="size-4" />
-            Pasang paket
-          </Button>
-          <Button
-            v-if="state.detail.value.status !== 'CLOSED'"
-            variant="outline"
-            @click="state.assignOpen.value = true"
-          >
-            <Users class="size-4" />
-            Tetapkan kelas
-          </Button>
-        </div>
-      </CardHeader>
-
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+  <PageCard
+    :title="state.detail.value?.subjectName ?? 'Detail Kegiatan'"
+    back-label="Kembali ke Kegiatan"
+    @back="router.push(`${sectionPrefix}/activities`)"
+  >
+    <template #actions>
+      <div
+        v-if="state.detail.value && state.canManage.value"
+        class="flex shrink-0 flex-wrap gap-2"
       >
-        <div
-          v-if="state.error.value !== null"
-          role="alert"
-          class="space-y-3 rounded-md border p-4"
+        <Button
+          v-if="state.detail.value.status === 'DRAFT'"
+          @click="state.statusOpen.value = true"
         >
-          <p class="text-control">{{ state.error.value }}</p>
-          <Button
-            variant="outline"
-            @click="state.load"
-          >
-            Coba lagi
-          </Button>
-        </div>
-        <p
-          v-else-if="state.loading.value"
-          class="text-control text-muted-foreground"
+          <CalendarCheck class="size-4" />
+          Bagikan jadwal
+        </Button>
+        <Button
+          v-if="state.canAttach.value"
+          variant="outline"
+          @click="state.attachOpen.value = true"
         >
-          Memuat detail kegiatan…
-        </p>
+          <PackagePlus class="size-4" />
+          Pasang paket
+        </Button>
+        <Button
+          v-if="state.detail.value.status !== 'CLOSED'"
+          variant="outline"
+          @click="state.assignOpen.value = true"
+        >
+          <Users class="size-4" />
+          Tetapkan kelas
+        </Button>
+      </div>
+    </template>
 
-        <template v-else-if="state.detail.value">
-          <ActivityDetailSummary
-            :detail="state.detail.value"
-            :is-offline="state.isOffline.value"
-          />
-          <ActivityDetailAutoStatus
-            :detail="state.detail.value"
-            :is-offline="state.isOffline.value"
-            :can-attach="state.canAttach.value"
-            :can-manage="state.canManage.value"
-            :auto-status-saving="state.autoStatusSaving.value"
-            :auto-status-error="state.autoStatusError.value"
-            @toggle-auto-status="state.toggleAutoStatus"
-          />
-          <ActivityPolicyCard
-            :policy="state.detail.value.policy"
-            :can-manage-all="state.canManageAll.value"
-            @edit="state.policyOpen.value = true"
-          />
-          <Card
-            gap="none"
-            class="shrink-0"
+    <ServiceUnavailable
+      v-if="state.error.value !== null"
+      :message="state.error.value"
+      :retry="state.load"
+    />
+    <p
+      v-else-if="state.loading.value"
+      class="text-control text-muted-foreground"
+    >
+      Memuat detail kegiatan…
+    </p>
+
+    <template v-else-if="state.detail.value">
+      <ActivityDetailSummary
+        :detail="state.detail.value"
+        :is-offline="state.isOffline.value"
+      />
+      <ActivityDetailAutoStatus
+        :detail="state.detail.value"
+        :is-offline="state.isOffline.value"
+        :can-attach="state.canAttach.value"
+        :can-manage="state.canManage.value"
+        :auto-status-saving="state.autoStatusSaving.value"
+        :auto-status-error="state.autoStatusError.value"
+        @toggle-auto-status="state.toggleAutoStatus"
+      />
+      <ActivityPolicyCard
+        :policy="state.detail.value.policy"
+        :can-manage-all="state.canManageAll.value"
+        @edit="state.policyOpen.value = true"
+      />
+      <Card
+        gap="none"
+        class="shrink-0"
+      >
+        <CardHeader standard>
+          <CardTitle size="md">Jadwal per Kelas</CardTitle>
+        </CardHeader>
+        <CardContent variant="standard">
+          <DataTable
+            mobile="cards"
+            hide-pagination
+            hide-per-page
+            :columns="activityScheduleColumns"
+            :data="state.sortedSchedules.value"
+            :total-items="state.sortedSchedules.value.length"
+            item-label="kelas"
           >
-            <CardHeader standard>
-              <CardTitle size="md">Jadwal per Kelas</CardTitle>
-            </CardHeader>
-            <CardContent variant="standard">
-              <DataTable
-                mobile="cards"
-                hide-pagination
-                hide-per-page
-                :columns="activityScheduleColumns"
-                :data="state.sortedSchedules.value"
-                :total-items="state.sortedSchedules.value.length"
-                item-label="kelas"
-              >
-                <template #empty>
-                  <DataTableEmpty
-                    message="Belum ada jadwal kelas pada kegiatan ini."
-                  />
-                </template>
-              </DataTable>
-            </CardContent>
-          </Card>
-        </template>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
+            <template #empty>
+              <DataTableEmpty
+                message="Belum ada jadwal kelas pada kegiatan ini."
+              />
+            </template>
+          </DataTable>
+        </CardContent>
+      </Card>
+    </template>
 
-    <ActivityStatusDialog
-      v-if="state.detail.value && state.statusOpen.value"
-      v-model:open="state.statusOpen.value"
-      :activity="state.detail.value"
-      preset-status="SCHEDULED"
-      @saved="state.load"
-    />
-    <AttachPackageDialog
-      v-if="state.detail.value && state.attachOpen.value"
-      v-model:open="state.attachOpen.value"
-      :activity="state.detail.value"
-      @attached="state.load"
-    />
-    <AssignClassroomsDialog
-      v-if="state.detail.value && state.assignOpen.value"
-      v-model:open="state.assignOpen.value"
-      :activity="state.detail.value"
-      :assigned-ids="state.assignedIds.value"
-      @assigned="state.load"
-    />
-    <ActivityPolicyDialog
-      v-if="state.detail.value && state.policyOpen.value"
-      v-model:open="state.policyOpen.value"
-      :activity-id="state.detail.value.id"
-      :policy="state.detail.value.policy"
-      @saved="state.onPolicySaved"
-    />
-  </div>
+    <template #dialogs>
+      <ActivityStatusDialog
+        v-if="state.detail.value && state.statusOpen.value"
+        v-model:open="state.statusOpen.value"
+        :activity="state.detail.value"
+        preset-status="SCHEDULED"
+        @saved="state.load"
+      />
+      <AttachPackageDialog
+        v-if="state.detail.value && state.attachOpen.value"
+        v-model:open="state.attachOpen.value"
+        :activity="state.detail.value"
+        @attached="state.load"
+      />
+      <AssignClassroomsDialog
+        v-if="state.detail.value && state.assignOpen.value"
+        v-model:open="state.assignOpen.value"
+        :activity="state.detail.value"
+        :assigned-ids="state.assignedIds.value"
+        @assigned="state.load"
+      />
+      <ActivityPolicyDialog
+        v-if="state.detail.value && state.policyOpen.value"
+        v-model:open="state.policyOpen.value"
+        :activity-id="state.detail.value.id"
+        :policy="state.detail.value.policy"
+        @saved="state.onPolicySaved"
+      />
+    </template>
+  </PageCard>
 </template>

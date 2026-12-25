@@ -1,18 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FormDialog } from '@mts241alikhlash/ui'
+import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
-import { Label } from '@mts241alikhlash/ui/label'
 import {
   Select,
   SelectContent,
@@ -83,99 +73,65 @@ function handleConfirm() {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="`Pengembalian Aset (${loan?.loanNumber ?? '-'})`"
+    description="Periksa dan catat kondisi fisik setiap unit yang dikembalikan."
+    submit-label="Konfirmasi Pengembalian"
+    submitting-label="Memproses..."
+    :submitting="isSubmitting"
+    :submit-disabled="isBlocked"
+    :error-message="metadataState.errorMessage.value ?? validationError"
     @update:open="emit('update:open', $event)"
+    @submit="handleConfirm"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>Pengembalian Aset ({{ loan?.loanNumber }})</DialogTitle>
-        <DialogDescription>
-          Periksa dan catat kondisi fisik setiap unit yang dikembalikan.
-        </DialogDescription>
-      </DialogHeader>
+    <fieldset
+      v-for="(item, index) in items"
+      :key="item.unitId"
+      class="space-y-4 rounded-lg border p-4"
+    >
+      <legend class="px-1 text-sm font-medium">{{ unitLabel(index) }}</legend>
 
-      <DialogBody class="space-y-4">
-        <Alert
-          v-if="metadataState.errorMessage.value"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertDescription>
-            {{ metadataState.errorMessage.value }}
-          </AlertDescription>
-        </Alert>
-
-        <Alert
-          v-if="validationError"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertDescription>{{ validationError }}</AlertDescription>
-        </Alert>
-
-        <div
-          v-for="(item, index) in items"
-          :key="item.unitId"
-          class="space-y-3 rounded-lg border p-4"
-        >
-          <p class="text-sm font-medium">{{ unitLabel(index) }}</p>
-
-          <div class="space-y-2">
-            <Label>Kondisi Saat Dikembalikan</Label>
-            <Select
-              :model-value="item.returnedConditionId"
-              :disabled="isBlocked"
-              @update:model-value="
-                item.returnedConditionId = String($event ?? '')
-              "
-            >
-              <SelectTrigger class="w-full">
-                <SelectValue placeholder="Pilih kondisi" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem
-                  v-for="cond in metadataState.metadata.value.conditions"
-                  :key="cond.id"
-                  :value="cond.id"
-                >
-                  {{ cond.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div class="space-y-2">
-            <Label>Catatan Pengembalian (Opsional)</Label>
-            <Input
-              v-model="item.notes"
-              placeholder="Catatan kerusakan atau kelengkapan"
-              :disabled="isBlocked"
-            />
-          </div>
-        </div>
-      </DialogBody>
-
-      <DialogFooter
-        standard
-        class="justify-between"
+      <FloatingLabelField
+        label="Kondisi saat dikembalikan"
+        :for="`return-condition-${item.unitId}`"
+        required
+        :floating="Boolean(item.returnedConditionId)"
       >
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="isSubmitting"
-          @click="emit('update:open', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="button"
+        <Select
+          :model-value="item.returnedConditionId"
           :disabled="isBlocked"
-          @click="handleConfirm"
+          @update:model-value="item.returnedConditionId = String($event ?? '')"
         >
-          {{ isSubmitting ? 'Memproses...' : 'Konfirmasi Pengembalian' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+          <SelectTrigger
+            :id="`return-condition-${item.unitId}`"
+            class="w-full"
+          >
+            <SelectValue placeholder="Pilih kondisi" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem
+              v-for="cond in metadataState.metadata.value.conditions"
+              :key="cond.id"
+              :value="cond.id"
+            >
+              {{ cond.name }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FloatingLabelField>
+
+      <FloatingLabelField
+        label="Catatan pengembalian"
+        :for="`return-notes-${item.unitId}`"
+        :floating="Boolean(item.notes)"
+      >
+        <Input
+          :id="`return-notes-${item.unitId}`"
+          v-model="item.notes"
+          :disabled="isBlocked"
+        />
+      </FloatingLabelField>
+    </fieldset>
+  </FormDialog>
 </template>

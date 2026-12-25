@@ -1,13 +1,8 @@
 <script setup lang="ts">
+import { PageCard } from '@mts241alikhlash/ui'
 import { ref } from 'vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+import { Card, CardContent } from '@mts241alikhlash/ui/card'
 import {
   Tabs,
   TabsContent,
@@ -68,140 +63,124 @@ const workflow = useDepositWorkflow({
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Setor Bendahara">
+    <Alert
+      v-if="!canRead"
+      class="shrink-0"
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Setor Bendahara</CardTitle>
-      </CardHeader>
+      <AlertTitle>Akses setoran kasir tidak tersedia</AlertTitle>
+      <AlertDescription>
+        Anda belum memiliki izin membaca daftar pembayaran loket
+        (finance-payments.read).
+      </AlertDescription>
+    </Alert>
 
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto p-4"
+    <Tabs
+      v-else
+      v-model="activeTab"
+      class="shrink-0"
+    >
+      <Card
+        gap="none"
+        class="overflow-hidden"
       >
-        <Alert
-          v-if="!canRead"
-          class="shrink-0"
+        <div
+          class="flex flex-row flex-wrap items-stretch justify-between gap-3 border-b bg-muted/30 px-4"
         >
-          <AlertTitle>Akses setoran kasir tidak tersedia</AlertTitle>
-          <AlertDescription>
-            Anda belum memiliki izin membaca daftar pembayaran loket
-            (finance-payments.read).
-          </AlertDescription>
-        </Alert>
+          <TabsList class="-mb-px items-stretch border-b-0">
+            <TabsTrigger value="unremitted">Belum Setor</TabsTrigger>
+            <TabsTrigger value="deposits">Daftar Setor</TabsTrigger>
+          </TabsList>
+        </div>
 
-        <Tabs
-          v-else
-          v-model="activeTab"
-          class="shrink-0"
-        >
-          <Card
-            gap="none"
-            class="overflow-hidden"
+        <CardContent class="p-4">
+          <TabsContent
+            value="unremitted"
+            class="space-y-4"
           >
-            <div
-              class="flex flex-row flex-wrap items-stretch justify-between gap-3 border-b bg-muted/30 px-4"
-            >
-              <TabsList class="-mb-px items-stretch border-b-0">
-                <TabsTrigger value="unremitted">Belum Setor</TabsTrigger>
-                <TabsTrigger value="deposits">Daftar Setor</TabsTrigger>
-              </TabsList>
-            </div>
+            <UnremittedToolbar
+              v-model:source-filter="unremittedSourceFilter"
+              v-model:date-range="unremittedDateRange"
+              v-model:search="unremittedSearch"
+              v-model:deposit-date="selection.depositDate.value"
+              v-model:deposit-note="selection.depositNote.value"
+              :total-unremitted-amount="selection.totalUnremittedAmount.value"
+              :unremitted-count="unremitted.length"
+              :selected-count="selection.selectedReceipts.value.length"
+              :selected-total-amount="selection.selectedTotalAmount.value"
+              :selected-breakdown="selection.selectedBreakdown.value"
+              :can-create="canCreate"
+              :create-pending="createMutation.isPending.value"
+              :create-error="selection.createError.value"
+              @create="selection.handleCreateDeposit"
+            />
 
-            <CardContent class="p-4">
-              <TabsContent
-                value="unremitted"
-                class="space-y-4"
-              >
-                <UnremittedToolbar
-                  v-model:source-filter="unremittedSourceFilter"
-                  v-model:date-range="unremittedDateRange"
-                  v-model:search="unremittedSearch"
-                  v-model:deposit-date="selection.depositDate.value"
-                  v-model:deposit-note="selection.depositNote.value"
-                  :total-unremitted-amount="
-                    selection.totalUnremittedAmount.value
-                  "
-                  :unremitted-count="unremitted.length"
-                  :selected-count="selection.selectedReceipts.value.length"
-                  :selected-total-amount="selection.selectedTotalAmount.value"
-                  :selected-breakdown="selection.selectedBreakdown.value"
-                  :can-create="canCreate"
-                  :create-pending="createMutation.isPending.value"
-                  :create-error="selection.createError.value"
-                  @create="selection.handleCreateDeposit"
-                />
+            <UnremittedTab
+              :unremitted="unremitted"
+              :loading="unremittedLoading"
+              :error="unremittedError"
+              :all-selected="selection.allSelected.value"
+              :selected-keys="selection.selectedKeys"
+              @refetch="() => void refetchUnremitted()"
+              @toggle-all="selection.toggleSelectAll"
+              @toggle-item="selection.toggleItem"
+            />
+          </TabsContent>
 
-                <UnremittedTab
-                  :unremitted="unremitted"
-                  :loading="unremittedLoading"
-                  :error="unremittedError"
-                  :all-selected="selection.allSelected.value"
-                  :selected-keys="selection.selectedKeys"
-                  @refetch="() => void refetchUnremitted()"
-                  @toggle-all="selection.toggleSelectAll"
-                  @toggle-item="selection.toggleItem"
-                />
-              </TabsContent>
+          <TabsContent
+            value="deposits"
+            class="space-y-4"
+          >
+            <DepositsHistoryTab
+              v-model:page="depositsPage"
+              v-model:status-filter="depositsStatusFilter"
+              v-model:search="depositsSearch"
+              :deposits="deposits"
+              :deposits-meta="depositsMeta"
+              :loading="depositsLoading"
+              :error="depositsError"
+              :action-error="workflow.actionError.value"
+              :can-create="canCreate"
+              :can-approve="canApprove"
+              :submit-pending="submitMutation.isPending.value"
+              :receive-pending="receiveMutation.isPending.value"
+              @refetch="() => void refetchDeposits()"
+              @print="workflow.openPrintSlip"
+              @edit="workflow.openEditDraft"
+              @submit="workflow.handleSubmitDeposit"
+              @receive="workflow.handleReceiveDeposit"
+              @reject="workflow.openRejectDialog"
+            />
+          </TabsContent>
+        </CardContent>
+      </Card>
+    </Tabs>
 
-              <TabsContent
-                value="deposits"
-                class="space-y-4"
-              >
-                <DepositsHistoryTab
-                  v-model:page="depositsPage"
-                  v-model:status-filter="depositsStatusFilter"
-                  v-model:search="depositsSearch"
-                  :deposits="deposits"
-                  :deposits-meta="depositsMeta"
-                  :loading="depositsLoading"
-                  :error="depositsError"
-                  :action-error="workflow.actionError.value"
-                  :can-create="canCreate"
-                  :can-approve="canApprove"
-                  :submit-pending="submitMutation.isPending.value"
-                  :receive-pending="receiveMutation.isPending.value"
-                  @refetch="() => void refetchDeposits()"
-                  @print="workflow.openPrintSlip"
-                  @edit="workflow.openEditDraft"
-                  @submit="workflow.handleSubmitDeposit"
-                  @receive="workflow.handleReceiveDeposit"
-                  @reject="workflow.openRejectDialog"
-                />
-              </TabsContent>
-            </CardContent>
-          </Card>
-        </Tabs>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <DepositSlipPrintDialog
-      v-model:open="workflow.printOpen.value"
-      :deposit-id="workflow.printDepositId.value"
-    />
-
-    <EditDepositDialog
-      v-model:edit-date="workflow.editDate.value"
-      v-model:edit-note="workflow.editNote.value"
-      :target="workflow.editTarget.value"
-      :candidates="workflow.editCandidates.value"
-      :selected-keys="workflow.editSelectedKeys"
-      :error-message="workflow.editError.value"
-      :submitting="updateMutation.isPending.value"
-      @close="workflow.editTarget.value = null"
-      @save="workflow.handleSaveEditDraft"
-      @toggle-candidate="workflow.toggleEditCandidate"
-    />
-
-    <RejectDepositDialog
-      v-model:rejection-reason="workflow.rejectionReason.value"
-      :target="workflow.rejectTarget.value"
-      :error-message="workflow.rejectError.value"
-      :submitting="rejectMutation.isPending.value"
-      @close="workflow.rejectTarget.value = null"
-      @confirm="workflow.handleConfirmReject"
-    />
-  </div>
+    <template #dialogs>
+      <DepositSlipPrintDialog
+        v-model:open="workflow.printOpen.value"
+        :deposit-id="workflow.printDepositId.value"
+      />
+      <EditDepositDialog
+        v-model:edit-date="workflow.editDate.value"
+        v-model:edit-note="workflow.editNote.value"
+        :target="workflow.editTarget.value"
+        :candidates="workflow.editCandidates.value"
+        :selected-keys="workflow.editSelectedKeys"
+        :error-message="workflow.editError.value"
+        :submitting="updateMutation.isPending.value"
+        @close="workflow.editTarget.value = null"
+        @save="workflow.handleSaveEditDraft"
+        @toggle-candidate="workflow.toggleEditCandidate"
+      />
+      <RejectDepositDialog
+        v-model:rejection-reason="workflow.rejectionReason.value"
+        :target="workflow.rejectTarget.value"
+        :error-message="workflow.rejectError.value"
+        :submitting="rejectMutation.isPending.value"
+        @close="workflow.rejectTarget.value = null"
+        @confirm="workflow.handleConfirmReject"
+      />
+    </template>
+  </PageCard>
 </template>

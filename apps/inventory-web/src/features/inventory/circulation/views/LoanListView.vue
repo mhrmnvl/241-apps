@@ -3,15 +3,14 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { useInventoryMetadata } from '../../reference-data/composables/useInventoryMetadata'
 import { createLoanColumns } from '../components/loanColumns'
 import ReturnLoanDialog from '../components/ReturnLoanDialog.vue'
@@ -28,6 +27,7 @@ const {
   loans,
   totalItems,
   isPending,
+  isFetching,
   loadError,
   refetch,
   returnMutation,
@@ -67,69 +67,53 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="space-y-6 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Card gap="none">
-      <CardHeader standard>
-        <CardTitle size="lg">Transaksi Peminjaman</CardTitle>
-        <Button
-          v-if="can('inventory-loans.create')"
-          size="sm"
-          @click="void router.push('/loans/create')"
-        >
-          <Plus class="size-4" />
-          Pinjam Aset
-        </Button>
-      </CardHeader>
-
-      <CardContent variant="standard">
-        <div class="space-y-4">
-          <div class="flex items-center justify-between gap-4">
-            <SearchInput
-              :model-value="search"
-              label="Cari nomor pinjam atau tujuan"
-              @update:model-value="search = $event ?? ''"
-            />
-          </div>
-
-          <Alert
-            v-if="loadError"
-            variant="destructive"
-          >
-            <AlertTitle>Gagal Memuat Transaksi Peminjaman</AlertTitle>
-            <AlertDescription class="flex items-center justify-between gap-4">
-              <span>{{ loadError }}</span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                @click="void refetch()"
-              >
-                Coba Lagi
-              </Button>
-            </AlertDescription>
-          </Alert>
-
-          <DataTable
-            :columns="columns"
-            :data="loans"
-            :total-items="totalItems"
-            :page="page"
-            :page-size="pageSize"
-            :is-loading="isPending"
-            item-label="peminjaman"
-            @update:page="page = $event"
-            @update:page-size="pageSize = $event"
-          />
-        </div>
-      </CardContent>
-    </Card>
-
-    <ReturnLoanDialog
-      v-if="can('inventory-loans.update')"
-      v-model:open="isReturnOpen"
-      :loan="selectedLoan"
-      :is-submitting="returnMutation.isPending.value"
-      @submit="void handleReturnSubmit($event)"
+  <PageCard title="Transaksi Peminjaman">
+    <template
+      v-if="can('inventory-loans.create')"
+      #actions
+    >
+      <Button @click="void router.push('/loans/create')">
+        <Plus class="size-4" /> Pinjam Aset
+      </Button>
+    </template>
+    <ServiceUnavailable
+      v-if="loadError"
+      subject="Transaksi peminjaman"
+      :message="loadError"
+      :retry="() => void refetch()"
+      :is-retrying="isFetching"
     />
-  </div>
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="loans"
+      :total-items="totalItems"
+      :page="page"
+      :page-size="pageSize"
+      :is-loading="isPending"
+      item-label="peminjaman"
+      @update:page="page = $event"
+      @update:page-size="pageSize = $event"
+    >
+      <template #header-right>
+        <SearchInput
+          v-model="keyword"
+          label="Cari nomor pinjam atau tujuan"
+        />
+      </template>
+      <template #empty>
+        <DataTableEmpty message="Belum ada peminjaman yang sesuai." />
+      </template>
+    </DataTable>
+    <template #dialogs>
+      <ReturnLoanDialog
+        v-if="can('inventory-loans.update')"
+        v-model:open="isReturnOpen"
+        :loan="selectedLoan"
+        :is-submitting="returnMutation.isPending.value"
+        @submit="void handleReturnSubmit($event)"
+      />
+    </template>
+  </PageCard>
 </template>

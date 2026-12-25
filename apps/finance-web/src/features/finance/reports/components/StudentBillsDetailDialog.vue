@@ -2,8 +2,8 @@
 import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { CreditCard, MessageCircle, Printer, RefreshCw } from '@lucide/vue'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { CreditCard, MessageCircle, Printer } from '@lucide/vue'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -114,26 +114,13 @@ const whatsappUrl = computed(() => {
           <Skeleton class="h-40 w-full" />
         </div>
 
-        <Alert
+        <ServiceUnavailable
           v-else-if="detailQuery.isError.value || !detail"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat rincian tagihan pembayar</AlertTitle>
-          <AlertDescription
-            class="flex flex-wrap items-center justify-between gap-2"
-          >
-            <span>Terjadi gangguan saat mengambil buku pembantu piutang.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void detailQuery.refetch()"
-            >
-              <RefreshCw aria-hidden="true" />
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+          subject="Rincian tagihan pembayar"
+          message="Terjadi gangguan saat mengambil buku pembantu piutang."
+          :retry="() => void detailQuery.refetch()"
+          :is-retrying="detailQuery.isFetching.value"
+        />
 
         <template v-else>
           <StudentBillsSummaryStrip :detail="detail" />

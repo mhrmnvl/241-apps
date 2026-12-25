@@ -18,16 +18,6 @@ import type {
   ScheduleTimeSlot,
 } from '../types'
 
-export function resolveScheduleAffordance(permissions: readonly string[]) {
-  const has = (code: string) => permissions.includes(code)
-  return {
-    ownSchedule: has('schedules.read-own'),
-    classroomPicker:
-      !has('schedules.read-own') &&
-      (has('schedules.update') || has('schedules.read')),
-  }
-}
-
 function mapTimeSlots(slots: TimeSlot[]): ScheduleTimeSlot[] {
   return slots.map((ts) => ({
     id: ts.id,
@@ -71,9 +61,12 @@ export function useSchedule() {
   const isLoadingClassrooms = ref(false)
   const isLoadingSchedule = ref(false)
   const showingOwnSchedule = ref(false)
+  const loadError = ref<string | null>(null)
 
   const hasOwnSchedule = computed(() => can('schedules.read-own'))
-  const isAdmin = computed(() => can('schedules.update'))
+  const canBrowse = computed(
+    () => can('schedules.read') && can('classrooms.read'),
+  )
   const selectedClassroom = computed(() =>
     classrooms.value.find((c) => c.id === selectedClassroomId.value),
   )
@@ -128,6 +121,7 @@ export function useSchedule() {
 
   async function fetchMySchedule() {
     isLoadingSchedule.value = true
+    loadError.value = null
     lessons.value = []
     timeSlots.value = []
     try {
@@ -136,7 +130,7 @@ export function useSchedule() {
       await loadTimeSlots(combined)
       lessons.value = combined.map(toScheduleLesson)
     } catch (error: unknown) {
-      toast.error(readServiceError(error, 'Gagal memuat jadwal Anda.'))
+      loadError.value = readServiceError(error, 'Gagal memuat jadwal Anda.')
     } finally {
       isLoadingSchedule.value = false
     }
@@ -144,7 +138,9 @@ export function useSchedule() {
 
   async function fetchClassroomSchedule(classroomId: string) {
     if (!classroomId) return
+    showingOwnSchedule.value = false
     isLoadingSchedule.value = true
+    loadError.value = null
     lessons.value = []
     timeSlots.value = []
     try {
@@ -152,14 +148,16 @@ export function useSchedule() {
       await loadTimeSlots(rows)
       lessons.value = rows.map(toScheduleLesson)
     } catch (error: unknown) {
-      toast.error(readServiceError(error, 'Gagal memuat jadwal pelajaran.'))
+      loadError.value = readServiceError(
+        error,
+        'Gagal memuat jadwal pelajaran.',
+      )
     } finally {
       isLoadingSchedule.value = false
     }
   }
 
   async function fetchClassrooms() {
-    if (!can('classrooms.read')) return
     isLoadingClassrooms.value = true
     try {
       classrooms.value = await classroomApi.list({ isActive: true })
@@ -172,23 +170,28 @@ export function useSchedule() {
         await fetchClassroomSchedule(queryId)
       }
     } catch (error: unknown) {
-      toast.error(readServiceError(error, 'Gagal memuat daftar kelas.'))
+      const message = readServiceError(error, 'Gagal memuat daftar kelas.')
+      if (showingOwnSchedule.value) toast.error(message)
+      else loadError.value = message
     } finally {
       isLoadingClassrooms.value = false
     }
   }
 
+  async function showMySchedule() {
+    showingOwnSchedule.value = true
+    await fetchMySchedule()
+  }
+
   async function init() {
-    const mayBrowse = isAdmin.value || can('schedules.read')
-    if (hasOwnSchedule.value) {
-      await fetchMySchedule()
-      if (lessons.value.length > 0 || !mayBrowse) {
-        showingOwnSchedule.value = true
-        return
-      }
-    }
+    loadError.value = null
     showingOwnSchedule.value = false
-    if (mayBrowse) await fetchClassrooms()
+    if (hasOwnSchedule.value) {
+      await showMySchedule()
+      showingOwnSchedule.value =
+        lessons.value.length > 0 || Boolean(loadError.value) || !canBrowse.value
+    }
+    if (canBrowse.value) await fetchClassrooms()
   }
 
   async function onClassroomChange(val: string) {
@@ -204,8 +207,9 @@ export function useSchedule() {
     selectedClassroomId,
     isLoadingClassrooms,
     isLoadingSchedule,
+    loadError,
     isPersonal: computed(() => showingOwnSchedule.value),
-    isAdmin,
+    canBrowse,
     user,
     WEEK_DAYS,
     selectedClassroom,
@@ -214,6 +218,7 @@ export function useSchedule() {
     scheduleSheet,
     breadcrumbs,
     init,
+    showMySchedule,
     onClassroomChange,
   }
 }

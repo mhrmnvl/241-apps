@@ -3,14 +3,13 @@ import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { notifyEmployeeError } from '@/shared/api/errorMessage'
 import AssignWorkPatternDialog from '../components/AssignWorkPatternDialog.vue'
 import {
@@ -54,59 +53,65 @@ async function handleAssign(payload: CreateWorkPatternAssignmentInput) {
 </script>
 
 <template>
-  <div class="px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Card gap="none">
-      <CardHeader standard>
-        <CardTitle size="lg">Penetapan Pola Kerja</CardTitle>
-        <Button
-          v-if="can('work-patterns.create')"
-          @click="dialogOpen = true"
-        >
-          <Plus class="h-4 w-4" />
-          Tetapkan Pola Kerja
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        variant="standard"
-        class="space-y-6"
+  <PageCard title="Penetapan Pola Kerja">
+    <template #actions>
+      <Button
+        v-if="can('work-patterns.create')"
+        @click="dialogOpen = true"
       >
+        <Plus class="h-4 w-4" />
+        Tetapkan Pola Kerja
+      </Button>
+    </template>
+
+    <ServiceUnavailable
+      v-if="assignmentsQuery.isError.value"
+      subject="Penetapan pola kerja"
+      message="Terjadi gangguan saat mengambil penetapan pola kerja."
+      :retry="() => void assignmentsQuery.refetch()"
+      :is-retrying="assignmentsQuery.isFetching.value"
+    />
+
+    <template v-else>
+      <DataTable
+        mobile="cards"
+        :columns="currentColumns"
+        :data="currentAssignments"
+        :is-loading="assignmentsQuery.isPending.value"
+        item-label="penetapan pola kerja"
+      >
+        <template #empty>
+          <DataTableEmpty message="Belum ada penetapan pola kerja aktif." />
+        </template>
+      </DataTable>
+
+      <div
+        v-if="historyAssignments.length > 0"
+        class="space-y-3 border-t pt-4"
+      >
+        <h2
+          class="text-base font-semibold tracking-tight text-muted-foreground"
+        >
+          Riwayat Penetapan Sebelumnya
+        </h2>
         <DataTable
-          :columns="currentColumns"
-          :data="currentAssignments"
+          mobile="cards"
+          :columns="historyColumns"
+          :data="historyAssignments"
           :is-loading="assignmentsQuery.isPending.value"
-          item-label="penetapan pola kerja"
-        >
-          <template #empty>
-            <DataTableEmpty message="Belum ada penetapan pola kerja aktif." />
-          </template>
-        </DataTable>
-
-        <div
-          v-if="historyAssignments.length > 0"
-          class="space-y-3 border-t pt-4"
-        >
-          <h2
-            class="text-base font-semibold tracking-tight text-muted-foreground"
-          >
-            Riwayat Penetapan Sebelumnya
-          </h2>
-          <DataTable
-            :columns="historyColumns"
-            :data="historyAssignments"
-            :is-loading="assignmentsQuery.isPending.value"
-            item-label="riwayat pola kerja"
-          />
-        </div>
-
-        <AssignWorkPatternDialog
-          v-if="can('work-patterns.create')"
-          v-model:open="dialogOpen"
-          :patterns="patterns"
-          :is-saving="createAssignmentMutation.isPending.value"
-          @submit="void handleAssign($event)"
+          item-label="riwayat pola kerja"
         />
-      </CardContent>
-    </Card>
-  </div>
+      </div>
+    </template>
+
+    <template #dialogs>
+      <AssignWorkPatternDialog
+        v-if="can('work-patterns.create')"
+        v-model:open="dialogOpen"
+        :patterns="patterns"
+        :is-saving="createAssignmentMutation.isPending.value"
+        @submit="void handleAssign($event)"
+      />
+    </template>
+  </PageCard>
 </template>

@@ -3,10 +3,8 @@ import {
   formatDate,
   formatRupiah,
 } from '@mts241alikhlash/web-shared/utils/format'
-import { RefreshCw } from '@lucide/vue'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { Button } from '@mts241alikhlash/ui/button'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import {
   Table,
@@ -48,24 +46,12 @@ function onToggleRow(key: string, event: Event) {
 </script>
 
 <template>
-  <Alert
+  <ServiceUnavailable
     v-if="error"
-    variant="destructive"
-    role="alert"
-  >
-    <AlertTitle>Gagal memuat penerimaan belum disetor</AlertTitle>
-    <AlertDescription class="flex items-center justify-between gap-2">
-      <span>Terjadi gangguan saat memuat penerimaan kas tunai.</span>
-      <Button
-        type="button"
-        variant="outline"
-        @click="emit('refetch')"
-      >
-        <RefreshCw aria-hidden="true" />
-        Muat Ulang
-      </Button>
-    </AlertDescription>
-  </Alert>
+    subject="Penerimaan belum disetor"
+    message="Terjadi gangguan saat memuat penerimaan kas tunai."
+    :retry="() => emit('refetch')"
+  />
 
   <div
     v-else-if="loading && unremitted.length === 0"

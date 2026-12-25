@@ -241,7 +241,7 @@ async fn create_loan_auto_approves_without_active_workflow_and_records_loan_out_
         "/inventory/loans",
         Some("valid-token"),
         Some(json!({
-            "expectedReturnDate": "2026-12-20",
+            "expectedReturnDate": "2099-12-20",
             "purpose": "Presentasi rapat wali murid",
             "unitIds": fx.unit_ids
         })),
@@ -341,7 +341,7 @@ async fn create_loan_creates_pending_approval_instance_when_active_workflow_exis
         "/inventory/loans",
         Some("valid-token"),
         Some(json!({
-            "expectedReturnDate": "2026-12-22",
+            "expectedReturnDate": "2099-12-22",
             "purpose": "Kegiatan ekstrakurikuler",
             "unitIds": fx.unit_ids
         })),
@@ -384,7 +384,7 @@ async fn create_loan_concurrent_double_borrow_allows_only_one_winner(pool: PgPoo
     let (app, _, _) = make_app(pool.clone(), ALL_LOAN_PERMS);
 
     let payload = json!({
-        "expectedReturnDate": "2026-12-25",
+        "expectedReturnDate": "2099-12-25",
         "purpose": "Pinjaman paralel",
         "unitIds": fx.unit_ids
     });
@@ -433,12 +433,12 @@ async fn create_loan_concurrent_numbering_produces_distinct_sequential_numbers(
     let (app, _, _) = make_app(pool, ALL_LOAN_PERMS);
 
     let payload_a = json!({
-        "expectedReturnDate": "2026-12-25",
+        "expectedReturnDate": "2099-12-25",
         "purpose": "Pinjam unit satu",
         "unitIds": [fx.unit_ids[0]]
     });
     let payload_b = json!({
-        "expectedReturnDate": "2026-12-25",
+        "expectedReturnDate": "2099-12-25",
         "purpose": "Pinjam unit dua",
         "unitIds": [fx.unit_ids[1]]
     });
@@ -500,7 +500,7 @@ async fn create_loan_rejects_unit_whose_parent_asset_is_soft_deleted(pool: PgPoo
         "/inventory/loans",
         Some("valid-token"),
         Some(json!({
-            "expectedReturnDate": "2026-12-28",
+            "expectedReturnDate": "2099-12-28",
             "purpose": "Coba pinjam unit yatim",
             "unitIds": fx.unit_ids
         })),
@@ -525,7 +525,7 @@ async fn return_loan_persists_returned_condition_updates_unit_and_rejects_invali
         "/inventory/loans",
         Some("valid-token"),
         Some(json!({
-            "expectedReturnDate": "2026-12-20",
+            "expectedReturnDate": "2099-12-20",
             "purpose": "Pinjaman pending",
             "unitIds": fx_pending.unit_ids
         })),
@@ -562,7 +562,7 @@ async fn return_loan_persists_returned_condition_updates_unit_and_rejects_invali
         "/inventory/loans",
         Some("valid-token"),
         Some(json!({
-            "expectedReturnDate": "2026-12-20",
+            "expectedReturnDate": "2099-12-20",
             "purpose": "Pinjaman dua unit",
             "unitIds": fx.unit_ids
         })),
@@ -753,7 +753,7 @@ async fn create_and_return_loan_succeed_on_single_connection_pool_without_deadlo
         "/inventory/loans",
         Some("valid-token"),
         Some(json!({
-            "expectedReturnDate": "2026-12-30",
+            "expectedReturnDate": "2099-12-30",
             "purpose": "Uji kolam satu koneksi",
             "unitIds": fx.unit_ids
         })),
@@ -796,7 +796,7 @@ async fn list_histories_excludes_soft_deleted_units_and_paginates_with_id_tie_br
             "/inventory/loans",
             Some("valid-token"),
             Some(json!({
-                "expectedReturnDate": "2026-12-20",
+                "expectedReturnDate": "2099-12-20",
                 "purpose": format!("Siklus {cycle}"),
                 "unitIds": [fx.unit_ids[0]]
             })),
@@ -826,7 +826,7 @@ async fn list_histories_excludes_soft_deleted_units_and_paginates_with_id_tie_br
         "/inventory/loans",
         Some("valid-token"),
         Some(json!({
-            "expectedReturnDate": "2026-12-20",
+            "expectedReturnDate": "2099-12-20",
             "purpose": "Unit akan dihapus",
             "unitIds": [fx.unit_ids[1]]
         })),
@@ -927,7 +927,7 @@ async fn circulation_auth_permissions_body_limit_and_openapi(pool: PgPool) -> Te
         "/inventory/loans",
         Some("valid-token"),
         Some(json!({
-            "expectedReturnDate": "2026-12-20",
+            "expectedReturnDate": "2099-12-20",
             "purpose": "Ditolak tanpa izin",
             "unitIds": fx.unit_ids
         })),

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { Loader2 } from '@lucide/vue'
-import { BackButton, ConfirmDialog } from '@mts241alikhlash/ui'
+import { Loader2, Save } from '@lucide/vue'
+import { ConfirmDialog, PageCard } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import { Card, CardHeader, CardTitle } from '@mts241alikhlash/ui/card'
+import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import CalendarFormFields from '../components/CalendarFormFields.vue'
 import { useCalendarFormPage } from '../composables/useCalendarFormPage'
@@ -45,93 +45,86 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <div class="space-y-6 p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="overflow-hidden"
+  <PageCard
+    :title="isEditMode ? 'Ubah Agenda Kalender' : 'Tambah Agenda Kalender'"
+    back-label="Kembali ke manajemen kalender"
+    @back="onCancel"
+  >
+    <div
+      v-if="isLoadingEvent"
+      class="space-y-4"
     >
-      <CardHeader standard>
-        <div class="flex items-center gap-3">
-          <BackButton
-            label="Kembali ke manajemen kalender"
-            @click="onCancel"
-          />
-          <CardTitle size="lg">
-            {{ isEditMode ? 'Ubah Agenda Kalender' : 'Tambah Agenda Kalender' }}
-          </CardTitle>
-        </div>
-      </CardHeader>
-
-      <div
-        v-if="isLoadingEvent"
-        class="flex flex-col items-center justify-center space-y-4 p-6 py-20"
+      <Skeleton
+        v-for="i in 4"
+        :key="i"
+        class="h-9 w-full"
+      />
+    </div>
+    <form
+      v-else
+      id="calendar-form"
+      @submit.prevent="onSubmit"
+    >
+      <CalendarFormFields
+        :selectable-types="selectableTypes"
+        :can-read-calendar-types="canReadCalendarTypes"
+        :can-read-academic-years="canReadAcademicYears"
+        :is-edit-mode="isEditMode"
+        :disabled="isSaving || isDeleting"
+        :date-range-value="dateRangeValue"
+        :date-range-error="dateRangeError"
+        :submit-error="submitError"
+        @update:date-range="handleRangeUpdate"
+      />
+    </form>
+    <template
+      v-if="!isLoadingEvent"
+      #footer
+    >
+      <Button
+        v-if="isEditMode && canDelete"
+        type="button"
+        variant="destructive"
+        class="mr-auto"
+        :disabled="isSaving || isDeleting"
+        @click="isDeleteAlertOpen = true"
       >
-        <span class="animate-pulse text-sm text-muted-foreground">
-          Memuat data detail agenda...
-        </span>
-      </div>
-
-      <form
-        v-else
-        class="flex flex-col"
-        @submit.prevent="onSubmit"
+        Hapus
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        :disabled="isSaving || isDeleting"
+        @click="onCancel"
       >
-        <CalendarFormFields
-          :selectable-types="selectableTypes"
-          :can-read-calendar-types="canReadCalendarTypes"
-          :can-read-academic-years="canReadAcademicYears"
-          :is-edit-mode="isEditMode"
-          :disabled="isSaving || isDeleting"
-          :date-range-value="dateRangeValue"
-          :date-range-error="dateRangeError"
-          :submit-error="submitError"
-          @update:date-range="handleRangeUpdate"
+        Batal
+      </Button>
+      <Button
+        type="submit"
+        form="calendar-form"
+        :disabled="isSaving || isDeleting"
+      >
+        <Loader2
+          v-if="isSaving"
+          class="size-4 animate-spin"
         />
-
-        <div
-          class="flex items-center justify-between border-t bg-background px-6 py-4"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="isSaving || isDeleting"
-            @click="onCancel"
-          >
-            Batal
-          </Button>
-          <div class="flex items-center gap-2">
-            <Button
-              v-if="isEditMode && canDelete"
-              type="button"
-              variant="destructive"
-              :disabled="isSaving || isDeleting"
-              @click="isDeleteAlertOpen = true"
-            >
-              {{ isDeleting ? 'Menghapus...' : 'Hapus' }}
-            </Button>
-            <Button
-              type="submit"
-              :disabled="isSaving || isDeleting"
-            >
-              <Loader2
-                v-if="isSaving"
-                class="size-4 animate-spin"
-              />
-              {{ isSaving ? 'Menyimpan...' : 'Simpan' }}
-            </Button>
-          </div>
-        </div>
-      </form>
-    </Card>
-
-    <ConfirmDialog
-      v-model:open="isDeleteAlertOpen"
-      title="Apakah Anda yakin?"
-      description="Tindakan ini tidak dapat dibatalkan. Agenda kalender ini akan dihapus secara permanen."
-      :confirm-label="isDeleting ? 'Menghapus...' : 'Hapus'"
-      :busy="isDeleting"
-      destructive
-      @confirm="confirmDelete"
-    />
-  </div>
+        <Save
+          v-else
+          class="size-4"
+        />
+        Simpan
+      </Button>
+    </template>
+    <template #dialogs>
+      <ConfirmDialog
+        v-model:open="isDeleteAlertOpen"
+        title="Apakah Anda yakin?"
+        description="Tindakan ini tidak dapat dibatalkan. Agenda kalender ini akan dihapus secara permanen."
+        :confirm-label="isDeleting ? 'Menghapus...' : 'Hapus'"
+        :busy="isDeleting"
+        destructive
+        @confirm="confirmDelete"
+      />
+    </template>
+  </PageCard>
 </template>

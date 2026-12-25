@@ -13,7 +13,7 @@ use crate::modules::circulation::domain::{InventoryLoanDto, validate_unique_unit
 use crate::modules::circulation::repo;
 use crate::modules::circulation::repo::history_queries::HistoryInsert;
 use crate::modules::circulation::repo::loan_commands::{InsertLoanParams, LockedUnit};
-use crate::modules::reference_data::domain::InventoryStatusKey;
+use crate::modules::reference_data::domain::{InventoryStatusKey, require_trimmed_len};
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -161,12 +161,12 @@ pub(in crate::modules::circulation) async fn execute(
     requester_id: Uuid,
     input: CreateLoanInput,
 ) -> Result<InventoryLoanDto, AppError> {
-    let purpose = input.purpose.trim().to_owned();
-    if purpose.is_empty() {
-        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "loanPurpose"));
-    }
+    let purpose = require_trimmed_len("loanPurpose", &input.purpose, 500)?;
     validate_unique_unit_ids(&input.unit_ids)?;
     let today = today_jakarta(tz);
+    if input.expected_return_date < today {
+        return Err(AppError::bad_request("RETURN_DATE_IN_PAST"));
+    }
     let mut tx = pool.begin().await?;
     let dto = create_in_tx(
         &mut tx,

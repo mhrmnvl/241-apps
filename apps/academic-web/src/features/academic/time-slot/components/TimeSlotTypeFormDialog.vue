@@ -166,7 +166,7 @@ const onSubmit = handleSubmit(async (values) => {
 
           <div class="space-y-2">
             <Label for="time-slot-type-is-lesson">Jenis</Label>
-            <div class="flex items-center gap-3 rounded-lg border p-3">
+            <div class="flex items-center gap-3 rounded-md border p-3">
               <Switch
                 id="time-slot-type-is-lesson"
                 :model-value="isLesson"

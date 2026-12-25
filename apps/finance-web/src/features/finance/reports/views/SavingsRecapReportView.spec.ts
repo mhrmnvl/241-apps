@@ -282,7 +282,9 @@ describe('SavingsRecapReportView', () => {
       wrapper.find('[data-testid="savings-recap-print-table"]').exists(),
     ).toBe(false)
 
-    await wrapper.get('[data-testid="savings-recap-retry"]').trigger('click')
+    await wrapper
+      .get('[data-testid="savings-recap-retry"] button')
+      .trigger('click')
     await flushPromises()
 
     expect(

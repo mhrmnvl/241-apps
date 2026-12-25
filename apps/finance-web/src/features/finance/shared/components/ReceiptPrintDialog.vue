@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { Printer, RefreshCw } from '@lucide/vue'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { Printer } from '@lucide/vue'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -80,26 +80,13 @@ const receipt = computed(() => receiptQuery.data.value ?? null)
           <Skeleton class="h-32 w-full" />
         </div>
 
-        <Alert
+        <ServiceUnavailable
           v-else-if="receiptQuery.isError.value || !receipt"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat kuitansi pembayaran</AlertTitle>
-          <AlertDescription
-            class="flex flex-wrap items-center justify-between gap-2"
-          >
-            <span>Data kuitansi tidak ditemukan atau gagal diambil.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void receiptQuery.refetch()"
-            >
-              <RefreshCw aria-hidden="true" />
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+          subject="Kuitansi pembayaran"
+          message="Data kuitansi tidak ditemukan atau gagal diambil."
+          :retry="() => void receiptQuery.refetch()"
+          :is-retrying="receiptQuery.isFetching.value"
+        />
 
         <ReceiptPrintContent
           v-else

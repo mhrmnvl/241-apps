@@ -5,15 +5,14 @@ import { computed, ref } from 'vue'
 import { Plus } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { createPositionColumns } from '../components/positionColumns'
 import PositionFormDialog from '../components/PositionFormDialog.vue'
 import { usePositions } from '../composables/usePositions'
@@ -100,86 +99,72 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="space-y-6 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Card gap="none">
-      <CardHeader standard>
-        <CardTitle size="lg">Daftar Jabatan</CardTitle>
-        <Button
-          v-if="can('positions.create')"
-          type="button"
-          size="sm"
-          @click="openCreate"
-        >
-          <Plus class="size-4" />
-          Tambah Jabatan
-        </Button>
-      </CardHeader>
+  <PageCard title="Daftar Jabatan">
+    <template #actions>
+      <Button
+        v-if="can('positions.create')"
+        type="button"
+        size="sm"
+        @click="openCreate"
+      >
+        <Plus class="size-4" />
+        Tambah Jabatan
+      </Button>
+    </template>
 
-      <CardContent variant="standard">
-        <div class="space-y-4">
-          <Alert
-            v-if="loadError"
-            variant="destructive"
-          >
-            <AlertTitle>Gagal Memuat Data</AlertTitle>
-            <AlertDescription class="flex items-center justify-between gap-4">
-              <span>{{ loadError }}</span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                @click="void listQuery.refetch()"
-              >
-                Coba Lagi
-              </Button>
-            </AlertDescription>
-          </Alert>
+    <div class="space-y-4">
+      <ServiceUnavailable
+        v-if="loadError"
+        :message="loadError"
+        :retry="() => void listQuery.refetch()"
+        :is-retrying="listQuery.isFetching.value"
+      />
 
-          <DataTable
-            v-else
-            mobile="cards"
-            :columns="columns"
-            :data="items"
-            :is-loading="listQuery.isPending.value"
-            :total-items="totalItems"
-            :page="page"
-            :page-size="pageSize"
-            item-label="jabatan"
-            @update:page="page = $event"
-            @update:page-size="
+      <DataTable
+        v-else
+        mobile="cards"
+        :columns="columns"
+        :data="items"
+        :is-loading="listQuery.isPending.value"
+        :total-items="totalItems"
+        :page="page"
+        :page-size="pageSize"
+        item-label="jabatan"
+        @update:page="page = $event"
+        @update:page-size="
+          (next) => {
+            pageSize = next
+            page = 1
+          }
+        "
+      >
+        <template #header-right>
+          <SearchInput
+            :model-value="search"
+            label="Cari jabatan"
+            @update:model-value="
               (next) => {
-                pageSize = next
+                search = next ?? ''
                 page = 1
               }
             "
-          >
-            <template #header-right>
-              <SearchInput
-                :model-value="search"
-                label="Cari jabatan"
-                @update:model-value="
-                  (next) => {
-                    search = next ?? ''
-                    page = 1
-                  }
-                "
-              />
-            </template>
-            <template #empty>
-              <DataTableEmpty message="Belum ada data jabatan terdaftar." />
-            </template>
-          </DataTable>
-        </div>
-      </CardContent>
-    </Card>
+          />
+        </template>
+        <template #empty>
+          <DataTableEmpty message="Belum ada data jabatan terdaftar." />
+        </template>
+      </DataTable>
+    </div>
 
-    <PositionFormDialog
-      v-if="can('positions.create') || can('positions.update')"
-      v-model:open="dialogOpen"
-      :initial-data="editingItem"
-      :is-saving="isSaving"
-      :error-message="formError"
-      @submit="handleSubmit"
-    />
-  </div>
+    <template #dialogs>
+      <PositionFormDialog
+        v-if="can('positions.create') || can('positions.update')"
+        v-model:open="dialogOpen"
+        :initial-data="editingItem"
+        :is-saving="isSaving"
+        :error-message="formError"
+        @submit="handleSubmit"
+      />
+    </template>
+  </PageCard>
 </template>

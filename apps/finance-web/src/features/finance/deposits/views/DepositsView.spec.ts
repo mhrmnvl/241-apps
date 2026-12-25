@@ -331,7 +331,7 @@ describe('DepositsView', () => {
     expect(wrapper.text()).toContain('BKM-202612-0001')
 
     await wrapper
-      .get('[data-testid="unremitted-source-filter"]')
+      .get('[data-testid="unremitted-source-filter"] select')
       .setValue('SAVINGS_DEPOSIT')
     await flushPromises()
     expect(depositsApi.listUnremitted).toHaveBeenLastCalledWith(
@@ -349,7 +349,7 @@ describe('DepositsView', () => {
     )
 
     await wrapper
-      .get('[data-testid="unremitted-source-filter"]')
+      .get('[data-testid="unremitted-source-filter"] select')
       .setValue('ALL')
     await flushPromises()
 
@@ -433,7 +433,7 @@ describe('DepositsView', () => {
     wrapper.unmount()
   })
 
-  it('shows the number of pages from the total and the page size', async () => {
+  it('pages through the deposits with the total that the API reports', async () => {
     vi.mocked(depositsApi.list).mockResolvedValue({
       data: sampleDeposits,
       meta: { total: 45, page: 1, limit: 20 },
@@ -446,7 +446,7 @@ describe('DepositsView', () => {
     await tabs[1].trigger('click')
     await flushPromises()
 
-    expect(wrapper.text()).toContain('1 / 3')
+    expect(wrapper.text()).toContain('dari 45 setoran')
     wrapper.unmount()
   })
 })

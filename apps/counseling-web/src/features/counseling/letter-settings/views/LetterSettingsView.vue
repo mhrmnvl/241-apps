@@ -1,13 +1,7 @@
 <script setup lang="ts">
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import {
   Tabs,
@@ -21,7 +15,6 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import CountersFloorCard from '../components/CountersFloorCard.vue'
 import LetterheadFormCard from '../components/LetterheadFormCard.vue'
-import LetterSettingsTabError from '../components/LetterSettingsTabError.vue'
 import SignerFormDialog from '../components/SignerFormDialog.vue'
 import SignersCard from '../components/SignersCard.vue'
 import { useLetterSettings } from '../composables/useLetterSettings'
@@ -122,114 +115,100 @@ function onTabChange(val: string | number) {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Pengaturan Surat Internal">
+    <Tabs
+      :model-value="activeTab"
+      @update:model-value="onTabChange"
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Pengaturan Surat Internal</CardTitle>
-      </CardHeader>
+      <TabsList>
+        <TabsTrigger value="letterhead">Kop &amp; Format Nomor</TabsTrigger>
+        <TabsTrigger value="signers">Penandatangan</TabsTrigger>
+        <TabsTrigger value="counters">Urutan Nomor</TabsTrigger>
+      </TabsList>
 
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+      <TabsContent
+        value="letterhead"
+        class="mt-4"
       >
-        <Tabs
-          :model-value="activeTab"
-          @update:model-value="onTabChange"
-        >
-          <TabsList>
-            <TabsTrigger value="letterhead">Kop &amp; Format Nomor</TabsTrigger>
-            <TabsTrigger value="signers">Penandatangan</TabsTrigger>
-            <TabsTrigger value="counters">Urutan Nomor</TabsTrigger>
-          </TabsList>
+        <ServiceUnavailable
+          v-if="settingsError"
+          subject="Pengaturan kop surat"
+          message="Konfigurasi surat tidak dapat diambil."
+          :retry="() => void refetchSettings()"
+        />
+        <Skeleton
+          v-else-if="settingsPending"
+          class="h-72 w-full rounded-lg"
+        />
+        <LetterheadFormCard
+          v-else-if="settings"
+          :settings="settings"
+          :saving="updateSettingsMutation.isPending.value"
+          :uploading-asset="uploadAssetMutation.isPending.value"
+          :upload-asset="(payload) => uploadAssetMutation.mutateAsync(payload)"
+          @save="updateSettingsMutation.mutate($event)"
+        />
+      </TabsContent>
 
-          <TabsContent
-            value="letterhead"
-            class="mt-4"
-          >
-            <LetterSettingsTabError
-              v-if="settingsError"
-              title="Gagal memuat pengaturan kop surat"
-              description="Konfigurasi surat tidak dapat diambil."
-              @retry="() => void refetchSettings()"
-            />
-            <Skeleton
-              v-else-if="settingsPending"
-              class="h-72 w-full rounded-lg"
-            />
-            <LetterheadFormCard
-              v-else-if="settings"
-              :settings="settings"
-              :saving="updateSettingsMutation.isPending.value"
-              :uploading-asset="uploadAssetMutation.isPending.value"
-              :upload-asset="
-                (payload) => uploadAssetMutation.mutateAsync(payload)
-              "
-              @save="updateSettingsMutation.mutate($event)"
-            />
-          </TabsContent>
+      <TabsContent
+        value="signers"
+        class="mt-4"
+      >
+        <ServiceUnavailable
+          v-if="signersError"
+          subject="Daftar penandatangan"
+          message="Data penandatangan tidak dapat diambil."
+          :retry="() => void refetchSigners()"
+        />
+        <SignersCard
+          v-else
+          :signers="signers"
+          :is-loading="signersPending"
+          :delete-signer="(id) => deleteSignerMutation.mutateAsync(id)"
+          @create="openCreateSigner"
+          @edit="openEditSigner"
+          @set-default="handleSetDefaultSigner"
+        />
+      </TabsContent>
 
-          <TabsContent
-            value="signers"
-            class="mt-4"
-          >
-            <LetterSettingsTabError
-              v-if="signersError"
-              title="Gagal memuat daftar penandatangan"
-              description="Data penandatangan tidak dapat diambil."
-              @retry="() => void refetchSigners()"
-            />
-            <SignersCard
-              v-else
-              :signers="signers"
-              :is-loading="signersPending"
-              :delete-signer="(id) => deleteSignerMutation.mutateAsync(id)"
-              @create="openCreateSigner"
-              @edit="openEditSigner"
-              @set-default="handleSetDefaultSigner"
-            />
-          </TabsContent>
+      <TabsContent
+        value="counters"
+        class="mt-4"
+      >
+        <ServiceUnavailable
+          v-if="countersError"
+          subject="Urutan nomor surat"
+          message="Counter penomoran tidak dapat diambil."
+          :retry="() => void refetchCounters()"
+        />
+        <CountersFloorCard
+          v-else
+          v-model:year="counterYear"
+          :counters="counters"
+          :is-loading="countersPending"
+          :saving="updateCounterMutation.isPending.value"
+          @save-counter="updateCounterMutation.mutate($event)"
+        />
+      </TabsContent>
+    </Tabs>
 
-          <TabsContent
-            value="counters"
-            class="mt-4"
-          >
-            <LetterSettingsTabError
-              v-if="countersError"
-              title="Gagal memuat urutan nomor surat"
-              description="Counter penomoran tidak dapat diambil."
-              @retry="() => void refetchCounters()"
-            />
-            <CountersFloorCard
-              v-else
-              v-model:year="counterYear"
-              :counters="counters"
-              :is-loading="countersPending"
-              :saving="updateCounterMutation.isPending.value"
-              @save-counter="updateCounterMutation.mutate($event)"
-            />
-          </TabsContent>
-        </Tabs>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <SignerFormDialog
-      v-model:open="signerDialogOpen"
-      :editing="editingSigner"
-      :employees="employees"
-      :submitting="
-        createSignerMutation.isPending.value ||
-        updateSignerMutation.isPending.value
-      "
-      :uploading-signature="uploadSignatureMutation.isPending.value"
-      :error-message="signerFormError"
-      :upload-signature="
-        (payload) => uploadSignatureMutation.mutateAsync(payload)
-      "
-      @create="handleCreateSigner"
-      @update="handleUpdateSigner"
-    />
-  </div>
+    <template #dialogs>
+      <SignerFormDialog
+        v-model:open="signerDialogOpen"
+        :editing="editingSigner"
+        :employees="employees"
+        :submitting="
+          createSignerMutation.isPending.value ||
+          updateSignerMutation.isPending.value
+        "
+        :uploading-signature="uploadSignatureMutation.isPending.value"
+        :error-message="signerFormError"
+        :upload-signature="
+          (payload) => uploadSignatureMutation.mutateAsync(payload)
+        "
+        @create="handleCreateSigner"
+        @update="handleUpdateSigner"
+      />
+    </template>
+  </PageCard>
 </template>

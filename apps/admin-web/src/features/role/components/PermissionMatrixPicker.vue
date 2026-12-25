@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
+import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { usePermissionMatrix } from '../composables/usePermissionMatrix'
 import type { PermissionCatalogItem } from '../types'
 
@@ -50,7 +51,6 @@ const {
       <CardTitle size="md">
         Hak Akses - {{ permissionIds.length }} Terpilih
       </CardTitle>
-
       <div class="flex items-center gap-2">
         <Button
           type="button"
@@ -70,7 +70,6 @@ const {
         </Button>
       </div>
     </CardHeader>
-
     <CardContent
       variant="standard"
       class="space-y-4"
@@ -80,7 +79,6 @@ const {
         label="Cari modul atau hak akses"
         class="sm:w-full"
       />
-
       <div
         v-if="appBuckets.length > 0"
         class="flex flex-wrap gap-2"
@@ -111,30 +109,26 @@ const {
           </Badge>
         </Button>
       </div>
-
       <div
         v-if="loading"
-        class="flex flex-col items-center justify-center py-12"
+        class="space-y-4"
       >
-        <span class="text-sm text-muted-foreground">
-          Memuat daftar hak akses...
-        </span>
+        <Skeleton
+          v-for="n in 4"
+          :key="n"
+          class="h-12 w-full rounded-md"
+        />
       </div>
-
-      <div
-        v-else-if="permissions.length === 0"
-        class="text-center py-12 text-muted-foreground text-sm"
-      >
-        Tidak ada data hak akses yang tersedia.
-      </div>
-
-      <div
+      <p
         v-else-if="totalFilteredPermissionsCount === 0"
-        class="text-center py-12 text-muted-foreground text-sm"
+        class="py-12 text-center text-muted-foreground"
       >
-        Tidak ada hak akses yang cocok dengan pencarian "{{ searchQuery }}".
-      </div>
-
+        {{
+          permissions.length === 0
+            ? 'Tidak ada data hak akses yang tersedia.'
+            : `Tidak ada hak akses yang cocok dengan pencarian "${searchQuery}".`
+        }}
+      </p>
       <div
         v-else
         class="space-y-4 max-h-[500px] overflow-y-auto pr-1"
@@ -142,7 +136,7 @@ const {
         <div
           v-for="(modulePerms, groupKey) in filteredGroupedPermissions"
           :key="groupKey"
-          class="border rounded-xl bg-card overflow-hidden"
+          class="border rounded-md bg-card overflow-hidden"
         >
           <div
             class="flex items-center justify-between px-4 py-3 bg-muted/20 border-b"
@@ -150,12 +144,10 @@ const {
             <div class="flex items-center gap-3 min-w-0 flex-1 mr-2">
               <Checkbox
                 :model-value="
-                  isAllModuleSelected(modulePerms)
-                    ? true
-                    : isSomeModuleSelected(modulePerms)
-                      ? 'indeterminate'
-                      : false
+                  isAllModuleSelected(modulePerms) ||
+                  (isSomeModuleSelected(modulePerms) && 'indeterminate')
                 "
+                :aria-label="`Pilih semua hak akses ${groupKey}`"
                 class="shrink-0"
                 @update:model-value="
                   (val: boolean | 'indeterminate') =>
@@ -172,7 +164,6 @@ const {
                 / {{ modulePerms.length }}
               </Badge>
             </div>
-
             <Button
               type="button"
               variant="ghost"
@@ -192,7 +183,6 @@ const {
               />
             </Button>
           </div>
-
           <div
             v-show="expandedGroups[groupKey]"
             class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3"
@@ -200,11 +190,12 @@ const {
             <div
               v-for="perm in modulePerms"
               :key="perm.id"
-              class="flex items-center gap-3 p-3 rounded-xl border hover:bg-muted/40 cursor-pointer transition-colors"
+              class="flex items-center gap-3 p-3 rounded-md border hover:bg-muted/40 cursor-pointer transition-colors"
               @click="togglePermission(perm.id)"
             >
               <Checkbox
                 :model-value="permissionIds.includes(perm.id)"
+                :aria-label="perm.code"
                 class="shrink-0"
                 @click.stop
                 @update:model-value="() => togglePermission(perm.id)"

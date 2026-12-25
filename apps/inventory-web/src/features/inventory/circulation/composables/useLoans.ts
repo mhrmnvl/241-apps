@@ -1,6 +1,7 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
-import { computed, onScopeDispose, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { refDebounced } from '@vueuse/core'
 import {
   queryInt,
   queryPageSize,
@@ -25,17 +26,7 @@ export function useLoans() {
   const pageSize = useQueryState('limit', queryPageSize())
   const search = useQueryState('search', queryString(''))
 
-  const debouncedSearch = ref(search.value)
-  let timer: ReturnType<typeof setTimeout> | undefined
-  watch(search, (value) => {
-    if (timer) clearTimeout(timer)
-    timer = setTimeout(() => {
-      debouncedSearch.value = value
-    }, 350)
-  })
-  onScopeDispose(() => {
-    if (timer) clearTimeout(timer)
-  })
+  const debouncedSearch = refDebounced(search, 350)
 
   watch([debouncedSearch, pageSize], () => {
     page.value = 1
@@ -86,6 +77,7 @@ export function useLoans() {
     loans,
     totalItems,
     isPending: listQuery.isPending,
+    isFetching: listQuery.isFetching,
     loadError,
     refetch: listQuery.refetch,
     returnMutation,

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { UnsavedChangesDialog } from '@mts241alikhlash/platform/layout'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -8,7 +9,6 @@ import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
   CardContent,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
@@ -23,7 +23,6 @@ import { useRouter } from 'vue-router'
 import { LANDING_DEFAULTS } from '../../landing/data/landingDefaults'
 import { LANDING_SECTION_KEYS } from '../../landing/types'
 import type { LandingContent, LandingSectionKey } from '../../landing/types'
-import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import LandingConfirmDialog from '../components/LandingConfirmDialog.vue'
 import LandingSectionForm from '../components/LandingSectionForm.vue'
 import { useLandingAdmin } from '../composables/useLandingAdmin'
@@ -105,124 +104,109 @@ async function runConfirm(): Promise<void> {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Pengaturan Halaman Depan</CardTitle>
-        <Button
-          variant="outline"
-          class="shrink-0"
-          @click="router.push('/admin/landing/preview')"
-        >
-          Pratinjau
-        </Button>
-      </CardHeader>
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+  <PageCard title="Pengaturan Halaman Depan">
+    <template #actions>
+      <Button
+        variant="outline"
+        class="shrink-0"
+        @click="router.push('/admin/landing/preview')"
       >
-        <AdmissionLoadError
-          v-if="loadError"
-          :message="loadError"
-          @retry="draftQuery.refetch()"
-        />
-
-        <template v-else-if="overview">
-          <Card
-            gap="none"
-            data-test="landing-status"
-            class="shrink-0"
-          >
-            <CardHeader standard>
-              <CardTitle size="md">Status Publikasi</CardTitle>
-              <div class="flex flex-wrap gap-2">
-                <Button
-                  v-if="canUpdate"
-                  variant="outline"
-                  size="sm"
-                  :disabled="!overview.hasUnpublishedChanges || busy"
-                  @click="askConfirm('discard')"
-                >
-                  Buang perubahan
-                </Button>
-                <Button
-                  v-if="canPublish"
-                  size="sm"
-                  :disabled="!overview.hasUnpublishedChanges || busy"
-                  @click="askConfirm('publish')"
-                >
-                  Terbitkan
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent
-              variant="standard"
-              class="flex flex-wrap items-center justify-between gap-2"
-            >
-              <Badge
-                :variant="
-                  overview.hasUnpublishedChanges ? 'default' : 'secondary'
-                "
-              >
-                {{
-                  overview.hasUnpublishedChanges
-                    ? 'Ada perubahan belum diterbitkan'
-                    : overview.publishedAt
-                      ? 'Sudah terbit'
-                      : 'Isi bawaan'
-                }}
-              </Badge>
-              <p class="text-xs text-muted-foreground">{{ publishedLabel }}</p>
-            </CardContent>
-          </Card>
-
-          <Tabs
-            class="shrink-0"
-            :model-value="activeSection"
-            @update:model-value="activeSection = $event as LandingSectionKey"
-          >
-            <TabsList class="flex-wrap">
-              <TabsTrigger
-                v-for="section in LANDING_SECTIONS"
-                :key="section.key"
-                :value="section.key"
-              >
-                {{ section.label }}
-                <span
-                  v-if="dirtyKeys.has(section.key)"
-                  class="ml-1 text-xs"
-                >
-                  *
-                </span>
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-
-          <LandingSectionForm
-            v-for="section in LANDING_SECTIONS"
-            v-show="activeSection === section.key"
-            :key="`${section.key}-${formsVersion}`"
-            :config="section"
-            :initial="sectionContent(section.key)"
-            :saving="isSaving"
-            :disabled="!canUpdate"
-            @save="onSave(section.key, $event)"
-            @dirty="onDirty(section.key, $event)"
-          />
-        </template>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <LandingConfirmDialog
-      v-model:open="confirmOpen"
-      :action="confirmAction"
-      :busy="busy"
-      @confirm="runConfirm"
+        Pratinjau
+      </Button>
+    </template>
+    <ServiceUnavailable
+      v-if="loadError"
+      :message="loadError"
+      :retry="() => void draftQuery.refetch()"
+      :is-retrying="draftQuery.isFetching.value"
     />
-    <UnsavedChangesDialog :is-dirty="() => dirtyKeys.size > 0" />
-  </div>
+    <template v-else-if="overview">
+      <Card
+        gap="none"
+        data-test="landing-status"
+        class="shrink-0"
+      >
+        <CardHeader standard>
+          <CardTitle size="md">Status Publikasi</CardTitle>
+          <div class="flex flex-wrap gap-2">
+            <Button
+              v-if="canUpdate"
+              variant="outline"
+              size="sm"
+              :disabled="!overview.hasUnpublishedChanges || busy"
+              @click="askConfirm('discard')"
+            >
+              Buang perubahan
+            </Button>
+            <Button
+              v-if="canPublish"
+              size="sm"
+              :disabled="!overview.hasUnpublishedChanges || busy"
+              @click="askConfirm('publish')"
+            >
+              Terbitkan
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent
+          variant="standard"
+          class="flex flex-wrap items-center justify-between gap-2"
+        >
+          <Badge
+            :variant="overview.hasUnpublishedChanges ? 'default' : 'secondary'"
+          >
+            {{
+              overview.hasUnpublishedChanges
+                ? 'Ada perubahan belum diterbitkan'
+                : overview.publishedAt
+                  ? 'Sudah terbit'
+                  : 'Isi bawaan'
+            }}
+          </Badge>
+          <p class="text-xs text-muted-foreground">{{ publishedLabel }}</p>
+        </CardContent>
+      </Card>
+      <Tabs
+        class="shrink-0"
+        :model-value="activeSection"
+        @update:model-value="activeSection = $event as LandingSectionKey"
+      >
+        <TabsList class="flex-wrap">
+          <TabsTrigger
+            v-for="section in LANDING_SECTIONS"
+            :key="section.key"
+            :value="section.key"
+          >
+            {{ section.label }}
+            <span
+              v-if="dirtyKeys.has(section.key)"
+              class="ml-1 text-xs"
+            >
+              *
+            </span>
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <LandingSectionForm
+        v-for="section in LANDING_SECTIONS"
+        v-show="activeSection === section.key"
+        :key="`${section.key}-${formsVersion}`"
+        :config="section"
+        :initial="sectionContent(section.key)"
+        :saving="isSaving"
+        :disabled="!canUpdate"
+        @save="onSave(section.key, $event)"
+        @dirty="onDirty(section.key, $event)"
+      />
+    </template>
+    <template #dialogs>
+      <LandingConfirmDialog
+        v-model:open="confirmOpen"
+        :action="confirmAction"
+        :busy="busy"
+        @confirm="runConfirm"
+      />
+      <UnsavedChangesDialog :is-dirty="() => dirtyKeys.size > 0" />
+    </template>
+  </PageCard>
 </template>

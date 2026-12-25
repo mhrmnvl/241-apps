@@ -87,7 +87,7 @@ describe('CaseIncidentsDialog error handling', () => {
     await flushPromises()
 
     const dialogBodyText = document.body.textContent ?? ''
-    expect(dialogBodyText).toContain('Gagal memuat daftar insiden siswa')
+    expect(dialogBodyText).toContain('Daftar insiden siswa belum bisa dimuat')
     expect(dialogBodyText).not.toContain(
       'Belum ada catatan pelanggaran atau kesiangan untuk siswa ini.',
     )
@@ -98,7 +98,7 @@ describe('CaseIncidentsDialog error handling', () => {
     expect(saveBtn?.disabled).toBe(true)
 
     const retryBtn = Array.from(document.body.querySelectorAll('button')).find(
-      (btn) => btn.textContent?.includes('Muat Ulang'),
+      (btn) => btn.textContent?.includes('Coba lagi'),
     )
     expect(retryBtn).toBeDefined()
     retryBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }))

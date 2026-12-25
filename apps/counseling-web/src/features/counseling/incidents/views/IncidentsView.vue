@@ -1,18 +1,10 @@
 <script setup lang="ts">
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { X } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { Tabs, TabsList, TabsTrigger } from '@mts241alikhlash/ui/tabs'
 import IncidentsDataTable from '../components/IncidentsDataTable.vue'
 import IncidentsDialogs from '../components/IncidentsDialogs.vue'
@@ -111,113 +103,88 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Pelanggaran &amp; Kesiangan</CardTitle>
-        <IncidentsHeaderActions
-          :can-create="canCreate"
-          @create-tardiness="openCreateTardiness"
-          @create-violation="openCreateViolation"
-        />
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+  <PageCard title="Pelanggaran & Kesiangan">
+    <template #actions>
+      <IncidentsHeaderActions
+        :can-create="canCreate"
+        @create-tardiness="openCreateTardiness"
+        @create-violation="openCreateViolation"
+      />
+    </template>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <Tabs
+        :model-value="kind"
+        @update:model-value="onKindChange"
       >
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <Tabs
-            :model-value="kind"
-            @update:model-value="onKindChange"
-          >
-            <TabsList>
-              <TabsTrigger value="VIOLATION">Pelanggaran</TabsTrigger>
-              <TabsTrigger value="TARDINESS">Rekap Kesiangan</TabsTrigger>
-            </TabsList>
-          </Tabs>
-
-          <Badge
-            v-if="studentId"
-            variant="secondary"
-            class="gap-2"
-          >
-            <span>Filter siswa aktif</span>
-            <button
-              type="button"
-              aria-label="Hapus filter siswa"
-              @click="studentId = ''"
-            >
-              <X class="size-3" />
-            </button>
-          </Badge>
-        </div>
-
-        <Alert
-          v-if="isError"
-          variant="destructive"
-          role="alert"
+        <TabsList>
+          <TabsTrigger value="VIOLATION">Pelanggaran</TabsTrigger>
+          <TabsTrigger value="TARDINESS">Rekap Kesiangan</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <Badge
+        v-if="studentId"
+        variant="secondary"
+        class="gap-2"
+      >
+        <span>Filter siswa aktif</span>
+        <button
+          type="button"
+          aria-label="Hapus filter siswa"
+          @click="studentId = ''"
         >
-          <AlertTitle>Gagal memuat data pelanggaran &amp; kesiangan</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil daftar insiden.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
-
-        <IncidentsDataTable
-          v-else
-          v-model:page="page"
-          v-model:page-size="pageSize"
-          v-model:sort="sort"
-          v-model:search="search"
-          v-model:classroom-id="classroomId"
-          v-model:semester-id="semesterId"
-          v-model:severity="severity"
-          v-model:status="status"
-          :kind="kind"
-          :columns="columns"
-          :incidents="incidents"
-          :total-items="totalItems"
-          :classrooms="classrooms"
-          :semesters="semesters"
-          :is-loading="isPending"
-          @row-click="openDetail"
-          @reset-filters="resetFilters"
-        />
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <IncidentsDialogs
-      v-model:violation-open="violationOpen"
-      v-model:tardiness-open="tardinessOpen"
-      v-model:slip-open="slipOpen"
-      :can-write="canCreate || canUpdate"
-      :is-violation-edit="isViolationEdit"
-      :loading-edit="loadingEdit"
-      :edit-load-error="editLoadError"
-      :editing-violation="editingViolation"
-      :editing-tardiness="editingTardiness"
-      :slip-incident="slipIncident"
-      :ethics-rules="ethicsRules"
-      :school-profile="schoolProfile"
-      :default-student-id="studentId || undefined"
-      :default-semester-id="activeSemesterId"
-      :submitting="
-        createMutation.isPending.value || updateMutation.isPending.value
-      "
-      :error-message="formError"
-      @create="handleCreate"
-      @update="handleUpdate"
+          <X class="size-3" />
+        </button>
+      </Badge>
+    </div>
+    <ServiceUnavailable
+      v-if="isError"
+      subject="Data pelanggaran &amp; kesiangan"
+      message="Terjadi kesalahan saat mengambil daftar insiden."
+      :retry="() => void refetch()"
     />
-  </div>
+    <IncidentsDataTable
+      v-else
+      v-model:page="page"
+      v-model:page-size="pageSize"
+      v-model:sort="sort"
+      v-model:search="search"
+      v-model:classroom-id="classroomId"
+      v-model:semester-id="semesterId"
+      v-model:severity="severity"
+      v-model:status="status"
+      :kind="kind"
+      :columns="columns"
+      :incidents="incidents"
+      :total-items="totalItems"
+      :classrooms="classrooms"
+      :semesters="semesters"
+      :is-loading="isPending"
+      @row-click="openDetail"
+      @reset-filters="resetFilters"
+    />
+    <template #dialogs>
+      <IncidentsDialogs
+        v-model:violation-open="violationOpen"
+        v-model:tardiness-open="tardinessOpen"
+        v-model:slip-open="slipOpen"
+        :can-write="canCreate || canUpdate"
+        :is-violation-edit="isViolationEdit"
+        :loading-edit="loadingEdit"
+        :edit-load-error="editLoadError"
+        :editing-violation="editingViolation"
+        :editing-tardiness="editingTardiness"
+        :slip-incident="slipIncident"
+        :ethics-rules="ethicsRules"
+        :school-profile="schoolProfile"
+        :default-student-id="studentId || undefined"
+        :default-semester-id="activeSemesterId"
+        :submitting="
+          createMutation.isPending.value || updateMutation.isPending.value
+        "
+        :error-message="formError"
+        @create="handleCreate"
+        @update="handleUpdate"
+      />
+    </template>
+  </PageCard>
 </template>

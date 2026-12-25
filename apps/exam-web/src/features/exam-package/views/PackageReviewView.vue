@@ -1,18 +1,8 @@
 <script setup lang="ts">
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQueryClient } from '@tanstack/vue-query'
-import { AlertCircle } from '@lucide/vue'
-import { BackButton } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import {
   Select,
   SelectContent,
@@ -105,126 +95,95 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <div class="flex min-w-0 items-center gap-3">
-          <BackButton
-            label="Kembali ke Persetujuan Paket"
-            @click="router.push('/exam/package-approvals')"
-          />
-          <CardTitle
-            size="lg"
-            class="truncate"
-            >{{ pkg?.title ?? 'Tinjau Paket' }}</CardTitle
-          >
-        </div>
-      </CardHeader>
+  <PageCard
+    :title="pkg?.title ?? 'Tinjau Paket'"
+    back-label="Kembali ke Persetujuan Paket"
+    @back="router.push('/exam/package-approvals')"
+  >
+    <ServiceUnavailable
+      v-if="review.loadFailed.value"
+      subject="Paket"
+      message="Terjadi gangguan saat mengambil data."
+      :retry="() => void review.load()"
+    />
 
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto"
+    <template v-else-if="pkg">
+      <PackageReviewAlerts
+        :can-review="canReview"
+        :wrote-it="wroteIt"
+        :error="error"
+        :unreadable-count="review.unreadable.value.size"
+      />
+
+      <PackageDetailSummary
+        class="shrink-0"
+        :pkg="pkg"
+        :subject-name="store.subjectName(pkg.subjectId)"
+        :grade-name="store.gradeName(pkg.gradeId)"
+        :total-points="totalPoints"
+      />
+
+      <div
+        class="grid shrink-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
       >
-        <Alert
-          v-if="review.loadFailed.value"
-          variant="destructive"
-          class="shrink-0"
-        >
-          <AlertCircle class="size-4" />
-          <AlertDescription class="flex items-center justify-between gap-3">
-            <span>Paket tidak dapat dimuat.</span>
-            <Button
-              variant="outline"
-              size="sm"
-              @click="review.load()"
+        <PackageReviewSidebar
+          :items="items"
+          :active-index="activeIndex"
+          @select="selectItem"
+        />
+        <div class="flex min-w-0 flex-col gap-4">
+          <div class="flex flex-wrap items-center gap-2 lg:hidden">
+            <Select
+              :model-value="String(activeIndex)"
+              @update:model-value="(value) => selectItem(Number(value))"
             >
-              Coba lagi
-            </Button>
-          </AlertDescription>
-        </Alert>
-
-        <template v-else-if="pkg">
-          <PackageReviewAlerts
-            :can-review="canReview"
-            :wrote-it="wroteIt"
-            :error="error"
-            :unreadable-count="review.unreadable.value.size"
-          />
-
-          <PackageDetailSummary
-            class="shrink-0"
-            :pkg="pkg"
-            :subject-name="store.subjectName(pkg.subjectId)"
-            :grade-name="store.gradeName(pkg.gradeId)"
-            :total-points="totalPoints"
-          />
-
-          <div
-            class="grid shrink-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
-          >
-            <PackageReviewSidebar
-              :items="items"
-              :active-index="activeIndex"
-              @select="selectItem"
-            />
-            <div class="flex min-w-0 flex-col gap-4">
-              <div class="flex flex-wrap items-center gap-2 lg:hidden">
-                <Select
-                  :model-value="String(activeIndex)"
-                  @update:model-value="(value) => selectItem(Number(value))"
+              <SelectTrigger
+                class="w-fit min-w-36"
+                aria-label="Pilih soal"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="(item, index) in items"
+                  :key="item.questionId"
+                  :value="String(index)"
                 >
-                  <SelectTrigger
-                    class="w-fit min-w-36"
-                    aria-label="Pilih soal"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem
-                      v-for="(item, index) in items"
-                      :key="item.questionId"
-                      :value="String(index)"
-                    >
-                      Soal {{ item.position }}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <PackageReviewQuestionCard
-                v-if="activeItem"
-                :item="activeItem"
-                :question="activeQuestion"
-                :can-review="canReview"
-                :note="notes[activeItem.questionId] ?? ''"
-                @update:note="review.setNote(activeItem.questionId, $event)"
-              />
-            </div>
+                  Soal {{ item.position }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-        </template>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
 
-    <PackageReviewFooter
-      v-if="pkg && canReview"
-      :wrote-it="wroteIt"
-      :busy="busy"
-      :can-decide="canDecide"
-      @back="router.push('/exam/package-approvals')"
-      @return-package="returnOpen = true"
-      @approve="approve"
-    />
+          <PackageReviewQuestionCard
+            v-if="activeItem"
+            :item="activeItem"
+            :question="activeQuestion"
+            :can-review="canReview"
+            :note="notes[activeItem.questionId] ?? ''"
+            @update:note="review.setNote(activeItem.questionId, $event)"
+          />
+        </div>
+      </div>
+    </template>
 
-    <ReturnPackageDialog
-      v-model:open="returnOpen"
-      :note-count="noteCount"
-      :busy="busy"
-      :error="review.returnError.value"
-      @confirm="giveBack"
-    />
-  </div>
+    <template #dialogs>
+      <PackageReviewFooter
+        v-if="pkg && canReview"
+        :wrote-it="wroteIt"
+        :busy="busy"
+        :can-decide="canDecide"
+        @back="router.push('/exam/package-approvals')"
+        @return-package="returnOpen = true"
+        @approve="approve"
+      />
+      <ReturnPackageDialog
+        v-model:open="returnOpen"
+        :note-count="noteCount"
+        :busy="busy"
+        :error="review.returnError.value"
+        @confirm="giveBack"
+      />
+    </template>
+  </PageCard>
 </template>

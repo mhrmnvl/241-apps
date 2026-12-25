@@ -45,7 +45,7 @@ const emit = defineEmits<{
   <div class="space-y-4">
     <div
       v-if="!isChoosingYears"
-      class="flex flex-col justify-between gap-3 rounded-xl border bg-muted/20 px-4 py-3 sm:flex-row sm:items-center"
+      class="flex flex-col justify-between gap-3 rounded-md border bg-muted/20 px-4 py-3 sm:flex-row sm:items-center"
     >
       <div
         class="flex flex-wrap items-center justify-center gap-2 text-xs sm:justify-start"
@@ -73,7 +73,7 @@ const emit = defineEmits<{
         type="button"
         variant="outline"
         size="sm"
-        class="shrink-0 self-center font-medium sm:self-auto"
+        class="shrink-0 self-center sm:self-auto"
         @click="emit('update:isChoosingYears', true)"
       >
         <Pencil class="size-3.5 text-muted-foreground" />
@@ -83,7 +83,7 @@ const emit = defineEmits<{
 
     <div
       v-else
-      class="flex flex-col justify-between gap-3 rounded-xl border bg-muted/20 px-4 py-3 sm:flex-row sm:items-center"
+      class="flex flex-col justify-between gap-3 rounded-md border bg-muted/20 px-4 py-3 sm:flex-row sm:items-center"
     >
       <div
         class="flex flex-col items-center gap-2 sm:flex-row sm:items-center sm:gap-3"
@@ -143,7 +143,7 @@ const emit = defineEmits<{
         type="button"
         variant="secondary"
         size="sm"
-        class="shrink-0 self-center px-3 font-medium sm:self-auto"
+        class="shrink-0 self-center sm:self-auto"
         @click="emit('update:isChoosingYears', false)"
       >
         <Check class="size-3.5" />
@@ -153,7 +153,7 @@ const emit = defineEmits<{
 
     <div
       v-if="!isLoadingRecommendations && studentsWithoutTargetCount > 0"
-      class="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs"
+      class="flex flex-wrap items-start justify-between gap-3 rounded-md border border-warning/30 bg-warning/10 p-3 text-xs"
     >
       <div class="flex items-start gap-3">
         <AlertCircle class="mt-0.5 size-4 shrink-0 text-warning" />
@@ -184,7 +184,7 @@ const emit = defineEmits<{
 
     <div
       v-if="!isLoadingRecommendations && excludedGraduatingCount > 0"
-      class="flex items-start gap-3 rounded-lg border border-info/30 bg-info/10 p-3 text-xs"
+      class="flex items-start gap-3 rounded-md border border-info/30 bg-info/10 p-3 text-xs"
     >
       <GraduationCap class="mt-0.5 size-4 shrink-0 text-info" />
       <div>

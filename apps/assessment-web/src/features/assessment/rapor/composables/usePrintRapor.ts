@@ -10,6 +10,7 @@ import {
   paginateRaporDocument,
   writeAndPrintHtml,
 } from '@/shared/print'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { homeroomApi } from '../../homeroom/api/homeroomApi'
 import { useHomeroomClassroom } from '../../homeroom/composables/useHomeroomClassroom'
 import { useHomeroomSharedScope } from '../../homeroom/composables/useHomeroomSharedScope'
@@ -142,6 +143,7 @@ export function usePrintRapor(options?: {
 
   return {
     ...scope,
+    failure: loadFailure(scope.failure, dataQuery),
     classroomId,
     studentRows,
     loading,

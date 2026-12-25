@@ -2,6 +2,7 @@
 import { useRouter } from 'vue-router'
 import {
   AddressFields,
+  PersonFields,
   StepFormCard,
 } from '@mts241alikhlash/platform/multi-step-form'
 import EmployeeEmploymentStep from '../components/create/EmployeeEmploymentStep.vue'

@@ -109,6 +109,7 @@ const achievementColumns: DataTableColumnDef<HomeroomAchievementDto>[] = [
       class="space-y-2"
     >
       <DataTable
+        mobile="cards"
         :columns="cocurricularColumns"
         :data="cocurriculars"
         item-label="kegiatan"
@@ -130,6 +131,7 @@ const achievementColumns: DataTableColumnDef<HomeroomAchievementDto>[] = [
       class="space-y-2"
     >
       <DataTable
+        mobile="cards"
         :columns="extracurricularColumns"
         :data="extracurriculars"
         item-label="ekstrakurikuler"
@@ -148,6 +150,7 @@ const achievementColumns: DataTableColumnDef<HomeroomAchievementDto>[] = [
     </CardHeader>
     <CardContent variant="standard">
       <DataTable
+        mobile="cards"
         :columns="achievementColumns"
         :data="achievements"
         item-label="prestasi"

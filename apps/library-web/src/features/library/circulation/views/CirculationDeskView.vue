@@ -1,13 +1,7 @@
 <script setup lang="ts">
+import { PageCard } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import {
   Tabs,
   TabsContent,
@@ -61,56 +55,42 @@ async function handleReturnByCode(payload: ReturnByCodeInput) {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Meja Sirkulasi</CardTitle>
-      </CardHeader>
+  <PageCard title="Meja Sirkulasi">
+    <Tabs default-value="borrow">
+      <TabsList>
+        <TabsTrigger value="borrow">Peminjaman Cepat</TabsTrigger>
+        <TabsTrigger value="return">Pengembalian Cepat</TabsTrigger>
+      </TabsList>
 
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+      <TabsContent
+        value="borrow"
+        class="mt-4"
       >
-        <Tabs default-value="borrow">
-          <TabsList>
-            <TabsTrigger value="borrow">Peminjaman Cepat</TabsTrigger>
-            <TabsTrigger value="return">Pengembalian Cepat</TabsTrigger>
-          </TabsList>
+        <BorrowDeskPanel
+          ref="borrowPanelRef"
+          v-model:borrower-type="borrowerType"
+          v-model:borrower-search="borrowerSearch"
+          :borrowers="borrowers"
+          :borrowers-pending="borrowersPending"
+          :submitting="borrowMutation.isPending.value"
+          :error-message="borrowError"
+          :lookup-copy="lookupCopy"
+          @submit="handleBorrow"
+        />
+      </TabsContent>
 
-          <TabsContent
-            value="borrow"
-            class="mt-4"
-          >
-            <BorrowDeskPanel
-              ref="borrowPanelRef"
-              v-model:borrower-type="borrowerType"
-              v-model:borrower-search="borrowerSearch"
-              :borrowers="borrowers"
-              :borrowers-pending="borrowersPending"
-              :submitting="borrowMutation.isPending.value"
-              :error-message="borrowError"
-              :lookup-copy="lookupCopy"
-              @submit="handleBorrow"
-            />
-          </TabsContent>
-
-          <TabsContent
-            value="return"
-            class="mt-4"
-          >
-            <ReturnDeskPanel
-              ref="returnPanelRef"
-              :submitting="returnByCodeMutation.isPending.value"
-              :error-message="returnError"
-              :last-settlement="lastSettlement"
-              @submit="handleReturnByCode"
-            />
-          </TabsContent>
-        </Tabs>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+      <TabsContent
+        value="return"
+        class="mt-4"
+      >
+        <ReturnDeskPanel
+          ref="returnPanelRef"
+          :submitting="returnByCodeMutation.isPending.value"
+          :error-message="returnError"
+          :last-settlement="lastSettlement"
+          @submit="handleReturnByCode"
+        />
+      </TabsContent>
+    </Tabs>
+  </PageCard>
 </template>

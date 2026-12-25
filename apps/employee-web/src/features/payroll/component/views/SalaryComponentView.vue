@@ -3,14 +3,14 @@ import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { ConfirmDialog, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  ConfirmDialog,
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { notifyEmployeeError } from '@/shared/api/errorMessage'
 import SalaryComponentFormDialog from '../components/SalaryComponentFormDialog.vue'
 import { createSalaryComponentColumns } from '../components/salaryComponentColumns'
@@ -94,48 +94,54 @@ const tableColumns = computed(() =>
 </script>
 
 <template>
-  <div class="px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Card gap="none">
-      <CardHeader standard>
-        <CardTitle size="lg">Komponen Gaji</CardTitle>
-        <Button
-          v-if="can('payroll-components.create')"
-          @click="startNew"
-        >
-          <Plus class="h-4 w-4" />
-          Tambah Komponen
-        </Button>
-      </CardHeader>
+  <PageCard title="Komponen Gaji">
+    <template #actions>
+      <Button
+        v-if="can('payroll-components.create')"
+        @click="startNew"
+      >
+        <Plus class="h-4 w-4" />
+        Tambah Komponen
+      </Button>
+    </template>
 
-      <CardContent variant="standard">
-        <DataTable
-          :columns="tableColumns"
-          :data="components"
-          :is-loading="listQuery.isPending.value"
-          item-label="komponen gaji"
-        >
-          <template #empty>
-            <DataTableEmpty message="Belum ada komponen gaji." />
-          </template>
-        </DataTable>
-      </CardContent>
-    </Card>
-
-    <SalaryComponentFormDialog
-      v-model:open="dialogOpen"
-      :initial-data="editing"
-      :is-saving="isSaving"
-      @submit="handleSubmit"
+    <ServiceUnavailable
+      v-if="listQuery.isError.value"
+      subject="Daftar komponen gaji"
+      message="Terjadi gangguan saat mengambil daftar komponen gaji."
+      :retry="() => void listQuery.refetch()"
+      :is-retrying="listQuery.isFetching.value"
     />
 
-    <ConfirmDialog
-      v-model:open="deleteDialogOpen"
-      title="Hapus Komponen Gaji?"
-      :description="`Apakah Anda yakin ingin menghapus komponen “${deletingComponent?.name ?? ''}”? Jika sudah dipakai penetapan gaji, pertimbangkan untuk menonaktifkannya saja.`"
-      confirm-label="Hapus"
-      :busy="deleteMutation.isPending.value"
-      destructive
-      @confirm="confirmDelete"
-    />
-  </div>
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="tableColumns"
+      :data="components"
+      :is-loading="listQuery.isPending.value"
+      item-label="komponen gaji"
+    >
+      <template #empty>
+        <DataTableEmpty message="Belum ada komponen gaji." />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <SalaryComponentFormDialog
+        v-model:open="dialogOpen"
+        :initial-data="editing"
+        :is-saving="isSaving"
+        @submit="handleSubmit"
+      />
+      <ConfirmDialog
+        v-model:open="deleteDialogOpen"
+        title="Hapus Komponen Gaji?"
+        :description="`Apakah Anda yakin ingin menghapus komponen “${deletingComponent?.name ?? ''}”? Jika sudah dipakai penetapan gaji, pertimbangkan untuk menonaktifkannya saja.`"
+        confirm-label="Hapus"
+        :busy="deleteMutation.isPending.value"
+        destructive
+        @confirm="confirmDelete"
+      />
+    </template>
+  </PageCard>
 </template>

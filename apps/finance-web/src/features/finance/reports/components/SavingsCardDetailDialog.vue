@@ -5,8 +5,7 @@ import {
 } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { RefreshCw } from '@lucide/vue'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -74,37 +73,20 @@ const card = computed(() => cardQuery.data.value ?? null)
           laporan.
         </DialogDescription>
       </DialogHeader>
-
       <DialogBody class="space-y-4">
         <div
           v-if="cardQuery.isPending.value"
           class="space-y-3"
         >
-          <Skeleton class="h-16 w-full" />
-          <Skeleton class="h-40 w-full" />
+          <Skeleton class="h-16 w-full" /> <Skeleton class="h-40 w-full" />
         </div>
-
-        <Alert
+        <ServiceUnavailable
           v-else-if="cardQuery.isError.value || !card"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat kartu tabungan siswa</AlertTitle>
-          <AlertDescription
-            class="flex flex-wrap items-center justify-between gap-2"
-          >
-            <span>Terjadi gangguan saat mengambil kartu tabungan siswa.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void cardQuery.refetch()"
-            >
-              <RefreshCw aria-hidden="true" />
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
-
+          subject="Kartu tabungan siswa"
+          message="Terjadi gangguan saat mengambil kartu tabungan siswa."
+          :retry="() => void cardQuery.refetch()"
+          :is-retrying="cardQuery.isFetching.value"
+        />
         <template v-else>
           <dl
             class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
@@ -151,7 +133,6 @@ const card = computed(() => cardQuery.data.value ?? null)
               </dd>
             </div>
           </dl>
-
           <Empty
             v-if="card.transactions.length === 0"
             class="border"
@@ -164,14 +145,12 @@ const card = computed(() => cardQuery.data.value ?? null)
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
-
           <SavingsCardTransactionsTable
             v-else
             :transactions="card.transactions"
           />
         </template>
       </DialogBody>
-
       <DialogFooter
         standard
         class="justify-end"

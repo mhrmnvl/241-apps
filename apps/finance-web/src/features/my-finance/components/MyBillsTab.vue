@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { Filter, RefreshCw } from '@lucide/vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { Filter } from '@lucide/vue'
+import {
+  DataTable,
+  DataTableEmpty,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import type {
   StudentBillItem,
@@ -39,24 +42,12 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <Alert
+  <ServiceUnavailable
     v-if="isError"
-    variant="destructive"
-    role="alert"
-  >
-    <AlertTitle>Gagal memuat daftar tagihan</AlertTitle>
-    <AlertDescription class="flex flex-wrap items-center justify-between gap-2">
-      <span>Terjadi gangguan saat mengambil daftar tagihan Anda.</span>
-      <Button
-        type="button"
-        variant="outline"
-        @click="emit('refetch')"
-      >
-        <RefreshCw aria-hidden="true" />
-        Muat Ulang
-      </Button>
-    </AlertDescription>
-  </Alert>
+    subject="Daftar tagihan"
+    message="Terjadi gangguan saat mengambil daftar tagihan Anda."
+    :retry="() => emit('refetch')"
+  />
 
   <DataTable
     v-else

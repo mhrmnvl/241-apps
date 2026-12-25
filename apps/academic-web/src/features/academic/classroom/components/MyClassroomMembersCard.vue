@@ -23,11 +23,8 @@ defineProps<{
 </script>
 
 <template>
-  <Card
-    gap="none"
-    class="shadow-none"
-  >
-    <CardHeader plain>
+  <Card gap="none">
+    <CardHeader standard>
       <div class="flex items-center gap-2">
         <CardTitle size="md">Teman Sekelas</CardTitle>
         <Badge variant="secondary">{{ classmates.length }}</Badge>

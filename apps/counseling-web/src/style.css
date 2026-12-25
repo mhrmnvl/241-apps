@@ -104,7 +104,14 @@
     display: none !important;
   }
 
-  body:has([data-counseling-letter-print-root]) [data-print-shell] {
+  body:has([data-counseling-letter-print-root]) [data-print-shell],
+  body:has([data-counseling-letter-print-root])
+    [data-print-shell]
+    > [data-slot='card'],
+  body:has([data-counseling-letter-print-root])
+    [data-print-shell]
+    > [data-slot='card']
+    > [data-slot='card-content'] {
     height: auto !important;
     min-height: 0 !important;
     overflow: visible !important;

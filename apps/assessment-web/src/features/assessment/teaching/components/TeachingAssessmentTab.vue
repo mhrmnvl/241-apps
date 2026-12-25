@@ -104,7 +104,6 @@ async function confirmSend() {
   <Card
     v-else
     gap="none"
-    class="flex min-h-0 flex-1 flex-col overflow-hidden"
   >
     <CardHeader standard>
       <div class="flex min-w-0 items-center gap-2">
@@ -123,10 +122,7 @@ async function confirmSend() {
       <RdmAccountButton />
     </CardHeader>
 
-    <CardContent
-      variant="standard"
-      class="min-h-0 flex-1 overflow-auto"
-    >
+    <CardContent variant="standard">
       <DataTable
         mobile="cards"
         :columns="columns"

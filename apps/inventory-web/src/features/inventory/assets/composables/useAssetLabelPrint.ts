@@ -1,12 +1,14 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
-import { computed, onScopeDispose, ref, watch } from 'vue'
-import { useQuery } from '@tanstack/vue-query'
+import { computed, ref, watch } from 'vue'
+import { useMutation, useQuery } from '@tanstack/vue-query'
+import { refDebounced } from '@vueuse/core'
 import {
   queryInt,
   queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
+import { toast } from 'vue-sonner'
 import { usePersistentSelection } from '@/shared/selection'
 import { assetService } from '../services/assetService'
 import { ASSETS_QUERY_KEY } from './useAssets'
@@ -18,17 +20,7 @@ export function useAssetLabelPrint() {
   const search = useQueryState('search', queryString(''))
   const categoryId = useQueryState('categoryId', queryString('all'))
 
-  const debouncedSearch = ref(search.value)
-  let timer: ReturnType<typeof setTimeout> | undefined
-  watch(search, (value) => {
-    if (timer) clearTimeout(timer)
-    timer = setTimeout(() => {
-      debouncedSearch.value = value
-    }, 350)
-  })
-  onScopeDispose(() => {
-    if (timer) clearTimeout(timer)
-  })
+  const debouncedSearch = refDebounced(search, 350)
 
   watch([debouncedSearch, categoryId, pageSize], () => {
     page.value = 1
@@ -37,6 +29,7 @@ export function useAssetLabelPrint() {
   const queryParams = computed<AssetListQuery>(() => ({
     page: page.value,
     limit: pageSize.value,
+    includeUnits: false,
     search: debouncedSearch.value.trim() || undefined,
     categoryId: categoryId.value !== 'all' ? categoryId.value : undefined,
   }))
@@ -63,15 +56,32 @@ export function useAssetLabelPrint() {
       : null,
   )
 
-  const selectedUnits = computed<LabelUnit[]>(() =>
-    selection.selectedItems.value.flatMap((asset) =>
-      asset.units.map((unit) => ({
-        id: unit.id,
-        unitNumber: unit.unitNumber,
-        assetName: asset.name,
-      })),
+  const selectedUnitCount = computed(() =>
+    selection.selectedItems.value.reduce(
+      (total, asset) => total + asset._count.units,
+      0,
     ),
   )
+
+  const labelUnits = ref<LabelUnit[]>([])
+  const loadLabelsMutation = useMutation({
+    mutationFn: () =>
+      Promise.all(
+        selection.selectedItems.value.map(({ id }) => assetService.getById(id)),
+      ),
+    onSuccess: (selectedAssets) => {
+      labelUnits.value = selectedAssets.flatMap((asset) =>
+        asset.units.map((unit) => ({
+          id: unit.id,
+          unitNumber: unit.unitNumber,
+          assetName: asset.name,
+        })),
+      )
+    },
+    onError: (error: unknown) => {
+      toast.error(readServiceError(error, 'Gagal memuat unit untuk dicetak.'))
+    },
+  })
 
   return {
     page,
@@ -81,9 +91,12 @@ export function useAssetLabelPrint() {
     assets,
     totalItems,
     isPending: listQuery.isPending,
+    isFetching: listQuery.isFetching,
     loadError,
     refetch: listQuery.refetch,
     selection,
-    selectedUnits,
+    selectedUnitCount,
+    labelUnits,
+    loadLabelsMutation,
   }
 }

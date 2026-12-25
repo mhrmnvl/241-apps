@@ -3,14 +3,7 @@ import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { ref, useId } from 'vue'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
-import { Button, TooltipButton } from '@mts241alikhlash/ui'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+import { Button, PageCard, TooltipButton } from '@mts241alikhlash/ui'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import {
   Select,
@@ -54,132 +47,119 @@ function handleDayClick(day: CalendarDayCell) {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Presensi Saya">
+    <dl
+      class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Presensi Saya</CardTitle>
-      </CardHeader>
-
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+      <div
+        v-for="item in statItems"
+        :key="item.label"
+        class="flex flex-col gap-0.5"
       >
-        <dl
-          class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
+        <dt class="text-control text-muted-foreground">{{ item.label }}</dt>
+        <dd
+          class="font-medium"
+          :class="item.color"
         >
-          <div
-            v-for="item in statItems"
-            :key="item.label"
-            class="flex flex-col gap-0.5"
+          {{ item.value }}
+        </dd>
+      </div>
+    </dl>
+
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <TooltipButton
+          label="Bulan Sebelumnya"
+          variant="outline"
+          @click="prevMonth"
+        >
+          <ChevronLeft class="size-4" />
+        </TooltipButton>
+        <Button
+          variant="outline"
+          @click="setToday"
+        >
+          Bulan Ini
+        </Button>
+        <TooltipButton
+          label="Bulan Selanjutnya"
+          variant="outline"
+          @click="nextMonth"
+        >
+          <ChevronRight class="size-4" />
+        </TooltipButton>
+      </div>
+
+      <div class="flex items-end gap-2">
+        <FloatingLabelField
+          label="Bulan"
+          :for="`${filterId}-month`"
+          class="w-fit min-w-36"
+          floating
+        >
+          <Select
+            :model-value="selectedMonth.toString()"
+            @update:model-value="(val) => (selectedMonth = Number(val))"
           >
-            <dt class="text-control text-muted-foreground">{{ item.label }}</dt>
-            <dd
-              class="font-medium"
-              :class="item.color"
+            <SelectTrigger
+              :id="`${filterId}-month`"
+              class="w-full"
             >
-              {{ item.value }}
-            </dd>
-          </div>
-        </dl>
-
-        <div class="flex flex-wrap items-end justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <TooltipButton
-              label="Bulan Sebelumnya"
-              variant="outline"
-              @click="prevMonth"
-            >
-              <ChevronLeft class="size-4" />
-            </TooltipButton>
-            <Button
-              variant="outline"
-              @click="setToday"
-            >
-              Bulan Ini
-            </Button>
-            <TooltipButton
-              label="Bulan Selanjutnya"
-              variant="outline"
-              @click="nextMonth"
-            >
-              <ChevronRight class="size-4" />
-            </TooltipButton>
-          </div>
-
-          <div class="flex items-end gap-2">
-            <FloatingLabelField
-              label="Bulan"
-              :for="`${filterId}-month`"
-              class="w-fit min-w-36"
-              floating
-            >
-              <Select
-                :model-value="selectedMonth.toString()"
-                @update:model-value="(val) => (selectedMonth = Number(val))"
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem
+                v-for="(month, idx) in MONTH_NAMES"
+                :key="month"
+                :value="idx.toString()"
               >
-                <SelectTrigger
-                  :id="`${filterId}-month`"
-                  class="w-full"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem
-                    v-for="(month, idx) in MONTH_NAMES"
-                    :key="month"
-                    :value="idx.toString()"
-                  >
-                    {{ month }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FloatingLabelField>
+                {{ month }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </FloatingLabelField>
 
-            <FloatingLabelField
-              label="Tahun"
-              :for="`${filterId}-year`"
-              class="w-fit min-w-28"
-              floating
+        <FloatingLabelField
+          label="Tahun"
+          :for="`${filterId}-year`"
+          class="w-fit min-w-28"
+          floating
+        >
+          <Select
+            :model-value="selectedYear.toString()"
+            @update:model-value="(val) => (selectedYear = Number(val))"
+          >
+            <SelectTrigger
+              :id="`${filterId}-year`"
+              class="w-full"
             >
-              <Select
-                :model-value="selectedYear.toString()"
-                @update:model-value="(val) => (selectedYear = Number(val))"
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem
+                v-for="year in years"
+                :key="year"
+                :value="year"
               >
-                <SelectTrigger
-                  :id="`${filterId}-year`"
-                  class="w-full"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem
-                    v-for="year in years"
-                    :key="year"
-                    :value="year"
-                  >
-                    {{ year }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FloatingLabelField>
-          </div>
-        </div>
+                {{ year }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </FloatingLabelField>
+      </div>
+    </div>
 
-        <MyAttendanceCalendarGrid
-          :days="calendarDays"
-          @select="handleDayClick"
-        />
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <AttendanceDetailDialog
-      v-model:open="isDetailOpen"
-      :date="selectedDate"
-      :attendances="selectedDayAttendances"
+    <MyAttendanceCalendarGrid
+      :days="calendarDays"
+      @select="handleDayClick"
     />
-  </div>
+
+    <template #dialogs>
+      <AttendanceDetailDialog
+        v-model:open="isDetailOpen"
+        :date="selectedDate"
+        :attendances="selectedDayAttendances"
+      />
+    </template>
+  </PageCard>
 </template>

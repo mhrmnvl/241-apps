@@ -1,24 +1,21 @@
 <script setup lang="ts">
-import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Filter, Plus } from '@lucide/vue'
+import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Badge } from '@mts241alikhlash/ui/badge'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  confirmedDelete,
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { useInventoryMetadata } from '../../reference-data/composables/useInventoryMetadata'
-import AssetFilterDialog from '../components/AssetFilterDialog.vue'
+import AssetFilters from '../components/AssetFilters.vue'
 import { createAssetColumns } from '../components/assetColumns'
 import { useAssets } from '../composables/useAssets'
-import type { InventoryAsset } from '../types'
 
 const router = useRouter()
 const { can } = useRoleGuard()
@@ -31,37 +28,18 @@ const {
   locationId,
   statusId,
   conditionId,
-  activeFiltersCount,
-  resetFilters,
   assets,
   totalItems,
   isPending,
+  isFetching,
   loadError,
   refetch,
   deleteMutation,
 } = useAssets()
 
-const isFilterOpen = ref(false)
-
-async function handleDelete(
-  asset: InventoryAsset,
-  callbacks: DeleteActionCallbacks,
-) {
-  callbacks.setLoading(true)
-  try {
-    await deleteMutation.mutateAsync(asset.id)
-    callbacks.closeAlert()
-  } catch {
-    return
-  } finally {
-    callbacks.setLoading(false)
-  }
-}
-
 const tableColumns = computed(() =>
   createAssetColumns({
     rowOffset: (page.value - 1) * pageSize.value,
-    statuses: metadata.value.statuses,
     showActions:
       can('inventory-assets.update') || can('inventory-assets.delete'),
     canUpdate: can('inventory-assets.update'),
@@ -69,101 +47,63 @@ const tableColumns = computed(() =>
     onEdit: (asset) => {
       void router.push(`/assets/${asset.id}/edit`)
     },
-    onDelete: handleDelete,
+    onDelete: (asset, callbacks) =>
+      confirmedDelete(() => deleteMutation.mutateAsync(asset.id))(callbacks),
   }),
 )
 </script>
 
 <template>
-  <div class="space-y-6 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Card gap="none">
-      <CardHeader standard>
-        <CardTitle size="lg">Daftar Aset</CardTitle>
-        <div class="flex items-center gap-2">
-          <Button
-            v-if="can('inventory-assets.create')"
-            size="sm"
-            @click="void router.push('/assets/create')"
-          >
-            <Plus class="size-4" />
-            Tambah Aset
-          </Button>
-        </div>
-      </CardHeader>
-
-      <CardContent variant="standard">
-        <div class="space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <Button
-              v-if="can('inventory-reference-data.read')"
-              variant="outline"
-              size="sm"
-              @click="isFilterOpen = true"
-            >
-              <Filter class="size-4" />
-              Filter
-              <Badge
-                v-if="activeFiltersCount > 0"
-                variant="secondary"
-                class="ml-1"
-              >
-                {{ activeFiltersCount }}
-              </Badge>
-            </Button>
-
-            <SearchInput
-              :model-value="search"
-              label="Cari aset"
-              class="sm:ml-auto"
-              @update:model-value="search = $event ?? ''"
-            />
-          </div>
-
-          <Alert
-            v-if="loadError"
-            variant="destructive"
-          >
-            <AlertTitle>Gagal Memuat Daftar Aset</AlertTitle>
-            <AlertDescription class="flex items-center justify-between gap-4">
-              <span>{{ loadError }}</span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                @click="void refetch()"
-              >
-                Coba Lagi
-              </Button>
-            </AlertDescription>
-          </Alert>
-
-          <DataTable
-            :columns="tableColumns"
-            :data="assets"
-            :total-items="totalItems"
-            :page="page"
-            :page-size="pageSize"
-            :is-loading="isPending"
-            item-label="aset"
-            @update:page="page = $event"
-            @update:page-size="pageSize = $event"
-          />
-        </div>
-      </CardContent>
-    </Card>
-
-    <AssetFilterDialog
-      v-model:open="isFilterOpen"
-      :metadata="metadata"
-      :category-id="categoryId"
-      :location-id="locationId"
-      :status-id="statusId"
-      :condition-id="conditionId"
-      @update:category-id="categoryId = $event"
-      @update:location-id="locationId = $event"
-      @update:status-id="statusId = $event"
-      @update:condition-id="conditionId = $event"
-      @reset="resetFilters"
+  <PageCard title="Daftar Aset">
+    <template
+      v-if="can('inventory-assets.create')"
+      #actions
+    >
+      <Button @click="void router.push('/assets/create')">
+        <Plus class="size-4" /> Tambah Aset
+      </Button>
+    </template>
+    <ServiceUnavailable
+      v-if="loadError"
+      subject="Daftar aset"
+      :message="loadError"
+      :retry="() => void refetch()"
+      :is-retrying="isFetching"
     />
-  </div>
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="tableColumns"
+      :data="assets"
+      :total-items="totalItems"
+      :page="page"
+      :page-size="pageSize"
+      :is-loading="isPending"
+      item-label="aset"
+      @update:page="page = $event"
+      @update:page-size="pageSize = $event"
+    >
+      <template
+        v-if="can('inventory-reference-data.read')"
+        #filters
+      >
+        <AssetFilters
+          v-model:category-id="categoryId"
+          v-model:location-id="locationId"
+          v-model:status-id="statusId"
+          v-model:condition-id="conditionId"
+          :metadata="metadata"
+        />
+      </template>
+      <template #header-right>
+        <SearchInput
+          v-model="keyword"
+          label="Cari aset"
+        />
+      </template>
+      <template #empty>
+        <DataTableEmpty message="Belum ada aset yang sesuai." />
+      </template>
+    </DataTable>
+  </PageCard>
 </template>

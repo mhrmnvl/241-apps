@@ -1,24 +1,21 @@
 <script setup lang="ts">
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  SelectFilter,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { notifyEmployeeError } from '@/shared/api/errorMessage'
 import { useActivePositions } from '../../position/composables/usePositions'
 import { useAllPositionCategories } from '../../position-category/composables/usePositionCategories'
 import { createAccountColumns } from '../components/accountColumns'
-import EmployeeAccountFilterBar from '../components/EmployeeAccountFilterBar.vue'
-import EmployeeAccountFilterDialog from '../components/EmployeeAccountFilterDialog.vue'
 import { useEmployeeAccounts } from '../composables/useEmployeeAccounts'
 import { useEmployeeMutations } from '../composables/useEmployeeMutations'
 import type { Employee } from '../types'
@@ -32,7 +29,6 @@ const {
   positionFilter,
   statusFilter,
   listQuery,
-  resetFilters,
 } = useEmployeeAccounts()
 
 const categoriesQuery = useAllPositionCategories()
@@ -41,7 +37,6 @@ const positionCategories = computed(() => categoriesQuery.data.value ?? [])
 const positions = computed(() => positionsQuery.data.value ?? [])
 const { toggleActiveMutation, deleteMutation } = useEmployeeMutations()
 
-const isFilterDialogOpen = ref(false)
 const employees = computed(() => listQuery.data.value?.data ?? [])
 const totalItems = computed(() => listQuery.data.value?.total ?? 0)
 const loadError = computed(() =>
@@ -49,13 +44,6 @@ const loadError = computed(() =>
     ? readServiceError(listQuery.error.value, 'Gagal memuat akun pegawai.')
     : null,
 )
-const activeFiltersCount = computed(() => {
-  let count = 0
-  if (categoryFilter.value !== 'all') count += 1
-  if (positionFilter.value !== 'all') count += 1
-  if (statusFilter.value !== 'all') count += 1
-  return count
-})
 
 const columns = computed(() =>
   createAccountColumns({
@@ -91,122 +79,98 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="space-y-6 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Card gap="none">
-      <CardHeader standard>
-        <CardTitle size="lg">Akun Pegawai</CardTitle>
-      </CardHeader>
+  <PageCard title="Akun Pegawai">
+    <ServiceUnavailable
+      v-if="loadError"
+      :message="loadError"
+      :retry="() => void listQuery.refetch()"
+      :is-retrying="listQuery.isFetching.value"
+    />
 
-      <CardContent variant="standard">
-        <EmployeeAccountFilterBar
-          :position-categories="positionCategories"
-          :positions="positions"
-          :category-filter="categoryFilter"
-          :position-filter="positionFilter"
-          :status-filter="statusFilter"
-          :active-filters-count="activeFiltersCount"
-          @update:category-filter="
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="employees"
+      :is-loading="listQuery.isPending.value"
+      :total-items="totalItems"
+      :page="page"
+      :page-size="pageSize"
+      item-label="akun guru"
+      @update:page="page = $event"
+      @update:page-size="
+        (next) => {
+          pageSize = next
+          page = 1
+        }
+      "
+    >
+      <template #filters>
+        <SelectFilter
+          :model-value="categoryFilter"
+          label="Kategori"
+          :options="[
+            { value: 'all', label: 'Semua Kategori' },
+            ...positionCategories.map((category) => ({
+              value: category.id,
+              label: category.name,
+            })),
+          ]"
+          @update:model-value="
             (next) => {
               categoryFilter = next
               page = 1
             }
           "
-          @update:position-filter="
+        />
+        <SelectFilter
+          :model-value="positionFilter"
+          label="Jabatan"
+          :options="[
+            { value: 'all', label: 'Semua Jabatan' },
+            ...positions.map((position) => ({
+              value: position.id,
+              label: position.name,
+            })),
+          ]"
+          @update:model-value="
             (next) => {
               positionFilter = next
               page = 1
             }
           "
-          @update:status-filter="
+        />
+        <SelectFilter
+          :model-value="statusFilter"
+          label="Status"
+          :options="[
+            { value: 'all', label: 'Semua Status' },
+            { value: 'active', label: 'Aktif' },
+            { value: 'inactive', label: 'Nonaktif' },
+          ]"
+          @update:model-value="
             (next) => {
               statusFilter = next
               page = 1
             }
           "
-          @open-filter-dialog="isFilterDialogOpen = true"
         />
-
-        <Alert
-          v-if="loadError"
-          variant="destructive"
-        >
-          <AlertTitle>Gagal Memuat Data</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-4">
-            <span>{{ loadError }}</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              @click="void listQuery.refetch()"
-            >
-              Coba Lagi
-            </Button>
-          </AlertDescription>
-        </Alert>
-
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="employees"
-          :is-loading="listQuery.isPending.value"
-          :total-items="totalItems"
-          :page="page"
-          :page-size="pageSize"
-          item-label="akun guru"
-          @update:page="page = $event"
-          @update:page-size="
+      </template>
+      <template #header-right>
+        <SearchInput
+          :model-value="keyword"
+          label="Cari guru"
+          @update:model-value="
             (next) => {
-              pageSize = next
+              keyword = next ?? ''
               page = 1
             }
           "
-        >
-          <template #header-right>
-            <SearchInput
-              :model-value="keyword"
-              label="Cari guru"
-              @update:model-value="
-                (next) => {
-                  keyword = next ?? ''
-                  page = 1
-                }
-              "
-            />
-          </template>
-          <template #empty>
-            <DataTableEmpty message="Belum ada akun pegawai terdaftar." />
-          </template>
-        </DataTable>
-      </CardContent>
-    </Card>
-
-    <EmployeeAccountFilterDialog
-      v-model:open="isFilterDialogOpen"
-      :position-categories="positionCategories"
-      :positions="positions"
-      :category-filter="categoryFilter"
-      :position-filter="positionFilter"
-      :status-filter="statusFilter"
-      @update:category-filter="
-        (next) => {
-          categoryFilter = next
-          page = 1
-        }
-      "
-      @update:position-filter="
-        (next) => {
-          positionFilter = next
-          page = 1
-        }
-      "
-      @update:status-filter="
-        (next) => {
-          statusFilter = next
-          page = 1
-        }
-      "
-      @reset="resetFilters"
-    />
-  </div>
+        />
+      </template>
+      <template #empty>
+        <DataTableEmpty message="Belum ada akun pegawai terdaftar." />
+      </template>
+    </DataTable>
+  </PageCard>
 </template>

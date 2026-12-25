@@ -1,17 +1,16 @@
 <script setup lang="ts">
 import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
-import { DatePicker, DateRangePicker, SearchInput } from '@mts241alikhlash/ui'
+import {
+  DatePicker,
+  DateRangePicker,
+  SearchInput,
+  SelectFilter,
+  filterOptions,
+} from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Label } from '@mts241alikhlash/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
 import { CASHIER_DEPOSIT_SOURCE_LABELS } from '../../shared/config'
 import type {
   CashierDepositSourceType,
@@ -42,6 +41,11 @@ const dateRange = defineModel<DateRangeValue>('dateRange', { required: true })
 const search = defineModel<string>('search', { required: true })
 const depositDate = defineModel<string>('depositDate', { required: true })
 const depositNote = defineModel<string>('depositNote', { required: true })
+
+const sourceOptions = filterOptions(
+  'Semua Sumber',
+  CASHIER_DEPOSIT_SOURCE_LABELS,
+)
 
 function clearDateRange() {
   dateRange.value = { start: '', end: '' }
@@ -80,26 +84,12 @@ function clearDateRange() {
       </div>
 
       <div class="flex flex-wrap items-end justify-end gap-2">
-        <div class="w-44">
-          <Select
-            v-model="sourceFilter"
-            data-testid="unremitted-source-filter"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue placeholder="Semua Sumber" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">Semua Sumber</SelectItem>
-              <SelectItem
-                v-for="(label, key) in CASHIER_DEPOSIT_SOURCE_LABELS"
-                :key="key"
-                :value="key"
-              >
-                {{ label }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        <SelectFilter
+          v-model="sourceFilter"
+          label="Sumber"
+          :options="sourceOptions"
+          data-testid="unremitted-source-filter"
+        />
 
         <div class="flex items-center gap-1.5">
           <div class="w-56">

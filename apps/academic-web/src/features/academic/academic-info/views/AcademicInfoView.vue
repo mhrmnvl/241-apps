@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { BookOpen, CalendarDays } from '@lucide/vue'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
+import { CalendarDays } from '@lucide/vue'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
   CardContent,
@@ -26,19 +25,11 @@ const {
 </script>
 
 <template>
-  <div class="space-y-6 p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="overflow-hidden"
-    >
+  <PageCard title="Informasi Akademik">
+    <Card gap="none">
       <CardHeader standard>
-        <div class="flex items-center gap-3">
-          <BookOpen class="size-5 text-primary" />
-          <div>
-            <CardTitle size="md">Jadwal Hari Ini</CardTitle>
-            <p class="mt-0.5 text-sm text-muted-foreground">{{ todayLabel }}</p>
-          </div>
-        </div>
+        <CardTitle size="md">Jadwal Hari Ini</CardTitle>
+        <span class="text-muted-foreground">{{ todayLabel }}</span>
       </CardHeader>
       <CardContent variant="standard">
         <div
@@ -48,32 +39,21 @@ const {
           <Skeleton
             v-for="i in 4"
             :key="i"
-            class="h-14 w-full rounded-xl"
+            class="h-14 w-full"
           />
         </div>
-        <Alert
+        <ServiceUnavailable
           v-else-if="scheduleError"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>{{ scheduleError }}</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              @click="void refetchSchedule()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
-        <div
+          subject="Jadwal hari ini"
+          :message="scheduleError"
+          :retry="() => void refetchSchedule()"
+        />
+        <p
           v-else-if="todayLessons.length === 0"
-          class="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground"
+          class="py-8 text-center text-muted-foreground"
         >
           Tidak ada pelajaran hari ini.
-        </div>
+        </p>
         <div
           v-else
           class="space-y-3"
@@ -81,7 +61,7 @@ const {
           <div
             v-for="row in todayLessons"
             :key="row.id"
-            class="flex items-center gap-4 rounded-xl border bg-muted/30 px-4 py-3"
+            class="flex items-center gap-4 rounded-md border px-4 py-3"
           >
             <div
               class="flex min-w-[56px] flex-col items-center justify-center text-center"
@@ -107,96 +87,77 @@ const {
       </CardContent>
     </Card>
 
-    <div class="grid gap-6">
-      <Card
-        gap="none"
-        class="overflow-hidden"
-      >
-        <CardHeader standard>
-          <div class="flex items-center gap-3">
-            <CalendarDays class="size-5 text-primary" />
-            <CardTitle size="md">Kegiatan Mendatang</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent variant="standard">
+    <Card gap="none">
+      <CardHeader standard>
+        <CardTitle size="md">Kegiatan Mendatang</CardTitle>
+      </CardHeader>
+      <CardContent variant="standard">
+        <div
+          v-if="isLoadingEvents"
+          class="space-y-3"
+        >
+          <Skeleton
+            v-for="i in 3"
+            :key="i"
+            class="h-14 w-full"
+          />
+        </div>
+        <ServiceUnavailable
+          v-else-if="eventsError"
+          subject="Kegiatan mendatang"
+          :message="eventsError"
+          :retry="() => void refetchEvents()"
+        />
+        <p
+          v-else-if="upcomingEvents.length === 0"
+          class="py-8 text-center text-muted-foreground"
+        >
+          Tidak ada kegiatan mendatang.
+        </p>
+        <div
+          v-else
+          class="space-y-3"
+        >
           <div
-            v-if="isLoadingEvents"
-            class="space-y-3"
+            v-for="event in upcomingEvents"
+            :key="event.id"
+            class="rounded-md border px-4 py-3"
           >
-            <Skeleton
-              v-for="i in 3"
-              :key="i"
-              class="h-14 w-full rounded-xl"
-            />
-          </div>
-          <Alert
-            v-else-if="eventsError"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription class="flex items-center justify-between gap-2">
-              <span>{{ eventsError }}</span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                @click="void refetchEvents()"
-              >
-                Muat Ulang
-              </Button>
-            </AlertDescription>
-          </Alert>
-          <div
-            v-else-if="upcomingEvents.length === 0"
-            class="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground"
-          >
-            Tidak ada kegiatan mendatang.
-          </div>
-          <div
-            v-else
-            class="space-y-3"
-          >
-            <div
-              v-for="event in upcomingEvents"
-              :key="event.id"
-              class="rounded-xl border bg-muted/30 px-4 py-3"
-            >
-              <div class="flex items-start justify-between gap-2">
-                <p class="line-clamp-1 text-sm font-semibold">
-                  {{ event.title }}
-                </p>
-                <Badge
-                  variant="secondary"
-                  class="shrink-0"
-                >
-                  {{ event.dateLabel }}
-                </Badge>
-              </div>
-              <p
-                v-if="event.description"
-                class="mt-1 line-clamp-2 text-xs text-muted-foreground"
-              >
-                {{ event.description }}
+            <div class="flex items-start justify-between gap-2">
+              <p class="line-clamp-1 text-sm font-semibold">
+                {{ event.title }}
               </p>
-              <div
-                v-if="event.endDate !== event.startDate || event.startTime"
-                class="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground"
+              <Badge
+                variant="secondary"
+                class="shrink-0"
               >
-                <CalendarDays class="size-3" />
-                <span v-if="event.endDate !== event.startDate">
-                  {{ event.dateLabel }} – {{ event.endDateLabel }}
-                </span>
-                <span v-if="event.startTime && event.endTime">
-                  {{ event.startTime }} – {{ event.endTime }}
-                </span>
-                <span v-else-if="event.startTime">
-                  {{ event.startTime }}
-                </span>
-              </div>
+                {{ event.dateLabel }}
+              </Badge>
+            </div>
+            <p
+              v-if="event.description"
+              class="mt-1 line-clamp-2 text-xs text-muted-foreground"
+            >
+              {{ event.description }}
+            </p>
+            <div
+              v-if="event.endDate !== event.startDate || event.startTime"
+              class="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground"
+            >
+              <CalendarDays class="size-3" />
+              <span v-if="event.endDate !== event.startDate">
+                {{ event.dateLabel }} – {{ event.endDateLabel }}
+              </span>
+              <span v-if="event.startTime && event.endTime">
+                {{ event.startTime }} – {{ event.endTime }}
+              </span>
+              <span v-else-if="event.startTime">
+                {{ event.startTime }}
+              </span>
             </div>
           </div>
-        </CardContent>
-      </Card>
-    </div>
-  </div>
+        </div>
+      </CardContent>
+    </Card>
+  </PageCard>
 </template>

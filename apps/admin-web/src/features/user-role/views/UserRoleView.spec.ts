@@ -4,6 +4,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ActionCell } from '@mts241alikhlash/ui'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import identityErrors from '@mts241alikhlash/web-shared/errors/identity.json'
 import { addErrorSentences } from '@mts241alikhlash/web-shared/utils/error-sentences'
@@ -210,81 +211,36 @@ describe('UserRoleView and ManageUserRoleDialog', () => {
     )
   })
 
-  it('hides Kelola Role when roles.assign is absent and disables actions on self row', async () => {
-    const { default: UserRoleActionCell } =
-      await import('../components/UserRoleActionCell.vue')
-
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [
-        {
-          path: '/setting/user',
-          name: 'UserRole',
-          component: { template: '<div />' },
-        },
-        {
-          path: '/setting/user/:id/edit',
-          name: 'UserRoleEdit',
-          component: { template: '<div />' },
-        },
-      ],
-    })
-    await router.push('/setting/user')
-    await router.isReady()
+  it('offers only permitted actions and disables them on the own row', async () => {
+    const actionsOf = async (row: number) => {
+      const { wrapper } = await mountUserRoleView()
+      const cells = wrapper.get('table').findAllComponents(ActionCell)
+      return cells[row]
+        ?.props('items')
+        ?.map((item: { label: string; disabled?: boolean }) => [
+          item.label,
+          item.disabled,
+        ])
+    }
 
     held.perms = ['users.read', 'users.update', 'roles.read']
-    const noAssign = mount(UserRoleActionCell, {
-      props: { user: sampleUsers[1], roles: sampleRoles },
-      global: {
-        stubs: {
-          Tooltip: { template: '<div><slot /></div>' },
-          TooltipTrigger: { template: '<div><slot /></div>' },
-          TooltipContent: { template: '<div><slot /></div>' },
-          DropdownMenu: { template: '<div><slot /></div>' },
-          DropdownMenuTrigger: { template: '<button><slot /></button>' },
-          DropdownMenuContent: { template: '<div><slot /></div>' },
-          DropdownMenuItem: {
-            props: ['disabled'],
-            template:
-              '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
-          },
-        },
-        plugins: [router],
-      },
-    })
-    expect(noAssign.find('[data-testid="edit-account-item"]').exists()).toBe(
-      true,
-    )
-    expect(noAssign.find('[data-testid="manage-role-item"]').exists()).toBe(
-      false,
-    )
+    expect(await actionsOf(1)).toEqual([['Ubah Akun', false]])
 
     held.perms = ['users.read', 'users.update', 'roles.read', 'roles.assign']
-    const selfRow = mount(UserRoleActionCell, {
-      props: { user: sampleUsers[0], roles: sampleRoles },
-      global: {
-        stubs: {
-          Tooltip: { template: '<div><slot /></div>' },
-          TooltipTrigger: { template: '<div><slot /></div>' },
-          TooltipContent: { template: '<div><slot /></div>' },
-          DropdownMenu: { template: '<div><slot /></div>' },
-          DropdownMenuTrigger: { template: '<button><slot /></button>' },
-          DropdownMenuContent: { template: '<div><slot /></div>' },
-          DropdownMenuItem: {
-            props: ['disabled'],
-            template:
-              '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
-          },
-          ManageUserRoleDialog: { template: '<div />' },
-        },
-        plugins: [router],
-      },
-    })
-    expect(
-      selfRow.get('[data-testid="edit-account-item"]').attributes('disabled'),
-    ).toBeDefined()
-    expect(
-      selfRow.get('[data-testid="manage-role-item"]').attributes('disabled'),
-    ).toBeDefined()
+    expect(await actionsOf(1)).toEqual([
+      ['Ubah Akun', false],
+      ['Kelola Role', false],
+    ])
+    expect(await actionsOf(0)).toEqual([
+      ['Ubah Akun', true],
+      ['Kelola Role', true],
+    ])
+  })
+
+  it('keeps search and the role filter reachable on phones', async () => {
+    const { wrapper } = await mountUserRoleView()
+    const toolbar = wrapper.get('.flex-col.md\\:hidden')
+    expect(toolbar.find('input').exists()).toBe(true)
+    expect(toolbar.get('[role="combobox"]').text()).toContain('Semua Role')
   })
 })

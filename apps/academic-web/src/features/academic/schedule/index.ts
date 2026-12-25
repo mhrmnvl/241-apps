@@ -1,7 +1,4 @@
-export {
-  resolveScheduleAffordance,
-  useSchedule,
-} from './composables/useSchedule'
+export { useSchedule } from './composables/useSchedule'
 export { drawScheduleImage } from './logic/drawScheduleImage'
 export {
   appliesOn,

@@ -1,17 +1,14 @@
 <script setup lang="ts">
-import { h, toRef } from 'vue'
-import { RefreshCw } from '@lucide/vue'
-import { DataTable, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
+import { computed, toRef } from 'vue'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
-import { createTransferConfirmationColumns } from '../../shared/transferConfirmationColumns'
+  DataTable,
+  DataTableEmpty,
+  SearchInput,
+  SelectFilter,
+  ServiceUnavailable,
+  filterOptions,
+} from '@mts241alikhlash/ui'
+import { TRANSFER_CONFIRMATION_STATUS_LABELS } from '../../shared/config'
 import type {
   CashAccountItem,
   TransferConfirmationItem,
@@ -19,7 +16,7 @@ import type {
 import { useTransferConfirmations } from '../composables/useTransferConfirmations'
 import ApproveTransferDialog from './ApproveTransferDialog.vue'
 import RejectTransferDialog from './RejectTransferDialog.vue'
-import TransferConfirmationRowActions from './TransferConfirmationRowActions.vue'
+import { createTransferConfirmationColumns } from './transferConfirmationColumns'
 
 const props = defineProps<{
   canRead: boolean
@@ -52,84 +49,63 @@ const {
   handleDownloadProof,
 } = useTransferConfirmations(toRef(props, 'canRead'))
 
-const columns = createTransferConfirmationColumns({
-  withPayer: true,
-  actions: (item) =>
-    h(TransferConfirmationRowActions, {
-      item,
-      canCreate: props.canCreate,
-      onDownloadProof: (row: TransferConfirmationItem) =>
-        void handleDownloadProof(row),
-      onApprove: openApprove,
-      onReject: openReject,
-      onPrintReceipt: (paymentId: string) => emit('print-receipt', paymentId),
-    }),
-})
+const statusOptions = filterOptions(
+  'Semua Status',
+  TRANSFER_CONFIRMATION_STATUS_LABELS,
+)
+const columns = computed(() =>
+  createTransferConfirmationColumns({
+    canCreate: props.canCreate,
+    onDownloadProof: (item) => void handleDownloadProof(item),
+    onApprove: openApprove,
+    onReject: openReject,
+    onPrintReceipt: (paymentId) => emit('print-receipt', paymentId),
+  }),
+)
 </script>
 
 <template>
   <div class="space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="w-44">
-          <Select v-model="statusFilter">
-            <SelectTrigger data-testid="transfer-status-filter">
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="PENDING">Menunggu</SelectItem>
-              <SelectItem value="APPROVED">Diterima</SelectItem>
-              <SelectItem value="REJECTED">Ditolak</SelectItem>
-              <SelectItem value="ALL">Semua Status</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      <SearchInput
-        v-model="search"
-        class="w-full sm:w-64"
-        label="Cari no. konfirmasi, nama, atau NIS"
-      />
-    </div>
-
-    <Alert
+    <ServiceUnavailable
       v-if="listQuery.isError.value"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat antrean konfirmasi transfer</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Terjadi gangguan saat mengambil data konfirmasi transfer.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="() => void listQuery.refetch()"
-        >
-          <RefreshCw aria-hidden="true" />
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
-
+      subject="Antrean konfirmasi transfer"
+      message="Terjadi gangguan saat mengambil data konfirmasi transfer."
+      :retry="() => void listQuery.refetch()"
+      :is-retrying="listQuery.isFetching.value"
+    />
     <DataTable
       v-else
       mobile="cards"
+      hide-per-page
       :columns="columns"
       :data="items"
       :is-loading="listQuery.isPending.value"
       :total-items="meta?.total ?? 0"
       :page="page"
-      :page-size="meta?.limit"
-      hide-per-page
-      item-label="konfirmasi"
+      :page-size="meta?.limit ?? 20"
+      item-label="konfirmasi transfer"
       @update:page="page = $event"
     >
+      <template #filters>
+        <SelectFilter
+          v-model="statusFilter"
+          label="Status"
+          :options="statusOptions"
+          data-testid="transfer-status-filter"
+        />
+      </template>
+      <template #header-right>
+        <SearchInput
+          v-model="search"
+          label="Cari no. konfirmasi, nama, atau NIS"
+        />
+      </template>
       <template #empty>
-        Tidak ada konfirmasi transfer pada filter saat ini.
+        <DataTableEmpty
+          message="Tidak ada konfirmasi transfer pada filter saat ini."
+        />
       </template>
     </DataTable>
-
     <ApproveTransferDialog
       :open="approveTarget !== null"
       :confirmation="approveTarget"
@@ -139,7 +115,6 @@ const columns = createTransferConfirmationColumns({
       @update:open="(val) => val || (approveTarget = null)"
       @submit="handleApprove"
     />
-
     <RejectTransferDialog
       v-model:rejection-reason="rejectionReason"
       :target="rejectTarget"

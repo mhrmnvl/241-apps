@@ -41,6 +41,7 @@ async function mountEditView() {
   await router.isReady()
 
   const wrapper = mount(SchoolUnitEditView, {
+    attachTo: document.body,
     global: {
       plugins: [
         router,
@@ -137,10 +138,28 @@ describe('SchoolUnitEditView', () => {
     await step2Inputs[6].setValue('Indonesia')
     await step2Inputs[7].setValue('40381')
 
-    await wrapper.get('[data-testid="save-address-button"]').trigger('click')
+    await wrapper
+      .get('[data-testid="save-school-unit-button"]')
+      .trigger('click')
     await flushPromises()
 
     expect(schoolUnitApi.createSchoolUnitAddress).toHaveBeenCalledTimes(1)
     expect(router.currentRoute.value.path).toBe('/school-unit')
+  })
+
+  it('hides the form when the saved profile fails to load', async () => {
+    vi.mocked(schoolUnitApi.getSchoolUnit).mockRejectedValue(
+      new Error('offline'),
+    )
+    vi.mocked(schoolUnitApi.getSchoolUnitAddress).mockResolvedValue(null)
+
+    const { wrapper } = await mountEditView()
+
+    expect(wrapper.find('form').exists()).toBe(false)
+    expect(
+      wrapper
+        .get('[data-testid="save-school-unit-button"]')
+        .attributes('disabled'),
+    ).toBeDefined()
   })
 })

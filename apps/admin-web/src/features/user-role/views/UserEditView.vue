@@ -3,8 +3,8 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { Loader2 } from '@lucide/vue'
-import { BackButton } from '@mts241alikhlash/ui'
+import { AlertCircle, Loader2, Save } from '@lucide/vue'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -15,6 +15,7 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
+import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { userRoleApi } from '../api/userRoleApi'
@@ -96,116 +97,108 @@ useBreadcrumbs(() => {
 </script>
 
 <template>
-  <div class="w-full space-y-6 p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="overflow-hidden"
+  <PageCard
+    title="Ubah Akun Pengguna"
+    back-label="Kembali ke daftar pengguna"
+    @back="goBack"
+  >
+    <Skeleton
+      v-if="userQuery.isPending.value"
+      class="h-40 w-full rounded-lg"
+    />
+
+    <ServiceUnavailable
+      v-else-if="userQuery.isLoadingError.value"
+      subject="Data pengguna"
+      :message="
+        readServiceError(
+          userQuery.error.value,
+          'Terjadi kesalahan saat mengambil data pengguna.',
+        )
+      "
+      :retry="() => void userQuery.refetch()"
+      :is-retrying="userQuery.isFetching.value"
+    />
+
+    <form
+      v-else
+      id="user-account-form"
+      class="space-y-4"
+      @submit.prevent="onSubmit"
     >
-      <CardHeader standard>
-        <div class="flex items-center gap-3">
-          <BackButton
-            label="Kembali ke daftar pengguna"
-            @click="goBack"
-          />
-          <CardTitle size="lg">Ubah Akun Pengguna</CardTitle>
-        </div>
-      </CardHeader>
+      <Alert
+        v-if="submitError"
+        variant="destructive"
+        role="alert"
+      >
+        <AlertCircle class="size-4" />
+        <AlertDescription>{{ submitError }}</AlertDescription>
+      </Alert>
 
-      <CardContent variant="standard">
-        <div
-          v-if="userQuery.isPending.value"
-          class="flex items-center justify-center py-12"
+      <Card gap="none">
+        <CardHeader standard>
+          <CardTitle size="md">Kredensial Akun</CardTitle>
+        </CardHeader>
+        <CardContent
+          variant="standard"
+          class="space-y-4"
         >
-          <span class="text-sm text-muted-foreground">
-            Memuat data pengguna...
-          </span>
-        </div>
-
-        <Alert
-          v-else-if="userQuery.isError.value"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertDescription>
-            Gagal memuat data pengguna. Silakan muat ulang halaman.
-          </AlertDescription>
-        </Alert>
-
-        <form
-          v-else
-          class="space-y-6"
-          @submit.prevent="onSubmit"
-        >
-          <Alert
-            v-if="submitError"
-            variant="destructive"
-            role="alert"
+          <FloatingField
+            v-slot="{ componentField }"
+            name="username"
+            label="Username"
+            required
           >
-            <AlertDescription>{{ submitError }}</AlertDescription>
-          </Alert>
+            <FormControl>
+              <Input
+                v-bind="componentField"
+                :disabled="updateMutation.isPending.value"
+              />
+            </FormControl>
+          </FloatingField>
 
-          <div class="rounded-xl border bg-card p-4 space-y-4 text-sm">
-            <h3 class="text-sm font-semibold">Kredensial Akun</h3>
-
+          <div class="grid gap-4 sm:grid-cols-2">
             <FloatingField
+              v-for="(label, name) in passwordLabels"
+              :key="name"
               v-slot="{ componentField }"
-              name="username"
-              label="Username"
-              required
+              :name="name"
+              :label="label"
             >
               <FormControl>
                 <Input
+                  type="password"
                   v-bind="componentField"
                   :disabled="updateMutation.isPending.value"
                 />
               </FormControl>
             </FloatingField>
-
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FloatingField
-                v-for="(label, name) in passwordLabels"
-                :key="name"
-                v-slot="{ componentField }"
-                :name="name"
-                :label="label"
-              >
-                <FormControl>
-                  <Input
-                    type="password"
-                    v-bind="componentField"
-                    :disabled="updateMutation.isPending.value"
-                  />
-                </FormControl>
-              </FloatingField>
-            </div>
           </div>
+        </CardContent>
+      </Card>
+    </form>
 
-          <div class="flex items-center justify-end gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              :disabled="updateMutation.isPending.value"
-              @click="goBack"
-            >
-              Batal
-            </Button>
-            <Button
-              type="submit"
-              :disabled="updateMutation.isPending.value"
-            >
-              <Loader2
-                v-if="updateMutation.isPending.value"
-                class="size-4 animate-spin"
-              />
-              {{
-                updateMutation.isPending.value
-                  ? 'Menyimpan...'
-                  : 'Simpan Perubahan'
-              }}
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
-  </div>
+    <template #footer>
+      <Button
+        type="button"
+        variant="outline"
+        :disabled="updateMutation.isPending.value"
+        @click="goBack"
+      >
+        Batal
+      </Button>
+      <Button
+        type="submit"
+        form="user-account-form"
+        :disabled="!userQuery.data.value || updateMutation.isPending.value"
+      >
+        <Loader2
+          v-if="updateMutation.isPending.value"
+          class="animate-spin"
+        />
+        <Save v-else />
+        Simpan
+      </Button>
+    </template>
+  </PageCard>
 </template>

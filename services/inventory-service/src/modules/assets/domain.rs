@@ -24,10 +24,11 @@ pub(crate) struct AssetUnitAssetRefDto {
     pub category: Option<InventoryRefSummaryDto>,
 }
 
-#[derive(Debug, Clone, Serialize, ToSchema)]
+#[derive(Debug, Clone, Default, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct InventoryAssetCountDto {
     pub units: i64,
+    pub available: i64,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -89,6 +90,7 @@ pub(crate) struct AssetListQuery {
     pub status_id: Option<String>,
     pub condition_id: Option<String>,
     pub funding_source_id: Option<String>,
+    pub include_units: Option<bool>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
@@ -154,28 +156,14 @@ pub(crate) fn is_locked_unit_status_key(key: Option<InventoryStatusKey>) -> bool
     )
 }
 
-pub(crate) fn parse_optional_uuid_filter(raw: Option<&str>) -> Result<Option<Uuid>, AppError> {
-    let Some(val) = raw else {
-        return Ok(None);
-    };
-    let trimmed = val.trim();
-    if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("all") {
-        return Ok(None);
-    }
-    Uuid::parse_str(trimmed)
-        .map(Some)
-        .map_err(|_| AppError::bad_request("INVALID_FILTER"))
-}
-
 #[cfg(test)]
 mod tests {
     use super::{
         format_asset_number, format_asset_prefix, format_unit_number, is_loan_managed_status_key,
-        is_locked_unit_status_key, parse_optional_uuid_filter, validate_quantity,
+        is_locked_unit_status_key, validate_quantity,
     };
     use crate::modules::reference_data::domain::InventoryStatusKey;
     use platform_core::error::AppError;
-    use uuid::Uuid;
 
     #[test]
     fn asset_and_unit_number_formatting() {
@@ -224,24 +212,5 @@ mod tests {
         assert!(!is_locked_unit_status_key(Some(
             InventoryStatusKey::Available
         )));
-    }
-
-    #[test]
-    fn optional_uuid_filter_treats_all_as_none_and_rejects_garbage() {
-        assert_eq!(parse_optional_uuid_filter(None).ok(), Some(None));
-        assert_eq!(parse_optional_uuid_filter(Some("")).ok(), Some(None));
-        assert_eq!(parse_optional_uuid_filter(Some("   ")).ok(), Some(None));
-        assert_eq!(parse_optional_uuid_filter(Some("all")).ok(), Some(None));
-        assert_eq!(parse_optional_uuid_filter(Some(" ALL ")).ok(), Some(None));
-        let id = Uuid::new_v4();
-        let id_str = id.to_string();
-        assert_eq!(
-            parse_optional_uuid_filter(Some(&id_str)).ok(),
-            Some(Some(id))
-        );
-        assert!(matches!(
-            parse_optional_uuid_filter(Some("not-a-uuid")),
-            Err(AppError::BadRequest { .. })
-        ));
     }
 }

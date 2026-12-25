@@ -152,6 +152,7 @@ export function useCurriculumSubjects(
         loadSubjects.value,
     ),
     isError: computed(() => itemsQuery.isError.value),
+    isFetching: computed(() => itemsQuery.isFetching.value),
     isSaving: computed(
       () =>
         updateMutation.isPending.value || bulkCreateMutation.isPending.value,

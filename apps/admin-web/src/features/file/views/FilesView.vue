@@ -3,21 +3,23 @@ import { computed, ref } from 'vue'
 import { AlertCircle, RefreshCw, X } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import {
+  DataTable,
+  DataTableEmpty,
+  FileDropzone,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
-import FileListGrid from '../components/FileListGrid.vue'
-import FileUploadDropzone from '../components/FileUploadDropzone.vue'
+import { createFileColumns } from '../components/fileColumns'
 import { useFiles } from '../composables/useFiles'
 import type { FileItem, FileUsageReference } from '../types'
 import { fileUsageReferences, usageLabel } from '../utils/fileUsage'
+
+const MAX_FILE_BYTES = 5 * 1024 * 1024
 
 const { can } = useRoleGuard()
 const canCreate = computed(() => can('files.create'))
@@ -27,9 +29,8 @@ const {
   files,
   isLoading,
   isFetching,
-  isError,
+  errorMessage,
   isUploading,
-  isDeleting,
   refetch,
   uploadFile,
   deleteFile,
@@ -48,7 +49,15 @@ async function handleRefresh() {
   await refetch()
 }
 
-async function handleUpload(file: File) {
+async function handleUpload(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  if (file.size > MAX_FILE_BYTES) {
+    toast.error('Ukuran berkas melebihi batas maksimal 5 MB.')
+    return
+  }
   clearConflict()
   try {
     await uploadFile(file)
@@ -72,22 +81,19 @@ async function handleDelete(file: FileItem) {
     toast.error(readServiceError(error, 'Gagal menghapus berkas.'))
   }
 }
+
+const columns = computed(() =>
+  createFileColumns({ canDelete: canDelete.value, onDelete: handleDelete }),
+)
 </script>
 
 <template>
-  <div class="space-y-6 p-4 sm:p-6">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 class="text-2xl font-semibold tracking-tight">
-          Berkas &amp; Dokumen
-        </h1>
-        <p class="mt-1 text-sm text-muted-foreground">
-          Unggah dan kelola dokumen unit sekolah, arsip yayasan, dan aset media.
-        </p>
-      </div>
+  <PageCard title="Berkas & Dokumen">
+    <template #actions>
       <Button
         type="button"
         variant="outline"
+        class="shrink-0"
         :disabled="isFetching"
         @click="handleRefresh"
       >
@@ -95,9 +101,9 @@ async function handleDelete(file: FileItem) {
           class="size-4"
           :class="{ 'animate-spin': isFetching }"
         />
-        Refresh
+        Muat Ulang
       </Button>
-    </div>
+    </template>
 
     <Alert
       v-if="conflictReferences.length > 0"
@@ -140,46 +146,38 @@ async function handleDelete(file: FileItem) {
       </AlertDescription>
     </Alert>
 
-    <Alert
-      v-if="isError"
-      variant="destructive"
-    >
-      <AlertCircle class="size-4" />
-      <AlertTitle>Gagal Memuat Daftar Berkas</AlertTitle>
-      <AlertDescription>
-        Terjadi kendala saat mengambil daftar berkas. Silakan tekan Refresh.
-      </AlertDescription>
-    </Alert>
+    <FileDropzone
+      v-if="canCreate"
+      data-testid="file-upload-dropzone"
+      accept=".jpg,.jpeg,.png,.webp,.gif,.pdf"
+      hint="JPG, PNG, WebP, GIF, atau PDF, maksimal 5 MB"
+      :placeholder="
+        isUploading ? 'Mengunggah...' : 'Klik atau tarik berkas ke sini'
+      "
+      :disabled="isUploading"
+      aria-label="Pilih berkas"
+      @change="handleUpload"
+    />
 
-    <div
-      class="grid gap-6"
-      :class="canCreate ? 'md:grid-cols-3' : 'grid-cols-1'"
-    >
-      <FileUploadDropzone
-        v-if="canCreate"
-        class="md:col-span-1"
-        :is-uploading="isUploading"
-        @upload="handleUpload"
-      />
+    <ServiceUnavailable
+      v-if="errorMessage"
+      subject="Daftar berkas"
+      :message="errorMessage"
+      :retry="handleRefresh"
+      :is-retrying="isFetching"
+    />
 
-      <Card
-        gap="none"
-        class="overflow-hidden"
-        :class="canCreate ? 'md:col-span-2' : ''"
-      >
-        <CardHeader standard>
-          <CardTitle size="md">Semua Berkas Terunggah</CardTitle>
-        </CardHeader>
-        <CardContent variant="standard">
-          <FileListGrid
-            :files="files"
-            :is-loading="isLoading"
-            :is-deleting="isDeleting"
-            :can-delete="canDelete"
-            @delete="handleDelete"
-          />
-        </CardContent>
-      </Card>
-    </div>
-  </div>
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="files"
+      :is-loading="isLoading"
+      item-label="berkas"
+    >
+      <template #empty>
+        <DataTableEmpty message="Belum ada berkas terunggah." />
+      </template>
+    </DataTable>
+  </PageCard>
 </template>

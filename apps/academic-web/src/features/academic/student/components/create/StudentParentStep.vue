@@ -57,7 +57,7 @@ const occupationOptions = computed<ComboboxOption[]>(() =>
 
     <p
       v-if="parents.length === 0"
-      class="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground"
+      class="rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground"
     >
       Belum ada data orang tua ditambahkan.
     </p>

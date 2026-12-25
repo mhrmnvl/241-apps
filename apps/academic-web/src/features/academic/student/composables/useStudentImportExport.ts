@@ -16,6 +16,7 @@ const BATCH_SIZE = 25
 export function useStudentImportExport(options: {
   search: Ref<string>
   classroomId: Ref<string>
+  gradeId: Ref<string>
   onImportSuccess: () => void
 }) {
   const isImportExportOpen = ref(false)
@@ -44,6 +45,8 @@ export function useStudentImportExport(options: {
           options.classroomId.value === 'all'
             ? undefined
             : options.classroomId.value,
+        gradeId:
+          options.gradeId.value === 'all' ? undefined : options.gradeId.value,
       })
       downloadBlob(blob, `Data_Siswa_${todayWib()}.xlsx`)
     } catch (err) {

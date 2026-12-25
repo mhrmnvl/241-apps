@@ -5,6 +5,7 @@ import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { toast } from 'vue-sonner'
+import { ActionCell } from '@mts241alikhlash/ui'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import type * as ClientsModule from '@/shared/api/clients'
 import AuditLogsView from './AuditLogsView.vue'
@@ -155,7 +156,7 @@ describe('AuditLogsView', () => {
     expect(tableText).toContain('10.0.0.5')
   })
 
-  it('reads page, limit, search, action, and resource from URL query and resets them on Reset click', async () => {
+  it('reads page, limit, search, action, and resource from URL query and resets them on Atur Ulang click', async () => {
     const { wrapper, router } = await mountView(
       '/setting/audit-log?page=2&limit=25&search=tu&resource=roles&action=update',
     )
@@ -208,7 +209,7 @@ describe('AuditLogsView', () => {
     })
   })
 
-  it('opens AuditLogDetailSheet with full userId and formatted metadata JSON and copies to clipboard', async () => {
+  it('opens the detail dialog with full userId and formatted metadata JSON and copies to clipboard', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText },
@@ -216,12 +217,7 @@ describe('AuditLogsView', () => {
     })
 
     const { wrapper } = await mountView()
-    const detailButtons = wrapper
-      .get('table')
-      .findAll('button')
-      .filter((btn) => btn.text().trim() === 'Detail')
-
-    await detailButtons[0]?.trigger('click')
+    wrapper.get('table').getComponent(ActionCell).vm.$emit('view')
     await flushPromises()
 
     expect(wrapper.text()).toContain('Detail Log Aktivitas')

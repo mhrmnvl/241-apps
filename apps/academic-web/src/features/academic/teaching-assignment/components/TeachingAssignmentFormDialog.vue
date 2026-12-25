@@ -4,7 +4,7 @@ import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { AlertCircle, Loader2 } from '@lucide/vue'
 import type { ComboboxOption } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -160,7 +160,6 @@ function confirmSave() {
             role="alert"
           >
             <AlertCircle class="size-4" />
-            <AlertTitle>Kesalahan Sistem</AlertTitle>
             <AlertDescription>{{ errorMessage }}</AlertDescription>
           </Alert>
         </DialogBody>

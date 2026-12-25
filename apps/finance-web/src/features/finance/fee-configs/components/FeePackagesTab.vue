@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import {
+  DataTable,
+  DataTableEmpty,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import {
@@ -65,23 +69,12 @@ const columns = computed(() =>
 
 <template>
   <div class="space-y-4">
-    <Alert
+    <ServiceUnavailable
       v-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat paket biaya PPDB</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Terjadi gangguan saat mengambil daftar paket biaya.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('retry')"
-        >
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Paket biaya PPDB"
+      message="Terjadi gangguan saat mengambil daftar paket biaya."
+      :retry="() => emit('retry')"
+    />
 
     <DataTable
       v-else

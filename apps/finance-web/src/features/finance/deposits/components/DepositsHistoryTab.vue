@@ -1,23 +1,21 @@
 <script setup lang="ts">
 import { h } from 'vue'
-import { RefreshCw } from '@lucide/vue'
-import { DataTable, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
+  DataTable,
+  DataTableEmpty,
+  SearchInput,
+  SelectFilter,
+  ServiceUnavailable,
+  filterOptions,
+} from '@mts241alikhlash/ui'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import type { PaginationMeta } from '@mts241alikhlash/web-shared/types/api'
+import { CASHIER_DEPOSIT_STATUS_LABELS } from '../../shared/config'
 import type {
   CashierDepositItem,
   CashierDepositStatus,
 } from '../../shared/types'
 import { createDepositColumns } from './depositColumns'
-import DepositRowActions from './DepositRowActions.vue'
 
 const props = defineProps<{
   deposits: CashierDepositItem[]
@@ -46,47 +44,27 @@ const statusFilter = defineModel<'ALL' | CashierDepositStatus>('statusFilter', {
 })
 const search = defineModel<string>('search', { required: true })
 
+const statusOptions = filterOptions(
+  'Semua Status',
+  CASHIER_DEPOSIT_STATUS_LABELS,
+)
 const columns = createDepositColumns((deposit) =>
-  h(DepositRowActions, {
-    deposit,
+  createDepositColumns({
     canCreate: props.canCreate,
     canApprove: props.canApprove,
     submitPending: props.submitPending,
     receivePending: props.receivePending,
-    onPrint: (item: CashierDepositItem) => emit('print', item),
-    onEdit: (item: CashierDepositItem) => emit('edit', item),
-    onSubmit: (item: CashierDepositItem) => emit('submit', item),
-    onReceive: (item: CashierDepositItem) => emit('receive', item),
-    onReject: (item: CashierDepositItem) => emit('reject', item),
+    onPrint: (deposit) => emit('print', deposit),
+    onEdit: (deposit) => emit('edit', deposit),
+    onSubmit: (deposit) => emit('submit', deposit),
+    onReceive: (deposit) => emit('receive', deposit),
+    onReject: (deposit) => emit('reject', deposit),
   }),
 )
 </script>
 
 <template>
   <div class="space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="w-44">
-        <Select v-model="statusFilter">
-          <SelectTrigger>
-            <SelectValue placeholder="Semua Status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ALL">Semua Status</SelectItem>
-            <SelectItem value="DRAFT">Draf</SelectItem>
-            <SelectItem value="SUBMITTED">Diajukan</SelectItem>
-            <SelectItem value="RECEIVED">Diterima</SelectItem>
-            <SelectItem value="REJECTED">Ditolak</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      <SearchInput
-        v-model="search"
-        class="w-full sm:w-64"
-        label="Cari no. setoran atau catatan"
-      />
-    </div>
-
     <Alert
       v-if="actionError"
       variant="destructive"
@@ -94,40 +72,41 @@ const columns = createDepositColumns((deposit) =>
     >
       <AlertDescription>{{ actionError }}</AlertDescription>
     </Alert>
-
-    <Alert
+    <ServiceUnavailable
       v-if="error"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat daftar setoran</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Terjadi gangguan saat mengambil daftar setoran.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('refetch')"
-        >
-          <RefreshCw aria-hidden="true" />
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
-
+      subject="Daftar setoran"
+      message="Terjadi gangguan saat mengambil daftar setoran."
+      :retry="() => emit('refetch')"
+    />
     <DataTable
       v-else
       mobile="cards"
+      hide-per-page
       :columns="columns"
       :data="deposits"
-      :is-loading="loading && deposits.length === 0"
+      :is-loading="loading"
       :total-items="depositsMeta?.total ?? 0"
       :page="page"
-      :page-size="depositsMeta?.limit"
-      hide-per-page
+      :page-size="depositsMeta?.limit ?? 20"
       item-label="setoran"
       @update:page="page = $event"
     >
-      <template #empty>Belum ada setoran kasir yang tercatat.</template>
+      <template #filters>
+        <SelectFilter
+          v-model="statusFilter"
+          label="Status"
+          :options="statusOptions"
+        />
+      </template>
+      <template #header-right>
+        <SearchInput
+          v-model="search"
+          label="Cari no. setoran atau catatan"
+        />
+      </template>
+      <template #empty>
+        <DataTableEmpty message="Belum ada setoran kasir yang tercatat." />
+      </template>
     </DataTable>
   </div>
 </template>

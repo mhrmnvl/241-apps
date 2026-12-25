@@ -1,18 +1,11 @@
 <script setup lang="ts">
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { FilePlus2, X } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import LettersDataTable from '../components/LettersDataTable.vue'
 import { createLetterColumns } from '../components/lettersColumns'
 import { useLetters } from '../composables/useLetters'
@@ -74,88 +67,62 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Surat Internal</CardTitle>
-        <Button
-          v-if="canCreate"
-          as-child
-          data-testid="create-letter-button"
-        >
-          <RouterLink
-            :to="{
-              path: '/letters/create',
-              query: studentId ? { studentId } : undefined,
-            }"
-          >
-            <FilePlus2 aria-hidden="true" />
-            Buat Surat
-          </RouterLink>
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+  <PageCard title="Surat Internal">
+    <template #actions>
+      <Button
+        v-if="canCreate"
+        as-child
+        data-testid="create-letter-button"
       >
-        <div
-          v-if="studentId"
-          class="flex items-center gap-2"
+        <RouterLink
+          :to="{
+            path: '/letters/create',
+            query: studentId ? { studentId } : undefined,
+          }"
         >
-          <Badge
-            variant="secondary"
-            class="gap-2"
-          >
-            <span>Filter siswa aktif</span>
-            <button
-              type="button"
-              aria-label="Hapus filter siswa"
-              @click="studentId = ''"
-            >
-              <X class="size-3" />
-            </button>
-          </Badge>
-        </div>
-
-        <Alert
-          v-if="isError"
-          variant="destructive"
-          role="alert"
+          <FilePlus2 aria-hidden="true" /> Buat Surat
+        </RouterLink>
+      </Button>
+    </template>
+    <div
+      v-if="studentId"
+      class="flex items-center gap-2"
+    >
+      <Badge
+        variant="secondary"
+        class="gap-2"
+      >
+        <span>Filter siswa aktif</span>
+        <button
+          type="button"
+          aria-label="Hapus filter siswa"
+          @click="studentId = ''"
         >
-          <AlertTitle>Gagal memuat daftar surat internal</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil daftar surat.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
-
-        <LettersDataTable
-          v-else
-          v-model:page="page"
-          v-model:page-size="pageSize"
-          v-model:sort="sort"
-          v-model:search="search"
-          v-model:letter-type="letterType"
-          v-model:status="status"
-          v-model:letter-year="letterYear"
-          :columns="columns"
-          :letters="letters"
-          :total-items="totalItems"
-          :is-loading="isPending"
-          @row-click="openDetail"
-          @reset-filters="resetFilters"
-        />
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+          <X class="size-3" />
+        </button>
+      </Badge>
+    </div>
+    <ServiceUnavailable
+      v-if="isError"
+      subject="Daftar surat internal"
+      message="Terjadi kesalahan saat mengambil daftar surat."
+      :retry="() => void refetch()"
+    />
+    <LettersDataTable
+      v-else
+      v-model:page="page"
+      v-model:page-size="pageSize"
+      v-model:sort="sort"
+      v-model:search="search"
+      v-model:letter-type="letterType"
+      v-model:status="status"
+      v-model:letter-year="letterYear"
+      :columns="columns"
+      :letters="letters"
+      :total-items="totalItems"
+      :is-loading="isPending"
+      @row-click="openDetail"
+      @reset-filters="resetFilters"
+    />
+  </PageCard>
 </template>

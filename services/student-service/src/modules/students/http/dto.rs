@@ -16,6 +16,8 @@ pub(crate) struct ListStudentsQuery {
     pub semester_id: Option<String>,
     #[param(value_type = Option<Uuid>)]
     pub classroom_id: Option<String>,
+    #[param(value_type = Option<Uuid>)]
+    pub grade_id: Option<String>,
     #[param(value_type = Option<StudentStatus>)]
     pub status: Option<String>,
     pub is_active: Option<bool>,

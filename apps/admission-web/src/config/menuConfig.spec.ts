@@ -45,7 +45,7 @@ describe('admission menuConfig', () => {
     expect(
       admin?.items.map((i) => [i.title, i.url, i.requiredPermission]),
     ).toEqual([
-      ['Dashboard', '/admin', undefined],
+      ['Dasbor', '/admin', undefined],
       ['Pendaftar', '/admin/applicants', undefined],
       ['Gelombang', '/admin/waves', 'admission-waves.read'],
       ['Pengumuman', '/admin/announcements', 'admission-announcements.read'],

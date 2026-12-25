@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, h } from 'vue'
 import { Power } from '@lucide/vue'
-import { ActionCell, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import {
+  ActionCell,
+  DataTable,
+  DataTableEmpty,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { Button } from '@mts241alikhlash/ui/button'
 import { CASH_ACCOUNT_TYPE_LABELS } from '../../shared/config'
 import type {
   AccountItem,
@@ -144,23 +147,12 @@ const columns = computed<TableColumn<CashAccountItem>[]>(() => [
 
 <template>
   <div class="space-y-4">
-    <Alert
+    <ServiceUnavailable
       v-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat akun kas</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Daftar akun kas dan bank gagal dimuat.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('retry')"
-        >
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Akun kas"
+      message="Daftar akun kas dan bank gagal dimuat."
+      :retry="() => emit('retry')"
+    />
 
     <DataTable
       v-else

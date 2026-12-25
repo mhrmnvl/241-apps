@@ -7,6 +7,7 @@ import {
   EVERY_CLASSROOM,
   EVERY_GRADE,
 } from '@/features/lookup/teaching-assignment'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { buildGradeFilterOptions, filterClassroomsByGrade } from '../utils'
 import { queryKeys } from '@/shared/queryKeys'
 
@@ -145,6 +146,7 @@ export function useScopedClassrooms(
   )
 
   return {
+    failure: loadFailure(semestersQuery, classroomsQuery),
     canSemesters,
     semesters,
     classrooms,

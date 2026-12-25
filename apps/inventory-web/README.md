@@ -21,6 +21,7 @@ Inventaris SPA for MTs Persis 241 Al-Ikhlash: asset and unit management, physica
 ## Gotchas
 
 - `inventory-service` clamps `limit` to `1..=100` on paginated lists; list screens sync `page`/`limit` via `useQueryState`, and multi-page selectors (`AssetLabelPrintView`, `LoanCreateView`) persist selections in an external `Map` (`usePersistentSelection`).
+- The asset list and label page send `includeUnits: false` and read totals from `_count` (`units`, `available`); `AssetLabelPrintView` loads the units of the selected assets only when it prints.
 - Optional fields cleared on `PATCH` (`brand`, `model`, `notes`, `barcode`, `building`, `room`, `rack`, `description`, `fundingSourceId`, `systemKey`) must send explicit `null` (`blankToNull`) to clear `PatchField<T>` columns in PostgreSQL.
 - `InventoryAssetUnitDto` nests minimal `InventoryRefSummaryDto` (`{ id, code, name }`); `allowTransactions`, `building`, and `isUsable` are enriched from `useInventoryMetadata` with graceful fallback when `inventory-reference-data.read` is absent.
 - System statuses (`systemKey != null`) lock `systemKey` (and `allowTransactions` when non-`AVAILABLE`) on edit and hide delete; units locked in `LOAN_PENDING`/`LOANED` disable status changes and deletion.

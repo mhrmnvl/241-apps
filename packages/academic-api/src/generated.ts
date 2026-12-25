@@ -15542,6 +15542,7 @@ export interface operations {
                 employeeId?: string | null;
                 limit?: number | null;
                 page?: number | null;
+                search?: string | null;
                 semesterId?: string | null;
                 subjectId?: string | null;
             };

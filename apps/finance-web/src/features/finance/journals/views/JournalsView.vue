@@ -1,16 +1,8 @@
 <script setup lang="ts">
-import { FilterDialog } from '@mts241alikhlash/ui'
+import { FilterDialog, PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { Plus } from '@lucide/vue'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import JournalDetailDialog from '../components/JournalDetailDialog.vue'
 import JournalFilterFields from '../components/JournalFilterFields.vue'
 import JournalsTable from '../components/JournalsTable.vue'
@@ -67,116 +59,92 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Jurnal &amp; Penyesuaian</CardTitle>
-        <Button
-          v-if="canManageJournals"
-          type="button"
-          class="shrink-0"
-          data-testid="add-journal-button"
-          @click="dialogs.openManual"
-        >
-          <Plus aria-hidden="true" />
-          Tambah
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+  <PageCard title="Jurnal & Penyesuaian">
+    <template #actions>
+      <Button
+        v-if="canManageJournals"
+        type="button"
+        class="shrink-0"
+        data-testid="add-journal-button"
+        @click="dialogs.openManual"
       >
-        <Alert
-          v-if="isError"
-          variant="destructive"
-          role="alert"
-          class="shrink-0"
-        >
-          <AlertTitle>Gagal memuat daftar jurnal</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi gangguan saat mengambil data jurnal akuntansi.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Plus aria-hidden="true" />
+        Tambah
+      </Button>
+    </template>
 
-        <JournalsTable
-          v-else
-          v-model:page="page"
-          v-model:page-size="pageSize"
-          v-model:sort="sort"
+    <ServiceUnavailable
+      v-if="isError"
+      subject="Daftar jurnal"
+      message="Terjadi gangguan saat mengambil data jurnal akuntansi."
+      :retry="() => void refetch()"
+    />
+
+    <JournalsTable
+      v-else
+      v-model:page="page"
+      v-model:page-size="pageSize"
+      v-model:sort="sort"
+      v-model:source-type="sourceTypeFilter"
+      v-model:status="statusFilter"
+      v-model:fund-id="fundFilter"
+      v-model:account-id="accountFilter"
+      v-model:date-range="dateRange"
+      :columns="columns"
+      :data="journals"
+      :is-loading="isPending"
+      :total-items="totalItems"
+      :funds="funds"
+      :accounts="accounts"
+      :active-filters-count="activeFiltersCount"
+      @row-click="dialogs.openDetail"
+      @open-filter="dialogs.filterOpen.value = true"
+      @reset-filters="resetFilters"
+    />
+
+    <template #dialogs>
+      <FilterDialog
+        v-model:open="dialogs.filterOpen.value"
+        title="Filter Jurnal"
+        description="Saring daftar jurnal berdasarkan sumber, status, pos dana, akun COA, dan tanggal."
+        @reset="resetFilters"
+      >
+        <JournalFilterFields
           v-model:source-type="sourceTypeFilter"
           v-model:status="statusFilter"
           v-model:fund-id="fundFilter"
           v-model:account-id="accountFilter"
           v-model:date-range="dateRange"
-          :columns="columns"
-          :data="journals"
-          :is-loading="isPending"
-          :total-items="totalItems"
           :funds="funds"
           :accounts="accounts"
-          :active-filters-count="activeFiltersCount"
-          @row-click="dialogs.openDetail"
-          @open-filter="dialogs.filterOpen.value = true"
-          @reset-filters="resetFilters"
         />
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <FilterDialog
-      v-model:open="dialogs.filterOpen.value"
-      title="Filter Jurnal"
-      description="Saring daftar jurnal berdasarkan sumber, status, pos dana, akun COA, dan tanggal."
-      @reset="resetFilters"
-    >
-      <JournalFilterFields
-        v-model:source-type="sourceTypeFilter"
-        v-model:status="statusFilter"
-        v-model:fund-id="fundFilter"
-        v-model:account-id="accountFilter"
-        v-model:date-range="dateRange"
-        :funds="funds"
+      </FilterDialog>
+      <ManualJournalDialog
+        v-model:open="dialogs.manualOpen.value"
         :accounts="accounts"
+        :cash-accounts="cashAccounts"
+        :funds="funds"
+        :submitting="postManualMutation.isPending.value"
+        :error-message="dialogs.manualError.value"
+        @submit="dialogs.handleManualSubmit"
       />
-    </FilterDialog>
-
-    <ManualJournalDialog
-      v-model:open="dialogs.manualOpen.value"
-      :accounts="accounts"
-      :cash-accounts="cashAccounts"
-      :funds="funds"
-      :submitting="postManualMutation.isPending.value"
-      :error-message="dialogs.manualError.value"
-      @submit="dialogs.handleManualSubmit"
-    />
-
-    <JournalDetailDialog
-      v-model:open="dialogs.detailOpen.value"
-      :entry="dialogs.detailEntry.value"
-      :loading="dialogs.detailLoading.value"
-      :accounts-by-id="accountsById"
-      :funds-by-id="fundsById"
-      :can-manage="canManageJournals"
-      @reverse="dialogs.openReverse"
-    />
-
-    <ReverseJournalDialog
-      :open="dialogs.reverseTarget.value !== null"
-      :entry-number="dialogs.reverseTarget.value?.entryNumber"
-      :submitting="reverseMutation.isPending.value"
-      :error-message="dialogs.reverseError.value"
-      @update:open="(val) => val || (dialogs.reverseTarget.value = null)"
-      @submit="dialogs.handleReverse"
-    />
-  </div>
+      <JournalDetailDialog
+        v-model:open="dialogs.detailOpen.value"
+        :entry="dialogs.detailEntry.value"
+        :loading="dialogs.detailLoading.value"
+        :accounts-by-id="accountsById"
+        :funds-by-id="fundsById"
+        :can-manage="canManageJournals"
+        @reverse="dialogs.openReverse"
+      />
+      <ReverseJournalDialog
+        :open="dialogs.reverseTarget.value !== null"
+        :entry-number="dialogs.reverseTarget.value?.entryNumber"
+        :submitting="reverseMutation.isPending.value"
+        :error-message="dialogs.reverseError.value"
+        @update:open="(val) => val || (dialogs.reverseTarget.value = null)"
+        @submit="dialogs.handleReverse"
+      />
+    </template>
+  </PageCard>
 </template>

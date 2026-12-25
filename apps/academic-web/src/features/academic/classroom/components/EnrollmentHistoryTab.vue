@@ -78,7 +78,7 @@ const outage = computed(() => {
 
     <div
       v-else
-      class="overflow-x-auto rounded-xl border bg-background shadow-xs"
+      class="overflow-x-auto rounded-md border bg-card"
     >
       <Table class="min-w-[640px]">
         <TableHeader>

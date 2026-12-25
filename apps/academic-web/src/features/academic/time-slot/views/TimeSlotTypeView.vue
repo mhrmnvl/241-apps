@@ -6,16 +6,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { Plus } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import TimeSlotTypeFormDialog from '../components/TimeSlotTypeFormDialog.vue'
 import { createTimeSlotTypeColumns } from '../components/timeSlotTypeColumns'
 import { timeSlotApi } from '../api/timeSlotApi'
@@ -85,68 +82,51 @@ function handleSaved() {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Tipe Jam">
+    <template
+      v-if="can('time-slots.create')"
+      #actions
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Tipe Jam</CardTitle>
-        <Button
-          v-if="can('time-slots.create')"
-          type="button"
-          @click="openCreate"
-        >
-          <Plus class="size-4" />
-          Tambah Tipe
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-4"
+      <Button
+        type="button"
+        class="shrink-0"
+        @click="openCreate"
       >
-        <Alert
-          v-if="query.isError.value"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat tipe jam</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil daftar tipe jam.</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              @click="void query.refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Plus class="size-4" />
+        Tambah Tipe
+      </Button>
+    </template>
 
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="query.data.value ?? []"
-          :is-loading="query.isPending.value && canRead"
-          item-label="tipe jam"
-          filter-column="name"
-          filter-placeholder="Cari tipe jam..."
-        >
-          <template #empty>
-            <DataTableEmpty message="Belum ada data tipe jam terdaftar." />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <TimeSlotTypeFormDialog
-      v-if="can('time-slots.create') || can('time-slots.update')"
-      v-model:open="isFormOpen"
-      :initial-data="selectedItem"
-      @success="handleSaved"
+    <ServiceUnavailable
+      v-if="query.isError.value"
+      subject="Tipe jam"
+      message="Terjadi kesalahan saat mengambil daftar tipe jam."
+      :retry="() => void query.refetch()"
+      :is-retrying="query.isFetching.value"
     />
-  </div>
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="query.data.value ?? []"
+      :is-loading="query.isPending.value && canRead"
+      item-label="tipe jam"
+      filter-column="name"
+      filter-placeholder="Cari tipe jam..."
+    >
+      <template #empty>
+        <DataTableEmpty message="Belum ada data tipe jam terdaftar." />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <TimeSlotTypeFormDialog
+        v-if="can('time-slots.create') || can('time-slots.update')"
+        v-model:open="isFormOpen"
+        :initial-data="selectedItem"
+        @success="handleSaved"
+      />
+    </template>
+  </PageCard>
 </template>

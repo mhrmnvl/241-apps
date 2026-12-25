@@ -653,7 +653,7 @@ describe('PaymentsView', () => {
     expect(wrapper.text()).toContain('TRF-202612-0001')
     expect(wrapper.text()).toContain('Ahmad Zaki')
     expect(wrapper.text()).toContain('SPP Desember 2026')
-    expect(wrapper.text()).toContain('1 / 3')
+    expect(wrapper.text()).toContain('dari 45 konfirmasi transfer')
 
     await wrapper
       .get('[data-testid="transfer-download-proof-trf-1"]')

@@ -2,21 +2,17 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  BackButton,
   DataTable,
+  DataTableEmpty,
   DatePicker,
+  PageCard,
   SearchInput,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { toast } from 'vue-sonner'
 import { useInventoryMetadata } from '../../reference-data/composables/useInventoryMetadata'
 import { createLendableUnitColumns } from '../components/lendableUnitColumns'
@@ -32,6 +28,7 @@ const {
   units,
   totalItems,
   isPending,
+  isFetching,
   loadError,
   refetch,
   selection,
@@ -87,140 +84,109 @@ function handleCancel() {
 </script>
 
 <template>
-  <div class="w-full space-y-6 p-4 sm:p-6">
-    <Card gap="none">
-      <CardHeader standard>
-        <div class="flex items-center gap-3">
-          <BackButton
-            label="Kembali ke daftar peminjaman"
-            @click="handleCancel"
+  <PageCard
+    title="Pinjam Aset"
+    back-label="Kembali ke daftar peminjaman"
+    @back="handleCancel"
+  >
+    <form
+      id="loan-form"
+      class="grid grid-cols-1 gap-4 md:grid-cols-2"
+      @submit.prevent="onSubmit"
+    >
+      <FloatingField
+        v-slot="{ componentField }"
+        name="purpose"
+        label="Tujuan Peminjaman"
+        required
+      >
+        <FormControl>
+          <Input
+            v-bind="componentField"
+            maxlength="500"
+            :disabled="submitDisabled"
           />
-          <div>
-            <CardTitle size="lg">Ajukan Peminjaman Aset</CardTitle>
-            <p class="mt-1 text-sm text-muted-foreground">
-              Tentukan tujuan, tanggal kembali, dan pilih unit aset yang akan
-              dipinjam.
-            </p>
-          </div>
-        </div>
-      </CardHeader>
-
-      <CardContent variant="standard">
-        <form
-          class="space-y-6"
-          @submit.prevent="onSubmit"
+        </FormControl>
+      </FloatingField>
+      <FloatingField
+        v-slot="{ value, handleChange }"
+        name="expectedReturnDate"
+        label="Rencana Tanggal Kembali"
+        required
+      >
+        <FormControl>
+          <DatePicker
+            :model-value="String(value ?? '')"
+            :min-date="todayWib()"
+            allow-future-dates
+            :disabled="submitDisabled"
+            @update:model-value="handleChange($event ?? '')"
+          />
+        </FormControl>
+      </FloatingField>
+    </form>
+    <ServiceUnavailable
+      v-if="loadError"
+      subject="Unit tersedia"
+      :message="loadError"
+      :retry="() => void refetch()"
+      :is-retrying="isFetching"
+    />
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="units"
+      :total-items="totalItems"
+      :page="page"
+      :page-size="pageSize"
+      :is-loading="isPending"
+      item-label="unit"
+      @update:page="page = $event"
+      @update:page-size="pageSize = $event"
+    >
+      <template #header-left>
+        <p class="text-sm text-muted-foreground">
+          {{ selection.selectedCount.value }} unit dipilih
+        </p>
+        <Button
+          v-if="selection.selectedCount.value > 0"
+          type="button"
+          variant="outline"
+          size="sm"
+          @click="selection.clear()"
         >
-          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <FloatingField
-              v-slot="{ componentField }"
-              name="purpose"
-              label="Tujuan Peminjaman"
-              required
-            >
-              <FormControl>
-                <Input
-                  v-bind="componentField"
-                  :disabled="submitDisabled"
-                />
-              </FormControl>
-            </FloatingField>
-
-            <FloatingField
-              v-slot="{ value, handleChange }"
-              name="expectedReturnDate"
-              label="Rencana Tanggal Kembali"
-              required
-            >
-              <FormControl>
-                <DatePicker
-                  :model-value="String(value ?? '')"
-                  :disabled="submitDisabled"
-                  @update:model-value="handleChange($event ?? '')"
-                />
-              </FormControl>
-            </FloatingField>
-          </div>
-
-          <div class="space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 class="text-sm font-semibold">Unit Tersedia</h3>
-                <p class="text-xs text-muted-foreground">
-                  {{ selection.selectedCount.value }} unit dipilih
-                </p>
-              </div>
-              <div class="flex items-center gap-2">
-                <Button
-                  v-if="selection.selectedCount.value > 0"
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  @click="selection.clear()"
-                >
-                  Atur Ulang Pilihan
-                </Button>
-                <SearchInput
-                  :model-value="search"
-                  label="Cari unit tersedia"
-                  @update:model-value="search = $event ?? ''"
-                />
-              </div>
-            </div>
-
-            <Alert
-              v-if="loadError"
-              variant="destructive"
-              role="alert"
-            >
-              <AlertTitle>Gagal Memuat Unit Tersedia</AlertTitle>
-              <AlertDescription class="flex items-center justify-between gap-4">
-                <span>{{ loadError }}</span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  @click="void refetch()"
-                >
-                  Coba Lagi
-                </Button>
-              </AlertDescription>
-            </Alert>
-
-            <DataTable
-              :columns="columns"
-              :data="units"
-              :total-items="totalItems"
-              :page="page"
-              :page-size="pageSize"
-              :is-loading="isPending"
-              item-label="unit"
-              @update:page="page = $event"
-              @update:page-size="pageSize = $event"
-            />
-          </div>
-
-          <div class="flex items-center justify-end gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              :disabled="createMutation.isPending.value"
-              @click="handleCancel"
-            >
-              Batal
-            </Button>
-            <Button
-              type="submit"
-              :disabled="submitDisabled"
-            >
-              {{
-                createMutation.isPending.value
-                  ? 'Mengirim...'
-                  : 'Ajukan Peminjaman'
-              }}
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
-  </div>
+          Atur Ulang Pilihan
+        </Button>
+      </template>
+      <template #header-right>
+        <SearchInput
+          v-model="search"
+          label="Cari unit tersedia"
+        />
+      </template>
+      <template #empty>
+        <DataTableEmpty message="Belum ada unit tersedia yang sesuai." />
+      </template>
+    </DataTable>
+    <template #footer>
+      <Button
+        type="button"
+        variant="outline"
+        :disabled="createMutation.isPending.value"
+        @click="handleCancel"
+      >
+        Batal
+      </Button>
+      <Button
+        type="submit"
+        form="loan-form"
+        :disabled="submitDisabled"
+      >
+        {{
+          createMutation.isPending.value ? 'Mengirim...' : 'Ajukan Peminjaman'
+        }}
+      </Button>
+    </template>
+  </PageCard>
 </template>

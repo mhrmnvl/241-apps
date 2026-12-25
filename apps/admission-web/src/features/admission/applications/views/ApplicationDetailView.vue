@@ -2,30 +2,25 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { TriangleAlert } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { BackButton } from '@mts241alikhlash/ui'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
-import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
+import { useRoute, useRouter } from 'vue-router'
 import ApplicationTimelineCard from '../../shared/components/ApplicationTimelineCard.vue'
 import FilePreviewDialog from '../../shared/components/FilePreviewDialog.vue'
+import StatusBadge from '../../shared/components/StatusBadge.vue'
 import { useFilePreview } from '../../shared/composables/useFilePreview'
+import { applicationSubtitle } from '../applicationSubtitle'
 import ApplicationActionDialogs from '../components/ApplicationActionDialogs.vue'
-import ApplicationDetailHeader from '../components/ApplicationDetailHeader.vue'
+import ApplicationDetailActions from '../components/ApplicationDetailActions.vue'
 import ApplicationDetailTabs from '../components/ApplicationDetailTabs.vue'
 import { useApplicationDetail } from '../composables/useApplicationDetail'
 import type { ApplicationDialogKind } from '../types'
 
 const route = useRoute()
+const router = useRouter()
 const { can } = useRoleGuard()
 const preview = useFilePreview()
 const applicationId = computed(() => String(route.params.id ?? ''))
@@ -43,6 +38,9 @@ const {
 } = useApplicationDetail(applicationId)
 
 const application = computed(() => detailQuery.data.value ?? null)
+const subtitle = computed(() =>
+  application.value ? applicationSubtitle(application.value) : undefined,
+)
 const canEditForm = computed(() => can('admissions.create'))
 const canVerifyPayment = computed(() => can('admission-payments.verify'))
 const canReviewDocs = computed(() => can('admission-documents.verify'))
@@ -107,12 +105,21 @@ useBreadcrumbs(() => {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <ApplicationDetailHeader
+  <PageCard
+    :title="application?.fullName ?? 'Detail Pendaftar'"
+    :subtitle="subtitle"
+    back-label="Kembali ke daftar pendaftar"
+    @back="void router.push('/admin/applicants')"
+  >
+    <template #badge>
+      <StatusBadge
+        v-if="application"
+        :status="application.status"
+      />
+    </template>
+
+    <template #actions>
+      <ApplicationDetailActions
         v-if="application"
         :application="application"
         :can-edit-form="canEditForm"
@@ -127,86 +134,71 @@ useBreadcrumbs(() => {
         @reject="dialogKind = 'reject'"
         @enroll="dialogKind = 'enroll'"
       />
-      <CardHeader
-        v-else
-        standard
-      >
-        <div class="flex min-w-0 items-center gap-3">
-          <BackButton
-            label="Kembali"
-            to="/admin/applicants"
-          />
-          <CardTitle size="lg">Detail Pendaftar</CardTitle>
-        </div>
-      </CardHeader>
+    </template>
 
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
-      >
-        <template v-if="detailQuery.isLoading.value">
-          <Skeleton class="h-20 w-full shrink-0" />
-          <Skeleton class="h-64 w-full shrink-0" />
-        </template>
+    <template v-if="detailQuery.isLoading.value">
+      <Skeleton class="h-20 w-full shrink-0" />
+      <Skeleton class="h-64 w-full shrink-0" />
+    </template>
 
-        <AdmissionLoadError
-          v-else-if="loadError"
-          :message="loadError"
-          @retry="detailQuery.refetch()"
-        />
-
-        <template v-else-if="application">
-          <Alert
-            v-if="application.duplicateNikCount > 1"
-            variant="destructive"
-            class="shrink-0"
-          >
-            <TriangleAlert class="size-4" />
-            <AlertTitle>Peringatan NIK ganda</AlertTitle>
-            <AlertDescription>
-              NIK {{ application.nik }} tercatat pada
-              {{ application.duplicateNikCount }} pendaftaran aktif.
-            </AlertDescription>
-          </Alert>
-
-          <ApplicationTimelineCard
-            :application="application"
-            class="shrink-0"
-          />
-
-          <ApplicationDetailTabs
-            v-model="activeTab"
-            :application="application"
-            :can-review-docs="canReviewDocs"
-            :can-verify-payment="canVerifyPayment"
-            :acting="acting"
-            @preview="preview.show"
-            @approve-doc="verifyDoc($event, 'APPROVED')"
-            @reject-doc="
-              (docId) => ((dialogDocId = docId), (dialogKind = 'reject-doc'))
-            "
-            @approve-payment="verifyPayment('VERIFIED')"
-            @reject-payment="dialogKind = 'reject-payment'"
-          />
-        </template>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <ApplicationActionDialogs
-      v-if="application"
-      :kind="dialogKind"
-      :acting="acting"
-      :initial-nis="application.nis"
-      :initial-nisn="application.nisn"
-      @close="dialogKind = null"
-      @confirm-note="handleConfirmNote"
-      @confirm-enroll="handleConfirmEnroll"
+    <ServiceUnavailable
+      v-else-if="loadError"
+      :message="loadError"
+      :retry="() => void detailQuery.refetch()"
+      :is-retrying="detailQuery.isFetching.value"
     />
 
-    <FilePreviewDialog
-      v-model:open="preview.open.value"
-      :file="preview.file.value"
-    />
-  </div>
+    <template v-else-if="application">
+      <Alert
+        v-if="application.duplicateNikCount > 1"
+        variant="destructive"
+        class="shrink-0"
+      >
+        <TriangleAlert class="size-4" />
+        <AlertTitle>Peringatan NIK ganda</AlertTitle>
+        <AlertDescription>
+          NIK {{ application.nik }} tercatat pada
+          {{ application.duplicateNikCount }} pendaftaran aktif.
+        </AlertDescription>
+      </Alert>
+
+      <ApplicationTimelineCard
+        :application="application"
+        class="shrink-0"
+      />
+
+      <ApplicationDetailTabs
+        v-model="activeTab"
+        :application="application"
+        :can-review-docs="canReviewDocs"
+        :can-verify-payment="canVerifyPayment"
+        :acting="acting"
+        @preview="preview.show"
+        @approve-doc="verifyDoc($event, 'APPROVED')"
+        @reject-doc="
+          (docId) => ((dialogDocId = docId), (dialogKind = 'reject-doc'))
+        "
+        @approve-payment="verifyPayment('VERIFIED')"
+        @reject-payment="dialogKind = 'reject-payment'"
+      />
+    </template>
+
+    <template #dialogs>
+      <ApplicationActionDialogs
+        v-if="application"
+        :kind="dialogKind"
+        :acting="acting"
+        :initial-nis="application.nis"
+        :initial-nisn="application.nisn"
+        @close="dialogKind = null"
+        @confirm-note="handleConfirmNote"
+        @confirm-enroll="handleConfirmEnroll"
+      />
+
+      <FilePreviewDialog
+        v-model:open="preview.open.value"
+        :file="preview.file.value"
+      />
+    </template>
+  </PageCard>
 </template>

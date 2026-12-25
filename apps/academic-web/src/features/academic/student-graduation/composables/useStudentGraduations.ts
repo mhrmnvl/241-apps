@@ -50,8 +50,8 @@ export function useStudentGraduations() {
     { debounce: 300 },
   )
 
-  function handleAcademicYearFilter(val: string | null) {
-    academicYearId.value = val ?? ''
+  function handleAcademicYearFilter(value: string) {
+    academicYearId.value = value
     page.value = 1
   }
 
@@ -116,6 +116,9 @@ export function useStudentGraduations() {
     items: computed(() => listQuery.data.value?.data ?? []),
     totalItems: computed(() => listQuery.data.value?.meta.total ?? 0),
     isLoading: computed(() => listQuery.isPending.value),
+    isError: computed(() => listQuery.isError.value),
+    isFetching: computed(() => listQuery.isFetching.value),
+    refetch: listQuery.refetch,
     academicYears: computed(() => academicYearsQuery.data.value ?? []),
     students: computed(() => studentsQuery.data.value ?? []),
     canReadAcademicYears,

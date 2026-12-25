@@ -31,7 +31,6 @@ export function useEmployeeListView() {
   const isEditOpen = ref(false)
   const editingItem = ref<Employee | null>(null)
   const formError = ref<string | null>(null)
-  const isFilterDialogOpen = ref(false)
 
   const canCreate = computed(() => can('employees.create'))
   const canUpdate = computed(() => can('employees.update'))
@@ -59,12 +58,6 @@ export function useEmployeeListView() {
         )
       : null,
   )
-  const activeFiltersCount = computed(() => {
-    let count = 0
-    if (employeesState.positionCategoryId.value) count += 1
-    if (employeesState.statusFilter.value !== 'all') count += 1
-    return count
-  })
 
   async function handleSaveEdit(payload: {
     id: string
@@ -155,7 +148,6 @@ export function useEmployeeListView() {
     totalItems,
     isSaving,
     loadError,
-    activeFiltersCount,
     canCreate,
     canUpdate,
     canReadPersonal,
@@ -164,7 +156,6 @@ export function useEmployeeListView() {
     isEditOpen,
     editingItem,
     formError,
-    isFilterDialogOpen,
     columns,
     handleSaveEdit,
     setCategoryFilter,

@@ -734,7 +734,6 @@
         "income-ranges.update",
         "inventory-approvals.create",
         "inventory-approvals.read",
-        "inventory-approvals.update",
         "inventory-assets.create",
         "inventory-assets.delete",
         "inventory-assets.read",
@@ -978,7 +977,6 @@
         "homeroom-records.read",
         "income-ranges.read",
         "inventory-approvals.read",
-        "inventory-approvals.update",
         "inventory-assets.read",
         "inventory-loans.read",
         "inventory-reference-data.read",
@@ -1514,6 +1512,20 @@
         "travel-times.read",
         "travel-times.update",
         "users.read"
+      ]
+    },
+    {
+      "code": "VICE_PRINCIPAL_FACILITIES",
+      "name": "Wakamad Sarpras",
+      "description": "Melihat inventaris dan menyetujui peminjaman aset",
+      "structural": false,
+      "isBreakGlass": false,
+      "grants": [
+        "inventory-approvals.read",
+        "inventory-approvals.update",
+        "inventory-assets.read",
+        "inventory-loans.read",
+        "inventory-reference-data.read"
       ]
     },
     {

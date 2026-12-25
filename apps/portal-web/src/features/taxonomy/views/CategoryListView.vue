@@ -2,16 +2,13 @@
 import { computed, ref } from 'vue'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { createCategoryColumns } from '../components/categoryColumns'
 import CategoryFormDialog from '../components/CategoryFormDialog.vue'
@@ -83,72 +80,53 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Kategori</CardTitle>
-        <Button
-          v-if="canCreate"
-          type="button"
-          data-testid="add-category-button"
-          @click="openCreate"
-        >
-          <Plus aria-hidden="true" />
-          Tambah Kategori
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+  <PageCard title="Kategori">
+    <template #actions>
+      <Button
+        v-if="canCreate"
+        type="button"
+        data-testid="add-category-button"
+        @click="openCreate"
       >
-        <Alert
-          v-if="categoriesQuery.isError.value"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat kategori</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil daftar kategori.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void categoriesQuery.refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Plus aria-hidden="true" />
+        Tambah Kategori
+      </Button>
+    </template>
 
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="categories"
-          :is-loading="categoriesQuery.isPending.value"
-          hide-pagination
-          hide-per-page
-          item-label="kategori"
-        >
-          <template #empty>
-            <DataTableEmpty message="Belum ada kategori konten." />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <CategoryFormDialog
-      v-model:open="dialogOpen"
-      :editing="editing"
-      :submitting="
-        createMutation.isPending.value || updateMutation.isPending.value
-      "
-      :error-message="formError"
-      @create="handleCreate"
-      @update="handleUpdate"
+    <ServiceUnavailable
+      v-if="categoriesQuery.isError.value"
+      subject="Kategori"
+      message="Terjadi kesalahan saat mengambil daftar kategori."
+      :retry="() => void categoriesQuery.refetch()"
+      :is-retrying="categoriesQuery.isFetching.value"
     />
-  </div>
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="categories"
+      :is-loading="categoriesQuery.isPending.value"
+      hide-pagination
+      hide-per-page
+      item-label="kategori"
+    >
+      <template #empty>
+        <DataTableEmpty message="Belum ada kategori konten." />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <CategoryFormDialog
+        v-model:open="dialogOpen"
+        :editing="editing"
+        :submitting="
+          createMutation.isPending.value || updateMutation.isPending.value
+        "
+        :error-message="formError"
+        @create="handleCreate"
+        @update="handleUpdate"
+      />
+    </template>
+  </PageCard>
 </template>

@@ -218,9 +218,9 @@ describe('ActivitiesView', () => {
     await flushPromises()
 
     expect(wrapper.find('[role="alert"]').text()).toContain(
-      'Gagal memuat daftar arsip kegiatan',
+      'Daftar arsip kegiatan belum bisa dimuat',
     )
-    expect(wrapper.text()).toContain('Muat Ulang')
+    expect(wrapper.text()).toContain('Coba lagi')
 
     wrapper.unmount()
   })

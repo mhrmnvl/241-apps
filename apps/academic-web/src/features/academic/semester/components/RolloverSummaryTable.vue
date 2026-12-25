@@ -55,10 +55,10 @@ const totalSkipped = computed(() =>
       </AlertDescription>
     </Alert>
 
-    <div class="overflow-hidden rounded-lg border">
+    <div class="overflow-hidden rounded-md border">
       <table class="w-full text-sm">
         <thead>
-          <tr class="border-b bg-muted/50">
+          <tr class="border-b bg-table-header">
             <th class="px-4 py-2 text-left font-medium text-muted-foreground">
               Entitas Data
             </th>

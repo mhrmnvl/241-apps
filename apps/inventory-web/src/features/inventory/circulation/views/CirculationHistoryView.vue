@@ -1,21 +1,26 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { DataTable } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { useInventoryMetadata } from '../../reference-data/composables/useInventoryMetadata'
 import { createHistoryColumns } from '../components/historyColumns'
 import { useHistories } from '../composables/useHistories'
 
 const { metadata } = useInventoryMetadata()
-const { page, pageSize, histories, totalItems, isPending, loadError, refetch } =
-  useHistories()
+const {
+  page,
+  pageSize,
+  histories,
+  totalItems,
+  isPending,
+  isFetching,
+  loadError,
+  refetch,
+} = useHistories()
 
 const columns = computed(() =>
   createHistoryColumns({
@@ -26,50 +31,31 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="space-y-6 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Card gap="none">
-      <CardHeader standard>
-        <div>
-          <CardTitle size="lg">Riwayat Sirkulasi Aset</CardTitle>
-          <p class="mt-1 text-sm text-muted-foreground">
-            Pantau seluruh mutasi, peminjaman, dan pengembalian logistik
-            sekolah.
-          </p>
-        </div>
-      </CardHeader>
-      <CardContent variant="standard">
-        <div class="space-y-4">
-          <Alert
-            v-if="loadError"
-            variant="destructive"
-          >
-            <AlertTitle>Gagal Memuat Riwayat Sirkulasi</AlertTitle>
-            <AlertDescription class="flex items-center justify-between gap-4">
-              <span>{{ loadError }}</span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                @click="void refetch()"
-              >
-                Coba Lagi
-              </Button>
-            </AlertDescription>
-          </Alert>
+  <PageCard title="Riwayat Sirkulasi">
+    <ServiceUnavailable
+      v-if="loadError"
+      subject="Riwayat sirkulasi"
+      :message="loadError"
+      :retry="() => void refetch()"
+      :is-retrying="isFetching"
+    />
 
-          <DataTable
-            :columns="columns"
-            :data="histories"
-            :total-items="totalItems"
-            :page="page"
-            :page-size="pageSize"
-            :is-loading="isPending"
-            item-label="riwayat"
-            @update:page="page = $event"
-            @update:page-size="pageSize = $event"
-          />
-        </div>
-      </CardContent>
-    </Card>
-  </div>
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="histories"
+      :total-items="totalItems"
+      :page="page"
+      :page-size="pageSize"
+      :is-loading="isPending"
+      item-label="riwayat"
+      @update:page="page = $event"
+      @update:page-size="pageSize = $event"
+    >
+      <template #empty>
+        <DataTableEmpty message="Belum ada riwayat sirkulasi." />
+      </template>
+    </DataTable>
+  </PageCard>
 </template>

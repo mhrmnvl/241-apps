@@ -5,18 +5,15 @@ import { Plus, Users } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   AppCombobox,
+  type ComboboxOption,
   ConfirmDialog,
   DataTable,
   DataTableEmpty,
-  type ComboboxOption,
+  PageCard,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import { useEmployeeLookup } from '@/features/lookup/composables/useLookups'
 import { notifyEmployeeError } from '@/shared/api/errorMessage'
 import { useSalaryComponents } from '../../component/composables/useSalaryComponents'
@@ -100,98 +97,105 @@ const supersededColumns = computed(() =>
 </script>
 
 <template>
-  <div class="px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Card gap="none">
-      <CardHeader standard>
-        <CardTitle size="lg">Gaji Pegawai</CardTitle>
-        <Button
-          v-if="canUpdate"
-          :disabled="!selectedUserId"
-          @click="dialogOpen = true"
-        >
-          <Plus class="h-4 w-4" />
-          Tetapkan Gaji
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        variant="standard"
-        class="space-y-6"
+  <PageCard title="Gaji Pegawai">
+    <template #actions>
+      <Button
+        v-if="canUpdate"
+        :disabled="!selectedUserId"
+        @click="dialogOpen = true"
       >
-        <div class="w-full sm:w-70">
-          <AppCombobox
-            v-model="selectedUserId"
-            :options="employeeOptions"
-            placeholder="Pilih pegawai"
-            search-placeholder="Cari nama pegawai..."
-            empty-text="Pegawai tidak ditemukan."
-          />
-        </div>
+        <Plus class="h-4 w-4" />
+        Tetapkan Gaji
+      </Button>
+    </template>
 
-        <div
-          v-if="!selectedUserId"
-          class="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground"
-        >
-          <Users class="mx-auto mb-2 h-8 w-8 text-muted-foreground/60" />
-          <p class="font-medium text-foreground">Pilih Pegawai</p>
-          <p class="mt-1 text-xs text-muted-foreground">
-            Pilih pegawai di atas untuk melihat dan mengelola rincian gaji.
-          </p>
-        </div>
+    <FloatingLabelField
+      label="Pegawai"
+      :floating="Boolean(selectedUserId)"
+      class="w-full sm:w-70"
+    >
+      <AppCombobox
+        v-model="selectedUserId"
+        :options="employeeOptions"
+        placeholder="Pilih pegawai"
+        search-placeholder="Cari nama pegawai..."
+        empty-text="Pegawai tidak ditemukan."
+      />
+    </FloatingLabelField>
 
-        <template v-else>
-          <DataTable
-            :columns="currentColumns"
-            :data="currentAssignments"
-            :is-loading="assignmentsQuery.isPending.value"
-            hide-pagination
-            hide-per-page
-            item-label="komponen gaji"
-          >
-            <template #empty>
-              <DataTableEmpty message="Belum ada penetapan gaji aktif." />
-            </template>
-          </DataTable>
+    <div
+      v-if="!selectedUserId"
+      class="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground"
+    >
+      <Users class="mx-auto mb-2 h-8 w-8 text-muted-foreground/60" />
+      <p class="font-medium text-foreground">Pilih Pegawai</p>
+      <p class="mt-1 text-xs text-muted-foreground">
+        Pilih pegawai di atas untuk melihat dan mengelola rincian gaji.
+      </p>
+    </div>
 
-          <div
-            v-if="supersededAssignments.length > 0"
-            class="space-y-3 border-t pt-4"
-          >
-            <h2
-              class="text-base font-semibold tracking-tight text-muted-foreground"
-            >
-              Riwayat Penetapan Sebelumnya
-            </h2>
-            <DataTable
-              :columns="supersededColumns"
-              :data="supersededAssignments"
-              :is-loading="assignmentsQuery.isPending.value"
-              hide-pagination
-              hide-per-page
-              item-label="riwayat gaji"
-            />
-          </div>
+    <ServiceUnavailable
+      v-else-if="assignmentsQuery.isError.value"
+      subject="Penetapan gaji"
+      message="Terjadi gangguan saat mengambil penetapan gaji."
+      :retry="() => void assignmentsQuery.refetch()"
+      :is-retrying="assignmentsQuery.isFetching.value"
+    />
+
+    <template v-else>
+      <DataTable
+        mobile="cards"
+        :columns="currentColumns"
+        :data="currentAssignments"
+        :is-loading="assignmentsQuery.isPending.value"
+        hide-pagination
+        hide-per-page
+        item-label="komponen gaji"
+      >
+        <template #empty>
+          <DataTableEmpty message="Belum ada penetapan gaji aktif." />
         </template>
+      </DataTable>
 
-        <AssignSalaryDialog
-          v-if="canUpdate"
-          v-model:open="dialogOpen"
-          :user-id="selectedUserId"
-          :components="components"
-          :is-saving="createMutation.isPending.value"
-          @submit="handleCreate"
+      <div
+        v-if="supersededAssignments.length > 0"
+        class="space-y-3 border-t pt-4"
+      >
+        <h2
+          class="text-base font-semibold tracking-tight text-muted-foreground"
+        >
+          Riwayat Penetapan Sebelumnya
+        </h2>
+        <DataTable
+          mobile="cards"
+          :columns="supersededColumns"
+          :data="supersededAssignments"
+          :is-loading="assignmentsQuery.isPending.value"
+          hide-pagination
+          hide-per-page
+          item-label="riwayat gaji"
         />
+      </div>
+    </template>
 
-        <ConfirmDialog
-          v-model:open="deleteDialogOpen"
-          title="Hapus Penetapan Gaji?"
-          :description="`Apakah Anda yakin ingin menghapus penetapan komponen “${deletingAssignment?.component.name ?? ''}”? Riwayat penetapan sebelumnya akan tetap tersimpan.`"
-          confirm-label="Hapus"
-          :busy="deleteMutation.isPending.value"
-          destructive
-          @confirm="confirmDelete"
-        />
-      </CardContent>
-    </Card>
-  </div>
+    <template #dialogs>
+      <AssignSalaryDialog
+        v-if="canUpdate"
+        v-model:open="dialogOpen"
+        :user-id="selectedUserId"
+        :components="components"
+        :is-saving="createMutation.isPending.value"
+        @submit="handleCreate"
+      />
+      <ConfirmDialog
+        v-model:open="deleteDialogOpen"
+        title="Hapus Penetapan Gaji?"
+        :description="`Apakah Anda yakin ingin menghapus penetapan komponen “${deletingAssignment?.component.name ?? ''}”? Riwayat penetapan sebelumnya akan tetap tersimpan.`"
+        confirm-label="Hapus"
+        :busy="deleteMutation.isPending.value"
+        destructive
+        @confirm="confirmDelete"
+      />
+    </template>
+  </PageCard>
 </template>

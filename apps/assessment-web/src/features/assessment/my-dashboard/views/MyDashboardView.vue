@@ -1,16 +1,10 @@
 <script setup lang="ts">
+import { PageCard } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { AlertCircle, LayoutDashboard } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import {
   Empty,
   EmptyDescription,
@@ -62,117 +56,102 @@ const isDeciding = computed(() => needsPersonal.value && query.isPending.value)
 <template>
   <InstitutionDashboard v-if="canReadInstitution" />
 
-  <div
+  <PageCard
     v-else
-    class="flex min-h-0 flex-1 flex-col"
+    title="Dasbor"
   >
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+    <div
+      v-if="isDeciding"
+      class="space-y-4"
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Dasbor</CardTitle>
-      </CardHeader>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Skeleton
+          v-for="i in 3"
+          :key="i"
+          class="h-20 w-full rounded-lg"
+        />
+      </div>
+      <div class="grid gap-4 lg:grid-cols-2">
+        <Skeleton class="h-64 w-full rounded-lg" />
+        <Skeleton class="h-64 w-full rounded-lg" />
+      </div>
+    </div>
 
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+    <template v-else>
+      <Alert
+        v-if="loadError"
+        variant="destructive"
       >
-        <div
-          v-if="isDeciding"
-          class="space-y-4"
+        <AlertCircle class="size-4" />
+        <AlertDescription>{{ loadError }}</AlertDescription>
+      </Alert>
+
+      <Empty v-if="panels.length === 0">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <LayoutDashboard class="size-4" />
+          </EmptyMedia>
+          <EmptyTitle>Belum ada dasbor</EmptyTitle>
+          <EmptyDescription>
+            Belum ada dashboard untuk akun Anda.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+
+      <template v-else-if="panels.length === 1">
+        <StudentDashboard
+          v-if="defaultPanel === 'student' && student"
+          :data="student"
+          :semester-id="dashboard?.semester?.id"
+          :is-weekly-holiday="isWeeklyHoliday"
+          :loading="loading"
+        />
+        <EmployeeDashboard
+          v-else-if="defaultPanel === 'employee' && employee"
+          :data="employee"
+          :semester-id="dashboard?.semester?.id"
+          :loading="loading"
+        />
+      </template>
+
+      <Tabs
+        v-else
+        :default-value="defaultPanel"
+      >
+        <TabsList>
+          <TabsTrigger
+            v-for="panel in panels"
+            :key="panel.value"
+            :value="panel.value"
+          >
+            {{ panel.label }}
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent
+          v-if="student"
+          value="student"
+          class="mt-4"
         >
-          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <Skeleton
-              v-for="i in 3"
-              :key="i"
-              class="h-20 w-full rounded-lg"
-            />
-          </div>
-          <div class="grid gap-4 lg:grid-cols-2">
-            <Skeleton class="h-64 w-full rounded-lg" />
-            <Skeleton class="h-64 w-full rounded-lg" />
-          </div>
-        </div>
-
-        <template v-else>
-          <Alert
-            v-if="loadError"
-            variant="destructive"
-          >
-            <AlertCircle class="size-4" />
-            <AlertDescription>{{ loadError }}</AlertDescription>
-          </Alert>
-
-          <Empty v-if="panels.length === 0">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <LayoutDashboard class="size-4" />
-              </EmptyMedia>
-              <EmptyTitle>Belum ada dasbor</EmptyTitle>
-              <EmptyDescription>
-                Belum ada dashboard untuk akun Anda.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-
-          <template v-else-if="panels.length === 1">
-            <StudentDashboard
-              v-if="defaultPanel === 'student' && student"
-              :data="student"
-              :semester-id="dashboard?.semester?.id"
-              :is-weekly-holiday="isWeeklyHoliday"
-              :loading="loading"
-            />
-            <EmployeeDashboard
-              v-else-if="defaultPanel === 'employee' && employee"
-              :data="employee"
-              :semester-id="dashboard?.semester?.id"
-              :loading="loading"
-            />
-          </template>
-
-          <Tabs
-            v-else
-            :default-value="defaultPanel"
-          >
-            <TabsList>
-              <TabsTrigger
-                v-for="panel in panels"
-                :key="panel.value"
-                :value="panel.value"
-              >
-                {{ panel.label }}
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent
-              v-if="student"
-              value="student"
-              class="mt-4"
-            >
-              <StudentDashboard
-                :data="student"
-                :semester-id="dashboard?.semester?.id"
-                :is-weekly-holiday="isWeeklyHoliday"
-                :loading="loading"
-              />
-            </TabsContent>
-            <TabsContent
-              v-if="employee"
-              value="employee"
-              class="mt-4"
-            >
-              <EmployeeDashboard
-                :data="employee"
-                :semester-id="dashboard?.semester?.id"
-                :loading="loading"
-              />
-            </TabsContent>
-          </Tabs>
-        </template>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+          <StudentDashboard
+            :data="student"
+            :semester-id="dashboard?.semester?.id"
+            :is-weekly-holiday="isWeeklyHoliday"
+            :loading="loading"
+          />
+        </TabsContent>
+        <TabsContent
+          v-if="employee"
+          value="employee"
+          class="mt-4"
+        >
+          <EmployeeDashboard
+            :data="employee"
+            :semester-id="dashboard?.semester?.id"
+            :loading="loading"
+          />
+        </TabsContent>
+      </Tabs>
+    </template>
+  </PageCard>
 </template>

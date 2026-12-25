@@ -3,10 +3,10 @@ import { downloadCsv } from '@mts241alikhlash/web-shared/utils/download'
 import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { AlertTriangle, RefreshCw } from '@lucide/vue'
+import { AlertTriangle } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
   Empty,
   EmptyDescription,
@@ -154,34 +154,19 @@ function exportFeeTypeRecap() {
         tagihan dan realisasi pembayaran.
       </AlertDescription>
     </Alert>
-
     <div
       v-else-if="billsQuery.isPending.value"
       class="space-y-3"
     >
-      <Skeleton class="h-32 w-full" />
-      <Skeleton class="h-32 w-full" />
+      <Skeleton class="h-32 w-full" /> <Skeleton class="h-32 w-full" />
     </div>
-
-    <Alert
+    <ServiceUnavailable
       v-else-if="billsQuery.isError.value"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat rekap progres tagihan</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Terjadi gangguan saat mengambil data tagihan.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="() => void billsQuery.refetch()"
-        >
-          <RefreshCw aria-hidden="true" />
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
-
+      subject="Rekap progres tagihan"
+      message="Terjadi gangguan saat mengambil data tagihan."
+      :retry="() => void billsQuery.refetch()"
+      :is-retrying="billsQuery.isFetching.value"
+    />
     <Empty
       v-else-if="bills.length === 0"
       class="border"
@@ -194,7 +179,6 @@ function exportFeeTypeRecap() {
         </EmptyDescription>
       </EmptyHeader>
     </Empty>
-
     <template v-else>
       <Alert
         v-if="isTruncated"
@@ -203,20 +187,17 @@ function exportFeeTypeRecap() {
         <AlertTriangle aria-hidden="true" />
         <AlertTitle>Batas Pengambilan Data Tercapai</AlertTitle>
         <AlertDescription>
-          Rekap progres menghitung
-          {{ formatNumber(bills.length) }} dari total
+          Rekap progres menghitung {{ formatNumber(bills.length) }} dari total
           {{ formatNumber(totalBillsCount) }} tagihan (maksimal 1.000 tagihan
           pertama). Persempit filter pos dana atau tahun ajaran untuk melihat
           seluruh data.
         </AlertDescription>
       </Alert>
-
       <ArrearsGradeProgressCard
         :rows="gradeProgress.rows"
         :totals="gradeProgress.totals"
         @export="exportGradeRecap"
       />
-
       <ArrearsFeeTypeProgressCard
         :rows="feeTypeProgress.rows"
         :totals="feeTypeProgress.totals"

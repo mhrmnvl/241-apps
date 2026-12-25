@@ -1,22 +1,17 @@
 <script setup lang="ts">
-import { Loader2 } from '@lucide/vue'
+import { AlertCircle, Loader2, Save } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import type { useAcademicSetting } from '../composables/useAcademicSetting'
 
 withDefaults(
   defineProps<{
     title: string
     setting: ReturnType<typeof useAcademicSetting>
-    loadingText: string
     hideControls?: boolean
   }>(),
   { hideControls: false },
@@ -26,100 +21,74 @@ const { can } = useRoleGuard()
 </script>
 
 <template>
-  <div class="space-y-6 p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="overflow-hidden"
+  <PageCard :title="title">
+    <div
+      v-if="setting.loading.value"
+      class="max-w-3xl space-y-4"
     >
-      <CardHeader standard>
-        <div class="flex items-center gap-3">
-          <CardTitle size="lg">
-            {{ title }}
-          </CardTitle>
-          <Badge
-            v-if="setting.isDirty.value"
-            variant="warning"
-            class="font-semibold"
-          >
-            Belum disimpan
-          </Badge>
-        </div>
+      <Skeleton class="h-9 w-full" />
+      <Skeleton class="h-20 w-full" />
+    </div>
 
-        <div
-          v-if="!hideControls && can('academic-settings.update')"
-          class="flex w-full items-center justify-end gap-2 sm:w-auto"
-        >
-          <Button
-            v-if="setting.isDirty.value"
-            type="button"
-            variant="outline"
-            size="sm"
-            :disabled="setting.isSaving.value"
-            @click="setting.reset"
-          >
-            Batalkan
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            :disabled="
-              !setting.isDirty.value ||
-              !setting.isValid.value ||
-              setting.isSaving.value
-            "
-            @click="void setting.save()"
-          >
-            <Loader2
-              v-if="setting.isSaving.value"
-              class="size-4 animate-spin"
-            />
-            {{ setting.isSaving.value ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </div>
-      </CardHeader>
+    <ServiceUnavailable
+      v-else-if="setting.loadError.value"
+      subject="Pengaturan akademik"
+      :message="setting.loadError.value"
+      :retry="() => void setting.refetch()"
+    />
 
-      <CardContent
-        variant="standard"
-        class="space-y-6"
+    <template v-else>
+      <slot />
+
+      <Alert
+        v-if="setting.formError.value"
+        variant="destructive"
+        role="alert"
       >
-        <div
-          v-if="setting.loading.value"
-          class="flex flex-col items-center justify-center space-y-3 py-20 text-muted-foreground"
-        >
-          <Loader2 class="size-6 animate-spin text-primary" />
-          <span class="text-sm font-medium">{{ loadingText }}</span>
-        </div>
+        <AlertCircle class="size-4" />
+        <AlertDescription>{{ setting.formError.value }}</AlertDescription>
+      </Alert>
+    </template>
 
-        <Alert
-          v-else-if="setting.loadError.value"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>{{ setting.loadError.value }}</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              @click="void setting.refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
-
-        <template v-else>
-          <slot />
-
-          <Alert
-            v-if="setting.formError.value"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ setting.formError.value }}</AlertDescription>
-          </Alert>
-        </template>
-      </CardContent>
-    </Card>
-  </div>
+    <template
+      v-if="!hideControls && can('academic-settings.update')"
+      #footer
+    >
+      <Badge
+        v-if="setting.isDirty.value"
+        variant="warning"
+        class="mr-auto"
+      >
+        Belum disimpan
+      </Badge>
+      <Button
+        v-if="setting.isDirty.value"
+        type="button"
+        variant="outline"
+        :disabled="setting.isSaving.value"
+        @click="setting.reset"
+      >
+        Batalkan
+      </Button>
+      <Button
+        type="button"
+        :disabled="
+          !setting.isDirty.value ||
+          !setting.isValid.value ||
+          setting.isSaving.value
+        "
+        @click="void setting.save()"
+      >
+        <Loader2
+          v-if="setting.isSaving.value"
+          class="size-4 animate-spin"
+        />
+        <Save
+          v-else
+          class="size-4"
+        />
+        Simpan
+      </Button>
+    </template>
+  </PageCard>
 </template>

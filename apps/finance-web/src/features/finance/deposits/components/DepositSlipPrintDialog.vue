@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { Printer, RefreshCw } from '@lucide/vue'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { Printer } from '@lucide/vue'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -72,24 +72,13 @@ const detail = computed(() => detailQuery.data.value ?? null)
           <Skeleton class="h-32 w-full" />
         </div>
 
-        <Alert
+        <ServiceUnavailable
           v-else-if="detailQuery.isError.value || !detail"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat data setoran</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Data setoran kasir tidak ditemukan atau gagal diambil.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void detailQuery.refetch()"
-            >
-              <RefreshCw aria-hidden="true" />
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+          subject="Data setoran"
+          message="Data setoran kasir tidak ditemukan atau gagal diambil."
+          :retry="() => void detailQuery.refetch()"
+          :is-retrying="detailQuery.isFetching.value"
+        />
 
         <DepositSlipPrintContent
           v-else

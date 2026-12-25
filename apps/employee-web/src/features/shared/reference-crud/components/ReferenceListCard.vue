@@ -4,15 +4,14 @@ import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref } from 'vue'
 import { Plus } from '@lucide/vue'
 import { toast } from 'vue-sonner'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import type {
   ReferenceCreatePayload,
   ReferenceRecord,
@@ -139,84 +138,69 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="space-y-6 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Card gap="none">
-      <CardHeader standard>
-        <CardTitle size="lg">{{ title }}</CardTitle>
-        <Button
-          v-if="canCreate"
-          type="button"
-          size="sm"
-          data-testid="reference-create-button"
-          @click="openCreate"
-        >
-          <Plus class="size-4" />
-          Tambah {{ singularLabel }}
-        </Button>
-      </CardHeader>
+  <PageCard :title="title">
+    <template #actions>
+      <Button
+        v-if="canCreate"
+        type="button"
+        size="sm"
+        data-testid="reference-create-button"
+        @click="openCreate"
+      >
+        <Plus class="size-4" />
+        Tambah {{ singularLabel }}
+      </Button>
+    </template>
 
-      <CardContent variant="standard">
-        <div class="space-y-4">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-          >
-            <AlertTitle>Gagal Memuat Data</AlertTitle>
-            <AlertDescription class="flex items-center justify-between gap-4">
-              <span>{{ errorMessage }}</span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                @click="onRetry"
-              >
-                Coba Lagi
-              </Button>
-            </AlertDescription>
-          </Alert>
+    <div class="space-y-4">
+      <ServiceUnavailable
+        v-if="errorMessage"
+        :message="errorMessage"
+        :retry="onRetry"
+      />
 
-          <DataTable
-            v-else
-            mobile="cards"
-            :columns="columns"
-            :data="items"
-            :is-loading="isLoading"
-            :total-items="totalItems"
-            :page="page"
-            :page-size="pageSize"
-            :item-label="itemLabel"
-            @update:page="emit('update:page', $event)"
-            @update:page-size="emit('update:pageSize', $event)"
-          >
-            <template #header-right>
-              <SearchInput
-                :model-value="search"
-                :label="`Cari ${singularLabel.toLowerCase()}`"
-                @update:model-value="emit('update:search', $event ?? '')"
-              />
-            </template>
-            <template #empty>
-              <DataTableEmpty
-                :message="`Belum ada data ${singularLabel.toLowerCase()} terdaftar.`"
-              />
-            </template>
-          </DataTable>
-        </div>
-      </CardContent>
-    </Card>
+      <DataTable
+        v-else
+        mobile="cards"
+        :columns="columns"
+        :data="items"
+        :is-loading="isLoading"
+        :total-items="totalItems"
+        :page="page"
+        :page-size="pageSize"
+        :item-label="itemLabel"
+        @update:page="emit('update:page', $event)"
+        @update:page-size="emit('update:pageSize', $event)"
+      >
+        <template #header-right>
+          <SearchInput
+            :model-value="search"
+            :label="`Cari ${singularLabel.toLowerCase()}`"
+            @update:model-value="emit('update:search', $event ?? '')"
+          />
+        </template>
+        <template #empty>
+          <DataTableEmpty
+            :message="`Belum ada data ${singularLabel.toLowerCase()} terdaftar.`"
+          />
+        </template>
+      </DataTable>
+    </div>
 
-    <ReferenceCodeNameDialog
-      v-model:open="dialogOpen"
-      :editing="editing"
-      :singular-label="singularLabel"
-      :code-label="codeLabel"
-      :code-placeholder="codePlaceholder"
-      :code-max-length="codeMaxLength"
-      :name-label="nameLabel"
-      :name-placeholder="namePlaceholder"
-      :submitting="submitting"
-      :error-message="formError"
-      @submit="handleSubmit"
-    />
-  </div>
+    <template #dialogs>
+      <ReferenceCodeNameDialog
+        v-model:open="dialogOpen"
+        :editing="editing"
+        :singular-label="singularLabel"
+        :code-label="codeLabel"
+        :code-placeholder="codePlaceholder"
+        :code-max-length="codeMaxLength"
+        :name-label="nameLabel"
+        :name-placeholder="namePlaceholder"
+        :submitting="submitting"
+        :error-message="formError"
+        @submit="handleSubmit"
+      />
+    </template>
+  </PageCard>
 </template>

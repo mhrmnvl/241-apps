@@ -6,17 +6,13 @@ import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   AppCombobox,
   DataTable,
+  DataTableEmpty,
+  PageCard,
   SearchInput,
+  ServiceUnavailable,
   type ComboboxOption,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import { watchDebounced } from '@vueuse/core'
 import { toast } from 'vue-sonner'
@@ -30,6 +26,9 @@ const {
   items,
   totalItems,
   isLoading,
+  isError,
+  isFetching,
+  refetch,
   occupations,
   canReadOccupations,
   page,
@@ -125,83 +124,88 @@ watch(isModalOpen, (isOpen) => {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Data Orang Tua">
+    <template
+      v-if="can('parents.create')"
+      #actions
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Data Orang Tua</CardTitle>
-        <Button
-          v-if="can('parents.create')"
-          @click="isModalOpen = true"
-        >
-          <Plus class="size-4" />
-          Tambah
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-2 pb-4"
+      <Button
+        class="shrink-0"
+        @click="isModalOpen = true"
       >
-        <div
-          v-if="canReadOccupations"
-          class="max-w-sm"
-        >
-          <FloatingLabelField
-            label="Filter Pekerjaan"
-            for="parent-occupation-filter"
-            always-float
-          >
-            <AppCombobox
-              id="parent-occupation-filter"
-              :model-value="occupationId"
-              :options="occupationFilterOptions"
-              placeholder="Semua Pekerjaan"
-              search-placeholder="Cari pekerjaan..."
-              empty-text="Pekerjaan tidak ditemukan."
-              @update:model-value="handleOccupationFilter"
-            />
-          </FloatingLabelField>
-        </div>
+        <Plus class="size-4" />
+        Tambah
+      </Button>
+    </template>
 
-        <DataTable
-          :columns="columns"
-          :data="items"
-          :is-loading="isLoading"
-          :total-items="totalItems"
-          :page="page"
-          :page-size="pageSize"
-          item-label="orang tua"
-          @update:page="(p) => (page = p)"
-          @update:page-size="
-            (s) => {
-              pageSize = s
-              page = 1
-            }
-          "
-        >
-          <template #header-right>
-            <SearchInput
-              v-model="searchInput"
-              label="Cari orang tua"
-            />
-          </template>
-        </DataTable>
+    <ServiceUnavailable
+      v-if="isError"
+      subject="Data orang tua"
+      message="Terjadi kesalahan saat mengambil daftar orang tua."
+      :retry="() => void refetch()"
+      :is-retrying="isFetching"
+    />
 
-        <ParentFormDialog
-          v-if="canManage && isModalOpen"
-          v-model:open="isModalOpen"
-          :form-error="formError"
-          :is-saving="isSaving"
-          :edit-data="editingItem"
-          :occupations="occupations"
-          :can-read-occupations="canReadOccupations"
-          @create="handleCreate"
-          @update="handleUpdate"
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="items"
+      :is-loading="isLoading"
+      :total-items="totalItems"
+      :page="page"
+      :page-size="pageSize"
+      item-label="orang tua"
+      @update:page="(p) => (page = p)"
+      @update:page-size="
+        (s) => {
+          pageSize = s
+          page = 1
+        }
+      "
+    >
+      <template
+        v-if="canReadOccupations"
+        #filters
+      >
+        <FloatingLabelField
+          label="Pekerjaan"
+          class="w-fit min-w-44"
+          floating
+        >
+          <AppCombobox
+            :model-value="occupationId"
+            :options="occupationFilterOptions"
+            placeholder="Semua Pekerjaan"
+            search-placeholder="Cari pekerjaan..."
+            empty-text="Pekerjaan tidak ditemukan."
+            @update:model-value="handleOccupationFilter"
+          />
+        </FloatingLabelField>
+      </template>
+      <template #header-right>
+        <SearchInput
+          v-model="searchInput"
+          label="Cari orang tua"
         />
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+      </template>
+      <template #empty>
+        <DataTableEmpty message="Belum ada data orang tua yang sesuai." />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <ParentFormDialog
+        v-if="canManage && isModalOpen"
+        v-model:open="isModalOpen"
+        :form-error="formError"
+        :is-saving="isSaving"
+        :edit-data="editingItem"
+        :occupations="occupations"
+        :can-read-occupations="canReadOccupations"
+        @create="handleCreate"
+        @update="handleUpdate"
+      />
+    </template>
+  </PageCard>
 </template>

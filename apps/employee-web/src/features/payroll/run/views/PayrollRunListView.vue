@@ -4,14 +4,13 @@ import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import {
   extractUnconfiguredEmployees,
   notifyEmployeeError,
@@ -58,38 +57,45 @@ const tableColumns = computed(() => createPayrollRunColumns(handleViewDetail))
 </script>
 
 <template>
-  <div class="px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Card gap="none">
-      <CardHeader standard>
-        <CardTitle size="lg">Perhitungan Gaji</CardTitle>
-        <Button
-          v-if="can('payroll-runs.create')"
-          @click="dialogOpen = true"
-        >
-          <Plus class="h-4 w-4" />
-          Hitung Bulan
-        </Button>
-      </CardHeader>
+  <PageCard title="Perhitungan Gaji">
+    <template #actions>
+      <Button
+        v-if="can('payroll-runs.create')"
+        @click="dialogOpen = true"
+      >
+        <Plus class="h-4 w-4" />
+        Hitung Bulan
+      </Button>
+    </template>
 
-      <CardContent variant="standard">
-        <DataTable
-          :columns="tableColumns"
-          :data="runs"
-          :is-loading="runsQuery.isPending.value"
-          item-label="perhitungan gaji"
-        >
-          <template #empty>
-            <DataTableEmpty message="Belum ada perhitungan gaji." />
-          </template>
-        </DataTable>
-      </CardContent>
-    </Card>
-
-    <CreatePayrollRunDialog
-      v-if="can('payroll-runs.create')"
-      v-model:open="dialogOpen"
-      :is-working="createMutation.isPending.value"
-      @submit="handleCreate"
+    <ServiceUnavailable
+      v-if="runsQuery.isError.value"
+      subject="Daftar perhitungan gaji"
+      message="Terjadi gangguan saat mengambil daftar perhitungan gaji."
+      :retry="() => void runsQuery.refetch()"
+      :is-retrying="runsQuery.isFetching.value"
     />
-  </div>
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="tableColumns"
+      :data="runs"
+      :is-loading="runsQuery.isPending.value"
+      item-label="perhitungan gaji"
+    >
+      <template #empty>
+        <DataTableEmpty message="Belum ada perhitungan gaji." />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <CreatePayrollRunDialog
+        v-if="can('payroll-runs.create')"
+        v-model:open="dialogOpen"
+        :is-working="createMutation.isPending.value"
+        @submit="handleCreate"
+      />
+    </template>
+  </PageCard>
 </template>

@@ -5,17 +5,13 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { BackButton, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import AddCurriculumSubjectDialog from '../components/AddCurriculumSubjectDialog.vue'
 import CurriculumSubjectFormDialog from '../components/CurriculumSubjectFormDialog.vue'
@@ -45,6 +41,7 @@ const {
   isLoading,
   isLoadingSubjects,
   isError,
+  isFetching,
   isSaving,
   refetch,
   saveCurriculumSubject,
@@ -115,96 +112,77 @@ watch(isEditDialogOpen, (open) => {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard
+    title="Mata Pelajaran Kurikulum"
+    back-label="Kembali ke daftar kurikulum"
+    @back="void router.push('/academic/curriculum')"
+  >
+    <template
+      v-if="can('curriculum-subjects.create')"
+      #actions
     >
-      <CardHeader standard>
-        <div class="flex items-center gap-3">
-          <BackButton
-            label="Kembali ke daftar kurikulum"
-            @click="void router.push('/academic/curriculum')"
-          />
-          <div class="grid gap-0.5">
-            <CardTitle size="lg">Mata Pelajaran Kurikulum</CardTitle>
-            <CardDescription v-if="curriculumName">
-              Kurikulum: {{ curriculumName }} ({{ curriculumAcademicYear }})
-            </CardDescription>
-          </div>
-        </div>
-        <Button
-          v-if="can('curriculum-subjects.create')"
-          type="button"
-          @click="isAddDialogOpen = true"
-        >
-          <Plus class="size-4" />
-          Tambah
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-4"
+      <Button
+        type="button"
+        class="shrink-0"
+        @click="isAddDialogOpen = true"
       >
-        <Alert
-          v-if="isError"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat mata pelajaran kurikulum</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>
-              Terjadi kesalahan saat mengambil daftar mata pelajaran kurikulum.
-            </span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              @click="void refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Plus class="size-4" />
+        Tambah
+      </Button>
+    </template>
 
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="tableColumns"
-          :data="items"
-          :is-loading="isLoading"
-          item-label="mata pelajaran kurikulum"
-          filter-column="subject"
-          filter-placeholder="Cari mata pelajaran..."
-        >
-          <template #empty>
-            <DataTableEmpty
-              message="Belum ada mata pelajaran terdaftar di kurikulum ini."
-            />
-          </template>
-        </DataTable>
+    <p
+      v-if="curriculumName"
+      class="text-muted-foreground"
+    >
+      Kurikulum: {{ curriculumName }} ({{ curriculumAcademicYear }})
+    </p>
 
-        <CurriculumSubjectFormDialog
-          v-if="can('curriculum-subjects.update')"
-          v-model:open="isEditDialogOpen"
-          :edit-data="editingItem"
-          :submitting="isSaving"
-          :error-message="formError"
-          @submit="handleSaveEdit"
+    <ServiceUnavailable
+      v-if="isError"
+      subject="Mata pelajaran kurikulum"
+      message="Terjadi kesalahan saat mengambil daftar mata pelajaran kurikulum."
+      :retry="() => void refetch()"
+      :is-retrying="isFetching"
+    />
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="tableColumns"
+      :data="items"
+      :is-loading="isLoading"
+      item-label="mata pelajaran kurikulum"
+      filter-column="subject"
+      filter-placeholder="Cari mata pelajaran..."
+    >
+      <template #empty>
+        <DataTableEmpty
+          message="Belum ada mata pelajaran terdaftar di kurikulum ini."
         />
+      </template>
+    </DataTable>
 
-        <AddCurriculumSubjectDialog
-          v-if="can('curriculum-subjects.create')"
-          v-model:open="isAddDialogOpen"
-          :subjects="subjects"
-          :existing-subject-ids="existingSubjectIds"
-          :can-read-subjects="canReadSubjects"
-          :loading-subjects="isLoadingSubjects"
-          :saving="isSaving"
-          @save="handleBulkSave"
-        />
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+    <template #dialogs>
+      <CurriculumSubjectFormDialog
+        v-if="can('curriculum-subjects.update')"
+        v-model:open="isEditDialogOpen"
+        :edit-data="editingItem"
+        :submitting="isSaving"
+        :error-message="formError"
+        @submit="handleSaveEdit"
+      />
+
+      <AddCurriculumSubjectDialog
+        v-if="can('curriculum-subjects.create')"
+        v-model:open="isAddDialogOpen"
+        :subjects="subjects"
+        :existing-subject-ids="existingSubjectIds"
+        :can-read-subjects="canReadSubjects"
+        :loading-subjects="isLoadingSubjects"
+        :saving="isSaving"
+        @save="handleBulkSave"
+      />
+    </template>
+  </PageCard>
 </template>

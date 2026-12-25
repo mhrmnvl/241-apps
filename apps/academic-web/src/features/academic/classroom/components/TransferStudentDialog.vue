@@ -88,7 +88,7 @@ function handleTransfer() {
         <div class="space-y-2">
           <Label>Siswa yang dipindahkan</Label>
           <div
-            class="max-h-[140px] space-y-1 overflow-y-auto rounded-lg border bg-muted/30 p-3"
+            class="max-h-[140px] space-y-1 overflow-y-auto rounded-md border bg-muted/30 p-3"
           >
             <div
               v-for="enrollment in enrollments"

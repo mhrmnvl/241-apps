@@ -13,6 +13,7 @@ import {
   EVERY_CLASSROOM,
   EVERY_GRADE,
 } from '@/features/lookup/teaching-assignment'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { homeroomApi } from '../api/homeroomApi'
 import { queryKeys } from '@/shared/queryKeys'
 
@@ -188,6 +189,7 @@ export function useHomeroomSharedScope() {
   )
 
   return {
+    failure: loadFailure(semestersQuery, classroomsQuery),
     showFilters: canReadAll,
     canSemesters,
     semesters,

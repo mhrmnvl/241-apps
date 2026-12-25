@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
+import {
+  DataTable,
+  DataTableEmpty,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import {
   Select,
@@ -50,23 +52,12 @@ const columns = computed(() =>
 
 <template>
   <div class="space-y-4">
-    <Alert
+    <ServiceUnavailable
       v-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat periode fiskal</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Status penutupan periode gagal diambil.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('retry')"
-        >
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Periode fiskal"
+      message="Status penutupan periode gagal diambil."
+      :retry="() => emit('retry')"
+    />
 
     <DataTable
       v-else

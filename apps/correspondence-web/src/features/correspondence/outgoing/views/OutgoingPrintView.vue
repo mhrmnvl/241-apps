@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Download, RefreshCw } from '@lucide/vue'
+import { Download } from '@lucide/vue'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
@@ -65,25 +66,13 @@ function goBack(): void {
       <Skeleton class="h-96 w-full" />
     </div>
 
-    <Alert
+    <ServiceUnavailable
       v-else-if="isError || !letter"
-      variant="destructive"
-      role="alert"
       class="no-print"
-    >
-      <AlertTitle>Gagal memuat dokumen surat</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Data surat keluar tidak ditemukan atau gagal diambil.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="() => void refetch()"
-        >
-          <RefreshCw aria-hidden="true" />
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Dokumen surat"
+      message="Data surat keluar tidak ditemukan atau gagal diambil."
+      :retry="() => void refetch()"
+    />
 
     <Alert
       v-else-if="letter.mode === 'EXTERNAL_UPLOAD'"

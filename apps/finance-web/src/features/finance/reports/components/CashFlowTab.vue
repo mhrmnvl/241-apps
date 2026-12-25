@@ -1,16 +1,9 @@
 <script setup lang="ts">
 import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { useId } from 'vue'
-import {
-  AlertTriangle,
-  ArrowUpDown,
-  CheckCircle2,
-  RefreshCw,
-} from '@lucide/vue'
-import { DateRangePicker } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { AlertTriangle, ArrowUpDown, CheckCircle2 } from '@lucide/vue'
+import { DateRangePicker, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
   Empty,
   EmptyDescription,
@@ -109,26 +102,12 @@ const dateId = useId()
       <Skeleton class="h-48 w-full" />
     </div>
 
-    <Alert
+    <ServiceUnavailable
       v-else-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat Laporan Arus Kas</AlertTitle>
-      <AlertDescription
-        class="flex flex-wrap items-center justify-between gap-2"
-      >
-        <span>Terjadi gangguan saat mengambil laporan arus kas.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="onRetry"
-        >
-          <RefreshCw aria-hidden="true" />
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Laporan Arus Kas"
+      message="Terjadi gangguan saat mengambil laporan arus kas."
+      :retry="onRetry"
+    />
 
     <Empty
       v-else-if="!report"

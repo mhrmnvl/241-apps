@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
+import { PageCard } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, onMounted, ref } from 'vue'
@@ -8,13 +9,6 @@ import { useRouteCategory } from '@/features/exam-shared/useRouteCategory'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardFooter,
-} from '@mts241alikhlash/ui/card'
 import { classroomApi } from '@/features/lookup/classroom'
 import { semesterApi } from '@/features/lookup/semester'
 import { subjectApi } from '@/features/lookup/subject'
@@ -145,54 +139,42 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Buat Kegiatan</CardTitle>
-        <Button
-          v-if="semesterId !== ''"
-          type="submit"
-          form="activity-form"
-          class="shrink-0"
-          :disabled="submitting"
-        >
-          Simpan
-        </Button>
-      </CardHeader>
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+  <PageCard title="Buat Kegiatan">
+    <template #actions>
+      <Button
+        v-if="semesterId !== ''"
+        type="submit"
+        form="activity-form"
+        class="shrink-0"
+        :disabled="submitting"
       >
-        <p
-          v-if="error !== null"
-          role="alert"
-          class="text-control text-destructive"
-        >
-          {{ error }}
-        </p>
-        <ActivityForm
-          v-if="semesterId !== ''"
-          :semester-id="semesterId"
-          :grades="grades"
-          :classrooms="classrooms"
-          :packages="packages"
-          :subjects="subjects"
-          :events="events"
-          :category="category"
-          :fixed-event-id="fixedEventId"
-          :is-admin="isAdmin"
-          :can-manage-events="canManageEvents"
-          :submitting="submitting"
-          @submit="submit"
-        />
-        <p v-else-if="error === null">
-          Memuat data tingkat, kelas, dan paket soal…
-        </p>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+        Simpan
+      </Button>
+    </template>
+    <p
+      v-if="error !== null"
+      role="alert"
+      class="text-control text-destructive"
+    >
+      {{ error }}
+    </p>
+    <ActivityForm
+      v-if="semesterId !== ''"
+      :semester-id="semesterId"
+      :grades="grades"
+      :classrooms="classrooms"
+      :packages="packages"
+      :subjects="subjects"
+      :events="events"
+      :category="category"
+      :fixed-event-id="fixedEventId"
+      :is-admin="isAdmin"
+      :can-manage-events="canManageEvents"
+      :submitting="submitting"
+      @submit="submit"
+    />
+    <p v-else-if="error === null">
+      Memuat data tingkat, kelas, dan paket soal…
+    </p>
+  </PageCard>
 </template>

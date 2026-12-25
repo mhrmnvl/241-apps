@@ -8,6 +8,7 @@ import {
   openPrintTab,
   writeAndPrintHtml,
 } from '@/shared/print'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { homeroomApi } from '../api/homeroomApi'
 import { homeroomKeys } from '../queryKeys'
 import type { LeggerRow } from '../types'
@@ -52,7 +53,7 @@ export function useLegger(options?: { mineOnly?: boolean; shared?: boolean }) {
       : scope.selectedClassroomId.value,
   )
 
-  const leggerQuery = useQuery({
+  const ledgerQuery = useQuery({
     queryKey: computed(() =>
       homeroomKeys.legger(
         classroomId.value ?? '',
@@ -68,7 +69,7 @@ export function useLegger(options?: { mineOnly?: boolean; shared?: boolean }) {
   })
 
   const legger = computed(() =>
-    classroomId.value ? (leggerQuery.data.value ?? null) : null,
+    classroomId.value ? (ledgerQuery.data.value ?? null) : null,
   )
   const subjects = computed(() => legger.value?.subjects ?? [])
   const rows = computed<LeggerRow[]>(() =>
@@ -79,7 +80,7 @@ export function useLegger(options?: { mineOnly?: boolean; shared?: boolean }) {
   )
 
   const loading = computed(
-    () => classroomId.value !== null && leggerQuery.isPending.value,
+    () => classroomId.value !== null && ledgerQuery.isPending.value,
   )
 
   const emptyMessage = computed(() => {
@@ -111,6 +112,7 @@ export function useLegger(options?: { mineOnly?: boolean; shared?: boolean }) {
 
   return {
     ...scope,
+    failure: loadFailure(scope.failure, ledgerQuery),
     classroomId,
     legger,
     subjects,

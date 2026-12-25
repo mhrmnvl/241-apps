@@ -4,6 +4,7 @@ import {
   ASSESSMENT_TYPE_ORDER,
   isAssessmentType,
 } from '@/features/assessment/assessment-item/constants/category'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { studentScoreApi } from '../api/studentScoreApi'
 import { studentScoreQueryKeys } from '../queryKeys'
 
@@ -33,9 +34,9 @@ export function useMyScoresQuery() {
   )
 
   return {
+    failure: loadFailure(query),
     rows: sortedRows,
     loading: query.isPending,
-    error: query.error,
     refetch: query.refetch,
   }
 }

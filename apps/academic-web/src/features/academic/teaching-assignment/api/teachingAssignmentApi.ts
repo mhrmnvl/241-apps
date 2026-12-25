@@ -13,6 +13,7 @@ export const teachingAssignmentApi = {
       academicClient.GET('/teaching-assignments', {
         params: {
           query: {
+            ...(params?.search ? { search: params.search } : {}),
             ...(params?.page ? { page: params.page } : {}),
             ...(params?.limit ? { limit: params.limit } : {}),
             ...(params?.classroomId ? { classroomId: params.classroomId } : {}),

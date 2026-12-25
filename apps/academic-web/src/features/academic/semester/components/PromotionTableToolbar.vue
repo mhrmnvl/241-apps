@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { nextTick } from 'vue'
-import { Filter } from '@lucide/vue'
-import { SearchInput } from '@mts241alikhlash/ui'
+import { computed, nextTick } from 'vue'
+import { SearchInput, SelectFilter } from '@mts241alikhlash/ui'
 import {
   Select,
   SelectContent,
@@ -11,7 +10,13 @@ import {
 } from '@mts241alikhlash/ui/select'
 import type { PromotionClassroom } from '../types'
 
-defineProps<{
+const STATUS_OPTIONS = [
+  { value: 'all', label: 'Semua Status' },
+  { value: 'approved', label: 'Disetujui' },
+  { value: 'declined', label: 'Ditolak' },
+]
+
+const props = defineProps<{
   uniqueClasses: string[]
   filterClass: string
   filterStatus: string
@@ -29,6 +34,10 @@ const emit = defineEmits<{
   bulkTarget: [classroomId: string]
 }>()
 
+const classOptions = computed(() =>
+  props.uniqueClasses.map((name) => ({ value: name, label: name })),
+)
+
 function handleBulkAction(value: string) {
   if (value === 'approve') emit('bulkApprove')
   if (value === 'decline') void nextTick(() => emit('bulkDecline'))
@@ -36,58 +45,23 @@ function handleBulkAction(value: string) {
 </script>
 
 <template>
-  <div class="space-y-4">
-    <div class="flex flex-wrap items-center gap-2">
-      <Select
+  <div class="flex flex-wrap items-end justify-between gap-2">
+    <div class="flex flex-wrap items-end gap-2">
+      <SelectFilter
         :model-value="filterClass"
+        label="Kelas"
+        placeholder="Pilih kelas"
+        :options="classOptions"
         :disabled="uniqueClasses.length === 0"
-        @update:model-value="emit('update:filterClass', String($event))"
-      >
-        <SelectTrigger class="w-36 bg-background">
-          <Filter class="mr-1 size-3 text-muted-foreground" />
-          <SelectValue placeholder="Pilih Kelas..." />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem
-            v-for="cls in uniqueClasses"
-            :key="cls"
-            :value="cls"
-            class="text-xs"
-          >
-            {{ cls }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-
-      <Select
+        @update:model-value="emit('update:filterClass', $event)"
+      />
+      <SelectFilter
         :model-value="filterStatus"
+        label="Status"
+        :options="STATUS_OPTIONS"
         :disabled="!filterClass"
-        @update:model-value="emit('update:filterStatus', String($event))"
-      >
-        <SelectTrigger class="w-32 bg-background">
-          <SelectValue placeholder="Semua Status" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem
-            value="all"
-            class="text-xs"
-          >
-            Semua Status
-          </SelectItem>
-          <SelectItem
-            value="approved"
-            class="text-xs"
-          >
-            Disetujui
-          </SelectItem>
-          <SelectItem
-            value="declined"
-            class="text-xs"
-          >
-            Ditolak
-          </SelectItem>
-        </SelectContent>
-      </Select>
+        @update:model-value="emit('update:filterStatus', $event)"
+      />
 
       <template v-if="filterClass">
         <Select
@@ -95,7 +69,7 @@ function handleBulkAction(value: string) {
           :disabled="selectedCount === 0"
           @update:model-value="handleBulkAction(String($event))"
         >
-          <SelectTrigger class="w-36 bg-background">
+          <SelectTrigger class="w-36">
             <SelectValue
               :placeholder="
                 selectedCount > 0 ? `Aksi (${selectedCount})` : 'Aksi Massal'
@@ -105,13 +79,13 @@ function handleBulkAction(value: string) {
           <SelectContent>
             <SelectItem
               value="approve"
-              class="text-xs text-success focus:text-success"
+              class="text-success focus:text-success"
             >
               Setujui
             </SelectItem>
             <SelectItem
               value="decline"
-              class="text-xs text-destructive focus:text-destructive"
+              class="text-destructive focus:text-destructive"
             >
               Tolak
             </SelectItem>
@@ -124,7 +98,7 @@ function handleBulkAction(value: string) {
           :disabled="selectedCount === 0"
           @update:model-value="emit('bulkTarget', String($event))"
         >
-          <SelectTrigger class="w-40 bg-background">
+          <SelectTrigger class="w-40">
             <SelectValue :placeholder="`Pindahkan ${selectedCount} ke...`" />
           </SelectTrigger>
           <SelectContent>
@@ -132,7 +106,6 @@ function handleBulkAction(value: string) {
               v-for="option in bulkTargetOptions"
               :key="option.id"
               :value="option.id"
-              class="text-xs"
             >
               {{ option.code }}
             </SelectItem>
@@ -141,13 +114,11 @@ function handleBulkAction(value: string) {
       </template>
     </div>
 
-    <div class="flex w-full items-center justify-end">
-      <SearchInput
-        :model-value="searchQuery"
-        label="Cari siswa"
-        :disabled="!filterClass"
-        @update:model-value="emit('update:searchQuery', String($event ?? ''))"
-      />
-    </div>
+    <SearchInput
+      :model-value="searchQuery"
+      label="Cari siswa"
+      :disabled="!filterClass"
+      @update:model-value="emit('update:searchQuery', String($event ?? ''))"
+    />
   </div>
 </template>

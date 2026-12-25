@@ -801,7 +801,7 @@ describe('MyFinanceView', () => {
     ).toContain('250.000')
 
     await summaryErrWrapper
-      .get('[data-testid="my-finance-summary-retry"]')
+      .get('[data-testid="my-finance-summary-error-alert"] button')
       .trigger('click')
     await flushPromises()
     expect(
@@ -829,7 +829,7 @@ describe('MyFinanceView', () => {
     ).toBe(false)
 
     await savingsErrWrapper
-      .get('[data-testid="my-finance-savings-retry"]')
+      .get('[data-testid="my-finance-savings-error-alert"] button')
       .trigger('click')
     await flushPromises()
     expect(
@@ -878,7 +878,7 @@ describe('MyFinanceView', () => {
     expect(wrapper.text()).toContain('TRF-202612-0002')
     expect(wrapper.text()).toContain('Ditolak')
     expect(wrapper.text()).toContain('Nominal di struk tidak terbaca')
-    expect(wrapper.text()).toContain('1 / 3')
+    expect(wrapper.text()).toContain('dari 25 konfirmasi transfer')
 
     await wrapper
       .get('[data-testid="open-transfer-confirmation-button"]')

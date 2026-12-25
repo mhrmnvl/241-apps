@@ -2,6 +2,7 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'
+import { PageCard } from '@mts241alikhlash/ui'
 import {
   Tabs,
   TabsContent,
@@ -12,7 +13,6 @@ import {
   queryEnum,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import CorrespondencePageCard from '@/shared/components/CorrespondencePageCard.vue'
 import LetterheadSettingsTab from '../components/LetterheadSettingsTab.vue'
 import SignerFormDialog from '../components/SignerFormDialog.vue'
 import SignersSettingsTab from '../components/SignersSettingsTab.vue'
@@ -143,7 +143,7 @@ function mutateSignerField(
 </script>
 
 <template>
-  <CorrespondencePageCard title="Pengaturan">
+  <PageCard title="Pengaturan">
     <Tabs v-model="activeTab">
       <TabsList>
         <TabsTrigger
@@ -226,5 +226,5 @@ function mutateSignerField(
         @update="handleUpdateSigner"
       />
     </template>
-  </CorrespondencePageCard>
+  </PageCard>
 </template>

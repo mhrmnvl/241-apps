@@ -1,14 +1,13 @@
-import type { TableColumn } from '@mts241alikhlash/ui'
+import { ActionCell, type TableColumn } from '@mts241alikhlash/ui'
 import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { Button } from '@mts241alikhlash/ui/button'
 import type { AuditLog } from '../types'
 
 export type ActionBadgeVariant =
   'default' | 'outline' | 'destructive' | 'secondary'
 
-export function getActionBadgeVariant(action: string): ActionBadgeVariant {
+function getActionBadgeVariant(action: string): ActionBadgeVariant {
   const lower = action.toLowerCase()
   if (
     lower.includes('create') ||
@@ -54,6 +53,7 @@ export function createAuditLogColumns(
       id: 'no',
       header: 'No',
       enableSorting: false,
+      meta: { mobile: 'hide' },
       cell: ({ row }) =>
         (options.getPage() - 1) * options.getLimit() + row.index + 1,
     },
@@ -84,6 +84,7 @@ export function createAuditLogColumns(
     {
       accessorKey: 'action',
       header: 'Aksi',
+      meta: { mobile: 'title' },
       cell: ({ row }) =>
         h(
           Badge,
@@ -116,17 +117,14 @@ export function createAuditLogColumns(
       id: 'actions',
       header: 'Opsi',
       enableSorting: false,
+      meta: { align: 'center' },
       cell: ({ row }) =>
-        h(
-          Button,
-          {
-            type: 'button',
-            variant: 'ghost',
-            size: 'sm',
-            onClick: () => options.onSelect(row.original),
-          },
-          () => 'Detail',
-        ),
+        h(ActionCell, {
+          viewLabel: 'Detail',
+          hideEdit: true,
+          hideDelete: true,
+          onView: () => options.onSelect(row.original),
+        }),
     },
   ]
 }

@@ -2,16 +2,14 @@
 import { computed, ref } from 'vue'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { createTagColumns } from '../components/tagColumns'
 import TagFormDialog from '../components/TagFormDialog.vue'
@@ -73,78 +71,60 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Tag</CardTitle>
-        <Button
-          v-if="canCreate"
-          type="button"
-          data-testid="add-tag-button"
-          @click="openCreate"
-        >
-          <Plus aria-hidden="true" />
-          Tambah Tag
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+  <PageCard title="Tag">
+    <template #actions>
+      <Button
+        v-if="canCreate"
+        type="button"
+        data-testid="add-tag-button"
+        @click="openCreate"
       >
+        <Plus aria-hidden="true" />
+        Tambah Tag
+      </Button>
+    </template>
+
+    <ServiceUnavailable
+      v-if="tagsQuery.isError.value"
+      subject="Tag"
+      message="Terjadi kesalahan saat mengambil daftar tag."
+      :retry="() => void tagsQuery.refetch()"
+      :is-retrying="tagsQuery.isFetching.value"
+    />
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="tags"
+      :is-loading="tagsQuery.isPending.value"
+      hide-pagination
+      hide-per-page
+      item-label="tag"
+    >
+      <template #header-right>
         <SearchInput
           v-model="search"
-          placeholder="Cari tag…"
-          class="max-w-sm"
+          label="Cari tag"
         />
+      </template>
 
-        <Alert
-          v-if="tagsQuery.isError.value"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat tag</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil daftar tag.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void tagsQuery.refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+      <template #empty>
+        <DataTableEmpty message="Belum ada tag konten." />
+      </template>
+    </DataTable>
 
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="tags"
-          :is-loading="tagsQuery.isPending.value"
-          hide-pagination
-          hide-per-page
-          item-label="tag"
-        >
-          <template #empty>
-            <DataTableEmpty message="Belum ada tag konten." />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <TagFormDialog
-      v-model:open="dialogOpen"
-      :editing="editing"
-      :submitting="
-        createMutation.isPending.value || updateMutation.isPending.value
-      "
-      :error-message="formError"
-      @create="handleCreate"
-      @update="handleUpdate"
-    />
-  </div>
+    <template #dialogs>
+      <TagFormDialog
+        v-model:open="dialogOpen"
+        :editing="editing"
+        :submitting="
+          createMutation.isPending.value || updateMutation.isPending.value
+        "
+        :error-message="formError"
+        @create="handleCreate"
+        @update="handleUpdate"
+      />
+    </template>
+  </PageCard>
 </template>

@@ -34,7 +34,7 @@ function setRegionNames(names: RegionNames) {
         <FloatingLabelField
           label="Jalan / Alamat"
           for="address-street"
-          :has-value="Boolean(address.street)"
+          :floating="Boolean(address.street)"
         >
           <Input
             id="address-street"
@@ -47,7 +47,7 @@ function setRegionNames(names: RegionNames) {
       <FloatingLabelField
         label="RT"
         for="address-rt"
-        :has-value="Boolean(address.rt)"
+        :floating="Boolean(address.rt)"
       >
         <Input
           id="address-rt"
@@ -60,7 +60,7 @@ function setRegionNames(names: RegionNames) {
       <FloatingLabelField
         label="RW"
         for="address-rw"
-        :has-value="Boolean(address.rw)"
+        :floating="Boolean(address.rw)"
       >
         <Input
           id="address-rw"
@@ -81,7 +81,7 @@ function setRegionNames(names: RegionNames) {
       <FloatingLabelField
         label="Kode Pos"
         for="address-postal"
-        :has-value="Boolean(address.postalCode)"
+        :floating="Boolean(address.postalCode)"
       >
         <Input
           id="address-postal"
@@ -94,7 +94,7 @@ function setRegionNames(names: RegionNames) {
       <FloatingLabelField
         label="Negara"
         for="address-country"
-        :has-value="Boolean(address.country)"
+        :floating="Boolean(address.country)"
       >
         <Input
           id="address-country"

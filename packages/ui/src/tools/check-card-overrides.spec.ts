@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   findCardOverrides,
   findOffScaleSpacing,
+  findPageFrames,
   findRawPalette,
 } from './check-card-overrides.mjs'
 
@@ -42,6 +43,21 @@ describe('findCardOverrides', () => {
       findCardOverrides('<Card gap="none" class="max-w-md">'),
     ).toHaveLength(0)
     expect(findCardOverrides('<CardTitle size="lg">')).toHaveLength(0)
+  })
+})
+
+describe('page frame', () => {
+  it('reports a Card that rebuilds the frame of PageCard', () => {
+    expect(
+      findPageFrames(
+        '<Card\n  gap="none"\n  class="flex min-h-0 flex-1 flex-col overflow-hidden"\n>',
+      ),
+    ).toHaveLength(1)
+  })
+
+  it('accepts PageCard and a card inside a page', () => {
+    expect(findPageFrames('<PageCard title="Siswa">')).toHaveLength(0)
+    expect(findPageFrames('<Card class="flex-1">')).toHaveLength(0)
   })
 })
 

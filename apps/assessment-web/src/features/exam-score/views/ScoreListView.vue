@@ -1,16 +1,10 @@
 <script setup lang="ts">
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed, onMounted, ref } from 'vue'
 import { Info, Loader2, Pencil, Save } from '@lucide/vue'
 import { useSsoApps } from '@mts241alikhlash/platform/auth'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import ScoreAdjustmentTable from '../components/ScoreAdjustmentTable.vue'
 import ScoreListFilterDialog from '../components/ScoreListFilterDialog.vue'
 import { useGroupScores } from '../composables/useGroupScores'
@@ -102,128 +96,107 @@ onMounted(() => void loadSsoApps())
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Nilai Ujian</CardTitle>
-        <div
-          v-if="!editing"
-          class="flex shrink-0 gap-2"
-        >
-          <Button
-            v-if="offlineScoresUrl"
-            variant="outline"
-            as-child
-          >
-            <a :href="offlineScoresUrl">Isi Nilai Offline</a>
-          </Button>
-          <Button
-            v-if="adjustments?.canEdit && rawSelectedRows.length > 0"
-            @click="startEditing"
-          >
-            <Pencil />
-            Ubah
-          </Button>
-        </div>
-      </CardHeader>
-
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
-      >
-        <Alert v-if="hasLimitedLookups">
-          <Info class="size-4" />
-          <AlertDescription>
-            Sebagian data referensi tidak dapat dimuat karena izin akun
-            terbatas; filter ditampilkan dari data nilai ujian yang tersedia.
-          </AlertDescription>
-        </Alert>
-
-        <div
-          v-if="listError"
-          class="space-y-3 rounded-md border p-4"
-          role="alert"
-        >
-          <p class="text-control">{{ listError }}</p>
-          <Button
-            variant="outline"
-            @click="refresh()"
-          >
-            Coba lagi
-          </Button>
-        </div>
-
-        <ScoreAdjustmentTable
-          v-else
-          v-model:search="search"
-          v-model:semester-id="semesterId"
-          v-model:period-key="periodKey"
-          v-model:grade-id="gradeId"
-          v-model:classroom-id="classroomId"
-          v-model:subject-id="subjectId"
-          :rows="rows"
-          :loading="loading"
-          :empty-message="emptyMessage"
-          :can-semesters="canSemesters"
-          :active-filters-count="activeFiltersCount"
-          :period-options="periodOptions"
-          :grade-options="gradeOptions"
-          :classroom-options="classroomOptions"
-          :subject-options="subjectOptions"
-          :nisn-by-student="nisnByStudent"
-          :editing="editing"
-          :draft="draft"
-          @open-filter="filterOpen = true"
-          @set-draft="setDraft"
-        />
-      </CardContent>
-
-      <CardFooter
-        v-if="editing"
-        class="justify-end gap-2"
+  <PageCard title="Nilai Ujian">
+    <template #actions>
+      <div
+        v-if="!editing"
+        class="flex shrink-0 gap-2"
       >
         <Button
+          v-if="offlineScoresUrl"
           variant="outline"
-          :disabled="saving"
-          @click="editing = false"
+          as-child
         >
-          Batal
+          <a :href="offlineScoresUrl">Isi Nilai Offline</a>
         </Button>
         <Button
-          :disabled="saving"
-          @click="saveAdjustments"
+          v-if="adjustments?.canEdit && rawSelectedRows.length > 0"
+          @click="startEditing"
         >
-          <Loader2
-            v-if="saving"
-            class="animate-spin"
-          />
-          <Save v-else />
-          Simpan
+          <Pencil />
+          Ubah
         </Button>
-      </CardFooter>
-      <CardFooter
-        v-else
-        plain
-      />
-    </Card>
+      </div>
+    </template>
 
-    <ScoreListFilterDialog
-      v-model:open="filterOpen"
+    <Alert v-if="hasLimitedLookups">
+      <Info class="size-4" />
+      <AlertDescription>
+        Sebagian data referensi tidak dapat dimuat karena izin akun terbatas;
+        filter ditampilkan dari data nilai ujian yang tersedia.
+      </AlertDescription>
+    </Alert>
+
+    <ServiceUnavailable
+      v-if="listError"
+      :message="listError"
+      :retry="() => void refresh()"
+    />
+
+    <ScoreAdjustmentTable
+      v-else
+      v-model:search="search"
       v-model:semester-id="semesterId"
       v-model:period-key="periodKey"
       v-model:grade-id="gradeId"
       v-model:classroom-id="classroomId"
       v-model:subject-id="subjectId"
+      :rows="rows"
+      :loading="loading"
+      :empty-message="emptyMessage"
       :can-semesters="canSemesters"
       :active-filters-count="activeFiltersCount"
       :period-options="periodOptions"
       :grade-options="gradeOptions"
       :classroom-options="classroomOptions"
       :subject-options="subjectOptions"
-      @reset="resetFilters"
+      :nisn-by-student="nisnByStudent"
+      :editing="editing"
+      :draft="draft"
+      @open-filter="filterOpen = true"
+      @set-draft="setDraft"
     />
-  </div>
+
+    <template
+      v-if="editing"
+      #footer
+    >
+      <Button
+        variant="outline"
+        :disabled="saving"
+        @click="editing = false"
+      >
+        Batal
+      </Button>
+      <Button
+        :disabled="saving"
+        @click="saveAdjustments"
+      >
+        <Loader2
+          v-if="saving"
+          class="animate-spin"
+        />
+        <Save v-else />
+        Simpan
+      </Button>
+    </template>
+
+    <template #dialogs>
+      <ScoreListFilterDialog
+        v-model:open="filterOpen"
+        v-model:semester-id="semesterId"
+        v-model:period-key="periodKey"
+        v-model:grade-id="gradeId"
+        v-model:classroom-id="classroomId"
+        v-model:subject-id="subjectId"
+        :can-semesters="canSemesters"
+        :active-filters-count="activeFiltersCount"
+        :period-options="periodOptions"
+        :grade-options="gradeOptions"
+        :classroom-options="classroomOptions"
+        :subject-options="subjectOptions"
+        @reset="resetFilters"
+      />
+    </template>
+  </PageCard>
 </template>

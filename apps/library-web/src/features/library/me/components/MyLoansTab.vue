@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty, FilterDialog } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import {
+  DataTable,
+  DataTableEmpty,
+  FilterDialog,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Select,
@@ -50,23 +54,12 @@ function onStatusChange(val: AcceptableValue) {
 </script>
 
 <template>
-  <Alert
+  <ServiceUnavailable
     v-if="isError"
-    variant="destructive"
-    role="alert"
-  >
-    <AlertTitle>Gagal memuat pinjaman Anda</AlertTitle>
-    <AlertDescription class="flex items-center justify-between gap-2">
-      <span>Terjadi kesalahan saat mengambil riwayat peminjaman.</span>
-      <Button
-        type="button"
-        variant="outline"
-        @click="emit('retry')"
-      >
-        Muat Ulang
-      </Button>
-    </AlertDescription>
-  </Alert>
+    subject="Pinjaman Anda"
+    message="Terjadi kesalahan saat mengambil riwayat peminjaman."
+    :retry="() => emit('retry')"
+  />
 
   <DataTable
     v-else

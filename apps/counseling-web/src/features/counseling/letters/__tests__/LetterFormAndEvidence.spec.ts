@@ -313,7 +313,7 @@ describe('LetterFormView edit preservation & LinkIncidentEvidenceDialog permissi
       getSpy.mock.calls.some((call) => call[0] === '/counseling-incidents'),
     ).toBe(true)
     expect(document.body.textContent).toContain(
-      'Gagal memuat data bukti insiden',
+      'Data bukti insiden belum bisa dimuat',
     )
     const confirmOnErr = document.body.querySelector<HTMLButtonElement>(
       '[data-testid="confirm-link-evidence"]',

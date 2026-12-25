@@ -6,22 +6,18 @@ import { useQuery } from '@tanstack/vue-query'
 import {
   ActionCell,
   DataTable,
-  DataTableEmpty,
-  SearchInput,
   type DataTableColumnDef,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import {
   AcademicPeriodFilter,
   useSemestersQuery,
 } from '@/features/lookup/semester'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { extracurricularApi } from '../api/extracurricularApi'
 import { extracurricularQueryKeys } from '../queryKeys'
 import type { ExtracurricularScoreSummary } from '../types'
@@ -54,6 +50,7 @@ const listQuery = useQuery({
     () => !semestersQuery.isPending.value || Boolean(selectedSemesterId.value),
   ),
 })
+const failure = loadFailure(semestersQuery, listQuery)
 
 const rows = computed<ExtracurricularDirectoryRow[]>(() => {
   const keyword = search.value.trim().toLowerCase()
@@ -127,62 +124,56 @@ useBreadcrumbs(() => [
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Daftar Ekstrakurikuler</CardTitle>
-      </CardHeader>
+  <PageCard title="Daftar Ekstrakurikuler">
+    <ServiceUnavailable
+      v-if="failure.isLoadingError.value"
+      subject="Daftar ekstrakurikuler"
+      message="Terjadi gangguan saat mengambil daftar ekstrakurikuler."
+      :retry="failure.refetch"
+      :is-retrying="failure.isFetching.value"
+    />
 
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
-      >
-        <DataTable
-          mobile="cards"
-          :columns="columns"
-          :data="rows"
-          :is-loading="listQuery.isPending.value"
-          item-label="ekstrakurikuler"
-          hide-pagination
-          :row-clickable="() => true"
-          @row-click="(row: ExtracurricularDirectoryRow) => openDetail(row.id)"
-        >
-          <template #filters>
-            <AcademicPeriodFilter
-              v-if="(semestersQuery.data.value ?? []).length > 0"
-              v-model:semester-id="selectedSemesterId"
-              :semesters="semestersQuery.data.value ?? []"
-            />
-          </template>
-          <template #header-right>
-            <SearchInput
-              v-model="search"
-              class="sm:w-48"
-              label="Cari ekstrakurikuler"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              v-model="search"
-              class="w-full"
-              label="Cari ekstrakurikuler"
-            />
-          </template>
-          <template #empty>
-            <DataTableEmpty
-              :message="
-                search.trim()
-                  ? 'Tidak ada ekstrakurikuler yang cocok dengan pencarian.'
-                  : 'Belum ada ekstrakurikuler.'
-              "
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="rows"
+      :is-loading="listQuery.isPending.value"
+      item-label="ekstrakurikuler"
+      hide-pagination
+      :row-clickable="() => true"
+      @row-click="(row: ExtracurricularDirectoryRow) => openDetail(row.id)"
+    >
+      <template #filters>
+        <AcademicPeriodFilter
+          v-if="(semestersQuery.data.value ?? []).length > 0"
+          v-model:semester-id="selectedSemesterId"
+          :semesters="semestersQuery.data.value ?? []"
+        />
+      </template>
+      <template #header-right>
+        <SearchInput
+          v-model="search"
+          class="sm:w-48"
+          label="Cari ekstrakurikuler"
+        />
+      </template>
+      <template #mobile-toolbar>
+        <SearchInput
+          v-model="search"
+          class="w-full"
+          label="Cari ekstrakurikuler"
+        />
+      </template>
+      <template #empty>
+        <DataTableEmpty
+          :message="
+            search.trim()
+              ? 'Tidak ada ekstrakurikuler yang cocok dengan pencarian.'
+              : 'Belum ada ekstrakurikuler.'
+          "
+        />
+      </template>
+    </DataTable>
+  </PageCard>
 </template>
