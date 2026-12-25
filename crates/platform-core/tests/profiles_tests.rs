@@ -173,7 +173,7 @@ fn named(request: &Request) -> ResponseTemplate {
         .into_iter()
         .flatten()
         .filter(|id| **id != json!(Uuid::from_u128(9)))
-        .map(|id| json!({ "userId": id, "name": format!("Name {}", id.as_str().unwrap_or_default()) }))
+        .map(|id| json!({ "userId": id, "username": "user", "isActive": true, "name": format!("Name {}", id.as_str().unwrap_or_default()) }))
         .collect();
     ResponseTemplate::new(200).set_body_json(json!({ "data": rows }))
 }

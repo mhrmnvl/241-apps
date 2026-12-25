@@ -336,7 +336,7 @@ async fn question_scope_and_best_effort_author_lookup(pool: PgPool) -> TestResul
     Mock::given(method("POST"))
         .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "userId": teacher_id, "name": "Ustadz Ahmad" }]
+            "data": [{ "userId": teacher_id, "username": "user", "isActive": true, "name": "Ustadz Ahmad" }]
         })))
         .mount(&server)
         .await;
@@ -963,8 +963,8 @@ async fn review_workflow_submit_return_approve_and_audit(pool: PgPool) -> TestRe
     Mock::given(method("POST"))
         .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [
-            { "userId": author, "name": "Ani" },
-            { "userId": reviewer, "name": "Budi" }
+            { "userId": author, "username": "user", "isActive": true, "name": "Ani" },
+            { "userId": reviewer, "username": "user", "isActive": true, "name": "Budi" }
         ] })))
         .expect(1)
         .mount(&server)
