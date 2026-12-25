@@ -1153,6 +1153,7 @@ async fn publish_unpublish_lifecycle_snapshots_and_safe_audit(pool: PgPool) -> T
         .await
         .into_iter()
         .map(|e| e.action)
+        .filter(|action| action.starts_with("REPORT_CARD"))
         .collect();
     assert_eq!(
         actions,

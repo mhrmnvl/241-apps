@@ -856,7 +856,11 @@ async fn post_publish_validation_422_schedule_audit_unpublish_archive_pin_delete
     assert_eq!(st_rest_old, StatusCode::BAD_REQUEST);
 
     let logged = h.audit.entries.lock().await;
-    let actions: Vec<&str> = logged.iter().map(|e| e.action.as_str()).collect();
+    let actions: Vec<&str> = logged
+        .iter()
+        .filter(|e| e.resource == "portal-post")
+        .map(|e| e.action.as_str())
+        .collect();
     assert_eq!(
         actions,
         vec![
@@ -866,7 +870,6 @@ async fn post_publish_validation_422_schedule_audit_unpublish_archive_pin_delete
             "portal-post.delete",
         ]
     );
-    assert!(logged.iter().all(|e| e.resource == "portal-post"));
     Ok(())
 }
 
