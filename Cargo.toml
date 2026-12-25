@@ -60,7 +60,7 @@ jiff = { version = "1", features = ["serde", "tzdb-bundle-always"] }
 jiff-sqlx = { version = "1", features = ["postgres"] }
 rand = { version = "0.10", default-features = false, features = ["std", "std_rng", "sys_rng", "thread_rng"] }
 reqwest = { version = "0.13", default-features = false, features = ["json", "query", "form", "rustls"] }
-rust_xlsxwriter = { version = "0.105", default-features = false }
+rust_xlsxwriter = { version = "0.107", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"
