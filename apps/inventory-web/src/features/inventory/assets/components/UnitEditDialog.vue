@@ -1,16 +1,6 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FormDialog } from '@mts241alikhlash/ui'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {
@@ -111,116 +101,80 @@ const onSubmit = handleSubmit((values) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="`Ubah Unit ${unit?.unitNumber ?? ''}`"
+    description="Sesuaikan kondisi, status, lokasi, atau catatan unit aset."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="isSaving"
+    :submit-disabled="formDisabled"
+    :error-message="metadataError"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>Ubah Unit {{ unit?.unitNumber }}</DialogTitle>
-        <DialogDescription>
-          Sesuaikan kondisi, status, lokasi, atau catatan unit aset.
-        </DialogDescription>
-      </DialogHeader>
-
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
+    <FloatingField
+      v-for="field in selectFields"
+      :key="field.name"
+      v-slot="{ value, handleChange }"
+      :name="field.name"
+      :label="field.label"
+      required
+    >
+      <Select
+        :model-value="String(value ?? '')"
+        :disabled="field.disabled"
+        @update:model-value="handleChange"
       >
-        <DialogBody class="space-y-4">
-          <Alert
-            v-if="metadataError"
-            variant="destructive"
-            role="alert"
+        <FormControl>
+          <SelectTrigger class="w-full">
+            <SelectValue :placeholder="field.placeholder" />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent>
+          <SelectItem
+            v-for="option in field.options"
+            :key="option.id"
+            :value="option.id"
           >
-            <AlertDescription>{{ metadataError }}</AlertDescription>
-          </Alert>
+            {{ option.name }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </FloatingField>
 
-          <FloatingField
-            v-for="field in selectFields"
-            :key="field.name"
-            v-slot="{ value, handleChange }"
-            :name="field.name"
-            :label="field.label"
-            required
-          >
-            <Select
-              :model-value="String(value ?? '')"
-              :disabled="field.disabled"
-              @update:model-value="handleChange"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full">
-                  <SelectValue :placeholder="field.placeholder" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem
-                  v-for="option in field.options"
-                  :key="option.id"
-                  :value="option.id"
-                >
-                  {{ option.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </FloatingField>
+    <p
+      v-if="statusLocked"
+      class="text-xs text-muted-foreground"
+    >
+      Status unit terkunci karena sedang dalam proses peminjaman aktif.
+    </p>
 
-          <p
-            v-if="statusLocked"
-            class="text-xs text-muted-foreground"
-          >
-            Status unit terkunci karena sedang dalam proses peminjaman aktif.
-          </p>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="barcode"
+      label="Barcode"
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          :disabled="formDisabled"
+        />
+      </FormControl>
+    </FloatingField>
 
-          <FloatingField
-            v-slot="{ componentField }"
-            name="barcode"
-            label="Barcode"
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                :disabled="formDisabled"
-              />
-            </FormControl>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="notes"
-            label="Catatan"
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                rows="3"
-                :disabled="formDisabled"
-              />
-            </FormControl>
-          </FloatingField>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="isSaving"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="formDisabled"
-          >
-            {{ isSaving ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="notes"
+      label="Catatan"
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          rows="3"
+          :disabled="formDisabled"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>

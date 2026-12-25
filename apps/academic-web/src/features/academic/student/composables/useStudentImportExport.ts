@@ -15,6 +15,7 @@ const BATCH_SIZE = 25
 export function useStudentImportExport(options: {
   search: Ref<string>
   classroomId: Ref<string>
+  gradeId: Ref<string>
   onImportSuccess: () => void
 }) {
   const isImportExportOpen = ref(false)
@@ -43,6 +44,8 @@ export function useStudentImportExport(options: {
           options.classroomId.value === 'all'
             ? undefined
             : options.classroomId.value,
+        gradeId:
+          options.gradeId.value === 'all' ? undefined : options.gradeId.value,
       })
       const dateStr = new Date().toISOString().split('T')[0] ?? 'export'
       downloadBlob(blob, `Data_Siswa_${dateStr}.xlsx`)

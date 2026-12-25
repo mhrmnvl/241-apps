@@ -6,7 +6,7 @@ import { dashboardApi } from '../api/dashboardApi'
 export const DASHBOARD_QUERY_KEYS = {
   assets: ['inventory', 'dashboard', 'assets'] as const,
   loans: ['inventory', 'dashboard', 'loans'] as const,
-  pendingApprovals: ['inventory', 'approvals', 'pending'] as const,
+  pendingApprovals: ['inventory', 'approvals', 'count'] as const,
 }
 
 export function useDashboard() {
@@ -33,13 +33,9 @@ export function useDashboard() {
 
   const approvalsQuery = useQuery({
     queryKey: DASHBOARD_QUERY_KEYS.pendingApprovals,
-    queryFn: () => dashboardApi.getPendingApprovals(),
+    queryFn: () => dashboardApi.countPendingApprovals(),
     enabled: canViewApprovals,
   })
-
-  const pendingApprovalsCount = computed(
-    () => approvalsQuery.data.value?.length,
-  )
 
   return {
     canViewAssets,
@@ -49,6 +45,5 @@ export function useDashboard() {
     assetsQuery,
     loansQuery,
     approvalsQuery,
-    pendingApprovalsCount,
   }
 }

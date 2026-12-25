@@ -9,6 +9,7 @@ import {
 } from '@/features/lookup/classroom'
 import { semesterApi } from '@/features/lookup/semester'
 import { EVERY_GRADE } from '@/features/lookup/teaching-assignment'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { attendanceApi } from '../api/attendanceApi'
 import {
   computeClassPercentage,
@@ -173,6 +174,12 @@ export function useAttendanceRecap() {
   )
 
   return {
+    failure: loadFailure(
+      semestersQuery,
+      classroomsQuery,
+      recapQuery,
+      trendQuery,
+    ),
     missingPermissions,
     semesters,
     selectedSemesterId,

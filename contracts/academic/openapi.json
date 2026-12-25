@@ -23302,6 +23302,17 @@
         "parameters": [
           {
             "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
             "name": "employeeId",
             "required": false,
             "schema": {

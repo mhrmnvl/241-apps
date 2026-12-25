@@ -2,7 +2,7 @@
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, nextTick, ref } from 'vue'
 import { Plus, Printer } from '@lucide/vue'
-import { DataTable } from '@mts241alikhlash/ui'
+import { DataTable, SelectFilter } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -10,17 +10,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
 import type { InventoryMetadata } from '../../reference-data/types'
 import {
   DEFAULT_PAPER_ID,
-  PAPER_SIZES,
+  PAPER_OPTIONS,
   labelSheetLayout,
 } from '../logic/labelSheetLayout'
 import type { InventoryAsset, InventoryAssetUnit, LabelUnit } from '../types'
@@ -95,23 +88,11 @@ const unitColumns = computed(() =>
         <span class="mr-1 text-xs text-muted-foreground">
           {{ sheetPlan.labelsPerPage }} label/halaman
         </span>
-        <Select
-          :model-value="paperSize"
-          @update:model-value="paperSize = String($event ?? DEFAULT_PAPER_ID)"
-        >
-          <SelectTrigger class="w-[190px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem
-              v-for="paper in PAPER_SIZES"
-              :key="paper.id"
-              :value="paper.id"
-            >
-              {{ paper.label }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
+        <SelectFilter
+          v-model="paperSize"
+          label="Ukuran kertas"
+          :options="PAPER_OPTIONS"
+        />
         <Button
           v-if="selectedUnits.length > 0"
           variant="outline"
@@ -141,6 +122,7 @@ const unitColumns = computed(() =>
     </CardHeader>
     <CardContent variant="standard">
       <DataTable
+        mobile="cards"
         :columns="unitColumns"
         :data="asset.units"
         :is-loading="false"

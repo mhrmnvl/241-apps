@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { ConfirmDialog, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import {
+  ConfirmDialog,
+  DataTable,
+  DataTableEmpty,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
   DialogBody,
@@ -105,19 +109,11 @@ watch(
         >
           <AlertDescription>{{ removeError }}</AlertDescription>
         </Alert>
-        <Alert
+        <ServiceUnavailable
           v-if="error"
-          variant="destructive"
-          class="space-y-3"
-        >
-          <AlertDescription>{{ error }}</AlertDescription>
-          <Button
-            variant="outline"
-            @click="load"
-          >
-            Coba lagi
-          </Button>
-        </Alert>
+          :message="error"
+          :retry="load"
+        />
         <DataTable
           v-else
           mobile="cards"

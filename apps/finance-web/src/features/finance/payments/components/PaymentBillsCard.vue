@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { Plus } from '@lucide/vue'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -121,23 +122,12 @@ const selectedActivityGroup = defineModel<'ALL' | ActivityGroupKey>(
         <Skeleton class="h-16 w-full" />
       </div>
 
-      <Alert
+      <ServiceUnavailable
         v-else-if="isError"
-        variant="destructive"
-        role="alert"
-      >
-        <AlertDescription class="flex items-center justify-between gap-2">
-          <span>Gagal memuat daftar tagihan pembayar.</span>
-          <Button
-            type="button"
-            variant="outline"
-            size="xs"
-            @click="emit('refetchBills')"
-          >
-            Muat Ulang
-          </Button>
-        </AlertDescription>
-      </Alert>
+        subject="Daftar tagihan pembayar"
+        message="Terjadi gangguan saat mengambil data."
+        :retry="() => emit('refetchBills')"
+      />
 
       <Empty
         v-else-if="payableBillsCount === 0"

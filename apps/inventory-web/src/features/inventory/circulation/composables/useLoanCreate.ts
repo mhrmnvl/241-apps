@@ -1,7 +1,8 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
-import { computed, onScopeDispose, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { refDebounced } from '@vueuse/core'
 import { toast } from 'vue-sonner'
 import { usePersistentSelection } from '@/shared/selection'
 import { assetApi } from '../../assets/api/assetApi'
@@ -19,18 +20,7 @@ export function useLoanCreate() {
   const page = ref(1)
   const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const search = ref('')
-  const debouncedSearch = ref('')
-
-  let timer: ReturnType<typeof setTimeout> | undefined
-  watch(search, (value) => {
-    if (timer) clearTimeout(timer)
-    timer = setTimeout(() => {
-      debouncedSearch.value = value
-    }, 350)
-  })
-  onScopeDispose(() => {
-    if (timer) clearTimeout(timer)
-  })
+  const debouncedSearch = refDebounced(search, 350)
 
   watch([debouncedSearch, pageSize], () => {
     page.value = 1
@@ -91,6 +81,7 @@ export function useLoanCreate() {
     units,
     totalItems,
     isPending: unitsQuery.isPending,
+    isFetching: unitsQuery.isFetching,
     loadError,
     refetch: unitsQuery.refetch,
     selection,

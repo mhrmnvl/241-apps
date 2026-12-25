@@ -10,6 +10,7 @@ use crate::modules::teaching_assignments::domain::{
     ValidatedUpdateTeachingAssignment,
 };
 use crate::modules::teaching_assignments::repo::{TeachingAssignmentRow, commands, queries};
+use crate::modules::teaching_assignments::use_cases::teacher_search::find_teacher_ids;
 use crate::shared::active_period::resolve_active_semester_id;
 use crate::shared::person_refs::resolve_employee_refs;
 use crate::state::AcademicState;
@@ -103,13 +104,22 @@ async fn validate_update_refs(
 pub(crate) async fn list_paged(
     state: &AcademicState,
     filter: &TeachingAssignmentListFilter,
+    search: Option<&str>,
     page: NormalizedPagination,
 ) -> Result<PagedTeachingAssignments, AppError> {
     let resolved_semester = match filter.semester_id {
         Some(id) => Some(id),
         None => resolve_active_semester_id(&state.pool).await?,
     };
-    let (rows, total) = queries::list_paged(&state.pool, filter, resolved_semester, page).await?;
+    let teacher_ids = find_teacher_ids(state, resolved_semester, search).await?;
+    let (rows, total) = queries::list_paged(
+        &state.pool,
+        filter,
+        resolved_semester,
+        teacher_ids.as_deref(),
+        page,
+    )
+    .await?;
     let items = enrich_many(state, rows).await?;
     Ok(PagedTeachingAssignments { items, total })
 }
@@ -134,7 +144,7 @@ pub(crate) async fn list_mine(
         employee_id: Some(employee_id),
         ..filter
     };
-    list_paged(state, &own_filter, page).await
+    list_paged(state, &own_filter, None, page).await
 }
 
 pub(crate) async fn get_by_id(

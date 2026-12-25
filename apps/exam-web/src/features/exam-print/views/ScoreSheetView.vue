@@ -9,17 +9,12 @@ import { toast } from 'vue-sonner'
 import {
   ActionCell,
   DataTable,
-  DataTableEmpty,
   type DataTableColumnDef,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { useOfflineSchedules } from '@/features/exam-offline/composables/useOfflineSchedules'
 import { examOfflineService } from '@/features/exam-offline/services/examOfflineService'
@@ -132,78 +127,64 @@ function changePageSize(size: number) {
 </script>
 
 <template>
-  <div class="print-body flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Score Sheet</CardTitle>
-        <Button
-          :disabled="loading || printing || schedules.length === 0"
-          @click="print(schedules)"
-        >
-          {{ printing ? 'Menyiapkan…' : 'Cetak semua' }}
-        </Button>
-      </CardHeader>
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col overflow-auto"
+  <PageCard
+    title="Score Sheet"
+    class="print-body"
+  >
+    <template #actions>
+      <Button
+        :disabled="loading || printing || schedules.length === 0"
+        @click="print(schedules)"
       >
-        <div
-          v-if="listError"
-          class="space-y-3 rounded-md border p-4"
-          role="alert"
-        >
-          <p class="text-control">{{ listError }}</p>
-          <Button
-            variant="outline"
-            @click="refresh()"
-          >
-            Coba lagi
-          </Button>
-        </div>
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="schedules"
-          :page="page"
-          :page-size="pageSize"
-          :is-loading="loading"
-          item-label="kelas"
-          @update:page="page = $event"
-          @update:page-size="changePageSize"
-        >
-          <template #empty>
-            <DataTableEmpty message="Belum ada ujian offline." />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
+        {{ printing ? 'Menyiapkan…' : 'Cetak semua' }}
+      </Button>
+    </template>
 
-    <div
-      v-if="printList.length > 0"
-      class="print-only"
+    <ServiceUnavailable
+      v-if="listError"
+      :message="listError"
+      :retry="() => void refresh()"
+    />
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="schedules"
+      :page="page"
+      :page-size="pageSize"
+      :is-loading="loading"
+      item-label="kelas"
+      @update:page="page = $event"
+      @update:page-size="changePageSize"
     >
-      <div class="print-stack">
-        <ScoreSheet
-          v-for="sheet in printList"
-          :key="sheet.schedule.scheduleId"
-          :subject="sheet.schedule.subjectName ?? '-'"
-          :classroom="sheet.schedule.classroomName ?? '-'"
-          :kind="offlineKindLabel(sheet.schedule.offlineKind)"
-          :max-score="sheet.schedule.maxScore"
-          :exam-type="sheet.schedule.examType"
-          :semester-id="sheet.schedule.semesterId"
-          :date="formatDate(sheet.schedule.startsAt, 'weekdayLong')"
-          :starts-at="sheet.schedule.startsAt"
-          :ends-at="sheet.schedule.endsAt"
-          :students="sheet.students"
-          stacked
-        />
+      <template #empty>
+        <DataTableEmpty message="Belum ada ujian offline." />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <div
+        v-if="printList.length > 0"
+        class="print-only"
+      >
+        <div class="print-stack">
+          <ScoreSheet
+            v-for="sheet in printList"
+            :key="sheet.schedule.scheduleId"
+            :subject="sheet.schedule.subjectName ?? '-'"
+            :classroom="sheet.schedule.classroomName ?? '-'"
+            :kind="offlineKindLabel(sheet.schedule.offlineKind)"
+            :max-score="sheet.schedule.maxScore"
+            :exam-type="sheet.schedule.examType"
+            :semester-id="sheet.schedule.semesterId"
+            :date="formatDate(sheet.schedule.startsAt, 'weekdayLong')"
+            :starts-at="sheet.schedule.startsAt"
+            :ends-at="sheet.schedule.endsAt"
+            :students="sheet.students"
+            stacked
+          />
+        </div>
       </div>
-    </div>
-  </div>
+    </template>
+  </PageCard>
 </template>

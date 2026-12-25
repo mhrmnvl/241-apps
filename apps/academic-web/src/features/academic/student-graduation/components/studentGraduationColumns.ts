@@ -33,6 +33,7 @@ export function createStudentGraduationColumns(
     {
       id: 'studentName',
       header: 'Nama Siswa',
+      meta: { mobile: 'title' },
       cell: ({ row }) => row.original.student?.user?.profile?.name ?? '-',
     },
     {

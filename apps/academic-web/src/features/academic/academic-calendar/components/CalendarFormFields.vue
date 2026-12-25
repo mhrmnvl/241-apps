@@ -35,7 +35,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="space-y-6 p-6 md:p-8">
+  <div class="space-y-4">
     <Alert
       v-if="!canReadCalendarTypes"
       role="status"
@@ -61,7 +61,7 @@ const emit = defineEmits<{
       </AlertDescription>
     </Alert>
 
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
       <FloatingField
         v-slot="{ componentField }"
         name="title"

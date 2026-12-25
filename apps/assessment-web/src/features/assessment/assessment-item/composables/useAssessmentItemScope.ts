@@ -7,6 +7,7 @@ import {
   EVERY_GRADE,
   EVERY_SUBJECT,
 } from '@/features/lookup/teaching-assignment'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { fetchItemsForAssignments } from '../api/assessmentItemApi'
 import type { AssessmentCategory } from '../constants/category'
 import { assessmentItemQueryKeys } from '../queryKeys'
@@ -191,6 +192,7 @@ export function useAssessmentItemScope(
 
   return {
     ...context,
+    failure: loadFailure(context.failure, itemsQuery),
     selectedGradeId,
     taskClassroomId,
     taskSubjectId,

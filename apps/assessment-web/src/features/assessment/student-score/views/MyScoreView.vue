@@ -1,21 +1,13 @@
 <script setup lang="ts">
-import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import {
-  BackButton,
   DataTable,
   DataTableEmpty,
+  PageCard,
   SearchInput,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { toast } from 'vue-sonner'
 import {
   createMyScoreSubjectColumns,
   groupMyScoresBySubject,
@@ -24,15 +16,9 @@ import {
 import MyScoreSubjectPanel from '../components/MyScoreSubjectPanel.vue'
 import { useMyScoresQuery } from '../composables/useMyScoresQuery'
 
-const { rows, loading, error } = useMyScoresQuery()
+const { failure, rows, loading } = useMyScoresQuery()
 const search = ref('')
 const selectedKey = ref<string | null>(null)
-
-watch(error, (err) => {
-  if (err) {
-    toast.error(readServiceError(err, 'Gagal memuat nilai Anda.'))
-  }
-})
 
 const subjects = computed(() => groupMyScoresBySubject(rows.value))
 
@@ -66,70 +52,58 @@ useBreadcrumbs(() => [
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard
+    :title="selectedSubject ? selectedSubject.subjectName : 'Nilai'"
+    :back-label="selectedSubject ? 'Kembali ke Nilai' : undefined"
+    @back="selectedKey = null"
+  >
+    <ServiceUnavailable
+      v-if="failure.isLoadingError.value"
+      subject="Nilai"
+      message="Terjadi gangguan saat mengambil nilai."
+      :retry="failure.refetch"
+      :is-retrying="failure.isFetching.value"
+    />
+
+    <MyScoreSubjectPanel
+      v-else-if="selectedSubject"
+      :subject="selectedSubject"
+    />
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="filteredSubjects"
+      :is-loading="loading"
+      item-label="mata pelajaran"
+      hide-pagination
+      :row-clickable="() => true"
+      @row-click="openSubject"
     >
-      <CardHeader standard>
-        <div class="flex min-w-0 items-center gap-3">
-          <BackButton
-            v-if="selectedSubject"
-            label="Kembali ke Nilai"
-            @click="selectedKey = null"
-          />
-          <CardTitle size="lg">
-            {{ selectedSubject ? selectedSubject.subjectName : 'Nilai' }}
-          </CardTitle>
-        </div>
-      </CardHeader>
-
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
-      >
-        <MyScoreSubjectPanel
-          v-if="selectedSubject"
-          :subject="selectedSubject"
+      <template #header-right>
+        <SearchInput
+          v-model="search"
+          class="sm:w-48"
+          label="Cari mapel atau guru"
         />
-
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="filteredSubjects"
-          :is-loading="loading"
-          item-label="mata pelajaran"
-          hide-pagination
-          :row-clickable="() => true"
-          @row-click="openSubject"
-        >
-          <template #header-right>
-            <SearchInput
-              v-model="search"
-              class="sm:w-48"
-              label="Cari mapel atau guru"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              v-model="search"
-              label="Cari mapel atau guru"
-              class="w-full"
-            />
-          </template>
-          <template #empty>
-            <DataTableEmpty
-              :message="
-                search.trim()
-                  ? 'Tidak ada mata pelajaran yang cocok dengan pencarian.'
-                  : 'Belum ada penilaian untuk Anda pada semester ini. Nilai muncul di sini setelah guru membuat penilaian dan mengisinya.'
-              "
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+      </template>
+      <template #mobile-toolbar>
+        <SearchInput
+          v-model="search"
+          label="Cari mapel atau guru"
+          class="w-full"
+        />
+      </template>
+      <template #empty>
+        <DataTableEmpty
+          :message="
+            search.trim()
+              ? 'Tidak ada mata pelajaran yang cocok dengan pencarian.'
+              : 'Belum ada penilaian untuk Anda pada semester ini. Nilai muncul di sini setelah guru membuat penilaian dan mengisinya.'
+          "
+        />
+      </template>
+    </DataTable>
+  </PageCard>
 </template>

@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
-import { Filter, RefreshCw } from '@lucide/vue'
+import { Filter } from '@lucide/vue'
 import {
   DataTable,
   DataTableEmpty,
   FilterDialog,
+  PageCard,
   SearchInput,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import DispositionStatusDialog from '@/features/correspondence/incoming/components/DispositionStatusDialog.vue'
 import type { UpdateDispositionPayload } from '@/features/correspondence/incoming/types'
-import CorrespondencePageCard from '@/shared/components/CorrespondencePageCard.vue'
 import { createMyDispositionColumns } from '../components/myDispositionColumns'
 import MyDispositionDetailDialog from '../components/MyDispositionDetailDialog.vue'
 import MyDispositionFilterControls from '../components/MyDispositionFilterControls.vue'
@@ -99,25 +99,13 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <CorrespondencePageCard title="Disposisi Saya">
-    <Alert
+  <PageCard title="Disposisi Saya">
+    <ServiceUnavailable
       v-if="list.isError.value"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat daftar disposisi</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Terjadi gangguan saat mengambil data disposisi Anda.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="() => void list.refetch()"
-        >
-          <RefreshCw aria-hidden="true" />
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Daftar disposisi"
+      message="Terjadi gangguan saat mengambil data disposisi Anda."
+      :retry="() => void list.refetch()"
+    />
 
     <DataTable
       v-else
@@ -233,5 +221,5 @@ const columns = computed(() =>
         @submit="handleUpdateStatus"
       />
     </template>
-  </CorrespondencePageCard>
+  </PageCard>
 </template>

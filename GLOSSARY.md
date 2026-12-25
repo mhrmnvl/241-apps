@@ -107,6 +107,7 @@ Indonesian domain terms for MTs Persis 241 Al-Ikhlash Rust services, the English
 - **Peminjaman Aset** — `InventoryLoanDto` & `InventoryLoanItemDto` (`inventory_loans`, `inventory_loan_items`) — asset borrowing request (`LN-YYYYMMDD-NNNN`) for one or more lendable physical units with `expectedReturnDate`, `purpose`, auto-approval when no workflow is active, and full-set return capturing `returnedConditionId` and `notes`.
 - **Riwayat Sirkulasi** — `InventoryHistoryDto` & `InventoryTransactionTypeDto` (`inventory_histories`, `inventory_transaction_types`) — immutable unit circulation log (`TX-LOAN-OUT`, `TX-LOAN-IN`, `TX-LOAN-CANCEL`) capturing previous/new condition, status, location, custodian, actor, and timestamp.
 - **Alur Persetujuan** — `ApprovalWorkflowDto` & `ApprovalStepDto` (`approval_workflows`, `approval_steps`) — configurable multi-step approval chain per `targetEntity` (at most one active workflow per target, e.g., `InventoryLoan`) defining sequential mandatory and optional `approverRoleCode` steps.
+- **Wakamad Sarpras** — `VICE_PRINCIPAL_FACILITIES` — facilities (sarana prasarana) role that decides asset loans together with `INVENTORY_ADMIN`.
 - **Antrean Persetujuan** — `PendingApprovalDto` & `ApprovalLogDto` (`approval_instances`, `approval_logs`) — active pending approval instance tracked by `currentStepSequence`, processed atomically (`APPROVE_STEP`, `APPROVE_FINAL`, `REJECT`) with separation-of-duties enforcement (`requester_id != approver_id` and no duplicate approver across steps).
 
 ## Presence (`presence-service`)

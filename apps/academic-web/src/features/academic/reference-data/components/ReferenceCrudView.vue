@@ -12,16 +12,13 @@ import { computed, ref } from 'vue'
 import { Plus } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import type {
   ReferenceCrudConfig,
   ReferenceFormValues,
@@ -138,77 +135,58 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard :title="config.entityLabel.plural">
+    <template
+      v-if="config.permissions.canCreate"
+      #actions
     >
-      <CardHeader standard>
-        <CardTitle size="lg">{{ config.entityLabel.plural }}</CardTitle>
-        <Button
-          v-if="config.permissions.canCreate"
-          type="button"
-          data-testid="reference-add-button"
-          @click="openCreate"
-        >
-          <Plus class="size-4" />
-          Tambah {{ config.entityLabel.singular }}
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-3 pb-4"
+      <Button
+        type="button"
+        class="shrink-0"
+        data-testid="reference-add-button"
+        @click="openCreate"
       >
-        <Alert
-          v-if="query.isError.value"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>
-            Gagal memuat {{ config.entityLabel.plural.toLowerCase() }}
-          </AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil data.</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              @click="void query.refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Plus class="size-4" />
+        Tambah {{ config.entityLabel.singular }}
+      </Button>
+    </template>
 
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="items"
-          :is-loading="query.isPending.value"
-          :item-label="config.entityLabel.plural.toLowerCase()"
-          :filter-column="firstTextFieldKey"
-          :filter-placeholder="`Cari ${config.entityLabel.plural.toLowerCase()}...`"
-        >
-          <template #empty>
-            <DataTableEmpty
-              :message="`Belum ada data ${config.entityLabel.singular.toLowerCase()} terdaftar.`"
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <ReferenceFormDialog
-      v-if="config.permissions.canCreate || config.permissions.canUpdate"
-      v-model:open="dialogOpen"
-      :editing="editing"
-      :singular-label="config.entityLabel.singular"
-      :fields="config.fields"
-      :submitting="submitting"
-      :error-message="formError"
-      @submit="handleSubmit"
+    <ServiceUnavailable
+      v-if="query.isError.value"
+      :subject="config.entityLabel.plural"
+      message="Terjadi kesalahan saat mengambil data."
+      :retry="() => void query.refetch()"
+      :is-retrying="query.isFetching.value"
     />
-  </div>
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="items"
+      :is-loading="query.isPending.value"
+      :item-label="config.entityLabel.plural.toLowerCase()"
+      :filter-column="firstTextFieldKey"
+      :filter-placeholder="`Cari ${config.entityLabel.plural.toLowerCase()}...`"
+    >
+      <template #empty>
+        <DataTableEmpty
+          :message="`Belum ada data ${config.entityLabel.singular.toLowerCase()} terdaftar.`"
+        />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <ReferenceFormDialog
+        v-if="config.permissions.canCreate || config.permissions.canUpdate"
+        v-model:open="dialogOpen"
+        :editing="editing"
+        :singular-label="config.entityLabel.singular"
+        :fields="config.fields"
+        :submitting="submitting"
+        :error-message="formError"
+        @submit="handleSubmit"
+      />
+    </template>
+  </PageCard>
 </template>

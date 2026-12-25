@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Card, CardContent } from '@mts241alikhlash/ui/card'
+import { PageCard } from '@mts241alikhlash/ui'
 import AssetSummaryCard from '../components/AssetSummaryCard.vue'
 import LoanSummaryCard from '../components/LoanSummaryCard.vue'
 import PendingApprovalsCard from '../components/PendingApprovalsCard.vue'
@@ -13,12 +13,11 @@ const {
   assetsQuery,
   loansQuery,
   approvalsQuery,
-  pendingApprovalsCount,
 } = useDashboard()
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col space-y-4">
+  <PageCard title="Dasbor">
     <div
       v-if="hasAnyCard"
       class="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
@@ -37,17 +36,16 @@ const {
       />
       <PendingApprovalsCard
         v-if="canViewApprovals"
-        :count="pendingApprovalsCount"
+        :count="approvalsQuery.data.value"
         :loading="approvalsQuery.isPending.value"
         :error="approvalsQuery.isError.value"
       />
     </div>
-    <Card v-else>
-      <CardContent variant="standard">
-        <p class="text-sm text-muted-foreground">
-          Belum ada ringkasan untuk akun ini.
-        </p>
-      </CardContent>
-    </Card>
-  </div>
+    <p
+      v-else
+      class="text-sm text-muted-foreground"
+    >
+      Belum ada ringkasan untuk akun ini.
+    </p>
+  </PageCard>
 </template>

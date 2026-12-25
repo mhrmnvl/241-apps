@@ -1,16 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Plus } from '@lucide/vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import type { FundItem } from '../../shared/types'
 import CategoryFormDialog from '../components/CategoryFormDialog.vue'
 import { createFundColumns } from '../components/fundColumns'
@@ -87,112 +84,91 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Pos &amp; Kategori</CardTitle>
-        <Button
-          v-if="!fundsError"
-          type="button"
-          class="shrink-0"
-          data-testid="add-fund-button"
-          @click="openCreateFund"
-        >
-          <Plus aria-hidden="true" />
-          Tambah
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+  <PageCard title="Pos & Kategori">
+    <template #actions>
+      <Button
+        v-if="!fundsError"
+        type="button"
+        class="shrink-0"
+        data-testid="add-fund-button"
+        @click="openCreateFund"
       >
-        <Alert
-          v-if="fundsError"
-          variant="destructive"
-          role="alert"
-          class="shrink-0"
-        >
-          <AlertTitle>Gagal memuat daftar pos</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil data pos dana.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void refetchFunds()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Plus aria-hidden="true" />
+        Tambah
+      </Button>
+    </template>
 
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="funds"
-          :is-loading="fundsPending"
-          :row-clickable="() => true"
-          :row-expanded="isFundExpanded"
-          hide-pagination
-          hide-per-page
-          item-label="pos dana"
-          @row-click="toggleFund"
-        >
-          <template #expanded>
-            <FundCategoriesPanel
-              :categories="categories"
-              :accounts="accounts"
-              :is-loading="categoriesPending"
-              :is-error="categoriesError"
-              @edit="openEditCategory"
-              @toggle-status="
-                (cat) =>
-                  void setCategoryStatusMutation.mutateAsync({
-                    fundId: cat.fundId,
-                    categoryId: cat.id,
-                    isActive: !cat.isActive,
-                  })
-              "
-              @retry="() => void refetchCategories()"
-            />
-          </template>
-          <template #empty>
-            <DataTableEmpty
-              message="Belum ada pos dana yang terdaftar. Tambahkan pos operasional untuk mulai mengelola kategori transaksi."
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <FundFormDialog
-      v-model:open="fundDialogOpen"
-      :editing="editingFund"
-      :submitting="
-        createFundMutation.isPending.value || updateFundMutation.isPending.value
-      "
-      :error-message="fundFormError"
-      @create="handleCreateFund"
-      @update="handleUpdateFund"
+    <ServiceUnavailable
+      v-if="fundsError"
+      subject="Daftar pos"
+      message="Terjadi kesalahan saat mengambil data pos dana."
+      :retry="() => void refetchFunds()"
     />
 
-    <CategoryFormDialog
-      v-if="selectedFund"
-      v-model:open="categoryDialogOpen"
-      :fund-id="selectedFund.id"
-      :accounts="accounts"
-      :editing="editingCategory"
-      :submitting="
-        createCategoryMutation.isPending.value ||
-        updateCategoryMutation.isPending.value
-      "
-      :error-message="categoryFormError"
-      @create="handleCreateCategory"
-      @update="handleUpdateCategory"
-    />
-  </div>
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="funds"
+      :is-loading="fundsPending"
+      :row-clickable="() => true"
+      :row-expanded="isFundExpanded"
+      hide-pagination
+      hide-per-page
+      item-label="pos dana"
+      @row-click="toggleFund"
+    >
+      <template #expanded>
+        <FundCategoriesPanel
+          :categories="categories"
+          :accounts="accounts"
+          :is-loading="categoriesPending"
+          :is-error="categoriesError"
+          @edit="openEditCategory"
+          @toggle-status="
+            (cat) =>
+              void setCategoryStatusMutation.mutateAsync({
+                fundId: cat.fundId,
+                categoryId: cat.id,
+                isActive: !cat.isActive,
+              })
+          "
+          @retry="() => void refetchCategories()"
+        />
+      </template>
+      <template #empty>
+        <DataTableEmpty
+          message="Belum ada pos dana yang terdaftar. Tambahkan pos operasional untuk mulai mengelola kategori transaksi."
+        />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <FundFormDialog
+        v-model:open="fundDialogOpen"
+        :editing="editingFund"
+        :submitting="
+          createFundMutation.isPending.value ||
+          updateFundMutation.isPending.value
+        "
+        :error-message="fundFormError"
+        @create="handleCreateFund"
+        @update="handleUpdateFund"
+      />
+      <CategoryFormDialog
+        v-if="selectedFund"
+        v-model:open="categoryDialogOpen"
+        :fund-id="selectedFund.id"
+        :accounts="accounts"
+        :editing="editingCategory"
+        :submitting="
+          createCategoryMutation.isPending.value ||
+          updateCategoryMutation.isPending.value
+        "
+        :error-message="categoryFormError"
+        @create="handleCreateCategory"
+        @update="handleUpdateCategory"
+      />
+    </template>
+  </PageCard>
 </template>

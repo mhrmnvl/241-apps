@@ -64,7 +64,6 @@ const stubs = {
   CardFooter: passthrough,
   BackButton: passthrough,
   SearchInput: passthrough,
-  ServiceUnavailable: passthrough,
   DataTableEmpty: passthrough,
   FloatingLabelField: passthrough,
   Select: passthrough,

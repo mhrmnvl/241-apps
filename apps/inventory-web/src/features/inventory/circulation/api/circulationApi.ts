@@ -20,13 +20,6 @@ export const circulationApi = {
       }),
     ),
 
-  getLoanById: (id: string): Promise<InventoryLoan> =>
-    unwrap(
-      inventoryClient.GET('/inventory/loans/{id}', {
-        params: { path: { id } },
-      }),
-    ),
-
   createLoan: (body: CreateLoanInput): Promise<InventoryLoan> =>
     unwrap(inventoryClient.POST('/inventory/loans', { body })),
 

@@ -1,13 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { BackButton } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { useInventoryMetadata } from '../../reference-data/composables/useInventoryMetadata'
 import AssetForm from '../components/AssetForm.vue'
 import { useAssetMutations } from '../composables/useAssetDetail'
@@ -32,47 +26,48 @@ function handleCancel() {
 </script>
 
 <template>
-  <div class="w-full space-y-6 p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="overflow-hidden"
-    >
-      <CardHeader standard>
-        <div class="flex items-center gap-3">
-          <BackButton
-            label="Kembali ke daftar aset"
-            @click="handleCancel"
-          />
-          <div>
-            <CardTitle size="lg">Tambah Aset Baru</CardTitle>
-            <p class="mt-1 text-sm text-muted-foreground">
-              Isi detail data aset logistik sekolah secara lengkap.
-            </p>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent variant="standard">
-        <div class="space-y-4">
-          <Alert
-            v-if="metadataState.errorMessage.value"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertTitle>Data Referensi Tidak Tersedia</AlertTitle>
-            <AlertDescription>
-              {{ metadataState.errorMessage.value }}
-            </AlertDescription>
-          </Alert>
+  <PageCard
+    title="Tambah Aset"
+    back-label="Kembali ke daftar aset"
+    @back="handleCancel"
+  >
+    <ServiceUnavailable
+      v-if="metadataState.errorMessage.value"
+      subject="Data referensi"
+      :message="metadataState.errorMessage.value"
+      :retry="() => void metadataState.refetch()"
+      :is-retrying="metadataState.isFetching.value"
+    />
 
-          <AssetForm
-            :metadata="metadataState.metadata.value"
-            :is-saving="createMutation.isPending.value"
-            :disabled="Boolean(metadataState.errorMessage.value)"
-            @create="handleCreate"
-            @cancel="handleCancel"
-          />
-        </div>
-      </CardContent>
-    </Card>
-  </div>
+    <AssetForm
+      id="asset-form"
+      :metadata="metadataState.metadata.value"
+      :disabled="
+        createMutation.isPending.value ||
+        Boolean(metadataState.errorMessage.value)
+      "
+      @create="handleCreate"
+    />
+
+    <template #footer>
+      <Button
+        type="button"
+        variant="outline"
+        :disabled="createMutation.isPending.value"
+        @click="handleCancel"
+      >
+        Batal
+      </Button>
+      <Button
+        type="submit"
+        form="asset-form"
+        :disabled="
+          createMutation.isPending.value ||
+          Boolean(metadataState.errorMessage.value)
+        "
+      >
+        {{ createMutation.isPending.value ? 'Menyimpan...' : 'Simpan' }}
+      </Button>
+    </template>
+  </PageCard>
 </template>

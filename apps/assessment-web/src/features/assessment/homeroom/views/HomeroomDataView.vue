@@ -2,15 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
-import { AppCombobox, BackButton } from '@mts241alikhlash/ui'
+import { AppCombobox, PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { ClassroomScopeFilterDialog } from '@/features/lookup/classroom'
 import { useHomeroomData } from '../composables/useHomeroomData'
@@ -92,110 +85,100 @@ watch(
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <div class="flex min-w-0 items-center gap-3">
-          <BackButton
-            v-if="level === 'detail'"
-            label="Kembali ke daftar siswa"
-            @click="goBack"
-          />
-          <CardTitle size="lg">Data Rapor</CardTitle>
-        </div>
-        <div
-          v-if="level === 'detail' && hr.editing.value"
-          class="flex shrink-0 items-center gap-2"
-        >
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Siswa sebelumnya"
-            :disabled="!previousId"
-            @click="goTo(previousId)"
-          >
-            <ChevronLeft />
-          </Button>
-          <AppCombobox
-            :clearable="false"
-            class="w-56"
-            :model-value="hr.editing.value.enrollmentId"
-            :options="studentOptions"
-            aria-label="Pilih siswa"
-            placeholder="Pilih siswa"
-            search-placeholder="Cari siswa..."
-            empty-text="Siswa tidak ditemukan."
-            @update:model-value="(v: string | null) => goTo(v)"
-          />
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Siswa berikutnya"
-            :disabled="!nextId"
-            @click="goTo(nextId)"
-          >
-            <ChevronRight />
-          </Button>
-        </div>
-      </CardHeader>
-
-      <HomeroomStudentForm
+  <PageCard
+    title="Data Rapor"
+    :back-label="level === 'detail' ? 'Kembali ke daftar siswa' : undefined"
+    @back="goBack"
+  >
+    <template #actions>
+      <div
         v-if="level === 'detail' && hr.editing.value"
-        ref="form"
-        :student="hr.editing.value"
-        :students="hr.rows.value"
-        :scores="hr.studentScores.value"
-        :summary="hr.studentSummary.value"
-        :is-even-semester="hr.isEvenSemester.value"
-        :saving="hr.saving.value"
-        :student-nisn="hr.studentNisn.value"
-        :biodata="
-          hr.biodataMap.value.get(hr.editing.value.enrollmentId) ?? null
-        "
-        @save="hr.save"
-        @select="openStudent"
-        @back="navigateBack"
-      />
-
-      <CardContent
-        v-else
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col overflow-auto"
+        class="flex shrink-0 items-center gap-2"
       >
-        <HomeroomStudentList
-          v-model:semester-id="hr.selectedSemesterId.value"
-          v-model:grade-id="hr.selectedGradeId.value"
-          v-model:classroom-id-model="hr.selectedClassroomId.value"
-          :rows="hr.rows.value"
-          :loading="hr.loading.value"
-          :is-even-semester="hr.isEvenSemester.value"
-          :cocurricular-activity-count="hr.cocurricularActivityCount.value"
-          :semesters="hr.semesters.value"
-          :grade-options="hr.gradeOptions.value"
-          :classroom-options="hr.classroomOptions.value"
-          :classroom-id="hr.classroomId.value"
-          @open-student="openStudent"
-          @open-filter="filterOpen = true"
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label="Siswa sebelumnya"
+          :disabled="!previousId"
+          @click="goTo(previousId)"
+        >
+          <ChevronLeft />
+        </Button>
+        <AppCombobox
+          :clearable="false"
+          class="w-56"
+          :model-value="hr.editing.value.enrollmentId"
+          :options="studentOptions"
+          aria-label="Pilih siswa"
+          placeholder="Pilih siswa"
+          search-placeholder="Cari siswa..."
+          empty-text="Siswa tidak ditemukan."
+          @update:model-value="(v: string | null) => goTo(v)"
         />
-      </CardContent>
-      <CardFooter
-        v-if="level !== 'detail'"
-        plain
-      />
-    </Card>
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label="Siswa berikutnya"
+          :disabled="!nextId"
+          @click="goTo(nextId)"
+        >
+          <ChevronRight />
+        </Button>
+      </div>
+    </template>
 
-    <ClassroomScopeFilterDialog
-      v-model:open="filterOpen"
+    <ServiceUnavailable
+      v-if="hr.failure.isLoadingError.value"
+      subject="Data rapor"
+      message="Terjadi gangguan saat mengambil data rapor."
+      :retry="hr.failure.refetch"
+      :is-retrying="hr.failure.isFetching.value"
+    />
+
+    <HomeroomStudentForm
+      v-else-if="level === 'detail' && hr.editing.value"
+      ref="form"
+      :student="hr.editing.value"
+      :students="hr.rows.value"
+      :scores="hr.studentScores.value"
+      :summary="hr.studentSummary.value"
+      :is-even-semester="hr.isEvenSemester.value"
+      :saving="hr.saving.value"
+      :student-nisn="hr.studentNisn.value"
+      :biodata="hr.biodataMap.value.get(hr.editing.value.enrollmentId) ?? null"
+      @save="hr.save"
+      @select="openStudent"
+      @back="navigateBack"
+    />
+
+    <HomeroomStudentList
+      v-else
       v-model:semester-id="hr.selectedSemesterId.value"
       v-model:grade-id="hr.selectedGradeId.value"
-      v-model:classroom-id="hr.selectedClassroomId.value"
+      v-model:classroom-id-model="hr.selectedClassroomId.value"
+      :rows="hr.rows.value"
+      :loading="hr.loading.value"
+      :is-even-semester="hr.isEvenSemester.value"
+      :cocurricular-activity-count="hr.cocurricularActivityCount.value"
       :semesters="hr.semesters.value"
       :grade-options="hr.gradeOptions.value"
-      :classrooms="hr.classroomOptions.value"
-      without-all
+      :classroom-options="hr.classroomOptions.value"
+      :classroom-id="hr.classroomId.value"
+      @open-student="openStudent"
+      @open-filter="filterOpen = true"
     />
-  </div>
+
+    <template #dialogs>
+      <ClassroomScopeFilterDialog
+        v-model:open="filterOpen"
+        v-model:semester-id="hr.selectedSemesterId.value"
+        v-model:grade-id="hr.selectedGradeId.value"
+        v-model:classroom-id="hr.selectedClassroomId.value"
+        :semesters="hr.semesters.value"
+        :grade-options="hr.gradeOptions.value"
+        :classrooms="hr.classroomOptions.value"
+        without-all
+      />
+    </template>
+  </PageCard>
 </template>

@@ -83,4 +83,19 @@ describe('PermissionsView', () => {
       'Katalog permission tersinkron dengan definisi backend.',
     )
   })
+
+  it('filters by code from the search field shown on phones', async () => {
+    const wrapper = mountView()
+    await flushPromises()
+
+    const search = wrapper.get('.flex-col.md\\:hidden input')
+    await search.setValue('CATALOG')
+    expect(wrapper.text()).toContain('library-catalog.read')
+
+    await search.setValue('students')
+    expect(wrapper.text()).not.toContain('library-catalog.read')
+    expect(wrapper.text()).toContain(
+      'Tidak ada permission yang cocok dengan pencarian.',
+    )
+  })
 })

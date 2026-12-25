@@ -3,10 +3,10 @@ import { downloadCsv } from '@mts241alikhlash/web-shared/utils/download'
 import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { AlertTriangle, RefreshCw } from '@lucide/vue'
+import { AlertTriangle } from '@lucide/vue'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
   Empty,
   EmptyDescription,
@@ -164,24 +164,13 @@ function exportFeeTypeRecap() {
       <Skeleton class="h-32 w-full" />
     </div>
 
-    <Alert
+    <ServiceUnavailable
       v-else-if="billsQuery.isError.value"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat rekap progres tagihan</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Terjadi gangguan saat mengambil data tagihan.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="() => void billsQuery.refetch()"
-        >
-          <RefreshCw aria-hidden="true" />
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Rekap progres tagihan"
+      message="Terjadi gangguan saat mengambil data tagihan."
+      :retry="() => void billsQuery.refetch()"
+      :is-retrying="billsQuery.isFetching.value"
+    />
 
     <Empty
       v-else-if="bills.length === 0"

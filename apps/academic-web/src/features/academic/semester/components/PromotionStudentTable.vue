@@ -100,9 +100,9 @@ function handleDecision(studentId: string, action: string) {
       @bulk-target="table.setTargetClassroomForSelected"
     />
 
-    <div class="overflow-x-auto rounded-xl border bg-background shadow-xs">
+    <div class="overflow-x-auto rounded-md border bg-card">
       <Table class="min-w-[850px]">
-        <TableHeader class="bg-muted/50">
+        <TableHeader class="bg-table-header">
           <TableRow>
             <TableHead class="w-[36px] px-3">
               <Checkbox

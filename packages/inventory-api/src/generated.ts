@@ -818,30 +818,6 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_Vec_PendingApprovalDto: {
-            data: {
-                /** Format: date-time */
-                createdAt: string;
-                /** Format: int32 */
-                currentStepSequence: number;
-                details?: components["schemas"]["PendingApprovalLoanDetailsDto"] | null;
-                /** Format: uuid */
-                id: string;
-                logs: components["schemas"]["ApprovalLogDto"][];
-                /** Format: uuid */
-                referenceId: string;
-                /** Format: uuid */
-                statusId: string;
-                /** Format: date-time */
-                updatedAt: string;
-                workflow?: components["schemas"]["ApprovalWorkflowDto"] | null;
-                /** Format: uuid */
-                workflowId: string;
-            }[];
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
         ApiResponse_Vec_RoleUsageDto: {
             data: {
                 roleCode: string;
@@ -1087,6 +1063,8 @@ export interface components {
             status: string;
         };
         InventoryAssetCountDto: {
+            /** Format: int64 */
+            available: number;
             /** Format: int64 */
             units: number;
         };
@@ -1438,6 +1416,31 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        PaginatedResponse_PendingApprovalDto: {
+            data: {
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: int32 */
+                currentStepSequence: number;
+                details?: components["schemas"]["PendingApprovalLoanDetailsDto"] | null;
+                /** Format: uuid */
+                id: string;
+                logs: components["schemas"]["ApprovalLogDto"][];
+                /** Format: uuid */
+                referenceId: string;
+                /** Format: uuid */
+                statusId: string;
+                /** Format: date-time */
+                updatedAt: string;
+                workflow?: components["schemas"]["ApprovalWorkflowDto"] | null;
+                /** Format: uuid */
+                workflowId: string;
+            }[];
+            message: string;
+            meta: components["schemas"]["PaginationMeta"];
+            /** Format: int32 */
+            statusCode: number;
+        };
         PaginationMeta: {
             /** Format: int64 */
             limit: number;
@@ -1584,6 +1587,8 @@ export interface operations {
     handle_list_pending_approvals: {
         parameters: {
             query?: {
+                limit?: number | null;
+                page?: number | null;
                 roleCode?: string | null;
             };
             header?: never;
@@ -1597,7 +1602,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_PendingApprovalDto"];
+                    "application/json": components["schemas"]["PaginatedResponse_PendingApprovalDto"];
                 };
             };
             401: {
@@ -1846,6 +1851,7 @@ export interface operations {
                 categoryId?: string | null;
                 conditionId?: string | null;
                 fundingSourceId?: string | null;
+                includeUnits?: boolean | null;
                 keyword?: string | null;
                 limit?: number | null;
                 locationId?: string | null;

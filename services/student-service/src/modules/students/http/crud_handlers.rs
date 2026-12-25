@@ -44,7 +44,7 @@ pub(crate) async fn handle_list_students(
         search: query.search,
         semester_id: parse_optional_uuid(query.semester_id.as_deref(), "semesterId")?,
         classroom_id: parse_optional_uuid(query.classroom_id.as_deref(), "classroomId")?,
-        grade_id: None,
+        grade_id: parse_optional_uuid(query.grade_id.as_deref(), "gradeId")?,
         status: parse_optional_status(query.status.as_deref())?,
         is_active: query.is_active,
         sort_by: query.sort_by,

@@ -9253,6 +9253,18 @@
           },
           {
             "in": "query",
+            "name": "gradeId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
             "name": "status",
             "required": false,
             "schema": {
@@ -9809,6 +9821,18 @@
           {
             "in": "query",
             "name": "classroomId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "gradeId",
             "required": false,
             "schema": {
               "format": "uuid",

@@ -1,7 +1,6 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { useAcademicSetting } from '@/features/academic/academic-setting'
 import { useAcademicYears } from '@/features/academic/academic-year'
@@ -89,15 +88,13 @@ export function usePromotionWorkflow() {
     enabled: hasYearPair,
   })
 
-  watch(
-    () => recommendationsQuery.error.value,
-    (error) => {
-      if (error) {
-        toast.error(
-          readServiceError(error, 'Gagal memuat rekomendasi kenaikan kelas.'),
+  const recommendationsError = computed(() =>
+    recommendationsQuery.error.value
+      ? readServiceError(
+          recommendationsQuery.error.value,
+          'Gagal memuat rekomendasi kenaikan kelas.',
         )
-      }
-    },
+      : null,
   )
 
   const targetClassroomsQuery = useQuery({
@@ -180,6 +177,8 @@ export function usePromotionWorkflow() {
     selectedClass,
     defaultPassingScore,
     recommendations,
+    recommendationsError,
+    refetchRecommendations: recommendationsQuery.refetch,
     excludedGraduatingCount,
     targetClassrooms,
     studentsWithoutTargetCount,

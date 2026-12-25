@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import type { InventoryStatus } from '../../reference-data/types'
 import type { InventoryAsset, InventoryAssetUnit } from '../types'
 import {
-  countAvailableUnits,
   filterAssignableStatuses,
   resolveNewUnitDefaults,
 } from '../logic/unitHelpers'
@@ -91,7 +90,7 @@ function makeAsset(units: InventoryAssetUnit[]): InventoryAsset {
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
     units,
-    _count: { units: units.length },
+    _count: { units: units.length, available: units.length },
   }
 }
 
@@ -295,18 +294,5 @@ describe('unitHelpers', () => {
       statusId: 'st-avail',
     })
     expect(resolveNewUnitDefaults(makeAsset([]), STATUSES)).toBeNull()
-  })
-
-  it('counts available units using metadata statuses with code fallback', () => {
-    const units = [
-      makeUnit({ id: 'u-1', statusId: 'st-avail' }),
-      makeUnit({
-        id: 'u-2',
-        statusId: 'st-loaned',
-        status: { id: 'st-loaned', code: 'LOANED', name: 'Dipinjam' },
-      }),
-    ]
-    expect(countAvailableUnits(units, STATUSES)).toBe(1)
-    expect(countAvailableUnits(units, [])).toBe(1)
   })
 })

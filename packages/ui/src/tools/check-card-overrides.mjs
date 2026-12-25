@@ -44,6 +44,15 @@ export function findCardOverrides(source) {
   return found
 }
 
+const PAGE_FRAME =
+  /<Card\b[^>]*?\bclass="(?=[^"]*\bmin-h-0\b)(?=[^"]*\bflex-1\b)([^"]*)"/g
+
+export function findPageFrames(source) {
+  return [...source.matchAll(PAGE_FRAME)].map((match) => ({
+    value: match[1],
+  }))
+}
+
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name)
@@ -67,6 +76,10 @@ if (
     const exempt = /\/(landing|kiosk)\//.test(file)
     for (const hit of findCardOverrides(source)) {
       console.log(`${file}: ${hit.tag} class="${hit.className}"`)
+      count += 1
+    }
+    for (const hit of findPageFrames(source)) {
+      console.log(`${file}: page frame class="${hit.value}", use PageCard`)
       count += 1
     }
     for (const hit of findOffScaleSpacing(source)) {

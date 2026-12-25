@@ -2,15 +2,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Printer } from '@lucide/vue'
-import { BackButton } from '@mts241alikhlash/ui'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { examEventService } from '@/features/exam-event/services/examEventService'
 import type { ExamEvent } from '@/features/exam-event/types'
 import { provideCardHeader } from '../components/cardHeader'
@@ -75,68 +68,44 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="print-body flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <BackButton
-              label="Kembali"
-              @click="goBack"
-            />
-            <CardTitle size="lg">Cetak Berita Acara</CardTitle>
-          </div>
-          <Button
-            :disabled="loading || report === null"
-            @click="print"
-          >
-            <Printer class="size-4" />
-            Cetak A4
-          </Button>
-        </div>
-      </CardHeader>
-
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+  <PageCard
+    title="Cetak Berita Acara"
+    back-label="Kembali"
+    class="print-body"
+    @back="goBack"
+  >
+    <template #actions>
+      <Button
+        :disabled="loading || report === null"
+        @click="print"
       >
-        <div
-          v-if="error"
-          class="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-control text-destructive"
-          role="alert"
-        >
-          <p>{{ error }}</p>
-          <Button
-            class="mt-2"
-            variant="outline"
-            :disabled="loading"
-            @click="load"
-          >
-            Coba lagi
-          </Button>
-        </div>
+        <Printer class="size-4" />
+        Cetak A4
+      </Button>
+    </template>
 
-        <p
-          v-else-if="loading"
-          class="text-control text-muted-foreground"
-        >
-          Menyiapkan dokumen...
-        </p>
+    <ServiceUnavailable
+      v-if="error"
+      :message="error"
+      :retry="load"
+      :is-retrying="loading"
+    />
 
-        <RoomReportDocument
-          v-else-if="report && meta"
-          :report="report"
-          :room="{
-            name: meta.room.name,
-            currentSupervisorName: meta.room.currentSupervisorName ?? null,
-            technicianName: meta.room.technicianName ?? null,
-          }"
-        />
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+    <p
+      v-else-if="loading"
+      class="text-control text-muted-foreground"
+    >
+      Menyiapkan dokumen...
+    </p>
+
+    <RoomReportDocument
+      v-else-if="report && meta"
+      :report="report"
+      :room="{
+        name: meta.room.name,
+        currentSupervisorName: meta.room.currentSupervisorName ?? null,
+        technicianName: meta.room.technicianName ?? null,
+      }"
+    />
+  </PageCard>
 </template>

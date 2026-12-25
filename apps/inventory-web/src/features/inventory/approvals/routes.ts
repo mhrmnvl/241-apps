@@ -8,11 +8,11 @@ export const approvalRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       requiredPermission: 'inventory-approvals.read',
-      title: 'Alur Kerja (Workflow)',
+      title: 'Alur Persetujuan',
       description: 'Kelola alur persetujuan peminjaman aset.',
       breadcrumbs: [
         { title: 'Inventaris', href: '#' },
-        { title: 'Alur Kerja (Workflow)' },
+        { title: 'Alur Persetujuan' },
       ],
     },
   },

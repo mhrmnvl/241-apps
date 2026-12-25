@@ -1,18 +1,11 @@
 <script setup lang="ts">
+import { PageCard } from '@mts241alikhlash/ui'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { AlertCircle, Loader2, Save } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { BackButton } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { toast } from 'vue-sonner'
 import StudentScoreConfirmDialog from '../components/StudentScoreConfirmDialog.vue'
@@ -98,46 +91,32 @@ async function confirmSave() {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard
+    :title="assessmentItem?.name ?? 'Nilai Siswa'"
+    :back-label="backLabel"
+    @back="router.push(backLocation)"
+  >
+    <Alert
+      v-if="formError"
+      variant="destructive"
     >
-      <CardHeader standard>
-        <div class="flex min-w-0 items-center gap-3">
-          <BackButton
-            :label="backLabel"
-            @click="router.push(backLocation)"
-          />
-          <CardTitle size="lg">
-            {{ assessmentItem?.name ?? 'Nilai Siswa' }}
-          </CardTitle>
-        </div>
-      </CardHeader>
+      <AlertCircle class="size-4" />
+      <AlertDescription>{{ formError }}</AlertDescription>
+    </Alert>
 
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
-      >
-        <Alert
-          v-if="formError"
-          variant="destructive"
-        >
-          <AlertCircle class="size-4" />
-          <AlertDescription>{{ formError }}</AlertDescription>
-        </Alert>
+    <StudentScoreRosterTable
+      v-model:rows="roster"
+      :loading="loading"
+      :max-score="assessmentItem?.maxScore ?? 100"
+      :readonly="!canManage"
+    />
 
-        <StudentScoreRosterTable
-          v-model:rows="roster"
-          :loading="loading"
-          :max-score="assessmentItem?.maxScore ?? 100"
-          :readonly="!canManage"
-        />
-      </CardContent>
-
-      <CardFooter
-        v-if="roster.length > 0 && canManage"
-        class="justify-between"
+    <template
+      v-if="roster.length > 0 && canManage"
+      #footer
+    >
+      <div
+        class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2"
       >
         <p class="text-control text-muted-foreground">
           <span class="font-medium text-foreground">{{ scoredCount }}</span>
@@ -160,21 +139,19 @@ async function confirmSave() {
           />
           {{ isSaving ? 'Menyimpan...' : 'Simpan' }}
         </Button>
-      </CardFooter>
-      <CardFooter
-        v-else
-        plain
-      />
-    </Card>
+      </div>
+    </template>
 
-    <StudentScoreConfirmDialog
-      v-model:open="confirmOpen"
-      :total-count="roster.length"
-      :scored-count="scoredCount"
-      :unscored-count="unscoredCount"
-      :noted-count="notedCount"
-      :is-saving="isSaving"
-      @confirm="confirmSave"
-    />
-  </div>
+    <template #dialogs>
+      <StudentScoreConfirmDialog
+        v-model:open="confirmOpen"
+        :total-count="roster.length"
+        :scored-count="scoredCount"
+        :unscored-count="unscoredCount"
+        :noted-count="notedCount"
+        :is-saving="isSaving"
+        @confirm="confirmSave"
+      />
+    </template>
+  </PageCard>
 </template>

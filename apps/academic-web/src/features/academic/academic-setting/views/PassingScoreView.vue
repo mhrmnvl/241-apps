@@ -12,7 +12,6 @@ const { can } = useRoleGuard()
   <AcademicSettingCard
     title="Nilai Ketuntasan Minimum (KKM)"
     :setting="setting"
-    loading-text="Memuat nilai ketuntasan minimum..."
   >
     <PassingScoreSection
       :score="setting.draftPassingScore.value"

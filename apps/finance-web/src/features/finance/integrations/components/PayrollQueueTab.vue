@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 import { RefreshCw } from '@lucide/vue'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import {
@@ -82,23 +82,12 @@ const yearOptions = computed(() => {
       </Button>
     </div>
 
-    <Alert
+    <ServiceUnavailable
       v-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat antrean daftar gaji</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Data daftar gaji disetujui dari layanan SDM gagal diambil.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('refresh')"
-        >
-          Coba Lagi
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Antrean daftar gaji"
+      message="Data daftar gaji disetujui dari layanan SDM gagal diambil."
+      :retry="() => emit('refresh')"
+    />
 
     <PayrollQueueTable
       v-else

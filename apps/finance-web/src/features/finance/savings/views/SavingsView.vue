@@ -1,17 +1,11 @@
 <script setup lang="ts">
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowDownCircle, ArrowUpCircle } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import type {
   DepositSavingsPayload,
   StudentSavingsAccountItem,
@@ -103,115 +97,92 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Tabungan Santri</CardTitle>
-        <div
-          v-if="canTransact"
-          class="flex shrink-0 flex-wrap items-center gap-2"
-        >
-          <Button
-            type="button"
-            data-testid="savings-deposit-button"
-            @click="openDeposit"
-          >
-            <ArrowDownCircle aria-hidden="true" />
-            Setor
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            data-testid="savings-withdraw-button"
-            @click="openWithdraw"
-          >
-            <ArrowUpCircle aria-hidden="true" />
-            Tarik
-          </Button>
-        </div>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+  <PageCard title="Tabungan Santri">
+    <template #actions>
+      <div
+        v-if="canTransact"
+        class="flex shrink-0 flex-wrap items-center gap-2"
       >
-        <Alert
-          v-if="!canRead"
-          class="shrink-0"
-          data-testid="savings-no-read-alert"
+        <Button
+          type="button"
+          data-testid="savings-deposit-button"
+          @click="openDeposit"
         >
-          <AlertTitle>Akses daftar tabungan tidak tersedia</AlertTitle>
-          <AlertDescription>
-            Anda belum memiliki izin membaca daftar rekening tabungan santri
-            (finance-savings.read).
-          </AlertDescription>
-        </Alert>
-
-        <Alert
-          v-else-if="isError"
-          variant="destructive"
-          role="alert"
-          class="shrink-0"
+          <ArrowDownCircle aria-hidden="true" />
+          Setor
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          data-testid="savings-withdraw-button"
+          @click="openWithdraw"
         >
-          <AlertTitle>Gagal memuat data tabungan santri</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>
-              Terjadi gangguan saat mengambil daftar rekening tabungan santri.
-            </span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+          <ArrowUpCircle aria-hidden="true" />
+          Tarik
+        </Button>
+      </div>
+    </template>
 
-        <template v-else>
-          <SavingsLiabilityCard
-            :is-pending="isPending"
-            :total-savings-liability="totalSavingsLiability"
-          />
+    <Alert
+      v-if="!canRead"
+      class="shrink-0"
+      data-testid="savings-no-read-alert"
+    >
+      <AlertTitle>Akses daftar tabungan tidak tersedia</AlertTitle>
+      <AlertDescription>
+        Anda belum memiliki izin membaca daftar rekening tabungan santri
+        (finance-savings.read).
+      </AlertDescription>
+    </Alert>
 
-          <SavingsAccountsTable
-            v-model:page="page"
-            v-model:page-size="pageSize"
-            v-model:sort="sort"
-            v-model:active-status="activeStatusFilter"
-            v-model:search="search"
-            :columns="columns"
-            :accounts="accounts"
-            :is-pending="isPending"
-            :total-items="totalItems"
-            :active-filters-count="activeFiltersCount"
-            @open-filter="filterOpen = true"
-            @reset-filters="resetFilters"
-            @row-click="openDetail"
-          />
-        </template>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <SavingsDialogs
-      v-model:filter-open="filterOpen"
-      v-model:active-status="activeStatusFilter"
-      v-model:deposit-open="depositOpen"
-      v-model:withdraw-open="withdrawOpen"
-      :students="students"
-      :accounts-by-user-id="accountsByUserId"
-      :cash-accounts="cashAccounts"
-      :can-read="canRead"
-      :deposit-submitting="depositMutation.isPending.value"
-      :deposit-error="depositError"
-      :withdraw-submitting="withdrawMutation.isPending.value"
-      :withdraw-error="withdrawError"
-      @reset-filters="resetFilters"
-      @deposit="handleDeposit"
-      @withdraw="handleWithdraw"
+    <ServiceUnavailable
+      v-else-if="isError"
+      subject="Data tabungan santri"
+      message="Terjadi gangguan saat mengambil daftar rekening tabungan santri."
+      :retry="() => void refetch()"
     />
-  </div>
+
+    <template v-else>
+      <SavingsLiabilityCard
+        :is-pending="isPending"
+        :total-savings-liability="totalSavingsLiability"
+      />
+
+      <SavingsAccountsTable
+        v-model:page="page"
+        v-model:page-size="pageSize"
+        v-model:sort="sort"
+        v-model:active-status="activeStatusFilter"
+        v-model:search="search"
+        :columns="columns"
+        :accounts="accounts"
+        :is-pending="isPending"
+        :total-items="totalItems"
+        :active-filters-count="activeFiltersCount"
+        @open-filter="filterOpen = true"
+        @reset-filters="resetFilters"
+        @row-click="openDetail"
+      />
+    </template>
+
+    <template #dialogs>
+      <SavingsDialogs
+        v-model:filter-open="filterOpen"
+        v-model:active-status="activeStatusFilter"
+        v-model:deposit-open="depositOpen"
+        v-model:withdraw-open="withdrawOpen"
+        :students="students"
+        :accounts-by-user-id="accountsByUserId"
+        :cash-accounts="cashAccounts"
+        :can-read="canRead"
+        :deposit-submitting="depositMutation.isPending.value"
+        :deposit-error="depositError"
+        :withdraw-submitting="withdrawMutation.isPending.value"
+        :withdraw-error="withdrawError"
+        @reset-filters="resetFilters"
+        @deposit="handleDeposit"
+        @withdraw="handleWithdraw"
+      />
+    </template>
+  </PageCard>
 </template>

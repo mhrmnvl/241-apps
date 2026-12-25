@@ -128,7 +128,7 @@ pub struct LoanListQuery {
     pub limit: Option<i64>,
     pub keyword: Option<String>,
     pub status_id: Option<String>,
-    pub requester_id: Option<Uuid>,
+    pub requester_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
@@ -136,8 +136,10 @@ pub struct LoanListQuery {
 pub struct HistoryListQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
-    pub unit_id: Option<Uuid>,
+    pub unit_id: Option<String>,
 }
+
+const MAX_LOAN_UNITS: usize = 500;
 
 pub fn format_loan_number(jakarta_day: Date, seq: i32) -> String {
     format!("LN-{}-{seq:04}", jakarta_day.strftime("%Y%m%d"))
@@ -146,6 +148,9 @@ pub fn format_loan_number(jakarta_day: Date, seq: i32) -> String {
 pub fn validate_unique_unit_ids(ids: &[Uuid]) -> Result<(), AppError> {
     if ids.is_empty() {
         return Err(AppError::bad_request("LOAN_UNITS_REQUIRED"));
+    }
+    if ids.len() > MAX_LOAN_UNITS {
+        return Err(AppError::bad_request("UNIT_COUNT_OUT_OF_RANGE"));
     }
     let mut seen = HashSet::with_capacity(ids.len());
     for id in ids {
@@ -176,19 +181,6 @@ pub fn validate_return_item_coverage(
     Ok(())
 }
 
-pub fn parse_optional_status_id(raw: Option<&str>) -> Result<Option<Uuid>, AppError> {
-    let Some(val) = raw else {
-        return Ok(None);
-    };
-    let trimmed = val.trim();
-    if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("all") {
-        return Ok(None);
-    }
-    Uuid::parse_str(trimmed)
-        .map(Some)
-        .map_err(|_| AppError::bad_request("INVALID_FILTER"))
-}
-
 #[cfg(test)]
 mod tests {
     use jiff::Timestamp;
@@ -197,8 +189,8 @@ mod tests {
     use uuid::Uuid;
 
     use super::{
-        ReturnLoanItemInput, format_loan_number, parse_optional_status_id,
-        validate_return_item_coverage, validate_unique_unit_ids,
+        ReturnLoanItemInput, format_loan_number, validate_return_item_coverage,
+        validate_unique_unit_ids,
     };
 
     #[test]
@@ -253,19 +245,5 @@ mod tests {
         }
 
         assert!(validate_return_item_coverage(&[u1, u2], &[mk(u2), mk(u1)]).is_ok());
-    }
-
-    #[test]
-    fn parse_optional_status_id_handles_all_and_invalid_values() {
-        let id = Uuid::new_v4();
-        let id_str = id.to_string();
-        assert_eq!(parse_optional_status_id(None).ok(), Some(None));
-        assert_eq!(parse_optional_status_id(Some("all")).ok(), Some(None));
-        assert_eq!(parse_optional_status_id(Some(" ALL ")).ok(), Some(None));
-        assert_eq!(parse_optional_status_id(Some(&id_str)).ok(), Some(Some(id)));
-        assert!(matches!(
-            parse_optional_status_id(Some("bad")),
-            Err(AppError::BadRequest { .. })
-        ));
     }
 }

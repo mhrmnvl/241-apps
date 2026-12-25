@@ -21,6 +21,7 @@ vi.mock('../../reference-data/composables/useInventoryMetadata', () => ({
   useInventoryMetadata: () => ({
     metadata: computed(() => EMPTY_INVENTORY_METADATA),
     isPending: ref(false),
+    isFetching: ref(false),
     isError: ref(true),
     errorMessage: computed(
       () => 'Anda tidak memiliki izin membaca data referensi inventaris.',

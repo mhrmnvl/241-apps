@@ -233,7 +233,7 @@ async fn create_pending_loan(
         "/inventory/loans",
         Some("requester"),
         Some(json!({
-            "expectedReturnDate": "2026-12-28",
+            "expectedReturnDate": "2099-12-28",
             "purpose": purpose,
             "unitIds": unit_ids
         })),
@@ -485,7 +485,7 @@ async fn list_pending_hydrates_loan_details_and_filters_by_role_code(pool: PgPoo
     assert_eq!(pending["details"]["id"], loan_id.to_string());
     assert_eq!(pending["details"]["loanNumber"], loan_number);
     assert_eq!(pending["details"]["purpose"], "Peminjaman praktikum");
-    assert_eq!(pending["details"]["expectedReturnDate"], "2026-12-28");
+    assert_eq!(pending["details"]["expectedReturnDate"], "2099-12-28");
     let detail_items = pending["details"]["items"]
         .as_array()
         .ok_or("missing detail items")?;

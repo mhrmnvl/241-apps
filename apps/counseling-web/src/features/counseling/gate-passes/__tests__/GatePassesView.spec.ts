@@ -269,7 +269,7 @@ describe('GatePassesView', () => {
     ])
     await flushPromises()
 
-    const directionTrigger = wrapper.find('[aria-label="Filter jenis izin"]')
+    const directionTrigger = wrapper.find('[role="combobox"]')
     await directionTrigger.trigger('keydown', { key: 'Enter' })
     await flushPromises()
 
@@ -299,9 +299,9 @@ describe('GatePassesView', () => {
     await flushPromises()
 
     expect(wrapper.find('[role="alert"]').text()).toContain(
-      'Gagal memuat data izin keluar-masuk',
+      'Data izin keluar-masuk belum bisa dimuat',
     )
-    expect(wrapper.text()).toContain('Muat Ulang')
+    expect(wrapper.text()).toContain('Coba lagi')
 
     wrapper.unmount()
   })

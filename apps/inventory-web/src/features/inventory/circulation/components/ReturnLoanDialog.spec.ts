@@ -16,6 +16,7 @@ vi.mock('../../reference-data/composables/useInventoryMetadata', () => ({
     return {
       metadata: computed(() => EMPTY_INVENTORY_METADATA),
       isPending: ref(false),
+      isFetching: ref(false),
       isError: ref(false),
       errorMessage: computed(() => null),
       refetch: vi.fn(),

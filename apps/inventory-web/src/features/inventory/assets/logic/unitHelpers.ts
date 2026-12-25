@@ -45,15 +45,3 @@ export function resolveNewUnitDefaults(
     statusId,
   }
 }
-
-export function countAvailableUnits(
-  units: readonly InventoryAssetUnit[],
-  statuses: readonly InventoryStatus[],
-): number {
-  if (statuses.length > 0) {
-    const byId = new Map(statuses.map((item) => [item.id, item]))
-    return units.filter((unit) => byId.get(unit.statusId)?.allowTransactions)
-      .length
-  }
-  return units.filter((unit) => unit.status?.code === 'AVAILABLE').length
-}

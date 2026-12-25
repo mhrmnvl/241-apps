@@ -34,7 +34,7 @@ export const menuSections: MenuSection[] = [
     label: 'Utama',
     items: [
       {
-        title: 'Dashboard',
+        title: 'Dasbor',
         url: '/dashboard',
         icon: LayoutDashboard,
       },

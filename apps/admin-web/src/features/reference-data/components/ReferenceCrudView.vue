@@ -2,16 +2,14 @@
 import { computed, ref } from 'vue'
 import { Plus } from '@lucide/vue'
 import { toast } from 'vue-sonner'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { ReferenceFormPayload, ReferenceRecord } from '../types'
 import { createReferenceColumns } from './referenceColumns'
@@ -135,91 +133,72 @@ const searchModel = computed({
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard :title="title">
+    <template
+      v-if="canCreate"
+      #actions
     >
-      <CardHeader standard>
-        <CardTitle size="lg">{{ title }}</CardTitle>
-        <Button
-          v-if="canCreate"
-          type="button"
-          data-testid="reference-add-button"
-          @click="openCreate"
-        >
-          <Plus class="size-4" />
-          Tambah
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-3 pb-4"
+      <Button
+        type="button"
+        class="shrink-0"
+        data-testid="reference-add-button"
+        @click="openCreate"
       >
-        <Alert
-          v-if="isError"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat {{ title.toLowerCase() }}</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil data.</span>
-            <Button
-              v-if="onRetry"
-              type="button"
-              variant="outline"
-              size="sm"
-              @click="onRetry"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Plus class="size-4" />
+        Tambah
+      </Button>
+    </template>
 
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="items"
-          :is-loading="isLoading"
-          :total-items="totalItems"
-          :page="page"
-          :page-size="pageSize"
-          :item-label="itemLabel"
-          @update:page="emit('update:page', $event)"
-          @update:page-size="emit('update:pageSize', $event)"
-        >
-          <template
-            v-if="searchValue !== undefined"
-            #header-right
-          >
-            <SearchInput
-              v-model="searchModel"
-              :label="`Cari ${singularLabel.toLowerCase()}`"
-            />
-          </template>
-          <template #empty>
-            <DataTableEmpty
-              :message="`Belum ada data ${singularLabel.toLowerCase()} terdaftar.`"
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <ReferenceFormDialog
-      v-model:open="dialogOpen"
-      :editing="editing"
-      :singular-label="singularLabel"
-      :show-code="showCode"
-      :code-label="codeLabel"
-      :code-placeholder="codePlaceholder"
-      :name-label="nameLabel"
-      :name-placeholder="namePlaceholder"
-      :submitting="submitting"
-      :error-message="formError"
-      @submit="handleSubmit"
+    <ServiceUnavailable
+      v-if="isError"
+      :subject="title"
+      message="Terjadi kesalahan saat mengambil data."
+      :retry="onRetry"
     />
-  </div>
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="items"
+      :is-loading="isLoading"
+      :total-items="totalItems"
+      :page="page"
+      :page-size="pageSize"
+      :item-label="itemLabel"
+      @update:page="emit('update:page', $event)"
+      @update:page-size="emit('update:pageSize', $event)"
+    >
+      <template
+        v-if="searchValue !== undefined"
+        #header-right
+      >
+        <SearchInput
+          v-model="searchModel"
+          :label="`Cari ${singularLabel.toLowerCase()}`"
+        />
+      </template>
+      <template #empty>
+        <DataTableEmpty
+          :message="`Belum ada data ${singularLabel.toLowerCase()} terdaftar.`"
+        />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <ReferenceFormDialog
+        v-model:open="dialogOpen"
+        :editing="editing"
+        :singular-label="singularLabel"
+        :show-code="showCode"
+        :code-label="codeLabel"
+        :code-placeholder="codePlaceholder"
+        :name-label="nameLabel"
+        :name-placeholder="namePlaceholder"
+        :submitting="submitting"
+        :error-message="formError"
+        @submit="handleSubmit"
+      />
+    </template>
+  </PageCard>
 </template>

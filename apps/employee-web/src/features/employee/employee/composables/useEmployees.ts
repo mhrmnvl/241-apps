@@ -52,12 +52,6 @@ export function useEmployees() {
     queryFn: () => employeeApi.list(queryParams.value),
   })
 
-  function resetFilters() {
-    positionCategoryId.value = ''
-    statusFilter.value = 'all'
-    page.value = 1
-  }
-
   return {
     page,
     pageSize,
@@ -66,6 +60,5 @@ export function useEmployees() {
     statusFilter,
     queryParams,
     listQuery,
-    resetFilters,
   }
 }

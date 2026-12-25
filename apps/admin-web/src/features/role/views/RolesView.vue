@@ -2,17 +2,15 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { createRoleColumns } from '../components/roleColumns'
 import { useRoles } from '../composables/useRoles'
 
@@ -39,59 +37,45 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Manajemen Role & Hak Akses">
+    <template
+      v-if="canCreate"
+      #actions
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Manajemen Role &amp; Hak Akses</CardTitle>
-        <Button
-          v-if="canCreate"
-          type="button"
-          @click="() => void router.push('/setting/role/create')"
-        >
-          <Plus class="size-4" />
-          Tambah Role
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-3 pb-4"
+      <Button
+        type="button"
+        class="shrink-0"
+        @click="() => void router.push('/setting/role/create')"
       >
-        <Alert
-          v-if="rolesQuery.isError.value"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat data role</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil daftar role.</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              @click="() => void rolesQuery.refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Plus class="size-4" />
+        Tambah Role
+      </Button>
+    </template>
 
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="roles"
-          :is-loading="rolesQuery.isPending.value"
-          item-label="role"
-        >
-          <template #empty>
-            <DataTableEmpty message="Belum ada role terdaftar." />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+    <ServiceUnavailable
+      v-if="rolesQuery.isError.value"
+      subject="Data role"
+      :message="
+        readServiceError(
+          rolesQuery.error.value,
+          'Terjadi kesalahan saat mengambil daftar role.',
+        )
+      "
+      :retry="() => void rolesQuery.refetch()"
+      :is-retrying="rolesQuery.isFetching.value"
+    />
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="roles"
+      :is-loading="rolesQuery.isPending.value"
+      item-label="role"
+    >
+      <template #empty>
+        <DataTableEmpty message="Belum ada role terdaftar." />
+      </template>
+    </DataTable>
+  </PageCard>
 </template>

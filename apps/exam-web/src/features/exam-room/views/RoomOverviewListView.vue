@@ -1,18 +1,8 @@
 <script setup lang="ts">
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { AlertCircle } from '@lucide/vue'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
-import { BackButton } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import MyAssignedRoomsTable from '../components/MyAssignedRoomsTable.vue'
 import RoomDrilldownTable from '../components/RoomDrilldownTable.vue'
 import RoomOverviewRoomTable from '../components/RoomOverviewRoomTable.vue'
@@ -144,86 +134,55 @@ const openRoom = (room: RoomOverviewRow) =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <div class="flex min-w-0 items-center gap-3">
-          <BackButton
-            v-if="
-              !directMode &&
-              drill.level.value !== 'event' &&
-              (drill.eventsAvailable.value || drill.level.value !== 'day')
-            "
-            :label="drill.backLabel.value"
-            @click="drill.goBack()"
-          />
-          <CardTitle
-            size="lg"
-            class="truncate"
-          >
-            {{ directMode ? 'Monitoring' : drill.pageTitle.value }}
-          </CardTitle>
-        </div>
-      </CardHeader>
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
-      >
-        <Alert
-          v-if="activeError"
-          variant="destructive"
-        >
-          <AlertCircle class="size-4" />
-          <AlertDescription class="flex items-center justify-between gap-3">
-            <span>{{ activeError }}</span>
-            <Button
-              variant="outline"
-              size="sm"
-              @click="retryLoad"
-            >
-              Coba lagi
-            </Button>
-          </AlertDescription>
-        </Alert>
-        <MyAssignedRoomsTable
-          v-else-if="directMode"
-          :rows="myRooms.rows.value"
-          :loading="myRooms.loading.value"
-          @open-room="openAssignedRoom"
-        />
-        <RoomOverviewRoomTable
-          v-else-if="drill.level.value === 'room'"
-          v-model:page="drill.page.value"
-          v-model:page-size="drill.pageSize.value"
-          v-model:search="drill.search.value"
-          v-model:status-filter="statusFilter"
-          :rooms="filteredRooms"
-          :loading="drill.loading.value"
-          @open-room="openRoom"
-        />
-        <RoomDrilldownTable
-          v-else
-          v-model:page="drill.page.value"
-          v-model:page-size="drill.pageSize.value"
-          v-model:search="drill.search.value"
-          v-model:semester-id="drill.semesterId.value"
-          v-model:event-status-filter="drill.eventStatusFilter.value"
-          :level="drill.level.value"
-          :events="drill.filteredEvents.value"
-          :days="drill.filteredDays.value"
-          :subjects="drill.filteredSubjects.value"
-          :loading="drill.loading.value"
-          @open-event="(event) => goTo(event.id)"
-          @open-day="(day) => goTo(drill.eventId.value, day.id)"
-          @open-subject="
-            (subject) => goTo(drill.eventId.value, subject.dayKey, subject.id)
-          "
-        />
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+  <PageCard
+    :title="directMode ? 'Monitoring' : drill.pageTitle.value"
+    :back-label="
+      !directMode &&
+      drill.level.value !== 'event' &&
+      (drill.eventsAvailable.value || drill.level.value !== 'day')
+        ? drill.backLabel.value
+        : undefined
+    "
+    @back="drill.goBack()"
+  >
+    <ServiceUnavailable
+      v-if="activeError"
+      :message="activeError"
+      :retry="retryLoad"
+    />
+    <MyAssignedRoomsTable
+      v-else-if="directMode"
+      :rows="myRooms.rows.value"
+      :loading="myRooms.loading.value"
+      @open-room="openAssignedRoom"
+    />
+    <RoomOverviewRoomTable
+      v-else-if="drill.level.value === 'room'"
+      v-model:page="drill.page.value"
+      v-model:page-size="drill.pageSize.value"
+      v-model:search="drill.search.value"
+      v-model:status-filter="statusFilter"
+      :rooms="filteredRooms"
+      :loading="drill.loading.value"
+      @open-room="openRoom"
+    />
+    <RoomDrilldownTable
+      v-else
+      v-model:page="drill.page.value"
+      v-model:page-size="drill.pageSize.value"
+      v-model:search="drill.search.value"
+      v-model:semester-id="drill.semesterId.value"
+      v-model:event-status-filter="drill.eventStatusFilter.value"
+      :level="drill.level.value"
+      :events="drill.filteredEvents.value"
+      :days="drill.filteredDays.value"
+      :subjects="drill.filteredSubjects.value"
+      :loading="drill.loading.value"
+      @open-event="(event) => goTo(event.id)"
+      @open-day="(day) => goTo(drill.eventId.value, day.id)"
+      @open-subject="
+        (subject) => goTo(drill.eventId.value, subject.dayKey, subject.id)
+      "
+    />
+  </PageCard>
 </template>

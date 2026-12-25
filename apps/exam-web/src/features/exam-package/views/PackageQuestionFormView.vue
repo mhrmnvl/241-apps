@@ -1,14 +1,13 @@
 <script setup lang="ts">
+import { PageCard } from '@mts241alikhlash/ui'
 import { computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { AlertCircle, Info, Plus } from '@lucide/vue'
-import { BackButton } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
   CardContent,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
@@ -70,167 +69,145 @@ onMounted(form.init)
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <div class="flex items-center gap-3">
-          <BackButton
-            v-if="form.isEdit.value"
-            label="Kembali ke paket"
-            @click="router.push(`/exam/packages/${packageId}`)"
-          />
-          <CardTitle size="lg">
-            {{ pageTitle }}
-          </CardTitle>
-        </div>
-        <Button
-          v-if="!form.loading.value && canEdit && !form.isEdit.value"
-          class="lg:hidden"
-          :disabled="form.saving.value"
-          @click="form.addCard"
-        >
-          <Plus class="size-4" />
-          Tambah
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        v-if="!form.loading.value"
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+  <PageCard
+    :title="pageTitle"
+    :back-label="form.isEdit.value ? 'Kembali ke paket' : undefined"
+    @back="router.push(`/exam/packages/${packageId}`)"
+  >
+    <template #actions>
+      <Button
+        v-if="!form.loading.value && canEdit && !form.isEdit.value"
+        class="lg:hidden"
+        :disabled="form.saving.value"
+        @click="form.addCard"
       >
-        <ApprovedEditNotice v-if="pkg?.status === 'APPROVED' && canEdit" />
+        <Plus class="size-4" />
+        Tambah
+      </Button>
+    </template>
 
-        <QuestionFormEditSection
-          v-if="form.isEdit.value"
-          v-model:draft="form.draft.value"
-          :detail="form.detail.value"
-          :note="note"
-          :can-edit="canEdit"
-          :type="form.type.value"
-          @update-points="form.setEditPoints"
-        />
+    <template v-if="!form.loading.value">
+      <ApprovedEditNotice v-if="pkg?.status === 'APPROVED' && canEdit" />
 
-        <template v-else>
-          <Alert v-if="!canEdit">
-            <Info class="size-4" />
-            <AlertDescription>
-              Paket ini tidak bisa diubah, jadi soal baru tidak bisa
-              ditambahkan.
-            </AlertDescription>
-          </Alert>
+      <QuestionFormEditSection
+        v-if="form.isEdit.value"
+        v-model:draft="form.draft.value"
+        :detail="form.detail.value"
+        :note="note"
+        :can-edit="canEdit"
+        :type="form.type.value"
+        @update-points="form.setEditPoints"
+      />
+
+      <template v-else>
+        <Alert v-if="!canEdit">
+          <Info class="size-4" />
+          <AlertDescription>
+            Paket ini tidak bisa diubah, jadi soal baru tidak bisa ditambahkan.
+          </AlertDescription>
+        </Alert>
+
+        <div
+          v-else
+          class="grid gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+        >
+          <Card
+            gap="none"
+            class="hidden min-w-0 lg:flex"
+          >
+            <CardHeader standard>
+              <CardTitle size="md">Daftar soal</CardTitle>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Tambah soal"
+                title="Tambah soal"
+                :disabled="form.saving.value"
+                @click="form.addCard"
+              >
+                <Plus />
+              </Button>
+            </CardHeader>
+            <CardContent
+              variant="flush"
+              class="max-h-[60vh] overflow-y-auto"
+            >
+              <DraftCardList
+                :cards="form.cards.value"
+                :active-index="form.activeIndex.value"
+                :snippet-of="form.snippetOf"
+                @select="form.selectCard"
+                @remove="form.removeCard"
+              />
+            </CardContent>
+          </Card>
 
           <div
-            v-else
-            class="grid gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+            v-for="card in form.activeCard.value ? [form.activeCard.value] : []"
+            :key="card.key"
+            class="flex min-w-0 flex-col gap-2"
           >
-            <Card
-              gap="none"
-              class="hidden min-w-0 lg:flex"
-            >
-              <CardHeader standard>
-                <CardTitle size="md">Daftar soal</CardTitle>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Tambah soal"
-                  title="Tambah soal"
-                  :disabled="form.saving.value"
-                  @click="form.addCard"
-                >
-                  <Plus />
-                </Button>
-              </CardHeader>
-              <CardContent
-                variant="flush"
-                class="max-h-[60vh] overflow-y-auto"
-              >
-                <DraftCardList
-                  :cards="form.cards.value"
-                  :active-index="form.activeIndex.value"
-                  :snippet-of="form.snippetOf"
-                  @select="form.selectCard"
-                  @remove="form.removeCard"
-                />
-              </CardContent>
-            </Card>
-
-            <div
-              v-for="card in form.activeCard.value
-                ? [form.activeCard.value]
-                : []"
-              :key="card.key"
-              class="flex min-w-0 flex-col gap-2"
-            >
-              <QuestionFormCreateCard
-                :card="card"
-                :active-index="form.activeIndex.value"
-                @update-draft="(next) => form.setDraft(card, next)"
-                @change-type="(value) => form.changeType(card, value)"
-                @update-points="(value) => form.setCardPoints(card, value)"
-              />
-            </div>
+            <QuestionFormCreateCard
+              :card="card"
+              :active-index="form.activeIndex.value"
+              @update-draft="(next) => form.setDraft(card, next)"
+              @change-type="(value) => form.changeType(card, value)"
+              @update-points="(value) => form.setCardPoints(card, value)"
+            />
           </div>
-        </template>
+        </div>
+      </template>
 
-        <Alert
-          v-if="form.formError.value"
-          variant="destructive"
-        >
-          <AlertCircle class="size-4" />
-          <AlertDescription>{{ form.formError.value }}</AlertDescription>
-        </Alert>
-      </CardContent>
-
-      <CardFooter
-        v-if="!form.loading.value && canEdit && form.isEdit.value"
-        standard
-        class="justify-end"
+      <Alert
+        v-if="form.formError.value"
+        variant="destructive"
       >
-        <Button
-          type="button"
-          :disabled="form.saving.value"
-          @click="form.save"
-        >
-          {{ form.saving.value ? 'Menyimpan…' : 'Simpan' }}
-        </Button>
-      </CardFooter>
-      <CardFooter
-        v-else
-        plain
+        <AlertCircle class="size-4" />
+        <AlertDescription>{{ form.formError.value }}</AlertDescription>
+      </Alert>
+    </template>
+
+    <template
+      v-if="!form.loading.value && canEdit && form.isEdit.value"
+      #footer
+    >
+      <Button
+        type="button"
+        :disabled="form.saving.value"
+        @click="form.save"
+      >
+        {{ form.saving.value ? 'Menyimpan…' : 'Simpan' }}
+      </Button>
+    </template>
+
+    <template #dialogs>
+      <QuestionFormFooterAndSheet
+        v-model:sheet-open="form.sheetOpen.value"
+        :show-bar="!form.loading.value && canEdit && !form.isEdit.value"
+        :has-active-card="form.activeCard.value !== null"
+        :cards="form.cards.value"
+        :valid-count="form.validCards.value.length"
+        :active-index="form.activeIndex.value"
+        :saving="form.saving.value"
+        :snippet-of="form.snippetOf"
+        @back="router.push(`/exam/packages/${packageId}`)"
+        @save="form.save"
+        @select="form.selectCard"
+        @remove="form.removeCard"
       />
-    </Card>
-
-    <QuestionFormFooterAndSheet
-      v-model:sheet-open="form.sheetOpen.value"
-      :show-bar="!form.loading.value && canEdit && !form.isEdit.value"
-      :has-active-card="form.activeCard.value !== null"
-      :cards="form.cards.value"
-      :valid-count="form.validCards.value.length"
-      :active-index="form.activeIndex.value"
-      :saving="form.saving.value"
-      :snippet-of="form.snippetOf"
-      @back="router.push(`/exam/packages/${packageId}`)"
-      @save="form.save"
-      @select="form.selectCard"
-      @remove="form.removeCard"
-    />
-
-    <QuestionFormConfirmDialog
-      v-model:open="form.confirmOpen.value"
-      v-model:batch-author-id="form.batchAuthorId.value"
-      :package-title="pkg?.title ?? 'Paket ini'"
-      :valid-count="form.validCards.value.length"
-      :total-points="form.validTotalPoints.value"
-      :manage-all="store.manageAll"
-      :own-name="ownName"
-      :teachers="form.teachers.value"
-      :form-error="form.formError.value"
-      :saving="form.saving.value"
-      @confirm="form.confirmSave"
-    />
-  </div>
+      <QuestionFormConfirmDialog
+        v-model:open="form.confirmOpen.value"
+        v-model:batch-author-id="form.batchAuthorId.value"
+        :package-title="pkg?.title ?? 'Paket ini'"
+        :valid-count="form.validCards.value.length"
+        :total-points="form.validTotalPoints.value"
+        :manage-all="store.manageAll"
+        :own-name="ownName"
+        :teachers="form.teachers.value"
+        :form-error="form.formError.value"
+        :saving="form.saving.value"
+        @confirm="form.confirmSave"
+      />
+    </template>
+  </PageCard>
 </template>

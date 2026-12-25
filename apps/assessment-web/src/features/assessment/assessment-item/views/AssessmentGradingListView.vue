@@ -3,15 +3,14 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Filter } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import {
   EVERY_CLASSROOM,
   EVERY_GRADE,
@@ -112,112 +111,106 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">{{ pageTitle }}</CardTitle>
-      </CardHeader>
-
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
-      >
-        <DataTable
-          mobile="cards"
-          :columns="columns"
-          :data="scope.filteredItems.value"
-          :page="scope.page.value"
-          :page-size="scope.pageSize.value"
-          :is-loading="scope.relatedLoading.value || scope.itemsLoading.value"
-          :item-label="itemNoun"
-          :row-clickable="() => canGrade"
-          @row-click="(row) => canGrade && openGrading(row)"
-          @update:page="scope.page.value = $event"
-          @update:page-size="
-            (size) => {
-              scope.pageSize.value = size
-              scope.page.value = 1
-            }
-          "
-        >
-          <template #filters>
-            <AssessmentItemFilters
-              v-model:semester-id="semesterModel"
-              v-model:grade-id="gradeModel"
-              v-model:classroom-id="classroomModel"
-              v-model:subject-id="subjectModel"
-              :semesters="scope.semesters.value"
-              :grade-options="scope.gradeFilterOptions.value"
-              :classroom-options="scope.classroomFilterOptions.value"
-              :subject-options="scope.subjectFilterOptions.value"
-              :has-grade-choice="scope.hasGradeChoice.value"
-              :has-classroom-choice="scope.hasClassroomChoice.value"
-              :has-subject-choice="scope.hasSubjectChoice.value"
-              :grade-selected="scope.selectedGradeId.value !== EVERY_GRADE"
-              :classroom-selected="
-                scope.taskClassroomId.value !== EVERY_CLASSROOM
-              "
-            />
-          </template>
-          <template #header-right>
-            <SearchInput
-              v-model="scope.search.value"
-              class="sm:w-48"
-              :label="`Cari nama ${itemNoun}`"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              v-model="scope.search.value"
-              :label="`Cari nama ${itemNoun}`"
-              class="w-full"
-            />
-          </template>
-          <template #mobile-filter>
-            <Button
-              variant="outline"
-              class="relative shrink-0"
-              @click="filterOpen = true"
-            >
-              <Filter class="size-4" />
-              Filter
-              <span
-                v-if="scope.activeFiltersCount.value"
-                class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-              >
-                {{ scope.activeFiltersCount.value }}
-              </span>
-            </Button>
-          </template>
-          <template #empty>
-            <DataTableEmpty :message="emptyMessage" />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <AssessmentItemFilterDialog
-      v-model:open="filterOpen"
-      v-model:semester-id="semesterModel"
-      v-model:grade-id="gradeModel"
-      v-model:classroom-id="classroomModel"
-      v-model:subject-id="subjectModel"
-      :title="pageTitle"
-      :semesters="scope.semesters.value"
-      :grade-options="scope.gradeFilterOptions.value"
-      :classroom-options="scope.classroomFilterOptions.value"
-      :subject-options="scope.subjectFilterOptions.value"
-      :has-grade-choice="scope.hasGradeChoice.value"
-      :has-classroom-choice="scope.hasClassroomChoice.value"
-      :has-subject-choice="scope.hasSubjectChoice.value"
-      :grade-selected="scope.selectedGradeId.value !== EVERY_GRADE"
-      :classroom-selected="scope.taskClassroomId.value !== EVERY_CLASSROOM"
-      :active-filters-count="scope.activeFiltersCount.value"
-      @reset="scope.resetFilters"
+  <PageCard :title="pageTitle">
+    <ServiceUnavailable
+      v-if="scope.failure.isLoadingError.value"
+      subject="Daftar penilaian"
+      message="Terjadi gangguan saat mengambil daftar penilaian."
+      :retry="scope.failure.refetch"
+      :is-retrying="scope.failure.isFetching.value"
     />
-  </div>
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="scope.filteredItems.value"
+      :page="scope.page.value"
+      :page-size="scope.pageSize.value"
+      :is-loading="scope.relatedLoading.value || scope.itemsLoading.value"
+      :item-label="itemNoun"
+      :row-clickable="() => canGrade"
+      @row-click="(row) => canGrade && openGrading(row)"
+      @update:page="scope.page.value = $event"
+      @update:page-size="
+        (size) => {
+          scope.pageSize.value = size
+          scope.page.value = 1
+        }
+      "
+    >
+      <template #filters>
+        <AssessmentItemFilters
+          v-model:semester-id="semesterModel"
+          v-model:grade-id="gradeModel"
+          v-model:classroom-id="classroomModel"
+          v-model:subject-id="subjectModel"
+          :semesters="scope.semesters.value"
+          :grade-options="scope.gradeFilterOptions.value"
+          :classroom-options="scope.classroomFilterOptions.value"
+          :subject-options="scope.subjectFilterOptions.value"
+          :has-grade-choice="scope.hasGradeChoice.value"
+          :has-classroom-choice="scope.hasClassroomChoice.value"
+          :has-subject-choice="scope.hasSubjectChoice.value"
+          :grade-selected="scope.selectedGradeId.value !== EVERY_GRADE"
+          :classroom-selected="scope.taskClassroomId.value !== EVERY_CLASSROOM"
+        />
+      </template>
+      <template #header-right>
+        <SearchInput
+          v-model="scope.search.value"
+          class="sm:w-48"
+          :label="`Cari nama ${itemNoun}`"
+        />
+      </template>
+      <template #mobile-toolbar>
+        <SearchInput
+          v-model="scope.search.value"
+          :label="`Cari nama ${itemNoun}`"
+          class="w-full"
+        />
+      </template>
+      <template #mobile-filter>
+        <Button
+          variant="outline"
+          class="relative shrink-0"
+          @click="filterOpen = true"
+        >
+          <Filter class="size-4" />
+          Filter
+          <span
+            v-if="scope.activeFiltersCount.value"
+            class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
+          >
+            {{ scope.activeFiltersCount.value }}
+          </span>
+        </Button>
+      </template>
+      <template #empty>
+        <DataTableEmpty :message="emptyMessage" />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <AssessmentItemFilterDialog
+        v-model:open="filterOpen"
+        v-model:semester-id="semesterModel"
+        v-model:grade-id="gradeModel"
+        v-model:classroom-id="classroomModel"
+        v-model:subject-id="subjectModel"
+        :title="pageTitle"
+        :semesters="scope.semesters.value"
+        :grade-options="scope.gradeFilterOptions.value"
+        :classroom-options="scope.classroomFilterOptions.value"
+        :subject-options="scope.subjectFilterOptions.value"
+        :has-grade-choice="scope.hasGradeChoice.value"
+        :has-classroom-choice="scope.hasClassroomChoice.value"
+        :has-subject-choice="scope.hasSubjectChoice.value"
+        :grade-selected="scope.selectedGradeId.value !== EVERY_GRADE"
+        :classroom-selected="scope.taskClassroomId.value !== EVERY_CLASSROOM"
+        :active-filters-count="scope.activeFiltersCount.value"
+        @reset="scope.resetFilters"
+      />
+    </template>
+  </PageCard>
 </template>

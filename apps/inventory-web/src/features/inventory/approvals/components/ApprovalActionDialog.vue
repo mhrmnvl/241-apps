@@ -142,7 +142,7 @@ function submitAction(action: ApprovalDecision) {
             for="approval-forward"
             class="cursor-pointer text-xs font-normal text-muted-foreground"
           >
-            Teruskan ke tahap opsional berikutnya (Step
+            Teruskan ke tahap opsional berikutnya (Tahap
             {{ nextStep.stepSequence }}: {{ nextStep.approverRoleCode }})
           </Label>
         </div>

@@ -3,15 +3,14 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { useWaveOptions } from '../../waves/composables/useWaveOptions'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, FilterDialog, SearchInput } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  FilterDialog,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import {
   queryInt,
   queryPageSize,
@@ -22,7 +21,6 @@ import { useQuery } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { getActiveWaves } from '../../landing/api/landingPublicApi'
-import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import { usePublicGrades } from '../../shared/composables/usePublicGrades'
 import { STATUS_LABELS } from '../../shared/constants'
@@ -117,108 +115,98 @@ function fillForm(): void {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Daftar Pendaftar</CardTitle>
-        <Button
-          v-if="canCreate"
-          class="shrink-0"
-          @click="registerOpen = true"
-        >
-          <Plus class="size-4" />
-          Tambah Pendaftar
-        </Button>
-      </CardHeader>
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+  <PageCard title="Daftar Pendaftar">
+    <template #actions>
+      <Button
+        v-if="canCreate"
+        class="shrink-0"
+        @click="registerOpen = true"
       >
-        <AdmissionLoadError
-          v-if="loadError"
-          :message="loadError"
-          @retry="listQuery.refetch()"
-        />
-        <DataTable
-          v-else
-          :columns="columns"
-          :data="listQuery.data.value?.data ?? []"
-          :total-items="listQuery.data.value?.meta.total ?? 0"
-          :page="page"
-          :page-size="limit"
-          :is-loading="listQuery.isLoading.value"
-          :row-clickable="() => true"
-          mobile="cards"
-          item-label="pendaftar"
-          @update:page="page = $event"
-          @update:page-size="(size) => ((limit = size), (page = 1))"
-          @row-click="openRow"
-        >
-          <template #filters>
-            <ApplicationFilterControls
-              v-model:status-filter="statusFilter"
-              v-model:wave-filter="waveFilter"
-              :waves="waves"
-            />
-          </template>
-          <template #header-right>
-            <SearchInput
-              :model-value="search"
-              class="sm:w-48"
-              label="Cari nama atau no. daftar"
-              @update:model-value="search = $event ?? ''"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              :model-value="search"
-              class="w-full"
-              label="Cari nama atau no. daftar"
-              @update:model-value="search = $event ?? ''"
-            />
-          </template>
-          <template #mobile-filter>
-            <AdmissionMobileFilterButton
-              :active-count="activeFilterCount"
-              @click="filterOpen = true"
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
+        <Plus class="size-4" />
+        Tambah Pendaftar
+      </Button>
+    </template>
 
-    <FilterDialog
-      v-model:open="filterOpen"
-      title="Filter Pendaftar"
-      description="Saring daftar pendaftar berdasarkan status dan gelombang."
-      @reset="((statusFilter = 'ALL'), (waveFilter = 'ALL'))"
+    <ServiceUnavailable
+      v-if="loadError"
+      :message="loadError"
+      :retry="() => void listQuery.refetch()"
+      :is-retrying="listQuery.isFetching.value"
+    />
+    <DataTable
+      v-else
+      :columns="columns"
+      :data="listQuery.data.value?.data ?? []"
+      :total-items="listQuery.data.value?.meta.total ?? 0"
+      :page="page"
+      :page-size="limit"
+      :is-loading="listQuery.isLoading.value"
+      :row-clickable="() => true"
+      mobile="cards"
+      item-label="pendaftar"
+      @update:page="page = $event"
+      @update:page-size="(size) => ((limit = size), (page = 1))"
+      @row-click="openRow"
     >
-      <ApplicationFilterControls
-        v-model:status-filter="statusFilter"
-        v-model:wave-filter="waveFilter"
-        :waves="waves"
-        full-width
+      <template #filters>
+        <ApplicationFilterControls
+          v-model:status-filter="statusFilter"
+          v-model:wave-filter="waveFilter"
+          :waves="waves"
+        />
+      </template>
+      <template #header-right>
+        <SearchInput
+          :model-value="search"
+          class="sm:w-48"
+          label="Cari nama atau no. daftar"
+          @update:model-value="search = $event ?? ''"
+        />
+      </template>
+      <template #mobile-toolbar>
+        <SearchInput
+          :model-value="search"
+          class="w-full"
+          label="Cari nama atau no. daftar"
+          @update:model-value="search = $event ?? ''"
+        />
+      </template>
+      <template #mobile-filter>
+        <AdmissionMobileFilterButton
+          :active-count="activeFilterCount"
+          @click="filterOpen = true"
+        />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <FilterDialog
+        v-model:open="filterOpen"
+        title="Filter Pendaftar"
+        description="Saring daftar pendaftar berdasarkan status dan gelombang."
+        @reset="((statusFilter = 'ALL'), (waveFilter = 'ALL'))"
+      >
+        <ApplicationFilterControls
+          v-model:status-filter="statusFilter"
+          v-model:wave-filter="waveFilter"
+          :waves="waves"
+          full-width
+        />
+      </FilterDialog>
+      <RegisterApplicantDialog
+        v-model:open="registerOpen"
+        :waves="activeWavesQuery.data.value?.waves ?? []"
+        :grades="gradesQuery.data.value ?? []"
+        :is-submitting="isRegistering"
+        :error-message="registerError"
+        @submit="handleRegister"
       />
-    </FilterDialog>
-
-    <RegisterApplicantDialog
-      v-model:open="registerOpen"
-      :waves="activeWavesQuery.data.value?.waves ?? []"
-      :grades="gradesQuery.data.value ?? []"
-      :is-submitting="isRegistering"
-      :error-message="registerError"
-      @submit="handleRegister"
-    />
-
-    <ApplicantCredentialsDialog
-      :open="credentials !== null"
-      :credentials="credentials"
-      @update:open="!$event && clearCredentials()"
-      @fill="fillForm"
-    />
-  </div>
+      <ApplicantCredentialsDialog
+        :open="credentials !== null"
+        :credentials="credentials"
+        @update:open="!$event && clearCredentials()"
+        @fill="fillForm"
+      />
+    </template>
+  </PageCard>
 </template>

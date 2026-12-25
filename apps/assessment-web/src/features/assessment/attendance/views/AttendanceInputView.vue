@@ -2,15 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import { AlertCircle, Filter } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { BackButton } from '@mts241alikhlash/ui'
+import { PageCard } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import {
   Empty,
   EmptyDescription,
@@ -74,136 +68,127 @@ async function confirmSave() {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard
+    :title="canRecordAttendance ? drill.pageTitle.value : 'Input Presensi'"
+    :back-label="
+      canRecordAttendance && drill.level.value !== 'grade'
+        ? drill.backLabel.value
+        : undefined
+    "
+    @back="drill.goBack"
+  >
+    <Empty v-if="!canRecordAttendance">
+      <EmptyHeader>
+        <EmptyTitle>Akses ditolak</EmptyTitle>
+        <EmptyDescription>
+          Anda tidak memiliki izin untuk menginput kehadiran.
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+
+    <Alert
+      v-else-if="input.missingPermissions.value.length > 0"
+      variant="destructive"
     >
-      <CardHeader standard>
-        <div class="flex min-w-0 items-center gap-3">
-          <BackButton
-            v-if="canRecordAttendance && drill.level.value !== 'grade'"
-            :label="drill.backLabel.value"
-            @click="drill.goBack"
-          />
-          <CardTitle size="lg">
-            {{ canRecordAttendance ? drill.pageTitle.value : 'Input Presensi' }}
-          </CardTitle>
-        </div>
-      </CardHeader>
+      <AlertCircle class="size-4" />
+      <AlertDescription>
+        Izin referensi belum lengkap untuk memuat input presensi:
+        {{ input.missingPermissions.value.join(', ') }}.
+      </AlertDescription>
+    </Alert>
 
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+    <template v-else>
+      <Alert
+        v-if="input.formError.value"
+        variant="destructive"
       >
-        <Empty v-if="!canRecordAttendance">
-          <EmptyHeader>
-            <EmptyTitle>Akses ditolak</EmptyTitle>
-            <EmptyDescription>
-              Anda tidak memiliki izin untuk menginput kehadiran.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <AlertCircle class="size-4" />
+        <AlertDescription>{{ input.formError.value }}</AlertDescription>
+      </Alert>
 
-        <Alert
-          v-else-if="input.missingPermissions.value.length > 0"
-          variant="destructive"
-        >
-          <AlertCircle class="size-4" />
-          <AlertDescription>
-            Izin referensi belum lengkap untuk memuat input presensi:
-            {{ input.missingPermissions.value.join(', ') }}.
-          </AlertDescription>
-        </Alert>
-
-        <template v-else>
-          <Alert
-            v-if="input.formError.value"
-            variant="destructive"
-          >
-            <AlertCircle class="size-4" />
-            <AlertDescription>{{ input.formError.value }}</AlertDescription>
-          </Alert>
-
-          <AttendanceDrillTable
-            v-if="drill.level.value !== 'student'"
-            v-model:semester-id="input.selectedSemesterId.value"
-            :level="drill.level.value"
-            :grade-rows="drill.gradeRows.value"
-            :classroom-rows="drill.classroomRows.value"
-            :student-counts="drill.studentCounts.value"
-            :semesters="input.semesters.value"
-            :loading="input.lookupsLoading.value"
-            :empty-message="drillEmptyMessage"
-            @open-grade="(id) => drill.pushDrill({ grade: id })"
-            @open-classroom="
-              (id) =>
-                drill.activeGradeId.value &&
-                drill.pushDrill({
-                  grade: drill.activeGradeId.value,
-                  classroom: id,
-                })
-            "
-            @open-filter="filterOpen = true"
-          />
-
-          <AttendanceInputTable
-            v-else
-            v-model:rows="input.inputRows.value"
-            :loading="input.lookupsLoading.value || input.loading.value"
-            :empty-message="
-              !input.selectedDate.value
-                ? 'Pilih tanggal terlebih dahulu.'
-                : 'Belum ada data siswa pada kelas ini.'
-            "
-          >
-            <template #filters>
-              <AttendanceDateToolbar
-                v-model="input.selectedDate.value"
-                @shift="input.shiftDate"
-              />
-            </template>
-            <template #mobile-filter>
-              <Button
-                variant="outline"
-                class="shrink-0"
-                @click="filterOpen = true"
-              >
-                <Filter class="size-4" />
-                Tanggal
-              </Button>
-            </template>
-          </AttendanceInputTable>
-        </template>
-      </CardContent>
-
-      <AttendanceInputFooter
-        :visible="
-          canRecordAttendance &&
-          drill.level.value === 'student' &&
-          input.isFilterReady.value &&
-          input.inputRows.value.length > 0
+      <AttendanceDrillTable
+        v-if="drill.level.value !== 'student'"
+        v-model:semester-id="input.selectedSemesterId.value"
+        :level="drill.level.value"
+        :grade-rows="drill.gradeRows.value"
+        :classroom-rows="drill.classroomRows.value"
+        :student-counts="drill.studentCounts.value"
+        :semesters="input.semesters.value"
+        :loading="input.lookupsLoading.value"
+        :empty-message="drillEmptyMessage"
+        @open-grade="(id) => drill.pushDrill({ grade: id })"
+        @open-classroom="
+          (id) =>
+            drill.activeGradeId.value &&
+            drill.pushDrill({
+              grade: drill.activeGradeId.value,
+              classroom: id,
+            })
         "
+        @open-filter="filterOpen = true"
+      />
+
+      <AttendanceInputTable
+        v-else
+        v-model:rows="input.inputRows.value"
+        :loading="input.lookupsLoading.value || input.loading.value"
+        :empty-message="
+          !input.selectedDate.value
+            ? 'Pilih tanggal terlebih dahulu.'
+            : 'Belum ada data siswa pada kelas ini.'
+        "
+      >
+        <template #filters>
+          <AttendanceDateToolbar
+            v-model="input.selectedDate.value"
+            @shift="input.shiftDate"
+          />
+        </template>
+        <template #mobile-filter>
+          <Button
+            variant="outline"
+            class="shrink-0"
+            @click="filterOpen = true"
+          >
+            <Filter class="size-4" />
+            Tanggal
+          </Button>
+        </template>
+      </AttendanceInputTable>
+    </template>
+
+    <template
+      v-if="
+        canRecordAttendance &&
+        drill.level.value === 'student' &&
+        input.isFilterReady.value &&
+        input.inputRows.value.length > 0
+      "
+      #footer
+    >
+      <AttendanceInputFooter
         :undecided-count="undecidedCount"
         :is-saving="input.isSaving.value"
         :loading="input.loading.value"
         @save="handleSaveClick"
       />
-    </Card>
+    </template>
 
-    <AttendanceInputFilterDialog
-      v-model:open="filterOpen"
-      v-model:semester-id="input.selectedSemesterId.value"
-      v-model:selected-date="input.selectedDate.value"
-      :level="drill.level.value"
-      :semesters="input.semesters.value"
-      @shift-date="input.shiftDate"
-    />
-    <AttendanceConfirmDialog
-      v-model:open="confirmOpen"
-      :summary="attendanceSummary"
-      :undecided-count="undecidedCount"
-      @confirm="confirmSave"
-    />
-  </div>
+    <template #dialogs>
+      <AttendanceInputFilterDialog
+        v-model:open="filterOpen"
+        v-model:semester-id="input.selectedSemesterId.value"
+        v-model:selected-date="input.selectedDate.value"
+        :level="drill.level.value"
+        :semesters="input.semesters.value"
+        @shift-date="input.shiftDate"
+      />
+      <AttendanceConfirmDialog
+        v-model:open="confirmOpen"
+        :summary="attendanceSummary"
+        :undecided-count="undecidedCount"
+        @confirm="confirmSave"
+      />
+    </template>
+  </PageCard>
 </template>

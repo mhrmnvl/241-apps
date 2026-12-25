@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 import { AlertCircle } from '@lucide/vue'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -74,22 +75,12 @@ const {
         >
           Memuat daftar soal…
         </p>
-        <Alert
+        <ServiceUnavailable
           v-else-if="loadFailed"
-          variant="destructive"
-        >
-          <AlertCircle class="size-4" />
-          <AlertDescription class="flex items-center justify-between gap-3">
-            <span>Gagal memuat daftar soal.</span>
-            <Button
-              variant="outline"
-              size="sm"
-              @click="loadPackageItems()"
-            >
-              Coba lagi
-            </Button>
-          </AlertDescription>
-        </Alert>
+          subject="Daftar soal"
+          message="Terjadi gangguan saat mengambil data."
+          :retry="() => void loadPackageItems()"
+        />
         <p
           v-else-if="!selectedItem"
           class="text-control text-muted-foreground"

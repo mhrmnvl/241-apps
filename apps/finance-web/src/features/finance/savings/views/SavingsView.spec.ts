@@ -467,11 +467,11 @@ describe('SavingsView', () => {
     await flushPromises()
 
     const balanceBox = errDialog.get('[data-testid="withdraw-current-balance"]')
-    expect(balanceBox.text()).toContain('Gagal memuat saldo')
+    expect(balanceBox.text()).toContain('belum bisa dimuat')
     expect(balanceBox.text()).not.toContain('Memuat saldo...')
 
     await errDialog
-      .get('[data-testid="withdraw-balance-retry"]')
+      .get('[data-testid="withdraw-balance-retry"] button')
       .trigger('click')
     await flushPromises()
     expect(

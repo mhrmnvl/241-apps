@@ -1,62 +1,37 @@
 <script setup lang="ts">
+import { SelectFilter } from '@mts241alikhlash/ui'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
 import { Label } from '@mts241alikhlash/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
-import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import type { BookCategory } from '../types'
 
 defineProps<{
-  categoryId: string
-  availableOnly: boolean
   categories: readonly BookCategory[]
-  fullWidth?: boolean
   checkboxId: string
+  fullWidth?: boolean
 }>()
 
-const emit = defineEmits<{
-  'update:categoryId': [value: string]
-  'update:availableOnly': [value: boolean]
-}>()
-
-function onCategoryChange(value: AcceptableValue) {
-  emit('update:categoryId', typeof value === 'string' ? value : 'ALL')
-}
+const categoryId = defineModel<string>('categoryId', { required: true })
+const availableOnly = defineModel<boolean>('availableOnly', { required: true })
 </script>
 
 <template>
-  <Select
-    :model-value="categoryId"
-    @update:model-value="onCategoryChange"
-  >
-    <SelectTrigger
-      aria-label="Filter kategori"
-      :class="fullWidth ? 'w-full' : 'w-44'"
-    >
-      <SelectValue placeholder="Semua kategori" />
-    </SelectTrigger>
-    <SelectContent>
-      <SelectItem value="ALL">Semua kategori</SelectItem>
-      <SelectItem
-        v-for="cat in categories"
-        :key="cat.id"
-        :value="cat.id"
-      >
-        {{ cat.code }} · {{ cat.name }}
-      </SelectItem>
-    </SelectContent>
-  </Select>
+  <SelectFilter
+    v-model="categoryId"
+    label="Kategori"
+    :options="[
+      { value: 'ALL', label: 'Semua kategori' },
+      ...categories.map((category) => ({
+        value: category.id,
+        label: `${category.code} · ${category.name}`,
+      })),
+    ]"
+    :class="fullWidth && 'w-full'"
+  />
 
   <div class="flex h-[var(--control-h-md)] items-center gap-2 px-2">
     <Checkbox
       :id="checkboxId"
-      :model-value="availableOnly"
-      @update:model-value="emit('update:availableOnly', Boolean($event))"
+      v-model="availableOnly"
     />
     <Label :for="checkboxId">Tersedia saja</Label>
   </div>

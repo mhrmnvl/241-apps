@@ -3,6 +3,7 @@ use platform_core::pagination::NormalizedPagination;
 use sqlx::{FromRow, PgConnection};
 use uuid::Uuid;
 
+use super::unit_counts::fetch_unit_counts;
 use super::unit_queries::fetch_units_by_asset_ids;
 use crate::modules::assets::domain::{
     InventoryAssetCountDto, InventoryAssetDto, InventoryAssetUnitDto, InventoryRefSummaryDto,
@@ -76,7 +77,11 @@ const ASSET_LIST_WHERE: &str = "
                  AND ($6::uuid IS NULL OR fu.condition_id = $6)
            ))";
 
-fn assemble_asset(row: AssetJoinedRow, units: Vec<InventoryAssetUnitDto>) -> InventoryAssetDto {
+fn assemble_asset(
+    row: AssetJoinedRow,
+    units: Vec<InventoryAssetUnitDto>,
+    count: InventoryAssetCountDto,
+) -> InventoryAssetDto {
     let funding_source = match (
         row.funding_source_id,
         row.funding_source_code,
@@ -85,7 +90,6 @@ fn assemble_asset(row: AssetJoinedRow, units: Vec<InventoryAssetUnitDto>) -> Inv
         (Some(id), Some(code), Some(name)) => Some(InventoryRefSummaryDto { id, code, name }),
         _ => None,
     };
-    let count = i64::try_from(units.len()).unwrap_or(0);
     InventoryAssetDto {
         id: row.id,
         asset_number: row.asset_number,
@@ -109,7 +113,7 @@ fn assemble_asset(row: AssetJoinedRow, units: Vec<InventoryAssetUnitDto>) -> Inv
         }),
         funding_source,
         units,
-        count: InventoryAssetCountDto { units: count },
+        count,
     }
 }
 
@@ -156,16 +160,20 @@ pub(in crate::modules::assets) async fn list_assets(
     conn: &mut PgConnection,
     filter: &AssetFilter,
     page: NormalizedPagination,
+    include_units: bool,
 ) -> Result<(Vec<InventoryAssetDto>, i64), AppError> {
     let total = count_assets(&mut *conn, filter).await?;
     let rows = fetch_asset_rows(&mut *conn, filter, page).await?;
     let asset_ids: Vec<Uuid> = rows.iter().map(|r| r.id).collect();
-    let mut units_map = fetch_units_by_asset_ids(conn, &asset_ids).await?;
+    let mut counts = fetch_unit_counts(&mut *conn, &asset_ids).await?;
+    let unit_owners: &[Uuid] = if include_units { &asset_ids } else { &[] };
+    let mut units_map = fetch_units_by_asset_ids(conn, unit_owners).await?;
     let items = rows
         .into_iter()
         .map(|row| {
             let units = units_map.remove(&row.id).unwrap_or_default();
-            assemble_asset(row, units)
+            let count = counts.remove(&row.id).unwrap_or_default();
+            assemble_asset(row, units, count)
         })
         .collect();
     Ok((items, total))
@@ -184,7 +192,9 @@ pub(in crate::modules::assets) async fn get_asset(
     let Some(row) = row else {
         return Ok(None);
     };
+    let mut counts = fetch_unit_counts(&mut *conn, &[row.id]).await?;
     let mut units_map = fetch_units_by_asset_ids(conn, &[row.id]).await?;
     let units = units_map.remove(&row.id).unwrap_or_default();
-    Ok(Some(assemble_asset(row, units)))
+    let count = counts.remove(&row.id).unwrap_or_default();
+    Ok(Some(assemble_asset(row, units, count)))
 }

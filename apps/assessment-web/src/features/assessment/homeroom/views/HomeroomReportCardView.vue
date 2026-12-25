@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Filter, Printer } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -51,104 +50,103 @@ useBreadcrumbs(() => [
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Rapor Siswa</CardTitle>
-        <DropdownMenu>
-          <DropdownMenuTrigger as-child>
-            <Button
-              class="shrink-0"
-              :disabled="
-                !state.classroomId.value ||
-                state.studentRows.value.length === 0 ||
-                state.printing.value
-              "
-            >
-              <Printer />
-              Cetak
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem
-              v-for="item in CLASS_PRINT_ITEMS"
-              :key="item.part"
-              @click="state.printClass(item.part)"
-            >
-              <Printer class="mr-2 size-4 text-muted-foreground" />
-              {{ item.label }}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </CardHeader>
-
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
-      >
-        <DataTable
-          mobile="cards"
-          :columns="studentColumns"
-          :data="filteredRows"
-          :is-loading="state.loading.value"
-          item-label="siswa"
-          hide-pagination
-        >
-          <template
-            v-if="state.showFilters.value"
-            #filters
+  <PageCard title="Rapor Siswa">
+    <template #actions>
+      <DropdownMenu>
+        <DropdownMenuTrigger as-child>
+          <Button
+            class="shrink-0"
+            :disabled="
+              !state.classroomId.value ||
+              state.studentRows.value.length === 0 ||
+              state.printing.value
+            "
           >
-            <HomeroomScopeFilters />
-          </template>
-          <template #header-right>
-            <SearchInput
-              v-model="search"
-              class="sm:w-48"
-              label="Cari nama, NIS, NISN"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              v-model="search"
-              class="w-full"
-              label="Cari nama, NIS, NISN"
-            />
-          </template>
-          <template
-            v-if="state.showFilters.value"
-            #mobile-filter
+            <Printer />
+            Cetak
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem
+            v-for="item in CLASS_PRINT_ITEMS"
+            :key="item.part"
+            @click="state.printClass(item.part)"
           >
-            <Button
-              variant="outline"
-              class="shrink-0"
-              @click="filterOpen = true"
-            >
-              <Filter />
-              Filter
-            </Button>
-          </template>
-          <template #empty>
-            <DataTableEmpty
-              :message="
-                !state.classroomId.value
-                  ? 'Pilih tingkat dan kelas terlebih dahulu.'
-                  : search.trim()
-                    ? 'Tidak ada siswa yang cocok dengan pencarian.'
-                    : state.emptyMessage.value
-              "
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
+            <Printer class="mr-2 size-4 text-muted-foreground" />
+            {{ item.label }}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </template>
 
-    <HomeroomScopeFilterDialog
-      v-if="state.showFilters.value"
-      v-model:open="filterOpen"
+    <ServiceUnavailable
+      v-if="state.failure.isLoadingError.value"
+      subject="Daftar rapor"
+      message="Terjadi gangguan saat mengambil daftar rapor."
+      :retry="state.failure.refetch"
+      :is-retrying="state.failure.isFetching.value"
     />
-  </div>
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="studentColumns"
+      :data="filteredRows"
+      :is-loading="state.loading.value"
+      item-label="siswa"
+      hide-pagination
+    >
+      <template
+        v-if="state.showFilters.value"
+        #filters
+      >
+        <HomeroomScopeFilters />
+      </template>
+      <template #header-right>
+        <SearchInput
+          v-model="search"
+          class="sm:w-48"
+          label="Cari nama, NIS, NISN"
+        />
+      </template>
+      <template #mobile-toolbar>
+        <SearchInput
+          v-model="search"
+          class="w-full"
+          label="Cari nama, NIS, NISN"
+        />
+      </template>
+      <template
+        v-if="state.showFilters.value"
+        #mobile-filter
+      >
+        <Button
+          variant="outline"
+          class="shrink-0"
+          @click="filterOpen = true"
+        >
+          <Filter />
+          Filter
+        </Button>
+      </template>
+      <template #empty>
+        <DataTableEmpty
+          :message="
+            !state.classroomId.value
+              ? 'Pilih tingkat dan kelas terlebih dahulu.'
+              : search.trim()
+                ? 'Tidak ada siswa yang cocok dengan pencarian.'
+                : state.emptyMessage.value
+          "
+        />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <HomeroomScopeFilterDialog
+        v-if="state.showFilters.value"
+        v-model:open="filterOpen"
+      />
+    </template>
+  </PageCard>
 </template>

@@ -82,6 +82,10 @@ export function vue({
           ],
           'vue/require-default-prop': 'off',
           'vue/no-v-html': 'error',
+          'vue/no-undef-components': [
+            'error',
+            { ignorePatterns: ['RouterView', 'RouterLink'] },
+          ],
           ...COMMON_RULES,
           '@typescript-eslint/consistent-type-imports': [
             'error',

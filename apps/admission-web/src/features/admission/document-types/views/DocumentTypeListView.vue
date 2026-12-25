@@ -1,19 +1,17 @@
 <script setup lang="ts">
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { TableColumn } from '@mts241alikhlash/ui'
-import { AlertCircle, Plus } from '@lucide/vue'
+import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { ActionCell, ConfirmDialog, DataTable } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
+import {
+  ActionCell,
+  ConfirmDialog,
+  DataTable,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { computed, h, ref } from 'vue'
 import DocumentTypeFormDialog from '../components/DocumentTypeFormDialog.vue'
 import { useDocumentTypeList } from '../composables/useDocumentTypeList'
@@ -119,71 +117,51 @@ async function confirmDelete(): Promise<void> {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Jenis Berkas</CardTitle>
-        <Button
-          v-if="canCreate"
-          class="shrink-0"
-          @click="((editing = null), (isFormOpen = true))"
-        >
-          <Plus class="size-4" />
-          Tambah Jenis Berkas
-        </Button>
-      </CardHeader>
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+  <PageCard title="Jenis Berkas">
+    <template #actions>
+      <Button
+        v-if="canCreate"
+        class="shrink-0"
+        @click="((editing = null), (isFormOpen = true))"
       >
-        <Alert
-          v-if="loadError"
-          variant="destructive"
-        >
-          <AlertCircle class="size-4" />
-          <AlertDescription class="flex items-center justify-between gap-3">
-            <span>{{ loadError }}</span>
-            <Button
-              variant="outline"
-              size="sm"
-              @click="typesQuery.refetch()"
-            >
-              Coba lagi
-            </Button>
-          </AlertDescription>
-        </Alert>
-        <DataTable
-          v-else
-          :columns="columns"
-          :data="typesQuery.data.value ?? []"
-          :is-loading="typesQuery.isLoading.value"
-          hide-pagination
-          mobile="cards"
-          item-label="jenis berkas"
-        />
-      </CardContent>
-      <CardFooter plain />
-    </Card>
+        <Plus class="size-4" />
+        Tambah Jenis Berkas
+      </Button>
+    </template>
 
-    <DocumentTypeFormDialog
-      v-model:open="isFormOpen"
-      :document-type="editing"
-      :is-saving="isSaving"
-      @save="handleSave"
+    <ServiceUnavailable
+      v-if="loadError"
+      :message="loadError"
+      :retry="() => void typesQuery.refetch()"
+      :is-retrying="typesQuery.isFetching.value"
+    />
+    <DataTable
+      v-else
+      :columns="columns"
+      :data="typesQuery.data.value ?? []"
+      :is-loading="typesQuery.isLoading.value"
+      hide-pagination
+      mobile="cards"
+      item-label="jenis berkas"
     />
 
-    <ConfirmDialog
-      :open="pendingDelete !== null"
-      title="Hapus jenis berkas?"
-      :description="`Jenis berkas “${pendingDelete?.name ?? ''}” belum pernah diunggah dan akan dihapus permanen.`"
-      confirm-label="Hapus"
-      :busy="isDeleting"
-      destructive
-      @update:open="!$event && (pendingDelete = null)"
-      @confirm="confirmDelete"
-    />
-  </div>
+    <template #dialogs>
+      <DocumentTypeFormDialog
+        v-model:open="isFormOpen"
+        :document-type="editing"
+        :is-saving="isSaving"
+        @save="handleSave"
+      />
+      <ConfirmDialog
+        :open="pendingDelete !== null"
+        title="Hapus jenis berkas?"
+        :description="`Jenis berkas “${pendingDelete?.name ?? ''}” belum pernah diunggah dan akan dihapus permanen.`"
+        confirm-label="Hapus"
+        :busy="isDeleting"
+        destructive
+        @update:open="!$event && (pendingDelete = null)"
+        @confirm="confirmDelete"
+      />
+    </template>
+  </PageCard>
 </template>

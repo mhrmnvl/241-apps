@@ -107,6 +107,9 @@ export function useAchievements() {
     isLoading: computed(
       () => listQuery.isPending.value && Boolean(semesterId.value),
     ),
+    isError: computed(() => listQuery.isError.value),
+    isFetching: computed(() => listQuery.isFetching.value),
+    refetch: listQuery.refetch,
     canReadSemesters,
     canReadEnrollments,
     canReadFields,

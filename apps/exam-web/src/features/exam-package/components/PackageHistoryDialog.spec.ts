@@ -123,12 +123,12 @@ describe('PackageHistoryDialog', () => {
     const wrapper = mountDialog()
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Gagal memuat riwayat tinjauan.')
+    expect(wrapper.text()).toContain('Riwayat tinjauan belum bisa dimuat')
 
     loadPackage.mockResolvedValueOnce(
       detail({ status: 'APPROVED', reviews: [] }),
     )
-    await wrapper.get('button').trigger('click')
+    await wrapper.get('[role="alert"] button').trigger('click')
     await flushPromises()
 
     expect(loadPackage).toHaveBeenCalledTimes(2)

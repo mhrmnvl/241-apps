@@ -47,7 +47,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/dashboard',
     name: 'dashboard',
-    meta: { requiresAuth: true, title: 'Dashboard PSB' },
+    meta: { requiresAuth: true, title: 'Dasbor PSB' },
     redirect: () => {
       const { user } = useAuthStore()
       if (!user) return { name: 'login' }

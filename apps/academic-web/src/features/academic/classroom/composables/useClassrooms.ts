@@ -109,6 +109,7 @@ export function useClassrooms(
     activeSemesterId,
     isLoading: computed(() => query.isPending.value && canRead.value),
     isError: computed(() => query.isError.value),
+    isFetching: computed(() => query.isFetching.value),
     isSaving: computed(() => saveMutation.isPending.value),
     refetch: () => query.refetch(),
     saveClassroom,

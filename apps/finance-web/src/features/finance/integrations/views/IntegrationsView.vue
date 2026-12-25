@@ -1,14 +1,8 @@
 <script setup lang="ts">
+import { PageCard } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import {
   Tabs,
   TabsContent,
@@ -79,81 +73,69 @@ async function handlePostPayroll(payload: PostPayrollRunPayload) {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Tarik PPDB & Gaji">
+    <Alert
+      v-if="!canAccess"
+      class="shrink-0"
+      data-testid="integrations-no-access-alert"
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Tarik PPDB &amp; Gaji</CardTitle>
-      </CardHeader>
+      <AlertTitle>Akses Tarik PPDB &amp; Gaji tidak tersedia</AlertTitle>
+      <AlertDescription>
+        Anda belum memiliki izin mengelola integrasi PPDB dan daftar gaji
+        (finance-integrations.post).
+      </AlertDescription>
+    </Alert>
 
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
-      >
-        <Alert
-          v-if="!canAccess"
-          class="shrink-0"
-          data-testid="integrations-no-access-alert"
-        >
-          <AlertTitle>Akses Tarik PPDB &amp; Gaji tidak tersedia</AlertTitle>
-          <AlertDescription>
-            Anda belum memiliki izin mengelola integrasi PPDB dan daftar gaji
-            (finance-integrations.post).
-          </AlertDescription>
-        </Alert>
+    <Tabs
+      v-else
+      v-model="activeTab"
+      class="shrink-0 space-y-4"
+    >
+      <TabsList class="min-w-0 max-w-full">
+        <TabsTrigger value="admission">Antrean PPDB</TabsTrigger>
+        <TabsTrigger value="payroll">Antrean Gaji</TabsTrigger>
+      </TabsList>
 
-        <Tabs
-          v-else
-          v-model="activeTab"
-          class="shrink-0 space-y-4"
-        >
-          <TabsList class="min-w-0 max-w-full">
-            <TabsTrigger value="admission">Antrean PPDB</TabsTrigger>
-            <TabsTrigger value="payroll">Antrean Gaji</TabsTrigger>
-          </TabsList>
+      <TabsContent value="admission">
+        <AdmissionQueueTab
+          ref="admissionTabRef"
+          :payments="admissionPayments"
+          :cash-accounts="cashAccounts"
+          :is-truncated="admissionQueueTruncated"
+          :is-pending="admissionPending"
+          :is-error="admissionError"
+          :can-post="canPost"
+          :posting="postAdmissionMutation.isPending.value"
+          @refresh="() => void refetchAdmissions()"
+          @post="handlePostAdmission"
+        />
+      </TabsContent>
 
-          <TabsContent value="admission">
-            <AdmissionQueueTab
-              ref="admissionTabRef"
-              :payments="admissionPayments"
-              :cash-accounts="cashAccounts"
-              :is-truncated="admissionQueueTruncated"
-              :is-pending="admissionPending"
-              :is-error="admissionError"
-              :can-post="canPost"
-              :posting="postAdmissionMutation.isPending.value"
-              @refresh="() => void refetchAdmissions()"
-              @post="handlePostAdmission"
-            />
-          </TabsContent>
+      <TabsContent value="payroll">
+        <PayrollQueueTab
+          v-model:year-filter="payrollYearFilter"
+          :runs="payrollRuns"
+          :is-pending="payrollPending"
+          :is-error="payrollError"
+          :can-post="canPost"
+          @refresh="() => void refetchPayrolls()"
+          @open-post="openPayrollDialog"
+        />
+      </TabsContent>
+    </Tabs>
 
-          <TabsContent value="payroll">
-            <PayrollQueueTab
-              v-model:year-filter="payrollYearFilter"
-              :runs="payrollRuns"
-              :is-pending="payrollPending"
-              :is-error="payrollError"
-              :can-post="canPost"
-              @refresh="() => void refetchPayrolls()"
-              @open-post="openPayrollDialog"
-            />
-          </TabsContent>
-        </Tabs>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <PayrollPostDialog
-      :open="selectedPayrollRun !== null"
-      :run="selectedPayrollRun"
-      :cash-accounts="cashAccounts"
-      :accounts="accounts"
-      :funds="funds"
-      :submitting="postPayrollMutation.isPending.value"
-      :error-message="payrollDialogError"
-      @update:open="(val) => val || (selectedPayrollRun = null)"
-      @submit="handlePostPayroll"
-    />
-  </div>
+    <template #dialogs>
+      <PayrollPostDialog
+        :open="selectedPayrollRun !== null"
+        :run="selectedPayrollRun"
+        :cash-accounts="cashAccounts"
+        :accounts="accounts"
+        :funds="funds"
+        :submitting="postPayrollMutation.isPending.value"
+        :error-message="payrollDialogError"
+        @update:open="(val) => val || (selectedPayrollRun = null)"
+        @submit="handlePostPayroll"
+      />
+    </template>
+  </PageCard>
 </template>

@@ -63,11 +63,11 @@ describe('inventory menuConfig', () => {
       ]),
     )
     expect(allTitles).toEqual([
-      'Dashboard',
+      'Dasbor',
       'Daftar Aset',
       'Cetak Label',
       'Peminjaman',
-      'Transaksi Pinjam',
+      'Transaksi Peminjaman',
       'Riwayat Sirkulasi',
       'Persetujuan',
       'Daftar Persetujuan',

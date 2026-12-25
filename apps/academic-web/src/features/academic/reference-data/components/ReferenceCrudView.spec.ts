@@ -276,10 +276,10 @@ describe('ReferenceCrudView', () => {
     const wrapper = mountCrud(createBaseConfig({ list: listMock }))
     await flushPromises()
 
-    expect(wrapper.get('[role="alert"]').text()).toContain('Gagal memuat')
+    expect(wrapper.get('[role="alert"]').text()).toContain('belum bisa dimuat')
     const retryButton = wrapper
       .findAll('button')
-      .find((btn) => btn.text().includes('Muat Ulang'))
+      .find((btn) => btn.text().includes('Coba lagi'))
     expect(retryButton).toBeDefined()
     await retryButton!.trigger('click')
     await flushPromises()

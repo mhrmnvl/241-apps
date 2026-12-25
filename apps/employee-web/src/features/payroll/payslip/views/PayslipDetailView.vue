@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { formatMonthYear } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { BackButton } from '@mts241alikhlash/ui'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import PayslipCard from '../components/PayslipCard.vue'
 import { usePayslipDetail } from '../composables/usePayslips'
@@ -12,6 +13,17 @@ const router = useRouter()
 const payslipId = computed(() => String(route.params.id ?? ''))
 const detailQuery = usePayslipDetail(payslipId)
 const payslip = computed(() => detailQuery.data.value ?? null)
+const loadError = computed(() =>
+  detailQuery.error.value
+    ? readServiceError(detailQuery.error.value, 'Gagal memuat slip gaji.')
+    : null,
+)
+
+function goBack() {
+  void router.push(
+    payslip.value ? `/salary/runs/${payslip.value.run.id}` : '/salary/runs',
+  )
+}
 
 useBreadcrumbs(() => {
   const name = payslip.value
@@ -24,23 +36,27 @@ useBreadcrumbs(() => {
 </script>
 
 <template>
-  <div class="space-y-4 p-4 sm:p-6">
+  <PageCard
+    title="Detail Slip Gaji"
+    back-label="Kembali ke penggajian"
+    @back="goBack"
+  >
+    <ServiceUnavailable
+      v-if="loadError"
+      subject="Slip gaji"
+      :message="loadError"
+      :retry="() => void detailQuery.refetch()"
+      :is-retrying="detailQuery.isFetching.value"
+    />
     <PayslipCard
-      v-if="payslip"
+      v-else-if="payslip"
       :payslip="payslip"
-    >
-      <template #leading>
-        <BackButton
-          label="Kembali ke penggajian"
-          @click="void router.push(`/salary/runs/${payslip.run.id}`)"
-        />
-      </template>
-    </PayslipCard>
-    <div
-      v-else-if="detailQuery.isPending.value"
+    />
+    <p
+      v-else
       class="py-12 text-center text-sm text-muted-foreground"
     >
       Memuat…
-    </div>
-  </div>
+    </p>
+  </PageCard>
 </template>

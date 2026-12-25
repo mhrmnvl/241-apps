@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, h } from 'vue'
 import { Power } from '@lucide/vue'
-import { ActionCell, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import {
+  ActionCell,
+  DataTable,
+  DataTableEmpty,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
   CATEGORY_DIRECTION_LABELS,
   CATEGORY_SCOPE_LABELS,
@@ -140,26 +143,16 @@ const columns = computed<TableColumn<TransactionCategoryItem>[]>(() => [
     class="py-1 pl-8"
     data-testid="fund-categories-expanded"
   >
-    <Alert
+    <ServiceUnavailable
       v-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat kategori</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Daftar kategori untuk pos ini gagal dimuat.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('retry')"
-        >
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Kategori"
+      message="Daftar kategori untuk pos ini gagal dimuat."
+      :retry="() => emit('retry')"
+    />
 
     <DataTable
       v-else
+      mobile="cards"
       :columns="columns"
       :data="categories"
       :is-loading="isLoading"

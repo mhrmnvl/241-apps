@@ -7,13 +7,10 @@ import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell, createExternalSelectColumn } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import type { InventoryStatus } from '../../reference-data/types'
-import { countAvailableUnits } from '../logic/unitHelpers'
 import type { InventoryAsset } from '../types'
 
 export interface AssetColumnOptions {
   rowOffset: number
-  statuses: readonly InventoryStatus[]
   showActions?: boolean
   canUpdate?: boolean
   canDelete?: boolean
@@ -52,6 +49,7 @@ export function createAssetColumns(
       id: 'name',
       accessorKey: 'name',
       header: 'Nama Aset',
+      meta: { mobile: 'title' },
       cell: ({ row }) => row.original.name,
     },
     {
@@ -64,20 +62,19 @@ export function createAssetColumns(
       id: 'unitCount',
       header: 'Jumlah Unit',
       meta: { align: 'center' },
-      accessorFn: (row) => row.units.length,
-      cell: ({ row }) => row.original.units.length,
+      accessorFn: (row) => row._count.units,
+      cell: ({ row }) => row.original._count.units,
     },
     {
       id: 'available',
       header: 'Tersedia',
       meta: { align: 'center' },
       cell: ({ row }) => {
-        const units = row.original.units
-        const avail = countAvailableUnits(units, options.statuses)
+        const { available, units } = row.original._count
         return h(
           Badge,
-          { variant: avail > 0 ? 'default' : 'secondary' },
-          () => `${avail}/${units.length}`,
+          { variant: available > 0 ? 'default' : 'secondary' },
+          () => `${available}/${units}`,
         )
       },
     },
@@ -92,7 +89,7 @@ export function createAssetColumns(
   if (options.showActions) {
     columns.push({
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       enableSorting: false,
       enableHiding: false,
       cell: ({ row }) => {

@@ -26,6 +26,9 @@ vi.mock('@/features/lookup/semester', async (importOriginal) => ({
       },
     ]),
     isPending: computed(() => false),
+    isLoadingError: computed(() => false),
+    isFetching: computed(() => false),
+    refetch: vi.fn(),
   }),
 }))
 
@@ -34,6 +37,29 @@ import TeachingDirectoryView from './TeachingDirectoryView.vue'
 afterEach(() => {
   vi.restoreAllMocks()
 })
+
+function mountDirectory() {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/teaching', component: TeachingDirectoryView },
+      { path: '/teaching/:id', component: { template: '<div />' } },
+    ],
+  })
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  return mount(
+    {
+      render: () => h(TooltipProvider, null, () => h(TeachingDirectoryView)),
+    },
+    {
+      global: {
+        plugins: [createPinia(), router, [VueQueryPlugin, { queryClient }]],
+      },
+    },
+  )
+}
 
 describe('TeachingDirectoryView', () => {
   it('loads assignments for active semester and filters by grade and classroom', async () => {
@@ -57,26 +83,7 @@ describe('TeachingDirectoryView', () => {
         } as never,
       ])
 
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [
-        { path: '/teaching', component: TeachingDirectoryView },
-        { path: '/teaching/:id', component: { template: '<div />' } },
-      ],
-    })
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    })
-    const wrapper = mount(
-      {
-        render: () => h(TooltipProvider, null, () => h(TeachingDirectoryView)),
-      },
-      {
-        global: {
-          plugins: [createPinia(), router, [VueQueryPlugin, { queryClient }]],
-        },
-      },
-    )
+    const wrapper = mountDirectory()
     await flushPromises()
 
     expect(listAll).toHaveBeenCalledWith({ semesterId: 'sem-1' })
@@ -92,5 +99,16 @@ describe('TeachingDirectoryView', () => {
 
     expect(wrapper.text()).toContain('Matematika')
     expect(wrapper.text()).toContain('Budi Santoso')
+  })
+  it('says that the list could not be loaded instead of showing an empty list', async () => {
+    vi.spyOn(teachingAssignmentApi, 'listAll').mockRejectedValue(
+      new Error('down'),
+    )
+
+    const wrapper = mountDirectory()
+    await flushPromises()
+
+    expect(wrapper.get('[role="alert"]').text()).toContain('belum bisa dimuat')
+    expect(wrapper.text()).not.toContain('Pilih tingkat dan kelas')
   })
 })

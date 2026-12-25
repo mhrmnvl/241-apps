@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Filter, Hash, Plus, RefreshCw, Upload } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { Filter, Hash, Plus, Upload } from '@lucide/vue'
+import {
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import CorrespondencePageCard from '@/shared/components/CorrespondencePageCard.vue'
 import { createOutgoingColumns } from '../components/outgoingColumns'
 import OutgoingFilterControls from '../components/OutgoingFilterControls.vue'
 import OutgoingListDialogs from '../components/OutgoingListDialogs.vue'
@@ -66,7 +70,7 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <CorrespondencePageCard title="Surat Keluar">
+  <PageCard title="Surat Keluar">
     <template
       v-if="list.canCreate.value"
       #actions
@@ -101,24 +105,12 @@ const columns = computed(() =>
       </div>
     </template>
 
-    <Alert
+    <ServiceUnavailable
       v-if="list.isError.value"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat daftar surat keluar</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Terjadi gangguan saat mengambil arsip surat keluar.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="() => void list.refetch()"
-        >
-          <RefreshCw aria-hidden="true" />
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Daftar surat keluar"
+      message="Terjadi gangguan saat mengambil arsip surat keluar."
+      :retry="() => void list.refetch()"
+    />
 
     <DataTable
       v-else
@@ -213,5 +205,5 @@ const columns = computed(() =>
         :dialogs="dialogs"
       />
     </template>
-  </CorrespondencePageCard>
+  </PageCard>
 </template>

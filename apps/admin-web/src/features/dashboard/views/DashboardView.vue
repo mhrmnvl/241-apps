@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { KeyRound, ScrollText, Shield, Users } from '@lucide/vue'
-import { Card, CardContent } from '@mts241alikhlash/ui/card'
+import { PageCard } from '@mts241alikhlash/ui'
 import StatCard from '../components/StatCard.vue'
 import { useDashboardStats } from '../composables/useDashboardStats'
 
@@ -17,11 +17,8 @@ const {
 </script>
 
 <template>
-  <div class="space-y-6 p-4 sm:p-6">
-    <div>
-      <h1 class="text-2xl font-semibold">Dasbor</h1>
-      <p class="text-sm text-muted-foreground">Ringkasan platform</p>
-    </div>
+  <PageCard title="Dasbor">
+    <p class="text-muted-foreground">Ringkasan platform</p>
 
     <div
       v-if="hasAnyStat"
@@ -69,17 +66,12 @@ const {
       />
     </div>
 
-    <Card
+    <p
       v-else
-      gap="none"
-      class="shadow-none"
+      class="text-muted-foreground"
     >
-      <CardContent variant="standard">
-        <p class="text-sm text-muted-foreground">
-          Gunakan menu navigasi di samping untuk mengakses fitur administrasi
-          yang tersedia untuk akun Anda.
-        </p>
-      </CardContent>
-    </Card>
-  </div>
+      Gunakan menu navigasi di samping untuk mengakses fitur administrasi yang
+      tersedia untuk akun Anda.
+    </p>
+  </PageCard>
 </template>

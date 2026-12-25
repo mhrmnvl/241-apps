@@ -2,17 +2,16 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, SearchInput } from '@mts241alikhlash/ui'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { watchDebounced } from '@vueuse/core'
 import { toast } from 'vue-sonner'
-import StudentFilterDialog from '../components/StudentFilterDialog.vue'
+import StudentFilters from '../components/StudentFilters.vue'
 import { createStudentAccountColumns } from '../components/studentAccountColumns'
 import { useStudents } from '../composables/useStudents'
 
@@ -21,6 +20,9 @@ const {
   students,
   totalStudents,
   isLoading,
+  isError,
+  isFetching,
+  refetch,
   grades,
   classrooms,
   canReadClassrooms,
@@ -90,68 +92,60 @@ function handleClassroomChange(val: string) {
   classroomId.value = val
   page.value = 1
 }
-
-function resetFilters() {
-  gradeId.value = 'all'
-  classroomId.value = 'all'
-  page.value = 1
-}
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Akun Siswa</CardTitle>
-      </CardHeader>
+  <PageCard title="Akun Siswa">
+    <ServiceUnavailable
+      v-if="isError"
+      subject="Data akun siswa"
+      message="Terjadi kesalahan saat mengambil daftar akun siswa."
+      :retry="() => void refetch()"
+      :is-retrying="isFetching"
+    />
 
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-2 pb-4"
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="students"
+      :is-loading="isLoading"
+      :total-items="totalStudents"
+      :page="page"
+      :page-size="pageSize"
+      :sort="sort"
+      item-label="akun siswa"
+      @update:page="(p) => (page = p)"
+      @update:page-size="
+        (s) => {
+          pageSize = s
+          page = 1
+        }
+      "
+      @update:sort="setSort"
+    >
+      <template
+        v-if="canReadClassrooms"
+        #filters
       >
-        <StudentFilterDialog
-          v-if="canReadClassrooms"
+        <StudentFilters
           :grade-id="gradeId"
           :classroom-id="classroomId"
           :grades="grades"
           :classrooms="classrooms"
-          title="Filter Akun Siswa"
-          description="Saring daftar akun siswa berdasarkan tingkat dan kelas."
-          use-display-name
           @update:grade-id="handleGradeChange"
           @update:classroom-id="handleClassroomChange"
-          @reset="resetFilters"
         />
-
-        <DataTable
-          :columns="columns"
-          :data="students"
-          :is-loading="isLoading"
-          :total-items="totalStudents"
-          :page="page"
-          :page-size="pageSize"
-          :sort="sort"
-          item-label="akun siswa"
-          @update:page="(p) => (page = p)"
-          @update:page-size="
-            (s) => {
-              pageSize = s
-              page = 1
-            }
-          "
-          @update:sort="setSort"
-        >
-          <template #header-right>
-            <SearchInput
-              v-model="searchInput"
-              label="Cari siswa"
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+      </template>
+      <template #header-right>
+        <SearchInput
+          v-model="searchInput"
+          label="Cari siswa"
+        />
+      </template>
+      <template #empty>
+        <DataTableEmpty message="Belum ada akun siswa yang sesuai." />
+      </template>
+    </DataTable>
+  </PageCard>
 </template>

@@ -2,15 +2,14 @@
 import { computed, ref } from 'vue'
 import { Filter, Send, Undo2 } from '@lucide/vue'
 import { toast } from 'vue-sonner'
-import { ConfirmDialog, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  ConfirmDialog,
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import {
   ClassroomScopeFilterDialog,
   ClassroomScopeFilters,
@@ -55,99 +54,97 @@ async function runConfirm() {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Rapor Siswa</CardTitle>
-        <Button
-          v-if="state.classroomId.value && state.canPublish.value"
-          class="shrink-0"
-          :disabled="state.isPublishing.value || state.rows.value.length === 0"
-          @click="openConfirm"
-        >
-          <component
-            :is="state.allPublished.value ? Undo2 : Send"
-            class="size-4"
-          />
-          {{ state.allPublished.value ? 'Batalkan' : 'Terbitkan' }}
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+  <PageCard title="Rapor Siswa">
+    <template #actions>
+      <Button
+        v-if="state.classroomId.value && state.canPublish.value"
+        class="shrink-0"
+        :disabled="state.isPublishing.value || state.rows.value.length === 0"
+        @click="openConfirm"
       >
-        <DataTable
-          mobile="cards"
-          :columns="tableColumns"
-          :data="state.rows.value"
-          :is-loading="state.loading.value"
-          item-label="rapor"
-          filter-column="name"
-          filter-placeholder="Cari nama siswa"
-          hide-pagination
+        <component
+          :is="state.allPublished.value ? Undo2 : Send"
+          class="size-4"
+        />
+        {{ state.allPublished.value ? 'Batalkan' : 'Terbitkan' }}
+      </Button>
+    </template>
+
+    <ServiceUnavailable
+      v-if="state.failure.isLoadingError.value"
+      subject="Daftar rapor"
+      message="Terjadi gangguan saat mengambil daftar rapor."
+      :retry="state.failure.refetch"
+      :is-retrying="state.failure.isFetching.value"
+    />
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="tableColumns"
+      :data="state.rows.value"
+      :is-loading="state.loading.value"
+      item-label="rapor"
+      filter-column="name"
+      filter-placeholder="Cari nama siswa"
+      hide-pagination
+    >
+      <template #filters>
+        <ClassroomScopeFilters
+          v-model:semester-id="state.selectedSemesterId.value"
+          v-model:grade-id="state.selectedGradeId.value"
+          v-model:classroom-id="state.selectedClassroomId.value"
+          :semesters="state.semesters.value"
+          :grade-options="state.gradeOptions.value"
+          :classrooms="state.classroomOptions.value"
+          without-all
+        />
+      </template>
+      <template #mobile-filter>
+        <Button
+          variant="outline"
+          class="shrink-0"
+          @click="filterOpen = true"
         >
-          <template #filters>
-            <ClassroomScopeFilters
-              v-model:semester-id="state.selectedSemesterId.value"
-              v-model:grade-id="state.selectedGradeId.value"
-              v-model:classroom-id="state.selectedClassroomId.value"
-              :semesters="state.semesters.value"
-              :grade-options="state.gradeOptions.value"
-              :classrooms="state.classroomOptions.value"
-              without-all
-            />
-          </template>
-          <template #mobile-filter>
-            <Button
-              variant="outline"
-              class="shrink-0"
-              @click="filterOpen = true"
-            >
-              <Filter class="size-4" />
-              Filter
-            </Button>
-          </template>
-          <template #empty>
-            <DataTableEmpty :message="state.emptyMessage.value" />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
+          <Filter class="size-4" />
+          Filter
+        </Button>
+      </template>
+      <template #empty>
+        <DataTableEmpty :message="state.emptyMessage.value" />
+      </template>
+    </DataTable>
 
-    <ClassroomScopeFilterDialog
-      v-model:open="filterOpen"
-      v-model:semester-id="state.selectedSemesterId.value"
-      v-model:grade-id="state.selectedGradeId.value"
-      v-model:classroom-id="state.selectedClassroomId.value"
-      :semesters="state.semesters.value"
-      :grade-options="state.gradeOptions.value"
-      :classrooms="state.classroomOptions.value"
-      without-all
-    />
-
-    <ConfirmDialog
-      :open="confirmOpen"
-      :title="
-        confirmMode === 'unpublish'
-          ? 'Batalkan Penerbitan Rapor?'
-          : 'Terbitkan Rapor?'
-      "
-      :description="
-        confirmMode === 'unpublish'
-          ? 'Semua rapor yang sudah terbit di kelas ini dikembalikan ke draf dan tidak lagi terlihat oleh siswa dan orang tua. Lanjutkan?'
-          : 'Rapor yang sudah punya nilai di kelas ini akan diterbitkan dan langsung terlihat oleh siswa dan orang tua. Lanjutkan?'
-      "
-      :confirm-label="
-        state.isPublishing.value ? 'Memproses...' : 'Ya, Lanjutkan'
-      "
-      :busy="state.isPublishing.value"
-      @update:open="confirmOpen = $event"
-      @confirm="runConfirm"
-    />
-  </div>
+    <template #dialogs>
+      <ClassroomScopeFilterDialog
+        v-model:open="filterOpen"
+        v-model:semester-id="state.selectedSemesterId.value"
+        v-model:grade-id="state.selectedGradeId.value"
+        v-model:classroom-id="state.selectedClassroomId.value"
+        :semesters="state.semesters.value"
+        :grade-options="state.gradeOptions.value"
+        :classrooms="state.classroomOptions.value"
+        without-all
+      />
+      <ConfirmDialog
+        :open="confirmOpen"
+        :title="
+          confirmMode === 'unpublish'
+            ? 'Batalkan Penerbitan Rapor?'
+            : 'Terbitkan Rapor?'
+        "
+        :description="
+          confirmMode === 'unpublish'
+            ? 'Semua rapor yang sudah terbit di kelas ini dikembalikan ke draf dan tidak lagi terlihat oleh siswa dan orang tua. Lanjutkan?'
+            : 'Rapor yang sudah punya nilai di kelas ini akan diterbitkan dan langsung terlihat oleh siswa dan orang tua. Lanjutkan?'
+        "
+        :confirm-label="
+          state.isPublishing.value ? 'Memproses...' : 'Ya, Lanjutkan'
+        "
+        :busy="state.isPublishing.value"
+        @update:open="confirmOpen = $event"
+        @confirm="runConfirm"
+      />
+    </template>
+  </PageCard>
 </template>

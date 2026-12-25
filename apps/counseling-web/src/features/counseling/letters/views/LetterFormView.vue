@@ -1,19 +1,11 @@
 <script setup lang="ts">
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { BackButton } from '@mts241alikhlash/ui'
 import { useForm } from '@mts241alikhlash/ui/form'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import LetterFormBody from '../components/LetterFormBody.vue'
@@ -137,86 +129,57 @@ const onSubmit = handleSubmit(async (form) => {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard
+    :title="isEditing ? 'Ubah Draf Surat Internal' : 'Buat Surat Internal'"
+    back-label="Kembali"
+    @back="goBack"
+  >
+    <ServiceUnavailable
+      v-if="isEditing && detailError"
+      subject="Data draf surat"
+      message="Surat tidak ditemukan atau gagal diambil."
+      :retry="() => void refetchDetail()"
+    />
+
+    <Skeleton
+      v-else-if="isEditing && detailPending"
+      class="h-72 w-full rounded-lg"
+    />
+
+    <Alert
+      v-else-if="isNonDraftEdit"
+      variant="destructive"
+      role="alert"
     >
-      <CardHeader standard>
-        <div class="flex min-w-0 items-center gap-3">
-          <BackButton
-            label="Kembali"
-            @click="goBack"
-          />
-          <CardTitle size="lg">
-            {{ isEditing ? 'Ubah Draf Surat Internal' : 'Buat Surat Internal' }}
-          </CardTitle>
-        </div>
-      </CardHeader>
+      <AlertTitle>Surat tidak berstatus draf</AlertTitle>
+      <AlertDescription>
+        Hanya surat berstatus draf yang dapat diubah.
+      </AlertDescription>
+    </Alert>
 
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
-      >
-        <Alert
-          v-if="isEditing && detailError"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat data draf surat</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Surat tidak ditemukan atau gagal diambil.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void refetchDetail()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
-
-        <Skeleton
-          v-else-if="isEditing && detailPending"
-          class="h-72 w-full rounded-lg"
-        />
-
-        <Alert
-          v-else-if="isNonDraftEdit"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Surat tidak berstatus draf</AlertTitle>
-          <AlertDescription>
-            Hanya surat berstatus draf yang dapat diubah.
-          </AlertDescription>
-        </Alert>
-
-        <LetterFormBody
-          v-else
-          :is-editing="isEditing"
-          :letter-type="values.letterType"
-          :subject-kind="values.subjectKind"
-          :subjects="values.subjects"
-          :commitments="values.commitments"
-          :subjects-error="errors.subjects"
-          :commitments-error="errors.commitments"
-          :form-error="formError"
-          :semesters="semesters"
-          :signers="signers"
-          :activities="activities"
-          :can-read-activities="canReadActivities"
-          :secondary-error="secondaryError"
-          :submitting="submitting"
-          @submit="onSubmit"
-          @cancel="goBack"
-          @retry-secondary="refetchSecondary"
-          @letter-type-change="applyLetterTypeDefaults"
-          @update:subject-kind="setFieldValue('subjectKind', $event)"
-          @update:subjects="setFieldValue('subjects', $event)"
-          @update:commitments="setFieldValue('commitments', $event)"
-        />
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+    <LetterFormBody
+      v-else
+      :is-editing="isEditing"
+      :letter-type="values.letterType"
+      :subject-kind="values.subjectKind"
+      :subjects="values.subjects"
+      :commitments="values.commitments"
+      :subjects-error="errors.subjects"
+      :commitments-error="errors.commitments"
+      :form-error="formError"
+      :semesters="semesters"
+      :signers="signers"
+      :activities="activities"
+      :can-read-activities="canReadActivities"
+      :secondary-error="secondaryError"
+      :submitting="submitting"
+      @submit="onSubmit"
+      @cancel="goBack"
+      @retry-secondary="refetchSecondary"
+      @letter-type-change="applyLetterTypeDefaults"
+      @update:subject-kind="setFieldValue('subjectKind', $event)"
+      @update:subjects="setFieldValue('subjects', $event)"
+      @update:commitments="setFieldValue('commitments', $event)"
+    />
+  </PageCard>
 </template>

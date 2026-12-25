@@ -4,6 +4,7 @@ import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { EVERY_CLASSROOM } from '@/features/lookup/teaching-assignment'
 import { notifyAssessmentError } from '@/shared/api/errorMessage'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { finalScoreApi } from '../../final-score/api/finalScoreApi'
 import { finalScoreKeys } from '../../final-score/queryKeys'
 import { homeroomApi } from '../api/homeroomApi'
@@ -57,29 +58,23 @@ export function useHomeroomData(
       : scope.selectedClassroomId.value,
   )
 
+  const classroomKey = computed(
+    () => [classroomId.value ?? '', scope.selectedSemesterId.value] as const,
+  )
+
   const classroomOption = computed(() =>
     scope.classroomOptions.value.find((o) => o.id === classroomId.value),
   )
 
   const dataQuery = useQuery({
-    queryKey: computed(() =>
-      homeroomKeys.data(
-        classroomId.value ?? '',
-        scope.selectedSemesterId.value,
-      ),
-    ),
+    queryKey: computed(() => homeroomKeys.data(...classroomKey.value)),
     queryFn: () =>
       homeroomApi.getData(classroomId.value ?? '', semesterId.value),
     enabled: computed(() => classroomId.value !== null && semesterReady.value),
   })
 
   const finalQuery = useQuery({
-    queryKey: computed(() =>
-      finalScoreKeys.classroom(
-        classroomId.value ?? '',
-        scope.selectedSemesterId.value,
-      ),
-    ),
+    queryKey: computed(() => finalScoreKeys.classroom(...classroomKey.value)),
     queryFn: () =>
       finalScoreApi.getClassroom(classroomId.value ?? '', semesterId.value),
     enabled: computed(
@@ -91,13 +86,8 @@ export function useHomeroomData(
     ),
   })
 
-  const leggerQuery = useQuery({
-    queryKey: computed(() =>
-      homeroomKeys.legger(
-        classroomId.value ?? '',
-        scope.selectedSemesterId.value,
-      ),
-    ),
+  const ledgerQuery = useQuery({
+    queryKey: computed(() => homeroomKeys.legger(...classroomKey.value)),
     queryFn: () =>
       homeroomApi.getLegger(classroomId.value ?? '', semesterId.value),
     enabled: computed(
@@ -106,12 +96,7 @@ export function useHomeroomData(
   })
 
   const identityQuery = useQuery({
-    queryKey: computed(() =>
-      homeroomKeys.identity(
-        classroomId.value ?? '',
-        scope.selectedSemesterId.value,
-      ),
-    ),
+    queryKey: computed(() => homeroomKeys.identity(...classroomKey.value)),
     queryFn: () =>
       homeroomApi.getIdentity(classroomId.value ?? '', semesterId.value),
     enabled: computed(
@@ -143,8 +128,8 @@ export function useHomeroomData(
   })
 
   const subjects = computed(() => finalQuery.data.value?.subjects ?? [])
-  const ledgerSubjects = computed(() => leggerQuery.data.value?.subjects ?? [])
-  const ledgerStudents = computed(() => leggerQuery.data.value?.students ?? [])
+  const ledgerSubjects = computed(() => ledgerQuery.data.value?.subjects ?? [])
+  const ledgerStudents = computed(() => ledgerQuery.data.value?.students ?? [])
 
   const studentScores = computed<StudentSubjectScore[]>(() => {
     const finalOf = new Map(subjects.value.map((s) => [s.subjectId, s]))
@@ -219,6 +204,13 @@ export function useHomeroomData(
 
   return {
     ...scope,
+    failure: loadFailure(
+      scope.failure,
+      dataQuery,
+      finalQuery,
+      ledgerQuery,
+      identityQuery,
+    ),
     classroomId,
     rows,
     editing,

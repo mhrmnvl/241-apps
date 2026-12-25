@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ConfirmDialog, FormDialog } from '@mts241alikhlash/ui'
 import { AlertCircle } from '@lucide/vue'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import type { AcademicYear } from '@/features/academic/academic-year'
 import type { Grade } from '@/features/academic/grade'
 import { useClassroomForm } from '../composables/useClassroomForm'
@@ -60,7 +60,6 @@ const { isEditing, showConfirmAlert, onSubmit, confirmSave } = useClassroomForm(
       role="alert"
     >
       <AlertCircle class="size-4" />
-      <AlertTitle>Kesalahan Sistem</AlertTitle>
       <AlertDescription>{{ errorMessage }}</AlertDescription>
     </Alert>
   </FormDialog>

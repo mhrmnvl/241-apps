@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { Loader2 } from '@lucide/vue'
-import { Button } from '@mts241alikhlash/ui/button'
+import { AlertCircle } from '@lucide/vue'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {
@@ -29,7 +29,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   save: [payload: CreateSchoolUnitPayload]
-  cancel: []
 }>()
 
 const typesQuery = useQuery({
@@ -98,130 +97,108 @@ const onSave = handleSubmit((values) => {
 </script>
 
 <template>
-  <div>
-    <div class="px-6 pt-4 pb-6">
-      <div class="grid gap-4 md:grid-cols-2">
-        <FloatingField
-          v-for="field in INFO_TOP_FIELDS"
-          :key="field.name"
-          v-slot="{ componentField }"
-          :name="field.name"
-          :label="field.label"
-          required
-        >
-          <FormControl>
-            <Input
-              v-bind="componentField"
-              :disabled="isSaving"
-            />
-          </FormControl>
-        </FloatingField>
-
-        <FloatingField
-          v-slot="{ value, handleChange }"
-          name="status"
-          label="Status"
-          always-float
-          required
-        >
-          <Select
-            :model-value="value"
-            :disabled="isSaving"
-            @update:model-value="handleChange"
-          >
-            <FormControl>
-              <SelectTrigger class="w-full">
-                <SelectValue placeholder="Pilih status" />
-              </SelectTrigger>
-            </FormControl>
-            <SelectContent>
-              <SelectItem
-                v-for="option in STATUS_OPTIONS"
-                :key="option.value"
-                :value="option.value"
-              >
-                {{ option.label }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </FloatingField>
-
-        <FloatingField
-          v-slot="{ value, handleChange }"
-          name="typeId"
-          label="Jenjang"
-          always-float
-        >
-          <Select
-            :model-value="value ?? ''"
-            :disabled="Boolean(schoolUnit.id) || isSaving"
-            @update:model-value="handleChange"
-          >
-            <FormControl>
-              <SelectTrigger class="w-full">
-                <SelectValue placeholder="Pilih tipe unit sekolah" />
-              </SelectTrigger>
-            </FormControl>
-            <SelectContent>
-              <SelectItem
-                v-for="option in typeOptions"
-                :key="option.value"
-                :value="option.value"
-              >
-                {{ option.label }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </FloatingField>
-
-        <FloatingField
-          v-for="field in INFO_BOTTOM_FIELDS"
-          :key="field.name"
-          v-slot="{ componentField }"
-          :name="field.name"
-          :label="field.label"
-          required
-        >
-          <FormControl>
-            <Input
-              v-bind="componentField"
-              :disabled="isSaving"
-            />
-          </FormControl>
-        </FloatingField>
-      </div>
-
-      <p
-        v-if="formError"
-        class="text-sm font-medium text-destructive mt-4"
-      >
-        {{ formError }}
-      </p>
-    </div>
-
-    <div
-      class="px-6 py-4 border-t bg-muted/20 flex items-center justify-end gap-2"
+  <form
+    class="space-y-4"
+    @submit.prevent="onSave"
+  >
+    <Alert
+      v-if="formError"
+      variant="destructive"
+      role="alert"
     >
-      <Button
-        type="button"
-        variant="outline"
-        :disabled="isSaving"
-        @click="emit('cancel')"
+      <AlertCircle class="size-4" />
+      <AlertDescription>{{ formError }}</AlertDescription>
+    </Alert>
+
+    <div class="grid gap-4 md:grid-cols-2">
+      <FloatingField
+        v-for="field in INFO_TOP_FIELDS"
+        :key="field.name"
+        v-slot="{ componentField }"
+        :name="field.name"
+        :label="field.label"
+        required
       >
-        Batal
-      </Button>
-      <Button
-        type="button"
-        data-testid="save-school-unit-button"
-        :disabled="isSaving"
-        @click="onSave"
+        <FormControl>
+          <Input
+            v-bind="componentField"
+            :disabled="isSaving"
+          />
+        </FormControl>
+      </FloatingField>
+
+      <FloatingField
+        v-slot="{ value, handleChange }"
+        name="status"
+        label="Status"
+        always-float
+        required
       >
-        <Loader2
-          v-if="isSaving"
-          class="size-4 animate-spin"
-        />
-        {{ isSaving ? 'Menyimpan...' : 'Simpan & Lanjutkan' }}
-      </Button>
+        <Select
+          :model-value="value"
+          :disabled="isSaving"
+          @update:model-value="handleChange"
+        >
+          <FormControl>
+            <SelectTrigger class="w-full">
+              <SelectValue placeholder="Pilih status" />
+            </SelectTrigger>
+          </FormControl>
+          <SelectContent>
+            <SelectItem
+              v-for="option in STATUS_OPTIONS"
+              :key="option.value"
+              :value="option.value"
+            >
+              {{ option.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FloatingField>
+
+      <FloatingField
+        v-slot="{ value, handleChange }"
+        name="typeId"
+        label="Jenjang"
+        always-float
+      >
+        <Select
+          :model-value="value ?? ''"
+          :disabled="Boolean(schoolUnit.id) || isSaving"
+          @update:model-value="handleChange"
+        >
+          <FormControl>
+            <SelectTrigger class="w-full">
+              <SelectValue placeholder="Pilih tipe unit sekolah" />
+            </SelectTrigger>
+          </FormControl>
+          <SelectContent>
+            <SelectItem
+              v-for="option in typeOptions"
+              :key="option.value"
+              :value="option.value"
+            >
+              {{ option.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FloatingField>
+
+      <FloatingField
+        v-for="field in INFO_BOTTOM_FIELDS"
+        :key="field.name"
+        v-slot="{ componentField }"
+        :name="field.name"
+        :label="field.label"
+        required
+      >
+        <FormControl>
+          <Input
+            v-bind="componentField"
+            :disabled="isSaving"
+          />
+        </FormControl>
+      </FloatingField>
     </div>
-  </div>
+  </form>
 </template>

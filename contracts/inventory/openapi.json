@@ -1417,96 +1417,6 @@
         ],
         "type": "object"
       },
-      "ApiResponse_Vec_PendingApprovalDto": {
-        "properties": {
-          "data": {
-            "items": {
-              "properties": {
-                "createdAt": {
-                  "format": "date-time",
-                  "type": "string"
-                },
-                "currentStepSequence": {
-                  "format": "int32",
-                  "type": "integer"
-                },
-                "details": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/PendingApprovalLoanDetailsDto"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "id": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "logs": {
-                  "items": {
-                    "$ref": "#/components/schemas/ApprovalLogDto"
-                  },
-                  "type": "array"
-                },
-                "referenceId": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "statusId": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "updatedAt": {
-                  "format": "date-time",
-                  "type": "string"
-                },
-                "workflow": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/ApprovalWorkflowDto"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "workflowId": {
-                  "format": "uuid",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "id",
-                "workflowId",
-                "referenceId",
-                "statusId",
-                "currentStepSequence",
-                "createdAt",
-                "updatedAt",
-                "logs"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
       "ApiResponse_Vec_RoleUsageDto": {
         "properties": {
           "data": {
@@ -2420,13 +2330,18 @@
       },
       "InventoryAssetCountDto": {
         "properties": {
+          "available": {
+            "format": "int64",
+            "type": "integer"
+          },
           "units": {
             "format": "int64",
             "type": "integer"
           }
         },
         "required": [
-          "units"
+          "units",
+          "available"
         ],
         "type": "object"
       },
@@ -3733,6 +3648,100 @@
         ],
         "type": "object"
       },
+      "PaginatedResponse_PendingApprovalDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "createdAt": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "currentStepSequence": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "details": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/PendingApprovalLoanDetailsDto"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "logs": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApprovalLogDto"
+                  },
+                  "type": "array"
+                },
+                "referenceId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "statusId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "workflow": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ApprovalWorkflowDto"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "workflowId": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "workflowId",
+                "referenceId",
+                "statusId",
+                "currentStepSequence",
+                "createdAt",
+                "updatedAt",
+                "logs"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
       "PaginationMeta": {
         "properties": {
           "limit": {
@@ -4283,6 +4292,30 @@
         "parameters": [
           {
             "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
             "name": "roleCode",
             "required": false,
             "schema": {
@@ -4298,7 +4331,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_PendingApprovalDto"
+                  "$ref": "#/components/schemas/PaginatedResponse_PendingApprovalDto"
                 }
               }
             }
@@ -4730,6 +4763,17 @@
             "schema": {
               "type": [
                 "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeUnits",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
                 "null"
               ]
             }
@@ -5999,7 +6043,6 @@
             "name": "unitId",
             "required": false,
             "schema": {
-              "format": "uuid",
               "type": [
                 "string",
                 "null"
@@ -6096,7 +6139,6 @@
             "name": "requesterId",
             "required": false,
             "schema": {
-              "format": "uuid",
               "type": [
                 "string",
                 "null"

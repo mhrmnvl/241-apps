@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Filter, Plus, RefreshCw } from '@lucide/vue'
+import { Filter, Plus } from '@lucide/vue'
 import {
   DataTable,
   DataTableEmpty,
   FilterDialog,
+  PageCard,
   SearchInput,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import CorrespondencePageCard from '@/shared/components/CorrespondencePageCard.vue'
 import { createIncomingColumns } from '../components/incomingColumns'
 import IncomingFilterControls from '../components/IncomingFilterControls.vue'
 import IncomingFormDialog from '../components/IncomingFormDialog.vue'
@@ -55,7 +55,7 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <CorrespondencePageCard title="Surat Masuk">
+  <PageCard title="Surat Masuk">
     <template
       v-if="list.canCreate.value"
       #actions
@@ -70,24 +70,12 @@ const columns = computed(() =>
       </Button>
     </template>
 
-    <Alert
+    <ServiceUnavailable
       v-if="list.isError.value"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat daftar surat masuk</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Terjadi gangguan saat mengambil arsip surat masuk.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="() => void list.refetch()"
-        >
-          <RefreshCw aria-hidden="true" />
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Daftar surat masuk"
+      message="Terjadi gangguan saat mengambil arsip surat masuk."
+      :retry="() => void list.refetch()"
+    />
 
     <DataTable
       v-else
@@ -197,5 +185,5 @@ const columns = computed(() =>
         @update="dialogs.handleUpdateSubmit"
       />
     </template>
-  </CorrespondencePageCard>
+  </PageCard>
 </template>

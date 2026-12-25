@@ -10,9 +10,9 @@ export const dashboardRoutes: RouteRecordRaw[] = [
     name: 'dashboard',
     component: () => import('./views/DashboardView.vue'),
     meta: {
-      title: 'Dashboard',
+      title: 'Dasbor',
       requiresAuth: true,
-      breadcrumbs: [{ title: 'Dashboard' }],
+      breadcrumbs: [{ title: 'Dasbor' }],
     },
   },
 ]

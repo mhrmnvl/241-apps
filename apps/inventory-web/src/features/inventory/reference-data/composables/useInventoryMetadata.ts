@@ -42,6 +42,7 @@ export function useInventoryMetadata(options?: {
     metadata,
     isPending: query.isPending,
     isError: query.isError,
+    isFetching: query.isFetching,
     errorMessage,
     refetch: query.refetch,
   }

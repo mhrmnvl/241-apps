@@ -458,7 +458,7 @@ describe('ArrearsReportView', () => {
       false,
     )
 
-    await wrapper.get('[data-testid="arrears-retry"]').trigger('click')
+    await wrapper.get('[data-testid="arrears-retry"] button').trigger('click')
     await flushPromises()
 
     expect(

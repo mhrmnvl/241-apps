@@ -15,6 +15,7 @@ use crate::state::StudentState;
 pub(crate) struct ExportStudentsFilter {
     pub search: Option<String>,
     pub classroom_id: Option<Uuid>,
+    pub grade_id: Option<Uuid>,
     pub is_active: Option<bool>,
 }
 
@@ -24,7 +25,7 @@ pub(crate) async fn execute(
 ) -> Result<Vec<u8>, AppError> {
     let spec = ListDbSpec {
         status: None,
-        grade_id: None,
+        grade_id: filter.grade_id,
         semester_id: None,
         classroom_id: filter.classroom_id,
     };

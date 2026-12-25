@@ -97,6 +97,23 @@ pub(crate) async fn find_id_by_tuple(
     Ok(id)
 }
 
+pub(crate) async fn list_teacher_ids(
+    pool: &PgPool,
+    semester_id: Option<Uuid>,
+) -> Result<Vec<Uuid>, AppError> {
+    let ids: Vec<Uuid> = sqlx::query_scalar(
+        "SELECT DISTINCT employee_id
+         FROM teaching_assignments
+         WHERE deleted_at IS NULL
+           AND ($1::uuid IS NULL OR semester_id = $1)
+         ORDER BY employee_id ASC",
+    )
+    .bind(semester_id)
+    .fetch_all(pool)
+    .await?;
+    Ok(ids)
+}
+
 pub(crate) async fn list_employee_ids_for_academic_year(
     pool: &PgPool,
     academic_year_id: Uuid,

@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { useId } from 'vue'
-import { FileText, RefreshCw } from '@lucide/vue'
-import { DateRangePicker } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
+import { FileText } from '@lucide/vue'
+import { DateRangePicker, ServiceUnavailable } from '@mts241alikhlash/ui'
 import {
   Empty,
   EmptyDescription,
@@ -61,26 +59,12 @@ const dateId = useId()
       <Skeleton class="h-48 w-full" />
     </div>
 
-    <Alert
+    <ServiceUnavailable
       v-else-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat Laporan Aktivitas</AlertTitle>
-      <AlertDescription
-        class="flex flex-wrap items-center justify-between gap-2"
-      >
-        <span>Terjadi gangguan saat mengambil laporan aktivitas ISAK 35.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="onRetry"
-        >
-          <RefreshCw aria-hidden="true" />
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Laporan Aktivitas"
+      message="Terjadi gangguan saat mengambil laporan aktivitas ISAK 35."
+      :retry="onRetry"
+    />
 
     <Empty
       v-else-if="!report"

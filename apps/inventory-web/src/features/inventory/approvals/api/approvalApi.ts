@@ -1,4 +1,7 @@
-import { unwrap } from '@mts241alikhlash/web-shared/utils/service-client'
+import {
+  unwrap,
+  unwrapPage,
+} from '@mts241alikhlash/web-shared/utils/service-client'
 import { inventoryClient } from '@/shared/api/clients'
 import type {
   ApprovalProcessResult,
@@ -9,8 +12,10 @@ import type {
 } from '../types'
 
 export const approvalApi = {
-  listPending: (): Promise<PendingApproval[]> =>
-    unwrap(inventoryClient.GET('/inventory/approvals')),
+  listPending: (query: { page: number; limit: number }) =>
+    unwrapPage<PendingApproval>(
+      inventoryClient.GET('/inventory/approvals', { params: { query } }),
+    ),
 
   processAction: (
     id: string,

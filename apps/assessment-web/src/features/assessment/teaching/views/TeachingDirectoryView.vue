@@ -2,16 +2,16 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { useSemestersQuery } from '@/features/lookup/semester'
 import { teachingAssignmentApi } from '@/features/lookup/teaching-assignment'
+import { loadFailure } from '@/shared/api/loadFailure'
 import {
   createTeachingDirectoryColumns,
   type TeachingDirectoryRow,
@@ -55,6 +55,7 @@ const assignmentsQuery = useQuery({
     () => !semestersQuery.isPending.value || Boolean(selectedSemesterId.value),
   ),
 })
+const failure = loadFailure(semestersQuery, assignmentsQuery)
 
 const allAssignments = computed(() => assignmentsQuery.data.value ?? [])
 
@@ -140,61 +141,55 @@ const columns = createTeachingDirectoryColumns(openClass)
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Daftar Kelas Mengajar</CardTitle>
-      </CardHeader>
+  <PageCard title="Daftar Kelas Mengajar">
+    <ServiceUnavailable
+      v-if="failure.isLoadingError.value"
+      subject="Daftar kelas ajar"
+      message="Terjadi gangguan saat mengambil daftar kelas ajar."
+      :retry="failure.refetch"
+      :is-retrying="failure.isFetching.value"
+    />
 
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
-      >
-        <DataTable
-          mobile="cards"
-          :columns="columns"
-          :data="rows"
-          :is-loading="assignmentsQuery.isPending.value"
-          item-label="mata pelajaran"
-          hide-pagination
-          :row-clickable="() => true"
-          @row-click="(row: TeachingDirectoryRow) => openClass(row.id)"
-        >
-          <template #filters>
-            <TeachingDirectoryFilters
-              v-model:semester-id="selectedSemesterId"
-              v-model:grade="selectedGrade"
-              v-model:classroom="selectedClassroom"
-              :semesters="semestersQuery.data.value ?? []"
-              :grade-levels="gradeLevels"
-              :classroom-options="classroomOptions"
-            />
-          </template>
-          <template #header-right>
-            <SearchInput
-              v-model="searchQuery"
-              class="sm:w-48"
-              label="Cari mapel atau guru"
-              :disabled="!selectedClassroom"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              v-model="searchQuery"
-              class="w-full"
-              label="Cari mapel atau guru"
-              :disabled="!selectedClassroom"
-            />
-          </template>
-          <template #empty>
-            <DataTableEmpty :message="emptyMessage" />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="rows"
+      :is-loading="assignmentsQuery.isPending.value"
+      item-label="mata pelajaran"
+      hide-pagination
+      :row-clickable="() => true"
+      @row-click="(row: TeachingDirectoryRow) => openClass(row.id)"
+    >
+      <template #filters>
+        <TeachingDirectoryFilters
+          v-model:semester-id="selectedSemesterId"
+          v-model:grade="selectedGrade"
+          v-model:classroom="selectedClassroom"
+          :semesters="semestersQuery.data.value ?? []"
+          :grade-levels="gradeLevels"
+          :classroom-options="classroomOptions"
+        />
+      </template>
+      <template #header-right>
+        <SearchInput
+          v-model="searchQuery"
+          class="sm:w-48"
+          label="Cari mapel atau guru"
+          :disabled="!selectedClassroom"
+        />
+      </template>
+      <template #mobile-toolbar>
+        <SearchInput
+          v-model="searchQuery"
+          class="w-full"
+          label="Cari mapel atau guru"
+          :disabled="!selectedClassroom"
+        />
+      </template>
+      <template #empty>
+        <DataTableEmpty :message="emptyMessage" />
+      </template>
+    </DataTable>
+  </PageCard>
 </template>

@@ -3,14 +3,14 @@ import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { ConfirmDialog, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  ConfirmDialog,
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { notifyEmployeeError } from '@/shared/api/errorMessage'
 import { createWorkPatternColumns } from '../components/workPatternColumns'
 import WorkPatternFormDialog from '../components/WorkPatternFormDialog.vue'
@@ -86,50 +86,56 @@ const tableColumns = computed(() =>
 </script>
 
 <template>
-  <div class="px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Card gap="none">
-      <CardHeader standard>
-        <CardTitle size="lg">Pola Kerja</CardTitle>
-        <Button
-          v-if="can('work-patterns.create')"
-          @click="startNew"
-        >
-          <Plus class="h-4 w-4" />
-          Pola Baru
-        </Button>
-      </CardHeader>
+  <PageCard title="Pola Kerja">
+    <template #actions>
+      <Button
+        v-if="can('work-patterns.create')"
+        @click="startNew"
+      >
+        <Plus class="h-4 w-4" />
+        Pola Baru
+      </Button>
+    </template>
 
-      <CardContent variant="standard">
-        <DataTable
-          :columns="tableColumns"
-          :data="patterns"
-          :is-loading="patternsQuery.isPending.value"
-          item-label="pola kerja"
-        >
-          <template #empty>
-            <DataTableEmpty message="Belum ada pola kerja." />
-          </template>
-        </DataTable>
+    <ServiceUnavailable
+      v-if="patternsQuery.isError.value"
+      subject="Daftar pola kerja"
+      message="Terjadi gangguan saat mengambil daftar pola kerja."
+      :retry="() => void patternsQuery.refetch()"
+      :is-retrying="patternsQuery.isFetching.value"
+    />
 
-        <WorkPatternFormDialog
-          v-model:open="showForm"
-          :editing="editing"
-          :is-saving="savePatternMutation.isPending.value"
-          :can-delete="can('work-patterns.delete')"
-          @save="void handleSave($event)"
-          @request-delete="requestDelete"
-        />
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="tableColumns"
+      :data="patterns"
+      :is-loading="patternsQuery.isPending.value"
+      item-label="pola kerja"
+    >
+      <template #empty>
+        <DataTableEmpty message="Belum ada pola kerja." />
+      </template>
+    </DataTable>
 
-        <ConfirmDialog
-          v-model:open="deleteDialogOpen"
-          title="Hapus Pola Kerja?"
-          :description="`Apakah Anda yakin ingin menghapus pola kerja “${deletingPattern?.name ?? ''}”?`"
-          confirm-label="Hapus"
-          :busy="deletePatternMutation.isPending.value"
-          destructive
-          @confirm="void confirmDelete()"
-        />
-      </CardContent>
-    </Card>
-  </div>
+    <template #dialogs>
+      <WorkPatternFormDialog
+        v-model:open="showForm"
+        :editing="editing"
+        :is-saving="savePatternMutation.isPending.value"
+        :can-delete="can('work-patterns.delete')"
+        @save="void handleSave($event)"
+        @request-delete="requestDelete"
+      />
+      <ConfirmDialog
+        v-model:open="deleteDialogOpen"
+        title="Hapus Pola Kerja?"
+        :description="`Apakah Anda yakin ingin menghapus pola kerja “${deletingPattern?.name ?? ''}”?`"
+        confirm-label="Hapus"
+        :busy="deletePatternMutation.isPending.value"
+        destructive
+        @confirm="void confirmDelete()"
+      />
+    </template>
+  </PageCard>
 </template>

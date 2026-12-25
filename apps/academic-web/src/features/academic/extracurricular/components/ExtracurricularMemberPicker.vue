@@ -41,7 +41,7 @@ function asStr(val: AcceptableValue): string {
       label="Kelas"
       :for="`${idPrefix}-classroom`"
       class="w-fit min-w-36"
-      always-float
+      floating
     >
       <Select
         :model-value="classroomId"

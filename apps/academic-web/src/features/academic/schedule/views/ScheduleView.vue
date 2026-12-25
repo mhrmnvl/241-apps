@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
+import { AppCombobox, PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
+import { Empty, EmptyHeader, EmptyTitle } from '@mts241alikhlash/ui/empty'
+import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { formatEntityName } from '@mts241alikhlash/web-shared/utils/utils'
-import ScheduleEmptyState from '../components/ScheduleEmptyState.vue'
 import ScheduleExportActions from '../components/ScheduleExportActions.vue'
-import ScheduleHeader from '../components/ScheduleHeader.vue'
 import ScheduleSkeleton from '../components/ScheduleSkeleton.vue'
 import ScheduleTable from '../components/ScheduleTable.vue'
 import { useSchedule } from '../composables/useSchedule'
@@ -14,7 +15,8 @@ const {
   lessons,
   selectedClassroomId,
   isLoadingSchedule,
-  isAdmin,
+  loadError,
+  canBrowse,
   isPersonal,
   user,
   DAYS,
@@ -36,40 +38,69 @@ const scheduleClassroomOptions = computed(() =>
   })),
 )
 
+const emptyMessage = computed(() => {
+  if (isPersonal.value && lessons.value.length === 0) {
+    return 'Jadwal mengajar Anda belum diatur.'
+  }
+  if (!isPersonal.value && !selectedClassroomId.value) {
+    return 'Pilih kelas untuk melihat jadwal pelajaran.'
+  }
+  return lessons.value.length === 0 ? 'Jadwal kelas ini belum diatur.' : ''
+})
+
+function selectClassroom(id: string | null) {
+  if (id) void onClassroomChange(id)
+}
+
+function retry() {
+  if (selectedClassroomId.value) selectClassroom(selectedClassroomId.value)
+  else void init()
+}
+
 onMounted(() => {
   void init()
 })
 </script>
 
 <template>
-  <div class="space-y-4 p-4 sm:p-6">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-      <ScheduleHeader
-        class="flex-1"
-        :is-admin="isAdmin"
-        :is-personal="isPersonal"
-        :selected-classroom-id="selectedClassroomId"
-        :options="scheduleClassroomOptions"
-        @classroom-change="(id) => void onClassroomChange(id)"
-      />
-
+  <PageCard :title="isPersonal ? 'Jadwal Mengajar' : 'Jadwal Pelajaran'">
+    <template #actions>
       <ScheduleExportActions
         :sheet="scheduleSheet"
         :disabled="isLoadingSchedule || lessons.length === 0"
       />
-    </div>
+    </template>
+
+    <FloatingLabelField
+      v-if="canBrowse"
+      label="Kelas"
+      class="max-w-xs"
+      floating
+    >
+      <AppCombobox
+        :model-value="selectedClassroomId"
+        :options="scheduleClassroomOptions"
+        placeholder="Pilih kelas..."
+        search-placeholder="Cari kelas..."
+        empty-text="Kelas tidak ditemukan."
+        @update:model-value="selectClassroom"
+      />
+    </FloatingLabelField>
 
     <ScheduleSkeleton v-if="isLoadingSchedule" />
 
-    <ScheduleEmptyState
-      v-else-if="!isPersonal && !selectedClassroomId"
-      message="Pilih kelas untuk melihat jadwal pelajaran."
+    <ServiceUnavailable
+      v-else-if="loadError"
+      subject="Jadwal"
+      :message="loadError"
+      :retry="retry"
     />
 
-    <ScheduleEmptyState
-      v-else-if="lessons.length === 0"
-      :message="`Jadwal ${isPersonal ? 'mengajar Anda' : 'untuk kelas ini'} belum diatur atau kosong.`"
-    />
+    <Empty v-else-if="emptyMessage">
+      <EmptyHeader>
+        <EmptyTitle>{{ emptyMessage }}</EmptyTitle>
+      </EmptyHeader>
+    </Empty>
 
     <ScheduleTable
       v-else
@@ -80,5 +111,5 @@ onMounted(() => {
       :days="DAYS"
       :lesson-map="lessonMap"
     />
-  </div>
+  </PageCard>
 </template>

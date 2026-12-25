@@ -27,6 +27,7 @@ vi.mock('../composables/useLoanCreate', () => ({
     units: computed(() => []),
     totalItems: computed(() => 0),
     isPending: ref(false),
+    isFetching: ref(false),
     loadError: computed(
       () => 'Anda tidak memiliki izin membaca daftar unit aset.',
     ),

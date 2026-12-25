@@ -1,53 +1,93 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { PencilLine } from '@lucide/vue'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import { Card, CardHeader, CardTitle } from '@mts241alikhlash/ui/card'
+import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import SchoolUnitDetailCard from '../components/SchoolUnitDetailCard.vue'
+import SchoolLocationDialog from '../components/SchoolLocationDialog.vue'
+import SchoolUnitAddressCard from '../components/SchoolUnitAddressCard.vue'
+import SchoolUnitIdentityCard from '../components/SchoolUnitIdentityCard.vue'
 import { useSchoolUnit } from '../composables/useSchoolUnit'
 
 const router = useRouter()
 const { can } = useRoleGuard()
-const { schoolUnit, address, isLoading, loadError, isNotSetUp } =
-  useSchoolUnit()
+const {
+  schoolUnit,
+  address,
+  isLoading,
+  isFetching,
+  loadError,
+  isNotSetUp,
+  reload,
+} = useSchoolUnit()
+
+const isLocationDialogOpen = ref(false)
 
 const canEdit = computed(() =>
   can('school-units.update', 'school-units.create'),
 )
-
-const isEditDisabled = computed(
-  () => isLoading.value || (Boolean(loadError.value) && !isNotSetUp.value),
-)
 </script>
 
 <template>
-  <div class="space-y-6 p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="overflow-hidden"
+  <PageCard title="Profil Sekolah">
+    <template
+      v-if="canEdit"
+      #actions
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Profil Sekolah</CardTitle>
-        <Button
-          v-if="canEdit"
-          type="button"
-          data-testid="edit-school-unit-button"
-          :disabled="isEditDisabled"
-          @click="() => void router.push('/school-unit/edit')"
-        >
-          <PencilLine class="size-4" />
-          Ubah Data
-        </Button>
-      </CardHeader>
+      <Button
+        type="button"
+        class="shrink-0"
+        data-testid="edit-school-unit-button"
+        :disabled="isLoading || Boolean(loadError)"
+        @click="() => void router.push('/school-unit/edit')"
+      >
+        <PencilLine class="size-4" />
+        Ubah Data
+      </Button>
+    </template>
 
-      <SchoolUnitDetailCard
-        :school-unit="schoolUnit"
+    <template v-if="isLoading">
+      <Skeleton class="h-64 w-full rounded-lg" />
+      <div class="grid gap-4 lg:grid-cols-2">
+        <Skeleton
+          v-for="n in 2"
+          :key="n"
+          class="h-64 w-full rounded-lg"
+        />
+      </div>
+    </template>
+
+    <ServiceUnavailable
+      v-else-if="loadError"
+      subject="Profil sekolah"
+      :message="loadError"
+      :retry="reload"
+      :is-retrying="isFetching"
+    />
+
+    <p
+      v-else-if="isNotSetUp"
+      class="py-8 text-center text-muted-foreground"
+    >
+      Profil sekolah belum diisi.
+    </p>
+
+    <template v-else>
+      <SchoolUnitIdentityCard :school-unit="schoolUnit" />
+      <SchoolUnitAddressCard
         :address="address"
-        :is-loading="isLoading"
-        :load-error="loadError"
+        :map-title="schoolUnit.surname || schoolUnit.name"
+        @open-map="isLocationDialogOpen = true"
       />
-    </Card>
-  </div>
+    </template>
+
+    <template #dialogs>
+      <SchoolLocationDialog
+        v-model:open="isLocationDialogOpen"
+        :address="address"
+      />
+    </template>
+  </PageCard>
 </template>

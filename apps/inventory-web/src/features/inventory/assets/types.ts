@@ -17,6 +17,7 @@ export interface AssetListQuery {
   locationId?: string
   statusId?: string
   conditionId?: string
+  includeUnits?: boolean
 }
 
 export interface AssetUnitQuery {

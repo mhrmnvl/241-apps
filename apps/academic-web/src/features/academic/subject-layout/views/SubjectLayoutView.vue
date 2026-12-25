@@ -1,28 +1,15 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { AlertCircle, CheckCircle2, Loader2, Save } from '@lucide/vue'
+import { PageCard, SelectFilter } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
 } from '@mts241alikhlash/ui/empty'
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
-import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import SubjectLayoutRowList from '../components/SubjectLayoutRowList.vue'
 import { useSubjectLayout } from '../composables/useSubjectLayout'
@@ -44,120 +31,107 @@ const {
   move,
 } = useSubjectLayout()
 
-function handleGradeChange(value: AcceptableValue) {
-  gradeId.value = typeof value === 'string' ? value : ''
-}
+const gradeOptions = computed(() =>
+  grades.value.map(({ id, name }) => ({ value: id, label: gradeText(name) })),
+)
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Urutan Mapel">
+    <template
+      v-if="canUpdate && !editing"
+      #actions
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Urutan Mapel</CardTitle>
-        <div
-          v-if="editing"
-          class="flex items-center gap-2"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="saving"
-            @click="cancelEdit"
-          >
-            Batal
-          </Button>
-          <Button
-            type="button"
-            :disabled="saving || rows.length === 0"
-            @click="void save()"
-          >
-            {{ saving ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </div>
-        <Button
-          v-else-if="canUpdate"
-          type="button"
-          :disabled="!gradeId"
-          @click="startEdit"
-        >
-          Ubah
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-4"
+      <Button
+        type="button"
+        class="shrink-0"
+        :disabled="!gradeId"
+        @click="startEdit"
       >
-        <Alert
-          v-if="!canReadGrades"
-          role="status"
-        >
-          <AlertDescription>
-            Daftar tingkat kelas tidak dapat dimuat karena akun Anda tidak
-            memiliki izin membaca data kelas.
-          </AlertDescription>
-        </Alert>
+        Ubah
+      </Button>
+    </template>
 
-        <FloatingLabelField
-          v-else
-          label="Tingkat"
-          floating
-          class="md:w-64"
-        >
-          <Select
-            :model-value="gradeId"
-            @update:model-value="handleGradeChange"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue placeholder="Pilih tingkat" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem
-                v-for="grade in grades"
-                :key="grade.id"
-                :value="grade.id"
-              >
-                {{ gradeText(grade.name) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </FloatingLabelField>
+    <Alert
+      v-if="!canReadGrades"
+      role="status"
+    >
+      <AlertCircle class="size-4" />
+      <AlertDescription>
+        Daftar tingkat kelas tidak dapat dimuat karena akun Anda tidak memiliki
+        izin membaca data kelas.
+      </AlertDescription>
+    </Alert>
 
-        <p
-          v-if="error"
-          role="alert"
-          class="text-sm text-destructive"
-        >
-          {{ error }}
-        </p>
-        <p
-          v-if="saved"
-          role="status"
-          class="text-sm text-primary"
-        >
-          Susunan mapel tersimpan.
-        </p>
+    <SelectFilter
+      v-else
+      v-model="gradeId"
+      label="Tingkat"
+      placeholder="Pilih tingkat"
+      :options="gradeOptions"
+    />
 
-        <SubjectLayoutRowList
-          v-if="gradeId"
-          :rows="rows"
-          :editing="editing"
-          @update-parent="updateParent"
-          @move="move"
+    <Alert
+      v-if="error"
+      variant="destructive"
+      role="alert"
+    >
+      <AlertCircle class="size-4" />
+      <AlertDescription>{{ error }}</AlertDescription>
+    </Alert>
+
+    <Alert
+      v-if="saved"
+      role="status"
+    >
+      <CheckCircle2 class="size-4" />
+      <AlertDescription>Susunan mapel tersimpan.</AlertDescription>
+    </Alert>
+
+    <SubjectLayoutRowList
+      v-if="gradeId"
+      :rows="rows"
+      :editing="editing"
+      @update-parent="updateParent"
+      @move="move"
+    />
+
+    <Empty v-else>
+      <EmptyHeader>
+        <EmptyTitle>Pilih tingkat</EmptyTitle>
+        <EmptyDescription>
+          Susunan mapel dimuat setelah tingkat dipilih.
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+
+    <template
+      v-if="editing"
+      #footer
+    >
+      <Button
+        type="button"
+        variant="outline"
+        :disabled="saving"
+        @click="cancelEdit"
+      >
+        Batal
+      </Button>
+      <Button
+        type="button"
+        :disabled="saving || rows.length === 0"
+        @click="void save()"
+      >
+        <Loader2
+          v-if="saving"
+          class="size-4 animate-spin"
         />
-
-        <Empty v-else>
-          <EmptyHeader>
-            <EmptyTitle>Pilih kelas</EmptyTitle>
-            <EmptyDescription>
-              Susunan mapel dimuat setelah tingkat dipilih.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+        <Save
+          v-else
+          class="size-4"
+        />
+        Simpan
+      </Button>
+    </template>
+  </PageCard>
 </template>

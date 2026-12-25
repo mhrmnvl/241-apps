@@ -7,6 +7,7 @@ import {
   DialogBody,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
@@ -46,17 +47,14 @@ const openStreetMapUrl = computed(() =>
   <Dialog v-model:open="open">
     <DialogContent size="xl">
       <DialogHeader standard>
-        <DialogTitle class="flex items-center gap-2">
-          <MapPin class="size-4 text-primary shrink-0" />
-          Lokasi
-        </DialogTitle>
+        <DialogTitle>Lokasi</DialogTitle>
         <DialogDescription>Lokasi sekolah pada peta.</DialogDescription>
       </DialogHeader>
 
       <DialogBody class="space-y-4">
         <div
           v-if="hasPin"
-          class="h-[280px] w-full overflow-hidden rounded-xl border"
+          class="h-[280px] w-full overflow-hidden rounded-md border"
         >
           <SchoolLocationMap
             :latitude="address.latitude ?? 0"
@@ -67,7 +65,7 @@ const openStreetMapUrl = computed(() =>
 
         <div
           v-else
-          class="flex h-[280px] w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-center"
+          class="flex h-[280px] w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed text-center"
         >
           <MapPin class="size-8 text-muted-foreground" />
           <p class="text-sm font-medium text-foreground">
@@ -79,40 +77,50 @@ const openStreetMapUrl = computed(() =>
           </p>
         </div>
 
-        <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
-          <div class="col-span-2">
-            <dt class="text-xs font-medium text-muted-foreground">Alamat</dt>
-            <dd class="mt-0.5 font-medium text-foreground leading-relaxed">
+        <dl class="grid grid-cols-2 gap-x-6 gap-y-3">
+          <div class="col-span-2 flex flex-col gap-0.5">
+            <dt class="text-muted-foreground">Alamat</dt>
+            <dd class="font-medium">
               {{ fullAddress }}
             </dd>
           </div>
 
-          <div>
-            <dt class="text-xs font-medium text-muted-foreground">Latitude</dt>
-            <dd class="mt-0.5 font-semibold text-foreground">
+          <div class="flex flex-col gap-0.5">
+            <dt class="text-muted-foreground">Latitude</dt>
+            <dd class="font-medium tabular-nums">
               {{ formatCoordinate(address.latitude) }}
             </dd>
           </div>
 
-          <div>
-            <dt class="text-xs font-medium text-muted-foreground">Longitude</dt>
-            <dd class="mt-0.5 font-semibold text-foreground">
+          <div class="flex flex-col gap-0.5">
+            <dt class="text-muted-foreground">Longitude</dt>
+            <dd class="font-medium tabular-nums">
               {{ formatCoordinate(address.longitude) }}
             </dd>
           </div>
         </dl>
+      </DialogBody>
 
+      <DialogFooter
+        standard
+        class="flex-wrap justify-between"
+      >
+        <Button
+          type="button"
+          variant="outline"
+          @click="open = false"
+        >
+          Tutup
+        </Button>
         <div
           v-if="hasPin"
-          class="flex flex-wrap gap-2 border-t pt-4"
+          class="flex flex-wrap gap-2"
         >
           <Button
             as="a"
             :href="googleMapsUrl"
             target="_blank"
             rel="noreferrer"
-            variant="default"
-            size="sm"
           >
             <Navigation class="size-4" />
             Buka di Google Maps
@@ -123,13 +131,12 @@ const openStreetMapUrl = computed(() =>
             target="_blank"
             rel="noreferrer"
             variant="outline"
-            size="sm"
           >
             <ExternalLink class="size-4" />
             Buka di OpenStreetMap
           </Button>
         </div>
-      </DialogBody>
+      </DialogFooter>
     </DialogContent>
   </Dialog>
 </template>

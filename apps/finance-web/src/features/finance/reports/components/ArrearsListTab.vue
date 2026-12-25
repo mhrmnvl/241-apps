@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import { Filter, RefreshCw } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { Filter } from '@lucide/vue'
+import {
+  DataTable,
+  DataTableEmpty,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import type {
   AcademicYearRefItem,
@@ -68,28 +72,14 @@ const emit = defineEmits<{
       :fund-label="selectedFundLabel"
     />
 
-    <Alert
+    <ServiceUnavailable
       v-if="isError"
-      variant="destructive"
-      role="alert"
       class="no-print"
-    >
-      <AlertTitle>Gagal memuat Laporan Tunggakan &amp; Piutang</AlertTitle>
-      <AlertDescription
-        class="flex flex-wrap items-center justify-between gap-2"
-      >
-        <span>Terjadi gangguan saat mengambil rekap piutang terbuka.</span>
-        <Button
-          type="button"
-          variant="outline"
-          data-testid="arrears-retry"
-          @click="emit('refetch')"
-        >
-          <RefreshCw aria-hidden="true" />
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      data-testid="arrears-retry"
+      subject="Laporan Tunggakan &amp; Piutang"
+      message="Terjadi gangguan saat mengambil rekap piutang terbuka."
+      :retry="() => emit('refetch')"
+    />
 
     <ArrearsSummaryStrip
       v-if="report && !isError"

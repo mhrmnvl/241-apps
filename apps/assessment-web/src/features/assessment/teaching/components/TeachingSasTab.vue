@@ -68,10 +68,7 @@ const activeSas = computed(
 </script>
 
 <template>
-  <Card
-    gap="none"
-    class="flex min-h-0 flex-1 flex-col overflow-hidden"
-  >
+  <Card gap="none">
     <CardHeader standard>
       <div class="flex min-w-0 items-center gap-3">
         <BackButton

@@ -5,8 +5,7 @@ import {
 } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { RefreshCw } from '@lucide/vue'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -86,26 +85,13 @@ const card = computed(() => cardQuery.data.value ?? null)
           <Skeleton class="h-40 w-full" />
         </div>
 
-        <Alert
+        <ServiceUnavailable
           v-else-if="cardQuery.isError.value || !card"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat kartu tabungan santri</AlertTitle>
-          <AlertDescription
-            class="flex flex-wrap items-center justify-between gap-2"
-          >
-            <span>Terjadi gangguan saat mengambil kartu tabungan santri.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void cardQuery.refetch()"
-            >
-              <RefreshCw aria-hidden="true" />
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+          subject="Kartu tabungan santri"
+          message="Terjadi gangguan saat mengambil kartu tabungan santri."
+          :retry="() => void cardQuery.refetch()"
+          :is-retrying="cardQuery.isFetching.value"
+        />
 
         <template v-else>
           <dl

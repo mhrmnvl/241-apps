@@ -81,7 +81,6 @@ defineExpose({
   <Card gap="none">
     <CardHeader standard>
       <div class="flex items-center gap-2">
-        <Users class="size-4 text-muted-foreground" />
         <CardTitle size="md">Siswa Terdaftar</CardTitle>
         <Badge
           :variant="

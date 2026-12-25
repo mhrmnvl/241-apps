@@ -70,13 +70,6 @@ export function useEmployeeAccounts() {
     },
   })
 
-  function resetFilters() {
-    categoryFilter.value = 'all'
-    positionFilter.value = 'all'
-    statusFilter.value = 'all'
-    page.value = 1
-  }
-
   return {
     page,
     pageSize,
@@ -85,6 +78,5 @@ export function useEmployeeAccounts() {
     positionFilter,
     statusFilter,
     listQuery,
-    resetFilters,
   }
 }

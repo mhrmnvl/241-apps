@@ -3,6 +3,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { useScopedClassrooms } from '@/features/lookup/classroom'
 import { EVERY_CLASSROOM } from '@/features/lookup/teaching-assignment'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { cocurricularApi } from '../api/cocurricularApi'
 import { cocurricularQueryKeys } from '../queryKeys'
 import type {
@@ -128,6 +129,7 @@ export function useCocurricular() {
 
   return {
     ...scope,
+    failure: loadFailure(scope.failure, detailQuery),
     classroomId,
     dimensions,
     isLocked,

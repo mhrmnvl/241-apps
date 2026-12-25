@@ -1,6 +1,7 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
-import { computed, onScopeDispose, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { refDebounced } from '@vueuse/core'
 import {
   queryInt,
   queryPageSize,
@@ -24,17 +25,7 @@ export function useAssets() {
   const statusId = useQueryState('statusId', queryString('all'))
   const conditionId = useQueryState('conditionId', queryString('all'))
 
-  const debouncedKeyword = ref(keyword.value)
-  let timer: ReturnType<typeof setTimeout> | undefined
-  watch(keyword, (value) => {
-    if (timer) clearTimeout(timer)
-    timer = setTimeout(() => {
-      debouncedKeyword.value = value
-    }, 350)
-  })
-  onScopeDispose(() => {
-    if (timer) clearTimeout(timer)
-  })
+  const debouncedKeyword = refDebounced(keyword, 350)
 
   watch(
     [debouncedKeyword, categoryId, locationId, statusId, conditionId, pageSize],
@@ -46,6 +37,7 @@ export function useAssets() {
   const queryParams = computed<AssetListQuery>(() => ({
     page: page.value,
     limit: pageSize.value,
+    includeUnits: false,
     keyword: debouncedKeyword.value.trim() || undefined,
     categoryId: categoryId.value !== 'all' ? categoryId.value : undefined,
     locationId: locationId.value !== 'all' ? locationId.value : undefined,
@@ -75,22 +67,6 @@ export function useAssets() {
     },
   })
 
-  const activeFiltersCount = computed(() => {
-    let count = 0
-    if (categoryId.value !== 'all') count += 1
-    if (locationId.value !== 'all') count += 1
-    if (statusId.value !== 'all') count += 1
-    if (conditionId.value !== 'all') count += 1
-    return count
-  })
-
-  function resetFilters() {
-    categoryId.value = 'all'
-    locationId.value = 'all'
-    statusId.value = 'all'
-    conditionId.value = 'all'
-  }
-
   const assets = computed(() => listQuery.data.value?.data ?? [])
   const totalItems = computed(() => listQuery.data.value?.meta.total ?? 0)
   const loadError = computed(() =>
@@ -110,11 +86,10 @@ export function useAssets() {
     locationId,
     statusId,
     conditionId,
-    activeFiltersCount,
-    resetFilters,
     assets,
     totalItems,
     isPending: listQuery.isPending,
+    isFetching: listQuery.isFetching,
     loadError,
     refetch: listQuery.refetch,
     deleteMutation,

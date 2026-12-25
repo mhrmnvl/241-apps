@@ -8,7 +8,7 @@ export const circulationRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       requiredPermission: 'inventory-loans.read',
-      title: 'Transaksi Pinjam',
+      title: 'Transaksi Peminjaman',
       description: 'Kelola peminjaman dan pengembalian aset sekolah.',
       breadcrumbs: [
         { title: 'Inventaris', href: '#' },

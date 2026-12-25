@@ -3,14 +3,13 @@ import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { isHttpStatus, notifyEmployeeError } from '@/shared/api/errorMessage'
 import { useLeaveTypes } from '../../leave-type/composables/useLeaveTypes'
 import { createMyLeaveColumns } from '../components/myLeaveColumns'
@@ -72,75 +71,79 @@ const tableColumns = computed(() =>
 </script>
 
 <template>
-  <div class="px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Card gap="none">
-      <CardHeader standard>
-        <CardTitle size="lg">Izin &amp; Cuti Saya</CardTitle>
-        <Button
-          v-if="can('leave-requests.create')"
-          @click="open = true"
-        >
-          <Plus class="h-4 w-4" />
-          Ajukan Izin
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        variant="standard"
-        class="space-y-6"
+  <PageCard title="Izin & Cuti Saya">
+    <template #actions>
+      <Button
+        v-if="can('leave-requests.create')"
+        @click="open = true"
       >
-        <div
-          v-if="balances.length > 0"
-          class="grid gap-3 sm:grid-cols-3"
-        >
-          <div
-            v-for="balance in balances"
-            :key="balance.leaveTypeId"
-            class="rounded-xl border bg-card p-4 shadow-sm"
-          >
-            <p class="text-xs font-medium text-muted-foreground">
-              {{ balance.name }}
-            </p>
-            <p class="mt-2 text-2xl font-semibold text-foreground">
-              {{ balance.remaining }} hari
-            </p>
-            <div class="mt-2 flex gap-4 text-xs text-muted-foreground">
-              <span>
-                Kuota:
-                <strong class="font-semibold text-foreground">
-                  {{ balance.quota }} hari
-                </strong>
-              </span>
-              <span>
-                Terpakai:
-                <strong class="font-semibold text-foreground">
-                  {{ balance.used }} hari
-                </strong>
-              </span>
-            </div>
-          </div>
+        <Plus class="h-4 w-4" />
+        Ajukan Izin
+      </Button>
+    </template>
+
+    <div
+      v-if="balances.length > 0"
+      class="grid gap-3 sm:grid-cols-3"
+    >
+      <div
+        v-for="balance in balances"
+        :key="balance.leaveTypeId"
+        class="rounded-xl border bg-card p-4 shadow-sm"
+      >
+        <p class="text-xs font-medium text-muted-foreground">
+          {{ balance.name }}
+        </p>
+        <p class="mt-2 text-2xl font-semibold text-foreground">
+          {{ balance.remaining }} hari
+        </p>
+        <div class="mt-2 flex gap-4 text-xs text-muted-foreground">
+          <span>
+            Kuota:
+            <strong class="font-semibold text-foreground">
+              {{ balance.quota }} hari
+            </strong>
+          </span>
+          <span>
+            Terpakai:
+            <strong class="font-semibold text-foreground">
+              {{ balance.used }} hari
+            </strong>
+          </span>
         </div>
+      </div>
+    </div>
 
-        <DataTable
-          :columns="tableColumns"
-          :data="myRequests"
-          :is-loading="leavesQuery.isPending.value"
-          item-label="pengajuan izin/cuti"
-        >
-          <template #empty>
-            <DataTableEmpty message="Belum ada pengajuan izin atau cuti." />
-          </template>
-        </DataTable>
+    <ServiceUnavailable
+      v-if="leavesQuery.isError.value"
+      subject="Daftar pengajuan izin"
+      message="Terjadi gangguan saat mengambil daftar pengajuan izin."
+      :retry="() => void leavesQuery.refetch()"
+      :is-retrying="leavesQuery.isFetching.value"
+    />
 
-        <SubmitLeaveDialog
-          v-if="can('leave-requests.create')"
-          v-model:open="open"
-          :employee-types="employeeTypes"
-          :types-forbidden="typesForbidden"
-          :is-saving="submitMutation.isPending.value"
-          @submit="void handleSubmit($event)"
-        />
-      </CardContent>
-    </Card>
-  </div>
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="tableColumns"
+      :data="myRequests"
+      :is-loading="leavesQuery.isPending.value"
+      item-label="pengajuan izin/cuti"
+    >
+      <template #empty>
+        <DataTableEmpty message="Belum ada pengajuan izin atau cuti." />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <SubmitLeaveDialog
+        v-if="can('leave-requests.create')"
+        v-model:open="open"
+        :employee-types="employeeTypes"
+        :types-forbidden="typesForbidden"
+        :is-saving="submitMutation.isPending.value"
+        @submit="void handleSubmit($event)"
+      />
+    </template>
+  </PageCard>
 </template>

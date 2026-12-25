@@ -193,7 +193,7 @@ describe('Correspondence DashboardView', () => {
 
     expect(wrapper.find('[role="alert"]').exists()).toBe(true)
     vi.mocked(dashboardService.getSummary).mockResolvedValueOnce(sampleSummary)
-    await wrapper.get('[data-testid="dashboard-retry"]').trigger('click')
+    await wrapper.get('[data-testid="dashboard-retry"] button').trigger('click')
     await flushPromises()
 
     expect(wrapper.text()).toContain('Surat Keluar Terbit')

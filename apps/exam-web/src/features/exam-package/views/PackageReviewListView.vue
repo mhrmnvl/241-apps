@@ -3,17 +3,15 @@ import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import { AlertCircle, Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
+import { Filter } from '@lucide/vue'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
   DialogBody,
@@ -86,145 +84,121 @@ onMounted(() => examPackageService.loadReferences())
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Persetujuan Paket">
+    <ServiceUnavailable
+      v-if="listError"
+      :message="listError"
+      :retry="() => void refresh()"
+    />
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="filtersPending ? [] : packages"
+      :page="page"
+      :page-size="pageSize"
+      :total-items="totalItems"
+      :is-loading="loading || filtersPending"
+      item-label="paket"
+      @row-click="openPackage"
+      @update:page="page = $event"
+      @update:page-size="changePageSize"
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Persetujuan Paket</CardTitle>
-      </CardHeader>
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+      <template #filters>
+        <PackageFilterFields
+          v-model:subject-id="subjectId"
+          v-model:grade-id="gradeId"
+          v-model:status="status"
+          hide-status
+          :subjects="subjectOptions"
+          :grades="gradeOptions"
+        />
+      </template>
+      <template #header-right>
+        <SearchInput
+          v-model="search"
+          class="sm:w-48"
+          label="Cari paket"
+        />
+      </template>
+      <template #mobile-toolbar>
+        <SearchInput
+          v-model="search"
+          label="Cari paket"
+          class="w-full"
+        />
+      </template>
+      <template #mobile-filter>
+        <Button
+          variant="outline"
+          class="relative shrink-0"
+          @click="filterOpen = true"
+        >
+          <Filter class="size-4" />
+          Filter
+          <span
+            v-if="activeFiltersCount"
+            class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
+          >
+            {{ activeFiltersCount }}
+          </span>
+        </Button>
+      </template>
+      <template #empty>
+        <DataTableEmpty
+          :message="
+            hasActiveFilter
+              ? 'Tidak ada paket yang cocok dengan filter.'
+              : 'Tidak ada paket yang menunggu tinjauan.'
+          "
+        />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <Dialog
+        v-if="filterOpen"
+        :open="true"
+        @update:open="(value: boolean) => !value && (filterOpen = false)"
       >
-        <Alert
-          v-if="listError"
-          variant="destructive"
-        >
-          <AlertCircle class="size-4" />
-          <AlertDescription class="flex items-center justify-between gap-3">
-            <span>{{ listError }}</span>
-            <Button
-              variant="outline"
-              size="sm"
-              @click="refresh()"
-            >
-              Coba lagi
-            </Button>
-          </AlertDescription>
-        </Alert>
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="filtersPending ? [] : packages"
-          :page="page"
-          :page-size="pageSize"
-          :total-items="totalItems"
-          :is-loading="loading || filtersPending"
-          item-label="paket"
-          @row-click="openPackage"
-          @update:page="page = $event"
-          @update:page-size="changePageSize"
-        >
-          <template #filters>
+        <DialogContent size="md">
+          <DialogHeader standard>
+            <DialogTitle>Filter Paket</DialogTitle>
+            <DialogDescription>
+              Pilih mata pelajaran dan tingkat paket.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogBody class="space-y-4">
             <PackageFilterFields
               v-model:subject-id="subjectId"
               v-model:grade-id="gradeId"
               v-model:status="status"
               hide-status
+              full-width
               :subjects="subjectOptions"
               :grades="gradeOptions"
             />
-          </template>
-          <template #header-right>
-            <SearchInput
-              v-model="search"
-              class="sm:w-48"
-              label="Cari paket"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              v-model="search"
-              label="Cari paket"
-              class="w-full"
-            />
-          </template>
-          <template #mobile-filter>
+          </DialogBody>
+          <DialogFooter standard>
             <Button
+              type="button"
               variant="outline"
-              class="relative shrink-0"
-              @click="filterOpen = true"
+              :disabled="activeFiltersCount === 0"
+              @click="resetFilters"
             >
-              <Filter class="size-4" />
-              Filter
-              <span
-                v-if="activeFiltersCount"
-                class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-              >
-                {{ activeFiltersCount }}
-              </span>
+              Atur Ulang
             </Button>
-          </template>
-          <template #empty>
-            <DataTableEmpty
-              :message="
-                hasActiveFilter
-                  ? 'Tidak ada paket yang cocok dengan filter.'
-                  : 'Tidak ada paket yang menunggu tinjauan.'
-              "
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <Dialog
-      v-if="filterOpen"
-      :open="true"
-      @update:open="(value: boolean) => !value && (filterOpen = false)"
-    >
-      <DialogContent size="md">
-        <DialogHeader standard>
-          <DialogTitle>Filter Paket</DialogTitle>
-          <DialogDescription>
-            Pilih mata pelajaran dan tingkat paket.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogBody class="space-y-4">
-          <PackageFilterFields
-            v-model:subject-id="subjectId"
-            v-model:grade-id="gradeId"
-            v-model:status="status"
-            hide-status
-            full-width
-            :subjects="subjectOptions"
-            :grades="gradeOptions"
-          />
-        </DialogBody>
-        <DialogFooter standard>
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="activeFiltersCount === 0"
-            @click="resetFilters"
-          >
-            Atur Ulang
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-
-    <PackageHistoryDialog
-      v-if="historyTarget"
-      :open="true"
-      :pkg="historyTarget"
-      :subject-name="store.subjectName(historyTarget.subjectId)"
-      :grade-name="store.gradeName(historyTarget.gradeId)"
-      @update:open="(value: boolean) => !value && (historyTarget = null)"
-    />
-  </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <PackageHistoryDialog
+        v-if="historyTarget"
+        :open="true"
+        :pkg="historyTarget"
+        :subject-name="store.subjectName(historyTarget.subjectId)"
+        :grade-name="store.gradeName(historyTarget.gradeId)"
+        @update:open="(value: boolean) => !value && (historyTarget = null)"
+      />
+    </template>
+  </PageCard>
 </template>

@@ -12,7 +12,6 @@ const { can } = useRoleGuard()
   <AcademicSettingCard
     title="Identitas Madrasah"
     :setting="setting"
-    loading-text="Memuat identitas madrasah..."
   >
     <SchoolIdentitySection
       v-model:name="setting.draftSchoolName.value"

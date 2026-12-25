@@ -67,7 +67,7 @@ export function createLoanColumns(
     },
     {
       id: 'actions',
-      header: 'Opsi',
+      header: 'Aksi',
       enableSorting: false,
       enableHiding: false,
       cell: ({ row }) => {

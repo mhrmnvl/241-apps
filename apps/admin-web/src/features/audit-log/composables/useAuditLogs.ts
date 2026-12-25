@@ -8,6 +8,7 @@ import {
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { auditLogsApi } from '../api/auditLogsApi'
 import type { AuditLogQueryParams } from '../types'
 
@@ -94,7 +95,15 @@ export function useAuditLogs() {
     logs: computed(() => query.data.value?.data ?? []),
     totalItems: computed(() => query.data.value?.meta.total ?? 0),
     isLoading: computed(() => query.isPending.value),
-    isError: computed(() => query.isError.value),
+    isFetching: query.isFetching,
+    errorMessage: computed(() =>
+      query.isError.value
+        ? readServiceError(
+            query.error.value,
+            'Terjadi kesalahan saat mengambil daftar log aktivitas.',
+          )
+        : null,
+    ),
     refetch: () => query.refetch(),
     setPage,
     setPageSize,

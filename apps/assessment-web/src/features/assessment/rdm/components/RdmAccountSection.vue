@@ -4,6 +4,7 @@ import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { CheckCircle2, Pencil, Settings2 } from '@lucide/vue'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -57,20 +58,12 @@ const loadError = computed(() =>
       variant="standard"
       class="space-y-4"
     >
-      <div
+      <ServiceUnavailable
         v-if="loadError"
-        role="alert"
-        class="space-y-3 rounded-md border p-4"
-      >
-        <p class="text-control text-destructive">{{ loadError }}</p>
-        <Button
-          type="button"
-          variant="outline"
-          @click="accountQuery.refetch()"
-        >
-          Coba Lagi
-        </Button>
-      </div>
+        :message="loadError"
+        :retry="() => void accountQuery.refetch()"
+        :is-retrying="accountQuery.isFetching.value"
+      />
 
       <div
         v-else-if="accountQuery.isPending.value"

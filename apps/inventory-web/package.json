@@ -30,6 +30,7 @@
     "@mts241alikhlash/web-shared": "workspace:*",
     "@tanstack/vue-query": "catalog:",
     "@tanstack/vue-table": "catalog:",
+    "@vueuse/core": "catalog:",
     "pinia": "catalog:",
     "tailwindcss": "catalog:",
     "tw-animate-css": "catalog:",

@@ -5,8 +5,11 @@ import {
 } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, onMounted, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
+import {
+  DataTable,
+  DataTableEmpty,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import {
   groupReports,
@@ -142,19 +145,11 @@ onMounted(async () => {
 
 <template>
   <div class="space-y-4">
-    <div
+    <ServiceUnavailable
       v-if="error"
-      class="space-y-3 rounded-md border p-3 text-control"
-      role="alert"
-    >
-      <p>{{ error }}</p>
-      <Button
-        variant="outline"
-        @click="load()"
-      >
-        Coba lagi
-      </Button>
-    </div>
+      :message="error"
+      :retry="() => void load()"
+    />
 
     <DataTable
       v-else-if="activeSubject"

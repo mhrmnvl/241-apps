@@ -1,3 +1,4 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { describe, expect, it } from 'vitest'
 import type { InventoryStatus } from '../../reference-data/types'
 import type { InventoryLoan } from '../types'
@@ -61,27 +62,17 @@ function makeLoan(overrides: Partial<InventoryLoan> = {}): InventoryLoan {
 }
 
 describe('circulationSchemas', () => {
-  it('validates createLoanSchema required trimmed purpose and date', () => {
-    expect(
-      createLoanSchema.safeParse({
-        purpose: 'Kegiatan Lomba',
-        expectedReturnDate: '2026-05-01',
-      }).success,
-    ).toBe(true)
+  it('validates createLoanSchema purpose length and return date', () => {
+    const today = todayWib()
+    const accepts = (purpose: string, expectedReturnDate: string) =>
+      createLoanSchema.safeParse({ purpose, expectedReturnDate }).success
 
-    expect(
-      createLoanSchema.safeParse({
-        purpose: '   ',
-        expectedReturnDate: '2026-05-01',
-      }).success,
-    ).toBe(false)
-
-    expect(
-      createLoanSchema.safeParse({
-        purpose: 'Kegiatan Lomba',
-        expectedReturnDate: '',
-      }).success,
-    ).toBe(false)
+    expect(accepts('Kegiatan Lomba', today)).toBe(true)
+    expect(accepts('a'.repeat(500), today)).toBe(true)
+    expect(accepts('a'.repeat(501), today)).toBe(false)
+    expect(accepts('   ', today)).toBe(false)
+    expect(accepts('Kegiatan Lomba', '')).toBe(false)
+    expect(accepts('Kegiatan Lomba', '2020-01-01')).toBe(false)
   })
 
   it('validates return loan items and strips blank notes to undefined', () => {

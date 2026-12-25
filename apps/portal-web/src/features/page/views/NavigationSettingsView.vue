@@ -1,12 +1,7 @@
 <script setup lang="ts">
+import { PageCard } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import NavigationCreateForm from '../components/NavigationCreateForm.vue'
 import NavigationOrderList from '../components/NavigationOrderList.vue'
 import {
@@ -78,29 +73,24 @@ function handleRemove(item: NavItem) {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-4xl">
-    <Card gap="none">
-      <CardHeader standard>
-        <CardTitle size="lg">Menu Portal</CardTitle>
-      </CardHeader>
-      <CardContent class="space-y-4 px-4 py-4">
-        <NavigationCreateForm
-          v-if="canManage"
-          :published-pages="publishedPages"
-          :submitting="createMutation.isPending.value"
-          @create="handleCreate"
-        />
+  <PageCard title="Menu Portal">
+    <div class="mx-auto w-full max-w-4xl space-y-4">
+      <NavigationCreateForm
+        v-if="canManage"
+        :published-pages="publishedPages"
+        :submitting="createMutation.isPending.value"
+        @create="handleCreate"
+      />
 
-        <NavigationOrderList
-          :items="orderedItems"
-          :pages="pages"
-          :can-manage="canManage"
-          :busy="busy"
-          @move="(index, delta) => void handleMove(index, delta)"
-          @toggle-active="handleToggleActive"
-          @remove="handleRemove"
-        />
-      </CardContent>
-    </Card>
-  </div>
+      <NavigationOrderList
+        :items="orderedItems"
+        :pages="pages"
+        :can-manage="canManage"
+        :busy="busy"
+        @move="(index, delta) => void handleMove(index, delta)"
+        @toggle-active="handleToggleActive"
+        @remove="handleRemove"
+      />
+    </div>
+  </PageCard>
 </template>

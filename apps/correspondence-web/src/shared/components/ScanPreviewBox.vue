@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Download, ExternalLink, FileText, RefreshCw } from '@lucide/vue'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { Download, ExternalLink, FileText } from '@lucide/vue'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Empty,
@@ -113,26 +113,12 @@ const formattedSize = computed(() => {
         :class="compact ? 'h-64 w-full' : 'h-72 w-full'"
       />
 
-      <Alert
+      <ServiceUnavailable
         v-else-if="error"
-        variant="destructive"
-        role="alert"
-      >
-        <AlertTitle>Gagal memuat pratinjau berkas</AlertTitle>
-        <AlertDescription
-          class="flex flex-wrap items-center justify-between gap-2"
-        >
-          <span>{{ errorDescription }}</span>
-          <Button
-            type="button"
-            variant="outline"
-            @click="emit('reload')"
-          >
-            <RefreshCw aria-hidden="true" />
-            Muat Ulang
-          </Button>
-        </AlertDescription>
-      </Alert>
+        subject="Pratinjau berkas"
+        :message="errorDescription"
+        :retry="() => emit('reload')"
+      />
 
       <img
         v-else-if="objectUrl && isImageFile"

@@ -3,16 +3,14 @@ import { computed } from 'vue'
 import { Plus, Trash2 } from '@lucide/vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import {
   queryBoolean,
   queryInt,
@@ -91,51 +89,69 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">{{ heading }}</CardTitle>
-        <div class="flex items-center gap-2">
-          <Button
-            type="button"
-            :variant="includeDeleted ? 'default' : 'outline'"
-            size="sm"
-            @click="
-              () => {
-                includeDeleted = !includeDeleted
-                page = 1
-              }
-            "
-          >
-            <Trash2 class="size-4" />
-            Tempat sampah
-          </Button>
-          <Button
-            v-if="canCreate"
-            type="button"
-            @click="
-              void router.push({
-                name: 'admin-post-new',
-                params: { type: postType },
-              })
-            "
-          >
-            <Plus aria-hidden="true" />
-            Tulis {{ heading }}
-          </Button>
-        </div>
-      </CardHeader>
+  <PageCard :title="heading">
+    <template #actions>
+      <div class="flex items-center gap-2">
+        <Button
+          type="button"
+          :variant="includeDeleted ? 'default' : 'outline'"
+          size="sm"
+          @click="
+            () => {
+              includeDeleted = !includeDeleted
+              page = 1
+            }
+          "
+        >
+          <Trash2 class="size-4" />
+          Tempat sampah
+        </Button>
+        <Button
+          v-if="canCreate"
+          type="button"
+          @click="
+            void router.push({
+              name: 'admin-post-new',
+              params: { type: postType },
+            })
+          "
+        >
+          <Plus aria-hidden="true" />
+          Tulis {{ heading }}
+        </Button>
+      </div>
+    </template>
 
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
-      >
+    <ServiceUnavailable
+      v-if="postsQuery.isError.value"
+      :subject="heading"
+      message="Terjadi kesalahan saat mengambil daftar konten."
+      :retry="() => void postsQuery.refetch()"
+      :is-retrying="postsQuery.isFetching.value"
+    />
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="items"
+      :is-loading="postsQuery.isPending.value"
+      :total-items="total"
+      :page="page"
+      :page-size="pageSize"
+      :item-label="heading.toLowerCase()"
+      @update:page="page = $event"
+      @update:page-size="
+        (size) => {
+          page = 1
+          pageSize = size
+        }
+      "
+    >
+      <template #header-right>
         <SearchInput
           :model-value="search"
-          placeholder="Cari judul…"
-          class="max-w-sm"
+          label="Cari judul"
           @update:model-value="
             (val) => {
               search = String(val ?? '')
@@ -143,55 +159,17 @@ const columns = computed(() =>
             }
           "
         />
+      </template>
 
-        <Alert
-          v-if="postsQuery.isError.value"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat {{ heading.toLowerCase() }}</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil daftar konten.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void postsQuery.refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
-
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="items"
-          :is-loading="postsQuery.isPending.value"
-          :total-items="total"
-          :page="page"
-          :page-size="pageSize"
-          :item-label="heading.toLowerCase()"
-          @update:page="page = $event"
-          @update:page-size="
-            (size) => {
-              page = 1
-              pageSize = size
-            }
+      <template #empty>
+        <DataTableEmpty
+          :message="
+            includeDeleted
+              ? 'Tempat sampah kosong.'
+              : `Belum ada ${heading.toLowerCase()}.`
           "
-        >
-          <template #empty>
-            <DataTableEmpty
-              :message="
-                includeDeleted
-                  ? 'Tempat sampah kosong.'
-                  : `Belum ada ${heading.toLowerCase()}.`
-              "
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+        />
+      </template>
+    </DataTable>
+  </PageCard>
 </template>

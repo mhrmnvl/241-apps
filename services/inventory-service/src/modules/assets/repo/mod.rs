@@ -1,6 +1,7 @@
 pub(super) mod asset_commands;
 pub(super) mod asset_queries;
 pub(super) mod unit_commands;
+pub(super) mod unit_counts;
 pub(super) mod unit_queries;
 
 use platform_core::error::AppError;

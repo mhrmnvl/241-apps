@@ -321,7 +321,7 @@ describe('Finance DashboardView', () => {
 
     expect(wrapper.find('[role="alert"]').exists()).toBe(true)
     vi.mocked(dashboardApi.getDashboard).mockResolvedValueOnce(sampleDashboard)
-    await wrapper.get('[data-testid="dashboard-retry"]').trigger('click')
+    await wrapper.get('[data-testid="dashboard-retry"] button').trigger('click')
     await flushPromises()
 
     expect(wrapper.text()).toContain('Kas Tunai Bendahara')

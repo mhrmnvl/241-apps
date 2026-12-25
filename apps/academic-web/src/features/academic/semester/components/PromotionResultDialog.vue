@@ -73,14 +73,14 @@ function handleDone() {
       </DialogHeader>
 
       <DialogBody>
-        <div class="grid grid-cols-2 gap-4 py-2">
+        <div class="grid grid-cols-3 gap-3">
           <div
             v-for="stat in stats"
             :key="stat.label"
-            class="rounded-lg border p-4 text-center"
+            class="rounded-md border p-4 text-center"
           >
             <p
-              class="text-2xl font-semibold"
+              class="text-lg font-semibold"
               :class="stat.color"
             >
               {{ stat.value }}

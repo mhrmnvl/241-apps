@@ -3,13 +3,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { BackButton } from '@mts241alikhlash/ui'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import AddStudentDialog from '../components/AddStudentDialog.vue'
 import ClassroomFormDialog from '../components/ClassroomFormDialog.vue'
@@ -102,103 +96,97 @@ watch(isEditInfoOpen, (open) => {
 </script>
 
 <template>
-  <div class="space-y-4 p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="overflow-hidden"
-    >
-      <CardHeader standard>
-        <div class="flex items-center gap-3">
-          <BackButton
-            label="Kembali ke daftar kelas"
-            @click="void router.push('/academic/classroom')"
-          />
-          <CardTitle size="lg">
-            Kelola Kelas {{ state.currentClassroom.value?.displayName ?? '' }}
-          </CardTitle>
-        </div>
-      </CardHeader>
+  <PageCard
+    :title="`Kelola Kelas ${state.currentClassroom.value?.displayName ?? ''}`"
+    back-label="Kembali ke daftar kelas"
+    @back="void router.push('/academic/classroom')"
+  >
+    <ServiceUnavailable
+      v-if="state.classroomQuery.isError.value"
+      subject="Data kelas"
+      message="Terjadi kesalahan saat mengambil data kelas."
+      :retry="() => void state.classroomQuery.refetch()"
+      :is-retrying="state.classroomQuery.isFetching.value"
+    />
 
-      <CardContent
-        variant="standard"
-        class="space-y-4"
-      >
-        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <ClassroomInfoCard
-            :current-classroom="state.currentClassroom.value"
-            :active-semester="state.activeSemester.value"
-            :can-edit="can('classrooms.update')"
-            @manage="isEditInfoOpen = true"
-          />
-
-          <ClassroomStructureCard
-            :classroom-supervisor-label="state.classroomSupervisorLabel.value"
-            :classroom-structure="state.classroomStructure.value"
-            :can-manage="can('classrooms.create') || can('classrooms.update')"
-            @manage="isStructureOpen = true"
-          />
-        </div>
-
-        <ClassroomStudentsCard
-          ref="studentsCardRef"
-          :classroom-enrollments="state.classroomEnrollments.value"
-          :capacity="state.currentClassroom.value?.capacity ?? 0"
-          :manage-loading="state.loadingEnrollments.value"
-          :can-read="state.canReadEnrollments.value"
-          :can-create="can('enrollments.create')"
-          :can-update="can('enrollments.update')"
-          :can-delete="can('enrollments.delete')"
-          @add-student="void openAddStudentDialog()"
-          @transfer-students="handleTransferStudents"
-          @unenroll-students="void handleUnenrollStudents($event)"
+    <template v-else>
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <ClassroomInfoCard
+          :current-classroom="state.currentClassroom.value"
+          :active-semester="state.activeSemester.value"
+          :can-edit="can('classrooms.update')"
+          @manage="isEditInfoOpen = true"
         />
-      </CardContent>
-    </Card>
 
-    <AddStudentDialog
-      v-if="can('enrollments.create')"
-      v-model:open="isAddStudentOpen"
-      :class-name="state.currentClassroom.value?.displayName ?? ''"
-      :students="state.availableStudents.value"
-      :can-read-students="state.canReadStudents.value"
-      :loading="state.loadingAvailable.value"
-      :enrolling="state.enrolling.value"
-      :remaining-capacity="remainingCapacity"
-      @enroll="void handleEnroll($event)"
-    />
+        <ClassroomStructureCard
+          :classroom-supervisor-label="state.classroomSupervisorLabel.value"
+          :classroom-structure="state.classroomStructure.value"
+          :can-manage="can('classrooms.create') || can('classrooms.update')"
+          @manage="isStructureOpen = true"
+        />
+      </div>
 
-    <TransferStudentDialog
-      v-if="can('enrollments.update')"
-      v-model:open="isTransferOpen"
-      :enrollments="transferEnrollments"
-      :current-classroom-id="classroomId"
-      :classrooms="state.classrooms.value"
-      :loading="state.transferring.value"
-      @transfer="handleTransfer"
-    />
+      <ClassroomStudentsCard
+        ref="studentsCardRef"
+        :classroom-enrollments="state.classroomEnrollments.value"
+        :capacity="state.currentClassroom.value?.capacity ?? 0"
+        :manage-loading="state.loadingEnrollments.value"
+        :can-read="state.canReadEnrollments.value"
+        :can-create="can('enrollments.create')"
+        :can-update="can('enrollments.update')"
+        :can-delete="can('enrollments.delete')"
+        @add-student="void openAddStudentDialog()"
+        @transfer-students="handleTransferStudents"
+        @unenroll-students="void handleUnenrollStudents($event)"
+      />
+    </template>
 
-    <ClassroomStructureDialog
-      v-if="can('classrooms.create') || can('classrooms.update')"
-      v-model:open="isStructureOpen"
-      :employees="state.employees.value"
-      :can-read-employees="state.canReadEmployees.value"
-      :current-supervisor-label="state.classroomSupervisorLabel.value"
-      :enrollments="state.classroomEnrollments.value"
-      :classroom-structure="state.classroomStructure.value"
-      :current-employee-id="state.currentAssignment.value?.employeeId ?? null"
-      :is-saving="state.isSavingStructure.value"
-      @save="void handleSaveStructure($event)"
-    />
+    <template #dialogs>
+      <AddStudentDialog
+        v-if="can('enrollments.create')"
+        v-model:open="isAddStudentOpen"
+        :class-name="state.currentClassroom.value?.displayName ?? ''"
+        :students="state.availableStudents.value"
+        :can-read-students="state.canReadStudents.value"
+        :loading="state.loadingAvailable.value"
+        :enrolling="state.enrolling.value"
+        :remaining-capacity="remainingCapacity"
+        @enroll="void handleEnroll($event)"
+      />
 
-    <ClassroomFormDialog
-      v-if="can('classrooms.update')"
-      v-model:open="isEditInfoOpen"
-      :academic-years="state.academicYears.value"
-      :grades="state.grades.value"
-      :edit-data="state.currentClassroom.value"
-      :submitting="state.isSavingInfo.value"
-      :error-message="infoFormError"
-      @submit="handleSaveInfo"
-    />
-  </div>
+      <TransferStudentDialog
+        v-if="can('enrollments.update')"
+        v-model:open="isTransferOpen"
+        :enrollments="transferEnrollments"
+        :current-classroom-id="classroomId"
+        :classrooms="state.classrooms.value"
+        :loading="state.transferring.value"
+        @transfer="handleTransfer"
+      />
+
+      <ClassroomStructureDialog
+        v-if="can('classrooms.create') || can('classrooms.update')"
+        v-model:open="isStructureOpen"
+        :employees="state.employees.value"
+        :can-read-employees="state.canReadEmployees.value"
+        :current-supervisor-label="state.classroomSupervisorLabel.value"
+        :enrollments="state.classroomEnrollments.value"
+        :classroom-structure="state.classroomStructure.value"
+        :current-employee-id="state.currentAssignment.value?.employeeId ?? null"
+        :is-saving="state.isSavingStructure.value"
+        @save="void handleSaveStructure($event)"
+      />
+
+      <ClassroomFormDialog
+        v-if="can('classrooms.update')"
+        v-model:open="isEditInfoOpen"
+        :academic-years="state.academicYears.value"
+        :grades="state.grades.value"
+        :edit-data="state.currentClassroom.value"
+        :submitting="state.isSavingInfo.value"
+        :error-message="infoFormError"
+        @submit="handleSaveInfo"
+      />
+    </template>
+  </PageCard>
 </template>

@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { useId } from 'vue'
-import { RefreshCw, Scale } from '@lucide/vue'
-import { DateRangePicker } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
+import { Scale } from '@lucide/vue'
+import { DateRangePicker, ServiceUnavailable } from '@mts241alikhlash/ui'
 import {
   Empty,
   EmptyDescription,
@@ -102,26 +100,12 @@ const dateId = useId()
       <Skeleton class="h-48 w-full" />
     </div>
 
-    <Alert
+    <ServiceUnavailable
       v-else-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat Neraca Saldo</AlertTitle>
-      <AlertDescription
-        class="flex flex-wrap items-center justify-between gap-2"
-      >
-        <span>Terjadi gangguan saat mengambil data neraca saldo.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="onRetry"
-        >
-          <RefreshCw aria-hidden="true" />
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Neraca Saldo"
+      message="Terjadi gangguan saat mengambil data neraca saldo."
+      :retry="onRetry"
+    />
 
     <Empty
       v-else-if="!report || report.rows.length === 0"

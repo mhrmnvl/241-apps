@@ -201,6 +201,7 @@ export function useClassroomManage(classroomId: Ref<string>) {
   }
 
   return {
+    classroomQuery,
     academicYears,
     grades,
     activeSemester,
