@@ -45,6 +45,14 @@ const CHANGE_TRIGGER: &str = "
       AND NOT EXISTS (SELECT 1 FROM pg_trigger t WHERE t.tgrelid = c.oid AND t.tgname = 'set_updated_at')
     ORDER BY 1";
 
+const REFERENCE_INDEXES: &str = "
+    SELECT k.conrelid::regclass::text || '.' || a.attname || ' needs an index'
+    FROM pg_constraint k
+    JOIN pg_attribute a ON a.attrelid = k.conrelid AND a.attnum = k.conkey[1]
+    WHERE k.contype = 'f' AND k.connamespace = 'public'::regnamespace
+      AND NOT EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = k.conrelid AND i.indkey[0] = k.conkey[1])
+    ORDER BY 1";
+
 async fn check(pool: PgPool) -> TestResult {
     for rule in [
         PERSON_COLUMNS,
@@ -52,6 +60,7 @@ async fn check(pool: PgPool) -> TestResult {
         STATUS_WORDS,
         MOMENTS,
         CHANGE_TRIGGER,
+        REFERENCE_INDEXES,
     ] {
         let broken: Vec<String> = sqlx::query_scalar(rule).fetch_all(&pool).await?;
         assert!(broken.is_empty(), "{broken:#?}");

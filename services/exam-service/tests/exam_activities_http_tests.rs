@@ -1956,7 +1956,7 @@ async fn concurrent_policy_and_preset_patches_preserve_both_fields_without_lost_
     assert_eq!(f_gap.await??, StatusCode::BAD_REQUEST);
 
     let mut tx_preset = pool.begin().await?;
-    sqlx::query("SELECT id FROM exam_policy_presets WHERE name = 'DAILY' FOR UPDATE")
+    sqlx::query("SELECT id FROM exam_policy_presets WHERE type = 'DAILY' FOR UPDATE")
         .fetch_one(&mut *tx_preset)
         .await?;
     let pr1 = json!({ "violationLimit": 8 });

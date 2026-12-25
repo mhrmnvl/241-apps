@@ -1,0 +1,3 @@
+ALTER TABLE exam_policy_presets RENAME COLUMN name TO type;
+ALTER INDEX exam_policy_presets_name_key RENAME TO exam_policy_presets_type_key;
+ALTER TABLE exam_policy_presets RENAME CONSTRAINT exam_policy_presets_name_check TO exam_policy_presets_type_check;
