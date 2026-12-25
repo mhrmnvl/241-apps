@@ -20,19 +20,6 @@ updates:
           - "minor"
           - "patch"
 
-  - package-ecosystem: "rust-toolchain"
-    directory: "/"
-    target-branch: "dev"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "07:00"
-      timezone: "Asia/Jakarta"
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: "chore"
-      include: "scope"
-
   - package-ecosystem: "bun"
     directory: "/"
     target-branch: "dev"

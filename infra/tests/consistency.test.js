@@ -230,6 +230,12 @@ test('Bun has one version', () => {
   }
 })
 
+test('Rust has one version', () => {
+  const version = read('rust-toolchain.toml').match(/^channel = "(.+)"$/m)?.[1]
+  expect(version).toBeString()
+  expect(read('services/Dockerfile')).toContain(`-rust-${version}-bookworm@`)
+})
+
 test('services give the memory of a password hash back', () => {
   const settings = read('services/Dockerfile').split(/^FROM /m).at(-1)
   expect(settings).toContain('\nENV MALLOC_MMAP_THRESHOLD_=131072\n')
