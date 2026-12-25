@@ -756,7 +756,7 @@
                   "null"
                 ]
               },
-              "approvedBy": {
+              "approvedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -767,7 +767,7 @@
                 "format": "date-time",
                 "type": "string"
               },
-              "createdBy": {
+              "createdById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -1177,7 +1177,7 @@
                   "null"
                 ]
               },
-              "approvedBy": {
+              "approvedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -1205,7 +1205,7 @@
                 "format": "date-time",
                 "type": "string"
               },
-              "createdBy": {
+              "createdById": {
                 "format": "uuid",
                 "type": "string"
               },
@@ -1293,7 +1293,7 @@
               "description",
               "status",
               "budgetWarningConfirmed",
-              "createdBy",
+              "createdById",
               "createdAt",
               "updatedAt"
             ],
@@ -1327,7 +1327,7 @@
                 "format": "date-time",
                 "type": "string"
               },
-              "createdBy": {
+              "createdById": {
                 "format": "uuid",
                 "type": "string"
               },
@@ -1388,7 +1388,7 @@
               "amount",
               "description",
               "status",
-              "createdBy",
+              "createdById",
               "createdAt",
               "updatedAt"
             ],
@@ -1557,7 +1557,7 @@
                   "null"
                 ]
               },
-              "receivedBy": {
+              "receivedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -1580,7 +1580,7 @@
                   "null"
                 ]
               },
-              "submittedBy": {
+              "submittedById": {
                 "format": "uuid",
                 "type": "string"
               },
@@ -1597,7 +1597,7 @@
               "id",
               "depositNumber",
               "depositDate",
-              "submittedBy",
+              "submittedById",
               "totalAmount",
               "status",
               "createdAt",
@@ -1905,7 +1905,7 @@
                   "null"
                 ]
               },
-              "closedBy": {
+              "closedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -1937,7 +1937,7 @@
                   "null"
                 ]
               },
-              "reopenedBy": {
+              "reopenedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -2157,7 +2157,7 @@
                 "format": "date-time",
                 "type": "string"
               },
-              "createdBy": {
+              "createdById": {
                 "format": "uuid",
                 "type": "string"
               },
@@ -2214,7 +2214,7 @@
               "amount",
               "description",
               "status",
-              "createdBy",
+              "createdById",
               "createdAt",
               "updatedAt"
             ],
@@ -2300,7 +2300,7 @@
                 "format": "date-time",
                 "type": "string"
               },
-              "createdBy": {
+              "createdById": {
                 "format": "uuid",
                 "type": "string"
               },
@@ -2365,7 +2365,7 @@
               "description",
               "sourceType",
               "status",
-              "createdBy",
+              "createdById",
               "createdAt",
               "lines"
             ],
@@ -2535,7 +2535,7 @@
               "receiptNumber": {
                 "type": "string"
               },
-              "receivedBy": {
+              "receivedById": {
                 "format": "uuid",
                 "type": "string"
               },
@@ -2573,7 +2573,7 @@
               "totalAmount",
               "remainingAmount",
               "status",
-              "receivedBy",
+              "receivedById",
               "journalEntryId",
               "createdAt",
               "items",
@@ -2869,7 +2869,7 @@
                 "format": "date-time",
                 "type": "string"
               },
-              "createdBy": {
+              "createdById": {
                 "format": "uuid",
                 "type": "string"
               },
@@ -3015,7 +3015,7 @@
               "paidAmount",
               "remainingAmount",
               "status",
-              "createdBy",
+              "createdById",
               "createdAt",
               "updatedAt",
               "items",
@@ -3092,7 +3092,7 @@
         "properties": {
           "data": {
             "properties": {
-              "approvedBy": {
+              "approvedById": {
                 "format": "uuid",
                 "type": "string"
               },
@@ -3150,7 +3150,7 @@
               "effectiveFrom",
               "reason",
               "isActive",
-              "approvedBy",
+              "approvedById",
               "createdAt",
               "updatedAt"
             ],
@@ -3235,7 +3235,7 @@
               "receiptNumber": {
                 "type": "string"
               },
-              "receivedBy": {
+              "receivedById": {
                 "format": "uuid",
                 "type": "string"
               },
@@ -3266,7 +3266,7 @@
               "paymentMethod",
               "totalAmount",
               "status",
-              "receivedBy",
+              "receivedById",
               "journalEntryId",
               "createdAt",
               "updatedAt",
@@ -3324,7 +3324,7 @@
                   "null"
                 ]
               },
-              "processedBy": {
+              "processedById": {
                 "format": "uuid",
                 "type": "string"
               },
@@ -3366,7 +3366,7 @@
               "amount",
               "balanceAfter",
               "status",
-              "processedBy",
+              "processedById",
               "journalEntryId",
               "createdAt",
               "updatedAt"
@@ -3530,7 +3530,7 @@
                   "null"
                 ]
               },
-              "reviewedBy": {
+              "reviewedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -3945,7 +3945,7 @@
                     "null"
                   ]
                 },
-                "approvedBy": {
+                "approvedById": {
                   "format": "uuid",
                   "type": [
                     "string",
@@ -3956,7 +3956,7 @@
                   "format": "date-time",
                   "type": "string"
                 },
-                "createdBy": {
+                "createdById": {
                   "format": "uuid",
                   "type": [
                     "string",
@@ -4369,7 +4369,7 @@
                     "null"
                   ]
                 },
-                "closedBy": {
+                "closedById": {
                   "format": "uuid",
                   "type": [
                     "string",
@@ -4401,7 +4401,7 @@
                     "null"
                   ]
                 },
-                "reopenedBy": {
+                "reopenedById": {
                   "format": "uuid",
                   "type": [
                     "string",
@@ -4826,7 +4826,7 @@
           "data": {
             "items": {
               "properties": {
-                "approvedBy": {
+                "approvedById": {
                   "format": "uuid",
                   "type": "string"
                 },
@@ -4884,7 +4884,7 @@
                 "effectiveFrom",
                 "reason",
                 "isActive",
-                "approvedBy",
+                "approvedById",
                 "createdAt",
                 "updatedAt"
               ],
@@ -5320,7 +5320,7 @@
             "format": "int64",
             "type": "integer"
           },
-          "approvedBy": {
+          "approvedById": {
             "format": "uuid",
             "type": "string"
           },
@@ -5358,7 +5358,7 @@
           "kind",
           "amount",
           "reason",
-          "approvedBy",
+          "approvedById",
           "journalEntryId",
           "createdAt"
         ],
@@ -5613,7 +5613,7 @@
               "null"
             ]
           },
-          "approvedBy": {
+          "approvedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -5624,7 +5624,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "createdBy": {
+          "createdById": {
             "format": "uuid",
             "type": [
               "string",
@@ -6209,7 +6209,7 @@
               "null"
             ]
           },
-          "approvedBy": {
+          "approvedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -6237,7 +6237,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "createdBy": {
+          "createdById": {
             "format": "uuid",
             "type": "string"
           },
@@ -6325,7 +6325,7 @@
           "description",
           "status",
           "budgetWarningConfirmed",
-          "createdBy",
+          "createdById",
           "createdAt",
           "updatedAt"
         ],
@@ -6360,7 +6360,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "createdBy": {
+          "createdById": {
             "format": "uuid",
             "type": "string"
           },
@@ -6421,7 +6421,7 @@
           "amount",
           "description",
           "status",
-          "createdBy",
+          "createdById",
           "createdAt",
           "updatedAt"
         ],
@@ -6661,7 +6661,7 @@
               "null"
             ]
           },
-          "receivedBy": {
+          "receivedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -6684,7 +6684,7 @@
               "null"
             ]
           },
-          "submittedBy": {
+          "submittedById": {
             "format": "uuid",
             "type": "string"
           },
@@ -6701,7 +6701,7 @@
           "id",
           "depositNumber",
           "depositDate",
-          "submittedBy",
+          "submittedById",
           "totalAmount",
           "status",
           "createdAt",
@@ -8070,7 +8070,7 @@
           "storageKey": {
             "type": "string"
           },
-          "uploadedBy": {
+          "uploadedById": {
             "format": "uuid",
             "type": "string"
           }
@@ -8081,7 +8081,7 @@
           "mimeType",
           "sizeBytes",
           "storageKey",
-          "uploadedBy",
+          "uploadedById",
           "createdAt"
         ],
         "type": "object"
@@ -8095,7 +8095,7 @@
               "null"
             ]
           },
-          "closedBy": {
+          "closedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -8127,7 +8127,7 @@
               "null"
             ]
           },
-          "reopenedBy": {
+          "reopenedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -8403,7 +8403,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "createdBy": {
+          "createdById": {
             "format": "uuid",
             "type": "string"
           },
@@ -8460,7 +8460,7 @@
           "amount",
           "description",
           "status",
-          "createdBy",
+          "createdById",
           "createdAt",
           "updatedAt"
         ],
@@ -8817,7 +8817,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "createdBy": {
+          "createdById": {
             "format": "uuid",
             "type": "string"
           },
@@ -8882,7 +8882,7 @@
           "description",
           "sourceType",
           "status",
-          "createdBy",
+          "createdById",
           "createdAt",
           "lines"
         ],
@@ -9312,7 +9312,7 @@
                     "null"
                   ]
                 },
-                "approvedBy": {
+                "approvedById": {
                   "format": "uuid",
                   "type": [
                     "string",
@@ -9340,7 +9340,7 @@
                   "format": "date-time",
                   "type": "string"
                 },
-                "createdBy": {
+                "createdById": {
                   "format": "uuid",
                   "type": "string"
                 },
@@ -9428,7 +9428,7 @@
                 "description",
                 "status",
                 "budgetWarningConfirmed",
-                "createdBy",
+                "createdById",
                 "createdAt",
                 "updatedAt"
               ],
@@ -9469,7 +9469,7 @@
                   "format": "date-time",
                   "type": "string"
                 },
-                "createdBy": {
+                "createdById": {
                   "format": "uuid",
                   "type": "string"
                 },
@@ -9530,7 +9530,7 @@
                 "amount",
                 "description",
                 "status",
-                "createdBy",
+                "createdById",
                 "createdAt",
                 "updatedAt"
               ],
@@ -9597,7 +9597,7 @@
                     "null"
                   ]
                 },
-                "receivedBy": {
+                "receivedById": {
                   "format": "uuid",
                   "type": [
                     "string",
@@ -9620,7 +9620,7 @@
                     "null"
                   ]
                 },
-                "submittedBy": {
+                "submittedById": {
                   "format": "uuid",
                   "type": "string"
                 },
@@ -9637,7 +9637,7 @@
                 "id",
                 "depositNumber",
                 "depositDate",
-                "submittedBy",
+                "submittedById",
                 "totalAmount",
                 "status",
                 "createdAt",
@@ -9685,7 +9685,7 @@
                   "format": "date-time",
                   "type": "string"
                 },
-                "createdBy": {
+                "createdById": {
                   "format": "uuid",
                   "type": "string"
                 },
@@ -9742,7 +9742,7 @@
                 "amount",
                 "description",
                 "status",
-                "createdBy",
+                "createdById",
                 "createdAt",
                 "updatedAt"
               ],
@@ -9779,7 +9779,7 @@
                   "format": "date-time",
                   "type": "string"
                 },
-                "createdBy": {
+                "createdById": {
                   "format": "uuid",
                   "type": "string"
                 },
@@ -9844,7 +9844,7 @@
                 "description",
                 "sourceType",
                 "status",
-                "createdBy",
+                "createdById",
                 "createdAt",
                 "lines"
               ],
@@ -9901,7 +9901,7 @@
                   "format": "date-time",
                   "type": "string"
                 },
-                "createdBy": {
+                "createdById": {
                   "format": "uuid",
                   "type": "string"
                 },
@@ -10047,7 +10047,7 @@
                 "paidAmount",
                 "remainingAmount",
                 "status",
-                "createdBy",
+                "createdById",
                 "createdAt",
                 "updatedAt",
                 "items",
@@ -10214,7 +10214,7 @@
                 "receiptNumber": {
                   "type": "string"
                 },
-                "receivedBy": {
+                "receivedById": {
                   "format": "uuid",
                   "type": "string"
                 },
@@ -10245,7 +10245,7 @@
                 "paymentMethod",
                 "totalAmount",
                 "status",
-                "receivedBy",
+                "receivedById",
                 "journalEntryId",
                 "createdAt",
                 "updatedAt",
@@ -10347,7 +10347,7 @@
                     "null"
                   ]
                 },
-                "reviewedBy": {
+                "reviewedById": {
                   "format": "uuid",
                   "type": [
                     "string",
@@ -10591,7 +10591,7 @@
           "storageKey": {
             "type": "string"
           },
-          "uploadedBy": {
+          "uploadedById": {
             "format": "uuid",
             "type": "string"
           }
@@ -10602,7 +10602,7 @@
           "mimeType",
           "sizeBytes",
           "storageKey",
-          "uploadedBy",
+          "uploadedById",
           "createdAt"
         ],
         "type": "object"
@@ -10724,7 +10724,7 @@
           "receiptNumber": {
             "type": "string"
           },
-          "receivedBy": {
+          "receivedById": {
             "format": "uuid",
             "type": "string"
           },
@@ -10762,7 +10762,7 @@
           "totalAmount",
           "remainingAmount",
           "status",
-          "receivedBy",
+          "receivedById",
           "journalEntryId",
           "createdAt",
           "items",
@@ -11683,7 +11683,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "createdBy": {
+          "createdById": {
             "format": "uuid",
             "type": "string"
           },
@@ -11829,7 +11829,7 @@
           "paidAmount",
           "remainingAmount",
           "status",
-          "createdBy",
+          "createdById",
           "createdAt",
           "updatedAt",
           "items",
@@ -12004,7 +12004,7 @@
       },
       "StudentFeeConcessionDto": {
         "properties": {
-          "approvedBy": {
+          "approvedById": {
             "format": "uuid",
             "type": "string"
           },
@@ -12062,7 +12062,7 @@
           "effectiveFrom",
           "reason",
           "isActive",
-          "approvedBy",
+          "approvedById",
           "createdAt",
           "updatedAt"
         ],
@@ -12234,7 +12234,7 @@
           "receiptNumber": {
             "type": "string"
           },
-          "receivedBy": {
+          "receivedById": {
             "format": "uuid",
             "type": "string"
           },
@@ -12265,7 +12265,7 @@
           "paymentMethod",
           "totalAmount",
           "status",
-          "receivedBy",
+          "receivedById",
           "journalEntryId",
           "createdAt",
           "updatedAt",
@@ -12415,7 +12415,7 @@
               "null"
             ]
           },
-          "processedBy": {
+          "processedById": {
             "format": "uuid",
             "type": "string"
           },
@@ -12457,7 +12457,7 @@
           "amount",
           "balanceAfter",
           "status",
-          "processedBy",
+          "processedById",
           "journalEntryId",
           "createdAt",
           "updatedAt"
@@ -12684,7 +12684,7 @@
               "null"
             ]
           },
-          "reviewedBy": {
+          "reviewedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -18597,7 +18597,7 @@
           },
           {
             "in": "query",
-            "name": "submittedBy",
+            "name": "submittedById",
             "required": false,
             "schema": {
               "format": "uuid",
@@ -18760,7 +18760,7 @@
           },
           {
             "in": "query",
-            "name": "receivedBy",
+            "name": "receivedById",
             "required": false,
             "schema": {
               "format": "uuid",

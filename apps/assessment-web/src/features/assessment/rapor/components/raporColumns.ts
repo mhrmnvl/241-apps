@@ -1,4 +1,3 @@
-import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { genderInitial } from '@mts241alikhlash/web-shared/constants/labels'
 import { h } from 'vue'
 import { Eye, ToggleLeft, ToggleRight } from '@lucide/vue'
@@ -17,7 +16,7 @@ export const academicYearText = (row: ReportCardDto) =>
   row.enrollment?.semester?.academicYear?.name ?? '-'
 
 export const semesterTermText = (row: ReportCardDto) =>
-  semesterLabel(row.enrollment?.semester?.type?.name)
+  row.enrollment?.semester?.type?.name ?? '-'
 
 export const semesterText = (row: ReportCardDto) => {
   const parts = [semesterTermText(row), academicYearText(row)].filter(

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
@@ -101,7 +100,7 @@ const outage = computed(() => {
             <TableCell class="py-2 text-xs">
               {{ row.semester?.academicYear?.name ?? '-' }}
               <span class="block text-xs text-muted-foreground">
-                {{ semesterLabel(row.semester?.type?.name) }}
+                {{ row.semester?.type?.name }}
               </span>
             </TableCell>
             <TableCell class="py-2 text-xs">

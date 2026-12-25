@@ -701,7 +701,7 @@ export interface components {
                 /** Format: date-time */
                 closedAt?: string | null;
                 /** Format: uuid */
-                closedBy?: string | null;
+                closedById?: string | null;
                 /** Format: date-time */
                 createdAt: string;
                 /** Format: uuid */
@@ -758,7 +758,7 @@ export interface components {
                 /** Format: date-time */
                 issuedAt: string;
                 /** Format: uuid */
-                issuedBy?: string | null;
+                issuedById?: string | null;
                 /** Format: uuid */
                 replacedById?: string | null;
                 /** Format: date-time */
@@ -784,7 +784,7 @@ export interface components {
                 /** Format: date-time */
                 issuedAt: string;
                 /** Format: uuid */
-                issuedBy?: string | null;
+                issuedById?: string | null;
                 /** Format: uuid */
                 replacedById?: string | null;
                 /** Format: date-time */
@@ -812,7 +812,7 @@ export interface components {
                 /** Format: date-time */
                 issuedAt: string;
                 /** Format: uuid */
-                issuedBy?: string | null;
+                issuedById?: string | null;
                 /** Format: uuid */
                 replacedById?: string | null;
                 /** Format: date-time */
@@ -1081,7 +1081,7 @@ export interface components {
                 /** Format: date-time */
                 closedAt?: string | null;
                 /** Format: uuid */
-                closedBy?: string | null;
+                closedById?: string | null;
                 /** Format: date-time */
                 createdAt: string;
                 /** Format: uuid */
@@ -1120,7 +1120,7 @@ export interface components {
                 /** Format: date-time */
                 issuedAt: string;
                 /** Format: uuid */
-                issuedBy?: string | null;
+                issuedById?: string | null;
                 /** Format: uuid */
                 replacedById?: string | null;
                 /** Format: date-time */
@@ -1362,7 +1362,7 @@ export interface components {
             /** Format: date-time */
             closedAt?: string | null;
             /** Format: uuid */
-            closedBy?: string | null;
+            closedById?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
@@ -1492,7 +1492,7 @@ export interface components {
             /** Format: date-time */
             issuedAt: string;
             /** Format: uuid */
-            issuedBy?: string | null;
+            issuedById?: string | null;
             /** Format: uuid */
             replacedById?: string | null;
             /** Format: date-time */
@@ -1522,7 +1522,7 @@ export interface components {
             /** Format: date-time */
             issuedAt: string;
             /** Format: uuid */
-            issuedBy?: string | null;
+            issuedById?: string | null;
             /** Format: uuid */
             replacedById?: string | null;
             /** Format: date-time */
@@ -1545,7 +1545,7 @@ export interface components {
             /** Format: date-time */
             issuedAt: string;
             /** Format: uuid */
-            issuedBy?: string | null;
+            issuedById?: string | null;
             /** Format: uuid */
             replacedById?: string | null;
             /** Format: date-time */
@@ -1867,7 +1867,7 @@ export interface components {
                 /** Format: date-time */
                 issuedAt: string;
                 /** Format: uuid */
-                issuedBy?: string | null;
+                issuedById?: string | null;
                 /** Format: uuid */
                 replacedById?: string | null;
                 /** Format: date-time */

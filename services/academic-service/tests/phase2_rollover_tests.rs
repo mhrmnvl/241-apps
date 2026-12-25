@@ -11,6 +11,7 @@ use academic_service::clients::student_lookup::{RolloverCounts, StudentLookupPor
 use academic_service::state::AcademicState;
 use async_trait::async_trait;
 use axum::http::{Method, StatusCode};
+use common::semester_types::insert_semester_type;
 use common::{
     MockEmployeeLookup, MockProfileLookup, RolloverCall, StubIdentityPort, TEST_PROV_TOKEN,
     TestApp, TestResult, send_json,
@@ -61,14 +62,6 @@ async fn insert_year(
     .bind(deleted)
     .fetch_one(pool)
     .await
-}
-
-async fn insert_sem_type(pool: &PgPool, name: &str, sequence: i32) -> Result<Uuid, sqlx::Error> {
-    sqlx::query_scalar("INSERT INTO semester_types (name, sequence) VALUES ($1, $2) RETURNING id")
-        .bind(name)
-        .bind(sequence)
-        .fetch_one(pool)
-        .await
 }
 
 async fn insert_semester(
@@ -272,13 +265,12 @@ async fn seed_semesters_and_classrooms(pool: &PgPool) -> Result<BaseEntities, sq
     let year1 = insert_year(pool, "2025/2026", 2025, false).await?;
     let year2 = insert_year(pool, "2026/2027", 2026, false).await?;
     let year_del = insert_year(pool, "2024/2025", 2024, true).await?;
-    let t_odd = insert_sem_type(pool, "Ganjil", 1).await?;
-    let t_even = insert_sem_type(pool, "Genap", 2).await?;
-    let t_del = insert_sem_type(pool, "Deleted", 3).await?;
+    let t_odd = insert_semester_type(pool, "Ganjil", 1).await?;
+    let t_even = insert_semester_type(pool, "Genap", 2).await?;
     let sem_odd = insert_semester(pool, year1, t_odd, false).await?;
     let sem_even = insert_semester(pool, year1, t_even, false).await?;
     let sem_other_year = insert_semester(pool, year2, t_even, false).await?;
-    let sem_deleted = insert_semester(pool, year1, t_del, true).await?;
+    let sem_deleted = insert_semester(pool, year1, t_even, true).await?;
     let sem_deleted_year = insert_semester(pool, year_del, t_odd, false).await?;
     let cls = seed_classrooms(pool, year1).await?;
     Ok(BaseEntities {
@@ -472,13 +464,21 @@ async fn assert_target_db_state(pool: &PgPool, fx: &RolloverFixture) -> TestResu
     Ok(())
 }
 
+async fn replace_even_semester(pool: &PgPool, fx: &RolloverFixture) -> Result<Uuid, sqlx::Error> {
+    sqlx::query("UPDATE semesters SET deleted_at = now() WHERE id = $1")
+        .bind(fx.sem_even)
+        .execute(pool)
+        .await?;
+    let t_even = insert_semester_type(pool, "Genap", 2).await?;
+    insert_semester(pool, fx.year1, t_even, false).await
+}
+
 async fn assert_503_then_idempotent_retry(
     app: &TestApp,
     pool: &PgPool,
     fx: &RolloverFixture,
 ) -> TestResult {
-    let t_short = insert_sem_type(pool, "Pendek", 4).await?;
-    let sem_short = insert_semester(pool, fx.year1, t_short, false).await?;
+    let sem_short = replace_even_semester(pool, fx).await?;
 
     app.student_lookup.set_fail_503(true);
     let (st_503, _) = post_rollover(app, Some("admin"), fx.sem_odd, sem_short).await?;
@@ -610,8 +610,7 @@ async fn semester_rollover_parallel_calls_serialize_without_conflict(pool: PgPoo
     let app = TestApp::new(pool.clone());
     grant_rollover_tokens(&app).await;
     let fx = seed_rollover_fixture(&pool).await?;
-    let t_parallel = insert_sem_type(&pool, "Parallel", 5).await?;
-    let sem_target = insert_semester(&pool, fx.year1, t_parallel, false).await?;
+    let sem_target = replace_even_semester(&pool, &fx).await?;
 
     let (r1, r2) = tokio::join!(
         post_rollover(&app, Some("admin"), fx.sem_odd, sem_target),
@@ -688,8 +687,8 @@ impl StudentLookupPort for SlowRolloverStudentLookup {
 #[sqlx::test(migrations = "./migrations")]
 async fn semester_rollover_uses_rollover_timeout_subrouter(pool: PgPool) -> TestResult {
     let year = insert_year(&pool, "2025/2026", 2025, false).await?;
-    let t_odd = insert_sem_type(&pool, "Ganjil", 1).await?;
-    let t_even = insert_sem_type(&pool, "Genap", 2).await?;
+    let t_odd = insert_semester_type(&pool, "Ganjil", 1).await?;
+    let t_even = insert_semester_type(&pool, "Genap", 2).await?;
     let sem_odd = insert_semester(&pool, year, t_odd, false).await?;
     let sem_even = insert_semester(&pool, year, t_even, false).await?;
 

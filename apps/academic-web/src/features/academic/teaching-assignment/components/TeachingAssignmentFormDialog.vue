@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { AlertCircle, Loader2 } from '@lucide/vue'
@@ -78,7 +77,7 @@ const classroomOptions = computed<ComboboxOption[]>(() =>
 const semesterOptions = computed<ComboboxOption[]>(() =>
   props.semesters.map((sem) => ({
     value: sem.id,
-    label: `${semesterLabel(sem.type.name)} ${sem.academicYear.name}`.trim(),
+    label: `${sem.type.name} ${sem.academicYear.name}`,
   })),
 )
 

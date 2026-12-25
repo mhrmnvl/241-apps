@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { Pencil } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -71,7 +70,7 @@ const emit = defineEmits<{
         <div>
           <dt class="text-muted-foreground">Semester</dt>
           <dd class="font-medium">
-            {{ semesterLabel(activeSemester?.type.name) }}
+            {{ activeSemester?.type.name ?? '-' }}
           </dd>
         </div>
         <div>

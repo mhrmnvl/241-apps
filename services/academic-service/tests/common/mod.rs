@@ -5,6 +5,7 @@
 
 mod audit;
 mod identity;
+pub mod semester_types;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;

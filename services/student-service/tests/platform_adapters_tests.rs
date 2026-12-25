@@ -563,7 +563,7 @@ async fn mount_academic_year_and_semester_mocks(
     let year_json = json!({ "id": year_id, "name": "2026/2027" });
     let sem_json = json!({
         "id": semester_id, "academicYearId": year_id, "academicYearName": "2026/2027",
-        "typeId": null, "typeName": "Ganjil", "isActive": true, "sequence": 1
+        "typeId": null, "typeCode": "ODD", "typeName": "Ganjil", "isActive": true, "sequence": 1
     });
     mount_json_data(server, "GET", "/academic-years/active", year_json.clone()).await;
     mount_json_data(

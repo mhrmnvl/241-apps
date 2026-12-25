@@ -111,7 +111,7 @@ const sampleDoneDisposition: MyDisposition = {
   assigneePositionSnapshot: 'Wakamad Kesiswaan',
   instruction: 'Arsipkan surat edaran semester.',
   dueDate: null,
-  status: 'DONE',
+  status: 'COMPLETED',
   completionNote: 'Sudah diarsipkan ke folder kesiswaan.',
   assignedById: 'kepala-1',
   updatedById: 'staff-1',
@@ -316,7 +316,7 @@ describe('MyDispositionsView', () => {
     ]
     vi.mocked(myDispositionsService.update).mockResolvedValueOnce({
       ...samplePendingDisposition,
-      status: 'DONE',
+      status: 'COMPLETED',
       completionNote: 'Rapat sudah dihadiri dan notulen tersimpan.',
       completedAt: '2026-12-08T10:00:00.000Z',
     })
@@ -330,7 +330,7 @@ describe('MyDispositionsView', () => {
 
     const dialog = wrapper.get('[data-testid="disposition-status-dialog"]')
     const statusSelect = dialog.findComponent(selectStub)
-    statusSelect.vm.$emit('update:modelValue', 'DONE')
+    statusSelect.vm.$emit('update:modelValue', 'COMPLETED')
     await wrapper
       .get('textarea[name="completionNote"]')
       .setValue('Rapat sudah dihadiri dan notulen tersimpan.')
@@ -339,7 +339,7 @@ describe('MyDispositionsView', () => {
     await flushPromises()
 
     expect(myDispositionsService.update).toHaveBeenCalledWith('disp-1', {
-      status: 'DONE',
+      status: 'COMPLETED',
       completionNote: 'Rapat sudah dihadiri dan notulen tersimpan.',
     })
     expect(

@@ -52,7 +52,7 @@ describe('InstitutionDashboard', () => {
         perm === 'assessment-items.rdm-push-all',
     )
     getInstitutionDashboardMock.mockResolvedValue({
-      semester: { id: 's1', name: 'ODD', academicYearName: '2026/2027' },
+      semester: { id: 's1', name: 'Ganjil', academicYearName: '2026/2027' },
       scoreCompleteness: [
         { classroomId: 'c1', classroomName: 'VII-A', filled: 15, expected: 20 },
       ],

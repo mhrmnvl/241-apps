@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use crate::common::semesters::semester;
 use assessment_service::app::build_router;
 use assessment_service::clients::academic_lookup::{
     ClassroomDetail, SemesterContext, TeachingAssignmentDetail,
@@ -667,12 +668,12 @@ fn build_list_world(
     idle_emp: Uuid,
 ) -> ExamWorld {
     let mut world = ExamWorld {
-        active_semester: Some(SemesterContext {
-            id: s.sem_active,
-            type_name: Some("Ganjil".to_owned()),
-            academic_year_name: Some("2026/2027".to_owned()),
-            ..SemesterContext::default()
-        }),
+        active_semester: Some(semester(
+            s.sem_active,
+            Uuid::new_v4(),
+            "Ganjil",
+            "2026/2027",
+        )),
         ..ExamWorld::default()
     };
     world.assignments.push(make_assignment(

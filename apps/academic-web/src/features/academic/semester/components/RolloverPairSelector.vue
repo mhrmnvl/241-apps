@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { ArrowRight } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Label } from '@mts241alikhlash/ui/label'
@@ -28,7 +27,7 @@ const emit = defineEmits<{
 }>()
 
 function formatSemesterLabel(semester: Semester): string {
-  return `${semesterLabel(semester.type.name)} – ${semester.academicYear.name}`
+  return `${semester.type.name} – ${semester.academicYear.name}`
 }
 </script>
 

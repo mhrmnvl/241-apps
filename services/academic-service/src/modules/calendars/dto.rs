@@ -4,6 +4,8 @@ use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+use crate::modules::reference_data::SemesterTypeCode;
+
 #[derive(Debug, Clone)]
 pub(crate) struct ValidatedCreateAcademicCalendar {
     pub academic_year_id: Uuid,
@@ -58,6 +60,7 @@ pub(crate) struct CalendarAcademicYearRefDto {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct CalendarSemesterTypeRefDto {
     pub id: Uuid,
+    pub code: SemesterTypeCode,
     pub name: String,
     pub sequence: i32,
 }

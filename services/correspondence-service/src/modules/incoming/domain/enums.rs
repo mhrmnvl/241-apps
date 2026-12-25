@@ -37,7 +37,7 @@ impl IncomingLetterUrgency {
 pub enum DispositionStatus {
     Pending,
     InProgress,
-    Done,
+    Completed,
 }
 
 impl DispositionStatus {
@@ -45,7 +45,7 @@ impl DispositionStatus {
         match self {
             Self::Pending => "PENDING",
             Self::InProgress => "IN_PROGRESS",
-            Self::Done => "DONE",
+            Self::Completed => "COMPLETED",
         }
     }
 
@@ -53,7 +53,7 @@ impl DispositionStatus {
         match raw {
             "PENDING" => Ok(Self::Pending),
             "IN_PROGRESS" => Ok(Self::InProgress),
-            "DONE" => Ok(Self::Done),
+            "COMPLETED" => Ok(Self::Completed),
             other => Err(AppError::internal(format!(
                 "unknown disposition status in the database: {other}"
             ))),
@@ -67,7 +67,7 @@ pub enum IncomingDispositionStatusFilter {
     None,
     Pending,
     InProgress,
-    Done,
+    Completed,
 }
 
 impl IncomingDispositionStatusFilter {
@@ -76,7 +76,7 @@ impl IncomingDispositionStatusFilter {
             Self::None => "NONE",
             Self::Pending => "PENDING",
             Self::InProgress => "IN_PROGRESS",
-            Self::Done => "DONE",
+            Self::Completed => "COMPLETED",
         }
     }
 }

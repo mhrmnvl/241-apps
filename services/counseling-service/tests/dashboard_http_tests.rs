@@ -171,9 +171,9 @@ async fn mount_semesters_and_classrooms(server: &MockServer, ids: &DashIds) {
         .and(path("/semesters/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
-                { "id": ids.sem_active, "academicYearId": Uuid::new_v4(), "academicYearName": "2026/2027", "typeName": "Ganjil", "isActive": true },
-                { "id": ids.sem_active_2, "academicYearId": Uuid::new_v4(), "academicYearName": "2026/2027", "typeName": "Genap", "isActive": false },
-                { "id": ids.sem_old, "academicYearId": Uuid::new_v4(), "academicYearName": "2025/2026", "typeName": "Genap", "isActive": false }
+                { "id": ids.sem_active, "academicYearId": Uuid::new_v4(), "academicYearName": "2026/2027", "typeCode": "ODD", "typeName": "Ganjil", "isActive": true },
+                { "id": ids.sem_active_2, "academicYearId": Uuid::new_v4(), "academicYearName": "2026/2027", "typeCode": "EVEN", "typeName": "Genap", "isActive": false },
+                { "id": ids.sem_old, "academicYearId": Uuid::new_v4(), "academicYearName": "2025/2026", "typeCode": "EVEN", "typeName": "Genap", "isActive": false }
             ]
         })))
         .mount(server)
@@ -348,7 +348,7 @@ async fn seed_dashboard_warnings(
         pool,
         e,
         (Some(ids.sem_active), Some("2026/2027")),
-        ("VOID", 3),
+        ("VOIDED", 3),
         today,
         Some("003/SP"),
     )
@@ -501,7 +501,7 @@ async fn seed_profile_incidents_and_warnings(
         pool,
         p,
         (Some(ids.sem_active), Some("2026/2027")),
-        ("VOID", 3),
+        ("VOIDED", 3),
         today,
         Some("102/SP"),
     )

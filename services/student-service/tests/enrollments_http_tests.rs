@@ -157,7 +157,7 @@ fn semester_json(id: Uuid, academic_year_id: Uuid, is_active: bool) -> Value {
         "academicYearId": academic_year_id,
         "academicYearName": "2026/2027",
         "typeId": Uuid::new_v4(),
-        "typeName": "Ganjil",
+        "typeCode": "ODD", "typeName": "Ganjil",
         "isActive": is_active,
         "sequence": 1
     })

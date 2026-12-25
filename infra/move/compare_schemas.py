@@ -17,6 +17,7 @@ PG_USER = "mts241"
 PRODUCTION = "deploy-2026-12-16-5511faf"
 TEMPORARY = ("cmp_", "movetest_")
 GENERATED = "WITH generated AS ("
+LAST_MIGRATION = {"academic": 2, "assessment": 5, "identity": 5}
 RENAMED = {("identity", "users"): {"username": "identifier"}}
 
 CATALOG_SQL = """
@@ -95,6 +96,11 @@ def migrations(repo, ref, folder, pattern):
     if not paths:
         raise RuntimeError(f"no migrations in {repo} {ref}:{folder}")
     return [(p, run(["git", "-C", str(repo), "show", f"{ref}:{p}"])) for p in paths]
+
+
+def move_migrations(services, db):
+    folder = services / ({"hr": "employee"}.get(db, db) + "-service") / "migrations"
+    return [path for path in sorted(folder.glob("*.sql")) if int(path.name[:4]) <= LAST_MIGRATION.get(db, 1)]
 
 
 def apply(pg, db, files):

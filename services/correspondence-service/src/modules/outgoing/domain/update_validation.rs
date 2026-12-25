@@ -60,7 +60,7 @@ fn validate_update_locks(
 ) -> Result<(), AppError> {
     if matches!(
         existing.status,
-        OutgoingLetterStatus::Issued | OutgoingLetterStatus::Void
+        OutgoingLetterStatus::Issued | OutgoingLetterStatus::Voided
     ) {
         return Err(AppError::conflict("LETTER_IMMUTABLE"));
     }

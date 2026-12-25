@@ -219,7 +219,7 @@ async fn mount_employee_and_profile_mocks(server: &MockServer, ids: &RefTestIds)
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
                 "id": ids.semester_id, "academicYearId": Uuid::new_v4(), "academicYearName": "2026/2027",
-                "typeName": "Ganjil", "isActive": true
+                "typeCode": "ODD", "typeName": "Ganjil", "isActive": true
             }]
         })))
         .mount(server)

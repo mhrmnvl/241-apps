@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { useRoute } from 'vue-router'
 import { ClipboardList, Home, Trophy } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -67,9 +66,7 @@ const {
 const activeSemester = computed(
   () => semesters.value.find((s) => s.id === semesterId.value) ?? null,
 )
-const semesterName = computed(() =>
-  semesterLabel(activeSemester.value?.type?.name),
-)
+const semesterName = computed(() => activeSemester.value?.type?.name ?? '-')
 
 async function handleConfirmSave() {
   confirmOpen.value = false

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { FormDialog } from '@mts241alikhlash/ui'
 import { computed, watch } from 'vue'
@@ -160,7 +159,7 @@ const onSubmit = handleSubmit((submitted) => {
             :key="type.id"
             :value="type.id"
           >
-            {{ semesterLabel(type.name) }}
+            {{ type.name }}
           </SelectItem>
         </SelectContent>
       </Select>

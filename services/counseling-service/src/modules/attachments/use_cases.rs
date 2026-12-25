@@ -58,7 +58,7 @@ pub(crate) async fn store_attachment(
         mime_type: validated.mime_type,
         size_bytes,
         sha256: &validated.sha256,
-        uploaded_by_id: uploaded_by_id,
+        uploaded_by_id,
     };
     match repo::insert(&state.pool, &new_row).await {
         Ok(record) => Ok(record),
@@ -603,7 +603,7 @@ mod tests {
         .await?;
         sqlx::query(
             "INSERT INTO counseling_letters (letter_type, status, letter_year, letter_date, city, subject, subject_kind, body_text, signers_snapshot, created_by_id)
-             VALUES ('PARENT_SUMMONS', 'VOID', 2026, '2026-08-13', 'Bandung', 'Void', 'STUDENT', 'Isi', $1, $2)",
+             VALUES ('PARENT_SUMMONS', 'VOIDED', 2026, '2026-08-13', 'Bandung', 'Void', 'STUDENT', 'Isi', $1, $2)",
         )
         .bind(json!([{ "signatureAttachmentId": rec_snap_void.id }]))
         .bind(user_id)

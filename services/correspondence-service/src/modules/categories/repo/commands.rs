@@ -30,7 +30,7 @@ async fn max_used_sequence(
          FROM outgoing_letters
          WHERE category_id = $1
            AND letter_year = $2
-           AND status IN ('RESERVED', 'ISSUED', 'VOID')
+           AND status IN ('RESERVED', 'ISSUED', 'VOIDED')
            AND sequence_number IS NOT NULL",
     )
     .bind(category_id)

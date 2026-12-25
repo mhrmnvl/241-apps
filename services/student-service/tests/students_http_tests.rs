@@ -214,7 +214,7 @@ async fn mount_active_semester(server: &MockServer, semester_id: Uuid, academic_
                 "academicYearId": academic_year_id,
                 "academicYearName": "2026/2027",
                 "typeId": Uuid::new_v4(),
-                "typeName": "Ganjil",
+                "typeCode": "ODD", "typeName": "Ganjil",
                 "isActive": true,
                 "sequence": 1
             }
@@ -1189,7 +1189,7 @@ async fn mount_my_classroom_context(
                 "academicYearId": ay_id,
                 "academicYearName": "2026/2027",
                 "typeId": Uuid::new_v4(),
-                "typeName": "Ganjil",
+                "typeCode": "ODD", "typeName": "Ganjil",
                 "isActive": true,
                 "sequence": 1
             }
@@ -1230,7 +1230,7 @@ async fn mount_my_classroom_batches(
             "academicYearId": ay_id,
             "academicYearName": "2026/2027",
             "typeId": Uuid::new_v4(),
-            "typeName": "Ganjil",
+            "typeCode": "ODD", "typeName": "Ganjil",
             "isActive": true,
             "sequence": 1
         }]),

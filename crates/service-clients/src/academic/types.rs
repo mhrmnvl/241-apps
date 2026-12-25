@@ -1,4 +1,4 @@
-use serde::{Deserialize, Deserializer, Serialize};
+use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -6,6 +6,14 @@ use uuid::Uuid;
 pub struct AcademicYearSummary {
     pub id: Uuid,
     pub name: String,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum SemesterTypeCode {
+    #[default]
+    Odd,
+    Even,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -17,7 +25,8 @@ pub struct SemesterContext {
     pub academic_year_name: Option<String>,
     #[serde(default)]
     pub type_id: Option<Uuid>,
-    #[serde(default, deserialize_with = "semester_type_label")]
+    pub type_code: SemesterTypeCode,
+    #[serde(default)]
     pub type_name: Option<String>,
     #[serde(default)]
     pub is_active: bool,
@@ -116,26 +125,10 @@ impl From<ClassroomDetail> for SupervisedClassroom {
     }
 }
 
-fn semester_type_label<'de, D>(deserializer: D) -> Result<Option<String>, D::Error>
-where
-    D: Deserializer<'de>,
-{
-    let name = Option::<String>::deserialize(deserializer)?;
-    Ok(
-        name.map(|name| match name.trim().to_ascii_uppercase().as_str() {
-            "ODD" => "Ganjil".to_owned(),
-            "EVEN" => "Genap".to_owned(),
-            _ => name,
-        }),
-    )
-}
-
 impl SemesterContext {
     #[must_use]
     pub fn is_even(&self) -> bool {
-        self.type_name
-            .as_deref()
-            .is_some_and(|name| name.to_ascii_lowercase().contains("genap"))
+        self.type_code == SemesterTypeCode::Even
     }
 
     #[must_use]

@@ -309,7 +309,7 @@ async fn clearance_classroom_internal_and_references_work_end_to_end(pool: PgPoo
     Mock::given(method("GET"))
         .and(path("/semesters/active"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": semester_id, "academicYearId": semester_id, "academicYearName": "2026/2027", "typeId": null, "typeName": "Ganjil", "isActive": true, "startDate": null, "endDate": null, "sequence": 1 }
+            "data": { "id": semester_id, "academicYearId": semester_id, "academicYearName": "2026/2027", "typeId": null, "typeCode": "ODD", "typeName": "Ganjil", "isActive": true, "startDate": null, "endDate": null, "sequence": 1 }
         })))
         .mount(&mock)
         .await;
@@ -397,7 +397,7 @@ async fn reference_routes_and_policy_audit_match_real_upstream_contracts(
     Mock::given(method("GET"))
         .and(path("/semesters/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": semester_id, "academicYearId": semester_id, "academicYearName": "2026/2027", "typeId": null, "typeName": "Genap", "isActive": true, "startDate": null, "endDate": null, "sequence": 2 }]
+            "data": [{ "id": semester_id, "academicYearId": semester_id, "academicYearName": "2026/2027", "typeId": null, "typeCode": "EVEN", "typeName": "Genap", "isActive": true, "startDate": null, "endDate": null, "sequence": 2 }]
         })))
         .mount(&mock)
         .await;

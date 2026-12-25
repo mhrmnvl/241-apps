@@ -181,7 +181,7 @@ async fn creates_all_29_tables_and_idempotent_reference_seed(pool: PgPool) -> Te
     sqlx::query(
         "INSERT INTO accounts (code, name, type, normal_balance, is_posting, is_system, is_active) \
          VALUES ('1100', 'Kas dan Setara Kas', 'ASSET', 'DEBIT', false, true, true) \
-         ON CONFLICT (code) DO NOTHING",
+         ON CONFLICT (code) WHERE deleted_at IS NULL DO NOTHING",
     )
     .execute(&pool)
     .await?;

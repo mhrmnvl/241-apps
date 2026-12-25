@@ -14,14 +14,12 @@ fn map_wave_write_err(err: sqlx::Error, code: &str) -> AppError {
     AppError::from(err)
 }
 
-pub(in crate::modules::waves) async fn create_wave(
-    pool: &PgPool,
-    input: &WaveRepoInput,
-) -> Result<WaveRow, AppError> {
+pub(in crate::modules::waves) async fn create_wave(pool: &PgPool, input: &WaveRepoInput) -> Result<WaveRow, AppError> {
     let sql = format!(
         "INSERT INTO admission_waves \
-            (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee, description, is_active) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) \
+            (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee, description, is_active, last_registration_seq) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, \
+             COALESCE((SELECT MAX(last_registration_seq) FROM admission_waves WHERE code = $3), 0)) \
          RETURNING {WAVE_COLS}"
     );
     let row: WaveDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
@@ -49,7 +47,9 @@ pub(in crate::modules::waves) async fn update_wave(
     let sql = format!(
         "UPDATE admission_waves \
          SET name = $2, code = $3, academic_year_id = $4, start_date = $5, end_date = $6, \
-             quota = $7, registration_fee = $8, description = $9, is_active = $10, updated_at = now() \
+             quota = $7, registration_fee = $8, description = $9, is_active = $10, updated_at = now(), \
+             last_registration_seq = GREATEST(last_registration_seq, \
+                 (SELECT MAX(other.last_registration_seq) FROM admission_waves other WHERE other.code = $3)) \
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {WAVE_COLS}"
     );
@@ -70,10 +70,7 @@ pub(in crate::modules::waves) async fn update_wave(
     Ok(WaveRow::from(row))
 }
 
-pub(in crate::modules::waves) async fn soft_delete_wave(
-    pool: &PgPool,
-    id: Uuid,
-) -> Result<WaveRow, AppError> {
+pub(in crate::modules::waves) async fn soft_delete_wave(pool: &PgPool, id: Uuid) -> Result<WaveRow, AppError> {
     let mut tx = pool.begin().await?;
     let locked: Option<Uuid> = sqlx::query_scalar(
         "SELECT id FROM admission_waves WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
@@ -165,6 +162,43 @@ mod tests {
             .err()
             .ok_or("expected 404")?;
         assert_eq!(again.status_code(), axum::http::StatusCode::NOT_FOUND);
+        Ok(())
+    }
+
+    fn wave_input(code: &str) -> WaveRepoInput {
+        WaveRepoInput {
+            name: code.to_owned(),
+            code: code.to_owned(),
+            academic_year_id: Uuid::new_v4(),
+            start_date: jiff::civil::date(2027, 1, 1),
+            end_date: jiff::civil::date(2027, 6, 30),
+            quota: 10,
+            registration_fee: 100_000,
+            description: None,
+            is_active: true,
+        }
+    }
+
+    #[sqlx::test(migrations = "./migrations")]
+    async fn a_reused_wave_code_continues_the_registration_numbers(pool: PgPool) -> TestResult {
+        let old = insert_test_wave(&pool, "G01").await?;
+        sqlx::query("UPDATE admission_waves SET last_registration_seq = 7 WHERE id = $1")
+            .bind(old)
+            .execute(&pool)
+            .await?;
+        assert!(create_wave(&pool, &wave_input("G01")).await.is_err());
+        soft_delete_wave(&pool, old).await?;
+
+        let reused = create_wave(&pool, &wave_input("G01")).await?;
+        assert_eq!(reused.last_registration_seq, 7);
+        let kept = update_wave(&pool, reused.id, &wave_input("G01")).await?;
+        assert_eq!(kept.last_registration_seq, 7);
+
+        soft_delete_wave(&pool, reused.id).await?;
+        let other = create_wave(&pool, &wave_input("G02")).await?;
+        assert_eq!(other.last_registration_seq, 0);
+        let renamed = update_wave(&pool, other.id, &wave_input("G01")).await?;
+        assert_eq!(renamed.last_registration_seq, 7);
         Ok(())
     }
 

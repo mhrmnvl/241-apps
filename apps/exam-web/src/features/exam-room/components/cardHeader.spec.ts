@@ -27,7 +27,7 @@ describe('cardHeaderOf', () => {
   it('translates semester type codes and titles a final assessment', () => {
     const header = cardHeaderOf(
       { type: 'FINAL', semesterId: 'semester-1' },
-      semester('EVEN', '2026/2027'),
+      semester('Genap', '2026/2027'),
       '',
     )
     expect(header.title).toBe('Asesmen Sumatif Akhir Semester (ASAS)')

@@ -656,7 +656,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
-            createdByUserId: string;
+            createdById: string;
             /** Format: int64 */
             documentCount: number;
             documents: components["schemas"]["ActivityDocumentDto"][];
@@ -683,7 +683,7 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
             /** Format: uuid */
-            updatedByUserId?: string | null;
+            updatedById?: string | null;
         };
         /** @enum {string} */
         ActivityDocType: "PROPOSAL" | "RUNDOWN" | "ATTENDANCE_LIST" | "MATERIAL" | "RAB" | "LPJ" | "PHOTO" | "LETTER" | "OTHER";
@@ -707,7 +707,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
-            createdByUserId: string;
+            createdById: string;
             /** Format: int64 */
             documentCount: number;
             /** Format: date */
@@ -732,7 +732,7 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
             /** Format: uuid */
-            updatedByUserId?: string | null;
+            updatedById?: string | null;
         };
         ActivityLinkedLetterDto: {
             /** Format: uuid */
@@ -755,7 +755,7 @@ export interface components {
                 /** Format: date-time */
                 createdAt: string;
                 /** Format: uuid */
-                createdByUserId: string;
+                createdById: string;
                 /** Format: int64 */
                 documentCount: number;
                 documents: components["schemas"]["ActivityDocumentDto"][];
@@ -782,7 +782,7 @@ export interface components {
                 /** Format: date-time */
                 updatedAt: string;
                 /** Format: uuid */
-                updatedByUserId?: string | null;
+                updatedById?: string | null;
             };
             message: string;
             /** Format: int32 */
@@ -928,9 +928,9 @@ export interface components {
         ApiResponse_GatePassDto: {
             data: {
                 actualReturnTime?: string | null;
-                approvedByName?: string | null;
                 /** Format: uuid */
-                approvedByUserId: string;
+                approvedById: string;
+                approvedByName?: string | null;
                 /** Format: uuid */
                 classroomId?: string | null;
                 classroomNameSnapshot?: string | null;
@@ -991,12 +991,12 @@ export interface components {
                 occurredTime?: string | null;
                 /** Format: int32 */
                 points: number;
+                /** Format: uuid */
+                recordedById: string;
                 recordedByName?: string | null;
                 /** Format: uuid */
-                recordedByUserId: string;
+                reportedById: string;
                 reportedByName?: string | null;
-                /** Format: uuid */
-                reportedByUserId: string;
                 /** Format: uuid */
                 semesterId?: string | null;
                 severity: components["schemas"]["EthicsSeverity"];
@@ -1083,9 +1083,9 @@ export interface components {
                 classroomName?: string | null;
                 /** Format: date-time */
                 createdAt: string;
-                createdByName?: string | null;
                 /** Format: uuid */
-                createdByUserId: string;
+                createdById: string;
+                createdByName?: string | null;
                 details: components["schemas"]["LetterDetailsDto"];
                 /** Format: uuid */
                 id: string;
@@ -1095,9 +1095,9 @@ export interface components {
                 includeStudentSignature: boolean;
                 /** Format: date-time */
                 issuedAt?: string | null;
-                issuedByName?: string | null;
                 /** Format: uuid */
-                issuedByUserId?: string | null;
+                issuedById?: string | null;
+                issuedByName?: string | null;
                 /** Format: date */
                 letterDate: string;
                 letterhead: components["schemas"]["LetterheadDto"];
@@ -1135,14 +1135,14 @@ export interface components {
                 /** Format: date-time */
                 updatedAt: string;
                 /** Format: uuid */
-                updatedByUserId?: string | null;
+                updatedById?: string | null;
                 useDigitalSignature: boolean;
                 useDigitalStamp: boolean;
                 /** Format: date-time */
                 voidedAt?: string | null;
-                voidedByName?: string | null;
                 /** Format: uuid */
-                voidedByUserId?: string | null;
+                voidedById?: string | null;
+                voidedByName?: string | null;
                 voidReason?: string | null;
                 /** Format: int32 */
                 warningLevel?: number | null;
@@ -1175,7 +1175,7 @@ export interface components {
                 /** Format: date-time */
                 updatedAt: string;
                 /** Format: uuid */
-                updatedByUserId?: string | null;
+                updatedById?: string | null;
             };
             message: string;
             /** Format: int32 */
@@ -1653,7 +1653,7 @@ export interface components {
             /** Format: int32 */
             points?: number | null;
             /** Format: uuid */
-            reportedByUserId?: string | null;
+            reportedById?: string | null;
             /** Format: uuid */
             semesterId?: string | null;
             severity?: components["schemas"]["EthicsSeverity"] | null;
@@ -1793,9 +1793,9 @@ export interface components {
         GatePassDirection: "EXIT_RETURN" | "EXIT_EARLY";
         GatePassDto: {
             actualReturnTime?: string | null;
-            approvedByName?: string | null;
             /** Format: uuid */
-            approvedByUserId: string;
+            approvedById: string;
+            approvedByName?: string | null;
             /** Format: uuid */
             classroomId?: string | null;
             classroomNameSnapshot?: string | null;
@@ -1867,12 +1867,12 @@ export interface components {
             occurredTime?: string | null;
             /** Format: int32 */
             points: number;
+            /** Format: uuid */
+            recordedById: string;
             recordedByName?: string | null;
             /** Format: uuid */
-            recordedByUserId: string;
+            reportedById: string;
             reportedByName?: string | null;
-            /** Format: uuid */
-            reportedByUserId: string;
             /** Format: uuid */
             semesterId?: string | null;
             severity: components["schemas"]["EthicsSeverity"];
@@ -1910,12 +1910,12 @@ export interface components {
             occurredTime?: string | null;
             /** Format: int32 */
             points: number;
+            /** Format: uuid */
+            recordedById: string;
             recordedByName?: string | null;
             /** Format: uuid */
-            recordedByUserId: string;
+            reportedById: string;
             reportedByName?: string | null;
-            /** Format: uuid */
-            reportedByUserId: string;
             /** Format: uuid */
             semesterId?: string | null;
             severity: components["schemas"]["EthicsSeverity"];
@@ -1990,9 +1990,9 @@ export interface components {
             classroomName?: string | null;
             /** Format: date-time */
             createdAt: string;
-            createdByName?: string | null;
             /** Format: uuid */
-            createdByUserId: string;
+            createdById: string;
+            createdByName?: string | null;
             details: components["schemas"]["LetterDetailsDto"];
             /** Format: uuid */
             id: string;
@@ -2002,9 +2002,9 @@ export interface components {
             includeStudentSignature: boolean;
             /** Format: date-time */
             issuedAt?: string | null;
-            issuedByName?: string | null;
             /** Format: uuid */
-            issuedByUserId?: string | null;
+            issuedById?: string | null;
+            issuedByName?: string | null;
             /** Format: date */
             letterDate: string;
             letterhead: components["schemas"]["LetterheadDto"];
@@ -2042,14 +2042,14 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
             /** Format: uuid */
-            updatedByUserId?: string | null;
+            updatedById?: string | null;
             useDigitalSignature: boolean;
             useDigitalStamp: boolean;
             /** Format: date-time */
             voidedAt?: string | null;
-            voidedByName?: string | null;
             /** Format: uuid */
-            voidedByUserId?: string | null;
+            voidedById?: string | null;
+            voidedByName?: string | null;
             voidReason?: string | null;
             /** Format: int32 */
             warningLevel?: number | null;
@@ -2144,7 +2144,7 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
             /** Format: uuid */
-            updatedByUserId?: string | null;
+            updatedById?: string | null;
         };
         LetterSignerDto: {
             /** Format: date-time */
@@ -2181,7 +2181,7 @@ export interface components {
         /** @enum {string} */
         LetterSortBy: "LETTER_DATE" | "LETTER_NUMBER" | "STATUS" | "CREATED_AT";
         /** @enum {string} */
-        LetterStatus: "DRAFT" | "ISSUED" | "SIGNED_ARCHIVED" | "VOID";
+        LetterStatus: "DRAFT" | "ISSUED" | "SIGNED_ARCHIVED" | "VOIDED";
         LetterSubjectDto: {
             classOrRole?: string | null;
             /** Format: uuid */
@@ -2220,9 +2220,9 @@ export interface components {
             classroomName?: string | null;
             /** Format: date-time */
             createdAt: string;
-            createdByName?: string | null;
             /** Format: uuid */
-            createdByUserId: string;
+            createdById: string;
+            createdByName?: string | null;
             hasSignedArchive: boolean;
             /** Format: uuid */
             id: string;
@@ -2324,7 +2324,7 @@ export interface components {
                 /** Format: date-time */
                 createdAt: string;
                 /** Format: uuid */
-                createdByUserId: string;
+                createdById: string;
                 /** Format: int64 */
                 documentCount: number;
                 /** Format: date */
@@ -2349,7 +2349,7 @@ export interface components {
                 /** Format: date-time */
                 updatedAt: string;
                 /** Format: uuid */
-                updatedByUserId?: string | null;
+                updatedById?: string | null;
             }[];
             message: string;
             meta: components["schemas"]["PaginationMeta"];
@@ -2426,9 +2426,9 @@ export interface components {
         PaginatedResponse_GatePassDto: {
             data: {
                 actualReturnTime?: string | null;
-                approvedByName?: string | null;
                 /** Format: uuid */
-                approvedByUserId: string;
+                approvedById: string;
+                approvedByName?: string | null;
                 /** Format: uuid */
                 classroomId?: string | null;
                 classroomNameSnapshot?: string | null;
@@ -2488,12 +2488,12 @@ export interface components {
                 occurredTime?: string | null;
                 /** Format: int32 */
                 points: number;
+                /** Format: uuid */
+                recordedById: string;
                 recordedByName?: string | null;
                 /** Format: uuid */
-                recordedByUserId: string;
+                reportedById: string;
                 reportedByName?: string | null;
-                /** Format: uuid */
-                reportedByUserId: string;
                 /** Format: uuid */
                 semesterId?: string | null;
                 severity: components["schemas"]["EthicsSeverity"];
@@ -2527,9 +2527,9 @@ export interface components {
                 classroomName?: string | null;
                 /** Format: date-time */
                 createdAt: string;
-                createdByName?: string | null;
                 /** Format: uuid */
-                createdByUserId: string;
+                createdById: string;
+                createdByName?: string | null;
                 hasSignedArchive: boolean;
                 /** Format: uuid */
                 id: string;

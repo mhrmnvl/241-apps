@@ -12,7 +12,7 @@ function semester(
     academicYearId,
     academicYear: { id: academicYearId, name: academicYearId },
     typeId: `type-${id}`,
-    type: { id: `type-${id}`, name: 'ODD', sequence: 1 },
+    type: { id: `type-${id}`, code: 'ODD', name: 'Ganjil', sequence: 1 },
     isActive: false,
     ...(enrollments === undefined
       ? {}

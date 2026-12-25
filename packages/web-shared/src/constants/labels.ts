@@ -66,10 +66,3 @@ export const PARENT_RELATION_LABELS: Record<
 export function genderInitial(gender: string | null | undefined): string {
   return GENDER_LABELS[gender ?? '']?.charAt(0) ?? '-'
 }
-
-export function semesterLabel(type: string | null | undefined): string {
-  const name = type?.trim() ?? ''
-  if (name.toUpperCase() === 'ODD') return 'Ganjil'
-  if (name.toUpperCase() === 'EVEN') return 'Genap'
-  return name || '-'
-}

@@ -5,7 +5,7 @@ use uuid::Uuid;
 pub use service_clients::academic::{
     AcademicClient as HttpAcademicLookup, AcademicSettingSummary, ClassroomDetail,
     ExtracurricularRoster, HomeroomSupervisor, LessonScope, PassingScoreQuery,
-    ResolvedPassingScore, ScheduleRef, SemesterContext, StudentAchievement, SubjectPlacementRef,
+    ResolvedPassingScore, ScheduleRef, SemesterContext, SemesterTypeCode, StudentAchievement, SubjectPlacementRef,
     SubjectSummary, SupervisedClassroom, TeachingAssignmentDetail, TeachingLoad, TimetableLesson,
 };
 

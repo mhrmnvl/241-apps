@@ -51,7 +51,7 @@ pub(in crate::modules::letters) async fn void_letter(
     }
     sqlx::query(
         "UPDATE counseling_letters
-         SET status = 'VOID',
+         SET status = 'VOIDED',
              voided_at = now(),
              voided_by_id = $2,
              void_reason = $3,

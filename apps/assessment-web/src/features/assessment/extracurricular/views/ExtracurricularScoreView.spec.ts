@@ -70,7 +70,7 @@ describe('ExtracurricularScoreView', () => {
         endDate: '2026-12-31',
         isActive: true,
         academicYear: { id: 'ay-1', name: '2026/2027' },
-        type: { id: 'st-1', name: 'Ganjil', sequence: 1 },
+        type: { id: 'st-1', code: 'ODD', name: 'Ganjil', sequence: 1 },
       },
     ])
     mockedList.mockResolvedValue([

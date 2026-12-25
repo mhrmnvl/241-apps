@@ -55,23 +55,17 @@ async fn a_failed_batch_stops_the_rest() {
 }
 
 #[test]
-fn a_semester_type_has_one_name() -> Result<(), serde_json::Error> {
-    for (stored, label, even) in [
-        ("ODD", "Ganjil", false),
-        ("odd", "Ganjil", false),
-        ("Ganjil", "Ganjil", false),
-        ("EVEN", "Genap", true),
-        ("Genap", "Genap", true),
-        ("Pendek", "Pendek", false),
-    ] {
+fn the_code_of_a_semester_decides_which_half_it_is() -> Result<(), serde_json::Error> {
+    for (code, name, even) in [("ODD", "Ganjil", false), ("EVEN", "Semester 2", true)] {
         let semester: SemesterContext = serde_json::from_value(serde_json::json!({
             "id": Uuid::nil(),
             "academicYearId": Uuid::nil(),
             "academicYearName": "2026/2027",
-            "typeName": stored,
+            "typeCode": code,
+            "typeName": name,
         }))?;
-        assert_eq!(semester.display_name(), format!("{label} 2026/2027"));
-        assert_eq!(semester.is_even(), even, "{stored}");
+        assert_eq!(semester.display_name(), format!("{name} 2026/2027"));
+        assert_eq!(semester.is_even(), even, "{code}");
     }
     Ok(())
 }

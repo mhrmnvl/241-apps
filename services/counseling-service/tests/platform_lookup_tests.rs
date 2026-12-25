@@ -145,14 +145,14 @@ async fn academic_lookup_fetches_active_semester_list_and_classrooms() -> TestRe
         .and(path("/semesters/active"))
         .and(header("x-provisioning-token", "prov-token"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": semester_id, "academicYearId": year_id, "academicYearName": "2026/2027", "typeName": "Ganjil", "isActive": true, "startDate": "2026-07-13", "endDate": "2026-12-19" }
+            "data": { "id": semester_id, "academicYearId": year_id, "academicYearName": "2026/2027", "typeCode": "ODD", "typeName": "Ganjil", "isActive": true, "startDate": "2026-07-13", "endDate": "2026-12-19" }
         })))
         .mount(&server)
         .await;
     Mock::given(method("GET"))
         .and(path("/semesters/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": semester_id, "academicYearId": year_id, "academicYearName": "2026/2027", "typeName": "Ganjil", "isActive": true }]
+            "data": [{ "id": semester_id, "academicYearId": year_id, "academicYearName": "2026/2027", "typeCode": "ODD", "typeName": "Ganjil", "isActive": true }]
         })))
         .mount(&server)
         .await;

@@ -18,6 +18,6 @@ export function semesterFilterOptions(
 ) {
   return semesters.map((semester) => ({
     value: semester.id,
-    label: `${semester.academicYear.name} ${semester.type.name === 'EVEN' ? 'Genap' : 'Ganjil'}`,
+    label: `${semester.academicYear.name} ${semester.type.name}`,
   }))
 }

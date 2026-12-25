@@ -1073,7 +1073,7 @@
                 "format": "uuid",
                 "type": "string"
               },
-              "createdBy": {
+              "createdById": {
                 "format": "uuid",
                 "type": "string"
               },
@@ -1112,7 +1112,7 @@
               "userId",
               "componentId",
               "effectiveFrom",
-              "createdBy",
+              "createdById",
               "component",
               "holder"
             ],
@@ -1571,7 +1571,7 @@
                   "format": "uuid",
                   "type": "string"
                 },
-                "createdBy": {
+                "createdById": {
                   "format": "uuid",
                   "type": "string"
                 },
@@ -1610,7 +1610,7 @@
                 "userId",
                 "componentId",
                 "effectiveFrom",
-                "createdBy",
+                "createdById",
                 "component",
                 "holder"
               ],
@@ -3732,7 +3732,7 @@
             "format": "uuid",
             "type": "string"
           },
-          "createdBy": {
+          "createdById": {
             "format": "uuid",
             "type": "string"
           },
@@ -3771,7 +3771,7 @@
           "userId",
           "componentId",
           "effectiveFrom",
-          "createdBy",
+          "createdById",
           "component",
           "holder"
         ],

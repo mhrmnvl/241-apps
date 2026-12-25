@@ -130,14 +130,14 @@ async fn academic_lookup_matches_real_internal_contracts() -> TestResult {
     Mock::given(method("GET"))
         .and(path("/semesters/active"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": semester_id, "academicYearId": year_id, "academicYearName": "2026/2027", "typeId": null, "typeName": "Ganjil", "isActive": true, "startDate": "2026-07-13", "endDate": "2026-12-19", "sequence": 1 }
+            "data": { "id": semester_id, "academicYearId": year_id, "academicYearName": "2026/2027", "typeId": null, "typeCode": "ODD", "typeName": "Ganjil", "isActive": true, "startDate": "2026-07-13", "endDate": "2026-12-19", "sequence": 1 }
         })))
         .mount(&server)
         .await;
     Mock::given(method("GET"))
         .and(path("/semesters/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": semester_id, "academicYearId": year_id, "academicYearName": "2026/2027", "typeId": null, "typeName": "Ganjil", "isActive": true, "startDate": "2026-07-13", "endDate": "2026-12-19", "sequence": 1 }]
+            "data": [{ "id": semester_id, "academicYearId": year_id, "academicYearName": "2026/2027", "typeId": null, "typeCode": "ODD", "typeName": "Ganjil", "isActive": true, "startDate": "2026-07-13", "endDate": "2026-12-19", "sequence": 1 }]
         })))
         .mount(&server)
         .await;

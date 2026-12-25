@@ -55,7 +55,7 @@ export function buildOutgoingRowActions(
     })
   }
 
-  if (handlers.canUpdate && row.status !== 'VOID') {
+  if (handlers.canUpdate && row.status !== 'VOIDED') {
     items.push({
       label: row.archiveFileStorageKey
         ? 'Ganti Berkas Scan'
@@ -78,7 +78,7 @@ export function buildOutgoingRowActions(
     (row.status === 'RESERVED' || row.status === 'ISSUED')
   ) {
     items.push({
-      label: 'Batalkan (Void)',
+      label: 'Batalkan',
       icon: Ban,
       destructive: true,
       onClick: () => handlers.onVoid(row),

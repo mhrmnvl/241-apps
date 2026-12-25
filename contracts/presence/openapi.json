@@ -12,7 +12,7 @@
                   "null"
                 ]
               },
-              "closedBy": {
+              "closedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -178,7 +178,7 @@
                 "format": "date-time",
                 "type": "string"
               },
-              "issuedBy": {
+              "issuedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -264,7 +264,7 @@
                 "format": "date-time",
                 "type": "string"
               },
-              "issuedBy": {
+              "issuedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -355,7 +355,7 @@
                 "format": "date-time",
                 "type": "string"
               },
-              "issuedBy": {
+              "issuedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -1326,7 +1326,7 @@
                     "null"
                   ]
                 },
-                "closedBy": {
+                "closedById": {
                   "format": "uuid",
                   "type": [
                     "string",
@@ -1449,7 +1449,7 @@
                   "format": "date-time",
                   "type": "string"
                 },
-                "issuedBy": {
+                "issuedById": {
                   "format": "uuid",
                   "type": [
                     "string",
@@ -2271,7 +2271,7 @@
               "null"
             ]
           },
-          "closedBy": {
+          "closedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -2689,7 +2689,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "issuedBy": {
+          "issuedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -2793,7 +2793,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "issuedBy": {
+          "issuedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -2866,7 +2866,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "issuedBy": {
+          "issuedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -3969,7 +3969,7 @@
                   "format": "date-time",
                   "type": "string"
                 },
-                "issuedBy": {
+                "issuedById": {
                   "format": "uuid",
                   "type": [
                     "string",

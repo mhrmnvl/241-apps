@@ -277,7 +277,7 @@ describe('LetterDetailView lifecycle & permission gating', () => {
   it('displays voidReason banner and hides write lifecycle actions for VOID letters', async () => {
     const { wrapper } = await mountLetterDetail(
       createLetterDetail({
-        status: 'VOID',
+        status: 'VOIDED',
         letterNumber: '001/MTs-241/PO/XII/2026',
         voidReason: 'Jadwal pertemuan dijadwalkan ulang',
         voidedByName: 'Waka Kesantrian',

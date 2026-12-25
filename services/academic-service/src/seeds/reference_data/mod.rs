@@ -29,7 +29,7 @@ struct ActiveYearRow {
 #[derive(sqlx::FromRow)]
 struct SemesterRow {
     id: Uuid,
-    type_name: String,
+    type_code: String,
 }
 
 fn resolve_date(year: i32, month: u32, day: u32) -> Result<Date, String> {
@@ -172,7 +172,7 @@ pub async fn run(pool: &PgPool) -> Result<ReferenceSeedReport, Box<dyn std::erro
 
     let mut tx = pool.begin().await?;
     let semesters: Vec<SemesterRow> = sqlx::query_as(
-        "SELECT s.id, st.name AS type_name
+        "SELECT s.id, st.code AS type_code
          FROM semesters s
          JOIN semester_types st ON st.id = s.type_id
          WHERE s.academic_year_id = $1 AND s.deleted_at IS NULL AND st.deleted_at IS NULL",
@@ -183,11 +183,11 @@ pub async fn run(pool: &PgPool) -> Result<ReferenceSeedReport, Box<dyn std::erro
 
     let odd_id = semesters
         .iter()
-        .find(|s| s.type_name == "ODD")
+        .find(|s| s.type_code == "ODD")
         .map(|s| s.id);
     let even_id = semesters
         .iter()
-        .find(|s| s.type_name == "EVEN")
+        .find(|s| s.type_code == "EVEN")
         .map(|s| s.id);
 
     let (type_ids, types_created, types_total) = seed_calendar_types(&mut tx).await?;

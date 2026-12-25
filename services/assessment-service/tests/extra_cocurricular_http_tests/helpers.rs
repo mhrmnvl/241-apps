@@ -3,6 +3,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
+use crate::common::semesters::semester;
 use assessment_service::app::build_router;
 use assessment_service::clients::academic_lookup::{
     ClassroomDetail, ExtracurricularRoster, SemesterContext, SupervisedClassroom,
@@ -267,13 +268,7 @@ pub(crate) fn register_semester(
     type_name: &str,
     active: bool,
 ) {
-    let semester = SemesterContext {
-        id: sem_id,
-        academic_year_id: ay_id,
-        type_name: Some(type_name.to_owned()),
-        academic_year_name: Some("2026/2027".to_owned()),
-        ..SemesterContext::default()
-    };
+    let semester = semester(sem_id, ay_id, type_name, "2026/2027");
     world.semesters.insert(sem_id, semester.clone());
     if active {
         world.active_semester = Some(semester);

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { semesterLabel } from '../constants/labels'
 import { findActive, semesterOfYear } from './academic-period'
 
 const semester = (id: string, academicYearId: string, isActive = false) => ({
@@ -29,20 +28,5 @@ describe('semesterOfYear', () => {
     expect(semesterOfYear(list, '26')?.id).toBe('26-even')
     expect(semesterOfYear(list, '25')?.id).toBe('25-odd')
     expect(semesterOfYear(list, '24')).toBeNull()
-  })
-})
-
-describe('semesterLabel', () => {
-  it.each([
-    ['ODD', 'Ganjil'],
-    ['odd', 'Ganjil'],
-    ['Ganjil', 'Ganjil'],
-    [' EVEN ', 'Genap'],
-    ['Pendek', 'Pendek'],
-    ['', '-'],
-    [null, '-'],
-    [undefined, '-'],
-  ])('names %s as %s', (stored, label) => {
-    expect(semesterLabel(stored)).toBe(label)
   })
 })

@@ -30,7 +30,7 @@ const sampleMine: ReportCardDto = {
     classroom: { code: '7A', name: 'Kelas 7A', gradeName: 'VII' },
     semester: {
       academicYear: { name: '2026/2027' },
-      type: { name: 'ODD' },
+      type: { name: 'Ganjil' },
     },
     student: {
       nis: '241001',

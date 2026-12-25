@@ -185,7 +185,7 @@ async fn mount_academic_and_profile_mocks(server: &MockServer, ids: &TestIds) {
     Mock::given(method("GET"))
         .and(path("/semesters/active"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": ids.semester_id, "academicYearId": Uuid::new_v4(), "academicYearName": "2026/2027", "typeName": "Ganjil", "isActive": true }
+            "data": { "id": ids.semester_id, "academicYearId": Uuid::new_v4(), "academicYearName": "2026/2027", "typeCode": "ODD", "typeName": "Ganjil", "isActive": true }
         })))
         .mount(server)
         .await;

@@ -46,7 +46,7 @@ async fn ensure_archive_uploadable(state: &CorrespondenceState, id: Uuid) -> Res
     let existing = repo::find_by_id(&state.pool, id)
         .await?
         .ok_or_else(|| AppError::not_found("OUTGOING_LETTER_NOT_FOUND"))?;
-    if existing.status == OutgoingLetterStatus::Void {
+    if existing.status == OutgoingLetterStatus::Voided {
         return Err(AppError::conflict("LETTER_CANCELLED"));
     }
     Ok(())

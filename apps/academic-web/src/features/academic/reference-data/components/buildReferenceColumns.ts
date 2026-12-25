@@ -58,6 +58,18 @@ export function buildReferenceColumns<T extends ReferenceRecord>(
       }
     }
 
+    const { options: choices } = field
+    if (choices) {
+      return {
+        accessorKey: field.key,
+        header: field.label,
+        meta: { align: 'center', mobileLabel: field.label },
+        cell: ({ row }) =>
+          choices.find((choice) => choice.value === row.original[field.key])
+            ?.label ?? '-',
+      }
+    }
+
     const isTitle = field.key === firstTextKey
     return {
       accessorKey: field.key,

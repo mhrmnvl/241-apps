@@ -142,7 +142,7 @@ describe('LetterPrintDocument', () => {
     const wrapper = mount(LetterPrintDocument, {
       props: {
         layoutType: 'FORMAL_LETTER',
-        status: 'VOID',
+        status: 'VOIDED',
         letterNumber: '004/PPI-MTs/SPem/XII/2026',
         letterDate: '2026-12-07',
         city: 'Bandung',
@@ -155,7 +155,7 @@ describe('LetterPrintDocument', () => {
     })
 
     expect(wrapper.find('.letter-void-banner').exists()).toBe(true)
-    expect(wrapper.text()).toContain('SURAT DIBATALKAN (VOID)')
+    expect(wrapper.text()).toContain('SURAT DIBATALKAN')
   })
 
   it('renders signature and stamp images only when useDigitalSignature and useDigitalStamp are true', () => {

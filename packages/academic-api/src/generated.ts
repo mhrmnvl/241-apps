@@ -3332,6 +3332,7 @@ export interface components {
                 sequence: number;
                 /** Format: date */
                 startDate?: string | null;
+                typeCode: components["schemas"]["SemesterTypeCode"];
                 /** Format: uuid */
                 typeId: string;
                 typeName: string;
@@ -3345,6 +3346,7 @@ export interface components {
                 academicYearName: string;
                 /** Format: uuid */
                 id: string;
+                typeCode: components["schemas"]["SemesterTypeCode"];
                 typeName: string;
             };
             message: string;
@@ -3423,6 +3425,7 @@ export interface components {
         };
         ApiResponse_SemesterTypeDto: {
             data: {
+                code: components["schemas"]["SemesterTypeCode"];
                 /** Format: uuid */
                 id: string;
                 isActive: boolean;
@@ -3731,6 +3734,7 @@ export interface components {
                 sequence: number;
                 /** Format: date */
                 startDate?: string | null;
+                typeCode: components["schemas"]["SemesterTypeCode"];
                 /** Format: uuid */
                 typeId: string;
                 typeName: string;
@@ -3920,6 +3924,7 @@ export interface components {
             typeId: string;
         };
         CalendarSemesterTypeRefDto: {
+            code: components["schemas"]["SemesterTypeCode"];
             /** Format: uuid */
             id: string;
             name: string;
@@ -4217,6 +4222,7 @@ export interface components {
             typeId: string;
         };
         CreateSemesterTypeInput: {
+            code: components["schemas"]["SemesterTypeCode"];
             isActive?: boolean | null;
             name: string;
             /** Format: int32 */
@@ -4684,6 +4690,7 @@ export interface components {
         };
         PaginatedResponse_SemesterTypeDto: {
             data: {
+                code: components["schemas"]["SemesterTypeCode"];
                 /** Format: uuid */
                 id: string;
                 isActive: boolean;
@@ -4950,6 +4957,7 @@ export interface components {
             sequence: number;
             /** Format: date */
             startDate?: string | null;
+            typeCode: components["schemas"]["SemesterTypeCode"];
             /** Format: uuid */
             typeId: string;
             typeName: string;
@@ -4983,9 +4991,13 @@ export interface components {
             academicYearName: string;
             /** Format: uuid */
             id: string;
+            typeCode: components["schemas"]["SemesterTypeCode"];
             typeName: string;
         };
+        /** @enum {string} */
+        SemesterTypeCode: "ODD" | "EVEN";
         SemesterTypeDto: {
+            code: components["schemas"]["SemesterTypeCode"];
             /** Format: uuid */
             id: string;
             isActive: boolean;
@@ -4994,6 +5006,7 @@ export interface components {
             sequence: number;
         };
         SemesterTypeRefDto: {
+            code: components["schemas"]["SemesterTypeCode"];
             /** Format: uuid */
             id: string;
             name: string;
@@ -5354,6 +5367,7 @@ export interface components {
             typeId?: string | null;
         };
         UpdateSemesterTypeInput: {
+            code?: components["schemas"]["SemesterTypeCode"] | null;
             isActive?: boolean | null;
             name?: string | null;
             /** Format: int32 */

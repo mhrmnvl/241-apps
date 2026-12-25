@@ -62,7 +62,7 @@ export function useOutgoingEditorData(
 
   const isFrozenSnapshot = computed(() => {
     const status = letterQuery.data.value?.status
-    return status === 'ISSUED' || status === 'VOID'
+    return status === 'ISSUED' || status === 'VOIDED'
   })
 
   const activeSigner = computed(

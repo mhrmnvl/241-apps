@@ -76,6 +76,14 @@ Business rules stay in their service, also when two services have a similar one.
 - Data that a write depends on is read fresh. Scores, money, permissions, counts used as guards and existence checks are never cached.
 - Services do not call each other in a circle, and identity calls no service. `scripts/check-service-graph.py` reads the calls from the source and prints the circle. It knows two edges that stay for now, academic to student and student to assessment, and counts what employee needs from academic and presence as payroll. Do not add an edge to that list; pass the value in the request or move the question to the service that owns the answer.
 
+## Tables
+
+`crates/platform-core/tests/table_rules.rs` checks these rules against the migrations of every service.
+
+- **Who:** a column that points to a person is a verb and `_by_id`: `created_by_id`, `approved_by_id`, `voided_by_id`. The API field is `createdById`. A row that only says "this person did this action" uses `actor_id` next to `action`. A response that adds the name sends an object (`createdBy: { id, displayName }`) or a second field (`createdByName`).
+- **Status:** one word per meaning in every service: `DRAFT`, `PENDING`, `IN_PROGRESS`, `SUBMITTED`, `APPROVED`, `REJECTED`, `COMPLETED`, `CANCELLED`, `VOIDED`. The word is a state, not a command, and matches its time and person columns (`VOIDED`, `voided_at`, `voided_by_id`). What follows from other data, such as overdue, is computed by the service and never stored.
+- **Code:** a table gets a `code` only when people type or print it, or when a program decides by it. Every other table has `id` and `name`. A program never decides by a `name`. The code of a deleted row can be used again: `CREATE UNIQUE INDEX ... (code) WHERE deleted_at IS NULL`. Only `presence_credentials.code` stays taken, because an old card may still exist.
+
 ## Data, Time, and Money
 
 - Soft-deletable tables filter `deleted_at IS NULL` by default.

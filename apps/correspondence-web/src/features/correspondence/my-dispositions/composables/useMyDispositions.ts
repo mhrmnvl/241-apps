@@ -20,7 +20,12 @@ import type {
 } from '../types'
 import { queryKeys } from '@/shared/queryKeys'
 
-const STATUS_FILTER_VALUES = ['ALL', 'PENDING', 'IN_PROGRESS', 'DONE'] as const
+const STATUS_FILTER_VALUES = [
+  'ALL',
+  'PENDING',
+  'IN_PROGRESS',
+  'COMPLETED',
+] as const
 
 export function hasMyDispositionAttachment(item: MyDisposition): boolean {
   return Boolean(

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { ClipboardList, FileCheck2 } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
@@ -39,7 +38,7 @@ const semester = computed(
 const academicYearName = computed(
   () => semester.value?.academicYear?.name ?? '-',
 )
-const semesterName = computed(() => semesterLabel(semester.value?.type?.name))
+const semesterName = computed(() => semester.value?.type?.name ?? '-')
 
 watch(
   () => props.subject.key,

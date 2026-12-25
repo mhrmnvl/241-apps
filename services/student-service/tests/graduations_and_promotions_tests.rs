@@ -129,7 +129,7 @@ fn semester_json(id: Uuid, academic_year_id: Uuid, year_name: &str, sequence: i3
         "academicYearId": academic_year_id,
         "academicYearName": year_name,
         "typeId": Uuid::new_v4(),
-        "typeName": if sequence == 1 { "Ganjil" } else { "Genap" },
+        "typeCode": if sequence == 1 { "ODD" } else { "EVEN" }, "typeName": if sequence == 1 { "Ganjil" } else { "Genap" },
         "isActive": sequence == 2,
         "sequence": sequence
     })

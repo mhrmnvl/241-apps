@@ -286,7 +286,7 @@ describe('IncomingDetailView', () => {
     })
     vi.mocked(incomingService.updateDisposition).mockResolvedValueOnce({
       ...firstDisposition,
-      status: 'DONE',
+      status: 'COMPLETED',
       completionNote: 'Sudah dihadiri oleh Wakamad.',
       completedAt: '2026-12-08T08:00:00.000Z',
     })
@@ -331,7 +331,7 @@ describe('IncomingDetailView', () => {
     const statusSelect = wrapper
       .get('[data-testid="disposition-status-dialog"]')
       .findComponent(selectStub)
-    statusSelect.vm.$emit('update:modelValue', 'DONE')
+    statusSelect.vm.$emit('update:modelValue', 'COMPLETED')
     await wrapper
       .get('textarea[name="completionNote"]')
       .setValue('Sudah dihadiri oleh Wakamad.')
@@ -341,7 +341,7 @@ describe('IncomingDetailView', () => {
     await flushPromises()
 
     expect(incomingService.updateDisposition).toHaveBeenCalledWith('disp-1', {
-      status: 'DONE',
+      status: 'COMPLETED',
       completionNote: 'Sudah dihadiri oleh Wakamad.',
     })
     wrapper.unmount()

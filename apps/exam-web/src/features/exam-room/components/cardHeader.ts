@@ -8,7 +8,6 @@ import {
   type InjectionKey,
   type MaybeRefOrGetter,
 } from 'vue'
-import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { EXAM_TYPE_LABEL, type ExamType } from '@/features/exam-shared/examType'
 import { examRoomApi } from '../api/examRoomApi'
 import { semesterApi, type Semester } from '@/features/lookup/semester'
@@ -40,7 +39,7 @@ export function cardHeaderOf(
       ? (ASSESSMENT_TITLES[source.type] ?? EXAM_TYPE_LABEL[source.type])
       : '',
     period: semester
-      ? `Semester ${semesterLabel(semester.type.name)} Tahun Ajaran ${semester.academicYear.name}`
+      ? `Semester ${semester.type.name} Tahun Ajaran ${semester.academicYear.name}`
       : '',
     school,
   }

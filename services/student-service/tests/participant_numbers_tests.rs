@@ -121,7 +121,7 @@ async fn mount_semester_context(
             "academicYearId": Uuid::new_v4(),
             "academicYearName": academic_year_name,
             "typeId": Uuid::new_v4(),
-            "typeName": "Ganjil",
+            "typeCode": "ODD", "typeName": "Ganjil",
             "isActive": true,
             "sequence": sequence
         }

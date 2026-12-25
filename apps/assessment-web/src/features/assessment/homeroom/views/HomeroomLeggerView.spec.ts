@@ -22,7 +22,7 @@ vi.mock('@/features/lookup/semester', async (importOriginal) => ({
         id: 's1',
         academicYearId: 'ay-1',
         typeId: 't-1',
-        type: { id: 't-1', name: 'ODD' },
+        type: { id: 't-1', code: 'ODD', name: 'Ganjil' },
         isActive: true,
         academicYear: { id: 'ay-1', name: '2026/2027' },
       },

@@ -9,17 +9,18 @@ import {
 function createSemester(
   id: string,
   academicYearId: string,
-  typeName: 'ODD' | 'EVEN',
+  code: 'ODD' | 'EVEN',
   isActive = false,
 ): Semester {
   return {
     id,
     academicYearId,
-    typeId: `type-${typeName.toLowerCase()}`,
+    typeId: `type-${code.toLowerCase()}`,
     type: {
-      id: `type-${typeName.toLowerCase()}`,
-      name: typeName,
-      sequence: typeName === 'ODD' ? 1 : 2,
+      id: `type-${code.toLowerCase()}`,
+      code,
+      name: code === 'ODD' ? 'Ganjil' : 'Genap',
+      sequence: code === 'ODD' ? 1 : 2,
     },
     isActive,
     academicYear: {
@@ -42,7 +43,7 @@ describe('rolloverSemesters logic', () => {
       const sources = getRolloverSourceSemesters(allSemesters)
       expect(sources).toHaveLength(2)
       expect(sources.map((s) => s.id)).toEqual(['s1', 's3'])
-      expect(sources.every((s) => s.type.name === 'ODD')).toBe(true)
+      expect(sources.every((s) => s.type.code === 'ODD')).toBe(true)
     })
 
     it('returns empty array when no ODD semester exists', () => {

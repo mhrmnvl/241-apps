@@ -4,6 +4,7 @@ mod helpers;
 
 use std::sync::atomic::Ordering;
 
+use crate::common::semesters::semester;
 use assessment_service::clients::academic_lookup::{
     AcademicSettingSummary, SemesterContext, SupervisedClassroom, TeachingLoad, TimetableLesson,
 };
@@ -195,10 +196,7 @@ fn build_student_world(tz: &TimeZone, user_id: Uuid, ids: &StudentFixtureIds) ->
     );
     world.semesters.insert(
         ids.sem_old,
-        SemesterContext {
-            academic_year_name: Some("2025/2026".to_owned()),
-            ..make_semester(ids.sem_old, "Genap")
-        },
+        semester(ids.sem_old, Uuid::new_v4(), "Genap", "2025/2026"),
     );
     world.assignments.push(make_assignment(
         ids.ta,

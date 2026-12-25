@@ -1,4 +1,3 @@
-import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
@@ -122,8 +121,7 @@ export function useTeachingAssignments(options: {
   const semesterLabels = computed<Record<string, string>>(() => {
     const map: Record<string, string> = {}
     for (const sem of semestersQuery.data.value ?? []) {
-      map[sem.id] =
-        `${semesterLabel(sem.type.name)} ${sem.academicYear.name}`.trim()
+      map[sem.id] = `${sem.type.name} ${sem.academicYear.name}`
     }
     return map
   })

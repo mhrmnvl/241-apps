@@ -37,6 +37,17 @@ const config = computed<
       placeholder: 'Misal: Ganjil',
     },
     {
+      key: 'code',
+      kind: 'text',
+      label: 'Paruh Tahun',
+      required: true,
+      placeholder: 'Pilih paruh tahun',
+      options: [
+        { value: 'ODD', label: 'Pertama' },
+        { value: 'EVEN', label: 'Kedua' },
+      ],
+    },
+    {
       key: 'sequence',
       kind: 'number',
       label: 'Urutan',
@@ -56,6 +67,7 @@ const config = computed<
   update: (id, payload) => semesterTypeApi.update(id, payload),
   remove: (id) => semesterTypeApi.remove(id),
   toCreatePayload: (values) => ({
+    code: values.code === 'EVEN' ? 'EVEN' : 'ODD',
     name: String(values.name ?? ''),
     ...(typeof values.sequence === 'number'
       ? { sequence: values.sequence }
@@ -63,6 +75,7 @@ const config = computed<
     isActive: Boolean(values.isActive ?? true),
   }),
   toUpdatePayload: (values) => ({
+    code: values.code === 'EVEN' ? 'EVEN' : 'ODD',
     name: String(values.name ?? ''),
     ...(typeof values.sequence === 'number'
       ? { sequence: values.sequence }

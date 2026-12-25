@@ -72,7 +72,7 @@ pub(crate) enum LetterStatus {
     Draft,
     Issued,
     SignedArchived,
-    Void,
+    Voided,
 }
 
 impl LetterStatus {
@@ -81,7 +81,7 @@ impl LetterStatus {
             Self::Draft => "DRAFT",
             Self::Issued => "ISSUED",
             Self::SignedArchived => "SIGNED_ARCHIVED",
-            Self::Void => "VOID",
+            Self::Voided => "VOIDED",
         }
     }
 
@@ -90,7 +90,7 @@ impl LetterStatus {
             "DRAFT" => Ok(Self::Draft),
             "ISSUED" => Ok(Self::Issued),
             "SIGNED_ARCHIVED" => Ok(Self::SignedArchived),
-            "VOID" => Ok(Self::Void),
+            "VOIDED" => Ok(Self::Voided),
             _ => Err(AppError::internal(format!("invalid letter_status: {raw}"))),
         }
     }

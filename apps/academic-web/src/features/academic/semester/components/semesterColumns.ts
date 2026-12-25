@@ -1,4 +1,3 @@
-import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import type {
   DataTableColumnDef,
   DeleteActionCallbacks,
@@ -22,7 +21,7 @@ export function createSemesterColumns(
     {
       id: 'type',
       header: 'Semester',
-      accessorFn: (row) => semesterLabel(row.type.name),
+      accessorFn: (row) => row.type.name,
       meta: { align: 'center', mobileLabel: 'Semester' },
     },
     {

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { ConfirmDialog } from '@mts241alikhlash/ui'
 import type { RolloverSuggestion } from '../logic/suggestRollover'
 import type { Semester } from '../types'
@@ -41,7 +40,7 @@ const emit = defineEmits<{
   <ConfirmDialog
     :open="rolloverSuggestion !== null"
     title="Salin data dari semester sebelumnya?"
-    :description="`Semester yang baru diaktifkan belum punya data sama sekali. Salin kelas, siswa, wali kelas, penugasan mengajar, dan jadwal dari ${rolloverSuggestion?.source.academicYear.name ?? ''} ${semesterLabel(rolloverSuggestion?.source.type.name) ?? ''}? Tanpa ini, layar yang mengikuti semester aktif akan tampak kosong.`"
+    :description="`Semester yang baru diaktifkan belum punya data sama sekali. Salin kelas, siswa, wali kelas, penugasan mengajar, dan jadwal dari ${rolloverSuggestion?.source.academicYear.name ?? ''} ${rolloverSuggestion?.source.type.name ?? ''}? Tanpa ini, layar yang mengikuti semester aktif akan tampak kosong.`"
     :confirm-label="isRollingOver ? 'Menyalin...' : 'Ya, Salin'"
     cancel-label="Nanti Saja"
     :busy="isRollingOver"

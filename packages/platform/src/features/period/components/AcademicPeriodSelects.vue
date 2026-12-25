@@ -9,7 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import {
   findActive,
   semesterOfYear,
@@ -29,7 +28,7 @@ const sortKey = (item: PeriodSemester) =>
   [
     item.academicYear?.name,
     item.startDate,
-    semesterLabel(item.type?.name),
+    item.type?.name ?? '-',
   ].join(' ')
 const inOrder = computed(() =>
   [...props.semesters].sort((a, b) => sortKey(a).localeCompare(sortKey(b))),
@@ -124,7 +123,7 @@ function chooseYear(value: AcceptableValue) {
           :key="item.id"
           :value="item.id"
         >
-          {{ semesterLabel(item.type?.name) }}
+          {{ item.type?.name ?? '-' }}
         </SelectItem>
       </SelectContent>
     </Select>

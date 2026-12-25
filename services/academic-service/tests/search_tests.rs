@@ -78,7 +78,7 @@ async fn teaching_assignments_are_searched_by_teacher_beyond_the_first_page(
         "INSERT INTO academic_years (name, start_year, is_active) VALUES ('2025/2026', 2025, true);
          INSERT INTO grades (level, name) VALUES (7, 'VII');
          INSERT INTO subjects (code, name) VALUES ('MTK', 'Matematika');
-         INSERT INTO semester_types (name, sequence) VALUES ('ODD', 1);
+         INSERT INTO semester_types (code, name, sequence) VALUES ('ODD', 'Ganjil', 1);
          INSERT INTO semesters (academic_year_id, type_id, start_date, end_date, is_active)
          SELECT y.id, t.id, DATE '2025-07-14', DATE '2025-12-20', true
          FROM academic_years y, semester_types t;",

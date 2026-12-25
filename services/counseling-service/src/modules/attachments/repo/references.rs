@@ -39,7 +39,7 @@ async fn has_live_references(
             OR EXISTS (
                 SELECT 1 FROM counseling_letters
                 WHERE deleted_at IS NULL
-                  AND status IN ('ISSUED', 'SIGNED_ARCHIVED', 'VOID')
+                  AND status IN ('ISSUED', 'SIGNED_ARCHIVED', 'VOIDED')
                   AND (
                     POSITION($2 IN LOWER(COALESCE(letterhead_snapshot::text, ''))) > 0
                     OR POSITION($2 IN LOWER(COALESCE(signers_snapshot::text, ''))) > 0

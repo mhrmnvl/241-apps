@@ -1,6 +1,7 @@
 mod common;
 
 use axum::http::{Method, StatusCode};
+use common::semester_types::insert_semester_type;
 use common::{TestApp, TestResult, send_json};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -12,18 +13,6 @@ use uuid::Uuid;
 struct ActiveAcademicYearRef {
     id: Uuid,
     name: String,
-}
-
-async fn insert_semester_type(
-    pool: &PgPool,
-    name: &str,
-    sequence: i32,
-) -> Result<Uuid, sqlx::Error> {
-    sqlx::query_scalar("INSERT INTO semester_types (name, sequence) VALUES ($1, $2) RETURNING id")
-        .bind(name)
-        .bind(sequence)
-        .fetch_one(pool)
-        .await
 }
 
 async fn insert_semester(
@@ -859,7 +848,7 @@ async fn assert_semester_types_create(app: &TestApp) -> Result<Uuid, Box<dyn std
             Method::POST,
             "/semester-types",
             "cal",
-            Some(json!({ "name": "Bad", "sequence": 0 })),
+            Some(json!({ "code": "ODD", "name": "Bad", "sequence": 0 })),
         )
         .await?;
     assert_eq!(bad_seq, StatusCode::BAD_REQUEST);
@@ -869,7 +858,7 @@ async fn assert_semester_types_create(app: &TestApp) -> Result<Uuid, Box<dyn std
             Method::POST,
             "/semester-types",
             "cal",
-            Some(json!({ "name": "Pendek" })),
+            Some(json!({ "code": "EVEN", "name": "Pendek" })),
         )
         .await?;
     assert_eq!(st_def, StatusCode::CREATED);
@@ -880,11 +869,27 @@ async fn assert_semester_types_create(app: &TestApp) -> Result<Uuid, Box<dyn std
             Method::POST,
             "/semester-types",
             "cal",
-            Some(json!({ "name": "Ganjil", "sequence": 1 })),
+            Some(json!({ "code": "ODD", "name": "Ganjil", "sequence": 1 })),
         )
         .await?;
     assert_eq!(st_one, StatusCode::CREATED);
+    assert_eq!(body_one["data"]["code"], json!("ODD"));
+
     data_uuid(&body_one)
+}
+
+async fn assert_semester_type_code_is_known_and_used_once(app: &TestApp) -> TestResult {
+    for (code, expected) in [
+        ("ODD", StatusCode::CONFLICT),
+        ("SHORT", StatusCode::UNPROCESSABLE_ENTITY),
+    ] {
+        let body = json!({ "code": code, "name": "Lain" });
+        let (status, _) = app
+            .bearer(Method::POST, "/semester-types", "cal", Some(body))
+            .await?;
+        assert_eq!(status, expected, "{code}");
+    }
+    Ok(())
 }
 
 async fn assert_semester_types_list(app: &TestApp) -> TestResult {
@@ -962,6 +967,7 @@ async fn calendar_types_and_semester_types_crud_and_guards(pool: PgPool) -> Test
     let cal_id = assert_calendar_types_create_and_duplicates(&app).await?;
     assert_calendar_types_update_delete_recreate(&app, cal_id).await?;
     let odd_id = assert_semester_types_create(&app).await?;
+    assert_semester_type_code_is_known_and_used_once(&app).await?;
     assert_semester_types_list(&app).await?;
     assert_semester_types_update_and_delete_guard(&app, &pool, odd_id).await
 }

@@ -971,7 +971,7 @@ export interface components {
                 /** Format: uuid */
                 componentId: string;
                 /** Format: uuid */
-                createdBy: string;
+                createdById: string;
                 /** Format: date */
                 effectiveFrom: string;
                 /** Format: date */
@@ -1108,7 +1108,7 @@ export interface components {
                 /** Format: uuid */
                 componentId: string;
                 /** Format: uuid */
-                createdBy: string;
+                createdById: string;
                 /** Format: date */
                 effectiveFrom: string;
                 /** Format: date */
@@ -1680,7 +1680,7 @@ export interface components {
             /** Format: uuid */
             componentId: string;
             /** Format: uuid */
-            createdBy: string;
+            createdById: string;
             /** Format: date */
             effectiveFrom: string;
             /** Format: date */

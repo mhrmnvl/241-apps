@@ -4072,7 +4072,7 @@ export interface components {
         PackageReviewDto: {
             action: components["schemas"]["PackageReviewAction"];
             /** Format: uuid */
-            byUserId: string;
+            actorId: string;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */

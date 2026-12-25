@@ -990,7 +990,7 @@ async fn assert_void_and_duplicate_clears_state(h: &TestHarness, id: &str) -> Te
     )
     .await?;
     assert_eq!(void_ok, StatusCode::OK);
-    assert_eq!(voided["data"]["status"], "VOID");
+    assert_eq!(voided["data"]["status"], "VOIDED");
     assert_eq!(voided["data"]["voidReason"], "Salah tanggal kegiatan");
     assert_eq!(voided["data"]["voidedById"], h.actor_id.to_string());
     assert_void_locks_and_duplicate(h, &uri).await

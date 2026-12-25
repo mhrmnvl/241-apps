@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+use crate::modules::reference_data::SemesterTypeCode;
 use crate::shared::time_format::require_date;
 
 #[derive(Debug, Clone, Serialize, ToSchema, PartialEq, Eq)]
@@ -18,6 +19,7 @@ pub(crate) struct SemesterAcademicYearRefDto {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct SemesterTypeRefDto {
     pub id: Uuid,
+    pub code: SemesterTypeCode,
     pub name: String,
     pub sequence: i32,
 }
@@ -52,6 +54,7 @@ pub(crate) struct SemesterContextDto {
     pub academic_year_id: Uuid,
     pub academic_year_name: String,
     pub type_id: Uuid,
+    pub type_code: SemesterTypeCode,
     pub type_name: String,
     pub is_active: bool,
     pub start_date: Option<Date>,
@@ -63,6 +66,7 @@ pub(crate) struct SemesterContextDto {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct SemesterSummaryDto {
     pub id: Uuid,
+    pub type_code: SemesterTypeCode,
     pub type_name: String,
     pub academic_year_name: String,
 }

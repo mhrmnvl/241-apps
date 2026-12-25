@@ -41,7 +41,7 @@ export function useOutgoingEditorState() {
     () =>
       !isNewMode.value &&
       (data.letter.value?.status === 'ISSUED' ||
-        data.letter.value?.status === 'VOID'),
+        data.letter.value?.status === 'VOIDED'),
   )
   const isEditable = computed(() => {
     if (isNewMode.value) return data.canCreate.value

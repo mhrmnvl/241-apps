@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { semesterLabel } from '@mts241alikhlash/web-shared/constants/labels'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
@@ -90,7 +89,7 @@ const semesterName = computed(() => {
   const match = semestersQuery.data.value?.find(
     (s) => s.id === props.assignment.semesterId,
   )
-  return semesterLabel(match?.type?.name)
+  return match?.type?.name ?? '-'
 })
 </script>
 

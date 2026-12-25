@@ -1110,7 +1110,7 @@ export interface components {
             updatedById?: string | null;
         };
         /** @enum {string} */
-        DispositionStatus: "PENDING" | "IN_PROGRESS" | "DONE";
+        DispositionStatus: "PENDING" | "IN_PROGRESS" | "COMPLETED";
         EmployeeLookupItem: {
             /** Format: uuid */
             id: string;
@@ -1138,7 +1138,7 @@ export interface components {
             status: string;
         };
         /** @enum {string} */
-        IncomingDispositionStatusFilter: "NONE" | "PENDING" | "IN_PROGRESS" | "DONE";
+        IncomingDispositionStatusFilter: "NONE" | "PENDING" | "IN_PROGRESS" | "COMPLETED";
         IncomingLetter: {
             /** Format: int32 */
             agendaNumber: number;
@@ -1421,7 +1421,7 @@ export interface components {
         /** @enum {string} */
         OutgoingLetterSortBy: "letterDate" | "letterNumber" | "createdAt";
         /** @enum {string} */
-        OutgoingLetterStatus: "DRAFT" | "RESERVED" | "ISSUED" | "VOID";
+        OutgoingLetterStatus: "DRAFT" | "RESERVED" | "ISSUED" | "VOIDED";
         PaginatedResponse_IncomingLetter: {
             data: {
                 /** Format: int32 */

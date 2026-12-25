@@ -4,6 +4,8 @@ This folder is needed once and is deleted after the old system is gone. It copie
 
 Run it only from the commit that production runs. The tool calls the employee service by its old name `hr`, and this commit no longer has a service with that name.
 
+The data were moved with the migrations up to `LAST_MIGRATION` in `compare_schemas.py`. Later migrations run after the move, as part of a normal deploy, and the tests here stop at the same number. The run with the real identity program was tested at the commit that moved the data, because a program always runs its own newest migrations. To move again, use the images of the commit that moved the data, then deploy the newer commit.
+
 | File | Use |
 |---|---|
 | `move.sh` | the day: `status`, `check`, `trial`, `close`, `copy`, `start`, `open`, `back` |

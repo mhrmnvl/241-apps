@@ -67,7 +67,7 @@ describe('AssessmentItemListView', () => {
         typeId: 't-1',
         isActive: true,
         academicYear: { id: 'ay-1', name: '2026/2027' },
-        type: { id: 't-1', name: 'ODD', sequence: 1 },
+        type: { id: 't-1', code: 'ODD', name: 'Ganjil', sequence: 1 },
       },
     ])
     listClassroomsMock.mockResolvedValue([])

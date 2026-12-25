@@ -10,6 +10,7 @@ use academic_service::seeds::timetable::{
 use academic_service::seeds::{check_not_production, reference_data, timetable};
 use academic_service::shared::day::Day;
 use common::TestResult;
+use common::semester_types::insert_semester_type;
 use jiff::civil::{Date, Time, date};
 use jiff_sqlx::ToSqlx;
 use sqlx::PgPool;
@@ -71,21 +72,6 @@ async fn insert_year(
     .bind(name)
     .bind(start_year)
     .bind(is_active)
-    .fetch_one(pool)
-    .await
-}
-
-async fn insert_semester_type(
-    pool: &PgPool,
-    name: &str,
-    sequence: i32,
-) -> Result<Uuid, sqlx::Error> {
-    sqlx::query_scalar(
-        "INSERT INTO semester_types (name, sequence)
-         VALUES ($1, $2) RETURNING id",
-    )
-    .bind(name)
-    .bind(sequence)
     .fetch_one(pool)
     .await
 }
