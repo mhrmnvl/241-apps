@@ -13,6 +13,7 @@ use crate::state::PortalState;
     get,
     path = "/portal/public/school-profile",
     tag = "Portal Public School Profile",
+    security(()),
     responses(
         (status = 200, body = ApiResponse<PublicSchoolProfileDto>)
     )

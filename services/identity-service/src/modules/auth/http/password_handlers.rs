@@ -19,7 +19,6 @@ use crate::state::IdentityState;
     post,
     path = "/auth/change-password", operation_id = "change_password",
     tag = "Authentication",
-    security(("bearer_auth" = [])),
     request_body = ChangePasswordDto,
     responses(
         (status = 200, body = ApiResponse<AuthResultResponseDto>),
@@ -47,6 +46,7 @@ pub async fn handle_change_password(
     path = "/auth/forgot-password", operation_id = "forgot_password",
     tag = "Authentication",
     request_body = ForgotPasswordDto,
+    security(()),
     responses(
         (status = 200, body = ApiResponse<AuthPasswordResetRequestResponseDto>),
         (status = 429)
@@ -75,6 +75,7 @@ pub async fn handle_forgot_password(
     path = "/auth/reset-password", operation_id = "reset_password",
     tag = "Authentication",
     request_body = ResetPasswordDto,
+    security(()),
     responses(
         (status = 200, body = ApiResponse<AuthResultResponseDto>),
         (status = 400),

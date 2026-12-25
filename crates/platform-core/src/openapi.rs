@@ -3,35 +3,56 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use utoipa::ToSchema;
-use utoipa::openapi::path::{HttpMethod, OperationBuilder, PathItem};
-use utoipa::openapi::response::ResponseBuilder;
-use utoipa::openapi::schema::Ref;
-use utoipa::openapi::{ContentBuilder, OpenApi};
+use utoipa::OpenApi as OpenApiTrait;
+use utoipa::openapi::security::{
+    ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder, SecurityRequirement, SecurityScheme,
+};
+use utoipa::openapi::{Components, OpenApi};
 
+use crate::error::ErrorEnvelope;
 use crate::health::HealthResponse;
+use crate::pagination::SortOrder;
+use crate::provisioning::PROVISIONING_HEADER;
+use crate::response::PaginationMeta;
+
+const BEARER: &str = "bearerAuth";
+const PROVISIONING: &str = "provisioningToken";
+
+#[utoipa::path(
+    get,
+    path = "/health",
+    tag = "Health",
+    security(()),
+    responses(
+        (status = 200, description = "Service healthy", body = HealthResponse),
+        (status = 503, description = "Service unhealthy", body = HealthResponse),
+    )
+)]
+#[expect(dead_code, reason = "describes the route of health::health_router")]
+fn handle_health() {}
+
+#[derive(OpenApiTrait)]
+#[openapi(
+    paths(handle_health),
+    components(schemas(ErrorEnvelope, PaginationMeta, SortOrder))
+)]
+struct SharedApi;
 
 #[must_use]
-pub fn health_path_item() -> PathItem {
-    let schema = HealthResponse::name();
-    let content = ContentBuilder::new()
-        .schema(Some(Ref::from_schema_name(schema.as_ref())))
+pub fn document(mut doc: OpenApi, version: &str) -> OpenApi {
+    doc.merge(SharedApi::openapi());
+    let components = doc.components.get_or_insert_with(Components::new);
+    let bearer = HttpBuilder::new()
+        .scheme(HttpAuthScheme::Bearer)
+        .bearer_format("JWT")
         .build();
-    let ok = ResponseBuilder::new()
-        .description("Service healthy")
-        .content("application/json", content.clone())
-        .build();
-    let unavailable = ResponseBuilder::new()
-        .description("Service unhealthy")
-        .content("application/json", content)
-        .build();
-    let operation = OperationBuilder::new()
-        .tag("Health")
-        .operation_id(Some("handle_health".to_owned()))
-        .response("200", ok)
-        .response("503", unavailable)
-        .build();
-    PathItem::new(HttpMethod::Get, operation)
+    components.add_security_scheme(BEARER, SecurityScheme::Http(bearer));
+    let header = ApiKey::Header(ApiKeyValue::new(PROVISIONING_HEADER));
+    components.add_security_scheme(PROVISIONING, SecurityScheme::ApiKey(header));
+    let signed_in = SecurityRequirement::new(BEARER, Vec::<String>::new());
+    doc.security = Some(vec![signed_in]);
+    version.clone_into(&mut doc.info.version);
+    doc
 }
 
 fn canonicalize(value: Value) -> Value {

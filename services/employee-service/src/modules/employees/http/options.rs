@@ -24,6 +24,7 @@ pub(crate) struct EmployeeOptionsQuery {
     path = "/employees/options",
     tag = "Employees",
     params(EmployeeOptionsQuery),
+    security(("bearerAuth" = []), ("provisioningToken" = [])),
     responses(
         (status = 200, body = PaginatedResponse<EmployeeOptionDto>),
         (status = 401, body = ErrorEnvelope),

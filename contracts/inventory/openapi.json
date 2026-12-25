@@ -4285,6 +4285,18 @@
         },
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "provisioningToken": {
+        "in": "header",
+        "name": "x-provisioning-token",
+        "type": "apiKey"
+      }
     }
   },
   "info": {
@@ -4298,6 +4310,39 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/health": {
+      "get": {
+        "operationId": "handle_health",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Service healthy"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Service unhealthy"
+          }
+        },
+        "security": [
+          {}
+        ],
+        "tags": [
+          "Health"
+        ]
+      }
+    },
     "/inventory/approvals": {
       "get": {
         "operationId": "handle_list_pending_approvals",
@@ -7149,5 +7194,10 @@
         ]
       }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
 }

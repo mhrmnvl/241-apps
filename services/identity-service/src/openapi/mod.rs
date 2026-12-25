@@ -1,10 +1,7 @@
 mod iam_docs;
 
-use platform_core::error::ErrorEnvelope;
-use platform_core::health::{HealthInfo, HealthResponse, HealthStatusDetail};
-use platform_core::response::PaginationMeta;
-use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder, SecurityScheme};
-use utoipa::{Modify, OpenApi};
+use platform_core::openapi::document;
+use utoipa::OpenApi;
 
 use crate::modules::accounts::domain::{
     AccountLookupResponseDto, AccountProfileResponseDto, AccountProvisionResultResponseDto,
@@ -34,42 +31,10 @@ use crate::modules::school_units::domain::{
 };
 use crate::modules::sso::domain::{SsoAppResponseDto, SsoExchangeDto, SsoExchangeResponseDto};
 
-struct SecurityAddon;
-
-impl Modify for SecurityAddon {
-    fn modify(&self, openapi: &mut utoipa::openapi::OpenApi) {
-        let components = openapi.components.get_or_insert_with(Default::default);
-        components.add_security_scheme(
-            "bearer_auth",
-            SecurityScheme::Http(
-                HttpBuilder::new()
-                    .scheme(HttpAuthScheme::Bearer)
-                    .bearer_format("JWT")
-                    .build(),
-            ),
-        );
-        components.add_security_scheme(
-            "provisioning_token",
-            SecurityScheme::ApiKey(ApiKey::Header(ApiKeyValue::new("x-provisioning-token"))),
-        );
-    }
-}
-
-#[utoipa::path(
-    get,
-    path = "/health",
-    tag = "Health",
-    responses((status = 200, body = HealthResponse))
-)]
-#[expect(dead_code, reason = "OpenAPI path spec for shared health_router")]
-fn health_spec() {}
-
 #[derive(OpenApi)]
 #[openapi(
     info(title = "241 Identity Service API"),
-    modifiers(&SecurityAddon),
     paths(
-        health_spec,
         crate::modules::auth::http::auth_handlers::handle_login,
         crate::modules::auth::http::auth_handlers::handle_refresh,
         crate::modules::auth::http::auth_handlers::handle_logout,
@@ -114,22 +79,54 @@ fn health_spec() {}
         crate::modules::accounts::http::lifecycle_handlers::handle_assign_role,
     ),
     components(schemas(
-        ErrorEnvelope, PaginationMeta, HealthResponse, HealthInfo, HealthStatusDetail,
-        LoginDto, IntrospectTokenDto, ChangePasswordDto, ForgotPasswordDto, ResetPasswordDto,
-        AuthSessionUserResponseDto, AuthLoginUserResponseDto, AuthLoginResponseDto,
-        AuthRefreshResponseDto, AuthIntrospectionResponseDto, AuthMeResponseDto,
-        AuthMessageResponseDto, AuthResultResponseDto, AuthPasswordResetRequestResponseDto,
-        SsoExchangeDto, SsoExchangeResponseDto, SsoAppResponseDto,
-        IngestAuditLogDto, AuditLogEntryResponseDto,
-        ProfileRefItemDto, ProfileAvatarFileDto, ProfileWithAvatarResponseDto, UpdateProfileDto,
-        BatchProfileLookupDto, ProfileSummaryResponseDto, ProfileNameResponseDto,
-        ProfileAddressResponseDto, CreateAddressDto, UpdateAddressDto,
-        ReligionResponseDto, BloodTypeResponseDto, RegionNodeResponseDto,
-        SchoolUnitAddressPartsDto, SchoolUnitSocialMediaItemDto, SchoolUnitProfileResponseDto,
-        ProvisionAccountAddressDto, ProvisionAccountProfileDto, ProvisionAccountDto,
-        SetAccountActiveDto, UpdateAccountProfileDto, AssignAccountRoleDto, ResetPasswordsDto,
-        AccountProvisionResultResponseDto, AccountLookupResponseDto, AccountSummaryResponseDto,
-        UserPublicResponseDto, AccountProfileResponseDto, ResetPasswordEntryDto,
+        LoginDto,
+        IntrospectTokenDto,
+        ChangePasswordDto,
+        ForgotPasswordDto,
+        ResetPasswordDto,
+        AuthSessionUserResponseDto,
+        AuthLoginUserResponseDto,
+        AuthLoginResponseDto,
+        AuthRefreshResponseDto,
+        AuthIntrospectionResponseDto,
+        AuthMeResponseDto,
+        AuthMessageResponseDto,
+        AuthResultResponseDto,
+        AuthPasswordResetRequestResponseDto,
+        SsoExchangeDto,
+        SsoExchangeResponseDto,
+        SsoAppResponseDto,
+        IngestAuditLogDto,
+        AuditLogEntryResponseDto,
+        ProfileRefItemDto,
+        ProfileAvatarFileDto,
+        ProfileWithAvatarResponseDto,
+        UpdateProfileDto,
+        BatchProfileLookupDto,
+        ProfileSummaryResponseDto,
+        ProfileNameResponseDto,
+        ProfileAddressResponseDto,
+        CreateAddressDto,
+        UpdateAddressDto,
+        ReligionResponseDto,
+        BloodTypeResponseDto,
+        RegionNodeResponseDto,
+        SchoolUnitAddressPartsDto,
+        SchoolUnitSocialMediaItemDto,
+        SchoolUnitProfileResponseDto,
+        ProvisionAccountAddressDto,
+        ProvisionAccountProfileDto,
+        ProvisionAccountDto,
+        SetAccountActiveDto,
+        UpdateAccountProfileDto,
+        AssignAccountRoleDto,
+        ResetPasswordsDto,
+        AccountProvisionResultResponseDto,
+        AccountLookupResponseDto,
+        AccountSummaryResponseDto,
+        UserPublicResponseDto,
+        AccountProfileResponseDto,
+        ResetPasswordEntryDto,
     ))
 )]
 pub struct IdentityOpenApi;
@@ -137,6 +134,5 @@ pub struct IdentityOpenApi;
 pub fn build_openapi_document() -> utoipa::openapi::OpenApi {
     let mut doc = IdentityOpenApi::openapi();
     doc.merge(iam_docs::iam_openapi());
-    env!("CARGO_PKG_VERSION").clone_into(&mut doc.info.version);
-    doc
+    document(doc, env!("CARGO_PKG_VERSION"))
 }

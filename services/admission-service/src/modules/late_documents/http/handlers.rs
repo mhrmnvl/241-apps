@@ -22,7 +22,6 @@ use crate::state::AdmissionState;
     path = "/admissions/late-documents",
     tag = "Admission — Late documents",
     params(LateDocumentQuery),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = QueueResponse<LateDocumentRowDto, LateDocumentMetaDto>),
         (status = 400, body = ErrorEnvelope),
@@ -49,7 +48,6 @@ pub(crate) async fn handle_list_late_documents(
         ("documentTypeId" = Uuid, Path, description = "Document type ID")
     ),
     request_body(content = UploadFileForm, content_type = "multipart/form-data"),
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<LateDocumentSavedDto>),
         (status = 400, body = ErrorEnvelope),
@@ -85,7 +83,6 @@ pub(crate) async fn handle_upload_late_document(
         ("documentId" = Uuid, Path, description = "Document ID")
     ),
     request_body = DecideLateDocumentRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<LateDocumentSavedDto>),
         (status = 400, body = ErrorEnvelope),

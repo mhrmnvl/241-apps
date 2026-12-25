@@ -16,6 +16,7 @@ use crate::state::EmployeeState;
     get,
     path = "/employees/public-summary",
     tag = "Employees Internal",
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<EmployeePublicSummaryDto>),
         (status = 401, body = ErrorEnvelope)
@@ -34,6 +35,7 @@ pub(crate) async fn handle_public_summary(
     get,
     path = "/employees/directory",
     tag = "Employees Internal",
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<EmployeeDirectoryDto>>),
         (status = 401, body = ErrorEnvelope)
@@ -53,6 +55,7 @@ pub(crate) async fn handle_directory(
     path = "/employees/by-ids",
     tag = "Employees Internal",
     request_body = EmployeeIdsInput,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<EmployeeRefDto>>),
         (status = 400, body = ErrorEnvelope),
@@ -74,6 +77,7 @@ pub(crate) async fn handle_by_ids(
     path = "/employees/by-user/{userId}/numbers",
     tag = "Employees Internal",
     params(("userId" = Uuid, Path)),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<EmployeeNumbersDto>),
         (status = 401, body = ErrorEnvelope)
@@ -94,6 +98,7 @@ pub(crate) async fn handle_numbers_by_user(
     path = "/employees/by-user/{userId}",
     tag = "Employees Internal",
     params(("userId" = Uuid, Path)),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<EmployeeIdByUserDto>),
         (status = 401, body = ErrorEnvelope)
@@ -114,6 +119,7 @@ pub(crate) async fn handle_by_user(
     path = "/employees/{id}/exists",
     tag = "Employees Internal",
     params(("id" = Uuid, Path)),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<EmployeeExistsDto>),
         (status = 401, body = ErrorEnvelope)

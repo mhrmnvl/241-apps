@@ -87,6 +87,7 @@ pub(crate) async fn handle_close_period(
     path = "/presence/periods/{year}/{month}/closed",
     tag = "Attendance Periods",
     params(("year" = i32, Path), ("month" = i32, Path)),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<PeriodClosedDto>),
         (status = 400, body = ErrorEnvelope),

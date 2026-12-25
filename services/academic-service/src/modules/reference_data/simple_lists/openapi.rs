@@ -73,15 +73,11 @@ fn id_param() -> Parameter {
 fn finalize_op(
     tag: String,
     op_id: String,
-    scheme: &str,
     mut builder: OperationBuilder,
     errors: &[&str],
 ) -> Operation {
     let err = ErrorEnvelope::name();
-    builder = builder
-        .tag(tag)
-        .operation_id(Some(op_id))
-        .security(SecurityRequirement::new(scheme, Vec::<String>::new()));
+    builder = builder.tag(tag).operation_id(Some(op_id));
     for status in errors {
         builder = builder.response(*status, json_res(&err));
     }
@@ -90,13 +86,14 @@ fn finalize_op(
 
 fn pub_op(kind: SimpleListKind, verb: &str, b: OperationBuilder, errs: &[&str]) -> Operation {
     let op_id = format!("{verb}_{}", kind.table_name());
-    finalize_op(kind.tag().to_owned(), op_id, "bearerAuth", b, errs)
+    finalize_op(kind.tag().to_owned(), op_id, b, errs)
 }
 
 fn int_op(kind: SimpleListKind, verb: &str, b: OperationBuilder, errs: &[&str]) -> Operation {
     let tag = format!("{} Internal", kind.tag());
     let op_id = format!("{verb}_{}", kind.table_name());
-    finalize_op(tag, op_id, "provisioningToken", b, errs)
+    let token = SecurityRequirement::new("provisioningToken", Vec::<String>::new());
+    finalize_op(tag, op_id, b.security(token), errs)
 }
 
 fn public_base_item(kind: SimpleListKind) -> PathItem {

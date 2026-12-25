@@ -107,12 +107,7 @@ impl Respond for BatchProfileResponder {
             .enumerate()
             .filter_map(|(idx, val)| {
                 let uid = val.as_str().and_then(|s| Uuid::parse_str(s).ok())?;
-                let date = if idx % 2 == 0 {
-                    "1980-06-15"
-                } else {
-                    "1980-06-15T00:00:00.000Z"
-                };
-                Some(profile_json(uid, &format!("Pegawai {idx}"), date))
+                Some(profile_json(uid, &format!("Pegawai {idx}"), "1980-06-15"))
             })
             .collect();
         ResponseTemplate::new(200).set_body_json(json!({ "data": rows }))
@@ -379,7 +374,7 @@ async fn account_update_profile_forwards_only_supported_fields() -> TestResult {
                 "nik": "3578010101700001",
                 "gender": "MALE",
                 "birthPlace": "Surabaya",
-                "birthDate": "1980-06-15T00:00:00.000Z",
+                "birthDate": "1980-06-15",
                 "email": "baru@example.com",
                 "phone": null
             }

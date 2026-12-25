@@ -1,3 +1,4 @@
+use platform_core::openapi::document;
 use utoipa::OpenApi;
 
 use crate::clients::academic_lookup::{ClassroomRef, SemesterRef};
@@ -25,10 +26,6 @@ use crate::modules::letters::{
     UpdateLetterAttachmentInput, UpdateLetterCounterInput, UpdateLetterInput,
     UpdateLetterSettingsInput, UpdateSignerInput, UploadLetterAttachmentForm, VoidLetterInput,
 };
-use platform_core::error::ErrorEnvelope;
-use platform_core::health::{HealthInfo, HealthResponse, HealthStatusDetail};
-use platform_core::pagination::SortOrder;
-use platform_core::response::PaginationMeta;
 
 #[derive(OpenApi)]
 #[openapi(
@@ -81,12 +78,6 @@ use platform_core::response::PaginationMeta;
         crate::modules::letters::http::attachments_http::handle_delete_letter_attachment,
     ),
     components(schemas(
-        ErrorEnvelope,
-        PaginationMeta,
-        SortOrder,
-        HealthResponse,
-        HealthInfo,
-        HealthStatusDetail,
         SemesterRef,
         ClassroomRef,
         SchoolProfileRef,
@@ -161,6 +152,5 @@ pub fn build_openapi_document() -> utoipa::openapi::OpenApi {
     doc.merge(crate::modules::activities::http::ActivitiesApi::openapi());
     doc.merge(crate::modules::dashboard::http::DashboardApi::openapi());
     doc.merge(crate::modules::references::http::ReferencesApi::openapi());
-    env!("CARGO_PKG_VERSION").clone_into(&mut doc.info.version);
-    doc
+    document(doc, env!("CARGO_PKG_VERSION"))
 }

@@ -9731,6 +9731,18 @@
         ],
         "type": "string"
       }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "provisioningToken": {
+        "in": "header",
+        "name": "x-provisioning-token",
+        "type": "apiKey"
+      }
     }
   },
   "info": {
@@ -12698,6 +12710,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Exam Scores"
         ]
@@ -13548,7 +13565,7 @@
                 }
               }
             },
-            "description": "Service is healthy"
+            "description": "Service healthy"
           },
           "503": {
             "content": {
@@ -13558,9 +13575,12 @@
                 }
               }
             },
-            "description": "Database unavailable"
+            "description": "Service unhealthy"
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Health"
         ]
@@ -14663,6 +14683,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Report Cards"
         ]
@@ -15945,5 +15970,10 @@
         ]
       }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
 }

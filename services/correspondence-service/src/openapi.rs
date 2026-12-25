@@ -1,7 +1,4 @@
-use platform_core::error::ErrorEnvelope;
-use platform_core::health::{HealthInfo, HealthResponse, HealthStatusDetail};
-use platform_core::pagination::SortOrder;
-use platform_core::response::PaginationMeta;
+use platform_core::openapi::document;
 use utoipa::OpenApi;
 
 use crate::clients::identity_lookup::SchoolProfileRef;
@@ -104,12 +101,6 @@ use crate::shared::decree::{DecreeDecision, DecreeSections};
         dash_http::handle_get_dashboard,
     ),
     components(schemas(
-        ErrorEnvelope,
-        PaginationMeta,
-        SortOrder,
-        HealthResponse,
-        HealthInfo,
-        HealthStatusDetail,
         SchoolProfileRef,
         DecreeDecision,
         DecreeSections,
@@ -165,7 +156,5 @@ use crate::shared::decree::{DecreeDecision, DecreeSections};
 pub struct CorrespondenceOpenApi;
 
 pub fn build_openapi_document() -> utoipa::openapi::OpenApi {
-    let mut doc = CorrespondenceOpenApi::openapi();
-    env!("CARGO_PKG_VERSION").clone_into(&mut doc.info.version);
-    doc
+    document(CorrespondenceOpenApi::openapi(), env!("CARGO_PKG_VERSION"))
 }

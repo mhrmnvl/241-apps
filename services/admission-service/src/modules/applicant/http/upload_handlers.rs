@@ -21,7 +21,6 @@ use crate::state::AdmissionState;
     tag = "Admission — Applicant",
     params(("typeCode" = String, Path, description = "Document type code")),
     request_body(content = UploadFileForm, content_type = "multipart/form-data"),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<AdmissionDocumentDto>),
         (status = 400, body = ErrorEnvelope),
@@ -52,7 +51,6 @@ pub(crate) async fn handle_upload_document(
     path = "/admissions/my-application/attachments",
     tag = "Admission — Applicant",
     request_body(content = UploadFileForm, content_type = "multipart/form-data"),
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<AdmissionAttachmentDto>),
         (status = 400, body = ErrorEnvelope),
@@ -82,7 +80,6 @@ pub(crate) async fn handle_upload_attachment(
     path = "/admissions/my-application/payment",
     tag = "Admission — Applicant",
     request_body(content = UploadPaymentProofForm, content_type = "multipart/form-data"),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<AdmissionPaymentDto>),
         (status = 400, body = ErrorEnvelope),

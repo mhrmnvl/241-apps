@@ -99,6 +99,7 @@ pub(crate) async fn handle_get_media_usage(
     path = "/portal/public/media/{fileId}",
     tag = "Portal Public Media",
     params(("fileId" = Uuid, Path), PublicMediaQuery),
+    security(()),
     responses(
         (status = 302, description = "Redirect ke URL presigned S3 media publik"),
         (status = 404, body = ErrorEnvelope)

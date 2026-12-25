@@ -1,4 +1,5 @@
 pub mod access_control;
+pub mod actor_names;
 pub mod audit_log;
 pub mod auth;
 pub mod cache;

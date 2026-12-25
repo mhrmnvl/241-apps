@@ -35,6 +35,7 @@ pub(crate) fn router() -> Router<AcademicState> {
     get,
     path = "/academic-public/summary",
     tag = "Academic Public",
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<AcademicPublicSummaryDto>),
         (status = 401, body = ErrorEnvelope)

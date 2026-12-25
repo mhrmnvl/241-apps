@@ -27,7 +27,6 @@ pub fn router() -> Router<IdentityState> {
     path = "/sessions/users/{userId}",
     operation_id = "list_user_sessions",
     tag = "Sessions",
-    security(("bearer_auth" = [])),
     params(("userId" = Uuid, Path, description = "User UUID")),
     responses((status = 200, body = ApiResponse<Vec<AuthSessionResponseDto>>), (status = 401), (status = 403), (status = 404))
 )]
@@ -47,7 +46,6 @@ pub async fn handle_list_user_sessions(
     path = "/sessions/{id}/revoke",
     operation_id = "revoke_session",
     tag = "Sessions",
-    security(("bearer_auth" = [])),
     params(("id" = Uuid, Path, description = "Session UUID")),
     responses((status = 204), (status = 401), (status = 403), (status = 404))
 )]
@@ -66,7 +64,6 @@ pub async fn handle_revoke_session(
     path = "/sessions/users/{userId}/revoke-all",
     operation_id = "revoke_all_user_sessions",
     tag = "Sessions",
-    security(("bearer_auth" = [])),
     params(("userId" = Uuid, Path, description = "User UUID")),
     responses((status = 204), (status = 401), (status = 403), (status = 404))
 )]

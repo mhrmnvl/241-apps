@@ -93,6 +93,7 @@ pub(crate) fn router() -> Router<AssessmentState> {
     path = "/exam-scores",
     tag = "Exam Scores",
     request_body = ReceiveExamScoreRequest,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<ExamScoreReceiptDto>),
         (status = 400, body = ErrorEnvelope),

@@ -14,6 +14,7 @@ use crate::state::PortalState;
     path = "/portal/public/posts",
     tag = "Portal Public Posts",
     params(PublicPostListQuery),
+    security(()),
     responses(
         (status = 200, body = PaginatedResponse<PostSummaryDto>),
         (status = 400, body = ErrorEnvelope)
@@ -31,6 +32,7 @@ pub(crate) async fn handle_list_public_posts(
     path = "/portal/public/posts/{type}/{slug}",
     tag = "Portal Public Posts",
     params(("type" = String, Path), ("slug" = String, Path)),
+    security(()),
     responses(
         (status = 200, body = ApiResponse<PostDetailDto>),
         (status = 301, description = "Permanent redirect to the latest post slug"),
@@ -56,6 +58,7 @@ pub(crate) async fn handle_get_public_post(
     path = "/portal/public/posts/{type}/{slug}/related",
     tag = "Portal Public Posts",
     params(("type" = String, Path), ("slug" = String, Path)),
+    security(()),
     responses(
         (status = 200, body = ApiResponse<Vec<PostSummaryDto>>),
         (status = 404, body = ErrorEnvelope)

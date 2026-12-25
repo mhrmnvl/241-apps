@@ -7026,6 +7026,18 @@
         ],
         "type": "string"
       }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "provisioningToken": {
+        "in": "header",
+        "name": "x-provisioning-token",
+        "type": "apiKey"
+      }
     }
   },
   "info": {
@@ -7051,7 +7063,7 @@
                 }
               }
             },
-            "description": "Service is healthy"
+            "description": "Service healthy"
           },
           "503": {
             "content": {
@@ -7061,9 +7073,12 @@
                 }
               }
             },
-            "description": "Database unavailable"
+            "description": "Service unhealthy"
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Health"
         ]
@@ -7243,6 +7258,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Parents"
         ]
@@ -7573,6 +7593,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -7807,6 +7832,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -7854,6 +7884,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -7901,6 +7936,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -7940,6 +7980,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -7987,6 +8032,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -8026,6 +8076,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -8073,6 +8128,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -8111,6 +8171,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -8158,6 +8223,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -8197,6 +8267,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Student Enrollments"
         ]
@@ -9707,6 +9782,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -9754,6 +9834,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -9801,6 +9886,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -9840,6 +9930,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -9894,6 +9989,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -10340,6 +10440,14 @@
             }
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -10405,6 +10513,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -10452,6 +10565,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -10499,6 +10617,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -10527,6 +10650,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Students"
         ]
@@ -10893,5 +11021,10 @@
         ]
       }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
 }

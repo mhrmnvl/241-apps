@@ -505,7 +505,7 @@ fn export_profiles_payload(existing_user: Uuid, second_user: Uuid) -> Value {
             "nik": "3204010101100099",
             "gender": "MALE",
             "birthPlace": "Garut",
-            "birthDate": "2010-04-02T00:00:00.000Z",
+            "birthDate": "2010-04-02",
             "email": null,
             "phone": null
         }

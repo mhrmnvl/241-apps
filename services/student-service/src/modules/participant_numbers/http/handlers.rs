@@ -64,6 +64,7 @@ pub(crate) async fn handle_get_student_participant_number(
     path = "/students/by-id/{studentId}/participant-number",
     tag = "Students",
     params(("studentId" = Uuid, Path), ParticipantNumberQuery),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<ParticipantNumberDto>),
         (status = 400, body = ErrorEnvelope),
@@ -86,6 +87,7 @@ pub(crate) async fn handle_get_internal_participant_number(
     path = "/students/participant-numbers/issue",
     tag = "Students",
     request_body = IssueParticipantNumbersInput,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<IssueParticipantNumbersResult>),
         (status = 401, body = ErrorEnvelope),
@@ -108,6 +110,7 @@ pub(crate) async fn handle_issue_participant_numbers(
     path = "/students/participant-numbers/lookup",
     tag = "Students",
     request_body = LookupParticipantNumbersInput,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ParticipantNumberEntryDto>>),
         (status = 400, body = ErrorEnvelope),

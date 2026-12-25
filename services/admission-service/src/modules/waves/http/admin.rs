@@ -19,7 +19,6 @@ use crate::state::AdmissionState;
     path = "/admissions/waves",
     tag = "Admission — Waves",
     params(ListWavesQuery),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = QueueResponse<WaveSummaryDto, PageMeta>),
         (status = 401, body = ErrorEnvelope),
@@ -40,7 +39,6 @@ pub(crate) async fn handle_list_waves(
     path = "/admissions/waves/{id}",
     tag = "Admission — Waves",
     params(("id" = Uuid, Path, description = "Wave ID")),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<WaveDto>),
         (status = 401, body = ErrorEnvelope),
@@ -62,7 +60,6 @@ pub(crate) async fn handle_get_wave(
     path = "/admissions/waves",
     tag = "Admission — Waves",
     request_body = CreateWaveRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<WaveDto>),
         (status = 400, body = ErrorEnvelope),
@@ -89,7 +86,6 @@ pub(crate) async fn handle_create_wave(
     tag = "Admission — Waves",
     params(("id" = Uuid, Path, description = "Wave ID")),
     request_body = UpdateWaveRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<WaveDto>),
         (status = 400, body = ErrorEnvelope),
@@ -117,7 +113,6 @@ pub(crate) async fn handle_update_wave(
     path = "/admissions/waves/{id}",
     tag = "Admission — Waves",
     params(("id" = Uuid, Path, description = "Wave ID")),
-    security(("bearerAuth" = [])),
     responses(
         (status = 204, description = "Wave deleted"),
         (status = 401, body = ErrorEnvelope),

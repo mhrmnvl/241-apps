@@ -13,6 +13,7 @@ use crate::state::AcademicState;
     get,
     path = "/grades/active",
     tag = "Grades Internal",
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<GradeSummaryDto>>),
         (status = 401, body = ErrorEnvelope)
@@ -30,6 +31,7 @@ pub(crate) async fn handle_list_active_grades(
     path = "/grades/by-ids",
     tag = "Grades Internal",
     request_body = GradeIdsRequest,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<GradeSummaryDto>>),
         (status = 400, body = ErrorEnvelope),

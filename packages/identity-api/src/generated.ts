@@ -443,7 +443,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["health_spec"];
+        get: operations["handle_health"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2529,6 +2529,8 @@ export interface components {
             id: string;
             name: string;
         };
+        /** @enum {string} */
+        SortOrder: "asc" | "desc";
         SsoAppResponseDto: {
             key: string;
             label: string;
@@ -3865,7 +3867,7 @@ export interface operations {
             };
         };
     };
-    health_spec: {
+    handle_health: {
         parameters: {
             query?: never;
             header?: never;
@@ -3874,7 +3876,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Service healthy */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+            /** @description Service unhealthy */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -10,6 +10,7 @@ use crate::state::AdmissionState;
     get,
     path = "/admissions/waves/active",
     tag = "Admission — Public",
+    security(()),
     responses(
         (status = 200, body = ApiResponse<ActiveWavesResponseDto>),
         (status = 503, body = ErrorEnvelope)

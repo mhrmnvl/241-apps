@@ -19,8 +19,8 @@ use crate::state::IdentityState;
     get,
     path = "/accounts/{userId}", operation_id = "get_one",
     tag = "Accounts",
-    security(("provisioning_token" = [])),
     params(("userId" = Uuid, Path, description = "User UUID")),
+    security(("provisioningToken" = [])),
     responses((status = 200, body = ApiResponse<AccountSummaryResponseDto>), (status = 401), (status = 404))
 )]
 pub async fn handle_get_one(
@@ -37,9 +37,9 @@ pub async fn handle_get_one(
     patch,
     path = "/accounts/{userId}", operation_id = "set_active",
     tag = "Accounts",
-    security(("provisioning_token" = [])),
     params(("userId" = Uuid, Path, description = "User UUID")),
     request_body = SetAccountActiveDto,
+    security(("provisioningToken" = [])),
     responses((status = 200, body = ApiResponse<UserPublicResponseDto>), (status = 401), (status = 404))
 )]
 pub async fn handle_set_active(
@@ -57,8 +57,8 @@ pub async fn handle_set_active(
     delete,
     path = "/accounts/{userId}", operation_id = "deprovision",
     tag = "Accounts",
-    security(("provisioning_token" = [])),
     params(("userId" = Uuid, Path, description = "User UUID")),
+    security(("provisioningToken" = [])),
     responses((status = 204), (status = 401), (status = 404))
 )]
 pub async fn handle_deprovision(
@@ -74,9 +74,9 @@ pub async fn handle_deprovision(
     patch,
     path = "/accounts/{userId}/profile", operation_id = "update_profile",
     tag = "Accounts",
-    security(("provisioning_token" = [])),
     params(("userId" = Uuid, Path, description = "User UUID")),
     request_body = UpdateAccountProfileDto,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<AccountProfileResponseDto>),
         (status = 400),
@@ -100,9 +100,9 @@ pub async fn handle_update_profile(
     post,
     path = "/accounts/{userId}/roles", operation_id = "assign_role",
     tag = "Accounts",
-    security(("provisioning_token" = [])),
     params(("userId" = Uuid, Path, description = "User UUID")),
     request_body = AssignAccountRoleDto,
+    security(("provisioningToken" = [])),
     responses((status = 204), (status = 401), (status = 404))
 )]
 pub async fn handle_assign_role(

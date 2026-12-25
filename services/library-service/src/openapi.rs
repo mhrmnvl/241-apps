@@ -1,3 +1,4 @@
+use platform_core::openapi::document;
 use utoipa::OpenApi;
 
 use crate::clients::academic_lookup::{ClassroomRef, SemesterRef};
@@ -22,10 +23,6 @@ use crate::modules::clearance::http::BatchClearanceInput;
 use crate::modules::dashboard::http::{DashboardDto, TopBorrowedTitle};
 use crate::modules::policy::domain::{BorrowerType, LibraryPolicy, UpdatePolicyInput};
 use crate::modules::references::http::BorrowerSearchItem;
-use platform_core::error::ErrorEnvelope;
-use platform_core::health::{HealthInfo, HealthResponse, HealthStatusDetail};
-use platform_core::pagination::SortOrder;
-use platform_core::response::PaginationMeta;
 
 #[derive(OpenApi)]
 #[openapi(
@@ -68,12 +65,6 @@ use platform_core::response::PaginationMeta;
         crate::modules::dashboard::http::handle_dashboard,
     ),
     components(schemas(
-        ErrorEnvelope,
-        PaginationMeta,
-        SortOrder,
-        HealthResponse,
-        HealthInfo,
-        HealthStatusDetail,
         BorrowerType,
         LibraryPolicy,
         UpdatePolicyInput,
@@ -118,7 +109,5 @@ use platform_core::response::PaginationMeta;
 pub struct LibraryOpenApi;
 
 pub fn build_openapi_document() -> utoipa::openapi::OpenApi {
-    let mut doc = LibraryOpenApi::openapi();
-    env!("CARGO_PKG_VERSION").clone_into(&mut doc.info.version);
-    doc
+    document(LibraryOpenApi::openapi(), env!("CARGO_PKG_VERSION"))
 }

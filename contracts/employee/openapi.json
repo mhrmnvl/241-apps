@@ -3830,6 +3830,13 @@
         ],
         "type": "string"
       },
+      "SortOrder": {
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "type": "string"
+      },
       "UpdateEmployeeInput": {
         "properties": {
           "employmentTypeId": {
@@ -4041,6 +4048,18 @@
           "FEMALE"
         ],
         "type": "string"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "provisioningToken": {
+        "in": "header",
+        "name": "x-provisioning-token",
+        "type": "apiKey"
       }
     }
   },
@@ -4739,6 +4758,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Employees Internal"
         ]
@@ -4778,6 +4802,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Employees Internal"
         ]
@@ -4817,6 +4846,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Employees Internal"
         ]
@@ -4845,6 +4879,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Employees Internal"
         ]
@@ -5070,6 +5109,14 @@
             }
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Employees"
         ]
@@ -5164,6 +5211,14 @@
             }
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Employees"
         ]
@@ -5192,6 +5247,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Employees Internal"
         ]
@@ -5484,6 +5544,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Employees Internal"
         ]
@@ -5994,7 +6059,7 @@
     },
     "/health": {
       "get": {
-        "operationId": "health_check",
+        "operationId": "handle_health",
         "responses": {
           "200": {
             "content": {
@@ -6004,7 +6069,7 @@
                 }
               }
             },
-            "description": "Service and database are healthy"
+            "description": "Service healthy"
           },
           "503": {
             "content": {
@@ -6014,9 +6079,12 @@
                 }
               }
             },
-            "description": "Database health check failed"
+            "description": "Service unhealthy"
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Health"
         ]
@@ -6610,6 +6678,11 @@
             }
           }
         },
+        "security": [
+          {
+            "provisioningToken": []
+          }
+        ],
         "tags": [
           "Payroll Internal"
         ]
@@ -8061,5 +8134,10 @@
         ]
       }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
 }

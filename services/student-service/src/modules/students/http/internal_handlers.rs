@@ -18,6 +18,7 @@ use crate::state::StudentState;
     get,
     path = "/students/public-summary",
     tag = "Students",
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<StudentPublicSummaryDto>),
         (status = 401, body = ErrorEnvelope)
@@ -37,6 +38,7 @@ pub(crate) async fn handle_public_summary(
     path = "/students/directory",
     tag = "Students",
     params(DirectoryQuery),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<StudentDirectoryItemDto>>),
         (status = 400, body = ErrorEnvelope),
@@ -59,6 +61,7 @@ pub(crate) async fn handle_directory(
     path = "/students/by-ids",
     tag = "Students",
     request_body = StudentIdsInput,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<StudentDirectoryItemDto>>),
         (status = 400, body = ErrorEnvelope),
@@ -80,6 +83,7 @@ pub(crate) async fn handle_by_ids(
     path = "/students/personal-data/by-ids",
     tag = "Students",
     request_body = StudentIdsInput,
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<StudentPersonalDataDto>>),
         (status = 400, body = ErrorEnvelope),
@@ -101,6 +105,7 @@ pub(crate) async fn handle_personal_data_by_ids(
     path = "/students/by-user/{userId}",
     tag = "Students",
     params(("userId" = Uuid, Path)),
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<StudentByUserDto>),
         (status = 401, body = ErrorEnvelope)

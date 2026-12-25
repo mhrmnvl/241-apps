@@ -644,16 +644,10 @@ async fn person_refs_resolves_employees() -> TestResult {
     .await;
 
     let employee = HttpEmployeeLookup::new(default_client()?, server.uri());
-    let profile = ProfileBatchClient::<NameProfile>::new(
-        default_client()?,
-        server.uri(),
-        Duration::from_secs(60),
-    );
-    assert!(
-        resolve_employee_refs(&[], &employee, &profile)
-            .await?
-            .is_empty()
-    );
+    let ttl = Duration::from_secs(60);
+    let profile = ProfileBatchClient::<NameProfile>::new(default_client()?, server.uri(), ttl);
+    let none = resolve_employee_refs(&[], &employee, &profile).await?;
+    assert!(none.is_empty());
 
     let map = resolve_employee_refs(&[emp1, emp2], &employee, &profile).await?;
     assert_eq!(

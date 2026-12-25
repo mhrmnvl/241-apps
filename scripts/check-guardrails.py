@@ -334,6 +334,30 @@ def check_filter_names(root: pathlib.Path) -> list[str]:
     return errors
 
 
+ENDPOINT_RE = re.compile(r"(.*?)\n\)\].*?\bfn (\w+)(.*?)\n?\)\s*->", re.S)
+CALLERS = {
+    "AuthenticatedUser": None,
+    "ProvisioningToken": 'security(("provisioningToken" = []))',
+    ": Caller": 'security(("bearerAuth" = []), ("provisioningToken" = []))',
+    "AuthenticatedDevice": 'security(("deviceToken" = []))',
+}
+
+
+def check_endpoint_callers(root: pathlib.Path) -> list[str]:
+    errors = []
+    for path in sorted((root / "services").glob("*/src/**/*.rs")):
+        for part in path.read_text(encoding="utf-8").split("#[utoipa::path(")[1:]:
+            described, name, arguments = ENDPOINT_RE.match(part).groups()
+            caller = next((c for c in CALLERS if c in arguments), None)
+            wanted = CALLERS[caller] if caller else "security(())"
+            if wanted is None and "security(" not in described:
+                continue
+            if wanted is None or wanted not in " ".join(described.split()):
+                where = path.relative_to(root).as_posix()
+                errors.append(f"{where}: {name} must say {wanted or 'no security, a signed-in person is the default'}")
+    return errors
+
+
 def check_workspace(
     root: pathlib.Path, test_size_baseline: dict[str, int] | None = None
 ) -> list[str]:
@@ -412,6 +436,7 @@ def main() -> int:
         + check_table_writers(root)
         + check_request_names(root)
         + check_duration_names(root)
+        + check_endpoint_callers(root)
     )
     if errors:
         for err in errors:

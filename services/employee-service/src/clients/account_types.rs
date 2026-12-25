@@ -21,7 +21,6 @@ pub struct ProvisionAccountProfileInput {
     pub nik: String,
     pub gender: String,
     pub birth_place: String,
-    #[serde(deserialize_with = "crate::clients::deserialize_flexible_date")]
     pub birth_date: Date,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub email: Option<String>,
@@ -66,7 +65,6 @@ pub struct AccountProfile {
     #[schema(value_type = UserGender)]
     pub gender: String,
     pub birth_place: String,
-    #[serde(deserialize_with = "crate::clients::deserialize_flexible_date")]
     pub birth_date: Date,
     #[serde(default)]
     pub email: Option<String>,

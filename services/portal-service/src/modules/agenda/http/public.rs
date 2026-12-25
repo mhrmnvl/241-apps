@@ -11,6 +11,7 @@ use crate::state::PortalState;
     path = "/portal/public/agenda",
     tag = "Portal Public Agenda",
     params(PublicAgendaListQuery),
+    security(()),
     responses(
         (status = 200, body = PaginatedResponse<AgendaSummaryDto>)
     )
@@ -27,6 +28,7 @@ pub(crate) async fn handle_list_public_agendas(
     path = "/portal/public/agenda/{slug}",
     tag = "Portal Public Agenda",
     params(("slug" = String, Path)),
+    security(()),
     responses(
         (status = 200, body = ApiResponse<AgendaSummaryDto>),
         (status = 404, body = ErrorEnvelope)

@@ -10201,11 +10201,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Applicant"
         ]
@@ -10297,11 +10292,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Admin"
         ]
@@ -10374,11 +10364,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Admin Registration"
         ]
@@ -10437,11 +10422,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Admin"
         ]
@@ -10519,11 +10499,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Admin"
         ]
@@ -10619,11 +10594,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Admin Registration"
         ]
@@ -10720,11 +10690,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Admin"
         ]
@@ -10829,11 +10794,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Admin Registration"
         ]
@@ -10929,11 +10889,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Admin"
         ]
@@ -11020,11 +10975,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Admin Registration"
         ]
@@ -11120,11 +11070,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Admin Registration"
         ]
@@ -11211,11 +11156,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Admin"
         ]
@@ -11302,11 +11242,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Admin"
         ]
@@ -11393,11 +11328,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Admin"
         ]
@@ -11474,11 +11404,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Admin Registration"
         ]
@@ -11546,11 +11471,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Admin"
         ]
@@ -11588,11 +11508,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Bank accounts"
         ]
@@ -11647,11 +11562,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Bank accounts"
         ]
@@ -11704,11 +11614,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Bank accounts"
         ]
@@ -11784,11 +11689,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Bank accounts"
         ]
@@ -11880,11 +11780,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Decisions"
         ]
@@ -11941,11 +11836,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Decisions"
         ]
@@ -12023,11 +11913,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Decisions"
         ]
@@ -12114,11 +11999,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Decisions"
         ]
@@ -12205,11 +12085,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Decisions"
         ]
@@ -12296,11 +12171,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Decisions"
         ]
@@ -12392,11 +12262,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Document review"
         ]
@@ -12455,11 +12320,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Document review"
         ]
@@ -12556,11 +12416,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Document review"
         ]
@@ -12647,11 +12502,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Document review"
         ]
@@ -12689,11 +12539,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Document types"
         ]
@@ -12757,11 +12602,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Document types"
         ]
@@ -12818,11 +12658,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Document types"
         ]
@@ -12884,11 +12719,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Document types"
         ]
@@ -12973,11 +12803,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Document types"
         ]
@@ -13015,11 +12840,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Downloads"
         ]
@@ -13092,11 +12912,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Downloads"
         ]
@@ -13116,6 +12931,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Admission — Public"
         ]
@@ -13172,11 +12990,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Downloads"
         ]
@@ -13229,11 +13042,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Downloads"
         ]
@@ -13327,11 +13135,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Downloads"
         ]
@@ -13369,6 +13172,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Admission — Public"
         ]
@@ -13460,11 +13266,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Enrollments"
         ]
@@ -13539,11 +13340,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Enrollments"
         ]
@@ -13618,11 +13414,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Enrollments"
         ]
@@ -13698,11 +13489,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Enrollments"
         ]
@@ -13768,11 +13554,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Enrollments"
         ]
@@ -13868,11 +13649,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Enrollments"
         ]
@@ -13936,11 +13712,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Files"
         ]
@@ -13978,11 +13749,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Applicant"
         ]
@@ -14011,6 +13777,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Admission — Public"
         ]
@@ -14233,6 +14002,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Admission — Public"
         ]
@@ -14270,11 +14042,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Landing"
         ]
@@ -14312,11 +14079,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Landing"
         ]
@@ -14382,11 +14144,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Landing"
         ]
@@ -14424,6 +14181,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Admission — Public"
         ]
@@ -14470,11 +14230,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Landing"
         ]
@@ -14542,11 +14297,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Landing"
         ]
@@ -14656,11 +14406,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Late documents"
         ]
@@ -14757,11 +14502,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Late documents"
         ]
@@ -14867,11 +14607,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Late documents"
         ]
@@ -14954,11 +14689,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Announcements"
         ]
@@ -15013,11 +14743,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Announcements"
         ]
@@ -15070,11 +14795,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Announcements"
         ]
@@ -15150,11 +14870,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Announcements"
         ]
@@ -15213,11 +14928,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Announcements"
         ]
@@ -15264,11 +14974,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Applicant"
         ]
@@ -15341,11 +15046,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Applicant"
         ]
@@ -15429,11 +15129,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Applicant"
         ]
@@ -15528,11 +15223,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Applicant"
         ]
@@ -15588,11 +15278,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Applicant"
         ]
@@ -15639,11 +15324,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Applicant"
         ]
@@ -15727,11 +15407,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Applicant"
         ]
@@ -15796,11 +15471,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Applicant"
         ]
@@ -15838,11 +15508,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Applicant"
         ]
@@ -15901,11 +15566,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Applicant"
         ]
@@ -15997,11 +15657,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Payments"
         ]
@@ -16083,11 +15738,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Payments"
         ]
@@ -16135,11 +15785,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Payments"
         ]
@@ -16226,11 +15871,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Payments"
         ]
@@ -16317,11 +15957,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Payments"
         ]
@@ -16387,6 +16022,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Admission — Public"
         ]
@@ -16444,11 +16082,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Admin"
         ]
@@ -16531,11 +16164,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Waves"
         ]
@@ -16599,11 +16227,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Waves"
         ]
@@ -16632,6 +16255,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Admission — Public"
         ]
@@ -16693,11 +16319,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Waves"
         ]
@@ -16754,11 +16375,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Waves"
         ]
@@ -16843,11 +16459,6 @@
             }
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "tags": [
           "Admission — Waves"
         ]
@@ -16855,7 +16466,7 @@
     },
     "/health": {
       "get": {
-        "operationId": "health_check",
+        "operationId": "handle_health",
         "responses": {
           "200": {
             "content": {
@@ -16865,7 +16476,7 @@
                 }
               }
             },
-            "description": "Service and database are healthy"
+            "description": "Service healthy"
           },
           "503": {
             "content": {
@@ -16875,13 +16486,21 @@
                 }
               }
             },
-            "description": "Database health check failed"
+            "description": "Service unhealthy"
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Health"
         ]
       }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
 }

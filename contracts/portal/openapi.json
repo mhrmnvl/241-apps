@@ -6159,6 +6159,18 @@
         ],
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "provisioningToken": {
+        "in": "header",
+        "name": "x-provisioning-token",
+        "type": "apiKey"
+      }
     }
   },
   "info": {
@@ -6365,7 +6377,7 @@
                 }
               }
             },
-            "description": "Service is healthy"
+            "description": "Service healthy"
           },
           "503": {
             "content": {
@@ -6375,9 +6387,12 @@
                 }
               }
             },
-            "description": "Database unavailable"
+            "description": "Service unhealthy"
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Health"
         ]
@@ -9842,6 +9857,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Portal Public Agenda"
         ]
@@ -9880,6 +9898,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Portal Public Agenda"
         ]
@@ -9919,6 +9940,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Portal Public Gallery"
         ]
@@ -9975,6 +9999,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Portal Public Gallery"
         ]
@@ -9994,6 +10021,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Portal Public Categories"
         ]
@@ -10013,6 +10043,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Portal Public Discovery"
         ]
@@ -10054,6 +10087,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Portal Public Media"
         ]
@@ -10092,6 +10128,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Portal Public Discovery"
         ]
@@ -10111,6 +10150,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Portal Public Pages"
         ]
@@ -10152,6 +10194,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Portal Public Pages"
         ]
@@ -10240,6 +10285,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Portal Public Posts"
         ]
@@ -10289,6 +10337,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Portal Public Posts"
         ]
@@ -10335,6 +10386,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Portal Public Posts"
         ]
@@ -10354,6 +10408,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Portal Public School Profile"
         ]
@@ -10392,6 +10449,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Portal Public Discovery"
         ]
@@ -10411,6 +10471,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Portal Public Discovery"
         ]
@@ -10430,6 +10493,9 @@
             }
           }
         },
+        "security": [
+          {}
+        ],
         "tags": [
           "Portal Public Tags"
         ]
@@ -10979,5 +11045,10 @@
         ]
       }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
 }

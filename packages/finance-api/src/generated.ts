@@ -1468,7 +1468,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["health_check"];
+        get: operations["handle_health"];
         put?: never;
         post?: never;
         delete?: never;
@@ -12223,7 +12223,7 @@ export interface operations {
             };
         };
     };
-    health_check: {
+    handle_health: {
         parameters: {
             query?: never;
             header?: never;
@@ -12232,7 +12232,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Service and database are healthy */
+            /** @description Service healthy */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12241,7 +12241,7 @@ export interface operations {
                     "application/json": components["schemas"]["HealthResponse"];
                 };
             };
-            /** @description Database health check failed */
+            /** @description Service unhealthy */
             503: {
                 headers: {
                     [name: string]: unknown;

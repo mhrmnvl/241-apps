@@ -13,7 +13,7 @@ use crate::state::IdentityState;
 
 #[utoipa::path(
     get, path = "/religions/active", operation_id = "list_active_religions", tag = "Religions",
-    security(("provisioning_token" = [])),
+    security(("provisioningToken" = [])),
     responses((status = 200, body = ApiResponse<Vec<ReligionResponseDto>>), (status = 401))
 )]
 pub async fn handle_get_active_religions(
@@ -26,8 +26,8 @@ pub async fn handle_get_active_religions(
 }
 
 #[utoipa::path(
-    post, path = "/religions/by-ids", operation_id = "batch_religions_by_ids", tag = "Religions",
-    security(("provisioning_token" = [])), request_body = BatchIdsDto,
+    post, path = "/religions/by-ids", operation_id = "batch_religions_by_ids", tag = "Religions", request_body = BatchIdsDto,
+    security(("provisioningToken" = [])),
     responses((status = 200, body = ApiResponse<Vec<ReligionResponseDto>>), (status = 400), (status = 401))
 )]
 pub async fn handle_batch_religions_by_ids(
@@ -41,8 +41,8 @@ pub async fn handle_batch_religions_by_ids(
 }
 
 #[utoipa::path(
-    post, path = "/blood-types/by-ids", operation_id = "batch_blood_types_by_ids", tag = "Blood Types",
-    security(("provisioning_token" = [])), request_body = BatchIdsDto,
+    post, path = "/blood-types/by-ids", operation_id = "batch_blood_types_by_ids", tag = "Blood Types", request_body = BatchIdsDto,
+    security(("provisioningToken" = [])),
     responses((status = 200, body = ApiResponse<Vec<BloodTypeResponseDto>>), (status = 400), (status = 401))
 )]
 pub async fn handle_batch_blood_types_by_ids(
@@ -57,7 +57,6 @@ pub async fn handle_batch_blood_types_by_ids(
 
 #[utoipa::path(
     get, path = "/regions/provinces", operation_id = "list_region_provinces", tag = "Regions",
-    security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<Vec<RegionNodeResponseDto>>), (status = 401))
 )]
 pub async fn handle_get_provinces(
@@ -69,7 +68,6 @@ pub async fn handle_get_provinces(
 
 #[utoipa::path(
     get, path = "/regions/{code}/children", operation_id = "list_region_children", tag = "Regions",
-    security(("bearer_auth" = [])),
     params(("code" = String, Path, description = "Parent Kemendagri region code")),
     responses((status = 200, body = ApiResponse<Vec<RegionNodeResponseDto>>), (status = 401))
 )]
@@ -84,8 +82,8 @@ pub async fn handle_get_region_children(
 }
 
 #[utoipa::path(
-    post, path = "/regions/by-codes", operation_id = "batch_regions_by_codes", tag = "Regions",
-    security(("provisioning_token" = [])), request_body = RegionCodesDto,
+    post, path = "/regions/by-codes", operation_id = "batch_regions_by_codes", tag = "Regions", request_body = RegionCodesDto,
+    security(("provisioningToken" = [])),
     responses((status = 200, body = ApiResponse<Vec<RegionNodeResponseDto>>), (status = 400), (status = 401))
 )]
 pub async fn handle_batch_regions_by_codes(

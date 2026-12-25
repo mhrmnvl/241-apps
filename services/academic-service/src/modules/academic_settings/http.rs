@@ -84,6 +84,7 @@ pub(crate) async fn handle_update_settings(
     get,
     path = "/academic-settings/summary",
     tag = "Academic Settings Internal",
+    security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<AcademicSettingSummaryDto>>),
         (status = 401, body = ErrorEnvelope)

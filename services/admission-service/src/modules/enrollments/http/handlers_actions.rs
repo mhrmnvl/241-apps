@@ -20,7 +20,6 @@ use crate::state::AdmissionState;
     path = "/admissions/enrollments/nis",
     tag = "Admission — Enrollments",
     request_body = ComposeNisRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<NisComposeDto>),
         (status = 400, body = ErrorEnvelope),
@@ -50,7 +49,6 @@ pub(crate) async fn handle_compose_nis(
     path = "/admissions/enrollments/process",
     tag = "Admission — Enrollments",
     request_body = ProcessEnrollmentsRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 201, body = ApiResponse<ProcessEnrollmentsDto>),
         (status = 400, body = ErrorEnvelope),
@@ -80,7 +78,6 @@ pub(crate) async fn handle_process_enrollments(
     tag = "Admission — Enrollments",
     params(("applicationId" = Uuid, Path, description = "Application ID")),
     request_body = SetPlacementRequest,
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, body = ApiResponse<PlacementDto>),
         (status = 400, body = ErrorEnvelope),

@@ -41,7 +41,6 @@ pub(super) fn router() -> Router<AdmissionState> {
         ("fileId" = Uuid, Path, description = "File ID"),
         GetFileQuery
     ),
-    security(("bearerAuth" = [])),
     responses(
         (status = 200, description = "The file bytes with their stored content type", content_type = "application/octet-stream"),
         (status = 401, body = ErrorEnvelope),

@@ -14,8 +14,8 @@ use crate::state::IdentityState;
     post,
     path = "/profiles/by-ids", operation_id = "batch_profiles",
     tag = "Profiles",
-    security(("provisioning_token" = [])),
     request_body = BatchProfileLookupDto,
+    security(("provisioningToken" = [])),
     responses((status = 200, body = ApiResponse<Vec<ProfileSummaryResponseDto>>), (status = 400), (status = 401))
 )]
 pub async fn handle_batch_profiles(
@@ -32,8 +32,8 @@ pub async fn handle_batch_profiles(
     post,
     path = "/profiles/names", operation_id = "profile_names",
     tag = "Profiles",
-    security(("provisioning_token" = [])),
     request_body = BatchProfileLookupDto,
+    security(("provisioningToken" = [])),
     responses((status = 200, body = ApiResponse<Vec<ProfileNameResponseDto>>), (status = 400), (status = 401))
 )]
 pub async fn handle_profile_names(

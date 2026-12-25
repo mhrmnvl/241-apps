@@ -17,6 +17,7 @@ use crate::state::IdentityState;
     operation_id = "native_login",
     tag = "Native Authentication",
     request_body = NativeLoginDto,
+    security(()),
     responses(
         (status = 200, body = ApiResponse<NativeAuthResponseDto>),
         (status = 400),
@@ -50,6 +51,7 @@ pub async fn handle_native_login(
     operation_id = "native_refresh",
     tag = "Native Authentication",
     request_body = NativeRefreshDto,
+    security(()),
     responses(
         (status = 200, body = ApiResponse<NativeAuthResponseDto>),
         (status = 400),
@@ -82,6 +84,7 @@ pub async fn handle_native_refresh(
     operation_id = "native_logout",
     tag = "Native Authentication",
     request_body = NativeLogoutDto,
+    security(()),
     responses((status = 204), (status = 429))
 )]
 pub async fn handle_native_logout(
