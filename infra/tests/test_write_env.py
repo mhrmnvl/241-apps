@@ -18,8 +18,8 @@ SCRIPT = ROOT / "infra/scripts/write-env.py"
 SECRET = "made-up"
 OPTIONAL = ["GOOGLE_HOSTED_DOMAIN", "GOOGLE_SIGNUP_ENABLED", "RESEND_API_KEY", "RESEND_FROM_EMAIL", "S3_REGION"]
 LIVE = [
-    "academic", "admission", "assessment", "correspondence", "exam", "finance",
-    "employee", "identity", "inventory", "portal", "presence", "student",
+    "academic", "admission", "assessment", "correspondence", "employee", "exam",
+    "finance", "identity", "inventory", "portal", "presence", "student",
 ]
 OLD = {
     "DATABASE_URL": '"postgresql://mts241:%s-p%%40ss%%3F%%2F%%24@10.0.0.5:5432/{service}?sslmode=disable"' % SECRET,

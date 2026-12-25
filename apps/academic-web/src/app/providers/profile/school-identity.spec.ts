@@ -2,7 +2,11 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAuthStore } from '@mts241alikhlash/platform/auth'
-import { academicClient, employeeClient, studentClient } from '@/shared/api/clients'
+import {
+  academicClient,
+  employeeClient,
+  studentClient,
+} from '@/shared/api/clients'
 import { schoolIdentityProvider } from './school-identity'
 
 const okResponse = () => new Response(null, { status: 200 })

@@ -653,8 +653,7 @@ async fn school_snapshot_degrades_unconfigured_to_null_and_uses_stale_if_error_o
     assert_stale_expiry_drops_to_null().await?;
 
     let employee_fail_server = MockServer::start().await;
-    let leader_a = Uuid::new_v4();
-    let leader_b = Uuid::new_v4();
+    let (leader_a, leader_b) = (Uuid::new_v4(), Uuid::new_v4());
     Mock::given(method("GET"))
         .and(path("/school-units/profile"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": null })))
@@ -692,11 +691,11 @@ async fn school_snapshot_degrades_unconfigured_to_null_and_uses_stale_if_error_o
     )
     .with_stale_ttl(Duration::from_millis(40));
 
-    let no_stale_employee = snapshot_port.get_snapshot().await;
-    assert_eq!(no_stale_employee.identity, None);
-    assert_eq!(no_stale_employee.academic, None);
-    assert_eq!(no_stale_employee.student, None);
-    let employee = no_stale_employee
+    let fresh_only = snapshot_port.get_snapshot().await;
+    assert_eq!(fresh_only.identity, None);
+    assert_eq!(fresh_only.academic, None);
+    assert_eq!(fresh_only.student, None);
+    let employee = fresh_only
         .employee
         .ok_or("expected degraded employee slice")?;
     assert_eq!(employee.total_employees, 32);

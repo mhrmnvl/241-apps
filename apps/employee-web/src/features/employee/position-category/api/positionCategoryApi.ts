@@ -19,7 +19,9 @@ export const positionCategoryApi = {
     ),
 
   create: (body: CreatePositionCategoryInput) =>
-    unwrap<PositionCategory>(employeeClient.POST('/position-categories', { body })),
+    unwrap<PositionCategory>(
+      employeeClient.POST('/position-categories', { body }),
+    ),
 
   update: (id: string, body: UpdatePositionCategoryInput) =>
     unwrap<PositionCategory>(

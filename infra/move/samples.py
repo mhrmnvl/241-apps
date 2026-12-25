@@ -233,7 +233,8 @@ def main():
     db, model, server = args.database, args.database + "_model", Server(args.pg)
     service = args.database + "-service"
     old = sorted((args.old / service / "prisma/migrations").glob("*/migration.sql"))
-    new = sorted((args.new / service / "migrations").glob("*.sql"))
+    renamed = {"hr-service": "employee-service"}.get(service, service)
+    new = sorted((args.new / renamed / "migrations").glob("*.sql"))
     for name, files in ((db, old), (model, new)):
         server.psql(name, "".join("BEGIN;\n{}\n;COMMIT;\n".format(path.read_text()) for path in files))
     server.psql(db, Samples(db, load(server, db), load(server, model), live=True).sql())

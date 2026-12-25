@@ -63,7 +63,11 @@ const employeeRows = computed(() => {
   const employee = props.snapshot.employee
   if (!employee) return null
   return [
-    { label: 'Total Pegawai', value: String(employee.totalEmployees), tabular: true },
+    {
+      label: 'Total Pegawai',
+      value: String(employee.totalEmployees),
+      tabular: true,
+    },
     {
       label: 'Guru Pendidik / Tenaga Kependidikan',
       value: `${employee.teacherCount} / ${employee.staffCount}`,

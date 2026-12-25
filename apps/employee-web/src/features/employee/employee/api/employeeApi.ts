@@ -1,5 +1,10 @@
 import { uploadFormData } from '@mts241alikhlash/web-shared/utils/upload-form-data'
-import { employeeClient, unwrap, unwrapBlob, unwrapPage } from '@/shared/api/clients'
+import {
+  employeeClient,
+  unwrap,
+  unwrapBlob,
+  unwrapPage,
+} from '@/shared/api/clients'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import type {
   BulkImportResult,
@@ -16,7 +21,9 @@ import type {
 
 export const employeeApi = {
   list: (query?: EmployeeQueryParams) =>
-    unwrapPage<Employee>(employeeClient.GET('/employees', { params: { query } })),
+    unwrapPage<Employee>(
+      employeeClient.GET('/employees', { params: { query } }),
+    ),
 
   listAll: (query?: Omit<EmployeeQueryParams, 'page' | 'limit'>) =>
     fetchAllPages<Employee>((page, limit) =>

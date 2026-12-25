@@ -28,7 +28,9 @@ async function cli(input, args = [], apps = ['employee-web', 'new-web']) {
 
 describe('affectedApps', () => {
   test('returns only the app that changed', () => {
-    expect(affectedApps(['apps/employee-web/src/x.ts'], all)).toEqual(['employee-web'])
+    expect(affectedApps(['apps/employee-web/src/x.ts'], all)).toEqual([
+      'employee-web',
+    ])
   })
 
   test.each([
@@ -57,11 +59,17 @@ describe('affectedApps', () => {
   })
 
   test('handles spaces in names', () => {
-    expect(affectedApps(['apps/employee-web/a b.ts'], all)).toEqual(['employee-web'])
+    expect(affectedApps(['apps/employee-web/a b.ts'], all)).toEqual([
+      'employee-web',
+    ])
   })
 
   test('returns sorted unique names', () => {
-    const changed = ['apps/library-web/a', 'apps/employee-web/b', 'apps/employee-web/c']
+    const changed = [
+      'apps/library-web/a',
+      'apps/employee-web/b',
+      'apps/employee-web/c',
+    ]
     expect(affectedApps(changed, all)).toEqual(sorted)
   })
 })
@@ -73,7 +81,10 @@ describe('affected-apps CLI', () => {
 
   test('reads names with quotes, backslashes and line breaks', async () => {
     const names = ['apps/employee-web/say "hi".ts', 'apps/new-web/a\\b\nc.ts']
-    expect(await cli(`${names.join('\0')}\0`)).toEqual(['employee-web', 'new-web'])
+    expect(await cli(`${names.join('\0')}\0`)).toEqual([
+      'employee-web',
+      'new-web',
+    ])
     expect(await cli('docs/a\napps/employee-web/b.md\0')).toEqual([])
   })
 

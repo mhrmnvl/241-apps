@@ -4,6 +4,7 @@ import json
 import os
 import re
 import stat
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -350,7 +351,9 @@ class Samples(unittest.TestCase):
         subprocess.run(["tar", "-x", "-C", folder.name], stdin=archive.stdout, check=True)
         archive.stdout.close()
         archive.wait()
-        self.endpoints = shared_endpoints(os.path.join(folder.name, "contracts"), str(support.REPO / "contracts"))
+        new = shutil.copytree(support.REPO / "contracts", Path(folder.name) / "new")
+        (new / "employee").rename(new / "hr")
+        self.endpoints = shared_endpoints(os.path.join(folder.name, "contracts"), str(new))
 
     def test_every_shared_endpoint_has_a_source_for_every_parameter(self):
         self.assertEqual(len(self.endpoints), 525 - 21)

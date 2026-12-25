@@ -4,7 +4,7 @@
 
 Owns the employees and the payroll for MTs Persis 241 Al-Ikhlash: employment types, position categories, positions, employee records, position assignments, `.xlsx` bulk import/export, salary components, effective-dated salary assignments, payroll runs, and payslips (42 paths / 60 operations).
 
-Port `3800` locally; database `employee` (10 tables, idempotent reference seed in `0001_create_employee_schema.sql`).
+Port `3800` locally; database `employee` (10 tables, idempotent reference seed in `0001_create_hr_schema.sql`).
 
 ## Depends on
 

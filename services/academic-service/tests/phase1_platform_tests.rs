@@ -605,12 +605,7 @@ async fn student_lookup_fails_closed_503() -> TestResult {
 #[tokio::test]
 async fn person_refs_resolves_employees() -> TestResult {
     let server = MockServer::start().await;
-    let (emp1, emp2, u1, u2) = (
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-    );
+    let [emp1, emp2, u1, u2] = std::array::from_fn(|_| Uuid::new_v4());
     mount_post_expect(
         &server,
         "/employees/by-ids",

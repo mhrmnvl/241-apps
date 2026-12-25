@@ -1742,6 +1742,14 @@ export interface components {
             status: components["schemas"]["ActivityStatus"];
             title: string;
         };
+        EmployeeDirectoryRef: {
+            /** Format: uuid */
+            id: string;
+            nip?: string | null;
+            positions?: string[];
+            /** Format: uuid */
+            userId: string;
+        };
         EmployeeReferenceDto: {
             fullName?: string | null;
             /** Format: uuid */

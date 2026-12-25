@@ -38,7 +38,7 @@ def old_migrations(db):
 
 
 def new_migrations(db):
-    folder = REPO / "services" / (db + "-service") / "migrations"
+    folder = REPO / "services" / ({"hr": "employee"}.get(db, db) + "-service") / "migrations"
     return [(path.name, path.read_text()) for path in sorted(folder.glob("*.sql"))]
 
 

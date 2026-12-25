@@ -202,6 +202,27 @@ async fn a_new_permission_reaches_existing_default_roles_once(pool: PgPool) -> T
 }
 
 #[sqlx::test(migrations = "./migrations")]
+async fn the_old_code_of_the_employee_admin_role_is_renamed_once(pool: PgPool) -> TestResult {
+    let migration = include_str!("../migrations/0004_rename_hr_admin_role.sql");
+    let role: uuid::Uuid = sqlx::query_scalar(
+        "INSERT INTO roles (code, name, updated_at) VALUES ('HR_ADMIN', 'Admin Kepegawaian', now()) \
+         RETURNING id",
+    )
+    .fetch_one(&pool)
+    .await?;
+    for _ in 0..2 {
+        sqlx::raw_sql(migration).execute(&pool).await?;
+    }
+    catalog::sync::sync_catalog(&pool).await?;
+    let ids: Vec<uuid::Uuid> =
+        sqlx::query_scalar("SELECT id FROM roles WHERE code IN ('HR_ADMIN', 'EMPLOYEE_ADMIN')")
+            .fetch_all(&pool)
+            .await?;
+    assert_eq!(ids, vec![role]);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
 async fn sync_catalog_seed_admin_and_seed_regions_are_idempotent(pool: PgPool) -> TestResult {
     let first = catalog::sync::sync_catalog(&pool).await?;
     let second = catalog::sync::sync_catalog(&pool).await?;

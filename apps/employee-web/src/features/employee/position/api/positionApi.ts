@@ -9,7 +9,9 @@ import type {
 
 export const positionApi = {
   list: (query?: PositionQueryParams) =>
-    unwrapPage<Position>(employeeClient.GET('/positions', { params: { query } })),
+    unwrapPage<Position>(
+      employeeClient.GET('/positions', { params: { query } }),
+    ),
 
   listActiveAll: () =>
     fetchAllPages<Position>((page, limit) =>
