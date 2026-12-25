@@ -23,7 +23,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   openLibrary: []
-  promptLink: []
+  openLink: []
 }>()
 </script>
 
@@ -125,7 +125,7 @@ const emit = defineEmits<{
       size="icon"
       :disabled="disabled"
       :class="{ 'bg-accent': props.editor.isActive('link') }"
-      @click="emit('promptLink')"
+      @click="emit('openLink')"
     >
       <Link2 class="size-4" />
     </TooltipButton>
