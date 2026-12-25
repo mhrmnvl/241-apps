@@ -48,6 +48,7 @@ export function useWorkflows() {
     workflows,
     activeWorkflow,
     isPending: listQuery.isPending,
+    isFetching: listQuery.isFetching,
     loadError,
     refetch: listQuery.refetch,
     createMutation,

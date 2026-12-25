@@ -21,7 +21,7 @@ export const menuSections: MenuSection[] = [
     items: [
       {
         key: 'dashboard',
-        title: 'Dashboard',
+        title: 'Dasbor',
         url: '/dashboard',
         icon: LayoutDashboard,
       },
@@ -59,7 +59,7 @@ export const menuSections: MenuSection[] = [
         items: [
           {
             key: 'loans',
-            title: 'Transaksi Pinjam',
+            title: 'Transaksi Peminjaman',
             url: '/loans',
           },
           {

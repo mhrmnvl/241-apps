@@ -14,6 +14,11 @@ export const PAPER_SIZES: PaperSize[] = [
   { id: 'legal', label: 'Legal (216 × 356)', widthMm: 216, heightMm: 356 },
 ]
 
+export const PAPER_OPTIONS = PAPER_SIZES.map(({ id, label }) => ({
+  value: id,
+  label,
+}))
+
 export const DEFAULT_PAPER_ID = 'a4'
 
 export const LABEL_WIDTH_MM = 58

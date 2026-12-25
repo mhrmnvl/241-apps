@@ -1,6 +1,7 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
-import { computed, onScopeDispose, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { refDebounced } from '@vueuse/core'
 import {
   queryString,
   useQueryState,
@@ -8,10 +9,8 @@ import {
 import { toast } from 'vue-sonner'
 import { METADATA_QUERY_KEY } from './useInventoryMetadata'
 
-interface ReferenceCrudConfig<TItem, TCreate, TUpdate> {
+export interface ReferenceResource<TItem, TCreate, TUpdate> {
   key: string
-  noun: string
-  Noun: string
   list: (search?: string) => Promise<TItem[]>
   create: (payload: TCreate) => Promise<TItem>
   update: (id: string, payload: TUpdate) => Promise<TItem>
@@ -19,22 +18,13 @@ interface ReferenceCrudConfig<TItem, TCreate, TUpdate> {
 }
 
 export function useReferenceCrud<TItem, TCreate, TUpdate>(
-  config: ReferenceCrudConfig<TItem, TCreate, TUpdate>,
+  config: ReferenceResource<TItem, TCreate, TUpdate>,
+  label: string,
 ) {
+  const noun = label.toLowerCase()
   const queryClient = useQueryClient()
   const search = useQueryState('search', queryString(''))
-  const debouncedSearch = ref(search.value)
-
-  let timer: ReturnType<typeof setTimeout> | undefined
-  watch(search, (value) => {
-    if (timer) clearTimeout(timer)
-    timer = setTimeout(() => {
-      debouncedSearch.value = value
-    }, 300)
-  })
-  onScopeDispose(() => {
-    if (timer) clearTimeout(timer)
-  })
+  const debouncedSearch = refDebounced(search, 350)
 
   const queryKey = computed(() => [
     'inventory',
@@ -60,13 +50,11 @@ export function useReferenceCrud<TItem, TCreate, TUpdate>(
   const createMutation = useMutation({
     mutationFn: (payload: TCreate) => config.create(payload),
     onSuccess: async () => {
-      toast.success(`${config.Noun} baru berhasil ditambahkan.`)
+      toast.success(`${label} baru berhasil ditambahkan.`)
       await invalidate()
     },
     onError: (error: unknown) => {
-      toast.error(
-        readServiceError(error, `Gagal menambahkan data ${config.noun}.`),
-      )
+      toast.error(readServiceError(error, `Gagal menambahkan data ${noun}.`))
     },
   })
 
@@ -74,26 +62,22 @@ export function useReferenceCrud<TItem, TCreate, TUpdate>(
     mutationFn: ({ id, data }: { id: string; data: TUpdate }) =>
       config.update(id, data),
     onSuccess: async () => {
-      toast.success(`Data ${config.noun} berhasil diperbarui.`)
+      toast.success(`Data ${noun} berhasil diperbarui.`)
       await invalidate()
     },
     onError: (error: unknown) => {
-      toast.error(
-        readServiceError(error, `Gagal memperbarui data ${config.noun}.`),
-      )
+      toast.error(readServiceError(error, `Gagal memperbarui data ${noun}.`))
     },
   })
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => config.remove(id),
     onSuccess: async () => {
-      toast.success(`Data ${config.noun} berhasil dihapus.`)
+      toast.success(`Data ${noun} berhasil dihapus.`)
       await invalidate()
     },
     onError: (error: unknown) => {
-      toast.error(
-        readServiceError(error, `Gagal menghapus data ${config.noun}.`),
-      )
+      toast.error(readServiceError(error, `Gagal menghapus data ${noun}.`))
     },
   })
 
@@ -103,10 +87,7 @@ export function useReferenceCrud<TItem, TCreate, TUpdate>(
   )
   const loadError = computed(() =>
     listQuery.isError.value
-      ? readServiceError(
-          listQuery.error.value,
-          `Gagal memuat data ${config.noun}.`,
-        )
+      ? readServiceError(listQuery.error.value, `Gagal memuat data ${noun}.`)
       : null,
   )
 
@@ -114,7 +95,7 @@ export function useReferenceCrud<TItem, TCreate, TUpdate>(
     search,
     items,
     isPending: listQuery.isPending,
-    isError: listQuery.isError,
+    isFetching: listQuery.isFetching,
     loadError,
     isSaving,
     refetch: listQuery.refetch,

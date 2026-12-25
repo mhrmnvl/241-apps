@@ -1,4 +1,7 @@
-import { unwrap } from '@mts241alikhlash/web-shared/utils/service-client'
+import {
+  unwrap,
+  unwrapPage,
+} from '@mts241alikhlash/web-shared/utils/service-client'
 import { inventoryClient } from '@/shared/api/clients'
 import type {
   AssetDashboardSummary,
@@ -13,7 +16,12 @@ export const dashboardApi = {
   getLoanSummary(): Promise<LoanDashboardSummary> {
     return unwrap(inventoryClient.GET('/inventory/dashboard/loans'))
   },
-  getPendingApprovals(): Promise<PendingApproval[]> {
-    return unwrap(inventoryClient.GET('/inventory/approvals'))
+  async countPendingApprovals(): Promise<number> {
+    const { meta } = await unwrapPage<PendingApproval>(
+      inventoryClient.GET('/inventory/approvals', {
+        params: { query: { limit: 1 } },
+      }),
+    )
+    return meta.total
   },
 }

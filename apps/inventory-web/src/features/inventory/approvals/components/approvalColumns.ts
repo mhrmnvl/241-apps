@@ -5,6 +5,7 @@ import { Button } from '@mts241alikhlash/ui/button'
 import type { PendingApproval } from '../types'
 
 export interface ApprovalColumnOptions {
+  rowOffset: number
   canProcess: boolean
   onInspect: (approval: PendingApproval) => void
 }
@@ -18,7 +19,7 @@ export function createApprovalColumns(
       header: 'No',
       enableSorting: false,
       enableHiding: false,
-      cell: ({ row }) => row.index + 1,
+      cell: ({ row }) => options.rowOffset + row.index + 1,
     },
     {
       id: 'loanNumber',
@@ -56,7 +57,7 @@ export function createApprovalColumns(
         const step = row.original.workflow?.steps.find(
           (item) => item.stepSequence === seq,
         )
-        return step ? `Step ${seq}: ${step.approverRoleCode}` : `Step ${seq}`
+        return step ? `Tahap ${seq}: ${step.approverRoleCode}` : `Tahap ${seq}`
       },
     },
   ]
@@ -64,7 +65,7 @@ export function createApprovalColumns(
   if (options.canProcess) {
     columns.push({
       id: 'actions',
-      header: 'Tindakan',
+      header: 'Aksi',
       enableSorting: false,
       enableHiding: false,
       cell: ({ row }) =>

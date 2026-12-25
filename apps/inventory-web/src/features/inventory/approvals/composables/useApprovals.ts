@@ -1,6 +1,11 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import {
+  queryInt,
+  queryPageSize,
+  useQueryState,
+} from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { toast } from 'vue-sonner'
 import {
   ASSETS_QUERY_KEY,
@@ -22,9 +27,21 @@ export const APPROVALS_QUERY_KEY = [
 export function useApprovals() {
   const queryClient = useQueryClient()
 
+  const page = useQueryState('page', queryInt(1))
+  const pageSize = useQueryState('limit', queryPageSize())
+
+  watch(pageSize, () => {
+    page.value = 1
+  })
+
+  const queryParams = computed(() => ({
+    page: page.value,
+    limit: pageSize.value,
+  }))
+
   const listQuery = useQuery({
-    queryKey: APPROVALS_QUERY_KEY,
-    queryFn: () => approvalService.listPending(),
+    queryKey: computed(() => [...APPROVALS_QUERY_KEY, queryParams.value]),
+    queryFn: () => approvalService.listPending(queryParams.value),
   })
 
   const processMutation = useMutation({
@@ -52,7 +69,8 @@ export function useApprovals() {
     },
   })
 
-  const approvals = computed(() => listQuery.data.value ?? [])
+  const approvals = computed(() => listQuery.data.value?.data ?? [])
+  const totalItems = computed(() => listQuery.data.value?.meta.total ?? 0)
   const loadError = computed(() =>
     listQuery.isError.value
       ? readServiceError(
@@ -63,8 +81,12 @@ export function useApprovals() {
   )
 
   return {
+    page,
+    pageSize,
     approvals,
+    totalItems,
     isPending: listQuery.isPending,
+    isFetching: listQuery.isFetching,
     loadError,
     refetch: listQuery.refetch,
     processMutation,

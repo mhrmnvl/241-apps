@@ -4,11 +4,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { dashboardApi } from '../api/dashboardApi'
-import type {
-  AssetDashboardSummary,
-  LoanDashboardSummary,
-  PendingApproval,
-} from '../types'
+import type { AssetDashboardSummary, LoanDashboardSummary } from '../types'
 import DashboardView from './DashboardView.vue'
 
 const held = vi.hoisted(() => ({ codes: [] as string[] }))
@@ -24,7 +20,7 @@ vi.mock('../api/dashboardApi', () => ({
   dashboardApi: {
     getAssetSummary: vi.fn(),
     getLoanSummary: vi.fn(),
-    getPendingApprovals: vi.fn(),
+    countPendingApprovals: vi.fn(),
   },
 }))
 
@@ -44,29 +40,6 @@ const sampleLoans: LoanDashboardSummary = {
   active: 3,
   overdue: 1,
 }
-
-const sampleApprovals: PendingApproval[] = [
-  {
-    id: 'apr-1',
-    referenceId: 'loan-1',
-    workflowId: 'wf-1',
-    statusId: 'st-1',
-    currentStepSequence: 1,
-    logs: [],
-    createdAt: '2026-04-01T00:00:00Z',
-    updatedAt: '2026-04-01T00:00:00Z',
-  },
-  {
-    id: 'apr-2',
-    referenceId: 'loan-2',
-    workflowId: 'wf-1',
-    statusId: 'st-1',
-    currentStepSequence: 1,
-    logs: [],
-    createdAt: '2026-04-02T00:00:00Z',
-    updatedAt: '2026-04-02T00:00:00Z',
-  },
-]
 
 const DummyView = { template: '<div />' }
 
@@ -109,9 +82,7 @@ describe('Inventory DashboardView', () => {
     ]
     vi.mocked(dashboardApi.getAssetSummary).mockResolvedValue(sampleAssets)
     vi.mocked(dashboardApi.getLoanSummary).mockResolvedValue(sampleLoans)
-    vi.mocked(dashboardApi.getPendingApprovals).mockResolvedValue(
-      sampleApprovals,
-    )
+    vi.mocked(dashboardApi.countPendingApprovals).mockResolvedValue(37)
   })
 
   afterEach(() => {
@@ -133,8 +104,8 @@ describe('Inventory DashboardView', () => {
     expect(text).toContain('Terlambat')
     expect(wrapper.find('dl').exists()).toBe(true)
 
-    expect(text).toContain('Persetujuan Menunggu Saya')
-    expect(text).toContain('2')
+    expect(text).toContain('Persetujuan Menunggu')
+    expect(text).toContain('37')
     const link = wrapper.find('a[href="/approvals"]')
     expect(link.exists()).toBe(true)
     expect(link.text()).toContain('Buka daftar persetujuan')
@@ -149,10 +120,10 @@ describe('Inventory DashboardView', () => {
 
     expect(wrapper.text()).toContain('Ringkasan Aset')
     expect(wrapper.text()).not.toContain('Peminjaman')
-    expect(wrapper.text()).not.toContain('Persetujuan Menunggu Saya')
+    expect(wrapper.text()).not.toContain('Persetujuan Menunggu')
     expect(dashboardApi.getAssetSummary).toHaveBeenCalledTimes(1)
     expect(dashboardApi.getLoanSummary).not.toHaveBeenCalled()
-    expect(dashboardApi.getPendingApprovals).not.toHaveBeenCalled()
+    expect(dashboardApi.countPendingApprovals).not.toHaveBeenCalled()
 
     wrapper.unmount()
   })
@@ -165,7 +136,7 @@ describe('Inventory DashboardView', () => {
     expect(wrapper.text()).toContain('Belum ada ringkasan untuk akun ini.')
     expect(dashboardApi.getAssetSummary).not.toHaveBeenCalled()
     expect(dashboardApi.getLoanSummary).not.toHaveBeenCalled()
-    expect(dashboardApi.getPendingApprovals).not.toHaveBeenCalled()
+    expect(dashboardApi.countPendingApprovals).not.toHaveBeenCalled()
 
     wrapper.unmount()
   })
@@ -177,7 +148,7 @@ describe('Inventory DashboardView', () => {
     vi.mocked(dashboardApi.getLoanSummary).mockReturnValue(
       new Promise(() => undefined),
     )
-    vi.mocked(dashboardApi.getPendingApprovals).mockReturnValue(
+    vi.mocked(dashboardApi.countPendingApprovals).mockReturnValue(
       new Promise(() => undefined),
     )
 

@@ -1,17 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { Plus, Trash2 } from '@lucide/vue'
+import { FormDialog } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Label } from '@mts241alikhlash/ui/label'
 import {
@@ -75,142 +68,122 @@ function handleSubmit() {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Susun Alur Persetujuan"
+    description="Tentukan siapa yang menandatangani peminjaman, dan urutannya."
+    submit-label="Simpan Alur"
+    submitting-label="Menyimpan..."
+    :submitting="isSubmitting"
+    :submit-disabled="formError !== ''"
     @update:open="emit('update:open', $event)"
+    @submit="handleSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>Susun Alur Persetujuan</DialogTitle>
-        <DialogDescription>
-          Tentukan siapa yang menandatangani peminjaman, dan urutannya.
-        </DialogDescription>
-      </DialogHeader>
+    <FloatingLabelField
+      label="Nama Alur"
+      for="wf-name"
+      required
+      :floating="Boolean(draft.name)"
+    >
+      <Input
+        id="wf-name"
+        v-model="draft.name"
+        :disabled="isSubmitting"
+      />
+    </FloatingLabelField>
 
-      <DialogBody class="space-y-4">
-        <div class="space-y-2">
-          <Label for="wf-name">Nama Alur</Label>
+    <FloatingLabelField
+      label="Keterangan"
+      for="wf-description"
+      :floating="Boolean(draft.description)"
+    >
+      <Input
+        id="wf-description"
+        v-model="draft.description"
+        :disabled="isSubmitting"
+      />
+    </FloatingLabelField>
+
+    <p class="text-xs text-muted-foreground">
+      Isi tahapan dengan kode role penyetuju, mis. INVENTORY_ADMIN,
+      VICE_PRINCIPAL_FACILITIES. Tahap wajib harus diletakkan sebelum tahap
+      opsional.
+    </p>
+
+    <div
+      v-for="(step, index) in draft.steps"
+      :key="index"
+      class="space-y-2 rounded-lg border p-4"
+    >
+      <div class="flex items-center gap-2">
+        <FloatingLabelField
+          :label="`Kode role penyetuju tahap ${index + 1}`"
+          :for="`wf-role-${index}`"
+          required
+          class="min-w-0 flex-1"
+          :floating="Boolean(step.approverRoleCode)"
+        >
           <Input
-            id="wf-name"
-            v-model="draft.name"
-            placeholder="Persetujuan Peminjaman Aset"
+            :id="`wf-role-${index}`"
+            v-model="step.approverRoleCode"
             :disabled="isSubmitting"
           />
-        </div>
-
-        <div class="space-y-2">
-          <Label for="wf-description">Keterangan</Label>
-          <Input
-            id="wf-description"
-            v-model="draft.description"
-            placeholder="Opsional"
-            :disabled="isSubmitting"
-          />
-        </div>
-
-        <div class="space-y-2">
-          <Label>Tahapan</Label>
-          <p class="text-xs text-muted-foreground">
-            Isi dengan kode role penyetuju, mis. SARPRAS, KEPALA_MADRASAH. Tahap
-            wajib harus diletakkan sebelum tahap opsional.
-          </p>
-
-          <div
-            v-for="(step, index) in draft.steps"
-            :key="index"
-            class="space-y-2 rounded-lg border p-3"
-          >
-            <div class="flex items-center gap-2">
-              <span
-                class="w-14 shrink-0 text-xs font-semibold text-muted-foreground"
-              >
-                Tahap {{ index + 1 }}
-              </span>
-              <Input
-                v-model="step.approverRoleCode"
-                placeholder="Kode role penyetuju"
-                :disabled="isSubmitting"
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label="Hapus tahap"
-                :disabled="isSubmitting || draft.steps.length === 1"
-                @click="removeStep(index)"
-              >
-                <Trash2 class="size-4" />
-              </Button>
-            </div>
-
-            <div
-              v-if="index > 0"
-              class="flex items-center gap-2 pl-16"
-            >
-              <Checkbox
-                :id="`wf-optional-${index}`"
-                :model-value="!step.isMandatory"
-                :disabled="isSubmitting"
-                @update:model-value="step.isMandatory = $event !== true"
-              />
-              <Label
-                :for="`wf-optional-${index}`"
-                class="cursor-pointer text-xs font-normal text-muted-foreground"
-              >
-                Opsional: penyetuju sebelumnya memutuskan apakah tahap ini
-                dilewati
-              </Label>
-            </div>
-          </div>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            :disabled="isSubmitting"
-            @click="addStep"
-          >
-            <Plus class="size-4" />
-            Tambah Tahap
-          </Button>
-        </div>
-
-        <p
-          v-if="activeWorkflow"
-          class="text-xs text-muted-foreground"
+        </FloatingLabelField>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          :aria-label="`Hapus tahap ${index + 1}`"
+          :disabled="isSubmitting || draft.steps.length === 1"
+          @click="removeStep(index)"
         >
-          Menyimpan akan menonaktifkan alur "{{ activeWorkflow.name }}".
-          Pengajuan yang sedang berjalan tetap memakai alur lamanya.
-        </p>
+          <Trash2 class="size-4" />
+        </Button>
+      </div>
 
-        <p
-          v-if="formError"
-          class="text-xs text-destructive"
-        >
-          {{ formError }}
-        </p>
-      </DialogBody>
-
-      <DialogFooter
-        standard
-        class="justify-between"
+      <div
+        v-if="index > 0"
+        class="flex items-center gap-2"
       >
-        <Button
-          type="button"
-          variant="outline"
+        <Checkbox
+          :id="`wf-optional-${index}`"
+          :model-value="!step.isMandatory"
           :disabled="isSubmitting"
-          @click="emit('update:open', false)"
+          @update:model-value="step.isMandatory = $event !== true"
+        />
+        <Label
+          :for="`wf-optional-${index}`"
+          class="cursor-pointer text-xs font-normal text-muted-foreground"
         >
-          Batal
-        </Button>
-        <Button
-          type="button"
-          :disabled="isSubmitting || formError !== ''"
-          @click="handleSubmit"
-        >
-          {{ isSubmitting ? 'Menyimpan...' : 'Simpan Alur' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+          Opsional: penyetuju sebelumnya memutuskan apakah tahap ini dilewati
+        </Label>
+      </div>
+    </div>
+
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      :disabled="isSubmitting"
+      @click="addStep"
+    >
+      <Plus class="size-4" />
+      Tambah Tahap
+    </Button>
+
+    <p
+      v-if="activeWorkflow"
+      class="text-xs text-muted-foreground"
+    >
+      Menyimpan akan menonaktifkan alur "{{ activeWorkflow.name }}". Pengajuan
+      yang sedang berjalan tetap memakai alur lamanya.
+    </p>
+
+    <p
+      v-if="formError"
+      class="text-xs text-destructive"
+    >
+      {{ formError }}
+    </p>
+  </FormDialog>
 </template>

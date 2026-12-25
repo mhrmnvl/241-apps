@@ -16,7 +16,7 @@ const isEmpty = computed(
 
 <template>
   <DashboardCard
-    title="Persetujuan Menunggu Saya"
+    title="Persetujuan Menunggu"
     :loading="loading"
     :error="error"
     :empty="isEmpty"

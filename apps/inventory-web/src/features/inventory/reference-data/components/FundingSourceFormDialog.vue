@@ -1,15 +1,6 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { computed, watch } from 'vue'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
@@ -75,88 +66,56 @@ const onSubmit = handleSubmit((values) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="isEdit ? 'Ubah Sumber Dana' : 'Tambah Sumber Dana'"
+    description="Isi data sumber dana pembelian aset."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="isSaving"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ isEdit ? 'Ubah Sumber Dana' : 'Tambah Sumber Dana' }}
-        </DialogTitle>
-        <DialogDescription
-          >Isi data sumber dana pembelian aset.</DialogDescription
-        >
-      </DialogHeader>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="code"
+      label="Kode Sumber Dana"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          :disabled="isSaving || isEdit"
+        />
+      </FormControl>
+    </FloatingField>
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-4">
-          <FloatingField
-            v-slot="{ componentField }"
-            name="code"
-            label="Kode Sumber Dana"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                :disabled="isSaving || isEdit"
-              />
-            </FormControl>
-          </FloatingField>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="name"
+      label="Nama Sumber Dana"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          :disabled="isSaving"
+        />
+      </FormControl>
+    </FloatingField>
 
-          <FloatingField
-            v-slot="{ componentField }"
-            name="name"
-            label="Nama Sumber Dana"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                :disabled="isSaving"
-              />
-            </FormControl>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="description"
-            label="Keterangan / Deskripsi"
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                rows="3"
-                :disabled="isSaving"
-              />
-            </FormControl>
-          </FloatingField>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="isSaving"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="isSaving"
-          >
-            {{ isSaving ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="description"
+      label="Keterangan / Deskripsi"
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          rows="3"
+          :disabled="isSaving"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>
