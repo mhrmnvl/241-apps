@@ -7,42 +7,13 @@ use platform_core::error::AppError;
 use platform_core::profiles::{Profile, ProfileBatchClient, ProfileView};
 use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
+pub use service_clients::identity::SchoolProfileRef;
 use service_clients::identity::{IdentityClient, SchoolIdentitySnapshot};
-use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::clients::{LookupOutcome, answer_or_default, normalize_optional_url};
 
 const PROFILE_CACHE_MAX_ENTRIES: usize = 2_000;
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SchoolProfileRef {
-    pub name: String,
-    #[serde(default)]
-    pub email: Option<String>,
-    #[serde(default)]
-    pub phone: Option<String>,
-    #[serde(default)]
-    pub nsm: Option<String>,
-    #[serde(default)]
-    pub npsn: Option<String>,
-    #[serde(default)]
-    pub address: Option<String>,
-}
-
-impl From<SchoolIdentitySnapshot> for SchoolProfileRef {
-    fn from(school: SchoolIdentitySnapshot) -> Self {
-        Self {
-            name: school.name,
-            email: school.email,
-            phone: school.phone,
-            nsm: school.nsm,
-            npsn: school.npsn,
-            address: school.address,
-        }
-    }
-}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
