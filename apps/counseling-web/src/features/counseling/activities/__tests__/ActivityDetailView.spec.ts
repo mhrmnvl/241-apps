@@ -81,7 +81,7 @@ function mockDetailGet() {
               isActive: true,
               startDate: '2026-07-01',
               endDate: '2026-12-31',
-              typeName: 'ODD',
+              typeName: 'Ganjil',
             },
           ],
         },

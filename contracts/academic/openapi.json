@@ -1877,6 +1877,9 @@
                       "null"
                     ]
                   },
+                  "typeCode": {
+                    "$ref": "#/components/schemas/SemesterTypeCode"
+                  },
                   "typeId": {
                     "format": "uuid",
                     "type": "string"
@@ -1890,6 +1893,7 @@
                   "academicYearId",
                   "academicYearName",
                   "typeId",
+                  "typeCode",
                   "typeName",
                   "isActive",
                   "sequence"
@@ -1930,12 +1934,16 @@
                     "format": "uuid",
                     "type": "string"
                   },
+                  "typeCode": {
+                    "$ref": "#/components/schemas/SemesterTypeCode"
+                  },
                   "typeName": {
                     "type": "string"
                   }
                 },
                 "required": [
                   "id",
+                  "typeCode",
                   "typeName",
                   "academicYearName"
                 ],
@@ -2224,6 +2232,9 @@
         "properties": {
           "data": {
             "properties": {
+              "code": {
+                "$ref": "#/components/schemas/SemesterTypeCode"
+              },
               "id": {
                 "format": "uuid",
                 "type": "string"
@@ -2241,6 +2252,7 @@
             },
             "required": [
               "id",
+              "code",
               "name",
               "sequence",
               "isActive"
@@ -3257,6 +3269,9 @@
                     "null"
                   ]
                 },
+                "typeCode": {
+                  "$ref": "#/components/schemas/SemesterTypeCode"
+                },
                 "typeId": {
                   "format": "uuid",
                   "type": "string"
@@ -3270,6 +3285,7 @@
                 "academicYearId",
                 "academicYearName",
                 "typeId",
+                "typeCode",
                 "typeName",
                 "isActive",
                 "sequence"
@@ -3964,6 +3980,9 @@
       },
       "CalendarSemesterTypeRefDto": {
         "properties": {
+          "code": {
+            "$ref": "#/components/schemas/SemesterTypeCode"
+          },
           "id": {
             "format": "uuid",
             "type": "string"
@@ -3978,6 +3997,7 @@
         },
         "required": [
           "id",
+          "code",
           "name",
           "sequence"
         ],
@@ -4992,6 +5012,9 @@
       },
       "CreateSemesterTypeInput": {
         "properties": {
+          "code": {
+            "$ref": "#/components/schemas/SemesterTypeCode"
+          },
           "isActive": {
             "type": [
               "boolean",
@@ -5010,6 +5033,7 @@
           }
         },
         "required": [
+          "code",
           "name"
         ],
         "type": "object"
@@ -6682,6 +6706,9 @@
           "data": {
             "items": {
               "properties": {
+                "code": {
+                  "$ref": "#/components/schemas/SemesterTypeCode"
+                },
                 "id": {
                   "format": "uuid",
                   "type": "string"
@@ -6699,6 +6726,7 @@
               },
               "required": [
                 "id",
+                "code",
                 "name",
                 "sequence",
                 "isActive"
@@ -7562,6 +7590,9 @@
               "null"
             ]
           },
+          "typeCode": {
+            "$ref": "#/components/schemas/SemesterTypeCode"
+          },
           "typeId": {
             "format": "uuid",
             "type": "string"
@@ -7575,6 +7606,7 @@
           "academicYearId",
           "academicYearName",
           "typeId",
+          "typeCode",
           "typeName",
           "isActive",
           "sequence"
@@ -7680,19 +7712,33 @@
             "format": "uuid",
             "type": "string"
           },
+          "typeCode": {
+            "$ref": "#/components/schemas/SemesterTypeCode"
+          },
           "typeName": {
             "type": "string"
           }
         },
         "required": [
           "id",
+          "typeCode",
           "typeName",
           "academicYearName"
         ],
         "type": "object"
       },
+      "SemesterTypeCode": {
+        "enum": [
+          "ODD",
+          "EVEN"
+        ],
+        "type": "string"
+      },
       "SemesterTypeDto": {
         "properties": {
+          "code": {
+            "$ref": "#/components/schemas/SemesterTypeCode"
+          },
           "id": {
             "format": "uuid",
             "type": "string"
@@ -7710,6 +7756,7 @@
         },
         "required": [
           "id",
+          "code",
           "name",
           "sequence",
           "isActive"
@@ -7718,6 +7765,9 @@
       },
       "SemesterTypeRefDto": {
         "properties": {
+          "code": {
+            "$ref": "#/components/schemas/SemesterTypeCode"
+          },
           "id": {
             "format": "uuid",
             "type": "string"
@@ -7732,6 +7782,7 @@
         },
         "required": [
           "id",
+          "code",
           "name",
           "sequence"
         ],
@@ -9002,6 +9053,16 @@
       },
       "UpdateSemesterTypeInput": {
         "properties": {
+          "code": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SemesterTypeCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "isActive": {
             "type": [
               "boolean",

@@ -64,11 +64,14 @@ async fn insert_year(
 }
 
 async fn insert_sem_type(pool: &PgPool, name: &str, sequence: i32) -> Result<Uuid, sqlx::Error> {
-    sqlx::query_scalar("INSERT INTO semester_types (name, sequence) VALUES ($1, $2) RETURNING id")
-        .bind(name)
-        .bind(sequence)
-        .fetch_one(pool)
-        .await
+    sqlx::query_scalar(
+        "INSERT INTO semester_types (code, name, sequence)
+         VALUES (CASE WHEN $2 % 2 = 1 THEN 'ODD' ELSE 'EVEN' END, $1, $2) RETURNING id",
+    )
+    .bind(name)
+    .bind(sequence)
+    .fetch_one(pool)
+    .await
 }
 
 async fn insert_semester(

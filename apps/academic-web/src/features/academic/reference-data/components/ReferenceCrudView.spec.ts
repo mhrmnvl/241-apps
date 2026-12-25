@@ -188,6 +188,38 @@ describe('ReferenceCrudView', () => {
     })
   })
 
+  it('shows the label of a fixed choice in the table and asks for it in the form', async () => {
+    const config = createBaseConfig({
+      fields: [
+        { key: 'name', kind: 'text', label: 'Nama', required: true },
+        {
+          key: 'code',
+          kind: 'text',
+          label: 'Paruh Tahun',
+          required: true,
+          options: [
+            { value: 'A1', label: 'Pertama' },
+            { value: 'B2', label: 'Kedua' },
+          ],
+        },
+      ],
+    })
+    const wrapper = mountCrud(config)
+    await flushPromises()
+
+    expect(wrapper.get('table').text()).toContain('Pertama')
+    expect(wrapper.get('table').text()).not.toContain('A1')
+
+    await wrapper.get('[data-testid="reference-add-button"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('form input').setValue('Baru')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(config.create).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Paruh Tahun wajib diisi.')
+  })
+
   it('deletes via ActionCell AlertDialog callbacks without calling window.confirm', async () => {
     const confirmMock = vi.fn()
     vi.stubGlobal('confirm', confirmMock)

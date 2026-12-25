@@ -119,13 +119,7 @@ export function useTeachingAssignments(options: {
   const semesterLabels = computed<Record<string, string>>(() => {
     const map: Record<string, string> = {}
     for (const sem of semestersQuery.data.value ?? []) {
-      const type =
-        sem.type.name === 'ODD'
-          ? 'Ganjil'
-          : sem.type.name === 'EVEN'
-            ? 'Genap'
-            : sem.type.name
-      map[sem.id] = `${type} ${sem.academicYear.name}`.trim()
+      map[sem.id] = `${sem.type.name} ${sem.academicYear.name}`
     }
     return map
   })

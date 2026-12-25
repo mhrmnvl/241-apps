@@ -4,6 +4,13 @@ import { watch } from 'vue'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Label } from '@mts241alikhlash/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@mts241alikhlash/ui/select'
 import { Switch } from '@mts241alikhlash/ui/switch'
 import {
   buildInitialValues,
@@ -79,7 +86,36 @@ const onSubmit = handleSubmit((submitted) => {
       :key="field.key"
     >
       <FloatingField
-        v-if="field.kind === 'text'"
+        v-if="field.kind === 'text' && field.options"
+        v-slot="{ value, handleChange }"
+        :name="field.key"
+        :label="field.label"
+        :required="field.required"
+      >
+        <Select
+          :model-value="typeof value === 'string' ? value : ''"
+          :disabled="submitting"
+          @update:model-value="handleChange"
+        >
+          <FormControl>
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="field.placeholder" />
+            </SelectTrigger>
+          </FormControl>
+          <SelectContent>
+            <SelectItem
+              v-for="option in field.options"
+              :key="option.value"
+              :value="option.value"
+            >
+              {{ option.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FloatingField>
+
+      <FloatingField
+        v-else-if="field.kind === 'text'"
         v-slot="{ componentField }"
         :name="field.key"
         :label="field.label"

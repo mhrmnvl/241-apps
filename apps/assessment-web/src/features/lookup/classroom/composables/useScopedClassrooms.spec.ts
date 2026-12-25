@@ -30,7 +30,7 @@ describe('useScopedClassrooms', () => {
         endDate: '2026-12-31',
         isActive: true,
         academicYear: { id: 'ay-1', name: '2026/2027' },
-        type: { id: 't-1', name: 'Ganjil', sequence: 1 },
+        type: { id: 't-1', code: 'ODD', name: 'Ganjil', sequence: 1 },
       },
       {
         id: 'sem-2',
@@ -40,7 +40,7 @@ describe('useScopedClassrooms', () => {
         endDate: '2027-06-30',
         isActive: false,
         academicYear: { id: 'ay-1', name: '2026/2027' },
-        type: { id: 't-2', name: 'Genap', sequence: 2 },
+        type: { id: 't-2', code: 'EVEN', name: 'Genap', sequence: 2 },
       },
     ])
   })

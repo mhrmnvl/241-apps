@@ -249,7 +249,7 @@ fn populate_world(ids: &FixtureIds) -> HomeroomWorld {
         ..HomeroomWorld::default()
     };
     register_semester(&mut world, ids.sem_odd, ids.ay_id, "Ganjil", true);
-    register_semester(&mut world, ids.sem_even, ids.ay_id, "EVEN", false);
+    register_semester(&mut world, ids.sem_even, ids.ay_id, "Genap", false);
     let (summary_a, supervised_a) =
         make_classroom(ids.room_a, "VII-A", "Kelas VII-A", ids.grade_id);
     let (summary_b, supervised_b) =

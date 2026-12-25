@@ -67,7 +67,7 @@ const ODD: Semester = {
   academicYearId: 'ay-2026',
   academicYear: { id: 'ay-2026', name: '2026/2027' },
   typeId: 'type-odd',
-  type: { id: 'type-odd', name: 'ODD', sequence: 1 },
+  type: { id: 'type-odd', code: 'ODD', name: 'Ganjil', sequence: 1 },
   isActive: true,
   _count: { enrollments: 120, teachingAssignments: 10 },
 }
@@ -77,7 +77,7 @@ const EVEN: Semester = {
   academicYearId: 'ay-2026',
   academicYear: { id: 'ay-2026', name: '2026/2027' },
   typeId: 'type-even',
-  type: { id: 'type-even', name: 'EVEN', sequence: 2 },
+  type: { id: 'type-even', code: 'EVEN', name: 'Genap', sequence: 2 },
   isActive: false,
   _count: { enrollments: 0, teachingAssignments: 0 },
 }

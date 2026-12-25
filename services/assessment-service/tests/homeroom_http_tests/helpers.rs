@@ -6,8 +6,8 @@ use std::sync::Arc;
 use assessment_service::app::build_router;
 use assessment_service::platform::academic_lookup::{
     AcademicSettingSummary, ActiveSemester, ClassroomSummary, ResolvedPassingScore,
-    SemesterSummary, StudentAchievement, SubjectNameRef, SubjectPlacementRef, SupervisedClassroom,
-    TeachingAssignmentDetail,
+    SemesterSummary, SemesterTypeCode, StudentAchievement, SubjectNameRef, SubjectPlacementRef,
+    SupervisedClassroom, TeachingAssignmentDetail,
 };
 use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
 use assessment_service::platform::profile_lookup::ProfileSummary;
@@ -397,10 +397,16 @@ pub fn register_semester(
     type_name: &str,
     active: bool,
 ) {
+    let type_code = if type_name == "Genap" {
+        SemesterTypeCode::Even
+    } else {
+        SemesterTypeCode::Odd
+    };
     world.semesters.insert(
         sem_id,
         SemesterSummary {
             id: sem_id,
+            type_code,
             type_name: Some(type_name.to_owned()),
             academic_year_name: Some("2026/2027".to_owned()),
         },
@@ -410,6 +416,7 @@ pub fn register_semester(
         world.active_semester = Some(ActiveSemester {
             id: sem_id,
             academic_year_id: ay_id,
+            type_code,
             type_name: Some(type_name.to_owned()),
             academic_year_name: Some("2026/2027".to_owned()),
         });

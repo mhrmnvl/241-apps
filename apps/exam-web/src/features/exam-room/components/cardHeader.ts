@@ -35,24 +35,16 @@ const ASSESSMENT_TITLES: Partial<Record<ExamType, string>> = {
   FINAL: 'Asesmen Sumatif Akhir Semester (ASAS)',
 }
 
-const SEMESTER_TYPE_NAMES: Record<string, string> = {
-  ODD: 'Ganjil',
-  EVEN: 'Genap',
-}
-
 export function cardHeaderOf(
   source: CardHeaderSource | null,
   semester: Semester | null,
 ): CardHeader {
-  const typeName = semester
-    ? (SEMESTER_TYPE_NAMES[semester.type.name] ?? semester.type.name)
-    : ''
   return {
     title: source
       ? (ASSESSMENT_TITLES[source.type] ?? EXAM_TYPE_LABEL[source.type])
       : '',
     period: semester
-      ? `Semester ${typeName} Tahun Ajaran ${semester.academicYear.name}`
+      ? `Semester ${semester.type.name} Tahun Ajaran ${semester.academicYear.name}`
       : '',
     school: SCHOOL_NAME,
   }

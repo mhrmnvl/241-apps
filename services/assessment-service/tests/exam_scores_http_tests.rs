@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use assessment_service::app::build_router;
 use assessment_service::openapi::build_openapi_document;
 use assessment_service::platform::academic_lookup::{
-    ActiveSemester, ClassroomSummary, TeachingAssignmentDetail,
+    ActiveSemester, ClassroomSummary, SemesterTypeCode, TeachingAssignmentDetail,
 };
 use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
 use axum::Router;
@@ -670,6 +670,7 @@ fn build_list_world(
         active_semester: Some(ActiveSemester {
             id: s.sem_active,
             academic_year_id: Uuid::new_v4(),
+            type_code: SemesterTypeCode::Odd,
             type_name: Some("Ganjil".to_owned()),
             academic_year_name: Some("2026/2027".to_owned()),
         }),

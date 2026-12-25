@@ -19,11 +19,14 @@ async fn insert_semester_type(
     name: &str,
     sequence: i32,
 ) -> Result<Uuid, sqlx::Error> {
-    sqlx::query_scalar("INSERT INTO semester_types (name, sequence) VALUES ($1, $2) RETURNING id")
-        .bind(name)
-        .bind(sequence)
-        .fetch_one(pool)
-        .await
+    sqlx::query_scalar(
+        "INSERT INTO semester_types (code, name, sequence)
+         VALUES (CASE WHEN $2 % 2 = 1 THEN 'ODD' ELSE 'EVEN' END, $1, $2) RETURNING id",
+    )
+    .bind(name)
+    .bind(sequence)
+    .fetch_one(pool)
+    .await
 }
 
 async fn insert_semester(
@@ -891,7 +894,7 @@ async fn assert_semester_types_create(app: &TestApp) -> Result<Uuid, Box<dyn std
             Method::POST,
             "/semester-types",
             "cal",
-            Some(json!({ "name": "Bad", "sequence": 0 })),
+            Some(json!({ "code": "ODD", "name": "Bad", "sequence": 0 })),
         )
         .await?;
     assert_eq!(bad_seq, StatusCode::BAD_REQUEST);
@@ -901,7 +904,7 @@ async fn assert_semester_types_create(app: &TestApp) -> Result<Uuid, Box<dyn std
             Method::POST,
             "/semester-types",
             "cal",
-            Some(json!({ "name": "Pendek" })),
+            Some(json!({ "code": "EVEN", "name": "Pendek" })),
         )
         .await?;
     assert_eq!(st_def, StatusCode::CREATED);
@@ -912,10 +915,31 @@ async fn assert_semester_types_create(app: &TestApp) -> Result<Uuid, Box<dyn std
             Method::POST,
             "/semester-types",
             "cal",
-            Some(json!({ "name": "Ganjil", "sequence": 1 })),
+            Some(json!({ "code": "ODD", "name": "Ganjil", "sequence": 1 })),
         )
         .await?;
     assert_eq!(st_one, StatusCode::CREATED);
+    assert_eq!(body_one["data"]["code"], json!("ODD"));
+
+    let (second_odd, _) = app
+        .bearer(
+            Method::POST,
+            "/semester-types",
+            "cal",
+            Some(json!({ "code": "ODD", "name": "Ganjil lain" })),
+        )
+        .await?;
+    assert_eq!(second_odd, StatusCode::CONFLICT);
+
+    let (unknown_code, _) = app
+        .bearer(
+            Method::POST,
+            "/semester-types",
+            "cal",
+            Some(json!({ "code": "SHORT", "name": "Pendek" })),
+        )
+        .await?;
+    assert_eq!(unknown_code, StatusCode::BAD_REQUEST);
     data_uuid(&body_one)
 }
 

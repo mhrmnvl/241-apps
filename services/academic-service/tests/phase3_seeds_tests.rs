@@ -81,8 +81,8 @@ async fn insert_semester_type(
     sequence: i32,
 ) -> Result<Uuid, sqlx::Error> {
     sqlx::query_scalar(
-        "INSERT INTO semester_types (name, sequence)
-         VALUES ($1, $2) RETURNING id",
+        "INSERT INTO semester_types (code, name, sequence)
+         VALUES (CASE WHEN $2 % 2 = 1 THEN 'ODD' ELSE 'EVEN' END, $1, $2) RETURNING id",
     )
     .bind(name)
     .bind(sequence)

@@ -15,6 +15,7 @@ export interface ReferenceTextField {
   maxLength?: number
   placeholder?: string
   readOnlyOnEdit?: boolean
+  options?: readonly { value: string; label: string }[]
 }
 
 export interface ReferenceNumberField {

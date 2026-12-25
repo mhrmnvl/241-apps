@@ -7,10 +7,19 @@ pub(crate) const MAX_NAME_CHARS: usize = 50;
 pub(crate) const DEFAULT_SEQUENCE: i32 = 99;
 pub(crate) const MIN_SEQUENCE: i32 = 1;
 
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, ToSchema, PartialEq, Eq, sqlx::Type)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[sqlx(type_name = "varchar", rename_all = "SCREAMING_SNAKE_CASE")]
+pub(crate) enum SemesterTypeCode {
+    Odd,
+    Even,
+}
+
 #[derive(Debug, Clone, Serialize, ToSchema, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct SemesterTypeDto {
     pub id: Uuid,
+    pub code: SemesterTypeCode,
     pub name: String,
     pub sequence: i32,
     pub is_active: bool,
@@ -19,6 +28,7 @@ pub(crate) struct SemesterTypeDto {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct CreateSemesterTypeInput {
+    pub code: SemesterTypeCode,
     pub name: String,
     pub sequence: Option<i32>,
     pub is_active: Option<bool>,
@@ -27,6 +37,7 @@ pub(crate) struct CreateSemesterTypeInput {
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct UpdateSemesterTypeInput {
+    pub code: Option<SemesterTypeCode>,
     pub name: Option<String>,
     pub sequence: Option<i32>,
     pub is_active: Option<bool>,
@@ -90,6 +101,7 @@ mod tests {
     #[test]
     fn validates_name_and_sequence_defaults_and_bounds() -> TestResult {
         let created = CreateSemesterTypeInput {
+            code: SemesterTypeCode::Odd,
             name: "  Ganjil  ".to_owned(),
             sequence: None,
             is_active: None,
@@ -100,6 +112,7 @@ mod tests {
         assert_eq!(created.is_active, Some(true));
 
         let bad_seq = CreateSemesterTypeInput {
+            code: SemesterTypeCode::Odd,
             name: "Ganjil".to_owned(),
             sequence: Some(0),
             is_active: Some(true),
@@ -110,6 +123,7 @@ mod tests {
         );
 
         let bad_update = UpdateSemesterTypeInput {
+            code: None,
             name: Some("x".repeat(51)),
             sequence: None,
             is_active: None,

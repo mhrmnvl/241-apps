@@ -731,6 +731,7 @@ async fn mount_academic_semesters(server: &MockServer, ids: &AcademicIds) {
         "academicYearId": ids.year,
         "academicYearName": "2026/2027",
         "typeId": Uuid::new_v4(),
+        "typeCode": "ODD",
         "typeName": "Ganjil",
         "isActive": true,
         "sequence": 1,
@@ -750,7 +751,7 @@ async fn mount_academic_semesters(server: &MockServer, ids: &AcademicIds) {
         server,
         "GET",
         &format!("/semesters/{}/summary", ids.semester),
-        json!({ "id": ids.semester, "typeName": "Ganjil", "academicYearName": "2026/2027" }),
+        json!({ "id": ids.semester, "typeCode": "ODD", "typeName": "Ganjil", "academicYearName": "2026/2027" }),
     )
     .await;
 }

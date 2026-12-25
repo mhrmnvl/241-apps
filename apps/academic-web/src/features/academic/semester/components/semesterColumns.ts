@@ -8,13 +8,6 @@ import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import type { Semester, SemesterColumnActions } from '../types'
 
-export function formatSemesterTypeLabel(name?: string | null): string {
-  const upper = name?.toUpperCase()
-  if (upper === 'ODD') return 'Ganjil'
-  if (upper === 'EVEN') return 'Genap'
-  return name ?? '-'
-}
-
 export function createSemesterColumns(
   actions: SemesterColumnActions,
 ): DataTableColumnDef<Semester>[] {
@@ -28,7 +21,7 @@ export function createSemesterColumns(
     {
       id: 'type',
       header: 'Semester',
-      accessorFn: (row) => formatSemesterTypeLabel(row.type.name),
+      accessorFn: (row) => row.type.name,
       meta: { align: 'center', mobileLabel: 'Semester' },
     },
     {

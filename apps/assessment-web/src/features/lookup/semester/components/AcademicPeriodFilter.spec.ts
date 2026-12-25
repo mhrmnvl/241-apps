@@ -53,7 +53,7 @@ describe('AcademicPeriodFilter', () => {
         endDate: '2026-12-31',
         isActive: false,
         academicYear: { id: 'ay-1', name: '2026/2027', startYear: 2026 },
-        type: { id: 't-1', name: 'ODD' },
+        type: { id: 't-1', code: 'ODD', name: 'Ganjil' },
       },
       {
         id: 'sem-2',
@@ -63,7 +63,7 @@ describe('AcademicPeriodFilter', () => {
         endDate: '2027-06-30',
         isActive: true,
         academicYear: { id: 'ay-1', name: '2026/2027', startYear: 2026 },
-        type: { id: 't-2', name: 'EVEN' },
+        type: { id: 't-2', code: 'EVEN', name: 'Genap' },
       },
     ])
 

@@ -82,7 +82,10 @@ def main():
 
     start = date.today().year - (date.today().month < 7)
     year = site.add("academic", "/academic-years", name="%d/%d" % (start, start + 1), startYear=start, isActive=True)
-    terms = [site.add("academic", "/semester-types", name=name, sequence=number + 1) for number, name in enumerate(["Ganjil", "Genap"])]
+    terms = [
+        site.add("academic", "/semester-types", code=code, name=name, sequence=number + 1)
+        for number, (code, name) in enumerate([("ODD", "Ganjil"), ("EVEN", "Genap")])
+    ]
     periods = [("%d-07-01" % start, "%d-12-31" % start), ("%d-01-01" % (start + 1), "%d-06-30" % (start + 1))]
     semesters = [
         site.add("academic", "/semesters", academicYearId=year["id"], typeId=term["id"], startDate=first, endDate=last)

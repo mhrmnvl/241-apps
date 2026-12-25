@@ -63,13 +63,6 @@ const yearSemesters = computed(() =>
     .sort((a, b) => (a.type?.name ?? '').localeCompare(b.type?.name ?? '')),
 )
 
-function semesterLabel(item: Semester): string {
-  const name = item.type?.name
-  if (name === 'ODD') return 'Ganjil'
-  if (name === 'EVEN') return 'Genap'
-  return name ?? '-'
-}
-
 function syncFromSemesters(list: Semester[]): void {
   if (list.length === 0) return
   const chosen =
@@ -156,7 +149,7 @@ watch(yearId, (next) => {
           :key="item.id"
           :value="item.id"
         >
-          {{ semesterLabel(item) }}
+          {{ item.type?.name ?? '-' }}
         </SelectItem>
       </SelectContent>
     </Select>

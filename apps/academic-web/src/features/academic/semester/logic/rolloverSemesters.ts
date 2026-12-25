@@ -3,7 +3,7 @@ import type { Semester } from '../types'
 export function getRolloverSourceSemesters(
   semesters: readonly Semester[],
 ): Semester[] {
-  return semesters.filter((s) => s.type.name.toUpperCase() === 'ODD')
+  return semesters.filter((s) => s.type.code === 'ODD')
 }
 
 export function getRolloverTargetSemesters(
@@ -17,7 +17,7 @@ export function getRolloverTargetSemesters(
 
   return semesters.filter(
     (s) =>
-      s.type.name.toUpperCase() === 'EVEN' &&
+      s.type.code === 'EVEN' &&
       s.academicYearId === source.academicYearId,
   )
 }
@@ -32,7 +32,7 @@ export function resolveDefaultRolloverPair(semesters: readonly Semester[]): {
   }
 
   const activeOdd = semesters.find(
-    (s) => s.isActive && s.type.name.toUpperCase() === 'ODD',
+    (s) => s.isActive && s.type.code === 'ODD',
   )
 
   const activeSemester = semesters.find((s) => s.isActive)
@@ -40,7 +40,7 @@ export function resolveDefaultRolloverPair(semesters: readonly Semester[]): {
     ? semesters.find(
         (s) =>
           s.academicYearId === activeSemester.academicYearId &&
-          s.type.name.toUpperCase() === 'ODD',
+          s.type.code === 'ODD',
       )
     : undefined
 

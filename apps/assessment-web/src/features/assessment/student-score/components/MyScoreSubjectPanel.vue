@@ -38,13 +38,7 @@ const semester = computed(
 const academicYearName = computed(
   () => semester.value?.academicYear?.name ?? '-',
 )
-const semesterName = computed(() => {
-  const raw = semester.value?.type?.name?.trim()
-  if (!raw) return '-'
-  if (raw.toUpperCase() === 'ODD') return 'Ganjil'
-  if (raw.toUpperCase() === 'EVEN') return 'Genap'
-  return raw
-})
+const semesterName = computed(() => semester.value?.type?.name ?? '-')
 
 watch(
   () => props.subject.key,
