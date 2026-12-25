@@ -297,7 +297,7 @@ describe('Task 14 review regression checks', () => {
       ),
     ).toBe(true)
     expect(document.body.textContent).toContain(
-      'Gagal memuat data bukti insiden',
+      'Data bukti insiden belum bisa dimuat',
     )
     expect(document.body.textContent).not.toContain(
       'Insiden terpilih belum memiliki berkas bukti.',

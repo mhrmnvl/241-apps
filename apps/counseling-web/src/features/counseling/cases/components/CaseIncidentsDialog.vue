@@ -3,7 +3,8 @@ import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
@@ -106,23 +107,13 @@ function submitSelection() {
           <Skeleton class="h-14 w-full" />
         </div>
 
-        <Alert
+        <ServiceUnavailable
           v-else-if="incidentsQuery.isError.value"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat daftar insiden santri</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Daftar insiden tidak dapat diambil saat ini.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void incidentsQuery.refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+          subject="Daftar insiden santri"
+          message="Daftar insiden tidak dapat diambil saat ini."
+          :retry="() => void incidentsQuery.refetch()"
+          :is-retrying="incidentsQuery.isFetching.value"
+        />
 
         <p
           v-else-if="availableIncidents.length === 0"

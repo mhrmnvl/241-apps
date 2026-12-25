@@ -3,6 +3,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, ref } from 'vue'
 import { Lock, Plus } from '@lucide/vue'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -136,23 +137,12 @@ async function handleUpdate(payload: {
         </AlertDescription>
       </Alert>
 
-      <Alert
+      <ServiceUnavailable
         v-if="isError"
-        variant="destructive"
-        role="alert"
-      >
-        <AlertTitle>Gagal memuat catatan sesi BK</AlertTitle>
-        <AlertDescription class="flex items-center justify-between gap-2">
-          <span>Catatan sesi konseling tidak dapat diambil.</span>
-          <Button
-            type="button"
-            variant="outline"
-            @click="() => void refetch()"
-          >
-            Muat Ulang
-          </Button>
-        </AlertDescription>
-      </Alert>
+        subject="Catatan sesi BK"
+        message="Catatan sesi konseling tidak dapat diambil."
+        :retry="() => void refetch()"
+      />
 
       <div
         v-else-if="isPending"

@@ -1,17 +1,10 @@
 <script setup lang="ts">
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import ActivitiesDataTable from '../components/ActivitiesDataTable.vue'
 import ActivityFormDialog from '../components/ActivityFormDialog.vue'
 import { createActivitiesColumns } from '../components/activitiesColumns'
@@ -84,82 +77,62 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Arsip Kegiatan</CardTitle>
-        <Button
-          v-if="canManage"
-          type="button"
-          data-testid="add-activity-button"
-          @click="openCreate"
-        >
-          <Plus aria-hidden="true" />
-          Tambah Kegiatan
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+  <PageCard title="Arsip Kegiatan">
+    <template #actions>
+      <Button
+        v-if="canManage"
+        type="button"
+        data-testid="add-activity-button"
+        @click="openCreate"
       >
-        <Alert
-          v-if="isError"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat daftar arsip kegiatan</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil data kegiatan.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Plus aria-hidden="true" />
+        Tambah Kegiatan
+      </Button>
+    </template>
 
-        <ActivitiesDataTable
-          v-else
-          v-model:page="page"
-          v-model:page-size="pageSize"
-          v-model:sort="sort"
-          v-model:search="search"
-          v-model:category="category"
-          v-model:semester-id="semesterId"
-          v-model:status="status"
-          :columns="columns"
-          :activities="activities"
-          :total-items="totalItems"
-          :semesters="semesters"
-          :is-loading="isPending"
-          @row-click="openDetail"
-          @reset-filters="resetFilters"
-        />
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <ActivityFormDialog
-      v-if="canManage"
-      v-model:open="formOpen"
-      :editing="editing"
-      :is-edit-mode="isEditMode"
-      :loading="loadingEdit"
-      :load-error="editLoadError"
-      :semesters="semesters"
-      :employees="employees"
-      :default-semester-id="activeSemesterId"
-      :submitting="
-        createMutation.isPending.value || updateMutation.isPending.value
-      "
-      :error-message="formError"
-      @create="handleCreate"
-      @update="handleUpdate"
+    <ServiceUnavailable
+      v-if="isError"
+      subject="Daftar arsip kegiatan"
+      message="Terjadi kesalahan saat mengambil data kegiatan."
+      :retry="() => void refetch()"
     />
-  </div>
+
+    <ActivitiesDataTable
+      v-else
+      v-model:page="page"
+      v-model:page-size="pageSize"
+      v-model:sort="sort"
+      v-model:search="search"
+      v-model:category="category"
+      v-model:semester-id="semesterId"
+      v-model:status="status"
+      :columns="columns"
+      :activities="activities"
+      :total-items="totalItems"
+      :semesters="semesters"
+      :is-loading="isPending"
+      @row-click="openDetail"
+      @reset-filters="resetFilters"
+    />
+
+    <template #dialogs>
+      <ActivityFormDialog
+        v-if="canManage"
+        v-model:open="formOpen"
+        :editing="editing"
+        :is-edit-mode="isEditMode"
+        :loading="loadingEdit"
+        :load-error="editLoadError"
+        :semesters="semesters"
+        :employees="employees"
+        :default-semester-id="activeSemesterId"
+        :submitting="
+          createMutation.isPending.value || updateMutation.isPending.value
+        "
+        :error-message="formError"
+        @create="handleCreate"
+        @update="handleUpdate"
+      />
+    </template>
+  </PageCard>
 </template>
