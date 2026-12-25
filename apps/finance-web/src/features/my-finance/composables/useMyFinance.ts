@@ -10,7 +10,6 @@ import {
 } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
-import { computeTotalPages } from '@/features/finance/shared/pagination'
 import type { TransferConfirmationItem } from '@/features/finance/shared/types'
 import type { CreateMeTransferConfirmationPayload } from '../api/myFinanceApi'
 import { myFinanceService } from '../services/myFinanceService'
@@ -138,12 +137,6 @@ export function useMyFinance() {
     return summaryQuery.data.value?.savingsBalance ?? null
   })
 
-  const transferConfirmationsTotalPages = computed(() => {
-    const meta = transferConfirmationsQuery.data.value?.meta
-    if (!meta) return 1
-    return computeTotalPages(meta.total, meta.limit)
-  })
-
   return {
     canReadBills,
     canReadSavings,
@@ -186,7 +179,12 @@ export function useMyFinance() {
     transferConfirmationsTotal: computed(
       () => transferConfirmationsQuery.data.value?.meta.total ?? 0,
     ),
-    transferConfirmationsTotalPages,
+    transferConfirmationsTotalItems: computed(
+      () => transferConfirmationsQuery.data.value?.meta.total ?? 0,
+    ),
+    transferConfirmationsPageSize: computed(
+      () => transferConfirmationsQuery.data.value?.meta.limit ?? 20,
+    ),
     transferConfirmationsLoading: transferConfirmationsQuery.isFetching,
     transferConfirmationsError: transferConfirmationsQuery.isError,
     refetchTransferConfirmations: transferConfirmationsQuery.refetch,

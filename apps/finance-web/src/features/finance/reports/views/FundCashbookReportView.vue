@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
-import { Filter, RefreshCw } from '@lucide/vue'
-import { DataTable, DataTableEmpty, FilterDialog } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
+import { Filter } from '@lucide/vue'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  FilterDialog,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import FundCashbookFilterFields from '../components/FundCashbookFilterFields.vue'
 import FundCashbookPrintTable from '../components/FundCashbookPrintTable.vue'
 import FundCashbookSummaryStrip from '../components/FundCashbookSummaryStrip.vue'
@@ -57,169 +55,138 @@ const fundLabel = computed(() => {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader
-        standard
+  <PageCard title="Buku Kas per Pos">
+    <template #actions>
+      <ReportActions
+        class="shrink-0"
+        :can-export="canExport"
+        :disabled="isPending || isError"
+        :exporting="exportMutation.isPending.value"
+        @print="printReport"
+        @export="() => exportMutation.mutate()"
+      />
+    </template>
+
+    <div class="print-report shrink-0 space-y-4">
+      <ReportPrintHeader
+        class="print-only"
+        title="Laporan Buku Kas per Pos"
+        :subtitle="printSubtitle"
+        :fund-label="fundLabel"
+      />
+
+      <ServiceUnavailable
+        v-if="isError"
         class="no-print"
-      >
-        <CardTitle size="lg">Buku Kas per Pos</CardTitle>
-        <ReportActions
-          class="shrink-0"
-          :can-export="canExport"
-          :disabled="isPending || isError"
-          :exporting="exportMutation.isPending.value"
-          @print="printReport"
-          @export="() => exportMutation.mutate()"
-        />
-      </CardHeader>
+        subject="Buku Kas per Pos"
+        message="Terjadi gangguan saat mengambil laporan buku kas per pos."
+        :retry="() => void refetch()"
+      />
 
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+      <FundCashbookSummaryStrip
+        v-if="report"
+        :report="report"
+      />
+
+      <DataTable
+        v-if="!isError"
+        class="no-print"
+        mobile="cards"
+        :columns="columns"
+        :data="entries"
+        :is-loading="isPending"
+        :page="page"
+        :page-size="pageSize"
+        item-label="mutasi pos"
+        @update:page="page = $event"
+        @update:page-size="pageSize = $event"
       >
-        <div class="print-report shrink-0 space-y-4">
-          <ReportPrintHeader
-            class="print-only"
-            title="Laporan Buku Kas per Pos"
-            :subtitle="printSubtitle"
-            :fund-label="fundLabel"
+        <template #filters>
+          <FundCashbookFilterFields
+            v-model:fund-id="fundFilter"
+            v-model:date-range="dateRange"
+            :funds="funds"
+            :semester-presets="semesterPresets"
+            inline
           />
+        </template>
 
-          <Alert
-            v-if="isError"
-            variant="destructive"
-            role="alert"
-            class="no-print"
+        <template #mobile-filter>
+          <Button
+            type="button"
+            variant="outline"
+            class="relative shrink-0"
+            data-testid="fund-cashbook-mobile-filter"
+            @click="filterOpen = true"
           >
-            <AlertTitle>Gagal memuat Buku Kas per Pos</AlertTitle>
-            <AlertDescription
-              class="flex flex-wrap items-center justify-between gap-2"
+            <Filter aria-hidden="true" />
+            Filter
+            <span
+              v-if="activeFiltersCount"
+              class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
             >
-              <span>
-                Terjadi gangguan saat mengambil laporan buku kas per pos.
-              </span>
-              <Button
-                type="button"
-                variant="outline"
-                @click="() => void refetch()"
-              >
-                <RefreshCw aria-hidden="true" />
-                Muat Ulang
-              </Button>
-            </AlertDescription>
-          </Alert>
+              {{ activeFiltersCount }}
+            </span>
+          </Button>
+        </template>
 
-          <FundCashbookSummaryStrip
-            v-if="report"
-            :report="report"
-          />
-
-          <DataTable
-            v-if="!isError"
-            class="no-print"
-            mobile="cards"
-            :columns="columns"
-            :data="entries"
-            :is-loading="isPending"
-            :page="page"
-            :page-size="pageSize"
-            item-label="mutasi pos"
-            @update:page="page = $event"
-            @update:page-size="pageSize = $event"
+        <template #mobile-chips>
+          <div
+            v-if="activeFiltersCount"
+            class="flex flex-wrap gap-2"
           >
-            <template #filters>
-              <FundCashbookFilterFields
-                v-model:fund-id="fundFilter"
-                v-model:date-range="dateRange"
-                :funds="funds"
-                :semester-presets="semesterPresets"
-                inline
-              />
-            </template>
+            <Button
+              type="button"
+              variant="outline"
+              @click="resetFilters"
+            >
+              Atur Ulang Filter ({{ activeFiltersCount }})
+            </Button>
+          </div>
+        </template>
 
-            <template #mobile-filter>
-              <Button
-                type="button"
-                variant="outline"
-                class="relative shrink-0"
-                data-testid="fund-cashbook-mobile-filter"
-                @click="filterOpen = true"
-              >
-                <Filter aria-hidden="true" />
-                Filter
-                <span
-                  v-if="activeFiltersCount"
-                  class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-                >
-                  {{ activeFiltersCount }}
-                </span>
-              </Button>
-            </template>
+        <template #empty>
+          <DataTableEmpty
+            message="Belum ada mutasi kas pada pos dana dan periode yang dipilih."
+          >
+            <Button
+              v-if="activeFiltersCount"
+              type="button"
+              variant="outline"
+              @click="resetFilters"
+            >
+              Atur Ulang Filter
+            </Button>
+          </DataTableEmpty>
+        </template>
+      </DataTable>
 
-            <template #mobile-chips>
-              <div
-                v-if="activeFiltersCount"
-                class="flex flex-wrap gap-2"
-              >
-                <Button
-                  type="button"
-                  variant="outline"
-                  @click="resetFilters"
-                >
-                  Atur Ulang Filter ({{ activeFiltersCount }})
-                </Button>
-              </div>
-            </template>
-
-            <template #empty>
-              <DataTableEmpty
-                message="Belum ada mutasi kas pada pos dana dan periode yang dipilih."
-              >
-                <Button
-                  v-if="activeFiltersCount"
-                  type="button"
-                  variant="outline"
-                  @click="resetFilters"
-                >
-                  Atur Ulang Filter
-                </Button>
-              </DataTableEmpty>
-            </template>
-          </DataTable>
-
-          <FundCategoryBreakdownCard
-            v-if="report"
-            :category-breakdown="categoryBreakdown"
-          />
-
-          <FundCashbookPrintTable
-            v-if="report"
-            :report="report"
-            :entries="entries"
-          />
-        </div>
-      </CardContent>
-      <CardFooter
-        plain
-        class="no-print"
+      <FundCategoryBreakdownCard
+        v-if="report"
+        :category-breakdown="categoryBreakdown"
       />
-    </Card>
 
-    <FilterDialog
-      v-model:open="filterOpen"
-      title="Filter Buku Kas per Pos"
-      description="Saring buku kas per pos berdasarkan pos dana dan rentang tanggal."
-      @reset="resetFilters"
-    >
-      <FundCashbookFilterFields
-        v-model:fund-id="fundFilter"
-        v-model:date-range="dateRange"
-        :funds="funds"
-        :semester-presets="semesterPresets"
+      <FundCashbookPrintTable
+        v-if="report"
+        :report="report"
+        :entries="entries"
       />
-    </FilterDialog>
-  </div>
+    </div>
+
+    <template #dialogs>
+      <FilterDialog
+        v-model:open="filterOpen"
+        title="Filter Buku Kas per Pos"
+        description="Saring buku kas per pos berdasarkan pos dana dan rentang tanggal."
+        @reset="resetFilters"
+      >
+        <FundCashbookFilterFields
+          v-model:fund-id="fundFilter"
+          v-model:date-range="dateRange"
+          :funds="funds"
+          :semester-presets="semesterPresets"
+        />
+      </FilterDialog>
+    </template>
+  </PageCard>
 </template>

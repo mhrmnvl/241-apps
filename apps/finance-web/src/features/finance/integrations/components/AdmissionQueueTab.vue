@@ -2,8 +2,8 @@
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watchEffect } from 'vue'
 import { AlertTriangle } from '@lucide/vue'
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import type {
   AdmissionPaymentIntegrationItem,
   CashAccountItem,
@@ -163,23 +163,12 @@ defineExpose({
       @post="handlePost"
     />
 
-    <Alert
+    <ServiceUnavailable
       v-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat antrean pembayaran PPDB</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Data pembayaran dari layanan PPDB belum berhasil diambil.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('refresh')"
-        >
-          Coba Lagi
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Antrean pembayaran PPDB"
+      message="Data pembayaran dari layanan PPDB belum berhasil diambil."
+      :retry="() => emit('refresh')"
+    />
 
     <AdmissionQueueTable
       v-else

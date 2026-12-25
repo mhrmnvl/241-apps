@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
-import { Button } from '@mts241alikhlash/ui/button'
 
 defineProps<{
   currentBalance: number | null
@@ -27,22 +27,13 @@ const emit = defineEmits<{
         {{ formatRupiah(currentBalance) }}
       </span>
     </div>
-    <div
+    <ServiceUnavailable
       v-else-if="isError"
-      class="flex items-center justify-between gap-2 text-destructive"
-      role="alert"
-    >
-      <span>Gagal memuat saldo tabungan atau rekening belum aktif.</span>
-      <Button
-        type="button"
-        variant="outline"
-        size="xs"
-        data-testid="withdraw-balance-retry"
-        @click="emit('retry')"
-      >
-        Muat Ulang
-      </Button>
-    </div>
+      data-testid="withdraw-balance-retry"
+      subject="Saldo tabungan atau rekening belum aktif"
+      message="Terjadi gangguan saat mengambil data."
+      :retry="() => emit('retry')"
+    />
     <div
       v-else-if="isPending"
       class="flex items-center justify-between gap-2"

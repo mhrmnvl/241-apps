@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
+import {
+  DataTable,
+  DataTableEmpty,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import type { AccountItem } from '../../shared/types'
 import { createCoaColumns } from './coaColumns'
 import CoaFilterFields from './CoaFilterFields.vue'
@@ -61,23 +64,12 @@ const columns = computed(() =>
 
 <template>
   <div class="space-y-4">
-    <Alert
+    <ServiceUnavailable
       v-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat bagan akun</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Daftar akun COA gagal dimuat.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('retry')"
-        >
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Bagan akun"
+      message="Daftar akun COA gagal dimuat."
+      :retry="() => emit('retry')"
+    />
 
     <DataTable
       v-else

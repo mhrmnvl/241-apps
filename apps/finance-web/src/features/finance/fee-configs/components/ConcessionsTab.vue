@@ -6,8 +6,8 @@ import {
   DataTableEmpty,
   FilterDialog,
   SearchInput,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { FeeTypeItem, StudentFeeConcessionItem } from '../../shared/types'
 import type { PayerLookupDisplay } from '../composables/useFeeConfigs'
@@ -87,23 +87,12 @@ const columns = computed(() =>
 
 <template>
   <div class="space-y-4">
-    <Alert
+    <ServiceUnavailable
       v-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat daftar keringanan</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Terjadi gangguan saat mengambil data keringanan santri.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('retry')"
-        >
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Daftar keringanan"
+      message="Terjadi gangguan saat mengambil data keringanan santri."
+      :retry="() => emit('retry')"
+    />
 
     <DataTable
       v-else

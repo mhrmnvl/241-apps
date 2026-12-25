@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
-import { BookOpen, RefreshCw } from '@lucide/vue'
-import { AppCombobox, DateRangePicker } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
+import { BookOpen } from '@lucide/vue'
+import {
+  AppCombobox,
+  DateRangePicker,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import {
   Empty,
   EmptyDescription,
@@ -131,26 +133,12 @@ const accountOptions = computed(() =>
       <Skeleton class="h-40 w-full" />
     </div>
 
-    <Alert
+    <ServiceUnavailable
       v-else-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat Buku Besar</AlertTitle>
-      <AlertDescription
-        class="flex flex-wrap items-center justify-between gap-2"
-      >
-        <span>Terjadi gangguan saat mengambil data buku besar akun.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="onRetry"
-        >
-          <RefreshCw aria-hidden="true" />
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Buku Besar"
+      message="Terjadi gangguan saat mengambil data buku besar akun."
+      :retry="onRetry"
+    />
 
     <Empty
       v-else-if="!report || report.accounts.length === 0"

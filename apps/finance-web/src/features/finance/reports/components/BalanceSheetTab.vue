@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { useId } from 'vue'
-import { AlertTriangle, CheckCircle2, Landmark, RefreshCw } from '@lucide/vue'
-import { DatePicker } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { AlertTriangle, CheckCircle2, Landmark } from '@lucide/vue'
+import { DatePicker, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
   Empty,
   EmptyDescription,
@@ -64,26 +62,12 @@ const asOfId = useId()
       <Skeleton class="h-48 w-full" />
     </div>
 
-    <Alert
+    <ServiceUnavailable
       v-else-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat Neraca</AlertTitle>
-      <AlertDescription
-        class="flex flex-wrap items-center justify-between gap-2"
-      >
-        <span>Terjadi gangguan saat mengambil laporan posisi keuangan.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="onRetry"
-        >
-          <RefreshCw aria-hidden="true" />
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+      subject="Neraca"
+      message="Terjadi gangguan saat mengambil laporan posisi keuangan."
+      :retry="onRetry"
+    />
 
     <Empty
       v-else-if="!report"

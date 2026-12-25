@@ -1,14 +1,9 @@
 <script setup lang="ts">
+import { PageCard } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { computed, ref } from 'vue'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+import { Card, CardContent } from '@mts241alikhlash/ui/card'
 import {
   Tabs,
   TabsContent,
@@ -121,108 +116,95 @@ async function confirmOpeningBalance() {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Periode & Saldo Awal">
+    <Tabs
+      v-model="activeTab"
+      class="shrink-0"
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Periode &amp; Saldo Awal</CardTitle>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto p-4"
+      <Card
+        gap="none"
+        class="overflow-hidden"
       >
-        <Tabs
-          v-model="activeTab"
-          class="shrink-0"
+        <div
+          class="flex flex-row items-stretch justify-between gap-3 border-b bg-muted/30 px-4"
         >
-          <Card
-            gap="none"
-            class="overflow-hidden"
-          >
-            <div
-              class="flex flex-row items-stretch justify-between gap-3 border-b bg-muted/30 px-4"
+          <TabsList class="-mb-px items-stretch border-b-0">
+            <TabsTrigger
+              v-if="canReadPeriods"
+              value="periods"
             >
-              <TabsList class="-mb-px items-stretch border-b-0">
-                <TabsTrigger
-                  v-if="canReadPeriods"
-                  value="periods"
-                >
-                  Periode Fiskal
-                </TabsTrigger>
-                <TabsTrigger
-                  v-if="canManageOpeningBalance"
-                  value="opening-balance"
-                >
-                  Saldo Awal
-                </TabsTrigger>
-              </TabsList>
-            </div>
+              Periode Fiskal
+            </TabsTrigger>
+            <TabsTrigger
+              v-if="canManageOpeningBalance"
+              value="opening-balance"
+            >
+              Saldo Awal
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
-            <CardContent class="p-4">
-              <TabsContent
-                v-if="canReadPeriods"
-                value="periods"
-              >
-                <PeriodsTab
-                  v-model:selected-year="selectedYear"
-                  :year-options="YEAR_OPTIONS"
-                  :month-rows="monthRows"
-                  :is-loading="periodsPending"
-                  :is-error="periodsError"
-                  :can-close="canClosePeriod"
-                  :can-reopen="canReopenPeriod"
-                  @close="(row) => (closeTarget = row)"
-                  @reopen="
-                    (row) => {
-                      reopenError = null
-                      reopenTarget = { year: row.year, month: row.month }
-                    }
-                  "
-                  @retry="() => void refetchPeriods()"
-                />
-              </TabsContent>
+        <CardContent class="p-4">
+          <TabsContent
+            v-if="canReadPeriods"
+            value="periods"
+          >
+            <PeriodsTab
+              v-model:selected-year="selectedYear"
+              :year-options="YEAR_OPTIONS"
+              :month-rows="monthRows"
+              :is-loading="periodsPending"
+              :is-error="periodsError"
+              :can-close="canClosePeriod"
+              :can-reopen="canReopenPeriod"
+              @close="(row) => (closeTarget = row)"
+              @reopen="
+                (row) => {
+                  reopenError = null
+                  reopenTarget = { year: row.year, month: row.month }
+                }
+              "
+              @retry="() => void refetchPeriods()"
+            />
+          </TabsContent>
 
-              <TabsContent
-                v-if="canManageOpeningBalance"
-                value="opening-balance"
-              >
-                <OpeningBalanceForm
-                  ref="openingFormRef"
-                  :accounts="accounts"
-                  :cash-accounts="cashAccounts"
-                  :funds="funds"
-                  :submitting="postOpeningBalanceMutation.isPending.value"
-                  :error-message="openingError"
-                  @submit="handleOpeningBalance"
-                />
-              </TabsContent>
-            </CardContent>
-          </Card>
-        </Tabs>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
+          <TabsContent
+            v-if="canManageOpeningBalance"
+            value="opening-balance"
+          >
+            <OpeningBalanceForm
+              ref="openingFormRef"
+              :accounts="accounts"
+              :cash-accounts="cashAccounts"
+              :funds="funds"
+              :submitting="postOpeningBalanceMutation.isPending.value"
+              :error-message="openingError"
+              @submit="handleOpeningBalance"
+            />
+          </TabsContent>
+        </CardContent>
+      </Card>
+    </Tabs>
 
-    <PeriodActionDialogs
-      :close-target="closeTarget"
-      :closing="closePeriodMutation.isPending.value"
-      :pending-opening-payload="pendingOpeningPayload"
-      :posting-opening="postOpeningBalanceMutation.isPending.value"
-      @cancel-close="closeTarget = null"
-      @confirm-close="confirmClose"
-      @cancel-opening="pendingOpeningPayload = null"
-      @confirm-opening="confirmOpeningBalance"
-    />
-
-    <ReopenPeriodDialog
-      :open="reopenTarget !== null"
-      :period="reopenTarget"
-      :submitting="reopenPeriodMutation.isPending.value"
-      :error-message="reopenError"
-      @update:open="(val) => val || (reopenTarget = null)"
-      @submit="handleReopen"
-    />
-  </div>
+    <template #dialogs>
+      <PeriodActionDialogs
+        :close-target="closeTarget"
+        :closing="closePeriodMutation.isPending.value"
+        :pending-opening-payload="pendingOpeningPayload"
+        :posting-opening="postOpeningBalanceMutation.isPending.value"
+        @cancel-close="closeTarget = null"
+        @confirm-close="confirmClose"
+        @cancel-opening="pendingOpeningPayload = null"
+        @confirm-opening="confirmOpeningBalance"
+      />
+      <ReopenPeriodDialog
+        :open="reopenTarget !== null"
+        :period="reopenTarget"
+        :submitting="reopenPeriodMutation.isPending.value"
+        :error-message="reopenError"
+        @update:open="(val) => val || (reopenTarget = null)"
+        @submit="handleReopen"
+      />
+    </template>
+  </PageCard>
 </template>
