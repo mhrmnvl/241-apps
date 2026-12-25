@@ -125,10 +125,7 @@ pub async fn find_submitted_scores_batch(
     let ta_ids = sqlx::query_scalar::<_, Uuid>(
         "SELECT DISTINCT s.teaching_assignment_id \
          FROM score_submissions s \
-         WHERE EXISTS ( \
-             SELECT 1 FROM unnest($1::uuid[]) AS e(id) \
-             WHERE s.rows @> jsonb_build_array(jsonb_build_object('enrollmentId', e.id)) \
-         ) \
+         WHERE jsonb_path_query_array(s.rows, '$[*].enrollmentId') ?| $1::uuid[]::text[] \
          ORDER BY s.teaching_assignment_id ASC",
     )
     .bind(enrollment_ids)
