@@ -1,34 +1,9 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@mts241alikhlash/ui/app-base.css';
-
-@media screen {
-  .print-only {
-    display: none;
-  }
-}
+@import '@mts241alikhlash/ui/print-page.css';
 
 @media print {
-  html,
-  body {
-    height: auto !important;
-    overflow: visible !important;
-    background: #fff !important;
-    color: #000 !important;
-  }
-
-  [data-slot='sidebar'],
-  [data-app-topbar],
-  [data-slot='dialog-overlay'],
-  [data-slot='dialog-close'],
-  .no-print {
-    display: none !important;
-  }
-
-  .print-only {
-    display: block !important;
-  }
-
   body.printing-report #app:not(:has(.print-report)) {
     display: none !important;
   }
@@ -42,9 +17,6 @@
     background: #fff !important;
   }
 
-  [data-slot='sidebar-wrapper'],
-  [data-slot='sidebar-inset'],
-  [data-app-scroll],
   body.printing-report *:has(.print-report) {
     position: static !important;
     display: block !important;
