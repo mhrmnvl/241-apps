@@ -21,7 +21,7 @@ describe('buildFinalScoreHtml', () => {
         code: 'MTK',
         passingScore: 75,
         canEditManual: true,
-        hasUnsentChanges: false,
+        submissionStatus: 'NOT_SUBMITTED',
         students: [
           {
             enrollmentId: 'e2',

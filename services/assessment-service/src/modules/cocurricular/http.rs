@@ -10,6 +10,7 @@ use super::dtos::{
 };
 use super::{http_activities, http_handlers};
 use crate::shared::types::CocurricularLevel;
+use crate::shared::unsent_scores::SubmissionStatus;
 use crate::state::AssessmentState;
 
 #[derive(OpenApi)]
@@ -31,6 +32,7 @@ use crate::state::AssessmentState;
         CocurricularLevel,
         CocurricularDimensionDto,
         CocurricularClassroomDto,
+        SubmissionStatus,
         CocurricularActivityDto,
         CocurricularStudentDto,
         CocurricularDetailDto,

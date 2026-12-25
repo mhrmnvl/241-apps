@@ -1,27 +1,22 @@
 import { h } from 'vue'
 import { ChevronDown, ChevronUp } from '@lucide/vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
-import { Badge, type BadgeVariants } from '@mts241alikhlash/ui/badge'
+import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
+import {
+  SUBMISSION_STATUS_BADGES,
+  type SubmissionStatus,
+} from '@/shared/submissionStatus'
 
 export interface ScoreStatusRow {
   key: string
   no: string
   name: string
   teacher: string
-  status: 'SENT' | 'UNSENT_CHANGES' | 'NOT_SENT' | null
+  status: SubmissionStatus | null
   isGroup: boolean
   isChild: boolean
   children: ScoreStatusRow[]
-}
-
-const STATUS_META: Record<
-  Exclude<ScoreStatusRow['status'], null>,
-  { label: string; variant: BadgeVariants['variant'] }
-> = {
-  SENT: { label: 'Terkirim', variant: 'success' },
-  UNSENT_CHANGES: { label: 'Perlu Kirim Ulang', variant: 'warning' },
-  NOT_SENT: { label: 'Belum Terkirim', variant: 'destructive' },
 }
 
 export function createHomeroomScoreStatusColumns(options: {
@@ -93,7 +88,7 @@ export function createHomeroomScoreStatusColumns(options: {
       meta: { align: 'center', mobileLabel: 'Status Nilai' },
       cell: ({ row }) => {
         if (row.original.isGroup || !row.original.status) return ''
-        const meta = STATUS_META[row.original.status]
+        const meta = SUBMISSION_STATUS_BADGES[row.original.status]
         return h(Badge, { variant: meta.variant }, () => meta.label)
       },
     },

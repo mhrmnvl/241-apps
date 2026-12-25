@@ -5,10 +5,10 @@ import { Download } from '@lucide/vue'
 import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
+  dispositionBadge,
   formatAgendaNumber,
   INCOMING_URGENCY_LABELS,
   INCOMING_URGENCY_VARIANTS,
-  summarizeDispositionStatus,
 } from '../schemas/incomingSchemas'
 import type { IncomingLetter } from '../types'
 
@@ -127,11 +127,10 @@ export function createIncomingColumns(
       meta: {
         align: 'center',
         mobileLabel: 'Disposisi',
-        mobileValue: (row) =>
-          summarizeDispositionStatus(row.dispositions).label,
+        mobileValue: (row) => dispositionBadge(row).label,
       },
       cell: ({ row }) => {
-        const summary = summarizeDispositionStatus(row.original.dispositions)
+        const summary = dispositionBadge(row.original)
         return h(Badge, { variant: summary.variant }, () => summary.label)
       },
     },

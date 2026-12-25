@@ -24,6 +24,7 @@ import {
   buildRoomOverviewColumns,
   type RoomOverviewRow,
   type RoomSlotPhase,
+  SLOT_PHASE_LABELS,
 } from './roomOverviewColumns'
 
 defineProps<{
@@ -48,12 +49,6 @@ const filterOpen = ref(false)
 const columns = computed(() =>
   buildRoomOverviewColumns({ onOpen: (room) => emit('openRoom', room) }),
 )
-
-const slotStatusLabel = (value: RoomSlotPhase): string => {
-  if (value === 'ACTIVE') return 'Berlangsung'
-  if (value === 'FINISHED') return 'Selesai'
-  return 'Menunggu'
-}
 
 function changePageSize(size: number) {
   emit('update:pageSize', size)
@@ -95,8 +90,8 @@ function changePageSize(size: number) {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="ALL">Semua</SelectItem>
-            <SelectItem value="ACTIVE">Berlangsung</SelectItem>
-            <SelectItem value="WAITING">Menunggu</SelectItem>
+            <SelectItem value="OPEN">Berlangsung</SelectItem>
+            <SelectItem value="UPCOMING">Menunggu</SelectItem>
             <SelectItem value="FINISHED">Selesai</SelectItem>
           </SelectContent>
         </Select>
@@ -142,7 +137,7 @@ function changePageSize(size: number) {
           variant="outline"
           @click="emit('update:statusFilter', 'ALL')"
         >
-          Hapus filter status: {{ slotStatusLabel(statusFilter) }}
+          Hapus filter status: {{ SLOT_PHASE_LABELS[statusFilter] }}
         </Button>
       </div>
     </template>
@@ -183,8 +178,8 @@ function changePageSize(size: number) {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="ALL">Semua</SelectItem>
-              <SelectItem value="ACTIVE">Berlangsung</SelectItem>
-              <SelectItem value="WAITING">Menunggu</SelectItem>
+              <SelectItem value="OPEN">Berlangsung</SelectItem>
+              <SelectItem value="UPCOMING">Menunggu</SelectItem>
               <SelectItem value="FINISHED">Selesai</SelectItem>
             </SelectContent>
           </Select>

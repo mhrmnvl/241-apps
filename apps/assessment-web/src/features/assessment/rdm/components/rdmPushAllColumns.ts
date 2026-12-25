@@ -3,27 +3,20 @@ import { Eye } from '@lucide/vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import type { RdmPushStatus, RdmPushStatusRowDto } from '../types'
+import type { RdmPushStatusRowDto } from '../types'
 
 type StatusVariant =
   'success' | 'destructive' | 'outline' | 'info' | 'secondary'
 
-const STATUS: Record<RdmPushStatus, { label: string; variant: StatusVariant }> =
-  {
-    SUCCESS: { label: 'Berhasil', variant: 'success' },
-    FAILED: { label: 'Gagal', variant: 'destructive' },
-    SKIPPED: { label: 'Dilewati', variant: 'outline' },
-  }
-
-export function rdmRowStatus(row: RdmPushStatusRowDto): {
-  label: string
-  variant: StatusVariant
-} {
-  if (row.lastPush) return STATUS[row.lastPush.status]
-  if (row.accountVerified && row.hasSnapshot) {
-    return { label: 'Siap dikirim', variant: 'info' }
-  }
-  return { label: 'Belum siap', variant: 'secondary' }
+export const RDM_ROW_STATUS_BADGES: Record<
+  RdmPushStatusRowDto['status'],
+  { label: string; variant: StatusVariant }
+> = {
+  SUCCESS: { label: 'Berhasil', variant: 'success' },
+  FAILED: { label: 'Gagal', variant: 'destructive' },
+  SKIPPED: { label: 'Dilewati', variant: 'outline' },
+  READY: { label: 'Siap dikirim', variant: 'info' },
+  NOT_READY: { label: 'Belum siap', variant: 'secondary' },
 }
 
 export function createRdmPushAllColumns(
@@ -51,16 +44,17 @@ export function createRdmPushAllColumns(
     },
     {
       id: 'status',
-      accessorFn: (row) => rdmRowStatus(row).label,
+      accessorFn: (row) => RDM_ROW_STATUS_BADGES[row.status].label,
       header: 'Status',
       size: 128,
       meta: {
         align: 'center',
         mobileLabel: 'Status',
-        mobileValue: (row: RdmPushStatusRowDto) => rdmRowStatus(row).label,
+        mobileValue: (row: RdmPushStatusRowDto) =>
+          RDM_ROW_STATUS_BADGES[row.status].label,
       },
       cell: ({ row }) => {
-        const status = rdmRowStatus(row.original)
+        const status = RDM_ROW_STATUS_BADGES[row.original.status]
         return h(Badge, { variant: status.variant }, () => status.label)
       },
     },

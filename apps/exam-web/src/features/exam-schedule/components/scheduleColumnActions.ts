@@ -18,7 +18,6 @@ export interface ScheduleColumnOptions {
   canSessions: boolean
   canMakeup?: boolean
   canParticipants?: boolean
-  now: () => Date
   onEdit: (schedule: ExamSchedule) => void
   onCancel: (schedule: ExamSchedule) => void
   onAccessCode: (schedule: ExamSchedule) => void
@@ -30,10 +29,9 @@ export interface ScheduleColumnOptions {
 export function scheduleActions(
   schedule: ExamSchedule,
   options: ScheduleColumnOptions,
-  now: Date,
 ) {
-  const current = schedulePhase(schedule, now)
-  const canChange = current === 'UPCOMING' || current === 'RUNNING'
+  const current = schedulePhase(schedule)
+  const canChange = current === 'UPCOMING' || current === 'OPEN'
   const items: ScheduleActionItem[] = []
   if (canChange && options.canAccessCode) {
     items.push({
@@ -42,7 +40,7 @@ export function scheduleActions(
       onClick: () => options.onAccessCode(schedule),
     })
   }
-  if ((schedule.hasSessions || current === 'RUNNING') && options.canSessions) {
+  if ((schedule.hasSessions || current === 'OPEN') && options.canSessions) {
     items.push({
       label: 'Sesi',
       icon: Users,
@@ -88,6 +86,6 @@ export const scheduleHasActions = (
   schedule: ExamSchedule,
   options: ScheduleColumnOptions,
 ): boolean => {
-  const { canEdit, items } = scheduleActions(schedule, options, options.now())
+  const { canEdit, items } = scheduleActions(schedule, options)
   return canEdit || items.length > 0
 }

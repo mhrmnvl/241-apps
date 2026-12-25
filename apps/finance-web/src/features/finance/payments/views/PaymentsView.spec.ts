@@ -284,6 +284,7 @@ const sampleReceipt = {
   paymentMethod: 'CASH' as const,
   totalAmount: 200000,
   remainingAmount: 250000,
+  scheduleStatus: 'RUNNING' as const,
   status: 'POSTED' as const,
   note: 'Cicilan Desember',
   voidReason: null,
@@ -323,6 +324,7 @@ const sampleReceipt = {
       writtenOffAmount: 0,
       paidAmount: 100000,
       remainingAmount: 50000,
+      scheduleStatus: 'RUNNING' as const,
       status: 'PARTIAL' as const,
     },
     {
@@ -333,6 +335,7 @@ const sampleReceipt = {
       writtenOffAmount: 0,
       paidAmount: 300000,
       remainingAmount: 200000,
+      scheduleStatus: 'RUNNING' as const,
       status: 'PARTIAL' as const,
     },
   ],

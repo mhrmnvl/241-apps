@@ -4,7 +4,7 @@ use uuid::Uuid;
 
 use super::{BillItemRow, BillRow};
 use crate::modules::fee_configs::ConcessionRow;
-use crate::shared::enums::BillStatus;
+use crate::shared::enums::{BillScheduleStatus, BillStatus};
 use crate::shared::money::assert_positive_rupiah;
 
 #[must_use]
@@ -37,6 +37,21 @@ pub const fn compute_bill_remaining(bill: &BillRow) -> i64 {
         return 0;
     }
     bill.total_amount - bill.waived_amount - bill.written_off_amount - bill.paid_amount
+}
+
+#[must_use]
+pub fn bill_schedule_status(
+    remaining_amount: i64,
+    due_date: Option<Date>,
+    today: Date,
+) -> BillScheduleStatus {
+    if remaining_amount <= 0 {
+        BillScheduleStatus::Settled
+    } else if due_date.is_some_and(|due| due < today) {
+        BillScheduleStatus::Overdue
+    } else {
+        BillScheduleStatus::Running
+    }
 }
 
 #[must_use]
@@ -99,4 +114,24 @@ pub fn assert_bill_voidable(bill: &BillRow) -> Result<(), AppError> {
         return Err(AppError::conflict("BILL_HAS_PAYMENTS"));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use jiff::civil::date;
+
+    use super::*;
+
+    #[test]
+    fn a_bill_is_overdue_only_after_its_due_date_and_while_money_is_open() {
+        let today = date(2026, 12, 25);
+        for (remaining, due, expected) in [
+            (0, Some(date(2026, 12, 1)), BillScheduleStatus::Settled),
+            (1, Some(date(2026, 12, 24)), BillScheduleStatus::Overdue),
+            (1, Some(today), BillScheduleStatus::Running),
+            (1, None, BillScheduleStatus::Running),
+        ] {
+            assert_eq!(bill_schedule_status(remaining, due, today), expected);
+        }
+    }
 }

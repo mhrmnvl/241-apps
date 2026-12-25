@@ -1297,6 +1297,9 @@
               "kind": {
                 "$ref": "#/components/schemas/ExamScheduleKind"
               },
+              "lifecycle": {
+                "$ref": "#/components/schemas/ExamLifecycle"
+              },
               "makeupOfId": {
                 "format": "uuid",
                 "type": [
@@ -1360,6 +1363,7 @@
               "category",
               "kind",
               "status",
+              "lifecycle",
               "createdById",
               "hasSessions",
               "createdAt",
@@ -3102,6 +3106,9 @@
                 "format": "date-time",
                 "type": "string"
               },
+              "lifecycle": {
+                "$ref": "#/components/schemas/ExamLifecycle"
+              },
               "roomId": {
                 "format": "uuid",
                 "type": "string"
@@ -3126,7 +3133,8 @@
               "slotId",
               "roomId",
               "startsAt",
-              "endsAt"
+              "endsAt",
+              "lifecycle"
             ],
             "type": "object"
           },
@@ -4463,6 +4471,9 @@
                 "hasAttachment": {
                   "type": "boolean"
                 },
+                "lifecycle": {
+                  "$ref": "#/components/schemas/ExamLifecycle"
+                },
                 "registeredCount": {
                   "format": "int64",
                   "type": "integer"
@@ -4515,6 +4526,7 @@
                 "slotId",
                 "startsAt",
                 "endsAt",
+                "lifecycle",
                 "status",
                 "registeredCount",
                 "hasAttachment",
@@ -4735,6 +4747,9 @@
                   "format": "date-time",
                   "type": "string"
                 },
+                "lifecycle": {
+                  "$ref": "#/components/schemas/ExamLifecycle"
+                },
                 "roomId": {
                   "format": "uuid",
                   "type": "string"
@@ -4759,7 +4774,8 @@
                 "slotId",
                 "roomId",
                 "startsAt",
-                "endsAt"
+                "endsAt",
+                "lifecycle"
               ],
               "type": "object"
             },
@@ -6552,6 +6568,9 @@
           "kind": {
             "$ref": "#/components/schemas/ExamScheduleKind"
           },
+          "lifecycle": {
+            "$ref": "#/components/schemas/ExamLifecycle"
+          },
           "makeupOfId": {
             "format": "uuid",
             "type": [
@@ -6615,6 +6634,7 @@
           "category",
           "kind",
           "status",
+          "lifecycle",
           "createdById",
           "hasSessions",
           "createdAt",
@@ -8477,6 +8497,9 @@
                 "kind": {
                   "$ref": "#/components/schemas/ExamScheduleKind"
                 },
+                "lifecycle": {
+                  "$ref": "#/components/schemas/ExamLifecycle"
+                },
                 "makeupOfId": {
                   "format": "uuid",
                   "type": [
@@ -8540,6 +8563,7 @@
                 "category",
                 "kind",
                 "status",
+                "lifecycle",
                 "createdById",
                 "hasSessions",
                 "createdAt",
@@ -10798,6 +10822,9 @@
           "hasAttachment": {
             "type": "boolean"
           },
+          "lifecycle": {
+            "$ref": "#/components/schemas/ExamLifecycle"
+          },
           "registeredCount": {
             "format": "int64",
             "type": "integer"
@@ -10850,6 +10877,7 @@
           "slotId",
           "startsAt",
           "endsAt",
+          "lifecycle",
           "status",
           "registeredCount",
           "hasAttachment",
@@ -11916,6 +11944,9 @@
             "format": "date-time",
             "type": "string"
           },
+          "lifecycle": {
+            "$ref": "#/components/schemas/ExamLifecycle"
+          },
           "roomId": {
             "format": "uuid",
             "type": "string"
@@ -11940,7 +11971,8 @@
           "slotId",
           "roomId",
           "startsAt",
-          "endsAt"
+          "endsAt",
+          "lifecycle"
         ],
         "type": "object"
       },

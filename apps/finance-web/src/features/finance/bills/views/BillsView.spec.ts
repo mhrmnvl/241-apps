@@ -162,6 +162,7 @@ const sampleBills = [
     writtenOffAmount: 0,
     paidAmount: 0,
     remainingAmount: 150000,
+    scheduleStatus: 'RUNNING' as const,
     status: 'OPEN' as const,
     maxInstallmentSemesters: null,
     note: null,

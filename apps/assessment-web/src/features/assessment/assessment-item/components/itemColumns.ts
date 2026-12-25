@@ -5,8 +5,11 @@ import {
   type DataTableColumnDef,
   type DeleteActionCallbacks,
 } from '@mts241alikhlash/ui'
-import { Badge, type BadgeVariants } from '@mts241alikhlash/ui/badge'
-import { ASSESSMENT_TYPE_LABELS } from '../constants/category'
+import { Badge } from '@mts241alikhlash/ui/badge'
+import {
+  ASSESSMENT_TYPE_LABELS,
+  GRADING_STATUS_BADGES,
+} from '../constants/category'
 import type { AssessmentItem, AssessmentItemColumnActions } from '../types'
 
 function filledText(item: AssessmentItem): string {
@@ -15,24 +18,10 @@ function filledText(item: AssessmentItem): string {
   return `${item.gradedCount ?? 0}/${item.studentCount}`
 }
 
-export function gradingStatus(item: AssessmentItem): {
-  label: string
-  variant: BadgeVariants['variant']
-} {
-  if (item.studentCount === undefined || item.studentCount === null) {
-    return { label: '-', variant: 'outline' }
-  }
-  if (item.studentCount === 0) {
-    return { label: 'Belum Ada Siswa', variant: 'outline' }
-  }
-  const graded = item.gradedCount ?? 0
-  if (graded >= item.studentCount) {
-    return { label: 'Selesai', variant: 'success' }
-  }
-  if (graded > 0) {
-    return { label: 'Belum Selesai', variant: 'warning' }
-  }
-  return { label: 'Belum Dinilai', variant: 'destructive' }
+function gradingStatus(item: AssessmentItem) {
+  return item.gradingStatus
+    ? GRADING_STATUS_BADGES[item.gradingStatus]
+    : ({ label: '-', variant: 'outline' } as const)
 }
 
 export function createAssessmentItemColumns(

@@ -24,8 +24,8 @@ export interface MyAssignedRoomRow {
 }
 
 const PHASE_RANK: Record<RoomSlotPhase, number> = {
-  ACTIVE: 0,
-  WAITING: 1,
+  OPEN: 0,
+  UPCOMING: 1,
   FINISHED: 2,
 }
 
@@ -37,20 +37,9 @@ export function formatAssignedTime(
   return `${formatTime(startsAt)}–${formatTime(endsAt)}`
 }
 
-function phaseOf(
-  startsAt: string,
-  endsAt: string,
-  nowMs: number,
-): RoomSlotPhase {
-  if (nowMs < Date.parse(startsAt)) return 'WAITING'
-  if (nowMs <= Date.parse(endsAt)) return 'ACTIVE'
-  return 'FINISHED'
-}
-
 export function buildMyAssignedRoomRows(
   reports: RoomReportSummary[],
   rooms: RoomOverview[],
-  nowMs = Date.now(),
 ): MyAssignedRoomRow[] {
   const byRoom = new Map(rooms.map((room) => [room.id, room]))
   const rows: MyAssignedRoomRow[] =
@@ -70,7 +59,7 @@ export function buildMyAssignedRoomRows(
             dayLabel: formatDate(item.startsAt, 'weekday'),
             registeredCount: base?.registeredCount ?? item.registeredCount,
             capacity: base?.capacity ?? item.registeredCount,
-            phase: phaseOf(item.startsAt, item.endsAt, nowMs),
+            phase: item.lifecycle,
           }
         })
       : rooms.map((room) => ({
@@ -86,7 +75,7 @@ export function buildMyAssignedRoomRows(
           dayLabel: null,
           registeredCount: room.registeredCount,
           capacity: room.capacity,
-          phase: room.isActiveNow ? 'ACTIVE' : 'WAITING',
+          phase: room.isActiveNow ? 'OPEN' : 'UPCOMING',
         }))
 
   return rows.sort((a, b) => {
@@ -109,8 +98,7 @@ export function pickDefaultAssignedDay(
   if (rows.some((row) => row.dayKey === todayKey)) return todayKey
   const upcoming = rows.find(
     (row) =>
-      row.dayKey !== null &&
-      (row.phase === 'ACTIVE' || row.phase === 'WAITING'),
+      row.dayKey !== null && (row.phase === 'OPEN' || row.phase === 'UPCOMING'),
   )
   return upcoming?.dayKey ?? 'ALL'
 }

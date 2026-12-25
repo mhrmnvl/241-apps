@@ -7,7 +7,8 @@ use sqlx::Row;
 use sqlx::postgres::PgRow;
 
 use crate::modules::incoming::domain::{
-    DispositionDto, DispositionStatus, IncomingLetter, IncomingLetterUrgency,
+    DispositionDto, DispositionStatus, IncomingDispositionStatus, IncomingLetter,
+    IncomingLetterUrgency,
 };
 
 pub(in crate::modules::incoming) use commands::{
@@ -56,6 +57,7 @@ pub(super) fn map_incoming_letter(row: &PgRow) -> Result<IncomingLetter, AppErro
         file_original_name: row.try_get("file_original_name")?,
         file_mime_type: row.try_get("file_mime_type")?,
         file_size_bytes: row.try_get("file_size_bytes")?,
+        disposition_status: IncomingDispositionStatus::None,
         dispositions: Vec::new(),
         created_by_id: row.try_get("created_by_id")?,
         updated_by_id: row.try_get("updated_by_id")?,

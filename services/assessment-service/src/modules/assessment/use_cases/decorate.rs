@@ -6,7 +6,7 @@ use uuid::Uuid;
 use crate::modules::assessment::models_items::{
     AssessmentClassroomRefDto, AssessmentEmployeeRefDto, AssessmentItemCountDto, AssessmentItemDto,
     AssessmentSubjectRefDto, AssessmentTeachingAssignmentRefDto, AssessmentUserProfileRefDto,
-    AssessmentUserRefDto,
+    AssessmentUserRefDto, GradingStatus,
 };
 use crate::modules::assessment::repo::items::{AssessmentItemRow, count_scores_by_items};
 use crate::platform::academic_lookup::TeachingAssignmentDetail;
@@ -84,6 +84,12 @@ pub(crate) async fn decorate_items(
         .map(|row| {
             let assignment = assignment_map.get(&row.teaching_assignment_id).copied();
             let counts = counts_by_item.get(&row.id).copied().unwrap_or_default();
+            let student_count = assignment.map(|a| {
+                student_counts
+                    .get(&(a.semester_id, a.classroom_id))
+                    .copied()
+                    .unwrap_or(0)
+            });
             Ok(AssessmentItemDto {
                 teaching_assignment: assignment.map(|a| to_assignment_ref(a, &profiles)),
                 count: Some(AssessmentItemCountDto {
@@ -99,12 +105,9 @@ pub(crate) async fn decorate_items(
                 kktp: row.kktp,
                 assessment_date: row.assessment_date.map(jiff_sqlx::Date::to_jiff),
                 graded_count: Some(counts.graded),
-                student_count: assignment.map(|a| {
-                    student_counts
-                        .get(&(a.semester_id, a.classroom_id))
-                        .copied()
-                        .unwrap_or(0)
-                }),
+                student_count,
+                grading_status: student_count
+                    .map(|students| GradingStatus::of(counts.graded, students)),
             })
         })
         .collect()

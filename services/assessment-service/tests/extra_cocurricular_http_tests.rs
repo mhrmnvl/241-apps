@@ -1005,8 +1005,8 @@ async fn cocurricular_submit_and_mine_only_work_end_to_end(pool: PgPool) -> Test
         .as_str()
         .ok_or("act_id")?
         .to_owned();
-    assert!(created["data"]["activities"][0]["submittedAt"].is_null());
-    assert_eq!(created["data"]["activities"][0]["hasUnsentChanges"], false);
+    let status = |body: &Value| body["data"]["activities"][0]["submissionStatus"].clone();
+    assert_eq!(status(&created), "NOT_SUBMITTED");
 
     let (st_save, _) = put(
         &fx.ctx.app,
@@ -1042,7 +1042,7 @@ async fn cocurricular_submit_and_mine_only_work_end_to_end(pool: PgPool) -> Test
     .await?;
     assert_eq!(st_sub, StatusCode::OK);
     assert!(!sub_body["data"]["activities"][0]["submittedAt"].is_null());
-    assert_eq!(sub_body["data"]["activities"][0]["hasUnsentChanges"], false);
+    assert_eq!(status(&sub_body), "SUBMITTED");
 
     let (st_edit, edit_body) = put(
         &fx.ctx.app,
@@ -1052,7 +1052,7 @@ async fn cocurricular_submit_and_mine_only_work_end_to_end(pool: PgPool) -> Test
     )
     .await?;
     assert_eq!(st_edit, StatusCode::OK);
-    assert_eq!(edit_body["data"]["activities"][0]["hasUnsentChanges"], true);
+    assert_eq!(status(&edit_body), "OUTDATED");
 
     let (st_sub_all_read_only, _) = post(
         &fx.ctx.app,
@@ -1078,6 +1078,6 @@ async fn cocurricular_submit_and_mine_only_work_end_to_end(pool: PgPool) -> Test
     )
     .await?;
     assert_eq!(st_sub_all, StatusCode::OK);
-    assert_eq!(all_body["data"]["activities"][0]["hasUnsentChanges"], false);
+    assert_eq!(status(&all_body), "SUBMITTED");
     Ok(())
 }

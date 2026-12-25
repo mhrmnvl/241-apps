@@ -123,7 +123,7 @@ describe('CocurricularView', () => {
           description: 'Pembiasaan shalat dhuha',
           canEdit: true,
           submittedAt: null,
-          hasUnsentChanges: false,
+          submissionStatus: 'NOT_SUBMITTED',
         },
       ],
       students: [
@@ -164,7 +164,7 @@ describe('CocurricularView', () => {
           description: 'Kegiatan A',
           canEdit: true,
           submittedAt: null,
-          hasUnsentChanges: false,
+          submissionStatus: 'NOT_SUBMITTED',
         },
         {
           id: 'act-2',
@@ -172,7 +172,7 @@ describe('CocurricularView', () => {
           description: 'Kegiatan B',
           canEdit: true,
           submittedAt: null,
-          hasUnsentChanges: false,
+          submissionStatus: 'NOT_SUBMITTED',
         },
       ],
       students: [

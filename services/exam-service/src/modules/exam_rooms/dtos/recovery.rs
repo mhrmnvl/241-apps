@@ -7,6 +7,7 @@ use uuid::Uuid;
 use crate::modules::exam_rooms::domain::{
     ExamRoomSupervisor, ExamSessionAuditLog, ExamSessionStatus, RecoverySession, SessionAuditAction,
 };
+use crate::modules::exam_schedules::ExamLifecycle;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -125,6 +126,7 @@ pub struct SupervisorSlotDto {
     pub actual_user_id: Option<Uuid>,
     pub starts_at: Timestamp,
     pub ends_at: Timestamp,
+    pub lifecycle: ExamLifecycle,
 }
 
 impl From<ExamRoomSupervisor> for SupervisorSlotDto {
@@ -136,6 +138,7 @@ impl From<ExamRoomSupervisor> for SupervisorSlotDto {
             actual_user_id: slot.actual_user_id,
             starts_at: slot.starts_at,
             ends_at: slot.ends_at,
+            lifecycle: ExamLifecycle::at(Timestamp::now(), slot.starts_at, slot.ends_at),
         }
     }
 }

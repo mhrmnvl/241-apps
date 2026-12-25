@@ -20,15 +20,15 @@ const STATUS_LABELS: Record<ExamScheduleStatus, string> = {
 const PHASE_LABELS: Record<SchedulePhase, string> = {
   CANCELLED: 'Dibatalkan',
   UPCOMING: 'Belum mulai',
-  RUNNING: 'Berlangsung',
-  ENDED: 'Selesai',
+  OPEN: 'Berlangsung',
+  FINISHED: 'Selesai',
 }
 
 const PHASE_TONES: Record<SchedulePhase, PhaseTone> = {
   CANCELLED: 'warning',
   UPCOMING: 'info',
-  RUNNING: 'success',
-  ENDED: 'neutral',
+  OPEN: 'success',
+  FINISHED: 'neutral',
 }
 
 export const scheduleStatusLabel = (status: ExamScheduleStatus): string =>

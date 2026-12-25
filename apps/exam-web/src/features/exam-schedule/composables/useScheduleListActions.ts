@@ -79,7 +79,6 @@ export function useScheduleListActions(options: {
       canManageMakeup(options.category.value, hasPermission),
     canParticipants:
       options.category.value !== undefined && canReadMakeup(hasPermission),
-    now: () => new Date(),
     onEdit: openEdit,
     onCancel: (schedule) => {
       cancelTarget.value = schedule

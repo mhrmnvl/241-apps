@@ -14,7 +14,7 @@ use crate::modules::dashboard::http as dash_http;
 use crate::modules::incoming::UploadIncomingFileForm;
 use crate::modules::incoming::domain::{
     CreateDispositionInput, CreateIncomingLetterInput, DispositionDto, DispositionStatus,
-    IncomingDispositionStatusFilter, IncomingLetter, IncomingLetterSortBy, IncomingLetterUrgency,
+    IncomingDispositionStatus, IncomingLetter, IncomingLetterSortBy, IncomingLetterUrgency,
     UpdateDispositionInput, UpdateIncomingLetterInput,
 };
 use crate::modules::incoming::http::{
@@ -151,7 +151,7 @@ use crate::shared::decree::{DecreeDecision, DecreeSections};
         UploadOutgoingArchiveForm,
         IncomingLetterUrgency,
         DispositionStatus,
-        IncomingDispositionStatusFilter,
+        IncomingDispositionStatus,
         IncomingLetterSortBy,
         DispositionDto,
         IncomingLetter,

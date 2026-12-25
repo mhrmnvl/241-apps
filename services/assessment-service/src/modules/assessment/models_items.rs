@@ -70,6 +70,29 @@ pub(crate) struct AssessmentItemCountDto {
     pub student_scores: i64,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub(crate) enum GradingStatus {
+    NoStudents,
+    NotStarted,
+    InProgress,
+    Completed,
+}
+
+impl GradingStatus {
+    pub(crate) const fn of(graded: i64, students: i64) -> Self {
+        if students == 0 {
+            Self::NoStudents
+        } else if graded >= students {
+            Self::Completed
+        } else if graded > 0 {
+            Self::InProgress
+        } else {
+            Self::NotStarted
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct AssessmentItemDto {
@@ -91,6 +114,8 @@ pub(crate) struct AssessmentItemDto {
     pub graded_count: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub student_count: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub grading_status: Option<GradingStatus>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, ToSchema)]
@@ -99,4 +124,28 @@ pub(crate) struct AssessmentWeightDto {
     #[serde(rename = "type")]
     pub assessment_type: AssessmentType,
     pub weight: f64,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::GradingStatus;
+
+    #[test]
+    fn grading_status_follows_the_graded_students() {
+        for (graded, students, expected) in [
+            (0, 0, GradingStatus::NoStudents),
+            (3, 0, GradingStatus::NoStudents),
+            (0, 30, GradingStatus::NotStarted),
+            (1, 30, GradingStatus::InProgress),
+            (29, 30, GradingStatus::InProgress),
+            (30, 30, GradingStatus::Completed),
+            (31, 30, GradingStatus::Completed),
+        ] {
+            assert_eq!(
+                GradingStatus::of(graded, students),
+                expected,
+                "{graded}/{students}"
+            );
+        }
+    }
 }
