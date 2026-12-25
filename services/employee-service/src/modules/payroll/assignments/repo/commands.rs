@@ -15,7 +15,7 @@ pub(in super::super) struct InsertAssignmentParams {
     pub rate: Option<i64>,
     pub effective_from: Date,
     pub day_before: Date,
-    pub created_by: Uuid,
+    pub created_by_id: Uuid,
 }
 
 #[derive(FromRow)]
@@ -37,7 +37,7 @@ struct InsertedRow {
     rate: Option<i64>,
     effective_from: jiff_sqlx::Date,
     effective_to: Option<jiff_sqlx::Date>,
-    created_by: Uuid,
+    created_by_id: Uuid,
 }
 
 async fn lock_active_component(
@@ -97,16 +97,16 @@ pub(in super::super) async fn insert(
     lock_and_close_open_rows(&mut tx, &params).await?;
     let row: InsertedRow = sqlx::query_as(
         "INSERT INTO salary_assignments \
-             (user_id, component_id, amount, rate, effective_from, created_by) \
+             (user_id, component_id, amount, rate, effective_from, created_by_id) \
          VALUES ($1, $2, $3, $4, $5, $6) \
-         RETURNING id, user_id, component_id, amount, rate, effective_from, effective_to, created_by",
+         RETURNING id, user_id, component_id, amount, rate, effective_from, effective_to, created_by_id",
     )
     .bind(params.user_id)
     .bind(params.component_id)
     .bind(params.amount)
     .bind(params.rate)
     .bind(params.effective_from.to_sqlx())
-    .bind(params.created_by)
+    .bind(params.created_by_id)
     .fetch_one(&mut *tx)
     .await?;
     tx.commit().await?;
@@ -118,7 +118,7 @@ pub(in super::super) async fn insert(
         rate: row.rate,
         effective_from: row.effective_from.to_jiff(),
         effective_to: row.effective_to.map(jiff_sqlx::Date::to_jiff),
-        created_by: row.created_by,
+        created_by_id: row.created_by_id,
         component,
     })
 }
@@ -133,10 +133,10 @@ pub(in super::super) async fn soft_delete(
              SET deleted_at = now(), updated_at = now() \
              WHERE id = $1 AND deleted_at IS NULL \
              RETURNING id, user_id, component_id, amount, rate, \
-                       effective_from, effective_to, created_by \
+                       effective_from, effective_to, created_by_id \
          ) \
          SELECT d.id, d.user_id, d.component_id, d.amount, d.rate, \
-                d.effective_from, d.effective_to, d.created_by, \
+                d.effective_from, d.effective_to, d.created_by_id, \
                 c.code AS component_code, c.name AS component_name, \
                 c.type AS component_type, c.driver AS component_driver \
          FROM deleted d \

@@ -66,13 +66,7 @@ const {
 const activeSemester = computed(
   () => semesters.value.find((s) => s.id === semesterId.value) ?? null,
 )
-const semesterLabel = computed(() => {
-  const raw = activeSemester.value?.type?.name?.trim()
-  if (!raw) return '-'
-  if (raw.toUpperCase() === 'ODD') return 'Ganjil'
-  if (raw.toUpperCase() === 'EVEN') return 'Genap'
-  return raw
-})
+const semesterLabel = computed(() => activeSemester.value?.type?.name ?? '-')
 
 async function handleConfirmSave() {
   confirmOpen.value = false

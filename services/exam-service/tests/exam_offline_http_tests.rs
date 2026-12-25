@@ -429,7 +429,7 @@ async fn mark_absent(
     .execute(pool)
     .await?;
     sqlx::query(
-        "INSERT INTO exam_room_report_absences (report_id, student_id, schedule_id, reason, recorded_by)
+        "INSERT INTO exam_room_report_absences (report_id, student_id, schedule_id, reason, recorded_by_id)
          VALUES ($1, $2, $3, 'SICK', $4)",
     )
     .bind(report_id)

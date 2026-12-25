@@ -28,7 +28,7 @@ export const INCOMING_URGENCY_VARIANTS: Record<
 export const DISPOSITION_STATUS_LABELS: Record<DispositionStatus, string> = {
   PENDING: 'Menunggu',
   IN_PROGRESS: 'Diproses',
-  DONE: 'Selesai',
+  COMPLETED: 'Selesai',
 }
 
 export const DISPOSITION_STATUS_VARIANTS: Record<
@@ -37,7 +37,7 @@ export const DISPOSITION_STATUS_VARIANTS: Record<
 > = {
   PENDING: 'warning',
   IN_PROGRESS: 'info',
-  DONE: 'success',
+  COMPLETED: 'success',
 }
 
 export const DISPOSITION_FILTER_LABELS: Record<
@@ -47,7 +47,7 @@ export const DISPOSITION_FILTER_LABELS: Record<
   NONE: 'Belum Disposisi',
   PENDING: 'Menunggu',
   IN_PROGRESS: 'Diproses',
-  DONE: 'Selesai',
+  COMPLETED: 'Selesai',
 }
 
 export function formatAgendaNumber(year: number, number: number): string {
@@ -139,7 +139,7 @@ export const dispositionFormZod = z
   })
 
 export const dispositionStatusZod = z.object({
-  status: z.enum(['PENDING', 'IN_PROGRESS', 'DONE']),
+  status: z.enum(['PENDING', 'IN_PROGRESS', 'COMPLETED']),
   completionNote: z.string().trim().max(2000, 'Maksimal 2000 karakter'),
 })
 

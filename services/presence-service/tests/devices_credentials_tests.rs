@@ -483,7 +483,7 @@ async fn credentials_issue_returns_16_byte_code_once_and_rejects_second_active(
     assert_eq!(URL_SAFE_NO_PAD.decode(code)?.len(), 16);
     assert_eq!(b1["data"]["status"], "ACTIVE");
     assert_eq!(b1["data"]["subjectType"], "EMPLOYEE");
-    assert_eq!(b1["data"]["issuedBy"], actor_id.to_string());
+    assert_eq!(b1["data"]["issuedById"], actor_id.to_string());
     assert_eq!(b1["data"]["holder"]["id"], user_id.to_string());
     assert_eq!(b1["data"]["holder"]["username"], "EMP-01");
     assert_eq!(b1["data"]["holder"]["displayName"], "Ustadz Ahmad");
@@ -1067,7 +1067,7 @@ async fn credentials_issue_and_replace_fail_closed_503_before_tx_on_identity_out
     assert_eq!(count_after_issue, 0);
 
     let existing_id: Uuid = sqlx::query_scalar(
-        "INSERT INTO presence_credentials (user_id, subject_type, code, status, issued_by) \
+        "INSERT INTO presence_credentials (user_id, subject_type, code, status, issued_by_id) \
          VALUES ($1, 'EMPLOYEE', 'EXISTING_CODE_1', 'ACTIVE', $2) RETURNING id",
     )
     .bind(user_id)

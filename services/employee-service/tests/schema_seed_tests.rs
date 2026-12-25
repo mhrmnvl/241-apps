@@ -244,7 +244,7 @@ async fn salary_assignments_enforces_exclusive_nominal_and_date_range(pool: PgPo
     let before = jiff::civil::date(2026, 4, 30).to_sqlx();
 
     let both_set = sqlx::query(
-        "INSERT INTO salary_assignments (user_id, component_id, amount, rate, effective_from, created_by) \
+        "INSERT INTO salary_assignments (user_id, component_id, amount, rate, effective_from, created_by_id) \
          VALUES ($1, $2, 100000, 5000, $3, $4)",
     )
     .bind(user_id)
@@ -258,7 +258,7 @@ async fn salary_assignments_enforces_exclusive_nominal_and_date_range(pool: PgPo
     assert_pg_code(&both_set, "23514");
 
     let both_null = sqlx::query(
-        "INSERT INTO salary_assignments (user_id, component_id, amount, rate, effective_from, created_by) \
+        "INSERT INTO salary_assignments (user_id, component_id, amount, rate, effective_from, created_by_id) \
          VALUES ($1, $2, NULL, NULL, $3, $4)",
     )
     .bind(user_id)
@@ -272,7 +272,7 @@ async fn salary_assignments_enforces_exclusive_nominal_and_date_range(pool: PgPo
     assert_pg_code(&both_null, "23514");
 
     let bad_dates = sqlx::query(
-        "INSERT INTO salary_assignments (user_id, component_id, amount, effective_from, effective_to, created_by) \
+        "INSERT INTO salary_assignments (user_id, component_id, amount, effective_from, effective_to, created_by_id) \
          VALUES ($1, $2, 100000, $3, $4, $5)",
     )
     .bind(user_id)
@@ -287,7 +287,7 @@ async fn salary_assignments_enforces_exclusive_nominal_and_date_range(pool: PgPo
     assert_pg_code(&bad_dates, "23514");
 
     sqlx::query(
-        "INSERT INTO salary_assignments (user_id, component_id, amount, effective_from, effective_to, created_by) \
+        "INSERT INTO salary_assignments (user_id, component_id, amount, effective_from, effective_to, created_by_id) \
          VALUES ($1, $2, 3000000, $3, $3, $4)",
     )
     .bind(user_id)
@@ -306,7 +306,7 @@ async fn payroll_runs_and_payslips_enforce_constraints_and_allow_negative_net(
     let actor_id = Uuid::new_v4();
     let user_id = Uuid::new_v4();
     let run_id: Uuid = sqlx::query_scalar(
-        "INSERT INTO payroll_runs (year, month, kind, sequence, created_by) \
+        "INSERT INTO payroll_runs (year, month, kind, sequence, created_by_id) \
          VALUES (2026, 5, 'ORIGINAL', 1, $1) RETURNING id",
     )
     .bind(actor_id)
@@ -314,7 +314,7 @@ async fn payroll_runs_and_payslips_enforce_constraints_and_allow_negative_net(
     .await?;
 
     let second_active_original = sqlx::query(
-        "INSERT INTO payroll_runs (year, month, kind, sequence, created_by) \
+        "INSERT INTO payroll_runs (year, month, kind, sequence, created_by_id) \
          VALUES (2026, 5, 'ORIGINAL', 2, $1)",
     )
     .bind(actor_id)
@@ -347,7 +347,7 @@ async fn payroll_runs_and_payslips_enforce_constraints_and_allow_negative_net(
         .await?;
 
     let reused_seq = sqlx::query(
-        "INSERT INTO payroll_runs (year, month, kind, sequence, created_by) \
+        "INSERT INTO payroll_runs (year, month, kind, sequence, created_by_id) \
          VALUES (2026, 5, 'ORIGINAL', 1, $1)",
     )
     .bind(actor_id)

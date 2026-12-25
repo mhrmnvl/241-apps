@@ -676,7 +676,7 @@ async fn dashboard_aggregates_balances_receipts_receivables_budget_series_and_fa
             source_type: JournalSourceType::AdmissionImport,
             source_id: None,
             source_ref: Some("ADMISSION_PAYMENT:test-1".to_owned()),
-            created_by: actor,
+            created_by_id: actor,
             check_balances: BalanceCheckMode::None,
             lines: vec![
                 PostJournalLineInput {
@@ -710,7 +710,7 @@ async fn dashboard_aggregates_balances_receipts_receivables_budget_series_and_fa
             source_type: JournalSourceType::AdmissionImport,
             source_id: None,
             source_ref: Some("ADMISSION_PAYMENT:test-2".to_owned()),
-            created_by: actor,
+            created_by_id: actor,
             check_balances: BalanceCheckMode::None,
             lines: vec![
                 PostJournalLineInput {
@@ -2078,7 +2078,7 @@ async fn dashboard_budget_absorption_and_payroll_recovery_routing(pool: PgPool) 
             source_type: JournalSourceType::PayrollImport,
             source_id: None,
             source_ref: Some("PAYROLL_RUN:run-out".to_owned()),
-            created_by: actor,
+            created_by_id: actor,
             check_balances: BalanceCheckMode::Auto,
             lines: vec![
                 PostJournalLineInput {
@@ -2111,7 +2111,7 @@ async fn dashboard_budget_absorption_and_payroll_recovery_routing(pool: PgPool) 
             source_type: JournalSourceType::PayrollImport,
             source_id: None,
             source_ref: Some("PAYROLL_RUN:run-in".to_owned()),
-            created_by: actor,
+            created_by_id: actor,
             check_balances: BalanceCheckMode::None,
             lines: vec![
                 PostJournalLineInput {

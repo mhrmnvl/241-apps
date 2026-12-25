@@ -1,7 +1,7 @@
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::platform::academic_lookup::{AcademicLookupPort, SemesterSummary};
+use crate::platform::academic_lookup::{AcademicLookupPort, SemesterSummary, SemesterTypeCode};
 use crate::platform::employee_lookup::EmployeeLookupPort;
 use crate::platform::profile_lookup::ProfileLookupPort;
 use crate::shared::types::{PrintSchoolHeader, SignerDto, SignersDto};
@@ -118,6 +118,7 @@ pub async fn resolve_homeroom_semester(
             .await?
             .map(|active| SemesterSummary {
                 id: active.id,
+                type_code: active.type_code,
                 type_name: active.type_name,
                 academic_year_name: active.academic_year_name,
             }),
@@ -125,13 +126,9 @@ pub async fn resolve_homeroom_semester(
     let Some(semester) = semester else {
         return Err(AppError::not_found("NO_ACTIVE_SEMESTER"));
     };
-    let is_even = semester
-        .type_name
-        .as_deref()
-        .is_some_and(|name| name.to_ascii_lowercase().contains("genap"));
     Ok(HomeroomSemester {
         id: semester.id,
-        is_even,
+        is_even: semester.type_code == SemesterTypeCode::Even,
     })
 }
 

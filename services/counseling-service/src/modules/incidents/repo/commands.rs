@@ -28,8 +28,8 @@ pub(in crate::modules::incidents) struct NewIncident<'a> {
     pub chronology: Option<&'a str>,
     pub location: Option<&'a str>,
     pub action_taken: Option<&'a str>,
-    pub reported_by_user_id: Uuid,
-    pub recorded_by_user_id: Uuid,
+    pub reported_by_id: Uuid,
+    pub recorded_by_id: Uuid,
 }
 
 impl<'a> NewIncident<'a> {
@@ -47,8 +47,8 @@ impl<'a> NewIncident<'a> {
         semester_id: Option<Uuid>,
         severity: EthicsSeverity,
         points: i32,
-        reported_by_user_id: Uuid,
-        recorded_by_user_id: Uuid,
+        reported_by_id: Uuid,
+        recorded_by_id: Uuid,
     ) -> Self {
         Self {
             kind: input.kind,
@@ -68,8 +68,8 @@ impl<'a> NewIncident<'a> {
             chronology: input.chronology.as_deref(),
             location: input.location.as_deref(),
             action_taken: input.action_taken.as_deref(),
-            reported_by_user_id,
-            recorded_by_user_id,
+            reported_by_id,
+            recorded_by_id,
         }
     }
 }
@@ -83,7 +83,7 @@ pub(in crate::modules::incidents) async fn insert(
             (kind, student_id, student_user_id, student_nis_snapshot, student_name_snapshot,
              classroom_id, classroom_name_snapshot, semester_id, ethics_rule_id,
              occurred_on, occurred_time, severity, points, summary, chronology,
-             location, action_taken, reported_by_user_id, recorded_by_user_id)
+             location, action_taken, reported_by_id, recorded_by_id)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
          RETURNING id",
     )
@@ -104,8 +104,8 @@ pub(in crate::modules::incidents) async fn insert(
     .bind(row.chronology)
     .bind(row.location)
     .bind(row.action_taken)
-    .bind(row.reported_by_user_id)
-    .bind(row.recorded_by_user_id)
+    .bind(row.reported_by_id)
+    .bind(row.recorded_by_id)
     .fetch_one(pool)
     .await?;
     find_by_id(pool, id).await

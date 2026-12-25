@@ -32,7 +32,7 @@ pub async fn upload_portal_file(
     bytes: Vec<u8>,
     app_key: AppKey,
     category_id: Option<Uuid>,
-    uploaded_by: Option<Uuid>,
+    uploaded_by_id: Option<Uuid>,
     allow_pdf: bool,
 ) -> Result<PortalFileResponseDto, AppError> {
     let validated = validate_portal_upload(original_name, bytes, allow_pdf)?;
@@ -53,7 +53,7 @@ pub async fn upload_portal_file(
         InsertFileParams {
             id: file_id,
             category_id: resolved_category_id,
-            uploaded_by,
+            uploaded_by_id,
             filename: &filename,
             original_name: &validated.original_name,
             mime_type: validated.mime_type,

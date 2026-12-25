@@ -27,7 +27,7 @@ export const OUTGOING_STATUS_LABELS: Record<OutgoingLetterStatus, string> = {
   DRAFT: 'Draf',
   RESERVED: 'Nomor Dipesan',
   ISSUED: 'Terbit',
-  VOID: 'Dibatalkan',
+  VOIDED: 'Dibatalkan',
 }
 
 export const OUTGOING_STATUS_VARIANTS: Record<
@@ -37,7 +37,7 @@ export const OUTGOING_STATUS_VARIANTS: Record<
   DRAFT: 'secondary',
   RESERVED: 'warning',
   ISSUED: 'success',
-  VOID: 'destructive',
+  VOIDED: 'destructive',
 }
 
 export const OUTGOING_MODE_LABELS: Record<OutgoingLetterMode, string> = {

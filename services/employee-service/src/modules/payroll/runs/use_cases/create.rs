@@ -49,7 +49,7 @@ async fn check_period_and_kind(
 pub(crate) async fn execute(
     state: &EmployeeState,
     input: CreatePayrollRunInput,
-    created_by: Uuid,
+    created_by_id: Uuid,
 ) -> Result<PayrollRunDto, AppError> {
     validate_create_input(&input)?;
     let kind = input.kind.unwrap_or(PayrollRunKind::Original);
@@ -68,13 +68,13 @@ pub(crate) async fn execute(
             month: input.month,
             kind,
             note: input.note,
-            created_by,
+            created_by_id,
         },
         &composed.payslips,
     )
     .await?;
 
-    let actor_str = created_by.to_string();
+    let actor_str = created_by_id.to_string();
     let run_id_str = record.id.to_string();
     record_payroll_audit(
         state.audit_log.as_ref(),

@@ -15,7 +15,7 @@ pub(crate) struct NewLoanRecord<'a> {
     pub borrower_type: BorrowerType,
     pub borrowed_at: Timestamp,
     pub due_date: Date,
-    pub issued_by: Uuid,
+    pub issued_by_id: Uuid,
     pub notes: Option<&'a str>,
 }
 
@@ -25,7 +25,7 @@ pub(crate) async fn insert_loan(
 ) -> Result<Uuid, AppError> {
     let id: Uuid = sqlx::query_scalar(
         "INSERT INTO book_loans
-            (copy_id, borrower_user_id, borrower_type, status, borrowed_at, due_date, issued_by_user_id, notes)
+            (copy_id, borrower_user_id, borrower_type, status, borrowed_at, due_date, issued_by_id, notes)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          RETURNING id",
     )
@@ -35,7 +35,7 @@ pub(crate) async fn insert_loan(
     .bind(LoanStatus::Active.as_db())
     .bind(record.borrowed_at.to_sqlx())
     .bind(record.due_date.to_sqlx())
-    .bind(record.issued_by)
+    .bind(record.issued_by_id)
     .bind(record.notes)
     .fetch_one(&mut **tx)
     .await?;
@@ -68,7 +68,7 @@ pub(crate) async fn mark_returned(
     loan_id: Uuid,
     returned_at: Timestamp,
     return_condition: ReturnCondition,
-    returned_by: Uuid,
+    returned_by_id: Uuid,
     notes: Option<&str>,
 ) -> Result<(), AppError> {
     sqlx::query(
@@ -76,7 +76,7 @@ pub(crate) async fn mark_returned(
          SET status = $2,
              returned_at = $3,
              return_condition = $4,
-             returned_by_user_id = $5,
+             returned_by_id = $5,
              notes = COALESCE($6, notes),
              updated_at = now()
          WHERE id = $1",
@@ -85,7 +85,7 @@ pub(crate) async fn mark_returned(
     .bind(LoanStatus::Returned.as_db())
     .bind(returned_at.to_sqlx())
     .bind(return_condition.as_db())
-    .bind(returned_by)
+    .bind(returned_by_id)
     .bind(notes)
     .execute(&mut **tx)
     .await?;
@@ -112,17 +112,17 @@ pub(crate) async fn update_renewal(
 pub(crate) async fn mark_lost_row(
     tx: &mut Transaction<'_, Postgres>,
     loan_id: Uuid,
-    handled_by: Uuid,
+    handled_by_id: Uuid,
     notes: Option<&str>,
 ) -> Result<(), AppError> {
     sqlx::query(
         "UPDATE book_loans
-         SET status = $2, returned_by_user_id = $3, notes = COALESCE($4, notes), updated_at = now()
+         SET status = $2, returned_by_id = $3, notes = COALESCE($4, notes), updated_at = now()
          WHERE id = $1",
     )
     .bind(loan_id)
     .bind(LoanStatus::Lost.as_db())
-    .bind(handled_by)
+    .bind(handled_by_id)
     .bind(notes)
     .execute(&mut **tx)
     .await?;

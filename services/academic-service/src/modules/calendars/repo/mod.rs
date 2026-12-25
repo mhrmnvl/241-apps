@@ -11,6 +11,7 @@ use super::dtos::{
     AcademicCalendarDto, CalendarAcademicYearRefDto, CalendarClassroomRefDto,
     CalendarSemesterRefDto, CalendarSemesterTypeRefDto, CalendarTypeRefDto,
 };
+use crate::modules::reference_data::SemesterTypeCode;
 use crate::shared::time_format::format_hh_mm;
 
 pub(super) const CALENDAR_DETAIL_SELECT: &str = "SELECT ac.id,
@@ -21,6 +22,7 @@ pub(super) const CALENDAR_DETAIL_SELECT: &str = "SELECT ac.id,
             s.id AS sem_id,
             s.academic_year_id AS sem_academic_year_id,
             s.type_id AS sem_type_id,
+            st.code AS sem_type_code,
             st.name AS sem_type_name,
             st.sequence AS sem_type_sequence,
             s.start_date AS sem_start_date,
@@ -50,6 +52,7 @@ pub(super) struct CalendarDetailRow {
     pub sem_id: Option<Uuid>,
     pub sem_academic_year_id: Option<Uuid>,
     pub sem_type_id: Option<Uuid>,
+    pub sem_type_code: Option<SemesterTypeCode>,
     pub sem_type_name: Option<String>,
     pub sem_type_sequence: Option<i32>,
     pub sem_start_date: Option<jiff_sqlx::Date>,
@@ -72,6 +75,7 @@ fn build_semester_ref(row: &CalendarDetailRow) -> Option<CalendarSemesterRefDto>
         type_id: row.sem_type_id?,
         semester_type: CalendarSemesterTypeRefDto {
             id: row.sem_type_id?,
+            code: row.sem_type_code?,
             name: row.sem_type_name.clone()?,
             sequence: row.sem_type_sequence?,
         },

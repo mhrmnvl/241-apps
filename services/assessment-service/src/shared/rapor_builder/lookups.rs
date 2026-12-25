@@ -4,7 +4,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::platform::academic_lookup::{
-    ClassroomSummary, SemesterSummary, StudentAchievement, SubjectPlacementRef,
+    ClassroomSummary, SemesterSummary, SemesterTypeCode, StudentAchievement, SubjectPlacementRef,
 };
 use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::platform::profile_lookup::ProfileSummary;
@@ -114,8 +114,7 @@ pub(super) fn build_context(
 ) -> AssembleContext {
     let is_even = sem_summary
         .as_ref()
-        .and_then(|s| s.type_name.as_deref())
-        .is_some_and(|n| n.to_ascii_lowercase().contains("genap"));
+        .is_some_and(|s| s.type_code == SemesterTypeCode::Even);
     let class_name = class_name_with_words(classroom.grade_name.as_deref(), classroom.grade_level)
         .or_else(|| classroom.name.clone())
         .or_else(|| classroom.code.clone())

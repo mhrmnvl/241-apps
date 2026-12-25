@@ -22,7 +22,7 @@ pub struct TransferConfirmationProofFileRow {
     pub mime_type: String,
     pub size_bytes: i32,
     pub storage_key: String,
-    pub uploaded_by: Uuid,
+    pub uploaded_by_id: Uuid,
     pub created_at: Timestamp,
 }
 
@@ -57,7 +57,7 @@ pub struct TransferConfirmationRow {
     pub note: Option<String>,
     pub status: TransferConfirmationStatus,
     pub rejection_reason: Option<String>,
-    pub reviewed_by: Option<Uuid>,
+    pub reviewed_by_id: Option<Uuid>,
     pub reviewed_at: Option<Timestamp>,
     pub student_payment_id: Option<Uuid>,
     pub student_payment_receipt_number: Option<String>,

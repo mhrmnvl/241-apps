@@ -123,7 +123,7 @@ fn build_create_bill_input(
         max_installment_semesters: input.max_installment_semesters,
         note: input.note,
         issue_journal_entry_id,
-        created_by: input.actor_id,
+        created_by_id: input.actor_id,
         items,
         adjustments,
     }
@@ -158,7 +158,7 @@ async fn post_issue_journal_tx(
             source_type,
             source_id: Some(bill_id),
             source_ref: None,
-            created_by: input.actor_id,
+            created_by_id: input.actor_id,
             entry_number: Some(bill_number.to_owned()),
             doc_prefix: None,
             lines,

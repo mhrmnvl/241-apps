@@ -97,7 +97,7 @@ pub async fn create_payment_in_tx(
             source_type: JournalSourceType::BillPayment,
             source_id: Some(payment_id),
             source_ref: None,
-            created_by: input.actor_id,
+            created_by_id: input.actor_id,
             entry_number: None,
             doc_prefix: Some(DocPrefix::Kwt),
             lines: build_bill_payment_journal_lines(
@@ -132,7 +132,7 @@ fn build_create_repo_input(
         total_amount: validated.total_amount,
         proof_file_id: input.proof_file_id,
         note,
-        received_by: input.actor_id,
+        received_by_id: input.actor_id,
         journal_entry_id: journal.id,
         allocations: validated
             .resolved_allocations

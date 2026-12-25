@@ -173,7 +173,7 @@ mod tests {
             "INSERT INTO counseling_cases
                 (case_number, student_id, student_user_id, student_nis_snapshot, student_name_snapshot,
                  classroom_id, classroom_name_snapshot, semester_id, category, source, title, summary,
-                 status, assigned_counselor_user_id, opened_on, created_by_user_id)
+                 status, assigned_counselor_user_id, opened_on, created_by_id)
              VALUES ($1, $2, $3, '2026001', 'Ahmad Fauzi', $4, 'VIII-A', $5, $6, 'HOMEROOM_REFERRAL',
                      $7, 'Ringkasan pendampingan', $8, $9, $10, $9)
              RETURNING id",

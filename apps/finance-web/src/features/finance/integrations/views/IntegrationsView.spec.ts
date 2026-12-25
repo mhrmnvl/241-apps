@@ -470,7 +470,7 @@ describe('IntegrationsView', () => {
         status: 'POSTED',
         reversesEntryId: null,
         reversedByEntryId: null,
-        createdBy: 'u-1',
+        createdById: 'u-1',
         createdAt: '2026-12-05T00:00:00.000Z',
         lines: [],
       },

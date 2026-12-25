@@ -6,6 +6,7 @@ use tokio::task::JoinSet;
 use uuid::Uuid;
 
 use super::queries_scores::find_submitted_scores_batch;
+use crate::platform::academic_lookup::SemesterTypeCode;
 use crate::platform::enrollment_lookup::{
     EnrollmentLookupPort, EnrollmentSearchQuery, EnrollmentSummary,
 };
@@ -19,11 +20,10 @@ use crate::state::AssessmentState;
 const HISTORY_LIMIT: i64 = 50;
 const HISTORY_CONCURRENCY: usize = 4;
 
-fn semester_kind(type_name: Option<&str>) -> &'static str {
-    if type_name.is_some_and(|name| name.to_ascii_lowercase().contains("genap")) {
-        "genap"
-    } else {
-        "ganjil"
+const fn semester_kind(type_code: SemesterTypeCode) -> &'static str {
+    match type_code {
+        SemesterTypeCode::Even => "genap",
+        SemesterTypeCode::Odd => "ganjil",
     }
 }
 
@@ -191,7 +191,7 @@ pub async fn build_rekap_for_students(
         .collect();
     let kind_map: HashMap<Uuid, &'static str> = semesters
         .into_iter()
-        .map(|s| (s.id, semester_kind(s.type_name.as_deref())))
+        .map(|s| (s.id, semester_kind(s.type_code)))
         .collect();
     Ok(assemble_rekap_matrices(
         histories,

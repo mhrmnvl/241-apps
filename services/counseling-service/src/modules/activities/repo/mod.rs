@@ -40,8 +40,8 @@ pub(in crate::modules::activities) struct ActivityRecordRow {
     pub summary: Option<String>,
     pub document_count: i64,
     pub linked_letter_count: i64,
-    pub created_by_user_id: Uuid,
-    pub updated_by_user_id: Option<Uuid>,
+    pub created_by_id: Uuid,
+    pub updated_by_id: Option<Uuid>,
     pub created_at: jiff_sqlx::Timestamp,
     pub updated_at: jiff_sqlx::Timestamp,
 }
@@ -63,8 +63,8 @@ pub(in crate::modules::activities) struct ActivityRecord {
     pub summary: Option<String>,
     pub document_count: i64,
     pub linked_letter_count: i64,
-    pub created_by_user_id: Uuid,
-    pub updated_by_user_id: Option<Uuid>,
+    pub created_by_id: Uuid,
+    pub updated_by_id: Option<Uuid>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
@@ -89,8 +89,8 @@ impl TryFrom<ActivityRecordRow> for ActivityRecord {
             summary: row.summary,
             document_count: row.document_count,
             linked_letter_count: row.linked_letter_count,
-            created_by_user_id: row.created_by_user_id,
-            updated_by_user_id: row.updated_by_user_id,
+            created_by_id: row.created_by_id,
+            updated_by_id: row.updated_by_id,
             created_at: row.created_at.to_jiff(),
             updated_at: row.updated_at.to_jiff(),
         })
@@ -145,7 +145,7 @@ pub(in crate::modules::activities) struct NewActivity<'a> {
     pub participant_count: Option<i32>,
     pub status: ActivityStatus,
     pub summary: Option<&'a str>,
-    pub created_by_user_id: Uuid,
+    pub created_by_id: Uuid,
 }
 
 pub(in crate::modules::activities) struct ActivityPicPatch {

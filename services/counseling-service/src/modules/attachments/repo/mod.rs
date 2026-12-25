@@ -18,7 +18,7 @@ struct AttachmentRow {
     mime_type: String,
     size_bytes: i64,
     sha256: String,
-    uploaded_by_user_id: Uuid,
+    uploaded_by_id: Uuid,
     created_at: jiff_sqlx::Timestamp,
 }
 
@@ -34,7 +34,7 @@ impl TryFrom<AttachmentRow> for AttachmentRecord {
             mime_type: row.mime_type,
             size_bytes: row.size_bytes,
             sha256: row.sha256,
-            uploaded_by_user_id: row.uploaded_by_user_id,
+            uploaded_by_id: row.uploaded_by_id,
             created_at: row.created_at.to_jiff(),
         })
     }
@@ -48,7 +48,7 @@ pub(super) struct NewAttachment<'a> {
     pub mime_type: &'a str,
     pub size_bytes: i64,
     pub sha256: &'a str,
-    pub uploaded_by_user_id: Uuid,
+    pub uploaded_by_id: Uuid,
 }
 
 pub(super) async fn insert(
@@ -57,9 +57,9 @@ pub(super) async fn insert(
 ) -> Result<AttachmentRecord, AppError> {
     let inserted: AttachmentRow = sqlx::query_as(
         "INSERT INTO counseling_attachments
-            (id, owner_module, storage_key, original_name, mime_type, size_bytes, sha256, uploaded_by_user_id)
+            (id, owner_module, storage_key, original_name, mime_type, size_bytes, sha256, uploaded_by_id)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-         RETURNING id, owner_module, storage_key, original_name, mime_type, size_bytes, TRIM(sha256) AS sha256, uploaded_by_user_id, created_at",
+         RETURNING id, owner_module, storage_key, original_name, mime_type, size_bytes, TRIM(sha256) AS sha256, uploaded_by_id, created_at",
     )
     .bind(row.id)
     .bind(row.owner_module.as_str())
@@ -68,7 +68,7 @@ pub(super) async fn insert(
     .bind(row.mime_type)
     .bind(row.size_bytes)
     .bind(row.sha256)
-    .bind(row.uploaded_by_user_id)
+    .bind(row.uploaded_by_id)
     .fetch_one(pool)
     .await?;
     AttachmentRecord::try_from(inserted)
@@ -79,7 +79,7 @@ pub(super) async fn find_active_by_id(
     id: Uuid,
 ) -> Result<Option<AttachmentRecord>, AppError> {
     let row: Option<AttachmentRow> = sqlx::query_as(
-        "SELECT id, owner_module, storage_key, original_name, mime_type, size_bytes, TRIM(sha256) AS sha256, uploaded_by_user_id, created_at
+        "SELECT id, owner_module, storage_key, original_name, mime_type, size_bytes, TRIM(sha256) AS sha256, uploaded_by_id, created_at
          FROM counseling_attachments
          WHERE id = $1 AND deleted_at IS NULL",
     )

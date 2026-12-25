@@ -8222,7 +8222,7 @@
           "action": {
             "$ref": "#/components/schemas/PackageReviewAction"
           },
-          "byUserId": {
+          "actorId": {
             "format": "uuid",
             "type": "string"
           },
@@ -8250,7 +8250,7 @@
         "required": [
           "id",
           "action",
-          "byUserId",
+          "actorId",
           "questionNotes",
           "createdAt"
         ],

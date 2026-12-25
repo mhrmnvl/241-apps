@@ -249,7 +249,7 @@ fn populate_world(ids: &FixtureIds) -> HomeroomWorld {
         ..HomeroomWorld::default()
     };
     register_semester(&mut world, ids.sem_odd, ids.ay_id, "Ganjil", true);
-    register_semester(&mut world, ids.sem_even, ids.ay_id, "EVEN", false);
+    register_semester(&mut world, ids.sem_even, ids.ay_id, "Genap", false);
     let (summary_a, supervised_a) =
         make_classroom(ids.room_a, "VII-A", "Kelas VII-A", ids.grade_id);
     let (summary_b, supervised_b) =
@@ -374,7 +374,7 @@ async fn seed_weight(
 async fn seed_submission(
     pool: &PgPool,
     ta_id: Uuid,
-    submitted_by: Uuid,
+    submitted_by_id: Uuid,
     submitted_at: &str,
     weights: Value,
     rows: Value,
@@ -385,7 +385,7 @@ async fn seed_submission(
          VALUES ($1, $2, $3::timestamptz, $4, $5)",
     )
     .bind(ta_id)
-    .bind(submitted_by)
+    .bind(submitted_by_id)
     .bind(submitted_at)
     .bind(weights)
     .bind(rows)
@@ -471,7 +471,7 @@ async fn homeroom_classrooms_scopes_by_supervisor_and_read_all(pool: PgPool) -> 
 async fn seed_cocurricular_rows(pool: &PgPool, fx: &Fixture) -> Result<(), sqlx::Error> {
     let act1: Uuid = sqlx::query_scalar(
         "INSERT INTO cocurricular_activities \
-         (classroom_id, semester_id, dimension, description, created_by_user_id, created_at, \
+         (classroom_id, semester_id, dimension, description, created_by_id, created_at, \
           submitted_at, submitted_by_id, submitted_scores) \
          VALUES ($1, $2, 'Cinta Ilmu', 'Literasi pagi', $3, '2026-08-01T01:00:00Z', \
                  NOW(), $3, jsonb_build_object($4::text, 'SB')) RETURNING id",
@@ -484,7 +484,7 @@ async fn seed_cocurricular_rows(pool: &PgPool, fx: &Fixture) -> Result<(), sqlx:
     .await?;
     let act2: Uuid = sqlx::query_scalar(
         "INSERT INTO cocurricular_activities \
-         (classroom_id, semester_id, dimension, description, created_by_user_id, created_at, \
+         (classroom_id, semester_id, dimension, description, created_by_id, created_at, \
           submitted_at, submitted_by_id, submitted_scores) \
          VALUES ($1, $2, 'Kolaborasi', 'Kerja bakti', $3, '2026-08-02T01:00:00Z', \
                  NOW(), $3, jsonb_build_object($4::text, 'K')) RETURNING id",
@@ -497,7 +497,7 @@ async fn seed_cocurricular_rows(pool: &PgPool, fx: &Fixture) -> Result<(), sqlx:
     .await?;
     sqlx::query(
         "INSERT INTO cocurricular_activities \
-         (classroom_id, semester_id, dimension, description, created_by_user_id, deleted_at) \
+         (classroom_id, semester_id, dimension, description, created_by_id, deleted_at) \
          VALUES ($1, $2, 'Kemandirian', 'Dihapus', $3, NOW())",
     )
     .bind(fx.room_a)

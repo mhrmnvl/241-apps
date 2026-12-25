@@ -46,7 +46,7 @@ const sampleDispositions = [
     assigneePositionSnapshot: null,
     instruction: 'Arsipkan laporan kegiatan.',
     dueDate: null,
-    status: 'DONE' as const,
+    status: 'COMPLETED' as const,
     completionNote: 'Sudah dilaksanakan sesuai arahan.',
     assignedById: 'user-1',
     updatedById: 'user-1',

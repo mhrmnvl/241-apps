@@ -48,7 +48,7 @@ pub(crate) async fn execute(
             source_type: JournalSourceType::ManualAdjustment,
             source_id: None,
             source_ref: None,
-            created_by: actor_id,
+            created_by_id: actor_id,
             entry_number: None,
             doc_prefix: Some(DocPrefix::Ju),
             lines,

@@ -28,7 +28,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "createdByUserId": {
+          "createdById": {
             "format": "uuid",
             "type": "string"
           },
@@ -113,7 +113,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "updatedByUserId": {
+          "updatedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -130,7 +130,7 @@
           "status",
           "documentCount",
           "linkedLetterCount",
-          "createdByUserId",
+          "createdById",
           "createdAt",
           "updatedAt",
           "documents",
@@ -212,7 +212,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "createdByUserId": {
+          "createdById": {
             "format": "uuid",
             "type": "string"
           },
@@ -285,7 +285,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "updatedByUserId": {
+          "updatedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -302,7 +302,7 @@
           "status",
           "documentCount",
           "linkedLetterCount",
-          "createdByUserId",
+          "createdById",
           "createdAt",
           "updatedAt"
         ],
@@ -378,7 +378,7 @@
                 "format": "date-time",
                 "type": "string"
               },
-              "createdByUserId": {
+              "createdById": {
                 "format": "uuid",
                 "type": "string"
               },
@@ -463,7 +463,7 @@
                 "format": "date-time",
                 "type": "string"
               },
-              "updatedByUserId": {
+              "updatedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -480,7 +480,7 @@
               "status",
               "documentCount",
               "linkedLetterCount",
-              "createdByUserId",
+              "createdById",
               "createdAt",
               "updatedAt",
               "documents",
@@ -995,15 +995,15 @@
                   "null"
                 ]
               },
+              "approvedById": {
+                "format": "uuid",
+                "type": "string"
+              },
               "approvedByName": {
                 "type": [
                   "string",
                   "null"
                 ]
-              },
-              "approvedByUserId": {
-                "format": "uuid",
-                "type": "string"
               },
               "classroomId": {
                 "format": "uuid",
@@ -1113,7 +1113,7 @@
               "reason",
               "departureTime",
               "status",
-              "approvedByUserId",
+              "approvedById",
               "createdAt",
               "updatedAt"
             ],
@@ -1230,13 +1230,17 @@
                 "format": "int32",
                 "type": "integer"
               },
+              "recordedById": {
+                "format": "uuid",
+                "type": "string"
+              },
               "recordedByName": {
                 "type": [
                   "string",
                   "null"
                 ]
               },
-              "recordedByUserId": {
+              "reportedById": {
                 "format": "uuid",
                 "type": "string"
               },
@@ -1245,10 +1249,6 @@
                   "string",
                   "null"
                 ]
-              },
-              "reportedByUserId": {
-                "format": "uuid",
-                "type": "string"
               },
               "semesterId": {
                 "format": "uuid",
@@ -1300,8 +1300,8 @@
               "summary",
               "status",
               "evidenceCount",
-              "reportedByUserId",
-              "recordedByUserId",
+              "reportedById",
+              "recordedById",
               "createdAt",
               "updatedAt",
               "evidences"
@@ -1550,15 +1550,15 @@
                 "format": "date-time",
                 "type": "string"
               },
+              "createdById": {
+                "format": "uuid",
+                "type": "string"
+              },
               "createdByName": {
                 "type": [
                   "string",
                   "null"
                 ]
-              },
-              "createdByUserId": {
-                "format": "uuid",
-                "type": "string"
               },
               "details": {
                 "$ref": "#/components/schemas/LetterDetailsDto"
@@ -1587,14 +1587,14 @@
                   "null"
                 ]
               },
-              "issuedByName": {
+              "issuedById": {
+                "format": "uuid",
                 "type": [
                   "string",
                   "null"
                 ]
               },
-              "issuedByUserId": {
-                "format": "uuid",
+              "issuedByName": {
                 "type": [
                   "string",
                   "null"
@@ -1763,7 +1763,7 @@
                 "format": "date-time",
                 "type": "string"
               },
-              "updatedByUserId": {
+              "updatedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -1789,14 +1789,14 @@
                   "null"
                 ]
               },
-              "voidedByName": {
+              "voidedById": {
+                "format": "uuid",
                 "type": [
                   "string",
                   "null"
                 ]
               },
-              "voidedByUserId": {
-                "format": "uuid",
+              "voidedByName": {
                 "type": [
                   "string",
                   "null"
@@ -1830,7 +1830,7 @@
               "signers",
               "subjects",
               "attachments",
-              "createdByUserId",
+              "createdById",
               "createdAt",
               "updatedAt"
             ],
@@ -1940,7 +1940,7 @@
                 "format": "date-time",
                 "type": "string"
               },
-              "updatedByUserId": {
+              "updatedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -3809,7 +3809,7 @@
               "null"
             ]
           },
-          "reportedByUserId": {
+          "reportedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -4381,15 +4381,15 @@
               "null"
             ]
           },
+          "approvedById": {
+            "format": "uuid",
+            "type": "string"
+          },
           "approvedByName": {
             "type": [
               "string",
               "null"
             ]
-          },
-          "approvedByUserId": {
-            "format": "uuid",
-            "type": "string"
           },
           "classroomId": {
             "format": "uuid",
@@ -4499,7 +4499,7 @@
           "reason",
           "departureTime",
           "status",
-          "approvedByUserId",
+          "approvedById",
           "createdAt",
           "updatedAt"
         ],
@@ -4663,13 +4663,17 @@
             "format": "int32",
             "type": "integer"
           },
+          "recordedById": {
+            "format": "uuid",
+            "type": "string"
+          },
           "recordedByName": {
             "type": [
               "string",
               "null"
             ]
           },
-          "recordedByUserId": {
+          "reportedById": {
             "format": "uuid",
             "type": "string"
           },
@@ -4678,10 +4682,6 @@
               "string",
               "null"
             ]
-          },
-          "reportedByUserId": {
-            "format": "uuid",
-            "type": "string"
           },
           "semesterId": {
             "format": "uuid",
@@ -4733,8 +4733,8 @@
           "summary",
           "status",
           "evidenceCount",
-          "reportedByUserId",
-          "recordedByUserId",
+          "reportedById",
+          "recordedById",
           "createdAt",
           "updatedAt",
           "evidences"
@@ -4822,13 +4822,17 @@
             "format": "int32",
             "type": "integer"
           },
+          "recordedById": {
+            "format": "uuid",
+            "type": "string"
+          },
           "recordedByName": {
             "type": [
               "string",
               "null"
             ]
           },
-          "recordedByUserId": {
+          "reportedById": {
             "format": "uuid",
             "type": "string"
           },
@@ -4837,10 +4841,6 @@
               "string",
               "null"
             ]
-          },
-          "reportedByUserId": {
-            "format": "uuid",
-            "type": "string"
           },
           "semesterId": {
             "format": "uuid",
@@ -4892,8 +4892,8 @@
           "summary",
           "status",
           "evidenceCount",
-          "reportedByUserId",
-          "recordedByUserId",
+          "reportedById",
+          "recordedById",
           "createdAt",
           "updatedAt"
         ],
@@ -5100,15 +5100,15 @@
             "format": "date-time",
             "type": "string"
           },
+          "createdById": {
+            "format": "uuid",
+            "type": "string"
+          },
           "createdByName": {
             "type": [
               "string",
               "null"
             ]
-          },
-          "createdByUserId": {
-            "format": "uuid",
-            "type": "string"
           },
           "details": {
             "$ref": "#/components/schemas/LetterDetailsDto"
@@ -5137,14 +5137,14 @@
               "null"
             ]
           },
-          "issuedByName": {
+          "issuedById": {
+            "format": "uuid",
             "type": [
               "string",
               "null"
             ]
           },
-          "issuedByUserId": {
-            "format": "uuid",
+          "issuedByName": {
             "type": [
               "string",
               "null"
@@ -5313,7 +5313,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "updatedByUserId": {
+          "updatedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -5339,14 +5339,14 @@
               "null"
             ]
           },
-          "voidedByName": {
+          "voidedById": {
+            "format": "uuid",
             "type": [
               "string",
               "null"
             ]
           },
-          "voidedByUserId": {
-            "format": "uuid",
+          "voidedByName": {
             "type": [
               "string",
               "null"
@@ -5380,7 +5380,7 @@
           "signers",
           "subjects",
           "attachments",
-          "createdByUserId",
+          "createdById",
           "createdAt",
           "updatedAt"
         ],
@@ -5673,7 +5673,7 @@
             "format": "date-time",
             "type": "string"
           },
-          "updatedByUserId": {
+          "updatedById": {
             "format": "uuid",
             "type": [
               "string",
@@ -5829,7 +5829,7 @@
           "DRAFT",
           "ISSUED",
           "SIGNED_ARCHIVED",
-          "VOID"
+          "VOIDED"
         ],
         "type": "string"
       },
@@ -5972,15 +5972,15 @@
             "format": "date-time",
             "type": "string"
           },
+          "createdById": {
+            "format": "uuid",
+            "type": "string"
+          },
           "createdByName": {
             "type": [
               "string",
               "null"
             ]
-          },
-          "createdByUserId": {
-            "format": "uuid",
-            "type": "string"
           },
           "hasSignedArchive": {
             "type": "boolean"
@@ -6111,7 +6111,7 @@
           "subjectCount",
           "attachmentCount",
           "hasSignedArchive",
-          "createdByUserId",
+          "createdById",
           "createdAt",
           "updatedAt"
         ],
@@ -6411,7 +6411,7 @@
                   "format": "date-time",
                   "type": "string"
                 },
-                "createdByUserId": {
+                "createdById": {
                   "format": "uuid",
                   "type": "string"
                 },
@@ -6484,7 +6484,7 @@
                   "format": "date-time",
                   "type": "string"
                 },
-                "updatedByUserId": {
+                "updatedById": {
                   "format": "uuid",
                   "type": [
                     "string",
@@ -6501,7 +6501,7 @@
                 "status",
                 "documentCount",
                 "linkedLetterCount",
-                "createdByUserId",
+                "createdById",
                 "createdAt",
                 "updatedAt"
               ],
@@ -6775,15 +6775,15 @@
                     "null"
                   ]
                 },
+                "approvedById": {
+                  "format": "uuid",
+                  "type": "string"
+                },
                 "approvedByName": {
                   "type": [
                     "string",
                     "null"
                   ]
-                },
-                "approvedByUserId": {
-                  "format": "uuid",
-                  "type": "string"
                 },
                 "classroomId": {
                   "format": "uuid",
@@ -6893,7 +6893,7 @@
                 "reason",
                 "departureTime",
                 "status",
-                "approvedByUserId",
+                "approvedById",
                 "createdAt",
                 "updatedAt"
               ],
@@ -7005,13 +7005,17 @@
                   "format": "int32",
                   "type": "integer"
                 },
+                "recordedById": {
+                  "format": "uuid",
+                  "type": "string"
+                },
                 "recordedByName": {
                   "type": [
                     "string",
                     "null"
                   ]
                 },
-                "recordedByUserId": {
+                "reportedById": {
                   "format": "uuid",
                   "type": "string"
                 },
@@ -7020,10 +7024,6 @@
                     "string",
                     "null"
                   ]
-                },
-                "reportedByUserId": {
-                  "format": "uuid",
-                  "type": "string"
                 },
                 "semesterId": {
                   "format": "uuid",
@@ -7075,8 +7075,8 @@
                 "summary",
                 "status",
                 "evidenceCount",
-                "reportedByUserId",
-                "recordedByUserId",
+                "reportedById",
+                "recordedById",
                 "createdAt",
                 "updatedAt"
               ],
@@ -7149,15 +7149,15 @@
                   "format": "date-time",
                   "type": "string"
                 },
+                "createdById": {
+                  "format": "uuid",
+                  "type": "string"
+                },
                 "createdByName": {
                   "type": [
                     "string",
                     "null"
                   ]
-                },
-                "createdByUserId": {
-                  "format": "uuid",
-                  "type": "string"
                 },
                 "hasSignedArchive": {
                   "type": "boolean"
@@ -7288,7 +7288,7 @@
                 "subjectCount",
                 "attachmentCount",
                 "hasSignedArchive",
-                "createdByUserId",
+                "createdById",
                 "createdAt",
                 "updatedAt"
               ],

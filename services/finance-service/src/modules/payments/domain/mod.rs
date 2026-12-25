@@ -28,7 +28,7 @@ pub struct PaymentProofFileRow {
     pub mime_type: String,
     pub size_bytes: i32,
     pub storage_key: String,
-    pub uploaded_by: Uuid,
+    pub uploaded_by_id: Uuid,
     pub created_at: Timestamp,
 }
 
@@ -56,7 +56,7 @@ pub struct PaymentRow {
     pub note: Option<String>,
     pub status: PaymentStatus,
     pub void_reason: Option<String>,
-    pub received_by: Uuid,
+    pub received_by_id: Uuid,
     pub journal_entry_id: Uuid,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,

@@ -179,7 +179,7 @@ mod tests {
             sqlx::query(
                 "INSERT INTO student_incidents
                     (kind, student_id, student_user_id, student_name_snapshot, occurred_on,
-                     occurred_time, severity, points, summary, status, reported_by_user_id, recorded_by_user_id)
+                     occurred_time, severity, points, summary, status, reported_by_id, recorded_by_id)
                  VALUES ('TARDINESS', $1, $2, 'Ahmad', $3, '07:15', 'LIGHT', 2, 'Terlambat', 'OPEN', $2, $2)",
             )
             .bind(student_id)
@@ -192,7 +192,7 @@ mod tests {
             sqlx::query(
                 "INSERT INTO student_gate_passes
                     (pass_number, student_id, student_user_id, student_name_snapshot, pass_date,
-                     direction, reason_category, reason, departure_time, status, approved_by_user_id)
+                     direction, reason_category, reason, departure_time, status, approved_by_id)
                  VALUES ($1, $2, $3, 'Ahmad', $4, 'EXIT_RETURN', 'FAMILY', 'Izin', '09:00', 'OUT', $3)",
             )
             .bind(format!("IZ-2026-010{idx}"))

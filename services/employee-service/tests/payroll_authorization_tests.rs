@@ -462,7 +462,7 @@ async fn maker_checker_self_approval_returns_403_and_writes_denied_audit(
     mount_token_identity(&mock, "creator-sa", creator_id, &["SUPER_ADMIN"], &[]).await;
 
     let run_id: Uuid = sqlx::query_scalar(
-        "INSERT INTO payroll_runs (year, month, kind, sequence, status, created_by, submitted_by, submitted_at) \
+        "INSERT INTO payroll_runs (year, month, kind, sequence, status, created_by_id, submitted_by_id, submitted_at) \
          VALUES (2026, 7, 'ORIGINAL', 1, 'SUBMITTED', $1, $1, now()) \
          RETURNING id",
     )

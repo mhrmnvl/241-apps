@@ -1087,7 +1087,7 @@
               "storageKey": {
                 "type": "string"
               },
-              "uploadedBy": {
+              "uploadedById": {
                 "format": "uuid",
                 "type": [
                   "string",
@@ -2055,7 +2055,7 @@
                 "storageKey": {
                   "type": "string"
                 },
-                "uploadedBy": {
+                "uploadedById": {
                   "format": "uuid",
                   "type": [
                     "string",
@@ -4154,7 +4154,7 @@
           "storageKey": {
             "type": "string"
           },
-          "uploadedBy": {
+          "uploadedById": {
             "format": "uuid",
             "type": [
               "string",

@@ -2,6 +2,8 @@ pub(crate) mod calendar_types;
 pub(crate) mod semester_types;
 pub(crate) mod simple_lists;
 
+pub(crate) use semester_types::domain::SemesterTypeCode;
+
 use axum::Router;
 use utoipa::OpenApi;
 

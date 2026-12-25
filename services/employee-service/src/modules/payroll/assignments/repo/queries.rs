@@ -15,7 +15,7 @@ pub(in super::super) struct AssignmentRecord {
     pub rate: Option<i64>,
     pub effective_from: Date,
     pub effective_to: Option<Date>,
-    pub created_by: Uuid,
+    pub created_by_id: Uuid,
     pub component: SalaryAssignmentComponentDto,
 }
 
@@ -28,7 +28,7 @@ pub(super) struct AssignmentRow {
     pub rate: Option<i64>,
     pub effective_from: jiff_sqlx::Date,
     pub effective_to: Option<jiff_sqlx::Date>,
-    pub created_by: Uuid,
+    pub created_by_id: Uuid,
     pub component_code: String,
     pub component_name: String,
     pub component_type: String,
@@ -72,7 +72,7 @@ impl TryFrom<AssignmentRow> for AssignmentRecord {
             rate: row.rate,
             effective_from: row.effective_from.to_jiff(),
             effective_to: row.effective_to.map(jiff_sqlx::Date::to_jiff),
-            created_by: row.created_by,
+            created_by_id: row.created_by_id,
             component: SalaryAssignmentComponentDto {
                 id: row.component_id,
                 code: row.component_code,
@@ -110,7 +110,7 @@ pub(in super::super) async fn list(
 ) -> Result<Vec<AssignmentRecord>, AppError> {
     let rows: Vec<AssignmentRow> = sqlx::query_as(
         "SELECT sa.id, sa.user_id, sa.component_id, sa.amount, sa.rate, \
-                sa.effective_from, sa.effective_to, sa.created_by, \
+                sa.effective_from, sa.effective_to, sa.created_by_id, \
                 c.code AS component_code, c.name AS component_name, \
                 c.type AS component_type, c.driver AS component_driver \
          FROM salary_assignments sa \

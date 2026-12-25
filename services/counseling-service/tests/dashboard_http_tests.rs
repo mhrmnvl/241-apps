@@ -244,7 +244,7 @@ async fn insert_incident(
         "INSERT INTO student_incidents
             (kind, student_id, student_user_id, student_nis_snapshot, student_name_snapshot,
              classroom_name_snapshot, semester_id, occurred_on, occurred_time, severity,
-             points, summary, status, reported_by_user_id, recorded_by_user_id)
+             points, summary, status, reported_by_id, recorded_by_id)
          VALUES ($1, $2, $3, '241001', $4, 'VIII-A', $5, $6, '07:15', 'LIGHT', $7, 'Insiden', $8, $3, $3)
          RETURNING id",
     )
@@ -272,7 +272,7 @@ async fn insert_warning(
         "INSERT INTO counseling_letters
             (letter_type, warning_level, status, semester_id, academic_year_label, letter_year,
              letter_number, letter_date, city, subject, subject_kind, student_id,
-             student_name_snapshot, body_text, created_by_user_id)
+             student_name_snapshot, body_text, created_by_id)
          VALUES ('WARNING_LETTER', $1, $2, $3, $4, 2026, $5, $6, 'Bandung', $7, 'STUDENT', $8, $9, 'Isi', $8)
          RETURNING id",
     )
@@ -356,7 +356,7 @@ async fn seed_dashboard_warnings(
         pool,
         e,
         (Some(ids.sem_active), Some("2026/2027")),
-        ("VOID", 3),
+        ("VOIDED", 3),
         today,
         Some("003/SP"),
     )
@@ -383,13 +383,13 @@ async fn seed_dashboard_cases_letters_passes(
         .iter()
         .enumerate()
     {
-        sqlx::query("INSERT INTO counseling_cases (case_number, student_id, student_user_id, student_name_snapshot, semester_id, category, source, title, status, opened_on, created_by_user_id) VALUES ($1, $2, $3, 'Ahmad Fauzi', $4, 'DISCIPLINE', 'HOMEROOM_REFERRAL', 'Kasus', $5, $6, $3)")
+        sqlx::query("INSERT INTO counseling_cases (case_number, student_id, student_user_id, student_name_snapshot, semester_id, category, source, title, status, opened_on, created_by_id) VALUES ($1, $2, $3, 'Ahmad Fauzi', $4, 'DISCIPLINE', 'HOMEROOM_REFERRAL', 'Kasus', $5, $6, $3)")
             .bind(format!("BK-2026-000{idx}")).bind(ids.stu_a).bind(ids.stu_a_user).bind(ids.sem_active).bind(st).bind(jiff_sqlx::Date::from(today)).execute(pool).await?;
     }
     seed_dashboard_warnings(pool, ids, today, prev_month).await?;
-    sqlx::query("INSERT INTO counseling_letters (letter_type, status, semester_id, academic_year_label, letter_year, letter_number, letter_date, city, subject, subject_kind, student_id, student_name_snapshot, body_text, created_by_user_id) VALUES ('DISPENSATION', 'SIGNED_ARCHIVED', $1, '2026/2027', 2026, '001/SDIS', $2, 'Bandung', 'Dispensasi', 'STUDENT', $3, 'Ahmad Fauzi', 'Isi', $3)")
+    sqlx::query("INSERT INTO counseling_letters (letter_type, status, semester_id, academic_year_label, letter_year, letter_number, letter_date, city, subject, subject_kind, student_id, student_name_snapshot, body_text, created_by_id) VALUES ('DISPENSATION', 'SIGNED_ARCHIVED', $1, '2026/2027', 2026, '001/SDIS', $2, 'Bandung', 'Dispensasi', 'STUDENT', $3, 'Ahmad Fauzi', 'Isi', $3)")
         .bind(ids.sem_active).bind(jiff_sqlx::Date::from(today)).bind(ids.stu_a).execute(pool).await?;
-    sqlx::query("INSERT INTO counseling_letters (letter_type, status, semester_id, academic_year_label, letter_year, letter_date, city, subject, subject_kind, student_id, student_name_snapshot, body_text, created_by_user_id) VALUES ('PARENT_SUMMONS', 'DRAFT', $1, '2026/2027', 2026, $2, 'Bandung', 'Draft', 'STUDENT', $3, 'Ahmad Fauzi', 'Isi', $3)")
+    sqlx::query("INSERT INTO counseling_letters (letter_type, status, semester_id, academic_year_label, letter_year, letter_date, city, subject, subject_kind, student_id, student_name_snapshot, body_text, created_by_id) VALUES ('PARENT_SUMMONS', 'DRAFT', $1, '2026/2027', 2026, $2, 'Bandung', 'Draft', 'STUDENT', $3, 'Ahmad Fauzi', 'Isi', $3)")
         .bind(ids.sem_active).bind(jiff_sqlx::Date::from(today)).bind(ids.stu_a).execute(pool).await?;
     for (idx, (d, st)) in [
         (today, "OUT"),
@@ -400,11 +400,11 @@ async fn seed_dashboard_cases_letters_passes(
     .iter()
     .enumerate()
     {
-        sqlx::query("INSERT INTO student_gate_passes (pass_number, student_id, student_user_id, student_name_snapshot, semester_id, pass_date, direction, reason_category, reason, departure_time, status, approved_by_user_id) VALUES ($1, $2, $3, 'Ahmad Fauzi', $4, $5, 'EXIT_RETURN', 'FAMILY', 'Izin', '09:00', $6, $3)")
+        sqlx::query("INSERT INTO student_gate_passes (pass_number, student_id, student_user_id, student_name_snapshot, semester_id, pass_date, direction, reason_category, reason, departure_time, status, approved_by_id) VALUES ($1, $2, $3, 'Ahmad Fauzi', $4, $5, 'EXIT_RETURN', 'FAMILY', 'Izin', '09:00', $6, $3)")
             .bind(format!("IZ-2026-000{idx}")).bind(ids.stu_a).bind(ids.stu_a_user).bind(ids.sem_active).bind(jiff_sqlx::Date::from(*(d))).bind(st).execute(pool).await?;
     }
     for idx in 1..=6 {
-        sqlx::query("INSERT INTO student_activities (title, category, semester_id, start_date, end_date, status, created_by_user_id) VALUES ($1, 'LDKS', $2, $3, $3, 'PLANNED', $4)")
+        sqlx::query("INSERT INTO student_activities (title, category, semester_id, start_date, end_date, status, created_by_id) VALUES ($1, 'LDKS', $2, $3, $3, 'PLANNED', $4)")
             .bind(format!("Kegiatan {idx}")).bind(ids.sem_active).bind(jiff_sqlx::Date::from(today)).bind(ids.dash_user).execute(pool).await?;
     }
     Ok(())
@@ -509,7 +509,7 @@ async fn seed_profile_incidents_and_warnings(
         pool,
         p,
         (Some(ids.sem_active), Some("2026/2027")),
-        ("VOID", 3),
+        ("VOIDED", 3),
         today,
         Some("102/SP"),
     )
@@ -535,7 +535,7 @@ async fn seed_profile_dataset(
     let disp_id: Uuid = sqlx::query_scalar(
         "INSERT INTO counseling_letters
             (letter_type, status, semester_id, academic_year_label, letter_year, letter_number,
-             letter_date, city, subject, subject_kind, body_text, created_by_user_id)
+             letter_date, city, subject, subject_kind, body_text, created_by_id)
          VALUES ('DISPENSATION', 'ISSUED', $1, '2026/2027', 2026, '201/SDIS', $2, 'Bandung',
                  'Dispensasi POSPEDA', 'STUDENT', 'Isi', $3)
          RETURNING id",
@@ -551,7 +551,7 @@ async fn seed_profile_dataset(
     let case_id: Uuid = sqlx::query_scalar(
         "INSERT INTO counseling_cases
             (case_number, student_id, student_user_id, student_name_snapshot, semester_id,
-             category, source, title, summary, status, assigned_counselor_user_id, opened_on, created_by_user_id)
+             category, source, title, summary, status, assigned_counselor_user_id, opened_on, created_by_id)
          VALUES ('BK-2026-0099', $1, $2, 'Ahmad Fauzi', $3, 'DISCIPLINE', 'COUNSELOR_INITIATIVE',
                  'Pendampingan', 'Ringkasan publik', 'IN_PROGRESS', $4, $5, $4)
          RETURNING id",
@@ -566,7 +566,7 @@ async fn seed_profile_dataset(
     )
     .bind(case_id).bind(jiff_sqlx::Date::from(today)).bind(ids.counselor_user).execute(pool).await?;
 
-    sqlx::query("INSERT INTO student_gate_passes (pass_number, student_id, student_user_id, student_name_snapshot, semester_id, pass_date, direction, reason_category, reason, departure_time, status, approved_by_user_id) VALUES ('IZ-2026-0099', $1, $2, 'Ahmad Fauzi', $3, $4, 'EXIT_EARLY', 'FAMILY', 'Izin', '10:00', 'COMPLETED', $2)")
+    sqlx::query("INSERT INTO student_gate_passes (pass_number, student_id, student_user_id, student_name_snapshot, semester_id, pass_date, direction, reason_category, reason, departure_time, status, approved_by_id) VALUES ('IZ-2026-0099', $1, $2, 'Ahmad Fauzi', $3, $4, 'EXIT_EARLY', 'FAMILY', 'Izin', '10:00', 'COMPLETED', $2)")
         .bind(ids.stu_a).bind(ids.stu_a_user).bind(ids.sem_old).bind(jiff_sqlx::Date::from(today)).execute(pool).await?;
     Ok(())
 }
@@ -649,7 +649,7 @@ async fn profile_falls_back_to_snapshot_and_dashboard_handles_empty_semesters(
     let today = today_jakarta(&jakarta_tz());
     let disp_id: Uuid = sqlx::query_scalar(
         "INSERT INTO counseling_letters
-            (letter_type, status, letter_year, letter_number, letter_date, city, subject, subject_kind, body_text, created_by_user_id)
+            (letter_type, status, letter_year, letter_number, letter_date, city, subject, subject_kind, body_text, created_by_id)
          VALUES ('DISPENSATION', 'ISSUED', 2026, '500/SDIS', $1, 'Bandung', 'Dispensasi Alumni', 'STUDENT', 'Isi', $2)
          RETURNING id",
     )

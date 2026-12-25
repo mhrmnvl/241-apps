@@ -88,10 +88,10 @@ const sanitizedBodyHtml = computed(() => sanitizeLetterHtml(props.bodyHtml))
       />
 
       <div
-        v-if="status === 'VOID'"
+        v-if="status === 'VOIDED'"
         class="letter-void-banner"
       >
-        SURAT DIBATALKAN (VOID)
+        SURAT DIBATALKAN
       </div>
 
       <div

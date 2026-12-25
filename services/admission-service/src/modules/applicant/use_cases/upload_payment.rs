@@ -71,7 +71,7 @@ async fn upload_for_payment(
     let db_input = SavePaymentProofDbInput {
         application_id: app.application_id,
         payment_id: app.payment_id,
-        uploaded_by: input.uploaded_by,
+        uploaded_by_id: input.uploaded_by_id,
         bank_name,
         bank_account_id: input.bank_account_id,
         sender_account_name,

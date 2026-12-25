@@ -196,7 +196,7 @@ async fn migration_enforces_active_period_and_soft_delete_partial_uniques(
     assert!(dup_occ.is_err());
 
     let sem_type: Uuid = sqlx::query_scalar(
-        "INSERT INTO semester_types (name, sequence) VALUES ('Ganjil', 1) RETURNING id",
+        "INSERT INTO semester_types (code, name, sequence) VALUES ('ODD', 'Ganjil', 1) RETURNING id",
     )
     .fetch_one(&pool)
     .await?;
@@ -301,7 +301,7 @@ async fn active_period_resolves_none_and_active_ids(pool: PgPool) -> TestResult 
     );
 
     let sem_type: Uuid = sqlx::query_scalar(
-        "INSERT INTO semester_types (name, sequence) VALUES ('Ganjil', 1) RETURNING id",
+        "INSERT INTO semester_types (code, name, sequence) VALUES ('ODD', 'Ganjil', 1) RETURNING id",
     )
     .fetch_one(&pool)
     .await?;

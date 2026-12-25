@@ -149,7 +149,7 @@ describe('usePackageBuilder', () => {
         {
           id: 'r1',
           action: 'RETURN',
-          byUserId: 'u9',
+          actorId: 'u9',
           note: 'Lama',
           questionNotes: [{ questionId: 'q1', note: 'Lama' }],
           createdAt: '2026-10-29T00:00:00.000Z',
@@ -157,7 +157,7 @@ describe('usePackageBuilder', () => {
         {
           id: 'r2',
           action: 'SUBMIT',
-          byUserId: 'u1',
+          actorId: 'u1',
           note: null,
           questionNotes: [],
           createdAt: '2026-10-29T01:00:00.000Z',
@@ -165,7 +165,7 @@ describe('usePackageBuilder', () => {
         {
           id: 'r3',
           action: 'RETURN',
-          byUserId: 'u9',
+          actorId: 'u9',
           note: 'Perbaiki',
           questionNotes: [{ questionId: 'q2', note: 'Kunci salah' }],
           createdAt: '2026-10-29T02:00:00.000Z',
@@ -185,7 +185,7 @@ describe('usePackageBuilder', () => {
         {
           id: 'r3',
           action: 'RETURN',
-          byUserId: 'u9',
+          actorId: 'u9',
           note: 'Perbaiki',
           questionNotes: [{ questionId: 'q2', note: 'Kunci salah' }],
           createdAt: '2026-10-29T02:00:00.000Z',

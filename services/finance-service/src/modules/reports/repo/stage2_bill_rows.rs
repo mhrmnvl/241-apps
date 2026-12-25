@@ -32,7 +32,7 @@ pub(super) struct BillDbRow {
     pub note: Option<String>,
     pub void_reason: Option<String>,
     pub issue_journal_entry_id: Option<Uuid>,
-    pub created_by: Uuid,
+    pub created_by_id: Uuid,
     pub created_at: jiff_sqlx::Timestamp,
     pub updated_at: jiff_sqlx::Timestamp,
 }
@@ -117,7 +117,7 @@ pub(super) fn map_bill(row: BillDbRow, items: Vec<BillItemRow>) -> Result<BillRo
         note: row.note,
         void_reason: row.void_reason,
         issue_journal_entry_id: row.issue_journal_entry_id,
-        created_by: row.created_by,
+        created_by_id: row.created_by_id,
         created_at: row.created_at.to_jiff(),
         updated_at: row.updated_at.to_jiff(),
         items,

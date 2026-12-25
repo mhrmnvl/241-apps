@@ -17,7 +17,7 @@ pub(in crate::modules::activities) async fn insert_activity(
         "INSERT INTO student_activities
             (title, category, semester_id, academic_year_label, start_date, end_date,
              location, pic_user_id, pic_name_snapshot, participant_count, status,
-             summary, created_by_user_id)
+             summary, created_by_id)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
          RETURNING id",
     )
@@ -33,7 +33,7 @@ pub(in crate::modules::activities) async fn insert_activity(
     .bind(row.participant_count)
     .bind(row.status.as_db())
     .bind(row.summary)
-    .bind(row.created_by_user_id)
+    .bind(row.created_by_id)
     .fetch_one(pool)
     .await?;
     find_by_id(pool, id).await
@@ -61,7 +61,7 @@ async fn apply_activity_update(
              participant_count = CASE WHEN $16 THEN $17 ELSE participant_count END,
              status = COALESCE($18, status),
              summary = CASE WHEN $19 THEN $20 ELSE summary END,
-             updated_by_user_id = $21, updated_at = now()
+             updated_by_id = $21, updated_at = now()
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
@@ -127,7 +127,7 @@ pub(in crate::modules::activities) async fn soft_delete_activity(
     let mut tx = pool.begin().await?;
     let deleted_id: Option<Uuid> = sqlx::query_scalar(
         "UPDATE student_activities
-         SET deleted_at = now(), updated_by_user_id = $2, updated_at = now()
+         SET deleted_at = now(), updated_by_id = $2, updated_at = now()
          WHERE id = $1 AND deleted_at IS NULL
          RETURNING id",
     )

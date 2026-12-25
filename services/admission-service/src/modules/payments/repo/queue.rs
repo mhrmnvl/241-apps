@@ -20,7 +20,7 @@ const QUEUE_SELECT: &str = "\
            ba.id AS ba_id, ba.bank_name AS ba_bank_name, ba.account_number AS ba_account_number, \
            ba.account_holder AS ba_account_holder, \
            f.id AS f_id, f.original_name AS f_original_name, f.mime_type AS f_mime_type, \
-           f.storage_key AS f_storage_key, f.uploaded_by AS f_uploaded_by, \
+           f.storage_key AS f_storage_key, f.uploaded_by_id AS f_uploaded_by_id, \
            p.verified_by_id, p.verified_at, p.updated_at \
     FROM admission_payments p \
     JOIN admission_applications a ON a.id = p.application_id \

@@ -10,7 +10,7 @@ const QUERY_SQL: &str = "\
     SELECT ct.id, ct.document_number, ct.transaction_date, ct.description, \
            tc.name AS category_name, ct.counterparty, \
            ct.cash_account_id, ca.name AS cash_account_name, \
-           ct.amount, ct.created_by, ct.created_at \
+           ct.amount, ct.created_by_id, ct.created_at \
     FROM cash_transactions ct \
     JOIN cash_accounts ca ON ca.id = ct.cash_account_id \
     JOIN transaction_categories tc ON tc.id = ct.category_id \
@@ -21,7 +21,7 @@ const QUERY_SQL: &str = "\
           SELECT 1 FROM cashier_deposit_items cdi \
           WHERE cdi.cash_transaction_id = ct.id AND cdi.is_active = true \
       ) \
-      AND ($1::uuid IS NULL OR ct.created_by = $1) \
+      AND ($1::uuid IS NULL OR ct.created_by_id = $1) \
       AND ($2::uuid IS NULL OR ct.cash_account_id = $2) \
       AND ($3::date IS NULL OR ct.transaction_date >= $3) \
       AND ($4::date IS NULL OR ct.transaction_date <= $4) \
@@ -41,7 +41,7 @@ struct CashInflowUnremittedRow {
     cash_account_id: Uuid,
     cash_account_name: String,
     amount: i64,
-    created_by: Uuid,
+    created_by_id: Uuid,
     created_at: jiff_sqlx::Timestamp,
 }
 
@@ -50,7 +50,7 @@ pub(super) async fn query(
     filter: &ListUnremittedFilter,
 ) -> Result<Vec<UnremittedCashReceiptRow>, AppError> {
     let rows: Vec<CashInflowUnremittedRow> = sqlx::query_as(QUERY_SQL)
-        .bind(filter.received_by)
+        .bind(filter.received_by_id)
         .bind(filter.cash_account_id)
         .bind((filter.from_date).map(jiff_sqlx::Date::from))
         .bind((filter.to_date).map(jiff_sqlx::Date::from))
@@ -79,7 +79,7 @@ fn map_row(row: CashInflowUnremittedRow) -> UnremittedCashReceiptRow {
         cash_account_id: row.cash_account_id,
         cash_account_name: row.cash_account_name,
         amount: row.amount,
-        actor_id: row.created_by,
+        actor_id: row.created_by_id,
         note: Some(row.description),
         created_at: row.created_at.to_jiff(),
     }

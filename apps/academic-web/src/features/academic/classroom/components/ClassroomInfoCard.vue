@@ -75,13 +75,7 @@ const emit = defineEmits<{
         <div>
           <dt class="text-muted-foreground">Semester</dt>
           <dd class="font-medium">
-            {{
-              activeSemester?.type.name === 'ODD'
-                ? 'Ganjil'
-                : activeSemester?.type.name === 'EVEN'
-                  ? 'Genap'
-                  : '-'
-            }}
+            {{ activeSemester?.type.name ?? '-' }}
           </dd>
         </div>
         <div>

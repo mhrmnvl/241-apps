@@ -375,7 +375,7 @@ async fn assert_enum_checks(pool: &PgPool) -> TestResult {
 
 async fn assert_cocurricular_and_rdm_checks(pool: &PgPool) -> TestResult {
     let activity_id: String = sqlx::query_scalar(
-        "INSERT INTO cocurricular_activities (classroom_id, semester_id, dimension, description, created_by_user_id) \
+        "INSERT INTO cocurricular_activities (classroom_id, semester_id, dimension, description, created_by_id) \
          VALUES (gen_random_uuid(), gen_random_uuid(), 'Cinta Ilmu', 'Literasi', gen_random_uuid()) \
          RETURNING id::text",
     )

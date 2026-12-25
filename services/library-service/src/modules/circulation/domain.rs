@@ -153,8 +153,8 @@ pub struct BookLoan {
     pub returned_at: Option<Timestamp>,
     pub return_condition: Option<ReturnCondition>,
     pub renewal_count: i16,
-    pub issued_by_user_id: Uuid,
-    pub returned_by_user_id: Option<Uuid>,
+    pub issued_by_id: Uuid,
+    pub returned_by_id: Option<Uuid>,
     pub notes: Option<String>,
 }
 
@@ -171,7 +171,7 @@ pub struct LoanFine {
     pub paid_at: Option<Timestamp>,
     pub waived_at: Option<Timestamp>,
     pub waive_reason: Option<String>,
-    pub handled_by_user_id: Option<Uuid>,
+    pub handled_by_id: Option<Uuid>,
     pub created_at: Timestamp,
 }
 

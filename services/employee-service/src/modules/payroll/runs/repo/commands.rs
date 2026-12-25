@@ -14,7 +14,7 @@ pub(in super::super) struct CreateRunParams {
     pub month: i32,
     pub kind: PayrollRunKind,
     pub note: Option<String>,
-    pub created_by: Uuid,
+    pub created_by_id: Uuid,
 }
 
 pub(in super::super) fn check_kind_availability(
@@ -34,7 +34,7 @@ async fn lock_run_for_update(
 ) -> Result<RunBaseRow, AppError> {
     sqlx::query_as(
         "SELECT id, year, month, kind, sequence, status, rounding_rule, note, \
-                created_by, submitted_by, submitted_at, approved_by, approved_at, created_at \
+                created_by_id, submitted_by_id, submitted_at, approved_by_id, approved_at, created_at \
          FROM payroll_runs WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
     )
     .bind(run_id)
@@ -73,16 +73,16 @@ pub(in super::super) async fn create_run_with_payslips(
     .fetch_one(&mut *tx)
     .await?;
     let row: RunBaseRow = sqlx::query_as(
-        "INSERT INTO payroll_runs (year, month, kind, sequence, note, created_by) \
+        "INSERT INTO payroll_runs (year, month, kind, sequence, note, created_by_id) \
          VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, year, month, kind, sequence, status, \
-         rounding_rule, note, created_by, submitted_by, submitted_at, approved_by, approved_at, created_at",
+         rounding_rule, note, created_by_id, submitted_by_id, submitted_at, approved_by_id, approved_at, created_at",
     )
     .bind(params.year)
     .bind(params.month)
     .bind(params.kind.as_str())
     .bind(sequence)
     .bind(&params.note)
-    .bind(params.created_by)
+    .bind(params.created_by_id)
     .fetch_one(&mut *tx)
     .await?;
     insert_payslips_tx(&mut tx, row.id, payslips).await?;
@@ -130,15 +130,15 @@ async fn transition_run_status(
     let locked = lock_run_for_update(&mut tx, run_id).await?;
     let status = PayrollRunStatus::parse_db(&locked.status)?;
     let sql = if approve {
-        assert_approve_allowed(status, locked.created_by, actor_id)?;
-        "UPDATE payroll_runs SET status = 'APPROVED', approved_by = $2, approved_at = now(), \
+        assert_approve_allowed(status, locked.created_by_id, actor_id)?;
+        "UPDATE payroll_runs SET status = 'APPROVED', approved_by_id = $2, approved_at = now(), \
          updated_at = now() WHERE id = $1 RETURNING id, year, month, kind, sequence, status, \
-         rounding_rule, note, created_by, submitted_by, submitted_at, approved_by, approved_at, created_at"
+         rounding_rule, note, created_by_id, submitted_by_id, submitted_at, approved_by_id, approved_at, created_at"
     } else {
         assert_submit_allowed(status)?;
-        "UPDATE payroll_runs SET status = 'SUBMITTED', submitted_by = $2, submitted_at = now(), \
+        "UPDATE payroll_runs SET status = 'SUBMITTED', submitted_by_id = $2, submitted_at = now(), \
          updated_at = now() WHERE id = $1 RETURNING id, year, month, kind, sequence, status, \
-         rounding_rule, note, created_by, submitted_by, submitted_at, approved_by, approved_at, created_at"
+         rounding_rule, note, created_by_id, submitted_by_id, submitted_at, approved_by_id, approved_at, created_at"
     };
     let updated: RunBaseRow = sqlx::query_as(sql)
         .bind(run_id)

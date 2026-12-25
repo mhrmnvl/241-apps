@@ -12,7 +12,7 @@ pub(in crate::modules::bills) async fn apply_adjustment_tx(
 ) -> Result<BillRow, AppError> {
     sqlx::query(
         "INSERT INTO student_bill_adjustments \
-            (id, bill_id, bill_item_id, kind, amount, reason, approved_by, journal_entry_id) \
+            (id, bill_id, bill_item_id, kind, amount, reason, approved_by_id, journal_entry_id) \
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
     )
     .bind(input.id)
@@ -21,7 +21,7 @@ pub(in crate::modules::bills) async fn apply_adjustment_tx(
     .bind(input.kind.as_str())
     .bind(input.amount)
     .bind(&input.reason)
-    .bind(input.approved_by)
+    .bind(input.approved_by_id)
     .bind(input.journal_entry_id)
     .execute(&mut **tx)
     .await?;

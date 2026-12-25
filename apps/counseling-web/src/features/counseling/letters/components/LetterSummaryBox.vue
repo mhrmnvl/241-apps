@@ -21,12 +21,12 @@ defineProps<{
 <template>
   <div class="space-y-4">
     <Alert
-      v-if="letter.status === 'VOID'"
+      v-if="letter.status === 'VOIDED'"
       variant="destructive"
       role="alert"
       data-testid="void-reason-alert"
     >
-      <AlertTitle>Surat Telah Dibatalkan (VOID)</AlertTitle>
+      <AlertTitle>Surat Telah Dibatalkan</AlertTitle>
       <AlertDescription>
         Alasan: {{ letter.voidReason || '-' }}
         <span v-if="letter.voidedByName || letter.voidedAt">

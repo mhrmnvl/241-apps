@@ -48,7 +48,7 @@ pub(in crate::modules::late_documents) struct LateDocumentPair {
 pub(in crate::modules::late_documents) struct SaveLateDocumentDbInput {
     pub application_id: Uuid,
     pub document_type_id: Uuid,
-    pub uploaded_by: Uuid,
+    pub uploaded_by_id: Uuid,
     pub filename: String,
     pub original_name: String,
     pub mime_type: String,
@@ -148,7 +148,7 @@ mod tests {
             &SaveLateDocumentDbInput {
                 application_id: app_ok,
                 document_type_id: dt_id,
-                uploaded_by: admin,
+                uploaded_by_id: admin,
                 filename: "ijazah.pdf".to_owned(),
                 original_name: "ijazah.pdf".to_owned(),
                 mime_type: "application/pdf".to_owned(),
@@ -172,7 +172,7 @@ mod tests {
             &SaveLateDocumentDbInput {
                 application_id: app_ok,
                 document_type_id: dt_id,
-                uploaded_by: admin,
+                uploaded_by_id: admin,
                 filename: "ijazah2.pdf".to_owned(),
                 original_name: "ijazah2.pdf".to_owned(),
                 mime_type: "application/pdf".to_owned(),
@@ -217,7 +217,7 @@ mod tests {
         let input = SaveLateDocumentDbInput {
             application_id: app_id,
             document_type_id: dt_id,
-            uploaded_by: Uuid::new_v4(),
+            uploaded_by_id: Uuid::new_v4(),
             filename: "skl.pdf".to_owned(),
             original_name: "skl.pdf".to_owned(),
             mime_type: "application/pdf".to_owned(),

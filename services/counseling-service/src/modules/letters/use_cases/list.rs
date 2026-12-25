@@ -32,7 +32,7 @@ pub(crate) async fn execute(
     page: NormalizedPagination,
 ) -> Result<PagedLettersResult, AppError> {
     let (rows, total) = repo::queries::list_letters_paged(&state.pool, filter, page).await?;
-    let user_ids: Vec<Uuid> = rows.iter().map(|r| r.created_by_user_id).collect();
+    let user_ids: Vec<Uuid> = rows.iter().map(|r| r.created_by_id).collect();
     let names = resolve_user_names_best_effort(state, &user_ids).await;
     let items = rows
         .into_iter()

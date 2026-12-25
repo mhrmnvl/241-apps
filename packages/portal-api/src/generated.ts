@@ -1332,7 +1332,7 @@ export interface components {
                 sizeBytes: number;
                 storageKey: string;
                 /** Format: uuid */
-                uploadedBy?: string | null;
+                uploadedById?: string | null;
                 url: string;
             };
             message: string;
@@ -1590,7 +1590,7 @@ export interface components {
                 sizeBytes: number;
                 storageKey: string;
                 /** Format: uuid */
-                uploadedBy?: string | null;
+                uploadedById?: string | null;
                 url: string;
             }[];
             message: string;
@@ -2164,7 +2164,7 @@ export interface components {
             sizeBytes: number;
             storageKey: string;
             /** Format: uuid */
-            uploadedBy?: string | null;
+            uploadedById?: string | null;
             url: string;
         };
         PortalPageDto: {

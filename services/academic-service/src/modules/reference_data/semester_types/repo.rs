@@ -5,12 +5,14 @@ use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
 use super::domain::{
-    CreateSemesterTypeInput, DEFAULT_SEQUENCE, SemesterTypeDto, UpdateSemesterTypeInput,
+    CreateSemesterTypeInput, DEFAULT_SEQUENCE, SemesterTypeCode, SemesterTypeDto,
+    UpdateSemesterTypeInput,
 };
 
 #[derive(FromRow)]
 struct SemesterTypeRow {
     id: Uuid,
+    code: SemesterTypeCode,
     name: String,
     sequence: i32,
     is_active: bool,
@@ -20,6 +22,7 @@ impl From<SemesterTypeRow> for SemesterTypeDto {
     fn from(row: SemesterTypeRow) -> Self {
         Self {
             id: row.id,
+            code: row.code,
             name: row.name,
             sequence: row.sequence,
             is_active: row.is_active,
@@ -29,7 +32,7 @@ impl From<SemesterTypeRow> for SemesterTypeDto {
 
 pub(super) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<SemesterTypeDto, AppError> {
     let row: Option<SemesterTypeRow> = sqlx::query_as(
-        "SELECT id, name, sequence, is_active
+        "SELECT id, code, name, sequence, is_active
          FROM semester_types
          WHERE id = $1 AND deleted_at IS NULL",
     )
@@ -60,7 +63,7 @@ pub(super) async fn list_paged(
     .await?;
 
     let rows: Vec<SemesterTypeRow> = sqlx::query_as(
-        "SELECT id, name, sequence, is_active
+        "SELECT id, code, name, sequence, is_active
          FROM semester_types
          WHERE deleted_at IS NULL
            AND ($1::bool IS NULL OR is_active = $1)
@@ -83,10 +86,11 @@ pub(super) async fn insert(
     input: &CreateSemesterTypeInput,
 ) -> Result<SemesterTypeDto, AppError> {
     let row: SemesterTypeRow = sqlx::query_as(
-        "INSERT INTO semester_types (name, sequence, is_active)
-         VALUES ($1, $2, $3)
-         RETURNING id, name, sequence, is_active",
+        "INSERT INTO semester_types (code, name, sequence, is_active)
+         VALUES ($1, $2, $3, $4)
+         RETURNING id, code, name, sequence, is_active",
     )
+    .bind(input.code)
     .bind(&input.name)
     .bind(input.sequence.unwrap_or(DEFAULT_SEQUENCE))
     .bind(input.is_active.unwrap_or(true))
@@ -104,14 +108,16 @@ pub(super) async fn update(
         "UPDATE semester_types
          SET name = COALESCE($2, name),
              sequence = COALESCE($3, sequence),
-             is_active = COALESCE($4, is_active)
+             is_active = COALESCE($4, is_active),
+             code = COALESCE($5, code)
          WHERE id = $1 AND deleted_at IS NULL
-         RETURNING id, name, sequence, is_active",
+         RETURNING id, code, name, sequence, is_active",
     )
     .bind(id)
     .bind(&input.name)
     .bind(input.sequence)
     .bind(input.is_active)
+    .bind(input.code)
     .fetch_optional(pool)
     .await?;
     let row = row.ok_or_else(|| AppError::not_found("SEMESTER_TYPE_NOT_FOUND"))?;

@@ -1,19 +1,12 @@
-use serde::{Deserialize, Deserializer, Serialize};
+use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-fn semester_type_label<'de, D>(deserializer: D) -> Result<Option<String>, D::Error>
-where
-    D: Deserializer<'de>,
-{
-    let name = Option::<String>::deserialize(deserializer)?;
-    Ok(
-        name.map(|name| match name.trim().to_ascii_uppercase().as_str() {
-            "ODD" => "Ganjil".to_owned(),
-            "EVEN" => "Genap".to_owned(),
-            _ => name,
-        }),
-    )
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum SemesterTypeCode {
+    Odd,
+    Even,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -49,7 +42,8 @@ pub struct AcademicSettingSummary {
 #[serde(rename_all = "camelCase")]
 pub struct SemesterSummary {
     pub id: Uuid,
-    #[serde(default, deserialize_with = "semester_type_label")]
+    pub type_code: SemesterTypeCode,
+    #[serde(default)]
     pub type_name: Option<String>,
     #[serde(default)]
     pub academic_year_name: Option<String>,
@@ -76,7 +70,8 @@ pub struct ClassroomSummary {
 pub struct ActiveSemester {
     pub id: Uuid,
     pub academic_year_id: Uuid,
-    #[serde(default, deserialize_with = "semester_type_label")]
+    pub type_code: SemesterTypeCode,
+    #[serde(default)]
     pub type_name: Option<String>,
     #[serde(default)]
     pub academic_year_name: Option<String>,

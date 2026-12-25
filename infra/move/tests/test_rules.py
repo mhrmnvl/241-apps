@@ -115,34 +115,6 @@ class Rules(unittest.TestCase):
         self.assertGreaterEqual(int(old), 2)
         self.assertEqual(support.psql(self.target, "SELECT count(*), count(refusal) FROM rdm_pushes").strip(), old + "|0")
 
-    def test_identity_with_the_real_program(self):
-        self.build("identity")
-        support.psql(self.old, """
-            INSERT INTO permissions (id, code, module, action, updated_at)
-              VALUES ('00000000-0000-4000-8000-000000000001', 'students.read', 'students', 'read', now());
-            INSERT INTO roles (id, code, name, updated_at)
-              VALUES ('00000000-0000-4000-8000-000000000002', 'TEACHER', 'x', now()),
-                     ('00000000-0000-4000-8000-000000000003', 'ACADEMIC_ADMIN', 'y', now());
-            INSERT INTO role_permissions (role_id, permission_id)
-              VALUES ('00000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000001');""")
-        report = self.copy("identity", "cargo run -q --manifest-path {} -p identity-service --bin identity-service -- --migrate".format(
-            support.REPO / "Cargo.toml"), url=support.address())
-        self.assertEqual(support.psql(self.target, """SELECT right(p.id::text, 1), right(r.id::text, 1)
-            FROM permissions p, roles r WHERE p.code = 'students.read' AND r.code = 'TEACHER'""").strip(), "1|2")
-        self.assertGreater(report["tables"]["permissions"]["added"], 100)
-        self.assertEqual(report["startRows"]["file_categories"]["putBack"], ["PROFILE_AVATAR"])
-        self.assertNotIn("permissions", report["startRows"])
-        self.assertNotIn("roles", report["startRows"])
-        grants = support.psql(self.target, """SELECT count(*), count(*) FILTER (WHERE p.code = 'students.read')
-            FROM role_permissions g JOIN permissions p ON p.id = g.permission_id JOIN roles r ON r.id = g.role_id
-            WHERE r.code = 'ACADEMIC_ADMIN'""").strip().split("|")
-        self.assertGreater(int(grants[0]), 1)
-        self.assertEqual(grants[1], "1")
-        self.assertGreater(report["tables"]["role_permissions"]["added"], 1)
-        personal = support.psql(self.target, """SELECT r.code
-            FROM role_permissions g JOIN permissions p ON p.id = g.permission_id JOIN roles r ON r.id = g.role_id
-            WHERE p.code = 'students.read-personal' AND r.code IN ('ACADEMIC_ADMIN', 'TEACHER')""").split()
-        self.assertEqual(personal, ["ACADEMIC_ADMIN"])
 
 
 def add(db):

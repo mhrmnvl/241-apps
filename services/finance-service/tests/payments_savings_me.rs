@@ -621,7 +621,7 @@ async fn payment_create_in_tx_reuses_existing_proof_file_id(pool: PgPool) -> Tes
     .await?;
     let proof_id = Uuid::new_v4();
     sqlx::query(
-        "INSERT INTO finance_proof_files (id, original_name, mime_type, size_bytes, storage_key, uploaded_by) \
+        "INSERT INTO finance_proof_files (id, original_name, mime_type, size_bytes, storage_key, uploaded_by_id) \
          VALUES ($1, 'trf.jpg', 'image/jpeg', 12, $2, $3)",
     )
     .bind(proof_id)

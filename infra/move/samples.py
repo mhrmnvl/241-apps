@@ -3,7 +3,7 @@ import re
 import uuid
 from pathlib import Path
 
-from compare_schemas import load
+from compare_schemas import load, move_migrations
 from copy_db import Server, by_parent, ident, literal
 
 ROWS = 4
@@ -233,8 +233,7 @@ def main():
     db, model, server = args.database, args.database + "_model", Server(args.pg)
     service = args.database + "-service"
     old = sorted((args.old / service / "prisma/migrations").glob("*/migration.sql"))
-    renamed = {"hr-service": "employee-service"}.get(service, service)
-    new = sorted((args.new / renamed / "migrations").glob("*.sql"))
+    new = move_migrations(args.new, args.database)
     for name, files in ((db, old), (model, new)):
         server.psql(name, "".join("BEGIN;\n{}\n;COMMIT;\n".format(path.read_text()) for path in files))
     server.psql(db, Samples(db, load(server, db), load(server, model), live=True).sql())

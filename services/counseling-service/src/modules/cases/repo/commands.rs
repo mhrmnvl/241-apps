@@ -45,7 +45,7 @@ pub(in crate::modules::cases) async fn insert_case(
         "INSERT INTO counseling_cases
             (case_number, student_id, student_user_id, student_nis_snapshot, student_name_snapshot,
              classroom_id, classroom_name_snapshot, semester_id, category, source, title, summary,
-             status, assigned_counselor_user_id, opened_on, closed_on, created_by_user_id)
+             status, assigned_counselor_user_id, opened_on, closed_on, created_by_id)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
          RETURNING id",
     )
@@ -65,7 +65,7 @@ pub(in crate::modules::cases) async fn insert_case(
     .bind(row.assigned_counselor_user_id)
     .bind(jiff_sqlx::Date::from(row.opened_on))
     .bind((row.closed_on).map(jiff_sqlx::Date::from))
-    .bind(row.created_by_user_id)
+    .bind(row.created_by_id)
     .fetch_one(&mut *tx)
     .await?;
     validate_and_sync_incidents_in_tx(&mut tx, id, row.student_id, incident_ids).await?;
@@ -107,7 +107,7 @@ pub(in crate::modules::cases) async fn update_case(
              assigned_counselor_user_id = CASE WHEN $8 THEN $9 ELSE assigned_counselor_user_id END,
              opened_on = COALESCE($10, opened_on),
              closed_on = CASE WHEN $11 THEN $12 ELSE closed_on END,
-             updated_by_user_id = $13,
+             updated_by_id = $13,
              updated_at = now()
          WHERE id = $1 AND deleted_at IS NULL",
     )
@@ -137,7 +137,7 @@ pub(in crate::modules::cases) async fn soft_delete_case(
 ) -> Result<(), AppError> {
     let affected = sqlx::query(
         "UPDATE counseling_cases
-         SET deleted_at = now(), updated_by_user_id = $2, updated_at = now()
+         SET deleted_at = now(), updated_by_id = $2, updated_at = now()
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
@@ -184,7 +184,7 @@ mod tests {
         sqlx::query_scalar(
             "INSERT INTO student_incidents
                 (kind, student_id, student_user_id, student_name_snapshot, occurred_on,
-                 severity, points, summary, reported_by_user_id, recorded_by_user_id)
+                 severity, points, summary, reported_by_id, recorded_by_id)
              VALUES ('VIOLATION', $1, $2, 'Santri Uji', '2026-08-10', 'LIGHT', 5, 'Terlambat', $2, $2)
              RETURNING id",
         )

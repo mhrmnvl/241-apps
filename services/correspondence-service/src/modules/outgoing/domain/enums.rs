@@ -10,7 +10,7 @@ pub enum OutgoingLetterStatus {
     Draft,
     Reserved,
     Issued,
-    Void,
+    Voided,
 }
 
 impl OutgoingLetterStatus {
@@ -19,7 +19,7 @@ impl OutgoingLetterStatus {
             Self::Draft => "DRAFT",
             Self::Reserved => "RESERVED",
             Self::Issued => "ISSUED",
-            Self::Void => "VOID",
+            Self::Voided => "VOIDED",
         }
     }
 
@@ -28,7 +28,7 @@ impl OutgoingLetterStatus {
             "DRAFT" => Ok(Self::Draft),
             "RESERVED" => Ok(Self::Reserved),
             "ISSUED" => Ok(Self::Issued),
-            "VOID" => Ok(Self::Void),
+            "VOIDED" => Ok(Self::Voided),
             other => Err(AppError::internal(format!(
                 "unknown outgoing letter status in the database: {other}"
             ))),

@@ -39,12 +39,12 @@ pub async fn return_by_code(
     pool: &PgPool,
     tz: &TimeZone,
     copy_code: &str,
-    returned_by: Uuid,
+    returned_by_id: Uuid,
     input: ReturnLoanInput,
 ) -> Result<LoanSettlement, AppError> {
     let code = require_non_empty(copy_code, "copyCode")?;
     let loan_id = queries::find_active_id_by_copy_code(pool, &code).await?;
-    return_loan(pool, tz, loan_id, returned_by, input).await
+    return_loan(pool, tz, loan_id, returned_by_id, input).await
 }
 
 async fn record_return_fines(
@@ -91,7 +91,7 @@ pub async fn return_loan(
     pool: &PgPool,
     tz: &TimeZone,
     loan_id: Uuid,
-    returned_by: Uuid,
+    returned_by_id: Uuid,
     input: ReturnLoanInput,
 ) -> Result<LoanSettlement, AppError> {
     if input.damage_fee_rupiah.is_some_and(|fee| fee < 0) {
@@ -115,7 +115,7 @@ pub async fn return_loan(
         locked.id,
         now,
         input.return_condition,
-        returned_by,
+        returned_by_id,
         notes.as_deref(),
     )
     .await?;

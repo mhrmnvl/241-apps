@@ -334,7 +334,7 @@ const sampleConcessions = [
     effectiveTo: null,
     reason: 'Anak Guru',
     isActive: true,
-    approvedBy: 'user-treasurer',
+    approvedById: 'user-treasurer',
     createdAt: '2026-12-01T00:00:00.000Z',
     updatedAt: '2026-12-01T00:00:00.000Z',
   },

@@ -36,8 +36,8 @@ pub(in crate::modules::incidents) struct IncidentRecordRow {
     pub action_taken: Option<String>,
     pub status: String,
     pub evidence_count: i64,
-    pub reported_by_user_id: Uuid,
-    pub recorded_by_user_id: Uuid,
+    pub reported_by_id: Uuid,
+    pub recorded_by_id: Uuid,
     pub created_at: jiff_sqlx::Timestamp,
     pub updated_at: jiff_sqlx::Timestamp,
 }
@@ -67,8 +67,8 @@ pub(in crate::modules::incidents) struct IncidentRecord {
     pub action_taken: Option<String>,
     pub status: IncidentStatus,
     pub evidence_count: i64,
-    pub reported_by_user_id: Uuid,
-    pub recorded_by_user_id: Uuid,
+    pub reported_by_id: Uuid,
+    pub recorded_by_id: Uuid,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
@@ -101,8 +101,8 @@ impl TryFrom<IncidentRecordRow> for IncidentRecord {
             action_taken: row.action_taken,
             status: IncidentStatus::from_db(&row.status)?,
             evidence_count: row.evidence_count,
-            reported_by_user_id: row.reported_by_user_id,
-            recorded_by_user_id: row.recorded_by_user_id,
+            reported_by_id: row.reported_by_id,
+            recorded_by_id: row.recorded_by_id,
             created_at: row.created_at.to_jiff(),
             updated_at: row.updated_at.to_jiff(),
         })

@@ -17,7 +17,7 @@ struct FineRow {
     paid_at: Option<jiff_sqlx::Timestamp>,
     waived_at: Option<jiff_sqlx::Timestamp>,
     waive_reason: Option<String>,
-    handled_by_user_id: Option<Uuid>,
+    handled_by_id: Option<Uuid>,
     created_at: jiff_sqlx::Timestamp,
 }
 
@@ -36,7 +36,7 @@ impl TryFrom<FineRow> for LoanFine {
             paid_at: row.paid_at.map(jiff_sqlx::Timestamp::to_jiff),
             waived_at: row.waived_at.map(jiff_sqlx::Timestamp::to_jiff),
             waive_reason: row.waive_reason,
-            handled_by_user_id: row.handled_by_user_id,
+            handled_by_id: row.handled_by_id,
             created_at: row.created_at.to_jiff(),
         })
     }
@@ -54,7 +54,7 @@ pub(crate) async fn insert_fine(
         "INSERT INTO loan_fines (loan_id, borrower_user_id, reason, overdue_days, amount_rupiah, status)
          VALUES ($1, $2, $3, $4, $5, 'UNPAID')
          RETURNING id, loan_id, borrower_user_id, reason, overdue_days, amount_rupiah,
-                   status, paid_at, waived_at, waive_reason, handled_by_user_id, created_at",
+                   status, paid_at, waived_at, waive_reason, handled_by_id, created_at",
     )
     .bind(loan_id)
     .bind(borrower_user_id)
@@ -84,7 +84,7 @@ pub(crate) async fn list_paged(
 
     let rows: Vec<FineRow> = sqlx::query_as(
         "SELECT id, loan_id, borrower_user_id, reason, overdue_days, amount_rupiah,
-                status, paid_at, waived_at, waive_reason, handled_by_user_id, created_at
+                status, paid_at, waived_at, waive_reason, handled_by_id, created_at
          FROM loan_fines
          WHERE ($1::text IS NULL OR status = $1)
            AND ($2::uuid IS NULL OR borrower_user_id = $2)
@@ -107,17 +107,17 @@ pub(crate) async fn list_paged(
 pub(crate) async fn mark_paid(
     pool: &PgPool,
     fine_id: Uuid,
-    handled_by: Uuid,
+    handled_by_id: Uuid,
 ) -> Result<LoanFine, AppError> {
     let row: Option<FineRow> = sqlx::query_as(
         "UPDATE loan_fines
-         SET status = 'PAID', paid_at = now(), handled_by_user_id = $2, updated_at = now()
+         SET status = 'PAID', paid_at = now(), handled_by_id = $2, updated_at = now()
          WHERE id = $1 AND status = 'UNPAID'
          RETURNING id, loan_id, borrower_user_id, reason, overdue_days, amount_rupiah,
-                   status, paid_at, waived_at, waive_reason, handled_by_user_id, created_at",
+                   status, paid_at, waived_at, waive_reason, handled_by_id, created_at",
     )
     .bind(fine_id)
-    .bind(handled_by)
+    .bind(handled_by_id)
     .fetch_optional(pool)
     .await?;
     let row = row.ok_or_else(|| AppError::conflict("FINE_NOT_UNPAID"))?;
@@ -127,19 +127,19 @@ pub(crate) async fn mark_paid(
 pub(crate) async fn mark_waived(
     pool: &PgPool,
     fine_id: Uuid,
-    handled_by: Uuid,
+    handled_by_id: Uuid,
     reason: &str,
 ) -> Result<LoanFine, AppError> {
     let row: Option<FineRow> = sqlx::query_as(
         "UPDATE loan_fines
          SET status = 'WAIVED', waived_at = now(), waive_reason = $3,
-             handled_by_user_id = $2, updated_at = now()
+             handled_by_id = $2, updated_at = now()
          WHERE id = $1 AND status = 'UNPAID'
          RETURNING id, loan_id, borrower_user_id, reason, overdue_days, amount_rupiah,
-                   status, paid_at, waived_at, waive_reason, handled_by_user_id, created_at",
+                   status, paid_at, waived_at, waive_reason, handled_by_id, created_at",
     )
     .bind(fine_id)
-    .bind(handled_by)
+    .bind(handled_by_id)
     .bind(reason)
     .fetch_optional(pool)
     .await?;

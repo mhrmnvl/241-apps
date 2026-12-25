@@ -83,7 +83,7 @@ pub(crate) async fn submit_package(
         ExamPackageStatus::Submitted,
         &NewReviewInput {
             action: PackageReviewAction::Submit,
-            by_user_id: user_id,
+            actor_id: user_id,
             note: None,
             question_notes: Vec::new(),
         },
@@ -123,7 +123,7 @@ pub(crate) async fn approve_package(
         target,
         &NewReviewInput {
             action: PackageReviewAction::Approve,
-            by_user_id: user_id,
+            actor_id: user_id,
             note,
             question_notes: Vec::new(),
         },
@@ -175,7 +175,7 @@ pub(crate) async fn return_package(
         ExamPackageStatus::Returned,
         &NewReviewInput {
             action: PackageReviewAction::Return,
-            by_user_id: user_id,
+            actor_id: user_id,
             note: Some(text.to_owned()),
             question_notes: notes,
         },

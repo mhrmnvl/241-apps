@@ -62,7 +62,7 @@ watch(
 )
 
 function handleStatusChange(value: AcceptableValue): void {
-  if (value === 'PENDING' || value === 'IN_PROGRESS' || value === 'DONE') {
+  if (value === 'PENDING' || value === 'IN_PROGRESS' || value === 'COMPLETED') {
     setFieldValue('status', value)
   }
 }

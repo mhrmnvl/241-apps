@@ -45,7 +45,7 @@ pub(crate) async fn store_attachment(
     state: &CounselingState,
     owner_module: OwnerModule,
     category_prefix: &str,
-    uploaded_by: Uuid,
+    uploaded_by_id: Uuid,
     original_name: &str,
     bytes: Vec<u8>,
     policy: UploadPolicy,
@@ -69,7 +69,7 @@ pub(crate) async fn store_attachment(
         mime_type: validated.mime_type,
         size_bytes,
         sha256: &validated.sha256,
-        uploaded_by_user_id: uploaded_by,
+        uploaded_by_id,
     };
     match repo::insert(&state.pool, &new_row).await {
         Ok(record) => Ok(record),
@@ -274,7 +274,7 @@ mod tests {
         assert!(storage.contains(&rec_letter.storage_key).await);
 
         let letter_id: Uuid = sqlx::query_scalar(
-            "INSERT INTO counseling_letters (letter_type, letter_year, letter_date, city, subject, subject_kind, body_text, created_by_user_id)
+            "INSERT INTO counseling_letters (letter_type, letter_year, letter_date, city, subject, subject_kind, body_text, created_by_id)
              VALUES ('PARENT_SUMMONS', 2026, '2026-08-10', 'Bandung', 'Panggilan', 'STUDENT', 'Isi', $1)
              RETURNING id",
         )
@@ -315,7 +315,7 @@ mod tests {
         .await?;
 
         sqlx::query(
-            "INSERT INTO counseling_letters (letter_type, status, letter_year, letter_date, city, subject, subject_kind, body_text, letterhead_snapshot, created_by_user_id)
+            "INSERT INTO counseling_letters (letter_type, status, letter_year, letter_date, city, subject, subject_kind, body_text, letterhead_snapshot, created_by_id)
              VALUES ('WARNING_LETTER', 'ISSUED', 2026, '2026-08-11', 'Bandung', 'SP 1', 'STUDENT', 'Isi', $1, $2)",
         )
         .bind(json!({ "logoAttachmentId": rec_snap.id }))
@@ -363,7 +363,7 @@ mod tests {
         )
         .await?;
         let act_id: Uuid = sqlx::query_scalar(
-            "INSERT INTO student_activities (title, category, start_date, end_date, created_by_user_id)
+            "INSERT INTO student_activities (title, category, start_date, end_date, created_by_id)
              VALUES ('LDKS', 'LDKS', '2026-08-10', '2026-08-11', $1)
              RETURNING id",
         )
@@ -498,7 +498,7 @@ mod tests {
         )
         .await?;
         let inc_id: Uuid = sqlx::query_scalar(
-            "INSERT INTO student_incidents (kind, student_id, student_user_id, student_name_snapshot, occurred_on, severity, summary, reported_by_user_id, recorded_by_user_id)
+            "INSERT INTO student_incidents (kind, student_id, student_user_id, student_name_snapshot, occurred_on, severity, summary, reported_by_id, recorded_by_id)
              VALUES ('VIOLATION', $1, $2, 'Ahmad', '2026-08-10', 'LIGHT', 'Test', $3, $3)
              RETURNING id",
         )
@@ -530,7 +530,7 @@ mod tests {
         )
         .await?;
         let archive_letter_id: Uuid = sqlx::query_scalar(
-            "INSERT INTO counseling_letters (letter_type, status, letter_year, letter_date, city, subject, subject_kind, body_text, signed_archive_attachment_id, created_by_user_id)
+            "INSERT INTO counseling_letters (letter_type, status, letter_year, letter_date, city, subject, subject_kind, body_text, signed_archive_attachment_id, created_by_id)
              VALUES ('PARENT_SUMMONS', 'SIGNED_ARCHIVED', 2026, '2026-08-10', 'Bandung', 'Scan', 'STUDENT', 'Isi', $1, $2)
              RETURNING id",
         )
@@ -593,7 +593,7 @@ mod tests {
         )
         .await?;
         sqlx::query(
-            "INSERT INTO counseling_letters (letter_type, status, letter_year, letter_date, city, subject, subject_kind, body_text, signers_snapshot, created_by_user_id)
+            "INSERT INTO counseling_letters (letter_type, status, letter_year, letter_date, city, subject, subject_kind, body_text, signers_snapshot, created_by_id)
              VALUES ('PARENT_SUMMONS', 'SIGNED_ARCHIVED', 2026, '2026-08-12', 'Bandung', 'SA', 'STUDENT', 'Isi', $1, $2)",
         )
         .bind(json!([{ "signatureAttachmentId": rec_snap_sa.id }]))
@@ -613,8 +613,8 @@ mod tests {
         )
         .await?;
         sqlx::query(
-            "INSERT INTO counseling_letters (letter_type, status, letter_year, letter_date, city, subject, subject_kind, body_text, signers_snapshot, created_by_user_id)
-             VALUES ('PARENT_SUMMONS', 'VOID', 2026, '2026-08-13', 'Bandung', 'Void', 'STUDENT', 'Isi', $1, $2)",
+            "INSERT INTO counseling_letters (letter_type, status, letter_year, letter_date, city, subject, subject_kind, body_text, signers_snapshot, created_by_id)
+             VALUES ('PARENT_SUMMONS', 'VOIDED', 2026, '2026-08-13', 'Bandung', 'Void', 'STUDENT', 'Isi', $1, $2)",
         )
         .bind(json!([{ "signatureAttachmentId": rec_snap_void.id }]))
         .bind(user_id)
@@ -633,7 +633,7 @@ mod tests {
         )
         .await?;
         let soft_letter_id: Uuid = sqlx::query_scalar(
-            "INSERT INTO counseling_letters (letter_type, letter_year, letter_date, city, subject, subject_kind, body_text, created_by_user_id, deleted_at)
+            "INSERT INTO counseling_letters (letter_type, letter_year, letter_date, city, subject, subject_kind, body_text, created_by_id, deleted_at)
              VALUES ('PARENT_SUMMONS', 2026, '2026-08-10', 'Bandung', 'Deleted', 'STUDENT', 'Isi', $1, now())
              RETURNING id",
         )
@@ -660,7 +660,7 @@ mod tests {
         )
         .await?;
         let soft_act_id: Uuid = sqlx::query_scalar(
-            "INSERT INTO student_activities (title, category, start_date, end_date, created_by_user_id, deleted_at)
+            "INSERT INTO student_activities (title, category, start_date, end_date, created_by_id, deleted_at)
              VALUES ('Deleted', 'LDKS', '2026-08-10', '2026-08-11', $1, now())
              RETURNING id",
         )
@@ -707,7 +707,7 @@ mod tests {
         .await?;
 
         let inc_id: Uuid = sqlx::query_scalar(
-            "INSERT INTO student_incidents (kind, student_id, student_user_id, student_name_snapshot, occurred_on, severity, summary, reported_by_user_id, recorded_by_user_id)
+            "INSERT INTO student_incidents (kind, student_id, student_user_id, student_name_snapshot, occurred_on, severity, summary, reported_by_id, recorded_by_id)
              VALUES ('VIOLATION', $1, $2, 'Ahmad', '2026-08-10', 'LIGHT', 'Test', $3, $3)
              RETURNING id",
         )

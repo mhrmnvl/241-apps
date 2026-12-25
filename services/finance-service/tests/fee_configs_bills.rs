@@ -777,7 +777,7 @@ async fn bill_issuance_concessions_opening_balance_and_optional_admission(
 
     sqlx::query(
         "INSERT INTO student_fee_concessions \
-            (id, user_id, fee_type_id, discount_type, discount_value, effective_from, reason, is_active, approved_by, created_at) \
+            (id, user_id, fee_type_id, discount_type, discount_value, effective_from, reason, is_active, approved_by_id, created_at) \
          VALUES \
             ($1, $2, $3, 'PERCENTAGE', 20, '2026-01-01', 'Potongan lama', true, $4, NOW() - INTERVAL '1 hour'), \
             ($5, $2, $3, 'PERCENTAGE', 50, '2026-01-01', 'Potongan terbaru', true, $6, NOW())",
@@ -819,7 +819,7 @@ async fn bill_issuance_concessions_opening_balance_and_optional_admission(
     assert_eq!(issued["data"]["adjustments"][0]["kind"], "WAIVER");
     assert_eq!(issued["data"]["adjustments"][0]["amount"], 75_001);
     assert_eq!(
-        issued["data"]["adjustments"][0]["approvedBy"],
+        issued["data"]["adjustments"][0]["approvedById"],
         approver_newer.to_string()
     );
 
@@ -838,7 +838,7 @@ async fn bill_issuance_concessions_opening_balance_and_optional_admission(
 
     sqlx::query(
         "INSERT INTO student_fee_concessions \
-            (id, user_id, fee_type_id, discount_type, discount_value, effective_from, reason, is_active, approved_by) \
+            (id, user_id, fee_type_id, discount_type, discount_value, effective_from, reason, is_active, approved_by_id) \
          VALUES ($1, $2, $3, 'PERCENTAGE', 100, '2026-01-01', 'Beasiswa penuh', true, $4)",
     )
     .bind(Uuid::new_v4())

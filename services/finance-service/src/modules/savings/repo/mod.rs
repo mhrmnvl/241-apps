@@ -19,7 +19,7 @@ pub(super) const ACCOUNT_COLS: &str =
 
 pub(super) const TX_COLS: &str = "\
     id, slip_number, savings_account_id, transaction_date, type, cash_account_id, \
-    amount, balance_after, note, status, void_reason, processed_by, journal_entry_id, \
+    amount, balance_after, note, status, void_reason, processed_by_id, journal_entry_id, \
     created_at, updated_at";
 
 #[derive(FromRow)]
@@ -59,7 +59,7 @@ pub(super) struct SavingsTransactionDbRow {
     pub note: Option<String>,
     pub status: String,
     pub void_reason: Option<String>,
-    pub processed_by: Uuid,
+    pub processed_by_id: Uuid,
     pub journal_entry_id: Uuid,
     pub created_at: jiff_sqlx::Timestamp,
     pub updated_at: jiff_sqlx::Timestamp,
@@ -89,7 +89,7 @@ impl TryFrom<SavingsTransactionDbRow> for SavingsTransactionRow {
             note: row.note,
             status,
             void_reason: row.void_reason,
-            processed_by: row.processed_by,
+            processed_by_id: row.processed_by_id,
             journal_entry_id: row.journal_entry_id,
             created_at: row.created_at.to_jiff(),
             updated_at: row.updated_at.to_jiff(),
@@ -128,6 +128,6 @@ pub(in crate::modules::savings) struct CreateSavingsTxRepoInput {
     pub amount: i64,
     pub balance_after: i64,
     pub note: Option<String>,
-    pub processed_by: Uuid,
+    pub processed_by_id: Uuid,
     pub journal_entry_id: Uuid,
 }

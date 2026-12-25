@@ -16,12 +16,12 @@ pub(super) const SELECT_JOIN_SQL: &str = "\
     SELECT ct.id, ct.document_number, ct.direction, ct.transaction_date, \
            ct.cash_account_id, ct.fund_id, ct.category_id, ct.amount, \
            ct.description, ct.counterparty, ct.proof_file_id, ct.status, \
-           ct.budget_warning_confirmed, ct.created_by, ct.submitted_at, \
-           ct.approved_by, ct.approved_at, ct.rejection_reason, ct.void_reason, \
+           ct.budget_warning_confirmed, ct.created_by_id, ct.submitted_at, \
+           ct.approved_by_id, ct.approved_at, ct.rejection_reason, ct.void_reason, \
            ct.journal_entry_id, ct.created_at, ct.updated_at, \
            pf.id AS pf_id, pf.original_name AS pf_original_name, \
            pf.mime_type AS pf_mime_type, pf.size_bytes AS pf_size_bytes, \
-           pf.storage_key AS pf_storage_key, pf.uploaded_by AS pf_uploaded_by, \
+           pf.storage_key AS pf_storage_key, pf.uploaded_by_id AS pf_uploaded_by_id, \
            pf.created_at AS pf_created_at \
     FROM cash_transactions ct \
     LEFT JOIN finance_proof_files pf ON pf.id = ct.proof_file_id";
@@ -56,9 +56,9 @@ pub(super) struct CashTransactionJoinRow {
     pub proof_file_id: Option<Uuid>,
     pub status: String,
     pub budget_warning_confirmed: bool,
-    pub created_by: Uuid,
+    pub created_by_id: Uuid,
     pub submitted_at: Option<jiff_sqlx::Timestamp>,
-    pub approved_by: Option<Uuid>,
+    pub approved_by_id: Option<Uuid>,
     pub approved_at: Option<jiff_sqlx::Timestamp>,
     pub rejection_reason: Option<String>,
     pub void_reason: Option<String>,
@@ -70,7 +70,7 @@ pub(super) struct CashTransactionJoinRow {
     pub pf_mime_type: Option<String>,
     pub pf_size_bytes: Option<i32>,
     pub pf_storage_key: Option<String>,
-    pub pf_uploaded_by: Option<Uuid>,
+    pub pf_uploaded_by_id: Option<Uuid>,
     pub pf_created_at: Option<jiff_sqlx::Timestamp>,
 }
 
@@ -82,7 +82,7 @@ impl CashTransactionJoinRow {
             mime_type: self.pf_mime_type.take()?,
             size_bytes: self.pf_size_bytes.take()?,
             storage_key: self.pf_storage_key.take()?,
-            uploaded_by: self.pf_uploaded_by.take()?,
+            uploaded_by_id: self.pf_uploaded_by_id.take()?,
             created_at: (self.pf_created_at.take()?).to_jiff(),
         })
     }
@@ -116,9 +116,9 @@ impl TryFrom<CashTransactionJoinRow> for CashTransactionRecord {
             proof_file,
             status,
             budget_warning_confirmed: row.budget_warning_confirmed,
-            created_by: row.created_by,
+            created_by_id: row.created_by_id,
             submitted_at: row.submitted_at.map(jiff_sqlx::Timestamp::to_jiff),
-            approved_by: row.approved_by,
+            approved_by_id: row.approved_by_id,
             approved_at: row.approved_at.map(jiff_sqlx::Timestamp::to_jiff),
             rejection_reason: row.rejection_reason,
             void_reason: row.void_reason,

@@ -59,7 +59,7 @@ pub fn resolve_completed_at(
     now: Timestamp,
 ) -> Option<Timestamp> {
     match next_status {
-        DispositionStatus::Done => existing_completed_at.or(Some(now)),
+        DispositionStatus::Completed => existing_completed_at.or(Some(now)),
         DispositionStatus::Pending | DispositionStatus::InProgress => None,
     }
 }

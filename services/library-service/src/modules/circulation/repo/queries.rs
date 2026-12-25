@@ -26,8 +26,8 @@ pub(crate) struct LoanRow {
     pub returned_at: Option<jiff_sqlx::Timestamp>,
     pub return_condition: Option<String>,
     pub renewal_count: i16,
-    pub issued_by_user_id: Uuid,
-    pub returned_by_user_id: Option<Uuid>,
+    pub issued_by_id: Uuid,
+    pub returned_by_id: Option<Uuid>,
     pub notes: Option<String>,
 }
 
@@ -57,8 +57,8 @@ impl LoanRow {
             returned_at: self.returned_at.map(jiff_sqlx::Timestamp::to_jiff),
             return_condition,
             renewal_count: self.renewal_count,
-            issued_by_user_id: self.issued_by_user_id,
-            returned_by_user_id: self.returned_by_user_id,
+            issued_by_id: self.issued_by_id,
+            returned_by_id: self.returned_by_id,
             notes: self.notes,
         })
     }
@@ -68,7 +68,7 @@ const LOAN_SELECT: &str = "
     SELECT l.id, l.copy_id, cp.copy_code, t.id AS title_id, t.title, t.author,
            l.borrower_user_id, l.borrower_type, l.status, l.borrowed_at, l.due_date,
            l.returned_at, l.return_condition, l.renewal_count,
-           l.issued_by_user_id, l.returned_by_user_id, l.notes
+           l.issued_by_id, l.returned_by_id, l.notes
     FROM book_loans l
     JOIN book_copies cp ON cp.id = l.copy_id
     JOIN book_titles t ON t.id = cp.title_id

@@ -5,6 +5,7 @@ use academic_service::platform::profile_lookup::ProfileSummary;
 use academic_service::platform::student_lookup::StudentRef;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
+use common::semester_types::insert_semester_type;
 use common::{TestApp, TestResult, send_json};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -103,13 +104,7 @@ async fn insert_semester(
     sequence: i32,
     is_active: bool,
 ) -> Result<Uuid, sqlx::Error> {
-    let type_id: Uuid = sqlx::query_scalar(
-        "INSERT INTO semester_types (name, sequence) VALUES ($1, $2) RETURNING id",
-    )
-    .bind(type_name)
-    .bind(sequence)
-    .fetch_one(pool)
-    .await?;
+    let type_id = insert_semester_type(pool, type_name, sequence).await?;
     sqlx::query_scalar(
         "INSERT INTO semesters (academic_year_id, type_id, start_date, end_date, is_active)
          VALUES ($1, $2, DATE '2025-07-14', DATE '2025-12-20', $3) RETURNING id",

@@ -13,10 +13,6 @@ pub(crate) async fn execute(
 ) -> Result<IncidentDetailDto, AppError> {
     let record = repo::queries::find_by_id(&state.pool, id).await?;
     let evidences = repo::evidences::list_for_incident(&state.pool, id).await?;
-    let names = resolve_user_names(
-        state,
-        &[record.reported_by_user_id, record.recorded_by_user_id],
-    )
-    .await?;
+    let names = resolve_user_names(state, &[record.reported_by_id, record.recorded_by_id]).await?;
     Ok(map_incident_detail(record, evidences, &names))
 }

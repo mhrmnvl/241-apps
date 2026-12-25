@@ -36,7 +36,7 @@ const onSubmit = handleSubmit((form) => {
 <template>
   <FormDialog
     :open="open"
-    title="Batalkan Surat (Void)"
+    title="Batalkan Surat"
     description="Surat yang dibatalkan tetap tersimpan dengan nomor aslinya sebagai riwayat audit dan tidak dapat diterbitkan ulang."
     submit-label="Batalkan Surat"
     submitting-label="Membatalkan..."
