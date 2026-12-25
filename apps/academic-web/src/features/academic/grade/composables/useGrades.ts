@@ -80,6 +80,7 @@ export function useGrades(search?: Ref<string>) {
     grades: computed(() => query.data.value ?? []),
     isLoading: computed(() => query.isPending.value && canRead.value),
     isError: computed(() => query.isError.value),
+    isFetching: computed(() => query.isFetching.value),
     isSaving: computed(() => saveMutation.isPending.value),
     refetch: () => query.refetch(),
     saveGrade,

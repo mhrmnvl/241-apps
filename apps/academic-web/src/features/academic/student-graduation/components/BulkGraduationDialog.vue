@@ -44,7 +44,7 @@ const emit = defineEmits<{ confirm: [] }>()
       </DialogHeader>
 
       <DialogBody>
-        <div class="max-h-[55vh] overflow-auto rounded-xl border">
+        <div class="max-h-[55vh] overflow-auto rounded-md border">
           <Table>
             <TableHeader>
               <TableRow>

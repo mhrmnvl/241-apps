@@ -4,16 +4,14 @@ import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { ConfirmDialog, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  ConfirmDialog,
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import AcademicYearFormDialog from '../components/AcademicYearFormDialog.vue'
 import { createAcademicYearColumns } from '../components/academicYearColumns'
 import { useAcademicYears } from '../composables/useAcademicYears'
@@ -25,6 +23,7 @@ const {
   academicYears,
   isLoading,
   isError,
+  isFetching,
   isSaving,
   isToggling,
   refetch,
@@ -105,88 +104,71 @@ watch(isFormOpen, (open) => {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Tahun Ajaran">
+    <template
+      v-if="can('academic-years.create')"
+      #actions
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Tahun Ajaran</CardTitle>
-        <Button
-          v-if="can('academic-years.create')"
-          type="button"
-          @click="openCreate"
-        >
-          <Plus class="size-4" />
-          Tambah
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-4"
+      <Button
+        type="button"
+        class="shrink-0"
+        @click="openCreate"
       >
-        <Alert
-          v-if="isError"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat data tahun ajaran</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil daftar tahun ajaran.</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              @click="void refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Plus class="size-4" />
+        Tambah
+      </Button>
+    </template>
 
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="tableColumns"
-          :data="academicYears"
-          :is-loading="isLoading"
-          item-label="tahun ajaran"
-          filter-column="name"
-          filter-placeholder="Cari tahun ajaran..."
-        >
-          <template #empty>
-            <DataTableEmpty message="Belum ada data tahun ajaran terdaftar." />
-          </template>
-        </DataTable>
+    <ServiceUnavailable
+      v-if="isError"
+      subject="Data tahun ajaran"
+      message="Terjadi kesalahan saat mengambil daftar tahun ajaran."
+      :retry="() => void refetch()"
+      :is-retrying="isFetching"
+    />
 
-        <AcademicYearFormDialog
-          v-if="can('academic-years.create') || can('academic-years.update')"
-          v-model:open="isFormOpen"
-          :edit-data="editingItem"
-          :submitting="isSaving"
-          :error-message="formError"
-          @submit="handleSubmit"
-        />
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="tableColumns"
+      :data="academicYears"
+      :is-loading="isLoading"
+      item-label="tahun ajaran"
+      filter-column="name"
+      filter-placeholder="Cari tahun ajaran..."
+    >
+      <template #empty>
+        <DataTableEmpty message="Belum ada data tahun ajaran terdaftar." />
+      </template>
+    </DataTable>
 
-  <ConfirmDialog
-    :open="Boolean(confirmAction)"
-    :title="
-      confirmAction?.type === 'activate'
-        ? 'Aktifkan Tahun Ajaran?'
-        : 'Nonaktifkan Tahun Ajaran?'
-    "
-    :description="
-      confirmAction?.type === 'activate'
-        ? 'Mengaktifkan tahun ajaran ini akan menonaktifkan semua tahun ajaran lainnya. Lanjutkan?'
-        : 'Apakah Anda yakin ingin menonaktifkan tahun ajaran ini?'
-    "
-    :confirm-label="isToggling ? 'Memproses...' : 'Ya, Lanjutkan'"
-    :busy="isToggling"
-    @update:open="confirmAction = null"
-    @confirm="handleConfirmAction"
-  />
+    <template #dialogs>
+      <AcademicYearFormDialog
+        v-if="can('academic-years.create') || can('academic-years.update')"
+        v-model:open="isFormOpen"
+        :edit-data="editingItem"
+        :submitting="isSaving"
+        :error-message="formError"
+        @submit="handleSubmit"
+      />
+
+      <ConfirmDialog
+        :open="Boolean(confirmAction)"
+        :title="
+          confirmAction?.type === 'activate'
+            ? 'Aktifkan Tahun Ajaran?'
+            : 'Nonaktifkan Tahun Ajaran?'
+        "
+        :description="
+          confirmAction?.type === 'activate'
+            ? 'Mengaktifkan tahun ajaran ini akan menonaktifkan semua tahun ajaran lainnya. Lanjutkan?'
+            : 'Apakah Anda yakin ingin menonaktifkan tahun ajaran ini?'
+        "
+        :confirm-label="isToggling ? 'Memproses...' : 'Ya, Lanjutkan'"
+        :busy="isToggling"
+        @update:open="confirmAction = null"
+        @confirm="handleConfirmAction"
+      />
+    </template>
+  </PageCard>
 </template>

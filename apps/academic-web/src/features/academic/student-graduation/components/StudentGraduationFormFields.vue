@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { AlertCircle } from '@lucide/vue'
 import { AppCombobox, type ComboboxOption } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
@@ -24,7 +24,6 @@ defineProps<{
     variant="destructive"
   >
     <AlertCircle class="size-4" />
-    <AlertTitle>Kesalahan Sistem</AlertTitle>
     <AlertDescription>{{ formError }}</AlertDescription>
   </Alert>
 

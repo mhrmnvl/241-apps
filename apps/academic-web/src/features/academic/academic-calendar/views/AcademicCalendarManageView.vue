@@ -3,16 +3,8 @@ import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
-import { BackButton } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import AcademicCalendarTableView from '../components/AcademicCalendarTableView.vue'
 import { useAcademicCalendars } from '../composables/useAcademicCalendars'
 import type { CalendarEventData } from '../types'
@@ -23,7 +15,7 @@ const tableViewRef = ref<{ clearSelection: () => void } | null>(null)
 const {
   events,
   isLoading,
-  isError,
+  isFetching,
   errorMessage,
   isDeletingBulk,
   canCreate,
@@ -64,69 +56,44 @@ async function handleDeleteBulk(ids: string[]) {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard
+    title="Manajemen Kalender"
+    back-label="Kembali ke kalender pendidikan"
+    @back="void router.push('/academic/education-calendar')"
+  >
+    <template
+      v-if="canCreate"
+      #actions
     >
-      <CardHeader standard>
-        <div class="flex items-center gap-3">
-          <BackButton
-            label="Kembali ke kalender pendidikan"
-            @click="void router.push('/academic/education-calendar')"
-          />
-          <CardTitle size="lg">Manajemen Kalender</CardTitle>
-        </div>
-        <div
-          v-if="canCreate"
-          class="flex gap-2"
-        >
-          <Button
-            type="button"
-            @click="navigateToCreate"
-          >
-            <Plus class="size-4" />
-            Tambah Agenda
-          </Button>
-        </div>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-4"
+      <Button
+        type="button"
+        class="shrink-0"
+        @click="navigateToCreate"
       >
-        <Alert
-          v-if="isError"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat daftar agenda kalender</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>{{ errorMessage }}</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              @click="void refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Plus class="size-4" />
+        Tambah Agenda
+      </Button>
+    </template>
 
-        <AcademicCalendarTableView
-          v-else
-          ref="tableViewRef"
-          :table-events="events"
-          :is-loading="isLoading"
-          :is-deleting-bulk="isDeletingBulk"
-          :can-update="canUpdate"
-          :can-delete="canDelete"
-          @delete-bulk="handleDeleteBulk"
-          @delete-one="handleDeleteOne"
-          @edit="navigateToEdit"
-        />
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+    <ServiceUnavailable
+      v-if="errorMessage"
+      subject="Agenda kalender"
+      :message="errorMessage"
+      :retry="() => void refetch()"
+      :is-retrying="isFetching"
+    />
+
+    <AcademicCalendarTableView
+      v-else
+      ref="tableViewRef"
+      :table-events="events"
+      :is-loading="isLoading"
+      :is-deleting-bulk="isDeletingBulk"
+      :can-update="canUpdate"
+      :can-delete="canDelete"
+      @delete-bulk="handleDeleteBulk"
+      @delete-one="handleDeleteOne"
+      @edit="navigateToEdit"
+    />
+  </PageCard>
 </template>

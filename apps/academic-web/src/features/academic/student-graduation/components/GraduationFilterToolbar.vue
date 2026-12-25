@@ -1,16 +1,21 @@
 <script setup lang="ts">
-import { Filter } from '@lucide/vue'
-import { SearchInput } from '@mts241alikhlash/ui'
+import { computed } from 'vue'
+import { SearchInput, SelectFilter } from '@mts241alikhlash/ui'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  type AcceptableValue,
 } from '@mts241alikhlash/ui/select'
 
-defineProps<{
+const STATUS_OPTIONS = [
+  { value: 'all', label: 'Semua Status' },
+  { value: 'approved', label: 'Lulus' },
+  { value: 'declined', label: 'Tidak Lulus' },
+]
+
+const props = defineProps<{
   uniqueClasses: string[]
   filterClass: string
   filterStatus: string
@@ -26,48 +31,29 @@ const emit = defineEmits<{
   bulkAction: [action: string]
 }>()
 
-function asStr(val: AcceptableValue): string {
-  return typeof val === 'string' ? val : ''
-}
+const classOptions = computed(() =>
+  props.uniqueClasses.map((name) => ({ value: name, label: name })),
+)
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center justify-between gap-2">
-    <div class="flex flex-wrap items-center gap-2">
-      <Select
+  <div class="flex flex-wrap items-end justify-between gap-2">
+    <div class="flex flex-wrap items-end gap-2">
+      <SelectFilter
         :model-value="filterClass"
+        label="Kelas"
+        placeholder="Pilih kelas"
+        :options="classOptions"
         :disabled="uniqueClasses.length === 0"
-        @update:model-value="(val) => emit('update:filterClass', asStr(val))"
-      >
-        <SelectTrigger class="w-36 bg-background">
-          <Filter class="mr-1 size-3 text-muted-foreground" />
-          <SelectValue placeholder="Pilih Kelas..." />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem
-            v-for="cls in uniqueClasses"
-            :key="cls"
-            :value="cls"
-          >
-            {{ cls }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-
-      <Select
+        @update:model-value="emit('update:filterClass', $event)"
+      />
+      <SelectFilter
         :model-value="filterStatus"
+        label="Status"
+        :options="STATUS_OPTIONS"
         :disabled="!filterClass"
-        @update:model-value="(val) => emit('update:filterStatus', asStr(val))"
-      >
-        <SelectTrigger class="w-36 bg-background">
-          <SelectValue placeholder="Semua Status" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">Semua Status</SelectItem>
-          <SelectItem value="approved">Lulus</SelectItem>
-          <SelectItem value="declined">Tidak Lulus</SelectItem>
-        </SelectContent>
-      </Select>
+        @update:model-value="emit('update:filterStatus', $event)"
+      />
 
       <Select
         v-if="filterClass && canCreate"
@@ -75,7 +61,7 @@ function asStr(val: AcceptableValue): string {
         :disabled="selectedCount === 0"
         @update:model-value="(val) => emit('bulkAction', String(val))"
       >
-        <SelectTrigger class="w-36 bg-background">
+        <SelectTrigger class="w-36">
           <SelectValue
             :placeholder="
               selectedCount > 0 ? `Aksi (${selectedCount})` : 'Aksi Massal'

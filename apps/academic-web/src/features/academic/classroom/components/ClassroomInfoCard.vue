@@ -38,44 +38,43 @@ const emit = defineEmits<{
         Edit
       </Button>
     </CardHeader>
-    <CardContent
-      variant="standard"
-      class="space-y-3"
-    >
-      <div class="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-muted-foreground">Nama</span>
-          <span class="text-right font-medium">
+    <CardContent variant="standard">
+      <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+        <div>
+          <dt class="text-muted-foreground">Nama</dt>
+          <dd class="font-medium">
             {{ currentClassroom?.displayName ?? '-' }}
-          </span>
+          </dd>
         </div>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-muted-foreground">Alias</span>
-          <span class="text-right font-medium">
+        <div>
+          <dt class="text-muted-foreground">Alias</dt>
+          <dd class="font-medium">
             {{ currentClassroom?.name || '-' }}
-          </span>
+          </dd>
         </div>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-muted-foreground">Tingkat</span>
-          <Badge variant="outline">
-            {{ gradeText(currentClassroom?.grade.name) }}
-          </Badge>
+        <div>
+          <dt class="text-muted-foreground">Tingkat</dt>
+          <dd>
+            <Badge variant="outline">
+              {{ gradeText(currentClassroom?.grade.name) }}
+            </Badge>
+          </dd>
         </div>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-muted-foreground">Kapasitas</span>
-          <span class="text-right font-medium">
+        <div>
+          <dt class="text-muted-foreground">Kapasitas</dt>
+          <dd class="font-medium">
             {{ currentClassroom?.capacity ?? '-' }}
-          </span>
+          </dd>
         </div>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-muted-foreground">Tahun Ajaran</span>
-          <span class="text-right font-medium">
+        <div>
+          <dt class="text-muted-foreground">Tahun Ajaran</dt>
+          <dd class="font-medium">
             {{ currentClassroom?.academicYear.name ?? '-' }}
-          </span>
+          </dd>
         </div>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-muted-foreground">Semester</span>
-          <span class="text-right font-medium">
+        <div>
+          <dt class="text-muted-foreground">Semester</dt>
+          <dd class="font-medium">
             {{
               activeSemester?.type.name === 'ODD'
                 ? 'Ganjil'
@@ -83,17 +82,19 @@ const emit = defineEmits<{
                   ? 'Genap'
                   : '-'
             }}
-          </span>
+          </dd>
         </div>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-muted-foreground">Status</span>
-          <Badge
-            :variant="currentClassroom?.isActive ? 'default' : 'secondary'"
-          >
-            {{ currentClassroom?.isActive ? 'Aktif' : 'Nonaktif' }}
-          </Badge>
+        <div>
+          <dt class="text-muted-foreground">Status</dt>
+          <dd>
+            <Badge
+              :variant="currentClassroom?.isActive ? 'default' : 'secondary'"
+            >
+              {{ currentClassroom?.isActive ? 'Aktif' : 'Nonaktif' }}
+            </Badge>
+          </dd>
         </div>
-      </div>
+      </dl>
     </CardContent>
   </Card>
 </template>

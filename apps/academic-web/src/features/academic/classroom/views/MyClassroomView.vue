@@ -3,12 +3,10 @@ import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { School } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import {
   Card,
   CardContent,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
@@ -53,164 +51,121 @@ function committee(structure: MyClassroom['structure']) {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard :title="data ? `Kelas ${data.classroom.code}` : 'Kelas Saya'">
+    <div
+      v-if="query.isPending.value && canReadOwn"
+      class="space-y-4"
     >
-      <CardHeader standard>
-        <CardTitle size="lg">
-          {{ data ? `Kelas ${data.classroom.code}` : 'Kelas Saya' }}
-        </CardTitle>
-      </CardHeader>
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Skeleton class="h-44 w-full" />
+        <Skeleton class="h-44 w-full" />
+      </div>
+      <Skeleton class="h-56 w-full" />
+    </div>
 
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-4"
-      >
-        <div
-          v-if="query.isPending.value && canReadOwn"
-          class="space-y-4"
-        >
-          <Skeleton class="h-[72px] w-full rounded-2xl" />
-          <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Skeleton class="h-44 w-full rounded-2xl" />
-            <Skeleton class="h-44 w-full rounded-2xl" />
-          </div>
-          <Skeleton class="h-56 w-full rounded-2xl" />
-        </div>
+    <ServiceUnavailable
+      v-else-if="query.isError.value"
+      subject="Data kelas"
+      message="Terjadi kesalahan saat mengambil informasi kelas Anda."
+      :retry="() => void query.refetch()"
+      :is-retrying="query.isFetching.value"
+    />
 
-        <Alert
-          v-else-if="query.isError.value"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat data kelas</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil informasi kelas Anda.</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              @click="void query.refetch()"
+    <Empty v-else-if="!data">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <School class="size-5" />
+        </EmptyMedia>
+        <EmptyTitle>Anda belum terdaftar di kelas</EmptyTitle>
+        <EmptyDescription>
+          Ini terjadi bila pendaftaran Anda pada semester berjalan belum
+          diproses. Hubungi wali kelas atau tata usaha.
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+
+    <template v-else>
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card gap="none">
+          <CardHeader standard>
+            <CardTitle size="md">Informasi Kelas</CardTitle>
+          </CardHeader>
+          <CardContent variant="standard">
+            <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+              <div>
+                <dt class="text-muted-foreground">Nama</dt>
+                <dd class="font-medium">
+                  {{
+                    data.classroom.displayName
+                      ? `${data.classroom.displayName} (${data.classroom.code})`
+                      : data.classroom.code
+                  }}
+                </dd>
+              </div>
+              <div>
+                <dt class="text-muted-foreground">Tingkat</dt>
+                <dd class="font-medium">
+                  {{ gradeText(data.classroom.grade?.name) }}
+                </dd>
+              </div>
+              <div>
+                <dt class="text-muted-foreground">Tahun Ajaran</dt>
+                <dd class="font-medium">
+                  {{ data.classroom.academicYear?.name ?? '-' }}
+                </dd>
+              </div>
+              <div>
+                <dt class="text-muted-foreground">Wali Kelas</dt>
+                <dd
+                  :class="
+                    supervisor ? 'font-medium' : 'text-muted-foreground italic'
+                  "
+                >
+                  {{
+                    supervisor
+                      ? formatEntityName(supervisor)
+                      : 'Belum ditentukan'
+                  }}
+                </dd>
+              </div>
+            </dl>
+          </CardContent>
+        </Card>
+
+        <Card gap="none">
+          <CardHeader standard>
+            <CardTitle size="md">Struktur Kelas</CardTitle>
+          </CardHeader>
+          <CardContent variant="standard">
+            <p
+              v-if="committee(data.structure).length === 0"
+              class="text-muted-foreground"
             >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
-
-        <Empty v-else-if="!data">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <School class="size-5" />
-            </EmptyMedia>
-            <EmptyTitle>Anda belum terdaftar di kelas</EmptyTitle>
-            <EmptyDescription>
-              Ini terjadi bila pendaftaran Anda pada semester berjalan belum
-              diproses. Hubungi wali kelas atau tata usaha.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-
-        <template v-else>
-          <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Card
-              gap="none"
-              class="shadow-none"
+              Struktur kelas belum disusun untuk semester ini.
+            </p>
+            <dl
+              v-else
+              class="grid gap-x-6 gap-y-3 sm:grid-cols-2"
             >
-              <CardHeader plain>
-                <CardTitle size="md">Informasi Kelas</CardTitle>
-              </CardHeader>
-              <CardContent
-                variant="standard"
-                class="space-y-3"
+              <div
+                v-for="seat in committee(data.structure)"
+                :key="seat.role"
               >
-                <div class="flex items-center justify-between gap-4">
-                  <span class="shrink-0 text-muted-foreground">Nama</span>
-                  <span class="text-right font-medium">
-                    {{
-                      data.classroom.displayName
-                        ? `${data.classroom.displayName} (${data.classroom.code})`
-                        : data.classroom.code
-                    }}
-                  </span>
-                </div>
-                <div class="flex items-center justify-between gap-4">
-                  <span class="shrink-0 text-muted-foreground">Tingkat</span>
-                  <span class="text-right font-medium">
-                    {{ gradeText(data.classroom.grade?.name) }}
-                  </span>
-                </div>
-                <div class="flex items-center justify-between gap-4">
-                  <span class="shrink-0 text-muted-foreground">
-                    Tahun Ajaran
-                  </span>
-                  <span class="text-right font-medium">
-                    {{ data.classroom.academicYear?.name ?? '-' }}
-                  </span>
-                </div>
-                <div class="flex items-center justify-between gap-4">
-                  <span class="shrink-0 text-muted-foreground">Wali Kelas</span>
-                  <span
-                    :class="[
-                      'text-right',
-                      supervisor
-                        ? 'font-medium'
-                        : 'text-muted-foreground italic',
-                    ]"
-                  >
-                    {{
-                      supervisor
-                        ? formatEntityName(supervisor)
-                        : 'Belum ditentukan'
-                    }}
-                  </span>
-                </div>
-              </CardContent>
-            </Card>
+                <dt class="text-muted-foreground">{{ seat.role }}</dt>
+                <dd class="font-medium">
+                  {{
+                    seat.student?.user?.profile?.name
+                      ? formatEntityName(seat.student.user.profile.name)
+                      : '-'
+                  }}
+                </dd>
+              </div>
+            </dl>
+          </CardContent>
+        </Card>
+      </div>
 
-            <Card
-              gap="none"
-              class="shadow-none"
-            >
-              <CardHeader plain>
-                <CardTitle size="md">Struktur Kelas</CardTitle>
-              </CardHeader>
-              <CardContent variant="standard">
-                <p
-                  v-if="committee(data.structure).length === 0"
-                  class="text-muted-foreground"
-                >
-                  Struktur kelas belum disusun untuk semester ini.
-                </p>
-                <div
-                  v-else
-                  class="space-y-3"
-                >
-                  <div
-                    v-for="seat in committee(data.structure)"
-                    :key="seat.role"
-                    class="flex items-center justify-between gap-4"
-                  >
-                    <span class="shrink-0 text-muted-foreground">
-                      {{ seat.role }}
-                    </span>
-                    <span class="text-right font-medium">
-                      {{
-                        seat.student?.user?.profile?.name
-                          ? formatEntityName(seat.student.user.profile.name)
-                          : '-'
-                      }}
-                    </span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          <MyClassroomMembersCard :classmates="data.classmates" />
-        </template>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+      <MyClassroomMembersCard :classmates="data.classmates" />
+    </template>
+  </PageCard>
 </template>

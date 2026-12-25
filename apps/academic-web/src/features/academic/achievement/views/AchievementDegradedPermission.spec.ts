@@ -69,4 +69,41 @@ describe('AchievementView degraded permission handling', () => {
     expect(mocks.achievementsList).not.toHaveBeenCalled()
     expect(wrapper.text()).toContain('semester')
   })
+
+  it('says the list failed and loads it again on request', async () => {
+    mocks.semestersList.mockResolvedValue([
+      {
+        id: 's1',
+        isActive: true,
+        type: { name: 'ODD' },
+        academicYear: { id: 'y1', name: '2025/2026' },
+      },
+    ])
+    mocks.achievementsList.mockRejectedValueOnce(new Error('offline'))
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    useAuthStore().setUser({
+      id: 'u-staff',
+      username: 'student_affairs',
+      isActive: true,
+      name: 'Staf Kesiswaan',
+      roles: [],
+      permissions: ['achievements.read', 'semesters.read'],
+    })
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    const wrapper = mount(AchievementView, {
+      global: { plugins: [pinia, [VueQueryPlugin, { queryClient }]] },
+    })
+    await flushPromises()
+
+    const alert = wrapper.get('[role="alert"]')
+    expect(alert.text()).toContain('belum bisa dimuat')
+    await alert.get('button').trigger('click')
+    await flushPromises()
+
+    expect(mocks.achievementsList).toHaveBeenCalledTimes(2)
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+  })
 })

@@ -175,6 +175,7 @@ export function useAcademicCalendars() {
     canDelete,
     isLoading: computed(() => query.isPending.value && canRead.value),
     isError: computed(() => query.isError.value),
+    isFetching: computed(() => query.isFetching.value),
     errorMessage: computed(() =>
       query.isError.value
         ? readServiceError(

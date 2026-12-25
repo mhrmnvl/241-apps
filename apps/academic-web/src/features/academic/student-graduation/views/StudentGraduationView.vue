@@ -4,21 +4,16 @@ import { computed, ref, watch } from 'vue'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
-  AppCombobox,
   DataTable,
+  DataTableEmpty,
+  PageCard,
   SearchInput,
-  type ComboboxOption,
+  SelectFilter,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import { toast } from 'vue-sonner'
+import { academicYearFilterOptions } from '@/features/academic/shared/filterOptions'
 import StudentGraduationFormDialog from '../components/StudentGraduationFormDialog.vue'
 import { createStudentGraduationColumns } from '../components/studentGraduationColumns'
 import { useStudentGraduations } from '../composables/useStudentGraduations'
@@ -32,6 +27,9 @@ const {
   items,
   totalItems,
   isLoading,
+  isError,
+  isFetching,
+  refetch,
   academicYears,
   students,
   canReadAcademicYears,
@@ -54,13 +52,9 @@ const studentById = computed(
   () => new Map(students.value.map((s) => [s.id, s])),
 )
 
-const academicYearFilterOptions = computed<ComboboxOption[]>(() => [
-  { value: '', label: 'Semua Tahun Ajaran' },
-  ...academicYears.value.map((ay) => ({
-    value: ay.id,
-    label: `${ay.name}${ay.isActive ? ' (Aktif)' : ''}`,
-  })),
-])
+const academicYearOptions = computed(() =>
+  academicYearFilterOptions(academicYears.value),
+)
 
 const columns = computed(() =>
   createStudentGraduationColumns({
@@ -121,85 +115,81 @@ watch(isModalOpen, (isOpen) => {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Alumni">
+    <template
+      v-if="can('graduations.create')"
+      #actions
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Alumni</CardTitle>
-        <Button
-          v-if="can('graduations.create')"
-          variant="outline"
-          @click="isModalOpen = true"
-        >
-          <Plus class="size-4" />
-          Tambah
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-2 pb-4"
+      <Button
+        class="shrink-0"
+        @click="isModalOpen = true"
       >
-        <div
-          v-if="canReadAcademicYears"
-          class="max-w-xs"
-        >
-          <FloatingLabelField
-            label="Tahun Ajaran"
-            for="alumni-year-filter"
-            always-float
-          >
-            <AppCombobox
-              id="alumni-year-filter"
-              :model-value="academicYearId"
-              :options="academicYearFilterOptions"
-              placeholder="Semua Tahun Ajaran"
-              search-placeholder="Cari tahun ajaran..."
-              empty-text="Tahun ajaran tidak ditemukan."
-              @update:model-value="handleAcademicYearFilter"
-            />
-          </FloatingLabelField>
-        </div>
+        <Plus class="size-4" />
+        Tambah
+      </Button>
+    </template>
 
-        <DataTable
-          :columns="columns"
-          :data="items"
-          :is-loading="isLoading"
-          :total-items="totalItems"
-          :page="page"
-          :page-size="pageSize"
-          item-label="alumni"
-          @update:page="(p) => (page = p)"
-          @update:page-size="
-            (s) => {
-              pageSize = s
-              page = 1
-            }
-          "
-        >
-          <template #header-right>
-            <SearchInput
-              v-model="searchInput"
-              label="Cari nama siswa"
-            />
-          </template>
-        </DataTable>
+    <ServiceUnavailable
+      v-if="isError"
+      subject="Data alumni"
+      message="Terjadi kesalahan saat mengambil daftar alumni."
+      :retry="() => void refetch()"
+      :is-retrying="isFetching"
+    />
 
-        <StudentGraduationFormDialog
-          v-if="isModalOpen"
-          v-model:open="isModalOpen"
-          :edit-data="editingItem"
-          :form-error="formError"
-          :is-saving="isSaving"
-          :students="students"
-          :academic-years="academicYears"
-          :can-read-students="canReadStudents"
-          :can-read-academic-years="canReadAcademicYears"
-          @save="handleSave"
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="items"
+      :is-loading="isLoading"
+      :total-items="totalItems"
+      :page="page"
+      :page-size="pageSize"
+      item-label="alumni"
+      @update:page="(p) => (page = p)"
+      @update:page-size="
+        (s) => {
+          pageSize = s
+          page = 1
+        }
+      "
+    >
+      <template
+        v-if="canReadAcademicYears"
+        #filters
+      >
+        <SelectFilter
+          :model-value="academicYearId"
+          label="Tahun Ajaran"
+          :options="academicYearOptions"
+          @update:model-value="handleAcademicYearFilter"
         />
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+      </template>
+      <template #header-right>
+        <SearchInput
+          v-model="searchInput"
+          label="Cari nama siswa"
+        />
+      </template>
+      <template #empty>
+        <DataTableEmpty message="Belum ada data alumni yang sesuai." />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <StudentGraduationFormDialog
+        v-if="isModalOpen"
+        v-model:open="isModalOpen"
+        :edit-data="editingItem"
+        :form-error="formError"
+        :is-saving="isSaving"
+        :students="students"
+        :academic-years="academicYears"
+        :can-read-students="canReadStudents"
+        :can-read-academic-years="canReadAcademicYears"
+        @save="handleSave"
+      />
+    </template>
+  </PageCard>
 </template>

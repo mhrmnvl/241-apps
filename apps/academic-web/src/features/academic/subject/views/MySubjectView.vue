@@ -4,16 +4,7 @@ import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { BookOpen } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+import { DataTable, PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import {
   Empty,
   EmptyDescription,
@@ -70,91 +61,63 @@ const columns: DataTableColumnDef<MySubjectAssignment>[] = [
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Mata Pelajaran Saya">
+    <div
+      v-if="query.isPending.value && canReadOwn"
+      class="space-y-4"
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Mata Pelajaran Saya</CardTitle>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-4"
-      >
-        <div
-          v-if="query.isPending.value && canReadOwn"
-          class="space-y-4"
-        >
-          <Skeleton class="h-[72px] w-full rounded-2xl" />
-          <div class="space-y-2">
-            <Skeleton
-              v-for="i in 8"
-              :key="i"
-              class="h-9 w-full rounded-lg"
-            />
-          </div>
-        </div>
-
-        <Alert
-          v-else-if="query.isError.value"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat daftar mata pelajaran</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>
-              Terjadi kesalahan saat mengambil mata pelajaran kelas Anda.
-            </span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              @click="void query.refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
-
-        <Empty v-else-if="!classroomCode">
-          <EmptyHeader>
-            <EmptyTitle>Belum terdaftar di kelas</EmptyTitle>
-            <EmptyDescription>
-              Anda belum terdaftar di kelas pada semester ini. Mata pelajaran
-              akan muncul setelah Anda terdaftar di sebuah kelas.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-
-        <Empty v-else-if="sortedItems.length === 0">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <BookOpen class="size-5" />
-            </EmptyMedia>
-            <EmptyTitle>
-              Belum ada mata pelajaran untuk kelas {{ classroomCode }}.
-            </EmptyTitle>
-            <EmptyDescription>
-              Penugasan mengajar belum diatur oleh sekolah untuk semester ini.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="sortedItems"
-          :total-items="sortedItems.length"
-          filter-column="subject"
-          filter-placeholder="Cari mata pelajaran..."
-          item-label="mata pelajaran"
-          hide-per-page
-          hide-pagination
+      <div class="space-y-2">
+        <Skeleton
+          v-for="i in 8"
+          :key="i"
+          class="h-9 w-full"
         />
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+      </div>
+    </div>
+
+    <ServiceUnavailable
+      v-else-if="query.isError.value"
+      subject="Mata pelajaran"
+      message="Terjadi kesalahan saat mengambil mata pelajaran kelas Anda."
+      :retry="() => void query.refetch()"
+      :is-retrying="query.isFetching.value"
+    />
+
+    <Empty v-else-if="!classroomCode">
+      <EmptyHeader>
+        <EmptyTitle>Belum terdaftar di kelas</EmptyTitle>
+        <EmptyDescription>
+          Anda belum terdaftar di kelas pada semester ini. Mata pelajaran akan
+          muncul setelah Anda terdaftar di sebuah kelas.
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+
+    <Empty v-else-if="sortedItems.length === 0">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <BookOpen class="size-5" />
+        </EmptyMedia>
+        <EmptyTitle>
+          Belum ada mata pelajaran untuk kelas {{ classroomCode }}.
+        </EmptyTitle>
+        <EmptyDescription>
+          Penugasan mengajar belum diatur oleh sekolah untuk semester ini.
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="sortedItems"
+      :total-items="sortedItems.length"
+      filter-column="subject"
+      filter-placeholder="Cari mata pelajaran..."
+      item-label="mata pelajaran"
+      hide-per-page
+      hide-pagination
+    />
+  </PageCard>
 </template>

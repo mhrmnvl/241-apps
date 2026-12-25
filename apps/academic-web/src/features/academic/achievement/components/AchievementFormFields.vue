@@ -51,7 +51,7 @@ function asStr(val: AcceptableValue): string {
     <FloatingLabelField
       label="Kelas"
       :for="`${idPrefix}-classroom`"
-      always-float
+      floating
     >
       <Select
         :model-value="classroomId"
@@ -80,7 +80,7 @@ function asStr(val: AcceptableValue): string {
       :for="`${idPrefix}-student`"
       :error="studentError"
       required
-      always-float
+      floating
     >
       <Select
         :model-value="enrollmentId"
@@ -124,7 +124,7 @@ function asStr(val: AcceptableValue): string {
   <FloatingLabelField
     label="Bidang lomba"
     :for="`${idPrefix}-field`"
-    always-float
+    floating
   >
     <Select
       :model-value="fieldId"
@@ -152,7 +152,7 @@ function asStr(val: AcceptableValue): string {
   <FloatingLabelField
     label="Tingkat lomba"
     :for="`${idPrefix}-level`"
-    always-float
+    floating
   >
     <Select
       :model-value="levelId"
@@ -193,7 +193,7 @@ function asStr(val: AcceptableValue): string {
   <FloatingLabelField
     label="Tanggal"
     :for="`${idPrefix}-date`"
-    always-float
+    floating
   >
     <Input
       :id="`${idPrefix}-date`"

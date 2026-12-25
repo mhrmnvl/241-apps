@@ -48,7 +48,7 @@ const emit = defineEmits<{
         <FloatingLabelField
           label="Hari"
           :for="`${idPrefix}-day-${index}`"
-          always-float
+          floating
         >
           <Select
             :model-value="String(schedule.dayOfWeek)"
@@ -78,7 +78,7 @@ const emit = defineEmits<{
         <FloatingLabelField
           label="Mulai"
           :for="`${idPrefix}-start-${index}`"
-          always-float
+          floating
         >
           <Input
             :id="`${idPrefix}-start-${index}`"
@@ -94,7 +94,7 @@ const emit = defineEmits<{
         <FloatingLabelField
           label="Selesai"
           :for="`${idPrefix}-end-${index}`"
-          always-float
+          floating
         >
           <Input
             :id="`${idPrefix}-end-${index}`"

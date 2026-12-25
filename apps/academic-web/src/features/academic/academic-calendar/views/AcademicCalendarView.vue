@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import { Card, CardHeader, CardTitle } from '@mts241alikhlash/ui/card'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { useAcademicSetting } from '@/features/academic/academic-setting'
 import AcademicCalendarDetailDialog from '../components/AcademicCalendarDetailDialog.vue'
 import AcademicCalendarGridView from '../components/AcademicCalendarGridView.vue'
@@ -16,15 +14,15 @@ const router = useRouter()
 
 const selectedEvent = ref<CalendarEventData | null>(null)
 const isDetailOpen = ref(false)
-const pageRoot = ref<HTMLElement | null>(null)
-usePreservedScroll(isDetailOpen, pageRoot)
+const calendarArea = ref<HTMLElement | null>(null)
+usePreservedScroll(isDetailOpen, calendarArea)
 
 const {
   events,
   todayEvents,
   upcomingEvents,
   isLoading,
-  isError,
+  isFetching,
   errorMessage,
   canCreate,
   canUpdate,
@@ -55,74 +53,43 @@ function handleEditEvent(event: CalendarEventData) {
 </script>
 
 <template>
-  <div
-    ref="pageRoot"
-    class="space-y-6 p-4 sm:p-6"
-  >
-    <Card
-      gap="none"
-      class="overflow-hidden"
-    >
-      <CardHeader standard>
-        <div>
-          <CardTitle size="lg">Kalender Akademik</CardTitle>
-        </div>
-      </CardHeader>
-
-      <div
-        v-if="isError"
-        class="p-6"
-      >
-        <Alert
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat kalender akademik</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>{{ errorMessage }}</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              @click="void refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
-      </div>
-
-      <div
-        v-else
-        class="grid grid-cols-1 gap-6 p-6 lg:grid-cols-4"
-      >
-        <div class="lg:col-span-1">
-          <AcademicCalendarSidebar
-            :today-events="todayEvents"
-            :upcoming-events="upcomingEvents"
-            @event-click="handleEventClick"
-          />
-        </div>
-
-        <div
-          class="rounded-2xl border bg-background p-4 shadow-sm md:p-6 lg:col-span-3"
-        >
-          <AcademicCalendarGridView
-            :events="events"
-            :is-loading="isLoading"
-            :weekly-holidays="weeklyHolidays"
-            @date-click="handleDateClick"
-            @event-click="handleEventClick"
-          />
-        </div>
-      </div>
-    </Card>
-
-    <AcademicCalendarDetailDialog
-      v-model:open="isDetailOpen"
-      :event="selectedEvent"
-      :can-manage="canUpdate"
-      @edit="handleEditEvent"
+  <PageCard title="Kalender Akademik">
+    <ServiceUnavailable
+      v-if="errorMessage"
+      subject="Kalender akademik"
+      :message="errorMessage"
+      :retry="() => void refetch()"
+      :is-retrying="isFetching"
     />
-  </div>
+
+    <div
+      v-else
+      ref="calendarArea"
+      class="grid grid-cols-1 gap-4 lg:grid-cols-4"
+    >
+      <AcademicCalendarSidebar
+        :today-events="todayEvents"
+        :upcoming-events="upcomingEvents"
+        @event-click="handleEventClick"
+      />
+
+      <AcademicCalendarGridView
+        class="lg:col-span-3"
+        :events="events"
+        :is-loading="isLoading"
+        :weekly-holidays="weeklyHolidays"
+        @date-click="handleDateClick"
+        @event-click="handleEventClick"
+      />
+    </div>
+
+    <template #dialogs>
+      <AcademicCalendarDetailDialog
+        v-model:open="isDetailOpen"
+        :event="selectedEvent"
+        :can-manage="canUpdate"
+        @edit="handleEditEvent"
+      />
+    </template>
+  </PageCard>
 </template>

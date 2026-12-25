@@ -27,7 +27,7 @@ const emit = defineEmits<{
 
 <template>
   <div
-    class="mb-6 flex flex-wrap items-center justify-center gap-3 sm:justify-between sm:gap-4"
+    class="mb-4 flex flex-wrap items-center justify-center gap-3 sm:justify-between sm:gap-4"
   >
     <div class="flex items-center gap-2">
       <TooltipButton

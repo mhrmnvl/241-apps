@@ -18,6 +18,7 @@ export function useLessonClassrooms() {
     canReadClassrooms: canRead,
     isLoading: computed(() => query.isPending.value && canRead.value),
     isError: computed(() => query.isError.value),
+    isFetching: computed(() => query.isFetching.value),
     refetch: () => query.refetch(),
   }
 }

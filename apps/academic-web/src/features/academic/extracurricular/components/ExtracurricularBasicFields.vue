@@ -66,7 +66,7 @@ const emit = defineEmits<{
     <FloatingLabelField
       label="Pembina"
       :for="`${idPrefix}-supervisor`"
-      always-float
+      floating
     >
       <Select
         :model-value="supervisor"

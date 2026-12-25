@@ -5,16 +5,14 @@ import { computed, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import SubjectFormDialog from '../components/SubjectFormDialog.vue'
 import { createSubjectColumns } from '../components/subjectColumns'
 import { useSubjects } from '../composables/useSubjects'
@@ -37,6 +35,7 @@ const {
   subjects,
   isLoading,
   isError,
+  isFetching,
   isSaving,
   refetch,
   saveSubject,
@@ -91,78 +90,57 @@ watch(isFormOpen, (open) => {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col p-4 sm:p-6">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Mata Pelajaran">
+    <template
+      v-if="can('subjects.create')"
+      #actions
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Mata Pelajaran</CardTitle>
-        <Button
-          v-if="can('subjects.create')"
-          type="button"
-          @click="openForm(null)"
-        >
-          <Plus class="size-4" />
-          Tambah
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-3 pb-4"
+      <Button
+        type="button"
+        class="shrink-0"
+        @click="openForm(null)"
       >
-        <Alert
-          v-if="isError"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat data mata pelajaran</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>
-              Terjadi kesalahan saat mengambil daftar mata pelajaran.
-            </span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              @click="void refetch()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Plus class="size-4" />
+        Tambah
+      </Button>
+    </template>
 
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="tableColumns"
-          :data="subjects"
-          :is-loading="isLoading"
-          item-label="mata pelajaran"
-        >
-          <template #header-right>
-            <SearchInput
-              v-model="searchKeyword"
-              label="Cari mata pelajaran"
-            />
-          </template>
-          <template #empty>
-            <DataTableEmpty
-              message="Belum ada data mata pelajaran terdaftar."
-            />
-          </template>
-        </DataTable>
+    <ServiceUnavailable
+      v-if="isError"
+      subject="Data mata pelajaran"
+      message="Terjadi kesalahan saat mengambil daftar mata pelajaran."
+      :retry="() => void refetch()"
+      :is-retrying="isFetching"
+    />
 
-        <SubjectFormDialog
-          v-if="can('subjects.create') || can('subjects.update')"
-          v-model:open="isFormOpen"
-          :edit-data="editingItem"
-          :submitting="isSaving"
-          :error-message="formError"
-          @submit="handleSubmit"
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="tableColumns"
+      :data="subjects"
+      :is-loading="isLoading"
+      item-label="mata pelajaran"
+    >
+      <template #header-right>
+        <SearchInput
+          v-model="searchKeyword"
+          label="Cari mata pelajaran"
         />
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+      </template>
+      <template #empty>
+        <DataTableEmpty message="Belum ada data mata pelajaran terdaftar." />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <SubjectFormDialog
+        v-if="can('subjects.create') || can('subjects.update')"
+        v-model:open="isFormOpen"
+        :edit-data="editingItem"
+        :submitting="isSaving"
+        :error-message="formError"
+        @submit="handleSubmit"
+      />
+    </template>
+  </PageCard>
 </template>

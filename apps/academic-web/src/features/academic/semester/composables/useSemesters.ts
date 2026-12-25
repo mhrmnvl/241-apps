@@ -167,6 +167,7 @@ export function useSemesters() {
       () => semestersQuery.isPending.value && canReadSemesters.value,
     ),
     isError: computed(() => semestersQuery.isError.value),
+    isFetching: computed(() => semestersQuery.isFetching.value),
     isSaving: computed(() => saveMutation.isPending.value),
     isToggling: computed(
       () =>

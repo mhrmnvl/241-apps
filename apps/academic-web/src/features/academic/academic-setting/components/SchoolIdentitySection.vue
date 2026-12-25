@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 
 defineProps<{
@@ -15,23 +16,17 @@ defineEmits<{
 </script>
 
 <template>
-  <div class="max-w-3xl space-y-6">
-    <div class="space-y-1">
-      <h3 class="text-base font-semibold text-foreground">
-        Identitas Madrasah
-      </h3>
-      <p class="max-w-prose text-sm text-muted-foreground">
-        Dicetak pada kop rapor dan dokumen resmi lainnya.
-      </p>
-    </div>
+  <div class="max-w-3xl space-y-4">
+    <p class="text-muted-foreground">
+      Dicetak pada kop rapor dan dokumen resmi lainnya. Setiap baris dicetak
+      sebagai satu baris, alamat berada di bawah nama madrasah.
+    </p>
 
-    <div class="space-y-3">
-      <label
-        for="school-name"
-        class="block text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-      >
-        Nama Madrasah
-      </label>
+    <FloatingLabelField
+      label="Nama Madrasah"
+      for="school-name"
+      floating
+    >
       <Textarea
         id="school-name"
         rows="2"
@@ -40,18 +35,13 @@ defineEmits<{
         :disabled="isSaving || !canEdit"
         @update:model-value="$emit('update:name', String($event))"
       />
-      <p class="max-w-prose text-sm text-muted-foreground">
-        Setiap baris dicetak sebagai satu baris pada kop rapor.
-      </p>
-    </div>
+    </FloatingLabelField>
 
-    <div class="space-y-3">
-      <label
-        for="school-address"
-        class="block text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-      >
-        Alamat
-      </label>
+    <FloatingLabelField
+      label="Alamat"
+      for="school-address"
+      floating
+    >
       <Textarea
         id="school-address"
         rows="3"
@@ -60,9 +50,6 @@ defineEmits<{
         :disabled="isSaving || !canEdit"
         @update:model-value="$emit('update:address', String($event))"
       />
-      <p class="max-w-prose text-sm text-muted-foreground">
-        Setiap baris dicetak sebagai satu baris di bawah nama madrasah.
-      </p>
-    </div>
+    </FloatingLabelField>
   </div>
 </template>
