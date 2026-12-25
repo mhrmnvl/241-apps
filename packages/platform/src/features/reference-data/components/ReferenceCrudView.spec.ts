@@ -32,7 +32,7 @@ describe('ReferenceCrudView', () => {
               itemLabel: 'tipe sekolah',
               items,
               isLoading: false,
-              showCode: true,
+              hasStatus: true,
               codeLabel: 'Kode Tipe Sekolah',
               nameLabel: 'Nama Tipe Sekolah',
               canCreate: true,

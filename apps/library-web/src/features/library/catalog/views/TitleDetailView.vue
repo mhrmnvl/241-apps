@@ -3,7 +3,11 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { createCopyColumns } from '../components/copyColumns'
 import CreateCopyDialog from '../components/CreateCopyDialog.vue'
@@ -31,6 +35,8 @@ const {
   refetchTitle,
   copies,
   copiesPending,
+  copiesFailed,
+  refetchCopies,
   categories,
   updateTitleMutation,
   createCopyMutation,
@@ -137,7 +143,16 @@ const columns = computed(() =>
         item-label="eksemplar"
       >
         <template #empty>
-          <DataTableEmpty message="Belum ada eksemplar untuk judul buku ini." />
+          <ServiceUnavailable
+            v-if="copiesFailed"
+            subject="Daftar eksemplar"
+            message="Terjadi kesalahan saat mengambil eksemplar buku ini."
+            :retry="() => void refetchCopies()"
+          />
+          <DataTableEmpty
+            v-else
+            message="Belum ada eksemplar untuk judul buku ini."
+          />
         </template>
       </DataTable>
     </TitleSummaryCard>

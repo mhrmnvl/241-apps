@@ -6,6 +6,7 @@ import {
   DataTableEmpty,
   PageCard,
   SearchInput,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -47,6 +48,7 @@ function resetFilters() {
     </template>
 
     <Card
+      v-if="!state.loadFailed.value"
       gap="none"
       class="shrink-0"
     >
@@ -160,7 +162,14 @@ function resetFilters() {
             </Button>
           </template>
           <template #empty>
+            <ServiceUnavailable
+              v-if="state.loadFailed.value"
+              subject="Nomor peserta"
+              message="Terjadi kesalahan saat mengambil siswa dan nomor peserta."
+              :retry="state.reload"
+            />
             <DataTableEmpty
+              v-else
               :message="
                 state.hasActiveFilter.value
                   ? 'Tidak ada siswa yang cocok dengan filter.'

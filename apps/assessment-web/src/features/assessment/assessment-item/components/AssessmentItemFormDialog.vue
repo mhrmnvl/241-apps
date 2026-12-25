@@ -1,16 +1,6 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { computed, toRefs } from 'vue'
-import { Loader2 } from '@lucide/vue'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { gradeIdOf } from '@/features/lookup/classroom'
 import type { TeachingAssignment } from '@/features/lookup/teaching-assignment'
@@ -144,71 +134,35 @@ function handleClassroomChange() {
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogContent size="xl">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{
-            itemForm.isEditing.value
-              ? isExamOnly
-                ? 'Ubah Ujian'
-                : 'Ubah Tugas'
-              : isExamOnly
-                ? 'Tambah Ujian'
-                : 'Tambah Tugas'
-          }}
-        </DialogTitle>
-        <DialogDescription>
-          Lengkapi informasi {{ isExamOnly ? 'ujian' : 'tugas' }} penilaian di
-          bawah ini.
-        </DialogDescription>
-      </DialogHeader>
-
-      <DialogBody>
-        <form
-          id="assessment-item-form"
-          class="space-y-4"
-          @submit.prevent="itemForm.onSubmit"
-        >
-          <AssessmentItemFormFields
-            :is-editing="itemForm.isEditing.value"
-            :is-exam-only="isExamOnly"
-            :show-rename-warning="itemForm.showRenameWarning.value"
-            :form-error="itemForm.formError.value"
-            :grade-options="gradeOptions"
-            :classroom-options="classroomOptions"
-            :subject-options="subjectOptions"
-            :type-options="typeOptions"
-            @grade-change="handleGradeChange"
-            @classroom-change="handleClassroomChange"
-          />
-        </form>
-      </DialogBody>
-
-      <DialogFooter
-        standard
-        class="justify-between"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="itemForm.isSaving.value"
-          @click="open = false"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          form="assessment-item-form"
-          :disabled="itemForm.isSaving.value"
-        >
-          <Loader2
-            v-if="itemForm.isSaving.value"
-            class="size-4 animate-spin"
-          />
-          {{ itemForm.isSaving.value ? 'Menyimpan...' : 'Simpan' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+  <FormDialog
+    v-model:open="open"
+    :title="
+      itemForm.isEditing.value
+        ? isExamOnly
+          ? 'Ubah Ujian'
+          : 'Ubah Tugas'
+        : isExamOnly
+          ? 'Tambah Ujian'
+          : 'Tambah Tugas'
+    "
+    :description="`Lengkapi informasi ${isExamOnly ? 'ujian' : 'tugas'} penilaian di bawah ini.`"
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="itemForm.isSaving.value"
+    size="xl"
+    @submit="itemForm.onSubmit"
+  >
+    <AssessmentItemFormFields
+      :is-editing="itemForm.isEditing.value"
+      :is-exam-only="isExamOnly"
+      :show-rename-warning="itemForm.showRenameWarning.value"
+      :form-error="itemForm.formError.value"
+      :grade-options="gradeOptions"
+      :classroom-options="classroomOptions"
+      :subject-options="subjectOptions"
+      :type-options="typeOptions"
+      @grade-change="handleGradeChange"
+      @classroom-change="handleClassroomChange"
+    />
+  </FormDialog>
 </template>

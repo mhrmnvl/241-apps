@@ -121,4 +121,21 @@ describe('NavigationSettingsView', () => {
       .map((el) => el.text())
     expect(labelsAfterRollback).toEqual(['Berita', 'Profil'])
   })
+
+  it('hides the menu editor when the menu failed to load', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    useAuthStore().setUser(makeTestUser(['portal-pages.update']))
+    vi.mocked(pageApi.listNavigation).mockRejectedValue(new Error('offline'))
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    const wrapper = mount(NavigationSettingsView, {
+      global: { plugins: [pinia, [VueQueryPlugin, { queryClient }]] },
+    })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Menu portal belum bisa dimuat')
+    expect(wrapper.find('form').exists()).toBe(false)
+  })
 })

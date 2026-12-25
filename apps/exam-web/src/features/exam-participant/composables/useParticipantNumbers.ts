@@ -20,6 +20,7 @@ export function useParticipantNumbers() {
   const candidates = ref<CandidateStudent[]>([])
   const numbers = ref(new Map<string, string>())
   const loading = ref(false)
+  const loadFailed = ref(false)
   const issuing = ref(false)
   const search = ref('')
   const grade = ref('ALL')
@@ -98,6 +99,7 @@ export function useParticipantNumbers() {
   async function load(id: string) {
     const current = ++requestId
     loading.value = true
+    loadFailed.value = false
     try {
       const roster = await examEventService.loadCandidates(id)
       const found = await participantNumberService.loadNumbers(
@@ -107,11 +109,11 @@ export function useParticipantNumbers() {
       if (current !== requestId) return
       candidates.value = roster
       numbers.value = found
-    } catch (err: unknown) {
+    } catch {
       if (current !== requestId) return
       candidates.value = []
       numbers.value = new Map()
-      notifyError(err, 'Gagal memuat nomor peserta.')
+      loadFailed.value = true
     } finally {
       if (current === requestId) loading.value = false
     }
@@ -160,6 +162,8 @@ export function useParticipantNumbers() {
   return {
     semesterId,
     loading,
+    loadFailed,
+    reload: () => void load(semesterId.value),
     issuing,
     search,
     grade,

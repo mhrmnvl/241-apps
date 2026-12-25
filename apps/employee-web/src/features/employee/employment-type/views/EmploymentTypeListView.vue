@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { ReferenceListCard } from '@/features/shared/reference-crud'
+import { ReferenceCrudView } from '@mts241alikhlash/platform/reference-data/crud-view'
 import { useEmploymentTypes } from '../composables/useEmploymentTypes'
 
 const { can } = useRoleGuard()
@@ -18,41 +17,40 @@ const {
 
 const items = computed(() => listQuery.data.value?.data ?? [])
 const totalItems = computed(() => listQuery.data.value?.meta.total ?? 0)
-const errorMessage = computed(() =>
-  listQuery.isError.value
-    ? readServiceError(
-        listQuery.error.value,
-        'Gagal memuat status kepegawaian.',
-      )
-    : null,
-)
 </script>
 
 <template>
-  <ReferenceListCard
+  <ReferenceCrudView
     title="Status Kepegawaian"
     singular-label="Status Kepegawaian"
     item-label="status kepegawaian"
     code-label="Kode Status"
     code-placeholder="Misal: PNS, GTT, dll."
-    :code-max-length="20"
     name-label="Status Kepegawaian"
     name-placeholder="Misal: Pegawai Negeri Sipil"
     :items="items"
     :total-items="totalItems"
     :page="page"
     :page-size="pageSize"
-    :search="search"
+    :search-value="search"
     :is-loading="listQuery.isPending.value"
-    :error-message="errorMessage"
+    :is-error="listQuery.isError.value"
+    :is-retrying="listQuery.isFetching.value"
     :can-create="can('employment-types.create')"
     :can-update="can('employment-types.update')"
     :can-delete="can('employment-types.delete')"
     :on-retry="() => void listQuery.refetch()"
     :on-create="
-      async (payload) => void (await createMutation.mutateAsync(payload))
+      async ({ code, name }) =>
+        void (await createMutation.mutateAsync({ code, name }))
     "
-    :on-update="async (input) => void (await updateMutation.mutateAsync(input))"
+    :on-update="
+      async ({ id, data }) =>
+        void (await updateMutation.mutateAsync({
+          id,
+          data: { name: data.name },
+        }))
+    "
     :on-delete="(id) => deleteMutation.mutateAsync(id)"
     @update:page="page = $event"
     @update:page-size="
@@ -61,7 +59,7 @@ const errorMessage = computed(() =>
         page = 1
       }
     "
-    @update:search="
+    @update:search-value="
       (next) => {
         search = next
         page = 1

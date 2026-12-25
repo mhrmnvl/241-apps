@@ -41,7 +41,7 @@ describe('InstitutionDashboard', () => {
     getInstitutionDashboardMock.mockRejectedValue(new Error('network'))
     const wrapper = mountView()
     await flushPromises()
-    expect(wrapper.text()).toContain('Gagal memuat data dasbor.')
+    expect(wrapper.text()).toContain('Dasbor belum bisa dimuat')
   })
 
   it('renders KPIs, completeness table, and Rapor & RDM summary', async () => {

@@ -1,17 +1,7 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, useId, watch } from 'vue'
-import { Loader2 } from '@lucide/vue'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import { toast } from 'vue-sonner'
 import {
@@ -131,69 +121,35 @@ async function submit() {
 </script>
 
 <template>
-  <Dialog
-    :open="open"
-    @update:open="(value) => !saving && (open = value)"
+  <FormDialog
+    v-model:open="open"
+    :title="item ? 'Ubah Prestasi' : 'Tambah Prestasi'"
+    description="Prestasi siswa yang dicetak di rapor semester ini."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="saving"
+    size="xl"
+    two-columns
+    @submit="submit"
   >
-    <DialogContent size="xl">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ item ? 'Ubah Prestasi' : 'Tambah Prestasi' }}
-        </DialogTitle>
-        <DialogDescription>
-          Prestasi siswa yang dicetak di rapor semester ini.
-        </DialogDescription>
-      </DialogHeader>
-
-      <DialogBody>
-        <form
-          :id="`${id}-form`"
-          class="grid gap-4 sm:grid-cols-2"
-          @submit.prevent="submit"
-        >
-          <AchievementFormFields
-            v-model:enrollment-id="enrollmentId"
-            v-model:name="name"
-            v-model:field-id="fieldId"
-            v-model:level-id="levelId"
-            v-model:rank="rank"
-            v-model:achieved-on="achievedOn"
-            :id-prefix="id"
-            :is-editing="Boolean(item)"
-            :none-value="NONE"
-            :classroom-id="classroomId"
-            :student-error="studentError"
-            :name-error="nameError"
-            :classrooms="classrooms"
-            :student-options="studentOptions"
-            :fields="fields"
-            :levels="levels"
-            @choose-classroom="chooseClassroom"
-          />
-        </form>
-      </DialogBody>
-
-      <DialogFooter standard>
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="saving"
-          @click="open = false"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          :form="`${id}-form`"
-          :disabled="saving"
-        >
-          <Loader2
-            v-if="saving"
-            class="size-4 animate-spin"
-          />
-          Simpan
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+    <AchievementFormFields
+      v-model:enrollment-id="enrollmentId"
+      v-model:name="name"
+      v-model:field-id="fieldId"
+      v-model:level-id="levelId"
+      v-model:rank="rank"
+      v-model:achieved-on="achievedOn"
+      :id-prefix="id"
+      :is-editing="Boolean(item)"
+      :none-value="NONE"
+      :classroom-id="classroomId"
+      :student-error="studentError"
+      :name-error="nameError"
+      :classrooms="classrooms"
+      :student-options="studentOptions"
+      :fields="fields"
+      :levels="levels"
+      @choose-classroom="chooseClassroom"
+    />
+  </FormDialog>
 </template>

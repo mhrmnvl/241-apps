@@ -1,15 +1,6 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FormControl, toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import {
   Select,
@@ -90,117 +81,88 @@ const onSubmit = handleSubmit((parsed) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="Boolean(row)"
+    title="Jenis dan tingkat kelas"
+    :description="`${row?.applicantName ?? ''}. Tingkat kelas menentukan dua digit tengah NIS.`"
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="acting"
+    :submit-disabled="gradeChangedWithNis && yearLocked"
+    data-test="placement-form"
     @update:open="(next) => !next && emit('close')"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>Jenis dan tingkat kelas</DialogTitle>
-        <DialogDescription>
-          {{ row?.applicantName }}. Tingkat kelas menentukan dua digit tengah
-          NIS.
-        </DialogDescription>
-      </DialogHeader>
-      <form
-        data-test="placement-form"
-        class="flex min-h-0 flex-1 flex-col"
-        novalidate
-        @submit.prevent="onSubmit"
+    <Alert
+      v-if="gradeChangedWithNis && yearLocked"
+      variant="destructive"
+    >
+      <AlertDescription>
+        NIS tahun ajaran ini sudah dikunci sehingga perubahan tingkat kelas
+        tidak dapat dilakukan.
+      </AlertDescription>
+    </Alert>
+    <Alert v-else-if="gradeChangedWithNis">
+      <AlertDescription>
+        Mengubah tingkat kelas akan mengosongkan NIS pendaftar ini agar disusun
+        ulang sesuai tingkat baru.
+      </AlertDescription>
+    </Alert>
+
+    <AdmissionField
+      v-slot="{ value, handleChange }"
+      name="admissionType"
+      label="Jenis Pendaftaran"
+      required
+    >
+      <Select
+        :model-value="toStr(value)"
+        :disabled="acting"
+        @update:model-value="handleChange"
       >
-        <DialogBody class="space-y-4">
-          <Alert
-            v-if="gradeChangedWithNis && yearLocked"
-            variant="destructive"
+        <FormControl>
+          <SelectTrigger class="w-full">
+            <SelectValue />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent>
+          <SelectItem
+            v-for="(label, type) in ADMISSION_TYPE_LABELS"
+            :key="type"
+            :value="type"
           >
-            <AlertDescription>
-              NIS tahun ajaran ini sudah dikunci sehingga perubahan tingkat
-              kelas tidak dapat dilakukan.
-            </AlertDescription>
-          </Alert>
-          <Alert v-else-if="gradeChangedWithNis">
-            <AlertDescription>
-              Mengubah tingkat kelas akan mengosongkan NIS pendaftar ini agar
-              disusun ulang sesuai tingkat baru.
-            </AlertDescription>
-          </Alert>
+            {{ label }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </AdmissionField>
 
-          <AdmissionField
-            v-slot="{ value, handleChange }"
-            name="admissionType"
-            label="Jenis Pendaftaran"
-            required
+    <AdmissionField
+      v-slot="{ value, handleChange }"
+      name="targetGradeId"
+      label="Tingkat Kelas"
+      required
+    >
+      <Select
+        :model-value="toStr(value)"
+        :disabled="acting"
+        @update:model-value="handleChange"
+      >
+        <FormControl>
+          <SelectTrigger class="w-full">
+            <SelectValue />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent>
+          <SelectItem
+            v-for="grade in grades"
+            :key="grade.id"
+            :value="grade.id"
           >
-            <Select
-              :model-value="toStr(value)"
-              :disabled="acting"
-              @update:model-value="handleChange"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem
-                  v-for="(label, type) in ADMISSION_TYPE_LABELS"
-                  :key="type"
-                  :value="type"
-                >
-                  {{ label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </AdmissionField>
-
-          <AdmissionField
-            v-slot="{ value, handleChange }"
-            name="targetGradeId"
-            label="Tingkat Kelas"
-            required
-          >
-            <Select
-              :model-value="toStr(value)"
-              :disabled="acting"
-              @update:model-value="handleChange"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem
-                  v-for="grade in grades"
-                  :key="grade.id"
-                  :value="grade.id"
-                >
-                  {{ gradeText(grade.name ?? String(grade.level)) }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </AdmissionField>
-        </DialogBody>
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="acting"
-            @click="emit('close')"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="acting || (gradeChangedWithNis && yearLocked)"
-          >
-            Simpan
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+            {{ gradeText(grade.name ?? String(grade.level)) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </AdmissionField>
+  </FormDialog>
 </template>

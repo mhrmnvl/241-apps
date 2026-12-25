@@ -133,6 +133,6 @@ describe('MyLearningSectionView', () => {
       new Error('Server gagal merespons'),
     )
     const wrapper = await mountSection('/my/conduct', 'conduct')
-    expect(wrapper.text()).toContain('Gagal memuat data hasil belajar.')
+    expect(wrapper.text()).toContain('Hasil belajar belum bisa dimuat')
   })
 })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PageCard } from '@mts241alikhlash/ui'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { Printer } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -30,6 +30,8 @@ const {
   page,
   pageSize,
   loading,
+  hasFailedLoad,
+  retryFailedLoads,
   printing,
   previewOpen,
   preview,
@@ -81,8 +83,14 @@ const gradeColumns = buildQuestionKeyGradeColumns({
       </Button>
     </template>
 
+    <ServiceUnavailable
+      v-if="hasFailedLoad"
+      subject="Daftar soal"
+      message="Terjadi kesalahan saat mengambil periode ujian atau daftar soal."
+      :retry="retryFailedLoads"
+    />
     <PrintDataTable
-      v-if="!activeEvent"
+      v-else-if="!activeEvent"
       v-model:page="page"
       v-model:page-size="pageSize"
       v-model:search="search"

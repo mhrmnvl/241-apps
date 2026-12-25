@@ -6,6 +6,7 @@ import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { toast } from 'vue-sonner'
 import { classroomApi, studentEnrollmentApi } from '@/features/lookup/classroom'
 import { semesterApi } from '@/features/lookup/semester'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { attendanceApi } from '../api/attendanceApi'
 import { mergeGateSuggestions } from '../logic/gateSuggestionMerge'
 import { attendanceQueryKeys } from '../queryKeys'
@@ -124,15 +125,6 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
     { immediate: true },
   )
 
-  watch(
-    () => inputQuery.error.value,
-    (error) => {
-      if (!error) return
-      inputRows.value = []
-      formError.value = readServiceError(error, 'Gagal memuat data kehadiran.')
-    },
-  )
-
   const saveMutation = useMutation({
     mutationFn: async (payload: BulkUpsertAttendancePayload) =>
       attendanceApi.bulkUpsertAttendances(payload),
@@ -182,6 +174,7 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
     inputRows,
     gateAvailable,
     formError,
+    failure: loadFailure(semestersQuery, classroomsQuery, inputQuery),
     isFilterReady,
     lookupsLoading: computed(
       () =>

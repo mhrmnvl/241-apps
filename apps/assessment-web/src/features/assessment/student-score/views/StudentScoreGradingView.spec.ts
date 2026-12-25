@@ -113,6 +113,21 @@ describe('StudentScoreGradingView', () => {
     mockedBulkUpsertAssigned.mockResolvedValue({ saved: 2 })
   })
 
+  it('offers a retry instead of an empty score list when loading fails', async () => {
+    granted.add('student-scores.manage')
+    mockedGetRoster.mockRejectedValueOnce(new Error('offline'))
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Nilai siswa belum bisa dimuat')
+    await wrapper
+      .findAll('button')
+      .find((btn) => btn.text() === 'Coba lagi')!
+      .trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Ahmad Fauzi')
+  })
+
   it('routes bulk save to /student-scores/bulk when student-scores.manage is granted', async () => {
     granted.add('student-scores.manage')
     const wrapper = mountView()
@@ -177,7 +192,7 @@ describe('StudentScoreGradingView', () => {
     const textarea = wrapper.find('textarea')
     expect(textarea.exists()).toBe(true)
     await textarea.setValue('Sangat aktif di kelas')
-    await wrapper.find('form#student-score-note-form').trigger('submit')
+    await wrapper.find('form').trigger('submit')
     await flushPromises()
 
     expect(wrapper.text()).toContain('Sangat aktif di kelas')

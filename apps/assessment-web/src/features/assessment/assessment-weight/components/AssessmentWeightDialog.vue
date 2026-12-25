@@ -1,16 +1,7 @@
 <script setup lang="ts">
-import { watch } from 'vue'
-import { Loader2, Save } from '@lucide/vue'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FormDialog } from '@mts241alikhlash/ui'
+import { computed, watch } from 'vue'
+import { Loader2 } from '@lucide/vue'
 import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { useAssessmentWeights } from '../composables/useAssessmentWeights'
 import { assessmentWeightSchema } from '../schemas/assessmentWeightSchema'
@@ -29,6 +20,14 @@ const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ saved: [teachingAssignmentId: string] }>()
 
 const state = useAssessmentWeights()
+
+const description = computed(() => {
+  const target =
+    props.subjectName && props.classroomCode
+      ? ` untuk ${props.subjectName} (${props.classroomCode})`
+      : ''
+  return `Atur bobot Sumatif dan ASAS${target} agar total 100%, sama seperti bobot di RDM.`
+})
 
 const { handleSubmit, resetForm, setValues } = useForm({
   validationSchema: toTypedSchema(assessmentWeightSchema),
@@ -83,94 +82,49 @@ const onSubmit = handleSubmit(async (values) => {
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogContent
-      size="xl"
-      @open-auto-focus.prevent
+  <FormDialog
+    v-model:open="open"
+    title="Bobot Penilaian"
+    :description="description"
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="state.isSaving.value"
+    :submit-disabled="
+      state.loading.value || !state.isBalanced.value || !state.sharesValid.value
+    "
+    size="xl"
+    @open-auto-focus.prevent
+    @submit="onSubmit"
+  >
+    <div
+      v-if="!teachingAssignmentId || state.loading.value"
+      class="flex items-center justify-center py-6 text-muted-foreground"
     >
-      <DialogHeader standard>
-        <DialogTitle>Bobot Penilaian</DialogTitle>
-        <DialogDescription>
-          <template v-if="subjectName && classroomCode">
-            Atur bobot Sumatif dan ASAS untuk {{ subjectName }} ({{
-              classroomCode
-            }}) agar total 100%, sama seperti bobot di RDM.
-          </template>
-          <template v-else>
-            Atur bobot Sumatif dan ASAS agar total 100%, sama seperti bobot di
-            RDM.
-          </template>
-        </DialogDescription>
-      </DialogHeader>
+      <Loader2 class="size-5 animate-spin" />
+    </div>
 
-      <DialogBody class="space-y-4">
-        <div
-          v-if="!teachingAssignmentId || state.loading.value"
-          class="flex items-center justify-center py-6 text-muted-foreground"
-        >
-          <Loader2 class="size-5 animate-spin" />
-        </div>
+    <template v-else>
+      <div class="grid gap-4 sm:grid-cols-2 sm:items-stretch">
+        <AssessmentWeightPartsList
+          :weights="state.weights.value"
+          :total="state.total.value"
+          :is-balanced="state.isBalanced.value"
+          :remaining="state.remaining.value"
+          @apply-default="handleApplyDefault"
+          @update-weight="setWeight"
+        />
 
-        <form
-          v-else
-          id="assessment-weight-form"
-          class="space-y-4"
-          @submit.prevent="onSubmit"
-        >
-          <div class="grid gap-4 sm:grid-cols-2 sm:items-stretch">
-            <AssessmentWeightPartsList
-              :weights="state.weights.value"
-              :total="state.total.value"
-              :is-balanced="state.isBalanced.value"
-              :remaining="state.remaining.value"
-              @apply-default="handleApplyDefault"
-              @update-weight="setWeight"
-            />
+        <AssessmentWeightSumatifBox
+          :shares="state.shares.value"
+          :shares-total="state.sharesTotal.value"
+          :shares-valid="state.sharesValid.value"
+          @update="setShare"
+        />
+      </div>
 
-            <AssessmentWeightSumatifBox
-              :shares="state.shares.value"
-              :shares-total="state.sharesTotal.value"
-              :shares-valid="state.sharesValid.value"
-              @update="setShare"
-            />
-          </div>
-
-          <AssessmentWeightSimulation
-            :weights="state.weights.value"
-            :is-balanced="state.isBalanced.value"
-          />
-        </form>
-      </DialogBody>
-
-      <DialogFooter
-        standard
-        class="justify-between"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="state.isSaving.value"
-          @click="open = false"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          form="assessment-weight-form"
-          :disabled="
-            state.isSaving.value ||
-            !state.isBalanced.value ||
-            !state.sharesValid.value
-          "
-        >
-          <Loader2
-            v-if="state.isSaving.value"
-            class="size-4 animate-spin"
-          />
-          <Save v-else />
-          Simpan
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+      <AssessmentWeightSimulation
+        :weights="state.weights.value"
+        :is-balanced="state.isBalanced.value"
+      /> </template
+  ></FormDialog>
 </template>

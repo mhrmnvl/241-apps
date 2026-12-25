@@ -1,19 +1,9 @@
 <script setup lang="ts">
-import { ConfirmDialog } from '@mts241alikhlash/ui'
+import { ConfirmDialog, FormDialog } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
-import { AlertCircle, Loader2 } from '@lucide/vue'
+import { AlertCircle } from '@lucide/vue'
 import type { ComboboxOption } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
 import type { Classroom } from '@/features/academic/classroom'
 import type { Semester } from '@/features/academic/semester'
@@ -118,78 +108,41 @@ function confirmSave() {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="isEditing ? 'Edit Penugasan Mengajar' : 'Tambah Penugasan Mengajar'"
+    :description="
+      isEditing
+        ? 'Perbarui informasi penugasan mengajar.'
+        : 'Masukkan informasi penugasan mengajar yang baru.'
+    "
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
+    :submit-disabled="!isEditing && !canReadEmployees"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{
-            isEditing ? 'Edit Penugasan Mengajar' : 'Tambah Penugasan Mengajar'
-          }}
-        </DialogTitle>
-        <DialogDescription>
-          {{
-            isEditing
-              ? 'Perbarui informasi penugasan mengajar.'
-              : 'Masukkan informasi penugasan mengajar yang baru.'
-          }}
-        </DialogDescription>
-      </DialogHeader>
+    <TeachingAssignmentFormFields
+      :is-editing="isEditing"
+      :can-read-employees="canReadEmployees"
+      :fallback-employee-label="fallbackEmployeeLabel"
+      :employee-options="employeeOptions"
+      :subject-options="subjectOptions"
+      :classroom-options="classroomOptions"
+      :semester-options="semesterOptions"
+      :submitting="submitting"
+    />
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-4">
-          <TeachingAssignmentFormFields
-            :is-editing="isEditing"
-            :can-read-employees="canReadEmployees"
-            :fallback-employee-label="fallbackEmployeeLabel"
-            :employee-options="employeeOptions"
-            :subject-options="subjectOptions"
-            :classroom-options="classroomOptions"
-            :semester-options="semesterOptions"
-            :submitting="submitting"
-          />
-
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertCircle class="size-4" />
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting || (!isEditing && !canReadEmployees)"
-          >
-            <Loader2
-              v-if="submitting"
-              class="size-4 animate-spin"
-            />
-            {{ submitting ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <Alert
+      v-if="errorMessage"
+      variant="destructive"
+      role="alert"
+    >
+      <AlertCircle class="size-4" />
+      <AlertDescription>{{ errorMessage }}</AlertDescription>
+    </Alert>
+  </FormDialog>
 
   <ConfirmDialog
     v-model:open="showConfirmAlert"

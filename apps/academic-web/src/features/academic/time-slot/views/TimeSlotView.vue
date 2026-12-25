@@ -19,6 +19,7 @@ const tableRef = ref<InstanceType<typeof TimeSlotManageTable> | null>(null)
       <Button
         type="button"
         class="shrink-0"
+        :disabled="tableRef?.loadFailed"
         @click="tableRef?.addRow()"
       >
         <Plus class="size-4" />
@@ -38,7 +39,9 @@ const tableRef = ref<InstanceType<typeof TimeSlotManageTable> | null>(null)
     >
       <Button
         type="button"
-        :disabled="!tableRef?.hasChanges || tableRef?.loading"
+        :disabled="
+          !tableRef?.hasChanges || tableRef?.loading || tableRef?.loadFailed
+        "
         @click="void tableRef?.saveAll()"
       >
         <Loader2

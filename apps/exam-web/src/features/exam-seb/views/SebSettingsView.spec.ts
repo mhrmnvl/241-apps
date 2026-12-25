@@ -122,7 +122,7 @@ describe('SebSettingsView', () => {
     const input = wrapper.get('[data-test="seb-file"] input')
     Object.defineProperty(input.element, 'files', { value: [file] })
     await input.trigger('change')
-    await wrapper.get('[data-test="seb-submit"]').trigger('click')
+    await wrapper.get('[data-testid="seb-submit"]').trigger('submit')
     await flushPromises()
 
     await vi.waitFor(() =>
@@ -145,7 +145,7 @@ describe('SebSettingsView', () => {
     await wrapper
       .get('[data-test="seb-generate-password"]')
       .setValue('rahasia123')
-    await wrapper.get('[data-test="seb-generate-submit"]').trigger('click')
+    await wrapper.get('[data-testid="seb-generate-submit"]').trigger('submit')
     await flushPromises()
 
     await vi.waitFor(() =>
@@ -165,7 +165,7 @@ describe('SebSettingsView', () => {
 
     await wrapper.get('[data-test="seb-generate"]').trigger('click')
     await wrapper.get('[data-test="seb-generate-name"]').setValue('Ujian Web')
-    await wrapper.get('[data-test="seb-generate-submit"]').trigger('click')
+    await wrapper.get('[data-testid="seb-generate-submit"]').trigger('submit')
     await flushPromises()
 
     await vi.waitFor(() =>
@@ -181,7 +181,7 @@ describe('SebSettingsView', () => {
     await wrapper.get('[data-test="seb-generate"]').trigger('click')
     await wrapper.get('[data-test="seb-generate-name"]').setValue('Ujian Web')
     await wrapper.get('[data-test="seb-generate-password"]').setValue('abc')
-    await wrapper.get('[data-test="seb-generate-submit"]').trigger('click')
+    await wrapper.get('[data-testid="seb-generate-submit"]').trigger('submit')
 
     await vi.waitFor(() =>
       expect(wrapper.text()).toContain(

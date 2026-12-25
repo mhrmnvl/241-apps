@@ -1,16 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { DatePicker } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { DatePicker, FormDialog } from '@mts241alikhlash/ui'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {
@@ -58,163 +48,128 @@ function close() {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
-    @update:open="emit('update:open', $event)"
+    :title="isEdit ? 'Ubah Periode Ujian' : 'Tambah Periode Ujian'"
+    description="Atur nama, jenis, dan rentang tanggal periode ujian."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="isSubmitting"
+    size="xl"
+    two-columns
+    :error-message="saveError"
+    @update:open="close"
+    @open-auto-focus.prevent
+    @submit="save"
   >
-    <DialogContent
-      size="xl"
-      @open-auto-focus.prevent
+    <FloatingField
+      v-slot="{ componentField }"
+      name="name"
+      label="Nama kegiatan"
+      class="sm:col-span-2"
+      required
     >
-      <DialogHeader standard>
-        <DialogTitle>{{
-          isEdit ? 'Ubah Periode Ujian' : 'Tambah Periode Ujian'
-        }}</DialogTitle>
-        <DialogDescription>
-          Atur nama, jenis, dan rentang tanggal periode ujian.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogBody class="space-y-4">
-        <div
-          v-if="saveError"
-          class="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-control"
-          role="alert"
+      <div class="content-start">
+        <FormControl>
+          <Input
+            v-bind="componentField"
+            maxlength="150"
+          />
+        </FormControl>
+      </div>
+    </FloatingField>
+
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="type"
+      label="Jenis ujian"
+      required
+    >
+      <div class="content-start">
+        <Select
+          :model-value="value"
+          @update:model-value="handleChange"
         >
-          {{ saveError }}
-        </div>
+          <FormControl>
+            <SelectTrigger class="w-full">
+              <SelectValue />
+            </SelectTrigger>
+          </FormControl>
+          <SelectContent>
+            <SelectItem
+              v-for="option in EVENT_EXAM_TYPES"
+              :key="option"
+              :value="option"
+            >
+              {{ examTypeLabel(option) }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+    </FloatingField>
 
-        <form
-          id="event-form"
-          class="grid gap-4 sm:grid-cols-2"
-          @submit.prevent="save"
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="startDate"
+      label="Tanggal mulai"
+      required
+    >
+      <div class="content-start">
+        <FormControl>
+          <DatePicker
+            :model-value="typeof value === 'string' ? value : ''"
+            allow-future-dates
+            @update:model-value="handleChange"
+          />
+        </FormControl>
+      </div>
+    </FloatingField>
+
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="endDate"
+      label="Tanggal selesai"
+      required
+    >
+      <div class="content-start">
+        <FormControl>
+          <DatePicker
+            :model-value="typeof value === 'string' ? value : ''"
+            allow-future-dates
+            @update:model-value="handleChange"
+          />
+        </FormControl>
+      </div>
+    </FloatingField>
+
+    <FloatingField
+      v-if="isEdit"
+      v-slot="{ value, handleChange }"
+      name="status"
+      label="Status"
+      required
+    >
+      <div class="content-start">
+        <Select
+          :model-value="value"
+          @update:model-value="handleChange"
         >
-          <FloatingField
-            v-slot="{ componentField }"
-            name="name"
-            label="Nama kegiatan"
-            class="sm:col-span-2"
-            required
-          >
-            <div class="content-start">
-              <FormControl>
-                <Input
-                  v-bind="componentField"
-                  maxlength="150"
-                />
-              </FormControl>
-            </div>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="type"
-            label="Jenis ujian"
-            required
-          >
-            <div class="content-start">
-              <Select
-                :model-value="value"
-                @update:model-value="handleChange"
-              >
-                <FormControl>
-                  <SelectTrigger class="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem
-                    v-for="option in EVENT_EXAM_TYPES"
-                    :key="option"
-                    :value="option"
-                  >
-                    {{ examTypeLabel(option) }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="startDate"
-            label="Tanggal mulai"
-            required
-          >
-            <div class="content-start">
-              <FormControl>
-                <DatePicker
-                  :model-value="typeof value === 'string' ? value : ''"
-                  allow-future-dates
-                  @update:model-value="handleChange"
-                />
-              </FormControl>
-            </div>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="endDate"
-            label="Tanggal selesai"
-            required
-          >
-            <div class="content-start">
-              <FormControl>
-                <DatePicker
-                  :model-value="typeof value === 'string' ? value : ''"
-                  allow-future-dates
-                  @update:model-value="handleChange"
-                />
-              </FormControl>
-            </div>
-          </FloatingField>
-
-          <FloatingField
-            v-if="isEdit"
-            v-slot="{ value, handleChange }"
-            name="status"
-            label="Status"
-            required
-          >
-            <div class="content-start">
-              <Select
-                :model-value="value"
-                @update:model-value="handleChange"
-              >
-                <FormControl>
-                  <SelectTrigger class="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem
-                    v-for="option in EVENT_STATUSES"
-                    :key="option"
-                    :value="option"
-                  >
-                    {{ eventStatusLabel(option) }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </FloatingField>
-        </form>
-      </DialogBody>
-      <DialogFooter standard>
-        <Button
-          type="button"
-          variant="outline"
-          @click="close"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          form="event-form"
-          :disabled="isSubmitting"
-        >
-          Simpan
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+          <FormControl>
+            <SelectTrigger class="w-full">
+              <SelectValue />
+            </SelectTrigger>
+          </FormControl>
+          <SelectContent>
+            <SelectItem
+              v-for="option in EVENT_STATUSES"
+              :key="option"
+              :value="option"
+            >
+              {{ eventStatusLabel(option) }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+    </FloatingField>
+  </FormDialog>
 </template>

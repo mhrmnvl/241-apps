@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PageCard } from '@mts241alikhlash/ui'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import HomepageSectionRow from '../components/HomepageSectionRow.vue'
@@ -43,6 +43,14 @@ function handleSave(payload: {
     >
       Memuat…
     </p>
+
+    <ServiceUnavailable
+      v-else-if="sectionsQuery.isLoadingError.value"
+      subject="Bagian beranda"
+      message="Terjadi kesalahan saat mengambil bagian halaman beranda."
+      :retry="() => void sectionsQuery.refetch()"
+      :is-retrying="sectionsQuery.isFetching.value"
+    />
 
     <HomepageSectionRow
       v-for="section in sections"

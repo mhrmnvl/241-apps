@@ -5,8 +5,8 @@ import { Badge } from '@mts241alikhlash/ui/badge'
 import type { ReferenceRecord } from '../types'
 
 export interface ReferenceColumnOptions {
-  showCode: boolean
-  codeLabel: string
+  codeLabel?: string
+  hasStatus?: boolean
   nameLabel: string
   singularLabel: string
   canUpdate: boolean
@@ -20,7 +20,7 @@ export function createReferenceColumns(
 ): TableColumn<ReferenceRecord>[] {
   const columns: TableColumn<ReferenceRecord>[] = []
 
-  if (options.showCode) {
+  if (options.codeLabel) {
     columns.push({
       accessorKey: 'code',
       header: options.codeLabel,
@@ -30,13 +30,14 @@ export function createReferenceColumns(
     })
   }
 
-  columns.push(
-    {
-      accessorKey: 'name',
-      header: options.nameLabel,
-      meta: { strong: true, mobile: 'title' },
-    },
-    {
+  columns.push({
+    accessorKey: 'name',
+    header: options.nameLabel,
+    meta: { strong: true, mobile: 'title' },
+  })
+
+  if (options.hasStatus) {
+    columns.push({
       accessorKey: 'isActive',
       header: 'Status',
       meta: { align: 'center', mobileLabel: 'Status' },
@@ -50,8 +51,8 @@ export function createReferenceColumns(
             () => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
           ),
         ),
-    },
-  )
+    })
+  }
 
   if (options.canUpdate || options.canDelete) {
     columns.push({

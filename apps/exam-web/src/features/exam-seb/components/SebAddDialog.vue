@@ -3,17 +3,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import * as z from 'zod'
-import { FileDropzone } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FileDropzone, FormDialog } from '@mts241alikhlash/ui'
 import {
   FloatingField,
   FormControl,
@@ -69,88 +59,67 @@ const submit = handleSubmit(async (form) => {
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>Tambah konfigurasi</DialogTitle>
-        <DialogDescription>
-          Kunci konfigurasi ada di SEB Config Tool pada bagian Config Key.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogBody>
-        <form
-          class="space-y-4"
-          @submit.prevent="submit"
-        >
-          <FloatingField
-            v-slot="{ componentField }"
-            name="name"
-            label="Nama konfigurasi"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                data-test="seb-name"
-                maxlength="100"
-              />
-            </FormControl>
-          </FloatingField>
-          <FloatingField
-            v-slot="{ componentField }"
-            name="configKey"
-            label="Kunci konfigurasi (Config Key)"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                data-test="seb-key"
-                autocomplete="off"
-              />
-            </FormControl>
-          </FloatingField>
-          <div class="space-y-1">
-            <FileDropzone
-              accept=".seb"
-              aria-label="Berkas .seb"
-              placeholder="Klik atau tarik berkas .seb ke sini"
-              :file-name="values.file?.name ?? null"
-              :invalid="Boolean(errors.file)"
-              data-test="seb-file"
-              @change="onFileChange"
-            />
-            <p
-              v-if="errors.file"
-              class="text-xs text-destructive"
-            >
-              {{ errors.file }}
-            </p>
-          </div>
-          <p
-            v-if="serverError !== null"
-            role="alert"
-            class="text-sm text-destructive"
-          >
-            {{ serverError }}
-          </p>
-        </form>
-      </DialogBody>
-      <DialogFooter standard>
-        <Button
-          variant="outline"
-          @click="open = false"
-        >
-          Batal
-        </Button>
-        <Button
-          :disabled="isSubmitting"
-          data-test="seb-submit"
-          @click="submit"
-        >
-          Simpan
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+  <FormDialog
+    v-model:open="open"
+    title="Tambah konfigurasi"
+    description="Kunci konfigurasi ada di SEB Config Tool pada bagian Config Key."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="isSubmitting"
+    submit-test-id="seb-submit"
+    @submit="submit"
+  >
+    <FloatingField
+      v-slot="{ componentField }"
+      name="name"
+      label="Nama konfigurasi"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          data-test="seb-name"
+          maxlength="100"
+        />
+      </FormControl>
+    </FloatingField>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="configKey"
+      label="Kunci konfigurasi (Config Key)"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          data-test="seb-key"
+          autocomplete="off"
+        />
+      </FormControl>
+    </FloatingField>
+    <div class="space-y-1">
+      <FileDropzone
+        accept=".seb"
+        aria-label="Berkas .seb"
+        placeholder="Klik atau tarik berkas .seb ke sini"
+        :file-name="values.file?.name ?? null"
+        :invalid="Boolean(errors.file)"
+        data-test="seb-file"
+        @change="onFileChange"
+      />
+      <p
+        v-if="errors.file"
+        class="text-xs text-destructive"
+      >
+        {{ errors.file }}
+      </p>
+    </div>
+    <p
+      v-if="serverError !== null"
+      role="alert"
+      class="text-sm text-destructive"
+    >
+      {{ serverError }}
+    </p>
+  </FormDialog>
 </template>

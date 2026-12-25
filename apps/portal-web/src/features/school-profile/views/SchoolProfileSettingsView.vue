@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { UnsavedChangesDialog } from '@mts241alikhlash/platform/layout'
 import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
@@ -188,6 +189,7 @@ const loadError = computed(() =>
         @update:open="confirmOpen = $event"
         @confirm="runConfirm(confirmAction)"
       />
+      <UnsavedChangesDialog :has-changes="form.meta.value.dirty" />
     </template>
   </PageCard>
 </template>

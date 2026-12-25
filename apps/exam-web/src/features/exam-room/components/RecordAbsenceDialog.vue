@@ -1,18 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue'
-import { AlertCircle } from '@lucide/vue'
+import { FormDialog } from '@mts241alikhlash/ui'
+import { computed, ref, watch } from 'vue'
 import * as z from 'zod'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import {
   FloatingField,
   FormControl,
@@ -42,7 +31,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:open': [value: boolean]; saved: [] }>()
 
-const formId = useId()
 const busy = ref(false)
 const error = ref<string | null>(null)
 
@@ -99,88 +87,55 @@ watch(
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Catat Ketidakhadiran"
+    :description="`${studentName}. Alasan ini mengalir ke kandidat ujian susulan.`"
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="busy"
+    :error-message="error"
     @update:open="emit('update:open', $event)"
+    @submit="submit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>Catat Ketidakhadiran</DialogTitle>
-        <DialogDescription>
-          {{ studentName }}. Alasan ini mengalir ke kandidat ujian susulan.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogBody>
-        <form
-          :id="formId"
-          class="space-y-4"
-          @submit.prevent="submit"
-        >
-          <Alert
-            v-if="error"
-            variant="destructive"
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="reason"
+      label="Alasan"
+      required
+    >
+      <Select
+        :model-value="typeof value === 'string' ? value : 'SICK'"
+        @update:model-value="handleChange"
+      >
+        <FormControl>
+          <SelectTrigger class="w-full">
+            <SelectValue />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent>
+          <SelectItem
+            v-for="option in REASONS"
+            :key="option"
+            :value="option"
           >
-            <AlertCircle class="size-4" />
-            <AlertDescription>{{ error }}</AlertDescription>
-          </Alert>
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="reason"
-            label="Alasan"
-            required
-          >
-            <Select
-              :model-value="typeof value === 'string' ? value : 'SICK'"
-              @update:model-value="handleChange"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem
-                  v-for="option in REASONS"
-                  :key="option"
-                  :value="option"
-                >
-                  {{ reasonLabel(option) }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </FloatingField>
-          <FloatingField
-            v-slot="{ componentField }"
-            name="note"
-            label="Catatan"
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                maxlength="200"
-                rows="3"
-              />
-            </FormControl>
-          </FloatingField>
-        </form>
-      </DialogBody>
-      <DialogFooter standard>
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="busy"
-          @click="emit('update:open', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          :form="formId"
-          :disabled="busy"
-        >
-          {{ busy ? 'Menyimpan…' : 'Simpan' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+            {{ reasonLabel(option) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </FloatingField>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="note"
+      label="Catatan"
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          maxlength="200"
+          rows="3"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>

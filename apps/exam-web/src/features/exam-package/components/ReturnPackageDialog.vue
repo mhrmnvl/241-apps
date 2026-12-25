@@ -1,18 +1,7 @@
 <script setup lang="ts">
-import { useId, watch } from 'vue'
-import { AlertCircle } from '@lucide/vue'
+import { FormDialog } from '@mts241alikhlash/ui'
+import { watch } from 'vue'
 import * as z from 'zod'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import {
   FloatingField,
   FormControl,
@@ -32,8 +21,6 @@ const emit = defineEmits<{
   'update:open': [value: boolean]
   confirm: [note: string]
 }>()
-
-const formId = useId()
 
 const schema = toTypedSchema(
   z.object({
@@ -65,70 +52,37 @@ const submit = handleSubmit((values) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Kembalikan Paket"
+    description="Tulis catatan untuk guru, lalu kembalikan paket."
+    submit-label="Kembalikan"
+    submitting-label="Mengembalikan..."
+    :submitting="busy"
+    :error-message="error"
     @update:open="emit('update:open', $event)"
+    @submit="submit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>Kembalikan Paket</DialogTitle>
-        <DialogDescription>
-          Tulis catatan untuk guru, lalu kembalikan paket.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogBody>
-        <form
-          :id="formId"
-          class="space-y-4"
-          @submit.prevent="submit"
-        >
-          <Alert
-            v-if="error"
-            variant="destructive"
-          >
-            <AlertCircle class="size-4" />
-            <AlertDescription>{{ error }}</AlertDescription>
-          </Alert>
-          <FloatingField
-            v-slot="{ componentField }"
-            name="note"
-            label="Catatan untuk Guru"
-            required
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                maxlength="1000"
-                rows="4"
-              />
-            </FormControl>
-          </FloatingField>
-          <p class="text-control text-muted-foreground">
-            {{
-              noteCount > 0
-                ? `${noteCount} soal sudah diberi catatan.`
-                : 'Belum ada catatan pada soal.'
-            }}
-          </p>
-        </form>
-      </DialogBody>
-      <DialogFooter standard>
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="busy"
-          @click="emit('update:open', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          :form="formId"
-          :disabled="busy"
-        >
-          {{ busy ? 'Mengembalikan…' : 'Kembalikan' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="note"
+      label="Catatan untuk Guru"
+      required
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          maxlength="1000"
+          rows="4"
+        />
+      </FormControl>
+    </FloatingField>
+    <p class="text-control text-muted-foreground">
+      {{
+        noteCount > 0
+          ? `${noteCount} soal sudah diberi catatan.`
+          : 'Belum ada catatan pada soal.'
+      }}
+    </p>
+  </FormDialog>
 </template>

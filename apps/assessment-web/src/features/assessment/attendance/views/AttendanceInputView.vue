@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { AlertCircle, Filter } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { PageCard } from '@mts241alikhlash/ui'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -106,8 +106,16 @@ async function confirmSave() {
         <AlertDescription>{{ input.formError.value }}</AlertDescription>
       </Alert>
 
+      <ServiceUnavailable
+        v-if="input.failure.isLoadingError.value"
+        subject="Kehadiran"
+        message="Terjadi kesalahan saat mengambil data kehadiran."
+        :retry="input.failure.refetch"
+        :is-retrying="input.failure.isFetching.value"
+      />
+
       <AttendanceDrillTable
-        v-if="drill.level.value !== 'student'"
+        v-else-if="drill.level.value !== 'student'"
         v-model:semester-id="input.selectedSemesterId.value"
         :level="drill.level.value"
         :grade-rows="drill.gradeRows.value"

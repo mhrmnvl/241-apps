@@ -2,7 +2,6 @@ import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { toast } from 'vue-sonner'
 import { examEventService } from '@/features/exam-event/services/examEventService'
 import type { ExamEvent } from '@/features/exam-event/types'
 import type { QuestionKeySubjectGroup } from '../components/questionKeyColumns'
@@ -10,6 +9,7 @@ import {
   questionKeySheetService,
   type QuestionKeyTarget,
 } from '../services/questionKeySheetService'
+import { useFailedLoads } from './useFailedLoads'
 import {
   filterPrintEvents,
   matchesKeyword,
@@ -30,6 +30,8 @@ export function useQuestionKeyData() {
   const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const loadingEvents = ref(false)
   const loadingTargets = ref(false)
+  const { hasFailedLoad, markFailed, clearFailed, retryFailedLoads } =
+    useFailedLoads()
 
   const loading = computed(() => loadingEvents.value || loadingTargets.value)
   const eventId = computed(() => readRouteParam(route, 'eventId'))
@@ -96,10 +98,11 @@ export function useQuestionKeyData() {
 
   async function loadEvents() {
     loadingEvents.value = true
+    clearFailed('events')
     try {
       const result = await examEventService.loadAllEvents()
       if (!result.success) {
-        toast.error('Gagal memuat periode ujian.')
+        markFailed('events', () => void loadEvents())
         return
       }
       events.value = result.data
@@ -110,6 +113,7 @@ export function useQuestionKeyData() {
   }
 
   async function loadTargets(targetEventId: string | null) {
+    clearFailed('targets')
     if (targetEventId === null) {
       targets.value = []
       targetsLoaded.value = false
@@ -128,8 +132,8 @@ export function useQuestionKeyData() {
       targetsLoaded.value = true
     } catch {
       if (eventId.value !== targetEventId) return
-      toast.error('Gagal memuat daftar soal.')
       targets.value = []
+      markFailed('targets', () => void loadTargets(targetEventId))
     } finally {
       if (eventId.value === targetEventId) loadingTargets.value = false
     }
@@ -146,6 +150,8 @@ export function useQuestionKeyData() {
     page,
     pageSize,
     loading,
+    hasFailedLoad,
+    retryFailedLoads,
     eventId,
     subjectId,
     activeEvent,

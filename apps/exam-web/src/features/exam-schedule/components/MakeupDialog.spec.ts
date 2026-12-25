@@ -117,7 +117,7 @@ async function open() {
 }
 
 async function submitForm(wrapper: Wrapper) {
-  await wrapper.get('#makeup-form').trigger('submit')
+  await wrapper.get('form').trigger('submit')
   await new Promise((resolve) => setTimeout(resolve, 30))
   await flushPromises()
 }

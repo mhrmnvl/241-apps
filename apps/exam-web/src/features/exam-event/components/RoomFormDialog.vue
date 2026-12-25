@@ -1,16 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { FormattedNumberInput } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FormattedNumberInput, FormDialog } from '@mts241alikhlash/ui'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {
@@ -52,144 +42,109 @@ function close() {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
-    @update:open="emit('update:open', $event)"
+    :title="editing ? 'Ubah Ruangan' : 'Tambah Ruangan'"
+    description="Atur kode, nama, gedung, kapasitas, dan teknisi ruangan."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="isSubmitting"
+    size="xl"
+    two-columns
+    :error-message="saveError"
+    @update:open="close"
+    @open-auto-focus.prevent
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="xl"
-      @open-auto-focus.prevent
+    <FloatingField
+      v-slot="{ componentField }"
+      name="building"
+      label="Gedung"
     >
-      <DialogHeader standard>
-        <DialogTitle>{{
-          editing ? 'Ubah Ruangan' : 'Tambah Ruangan'
-        }}</DialogTitle>
-        <DialogDescription>
-          Atur kode, nama, gedung, kapasitas, dan teknisi ruangan.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogBody class="space-y-4">
-        <div
-          v-if="saveError"
-          class="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-control"
-          role="alert"
+      <div class="content-start">
+        <FormControl>
+          <Input
+            v-bind="componentField"
+            maxlength="100"
+          />
+        </FormControl>
+      </div>
+    </FloatingField>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="code"
+      label="Kode ruangan"
+      required
+    >
+      <div class="content-start">
+        <FormControl>
+          <Input
+            v-bind="componentField"
+            maxlength="30"
+          />
+        </FormControl>
+      </div>
+    </FloatingField>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="name"
+      label="Nama ruangan"
+      required
+    >
+      <div class="content-start">
+        <FormControl>
+          <Input
+            v-bind="componentField"
+            maxlength="100"
+          />
+        </FormControl>
+      </div>
+    </FloatingField>
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="capacity"
+      label="Kapasitas"
+      required
+    >
+      <div class="content-start">
+        <FormControl>
+          <FormattedNumberInput
+            :model-value="value"
+            numeric
+            suffix=" kursi"
+            :max-digits="3"
+            @update:model-value="handleChange"
+          />
+        </FormControl>
+      </div>
+    </FloatingField>
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="technicianUserId"
+      label="Teknisi ruangan"
+    >
+      <div class="content-start">
+        <Select
+          :model-value="value || undefined"
+          @update:model-value="
+            (next) => handleChange(next === NOBODY ? '' : next)
+          "
         >
-          {{ saveError }}
-        </div>
-
-        <form
-          id="room-form"
-          class="grid gap-4 sm:grid-cols-2"
-          @submit.prevent="onSubmit"
-        >
-          <FloatingField
-            v-slot="{ componentField }"
-            name="building"
-            label="Gedung"
-          >
-            <div class="content-start">
-              <FormControl>
-                <Input
-                  v-bind="componentField"
-                  maxlength="100"
-                />
-              </FormControl>
-            </div>
-          </FloatingField>
-          <FloatingField
-            v-slot="{ componentField }"
-            name="code"
-            label="Kode ruangan"
-            required
-          >
-            <div class="content-start">
-              <FormControl>
-                <Input
-                  v-bind="componentField"
-                  maxlength="30"
-                />
-              </FormControl>
-            </div>
-          </FloatingField>
-          <FloatingField
-            v-slot="{ componentField }"
-            name="name"
-            label="Nama ruangan"
-            required
-          >
-            <div class="content-start">
-              <FormControl>
-                <Input
-                  v-bind="componentField"
-                  maxlength="100"
-                />
-              </FormControl>
-            </div>
-          </FloatingField>
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="capacity"
-            label="Kapasitas"
-            required
-          >
-            <div class="content-start">
-              <FormControl>
-                <FormattedNumberInput
-                  :model-value="value"
-                  numeric
-                  suffix=" kursi"
-                  :max-digits="3"
-                  @update:model-value="handleChange"
-                />
-              </FormControl>
-            </div>
-          </FloatingField>
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="technicianUserId"
-            label="Teknisi ruangan"
-          >
-            <div class="content-start">
-              <Select
-                :model-value="value || undefined"
-                @update:model-value="
-                  (next) => handleChange(next === NOBODY ? '' : next)
-                "
-              >
-                <FormControl>
-                  <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem :value="NOBODY">Belum ditugaskan</SelectItem>
-                  <SelectItem
-                    v-for="person in technicians"
-                    :key="person.id"
-                    :value="person.id"
-                  >
-                    {{ person.username }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </FloatingField>
-        </form>
-      </DialogBody>
-      <DialogFooter standard>
-        <Button
-          type="button"
-          variant="outline"
-          @click="close"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          form="room-form"
-          :disabled="isSubmitting"
-        >
-          Simpan
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+          <FormControl>
+            <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
+          </FormControl>
+          <SelectContent>
+            <SelectItem :value="NOBODY">Belum ditugaskan</SelectItem>
+            <SelectItem
+              v-for="person in technicians"
+              :key="person.id"
+              :value="person.id"
+            >
+              {{ person.username }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+    </FloatingField>
+  </FormDialog>
 </template>

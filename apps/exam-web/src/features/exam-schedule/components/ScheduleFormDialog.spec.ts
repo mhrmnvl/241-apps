@@ -168,7 +168,7 @@ async function choose(host: VueWrapper, field: string, value: string) {
 }
 
 async function submitForm(host: VueWrapper) {
-  await host.get('#schedule-form').trigger('submit')
+  await host.get('form').trigger('submit')
   await new Promise((resolve) => setTimeout(resolve, 30))
   await flushPromises()
 }

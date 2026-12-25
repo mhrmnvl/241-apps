@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { ReferenceListCard } from '@/features/shared/reference-crud'
+import { ReferenceCrudView } from '@mts241alikhlash/platform/reference-data/crud-view'
 import { usePositionCategories } from '../composables/usePositionCategories'
 
 const { can } = useRoleGuard()
@@ -18,15 +17,10 @@ const {
 
 const items = computed(() => listQuery.data.value?.data ?? [])
 const totalItems = computed(() => listQuery.data.value?.meta.total ?? 0)
-const errorMessage = computed(() =>
-  listQuery.isError.value
-    ? readServiceError(listQuery.error.value, 'Gagal memuat kategori jabatan.')
-    : null,
-)
 </script>
 
 <template>
-  <ReferenceListCard
+  <ReferenceCrudView
     title="Kategori Jabatan"
     singular-label="Kategori Jabatan"
     item-label="kategori jabatan"
@@ -39,17 +33,25 @@ const errorMessage = computed(() =>
     :total-items="totalItems"
     :page="page"
     :page-size="pageSize"
-    :search="search"
+    :search-value="search"
     :is-loading="listQuery.isPending.value"
-    :error-message="errorMessage"
+    :is-error="listQuery.isError.value"
+    :is-retrying="listQuery.isFetching.value"
     :can-create="can('positions.create')"
     :can-update="can('positions.update')"
     :can-delete="can('positions.delete')"
     :on-retry="() => void listQuery.refetch()"
     :on-create="
-      async (payload) => void (await createMutation.mutateAsync(payload))
+      async ({ code, name }) =>
+        void (await createMutation.mutateAsync({ code, name }))
     "
-    :on-update="async (input) => void (await updateMutation.mutateAsync(input))"
+    :on-update="
+      async ({ id, data }) =>
+        void (await updateMutation.mutateAsync({
+          id,
+          data: { name: data.name },
+        }))
+    "
     :on-delete="(id) => deleteMutation.mutateAsync(id)"
     @update:page="page = $event"
     @update:page-size="
@@ -58,7 +60,7 @@ const errorMessage = computed(() =>
         page = 1
       }
     "
-    @update:search="
+    @update:search-value="
       (next) => {
         search = next
         page = 1

@@ -64,4 +64,24 @@ describe('HomepageSectionSettingsView', () => {
       isEnabled: false,
     })
   })
+
+  it('says that the sections failed to load and retries', async () => {
+    const getSections = vi
+      .spyOn(homepageApi, 'getSections')
+      .mockRejectedValue(new Error('offline'))
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    const wrapper = mount(HomepageSectionSettingsView, {
+      global: { plugins: [[VueQueryPlugin, { queryClient }]] },
+    })
+    await flushPromises()
+    expect(wrapper.text()).toContain('Bagian beranda belum bisa dimuat')
+
+    const retry = wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'Coba lagi')
+    await retry?.trigger('click')
+    expect(getSections).toHaveBeenCalledTimes(2)
+  })
 })

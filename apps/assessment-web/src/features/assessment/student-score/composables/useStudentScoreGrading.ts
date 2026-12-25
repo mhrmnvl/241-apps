@@ -3,6 +3,7 @@ import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { studentScoreApi } from '../api/studentScoreApi'
 import {
   isAdjusted,
@@ -43,15 +44,6 @@ export function useStudentScoreGrading(assessmentItemId: Ref<string>) {
       }))
     },
     { immediate: true },
-  )
-
-  watch(
-    () => rosterQuery.error.value,
-    (error) => {
-      if (error) {
-        toast.error(readServiceError(error, 'Gagal memuat data penilaian.'))
-      }
-    },
   )
 
   const saveMutation = useMutation({
@@ -114,6 +106,7 @@ export function useStudentScoreGrading(assessmentItemId: Ref<string>) {
   )
 
   return {
+    failure: loadFailure(rosterQuery),
     assessmentItem,
     roster,
     loading: rosterQuery.isPending,
