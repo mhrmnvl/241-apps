@@ -6,6 +6,15 @@ A release is one commit on `main` of `mts241alikhlash/241-apps`. Nothing goes li
 
 The first release with `employee-service` needs these steps. A deploy without them stops before it changes anything, because `employee-service.env` is missing. Do it when production is open on the new system and nobody works.
 
+Before the day of the release, read these on production and write the answers down. The release changes how they are used:
+
+- the school name, address, phone and e-mail in the letter settings
+- the position code of the principal and the employee number (NIP) of the people who sign letters
+- saved values that the field rules now refuse: `infra/move/count_invalid_fields.py` counts them and shows none
+- roles that the school made itself, because unused permissions are removed
+- attendance rows with a `schedule_id`
+- the names of the semester types, because the code `ODD` or `EVEN` decides now
+
 1. In Cloudflare add the address `employee` like the present record `hr`. Keep `hr`: it sends visitors to the new address.
 2. Push the release to `main` and start **Deploy**, but do not approve the job `deploy` yet. The images are built meanwhile.
 3. On the server:
@@ -31,7 +40,7 @@ The first release with `employee-service` needs these steps. A deploy without th
 5. Approve the job `deploy`. When it is green: `sudo /opt/241-apps/infra/host/maintenance.sh off`.
 6. A kiosk for attendance opens `employee.mts241alikhlash.sch.id/attendance/kiosk` and is paired again with a new token, because a browser keeps the pairing per address.
 
-`rename-hr.sh` stops the service, renames the database, the settings file and the names in the other settings, and keeps the old settings in `/etc/241-apps/services-before-employee`. To go back before the deploy:
+`rename-hr.sh` stops the service, renames the database, the settings file and the names in the other settings, and keeps the old settings in `/etc/241-apps/services-before-employee`. It also writes all settings files again, because the names of durations changed and their values now carry a unit, such as `60s`. To go back before the deploy:
 
 ```bash
 sudo -u postgres psql -c 'ALTER DATABASE employee RENAME TO hr'
