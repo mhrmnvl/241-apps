@@ -57,7 +57,11 @@ async fn resolve_visible_classrooms(
         return Ok((by_id, assigned_ids));
     }
     let user_uuid = user.user_uuid()?;
-    let Some(employee_id) = state.hr.find_employee_id_by_user_id(user_uuid).await? else {
+    let Some(employee_id) = state
+        .employee
+        .find_employee_id_by_user_id(user_uuid)
+        .await?
+    else {
         return Ok((by_id, assigned_ids));
     };
     if mine_only {
@@ -131,7 +135,7 @@ pub(crate) async fn set_teachers(
     let semester = resolve_homeroom_semester(state.academic.as_ref(), semester_id).await?;
     let unique = dedup_teacher_ids(&employee_ids)?;
     for &employee_id in &unique {
-        if !state.hr.employee_exists(employee_id).await? {
+        if !state.employee.employee_exists(employee_id).await? {
             return Err(AppError::bad_request("TEACHER_NOT_FOUND"));
         }
     }

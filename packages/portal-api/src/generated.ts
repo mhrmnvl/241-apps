@@ -1504,7 +1504,7 @@ export interface components {
             data: {
                 academic?: components["schemas"]["SchoolAcademicSnapshot"] | null;
                 editorial: components["schemas"]["SchoolProfileEditorialDto"];
-                hr?: components["schemas"]["SchoolHrSnapshot"] | null;
+                employee?: components["schemas"]["SchoolEmployeeSnapshot"] | null;
                 identity?: components["schemas"]["SchoolIdentitySnapshot"] | null;
                 student?: components["schemas"]["SchoolStudentSnapshot"] | null;
                 /** Format: date-time */
@@ -2369,7 +2369,7 @@ export interface components {
         PublicSchoolProfileDto: {
             academic?: components["schemas"]["SchoolAcademicSnapshot"] | null;
             editorial: components["schemas"]["SchoolProfileEditorialDto"];
-            hr?: components["schemas"]["SchoolHrSnapshot"] | null;
+            employee?: components["schemas"]["SchoolEmployeeSnapshot"] | null;
             identity?: components["schemas"]["SchoolIdentitySnapshot"] | null;
             student?: components["schemas"]["SchoolStudentSnapshot"] | null;
             /** Format: date-time */
@@ -2464,7 +2464,7 @@ export interface components {
             street: string;
             village: string;
         };
-        SchoolHrSnapshot: {
+        SchoolEmployeeSnapshot: {
             leadership: components["schemas"]["SchoolLeadershipMemberDto"][];
             /** Format: int64 */
             staffCount: number;
@@ -2499,7 +2499,7 @@ export interface components {
         };
         SchoolLiveSnapshotDto: {
             academic?: components["schemas"]["SchoolAcademicSnapshot"] | null;
-            hr?: components["schemas"]["SchoolHrSnapshot"] | null;
+            employee?: components["schemas"]["SchoolEmployeeSnapshot"] | null;
             identity?: components["schemas"]["SchoolIdentitySnapshot"] | null;
             student?: components["schemas"]["SchoolStudentSnapshot"] | null;
             /** Format: date-time */

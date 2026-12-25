@@ -9,7 +9,7 @@ use crate::modules::incoming::domain::{
 };
 use crate::modules::incoming::repo::{self, NewDispositionRecord};
 use crate::modules::incoming::use_cases::write_disposition_audit;
-use crate::platform::hr_lookup::EmployeeDirectoryRow;
+use crate::platform::employee_lookup::EmployeeDirectoryRow;
 use crate::state::CorrespondenceState;
 
 fn find_employee_position(employees: &[EmployeeDirectoryRow], user_id: Uuid) -> Option<String> {
@@ -42,7 +42,7 @@ pub(crate) async fn execute(
     let assignee_ids = [input.assignee_user_id];
     let (profiles_outcome, employees_outcome) = tokio::join!(
         state.identity_lookup.resolve_profiles(&assignee_ids),
-        state.hr_lookup.list_employees()
+        state.employee_lookup.list_employees()
     );
     let upstream_name = profiles_outcome
         .data

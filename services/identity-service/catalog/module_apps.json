@@ -13,7 +13,7 @@
       "label": "Presensi"
     },
     {
-      "key": "hr",
+      "key": "employee",
       "label": "Kepegawaian"
     },
     {
@@ -102,8 +102,8 @@
     "domiciles": "academic",
     "educational-histories": "platform",
     "educations": "academic",
-    "employees": "hr",
-    "employment-types": "hr",
+    "employees": "employee",
+    "employment-types": "employee",
     "enrollments": "academic",
     "exam-events": "exam",
     "exam-grading": "exam",
@@ -165,7 +165,7 @@
     "portal-posts": "portal",
     "portal-settings": "portal",
     "portal-tags": "portal",
-    "positions": "hr",
+    "positions": "employee",
     "presence-credentials": "presence",
     "presence-devices": "presence",
     "presence-periods": "presence",
@@ -260,10 +260,10 @@
       ]
     },
     {
-      "key": "hr",
+      "key": "employee",
       "label": "Kepegawaian",
       "permissionApps": [
-        "hr",
+        "employee",
         "presence",
         "payroll"
       ]

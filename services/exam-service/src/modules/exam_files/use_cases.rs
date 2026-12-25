@@ -82,7 +82,7 @@ mod tests {
     use super::*;
     use crate::platform::academic::HttpAcademicLookup;
     use crate::platform::assessment::HttpScorePublisher;
-    use crate::platform::hr::HttpHrLookup;
+    use crate::platform::employee::HttpEmployeeLookup;
     use crate::platform::identity::HttpIdentityDirectory;
     use crate::platform::student::HttpStudentLookup;
     use crate::state::{MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
@@ -156,7 +156,7 @@ mod tests {
                 client.clone(),
                 "http://127.0.0.1:1".to_owned(),
             )),
-            hr: Arc::new(HttpHrLookup::new(
+            employee: Arc::new(HttpEmployeeLookup::new(
                 client.clone(),
                 "http://127.0.0.1:1".to_owned(),
             )),

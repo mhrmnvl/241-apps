@@ -10,8 +10,8 @@ use assessment_service::platform::academic_lookup::{
     HomeroomSupervisor, ResolvedPassingScore, SemesterSummary, StudentAchievement, SubjectNameRef,
     SubjectPlacementRef, TeachingAssignmentDetail,
 };
+use assessment_service::platform::employee_lookup::EmployeeNumbers;
 use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
-use assessment_service::platform::hr_lookup::EmployeeNumbers;
 use assessment_service::platform::profile_lookup::ProfileSummary;
 use assessment_service::platform::student_identity::StudentPersonalDataSummary;
 use axum::Router;
@@ -80,7 +80,7 @@ impl Respond for WorldResponder {
         let verb = req.method.as_str();
         route_academic(&world, verb, path, &query, &body)
             .or_else(|| route_enrollments_students(&world, verb, path, &query, &body))
-            .or_else(|| route_hr_profiles(&world, verb, path, &body))
+            .or_else(|| route_employee_profiles(&world, verb, path, &body))
             .unwrap_or_else(|| ResponseTemplate::new(404))
     }
 }
@@ -374,7 +374,7 @@ fn route_enrollments_search_and_students(
     None
 }
 
-fn route_hr_profiles(
+fn route_employee_profiles(
     world: &RaporWorld,
     verb: &str,
     path: &str,

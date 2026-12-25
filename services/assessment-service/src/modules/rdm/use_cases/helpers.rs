@@ -20,7 +20,7 @@ pub(super) async fn assert_teaches_user_id(
     user_id: Uuid,
     teaching_assignment_id: Uuid,
 ) -> Result<(), AppError> {
-    let Some(employee_id) = state.hr.find_employee_id_by_user_id(user_id).await? else {
+    let Some(employee_id) = state.employee.find_employee_id_by_user_id(user_id).await? else {
         return Err(AppError::forbidden("SUBJECT_TEACHER_ONLY"));
     };
     let teaches = state

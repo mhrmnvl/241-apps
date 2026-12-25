@@ -21,7 +21,7 @@ pub(super) async fn enrich_many(
     let emp_ids: Vec<Uuid> = rows.iter().map(|r| r.employee_id).collect();
     let employees = resolve_employee_refs(
         &emp_ids,
-        state.hr_lookup.as_ref(),
+        state.employee_lookup.as_ref(),
         state.profile_lookup.as_ref(),
     )
     .await?;
@@ -56,7 +56,7 @@ async fn enrich_my_pair(
         .collect();
     let employees = resolve_employee_refs(
         &emp_ids,
-        state.hr_lookup.as_ref(),
+        state.employee_lookup.as_ref(),
         state.profile_lookup.as_ref(),
     )
     .await?;
@@ -102,7 +102,7 @@ pub(crate) async fn get_mine(
 ) -> Result<MySchedulesDto, AppError> {
     let (student_id, employee_id) = tokio::try_join!(
         state.student_lookup.find_student_id_by_user_id(user_id),
-        state.hr_lookup.find_employee_id_by_user_id(user_id),
+        state.employee_lookup.find_employee_id_by_user_id(user_id),
     )?;
     let classroom_id = match student_id {
         Some(sid) => state.student_lookup.find_active_classroom_id(sid).await?,

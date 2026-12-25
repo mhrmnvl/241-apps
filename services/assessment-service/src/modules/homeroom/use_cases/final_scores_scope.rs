@@ -104,7 +104,7 @@ pub(super) async fn resolve_scope(
     let needs_emp = !full || has_permission(user, PERM_SCORES_UPDATE);
     let emp_id = if needs_emp {
         state
-            .hr
+            .employee
             .find_employee_id_by_user_id(user.user_uuid()?)
             .await?
     } else {

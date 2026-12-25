@@ -79,7 +79,7 @@ export function useTeachingAssignments(options: {
   })
 
   const employeesQuery = useQuery({
-    queryKey: ['hr', 'employees', 'active'],
+    queryKey: ['employee', 'employees', 'active'],
     queryFn: () => employeeRosterApi.list({ isActive: true }),
     enabled: canReadEmployees,
   })

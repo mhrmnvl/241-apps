@@ -25,7 +25,7 @@ use crate::modules::letters::{
     VoidLetterInput,
 };
 use crate::platform::academic_lookup::{ClassroomRef, SemesterRef};
-use crate::platform::hr_lookup::HrDirectoryRef;
+use crate::platform::employee_lookup::EmployeeDirectoryRef;
 use crate::platform::profile_lookup::SchoolProfileRef;
 use crate::platform::student_lookup::{
     StudentBasicRef, StudentDirectoryRef, StudentPersonalDataPartyRef, StudentPersonalDataRef,
@@ -100,7 +100,7 @@ use platform_core::response::PaginationMeta;
         StudentPersonalDataRef,
         SemesterRef,
         ClassroomRef,
-        HrDirectoryRef,
+        EmployeeDirectoryRef,
         SchoolProfileRef,
         OwnerModule,
         AttachmentSummaryDto,

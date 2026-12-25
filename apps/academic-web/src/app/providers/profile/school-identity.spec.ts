@@ -2,7 +2,11 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAuthStore } from '@mts241alikhlash/platform/auth'
-import { academicClient, hrClient, studentClient } from '@/shared/api/clients'
+import {
+  academicClient,
+  employeeClient,
+  studentClient,
+} from '@/shared/api/clients'
 import { schoolIdentityProvider } from './school-identity'
 
 const okResponse = () => new Response(null, { status: 200 })
@@ -15,7 +19,7 @@ describe('schoolIdentityProvider', () => {
 
   it('returns null without calling APIs when viewing another user profile', async () => {
     const studentSpy = vi.spyOn(studentClient, 'GET')
-    const hrSpy = vi.spyOn(hrClient, 'GET')
+    const employeeSpy = vi.spyOn(employeeClient, 'GET')
     const academicSpy = vi.spyOn(academicClient, 'GET')
 
     const result = await schoolIdentityProvider({
@@ -24,7 +28,7 @@ describe('schoolIdentityProvider', () => {
 
     expect(result).toBeNull()
     expect(studentSpy).not.toHaveBeenCalled()
-    expect(hrSpy).not.toHaveBeenCalled()
+    expect(employeeSpy).not.toHaveBeenCalled()
     expect(academicSpy).not.toHaveBeenCalled()
   })
 
@@ -73,7 +77,7 @@ describe('schoolIdentityProvider', () => {
       },
       response: okResponse(),
     })
-    const hrSpy = vi.spyOn(hrClient, 'GET')
+    const employeeSpy = vi.spyOn(employeeClient, 'GET')
     const academicSpy = vi.spyOn(academicClient, 'GET')
 
     const identity = await schoolIdentityProvider({
@@ -81,7 +85,7 @@ describe('schoolIdentityProvider', () => {
     })
 
     expect(studentSpy).toHaveBeenCalledWith('/students/me/classroom')
-    expect(hrSpy).not.toHaveBeenCalled()
+    expect(employeeSpy).not.toHaveBeenCalled()
     expect(academicSpy).not.toHaveBeenCalled()
     expect(identity).toEqual({
       className: 'VII-A',
@@ -102,7 +106,7 @@ describe('schoolIdentityProvider', () => {
     })
 
     const studentSpy = vi.spyOn(studentClient, 'GET')
-    const hrSpy = vi.spyOn(hrClient, 'GET').mockResolvedValue({
+    const employeeSpy = vi.spyOn(employeeClient, 'GET').mockResolvedValue({
       data: {
         statusCode: 200,
         message: 'ok',
@@ -173,7 +177,7 @@ describe('schoolIdentityProvider', () => {
     })
 
     expect(studentSpy).not.toHaveBeenCalled()
-    expect(hrSpy).toHaveBeenCalledWith('/employees/me')
+    expect(employeeSpy).toHaveBeenCalledWith('/employees/me')
     expect(academicSpy).toHaveBeenCalledWith('/teaching-assignments/me', {
       params: { query: { page: 1, limit: 100 } },
     })
@@ -198,7 +202,7 @@ describe('schoolIdentityProvider', () => {
       permissions: ['students.read'],
     })
 
-    vi.spyOn(hrClient, 'GET').mockRejectedValue(new Error('404'))
+    vi.spyOn(employeeClient, 'GET').mockRejectedValue(new Error('404'))
     vi.spyOn(academicClient, 'GET').mockRejectedValue(new Error('403'))
 
     const identity = await schoolIdentityProvider({

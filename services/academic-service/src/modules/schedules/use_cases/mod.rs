@@ -17,7 +17,7 @@ pub(super) async fn resolve_teacher_conflict_error(
 ) -> AppError {
     match resolve_employee_refs(
         &[conflict.employee_id],
-        state.hr_lookup.as_ref(),
+        state.employee_lookup.as_ref(),
         state.profile_lookup.as_ref(),
     )
     .await

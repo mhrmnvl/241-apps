@@ -126,7 +126,7 @@ function retryHomepage() {
 
       <LandingMetricsBand
         :student="activeProfile.student ?? null"
-        :hr="activeProfile.hr ?? null"
+        :employee="activeProfile.employee ?? null"
         :academic="activeProfile.academic ?? null"
       />
 
@@ -134,7 +134,7 @@ function retryHomepage() {
         :editorial="activeProfile.editorial"
         :identity="activeProfile.identity ?? null"
         :academic="activeProfile.academic ?? null"
-        :hr="activeProfile.hr ?? null"
+        :employee="activeProfile.employee ?? null"
         :media-url-base="mediaUrlBase"
         :media-urls="mediaUrls"
       />

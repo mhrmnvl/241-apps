@@ -83,7 +83,7 @@ describe('SchoolProfilePreviewView', () => {
       liveSnapshot: {
         identity: { name: 'MTs Persis 241 Al-Ikhlash' },
         academic: null,
-        hr: null,
+        employee: null,
         student: null,
         syncedAt: '2026-12-12T00:00:00Z',
       },

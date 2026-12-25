@@ -24,7 +24,7 @@ async fn enrich_many(
     let employee_ids: Vec<Uuid> = rows.iter().map(|row| row.employee_id).collect();
     let employees = resolve_employee_refs(
         &employee_ids,
-        state.hr_lookup.as_ref(),
+        state.employee_lookup.as_ref(),
         state.profile_lookup.as_ref(),
     )
     .await?;
@@ -120,7 +120,11 @@ pub(crate) async fn list_mine(
     filter: TeachingAssignmentListFilter,
     page: NormalizedPagination,
 ) -> Result<PagedTeachingAssignments, AppError> {
-    let Some(employee_id) = state.hr_lookup.find_employee_id_by_user_id(user_id).await? else {
+    let Some(employee_id) = state
+        .employee_lookup
+        .find_employee_id_by_user_id(user_id)
+        .await?
+    else {
         return Ok(PagedTeachingAssignments {
             items: Vec::new(),
             total: 0,

@@ -4,8 +4,8 @@ use uuid::Uuid;
 
 use crate::platform::profile_lookup::ProfileLookupPort;
 use crate::platform::school_snapshot::models::{
-    SchoolAcademicSnapshot, SchoolHrSnapshot, SchoolIdentitySnapshot, SchoolLeadershipMemberDto,
-    SchoolStudentSnapshot,
+    SchoolAcademicSnapshot, SchoolEmployeeSnapshot, SchoolIdentitySnapshot,
+    SchoolLeadershipMemberDto, SchoolStudentSnapshot,
 };
 
 pub(super) enum SliceOutcome<T> {
@@ -16,18 +16,18 @@ pub(super) enum SliceOutcome<T> {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct RawHrLeadership {
+struct RawEmployeeLeadership {
     user_id: Uuid,
     position_name: String,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct RawHrSummary {
+struct RawEmployeeSummary {
     total_employees: i64,
     teacher_count: i64,
     staff_count: i64,
-    leadership: Vec<RawHrLeadership>,
+    leadership: Vec<RawEmployeeLeadership>,
 }
 
 pub(super) async fn fetch_identity(
@@ -87,33 +87,33 @@ pub(super) async fn fetch_student(
     }
 }
 
-pub(super) async fn fetch_hr(
+pub(super) async fn fetch_employee(
     client: &ServiceClient,
-    hr_url: Option<&str>,
+    employee_url: Option<&str>,
     profile_lookup: &dyn ProfileLookupPort,
-) -> SliceOutcome<SchoolHrSnapshot> {
-    let Some(base_url) = hr_url else {
+) -> SliceOutcome<SchoolEmployeeSnapshot> {
+    let Some(base_url) = employee_url else {
         return SliceOutcome::Disabled;
     };
     let raw = match client
-        .get_data::<RawHrSummary>(base_url, "/employees/public-summary")
+        .get_data::<RawEmployeeSummary>(base_url, "/employees/public-summary")
         .await
     {
         Ok(summary) => summary,
         Err(err) => {
-            tracing::warn!(error = %err, "hr public summary snapshot failed; degrading");
+            tracing::warn!(error = %err, "employee public summary snapshot failed; degrading");
             return SliceOutcome::Degraded(None);
         }
     };
-    enrich_hr_leadership(raw, profile_lookup).await
+    enrich_employee_leadership(raw, profile_lookup).await
 }
 
-async fn enrich_hr_leadership(
-    raw: RawHrSummary,
+async fn enrich_employee_leadership(
+    raw: RawEmployeeSummary,
     profile_lookup: &dyn ProfileLookupPort,
-) -> SliceOutcome<SchoolHrSnapshot> {
+) -> SliceOutcome<SchoolEmployeeSnapshot> {
     if raw.leadership.is_empty() {
-        return SliceOutcome::Fresh(Some(SchoolHrSnapshot {
+        return SliceOutcome::Fresh(Some(SchoolEmployeeSnapshot {
             total_employees: raw.total_employees,
             teacher_count: raw.teacher_count,
             staff_count: raw.staff_count,
@@ -132,7 +132,7 @@ async fn enrich_hr_leadership(
                     position_name: m.position_name,
                 })
                 .collect();
-            SliceOutcome::Fresh(Some(SchoolHrSnapshot {
+            SliceOutcome::Fresh(Some(SchoolEmployeeSnapshot {
                 total_employees: raw.total_employees,
                 teacher_count: raw.teacher_count,
                 staff_count: raw.staff_count,
@@ -140,7 +140,7 @@ async fn enrich_hr_leadership(
             }))
         }
         Err(err) => {
-            tracing::warn!(error = %err, "hr leadership profile lookup failed; degrading");
+            tracing::warn!(error = %err, "employee leadership profile lookup failed; degrading");
             let leadership = raw
                 .leadership
                 .into_iter()
@@ -150,7 +150,7 @@ async fn enrich_hr_leadership(
                     position_name: m.position_name,
                 })
                 .collect();
-            SliceOutcome::Degraded(Some(SchoolHrSnapshot {
+            SliceOutcome::Degraded(Some(SchoolEmployeeSnapshot {
                 total_employees: raw.total_employees,
                 teacher_count: raw.teacher_count,
                 staff_count: raw.staff_count,

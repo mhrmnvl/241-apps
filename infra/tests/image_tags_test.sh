@@ -39,11 +39,11 @@ script="$tmp/repo/infra/scripts/image-tags.sh"
 commit Cargo.toml Cargo.lock rust-toolchain.toml crates/core/lib.rs services/Dockerfile .dockerignore \
   services/identity-service/main.rs services/exam-service/main.rs \
   package.json bun.lock bunfig.toml packages/ui/index.ts packages/vite-config/service-routes.js apps/Dockerfile apps/nginx.conf \
-  apps/hr-web/index.html apps/exam-web/index.html infra/gateway/nginx.conf infra/hosts.json docs/readme.md
+  apps/employee-web/index.html apps/exam-web/index.html infra/gateway/nginx.conf infra/hosts.json docs/readme.md
 
 "$script" >"$tmp/before"
 "$script" HEAD | cmp - "$tmp/before" || fail "two runs differ"
-[[ "$(cut -d= -f1 "$tmp/before" | tr '\n' ' ')" == "EXAM_SERVICE_TAG IDENTITY_SERVICE_TAG EXAM_WEB_TAG HR_WEB_TAG GATEWAY_TAG " ]] || fail "names: $(cat "$tmp/before")"
+[[ "$(cut -d= -f1 "$tmp/before" | tr '\n' ' ')" == "EXAM_SERVICE_TAG IDENTITY_SERVICE_TAG EXAM_WEB_TAG EMPLOYEE_WEB_TAG GATEWAY_TAG " ]] || fail "names: $(cat "$tmp/before")"
 grep -vqE '^[A-Z_]+_TAG=[0-9a-f]{16}$' "$tmp/before" && fail "format: $(cat "$tmp/before")"
 
 first="$(git rev-parse HEAD)"
@@ -52,9 +52,9 @@ expect_changes "EXAM_SERVICE " "one service"
 commit crates/core/lib.rs
 expect_changes "EXAM_SERVICE IDENTITY_SERVICE " "a shared crate"
 commit packages/ui/index.ts
-expect_changes "EXAM_WEB HR_WEB " "packages/ui"
+expect_changes "EXAM_WEB EMPLOYEE_WEB " "packages/ui"
 commit packages/vite-config/service-routes.js
-expect_changes "EXAM_WEB HR_WEB GATEWAY " "the route map"
+expect_changes "EXAM_WEB EMPLOYEE_WEB GATEWAY " "the route map"
 commit infra/hosts.json
 expect_changes "GATEWAY " "the addresses"
 commit docs/readme.md

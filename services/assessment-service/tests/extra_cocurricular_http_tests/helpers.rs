@@ -55,7 +55,7 @@ impl Respond for WorldResponder {
         let verb = req.method.as_str();
         route_semesters_and_rosters(&world, verb, path, &query)
             .or_else(|| route_classrooms(&world, verb, path, &query, &body))
-            .or_else(|| route_hr(&world, verb, path))
+            .or_else(|| route_employee(&world, verb, path))
             .or_else(|| route_enrollments(&world, verb, path, &query, &body))
             .unwrap_or_else(|| ResponseTemplate::new(404))
     }
@@ -171,7 +171,7 @@ fn route_classrooms(
     None
 }
 
-fn route_hr(world: &ExtraCocurrWorld, verb: &str, path: &str) -> Option<ResponseTemplate> {
+fn route_employee(world: &ExtraCocurrWorld, verb: &str, path: &str) -> Option<ResponseTemplate> {
     if verb == "GET" && path.starts_with("/employees/by-user/") {
         let uid = path
             .trim_start_matches("/employees/by-user/")

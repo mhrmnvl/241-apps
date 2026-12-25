@@ -19,7 +19,7 @@ use exam_service::modules::question_imports::{
 use exam_service::modules::questions::{QuestionPin, find_pinned_versions};
 use exam_service::platform::academic::HttpAcademicLookup;
 use exam_service::platform::assessment::HttpScorePublisher;
-use exam_service::platform::hr::HttpHrLookup;
+use exam_service::platform::employee::HttpEmployeeLookup;
 use exam_service::platform::identity::HttpIdentityDirectory;
 use exam_service::platform::student::HttpStudentLookup;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
@@ -115,7 +115,7 @@ fn make_state(
         )),
         storage,
         academic: Arc::new(HttpAcademicLookup::new(client.clone(), mock_uri.to_owned())),
-        hr: Arc::new(HttpHrLookup::new(client.clone(), mock_uri.to_owned())),
+        employee: Arc::new(HttpEmployeeLookup::new(client.clone(), mock_uri.to_owned())),
         student: Arc::new(HttpStudentLookup::new(client.clone(), mock_uri.to_owned())),
         identity_directory: Arc::new(HttpIdentityDirectory::new(client, mock_uri.to_owned())),
         score_publisher: Arc::new(HttpScorePublisher::new(

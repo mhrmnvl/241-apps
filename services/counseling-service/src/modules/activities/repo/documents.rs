@@ -181,7 +181,7 @@ mod tests {
     use super::*;
     use crate::modules::attachments::{delete_if_unreferenced, store_attachment};
     use crate::platform::academic_lookup::HttpAcademicLookup;
-    use crate::platform::hr_lookup::HttpHrLookup;
+    use crate::platform::employee_lookup::HttpEmployeeLookup;
     use crate::platform::profile_lookup::HttpProfileLookup;
     use crate::platform::student_lookup::HttpStudentLookup;
     use crate::state::CounselingState;
@@ -258,7 +258,7 @@ mod tests {
                 client.clone(),
                 "http://127.0.0.1:1".to_owned(),
             )),
-            hr_lookup: Arc::new(HttpHrLookup::new(
+            employee_lookup: Arc::new(HttpEmployeeLookup::new(
                 client.clone(),
                 "http://127.0.0.1:1".to_owned(),
             )),

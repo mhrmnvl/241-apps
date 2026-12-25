@@ -69,7 +69,7 @@ async fn build_state(cfg: LibraryConfig) -> Result<LibraryState, Box<dyn std::er
         )),
         employee_lookup: Arc::new(HttpEmployeeLookup::new(
             service_client.clone(),
-            cfg.hr_service_url,
+            cfg.employee_service_url,
         )),
         academic_lookup: Arc::new(HttpAcademicLookup::new(
             service_client.clone(),

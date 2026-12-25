@@ -7,8 +7,8 @@
 ## Depends on
 
 - `@mts241alikhlash/ui` (UI primitives and theme), `@mts241alikhlash/platform` (SSO auth, profile, address, layout), `@mts241alikhlash/web-shared` (typed `createServiceClient`, error handler, menu visibility, breadcrumbs).
-- `@mts241alikhlash/academic-api`, `@mts241alikhlash/student-api`, and `@mts241alikhlash/hr-api` (generated OpenAPI clients).
-- Backend services: `identity-service` (`:3000`), `academic-service` (`:3200`), `student-service` (`:3900`), and `hr-service` (`:3800`). Local Vite dev server runs on port `5173`.
+- `@mts241alikhlash/academic-api`, `@mts241alikhlash/student-api`, and `@mts241alikhlash/employee-api` (generated OpenAPI clients).
+- Backend services: `identity-service` (`:3000`), `academic-service` (`:3200`), `student-service` (`:3900`), and `employee-service` (`:3800`). Local Vite dev server runs on port `5173`.
 
 ## Rules specific to this package
 

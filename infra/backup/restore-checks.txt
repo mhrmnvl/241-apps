@@ -1,7 +1,7 @@
 identity users
 academic classrooms
 student students
-hr employees
+employee employees
 presence presence_scans
 inventory inventory_assets
 portal portal_posts

@@ -10,7 +10,7 @@ use uuid::Uuid;
 
 #[derive(Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
-struct HrMonthlyPresenceSummary {
+struct EmployeeMonthlyPresenceSummary {
     user_id: Uuid,
     present_days: i32,
     absent_days: i32,
@@ -118,7 +118,7 @@ async fn by_users_validates_token_accepts_iso_and_date_and_omits_missing(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn monthly_summary_matches_hr_service_contract_and_preserves_order(
+async fn monthly_summary_matches_employee_service_contract_and_preserves_order(
     pool: PgPool,
 ) -> TestResult {
     let harness = TestHarness::new(pool.clone());
@@ -195,11 +195,11 @@ async fn monthly_summary_matches_hr_service_contract_and_preserves_order(
     )
     .await?;
     assert_eq!(st, StatusCode::OK);
-    let parsed: Vec<HrMonthlyPresenceSummary> = serde_json::from_value(body["data"].clone())?;
+    let parsed: Vec<EmployeeMonthlyPresenceSummary> = serde_json::from_value(body["data"].clone())?;
     assert_eq!(
         parsed,
         vec![
-            HrMonthlyPresenceSummary {
+            EmployeeMonthlyPresenceSummary {
                 user_id: u_zero,
                 present_days: 0,
                 absent_days: 0,
@@ -209,7 +209,7 @@ async fn monthly_summary_matches_hr_service_contract_and_preserves_order(
                 leave_days: 0,
                 official_duty_days: 0,
             },
-            HrMonthlyPresenceSummary {
+            EmployeeMonthlyPresenceSummary {
                 user_id: u1,
                 present_days: 2,
                 absent_days: 1,

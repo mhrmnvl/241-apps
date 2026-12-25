@@ -22,7 +22,7 @@ pub struct PortalConfig {
     pub s3_public_endpoint: String,
     pub s3_signed_url_expiry_secs: u64,
     pub academic_service_url: Option<String>,
-    pub hr_service_url: Option<String>,
+    pub employee_service_url: Option<String>,
     pub student_service_url: Option<String>,
     pub profile_lookup_cache_ttl: Duration,
     pub profile_lookup_cache_max_entries: usize,
@@ -51,7 +51,7 @@ impl PortalConfig {
             s3_public_endpoint,
             s3_signed_url_expiry_secs: parse_presign_expiry(&env)?,
             academic_service_url: env.optional("ACADEMIC_SERVICE_URL"),
-            hr_service_url: env.optional("HR_SERVICE_URL"),
+            employee_service_url: env.optional("EMPLOYEE_SERVICE_URL"),
             student_service_url: env.optional("STUDENT_SERVICE_URL"),
             profile_lookup_cache_ttl: Duration::from_millis(env.parsed(
                 "PROFILE_LOOKUP_CACHE_TTL_MS",

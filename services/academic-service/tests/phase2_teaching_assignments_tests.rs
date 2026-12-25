@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use academic_service::platform::hr_lookup::EmployeeRef;
+use academic_service::platform::employee_lookup::EmployeeRef;
 use academic_service::platform::profile_lookup::ProfileSummary;
 use platform_core::identity::Identity;
 
@@ -143,7 +143,7 @@ async fn insert_subject(
 async fn seed_employee(app: &TestApp, nip: &str, username: &str, name: &str) -> (Uuid, Uuid) {
     let employee_id = Uuid::new_v4();
     let user_id = Uuid::new_v4();
-    app.hr_lookup
+    app.employee_lookup
         .insert(EmployeeRef {
             id: employee_id,
             user_id,
@@ -571,7 +571,7 @@ async fn assert_me_permissions_and_unmapped_user(app: &TestApp) -> TestResult {
         .await?;
     assert_eq!(st_forbid_list, StatusCode::FORBIDDEN);
 
-    let hr_before = app.hr_lookup.call_count();
+    let employee_before = app.employee_lookup.call_count();
     let prof_before = app.profile_lookup.call_count();
     let (st_empty, body_empty) = app
         .bearer(
@@ -587,8 +587,11 @@ async fn assert_me_permissions_and_unmapped_user(app: &TestApp) -> TestResult {
         (&json!([]), &json!(0))
     );
     assert_eq!(
-        (app.hr_lookup.call_count(), app.profile_lookup.call_count()),
-        (hr_before + 1, prof_before)
+        (
+            app.employee_lookup.call_count(),
+            app.profile_lookup.call_count()
+        ),
+        (employee_before + 1, prof_before)
     );
     Ok(())
 }
@@ -623,12 +626,12 @@ async fn assert_me_mapped_user_and_fail_closed(
         (&json!(1), &json!(emp1))
     );
 
-    app.hr_lookup.set_fail_503(true);
+    app.employee_lookup.set_fail_503(true);
     let (st_503, _) = app
         .bearer(Method::GET, "/teaching-assignments/me", "emp1_me", None)
         .await?;
     assert_eq!(st_503, StatusCode::SERVICE_UNAVAILABLE);
-    app.hr_lookup.set_fail_503(false);
+    app.employee_lookup.set_fail_503(false);
     Ok(())
 }
 
@@ -696,7 +699,7 @@ async fn assert_internal_by_ids_guards(app: &TestApp) -> TestResult {
     .await?;
     assert_eq!(st_unauth, StatusCode::UNAUTHORIZED);
 
-    let hr_0 = app.hr_lookup.call_count();
+    let employee_0 = app.employee_lookup.call_count();
     let prof_0 = app.profile_lookup.call_count();
     let (st_empty, body_empty) = app
         .internal(
@@ -708,8 +711,11 @@ async fn assert_internal_by_ids_guards(app: &TestApp) -> TestResult {
     assert_eq!(st_empty, StatusCode::OK);
     assert_eq!(body_empty["data"], json!([]));
     assert_eq!(
-        (app.hr_lookup.call_count(), app.profile_lookup.call_count()),
-        (hr_0, prof_0)
+        (
+            app.employee_lookup.call_count(),
+            app.profile_lookup.call_count()
+        ),
+        (employee_0, prof_0)
     );
 
     let too_many: Vec<Uuid> = (0..501).map(|_| Uuid::new_v4()).collect();
@@ -784,7 +790,7 @@ async fn assert_internal_by_ids_and_by_employee(app: &TestApp, fx: &InternalFixt
     assert_eq!(emp_rows.len(), 3);
     assert_eq!(emp_rows[0]["employeeUserId"], json!(fx.emp1_user));
 
-    let hr_before_empty = app.hr_lookup.call_count();
+    let employee_before_empty = app.employee_lookup.call_count();
     let (st_emp_none, body_emp_none) = app
         .internal(
             Method::GET,
@@ -799,8 +805,11 @@ async fn assert_internal_by_ids_and_by_employee(app: &TestApp, fx: &InternalFixt
     assert_eq!(st_emp_none, StatusCode::OK);
     assert_eq!(body_emp_none["data"], json!([]));
     assert_eq!(
-        (app.hr_lookup.call_count(), app.profile_lookup.call_count()),
-        (hr_before_empty, prof_0)
+        (
+            app.employee_lookup.call_count(),
+            app.profile_lookup.call_count()
+        ),
+        (employee_before_empty, prof_0)
     );
     app.profile_lookup.set_fail_503(false);
     Ok(())
@@ -1044,9 +1053,9 @@ async fn teaching_assignments_6_internal_endpoints_and_zero_overfetch(pool: PgPo
     assert_internal_by_ids_guards(&app).await?;
     assert_internal_by_ids_and_by_employee(&app, &fx).await?;
 
-    app.hr_lookup.set_fail_503(true);
+    app.employee_lookup.set_fail_503(true);
     app.profile_lookup.set_fail_503(true);
-    let hr_before = app.hr_lookup.call_count();
+    let employee_before = app.employee_lookup.call_count();
     let prof_before = app.profile_lookup.call_count();
 
     assert_internal_employee_ids_and_load(&app, &fx).await?;
@@ -1054,10 +1063,13 @@ async fn teaching_assignments_6_internal_endpoints_and_zero_overfetch(pool: PgPo
     assert_internal_exists_and_bad_uuids(&app, &fx).await?;
 
     assert_eq!(
-        (app.hr_lookup.call_count(), app.profile_lookup.call_count()),
-        (hr_before, prof_before)
+        (
+            app.employee_lookup.call_count(),
+            app.profile_lookup.call_count()
+        ),
+        (employee_before, prof_before)
     );
-    app.hr_lookup.set_fail_503(false);
+    app.employee_lookup.set_fail_503(false);
     app.profile_lookup.set_fail_503(false);
     Ok(())
 }

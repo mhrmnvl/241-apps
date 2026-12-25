@@ -2,19 +2,19 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type {
   SchoolAcademicSnapshot,
-  SchoolHrSnapshot,
+  SchoolEmployeeSnapshot,
   SchoolStudentSnapshot,
 } from '../types'
 
 const props = withDefaults(
   defineProps<{
     student?: SchoolStudentSnapshot | null
-    hr?: SchoolHrSnapshot | null
+    employee?: SchoolEmployeeSnapshot | null
     academic?: SchoolAcademicSnapshot | null
   }>(),
   {
     student: null,
-    hr: null,
+    employee: null,
     academic: null,
   },
 )
@@ -43,12 +43,12 @@ const metrics = computed<MetricTile[]>(() => {
     })
   }
 
-  if (props.hr) {
+  if (props.employee) {
     list.push({
       id: 'teachers',
-      value: props.hr.teacherCount,
+      value: props.employee.teacherCount,
       label: 'Guru pendidik',
-      detail: `${props.hr.totalEmployees} total pegawai aktif`,
+      detail: `${props.employee.totalEmployees} total pegawai aktif`,
       target: '#profil',
     })
   }

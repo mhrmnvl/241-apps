@@ -6,8 +6,8 @@ use correspondence_service::platform::LookupOutcome;
 use correspondence_service::platform::academic_lookup::{
     AcademicLookupPort, ActiveAcademicYearRef, ClassroomRef, HttpAcademicLookup,
 };
-use correspondence_service::platform::hr_lookup::{
-    EmployeeDirectoryRow, HrLookupPort, HttpHrLookup,
+use correspondence_service::platform::employee_lookup::{
+    EmployeeDirectoryRow, EmployeeLookupPort, HttpEmployeeLookup,
 };
 use correspondence_service::platform::identity_lookup::{
     HttpIdentityLookup, IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
@@ -300,7 +300,7 @@ async fn assert_academic_classrooms_cache(client: ServiceClient) -> TestResult {
     Ok(())
 }
 
-async fn assert_hr_cache(client: ServiceClient) -> TestResult {
+async fn assert_employee_cache(client: ServiceClient) -> TestResult {
     let server = MockServer::start().await;
     let (emp_id, emp_user_id) = (Uuid::new_v4(), Uuid::new_v4());
     Mock::given(method("GET"))
@@ -318,7 +318,7 @@ async fn assert_hr_cache(client: ServiceClient) -> TestResult {
         .mount(&server)
         .await;
 
-    let hr = HttpHrLookup::new(client, Some(server.uri()), CACHE_TTL);
+    let employee = HttpEmployeeLookup::new(client, Some(server.uri()), CACHE_TTL);
     let expected = vec![EmployeeDirectoryRow {
         id: emp_id,
         user_id: emp_user_id,
@@ -326,10 +326,10 @@ async fn assert_hr_cache(client: ServiceClient) -> TestResult {
         positions: vec!["Kepala Madrasah".to_owned(), "Guru Fiqih".to_owned()],
     }];
     assert_eq!(
-        hr.list_employees().await,
+        employee.list_employees().await,
         LookupOutcome::ok(expected.clone())
     );
-    assert_eq!(hr.list_employees().await, LookupOutcome::ok(expected));
+    assert_eq!(employee.list_employees().await, LookupOutcome::ok(expected));
     Ok(())
 }
 
@@ -380,7 +380,7 @@ async fn http_adapters_send_provisioning_token_and_cache_hits() -> TestResult {
     assert_identity_profiles_cache(client.clone()).await?;
     assert_academic_year_cache(client.clone()).await?;
     assert_academic_classrooms_cache(client.clone()).await?;
-    assert_hr_cache(client.clone()).await?;
+    assert_employee_cache(client.clone()).await?;
     assert_student_cache(client).await?;
     Ok(())
 }
@@ -406,9 +406,9 @@ async fn assert_missing_urls_degrade(client: ServiceClient) {
         LookupOutcome::degraded(Vec::new())
     );
 
-    let hr_blank = HttpHrLookup::new(client.clone(), Some("  ".to_owned()), CACHE_TTL);
+    let employee_blank = HttpEmployeeLookup::new(client.clone(), Some("  ".to_owned()), CACHE_TTL);
     assert_eq!(
-        hr_blank.list_employees().await,
+        employee_blank.list_employees().await,
         LookupOutcome::degraded(Vec::new())
     );
 
@@ -424,7 +424,7 @@ async fn assert_all_adapters_degrade_against(client: ServiceClient, uri: &str) {
     let uid = Uuid::new_v4();
     let identity = HttpIdentityLookup::new(client.clone(), uri.to_owned(), CACHE_TTL);
     let academic = HttpAcademicLookup::new(client.clone(), Some(uri.to_owned()), CACHE_TTL);
-    let hr = HttpHrLookup::new(client.clone(), Some(uri.to_owned()), CACHE_TTL);
+    let employee = HttpEmployeeLookup::new(client.clone(), Some(uri.to_owned()), CACHE_TTL);
     let student = HttpStudentLookup::new(client, Some(uri.to_owned()), CACHE_TTL);
 
     assert_eq!(
@@ -444,7 +444,7 @@ async fn assert_all_adapters_degrade_against(client: ServiceClient, uri: &str) {
         LookupOutcome::degraded(Vec::new())
     );
     assert_eq!(
-        hr.list_employees().await,
+        employee.list_employees().await,
         LookupOutcome::degraded(Vec::new())
     );
     assert_eq!(
@@ -497,9 +497,12 @@ async fn adapters_degrade_gracefully_on_missing_url_500_invalid_json_and_timeout
         .expect(1)
         .mount(&recovery_server)
         .await;
-    let hr = HttpHrLookup::new(normal_client, Some(recovery_server.uri()), CACHE_TTL);
-    assert!(hr.list_employees().await.degraded);
-    assert_eq!(hr.list_employees().await, LookupOutcome::ok(Vec::new()));
+    let employee = HttpEmployeeLookup::new(normal_client, Some(recovery_server.uri()), CACHE_TTL);
+    assert!(employee.list_employees().await.degraded);
+    assert_eq!(
+        employee.list_employees().await,
+        LookupOutcome::ok(Vec::new())
+    );
     Ok(())
 }
 

@@ -70,16 +70,16 @@ describe('AppShellLayout', () => {
   beforeEach(() => {
     document.body.innerHTML = ''
     sso.list = []
-    configureAuth({ ssoApp: 'hr' })
+    configureAuth({ ssoApp: 'employee' })
   })
 
   it('renders menu sections from an array and the fallback switcher name', async () => {
     const wrapper = await mountShell({
-      name: '241 HR',
+      name: '241 Kepegawaian',
       menuSections: [section('Pegawai')],
     })
     expect(wrapper.text()).toContain('Pegawai')
-    expect(wrapper.text()).toContain('241 HR')
+    expect(wrapper.text()).toContain('241 Kepegawaian')
     expect(wrapper.get('img').attributes('src')).toBe('/logo.webp')
   })
 

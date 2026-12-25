@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use axum::http::StatusCode;
 use counseling_service::platform::academic_lookup::{AcademicLookupPort, HttpAcademicLookup};
-use counseling_service::platform::hr_lookup::{HrLookupPort, HttpHrLookup};
+use counseling_service::platform::employee_lookup::{EmployeeLookupPort, HttpEmployeeLookup};
 use counseling_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
 use counseling_service::platform::student_lookup::{
     HttpStudentLookup, StudentLookupPort, StudentSearchQuery,
@@ -188,7 +188,7 @@ async fn academic_lookup_fetches_active_semester_list_and_classrooms() -> TestRe
 }
 
 #[tokio::test]
-async fn hr_lookup_fetches_directory_and_fails_closed() -> TestResult {
+async fn employee_lookup_fetches_directory_and_fails_closed() -> TestResult {
     let server = MockServer::start().await;
     let (emp_id, user_id) = (Uuid::new_v4(), Uuid::new_v4());
 
@@ -201,8 +201,8 @@ async fn hr_lookup_fetches_directory_and_fails_closed() -> TestResult {
         .mount(&server)
         .await;
 
-    let hr = HttpHrLookup::new(make_client()?, server.uri());
-    let rows = hr.list_directory().await?;
+    let employee = HttpEmployeeLookup::new(make_client()?, server.uri());
+    let rows = employee.list_directory().await?;
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].id, emp_id);
     assert_eq!(rows[0].positions, vec!["Guru BK".to_owned()]);
@@ -213,7 +213,7 @@ async fn hr_lookup_fetches_directory_and_fails_closed() -> TestResult {
         .respond_with(ResponseTemplate::new(502))
         .mount(&err_server)
         .await;
-    let failing = HttpHrLookup::new(make_client()?, err_server.uri());
+    let failing = HttpEmployeeLookup::new(make_client()?, err_server.uri());
     let err = failing
         .list_directory()
         .await

@@ -95,14 +95,14 @@ def main():
     for subject in subjects:
         site.add("academic", "/curriculum-subjects", curriculumId=curriculum["id"], subjectId=subject["id"], passingScore=70)
 
-    kind = site.get("hr", "/employment-types")[0]["id"]
+    kind = site.get("employee", "/employment-types")[0]["id"]
     roles = {role["code"]: role["id"] for role in site.get("admin", "/roles?limit=100")}
     staff = {}
     for role in ROLES:
         if role["code"] in ("SUPER_ADMIN", "STUDENT", "APPLICANT"):
             continue
         login = role["code"].lower().replace("_", ".")
-        employee = site.add("hr", "/employees", employmentTypeId=kind, username=login, password=password,
+        employee = site.add("employee", "/employees", employmentTypeId=kind, username=login, password=password,
                             **site.person("Contoh " + role["name"]))
         if role["code"] != "EMPLOYEE":
             site.add("admin", "/roles/%s/assign" % roles[role["code"]], userId=employee["userId"])

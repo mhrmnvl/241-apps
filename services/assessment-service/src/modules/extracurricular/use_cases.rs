@@ -44,7 +44,7 @@ async fn resolve_employee_if_needed(
         return Ok(None);
     }
     let user_uuid = user.user_uuid()?;
-    state.hr.find_employee_id_by_user_id(user_uuid).await
+    state.employee.find_employee_id_by_user_id(user_uuid).await
 }
 
 async fn find_roster(

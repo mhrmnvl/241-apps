@@ -20,7 +20,7 @@ day="${BACKUP_DATE:-$(TZ="${TZ:-Asia/Jakarta}" date +%F)}"
 run="${day}T$(TZ="${TZ:-Asia/Jakarta}" date +%H%M%S)"
 recipient="${BACKUP_AGE_RECIPIENT:-}"
 remote="${BACKUP_RCLONE_REMOTE:-}"
-read -ra databases <<<"${BACKUP_DATABASES:-identity academic student hr presence inventory portal admission assessment exam finance correspondence counseling library}"
+read -ra databases <<<"${BACKUP_DATABASES:-identity academic student employee presence inventory portal admission assessment exam finance correspondence counseling library}"
 read -ra as_postgres <<<"${BACKUP_AS_POSTGRES:-}"
 
 if [[ -z $recipient ]] || ! age -r "$recipient" </dev/null >/dev/null; then

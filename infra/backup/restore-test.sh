@@ -3,7 +3,7 @@ set -euo pipefail
 
 folder="${1:?usage: restore-test.sh <day-folder>}"
 checks="${BACKUP_RESTORE_CHECKS:-$(dirname "${BASH_SOURCE[0]}")/restore-checks.txt}"
-read -ra databases <<<"${BACKUP_DATABASES:-identity academic student hr presence inventory portal admission assessment exam finance correspondence counseling library}"
+read -ra databases <<<"${BACKUP_DATABASES:-identity academic student employee presence inventory portal admission assessment exam finance correspondence counseling library}"
 read -ra as_postgres <<<"${BACKUP_AS_POSTGRES:-}"
 
 query() {

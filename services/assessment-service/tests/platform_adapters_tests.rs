@@ -6,10 +6,10 @@ use std::time::Duration;
 use assessment_service::platform::academic_lookup::{
     AcademicLookupPort, HttpAcademicLookup, LessonScope, PassingScoreQuery,
 };
+use assessment_service::platform::employee_lookup::{EmployeeLookupPort, HttpEmployeeLookup};
 use assessment_service::platform::enrollment_lookup::{
     EnrollmentLookupPort, EnrollmentSearchQuery, HttpEnrollmentLookup,
 };
-use assessment_service::platform::hr_lookup::{HrLookupPort, HttpHrLookup};
 use assessment_service::platform::presence_lookup::{
     HttpPresenceLookup, PresenceDayStatus, PresenceLookupPort,
 };
@@ -302,7 +302,7 @@ async fn verify_profile_expiry_eviction_and_zero_ttl(
     Ok(())
 }
 
-async fn mount_role_hr_and_student_mocks(
+async fn mount_role_employee_and_student_mocks(
     server: &MockServer,
     user_id: Uuid,
     emp_id: Uuid,
@@ -347,7 +347,8 @@ async fn mount_role_hr_and_student_mocks(
 }
 
 #[tokio::test]
-async fn profile_lookup_role_holder_and_hr_and_student_identity_match_contract() -> TestResult {
+async fn profile_lookup_role_holder_and_employee_and_student_identity_match_contract() -> TestResult
+{
     let server = MockServer::start().await;
     let (user_id, emp_id, student_id, role_uid) = (
         Uuid::new_v4(),
@@ -355,7 +356,7 @@ async fn profile_lookup_role_holder_and_hr_and_student_identity_match_contract()
         Uuid::new_v4(),
         Uuid::new_v4(),
     );
-    mount_role_hr_and_student_mocks(&server, user_id, emp_id, student_id, role_uid).await;
+    mount_role_employee_and_student_mocks(&server, user_id, emp_id, student_id, role_uid).await;
 
     let profiles = HttpProfileLookup::new(
         make_client(Duration::from_secs(3))?,
@@ -367,14 +368,17 @@ async fn profile_lookup_role_holder_and_hr_and_student_identity_match_contract()
         vec![role_uid]
     );
 
-    let hr = HttpHrLookup::new(make_client(Duration::from_secs(3))?, server.uri());
-    assert_eq!(hr.find_employee_id_by_user_id(user_id).await?, Some(emp_id));
-    let numbers = hr.find_numbers(user_id).await?;
+    let employee = HttpEmployeeLookup::new(make_client(Duration::from_secs(3))?, server.uri());
+    assert_eq!(
+        employee.find_employee_id_by_user_id(user_id).await?,
+        Some(emp_id)
+    );
+    let numbers = employee.find_numbers(user_id).await?;
     assert_eq!(
         (numbers.nip.as_deref(), numbers.nuptk.as_deref()),
         (Some("19800101"), None)
     );
-    assert!(hr.employee_exists(emp_id).await?);
+    assert!(employee.employee_exists(emp_id).await?);
 
     verify_student_identity_and_biodata_chunks(&server, user_id, student_id).await
 }
@@ -1191,7 +1195,7 @@ async fn adapters_fail_closed_with_503_on_upstream_500_invalid_json_and_timeout(
         StatusCode::SERVICE_UNAVAILABLE,
     )?;
     assert_status(
-        HttpHrLookup::new(client.clone(), err_server.uri())
+        HttpEmployeeLookup::new(client.clone(), err_server.uri())
             .find_numbers(uid)
             .await,
         StatusCode::SERVICE_UNAVAILABLE,
@@ -1219,7 +1223,7 @@ async fn verify_malformed_and_timeout_503(uid: Uuid) -> TestResult {
 
     let client = make_client(Duration::from_secs(3))?;
     assert_status(
-        HttpHrLookup::new(client.clone(), bad_server.uri())
+        HttpEmployeeLookup::new(client.clone(), bad_server.uri())
             .employee_exists(uid)
             .await,
         StatusCode::SERVICE_UNAVAILABLE,

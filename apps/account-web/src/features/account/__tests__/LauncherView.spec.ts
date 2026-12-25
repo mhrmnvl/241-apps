@@ -16,7 +16,7 @@ const ALL_TWELVE_APPS: SsoApp[] = [
     label: 'BK & Kesantrian',
     url: 'http://localhost:5186',
   },
-  { key: 'hr', label: 'Kepegawaian', url: 'http://localhost:5177' },
+  { key: 'employee', label: 'Kepegawaian', url: 'http://localhost:5177' },
   { key: 'finance', label: 'Keuangan', url: 'http://localhost:5178' },
   { key: 'inventory', label: 'Inventaris', url: 'http://localhost:5179' },
   { key: 'correspondence', label: 'Persuratan', url: 'http://localhost:5184' },

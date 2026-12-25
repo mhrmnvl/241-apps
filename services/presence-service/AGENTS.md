@@ -12,5 +12,5 @@ Read [README.md](README.md) first, then the root [AGENTS.md](../../AGENTS.md).
 ## Working here
 
 - Zero comments in `.rs` files; `<= 200` non-empty production lines per `.rs` file.
-- Strict roster independence: never reference HR/academic tables, columns, or role names.
+- Strict roster independence: never reference employee/academic tables, columns, or role names.
 - Every `repo/` query and command must have a `#[sqlx::test]` against PostgreSQL 16.

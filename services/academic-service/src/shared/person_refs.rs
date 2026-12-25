@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::platform::hr_lookup::HrLookupPort;
+use crate::platform::employee_lookup::EmployeeLookupPort;
 use crate::platform::profile_lookup::{ProfileLookupPort, ProfileSummary};
 use crate::platform::student_lookup::StudentLookupPort;
 
@@ -55,13 +55,13 @@ fn to_user_ref(profile: &ProfileSummary) -> UserRefDto {
 
 pub async fn resolve_employee_refs(
     employee_ids: &[Uuid],
-    hr_lookup: &dyn HrLookupPort,
+    employee_lookup: &dyn EmployeeLookupPort,
     profile_lookup: &dyn ProfileLookupPort,
 ) -> Result<HashMap<Uuid, EmployeePersonRef>, AppError> {
     if employee_ids.is_empty() {
         return Ok(HashMap::new());
     }
-    let employees = hr_lookup.list_employees_by_ids(employee_ids).await?;
+    let employees = employee_lookup.list_employees_by_ids(employee_ids).await?;
     if employees.is_empty() {
         return Ok(HashMap::new());
     }

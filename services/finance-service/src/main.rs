@@ -69,7 +69,10 @@ async fn build_state(cfg: FinanceConfig) -> Result<FinanceState, Box<dyn std::er
             Arc::clone(&identity_lookup),
         )),
         identity_lookup,
-        payroll_runs: Arc::new(HttpPayrollRuns::new(client.clone(), cfg.hr_service_url)),
+        payroll_runs: Arc::new(HttpPayrollRuns::new(
+            client.clone(),
+            cfg.employee_service_url,
+        )),
         admission_lookup: Arc::new(HttpAdmissionLookup::new(
             client.clone(),
             cfg.admission_service_url.clone(),

@@ -7,7 +7,7 @@ members = [
   "services/correspondence-service",
   "services/identity-service",
   "services/student-service",
-  "services/hr-service",
+  "services/employee-service",
   "services/academic-service",
   "services/inventory-service",
   "services/presence-service",

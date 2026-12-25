@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use academic_service::platform::hr_lookup::EmployeeRef;
+use academic_service::platform::employee_lookup::EmployeeRef;
 use academic_service::platform::profile_lookup::ProfileSummary;
 use academic_service::platform::student_lookup::StudentRef;
 
@@ -102,7 +102,7 @@ async fn insert_classroom(
 async fn seed_employee(app: &TestApp, nip: &str, username: &str, name: &str) -> (Uuid, Uuid) {
     let employee_id = Uuid::new_v4();
     let user_id = Uuid::new_v4();
-    app.hr_lookup
+    app.employee_lookup
         .insert(EmployeeRef {
             id: employee_id,
             user_id,
@@ -173,7 +173,7 @@ async fn assert_supervisor_auth(
     Ok(())
 }
 
-async fn assert_supervisor_hr_and_fk_guards(
+async fn assert_supervisor_employee_and_fk_guards(
     app: &TestApp,
     c1: Uuid,
     sem_active: Uuid,
@@ -195,7 +195,7 @@ async fn assert_supervisor_hr_and_fk_guards(
         assert_eq!(st, StatusCode::NOT_FOUND);
     }
 
-    app.hr_lookup.set_fail_503(true);
+    app.employee_lookup.set_fail_503(true);
     let (st_503, _) = app
         .bearer(
             Method::POST,
@@ -205,7 +205,7 @@ async fn assert_supervisor_hr_and_fk_guards(
         )
         .await?;
     assert_eq!(st_503, StatusCode::SERVICE_UNAVAILABLE);
-    app.hr_lookup.set_fail_503(false);
+    app.employee_lookup.set_fail_503(false);
     Ok(())
 }
 
@@ -374,7 +374,7 @@ async fn assert_supervisor_patch_rejections(
         assert_eq!(st, expected);
     }
 
-    app.hr_lookup.set_fail_503(true);
+    app.employee_lookup.set_fail_503(true);
     let (st_503, _) = app
         .bearer(
             Method::PATCH,
@@ -384,7 +384,7 @@ async fn assert_supervisor_patch_rejections(
         )
         .await?;
     assert_eq!(st_503, StatusCode::SERVICE_UNAVAILABLE);
-    app.hr_lookup.set_fail_503(false);
+    app.employee_lookup.set_fail_503(false);
     Ok(())
 }
 
@@ -457,7 +457,9 @@ async fn assert_supervisor_no_active_semester_order(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn classroom_supervisors_crud_hr_exists_and_soft_delete_recreate(pool: PgPool) -> TestResult {
+async fn classroom_supervisors_crud_employee_exists_and_soft_delete_recreate(
+    pool: PgPool,
+) -> TestResult {
     let app = TestApp::new(pool.clone());
     grant_classroom_perms(&app).await;
     let y_active = insert_year(&pool, "2025/2026", 2025, true).await?;
@@ -472,7 +474,7 @@ async fn classroom_supervisors_crud_hr_exists_and_soft_delete_recreate(pool: PgP
     let (emp2, _) = seed_employee(&app, "198102", "guru.fatimah", "Ustadzah Fatimah").await;
 
     assert_supervisor_auth(&app, c1, sem_active, emp1).await?;
-    assert_supervisor_hr_and_fk_guards(&app, c1, sem_active, emp1).await?;
+    assert_supervisor_employee_and_fk_guards(&app, c1, sem_active, emp1).await?;
     let (sup1_id, _) =
         assert_supervisor_create_conflict_and_multi_class(&app, c1, c2, sem_active, emp1, emp2)
             .await?;

@@ -6,7 +6,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::platform::academic::{AcademicLookupPort, TeachingAssignmentRef};
-use crate::platform::hr::HrLookupPort;
+use crate::platform::employee::EmployeeLookupPort;
 use crate::shared::teacher_scope::has_permission;
 
 pub struct GradingScope {
@@ -19,7 +19,7 @@ pub struct GradingScope {
 
 impl GradingScope {
     pub async fn for_read(
-        hr: Arc<dyn HrLookupPort>,
+        employee: Arc<dyn EmployeeLookupPort>,
         academic: Arc<dyn AcademicLookupPort>,
         user: &AuthenticatedUser,
     ) -> Result<Self, AppError> {
@@ -32,11 +32,11 @@ impl GradingScope {
         {
             return Ok(Self::fixed(academic, false, true));
         }
-        Self::scoped(hr, academic, user).await
+        Self::scoped(employee, academic, user).await
     }
 
     pub async fn for_write(
-        hr: Arc<dyn HrLookupPort>,
+        employee: Arc<dyn EmployeeLookupPort>,
         academic: Arc<dyn AcademicLookupPort>,
         user: &AuthenticatedUser,
     ) -> Result<Self, AppError> {
@@ -46,7 +46,7 @@ impl GradingScope {
         if !has_permission(user, "exam-grading.grade") {
             return Ok(Self::fixed(academic, false, true));
         }
-        Self::scoped(hr, academic, user).await
+        Self::scoped(employee, academic, user).await
     }
 
     fn fixed(academic: Arc<dyn AcademicLookupPort>, all: bool, empty: bool) -> Self {
@@ -60,11 +60,13 @@ impl GradingScope {
     }
 
     async fn scoped(
-        hr: Arc<dyn HrLookupPort>,
+        employee: Arc<dyn EmployeeLookupPort>,
         academic: Arc<dyn AcademicLookupPort>,
         user: &AuthenticatedUser,
     ) -> Result<Self, AppError> {
-        let employee_id = hr.find_employee_id_by_user_id(user.user_uuid()?).await?;
+        let employee_id = employee
+            .find_employee_id_by_user_id(user.user_uuid()?)
+            .await?;
         Ok(Self {
             all: false,
             empty: false,

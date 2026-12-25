@@ -78,7 +78,7 @@ pub(crate) async fn get_classroom_context(
     let (employees, students) = tokio::try_join!(
         resolve_employee_refs(
             &employee_ids,
-            state.hr_lookup.as_ref(),
+            state.employee_lookup.as_ref(),
             state.profile_lookup.as_ref(),
         ),
         resolve_student_refs(

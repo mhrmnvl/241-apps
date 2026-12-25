@@ -1730,10 +1730,10 @@
               "editorial": {
                 "$ref": "#/components/schemas/SchoolProfileEditorialDto"
               },
-              "hr": {
+              "employee": {
                 "oneOf": [
                   {
-                    "$ref": "#/components/schemas/SchoolHrSnapshot"
+                    "$ref": "#/components/schemas/SchoolEmployeeSnapshot"
                   },
                   {
                     "type": "null"
@@ -4926,10 +4926,10 @@
           "editorial": {
             "$ref": "#/components/schemas/SchoolProfileEditorialDto"
           },
-          "hr": {
+          "employee": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/SchoolHrSnapshot"
+                "$ref": "#/components/schemas/SchoolEmployeeSnapshot"
               },
               {
                 "type": "null"
@@ -5327,7 +5327,7 @@
         ],
         "type": "object"
       },
-      "SchoolHrSnapshot": {
+      "SchoolEmployeeSnapshot": {
         "properties": {
           "leadership": {
             "items": {
@@ -5485,10 +5485,10 @@
               }
             ]
           },
-          "hr": {
+          "employee": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/SchoolHrSnapshot"
+                "$ref": "#/components/schemas/SchoolEmployeeSnapshot"
               },
               {
                 "type": "null"

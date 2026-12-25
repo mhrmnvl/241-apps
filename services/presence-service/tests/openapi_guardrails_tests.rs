@@ -372,7 +372,7 @@ fn collect_rs_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), std::io::E
 }
 
 #[test]
-fn source_tree_contains_zero_forbidden_hr_or_academic_roster_identifiers() -> TestResult {
+fn source_tree_contains_zero_forbidden_employee_or_academic_roster_identifiers() -> TestResult {
     let src_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut files = Vec::new();
     collect_rs_files(&src_dir, &mut files)?;

@@ -7,7 +7,7 @@ use platform_core::identity::IdentityPort;
 use platform_core::provisioning::HasProvisioningToken;
 use sqlx::PgPool;
 
-use crate::platform::hr_lookup::HrLookupPort;
+use crate::platform::employee_lookup::EmployeeLookupPort;
 use crate::platform::profile_lookup::ProfileLookupPort;
 use crate::platform::student_lookup::StudentLookupPort;
 
@@ -19,7 +19,7 @@ pub struct AcademicState {
     pub rollover_request_timeout: Duration,
     pub identity: Arc<dyn IdentityPort>,
     pub profile_lookup: Arc<dyn ProfileLookupPort>,
-    pub hr_lookup: Arc<dyn HrLookupPort>,
+    pub employee_lookup: Arc<dyn EmployeeLookupPort>,
     pub student_lookup: Arc<dyn StudentLookupPort>,
 }
 

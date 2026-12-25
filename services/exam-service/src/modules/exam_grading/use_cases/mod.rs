@@ -39,14 +39,24 @@ pub(crate) async fn read_scope(
     state: &ExamState,
     user: &AuthenticatedUser,
 ) -> Result<GradingScope, AppError> {
-    GradingScope::for_read(Arc::clone(&state.hr), Arc::clone(&state.academic), user).await
+    GradingScope::for_read(
+        Arc::clone(&state.employee),
+        Arc::clone(&state.academic),
+        user,
+    )
+    .await
 }
 
 pub(crate) async fn write_scope(
     state: &ExamState,
     user: &AuthenticatedUser,
 ) -> Result<GradingScope, AppError> {
-    GradingScope::for_write(Arc::clone(&state.hr), Arc::clone(&state.academic), user).await
+    GradingScope::for_write(
+        Arc::clone(&state.employee),
+        Arc::clone(&state.academic),
+        user,
+    )
+    .await
 }
 
 pub(crate) async fn authorize_read_schedule(

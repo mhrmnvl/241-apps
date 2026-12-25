@@ -9,8 +9,8 @@ use assessment_service::config::RdmPushConfig;
 use assessment_service::modules::rdm::gateway::UnconfiguredRdmGateway;
 use assessment_service::modules::rdm::push_lock::SingleFlightPushLock;
 use assessment_service::platform::academic_lookup::HttpAcademicLookup;
+use assessment_service::platform::employee_lookup::HttpEmployeeLookup;
 use assessment_service::platform::enrollment_lookup::HttpEnrollmentLookup;
-use assessment_service::platform::hr_lookup::HttpHrLookup;
 use assessment_service::platform::presence_lookup::HttpPresenceLookup;
 use assessment_service::platform::profile_lookup::HttpProfileLookup;
 use assessment_service::platform::student_identity::HttpStudentIdentity;
@@ -127,7 +127,7 @@ pub fn build_wiremock_state(
     identity_uri: &str,
     academic_uri: &str,
     student_uri: &str,
-    hr_uri: &str,
+    employee_uri: &str,
     presence_uri: &str,
     identity: Arc<dyn IdentityPort>,
 ) -> Result<AssessmentState, Box<dyn std::error::Error>> {
@@ -159,7 +159,10 @@ pub fn build_wiremock_state(
             client.clone(),
             student_uri.to_owned(),
         )),
-        hr: Arc::new(HttpHrLookup::new(client.clone(), hr_uri.to_owned())),
+        employee: Arc::new(HttpEmployeeLookup::new(
+            client.clone(),
+            employee_uri.to_owned(),
+        )),
         profiles: Arc::new(HttpProfileLookup::with_max_entries(
             client.clone(),
             identity_uri.to_owned(),
