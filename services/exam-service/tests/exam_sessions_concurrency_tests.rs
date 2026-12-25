@@ -729,7 +729,7 @@ async fn rejected_start_never_mutates_session_client_on_device_mismatch_or_close
 
     let seb_key = "a".repeat(64);
     sqlx::query(
-        "INSERT INTO seb_configs (name, config_key, storage_key, active, created_by_id)
+        "INSERT INTO seb_configs (name, config_key, storage_key, is_active, created_by_id)
          VALUES ('Sekolah', $1, 'seb-configs/test.seb', TRUE, $2)",
     )
     .bind(&seb_key)

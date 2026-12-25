@@ -335,7 +335,7 @@ async fn list_categories_returns_12_seeded_ordered_with_year_counters(pool: PgPo
     let (_, active_only) = send_json(
         &h.app,
         Method::GET,
-        "/correspondence/categories",
+        "/correspondence/categories?isActive=true",
         "read-categories",
         None,
     )
