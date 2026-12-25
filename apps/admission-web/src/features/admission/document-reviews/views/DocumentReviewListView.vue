@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useWaveOptions } from '../../waves/composables/useWaveOptions'
-import { DataTable, FilterDialog, SearchInput } from '@mts241alikhlash/ui'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  FilterDialog,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import {
   queryEnum,
   queryInt,
@@ -18,7 +17,6 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import WaveFilterSelect from '../../shared/components/WaveFilterSelect.vue'
 import { buildDocumentReviewColumns } from '../components/DocumentReviewColumns'
@@ -84,84 +82,73 @@ const loadError = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Verifikasi Berkas">
+    <DocumentReviewTabsBar
+      v-model="tab"
+      :counts="counts"
+    />
+    <ServiceUnavailable
+      v-if="loadError"
+      :message="loadError"
+      :retry="() => void queueQuery.refetch()"
+      :is-retrying="queueQuery.isFetching.value"
+    />
+    <DataTable
+      v-else
+      :columns="columns"
+      :data="queueQuery.data.value?.data ?? []"
+      :total-items="queueQuery.data.value?.meta.total ?? 0"
+      :page="page"
+      :page-size="limit"
+      :is-loading="queueQuery.isLoading.value"
+      mobile="cards"
+      item-label="pendaftar"
+      @update:page="page = $event"
+      @update:page-size="(size) => ((limit = size), (page = 1))"
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Verifikasi Berkas</CardTitle>
-      </CardHeader>
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
-      >
-        <DocumentReviewTabsBar
-          v-model="tab"
-          :counts="counts"
+      <template #filters>
+        <WaveFilterSelect
+          v-model="waveFilter"
+          :waves="waves"
         />
-        <AdmissionLoadError
-          v-if="loadError"
-          :message="loadError"
-          @retry="queueQuery.refetch()"
+      </template>
+      <template #header-right>
+        <SearchInput
+          :model-value="search"
+          class="sm:w-48"
+          label="Cari pendaftar"
+          @update:model-value="search = $event ?? ''"
         />
-        <DataTable
-          v-else
-          :columns="columns"
-          :data="queueQuery.data.value?.data ?? []"
-          :total-items="queueQuery.data.value?.meta.total ?? 0"
-          :page="page"
-          :page-size="limit"
-          :is-loading="queueQuery.isLoading.value"
-          mobile="cards"
-          item-label="pendaftar"
-          @update:page="page = $event"
-          @update:page-size="(size) => ((limit = size), (page = 1))"
-        >
-          <template #filters>
-            <WaveFilterSelect
-              v-model="waveFilter"
-              :waves="waves"
-            />
-          </template>
-          <template #header-right>
-            <SearchInput
-              :model-value="search"
-              class="sm:w-48"
-              label="Cari pendaftar"
-              @update:model-value="search = $event ?? ''"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              :model-value="search"
-              class="w-full"
-              label="Cari pendaftar"
-              @update:model-value="search = $event ?? ''"
-            />
-          </template>
-          <template #mobile-filter>
-            <AdmissionMobileFilterButton
-              :active-count="activeFilterCount"
-              @click="filterOpen = true"
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
+      </template>
+      <template #mobile-toolbar>
+        <SearchInput
+          :model-value="search"
+          class="w-full"
+          label="Cari pendaftar"
+          @update:model-value="search = $event ?? ''"
+        />
+      </template>
+      <template #mobile-filter>
+        <AdmissionMobileFilterButton
+          :active-count="activeFilterCount"
+          @click="filterOpen = true"
+        />
+      </template>
+    </DataTable>
 
-    <FilterDialog
-      v-model:open="filterOpen"
-      title="Filter Verifikasi Berkas"
-      description="Saring antrean verifikasi berkas berdasarkan gelombang."
-      @reset="waveFilter = 'ALL'"
-    >
-      <WaveFilterSelect
-        v-model="waveFilter"
-        :waves="waves"
-        full-width
-      />
-    </FilterDialog>
-  </div>
+    <template #dialogs>
+      <FilterDialog
+        v-model:open="filterOpen"
+        title="Filter Verifikasi Berkas"
+        description="Saring antrean verifikasi berkas berdasarkan gelombang."
+        @reset="waveFilter = 'ALL'"
+      >
+        <WaveFilterSelect
+          v-model="waveFilter"
+          :waves="waves"
+          full-width
+        />
+      </FilterDialog>
+    </template>
+  </PageCard>
 </template>

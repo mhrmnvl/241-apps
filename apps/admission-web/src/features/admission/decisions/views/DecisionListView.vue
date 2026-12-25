@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, FilterDialog, SearchInput } from '@mts241alikhlash/ui'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  FilterDialog,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import {
   queryEnum,
   queryInt,
@@ -18,7 +17,6 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import WaveFilterSelect from '../../shared/components/WaveFilterSelect.vue'
 import DecisionActionDialog from '../components/DecisionActionDialog.vue'
@@ -94,100 +92,88 @@ const loadError = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Keputusan Penerimaan</CardTitle>
-      </CardHeader>
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
-      >
-        <DecisionTabsBar
-          v-model="tab"
-          :counts="counts"
-        />
-        <DecisionResultBanner
-          :many-result="ctrl.manyResult.value"
-          :selected-count="ctrl.selected.value.length"
-          :show-selection-bar="canDecide && tab === 'waiting'"
-          :acting="service.acting.value"
-          @accept-many="ctrl.openAction('accept-many')"
-        />
-        <AdmissionLoadError
-          v-if="loadError"
-          :message="loadError"
-          @retry="service.queueQuery.refetch()"
-        />
-        <DataTable
-          v-else
-          :columns="columns"
-          :data="rows"
-          :total-items="service.queueQuery.data.value?.meta.total ?? 0"
-          :page="page"
-          :page-size="limit"
-          :is-loading="service.queueQuery.isLoading.value"
-          mobile="cards"
-          item-label="pendaftar"
-          @update:page="page = $event"
-          @update:page-size="(size) => ((limit = size), (page = 1))"
-        >
-          <template #filters>
-            <WaveFilterSelect
-              v-model="waveFilter"
-              :waves="service.waves.value"
-            />
-          </template>
-          <template #header-right>
-            <SearchInput
-              :model-value="search"
-              class="sm:w-48"
-              label="Cari pendaftar"
-              @update:model-value="search = $event ?? ''"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              :model-value="search"
-              class="w-full"
-              label="Cari pendaftar"
-              @update:model-value="search = $event ?? ''"
-            />
-          </template>
-          <template #mobile-filter>
-            <AdmissionMobileFilterButton
-              :active-count="activeFilterCount"
-              @click="filterOpen = true"
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-
-    <FilterDialog
-      v-model:open="filterOpen"
-      title="Filter Keputusan"
-      description="Saring antrean keputusan berdasarkan gelombang."
-      @reset="waveFilter = 'ALL'"
-    >
-      <WaveFilterSelect
-        v-model="waveFilter"
-        :waves="service.waves.value"
-        full-width
-      />
-    </FilterDialog>
-
-    <DecisionActionDialog
-      :kind="ctrl.actionKind.value"
-      :row="ctrl.actionRow.value"
-      :selected-count="ctrl.selected.value.length"
-      :acting="service.acting.value"
-      @close="ctrl.closeAction"
-      @confirm="ctrl.confirmAction"
+  <PageCard title="Keputusan Penerimaan">
+    <DecisionTabsBar
+      v-model="tab"
+      :counts="counts"
     />
-  </div>
+    <DecisionResultBanner
+      :many-result="ctrl.manyResult.value"
+      :selected-count="ctrl.selected.value.length"
+      :show-selection-bar="canDecide && tab === 'waiting'"
+      :acting="service.acting.value"
+      @accept-many="ctrl.openAction('accept-many')"
+    />
+    <ServiceUnavailable
+      v-if="loadError"
+      :message="loadError"
+      :retry="() => void service.queueQuery.refetch()"
+      :is-retrying="service.queueQuery.isFetching.value"
+    />
+    <DataTable
+      v-else
+      :columns="columns"
+      :data="rows"
+      :total-items="service.queueQuery.data.value?.meta.total ?? 0"
+      :page="page"
+      :page-size="limit"
+      :is-loading="service.queueQuery.isLoading.value"
+      mobile="cards"
+      item-label="pendaftar"
+      @update:page="page = $event"
+      @update:page-size="(size) => ((limit = size), (page = 1))"
+    >
+      <template #filters>
+        <WaveFilterSelect
+          v-model="waveFilter"
+          :waves="service.waves.value"
+        />
+      </template>
+      <template #header-right>
+        <SearchInput
+          :model-value="search"
+          class="sm:w-48"
+          label="Cari pendaftar"
+          @update:model-value="search = $event ?? ''"
+        />
+      </template>
+      <template #mobile-toolbar>
+        <SearchInput
+          :model-value="search"
+          class="w-full"
+          label="Cari pendaftar"
+          @update:model-value="search = $event ?? ''"
+        />
+      </template>
+      <template #mobile-filter>
+        <AdmissionMobileFilterButton
+          :active-count="activeFilterCount"
+          @click="filterOpen = true"
+        />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <FilterDialog
+        v-model:open="filterOpen"
+        title="Filter Keputusan"
+        description="Saring antrean keputusan berdasarkan gelombang."
+        @reset="waveFilter = 'ALL'"
+      >
+        <WaveFilterSelect
+          v-model="waveFilter"
+          :waves="service.waves.value"
+          full-width
+        />
+      </FilterDialog>
+      <DecisionActionDialog
+        :kind="ctrl.actionKind.value"
+        :row="ctrl.actionRow.value"
+        :selected-count="ctrl.selected.value.length"
+        :acting="service.acting.value"
+        @close="ctrl.closeAction"
+        @confirm="ctrl.confirmAction"
+      />
+    </template>
+  </PageCard>
 </template>

@@ -1,17 +1,14 @@
 <script setup lang="ts">
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
-import { AlertCircle, Plus } from '@lucide/vue'
+import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { ConfirmDialog, DataTable } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  ConfirmDialog,
+  DataTable,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { computed, ref } from 'vue'
 import { buildDownloadColumns } from '../components/DownloadColumns'
 import DownloadFormDialog from '../components/DownloadFormDialog.vue'
@@ -87,71 +84,51 @@ async function confirmDelete(): Promise<void> {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Berkas Unduhan</CardTitle>
-        <Button
-          v-if="canCreate"
-          class="shrink-0"
-          @click="((editing = null), (isFormOpen = true))"
-        >
-          <Plus class="size-4" />
-          Tambah Berkas
-        </Button>
-      </CardHeader>
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+  <PageCard title="Berkas Unduhan">
+    <template #actions>
+      <Button
+        v-if="canCreate"
+        class="shrink-0"
+        @click="((editing = null), (isFormOpen = true))"
       >
-        <Alert
-          v-if="loadError"
-          variant="destructive"
-        >
-          <AlertCircle class="size-4" />
-          <AlertDescription class="flex items-center justify-between gap-3">
-            <span>{{ loadError }}</span>
-            <Button
-              variant="outline"
-              size="sm"
-              @click="downloadsQuery.refetch()"
-            >
-              Coba lagi
-            </Button>
-          </AlertDescription>
-        </Alert>
-        <DataTable
-          v-else
-          :columns="columns"
-          :data="rows"
-          :is-loading="downloadsQuery.isLoading.value"
-          hide-pagination
-          mobile="cards"
-          item-label="berkas unduhan"
-        />
-      </CardContent>
-      <CardFooter plain />
-    </Card>
+        <Plus class="size-4" />
+        Tambah Berkas
+      </Button>
+    </template>
 
-    <DownloadFormDialog
-      v-model:open="isFormOpen"
-      :item="editing"
-      :is-saving="isSaving"
-      @save="handleSave"
+    <ServiceUnavailable
+      v-if="loadError"
+      :message="loadError"
+      :retry="() => void downloadsQuery.refetch()"
+      :is-retrying="downloadsQuery.isFetching.value"
+    />
+    <DataTable
+      v-else
+      :columns="columns"
+      :data="rows"
+      :is-loading="downloadsQuery.isLoading.value"
+      hide-pagination
+      mobile="cards"
+      item-label="berkas unduhan"
     />
 
-    <ConfirmDialog
-      :open="pendingDelete !== null"
-      title="Hapus berkas?"
-      :description="`Berkas “${pendingDelete?.title ?? ''}” akan dihapus permanen dan tidak bisa diunduh lagi dari halaman depan.`"
-      confirm-label="Hapus"
-      :busy="isDeleting"
-      destructive
-      @update:open="!$event && (pendingDelete = null)"
-      @confirm="confirmDelete"
-    />
-  </div>
+    <template #dialogs>
+      <DownloadFormDialog
+        v-model:open="isFormOpen"
+        :item="editing"
+        :is-saving="isSaving"
+        @save="handleSave"
+      />
+      <ConfirmDialog
+        :open="pendingDelete !== null"
+        title="Hapus berkas?"
+        :description="`Berkas “${pendingDelete?.title ?? ''}” akan dihapus permanen dan tidak bisa diunduh lagi dari halaman depan.`"
+        confirm-label="Hapus"
+        :busy="isDeleting"
+        destructive
+        @update:open="!$event && (pendingDelete = null)"
+        @confirm="confirmDelete"
+      />
+    </template>
+  </PageCard>
 </template>

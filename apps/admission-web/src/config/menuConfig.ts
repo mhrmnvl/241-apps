@@ -41,7 +41,7 @@ export const admissionMenuSections: MenuSection[] = [
     requiredPermission: 'admissions.read',
     items: [
       {
-        title: 'Dashboard',
+        title: 'Dasbor',
         url: '/admin',
         icon: BarChart3,
       },

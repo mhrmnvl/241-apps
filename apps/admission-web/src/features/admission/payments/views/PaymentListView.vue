@@ -3,15 +3,14 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { useWaveOptions } from '../../waves/composables/useWaveOptions'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, FilterDialog, SearchInput } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  FilterDialog,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import {
   queryEnum,
   queryInt,
@@ -21,7 +20,6 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
-import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import FilePreviewDialog from '../../shared/components/FilePreviewDialog.vue'
 import WaveFilterSelect from '../../shared/components/WaveFilterSelect.vue'
@@ -116,107 +114,97 @@ async function handleReasonConfirm(note: string): Promise<void> {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Antrean Pembayaran</CardTitle>
-        <Button
-          v-if="canCreate"
-          class="shrink-0"
-          as-child
-        >
-          <RouterLink to="/admin/payments/new">
-            <Plus class="size-4" />
-            Catat Pembayaran
-          </RouterLink>
-        </Button>
-      </CardHeader>
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+  <PageCard title="Antrean Pembayaran">
+    <template #actions>
+      <Button
+        v-if="canCreate"
+        class="shrink-0"
+        as-child
       >
-        <PaymentTabsBar
-          v-model="status"
-          :counts="counts"
-        />
-        <AdmissionLoadError
-          v-if="loadError"
-          :message="loadError"
-          @retry="queueQuery.refetch()"
-        />
-        <DataTable
-          v-else
-          :columns="columns"
-          :data="queueQuery.data.value?.data ?? []"
-          :total-items="queueQuery.data.value?.meta.total ?? 0"
-          :page="page"
-          :page-size="limit"
-          :is-loading="queueQuery.isLoading.value"
-          mobile="cards"
-          item-label="pembayaran"
-          @update:page="page = $event"
-          @update:page-size="(size) => ((limit = size), (page = 1))"
-        >
-          <template #filters>
-            <WaveFilterSelect
-              v-model="waveFilter"
-              :waves="waves"
-            />
-          </template>
-          <template #header-right>
-            <SearchInput
-              :model-value="search"
-              class="sm:w-48"
-              label="Cari pendaftar"
-              @update:model-value="search = $event ?? ''"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              :model-value="search"
-              class="w-full"
-              label="Cari pendaftar"
-              @update:model-value="search = $event ?? ''"
-            />
-          </template>
-          <template #mobile-filter>
-            <AdmissionMobileFilterButton
-              :active-count="activeFilterCount"
-              @click="filterOpen = true"
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
+        <RouterLink to="/admin/payments/new">
+          <Plus class="size-4" />
+          Catat Pembayaran
+        </RouterLink>
+      </Button>
+    </template>
 
-    <FilterDialog
-      v-model:open="filterOpen"
-      title="Filter Pembayaran"
-      description="Saring antrean pembayaran berdasarkan gelombang."
-      @reset="waveFilter = 'ALL'"
+    <PaymentTabsBar
+      v-model="status"
+      :counts="counts"
+    />
+    <ServiceUnavailable
+      v-if="loadError"
+      :message="loadError"
+      :retry="() => void queueQuery.refetch()"
+      :is-retrying="queueQuery.isFetching.value"
+    />
+    <DataTable
+      v-else
+      :columns="columns"
+      :data="queueQuery.data.value?.data ?? []"
+      :total-items="queueQuery.data.value?.meta.total ?? 0"
+      :page="page"
+      :page-size="limit"
+      :is-loading="queueQuery.isLoading.value"
+      mobile="cards"
+      item-label="pembayaran"
+      @update:page="page = $event"
+      @update:page-size="(size) => ((limit = size), (page = 1))"
     >
-      <WaveFilterSelect
-        v-model="waveFilter"
-        :waves="waves"
-        full-width
+      <template #filters>
+        <WaveFilterSelect
+          v-model="waveFilter"
+          :waves="waves"
+        />
+      </template>
+      <template #header-right>
+        <SearchInput
+          :model-value="search"
+          class="sm:w-48"
+          label="Cari pendaftar"
+          @update:model-value="search = $event ?? ''"
+        />
+      </template>
+      <template #mobile-toolbar>
+        <SearchInput
+          :model-value="search"
+          class="w-full"
+          label="Cari pendaftar"
+          @update:model-value="search = $event ?? ''"
+        />
+      </template>
+      <template #mobile-filter>
+        <AdmissionMobileFilterButton
+          :active-count="activeFilterCount"
+          @click="filterOpen = true"
+        />
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <FilterDialog
+        v-model:open="filterOpen"
+        title="Filter Pembayaran"
+        description="Saring antrean pembayaran berdasarkan gelombang."
+        @reset="waveFilter = 'ALL'"
+      >
+        <WaveFilterSelect
+          v-model="waveFilter"
+          :waves="waves"
+          full-width
+        />
+      </FilterDialog>
+      <PaymentReasonDialog
+        :kind="reasonKind"
+        :row="reasonRow"
+        :acting="acting"
+        @close="((reasonKind = null), (reasonRow = null))"
+        @confirm="handleReasonConfirm"
       />
-    </FilterDialog>
-
-    <PaymentReasonDialog
-      :kind="reasonKind"
-      :row="reasonRow"
-      :acting="acting"
-      @close="((reasonKind = null), (reasonRow = null))"
-      @confirm="handleReasonConfirm"
-    />
-
-    <FilePreviewDialog
-      v-model:open="preview.open.value"
-      :file="preview.file.value"
-    />
-  </div>
+      <FilePreviewDialog
+        v-model:open="preview.open.value"
+        :file="preview.file.value"
+      />
+    </template>
+  </PageCard>
 </template>
