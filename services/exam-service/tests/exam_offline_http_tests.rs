@@ -24,6 +24,7 @@ use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::cache::TtlCache;
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
+use platform_core::middleware::envelope_rejection;
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
 use platform_core::time::jakarta_tz;
@@ -160,6 +161,7 @@ fn make_app(state: ExamState) -> Router {
     router()
         .merge(bulk_router())
         .merge(upload_router())
+        .layer(axum::middleware::map_response(envelope_rejection))
         .with_state(state)
 }
 
@@ -1095,9 +1097,9 @@ async fn put_offline_score_requires_raw_score_and_preserves_existing_score(
     .await?;
     assert_eq!(st, StatusCode::OK);
 
-    for bad_body in [json!({}), json!({ "note": "catatan" })] {
-        let (st, _) = req_json(&app, Method::PUT, &url, Some("admin"), Some(bad_body)).await?;
-        assert_eq!(st, StatusCode::BAD_REQUEST);
+    for bad in [json!({}), json!({ "note": "catatan" })] {
+        let (st, body) = req_json(&app, Method::PUT, &url, Some("admin"), Some(bad)).await?;
+        assert_eq!((st.as_u16(), &body["code"]), (422, &json!("INVALID_BODY")));
         let (score, note): (Option<f64>, String) = sqlx::query_as(
             "SELECT raw_score, note FROM exam_offline_results WHERE schedule_id = $1 AND student_id = $2",
         )
@@ -1109,14 +1111,8 @@ async fn put_offline_score_requires_raw_score_and_preserves_existing_score(
         assert_eq!(note, "awal");
     }
 
-    let (st, cleared) = req_json(
-        &app,
-        Method::PUT,
-        &url,
-        Some("admin"),
-        Some(json!({ "rawScore": null })),
-    )
-    .await?;
+    let empty = json!({ "rawScore": null });
+    let (st, cleared) = req_json(&app, Method::PUT, &url, Some("admin"), Some(empty)).await?;
     assert_eq!(st, StatusCode::OK);
     assert_eq!(cleared["data"]["rawScore"], Value::Null);
     Ok(())

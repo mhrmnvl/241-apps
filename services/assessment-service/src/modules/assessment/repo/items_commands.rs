@@ -3,7 +3,7 @@ use platform_core::patch::PatchField;
 use sqlx::{PgPool, Postgres, QueryBuilder};
 use uuid::Uuid;
 
-use super::items::{AssessmentItemRow, ITEM_COLS, find_item_by_id};
+use super::items::{AssessmentItemRow, ITEM_COLS, claim_item_name_tx, find_item_by_id};
 use crate::modules::assessment::domain::{ValidatedCreateItem, ValidatedUpdateItem};
 
 pub(crate) async fn create_item(
@@ -16,23 +16,26 @@ pub(crate) async fn create_item(
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8) \
          RETURNING {ITEM_COLS}"
     );
-    Ok(
-        sqlx::query_as::<_, AssessmentItemRow>(sqlx::AssertSqlSafe(sql))
-            .bind(input.teaching_assignment_id)
-            .bind(&input.name)
-            .bind(input.assessment_type.as_str())
-            .bind(input.weight)
-            .bind(input.max_score)
-            .bind(&input.material)
-            .bind(input.kktp)
-            .bind(input.assessment_date.map(jiff_sqlx::Date::from))
-            .fetch_one(pool)
-            .await?,
-    )
+    let mut tx = pool.begin().await?;
+    claim_item_name_tx(&mut tx, input.teaching_assignment_id, &input.name, None).await?;
+    let row = sqlx::query_as::<_, AssessmentItemRow>(sqlx::AssertSqlSafe(sql))
+        .bind(input.teaching_assignment_id)
+        .bind(&input.name)
+        .bind(input.assessment_type.as_str())
+        .bind(input.weight)
+        .bind(input.max_score)
+        .bind(&input.material)
+        .bind(input.kktp)
+        .bind(input.assessment_date.map(jiff_sqlx::Date::from))
+        .fetch_one(&mut *tx)
+        .await?;
+    tx.commit().await?;
+    Ok(row)
 }
 
 pub(crate) async fn update_item(
     pool: &PgPool,
+    teaching_assignment_id: Uuid,
     id: Uuid,
     patch: &ValidatedUpdateItem,
 ) -> Result<Option<AssessmentItemRow>, AppError> {
@@ -65,10 +68,16 @@ pub(crate) async fn update_item(
         .push_bind(id)
         .push(" AND deleted_at IS NULL RETURNING ")
         .push(ITEM_COLS);
-    Ok(qb
+    let mut tx = pool.begin().await?;
+    if let Some(ref name) = patch.name {
+        claim_item_name_tx(&mut tx, teaching_assignment_id, name, Some(id)).await?;
+    }
+    let row = qb
         .build_query_as::<AssessmentItemRow>()
-        .fetch_optional(pool)
-        .await?)
+        .fetch_optional(&mut *tx)
+        .await?;
+    tx.commit().await?;
+    Ok(row)
 }
 
 fn push_patch_fields(

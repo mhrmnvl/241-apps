@@ -19,6 +19,7 @@
   "END_DATE_BEFORE_START": "Tanggal selesai tidak boleh sebelum tanggal mulai.",
   "END_TIME_BEFORE_START": "Waktu selesai harus setelah waktu mulai.",
   "ENROLLMENT_NOT_FOUND": "Penempatan kelas tidak ditemukan.",
+  "EXPANDED_FILE_TOO_LARGE": "Isi berkas terlalu besar setelah diekstrak.",
   "EXTRACURRICULAR_NOT_FOUND": "Ekstrakurikuler tidak ditemukan.",
   "FIELD_INVALID": "{field} tidak valid.",
   "FIELD_LENGTH_OUT_OF_RANGE": "{field} harus antara {min} hingga {max} karakter.",

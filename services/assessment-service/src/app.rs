@@ -6,6 +6,7 @@ use axum::http::{HeaderName, StatusCode};
 use platform_core::health::health_router;
 use platform_core::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, DEFAULT_REQUEST_TIMEOUT_SECS, body_limit_layer, envelope_rejection,
+    with_upload_limits,
 };
 use tower_http::catch_panic::CatchPanicLayer;
 use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer};
@@ -34,20 +35,21 @@ pub fn build_router(state: AssessmentState) -> Router {
             standard_timeout,
         ));
 
-    let limited = |routes: Router<AssessmentState>, max_bytes| {
-        routes
-            .layer(DefaultBodyLimit::max(max_bytes))
-            .layer(body_limit_layer(max_bytes))
-            .layer(TimeoutLayer::with_status_code(
-                StatusCode::REQUEST_TIMEOUT,
-                bulk_timeout,
-            ))
+    let with_bulk_timeout = |routes: Router<AssessmentState>| {
+        routes.layer(TimeoutLayer::with_status_code(
+            StatusCode::REQUEST_TIMEOUT,
+            bulk_timeout,
+        ))
     };
 
     let router = standard_routes
-        .merge(limited(modules::bulk_router(), DEFAULT_BODY_LIMIT_BYTES))
-        .merge(limited(modules::upload_router(), MAX_UPLOAD_BODY_BYTES))
-        .merge(limited(modules::package_router(), MAX_PACKAGE_BODY_BYTES))
+        .merge(with_bulk_timeout(
+            modules::bulk_router()
+                .layer(DefaultBodyLimit::max(DEFAULT_BODY_LIMIT_BYTES))
+                .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES)),
+        ))
+        .merge(with_bulk_timeout(with_upload_limits(modules::upload_router(), MAX_UPLOAD_BODY_BYTES)))
+        .merge(with_bulk_timeout(with_upload_limits(modules::package_router(), MAX_PACKAGE_BODY_BYTES)))
         .with_state(state)
         .merge(health);
 

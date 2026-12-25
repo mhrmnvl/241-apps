@@ -151,7 +151,7 @@ async fn create_initial_extracurriculars(app: &TestApp, emp_a: Uuid) -> TestResu
         (st_a, st_dup, st_b),
         (
             StatusCode::NO_CONTENT,
-            StatusCode::BAD_REQUEST,
+            StatusCode::CONFLICT,
             StatusCode::NO_CONTENT,
         )
     );
@@ -269,7 +269,7 @@ async fn assert_patch_replaces_schedules(
     assert_eq!(
         (st_clash, st_missing, st_ok),
         (
-            StatusCode::BAD_REQUEST,
+            StatusCode::CONFLICT,
             StatusCode::NOT_FOUND,
             StatusCode::NO_CONTENT,
         )

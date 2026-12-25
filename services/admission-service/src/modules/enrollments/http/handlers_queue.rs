@@ -49,7 +49,8 @@ pub(crate) async fn handle_get_queue(
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409, body = ErrorEnvelope),
+        (status = 422, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_preview_nis(
@@ -74,7 +75,8 @@ pub(crate) async fn handle_preview_nis(
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409, body = ErrorEnvelope),
+        (status = 422, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_lock_nis(

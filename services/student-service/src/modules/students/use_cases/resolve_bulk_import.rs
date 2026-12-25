@@ -21,9 +21,8 @@ use crate::modules::students::repo::queries;
 use crate::modules::students::use_cases::academic_refs::{AcademicRefs, load_academic_refs};
 use crate::modules::students::use_cases::{create, ensure_unique_nis_nisn, update};
 use crate::shared::date::require_date;
+use crate::shared::excel::MAX_IMPORT_ROWS;
 use crate::state::StudentState;
-
-const MAX_RESOLVE_CONFLICTS: usize = 1000;
 
 pub(crate) async fn execute(
     state: &StudentState,
@@ -51,8 +50,8 @@ async fn resolve_rows(
     input: ResolveBulkImportConflictsDto,
     saved: &mut Vec<Uuid>,
 ) -> Result<ResolveBulkImportResponseDto, AppError> {
-    if input.conflicts.len() > MAX_RESOLVE_CONFLICTS {
-        return Err(AppError::bad_request("TOO_MANY_ROWS").with("max", MAX_RESOLVE_CONFLICTS));
+    if input.conflicts.len() > MAX_IMPORT_ROWS {
+        return Err(AppError::bad_request("TOO_MANY_ROWS").with("max", MAX_IMPORT_ROWS));
     }
     let changes = input
         .conflicts

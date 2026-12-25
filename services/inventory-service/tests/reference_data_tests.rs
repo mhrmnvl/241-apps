@@ -770,7 +770,7 @@ async fn status_patch_protects_system_key_and_loan_status_allow_transactions(
         Some(json!({ "systemKey": null })),
     )
     .await?;
-    assert_eq!(st_clear, StatusCode::BAD_REQUEST);
+    assert_eq!(st_clear, StatusCode::CONFLICT);
     assert_eq!(body_clear["code"], "SYSTEM_STATUS_LOCKED");
 
     let (st_swap, body_swap) = send_json(
@@ -781,7 +781,7 @@ async fn status_patch_protects_system_key_and_loan_status_allow_transactions(
         Some(json!({ "systemKey": "LOAN_RETURNED" })),
     )
     .await?;
-    assert_eq!(st_swap, StatusCode::BAD_REQUEST);
+    assert_eq!(st_swap, StatusCode::CONFLICT);
     assert_eq!(body_swap["code"], "SYSTEM_STATUS_LOCKED");
 
     let (st_tx, body_tx) = send_json(

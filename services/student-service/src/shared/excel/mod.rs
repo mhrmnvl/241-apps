@@ -2,6 +2,7 @@ pub mod parser;
 pub mod writer;
 
 pub const MAX_IMPORT_FILE_BYTES: usize = 5 * 1024 * 1024;
+pub const MAX_IMPORT_ROWS: usize = 1_000;
 
 pub(crate) const EXPORT_HEADERS: [&str; 14] = [
     "NIS",

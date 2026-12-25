@@ -26,7 +26,8 @@ use crate::state::AdmissionState;
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409, body = ErrorEnvelope),
+        (status = 422, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_compose_nis(
@@ -54,7 +55,8 @@ pub(crate) async fn handle_compose_nis(
         (status = 201, body = ApiResponse<ProcessEnrollmentsDto>),
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
+        (status = 403, body = ErrorEnvelope),
+        (status = 422, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_process_enrollments(
@@ -85,7 +87,8 @@ pub(crate) async fn handle_process_enrollments(
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409, body = ErrorEnvelope),
+        (status = 422, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_set_placement(

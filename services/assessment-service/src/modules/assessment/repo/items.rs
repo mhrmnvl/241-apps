@@ -2,9 +2,10 @@ use std::collections::HashMap;
 
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
-use sqlx::{PgPool, Postgres, QueryBuilder};
+use sqlx::{PgPool, Postgres, QueryBuilder, Transaction};
 use uuid::Uuid;
 
+use crate::shared::classroom_lock::lock_assignment_items_tx;
 use crate::shared::types::AssessmentType;
 
 pub(super) const ITEM_COLS: &str = "id, teaching_assignment_id, name, type, weight, max_score, material, kktp, assessment_date, is_final_override, exam_event_id";
@@ -124,12 +125,13 @@ pub(crate) async fn find_item_by_id(
     )
 }
 
-pub(crate) async fn find_name_clash(
-    pool: &PgPool,
+pub(crate) async fn claim_item_name_tx(
+    tx: &mut Transaction<'_, Postgres>,
     teaching_assignment_id: Uuid,
     name: &str,
     except_id: Option<Uuid>,
-) -> Result<bool, AppError> {
+) -> Result<(), AppError> {
+    lock_assignment_items_tx(tx, teaching_assignment_id).await?;
     let clash: bool = sqlx::query_scalar(
         "SELECT EXISTS ( \
              SELECT 1 FROM assessment_items \
@@ -142,9 +144,12 @@ pub(crate) async fn find_name_clash(
     .bind(teaching_assignment_id)
     .bind(name)
     .bind(except_id)
-    .fetch_one(pool)
+    .fetch_one(&mut **tx)
     .await?;
-    Ok(clash)
+    if clash {
+        return Err(AppError::conflict("ASSESSMENT_NAME_TAKEN"));
+    }
+    Ok(())
 }
 
 pub(crate) async fn count_scores_by_items(

@@ -50,6 +50,17 @@ pub(crate) async fn load_class_scope(
     })
 }
 
+pub(crate) async fn lock_assignment_items_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    teaching_assignment_id: Uuid,
+) -> Result<(), AppError> {
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtext($1)::bigint)")
+        .bind(teaching_assignment_id.to_string())
+        .execute(&mut **tx)
+        .await?;
+    Ok(())
+}
+
 pub(crate) async fn guard_class_tx(
     tx: &mut Transaction<'_, Postgres>,
     classroom_id: Uuid,

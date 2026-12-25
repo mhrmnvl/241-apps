@@ -138,7 +138,7 @@ async fn start_inner(
     validate_start_input(&req)?;
     let (_, enrollment, schedule) = load_student_and_schedule(state, user_id, schedule_id).await?;
     if schedule.status != ExamScheduleStatus::Scheduled {
-        return Err(AppError::forbidden("SCHEDULE_CANCELLED"));
+        return Err(AppError::conflict("SCHEDULE_CANCELLED"));
     }
     verify_and_open(state, user_id, &schedule, &enrollment, platform, &req, now).await
 }

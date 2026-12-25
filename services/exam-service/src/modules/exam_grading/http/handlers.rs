@@ -1,5 +1,4 @@
 use axum::Json;
-use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, Query, State};
 use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
@@ -146,17 +145,17 @@ pub(crate) async fn handle_get_session(
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409, body = ErrorEnvelope),
+        (status = 422, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_grade_answer(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path((session_id, question_id)): Path<(Uuid, Uuid)>,
-    body: Result<Json<GradeAnswerRequest>, JsonRejection>,
+    Json(req): Json<GradeAnswerRequest>,
 ) -> Result<ApiResponse<GradingItemDto>, AppError> {
     assert_any_permission(&user, GRADE_PERMS)?;
-    let Json(req) = body.map_err(|_| AppError::bad_request("INVALID_BODY"))?;
     let item = use_cases::grade_answer::grade_answer(
         &state,
         &user,

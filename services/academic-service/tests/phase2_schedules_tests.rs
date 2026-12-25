@@ -1200,7 +1200,7 @@ async fn schedules_batch_upsert_is_atomic_and_scoped_to_active_semester(
         .await?;
     assert_eq!(
         (st_no_sem, &body_no_sem["code"]),
-        (StatusCode::BAD_REQUEST, &json!("NO_ACTIVE_SEMESTER"))
+        (StatusCode::CONFLICT, &json!("NO_ACTIVE_SEMESTER"))
     );
     Ok(())
 }

@@ -1,8 +1,8 @@
 use axum::Router;
-use axum::extract::DefaultBodyLimit;
 use platform_core::health::health_router;
 use platform_core::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, apply_standard_layers_without_body_limit, body_limit_layer,
+    with_upload_limits,
 };
 
 use crate::modules::{
@@ -26,12 +26,13 @@ pub fn build_router(state: CorrespondenceState) -> Router {
         .merge(lookups::router())
         .merge(dashboard::router())
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES));
-    let upload_routes = settings::upload_router()
-        .merge(signers::upload_router())
-        .merge(outgoing::upload_router())
-        .merge(incoming::upload_router())
-        .layer(DefaultBodyLimit::max(MAX_UPLOAD_BODY_BYTES))
-        .layer(body_limit_layer(MAX_UPLOAD_BODY_BYTES));
+    let upload_routes = with_upload_limits(
+        settings::upload_router()
+            .merge(signers::upload_router())
+            .merge(outgoing::upload_router())
+            .merge(incoming::upload_router()),
+        MAX_UPLOAD_BODY_BYTES,
+    );
     let router = json_routes
         .merge(upload_routes)
         .with_state(state)

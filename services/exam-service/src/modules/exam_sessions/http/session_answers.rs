@@ -113,7 +113,8 @@ pub(crate) async fn handle_save_answers_batch(
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409, body = ErrorEnvelope),
+        (status = 422, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_submit_session(
@@ -131,7 +132,7 @@ pub(crate) async fn handle_submit_session(
     let req: SubmitSessionRequest = if body.is_empty() {
         SubmitSessionRequest::default()
     } else {
-        serde_json::from_slice(&body).map_err(|_| AppError::bad_request("INVALID_BODY"))?
+        serde_json::from_slice(&body).map_err(|_| AppError::unprocessable("INVALID_BODY"))?
     };
     let result =
         use_cases::submit::submit_exam_session(&state, &actor, session_id, req, Timestamp::now())

@@ -1,4 +1,3 @@
-use axum::extract::rejection::JsonRejection;
 use axum::extract::{RawQuery, State};
 use axum::routing::{get, post};
 use axum::{Json, Router};
@@ -91,9 +90,8 @@ pub(crate) async fn handle_list_applications(
 pub(crate) async fn handle_by_users(
     _token: ProvisioningToken,
     State(state): State<AdmissionState>,
-    body: Result<Json<InternalByUsersRequest>, JsonRejection>,
+    Json(req): Json<InternalByUsersRequest>,
 ) -> Result<ApiResponse<Vec<InternalApplicationDto>>, AppError> {
-    let Json(req) = body.map_err(|_| AppError::bad_request("INVALID_BODY"))?;
     validate_by_users_request(&req)?;
     let rows = find_internal_applications_by_users(&state.pool, &req.user_ids).await?;
     Ok(ApiResponse::ok(rows))

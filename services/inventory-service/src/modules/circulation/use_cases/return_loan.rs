@@ -105,10 +105,10 @@ async fn lock_and_validate_return(
         .await?
         .ok_or_else(|| AppError::not_found("ASSET_LOAN_NOT_FOUND"))?;
     if loan.actual_return_date.is_some() {
-        return Err(AppError::bad_request("LOAN_ALREADY_RETURNED"));
+        return Err(AppError::conflict("LOAN_ALREADY_RETURNED"));
     }
     if loan.status_id != loan_approved_id {
-        return Err(AppError::bad_request("LOAN_NOT_RETURNABLE"));
+        return Err(AppError::conflict("LOAN_NOT_RETURNABLE"));
     }
     let expected_unit_ids = repo::return_commands::fetch_loan_item_unit_ids(tx, loan_id).await?;
     validate_return_item_coverage(&expected_unit_ids, items)?;

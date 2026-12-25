@@ -35,7 +35,7 @@ pub(crate) async fn assert_schedule_eligibility(
         if let Some(orig_id) = schedule.makeup_of_id {
             let orig = find_schedule_by_id(&state.pool, orig_id).await?;
             if orig.is_none_or(|o| o.status != ExamScheduleStatus::Scheduled) {
-                return Err(AppError::forbidden("ORIGINAL_EXAM_CANCELLED"));
+                return Err(AppError::conflict("ORIGINAL_EXAM_CANCELLED"));
             }
             let sittings =
                 load_sittings_for_student(&state.pool, orig_id, student_id, Some(schedule.id))

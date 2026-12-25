@@ -83,7 +83,7 @@ fn build_input(
         .items_json
         .ok_or_else(|| AppError::bad_request("NO_BILL_ITEM_SELECTED"))?;
     let parsed_items: Vec<TransferConfirmationItemInputDto> =
-        serde_json::from_str(&raw_items).map_err(|_| AppError::bad_request("INVALID_BODY"))?;
+        serde_json::from_str(&raw_items).map_err(|_| AppError::unprocessable("INVALID_BODY"))?;
     let items = parsed_items
         .into_iter()
         .map(|item| TransferConfirmationItemInput {

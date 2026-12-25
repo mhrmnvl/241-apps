@@ -458,7 +458,7 @@ async fn internal_by_users_handles_empty_matches_invalid_and_501_limit(pool: PgP
         Some(json!({ "userIds": ["not-a-uuid"] })),
     )
     .await?;
-    assert_eq!(st_bad_uuid, StatusCode::BAD_REQUEST);
+    assert_eq!(st_bad_uuid, StatusCode::UNPROCESSABLE_ENTITY);
 
     let (st_bad_json, _) = send_internal_raw(
         &router,

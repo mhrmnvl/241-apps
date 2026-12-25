@@ -101,7 +101,7 @@ async fn find_exam_item(
         return Ok(None);
     };
     if AssessmentType::from_db(&clash.assessment_type)? != item_type {
-        return Err(AppError::bad_request("ASSESSMENT_NAME_TAKEN"));
+        return Err(AppError::conflict("ASSESSMENT_NAME_TAKEN"));
     }
     Ok(Some(clash.id))
 }

@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use platform_core::error::{AppError, Refusal};
+use tokio::task::spawn_blocking;
 use uuid::Uuid;
 
 use super::super::domain::{
@@ -119,9 +120,11 @@ async fn evaluate_against_stores(
 
 pub(crate) async fn execute(
     state: &EmployeeState,
-    file_bytes: &[u8],
+    file_bytes: Vec<u8>,
 ) -> Result<BulkImportEmployeesResponseDto, AppError> {
-    let rows = parse_employees_xlsx(file_bytes)?;
+    let rows = spawn_blocking(move || parse_employees_xlsx(&file_bytes))
+        .await
+        .map_err(|err| AppError::internal(format!("excel parse task failed: {err}")))??;
     let active_types = repo::import_queries::list_active_employment_types(&state.pool).await?;
     let et_map: HashMap<String, Uuid> = active_types
         .into_iter()

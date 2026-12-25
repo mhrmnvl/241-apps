@@ -51,7 +51,6 @@
   "EXAM_TIME_OVER_ADD_TIME": "Waktu ujian sudah berakhir. Tambah waktu kompensasi lebih dulu.",
   "EXAM_WINDOW_PASSED": "Jendela ujian sudah lewat.",
   "EXAM_WINDOW_TOO_LONG": "Jendela ujian maksimal {maxDays} hari.",
-  "EXPANDED_FILE_TOO_LARGE": "Isi berkas terlalu besar setelah diekstrak.",
   "EXTEND_TIME_PAST_LIMIT": "Tambahan waktu melewati batas {maxMinutes} menit setelah jam selesai ujian.",
   "EXTRA_MINUTES_OUT_OF_RANGE": "Tambahan waktu harus {min} sampai {max} menit.",
   "EXTRA_TABLE_IGNORED": "Tabel tambahan diabaikan.",

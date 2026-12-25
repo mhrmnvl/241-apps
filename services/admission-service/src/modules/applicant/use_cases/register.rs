@@ -31,7 +31,7 @@ async fn resolve_wave(state: &AdmissionState, wave_id: Option<Uuid>) -> Result<W
         Some(id) => find_open_wave(&state.pool, id, today).await?,
         None => find_active_wave(&state.pool, today).await?,
     }
-    .ok_or_else(|| AppError::bad_request("NO_OPEN_WAVE"))?;
+    .ok_or_else(|| AppError::conflict("NO_OPEN_WAVE"))?;
 
     if wave_id.is_some() && is_wave_full_by_id(&state.pool, wave.id).await? {
         return Err(AppError::conflict("WAVE_FULL"));
