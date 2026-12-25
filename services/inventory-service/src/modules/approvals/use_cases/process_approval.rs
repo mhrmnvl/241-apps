@@ -33,7 +33,7 @@ async fn lock_and_verify_pending(
         repo::approval_commands::step_log_exists(tx, instance.id, instance.current_step_sequence)
             .await?;
     if instance.status_id != loan_pending_id || logged {
-        return Err(AppError::bad_request("APPROVAL_NOT_PENDING"));
+        return Err(AppError::conflict("APPROVAL_NOT_PENDING"));
     }
     Ok(instance)
 }

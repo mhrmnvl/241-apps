@@ -73,7 +73,7 @@ pub async fn assert_open(
     student_ctx: Option<(Uuid, Uuid)>,
 ) -> Result<(), AppError> {
     if schedule.status != ExamScheduleStatus::Scheduled {
-        return Err(AppError::forbidden("SCHEDULE_CANCELLED"));
+        return Err(AppError::conflict("SCHEDULE_CANCELLED"));
     }
     let src = source_of(&state.pool, schedule).await?;
     let act_win = src.activity.as_ref().map(|a| (a.starts_at, a.ends_at));

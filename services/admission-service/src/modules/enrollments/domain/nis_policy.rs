@@ -49,7 +49,7 @@ pub fn school_year_code(name: &str) -> Result<String, AppError> {
         }
     }
     if years.len() < 2 {
-        return Err(AppError::conflict("INVALID_ACADEMIC_YEAR_NAME"));
+        return Err(AppError::unprocessable("INVALID_ACADEMIC_YEAR_NAME"));
     }
     Ok(format!("{}{}", &years[0][2..4], &years[1][2..4]))
 }

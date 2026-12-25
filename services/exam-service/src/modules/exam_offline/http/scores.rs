@@ -1,6 +1,5 @@
 use axum::Json;
 use axum::body::Bytes;
-use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
 use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
@@ -79,17 +78,17 @@ pub(crate) async fn handle_get_roster(
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409, body = ErrorEnvelope),
+        (status = 422, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_save_score(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path((id, student_id)): Path<(Uuid, Uuid)>,
-    body: Result<Json<SaveOfflineScoreRequest>, JsonRejection>,
+    Json(req): Json<SaveOfflineScoreRequest>,
 ) -> Result<ApiResponse<OfflineRosterRowDto>, AppError> {
     assert_any_permission(&user, GRADE_PERMS)?;
-    let Json(req) = body.map_err(|_| AppError::bad_request("INVALID_BODY"))?;
     let saved = use_cases::save_score::save_offline_score(
         &state,
         &user,
@@ -115,7 +114,8 @@ pub(crate) async fn handle_save_score(
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409, body = ErrorEnvelope),
+        (status = 422, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_request_publication(
@@ -128,7 +128,7 @@ pub(crate) async fn handle_request_publication(
     let req: RequestOfflinePublicationRequest = if body.is_empty() {
         RequestOfflinePublicationRequest::default()
     } else {
-        serde_json::from_slice(&body).map_err(|_| AppError::bad_request("INVALID_BODY"))?
+        serde_json::from_slice(&body).map_err(|_| AppError::unprocessable("INVALID_BODY"))?
     };
     let counts = use_cases::request_publish::request_offline_publication(
         &state,

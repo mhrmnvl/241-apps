@@ -44,7 +44,8 @@ pub(crate) async fn handle_list_extracurriculars(
     responses(
         (status = 204, description = "Extracurricular created"),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
+        (status = 403, body = ErrorEnvelope),
+        (status = 409, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_extracurricular(
@@ -67,7 +68,8 @@ pub(crate) async fn handle_create_extracurricular(
         (status = 204, description = "Extracurricular updated"),
         (status = 400, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404, body = ErrorEnvelope),
+        (status = 409, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_update_extracurricular(

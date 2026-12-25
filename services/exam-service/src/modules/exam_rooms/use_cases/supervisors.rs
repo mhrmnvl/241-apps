@@ -44,7 +44,7 @@ pub(crate) async fn assign_supervisor(
 ) -> Result<ExamRoomSupervisor, AppError> {
     let reason = assert_recovery_reason(&req.reason)?;
     if req.starts_at >= req.ends_at {
-        return Err(AppError::conflict("END_TIME_BEFORE_START"));
+        return Err(AppError::bad_request("END_TIME_BEFORE_START"));
     }
     let actor_id = user.user_uuid()?;
     let slot = repo::supervisors::assign_supervisor_with_audit(

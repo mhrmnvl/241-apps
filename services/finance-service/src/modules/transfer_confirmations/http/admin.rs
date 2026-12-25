@@ -75,7 +75,8 @@ pub(crate) async fn handle_download_transfer_confirmation_proof(
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409, body = ErrorEnvelope),
+        (status = 422, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_approve_transfer_confirmation(
@@ -124,5 +125,5 @@ fn parse_optional_approve_body(
     if body.iter().all(u8::is_ascii_whitespace) {
         return Ok(ApproveTransferConfirmationRequest::default());
     }
-    serde_json::from_slice(body).map_err(|_| AppError::bad_request("INVALID_BODY"))
+    serde_json::from_slice(body).map_err(|_| AppError::unprocessable("INVALID_BODY"))
 }

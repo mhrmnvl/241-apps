@@ -119,6 +119,7 @@ pub(crate) async fn handle_update_academic_year(
         (status = 400, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
+        (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
