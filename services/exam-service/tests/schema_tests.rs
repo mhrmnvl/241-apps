@@ -159,7 +159,7 @@ async fn schema_creates_all_27_tables(pool: PgPool) -> TestResult {
 #[sqlx::test(migrations = "./migrations")]
 async fn schema_seeds_four_policy_presets_with_14_keys(pool: PgPool) -> TestResult {
     let rows: Vec<(String, Value)> =
-        sqlx::query_as("SELECT name, policy FROM exam_policy_presets ORDER BY name")
+        sqlx::query_as("SELECT type, policy FROM exam_policy_presets ORDER BY type")
             .fetch_all(&pool)
             .await?;
     let names: Vec<&str> = rows.iter().map(|(n, _)| n.as_str()).collect();

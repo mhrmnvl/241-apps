@@ -1,0 +1,6 @@
+CREATE INDEX approval_instances_workflow_id_idx ON approval_instances (workflow_id);
+CREATE INDEX inventory_categories_parent_id_idx ON inventory_categories (parent_id);
+CREATE INDEX inventory_histories_transaction_type_id_idx ON inventory_histories (transaction_type_id);
+CREATE INDEX inventory_loan_items_unit_id_idx ON inventory_loan_items (unit_id);
+CREATE INDEX inventory_loan_items_returned_condition_id_idx ON inventory_loan_items (returned_condition_id);
+CREATE INDEX inventory_loans_workflow_instance_id_idx ON inventory_loans (workflow_instance_id);
