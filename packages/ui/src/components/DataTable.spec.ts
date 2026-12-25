@@ -208,6 +208,42 @@ describe('DataTable mobile cards', () => {
     expect(bar.text()).toContain('Cari')
     expect(bar.text()).toContain('Tambah')
   })
+
+  const phoneToolbar = (w: ReturnType<typeof mount>) =>
+    w.findAll('.flex-col.md\\:hidden')
+
+  it('keeps the built-in search on phones', async () => {
+    const w = mountCards({ filterColumn: 'name', filterPlaceholder: 'Cari' })
+    await phoneToolbar(w)[0]!.get('input[type="search"]').setValue('Budi')
+    const cards = w.get('[data-slot="data-table-cards"]')
+    expect(cards.text()).toContain('Budi')
+    expect(cards.text()).not.toContain('Ahmad')
+  })
+
+  it('shows the desktop filters and search on phones by default', () => {
+    const w = mount(DataTable, {
+      props: { columns: cardColumns, data: rows, mobile: 'cards' },
+      slots: { filters: 'Tahun', 'header-right': 'Kirim' },
+    })
+    expect(phoneToolbar(w)[0]!.text()).toContain('Tahun')
+    expect(phoneToolbar(w)[0]!.text()).toContain('Kirim')
+  })
+
+  it('leaves the phone toolbar to a page that gives its own', () => {
+    const w = mount(DataTable, {
+      props: { columns: cardColumns, data: rows, mobile: 'cards' },
+      slots: {
+        filters: 'Tahun',
+        'header-right': 'Kirim',
+        'mobile-toolbar': 'Cari',
+      },
+    })
+    expect(phoneToolbar(w)[0]!.text()).toBe('Cari')
+  })
+
+  it('draws no phone toolbar when there is nothing to put in it', () => {
+    expect(phoneToolbar(mountCards())).toHaveLength(0)
+  })
 })
 
 describe('DataTable hidden pagination', () => {

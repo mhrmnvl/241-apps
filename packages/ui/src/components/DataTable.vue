@@ -626,7 +626,10 @@ defineExpose({ table })
     <div
       v-if="
         mobile === 'cards' &&
-        ($slots['header-left'] ||
+        (showFilterInput ||
+          $slots['header-left'] ||
+          $slots['header-right'] ||
+          $slots.filters ||
           $slots['mobile-toolbar'] ||
           $slots['mobile-filter'] ||
           $slots['mobile-chips'])
@@ -635,6 +638,18 @@ defineExpose({ table })
     >
       <div
         v-if="
+          $slots.filters &&
+          !$slots['mobile-filter'] &&
+          !$slots['mobile-toolbar']
+        "
+        class="flex flex-wrap items-end gap-2 [&>*]:grow"
+      >
+        <slot name="filters" />
+      </div>
+      <div
+        v-if="
+          showFilterInput ||
+          $slots['header-right'] ||
           $slots['mobile-filter'] ||
           $slots['mobile-toolbar'] ||
           (!hidePerPage && pagerVisible)
@@ -675,10 +690,24 @@ defineExpose({ table })
           <slot name="mobile-filter" />
         </div>
         <div
-          v-if="$slots['mobile-toolbar']"
+          v-if="
+            showFilterInput ||
+            $slots['header-right'] ||
+            $slots['mobile-toolbar']
+          "
           class="min-w-0 flex-1"
         >
-          <slot name="mobile-toolbar" />
+          <slot name="mobile-toolbar">
+            <slot name="header-right">
+              <SearchInput
+                :label="filterPlaceholder"
+                :model-value="filterValue"
+                @update:model-value="
+                  table.getColumn(filterColumnKey)?.setFilterValue($event)
+                "
+              />
+            </slot>
+          </slot>
         </div>
       </div>
       <div
