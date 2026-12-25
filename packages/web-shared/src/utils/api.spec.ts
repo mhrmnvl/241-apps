@@ -64,6 +64,13 @@ describe('api refresh interceptor', () => {
     expect(refreshCalls()).toHaveLength(0)
   })
 
+  it('refreshes an expired token so that signing out reaches the server', async () => {
+    await expect(api.post('/auth/logout')).resolves.toMatchObject({
+      status: 200,
+    })
+    expect(refreshCalls()).toHaveLength(1)
+  })
+
   it('does not refresh again when the retry is also 401', async () => {
     alwaysUnauthorized = true
     await expect(api.get('/a')).rejects.toBeInstanceOf(ServiceRequestError)
