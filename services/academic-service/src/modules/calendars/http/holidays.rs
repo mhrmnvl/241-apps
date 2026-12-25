@@ -26,6 +26,6 @@ pub(crate) async fn handle_list_school_holidays(
 ) -> Result<ApiResponse<Vec<SchoolHolidayDto>>, AppError> {
     caller.assert_permissions(&["academic-calendars.read"])?;
     Ok(ApiResponse::ok(
-        holidays::list(&state.pool, query.date_from, query.date_to).await?,
+        holidays::list(&state.pool, query.from_date, query.to_date).await?,
     ))
 }

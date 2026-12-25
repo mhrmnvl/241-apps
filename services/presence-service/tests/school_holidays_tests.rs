@@ -161,7 +161,7 @@ async fn the_list_shows_calendar_days_and_staff_days_together(pool: PgPool) -> T
         let router = harness.router.clone();
         async move { send_json(&router, Method::GET, &uri, Some("employee"), None, None).await }
     };
-    let (status, body) = get("?dateFrom=2026-08-01&dateTo=2026-08-31").await?;
+    let (status, body) = get("?fromDate=2026-08-01&toDate=2026-08-31").await?;
     assert_eq!(status, StatusCode::OK, "{body}");
     let days = body["data"].as_array().ok_or("days")?;
     let dates: Vec<&str> = days.iter().filter_map(|day| day["date"].as_str()).collect();
@@ -176,11 +176,11 @@ async fn the_list_shows_calendar_days_and_staff_days_together(pool: PgPool) -> T
     for (query, code) in [
         ("", "INVALID_REQUEST"),
         (
-            "?dateFrom=2026-01-01&dateTo=2027-01-02",
+            "?fromDate=2026-01-01&toDate=2027-01-02",
             "DATE_RANGE_TOO_LARGE",
         ),
         (
-            "?dateFrom=2026-01-02&dateTo=2026-01-01",
+            "?fromDate=2026-01-02&toDate=2026-01-01",
             "END_DATE_BEFORE_START",
         ),
     ] {
@@ -278,8 +278,8 @@ async fn without_the_calendar_nobody_is_marked_absent(pool: PgPool) -> TestResul
 async fn answer(server: &MockServer, response: ResponseTemplate) {
     Mock::given(method("GET"))
         .and(path("/academic-calendars/holidays"))
-        .and(query_param("dateFrom", "2026-08-01"))
-        .and(query_param("dateTo", "2026-08-31"))
+        .and(query_param("fromDate", "2026-08-01"))
+        .and(query_param("toDate", "2026-08-31"))
         .and(header("x-provisioning-token", TEST_PROVISIONING_TOKEN))
         .respond_with(response)
         .mount(server)

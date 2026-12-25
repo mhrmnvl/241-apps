@@ -203,8 +203,8 @@ describe('AccountingReportsView', () => {
       },
     ])
     vi.mocked(reportsApi.getGeneralLedger).mockResolvedValue({
-      dateFrom: '2026-12-01',
-      dateTo: '2026-12-31',
+      fromDate: '2026-12-01',
+      toDate: '2026-12-31',
       accountId: null,
       fundId: null,
       accounts: [
@@ -239,7 +239,7 @@ describe('AccountingReportsView', () => {
       ],
     })
     vi.mocked(reportsApi.getTrialBalance).mockResolvedValue({
-      dateFrom: '2026-12-01',
+      fromDate: '2026-12-01',
       asOfDate: '2026-12-31',
       fundId: null,
       totalOpeningDebit: 1000000,
@@ -266,8 +266,8 @@ describe('AccountingReportsView', () => {
       ],
     })
     vi.mocked(reportsApi.getActivity).mockResolvedValue({
-      dateFrom: '2026-12-01',
-      dateTo: '2026-12-31',
+      fromDate: '2026-12-01',
+      toDate: '2026-12-31',
       revenues: [
         {
           accountId: 'coa-4101',
@@ -369,8 +369,8 @@ describe('AccountingReportsView', () => {
       isBalanced: true,
     })
     vi.mocked(reportsApi.getCashFlow).mockResolvedValue({
-      dateFrom: '2026-12-01',
-      dateTo: '2026-12-31',
+      fromDate: '2026-12-01',
+      toDate: '2026-12-31',
       fundId: null,
       openingCash: 1000000,
       operatingItems: [
@@ -500,8 +500,8 @@ describe('AccountingReportsView', () => {
     await flushPromises()
     expect(reportsApi.getGeneralLedger).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        dateFrom: '2026-07-13',
-        dateTo: '2026-12-19',
+        fromDate: '2026-07-13',
+        toDate: '2026-12-19',
       }),
     )
 

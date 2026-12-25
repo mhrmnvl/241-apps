@@ -30,8 +30,8 @@ export function useCashbookReport() {
   })
 
   const queryParams = computed<CashbookQuery>(() => ({
-    ...(dateRange.value.start && { dateFrom: dateRange.value.start }),
-    ...(dateRange.value.end && { dateTo: dateRange.value.end }),
+    ...(dateRange.value.start && { fromDate: dateRange.value.start }),
+    ...(dateRange.value.end && { toDate: dateRange.value.end }),
     ...(cashAccountFilter.value !== 'ALL' && {
       cashAccountId: cashAccountFilter.value,
     }),

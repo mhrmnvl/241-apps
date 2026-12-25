@@ -84,8 +84,8 @@ pub(in crate::modules::transfers) async fn find_paginated(
     let status_str = filter.status.map(TransferStatus::as_str);
     let count_sql = format!("SELECT COUNT(*) FROM fund_transfers WHERE {WHERE_CLAUSE}");
     let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
-        .bind((filter.date_from).map(jiff_sqlx::Date::from))
-        .bind((filter.date_to).map(jiff_sqlx::Date::from))
+        .bind((filter.from_date).map(jiff_sqlx::Date::from))
+        .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(status_str)
         .bind(filter.cash_account_id)
         .bind(filter.fund_id)
@@ -100,8 +100,8 @@ pub(in crate::modules::transfers) async fn find_paginated(
         "SELECT {COLS} FROM fund_transfers WHERE {WHERE_CLAUSE} ORDER BY {order} LIMIT $6 OFFSET $7"
     );
     let rows: Vec<FundTransferSqlRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
-        .bind((filter.date_from).map(jiff_sqlx::Date::from))
-        .bind((filter.date_to).map(jiff_sqlx::Date::from))
+        .bind((filter.from_date).map(jiff_sqlx::Date::from))
+        .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(status_str)
         .bind(filter.cash_account_id)
         .bind(filter.fund_id)

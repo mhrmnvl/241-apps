@@ -82,8 +82,8 @@ export function usePayments() {
         cashAccountId: cashAccountFilter.value,
       }),
       ...(statusFilter.value !== 'ALL' && { status: statusFilter.value }),
-      ...(dateRange.value.start && { dateFrom: dateRange.value.start }),
-      ...(dateRange.value.end && { dateTo: dateRange.value.end }),
+      ...(dateRange.value.start && { fromDate: dateRange.value.start }),
+      ...(dateRange.value.end && { toDate: dateRange.value.end }),
     }
   })
 

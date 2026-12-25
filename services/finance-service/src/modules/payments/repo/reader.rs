@@ -49,8 +49,8 @@ pub(in crate::modules::payments) async fn find_paginated(
     let count_sql = format!("SELECT COUNT(*) FROM student_payments sp WHERE {WHERE_CLAUSE}");
     let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(filter.payer_user_id)
-        .bind((filter.date_from).map(jiff_sqlx::Date::from))
-        .bind((filter.date_to).map(jiff_sqlx::Date::from))
+        .bind((filter.from_date).map(jiff_sqlx::Date::from))
+        .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(filter.cash_account_id)
         .bind(status)
         .fetch_one(pool)
@@ -66,8 +66,8 @@ pub(in crate::modules::payments) async fn find_paginated(
     let mut conn = pool.acquire().await?;
     let rows: Vec<PaymentJoinRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(filter.payer_user_id)
-        .bind((filter.date_from).map(jiff_sqlx::Date::from))
-        .bind((filter.date_to).map(jiff_sqlx::Date::from))
+        .bind((filter.from_date).map(jiff_sqlx::Date::from))
+        .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(filter.cash_account_id)
         .bind(status)
         .bind(filter.limit)

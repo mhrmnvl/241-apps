@@ -36,7 +36,7 @@ pub(super) fn write_general_ledger_sheet(
     profile: &SchoolProfileRef,
 ) -> Result<(), AppError> {
     let sheet = workbook.add_worksheet();
-    let period = format!("Periode: {} s.d. {}", report.date_from, report.date_to);
+    let period = format!("Periode: {} s.d. {}", report.from_date, report.to_date);
     let mut cur = SheetCursor::new(
         sheet,
         "Buku Besar",
@@ -99,7 +99,7 @@ pub(super) fn write_trial_balance_sheet(
     profile: &SchoolProfileRef,
 ) -> Result<(), AppError> {
     let sheet = workbook.add_worksheet();
-    let period = report.date_from.map_or_else(
+    let period = report.from_date.map_or_else(
         || format!("Per Tanggal: {}", report.as_of_date),
         |from| format!("Periode: {from} s.d. {}", report.as_of_date),
     );

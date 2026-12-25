@@ -158,7 +158,12 @@ async function confirmOpeningBalance() {
               :can-close="canClosePeriod"
               :can-reopen="canReopenPeriod"
               @close="(row) => (closeTarget = row)"
-              @reopen=" (row) => { reopenError = null reopenTarget = { year: row.year, month: row.month } } "
+              @reopen="
+                (row) => {
+                  reopenError = null
+                  reopenTarget = { year: row.year, month: row.month }
+                }
+              "
               @retry="() => void refetchPeriods()"
             />
           </TabsContent>

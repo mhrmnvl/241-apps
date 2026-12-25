@@ -46,8 +46,8 @@ describe('examPrintApi', () => {
           page: 1,
           limit: 100,
           status: 'SCHEDULED',
-          dateFrom: '2026-11-09T00:00:00.000Z',
-          dateTo: '2026-11-14T00:00:00.000Z',
+          fromDate: '2026-11-09T00:00:00.000Z',
+          toDate: '2026-11-14T00:00:00.000Z',
         },
       },
     })

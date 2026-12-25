@@ -17,7 +17,7 @@ use uuid::Uuid;
 use wiremock::matchers::{body_json, header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
-const NON_WORKING_AUGUST: &str = "/presence/non-working-days?dateFrom=2026-08-01&dateTo=2026-08-31";
+const NON_WORKING_AUGUST: &str = "/presence/non-working-days?fromDate=2026-08-01&toDate=2026-08-31";
 
 fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
     Ok(Date::new(y, m, day)?)
@@ -709,7 +709,7 @@ async fn non_working_days_bulk_range_patch_and_delete_follow_contract(pool: PgPo
     let (list_s, list_b) = send_json(
         &harness.router,
         Method::GET,
-        "/presence/non-working-days?dateFrom=2026-08-01&dateTo=2026-08-31",
+        "/presence/non-working-days?fromDate=2026-08-01&toDate=2026-08-31",
         Some("nwd-all"),
         None,
         None,

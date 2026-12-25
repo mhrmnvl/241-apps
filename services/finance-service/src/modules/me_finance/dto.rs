@@ -33,8 +33,8 @@ pub(crate) struct MePaymentsQuery {
     pub limit: Option<i64>,
     pub sort_by: Option<PaymentSortBy>,
     pub sort_order: Option<SortOrder>,
-    pub date_from: Option<Date>,
-    pub date_to: Option<Date>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
     pub status: Option<PaymentStatus>,
 }
 
@@ -49,8 +49,8 @@ pub(crate) struct MeSavingsQuery {
     #[serde(rename = "type")]
     pub tx_type: Option<SavingsTxType>,
     pub status: Option<SavingsTxStatus>,
-    pub date_from: Option<Date>,
-    pub date_to: Option<Date>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

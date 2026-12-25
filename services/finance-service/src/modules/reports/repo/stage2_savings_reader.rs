@@ -95,8 +95,8 @@ pub(in crate::modules::reports) async fn read_savings_accounts_with_totals(
 pub(in crate::modules::reports) async fn read_all_savings_transactions_by_account_id(
     pool: &PgPool,
     savings_account_id: Uuid,
-    date_from: Option<Date>,
-    date_to: Option<Date>,
+    from_date: Option<Date>,
+    to_date: Option<Date>,
 ) -> Result<Vec<SavingsTransactionRow>, AppError> {
     let rows: Vec<SavingsTxDbRow> = sqlx::query_as(
         "SELECT id, slip_number, savings_account_id, transaction_date, \
@@ -110,8 +110,8 @@ pub(in crate::modules::reports) async fn read_all_savings_transactions_by_accoun
          ORDER BY transaction_date ASC, created_at ASC, id ASC",
     )
     .bind(savings_account_id)
-    .bind((date_from).map(jiff_sqlx::Date::from))
-    .bind((date_to).map(jiff_sqlx::Date::from))
+    .bind((from_date).map(jiff_sqlx::Date::from))
+    .bind((to_date).map(jiff_sqlx::Date::from))
     .fetch_all(pool)
     .await?;
 

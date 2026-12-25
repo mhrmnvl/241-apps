@@ -97,7 +97,7 @@ const tableColumns = computed(() =>
       </template>
       <template #header-right>
         <SearchInput
-          v-model="keyword"
+          v-model="search"
           label="Cari aset"
         />
       </template>

@@ -51,7 +51,7 @@ pub(crate) fn month_slot_to_range(slots: &[MonthSlot]) -> Result<(Date, Date), A
         .map_err(|_| AppError::internal("Invalid first day of the dashboard month"))?;
     let first_month = i8::try_from(first.month_number)
         .map_err(|_| AppError::internal("Invalid first day of the dashboard month"))?;
-    let date_from = Date::new(first_year, first_month, 1)
+    let from_date = Date::new(first_year, first_month, 1)
         .map_err(|_| AppError::internal("Invalid first day of the dashboard month"))?;
     let last_year = i16::try_from(last.year)
         .map_err(|_| AppError::internal("Invalid last day of the dashboard month"))?;
@@ -64,7 +64,7 @@ pub(crate) fn month_slot_to_range(slots: &[MonthSlot]) -> Result<(Date, Date), A
     };
     let to_exclusive_date = Date::new(next_year, next_month, 1)
         .map_err(|_| AppError::internal("Invalid last day of the dashboard month"))?;
-    Ok((date_from, to_exclusive_date))
+    Ok((from_date, to_exclusive_date))
 }
 
 #[must_use]

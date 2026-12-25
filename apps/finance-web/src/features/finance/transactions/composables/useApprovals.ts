@@ -57,8 +57,8 @@ export function useApprovals() {
       sortOrder,
       status: 'PENDING_APPROVAL',
       ...(fundFilter.value !== 'ALL' && { fundId: fundFilter.value }),
-      ...(dateRange.value.start && { dateFrom: dateRange.value.start }),
-      ...(dateRange.value.end && { dateTo: dateRange.value.end }),
+      ...(dateRange.value.start && { fromDate: dateRange.value.start }),
+      ...(dateRange.value.end && { toDate: dateRange.value.end }),
       ...(search.value.trim() && { search: search.value.trim() }),
     }
   })

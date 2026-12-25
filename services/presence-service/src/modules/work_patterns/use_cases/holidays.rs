@@ -25,12 +25,12 @@ pub(crate) async fn list(
     state: &PresenceState,
     query: ListNonWorkingDaysQuery,
 ) -> Result<Vec<HolidayDto>, AppError> {
-    check_date_range(query.date_from, query.date_to, MAX_LISTED_DAYS)?;
+    check_date_range(query.from_date, query.to_date, MAX_LISTED_DAYS)?;
     let calendar = state
         .school_calendar
-        .holidays(query.date_from, query.date_to)
+        .holidays(query.from_date, query.to_date)
         .await?;
-    list_with_calendar(&state.pool, &calendar, query.date_from, query.date_to).await
+    list_with_calendar(&state.pool, &calendar, query.from_date, query.to_date).await
 }
 
 pub(super) async fn dates_in_months(

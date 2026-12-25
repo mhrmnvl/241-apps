@@ -75,8 +75,8 @@ struct CashLineDbRow {
 
 pub(in crate::modules::reports) async fn read_cashbook(
     pool: &PgPool,
-    date_from: Date,
-    date_to: Date,
+    from_date: Date,
+    to_date: Date,
     cash_coa_account_id: Option<Uuid>,
     fund_id: Option<Uuid>,
 ) -> Result<(i64, Vec<RawCashbookLine>), AppError> {
@@ -90,14 +90,14 @@ pub(in crate::modules::reports) async fn read_cashbook(
            AND ($2::uuid IS NULL OR jl.account_id = $2) \
            AND ($3::uuid IS NULL OR jl.fund_id = $3)",
     )
-    .bind(jiff_sqlx::Date::from(date_from))
+    .bind(jiff_sqlx::Date::from(from_date))
     .bind(cash_coa_account_id)
     .bind(fund_id)
     .fetch_one(pool);
 
     let lines_fut = sqlx::query_as::<_, CashLineDbRow>(CASHBOOK_LINES_SQL)
-        .bind(jiff_sqlx::Date::from(date_from))
-        .bind(jiff_sqlx::Date::from(date_to))
+        .bind(jiff_sqlx::Date::from(from_date))
+        .bind(jiff_sqlx::Date::from(to_date))
         .bind(cash_coa_account_id)
         .bind(fund_id)
         .fetch_all(pool);

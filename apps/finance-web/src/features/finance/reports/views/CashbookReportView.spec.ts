@@ -227,8 +227,8 @@ describe('CashbookReportView', () => {
       },
     ])
     vi.mocked(reportsApi.getCashbook).mockResolvedValue({
-      dateFrom: '2026-12-01',
-      dateTo: '2026-12-31',
+      fromDate: '2026-12-01',
+      toDate: '2026-12-31',
       cashAccountId: null,
       fundId: null,
       openingBalance: 1000000,
@@ -275,8 +275,8 @@ describe('CashbookReportView', () => {
     expect(wrapper.text()).toContain('1 / 2')
     expect(reportsApi.getCashbook).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        dateFrom: '2026-12-01',
-        dateTo: '2026-12-15',
+        fromDate: '2026-12-01',
+        toDate: '2026-12-15',
       }),
     )
 
@@ -302,8 +302,8 @@ describe('CashbookReportView', () => {
     expect(reportsApi.exportReport).toHaveBeenCalledWith(
       'cashbook',
       expect.objectContaining({
-        dateFrom: expect.any(String),
-        dateTo: expect.any(String),
+        fromDate: expect.any(String),
+        toDate: expect.any(String),
       }),
     )
 
@@ -350,8 +350,8 @@ describe('CashbookReportView', () => {
     expect(wrapper.text()).toContain('1 / 2')
     expect(reportsApi.getCashbook).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        dateFrom: '2026-07-13',
-        dateTo: '2026-12-19',
+        fromDate: '2026-07-13',
+        toDate: '2026-12-19',
       }),
     )
 

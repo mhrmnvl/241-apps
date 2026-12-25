@@ -121,8 +121,8 @@ fn build_tx_filter(
         sort_order: query.sort_order.unwrap_or(SortOrder::Desc),
         tx_type: query.tx_type,
         status: query.status,
-        date_from: query.date_from,
-        date_to: query.date_to,
+        from_date: query.from_date,
+        to_date: query.to_date,
     }
 }
 

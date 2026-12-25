@@ -46,8 +46,8 @@ pub(crate) async fn handle_export_report(
         ExportReportInput {
             report_type,
             format: query.format,
-            date_from: query.date_from,
-            date_to: query.date_to,
+            from_date: query.from_date,
+            to_date: query.to_date,
             as_of_date: query.as_of_date,
             cash_account_id: query.cash_account_id,
             fund_id: query.fund_id,

@@ -160,8 +160,8 @@ pub(crate) async fn handle_get_savings_card(
         GetSavingsCardInput {
             user_id,
             as_of_date: query.as_of_date,
-            date_from: query.date_from,
-            date_to: query.date_to,
+            from_date: query.from_date,
+            to_date: query.to_date,
         },
     )
     .await?;

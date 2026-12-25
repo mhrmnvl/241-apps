@@ -29,8 +29,8 @@ pub(crate) struct Isak35AccountRowDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ActivityReportResponseDto {
-    pub date_from: Date,
-    pub date_to: Date,
+    pub from_date: Date,
+    pub to_date: Date,
     pub revenues: Vec<Isak35AccountRowDto>,
     pub contra_revenues: Vec<Isak35AccountRowDto>,
     pub expenses: Vec<Isak35AccountRowDto>,
@@ -93,8 +93,8 @@ impl From<ActivityLineRow> for Isak35AccountRowDto {
 impl From<ActivityReport> for ActivityReportResponseDto {
     fn from(report: ActivityReport) -> Self {
         Self {
-            date_from: report.date_from,
-            date_to: report.date_to,
+            from_date: report.from_date,
+            to_date: report.to_date,
             revenues: report
                 .revenues
                 .into_iter()

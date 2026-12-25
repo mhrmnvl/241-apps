@@ -12,7 +12,7 @@ pub(in crate::modules::cash_transactions) async fn execute(
     state: &FinanceState,
     query: ListCashTransactionsQuery,
 ) -> Result<PaginatedResponse<CashTransactionDto>, AppError> {
-    if let (Some(from), Some(to)) = (query.date_from, query.date_to)
+    if let (Some(from), Some(to)) = (query.from_date, query.to_date)
         && from > to
     {
         return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
@@ -30,8 +30,8 @@ pub(in crate::modules::cash_transactions) async fn execute(
         offset: pagination.offset,
         sort_by: query.sort_by.unwrap_or_default(),
         sort_order: query.sort_order.unwrap_or(SortOrder::Desc),
-        date_from: query.date_from,
-        date_to: query.date_to,
+        from_date: query.from_date,
+        to_date: query.to_date,
         direction: query.direction,
         status: query.status,
         cash_account_id: query.cash_account_id,

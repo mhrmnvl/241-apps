@@ -56,14 +56,14 @@ fn titles(body: &Value) -> Vec<&str> {
 async fn holidays_are_whole_days_for_the_whole_school(pool: PgPool) -> TestResult {
     seed_calendar(&pool).await?;
     let app = TestApp::new(pool);
-    let december = "/academic-calendars/holidays?dateFrom=2026-12-01&dateTo=2026-12-31";
+    let december = "/academic-calendars/holidays?fromDate=2026-12-01&toDate=2026-12-31";
     let (status, body) = app.internal(Method::GET, december, None).await?;
     assert_eq!(status, StatusCode::OK, "{body}");
     assert_eq!(titles(&body), ["Libur Semester"]);
     assert_eq!(body["data"][0]["startDate"], "2026-12-21");
     assert_eq!(body["data"][0]["endDate"], "2027-01-02");
 
-    let january = "/academic-calendars/holidays?dateFrom=2027-01-02&dateTo=2027-01-31";
+    let january = "/academic-calendars/holidays?fromDate=2027-01-02&toDate=2027-01-31";
     let (_, body) = app.internal(Method::GET, january, None).await?;
     assert_eq!(titles(&body), ["Libur Semester", "Isra Mikraj"]);
     Ok(())
@@ -73,20 +73,20 @@ async fn holidays_are_whole_days_for_the_whole_school(pool: PgPool) -> TestResul
 async fn holidays_need_a_permission_and_a_short_range(pool: PgPool) -> TestResult {
     let app = TestApp::new(pool);
     app.identity.grant("nobody", &[]).await;
-    let year = "/academic-calendars/holidays?dateFrom=2026-01-01&dateTo=2026-12-31";
+    let year = "/academic-calendars/holidays?fromDate=2026-01-01&toDate=2026-12-31";
     let (status, _) = app.bearer(Method::GET, year, "nobody", None).await?;
     assert_eq!(status, StatusCode::FORBIDDEN);
 
     for (range, code) in [
         (
-            "dateFrom=2026-01-01&dateTo=2028-01-02",
+            "fromDate=2026-01-01&toDate=2028-01-02",
             "DATE_RANGE_TOO_LARGE",
         ),
         (
-            "dateFrom=2026-01-02&dateTo=2026-01-01",
+            "fromDate=2026-01-02&toDate=2026-01-01",
             "END_DATE_BEFORE_START",
         ),
-        ("dateFrom=kemarin&dateTo=2026-01-01", "INVALID_REQUEST"),
+        ("fromDate=kemarin&toDate=2026-01-01", "INVALID_REQUEST"),
     ] {
         let path = format!("/academic-calendars/holidays?{range}");
         let (status, body) = app.internal(Method::GET, &path, None).await?;

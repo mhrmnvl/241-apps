@@ -157,8 +157,8 @@ pub(crate) struct HolidayDto {
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ListNonWorkingDaysQuery {
-    pub date_from: Date,
-    pub date_to: Date,
+    pub from_date: Date,
+    pub to_date: Date,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]

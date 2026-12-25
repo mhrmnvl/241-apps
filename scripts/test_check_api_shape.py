@@ -54,7 +54,7 @@ class ApiShapeTest(unittest.TestCase):
         self.assertEqual(self.errors({}, exceptions={"old": "reason"}), ["old: remove the exception"])
 
     def test_search_and_date_ranges_have_one_name(self):
-        self.assertEqual(self.errors(self.query("search", "dateFrom", "dateTo", "asOfDate")), [])
+        self.assertEqual(self.errors(self.query("search", "fromDate", "toDate", "asOfDate")), [])
         self.assertEqual(
             self.errors(self.query("keyword", "from")),
             [

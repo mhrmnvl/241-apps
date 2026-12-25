@@ -6,7 +6,7 @@ import sys
 
 METHODS = ("get", "post", "put", "patch", "delete")
 SEARCH_NAMES = {"keyword", "q", "query", "term"}
-RANGE_NAMES = {"from", "to", "fromDate", "toDate", "startDate", "endDate"}
+RANGE_NAMES = {"from", "to", "dateFrom", "dateTo", "startDate", "endDate"}
 DATE_FORMATS = {"date", "date-time"}
 DATE_NAME_RE = re.compile(r"^date$|Date$")
 OWNER_RE = re.compile(r"/(?:user|classroom|active)/\{")

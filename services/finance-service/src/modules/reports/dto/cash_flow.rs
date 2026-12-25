@@ -18,8 +18,8 @@ pub(crate) struct CashFlowItemDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct CashFlowReportResponseDto {
-    pub date_from: Date,
-    pub date_to: Date,
+    pub from_date: Date,
+    pub to_date: Date,
     pub fund_id: Option<Uuid>,
     pub opening_cash: i64,
     pub operating_items: Vec<CashFlowItemDto>,
@@ -49,8 +49,8 @@ impl From<CashFlowItem> for CashFlowItemDto {
 impl From<CashFlowReport> for CashFlowReportResponseDto {
     fn from(report: CashFlowReport) -> Self {
         Self {
-            date_from: report.date_from,
-            date_to: report.date_to,
+            from_date: report.from_date,
+            to_date: report.to_date,
             fund_id: report.fund_id,
             opening_cash: report.opening_cash,
             operating_items: report

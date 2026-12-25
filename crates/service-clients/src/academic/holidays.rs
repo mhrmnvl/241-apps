@@ -20,7 +20,7 @@ impl AcademicClient {
         from: Date,
         to: Date,
     ) -> Result<Vec<SchoolHoliday>, AppError> {
-        let path = format!("/academic-calendars/holidays?dateFrom={from}&dateTo={to}");
+        let path = format!("/academic-calendars/holidays?fromDate={from}&toDate={to}");
         self.provider.get(&path).await
     }
 }

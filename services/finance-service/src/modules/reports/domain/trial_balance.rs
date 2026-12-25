@@ -19,7 +19,7 @@ pub(crate) struct RawTrialBalanceRow {
 
 #[must_use]
 pub(crate) fn build_trial_balance_report(
-    date_from: Option<Date>,
+    from_date: Option<Date>,
     as_of_date: Date,
     fund_id: Option<Uuid>,
     raw_rows: Vec<RawTrialBalanceRow>,
@@ -39,7 +39,7 @@ pub(crate) fn build_trial_balance_report(
     let is_balanced = total_debit == total_credit && total_period_debit == total_period_credit;
 
     TrialBalanceReport {
-        date_from,
+        from_date,
         as_of_date,
         fund_id,
         rows,

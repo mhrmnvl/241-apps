@@ -343,8 +343,8 @@ describe('DepositsView', () => {
     expect(depositsApi.listUnremitted).toHaveBeenLastCalledWith(
       expect.objectContaining({
         sourceType: 'SAVINGS_DEPOSIT',
-        dateFrom: '2026-12-01',
-        dateTo: '2026-12-07',
+        fromDate: '2026-12-01',
+        toDate: '2026-12-07',
       }),
     )
 

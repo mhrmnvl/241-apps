@@ -45,8 +45,8 @@ describe('reportsApi', () => {
     })
 
     const result = await reportsApi.exportReport('cashbook', {
-      dateFrom: '2026-12-01',
-      dateTo: '2026-12-31',
+      fromDate: '2026-12-01',
+      toDate: '2026-12-31',
       cashAccountId: 'ca-1',
     })
 
@@ -57,8 +57,8 @@ describe('reportsApi', () => {
           path: { reportType: 'cashbook' },
           query: {
             format: 'xlsx',
-            dateFrom: '2026-12-01',
-            dateTo: '2026-12-31',
+            fromDate: '2026-12-01',
+            toDate: '2026-12-31',
             cashAccountId: 'ca-1',
           },
         },

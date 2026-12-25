@@ -7,12 +7,12 @@ use crate::shared::date::today_jakarta;
 const MAX_SEARCH_LENGTH: usize = 100;
 
 pub(crate) fn resolve_date_range(
-    date_from: Option<Date>,
-    date_to: Option<Date>,
+    from_date: Option<Date>,
+    to_date: Option<Date>,
     tz: &TimeZone,
 ) -> Result<(Date, Date), AppError> {
-    let resolved_to = date_to.unwrap_or_else(|| today_jakarta(tz));
-    let resolved_from = date_from.unwrap_or_else(|| resolved_to.first_of_month());
+    let resolved_to = to_date.unwrap_or_else(|| today_jakarta(tz));
+    let resolved_from = from_date.unwrap_or_else(|| resolved_to.first_of_month());
     if resolved_from > resolved_to {
         return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
     }

@@ -11,7 +11,7 @@ Applies to every HTTP handler, response DTO, and emitted OpenAPI contract in `co
 - An error is `{ "statusCode": 409, "code": "CLASS_FULL", "message": "Class full", "data": { "name": "VII-A" } }` and nothing else. `data` holds the values of the refusal, or `null`. A 5xx answer has the same four fields and never tells the cause.
 - DELETE, and an action without a result, answer 204 without a body. A DELETE whose page needs what is left may return it; list it in `EXCEPTIONS` of `scripts/check-api-shape.py`.
 - `meta` never holds a page count; the reader computes it from `total` and `limit`.
-- A list searches with `search` and limits a period with `dateFrom` and `dateTo`. A date in a body or an answer states its format (`#[schema(format = Date)]`), and a request still accepts a full timestamp for it.
+- A list searches with `search` and limits a period with `fromDate` and `toDate`. A date in a body or an answer states its format (`#[schema(format = Date)]`), and a request still accepts a full timestamp for it.
 - Write `message` in US English. Give each refusal that a user can read its own stable `code`; the web owns the Indonesian sentence for it in `packages/web-shared/src/errors/<service>.json`, or in `platform.json` when several services raise the code. `scripts/check-error-codes.py` fails on a code without a sentence, a sentence nobody raises and a value the sentence needs but the service does not give.
 - One code has one status in every service, except that 404 may stand next to it: 404 when the address names nothing, the other status when the body or the current data does. Pick the status by the cause; the same script refuses a code with two others.
   - 400: the request is wrong by itself, or its body names a record that does not exist.

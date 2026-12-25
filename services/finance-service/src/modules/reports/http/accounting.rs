@@ -56,8 +56,8 @@ pub(crate) async fn handle_get_general_ledger(
     let report = general_ledger::execute(
         &state,
         GetGeneralLedgerInput {
-            date_from: query.date_from,
-            date_to: query.date_to,
+            from_date: query.from_date,
+            to_date: query.to_date,
             account_id: query.account_id,
             fund_id: query.fund_id,
         },
@@ -90,8 +90,8 @@ pub(crate) async fn handle_get_trial_balance(
     let report = trial_balance::execute(
         &state,
         GetTrialBalanceInput {
-            date_from: query.date_from,
-            date_to: query.date_to,
+            from_date: query.from_date,
+            to_date: query.to_date,
             as_of_date: query.as_of_date,
             fund_id: query.fund_id,
         },
@@ -121,8 +121,8 @@ pub(crate) async fn handle_get_activity(
     let report = activity::execute(
         &state,
         GetActivityInput {
-            date_from: query.date_from,
-            date_to: query.date_to,
+            from_date: query.from_date,
+            to_date: query.to_date,
         },
     )
     .await?;

@@ -28,8 +28,8 @@ export function useFundCashbookReport() {
   })
 
   const queryParams = computed<FundCashbookQuery>(() => ({
-    ...(dateRange.value.start && { dateFrom: dateRange.value.start }),
-    ...(dateRange.value.end && { dateTo: dateRange.value.end }),
+    ...(dateRange.value.start && { fromDate: dateRange.value.start }),
+    ...(dateRange.value.end && { toDate: dateRange.value.end }),
     ...(fundFilter.value !== 'ALL' && { fundId: fundFilter.value }),
   }))
 

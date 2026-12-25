@@ -14,15 +14,15 @@ use crate::state::FinanceState;
 pub(crate) struct GetSavingsCardInput {
     pub user_id: Uuid,
     pub as_of_date: Option<Date>,
-    pub date_from: Option<Date>,
-    pub date_to: Option<Date>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
 }
 
 pub(crate) async fn execute(
     state: &FinanceState,
     input: GetSavingsCardInput,
 ) -> Result<SavingsCardReport, AppError> {
-    if let (Some(from), Some(to)) = (input.date_from, input.date_to)
+    if let (Some(from), Some(to)) = (input.from_date, input.to_date)
         && from > to
     {
         return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
@@ -54,8 +54,8 @@ pub(crate) async fn execute(
             read_all_savings_transactions_by_account_id(
                 &state.pool,
                 acc.id,
-                input.date_from,
-                input.date_to,
+                input.from_date,
+                input.to_date,
             )
             .await?
         }

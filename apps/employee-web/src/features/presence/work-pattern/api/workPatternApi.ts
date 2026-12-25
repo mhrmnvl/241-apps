@@ -68,8 +68,8 @@ export const workPatternApi = {
       presenceClient.GET('/presence/non-working-days', {
         params: {
           query: {
-            dateFrom: `${year}-01-01`,
-            dateTo: `${year}-12-31`,
+            fromDate: `${year}-01-01`,
+            toDate: `${year}-12-31`,
           },
         },
       }),

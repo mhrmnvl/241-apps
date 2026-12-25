@@ -48,8 +48,8 @@ pub struct ListSavingsTransactionsQuery {
     #[serde(rename = "type")]
     pub tx_type: Option<SavingsTxType>,
     pub status: Option<SavingsTxStatus>,
-    pub date_from: Option<Date>,
-    pub date_to: Option<Date>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]

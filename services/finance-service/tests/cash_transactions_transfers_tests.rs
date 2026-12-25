@@ -1929,7 +1929,7 @@ async fn permission_matrix_closed_period_and_void_balance_guard(pool: PgPool) ->
     let (bad_range, _) = send_json(
         &app,
         Method::GET,
-        "/finance-transactions?dateFrom=2026-12-10&dateTo=2026-12-01",
+        "/finance-transactions?fromDate=2026-12-10&toDate=2026-12-01",
         Some("full"),
         None,
     )

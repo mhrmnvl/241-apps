@@ -45,7 +45,7 @@ const columns = computed(() => createCashbookColumns({ showFundColumn: false }))
 
 const printSubtitle = computed(() => {
   if (!report.value) return undefined
-  return `Periode ${formatDate(report.value.dateFrom)} s.d. ${formatDate(report.value.dateTo)}`
+  return `Periode ${formatDate(report.value.fromDate)} s.d. ${formatDate(report.value.toDate)}`
 })
 
 const fundLabel = computed(() => {

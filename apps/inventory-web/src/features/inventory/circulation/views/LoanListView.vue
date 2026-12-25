@@ -98,7 +98,7 @@ const columns = computed(() =>
     >
       <template #header-right>
         <SearchInput
-          v-model="keyword"
+          v-model="search"
           label="Cari nomor pinjam atau tujuan"
         />
       </template>

@@ -58,8 +58,8 @@ pub(crate) struct CashbookEntry {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct CashbookReport {
-    pub date_from: Date,
-    pub date_to: Date,
+    pub from_date: Date,
+    pub to_date: Date,
     pub cash_account_id: Option<Uuid>,
     pub fund_id: Option<Uuid>,
     pub opening_balance: i64,
@@ -92,8 +92,8 @@ pub(crate) struct FundCashbookCategoryBreakdown {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct FundCashbookReport {
-    pub date_from: Date,
-    pub date_to: Date,
+    pub from_date: Date,
+    pub to_date: Date,
     pub fund: Option<FundCashbookHeader>,
     pub opening_balance: i64,
     pub total_debit: i64,
@@ -136,8 +136,8 @@ pub(crate) struct GeneralLedgerAccount {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct GeneralLedgerReport {
-    pub date_from: Date,
-    pub date_to: Date,
+    pub from_date: Date,
+    pub to_date: Date,
     pub account_id: Option<Uuid>,
     pub fund_id: Option<Uuid>,
     pub accounts: Vec<GeneralLedgerAccount>,
@@ -160,7 +160,7 @@ pub(crate) struct TrialBalanceRow {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct TrialBalanceReport {
-    pub date_from: Option<Date>,
+    pub from_date: Option<Date>,
     pub as_of_date: Date,
     pub fund_id: Option<Uuid>,
     pub rows: Vec<TrialBalanceRow>,

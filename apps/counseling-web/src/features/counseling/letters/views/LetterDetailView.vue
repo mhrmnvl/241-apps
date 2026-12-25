@@ -97,7 +97,12 @@ async function handleVoid(voidReason: string) {
         @issue="issueMutation.mutate()"
         @delete="handleDelete"
         @open-upload-scan="uploadScanOpen = true"
-        @open-void=" () => { voidError = null voidOpen = true } "
+        @open-void="
+          () => {
+            voidError = null
+            voidOpen = true
+          }
+        "
       />
     </template>
     <ServiceUnavailable

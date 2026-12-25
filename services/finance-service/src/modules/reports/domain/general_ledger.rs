@@ -103,16 +103,16 @@ fn build_account_ledger(account: RawGeneralLedgerAccountInput) -> GeneralLedgerA
 
 #[must_use]
 pub(crate) fn build_general_ledger_report(
-    date_from: Date,
-    date_to: Date,
+    from_date: Date,
+    to_date: Date,
     account_id: Option<Uuid>,
     fund_id: Option<Uuid>,
     raw_accounts: Vec<RawGeneralLedgerAccountInput>,
 ) -> GeneralLedgerReport {
     let accounts = raw_accounts.into_iter().map(build_account_ledger).collect();
     GeneralLedgerReport {
-        date_from,
-        date_to,
+        from_date,
+        to_date,
         account_id,
         fund_id,
         accounts,

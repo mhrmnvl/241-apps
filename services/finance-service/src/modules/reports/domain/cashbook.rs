@@ -73,8 +73,8 @@ fn apply_cash_running_balances(
 
 #[must_use]
 pub(crate) fn build_cashbook_report(
-    date_from: Date,
-    date_to: Date,
+    from_date: Date,
+    to_date: Date,
     cash_account_id: Option<Uuid>,
     fund_id: Option<Uuid>,
     opening_balance: i64,
@@ -91,8 +91,8 @@ pub(crate) fn build_cashbook_report(
         .saturating_add(total_debit)
         .saturating_sub(total_credit);
     CashbookReport {
-        date_from,
-        date_to,
+        from_date,
+        to_date,
         cash_account_id,
         fund_id,
         opening_balance,
@@ -105,8 +105,8 @@ pub(crate) fn build_cashbook_report(
 
 #[must_use]
 pub(crate) fn build_fund_cashbook_report(
-    date_from: Date,
-    date_to: Date,
+    from_date: Date,
+    to_date: Date,
     fund: Option<FundCashbookHeader>,
     opening_balance: i64,
     lines: Vec<RawCashbookLine>,
@@ -123,8 +123,8 @@ pub(crate) fn build_fund_cashbook_report(
         .saturating_add(total_debit)
         .saturating_sub(total_credit);
     FundCashbookReport {
-        date_from,
-        date_to,
+        from_date,
+        to_date,
         fund,
         opening_balance,
         total_debit,

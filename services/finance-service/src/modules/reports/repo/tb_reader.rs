@@ -21,7 +21,7 @@ struct TrialBalanceDbRow {
 
 pub(in crate::modules::reports) async fn read_trial_balance(
     pool: &PgPool,
-    date_from: Option<Date>,
+    from_date: Option<Date>,
     as_of_date: Date,
     fund_id: Option<Uuid>,
 ) -> Result<Vec<RawTrialBalanceRow>, AppError> {
@@ -49,7 +49,7 @@ pub(in crate::modules::reports) async fn read_trial_balance(
          GROUP BY a.id, a.code, a.name, a.type, a.normal_balance \
          ORDER BY a.code ASC",
     )
-    .bind((date_from).map(jiff_sqlx::Date::from))
+    .bind((from_date).map(jiff_sqlx::Date::from))
     .bind(jiff_sqlx::Date::from(as_of_date))
     .bind(fund_id)
     .fetch_all(pool)

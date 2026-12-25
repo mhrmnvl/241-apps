@@ -45,8 +45,8 @@ struct CashFlowDbRow {
 
 pub(in crate::modules::reports) async fn read_cash_flow(
     pool: &PgPool,
-    date_from: Date,
-    date_to: Date,
+    from_date: Date,
+    to_date: Date,
     fund_id: Option<Uuid>,
 ) -> Result<(i64, Vec<RawCashFlowAggregate>), AppError> {
     let opening_fut = sqlx::query_scalar::<_, i64>(
@@ -58,13 +58,13 @@ pub(in crate::modules::reports) async fn read_cash_flow(
            AND je.entry_date < $1 \
            AND ($2::uuid IS NULL OR jl.fund_id = $2)",
     )
-    .bind(jiff_sqlx::Date::from(date_from))
+    .bind(jiff_sqlx::Date::from(from_date))
     .bind(fund_id)
     .fetch_one(pool);
 
     let flow_fut = sqlx::query_as::<_, CashFlowDbRow>(CASH_FLOW_AGG_SQL)
-        .bind(jiff_sqlx::Date::from(date_from))
-        .bind(jiff_sqlx::Date::from(date_to))
+        .bind(jiff_sqlx::Date::from(from_date))
+        .bind(jiff_sqlx::Date::from(to_date))
         .bind(fund_id)
         .fetch_all(pool);
 

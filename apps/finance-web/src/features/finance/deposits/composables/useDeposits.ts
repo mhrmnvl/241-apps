@@ -44,10 +44,10 @@ export function useDeposits() {
       sourceType: unremittedSourceFilter.value,
     }),
     ...(unremittedDateRange.value.start && {
-      dateFrom: unremittedDateRange.value.start,
+      fromDate: unremittedDateRange.value.start,
     }),
     ...(unremittedDateRange.value.end && {
-      dateTo: unremittedDateRange.value.end,
+      toDate: unremittedDateRange.value.end,
     }),
     ...(unremittedSearch.value.trim() && {
       search: unremittedSearch.value.trim(),
