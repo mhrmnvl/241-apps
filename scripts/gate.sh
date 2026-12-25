@@ -28,7 +28,7 @@ lint() {
 
 tests() {
   if command -v cargo-nextest >/dev/null 2>&1; then
-    cargo nextest run --workspace
+    cargo nextest run --workspace --no-fail-fast
   else
     cargo test --workspace
   fi
