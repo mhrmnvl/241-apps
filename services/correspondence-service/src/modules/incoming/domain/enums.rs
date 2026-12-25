@@ -63,14 +63,22 @@ impl DispositionStatus {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum IncomingDispositionStatusFilter {
+pub enum IncomingDispositionStatus {
     None,
     Pending,
     InProgress,
     Completed,
 }
 
-impl IncomingDispositionStatusFilter {
+impl IncomingDispositionStatus {
+    pub fn of(statuses: impl Iterator<Item = DispositionStatus>) -> Self {
+        statuses.fold(Self::None, |found, status| match (found, status) {
+            (Self::InProgress, _) | (_, DispositionStatus::InProgress) => Self::InProgress,
+            (Self::Pending, _) | (_, DispositionStatus::Pending) => Self::Pending,
+            _ => Self::Completed,
+        })
+    }
+
     pub const fn as_db(self) -> &'static str {
         match self {
             Self::None => "NONE",

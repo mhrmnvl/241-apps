@@ -156,6 +156,7 @@ describe('IncomingFormDialog', () => {
         fileOriginalName: null,
         fileMimeType: null,
         fileSizeBytes: null,
+        dispositionStatus: 'NONE',
         dispositions: [],
         createdById: 'user-1',
         updatedById: null,

@@ -668,33 +668,28 @@ async fn seed_filter_letters(
         .await?;
         ids.push(item["id"].as_str().ok_or("missing id")?.to_owned());
     }
-    create_disposition_with_status(
-        &harness.app,
-        &ids[1],
-        harness.alice_id,
-        "Alice",
-        "Pending",
-        None,
-    )
-    .await?;
-    create_disposition_with_status(
-        &harness.app,
-        &ids[2],
-        harness.alice_id,
-        "Alice",
-        "In progress",
-        Some("IN_PROGRESS"),
-    )
-    .await?;
-    create_disposition_with_status(
-        &harness.app,
-        &ids[3],
-        harness.bob_id,
-        "Bob",
-        "Done",
-        Some("COMPLETED"),
-    )
-    .await?;
+    for (letter, assignee, name, instruction, status) in [
+        (1, harness.alice_id, "Alice", "Pending", None),
+        (
+            2,
+            harness.alice_id,
+            "Alice",
+            "In progress",
+            Some("IN_PROGRESS"),
+        ),
+        (2, harness.bob_id, "Bob", "Pending", None),
+        (3, harness.bob_id, "Bob", "Done", Some("COMPLETED")),
+    ] {
+        create_disposition_with_status(
+            &harness.app,
+            &ids[letter],
+            assignee,
+            name,
+            instruction,
+            status,
+        )
+        .await?;
+    }
     Ok(ids)
 }
 
@@ -739,6 +734,7 @@ async fn incoming_search_matches_numeric_agenda_and_disposition_status_filters(
         assert_eq!(st, StatusCode::OK);
         assert_eq!(resp["meta"]["total"], 1);
         assert_eq!(resp["data"][0]["id"], ids[expected_idx]);
+        assert_eq!(resp["data"][0]["dispositionStatus"], filter);
     }
 
     let (st_tie, tie_resp) = send_json(

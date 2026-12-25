@@ -92,8 +92,8 @@ const fieldId = useId()
       </SelectTrigger>
       <SelectContent>
         <SelectItem value="ALL">Semua</SelectItem>
-        <SelectItem value="ACTIVE">Berlangsung</SelectItem>
-        <SelectItem value="WAITING">Menunggu</SelectItem>
+        <SelectItem value="OPEN">Berlangsung</SelectItem>
+        <SelectItem value="UPCOMING">Menunggu</SelectItem>
         <SelectItem value="FINISHED">Selesai</SelectItem>
       </SelectContent>
     </Select>

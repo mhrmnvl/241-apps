@@ -4,7 +4,7 @@ mod models;
 mod validation;
 
 pub use enums::{
-    DispositionStatus, IncomingDispositionStatusFilter, IncomingLetterSortBy, IncomingLetterUrgency,
+    DispositionStatus, IncomingDispositionStatus, IncomingLetterSortBy, IncomingLetterUrgency,
 };
 pub use inputs::{
     CreateDispositionInput, CreateIncomingLetterInput, UpdateDispositionInput,

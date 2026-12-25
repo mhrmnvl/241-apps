@@ -9,6 +9,7 @@ import {
 import { rdmApi, rdmKeys } from '@/features/assessment/rdm'
 import type { TeachingAssignment } from '@/features/lookup/teaching-assignment'
 import { notifyAssessmentError } from '@/shared/api/errorMessage'
+import { SUBMISSION_STATUS_BADGES } from '@/shared/submissionStatus'
 import { teachingQueryKeys } from '../queryKeys'
 
 export function useTeachingAssessment(assignment: Ref<TeachingAssignment>) {
@@ -57,13 +58,7 @@ export function useTeachingAssessment(assignment: Ref<TeachingAssignment>) {
   } | null>(() => {
     if (!subjectData.value) return null
     if (isLocked.value) return { label: 'Terkunci', variant: 'secondary' }
-    if (subjectData.value.hasUnsentChanges) {
-      return { label: 'Perlu Kirim Ulang', variant: 'warning' }
-    }
-    if (subjectData.value.submission) {
-      return { label: 'Terkirim', variant: 'success' }
-    }
-    return { label: 'Belum Terkirim', variant: 'destructive' }
+    return SUBMISSION_STATUS_BADGES[subjectData.value.submissionStatus]
   })
 
   const submitMutation = useMutation({

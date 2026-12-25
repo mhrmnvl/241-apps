@@ -1,8 +1,4 @@
-import {
-  formatMonthYear,
-  toDateInput,
-  todayWib,
-} from '@mts241alikhlash/web-shared/utils/format'
+import { formatMonthYear } from '@mts241alikhlash/web-shared/utils/format'
 import type {
   ListMeTransferConfirmationsQuery,
   MeBankAccountItem,
@@ -22,28 +18,6 @@ import {
   type CreateMeTransferConfirmationPayload,
   myFinanceApi,
 } from '../api/myFinanceApi'
-
-export type InstallmentScheduleStatus = 'OVERDUE' | 'RUNNING' | 'SETTLED'
-
-export function classifyInstallmentSchedule(
-  bill: StudentBillItem,
-  referenceDate = todayWib(),
-): InstallmentScheduleStatus {
-  if (
-    bill.remainingAmount <= 0 ||
-    bill.status === 'PAID' ||
-    bill.status === 'WAIVED' ||
-    bill.status === 'WRITTEN_OFF' ||
-    bill.status === 'VOIDED'
-  ) {
-    return 'SETTLED'
-  }
-  const dueDate = toDateInput(bill.dueDate)
-  if (dueDate && dueDate < referenceDate) {
-    return 'OVERDUE'
-  }
-  return 'RUNNING'
-}
 
 export function formatMyBillPeriod(bill: StudentBillItem): string {
   if (bill.periodYear && bill.periodMonth) {

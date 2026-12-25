@@ -97,6 +97,7 @@ const sampleReport: RoomReportSummary = {
   slotId: 's1',
   startsAt: '2026-11-02T01:00:00.000Z',
   endsAt: '2026-11-02T02:00:00.000Z',
+  lifecycle: 'OPEN',
   status: 'DRAFT',
   registeredCount: 10,
   reportId: null,

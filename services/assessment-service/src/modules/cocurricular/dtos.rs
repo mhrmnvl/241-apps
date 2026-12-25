@@ -6,6 +6,7 @@ use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
 use crate::shared::types::CocurricularLevel;
+use crate::shared::unsent_scores::SubmissionStatus;
 
 #[derive(Debug, Clone, Copy, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
@@ -49,7 +50,7 @@ pub(crate) struct CocurricularActivityDto {
     pub description: String,
     pub can_edit: bool,
     pub submitted_at: Option<Timestamp>,
-    pub has_unsent_changes: bool,
+    pub submission_status: SubmissionStatus,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

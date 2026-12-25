@@ -110,13 +110,13 @@ describe('MyDashboardView', () => {
           subjectId: 'sub1',
           name: 'Matematika',
           submission: { submittedAt: '2026-12-10T00:00:00Z' },
-          hasUnsentChanges: false,
+          submissionStatus: 'SUBMITTED',
         },
         {
           subjectId: 'sub2',
           name: 'IPA',
           submission: null,
-          hasUnsentChanges: false,
+          submissionStatus: 'NOT_SUBMITTED',
         },
       ],
     } as never)

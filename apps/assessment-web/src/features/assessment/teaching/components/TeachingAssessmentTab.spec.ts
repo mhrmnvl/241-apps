@@ -105,7 +105,7 @@ describe('TeachingAssessmentTab', () => {
           submittedAt: '2026-12-16T00:00:00Z',
           submittedByName: 'Guru A',
         },
-        hasUnsentChanges: false,
+        submissionStatus: 'SUBMITTED',
         students: [
           {
             enrollmentId: 'enr-1',
@@ -179,7 +179,7 @@ describe('TeachingAssessmentTab', () => {
         teachingAssignmentId: 'ta-1',
         teacherName: 'Guru A',
         submission: null,
-        hasUnsentChanges: false,
+        submissionStatus: 'NOT_SUBMITTED',
         students: [
           {
             enrollmentId: 'enr-1',

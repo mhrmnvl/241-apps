@@ -55,27 +55,15 @@ export const CATEGORY_TYPES: Record<AssessmentCategory, AssessmentType[]> = {
   EXAM: ['MIDTERM', 'FINAL'],
 }
 
-export function summarizeGradingStatus(items: AssessmentItem[]): {
-  doneCount: number
-  label: string
-  variant: BadgeVariants['variant']
-} {
-  const withStudents = items.filter((item) => (item.studentCount ?? 0) > 0)
-  if (withStudents.length === 0) {
-    return { doneCount: 0, label: 'Belum Ada Siswa', variant: 'outline' }
-  }
-  const doneCount = withStudents.filter(
-    (item) => (item.gradedCount ?? 0) >= (item.studentCount ?? 0),
-  ).length
-  if (doneCount === items.length) {
-    return { doneCount, label: 'Selesai', variant: 'success' }
-  }
-  const hasAnyScore = withStudents.some((item) => (item.gradedCount ?? 0) > 0)
-  if (hasAnyScore) {
-    return { doneCount, label: 'Belum Selesai', variant: 'warning' }
-  }
-  return { doneCount: 0, label: 'Belum Dinilai', variant: 'destructive' }
-}
+export const GRADING_STATUS_BADGES = {
+  NO_STUDENTS: { label: 'Belum Ada Siswa', variant: 'outline' },
+  NOT_STARTED: { label: 'Belum Dinilai', variant: 'destructive' },
+  IN_PROGRESS: { label: 'Belum Selesai', variant: 'warning' },
+  COMPLETED: { label: 'Selesai', variant: 'success' },
+} satisfies Record<
+  NonNullable<AssessmentItem['gradingStatus']>,
+  { label: string; variant: BadgeVariants['variant'] }
+>
 
 export function compareAssessmentItems(
   left: AssessmentItem,

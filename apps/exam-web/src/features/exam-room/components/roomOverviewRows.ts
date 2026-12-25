@@ -1,13 +1,6 @@
 import type { RoomOverview, RoomReportSummary } from '../types'
 import type { RoomOverviewRow, RoomSlotPhase } from './roomOverviewColumns'
 
-function slotPhaseOf(startsAt: string, endsAt: string): RoomSlotPhase {
-  const now = Date.now()
-  if (now < Date.parse(startsAt)) return 'WAITING'
-  if (now <= Date.parse(endsAt)) return 'ACTIVE'
-  return 'FINISHED'
-}
-
 export function buildFilteredRoomOverviewRows(params: {
   items: RoomReportSummary[]
   overviewByRoom: Map<string, RoomOverview>
@@ -19,7 +12,6 @@ export function buildFilteredRoomOverviewRows(params: {
   return params.items
     .map((item) => {
       const base = params.overviewByRoom.get(item.roomId)
-      const phase = slotPhaseOf(item.startsAt, item.endsAt)
       return {
         id: item.roomId,
         slotId: item.slotId,
@@ -32,8 +24,8 @@ export function buildFilteredRoomOverviewRows(params: {
         technicianName: base?.technicianName ?? null,
         currentSupervisorName: item.supervisorName ?? null,
         isSubstituted: base?.isSubstituted ?? false,
-        isActiveNow: phase === 'ACTIVE',
-        slotPhase: phase,
+        isActiveNow: item.lifecycle === 'OPEN',
+        slotPhase: item.lifecycle,
       }
     })
     .filter((room) => {

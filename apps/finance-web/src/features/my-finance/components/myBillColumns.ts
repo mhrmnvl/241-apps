@@ -10,10 +10,7 @@ import type {
   StudentBillItem,
   TableColumn,
 } from '@/features/finance/shared/types'
-import {
-  classifyInstallmentSchedule,
-  formatMyBillPeriod,
-} from '../services/myFinanceService'
+import { formatMyBillPeriod } from '../services/myFinanceService'
 import {
   formatBillItemsSummary,
   renderBillItemsCell,
@@ -42,7 +39,7 @@ export function createMyBillColumns(options: {
         align: 'center',
         mobileLabel: 'Jadwal Cicilan',
         mobileValue: (row: StudentBillItem) =>
-          SCHEDULE_LABELS[classifyInstallmentSchedule(row)],
+          SCHEDULE_LABELS[row.scheduleStatus],
       },
       cell: ({ row }) => renderScheduleBadge(row.original),
     },

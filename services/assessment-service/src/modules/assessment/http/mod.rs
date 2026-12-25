@@ -19,7 +19,7 @@ use self::dtos::{
 use crate::modules::assessment::models_items::{
     AssessmentClassroomRefDto, AssessmentEmployeeRefDto, AssessmentItemCountDto, AssessmentItemDto,
     AssessmentSubjectRefDto, AssessmentTeachingAssignmentRefDto, AssessmentUserProfileRefDto,
-    AssessmentUserRefDto, AssessmentWeightDto,
+    AssessmentUserRefDto, AssessmentWeightDto, GradingStatus,
 };
 use crate::modules::assessment::models_scores::{
     ExamImportRowDto, ExamItemImportPreviewDto, ExamItemImportResultDto, ExamItemImportTitlesDto,
@@ -62,6 +62,7 @@ use crate::state::AssessmentState;
         AssessmentEmployeeRefDto,
         AssessmentTeachingAssignmentRefDto,
         AssessmentItemCountDto,
+        GradingStatus,
         AssessmentItemDto,
         AssessmentWeightDto,
         CreateAssessmentItemRequest,

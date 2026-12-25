@@ -28,11 +28,12 @@ use crate::platform::student_types::{
     StudentEnrollmentRef, StudentLookupRef, StudentRef, StudentStatusFilter,
 };
 use crate::shared::enums::{
-    AccountType, BillAdjustmentKind, BillStatus, BillingCycle, BudgetPlanStatus, CashAccountType,
-    CashTransactionStatus, CashierDepositSourceType, CashierDepositStatus, CategoryDirection,
-    CategoryScope, DiscountType, DocPrefix, FiscalPeriodStatus, FundKind, FundRestriction,
-    JournalSourceType, JournalStatus, NormalBalance, PayerKind, PaymentMethod, PaymentStatus,
-    SavingsTxStatus, SavingsTxType, TransferConfirmationStatus, TransferStatus,
+    AccountType, BillAdjustmentKind, BillScheduleStatus, BillStatus, BillingCycle,
+    BudgetPlanStatus, CashAccountType, CashTransactionStatus, CashierDepositSourceType,
+    CashierDepositStatus, CategoryDirection, CategoryScope, DiscountType, DocPrefix,
+    FiscalPeriodStatus, FundKind, FundRestriction, JournalSourceType, JournalStatus, NormalBalance,
+    PayerKind, PaymentMethod, PaymentStatus, SavingsTxStatus, SavingsTxType,
+    TransferConfirmationStatus, TransferStatus,
 };
 
 #[derive(OpenApi)]
@@ -62,6 +63,7 @@ use crate::shared::enums::{
         PayerKind,
         DiscountType,
         BillStatus,
+        BillScheduleStatus,
         BillAdjustmentKind,
         PaymentMethod,
         PaymentStatus,

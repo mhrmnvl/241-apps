@@ -1,13 +1,15 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
+use platform_core::time::{jakarta_tz, today_jakarta};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::modules::bills::domain::{
-    BillAdjustmentRow, BillItemRow, BillRow, compute_bill_item_remaining, compute_bill_remaining,
+    BillAdjustmentRow, BillItemRow, BillRow, bill_schedule_status, compute_bill_item_remaining,
+    compute_bill_remaining,
 };
-use crate::shared::enums::{BillAdjustmentKind, BillStatus, PayerKind};
+use crate::shared::enums::{BillAdjustmentKind, BillScheduleStatus, BillStatus, PayerKind};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -72,6 +74,7 @@ pub struct StudentBillDto {
     pub paid_amount: i64,
     pub remaining_amount: i64,
     pub status: BillStatus,
+    pub schedule_status: BillScheduleStatus,
     pub max_installment_semesters: Option<i32>,
     pub note: Option<String>,
     pub void_reason: Option<String>,
@@ -160,6 +163,11 @@ impl From<BillRow> for StudentBillDto {
             paid_amount: bill.paid_amount,
             remaining_amount,
             status: bill.status,
+            schedule_status: bill_schedule_status(
+                remaining_amount,
+                bill.due_date,
+                today_jakarta(&jakarta_tz()),
+            ),
             max_installment_semesters: bill.max_installment_semesters,
             note: bill.note,
             void_reason: bill.void_reason,

@@ -19,6 +19,7 @@ const report = (
   slotId: 'slot1',
   startsAt: '2026-12-19T01:00:00.000Z',
   endsAt: '2026-12-19T03:00:00.000Z',
+  lifecycle: 'OPEN',
   status: 'DRAFT',
   registeredCount: 25,
   reportId: null,
@@ -50,18 +51,21 @@ describe('myAssignedRoomColumns', () => {
       [
         report({
           slotId: 'past',
+          lifecycle: 'FINISHED',
           roomCode: 'R01',
           startsAt: '2026-12-18T01:00:00.000Z',
           endsAt: '2026-12-18T02:00:00.000Z',
         }),
         report({
           slotId: 'later',
+          lifecycle: 'UPCOMING',
           roomCode: 'R02',
           startsAt: '2026-12-20T01:00:00.000Z',
           endsAt: '2026-12-20T03:00:00.000Z',
         }),
         report({
           slotId: 'soon',
+          lifecycle: 'UPCOMING',
           roomCode: 'R03',
           startsAt: '2026-12-19T04:00:00.000Z',
           endsAt: '2026-12-19T05:00:00.000Z',
@@ -74,30 +78,29 @@ describe('myAssignedRoomColumns', () => {
         }),
       ],
       [overview()],
-      NOW,
     )
 
     expect(rows.map((entry) => [entry.slotId, entry.phase])).toEqual([
-      ['now', 'ACTIVE'],
-      ['soon', 'WAITING'],
-      ['later', 'WAITING'],
+      ['now', 'OPEN'],
+      ['soon', 'UPCOMING'],
+      ['later', 'UPCOMING'],
       ['past', 'FINISHED'],
     ])
   })
 
   it('picks today by default when scheduled today, else nearest upcoming day, else ALL', () => {
-    const todayRows = buildMyAssignedRoomRows([report()], [overview()], NOW)
+    const todayRows = buildMyAssignedRoomRows([report()], [overview()])
     expect(pickDefaultAssignedDay(todayRows, NOW)).toBe(todayWib(new Date(NOW)))
 
     const upcomingRows = buildMyAssignedRoomRows(
       [
         report({
+          lifecycle: 'UPCOMING',
           startsAt: '2026-12-21T01:00:00.000Z',
           endsAt: '2026-12-21T03:00:00.000Z',
         }),
       ],
       [overview()],
-      NOW,
     )
     expect(pickDefaultAssignedDay(upcomingRows, NOW)).toBe(
       todayWib(new Date('2026-12-21T01:00:00.000Z')),
@@ -106,12 +109,12 @@ describe('myAssignedRoomColumns', () => {
     const pastRows = buildMyAssignedRoomRows(
       [
         report({
+          lifecycle: 'FINISHED',
           startsAt: '2026-12-10T01:00:00.000Z',
           endsAt: '2026-12-10T03:00:00.000Z',
         }),
       ],
       [overview()],
-      NOW,
     )
     expect(pickDefaultAssignedDay(pastRows, NOW)).toBe('ALL')
   })
@@ -133,19 +136,18 @@ describe('myAssignedRoomColumns', () => {
           isActiveNow: true,
         }),
       ],
-      NOW,
     )
 
     expect(
       rows.map((entry) => [entry.roomId, entry.phase, entry.slotId]),
     ).toEqual([
-      ['r1', 'ACTIVE', null],
-      ['r2', 'WAITING', null],
+      ['r1', 'OPEN', null],
+      ['r2', 'UPCOMING', null],
     ])
   })
 
   it('shows only the room name and splits day, date and time into separate columns', () => {
-    const rows = buildMyAssignedRoomRows([report()], [overview()], NOW)
+    const rows = buildMyAssignedRoomRows([report()], [overview()])
     const columns = buildMyAssignedRoomColumns(vi.fn())
     expect(columns.map((col) => col.id)).toEqual([
       'no',

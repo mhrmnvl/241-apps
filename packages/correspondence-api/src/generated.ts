@@ -629,6 +629,7 @@ export interface components {
                 /** Format: uuid */
                 createdById: string;
                 dispositions: components["schemas"]["DispositionDto"][];
+                dispositionStatus: components["schemas"]["IncomingDispositionStatus"];
                 fileMimeType?: string | null;
                 fileOriginalName?: string | null;
                 /** Format: int32 */
@@ -1138,7 +1139,7 @@ export interface components {
             status: string;
         };
         /** @enum {string} */
-        IncomingDispositionStatusFilter: "NONE" | "PENDING" | "IN_PROGRESS" | "COMPLETED";
+        IncomingDispositionStatus: "NONE" | "PENDING" | "IN_PROGRESS" | "COMPLETED";
         IncomingLetter: {
             /** Format: int32 */
             agendaNumber: number;
@@ -1149,6 +1150,7 @@ export interface components {
             /** Format: uuid */
             createdById: string;
             dispositions: components["schemas"]["DispositionDto"][];
+            dispositionStatus: components["schemas"]["IncomingDispositionStatus"];
             fileMimeType?: string | null;
             fileOriginalName?: string | null;
             /** Format: int32 */
@@ -1432,6 +1434,7 @@ export interface components {
                 /** Format: uuid */
                 createdById: string;
                 dispositions: components["schemas"]["DispositionDto"][];
+                dispositionStatus: components["schemas"]["IncomingDispositionStatus"];
                 fileMimeType?: string | null;
                 fileOriginalName?: string | null;
                 /** Format: int32 */
@@ -2121,7 +2124,7 @@ export interface operations {
     handle_list_incoming_letters: {
         parameters: {
             query?: {
-                dispositionStatus?: components["schemas"]["IncomingDispositionStatusFilter"] | null;
+                dispositionStatus?: components["schemas"]["IncomingDispositionStatus"] | null;
                 limit?: number | null;
                 page?: number | null;
                 search?: string | null;

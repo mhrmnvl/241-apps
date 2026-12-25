@@ -160,7 +160,7 @@ pub(in crate::modules::incoming) async fn set_incoming_file(
         .fetch_one(&mut *tx)
         .await?;
     let mut letter = map_incoming_letter(&row)?;
-    letter.dispositions = list_by_incoming_id_in_tx(&mut tx, id).await?;
+    letter.set_dispositions(list_by_incoming_id_in_tx(&mut tx, id).await?);
     tx.commit().await?;
     Ok((letter, previous_key))
 }

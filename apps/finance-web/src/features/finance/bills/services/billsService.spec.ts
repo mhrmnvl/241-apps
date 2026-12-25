@@ -37,6 +37,7 @@ function makeBill(index: number): StudentBillItem {
     writtenOffAmount: 0,
     paidAmount: 0,
     remainingAmount: 150000,
+    scheduleStatus: 'RUNNING',
     status: 'OPEN',
     maxInstallmentSemesters: null,
     note: null,

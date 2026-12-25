@@ -15,12 +15,14 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import type { RdmPushStatusRowDto } from '../types'
 import { RDM_PUSH_STEP_LABELS } from '../utils/rdmDownload'
-import { rdmRowStatus } from './rdmPushAllColumns'
+import { RDM_ROW_STATUS_BADGES } from './rdmPushAllColumns'
 
 const props = defineProps<{ row: RdmPushStatusRowDto | null }>()
 const open = defineModel<boolean>('open', { required: true })
 
-const status = computed(() => (props.row ? rdmRowStatus(props.row) : null))
+const status = computed(() =>
+  props.row ? RDM_ROW_STATUS_BADGES[props.row.status] : null,
+)
 const stepLabel = computed(() => {
   const step = props.row?.lastPush?.step
   return step ? (RDM_PUSH_STEP_LABELS[step] ?? step) : '-'

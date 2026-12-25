@@ -5,7 +5,7 @@ import {
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import type { RoomSlotPhase } from './roomOverviewColumns'
+import { SLOT_PHASE_LABELS, SLOT_PHASE_VARIANTS } from './roomOverviewColumns'
 import {
   formatAssignedTime,
   type MyAssignedRoomRow,
@@ -17,21 +17,6 @@ export {
   pickDefaultAssignedDay,
   type MyAssignedRoomRow,
 } from './myAssignedRoomRows'
-
-const PHASE_LABEL: Record<RoomSlotPhase, string> = {
-  ACTIVE: 'Berlangsung',
-  WAITING: 'Menunggu',
-  FINISHED: 'Selesai',
-}
-
-const PHASE_VARIANT: Record<
-  RoomSlotPhase,
-  'default' | 'outline' | 'secondary'
-> = {
-  ACTIVE: 'default',
-  WAITING: 'outline',
-  FINISHED: 'secondary',
-}
 
 export function buildMyAssignedRoomColumns(
   onOpen: (row: MyAssignedRoomRow) => void,
@@ -139,13 +124,13 @@ export function buildMyAssignedRoomColumns(
       meta: {
         align: 'center',
         mobileLabel: 'Status',
-        mobileValue: (row: MyAssignedRoomRow) => PHASE_LABEL[row.phase],
+        mobileValue: (row: MyAssignedRoomRow) => SLOT_PHASE_LABELS[row.phase],
       },
       cell: ({ row }) =>
         h(
           Badge,
-          { variant: PHASE_VARIANT[row.original.phase] },
-          () => PHASE_LABEL[row.original.phase],
+          { variant: SLOT_PHASE_VARIANTS[row.original.phase] },
+          () => SLOT_PHASE_LABELS[row.original.phase],
         ),
     },
     {
