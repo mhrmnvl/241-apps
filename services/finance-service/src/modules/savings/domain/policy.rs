@@ -1,7 +1,7 @@
 use platform_core::error::AppError;
 
 use super::{
-    ActiveSavingsDepositRef, MAX_NOTE_LEN, MAX_SEARCH_LEN, MAX_VOID_REASON_LEN, SavingsAccountRow,
+    ActiveSavingsDepositRef, MAX_NOTE_LEN, MAX_VOID_REASON_LEN, SavingsAccountRow,
     SavingsContextInput, SavingsTransactionRow, ValidatedSavingsRefs,
 };
 use crate::shared::enums::{CashierDepositStatus, FundKind, SavingsTxStatus, SavingsTxType};
@@ -30,16 +30,6 @@ pub fn validate_void_reason(raw: &str) -> Result<String, AppError> {
             .with("max", MAX_VOID_REASON_LEN));
     }
     Ok(trimmed.to_owned())
-}
-
-pub fn validate_search_term(raw: Option<&str>) -> Result<Option<String>, AppError> {
-    let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
-        return Ok(None);
-    };
-    if trimmed.chars().count() > MAX_SEARCH_LEN {
-        return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", MAX_SEARCH_LEN));
-    }
-    Ok(Some(trimmed.to_owned()))
 }
 
 fn validate_common_refs(input: SavingsContextInput) -> Result<ValidatedSavingsRefs, AppError> {

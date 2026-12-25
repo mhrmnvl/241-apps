@@ -33,6 +33,7 @@ pub(in crate::modules::bills) struct ListBillsFilter {
     pub is_opening_balance: Option<bool>,
     pub period_year: Option<i32>,
     pub period_month: Option<i32>,
+    pub grade_payer_ids: Option<Vec<Uuid>>,
     pub search_pattern: Option<String>,
 }
 

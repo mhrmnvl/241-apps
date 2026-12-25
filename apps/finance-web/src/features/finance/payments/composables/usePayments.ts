@@ -83,6 +83,8 @@ export function usePayments() {
         cashAccountId: cashAccountFilter.value,
       }),
       ...(statusFilter.value !== 'ALL' && { status: statusFilter.value }),
+      ...(gradeFilter.value !== 'ALL' && { gradeId: gradeFilter.value }),
+      ...(search.value.trim() && { search: search.value.trim() }),
       ...(dateRange.value.start && { fromDate: dateRange.value.start }),
       ...(dateRange.value.end && { toDate: dateRange.value.end }),
     }
@@ -160,27 +162,6 @@ export function usePayments() {
     return count
   })
 
-  const visiblePayments = computed(() => {
-    const list = paymentsQuery.data.value?.data ?? []
-    const keyword = search.value.trim().toLocaleLowerCase('id')
-    if (gradeFilter.value === 'ALL' && !keyword) return list
-    return list.filter((payment) => {
-      const payer = payerDirectory.value.get(payment.payerUserId)
-      if (gradeFilter.value !== 'ALL' && payer?.gradeId !== gradeFilter.value) {
-        return false
-      }
-      if (!keyword) return true
-      return (
-        payment.receiptNumber.toLocaleLowerCase('id').includes(keyword) ||
-        (payer?.name.toLocaleLowerCase('id').includes(keyword) ?? false) ||
-        (payer?.code.toLocaleLowerCase('id').includes(keyword) ?? false) ||
-        (payer?.gradeName?.toLocaleLowerCase('id').includes(keyword) ??
-          false) ||
-        (payment.note?.toLocaleLowerCase('id').includes(keyword) ?? false)
-      )
-    })
-  })
-
   const mutations = usePaymentsMutations()
 
   return {
@@ -199,12 +180,8 @@ export function usePayments() {
     search,
     activeFiltersCount,
     resetFilters,
-    payments: visiblePayments,
-    totalItems: computed(() =>
-      gradeFilter.value === 'ALL' && !search.value.trim()
-        ? (paymentsQuery.data.value?.meta.total ?? 0)
-        : visiblePayments.value.length,
-    ),
+    payments: computed(() => paymentsQuery.data.value?.data ?? []),
+    totalItems: computed(() => paymentsQuery.data.value?.meta.total ?? 0),
     isPending: paymentsQuery.isPending,
     isError: paymentsQuery.isError,
     refetch: paymentsQuery.refetch,

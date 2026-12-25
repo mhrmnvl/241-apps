@@ -3,11 +3,11 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::payer_directory::resolve_for_bills;
-use crate::modules::bills::domain::normalize_search_pattern;
 use crate::modules::reports::domain::{ArrearsReport, build_arrears_report, resolve_as_of_date};
 use crate::modules::reports::repo::stage2_bills_reader::{UnpaidBillsFilter, read_unpaid_bills};
 use crate::platform::student_lookup::StudentStatusFilter;
 use crate::shared::enums::PayerKind;
+use crate::shared::search::search_pattern;
 use crate::state::FinanceState;
 
 #[derive(Debug, Clone, Default)]
@@ -27,7 +27,7 @@ pub(crate) async fn execute(
     input: GetArrearsInput,
 ) -> Result<ArrearsReport, AppError> {
     let as_of_date = resolve_as_of_date(input.as_of_date, &state.tz);
-    let search_pattern = normalize_search_pattern(input.search.as_deref())?;
+    let search_pattern = search_pattern(input.search.as_deref())?;
     let bills = read_unpaid_bills(
         &state.pool,
         &UnpaidBillsFilter {

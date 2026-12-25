@@ -1,7 +1,6 @@
 use platform_core::error::AppError;
-use platform_core::sql::contains_pattern;
 
-use super::{MAX_NOTE_LEN, MAX_REJECTION_REASON_LEN, MAX_SEARCH_LEN};
+use super::{MAX_NOTE_LEN, MAX_REJECTION_REASON_LEN};
 use crate::shared::enums::CashierDepositStatus;
 
 pub fn assert_editable_status(status: CashierDepositStatus) -> Result<(), AppError> {
@@ -74,16 +73,6 @@ pub fn validate_rejection_reason(raw: &str) -> Result<String, AppError> {
             .with("max", MAX_REJECTION_REASON_LEN));
     }
     Ok(trimmed.to_owned())
-}
-
-pub fn normalize_search_pattern(raw: Option<&str>) -> Result<Option<String>, AppError> {
-    let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
-        return Ok(None);
-    };
-    if trimmed.chars().count() > MAX_SEARCH_LEN {
-        return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", MAX_SEARCH_LEN));
-    }
-    Ok(contains_pattern(Some(trimmed)))
 }
 
 #[cfg(test)]

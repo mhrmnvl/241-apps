@@ -2,11 +2,11 @@ use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::PaginatedResponse;
 
-use crate::modules::transfer_confirmations::domain::normalize_search_pattern;
 use crate::modules::transfer_confirmations::dto::{
     ListTransferConfirmationsQuery, TransferConfirmationDto,
 };
 use crate::modules::transfer_confirmations::repo::{ListConfirmationsFilter, reader};
+use crate::shared::search::search_pattern;
 use crate::state::FinanceState;
 
 pub(in crate::modules::transfer_confirmations) async fn execute(
@@ -18,7 +18,7 @@ pub(in crate::modules::transfer_confirmations) async fn execute(
     {
         return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
     }
-    let search_pattern = normalize_search_pattern(query.search.as_deref())?;
+    let search_pattern = search_pattern(query.search.as_deref())?;
     let pagination = PaginationParams {
         page: query.page,
         limit: query.limit,

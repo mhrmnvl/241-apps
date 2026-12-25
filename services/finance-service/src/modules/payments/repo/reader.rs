@@ -19,7 +19,15 @@ const WHERE_CLAUSE: &str = "\
     AND ($2::date IS NULL OR sp.payment_date >= $2) \
     AND ($3::date IS NULL OR sp.payment_date <= $3) \
     AND ($4::uuid IS NULL OR sp.cash_account_id = $4) \
-    AND ($5::text IS NULL OR sp.status = $5)";
+    AND ($5::text IS NULL OR sp.status = $5) \
+    AND ($6::uuid[] IS NULL OR sp.payer_user_id = ANY($6)) \
+    AND ($7::text IS NULL OR sp.receipt_number ILIKE $7 ESCAPE '\\' \
+         OR COALESCE(sp.note, '') ILIKE $7 ESCAPE '\\' \
+         OR EXISTS ( \
+            SELECT 1 FROM student_bills sb WHERE sb.payer_user_id = sp.payer_user_id \
+              AND (sb.payer_name_snapshot ILIKE $7 ESCAPE '\\' \
+                   OR sb.payer_code_snapshot ILIKE $7 ESCAPE '\\') \
+         ))";
 
 #[derive(FromRow)]
 struct PayerSummaryDbRow {
@@ -53,6 +61,8 @@ pub(in crate::modules::payments) async fn find_paginated(
         .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(filter.cash_account_id)
         .bind(status)
+        .bind(filter.grade_payer_ids.as_deref())
+        .bind(filter.search_pattern.as_deref())
         .fetch_one(pool)
         .await?;
     if total == 0 {
@@ -61,7 +71,7 @@ pub(in crate::modules::payments) async fn find_paginated(
 
     let order_clause = order_by_sql(filter.sort_by, filter.sort_order);
     let list_sql = format!(
-        "{SELECT_PAYMENT_JOIN_SQL} WHERE {WHERE_CLAUSE} ORDER BY {order_clause} LIMIT $6 OFFSET $7"
+        "{SELECT_PAYMENT_JOIN_SQL} WHERE {WHERE_CLAUSE} ORDER BY {order_clause} LIMIT $8 OFFSET $9"
     );
     let mut conn = pool.acquire().await?;
     let rows: Vec<PaymentJoinRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
@@ -70,6 +80,8 @@ pub(in crate::modules::payments) async fn find_paginated(
         .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(filter.cash_account_id)
         .bind(status)
+        .bind(filter.grade_payer_ids.as_deref())
+        .bind(filter.search_pattern.as_deref())
         .bind(filter.limit)
         .bind(filter.offset)
         .fetch_all(&mut *conn)

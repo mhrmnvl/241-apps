@@ -28,7 +28,8 @@ const WHERE_CLAUSE: &str = "\
     AND ($12::text IS NULL OR sb.bill_number ILIKE $12 ESCAPE '\\' \
          OR sb.payer_name_snapshot ILIKE $12 ESCAPE '\\' \
          OR sb.payer_code_snapshot ILIKE $12 ESCAPE '\\' \
-         OR COALESCE(sb.note, '') ILIKE $12 ESCAPE '\\')";
+         OR COALESCE(sb.note, '') ILIKE $12 ESCAPE '\\') \
+    AND ($13::uuid[] IS NULL OR sb.payer_user_id = ANY($13))";
 
 fn order_by_sql(sort_by: BillSortBy, sort_order: SortOrder) -> &'static str {
     match (sort_by, sort_order) {
@@ -65,6 +66,7 @@ pub(in crate::modules::bills) async fn find_paginated(
         .bind(filter.period_year)
         .bind(filter.period_month)
         .bind(filter.search_pattern.as_deref())
+        .bind(filter.grade_payer_ids.as_deref())
         .fetch_one(pool)
         .await?;
     if total == 0 {
@@ -74,7 +76,7 @@ pub(in crate::modules::bills) async fn find_paginated(
     let order_clause = order_by_sql(filter.sort_by, filter.sort_order);
     let list_sql = format!(
         "SELECT {BILL_COLS} FROM student_bills sb WHERE {WHERE_CLAUSE} \
-         ORDER BY {order_clause} LIMIT $13 OFFSET $14"
+         ORDER BY {order_clause} LIMIT $14 OFFSET $15"
     );
     let mut conn = pool.acquire().await?;
     let bills: Vec<BillDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
@@ -90,6 +92,7 @@ pub(in crate::modules::bills) async fn find_paginated(
         .bind(filter.period_year)
         .bind(filter.period_month)
         .bind(filter.search_pattern.as_deref())
+        .bind(filter.grade_payer_ids.as_deref())
         .bind(filter.limit)
         .bind(filter.offset)
         .fetch_all(&mut *conn)

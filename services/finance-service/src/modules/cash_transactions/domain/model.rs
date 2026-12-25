@@ -9,7 +9,6 @@ use crate::shared::enums::{CashTransactionStatus, CashierDepositStatus, Category
 pub const MAX_DESCRIPTION_LEN: usize = 1000;
 pub const MAX_COUNTERPARTY_LEN: usize = 150;
 pub const MAX_REASON_LEN: usize = 500;
-pub const MAX_SEARCH_LEN: usize = 100;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FinanceProofFileRecord {

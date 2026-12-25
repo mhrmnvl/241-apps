@@ -3,9 +3,9 @@ use platform_core::pagination::PaginationParams;
 use platform_core::response::PaginatedResponse;
 
 use super::enrich_cashier_deposits;
-use crate::modules::cashier_deposits::domain::normalize_search_pattern;
 use crate::modules::cashier_deposits::dto::{CashierDepositDto, ListCashierDepositsQuery};
 use crate::modules::cashier_deposits::repo::{ListDepositsFilter, reader};
+use crate::shared::search::search_pattern;
 use crate::state::FinanceState;
 
 pub(in crate::modules::cashier_deposits) async fn execute(
@@ -17,7 +17,7 @@ pub(in crate::modules::cashier_deposits) async fn execute(
     {
         return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
     }
-    let search_pattern = normalize_search_pattern(query.search.as_deref())?;
+    let search_pattern = search_pattern(query.search.as_deref())?;
     let pagination = PaginationParams {
         page: query.page,
         limit: query.limit,

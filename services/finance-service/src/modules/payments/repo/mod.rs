@@ -133,6 +133,8 @@ pub(in crate::modules::payments) struct ListPaymentsFilter {
     pub to_date: Option<Date>,
     pub cash_account_id: Option<Uuid>,
     pub status: Option<PaymentStatus>,
+    pub grade_payer_ids: Option<Vec<Uuid>>,
+    pub search_pattern: Option<String>,
 }
 
 pub(in crate::modules::payments) struct CreatePaymentAllocationRepoInput {
