@@ -1,23 +1,8 @@
 <script setup lang="ts">
 import AppSidebar from './AppSidebar.vue'
 import { authConfig } from '../auth/config'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@mts241alikhlash/ui/breadcrumb'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@mts241alikhlash/ui/command'
+import HeaderBreadcrumbs from './HeaderBreadcrumbs.vue'
+import HeaderSearch from './HeaderSearch.vue'
 import {
   Dialog,
   DialogContent,
@@ -34,20 +19,16 @@ import {
 } from '@mts241alikhlash/ui/sidebar'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { useAuthSession } from '../auth'
-import type {
-  MenuSection,
-  SubMenuItem,
-} from '@mts241alikhlash/web-shared/types/menu.types'
-import { Menu, Search } from '@lucide/vue'
+import type { MenuSection } from '@mts241alikhlash/web-shared/types/menu.types'
+import { useMenuVisibility } from '@mts241alikhlash/web-shared/composables/useMenuVisibility'
+import { Menu } from '@lucide/vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { BreadcrumbItemType } from '@mts241alikhlash/web-shared/types/breadcrumb.types'
 import { provideBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { computed, ref } from 'vue'
 
-const { user, logoutUser } = useAuthSession()
+const { user, permissions, logoutUser } = useAuthSession()
 const router = useRouter()
-const openSearch = ref(false)
-
 const isPasswordDialogOpen = ref(false)
 
 const ROLE_LABELS: Record<string, string> = {
@@ -105,37 +86,10 @@ const resolvedBreadcrumbs = computed<BreadcrumbItemType[]>(() =>
     : (breadcrumbOverride.value ?? route.meta.breadcrumbs ?? []),
 )
 
-function collectSearchLeaves(
-  items: SubMenuItem[],
-  prefix = '',
-): { title: string; url: string }[] {
-  const out: { title: string; url: string }[] = []
-  for (const item of items) {
-    const label = prefix ? `${prefix} · ${item.title}` : item.title
-    if (item.items && item.items.length > 0) {
-      out.push(...collectSearchLeaves(item.items, label))
-    } else if (item.url && item.url !== '#') {
-      out.push({ title: label, url: item.url })
-    }
-  }
-  return out
-}
-
-const searchGroups = computed(() => {
-  return props.menuSections
-    .flatMap((section) =>
-      section.items.map((group) => ({
-        heading: group.title,
-        items:
-          group.items && group.items.length > 0
-            ? collectSearchLeaves(group.items)
-            : group.url && group.url !== '#'
-              ? [{ title: group.title, url: group.url }]
-              : [],
-      })),
-    )
-    .filter((group) => group.items.length > 0)
-})
+const { filteredSections } = useMenuVisibility(
+  () => props.menuSections,
+  () => props.permissionsFor(permissions.value),
+)
 </script>
 
 <template>
@@ -143,8 +97,7 @@ const searchGroups = computed(() => {
     <TooltipProvider :delay-duration="100">
       <AppSidebar
         variant="floating"
-        :menu-sections="menuSections"
-        :permissions-for="permissionsFor"
+        :menu-sections="filteredSections"
       >
         <template #header>
           <slot name="app-switcher" />
@@ -163,42 +116,7 @@ const searchGroups = computed(() => {
           </SidebarTrigger>
           <div class="hidden md:flex min-w-0 items-center">
             <slot name="breadcrumb">
-              <Breadcrumb class="min-w-0">
-                <BreadcrumbList class="min-w-0 flex-nowrap">
-                  <template v-if="resolvedBreadcrumbs.length > 0">
-                    <template
-                      v-for="(item, index) in resolvedBreadcrumbs"
-                      :key="index"
-                    >
-                      <BreadcrumbItem
-                        :class="{
-                          'hidden md:block':
-                            index < resolvedBreadcrumbs.length - 1,
-                        }"
-                      >
-                        <BreadcrumbPage
-                          v-if="index === resolvedBreadcrumbs.length - 1"
-                          class="block max-w-28 truncate sm:max-w-xs"
-                        >
-                          {{ item.title }}
-                        </BreadcrumbPage>
-                        <BreadcrumbLink
-                          v-else-if="item.href"
-                          :href="item.href"
-                          class="block max-w-40 truncate"
-                        >
-                          {{ item.title }}
-                        </BreadcrumbLink>
-                        <span v-else>{{ item.title }}</span>
-                      </BreadcrumbItem>
-                      <BreadcrumbSeparator
-                        v-if="index < resolvedBreadcrumbs.length - 1"
-                        class="hidden md:block"
-                      />
-                    </template>
-                  </template>
-                </BreadcrumbList>
-              </Breadcrumb>
+              <HeaderBreadcrumbs :items="resolvedBreadcrumbs" />
             </slot>
           </div>
           <div
@@ -215,41 +133,7 @@ const searchGroups = computed(() => {
             </slot>
           </div>
           <div class="ml-auto flex shrink-0 items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Cari halaman"
-              class="hidden size-8 rounded-full bg-muted transition-colors hover:bg-muted/80 md:inline-flex"
-              @click="openSearch = true"
-            >
-              <Search class="size-4" />
-            </Button>
-
-            <CommandDialog v-model:open="openSearch">
-              <CommandInput placeholder="Ketik pencarian..." />
-              <CommandList>
-                <CommandEmpty>Tidak ada hasil yang ditemukan.</CommandEmpty>
-                <CommandGroup
-                  v-for="group in searchGroups"
-                  :key="group.heading"
-                  :heading="group.heading"
-                >
-                  <CommandItem
-                    v-for="item in group.items"
-                    :key="item.url"
-                    :value="`${group.heading} ${item.title}`"
-                    @select="
-                      () => {
-                        router.push(item.url)
-                        openSearch = false
-                      }
-                    "
-                  >
-                    {{ item.title }}
-                  </CommandItem>
-                </CommandGroup>
-              </CommandList>
-            </CommandDialog>
+            <HeaderSearch :menu-sections="filteredSections" />
 
             <NavUser
               compact

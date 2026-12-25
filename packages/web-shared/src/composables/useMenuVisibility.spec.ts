@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { ref } from 'vue'
+import { Star } from '@lucide/vue'
 import type { MenuSection } from '../types/menu.types'
 import { useMenuVisibility } from './useMenuVisibility'
 
-const icon = {} as never
+const icon = Star
 
 const sections: MenuSection[] = [
   {
@@ -34,11 +34,8 @@ const sections: MenuSection[] = [
   },
 ]
 
-function visible(roles: string[], permissions: string[]) {
-  const { filteredSections } = useMenuVisibility(sections, {
-    roles: ref(roles),
-    permissions: ref(permissions),
-  })
+function visible(permissions: string[]) {
+  const { filteredSections } = useMenuVisibility(sections, permissions)
   return filteredSections.value.flatMap((section) =>
     section.items.map((item) => item.url),
   )
@@ -46,37 +43,23 @@ function visible(roles: string[], permissions: string[]) {
 
 describe('useMenuVisibility', () => {
   it('shows an item only when the user holds its permission', () => {
-    expect(visible(['ADMISSION_ADMIN'], ['admissions.read'])).toEqual([
+    expect(visible(['admissions.read'])).toEqual([
       '/admin',
     ])
     expect(
-      visible(['ADMISSION_ADMIN'], ['admissions.read', 'admission-waves.read']),
+      visible(['admissions.read', 'admission-waves.read']),
     ).toEqual(['/admin', '/admin/waves'])
   })
 
   it('honors requiredAnyPermission', () => {
-    expect(visible([], ['admissions.read', 'b.read'])).toEqual([
+    expect(visible(['admissions.read', 'b.read'])).toEqual([
       '/admin',
       '/admin/either',
     ])
   })
 
-  it('treats a super admin like everyone else: only what its permissions allow', () => {
-    expect(visible(['SUPER_ADMIN'], ['admissions.read'])).toEqual(['/admin'])
-    expect(visible(['SUPER_ADMIN'], [])).toEqual([])
-  })
-
-  it('shows a super admin everything its permissions cover', () => {
-    expect(
-      visible(
-        ['SUPER_ADMIN'],
-        [
-          'admissions.apply',
-          'admissions.read',
-          'admission-waves.read',
-          'a.read',
-        ],
-      ),
-    ).toEqual(['/registration', '/admin', '/admin/waves', '/admin/either'])
+  it('hides a section when none of its items is left', () => {
+    expect(visible([])).toEqual([])
+    expect(visible(['admissions.apply'])).toEqual(['/registration'])
   })
 })

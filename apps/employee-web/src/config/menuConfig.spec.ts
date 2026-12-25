@@ -4,10 +4,7 @@ import { useMenuVisibility } from '@mts241alikhlash/web-shared/composables/useMe
 import { menuSections } from '@/config/menuConfig'
 
 function visibleUrls(permissions: string[]): string[] {
-  const { filteredSections } = useMenuVisibility(menuSections, {
-    roles: ref([]),
-    permissions: ref(permissions),
-  })
+  const { filteredSections } = useMenuVisibility(menuSections, ref(permissions))
   return filteredSections.value.flatMap((section) =>
     section.items.flatMap((item) =>
       item.items ? item.items.map((sub) => sub.url) : [item.url],

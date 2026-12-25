@@ -9,12 +9,10 @@ export function useAuthSession() {
 
   const isAuthenticated = computed(() => !!user.value)
 
-  const roles = computed(() => user.value?.roles ?? [])
   const permissions = computed(() => user.value?.permissions ?? [])
 
   return {
     user,
-    roles,
     permissions,
     isAuthenticated,
     logoutUser: authService.logoutUser,

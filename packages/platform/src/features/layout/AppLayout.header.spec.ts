@@ -12,6 +12,7 @@ const { changePassword } = vi.hoisted(() => ({
 vi.mock('../auth', () => ({
   useAuthSession: () => ({
     user: ref({ id: 'user-1', name: 'Admin', roles: ['ADMIN'] }),
+    permissions: ref([]),
     logoutUser: vi.fn(),
   }),
   authApi: { changePassword },
