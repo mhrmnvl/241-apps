@@ -19,7 +19,7 @@ pub(super) const ACCOUNT_COLS: &str =
 
 pub(super) const TX_COLS: &str = "\
     id, slip_number, savings_account_id, transaction_date, type, cash_account_id, \
-    amount, balance_after, note, status, void_reason, processed_by_id, journal_entry_id, \
+    amount, balance_after, note, status, void_reason, voided_by_id, voided_at, processed_by_id, journal_entry_id, \
     created_at, updated_at";
 
 #[derive(FromRow)]
@@ -59,6 +59,8 @@ pub(super) struct SavingsTransactionDbRow {
     pub note: Option<String>,
     pub status: String,
     pub void_reason: Option<String>,
+    pub voided_by_id: Option<Uuid>,
+    pub voided_at: Option<jiff_sqlx::Timestamp>,
     pub processed_by_id: Uuid,
     pub journal_entry_id: Uuid,
     pub created_at: jiff_sqlx::Timestamp,
@@ -89,6 +91,8 @@ impl TryFrom<SavingsTransactionDbRow> for SavingsTransactionRow {
             note: row.note,
             status,
             void_reason: row.void_reason,
+            voided_by_id: row.voided_by_id,
+            voided_at: row.voided_at.map(jiff_sqlx::Timestamp::to_jiff),
             processed_by_id: row.processed_by_id,
             journal_entry_id: row.journal_entry_id,
             created_at: row.created_at.to_jiff(),

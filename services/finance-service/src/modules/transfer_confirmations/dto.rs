@@ -1,5 +1,6 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
+use platform_core::actor_names;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -127,6 +128,7 @@ pub struct TransferConfirmationDto {
     pub status: TransferConfirmationStatus,
     pub rejection_reason: Option<String>,
     pub reviewed_by_id: Option<Uuid>,
+    pub reviewed_by_name: Option<String>,
     pub reviewed_at: Option<Timestamp>,
     pub student_payment_id: Option<Uuid>,
     pub student_payment_receipt_number: Option<String>,
@@ -134,6 +136,8 @@ pub struct TransferConfirmationDto {
     pub updated_at: Timestamp,
     pub items: Vec<TransferConfirmationItemDto>,
 }
+
+actor_names!(TransferConfirmationDto { reviewed_by_id => reviewed_by_name });
 
 impl From<CashAccountRow> for MeBankAccountDto {
     fn from(row: CashAccountRow) -> Self {
@@ -195,6 +199,7 @@ impl From<TransferConfirmationRow> for TransferConfirmationDto {
             status: row.status,
             rejection_reason: row.rejection_reason,
             reviewed_by_id: row.reviewed_by_id,
+            reviewed_by_name: None,
             reviewed_at: row.reviewed_at,
             student_payment_id: row.student_payment_id,
             student_payment_receipt_number: row.student_payment_receipt_number,

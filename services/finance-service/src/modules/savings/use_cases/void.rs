@@ -72,8 +72,14 @@ async fn execute_void_tx(
     )
     .await?;
 
-    let voided =
-        writer::mark_voided_and_recalculate_tx(&mut tx, tx_row.id, account.id, void_reason).await?;
+    let voided = writer::mark_voided_and_recalculate_tx(
+        &mut tx,
+        tx_row.id,
+        account.id,
+        void_reason,
+        actor_id,
+    )
+    .await?;
     tx.commit().await?;
     Ok(voided)
 }

@@ -4,6 +4,7 @@ use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -36,7 +37,7 @@ pub(crate) async fn handle_submit_cash_transaction(
     assert_permissions(&user, &["finance-transactions.submit"])?;
     let actor_id = user.user_uuid()?;
     let submitted = use_cases::submit::execute(&state, id, actor_id).await?;
-    Ok(ApiResponse::ok(submitted))
+    Ok(with_actor_names(&state, ApiResponse::ok(submitted)).await)
 }
 
 #[utoipa::path(
@@ -65,7 +66,7 @@ pub(crate) async fn handle_approve_cash_transaction(
     let actor_id = user.user_uuid()?;
     let req = parse_optional_approve_body(&body)?;
     let approved = use_cases::approve::execute(&state, id, req, actor_id).await?;
-    Ok(ApiResponse::ok(approved))
+    Ok(with_actor_names(&state, ApiResponse::ok(approved)).await)
 }
 
 #[utoipa::path(
@@ -92,7 +93,7 @@ pub(crate) async fn handle_reject_cash_transaction(
     assert_permissions(&user, &["finance-transactions.approve"])?;
     let actor_id = user.user_uuid()?;
     let rejected = use_cases::reject::execute(&state, id, body, actor_id).await?;
-    Ok(ApiResponse::ok(rejected))
+    Ok(with_actor_names(&state, ApiResponse::ok(rejected)).await)
 }
 
 #[utoipa::path(
@@ -119,7 +120,7 @@ pub(crate) async fn handle_void_cash_transaction(
     assert_permissions(&user, &["finance-transactions.void"])?;
     let actor_id = user.user_uuid()?;
     let voided = use_cases::void::execute(&state, id, body, actor_id).await?;
-    Ok(ApiResponse::ok(voided))
+    Ok(with_actor_names(&state, ApiResponse::ok(voided)).await)
 }
 
 fn parse_optional_approve_body(body: &[u8]) -> Result<ApproveCashTransactionRequest, AppError> {

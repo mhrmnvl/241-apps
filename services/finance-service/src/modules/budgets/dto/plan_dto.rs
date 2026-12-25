@@ -1,5 +1,6 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
+use platform_core::actor_names;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -24,6 +25,8 @@ pub struct BudgetLineInputDto {
     #[serde(default)]
     pub note: Option<String>,
 }
+
+actor_names!(BudgetPlanDto { approved_by_id => approved_by_name, created_by_id => created_by_name });
 
 impl From<BudgetLineInputDto> for BudgetLineDraftInput {
     fn from(dto: BudgetLineInputDto) -> Self {
@@ -108,8 +111,10 @@ pub struct BudgetPlanDto {
     pub version: i32,
     pub status: BudgetPlanStatus,
     pub approved_by_id: Option<Uuid>,
+    pub approved_by_name: Option<String>,
     pub approved_at: Option<Timestamp>,
     pub created_by_id: Option<Uuid>,
+    pub created_by_name: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
     pub total_planned_inflow: i64,
@@ -138,8 +143,10 @@ impl From<BudgetPlanRecord> for BudgetPlanDto {
             version: plan.version,
             status: plan.status,
             approved_by_id: plan.approved_by_id,
+            approved_by_name: None,
             approved_at: plan.approved_at,
             created_by_id: plan.created_by_id,
+            created_by_name: None,
             created_at: plan.created_at,
             updated_at: plan.updated_at,
             total_planned_inflow,

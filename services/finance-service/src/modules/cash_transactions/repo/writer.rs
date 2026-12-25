@@ -162,14 +162,17 @@ pub(in crate::modules::cash_transactions) async fn void_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     void_reason: &str,
+    actor_id: Uuid,
 ) -> Result<CashTransactionRecord, AppError> {
     sqlx::query(
         "UPDATE cash_transactions \
-         SET status = 'VOIDED', void_reason = $2, updated_at = NOW() \
+         SET status = 'VOIDED', void_reason = $2, voided_by_id = $3, voided_at = NOW(), \
+             updated_at = NOW() \
          WHERE id = $1",
     )
     .bind(id)
     .bind(void_reason)
+    .bind(actor_id)
     .execute(&mut **tx)
     .await?;
     reload_tx(tx, id).await

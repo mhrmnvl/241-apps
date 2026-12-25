@@ -25,7 +25,7 @@ const UNPAID_BILLS_SQL: &str = "SELECT sb.id, sb.bill_number, sb.payer_user_id, 
         sb.period_month, sb.issue_date, sb.due_date, sb.is_opening_balance, \
         sb.fee_package_id, sb.total_amount, sb.waived_amount, sb.written_off_amount, \
         sb.paid_amount, sb.status, sb.max_installment_semesters, sb.note, \
-        sb.void_reason, sb.issue_journal_entry_id, sb.created_by_id, \
+        sb.void_reason, sb.voided_by_id, sb.voided_at, sb.issue_journal_entry_id, sb.created_by_id, \
         sb.created_at, sb.updated_at \
  FROM student_bills sb \
  WHERE sb.status IN ('OPEN', 'PARTIAL') \

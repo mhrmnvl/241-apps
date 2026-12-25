@@ -3,6 +3,7 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -30,7 +31,8 @@ pub(crate) async fn handle_list_fund_transfers(
     Query(query): Query<ListTransfersQuery>,
 ) -> Result<PaginatedResponse<FundTransferDto>, AppError> {
     assert_permissions(&user, &["finance-fund-transfers.read"])?;
-    use_cases::list_fund::execute(&state, query).await
+    let page = use_cases::list_fund::execute(&state, query).await?;
+    Ok(with_actor_names(&state, page).await)
 }
 
 #[utoipa::path(
@@ -55,7 +57,7 @@ pub(crate) async fn handle_create_fund_transfer(
     assert_permissions(&user, &["finance-fund-transfers.manage"])?;
     let actor_id = user.user_uuid()?;
     let created = use_cases::create_fund::execute(&state, body, actor_id).await?;
-    Ok(ApiResponse::created(created))
+    Ok(with_actor_names(&state, ApiResponse::created(created)).await)
 }
 
 #[utoipa::path(
@@ -82,5 +84,5 @@ pub(crate) async fn handle_void_fund_transfer(
     assert_permissions(&user, &["finance-fund-transfers.manage"])?;
     let actor_id = user.user_uuid()?;
     let voided = use_cases::void_fund::execute(&state, id, body, actor_id).await?;
-    Ok(ApiResponse::ok(voided))
+    Ok(with_actor_names(&state, ApiResponse::ok(voided)).await)
 }

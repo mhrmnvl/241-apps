@@ -1792,10 +1792,12 @@ export interface components {
                 approvedAt?: string | null;
                 /** Format: uuid */
                 approvedById?: string | null;
+                approvedByName?: string | null;
                 /** Format: date-time */
                 createdAt: string;
                 /** Format: uuid */
                 createdById?: string | null;
+                createdByName?: string | null;
                 /** Format: date */
                 endDate: string;
                 /** Format: uuid */
@@ -1955,12 +1957,14 @@ export interface components {
                 receivedAt?: string | null;
                 /** Format: uuid */
                 receivedById?: string | null;
+                receivedByName?: string | null;
                 rejectionReason?: string | null;
                 status: components["schemas"]["CashierDepositStatus"];
                 /** Format: date-time */
                 submittedAt?: string | null;
                 /** Format: uuid */
                 submittedById: string;
+                submittedByName?: string | null;
                 /** Format: int64 */
                 totalAmount: number;
                 /** Format: date-time */
@@ -1978,6 +1982,7 @@ export interface components {
                 approvedAt?: string | null;
                 /** Format: uuid */
                 approvedById?: string | null;
+                approvedByName?: string | null;
                 budgetWarningConfirmed: boolean;
                 /** Format: uuid */
                 cashAccountId: string;
@@ -1988,6 +1993,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById: string;
+                createdByName?: string | null;
                 description: string;
                 direction: components["schemas"]["CategoryDirection"];
                 documentNumber: string;
@@ -2008,6 +2014,11 @@ export interface components {
                 transactionDate: string;
                 /** Format: date-time */
                 updatedAt: string;
+                /** Format: date-time */
+                voidedAt?: string | null;
+                /** Format: uuid */
+                voidedById?: string | null;
+                voidedByName?: string | null;
                 voidReason?: string | null;
             };
             message: string;
@@ -2022,6 +2033,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById: string;
+                createdByName?: string | null;
                 description: string;
                 documentNumber: string;
                 /** Format: uuid */
@@ -2039,6 +2051,11 @@ export interface components {
                 transferDate: string;
                 /** Format: date-time */
                 updatedAt: string;
+                /** Format: date-time */
+                voidedAt?: string | null;
+                /** Format: uuid */
+                voidedById?: string | null;
+                voidedByName?: string | null;
                 voidReason?: string | null;
             };
             message: string;
@@ -2133,6 +2150,7 @@ export interface components {
                 closedAt?: string | null;
                 /** Format: uuid */
                 closedById?: string | null;
+                closedByName?: string | null;
                 /** Format: date-time */
                 createdAt: string;
                 /** Format: uuid */
@@ -2143,6 +2161,7 @@ export interface components {
                 reopenedAt?: string | null;
                 /** Format: uuid */
                 reopenedById?: string | null;
+                reopenedByName?: string | null;
                 reopenReason?: string | null;
                 status: components["schemas"]["FiscalPeriodStatus"];
                 /** Format: date-time */
@@ -2210,6 +2229,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById: string;
+                createdByName?: string | null;
                 description: string;
                 documentNumber: string;
                 /** Format: uuid */
@@ -2225,6 +2245,11 @@ export interface components {
                 transferDate: string;
                 /** Format: date-time */
                 updatedAt: string;
+                /** Format: date-time */
+                voidedAt?: string | null;
+                /** Format: uuid */
+                voidedById?: string | null;
+                voidedByName?: string | null;
                 voidReason?: string | null;
             };
             message: string;
@@ -2253,6 +2278,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById: string;
+                createdByName?: string | null;
                 description: string;
                 /** Format: date */
                 entryDate: string;
@@ -2323,12 +2349,18 @@ export interface components {
                 receiptNumber: string;
                 /** Format: uuid */
                 receivedById: string;
+                receivedByName?: string | null;
                 /** Format: int64 */
                 remainingAmount: number;
                 school: components["schemas"]["SchoolProfileRef"];
                 status: components["schemas"]["PaymentStatus"];
                 /** Format: int64 */
                 totalAmount: number;
+                /** Format: date-time */
+                voidedAt?: string | null;
+                /** Format: uuid */
+                voidedById?: string | null;
+                voidedByName?: string | null;
                 voidReason?: string | null;
             };
             message: string;
@@ -2418,6 +2450,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById: string;
+                createdByName?: string | null;
                 /** Format: date */
                 dueDate?: string | null;
                 /** Format: uuid */
@@ -2456,6 +2489,11 @@ export interface components {
                 totalAmount: number;
                 /** Format: date-time */
                 updatedAt: string;
+                /** Format: date-time */
+                voidedAt?: string | null;
+                /** Format: uuid */
+                voidedById?: string | null;
+                voidedByName?: string | null;
                 voidReason?: string | null;
                 /** Format: int64 */
                 waivedAmount: number;
@@ -2483,6 +2521,7 @@ export interface components {
             data: {
                 /** Format: uuid */
                 approvedById: string;
+                approvedByName?: string | null;
                 /** Format: date-time */
                 createdAt: string;
                 discountType: components["schemas"]["DiscountType"];
@@ -2530,11 +2569,17 @@ export interface components {
                 receiptNumber: string;
                 /** Format: uuid */
                 receivedById: string;
+                receivedByName?: string | null;
                 status: components["schemas"]["PaymentStatus"];
                 /** Format: int64 */
                 totalAmount: number;
                 /** Format: date-time */
                 updatedAt: string;
+                /** Format: date-time */
+                voidedAt?: string | null;
+                /** Format: uuid */
+                voidedById?: string | null;
+                voidedByName?: string | null;
                 voidReason?: string | null;
             };
             message: string;
@@ -2558,6 +2603,7 @@ export interface components {
                 note?: string | null;
                 /** Format: uuid */
                 processedById: string;
+                processedByName?: string | null;
                 /** Format: uuid */
                 savingsAccountId: string;
                 slipNumber: string;
@@ -2567,6 +2613,11 @@ export interface components {
                 type: components["schemas"]["SavingsTxType"];
                 /** Format: date-time */
                 updatedAt: string;
+                /** Format: date-time */
+                voidedAt?: string | null;
+                /** Format: uuid */
+                voidedById?: string | null;
+                voidedByName?: string | null;
                 voidReason?: string | null;
             };
             message: string;
@@ -2619,6 +2670,7 @@ export interface components {
                 reviewedAt?: string | null;
                 /** Format: uuid */
                 reviewedById?: string | null;
+                reviewedByName?: string | null;
                 status: components["schemas"]["TransferConfirmationStatus"];
                 /** Format: uuid */
                 studentPaymentId?: string | null;
@@ -2749,10 +2801,12 @@ export interface components {
                 approvedAt?: string | null;
                 /** Format: uuid */
                 approvedById?: string | null;
+                approvedByName?: string | null;
                 /** Format: date-time */
                 createdAt: string;
                 /** Format: uuid */
                 createdById?: string | null;
+                createdByName?: string | null;
                 /** Format: date */
                 endDate: string;
                 /** Format: uuid */
@@ -2873,6 +2927,7 @@ export interface components {
                 closedAt?: string | null;
                 /** Format: uuid */
                 closedById?: string | null;
+                closedByName?: string | null;
                 /** Format: date-time */
                 createdAt: string;
                 /** Format: uuid */
@@ -2883,6 +2938,7 @@ export interface components {
                 reopenedAt?: string | null;
                 /** Format: uuid */
                 reopenedById?: string | null;
+                reopenedByName?: string | null;
                 reopenReason?: string | null;
                 status: components["schemas"]["FiscalPeriodStatus"];
                 /** Format: date-time */
@@ -2998,6 +3054,7 @@ export interface components {
             data: {
                 /** Format: uuid */
                 approvedById: string;
+                approvedByName?: string | null;
                 /** Format: date-time */
                 createdAt: string;
                 discountType: components["schemas"]["DiscountType"];
@@ -3155,6 +3212,7 @@ export interface components {
             amount: number;
             /** Format: uuid */
             approvedById: string;
+            approvedByName?: string | null;
             /** Format: uuid */
             billId: string;
             /** Format: uuid */
@@ -3254,10 +3312,12 @@ export interface components {
             approvedAt?: string | null;
             /** Format: uuid */
             approvedById?: string | null;
+            approvedByName?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
             createdById?: string | null;
+            createdByName?: string | null;
             /** Format: date */
             endDate: string;
             /** Format: uuid */
@@ -3494,12 +3554,14 @@ export interface components {
             receivedAt?: string | null;
             /** Format: uuid */
             receivedById?: string | null;
+            receivedByName?: string | null;
             rejectionReason?: string | null;
             status: components["schemas"]["CashierDepositStatus"];
             /** Format: date-time */
             submittedAt?: string | null;
             /** Format: uuid */
             submittedById: string;
+            submittedByName?: string | null;
             /** Format: int64 */
             totalAmount: number;
             /** Format: date-time */
@@ -3538,6 +3600,7 @@ export interface components {
             approvedAt?: string | null;
             /** Format: uuid */
             approvedById?: string | null;
+            approvedByName?: string | null;
             budgetWarningConfirmed: boolean;
             /** Format: uuid */
             cashAccountId: string;
@@ -3548,6 +3611,7 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             createdById: string;
+            createdByName?: string | null;
             description: string;
             direction: components["schemas"]["CategoryDirection"];
             documentNumber: string;
@@ -3568,6 +3632,11 @@ export interface components {
             transactionDate: string;
             /** Format: date-time */
             updatedAt: string;
+            /** Format: date-time */
+            voidedAt?: string | null;
+            /** Format: uuid */
+            voidedById?: string | null;
+            voidedByName?: string | null;
             voidReason?: string | null;
         };
         /** @enum {string} */
@@ -3581,6 +3650,7 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             createdById: string;
+            createdByName?: string | null;
             description: string;
             documentNumber: string;
             /** Format: uuid */
@@ -3598,6 +3668,11 @@ export interface components {
             transferDate: string;
             /** Format: date-time */
             updatedAt: string;
+            /** Format: date-time */
+            voidedAt?: string | null;
+            /** Format: uuid */
+            voidedById?: string | null;
+            voidedByName?: string | null;
             voidReason?: string | null;
         };
         /** @enum {string} */
@@ -3985,6 +4060,7 @@ export interface components {
             closedAt?: string | null;
             /** Format: uuid */
             closedById?: string | null;
+            closedByName?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
@@ -3995,6 +4071,7 @@ export interface components {
             reopenedAt?: string | null;
             /** Format: uuid */
             reopenedById?: string | null;
+            reopenedByName?: string | null;
             reopenReason?: string | null;
             status: components["schemas"]["FiscalPeriodStatus"];
             /** Format: date-time */
@@ -4075,6 +4152,7 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             createdById: string;
+            createdByName?: string | null;
             description: string;
             documentNumber: string;
             /** Format: uuid */
@@ -4090,6 +4168,11 @@ export interface components {
             transferDate: string;
             /** Format: date-time */
             updatedAt: string;
+            /** Format: date-time */
+            voidedAt?: string | null;
+            /** Format: uuid */
+            voidedById?: string | null;
+            voidedByName?: string | null;
             voidReason?: string | null;
         };
         GeneralLedgerAccountDto: {
@@ -4200,6 +4283,7 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             createdById: string;
+            createdByName?: string | null;
             description: string;
             /** Format: date */
             entryDate: string;
@@ -4332,12 +4416,14 @@ export interface components {
                 receivedAt?: string | null;
                 /** Format: uuid */
                 receivedById?: string | null;
+                receivedByName?: string | null;
                 rejectionReason?: string | null;
                 status: components["schemas"]["CashierDepositStatus"];
                 /** Format: date-time */
                 submittedAt?: string | null;
                 /** Format: uuid */
                 submittedById: string;
+                submittedByName?: string | null;
                 /** Format: int64 */
                 totalAmount: number;
                 /** Format: date-time */
@@ -4356,6 +4442,7 @@ export interface components {
                 approvedAt?: string | null;
                 /** Format: uuid */
                 approvedById?: string | null;
+                approvedByName?: string | null;
                 budgetWarningConfirmed: boolean;
                 /** Format: uuid */
                 cashAccountId: string;
@@ -4366,6 +4453,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById: string;
+                createdByName?: string | null;
                 description: string;
                 direction: components["schemas"]["CategoryDirection"];
                 documentNumber: string;
@@ -4386,6 +4474,11 @@ export interface components {
                 transactionDate: string;
                 /** Format: date-time */
                 updatedAt: string;
+                /** Format: date-time */
+                voidedAt?: string | null;
+                /** Format: uuid */
+                voidedById?: string | null;
+                voidedByName?: string | null;
                 voidReason?: string | null;
             }[];
             message: string;
@@ -4401,6 +4494,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById: string;
+                createdByName?: string | null;
                 description: string;
                 documentNumber: string;
                 /** Format: uuid */
@@ -4418,6 +4512,11 @@ export interface components {
                 transferDate: string;
                 /** Format: date-time */
                 updatedAt: string;
+                /** Format: date-time */
+                voidedAt?: string | null;
+                /** Format: uuid */
+                voidedById?: string | null;
+                voidedByName?: string | null;
                 voidReason?: string | null;
             }[];
             message: string;
@@ -4435,6 +4534,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById: string;
+                createdByName?: string | null;
                 description: string;
                 documentNumber: string;
                 /** Format: uuid */
@@ -4450,6 +4550,11 @@ export interface components {
                 transferDate: string;
                 /** Format: date-time */
                 updatedAt: string;
+                /** Format: date-time */
+                voidedAt?: string | null;
+                /** Format: uuid */
+                voidedById?: string | null;
+                voidedByName?: string | null;
                 voidReason?: string | null;
             }[];
             message: string;
@@ -4463,6 +4568,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById: string;
+                createdByName?: string | null;
                 description: string;
                 /** Format: date */
                 entryDate: string;
@@ -4497,6 +4603,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById: string;
+                createdByName?: string | null;
                 /** Format: date */
                 dueDate?: string | null;
                 /** Format: uuid */
@@ -4535,6 +4642,11 @@ export interface components {
                 totalAmount: number;
                 /** Format: date-time */
                 updatedAt: string;
+                /** Format: date-time */
+                voidedAt?: string | null;
+                /** Format: uuid */
+                voidedById?: string | null;
+                voidedByName?: string | null;
                 voidReason?: string | null;
                 /** Format: int64 */
                 waivedAmount: number;
@@ -4569,11 +4681,17 @@ export interface components {
                 receiptNumber: string;
                 /** Format: uuid */
                 receivedById: string;
+                receivedByName?: string | null;
                 status: components["schemas"]["PaymentStatus"];
                 /** Format: int64 */
                 totalAmount: number;
                 /** Format: date-time */
                 updatedAt: string;
+                /** Format: date-time */
+                voidedAt?: string | null;
+                /** Format: uuid */
+                voidedById?: string | null;
+                voidedByName?: string | null;
                 voidReason?: string | null;
             }[];
             message: string;
@@ -4605,6 +4723,7 @@ export interface components {
                 reviewedAt?: string | null;
                 /** Format: uuid */
                 reviewedById?: string | null;
+                reviewedByName?: string | null;
                 status: components["schemas"]["TransferConfirmationStatus"];
                 /** Format: uuid */
                 studentPaymentId?: string | null;
@@ -4714,12 +4833,18 @@ export interface components {
             receiptNumber: string;
             /** Format: uuid */
             receivedById: string;
+            receivedByName?: string | null;
             /** Format: int64 */
             remainingAmount: number;
             school: components["schemas"]["SchoolProfileRef"];
             status: components["schemas"]["PaymentStatus"];
             /** Format: int64 */
             totalAmount: number;
+            /** Format: date-time */
+            voidedAt?: string | null;
+            /** Format: uuid */
+            voidedById?: string | null;
+            voidedByName?: string | null;
             voidReason?: string | null;
         };
         PaymentReceiptItemDto: {
@@ -4986,6 +5111,7 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             createdById: string;
+            createdByName?: string | null;
             /** Format: date */
             dueDate?: string | null;
             /** Format: uuid */
@@ -5024,6 +5150,11 @@ export interface components {
             totalAmount: number;
             /** Format: date-time */
             updatedAt: string;
+            /** Format: date-time */
+            voidedAt?: string | null;
+            /** Format: uuid */
+            voidedById?: string | null;
+            voidedByName?: string | null;
             voidReason?: string | null;
             /** Format: int64 */
             waivedAmount: number;
@@ -5081,6 +5212,7 @@ export interface components {
         StudentFeeConcessionDto: {
             /** Format: uuid */
             approvedById: string;
+            approvedByName?: string | null;
             /** Format: date-time */
             createdAt: string;
             discountType: components["schemas"]["DiscountType"];
@@ -5156,11 +5288,17 @@ export interface components {
             receiptNumber: string;
             /** Format: uuid */
             receivedById: string;
+            receivedByName?: string | null;
             status: components["schemas"]["PaymentStatus"];
             /** Format: int64 */
             totalAmount: number;
             /** Format: date-time */
             updatedAt: string;
+            /** Format: date-time */
+            voidedAt?: string | null;
+            /** Format: uuid */
+            voidedById?: string | null;
+            voidedByName?: string | null;
             voidReason?: string | null;
         };
         StudentRef: {
@@ -5221,6 +5359,7 @@ export interface components {
             note?: string | null;
             /** Format: uuid */
             processedById: string;
+            processedByName?: string | null;
             /** Format: uuid */
             savingsAccountId: string;
             slipNumber: string;
@@ -5230,6 +5369,11 @@ export interface components {
             type: components["schemas"]["SavingsTxType"];
             /** Format: date-time */
             updatedAt: string;
+            /** Format: date-time */
+            voidedAt?: string | null;
+            /** Format: uuid */
+            voidedById?: string | null;
+            voidedByName?: string | null;
             voidReason?: string | null;
         };
         StudentSavingsTransactionListResponse: {
@@ -5300,6 +5444,7 @@ export interface components {
             reviewedAt?: string | null;
             /** Format: uuid */
             reviewedById?: string | null;
+            reviewedByName?: string | null;
             status: components["schemas"]["TransferConfirmationStatus"];
             /** Format: uuid */
             studentPaymentId?: string | null;

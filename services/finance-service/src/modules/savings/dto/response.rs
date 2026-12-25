@@ -3,6 +3,7 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use jiff::Timestamp;
 use jiff::civil::Date;
+use platform_core::actor_names;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -42,6 +43,9 @@ pub struct StudentSavingsAccountListResponse {
     pub meta: StudentSavingsAccountListMetaDto,
 }
 
+actor_names!(StudentSavingsTransactionDto { processed_by_id => processed_by_name, voided_by_id => voided_by_name });
+actor_names!(StudentSavingsTransactionListResponse { ; data });
+
 impl StudentSavingsAccountListResponse {
     pub fn ok(data: Vec<StudentSavingsAccountDto>, meta: StudentSavingsAccountListMetaDto) -> Self {
         Self {
@@ -74,7 +78,11 @@ pub struct StudentSavingsTransactionDto {
     pub note: Option<String>,
     pub status: SavingsTxStatus,
     pub void_reason: Option<String>,
+    pub voided_by_id: Option<Uuid>,
+    pub voided_by_name: Option<String>,
+    pub voided_at: Option<Timestamp>,
     pub processed_by_id: Uuid,
+    pub processed_by_name: Option<String>,
     pub journal_entry_id: Uuid,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
@@ -94,7 +102,11 @@ impl From<SavingsTransactionRow> for StudentSavingsTransactionDto {
             note: tx.note,
             status: tx.status,
             void_reason: tx.void_reason,
+            voided_by_id: tx.voided_by_id,
+            voided_by_name: None,
+            voided_at: tx.voided_at,
             processed_by_id: tx.processed_by_id,
+            processed_by_name: None,
             journal_entry_id: tx.journal_entry_id,
             created_at: tx.created_at,
             updated_at: tx.updated_at,

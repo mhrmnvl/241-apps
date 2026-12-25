@@ -1,5 +1,6 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
+use platform_core::actor_names;
 use platform_core::pagination::SortOrder;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -115,9 +116,12 @@ pub struct JournalEntryDto {
     pub reverses_entry_id: Option<Uuid>,
     pub reversed_by_entry_id: Option<Uuid>,
     pub created_by_id: Uuid,
+    pub created_by_name: Option<String>,
     pub created_at: Timestamp,
     pub lines: Vec<JournalLineDto>,
 }
+
+actor_names!(JournalEntryDto { created_by_id => created_by_name });
 
 impl From<PostedJournalLine> for JournalLineDto {
     fn from(line: PostedJournalLine) -> Self {
@@ -148,6 +152,7 @@ impl From<PostedJournal> for JournalEntryDto {
             reverses_entry_id: entry.reverses_entry_id,
             reversed_by_entry_id: entry.reversed_by_entry_id,
             created_by_id: entry.created_by_id,
+            created_by_name: None,
             created_at: entry.created_at,
             lines: entry.lines.into_iter().map(JournalLineDto::from).collect(),
         }

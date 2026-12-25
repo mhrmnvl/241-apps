@@ -83,6 +83,8 @@ pub struct BillRow {
     pub max_installment_semesters: Option<i32>,
     pub note: Option<String>,
     pub void_reason: Option<String>,
+    pub voided_by_id: Option<Uuid>,
+    pub voided_at: Option<Timestamp>,
     pub issue_journal_entry_id: Option<Uuid>,
     pub created_by_id: Uuid,
     pub created_at: Timestamp,

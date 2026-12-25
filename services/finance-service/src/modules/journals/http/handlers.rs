@@ -3,6 +3,7 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -31,7 +32,8 @@ pub(crate) async fn handle_list_journals(
     Query(query): Query<ListJournalsQuery>,
 ) -> Result<PaginatedResponse<JournalEntryDto>, AppError> {
     assert_permissions(&user, &["finance-journals.read"])?;
-    use_cases::list::execute(&state, query).await
+    let page = use_cases::list::execute(&state, query).await?;
+    Ok(with_actor_names(&state, page).await)
 }
 
 #[utoipa::path(
@@ -53,7 +55,7 @@ pub(crate) async fn handle_get_journal(
 ) -> Result<ApiResponse<JournalEntryDto>, AppError> {
     assert_permissions(&user, &["finance-journals.read"])?;
     let entry = use_cases::get::execute(&state, id).await?;
-    Ok(ApiResponse::ok(entry))
+    Ok(with_actor_names(&state, ApiResponse::ok(entry)).await)
 }
 
 #[utoipa::path(
@@ -78,7 +80,7 @@ pub(crate) async fn handle_post_manual_journal(
     assert_permissions(&user, &["finance-journals.manage"])?;
     let actor_id = user.user_uuid()?;
     let posted = use_cases::post_manual::execute(&state, body, actor_id).await?;
-    Ok(ApiResponse::created(posted))
+    Ok(with_actor_names(&state, ApiResponse::created(posted)).await)
 }
 
 #[utoipa::path(
@@ -103,7 +105,7 @@ pub(crate) async fn handle_post_opening_balance(
     assert_permissions(&user, &["finance-journals.manage"])?;
     let actor_id = user.user_uuid()?;
     let posted = use_cases::post_opening_balance::execute(&state, body, actor_id).await?;
-    Ok(ApiResponse::created(posted))
+    Ok(with_actor_names(&state, ApiResponse::created(posted)).await)
 }
 
 #[utoipa::path(
@@ -130,5 +132,5 @@ pub(crate) async fn handle_reverse_journal(
     assert_permissions(&user, &["finance-journals.manage"])?;
     let actor_id = user.user_uuid()?;
     let reversal = use_cases::reverse::execute(&state, id, body, actor_id).await?;
-    Ok(ApiResponse::ok(reversal))
+    Ok(with_actor_names(&state, ApiResponse::ok(reversal)).await)
 }

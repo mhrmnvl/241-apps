@@ -9,7 +9,7 @@ use crate::shared::enums::TransferStatus;
 
 const COLS: &str = "\
     id, document_number, transfer_date, cash_account_id, from_fund_id, to_fund_id, \
-    amount, description, status, created_by_id, void_reason, journal_entry_id, \
+    amount, description, status, created_by_id, void_reason, voided_by_id, voided_at, journal_entry_id, \
     created_at, updated_at";
 
 const WHERE_CLAUSE: &str = "\
@@ -32,6 +32,8 @@ struct FundTransferSqlRow {
     status: String,
     created_by_id: Uuid,
     void_reason: Option<String>,
+    voided_by_id: Option<Uuid>,
+    voided_at: Option<jiff_sqlx::Timestamp>,
     journal_entry_id: Option<Uuid>,
     created_at: jiff_sqlx::Timestamp,
     updated_at: jiff_sqlx::Timestamp,
@@ -57,6 +59,8 @@ impl TryFrom<FundTransferSqlRow> for FundTransferRecord {
             status,
             created_by_id: row.created_by_id,
             void_reason: row.void_reason,
+            voided_by_id: row.voided_by_id,
+            voided_at: row.voided_at.map(jiff_sqlx::Timestamp::to_jiff),
             journal_entry_id: row.journal_entry_id,
             created_at: row.created_at.to_jiff(),
             updated_at: row.updated_at.to_jiff(),
@@ -159,16 +163,19 @@ pub(in crate::modules::transfers) async fn mark_voided_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     void_reason: &str,
+    actor_id: Uuid,
 ) -> Result<FundTransferRecord, AppError> {
     let sql = format!(
         "UPDATE fund_transfers \
-         SET status = 'VOIDED', void_reason = $2, updated_at = NOW() \
+         SET status = 'VOIDED', void_reason = $2, voided_by_id = $3, voided_at = NOW(), \
+             updated_at = NOW() \
          WHERE id = $1 \
          RETURNING {COLS}"
     );
     let row: FundTransferSqlRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(void_reason)
+        .bind(actor_id)
         .fetch_one(&mut **tx)
         .await?;
     FundTransferRecord::try_from(row)

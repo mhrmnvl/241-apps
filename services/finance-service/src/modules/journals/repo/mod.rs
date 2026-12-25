@@ -83,6 +83,7 @@ pub(super) fn build_dto(
         reverses_entry_id: entry.reverses_entry_id,
         reversed_by_entry_id: entry.reversed_by_entry_id,
         created_by_id: entry.created_by_id,
+        created_by_name: None,
         created_at: entry.created_at.to_jiff(),
         lines,
     })

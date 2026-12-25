@@ -3,6 +3,7 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::profiles::with_actor_names;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -31,7 +32,8 @@ pub(crate) async fn handle_list_cash_transactions(
     Query(query): Query<ListCashTransactionsQuery>,
 ) -> Result<PaginatedResponse<CashTransactionDto>, AppError> {
     assert_permissions(&user, &["finance-transactions.read"])?;
-    use_cases::list::execute(&state, query).await
+    let page = use_cases::list::execute(&state, query).await?;
+    Ok(with_actor_names(&state, page).await)
 }
 
 #[utoipa::path(
@@ -53,7 +55,7 @@ pub(crate) async fn handle_get_cash_transaction(
 ) -> Result<ApiResponse<CashTransactionDto>, AppError> {
     assert_permissions(&user, &["finance-transactions.read"])?;
     let tx = use_cases::get::execute(&state, id).await?;
-    Ok(ApiResponse::ok(tx))
+    Ok(with_actor_names(&state, ApiResponse::ok(tx)).await)
 }
 
 #[utoipa::path(
@@ -77,7 +79,7 @@ pub(crate) async fn handle_create_cash_transaction(
 ) -> Result<ApiResponse<CashTransactionDto>, AppError> {
     assert_permissions(&user, &["finance-transactions.create"])?;
     let created = use_cases::create::execute(&state, &user, body).await?;
-    Ok(ApiResponse::created(created))
+    Ok(with_actor_names(&state, ApiResponse::created(created)).await)
 }
 
 #[utoipa::path(
@@ -103,5 +105,5 @@ pub(crate) async fn handle_update_cash_transaction(
 ) -> Result<ApiResponse<CashTransactionDto>, AppError> {
     assert_permissions(&user, &["finance-transactions.create"])?;
     let updated = use_cases::update::execute(&state, id, body).await?;
-    Ok(ApiResponse::ok(updated))
+    Ok(with_actor_names(&state, ApiResponse::ok(updated)).await)
 }

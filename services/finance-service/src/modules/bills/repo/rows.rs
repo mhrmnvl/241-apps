@@ -10,7 +10,7 @@ pub(super) const BILL_COLS: &str = "sb.id, sb.bill_number, sb.payer_user_id, sb.
     sb.academic_year_id, sb.semester_id, sb.period_year, sb.period_month, sb.issue_date, \
     sb.due_date, sb.is_opening_balance, sb.fee_package_id, sb.total_amount, sb.waived_amount, \
     sb.written_off_amount, sb.paid_amount, sb.status, sb.max_installment_semesters, sb.note, \
-    sb.void_reason, sb.issue_journal_entry_id, sb.created_by_id, sb.created_at, sb.updated_at";
+    sb.void_reason, sb.voided_by_id, sb.voided_at, sb.issue_journal_entry_id, sb.created_by_id, sb.created_at, sb.updated_at";
 
 pub(super) const ITEM_COLS: &str = "id, bill_id, payer_user_id, fee_type_id, fund_id, \
     category_id, receivable_coa_id, revenue_coa_id, description, period_year, period_month, \
@@ -45,6 +45,8 @@ pub(super) struct BillDbRow {
     max_installment_semesters: Option<i32>,
     note: Option<String>,
     void_reason: Option<String>,
+    voided_by_id: Option<Uuid>,
+    voided_at: Option<jiff_sqlx::Timestamp>,
     issue_journal_entry_id: Option<Uuid>,
     created_by_id: Uuid,
     created_at: jiff_sqlx::Timestamp,
@@ -172,6 +174,8 @@ impl BillDbRow {
             max_installment_semesters: self.max_installment_semesters,
             note: self.note,
             void_reason: self.void_reason,
+            voided_by_id: self.voided_by_id,
+            voided_at: self.voided_at.map(jiff_sqlx::Timestamp::to_jiff),
             issue_journal_entry_id: self.issue_journal_entry_id,
             created_by_id: self.created_by_id,
             created_at: self.created_at.to_jiff(),

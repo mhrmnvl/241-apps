@@ -1,5 +1,9 @@
+mod payments_savings_me {
+    pub mod fakes;
+}
+
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
@@ -15,9 +19,6 @@ use finance_service::modules::bills::{
 use finance_service::modules::fee_configs::{
     ConcessionRow, domain::assert_valid_concession_rule, domain::compute_concession_amount,
     find_fee_type_by_id, find_package_by_id, list_active_concessions,
-};
-use finance_service::platform::academic_lookup::{
-    AcademicLookupPort, AcademicYearRef, ClassroomListQuery, ClassroomRef, GradeRef, SemesterRef,
 };
 use finance_service::platform::admission_lookup::{
     AdmissionApplicationRef, AdmissionLookupPort, AdmissionSearchQuery, AdmissionStatusFilter,
@@ -36,9 +37,11 @@ use finance_service::shared::enums::{BillStatus, DiscountType};
 use finance_service::state::FinanceState;
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
+use payments_savings_me::fakes::{
+    MapIdentity, RecordingAudit, StubAcademicLookup, assert_voided_by, staff_name,
+};
 use platform_core::error::AppError;
-use platform_core::identity::{Identity, IdentityPort};
+use platform_core::identity::Identity;
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
 use platform_core::time::jakarta_tz;
@@ -48,49 +51,6 @@ use tower::ServiceExt;
 use uuid::Uuid;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
-
-struct MapIdentity {
-    tokens: HashMap<String, Identity>,
-}
-
-impl MapIdentity {
-    fn with_entries(entries: Vec<(String, Identity)>) -> Self {
-        Self {
-            tokens: entries.into_iter().collect(),
-        }
-    }
-}
-
-#[async_trait]
-impl IdentityPort for MapIdentity {
-    async fn resolve(&self, access_token: &str) -> Result<Option<Identity>, AppError> {
-        Ok(self.tokens.get(access_token).cloned())
-    }
-}
-
-#[derive(Default)]
-struct RecordingAudit {
-    entries: Mutex<Vec<AuditLogEntry>>,
-}
-
-impl RecordingAudit {
-    fn snapshot(&self) -> Result<Vec<AuditLogEntry>, Box<dyn std::error::Error>> {
-        let guard = self.entries.lock().map_err(|_| "audit mutex poisoned")?;
-        Ok(guard.clone())
-    }
-}
-
-#[async_trait]
-impl AuditLogClient for RecordingAudit {
-    async fn create(&self, entry: AuditLogEntry) -> Result<(), AppError> {
-        let mut guard = self
-            .entries
-            .lock()
-            .map_err(|_| AppError::internal("audit mutex poisoned"))?;
-        guard.push(entry);
-        Ok(())
-    }
-}
 
 struct StubStorage;
 
@@ -106,34 +66,6 @@ impl ObjectStoragePort for StubStorage {
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
         Ok(())
-    }
-}
-
-struct StubAcademicLookup;
-
-#[async_trait]
-impl AcademicLookupPort for StubAcademicLookup {
-    async fn active_academic_year(&self) -> Result<Option<AcademicYearRef>, AppError> {
-        Ok(None)
-    }
-
-    async fn list_academic_years(&self) -> Result<Vec<AcademicYearRef>, AppError> {
-        Ok(Vec::new())
-    }
-
-    async fn list_semesters(&self) -> Result<Vec<SemesterRef>, AppError> {
-        Ok(Vec::new())
-    }
-
-    async fn list_grades(&self) -> Result<Vec<GradeRef>, AppError> {
-        Ok(Vec::new())
-    }
-
-    async fn list_classrooms(
-        &self,
-        _query: &ClassroomListQuery,
-    ) -> Result<Vec<ClassroomRef>, AppError> {
-        Ok(Vec::new())
     }
 }
 
@@ -1327,6 +1259,12 @@ async fn bill_adjust_void_list_and_cross_module_ports(pool: PgPool) -> TestResul
     assert_eq!(st_void, StatusCode::OK);
     assert_eq!(b_void["data"]["status"], "VOIDED");
     assert_eq!(b_void["data"]["items"][0]["isVoided"], true);
+    assert_voided_by(&b_void["data"], actor_id);
+    assert_eq!(b_void["data"]["createdByName"], staff_name(actor_id));
+    assert_eq!(
+        b_void["data"]["adjustments"][0]["approvedByName"],
+        staff_name(actor_id)
+    );
 
     let reversed_count: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM journal_entries WHERE source_id = $1 AND status = 'REVERSED'",
