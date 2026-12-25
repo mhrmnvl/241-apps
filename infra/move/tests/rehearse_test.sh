@@ -155,7 +155,7 @@ passes up-old
 export REHEARSAL_MIGRATE="python3 $here/fake_migrate.py rehearsal-postgres $work/new/{db}"
 for db in $REHEARSAL_DATABASES; do
   mkdir -p "$work/new/$db"
-  cp "$here/../../../services/$db-service/migrations/"*.sql "$work/new/$db/"
+  cp "$here/../../../services/${db/#hr/employee}-service/migrations/"*.sql "$work/new/$db/"
 done
 passes up-new
 same "$(query postgres <<<"SELECT count(*) FROM pg_database WHERE datname LIKE '%\_rust'")" 4 "new databases"

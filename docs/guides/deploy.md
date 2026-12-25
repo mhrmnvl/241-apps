@@ -2,6 +2,38 @@
 
 A release is one commit on `main` of `mts241alikhlash/241-apps`. Nothing goes live by merging: somebody starts a deploy and the owner approves it.
 
+## Once: the service `hr` becomes `employee`
+
+The first release with `employee-service` needs these steps. A deploy without them stops before it changes anything, because `employee-service.env` is missing. Do it when production is open on the new system and nobody works.
+
+1. In Cloudflare add the address `employee` like the present record `hr`. Keep `hr`: it sends visitors to the new address.
+2. Push the release to `main` and start **Deploy**, but do not approve the job `deploy` yet. The images are built meanwhile.
+3. On the server:
+
+   ```bash
+   sudo /opt/241-apps/infra/host/maintenance.sh on
+   sudo -u deploy git -C /opt/241-apps fetch origin main
+   sudo install -d -m 700 /root/241-apps-next
+   sudo -u deploy git -C /opt/241-apps archive FETCH_HEAD infra services | sudo tar -x -C /root/241-apps-next
+   sudo /root/241-apps-next/infra/host/rename-hr.sh
+   sudo /root/241-apps-next/infra/host/install-site.sh
+   ```
+
+4. Approve the job `deploy`. When it is green: `sudo /opt/241-apps/infra/host/maintenance.sh off`.
+5. A kiosk for attendance opens `employee.mts241alikhlash.sch.id/attendance/kiosk` and is paired again with a new token, because a browser keeps the pairing per address.
+
+`rename-hr.sh` stops the service, renames the database, the settings file and the names in the other settings, and keeps the old settings in `/etc/241-apps/services-before-employee`. To go back before the deploy:
+
+```bash
+sudo -u postgres psql -c 'ALTER DATABASE employee RENAME TO hr'
+sudo rm -r /etc/241-apps/services
+sudo mv /etc/241-apps/services-before-employee /etc/241-apps/services
+sudo sed -i -E '/^BACKUP_DATABASES=/s/\bemployee\b/hr/' /etc/241-apps/backup.env
+sudo -iu deploy /opt/241-apps/infra/scripts/deploy.sh
+```
+
+Remove `/root/241-apps-next` and `services-before-employee` when all is well, and this section, `rename-hr.sh` and its test in the next release.
+
 ## Two repositories
 
 | Repository | Branch | Holds |
