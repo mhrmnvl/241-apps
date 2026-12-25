@@ -587,7 +587,10 @@ async fn assert_me_permissions_and_unmapped_user(app: &TestApp) -> TestResult {
         (&json!([]), &json!(0))
     );
     assert_eq!(
-        (app.employee_lookup.call_count(), app.profile_lookup.call_count()),
+        (
+            app.employee_lookup.call_count(),
+            app.profile_lookup.call_count()
+        ),
         (employee_before + 1, prof_before)
     );
     Ok(())
@@ -708,7 +711,10 @@ async fn assert_internal_by_ids_guards(app: &TestApp) -> TestResult {
     assert_eq!(st_empty, StatusCode::OK);
     assert_eq!(body_empty["data"], json!([]));
     assert_eq!(
-        (app.employee_lookup.call_count(), app.profile_lookup.call_count()),
+        (
+            app.employee_lookup.call_count(),
+            app.profile_lookup.call_count()
+        ),
         (employee_0, prof_0)
     );
 
@@ -799,7 +805,10 @@ async fn assert_internal_by_ids_and_by_employee(app: &TestApp, fx: &InternalFixt
     assert_eq!(st_emp_none, StatusCode::OK);
     assert_eq!(body_emp_none["data"], json!([]));
     assert_eq!(
-        (app.employee_lookup.call_count(), app.profile_lookup.call_count()),
+        (
+            app.employee_lookup.call_count(),
+            app.profile_lookup.call_count()
+        ),
         (employee_before_empty, prof_0)
     );
     app.profile_lookup.set_fail_503(false);
@@ -1054,7 +1063,10 @@ async fn teaching_assignments_6_internal_endpoints_and_zero_overfetch(pool: PgPo
     assert_internal_exists_and_bad_uuids(&app, &fx).await?;
 
     assert_eq!(
-        (app.employee_lookup.call_count(), app.profile_lookup.call_count()),
+        (
+            app.employee_lookup.call_count(),
+            app.profile_lookup.call_count()
+        ),
         (employee_before, prof_before)
     );
     app.employee_lookup.set_fail_503(false);

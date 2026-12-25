@@ -79,7 +79,11 @@ fn build_app(pool: PgPool, uri: &str) -> Result<Router, Box<dyn std::error::Erro
             address.clone(),
             ttl,
         )),
-        employee_lookup: Arc::new(HttpEmployeeLookup::new(client.clone(), address.clone(), ttl)),
+        employee_lookup: Arc::new(HttpEmployeeLookup::new(
+            client.clone(),
+            address.clone(),
+            ttl,
+        )),
         student_lookup: Arc::new(HttpStudentLookup::new(client, address, ttl)),
     }))
 }
@@ -206,7 +210,9 @@ async fn a_signer_shows_the_name_and_nip_of_the_employee(pool: PgPool) -> TestRe
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn a_letter_is_not_issued_with_an_old_name_while_employee_is_away(pool: PgPool) -> TestResult {
+async fn a_letter_is_not_issued_with_an_old_name_while_employee_is_away(
+    pool: PgPool,
+) -> TestResult {
     let server = MockServer::start().await;
     mount_school(&server, Uuid::new_v4()).await;
     let signer_id = insert_signer(&pool, Some(Uuid::new_v4()), "Nama Lama").await?;

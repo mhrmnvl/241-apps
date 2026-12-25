@@ -42,7 +42,11 @@ pub(super) async fn access_of(
         });
     }
     let user_uuid = user.user_uuid()?;
-    let Some(employee_id) = state.employee.find_employee_id_by_user_id(user_uuid).await? else {
+    let Some(employee_id) = state
+        .employee
+        .find_employee_id_by_user_id(user_uuid)
+        .await?
+    else {
         return Ok(Access {
             can_read: false,
             can_manage: false,

@@ -12,8 +12,8 @@ use academic_service::state::AcademicState;
 use async_trait::async_trait;
 use axum::http::{Method, StatusCode};
 use common::{
-    MockEmployeeLookup, MockProfileLookup, RolloverCall, StubIdentityPort, TEST_PROV_TOKEN, TestApp,
-    TestResult, send_json,
+    MockEmployeeLookup, MockProfileLookup, RolloverCall, StubIdentityPort, TEST_PROV_TOKEN,
+    TestApp, TestResult, send_json,
 };
 use platform_core::error::AppError;
 use platform_core::identity::IdentityPort;

@@ -1334,7 +1334,10 @@ async fn assert_internal_by_ids_zero_http(app: &TestApp, fx: &InternalFixture) -
         )
     );
     assert_eq!(
-        (app.employee_lookup.call_count(), app.profile_lookup.call_count()),
+        (
+            app.employee_lookup.call_count(),
+            app.profile_lookup.call_count()
+        ),
         (employee_calls_before, prof0)
     );
     app.employee_lookup.set_fail_503(false);
@@ -1404,7 +1407,11 @@ async fn assert_internal_lessons_no_active_semester(
         )
         .await?;
     assert_eq!(
-        (st_no_sem, &b_no_sem["data"], app.employee_lookup.call_count()),
+        (
+            st_no_sem,
+            &b_no_sem["data"],
+            app.employee_lookup.call_count()
+        ),
         (StatusCode::OK, &json!([]), employee_before)
     );
     Ok(())

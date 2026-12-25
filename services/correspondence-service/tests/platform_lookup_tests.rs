@@ -492,7 +492,10 @@ async fn adapters_degrade_gracefully_on_missing_url_500_and_invalid_json() -> Te
         .await;
     let employee = HttpEmployeeLookup::new(normal_client, Some(recovery_server.uri()), CACHE_TTL);
     assert!(employee.list_employees().await.degraded);
-    assert_eq!(employee.list_employees().await, LookupOutcome::ok(Vec::new()));
+    assert_eq!(
+        employee.list_employees().await,
+        LookupOutcome::ok(Vec::new())
+    );
     Ok(())
 }
 

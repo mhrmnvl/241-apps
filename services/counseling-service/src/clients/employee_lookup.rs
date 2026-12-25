@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 use platform_core::error::AppError;
 
-pub use service_clients::employee::{EmployeeDirectoryRow, EmployeeClient as HttpEmployeeLookup};
+pub use service_clients::employee::{EmployeeClient as HttpEmployeeLookup, EmployeeDirectoryRow};
 
 #[async_trait]
 pub trait EmployeeLookupPort: Send + Sync {

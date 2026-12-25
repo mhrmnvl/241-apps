@@ -8,8 +8,8 @@ use assessment_service::shared::grading_query::{
     find_assignment_ids_for_enrollment, find_latest_submissions, find_live_scores_for_report_card,
     find_submitted_scores_for_report_card, resolve_passing_scores_for_rows,
 };
-use assessment_service::shared::rapor_types::PrintedAbsenceDto;
 use assessment_service::shared::rapor_builder::find_submitted_scores_batch;
+use assessment_service::shared::rapor_types::PrintedAbsenceDto;
 use assessment_service::shared::submission_rows::{
     ScoreSubmissionRecord, SubmittedItemSnapshot, SubmittedScoreRow, to_report_card_rows,
     to_submitted_rows,

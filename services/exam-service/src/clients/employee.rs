@@ -4,8 +4,8 @@ use async_trait::async_trait;
 use platform_core::cache::TtlCache;
 use platform_core::error::AppError;
 use platform_core::service_client::ServiceClient;
-pub use service_clients::employee::EmployeeRef;
 use service_clients::employee::EmployeeClient;
+pub use service_clients::employee::EmployeeRef;
 use uuid::Uuid;
 
 pub const EMPLOYEE_CACHE_TTL: Duration = Duration::from_secs(600);

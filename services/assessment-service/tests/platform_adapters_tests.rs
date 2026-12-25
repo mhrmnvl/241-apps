@@ -6,10 +6,10 @@ use std::time::Duration;
 use assessment_service::clients::academic_lookup::{
     AcademicLookupPort, HttpAcademicLookup, LessonScope, PassingScoreQuery,
 };
+use assessment_service::clients::employee_lookup::{EmployeeLookupPort, HttpEmployeeLookup};
 use assessment_service::clients::enrollment_lookup::{
     EnrollmentLookupPort, EnrollmentSearchQuery, HttpEnrollmentLookup,
 };
-use assessment_service::clients::employee_lookup::{EmployeeLookupPort, HttpEmployeeLookup};
 use assessment_service::clients::presence_lookup::{
     HttpPresenceLookup, PresenceDayStatus, PresenceLookupPort,
 };
@@ -337,13 +337,18 @@ async fn employee_and_student_identity_match_contract() -> TestResult {
     mount_employee_and_student_mocks(&server, user_id, emp_id, student_id).await;
 
     let employee = HttpEmployeeLookup::new(make_client(Duration::from_secs(3))?, server.uri());
-    assert_eq!(employee.find_employee_id_by_user_id(user_id).await?, Some(emp_id));
+    assert_eq!(
+        employee.find_employee_id_by_user_id(user_id).await?,
+        Some(emp_id)
+    );
     let numbers = employee.find_numbers(user_id).await?;
     assert_eq!(
         (numbers.nip.as_deref(), numbers.nuptk.as_deref()),
         (Some("19800101"), None)
     );
-    let known = employee.list_known_employees(&[emp_id, Uuid::new_v4()]).await?;
+    let known = employee
+        .list_known_employees(&[emp_id, Uuid::new_v4()])
+        .await?;
     assert_eq!(known, [emp_id].into());
 
     verify_student_identity_and_biodata_chunks(&server, user_id, student_id).await

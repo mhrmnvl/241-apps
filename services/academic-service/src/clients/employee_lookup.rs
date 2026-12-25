@@ -1,6 +1,6 @@
 use async_trait::async_trait;
 use platform_core::error::AppError;
-pub use service_clients::employee::{EmployeeRef, EmployeeClient as HttpEmployeeLookup};
+pub use service_clients::employee::{EmployeeClient as HttpEmployeeLookup, EmployeeRef};
 use uuid::Uuid;
 
 #[async_trait]

@@ -26,7 +26,11 @@ pub(crate) async fn execute(
     if employee_outcome.data.is_empty() {
         return Ok((Vec::new(), employee_outcome.degraded));
     }
-    let user_ids: Vec<Uuid> = employee_outcome.data.iter().map(|row| row.user_id).collect();
+    let user_ids: Vec<Uuid> = employee_outcome
+        .data
+        .iter()
+        .map(|row| row.user_id)
+        .collect();
     let profiles_outcome = state.identity_lookup.resolve_profiles(&user_ids).await;
     let degraded = employee_outcome.degraded || profiles_outcome.degraded;
     let mut items: Vec<EmployeeLookupItem> = employee_outcome

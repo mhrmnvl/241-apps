@@ -2,7 +2,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use academic_service::clients::employee_lookup::{EmployeeRef, EmployeeLookupPort, HttpEmployeeLookup};
+use academic_service::clients::employee_lookup::{
+    EmployeeLookupPort, EmployeeRef, HttpEmployeeLookup,
+};
 use academic_service::clients::profile_lookup::{HttpProfileLookup, ProfileSummary};
 use academic_service::clients::student_lookup::{
     HttpStudentLookup, RolloverCounts, StudentLookupPort, StudentRef,
@@ -257,7 +259,12 @@ async fn profile_lookup_expires_ttl_and_chunks_by_200() -> TestResult {
     Ok(())
 }
 
-async fn mount_employee_mocks(server: &MockServer, user_id: Uuid, missing_user: Uuid, emp_id: Uuid) {
+async fn mount_employee_mocks(
+    server: &MockServer,
+    user_id: Uuid,
+    missing_user: Uuid,
+    emp_id: Uuid,
+) {
     let by_user = format!("/employees/by-user/{user_id}");
     let by_missing = format!("/employees/by-user/{missing_user}");
     let exists_path = format!("/employees/{emp_id}/exists");
@@ -281,8 +288,14 @@ async fn employee_lookup_endpoints_and_fail_closed_503() -> TestResult {
     mount_employee_mocks(&server, user_id, missing_user, emp_id).await;
 
     let employee = HttpEmployeeLookup::new(default_client()?, server.uri());
-    assert_eq!(employee.find_employee_id_by_user_id(user_id).await?, Some(emp_id));
-    assert_eq!(employee.find_employee_id_by_user_id(missing_user).await?, None);
+    assert_eq!(
+        employee.find_employee_id_by_user_id(user_id).await?,
+        Some(emp_id)
+    );
+    assert_eq!(
+        employee.find_employee_id_by_user_id(missing_user).await?,
+        None
+    );
     assert!(employee.employee_exists(emp_id).await?);
     assert_eq!(employee.list_employees_by_ids(&[]).await?, vec![]);
     assert_eq!(
@@ -620,7 +633,11 @@ async fn person_refs_resolves_employees() -> TestResult {
 
     let employee = HttpEmployeeLookup::new(default_client()?, server.uri());
     let profile = HttpProfileLookup::new(default_client()?, server.uri(), Duration::from_secs(60));
-    assert!(resolve_employee_refs(&[], &employee, &profile).await?.is_empty());
+    assert!(
+        resolve_employee_refs(&[], &employee, &profile)
+            .await?
+            .is_empty()
+    );
 
     let map = resolve_employee_refs(&[emp1, emp2], &employee, &profile).await?;
     assert_eq!(

@@ -193,8 +193,15 @@ async fn the_list_shows_calendar_days_and_staff_days_together(pool: PgPool) -> T
 
 async fn working_days(harness: &TestHarness) -> Result<Value, Box<dyn std::error::Error>> {
     let uri = "/presence/daily-records/recap?year=2026&month=8";
-    let (status, body) =
-        send_json(&harness.router, Method::GET, uri, Some("employee"), None, None).await?;
+    let (status, body) = send_json(
+        &harness.router,
+        Method::GET,
+        uri,
+        Some("employee"),
+        None,
+        None,
+    )
+    .await?;
     assert_eq!(status, StatusCode::OK, "{body}");
     Ok(body["data"]["period"]["workingDays"].clone())
 }
@@ -211,8 +218,15 @@ async fn a_closed_period_keeps_its_working_days(pool: PgPool) -> TestResult {
     assert_eq!(harness.calendar.call_count(), 1);
 
     let close = "/presence/periods/2026/8/close";
-    let (status, body) =
-        send_json(&harness.router, Method::POST, close, Some("employee"), None, None).await?;
+    let (status, body) = send_json(
+        &harness.router,
+        Method::POST,
+        close,
+        Some("employee"),
+        None,
+        None,
+    )
+    .await?;
     assert_eq!(status, StatusCode::OK, "{body}");
 
     harness.calendar.set(Vec::new());

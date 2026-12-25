@@ -60,8 +60,12 @@ async fn load_scoped_offline_schedules(
     let Some(semester) = state.academic.active_semester().await? else {
         return Ok(Vec::new());
     };
-    let mut scope =
-        GradingScope::for_read(Arc::clone(&state.employee), Arc::clone(&state.academic), user).await?;
+    let mut scope = GradingScope::for_read(
+        Arc::clone(&state.employee),
+        Arc::clone(&state.academic),
+        user,
+    )
+    .await?;
     let candidates = list_offline_by_semester(&state.pool, semester.id).await?;
     let mut allowed = Vec::new();
     for schedule in candidates {

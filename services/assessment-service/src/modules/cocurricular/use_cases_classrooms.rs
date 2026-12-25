@@ -47,7 +47,11 @@ async fn resolve_visible_classrooms(
         return Ok((by_id, assigned_ids));
     }
     let user_uuid = user.user_uuid()?;
-    let Some(employee_id) = state.employee.find_employee_id_by_user_id(user_uuid).await? else {
+    let Some(employee_id) = state
+        .employee
+        .find_employee_id_by_user_id(user_uuid)
+        .await?
+    else {
         return Ok((by_id, assigned_ids));
     };
     if mine_only {

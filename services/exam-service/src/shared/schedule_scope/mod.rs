@@ -99,7 +99,10 @@ impl ScheduleScope {
         let emp_id = match self.employee_id {
             CachedEmployee::Loaded(id) => id,
             CachedEmployee::Unloaded => {
-                let fetched = self.employee.find_employee_id_by_user_id(self.user_id).await?;
+                let fetched = self
+                    .employee
+                    .find_employee_id_by_user_id(self.user_id)
+                    .await?;
                 self.employee_id = CachedEmployee::Loaded(fetched);
                 fetched
             }

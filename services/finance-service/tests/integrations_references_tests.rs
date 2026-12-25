@@ -797,7 +797,8 @@ async fn payroll_positive_delta_superseded_and_validations(pool: PgPool) -> Test
     );
     drop(g1);
 
-    assert_payroll_adjustment_and_superseded(&h.app, &h.servers.employee, &ids, run_orig, run_adj1).await
+    assert_payroll_adjustment_and_superseded(&h.app, &h.servers.employee, &ids, run_orig, run_adj1)
+        .await
 }
 
 async fn post_payroll(

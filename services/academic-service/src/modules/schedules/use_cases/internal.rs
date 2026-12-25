@@ -38,7 +38,10 @@ pub(crate) async fn list_lessons(
         return Ok(Vec::new());
     }
     let employee_ids: Vec<Uuid> = rows.iter().map(|row| row.employee_id).collect();
-    let employees = state.employee_lookup.list_employees_by_ids(&employee_ids).await?;
+    let employees = state
+        .employee_lookup
+        .list_employees_by_ids(&employee_ids)
+        .await?;
     let user_ids: HashMap<Uuid, Uuid> = employees
         .into_iter()
         .map(|emp| (emp.id, emp.user_id))

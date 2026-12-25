@@ -531,7 +531,12 @@ async fn setup_scores_ctx(
         TEACHER_PERMS,
     );
     let id = full_identity(id, "mgr", Uuid::new_v4(), MANAGER_PERMS);
-    let id = full_identity(id, "homeroom", homeroom_user, &["student-scores.manage-assigned"]);
+    let id = full_identity(
+        id,
+        "homeroom",
+        homeroom_user,
+        &["student-scores.manage-assigned"],
+    );
     let id = full_identity(id, "stu1", stu_1_user, &["student-scores.read-own"]);
     let id = full_identity(id, "nonstu", Uuid::new_v4(), &["student-scores.read-own"]);
     let ctx = setup_app(pool, world, id).await?;
@@ -997,7 +1002,12 @@ async fn setup_other_semester_scores_ctx(
         TEACHER_PERMS,
     );
     let id = full_identity(id, "mgr", Uuid::new_v4(), MANAGER_PERMS);
-    let id = full_identity(id, "homeroom", homeroom_user, &["student-scores.manage-assigned"]);
+    let id = full_identity(
+        id,
+        "homeroom",
+        homeroom_user,
+        &["student-scores.manage-assigned"],
+    );
     let ctx = setup_app(pool, world, id).await?;
     let (_, item) = post(
         &ctx,

@@ -457,7 +457,9 @@ async fn assert_supervisor_no_active_semester_order(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn classroom_supervisors_crud_employee_exists_and_soft_delete_recreate(pool: PgPool) -> TestResult {
+async fn classroom_supervisors_crud_employee_exists_and_soft_delete_recreate(
+    pool: PgPool,
+) -> TestResult {
     let app = TestApp::new(pool.clone());
     grant_classroom_perms(&app).await;
     let y_active = insert_year(&pool, "2025/2026", 2025, true).await?;

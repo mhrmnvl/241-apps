@@ -10,8 +10,8 @@ use assessment_service::clients::academic_lookup::{
     ResolvedPassingScore, SemesterContext, StudentAchievement, SubjectPlacementRef, SubjectSummary,
     TeachingAssignmentDetail,
 };
-use assessment_service::clients::enrollment_lookup::EnrollmentSummary;
 use assessment_service::clients::employee_lookup::{EmployeeNumbers, Official};
+use assessment_service::clients::enrollment_lookup::EnrollmentSummary;
 use assessment_service::clients::profile_lookup::ProfileSummary;
 use assessment_service::clients::student_identity::StudentPersonalDataSummary;
 use axum::Router;

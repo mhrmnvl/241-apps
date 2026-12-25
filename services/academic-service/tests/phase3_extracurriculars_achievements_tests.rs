@@ -712,7 +712,11 @@ async fn assert_coach_clearing_preserves_other_semester(
     Ok(())
 }
 
-async fn assert_employee_503_fail_closed(app: &TestApp, fx: &MembersFixture, e1: Uuid) -> TestResult {
+async fn assert_employee_503_fail_closed(
+    app: &TestApp,
+    fx: &MembersFixture,
+    e1: Uuid,
+) -> TestResult {
     let uri_a = format!(
         "/extracurriculars/{}/members?semesterId={}",
         fx.extracurricular_a, fx.sem_id

@@ -120,7 +120,11 @@ pub(crate) async fn list_mine(
     filter: TeachingAssignmentListFilter,
     page: NormalizedPagination,
 ) -> Result<PagedTeachingAssignments, AppError> {
-    let Some(employee_id) = state.employee_lookup.find_employee_id_by_user_id(user_id).await? else {
+    let Some(employee_id) = state
+        .employee_lookup
+        .find_employee_id_by_user_id(user_id)
+        .await?
+    else {
         return Ok(PagedTeachingAssignments {
             items: Vec::new(),
             total: 0,

@@ -6,8 +6,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use assessment_service::clients::academic_lookup::HttpAcademicLookup;
-use assessment_service::clients::enrollment_lookup::HttpEnrollmentLookup;
 use assessment_service::clients::employee_lookup::HttpEmployeeLookup;
+use assessment_service::clients::enrollment_lookup::HttpEnrollmentLookup;
 use assessment_service::clients::presence_lookup::HttpPresenceLookup;
 use assessment_service::clients::profile_lookup::HttpProfileLookup;
 use assessment_service::clients::student_identity::HttpStudentIdentity;
@@ -160,7 +160,10 @@ pub(crate) fn build_wiremock_state(
             client.clone(),
             student_uri.to_owned(),
         )),
-        employee: Arc::new(HttpEmployeeLookup::new(client.clone(), employee_uri.to_owned())),
+        employee: Arc::new(HttpEmployeeLookup::new(
+            client.clone(),
+            employee_uri.to_owned(),
+        )),
         profiles: Arc::new(HttpProfileLookup::with_max_entries(
             client.clone(),
             identity_uri.to_owned(),

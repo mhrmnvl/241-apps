@@ -52,7 +52,8 @@ async fn verify_signers_cases(
 
     let vacant = MockServer::start().await;
     mount_officials(&vacant, json!([])).await;
-    let vacant_employee = HttpEmployeeLookup::new(make_client(Duration::from_secs(3))?, vacant.uri());
+    let vacant_employee =
+        HttpEmployeeLookup::new(make_client(Duration::from_secs(3))?, vacant.uri());
     let without_principal = resolve_signers(acad, prof, &vacant_employee, None, None).await;
     assert_eq!(without_principal.principal, blank);
 

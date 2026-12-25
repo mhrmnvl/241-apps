@@ -39,8 +39,12 @@ pub(crate) async fn assert_can_read_makeup(
     if scope_for(state, user)?.all_read() {
         return Ok(());
     }
-    let mut grading =
-        GradingScope::for_read(Arc::clone(&state.employee), Arc::clone(&state.academic), user).await?;
+    let mut grading = GradingScope::for_read(
+        Arc::clone(&state.employee),
+        Arc::clone(&state.academic),
+        user,
+    )
+    .await?;
     verify_grading_scope(&mut grading, schedule).await
 }
 
@@ -55,7 +59,11 @@ pub(crate) async fn assert_can_write_makeup(
     if category_of(schedule.exam_type) == ExamCategory::Exam {
         return Err(AppError::forbidden("EXAM_ADMIN_ONLY"));
     }
-    let mut grading =
-        GradingScope::for_write(Arc::clone(&state.employee), Arc::clone(&state.academic), user).await?;
+    let mut grading = GradingScope::for_write(
+        Arc::clone(&state.employee),
+        Arc::clone(&state.academic),
+        user,
+    )
+    .await?;
     verify_grading_scope(&mut grading, schedule).await
 }

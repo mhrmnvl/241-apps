@@ -159,8 +159,12 @@ async fn employee_adapter_covers_3_endpoints_and_caches_employee_by_user() -> Te
         .mount(&server)
         .await;
 
-    let adapter =
-        HttpEmployeeLookup::with_cache(service_client()?, server.uri(), Duration::from_secs(60), 10);
+    let adapter = HttpEmployeeLookup::with_cache(
+        service_client()?,
+        server.uri(),
+        Duration::from_secs(60),
+        10,
+    );
     assert_eq!(
         adapter.find_employee_id_by_user_id(user_id).await?,
         Some(emp_id)

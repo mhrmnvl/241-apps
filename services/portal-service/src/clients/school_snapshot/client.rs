@@ -120,7 +120,8 @@ impl HttpSchoolSnapshot {
                     .map(|url| IdentityClient::new(client.clone(), url)),
                 academic: normalize_optional_url(academic_url)
                     .map(|url| AcademicClient::new(client.clone(), url)),
-                employee: normalize_optional_url(employee_url).map(|url| EmployeeClient::new(client.clone(), url)),
+                employee: normalize_optional_url(employee_url)
+                    .map(|url| EmployeeClient::new(client.clone(), url)),
                 student: normalize_optional_url(student_url)
                     .map(|url| StudentClient::new(client, url)),
                 profile_lookup,

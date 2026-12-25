@@ -749,7 +749,8 @@ fn driven_row(
 fn base_slip(
     uid: Uuid,
     amount: i64,
-) -> Result<employee_service::modules::payroll::domain::ComposedPayslip, Box<dyn std::error::Error>> {
+) -> Result<employee_service::modules::payroll::domain::ComposedPayslip, Box<dyn std::error::Error>>
+{
     let row = fixed_row(uid, "GAPOK", SalaryComponentType::Base, Some(amount));
     Ok(compose_payslip(uid, &[row], &blank_presence_summary(uid))?)
 }

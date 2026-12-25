@@ -5,7 +5,7 @@ use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::clients::employee::{EmployeeRef, EmployeeLookupPort};
+use crate::clients::employee::{EmployeeLookupPort, EmployeeRef};
 use crate::clients::identity::{IdentityDirectoryPort, ProfileSummary};
 use crate::modules::questions::domain::{
     LabelledPair, PinnedQuestion, QuestionDetail, QuestionPin, QuestionScopeView,
@@ -99,7 +99,10 @@ fn dedup_limited_ids(employee_ids: &[Uuid]) -> Vec<Uuid> {
         .collect()
 }
 
-async fn fetch_employees_best_effort(employee: &dyn EmployeeLookupPort, ids: &[Uuid]) -> Vec<EmployeeRef> {
+async fn fetch_employees_best_effort(
+    employee: &dyn EmployeeLookupPort,
+    ids: &[Uuid],
+) -> Vec<EmployeeRef> {
     match employee.employees_by_ids(ids).await {
         Ok(rows) => rows,
         Err(err) => {

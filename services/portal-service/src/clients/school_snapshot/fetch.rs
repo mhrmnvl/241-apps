@@ -1,14 +1,14 @@
 use platform_core::error::AppError;
 use service_clients::academic::AcademicClient;
-use service_clients::employee::{EmployeePublicSummary, EmployeeClient};
+use service_clients::employee::{EmployeeClient, EmployeePublicSummary};
 use service_clients::identity::IdentityClient;
 use service_clients::student::StudentClient;
 use uuid::Uuid;
 
 use crate::clients::profile_lookup::ProfileLookupPort;
 use crate::clients::school_snapshot::models::{
-    SchoolAcademicSnapshot, SchoolEmployeeSnapshot, SchoolIdentitySnapshot, SchoolLeadershipMemberDto,
-    SchoolStudentSnapshot,
+    SchoolAcademicSnapshot, SchoolEmployeeSnapshot, SchoolIdentitySnapshot,
+    SchoolLeadershipMemberDto, SchoolStudentSnapshot,
 };
 
 pub(super) enum SliceOutcome<T> {

@@ -64,7 +64,9 @@ impl GradingScope {
         academic: Arc<dyn AcademicLookupPort>,
         user: &AuthenticatedUser,
     ) -> Result<Self, AppError> {
-        let employee_id = employee.find_employee_id_by_user_id(user.user_uuid()?).await?;
+        let employee_id = employee
+            .find_employee_id_by_user_id(user.user_uuid()?)
+            .await?;
         Ok(Self {
             all: false,
             empty: false,

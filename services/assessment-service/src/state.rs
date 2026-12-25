@@ -9,8 +9,8 @@ use platform_core::provisioning::HasProvisioningToken;
 use sqlx::PgPool;
 
 use crate::clients::academic_lookup::AcademicLookupPort;
-use crate::clients::enrollment_lookup::EnrollmentLookupPort;
 use crate::clients::employee_lookup::EmployeeLookupPort;
+use crate::clients::enrollment_lookup::EnrollmentLookupPort;
 use crate::clients::presence_lookup::PresenceLookupPort;
 use crate::clients::profile_lookup::ProfileLookupPort;
 use crate::clients::student_identity::StudentIdentityPort;

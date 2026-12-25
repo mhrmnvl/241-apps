@@ -18,7 +18,11 @@ pub(crate) async fn may_edit_assignment(
         return Ok(true);
     }
     let user_uuid = user.user_uuid()?;
-    let Some(employee_id) = state.employee.find_employee_id_by_user_id(user_uuid).await? else {
+    let Some(employee_id) = state
+        .employee
+        .find_employee_id_by_user_id(user_uuid)
+        .await?
+    else {
         return Ok(false);
     };
     state

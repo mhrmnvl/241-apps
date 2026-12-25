@@ -396,7 +396,8 @@ fn assert_snapshot_slices_populated(snap: &SchoolSnapshot) -> TestResult {
 }
 
 #[tokio::test]
-async fn school_snapshot_aggregates_four_upstreams_and_enriches_employee_leadership() -> TestResult {
+async fn school_snapshot_aggregates_four_upstreams_and_enriches_employee_leadership() -> TestResult
+{
     let server = MockServer::start().await;
     let leader_a = Uuid::new_v4();
     let leader_b = Uuid::new_v4();
@@ -695,7 +696,9 @@ async fn school_snapshot_degrades_unconfigured_to_null_and_uses_stale_if_error_o
     assert_eq!(no_stale_employee.identity, None);
     assert_eq!(no_stale_employee.academic, None);
     assert_eq!(no_stale_employee.student, None);
-    let employee = no_stale_employee.employee.ok_or("expected degraded employee slice")?;
+    let employee = no_stale_employee
+        .employee
+        .ok_or("expected degraded employee slice")?;
     assert_eq!(employee.total_employees, 32);
     assert!(employee.leadership.iter().all(|m| m.name.is_none()));
     Ok(())

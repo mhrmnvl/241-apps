@@ -354,8 +354,12 @@ async fn question_scope_and_best_effort_author_lookup(pool: PgPool) -> TestResul
         .mount(&down_server)
         .await;
     let down_state = make_state(state.pool.clone(), &down_server.uri())?;
-    let empty =
-        lookup_author_names(&*down_state.employee, &*down_state.identity_directory, &[emp_id]).await;
+    let empty = lookup_author_names(
+        &*down_state.employee,
+        &*down_state.identity_directory,
+        &[emp_id],
+    )
+    .await;
     assert!(empty.is_empty());
     Ok(())
 }
