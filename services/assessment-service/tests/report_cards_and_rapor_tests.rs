@@ -1145,7 +1145,7 @@ async fn publish_unpublish_lifecycle_snapshots_and_safe_audit(pool: PgPool) -> T
 
     let entries = ctx.audit.entries().await;
     let mut actions: Vec<&str> = entries.iter().map(|e| e.action.as_str()).collect();
-    actions.retain(|action| action.starts_with("REPORT_CARD"));
+    actions.retain(|action| action.starts_with("report-cards."));
     assert_eq!(
         actions,
         vec![

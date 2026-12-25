@@ -254,6 +254,7 @@ impl StudentLookupPort for FakeStudentLookup {
         Ok(self
             .students
             .iter()
+            .filter(|s| query.grade_id.is_none_or(|g| s.grade_id == Some(g)))
             .filter(|s| {
                 needle.as_ref().is_none_or(|n| {
                     s.nis.to_ascii_lowercase().contains(n)

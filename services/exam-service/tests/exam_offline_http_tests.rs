@@ -445,7 +445,7 @@ async fn mount_academic_peers(server: &MockServer, w: &SeededOffline, year_id: U
     Mock::given(method("GET"))
         .and(path("/semesters/active"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": w.semester_id, "academicYearId": year_id }
+            "data": { "id": w.semester_id, "academicYearId": year_id, "typeCode": "ODD" }
         })))
         .mount(server)
         .await;

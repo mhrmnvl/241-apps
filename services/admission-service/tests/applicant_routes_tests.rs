@@ -746,6 +746,7 @@ async fn ensure_and_get_my_application_handles_permissions_idempotency_due_dates
             "data": [{
                 "id": Uuid::new_v4(),
                 "academicYearId": ay_id,
+                "typeCode": "ODD",
                 "sequence": 1,
                 "academicYearName": "2026/2027",
                 "startDate": "2026-07-01",

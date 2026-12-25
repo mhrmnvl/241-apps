@@ -4,6 +4,7 @@ mod helpers;
 #[path = "report_cards_and_rapor_tests/one_student.rs"]
 mod one_student;
 
+use assessment_service::clients::academic_lookup::SemesterTypeCode;
 use axum::http::StatusCode;
 use common::{MockIdentityPort, TestResult};
 use helpers::{get, put, seed_submission, setup_app};
@@ -19,7 +20,8 @@ async fn a_semester_stored_as_even_is_printed_as_genap(pool: PgPool) -> TestResu
         .semesters
         .get_mut(&one.semester)
         .ok_or("no semester")?;
-    semester.type_name = Some("EVEN".to_owned());
+    semester.type_code = SemesterTypeCode::Even;
+    semester.type_name = Some("Genap".to_owned());
     let (classroom, term) = (one.classroom, format!("semesterId={}", one.semester));
     seed_submission(&pool, one.assignment, &[(one.enrollment, 90.0, None)]).await?;
     let identity = MockIdentityPort::new().with_user(

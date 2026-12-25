@@ -156,7 +156,9 @@ async fn mount_teaching_scope(
     subject_id: Uuid,
     grade_id: Uuid,
 ) {
-    let semester = json!({ "data": { "id": semester_id, "academicYearId": Uuid::new_v4() } });
+    let semester = json!({
+        "data": { "id": semester_id, "academicYearId": Uuid::new_v4(), "typeCode": "ODD" }
+    });
     mount_json(server, "GET", "/semesters/active".to_owned(), semester).await;
     Mock::given(method("GET"))
         .and(path("/teaching-assignments/by-employee"))

@@ -44,7 +44,7 @@ async fn who_received_or_lost_a_role_is_written_to_the_history(pool: PgPool) -> 
         &[("authorization", &bearer)],
     )
     .await?;
-    assert_eq!(status, StatusCode::OK);
+    assert_eq!(status, StatusCode::NO_CONTENT);
     let request = Request::delete(format!("/roles/{role}/users/{teacher}"))
         .header(AUTHORIZATION, &bearer)
         .body(Body::empty())?;

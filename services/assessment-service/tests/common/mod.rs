@@ -254,6 +254,10 @@ pub(crate) async fn recorded_actions(
         }
         let record: Value = serde_json::from_slice(&request.body)?;
         assert!(record["userId"].is_string(), "{record}");
+        let from_change_history = record["metadata"]["path"].is_string();
+        if from_change_history {
+            continue;
+        }
         for name in record["metadata"]
             .as_object()
             .into_iter()

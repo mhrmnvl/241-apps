@@ -91,7 +91,7 @@ pub(crate) fn ok(data: &Value) -> ResponseTemplate {
 }
 
 fn semester_json(id: Uuid, year: Uuid) -> Value {
-    json!({ "id": id, "academicYearId": year, "academicYearName": "2026/2027", "isActive": true, "sequence": 1 })
+    json!({ "id": id, "academicYearId": year, "academicYearName": "2026/2027", "typeCode": "ODD", "isActive": true, "sequence": 1 })
 }
 
 pub(crate) fn profile_json() -> Value {

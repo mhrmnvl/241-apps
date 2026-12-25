@@ -12,7 +12,9 @@ async fn seed_classes(pool: &PgPool) -> Result<(), sqlx::Error> {
         "WITH year AS (
            INSERT INTO academic_years (name, start_year, is_active)
            VALUES ('2026/2027', 2026, true) RETURNING id),
-         kind AS (INSERT INTO semester_types (name, sequence) VALUES ('Ganjil', 1) RETURNING id),
+         kind AS (
+           INSERT INTO semester_types (code, name, sequence)
+           VALUES ('ODD', 'Ganjil', 1) RETURNING id),
          term AS (
            INSERT INTO semesters (academic_year_id, type_id, is_active)
            SELECT year.id, kind.id, true FROM year, kind RETURNING id),

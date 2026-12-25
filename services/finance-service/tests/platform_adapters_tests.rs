@@ -98,7 +98,7 @@ async fn mount_academic_mocks(server: &MockServer, ay_id: Uuid, grade_id: Uuid) 
         .and(path("/semesters/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
-                "id": Uuid::new_v4(), "academicYearId": ay_id, "isActive": true, "sequence": 1
+                "id": Uuid::new_v4(), "academicYearId": ay_id, "typeCode": "ODD", "isActive": true, "sequence": 1
             }]
         })))
         .mount(server)
