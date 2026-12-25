@@ -81,14 +81,13 @@ pub async fn find_assignment_ids_for_enrollment(
     pool: &PgPool,
     enrollment_id: Uuid,
 ) -> Result<Vec<Uuid>, AppError> {
-    let needle = serde_json::json!([{ "enrollmentId": enrollment_id }]);
     let ids = sqlx::query_scalar::<_, Uuid>(
         "SELECT DISTINCT teaching_assignment_id \
          FROM score_submissions \
-         WHERE rows @> $1::jsonb \
+         WHERE enrollment_ids ? $1::uuid::text \
          ORDER BY teaching_assignment_id ASC",
     )
-    .bind(Json(needle))
+    .bind(enrollment_id)
     .fetch_all(pool)
     .await?;
     Ok(ids)

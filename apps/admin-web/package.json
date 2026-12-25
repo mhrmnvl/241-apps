@@ -1,6 +1,10 @@
 {
   "name": "admin-web",
   "private": true,
+  "sideEffects": [
+    "./src/app/main.ts",
+    "**/*.css"
+  ],
   "version": "0.1.0",
   "description": "241 Console: administrasi platform madrasah (pengguna, role, permission, profil sekolah, referensi, berkas, audit)",
   "type": "module",

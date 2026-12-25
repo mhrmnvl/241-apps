@@ -2,6 +2,9 @@
   "name": "@mts241alikhlash/platform",
   "version": "0.4.0",
   "private": true,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "type": "module",
   "exports": {
     "./app": "./src/features/app/index.ts",

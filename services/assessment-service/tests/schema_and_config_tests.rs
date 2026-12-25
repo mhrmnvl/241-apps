@@ -459,7 +459,7 @@ async fn assert_attendances_nulls_not_distinct_and_gin_index(pool: &PgPool) -> T
 
     let has_gin_idx: bool = sqlx::query_scalar(
         "SELECT EXISTS (SELECT 1 FROM pg_indexes \
-         WHERE schemaname = 'public' AND tablename = 'score_submissions' AND indexname = 'score_submissions_rows_idx')",
+         WHERE schemaname = 'public' AND tablename = 'score_submissions' AND indexname = 'score_submissions_enrollment_ids_idx')",
     )
     .fetch_one(pool)
     .await?;
@@ -474,7 +474,7 @@ async fn assert_attendances_nulls_not_distinct_and_gin_index(pool: &PgPool) -> T
 
     let matched: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM score_submissions \
-         WHERE rows @> '[{\"enrollmentId\": \"11111111-1111-1111-1111-111111111111\"}]'::jsonb",
+         WHERE enrollment_ids ? '11111111-1111-1111-1111-111111111111'",
     )
     .fetch_one(pool)
     .await?;
