@@ -1,17 +1,7 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref, useId, watch } from 'vue'
-import { Loader2 } from '@lucide/vue'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import { toast } from 'vue-sonner'
 import type { EmployeeRosterItem } from '@/features/academic/shared/roster/rosterApi'
@@ -139,73 +129,38 @@ async function submit() {
 </script>
 
 <template>
-  <Dialog
-    :open="open"
-    @update:open="(value) => !saving && (open = value)"
+  <FormDialog
+    v-model:open="open"
+    :title="item ? 'Ubah Ekstrakurikuler' : 'Tambah Ekstrakurikuler'"
+    description="Nama, pembina, dan jadwal latihan ekstrakurikuler."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="saving"
+    size="xl"
+    @submit="submit"
   >
-    <DialogContent size="xl">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ item ? 'Ubah Ekstrakurikuler' : 'Tambah Ekstrakurikuler' }}
-        </DialogTitle>
-        <DialogDescription>
-          Nama, pembina, dan jadwal latihan ekstrakurikuler.
-        </DialogDescription>
-      </DialogHeader>
+    <ExtracurricularBasicFields
+      v-model:name="name"
+      v-model:description="description"
+      :id-prefix="id"
+      :none-value="NONE"
+      :supervisor="supervisor"
+      :name-error="nameError"
+      :description-error="descriptionError"
+      :employees="employees"
+      :can-read-employees="canReadEmployees"
+      :saving="saving"
+      @update:supervisor="onSupervisorChange"
+    />
 
-      <DialogBody>
-        <form
-          :id="`${id}-form`"
-          class="space-y-4"
-          @submit.prevent="submit"
-        >
-          <ExtracurricularBasicFields
-            v-model:name="name"
-            v-model:description="description"
-            :id-prefix="id"
-            :none-value="NONE"
-            :supervisor="supervisor"
-            :name-error="nameError"
-            :description-error="descriptionError"
-            :employees="employees"
-            :can-read-employees="canReadEmployees"
-            :saving="saving"
-            @update:supervisor="onSupervisorChange"
-          />
-
-          <ExtracurricularScheduleRows
-            :id-prefix="id"
-            :schedules="schedules"
-            :errors="scheduleErrors"
-            :disabled="saving"
-            @add="addSchedule"
-            @remove="removeSchedule"
-            @update="updateSchedule"
-          />
-        </form>
-      </DialogBody>
-
-      <DialogFooter standard>
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="saving"
-          @click="open = false"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          :form="`${id}-form`"
-          :disabled="saving"
-        >
-          <Loader2
-            v-if="saving"
-            class="size-4 animate-spin"
-          />
-          Simpan
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+    <ExtracurricularScheduleRows
+      :id-prefix="id"
+      :schedules="schedules"
+      :errors="scheduleErrors"
+      :disabled="saving"
+      @add="addSchedule"
+      @remove="removeSchedule"
+      @update="updateSchedule"
+    />
+  </FormDialog>
 </template>

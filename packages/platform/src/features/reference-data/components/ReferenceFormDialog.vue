@@ -8,29 +8,19 @@ import { Switch } from '@mts241alikhlash/ui/switch'
 import { createReferenceSchema } from '../schemas/referenceSchema'
 import type { ReferenceFormPayload, ReferenceRecord } from '../types'
 
-const props = withDefaults(
-  defineProps<{
-    open: boolean
-    editing: ReferenceRecord | null
-    singularLabel: string
-    showCode?: boolean
-    codeLabel?: string
-    codePlaceholder?: string
-    nameLabel?: string
-    namePlaceholder?: string
-    submitting?: boolean
-    errorMessage?: string | null
-  }>(),
-  {
-    showCode: false,
-    codeLabel: 'Kode',
-    codePlaceholder: '',
-    nameLabel: 'Nama',
-    namePlaceholder: '',
-    submitting: false,
-    errorMessage: null,
-  },
-)
+const props = defineProps<{
+  open: boolean
+  editing: ReferenceRecord | null
+  singularLabel: string
+  codeLabel?: string
+  codePlaceholder: string
+  codeMaxLength: number
+  hasStatus?: boolean
+  nameLabel: string
+  namePlaceholder: string
+  submitting: boolean
+  errorMessage: string | null
+}>()
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
@@ -40,7 +30,9 @@ const emit = defineEmits<{
 const isActive = ref(true)
 
 const { handleSubmit, resetForm } = useForm({
-  validationSchema: createReferenceSchema(props.showCode),
+  validationSchema: createReferenceSchema(
+    props.codeLabel ? props.codeMaxLength : null,
+  ),
   initialValues: { code: '', name: '' },
 })
 
@@ -60,14 +52,11 @@ watch(
 )
 
 const onSubmit = handleSubmit((values) => {
-  const payload: ReferenceFormPayload = {
-    name: values.name.trim(),
+  emit('submit', {
+    code: values.code,
+    name: values.name,
     isActive: isActive.value,
-  }
-  if (props.showCode) {
-    payload.code = (values.code ?? '').trim()
-  }
-  emit('submit', payload)
+  })
 })
 </script>
 
@@ -84,7 +73,7 @@ const onSubmit = handleSubmit((values) => {
     @submit="onSubmit"
   >
     <FloatingField
-      v-if="showCode"
+      v-if="codeLabel"
       v-slot="{ componentField }"
       name="code"
       :label="codeLabel"
@@ -114,7 +103,10 @@ const onSubmit = handleSubmit((values) => {
       </FormControl>
     </FloatingField>
 
-    <div class="flex items-center justify-between rounded-md border px-3 py-2">
+    <div
+      v-if="hasStatus"
+      class="flex items-center justify-between rounded-md border px-3 py-2"
+    >
       <Label for="reference-active-switch">Status Aktif</Label>
       <Switch
         id="reference-active-switch"

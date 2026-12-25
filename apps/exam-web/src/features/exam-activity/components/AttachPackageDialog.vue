@@ -1,26 +1,14 @@
 <script setup lang="ts">
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref, watch } from 'vue'
+import { Checkbox } from '@mts241alikhlash/ui/checkbox'
+import { FormDialog, SelectFilter } from '@mts241alikhlash/ui'
 import { toast } from 'vue-sonner'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
-import { Button } from '@mts241alikhlash/ui/button'
 import { examPackageApi } from '@/features/exam-package/api/examPackageApi'
 import { classroomApi } from '@/features/lookup/classroom'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { examActivityApi } from '../api/examActivityApi'
-import type {
-  ClassroomOption,
-  ExamActivityRecord,
-  PackageOption,
-} from '../types'
+import type { ClassroomOption, ExamActivityRecord } from '../types'
 
 const props = defineProps<{
   open: boolean
@@ -32,7 +20,7 @@ const emit = defineEmits<{
   attached: []
 }>()
 
-const packages = ref<PackageOption[]>([])
+const packages = ref<{ value: string; label: string }[]>([])
 const classrooms = ref<ClassroomOption[]>([])
 const packageId = ref('')
 const classroomIds = ref<string[]>([])
@@ -60,8 +48,7 @@ async function loadOptions(activity: ExamActivityRecord): Promise<void> {
     packages.value = packs
       .filter((item) => item.status === 'APPROVED' || item.status === 'LOCKED')
       .map((item) => ({
-        id: item.id,
-        subjectId: item.subjectId,
+        value: item.id,
         label: item.title,
       }))
     classrooms.value = rooms
@@ -97,14 +84,7 @@ function toggleClassroom(id: string, checked: boolean): void {
 
 async function submit(): Promise<void> {
   const activity = props.activity
-  if (
-    activity === null ||
-    saving.value ||
-    packageId.value === '' ||
-    classroomIds.value.length === 0
-  ) {
-    return
-  }
+  if (activity === null) return
   saving.value = true
   try {
     await examActivityApi.attachPackage(activity.id, {
@@ -123,82 +103,41 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
-    @update:open="(value: boolean) => emit('update:open', value)"
+    title="Pasang Paket Soal"
+    description="Pilih paket yang sudah disetujui untuk mata pelajaran dan tingkat kegiatan ini."
+    submit-label="Pasang paket"
+    submitting-label="Memasang..."
+    :submitting="saving"
+    :submit-disabled="packageId === '' || classroomIds.length === 0"
+    :error-message="error"
+    @update:open="emit('update:open', $event)"
+    @submit="submit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>Pasang Paket Soal</DialogTitle>
-        <DialogDescription>
-          Pilih paket yang sudah disetujui untuk mata pelajaran dan tingkat
-          kegiatan ini.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogBody class="space-y-4">
-        <p
-          v-if="error !== null"
-          role="alert"
-          class="text-control text-destructive"
-        >
-          {{ error }}
-        </p>
-        <label class="grid gap-1">
-          <span>Paket soal</span>
-          <select
-            id="attach-package"
-            v-model="packageId"
-            :disabled="loading"
-          >
-            <option value="">Pilih paket</option>
-            <option
-              v-for="item in packages"
-              :key="item.id"
-              :value="item.id"
-            >
-              {{ item.label }}
-            </option>
-          </select>
-        </label>
-        <fieldset class="grid gap-1">
-          <legend>Kelas yang ikut</legend>
-          <p v-if="!loading && classrooms.length === 0">
-            Belum ada kelas aktif pada tingkat ini.
-          </p>
-          <label
-            v-for="room in classrooms"
-            :key="room.id"
-            class="flex items-center gap-2"
-          >
-            <input
-              type="checkbox"
-              :value="room.id"
-              :checked="classroomIds.includes(room.id)"
-              @change="
-                toggleClassroom(
-                  room.id,
-                  ($event.target as HTMLInputElement).checked,
-                )
-              "
-            />
-            <span>{{ room.label }}</span>
-          </label>
-        </fieldset>
-      </DialogBody>
-      <DialogFooter standard>
-        <Button
-          variant="outline"
-          @click="emit('update:open', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          :disabled="saving || packageId === '' || classroomIds.length === 0"
-          @click="submit"
-        >
-          Pasang paket
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+    <SelectFilter
+      v-model="packageId"
+      label="Paket soal"
+      :options="packages"
+      :disabled="loading"
+      class="w-full"
+    />
+    <fieldset class="grid gap-1">
+      <legend>Kelas yang ikut</legend>
+      <p v-if="!loading && classrooms.length === 0">
+        Belum ada kelas aktif pada tingkat ini.
+      </p>
+      <label
+        v-for="room in classrooms"
+        :key="room.id"
+        class="flex items-center gap-2"
+      >
+        <Checkbox
+          :model-value="classroomIds.includes(room.id)"
+          @update:model-value="toggleClassroom(room.id, $event === true)"
+        />
+        <span>{{ room.label }}</span>
+      </label>
+    </fieldset>
+  </FormDialog>
 </template>

@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { ReferenceCrudView } from '@/features/reference-data'
-import type { ReferenceFormPayload } from '@/features/reference-data'
+import { ReferenceCrudView } from '@mts241alikhlash/platform/reference-data/crud-view'
+import type { ReferenceFormPayload } from '@mts241alikhlash/platform/reference-data/crud-view'
 import { schoolUnitTypeApi } from '../api/schoolUnitTypeApi'
 
 const { can } = useRoleGuard()
@@ -17,7 +17,7 @@ const query = useQuery({
 const createMutation = useMutation({
   mutationFn: (payload: ReferenceFormPayload) =>
     schoolUnitTypeApi.create({
-      code: payload.code ?? '',
+      code: payload.code,
       name: payload.name,
       isActive: payload.isActive,
     }),
@@ -55,7 +55,8 @@ const items = computed(() => query.data.value ?? [])
     :items="items"
     :is-loading="query.isPending.value"
     :is-error="query.isError.value"
-    show-code
+    :is-retrying="query.isFetching.value"
+    has-status
     code-label="Kode Tipe Sekolah"
     code-placeholder="Misal: MTS, MA"
     name-label="Nama Tipe Sekolah"

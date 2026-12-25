@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { AlertCircle, BookOpen, ClipboardList, Home, Scale } from '@lucide/vue'
+import { BookOpen, ClipboardList, Home, Scale } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { PageCard } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import {
   Empty,
   EmptyDescription,
@@ -42,15 +40,10 @@ const {
   sasItems,
   loadingAssignment,
   loadingItems,
-  itemsError,
+  failure,
+  itemsFailure,
   refreshItems,
 } = useTeachingClass(teachingAssignmentId)
-
-const itemsErrorMessage = computed(() =>
-  itemsError.value
-    ? readServiceError(itemsError.value, 'Gagal memuat daftar penilaian.')
-    : null,
-)
 
 const pageTitle = computed(() =>
   assignment.value
@@ -123,6 +116,14 @@ useBreadcrumbs(() => [
         </div>
       </div>
 
+      <ServiceUnavailable
+        v-else-if="!assignment && failure.isLoadingError.value"
+        subject="Kelas mengajar"
+        message="Terjadi kesalahan saat mengambil penugasan mengajar."
+        :retry="failure.refetch"
+        :is-retrying="failure.isFetching.value"
+      />
+
       <Empty v-else-if="!assignment">
         <EmptyHeader>
           <EmptyMedia variant="icon">
@@ -137,13 +138,13 @@ useBreadcrumbs(() => [
       </Empty>
 
       <template v-else>
-        <Alert
-          v-if="itemsErrorMessage"
-          variant="destructive"
-        >
-          <AlertCircle class="size-4" />
-          <AlertDescription>{{ itemsErrorMessage }}</AlertDescription>
-        </Alert>
+        <ServiceUnavailable
+          v-if="itemsFailure.isLoadingError.value"
+          subject="Daftar penilaian"
+          message="Terjadi kesalahan saat mengambil daftar penilaian kelas ini."
+          :retry="itemsFailure.refetch"
+          :is-retrying="itemsFailure.isFetching.value"
+        />
 
         <TabsContent
           value="beranda"

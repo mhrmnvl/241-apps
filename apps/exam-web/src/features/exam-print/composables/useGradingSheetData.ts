@@ -183,6 +183,8 @@ export function useGradingSheetData() {
     pageSize,
     loading: loaders.loading,
     peopleLoading: loaders.peopleLoading,
+    hasFailedLoad: loaders.hasFailedLoad,
+    retryFailedLoads: loaders.retryFailedLoads,
     dayId,
     subjectId,
     activeEvent,

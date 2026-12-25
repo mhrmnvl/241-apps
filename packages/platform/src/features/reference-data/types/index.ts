@@ -22,3 +22,16 @@ export type ReferenceListKey =
   | 'portalPublicCategories'
 
 export type ReferenceListStatus = 'idle' | 'loading' | 'ready' | 'failed'
+
+export interface ReferenceRecord {
+  id: string
+  code?: string
+  name: string
+  isActive?: boolean
+}
+
+export interface ReferenceFormPayload {
+  code: string
+  name: string
+  isActive: boolean
+}

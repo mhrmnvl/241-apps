@@ -3,18 +3,8 @@ import {
   formatMonthYear,
   formatRupiah,
 } from '@mts241alikhlash/web-shared/utils/format'
+import { FormDialog } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import type {
   AccountItem,
   CashAccountItem,
@@ -69,93 +59,55 @@ const {
   submitting: computed(() => props.submitting),
   onSubmit: (payload) => emit('submit', payload),
 })
+
+const description = computed(() =>
+  props.run
+    ? `Periode ${formatMonthYear(props.run.year, props.run.month)} (#${props.run.sequence}) dengan selisih bersih ${formatRupiah(props.run.deltaNet)}.`
+    : undefined,
+)
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
-    @update:open="(val) => emit('update:open', val)"
+    :title="
+      isNegativeDelta
+        ? 'Posting Koreksi Turun Gaji'
+        : 'Posting Pengeluaran Daftar Gaji'
+    "
+    :description="description"
+    submit-label="Posting ke Jurnal"
+    submitting-label="Memposting..."
+    submit-test-id="submit-post-payroll"
+    :submitting="submitting"
+    :submit-disabled="!canSubmit"
+    :error-message="errorMessage ?? validationError"
+    size="xl"
+    data-testid="payroll-post-dialog"
+    @update:open="emit('update:open', $event)"
+    @submit="handleSubmit"
   >
-    <DialogContent
-      size="xl"
-      data-testid="payroll-post-dialog"
-    >
-      <DialogHeader standard>
-        <DialogTitle>
-          {{
-            isNegativeDelta
-              ? 'Posting Koreksi Turun Gaji'
-              : 'Posting Pengeluaran Daftar Gaji'
-          }}
-        </DialogTitle>
-        <DialogDescription v-if="run">
-          Periode {{ formatMonthYear(run.year, run.month) }} (#{{
-            run.sequence
-          }}) dengan selisih bersih {{ formatRupiah(run.deltaNet) }}.
-        </DialogDescription>
-      </DialogHeader>
+    <PayrollPostHeaderFields
+      v-model:cash-account-id="cashAccountId"
+      v-model:transaction-date="transactionDate"
+      v-model:recovery-account-code="recoveryAccountCode"
+      :active-cash-accounts="activeCashAccounts"
+      :recovery-accounts="recoveryAccounts"
+      :is-negative-delta="isNegativeDelta"
+      :submitting="submitting"
+    />
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="handleSubmit"
-      >
-        <DialogBody class="space-y-4">
-          <Alert
-            v-if="errorMessage || validationError"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>
-              {{ errorMessage ?? validationError }}
-            </AlertDescription>
-          </Alert>
-
-          <PayrollPostHeaderFields
-            v-model:cash-account-id="cashAccountId"
-            v-model:transaction-date="transactionDate"
-            v-model:recovery-account-code="recoveryAccountCode"
-            :active-cash-accounts="activeCashAccounts"
-            :recovery-accounts="recoveryAccounts"
-            :is-negative-delta="isNegativeDelta"
-            :submitting="submitting"
-          />
-
-          <PayrollAllocationsSection
-            :allocations="allocations"
-            :operational-funds="operationalFunds"
-            :target-abs-delta="targetAbsDelta"
-            :allocation-total="allocationTotal"
-            :difference="difference"
-            :submitting="submitting"
-            @add-row="addAllocationRow"
-            @remove-row="removeAllocationRow"
-            @update-fund="updateRowFund"
-            @update-amount="updateRowAmount"
-          />
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="button"
-            :disabled="!canSubmit"
-            data-testid="submit-post-payroll"
-            @click="handleSubmit"
-          >
-            {{ submitting ? 'Memposting...' : 'Posting ke Jurnal' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <PayrollAllocationsSection
+      :allocations="allocations"
+      :operational-funds="operationalFunds"
+      :target-abs-delta="targetAbsDelta"
+      :allocation-total="allocationTotal"
+      :difference="difference"
+      :submitting="submitting"
+      @add-row="addAllocationRow"
+      @remove-row="removeAllocationRow"
+      @update-fund="updateRowFund"
+      @update-amount="updateRowAmount"
+    />
+  </FormDialog>
 </template>

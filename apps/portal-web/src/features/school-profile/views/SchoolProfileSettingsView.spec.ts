@@ -129,12 +129,6 @@ describe('SchoolProfileSettingsView', () => {
     const discardSpy = vi
       .spyOn(schoolProfileAdminApi, 'discard')
       .mockResolvedValue({ ...initial, hasUnpublishedChanges: false })
-    const confirmSpy = vi.fn(() => false)
-    Object.defineProperty(window, 'confirm', {
-      value: confirmSpy,
-      configurable: true,
-      writable: true,
-    })
 
     const { wrapper, router } = await mountSettingsView([
       'portal-settings.read',
@@ -148,8 +142,12 @@ describe('SchoolProfileSettingsView', () => {
     await headlineInput.setValue('Judul Diperbarui')
     await flushPromises()
 
-    await router.push('/admin/profile/preview')
-    expect(confirmSpy).toHaveBeenCalledTimes(1)
+    void router.push('/admin/profile/preview')
+    await flushPromises()
+    const leaveDialog = document.body.querySelector('[role="alertdialog"]')
+    expect(leaveDialog?.textContent).toContain('Tinggalkan halaman ini?')
+    leaveDialog?.querySelector('button')?.click()
+    await flushPromises()
     expect(router.currentRoute.value.path).toBe('/admin/profile')
 
     const publishButton = wrapper

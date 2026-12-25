@@ -56,7 +56,7 @@ const handleReject = handleSubmit((parsed) => {
 <template>
   <Dialog
     :open="Boolean(row)"
-    @update:open="(open) => !open && emit('close')"
+    @update:open="(open) => !open && !saving && emit('close')"
   >
     <DialogContent size="md">
       <DialogHeader standard>

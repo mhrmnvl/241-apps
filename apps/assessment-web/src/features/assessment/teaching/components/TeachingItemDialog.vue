@@ -1,18 +1,7 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
-import { AlertCircle, Loader2, Save } from '@lucide/vue'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { toast } from 'vue-sonner'
 import {
@@ -100,78 +89,32 @@ const onSubmit = handleSubmit(async (values) => {
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogContent
-      size="md"
-      @open-auto-focus.prevent
-    >
-      <DialogHeader standard>
-        <DialogTitle>
-          {{
-            isEditing
-              ? mode === 'sas'
-                ? 'Ubah Penilaian ASAS'
-                : 'Ubah Tugas Sumatif'
-              : mode === 'sas'
-                ? 'Buat Penilaian ASAS'
-                : 'Tambah Tugas Sumatif'
-          }}
-        </DialogTitle>
-        <DialogDescription>
-          {{
-            mode === 'sas'
-              ? 'Atur rincian Asesmen Sumatif Akhir Semester untuk kelas ini.'
-              : 'Tambahkan tugas harian, proyek, praktikum, atau ASTS untuk kelas ini.'
-          }}
-        </DialogDescription>
-      </DialogHeader>
-
-      <DialogBody>
-        <form
-          id="teaching-item-form"
-          class="space-y-4"
-          @submit.prevent="onSubmit"
-        >
-          <TeachingItemFields
-            :mode="mode"
-            :type-options="typeOptions"
-          />
-
-          <Alert
-            v-if="formError"
-            variant="destructive"
-          >
-            <AlertCircle class="size-4" />
-            <AlertDescription>{{ formError }}</AlertDescription>
-          </Alert>
-        </form>
-      </DialogBody>
-
-      <DialogFooter
-        standard
-        class="justify-between"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="saving"
-          @click="open = false"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          form="teaching-item-form"
-          :disabled="saving"
-        >
-          <Loader2
-            v-if="saving"
-            class="animate-spin"
-          />
-          <Save v-else />
-          Simpan
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+  <FormDialog
+    v-model:open="open"
+    :title="
+      isEditing
+        ? mode === 'sas'
+          ? 'Ubah Penilaian ASAS'
+          : 'Ubah Tugas Sumatif'
+        : mode === 'sas'
+          ? 'Buat Penilaian ASAS'
+          : 'Tambah Tugas Sumatif'
+    "
+    :description="
+      mode === 'sas'
+        ? 'Atur rincian Asesmen Sumatif Akhir Semester untuk kelas ini.'
+        : 'Tambahkan tugas harian, proyek, praktikum, atau ASTS untuk kelas ini.'
+    "
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="saving"
+    :error-message="formError"
+    @open-auto-focus.prevent
+    @submit="onSubmit"
+  >
+    <TeachingItemFields
+      :mode="mode"
+      :type-options="typeOptions"
+    />
+  </FormDialog>
 </template>

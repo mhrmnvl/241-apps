@@ -1,15 +1,5 @@
 <script setup lang="ts">
-import { vDigits } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FormDialog } from '@mts241alikhlash/ui'
 import { FormControl, toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
@@ -109,101 +99,68 @@ const onSubmit = handleSubmit((parsed) => {
 </script>
 
 <template>
-  <Dialog
-    :open="kind !== null"
+  <FormDialog
+    v-if="kind"
+    open
+    :title="TITLES[kind]"
+    :description="
+      kind === 'enroll'
+        ? 'Masukkan NIS atau NISN jika ingin melengkapi sebelum pendaftaran santri.'
+        : 'Isi catatan yang akan dicatat untuk pendaftar.'
+    "
+    submit-label="Konfirmasi"
+    submitting-label="Memproses..."
+    :submitting="acting"
+    :destructive="isDestructive"
     @update:open="!$event && emit('close')"
+    @submit="onSubmit"
   >
-    <DialogContent
-      v-if="kind"
-      size="md"
-    >
-      <DialogHeader standard>
-        <DialogTitle>{{ TITLES[kind] }}</DialogTitle>
-        <DialogDescription>
-          {{
-            kind === 'enroll'
-              ? 'Masukkan NIS atau NISN jika ingin melengkapi sebelum pendaftaran santri.'
-              : 'Isi catatan yang akan dicatat untuk pendaftar.'
-          }}
-        </DialogDescription>
-      </DialogHeader>
-
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        novalidate
-        @submit.prevent="onSubmit"
+    <template v-if="kind === 'enroll'">
+      <AdmissionField
+        v-slot="{ componentField }"
+        name="nis"
+        label="NIS (Opsional)"
       >
-        <DialogBody class="space-y-3">
-          <template v-if="kind === 'enroll'">
-            <AdmissionField
-              v-slot="{ componentField }"
-              name="nis"
-              label="NIS (Opsional)"
-            >
-              <FormControl>
-                <Input
-                  v-bind="componentField"
-                  maxlength="30"
-                  :disabled="acting"
-                />
-              </FormControl>
-            </AdmissionField>
-            <AdmissionField
-              v-slot="{ componentField }"
-              name="nisn"
-              label="NISN (Opsional)"
-            >
-              <FormControl>
-                <Input
-                  v-digits
-                  v-bind="componentField"
-                  inputmode="numeric"
-                  maxlength="10"
-                  :disabled="acting"
-                />
-              </FormControl>
-            </AdmissionField>
-          </template>
-
-          <AdmissionField
-            v-else
-            v-slot="{ componentField }"
-            name="note"
-            :label="noteRequired ? 'Catatan / Alasan' : 'Catatan (Opsional)'"
-            :required="noteRequired"
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                rows="3"
-                maxlength="500"
-                :disabled="acting"
-              />
-            </FormControl>
-          </AdmissionField>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
+        <FormControl>
+          <Input
+            v-bind="componentField"
+            maxlength="30"
             :disabled="acting"
-            @click="emit('close')"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :variant="isDestructive ? 'destructive' : 'default'"
+          />
+        </FormControl>
+      </AdmissionField>
+      <AdmissionField
+        v-slot="{ componentField }"
+        name="nisn"
+        label="NISN (Opsional)"
+      >
+        <FormControl>
+          <Input
+            v-digits
+            v-bind="componentField"
+            inputmode="numeric"
+            maxlength="10"
             :disabled="acting"
-          >
-            {{ acting ? 'Memproses…' : 'Konfirmasi' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+          />
+        </FormControl>
+      </AdmissionField>
+    </template>
+
+    <AdmissionField
+      v-else
+      v-slot="{ componentField }"
+      name="note"
+      :label="noteRequired ? 'Catatan / Alasan' : 'Catatan (Opsional)'"
+      :required="noteRequired"
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          rows="3"
+          maxlength="500"
+          :disabled="acting"
+        />
+      </FormControl>
+    </AdmissionField>
+  </FormDialog>
 </template>

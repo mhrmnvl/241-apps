@@ -46,7 +46,7 @@ const {
 <template>
   <Dialog
     :open="open"
-    @update:open="emit('update:open', $event)"
+    @update:open="(value) => !isSubmitting && emit('update:open', value)"
   >
     <DialogContent
       size="xl"
@@ -135,6 +135,7 @@ const {
         <Button
           type="button"
           variant="outline"
+          :disabled="isSubmitting"
           @click="emit('update:open', false)"
         >
           Batal

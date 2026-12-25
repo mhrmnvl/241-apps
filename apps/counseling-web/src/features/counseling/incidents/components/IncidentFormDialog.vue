@@ -1,18 +1,8 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { toTimeInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { useForm } from '@mts241alikhlash/ui/form'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import type { EthicsRule } from '@/features/counseling/ethics/types'
 import {
@@ -134,75 +124,35 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="dialogEditMode ? 'Ubah Catatan Pelanggaran' : 'Catat Pelanggaran'"
+    description="Catat pelanggaran tata tertib santri beserta rujukan pasal kode etik dan poin pelanggaran."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
+    :submit-disabled="loading || Boolean(loadError)"
+    size="xl"
+    :error-message="loadError || errorMessage"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="xl">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{
-            dialogEditMode ? 'Ubah Catatan Pelanggaran' : 'Catat Pelanggaran'
-          }}
-        </DialogTitle>
-        <DialogDescription>
-          Catat pelanggaran tata tertib santri beserta rujukan pasal kode etik
-          dan poin pelanggaran.
-        </DialogDescription>
-      </DialogHeader>
+    <div
+      v-if="loading"
+      class="space-y-3"
+    >
+      <Skeleton class="h-10 w-full" />
+      <Skeleton class="h-10 w-full" />
+      <Skeleton class="h-24 w-full" />
+    </div>
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-4">
-          <Alert
-            v-if="loadError || errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ loadError || errorMessage }}</AlertDescription>
-          </Alert>
-
-          <div
-            v-if="loading"
-            class="space-y-3"
-          >
-            <Skeleton class="h-10 w-full" />
-            <Skeleton class="h-10 w-full" />
-            <Skeleton class="h-24 w-full" />
-          </div>
-
-          <IncidentFormFields
-            v-else-if="!loadError"
-            :is-editing="dialogEditMode"
-            :student-label="studentLabel"
-            :ethics-rules="ethicsRules"
-            :disabled="submitting"
-            @rule-selected="onRuleSelected"
-          />
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting || loading || Boolean(loadError)"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <IncidentFormFields
+      v-else-if="!loadError"
+      :is-editing="dialogEditMode"
+      :student-label="studentLabel"
+      :ethics-rules="ethicsRules"
+      :disabled="submitting"
+      @rule-selected="onRuleSelected"
+    />
+  </FormDialog>
 </template>

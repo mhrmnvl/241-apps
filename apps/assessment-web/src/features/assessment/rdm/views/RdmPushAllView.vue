@@ -6,6 +6,7 @@ import {
   DataTableEmpty,
   PageCard,
   SearchInput,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -91,7 +92,16 @@ async function handleConfirmPush() {
       <AlertDescription>{{ state.error.value }}</AlertDescription>
     </Alert>
 
+    <ServiceUnavailable
+      v-if="state.failure.isLoadingError.value"
+      subject="Status kirim RDM"
+      message="Terjadi kesalahan saat mengambil status kirim ke RDM."
+      :retry="state.failure.refetch"
+      :is-retrying="state.failure.isFetching.value"
+    />
+
     <DataTable
+      v-else
       mobile="cards"
       :columns="columns"
       :data="state.filteredRows.value"

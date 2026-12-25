@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { ref, watch } from 'vue'
 import {
   FloatingField,
@@ -8,17 +9,6 @@ import {
 } from '@mts241alikhlash/ui/form'
 import * as z from 'zod'
 import { toast } from 'vue-sonner'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import {
   Select,
   SelectContent,
@@ -76,10 +66,6 @@ const onSubmit = handleSubmit(async (values) => {
   emit('update:open', false)
 })
 
-function close() {
-  emit('update:open', false)
-}
-
 watch(
   () => props.open,
   (open) => {
@@ -91,99 +77,62 @@ watch(
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="`${target?.supervisorName === null ? 'Tetapkan' : 'Ubah'} Pengawas`"
+    description="Pengganti mendadak tercatat di Berita Acara bersama alasannya."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="isSubmitting"
+    :error-message="saveError"
     @update:open="emit('update:open', $event)"
+    @open-auto-focus.prevent
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="md"
-      @open-auto-focus.prevent
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="userId"
+      label="Pengawas"
+      required
     >
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ target?.supervisorName === null ? 'Tetapkan' : 'Ubah' }} Pengawas
-        </DialogTitle>
-        <DialogDescription>
-          Pengganti mendadak tercatat di Berita Acara bersama alasannya.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogBody class="space-y-4">
-        <Alert
-          v-if="saveError"
-          variant="destructive"
-          role="alert"
+      <div class="content-start">
+        <Select
+          :model-value="value || undefined"
+          @update:model-value="handleChange"
         >
-          <AlertDescription>{{ saveError }}</AlertDescription>
-        </Alert>
+          <FormControl>
+            <SelectTrigger class="w-full">
+              <SelectValue />
+            </SelectTrigger>
+          </FormControl>
+          <SelectContent>
+            <SelectItem
+              v-for="person in people"
+              :key="person.id"
+              :value="person.id"
+            >
+              {{ person.username }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+    </FloatingField>
 
-        <form
-          id="supervisor-substitute-form"
-          class="space-y-4"
-          @submit.prevent="onSubmit"
-        >
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="userId"
-            label="Pengawas"
-            required
-          >
-            <div class="content-start">
-              <Select
-                :model-value="value || undefined"
-                @update:model-value="handleChange"
-              >
-                <FormControl>
-                  <SelectTrigger class="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem
-                    v-for="person in people"
-                    :key="person.id"
-                    :value="person.id"
-                  >
-                    {{ person.username }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="reason"
-            label="Alasan"
-            required
-          >
-            <div class="content-start">
-              <FormControl>
-                <Textarea
-                  v-bind="componentField"
-                  maxlength="200"
-                  rows="3"
-                />
-              </FormControl>
-            </div>
-          </FloatingField>
-        </form>
-      </DialogBody>
-      <DialogFooter standard>
-        <Button
-          type="button"
-          variant="outline"
-          @click="close"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          form="supervisor-substitute-form"
-          :disabled="isSubmitting"
-        >
-          Simpan
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="reason"
+      label="Alasan"
+      required
+    >
+      <div class="content-start">
+        <FormControl>
+          <Textarea
+            v-bind="componentField"
+            maxlength="200"
+            rows="3"
+          />
+        </FormControl>
+      </div>
+    </FloatingField>
+  </FormDialog>
 </template>

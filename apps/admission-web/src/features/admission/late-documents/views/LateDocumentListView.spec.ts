@@ -210,7 +210,7 @@ describe('LateDocumentListView', () => {
     await flushPromises()
 
     const form = document.body.querySelector<HTMLFormElement>(
-      '[data-test="upload-form"]',
+      '[data-test="upload-form"] form',
     )
     form?.dispatchEvent(new Event('submit', { cancelable: true }))
     await flushPromises()

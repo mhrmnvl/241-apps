@@ -1,7 +1,6 @@
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { toast } from 'vue-sonner'
 import { examEventService } from '@/features/exam-event/services/examEventService'
 import type { ExamEvent } from '@/features/exam-event/types'
 import type { GradingSchedule } from '@/features/exam-grading/types'
@@ -22,6 +21,7 @@ import {
   resolveRecapBackTarget,
   resolveRecapTitle,
 } from '../utils/studentRecapTree'
+import { useFailedLoads } from './useFailedLoads'
 import { useStudentRecapNav } from './useStudentRecapNav'
 
 export function useStudentRecapData() {
@@ -42,6 +42,8 @@ export function useStudentRecapData() {
   const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const loadingInit = ref(false)
   const loadingPeople = ref(false)
+  const { hasFailedLoad, markFailed, clearFailed, retryFailedLoads } =
+    useFailedLoads()
 
   const loading = computed(() => loadingInit.value || loadingPeople.value)
   const eventId = computed(() => readRouteParam(route, 'eventId'))
@@ -130,52 +132,51 @@ export function useStudentRecapData() {
 
   async function init() {
     loadingInit.value = true
+    clearFailed('init')
     try {
       const [eventsResult, schedules] = await Promise.all([
         examEventService.loadAllEvents(),
         gradingSheetService.loadSchedules('EXAM', ''),
       ])
       if (!eventsResult.success) {
-        toast.error('Gagal memuat periode ujian.')
-      } else {
-        events.value = eventsResult.data
-        eventsLoaded.value = true
+        markFailed('init', () => void init())
+        return
       }
+      events.value = eventsResult.data
+      eventsLoaded.value = true
       loadedSchedules.value = schedules
       schedulesLoaded.value = true
     } catch {
-      toast.error('Gagal memuat data rekap soal siswa.')
+      markFailed('init', () => void init())
     } finally {
       loadingInit.value = false
     }
   }
 
-  watch(
-    activeClass,
-    async (klass) => {
-      if (klass === null) {
-        people.value = []
-        peopleLoaded.value = false
-        loadingPeople.value = false
-        return
-      }
-      loadingPeople.value = true
-      peopleLoaded.value = false
-      try {
-        const rows = await gradingSheetService.loadPeople(klass)
-        if (activeClass.value?.id !== klass.id) return
-        people.value = rows
-        peopleLoaded.value = true
-      } catch {
-        if (activeClass.value?.id !== klass.id) return
-        toast.error('Gagal memuat daftar siswa.')
-        people.value = []
-      } finally {
-        if (activeClass.value?.id === klass.id) loadingPeople.value = false
-      }
-    },
-    { immediate: true },
-  )
+  async function loadPeople(klass: GradingSchedule | null) {
+    clearFailed('people')
+    peopleLoaded.value = false
+    loadingPeople.value = klass !== null
+    if (klass === null) {
+      people.value = []
+      return
+    }
+    const isCurrent = () => activeClass.value?.id === klass.id
+    try {
+      const rows = await gradingSheetService.loadPeople(klass)
+      if (!isCurrent()) return
+      people.value = rows
+      peopleLoaded.value = true
+    } catch {
+      if (!isCurrent()) return
+      people.value = []
+      markFailed('people', () => void loadPeople(klass))
+    } finally {
+      if (isCurrent()) loadingPeople.value = false
+    }
+  }
+
+  watch(activeClass, loadPeople, { immediate: true })
 
   const { goTo } = useStudentRecapNav({
     loading,
@@ -207,6 +208,8 @@ export function useStudentRecapData() {
     page,
     pageSize,
     loading,
+    hasFailedLoad,
+    retryFailedLoads,
     activeEvent,
     activeSubject,
     activeClass,

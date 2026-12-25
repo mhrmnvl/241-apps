@@ -1,15 +1,5 @@
 <script setup lang="ts">
-import { Loader2 } from '@lucide/vue'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FormDialog } from '@mts241alikhlash/ui'
 import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { computed, watch } from 'vue'
 import type { AcademicYearDto } from '../../shared/types'
@@ -88,61 +78,23 @@ const onSubmit = handleSubmit((parsed) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="isEdit ? 'Ubah Gelombang' : 'Tambah Gelombang'"
+    description="Atur periode, kuota, dan biaya pendaftaran gelombang."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="isSaving"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ isEdit ? 'Ubah Gelombang' : 'Tambah Gelombang' }}
-        </DialogTitle>
-        <DialogDescription>
-          Atur periode, kuota, dan biaya pendaftaran gelombang.
-        </DialogDescription>
-      </DialogHeader>
-
-      <DialogBody>
-        <form
-          id="wave-form"
-          class="space-y-2"
-          @submit.prevent="onSubmit"
-        >
-          <WaveFormFields
-            :academic-years="academicYears"
-            :is-edit="isEdit"
-            :is-saving="isSaving"
-            :start-date="values.startDate ?? ''"
-            :end-date="values.endDate ?? ''"
-            @update:range="handleRangeUpdate"
-          />
-        </form>
-      </DialogBody>
-
-      <DialogFooter
-        standard
-        class="justify-between"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="isSaving"
-          @click="emit('update:open', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          form="wave-form"
-          :disabled="isSaving"
-        >
-          <Loader2
-            v-if="isSaving"
-            class="size-4 animate-spin"
-          />
-          {{ isSaving ? 'Menyimpan...' : 'Simpan' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+    <WaveFormFields
+      :academic-years="academicYears"
+      :is-edit="isEdit"
+      :is-saving="isSaving"
+      :start-date="values.startDate ?? ''"
+      :end-date="values.endDate ?? ''"
+      @update:range="handleRangeUpdate"
+    />
+  </FormDialog>
 </template>

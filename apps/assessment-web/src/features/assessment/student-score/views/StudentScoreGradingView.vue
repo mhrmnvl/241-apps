@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PageCard } from '@mts241alikhlash/ui'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { AlertCircle, Loader2, Save } from '@lucide/vue'
@@ -22,8 +22,15 @@ const canManage = computed(() =>
 const assessmentItemId = computed(() => String(route.params.assessmentItemId))
 const confirmOpen = ref(false)
 
-const { assessmentItem, roster, loading, isSaving, formError, saveRoster } =
-  useStudentScoreGrading(assessmentItemId)
+const {
+  assessmentItem,
+  roster,
+  loading,
+  failure,
+  isSaving,
+  formError,
+  saveRoster,
+} = useStudentScoreGrading(assessmentItemId)
 
 const isExam = computed(
   () =>
@@ -104,7 +111,16 @@ async function confirmSave() {
       <AlertDescription>{{ formError }}</AlertDescription>
     </Alert>
 
+    <ServiceUnavailable
+      v-if="failure.isLoadingError.value"
+      subject="Nilai siswa"
+      message="Terjadi kesalahan saat mengambil daftar nilai siswa."
+      :retry="failure.refetch"
+      :is-retrying="failure.isFetching.value"
+    />
+
     <StudentScoreRosterTable
+      v-else
       v-model:rows="roster"
       :loading="loading"
       :max-score="assessmentItem?.maxScore ?? 100"

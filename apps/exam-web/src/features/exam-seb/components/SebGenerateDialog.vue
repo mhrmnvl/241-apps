@@ -1,18 +1,9 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import * as z from 'zod'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import {
   FloatingField,
   FormControl,
@@ -68,78 +59,56 @@ const submit = handleSubmit(async ({ name, quitPassword }) => {
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>Buat konfigurasi</DialogTitle>
-        <DialogDescription>
-          Server membuat berkas .seb yang membuka daftar ujian siswa dan
-          mencatat kuncinya. Tidak perlu SEB Config Tool.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogBody>
-        <form
-          class="space-y-4"
-          @submit.prevent="submit"
-        >
-          <FloatingField
-            v-slot="{ componentField }"
-            name="name"
-            label="Nama konfigurasi"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                data-test="seb-generate-name"
-                maxlength="100"
-              />
-            </FormControl>
-          </FloatingField>
-          <div class="space-y-1">
-            <FloatingField
-              v-slot="{ componentField }"
-              name="quitPassword"
-              label="Sandi keluar (opsional)"
-            >
-              <FormControl>
-                <Input
-                  v-bind="componentField"
-                  data-test="seb-generate-password"
-                  type="password"
-                  autocomplete="new-password"
-                  maxlength="100"
-                />
-              </FormControl>
-            </FloatingField>
-            <p class="text-xs text-muted-foreground">
-              Kosongkan agar siswa bisa keluar dari SEB setelah selesai.
-            </p>
-          </div>
-          <p
-            v-if="serverError !== null"
-            role="alert"
-            class="text-sm text-destructive"
-          >
-            {{ serverError }}
-          </p>
-        </form>
-      </DialogBody>
-      <DialogFooter standard>
-        <Button
-          variant="outline"
-          @click="open = false"
-        >
-          Batal
-        </Button>
-        <Button
-          :disabled="isSubmitting"
-          data-test="seb-generate-submit"
-          @click="submit"
-        >
-          Buat
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+  <FormDialog
+    v-model:open="open"
+    title="Buat konfigurasi"
+    description="Server membuat berkas .seb yang membuka daftar ujian siswa dan mencatat kuncinya. Tidak perlu SEB Config Tool."
+    submit-label="Buat"
+    submitting-label="Menyimpan..."
+    :submitting="isSubmitting"
+    submit-test-id="seb-generate-submit"
+    @submit="submit"
+  >
+    <FloatingField
+      v-slot="{ componentField }"
+      name="name"
+      label="Nama konfigurasi"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          data-test="seb-generate-name"
+          maxlength="100"
+        />
+      </FormControl>
+    </FloatingField>
+    <div class="space-y-1">
+      <FloatingField
+        v-slot="{ componentField }"
+        name="quitPassword"
+        label="Sandi keluar (opsional)"
+      >
+        <FormControl>
+          <Input
+            v-bind="componentField"
+            data-test="seb-generate-password"
+            type="password"
+            autocomplete="new-password"
+            maxlength="100"
+          />
+        </FormControl>
+      </FloatingField>
+      <p class="text-xs text-muted-foreground">
+        Kosongkan agar siswa bisa keluar dari SEB setelah selesai.
+      </p>
+    </div>
+    <p
+      v-if="serverError !== null"
+      role="alert"
+      class="text-sm text-destructive"
+    >
+      {{ serverError }}
+    </p>
+  </FormDialog>
 </template>

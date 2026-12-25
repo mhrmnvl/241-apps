@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { PageCard } from '@mts241alikhlash/ui'
-import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
-import { AlertCircle, LayoutDashboard } from '@lucide/vue'
+import { LayoutDashboard } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import {
   Empty,
   EmptyDescription,
@@ -35,11 +33,6 @@ const needsPersonal = computed(
 const query = useMyDashboardQuery(needsPersonal)
 const dashboard = computed(() => query.data.value ?? null)
 const loading = computed(() => query.isLoading.value)
-const loadError = computed(() =>
-  query.error.value
-    ? readServiceError(query.error.value, 'Gagal memuat dashboard.')
-    : null,
-)
 
 const student = computed(() => dashboard.value?.student ?? null)
 const employee = computed(() => dashboard.value?.employee ?? null)
@@ -78,22 +71,22 @@ const isDeciding = computed(() => needsPersonal.value && query.isPending.value)
     </div>
 
     <template v-else>
-      <Alert
-        v-if="loadError"
-        variant="destructive"
-      >
-        <AlertCircle class="size-4" />
-        <AlertDescription>{{ loadError }}</AlertDescription>
-      </Alert>
+      <ServiceUnavailable
+        v-if="query.isLoadingError.value"
+        subject="Dasbor"
+        message="Terjadi kesalahan saat mengambil data dasbor."
+        :retry="() => void query.refetch()"
+        :is-retrying="query.isFetching.value"
+      />
 
-      <Empty v-if="panels.length === 0">
+      <Empty v-else-if="panels.length === 0">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <LayoutDashboard class="size-4" />
           </EmptyMedia>
           <EmptyTitle>Belum ada dasbor</EmptyTitle>
           <EmptyDescription>
-            Belum ada dashboard untuk akun Anda.
+            Belum ada dasbor untuk akun Anda.
           </EmptyDescription>
         </EmptyHeader>
       </Empty>

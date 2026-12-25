@@ -96,6 +96,8 @@ export function useTitleDetail(titleId: Ref<string>) {
     refetchTitle: titleQuery.refetch,
     copies: computed(() => copiesQuery.data.value ?? []),
     copiesPending: copiesQuery.isPending,
+    copiesFailed: copiesQuery.isLoadingError,
+    refetchCopies: copiesQuery.refetch,
     categories: computed(() => categoriesQuery.data.value ?? []),
     updateTitleMutation,
     createCopyMutation,

@@ -30,7 +30,7 @@ describe('CocurricularActivityDialog', () => {
     const textarea = wrapper.find('textarea')
     expect(textarea.exists()).toBe(true)
     await textarea.setValue('Kajian akhlak mingguan')
-    await wrapper.find('form#cocurricular-activity-form').trigger('submit')
+    await wrapper.find('form').trigger('submit')
     await flushPromises()
 
     expect(wrapper.emitted('submit')).toEqual([

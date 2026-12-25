@@ -1,9 +1,9 @@
 import { computed, ref, watch, type Ref } from 'vue'
-import { toast } from 'vue-sonner'
 import { examEventService } from '@/features/exam-event/services/examEventService'
 import type { ExamEvent } from '@/features/exam-event/types'
 import type { GradingSchedule } from '@/features/exam-grading/types'
 import type { ExamCategory } from '@/features/exam-shared/examType'
+import { useFailedLoads } from './useFailedLoads'
 import {
   gradingSheetService,
   type SessionPerson,
@@ -23,10 +23,14 @@ export function useGradingSheetLoaders(options: {
   const people = ref<SessionPerson[]>([])
   const peopleLoading = ref(false)
 
+  const { hasFailedLoad, markFailed, clearFailed, retryFailedLoads } =
+    useFailedLoads()
+
   const loading = computed(() => loadingEvents.value || loadingSchedules.value)
 
   async function loadSchedules(): Promise<GradingSchedule[]> {
     loadingSchedules.value = true
+    clearFailed('schedules')
     try {
       const loaded = await gradingSheetService.loadSchedules(
         options.category.value,
@@ -36,7 +40,7 @@ export function useGradingSheetLoaders(options: {
       schedulesLoaded.value = true
       return loaded
     } catch {
-      toast.error('Gagal memuat daftar ujian.')
+      markFailed('schedules', () => void loadSchedules())
       loadedSchedules.value = []
       return []
     } finally {
@@ -46,10 +50,11 @@ export function useGradingSheetLoaders(options: {
 
   async function loadEvents() {
     loadingEvents.value = true
+    clearFailed('events')
     try {
       const result = await examEventService.loadAllEvents()
       if (!result.success) {
-        toast.error('Gagal memuat periode ujian.')
+        markFailed('events', () => void loadEvents())
         return
       }
       events.value = result.data
@@ -60,22 +65,23 @@ export function useGradingSheetLoaders(options: {
   }
 
   function watchActiveClass(activeClass: Ref<GradingSchedule | null>) {
-    watch(
-      activeClass,
-      async (klass) => {
-        people.value = []
-        if (klass === null) return
-        peopleLoading.value = true
-        try {
-          people.value = await gradingSheetService.loadPeople(klass)
-        } catch {
-          toast.error('Gagal memuat daftar siswa.')
-        } finally {
-          peopleLoading.value = false
-        }
-      },
-      { immediate: true },
-    )
+    async function loadPeople(klass: GradingSchedule | null) {
+      people.value = []
+      clearFailed('people')
+      if (klass === null) return
+      const isCurrent = () => activeClass.value?.id === klass.id
+      peopleLoading.value = true
+      try {
+        const loaded = await gradingSheetService.loadPeople(klass)
+        if (isCurrent()) people.value = loaded
+      } catch {
+        if (isCurrent()) markFailed('people', () => void loadPeople(klass))
+      } finally {
+        if (isCurrent()) peopleLoading.value = false
+      }
+    }
+
+    watch(activeClass, loadPeople, { immediate: true })
   }
 
   return {
@@ -86,6 +92,8 @@ export function useGradingSheetLoaders(options: {
     people,
     peopleLoading,
     loading,
+    hasFailedLoad,
+    retryFailedLoads,
     loadSchedules,
     loadEvents,
     watchActiveClass,

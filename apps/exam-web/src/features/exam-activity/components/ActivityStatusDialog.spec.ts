@@ -78,7 +78,7 @@ const open = (item: ExamActivityRecord) =>
   })
 
 const submit = async (wrapper: ReturnType<typeof open>) => {
-  await wrapper.get('#activity-status-form').trigger('submit')
+  await wrapper.get('form').trigger('submit')
   await new Promise((resolve) => setTimeout(resolve, 30))
   await flushPromises()
 }
