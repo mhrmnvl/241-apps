@@ -8,21 +8,21 @@ use tokio::sync::RwLock;
 use uuid::Uuid;
 
 #[derive(Default)]
-pub struct StubIdentityPort {
+pub(crate) struct StubIdentityPort {
     tokens: RwLock<HashMap<String, Identity>>,
     fail_503: AtomicBool,
 }
 
 impl StubIdentityPort {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self::default()
     }
 
-    pub async fn insert(&self, token: &str, identity: Identity) {
+    pub(crate) async fn insert(&self, token: &str, identity: Identity) {
         self.tokens.write().await.insert(token.to_owned(), identity);
     }
 
-    pub async fn grant(&self, token: &str, permissions: &[&str]) -> Uuid {
+    pub(crate) async fn grant(&self, token: &str, permissions: &[&str]) -> Uuid {
         let user_id = Uuid::new_v4();
         self.insert(
             token,
@@ -38,7 +38,7 @@ impl StubIdentityPort {
         user_id
     }
 
-    pub fn set_fail_503(&self, fail: bool) {
+    pub(crate) fn set_fail_503(&self, fail: bool) {
         self.fail_503.store(fail, Ordering::SeqCst);
     }
 }

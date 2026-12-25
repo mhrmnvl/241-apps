@@ -2,7 +2,7 @@ use assessment_service::clients::academic_lookup::{SemesterContext, SemesterType
 use uuid::Uuid;
 
 #[must_use]
-pub fn semester(id: Uuid, year_id: Uuid, type_name: &str, year: &str) -> SemesterContext {
+pub(crate) fn semester(id: Uuid, year_id: Uuid, type_name: &str, year: &str) -> SemesterContext {
     SemesterContext {
         id,
         academic_year_id: year_id,

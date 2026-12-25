@@ -12,7 +12,7 @@ use tokio::sync::{Mutex, watch};
 use uuid::Uuid;
 
 use crate::error::AppError;
-use crate::profiles::{ProfileBatchClient, ProfileName, ProfileView};
+use crate::profiles::{ProfileBatchClient, ProfileName};
 use crate::service_client::ServiceClient;
 
 const NAMES_TTL: Duration = Duration::from_mins(10);
@@ -73,10 +73,9 @@ impl HttpIdentityClient {
         provisioning_token: String,
         config: IdentityCacheConfig,
     ) -> Self {
-        let names = ProfileBatchClient::new(
+        let names = ProfileBatchClient::with_max_entries(
             ServiceClient::new(http.clone(), provisioning_token.clone(), NAMES_TIMEOUT),
             base_url.to_owned(),
-            ProfileView::Names,
             NAMES_TTL,
             NAMES_MAX_ENTRIES,
         );

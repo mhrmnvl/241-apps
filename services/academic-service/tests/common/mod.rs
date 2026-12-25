@@ -5,7 +5,7 @@
 
 mod audit;
 mod identity;
-pub mod semester_types;
+pub(crate) mod semester_types;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -31,8 +31,8 @@ use tokio::sync::RwLock;
 use tower::ServiceExt;
 use uuid::Uuid;
 
-pub use audit::RecordedAuditLog;
-pub use identity::StubIdentityPort;
+pub(crate) use audit::RecordedAuditLog;
+pub(crate) use identity::StubIdentityPort;
 
 pub(crate) type TestResult = Result<(), Box<dyn std::error::Error>>;
 

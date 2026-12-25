@@ -959,7 +959,7 @@ async fn assert_activity_export(h: &ExportHarness) -> TestResult {
     .await?;
     assert_tri_row(
         &act,
-        "Potongan & Keringanan Biaya Santri (Pengurang)",
+        "Potongan & Keringanan Biaya Siswa (Pengurang)",
         (-50_000.0, 0.0, -50_000.0),
     )?;
     assert_tri_row(&act, "Pendapatan Neto", (600_000.0, 900_000.0, 1_500_000.0))?;

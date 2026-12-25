@@ -1,5 +1,5 @@
 mod payments_savings_me {
-    pub mod fakes;
+    pub(crate) mod fakes;
 }
 
 use std::collections::HashMap;

@@ -252,7 +252,7 @@ async fn the_update_replaces_words_that_never_reached_a_report(pool: PgPool) -> 
     )
     .execute(&pool)
     .await?;
-    sqlx::raw_sql(include_str!("../migrations/0006_report_words.sql"))
+    sqlx::raw_sql(include_str!("../migrations/0009_report_words.sql"))
         .execute(&pool)
         .await?;
     let (place, words): (String, Value) =

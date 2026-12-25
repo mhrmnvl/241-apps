@@ -29,7 +29,10 @@ export const academicClient = createServiceClient<AcademicPaths>(
   createAcademicClient,
   academicErrors,
 )
-export const employeeClient = createServiceClient<EmployeePaths>(createEmployeeClient, employeeErrors)
+export const employeeClient = createServiceClient<EmployeePaths>(
+  createEmployeeClient,
+  employeeErrors,
+)
 export const identityClient = createServiceClient<IdentityPaths>(
   createIdentityClient,
   identityErrors,

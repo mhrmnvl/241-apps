@@ -8,17 +8,17 @@ use tokio::sync::Mutex;
 use uuid::Uuid;
 
 #[derive(Default)]
-pub struct FakeStorage {
+pub(crate) struct FakeStorage {
     pub objects: Mutex<HashMap<String, StoredObject>>,
     pub deleted_keys: Mutex<Vec<String>>,
 }
 
 impl FakeStorage {
-    pub async fn contains(&self, key: &str) -> bool {
+    pub(crate) async fn contains(&self, key: &str) -> bool {
         self.objects.lock().await.contains_key(key)
     }
 
-    pub async fn deleted_keys(&self) -> Vec<String> {
+    pub(crate) async fn deleted_keys(&self) -> Vec<String> {
         self.deleted_keys.lock().await.clone()
     }
 }
@@ -52,17 +52,17 @@ impl ObjectStoragePort for FakeStorage {
     }
 }
 
-pub fn staff_name(user_id: Uuid) -> String {
+pub(crate) fn staff_name(user_id: Uuid) -> String {
     format!("Staff {user_id}")
 }
 
 #[derive(Default)]
-pub struct FakeAuditLog {
+pub(crate) struct FakeAuditLog {
     pub entries: Mutex<Vec<AuditLogEntry>>,
 }
 
 impl FakeAuditLog {
-    pub async fn actions(&self) -> Vec<(String, String)> {
+    pub(crate) async fn actions(&self) -> Vec<(String, String)> {
         self.entries
             .lock()
             .await

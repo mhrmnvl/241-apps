@@ -24,27 +24,27 @@ use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-pub type TestResult = Result<(), Box<dyn std::error::Error>>;
+pub(crate) type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-pub struct MapIdentity {
+pub(crate) struct MapIdentity {
     pub tokens: HashMap<String, Identity>,
 }
 
 impl MapIdentity {
-    pub fn with_entries(entries: Vec<(String, Identity)>) -> Self {
+    pub(crate) fn with_entries(entries: Vec<(String, Identity)>) -> Self {
         Self {
             tokens: entries.into_iter().collect(),
         }
     }
 }
 
-pub fn assert_voided_by(record: &Value, actor: Uuid) {
+pub(crate) fn assert_voided_by(record: &Value, actor: Uuid) {
     assert_eq!(record["voidedById"], actor.to_string());
     assert_eq!(record["voidedByName"], staff_name(actor));
     assert!(record["voidedAt"].is_string());
 }
 
-pub fn staff_name(user_id: Uuid) -> String {
+pub(crate) fn staff_name(user_id: Uuid) -> String {
     format!("Staff {user_id}")
 }
 
@@ -60,12 +60,12 @@ impl IdentityPort for MapIdentity {
 }
 
 #[derive(Default)]
-pub struct RecordingAudit {
+pub(crate) struct RecordingAudit {
     pub entries: Mutex<Vec<AuditLogEntry>>,
 }
 
 impl RecordingAudit {
-    pub fn snapshot(&self) -> Result<Vec<AuditLogEntry>, Box<dyn std::error::Error>> {
+    pub(crate) fn snapshot(&self) -> Result<Vec<AuditLogEntry>, Box<dyn std::error::Error>> {
         let guard = self.entries.lock().map_err(|_| "audit mutex poisoned")?;
         Ok(guard.clone())
     }
@@ -84,19 +84,19 @@ impl AuditLogClient for RecordingAudit {
 }
 
 #[derive(Default)]
-pub struct MemoryStorage {
+pub(crate) struct MemoryStorage {
     pub objects: Mutex<HashMap<String, StoredObject>>,
     pub deleted_keys: Mutex<Vec<String>>,
     pub on_put_void_payment: Mutex<Option<(PgPool, Uuid)>>,
 }
 
 impl MemoryStorage {
-    pub fn keys(&self) -> Result<Vec<String>, Box<dyn std::error::Error>> {
+    pub(crate) fn keys(&self) -> Result<Vec<String>, Box<dyn std::error::Error>> {
         let guard = self.objects.lock().map_err(|_| "storage mutex poisoned")?;
         Ok(guard.keys().cloned().collect())
     }
 
-    pub fn deleted(&self) -> Result<Vec<String>, Box<dyn std::error::Error>> {
+    pub(crate) fn deleted(&self) -> Result<Vec<String>, Box<dyn std::error::Error>> {
         let guard = self
             .deleted_keys
             .lock()
@@ -104,7 +104,7 @@ impl MemoryStorage {
         Ok(guard.clone())
     }
 
-    pub fn arm_void_on_next_put(
+    pub(crate) fn arm_void_on_next_put(
         &self,
         pool: PgPool,
         payment_id: Uuid,
@@ -180,7 +180,7 @@ impl ObjectStoragePort for MemoryStorage {
     }
 }
 
-pub struct StubAcademicLookup;
+pub(crate) struct StubAcademicLookup;
 
 #[async_trait]
 impl AcademicLookupPort for StubAcademicLookup {
@@ -208,12 +208,12 @@ impl AcademicLookupPort for StubAcademicLookup {
     }
 }
 
-pub enum FakeSchoolProfileMode {
+pub(crate) enum FakeSchoolProfileMode {
     Some(SchoolProfileRef),
     Failing,
 }
 
-pub struct FakeIdentityLookup {
+pub(crate) struct FakeIdentityLookup {
     pub mode: FakeSchoolProfileMode,
 }
 
@@ -236,7 +236,7 @@ impl IdentityLookupPort for FakeIdentityLookup {
     }
 }
 
-pub struct FakeStudentLookup {
+pub(crate) struct FakeStudentLookup {
     pub students: Vec<StudentLookupRef>,
     pub fail_reads: bool,
 }

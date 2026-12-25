@@ -1,6 +1,6 @@
 mod payments_savings_me {
-    pub mod fakes;
-    pub mod helpers;
+    pub(crate) mod fakes;
+    pub(crate) mod helpers;
 }
 
 use axum::http::{Method, StatusCode};

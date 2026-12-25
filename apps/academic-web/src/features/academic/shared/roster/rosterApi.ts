@@ -4,7 +4,8 @@ import { employeeClient, studentClient, unwrapPage } from '@/shared/api/clients'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 
 export type StudentRosterItem = StudentComponents['schemas']['StudentOptionDto']
-export type EmployeeRosterItem = EmployeeComponents['schemas']['EmployeeOptionDto']
+export type EmployeeRosterItem =
+  EmployeeComponents['schemas']['EmployeeOptionDto']
 
 export const studentRosterApi = {
   list: (params?: {

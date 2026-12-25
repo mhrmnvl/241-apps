@@ -3,37 +3,36 @@ import { computed, ref } from 'vue'
 import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { Filter } from '@lucide/vue'
 import {
-DataTable,
-DataTableEmpty,
-FilterDialog,
-PageCard,
-ServiceUnavailable,
+  DataTable,
+  DataTableEmpty,
+  FilterDialog,
+  PageCard,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-ClearanceFilters from '../components/ClearanceFilters.vue'
+import ClearanceFilters from '../components/ClearanceFilters.vue'
 import { createClearanceColumns } from '../components/clearanceColumns'
 import { useClearance } from '../composables/useClearance'
 
 const {
-selectedSemesterId,
-selectedClassroomId,
-semesters,
-classrooms,
-report,
-students,
-isPending,
-isError,
-refetch,
+  selectedSemesterId,
+  selectedClassroomId,
+  semesters,
+  classrooms,
+  report,
+  students,
+  isPending,
+  isError,
+  refetch,
 } = useClearance()
 
 const filterOpen = ref(false)
 const columns = computed(() => createClearanceColumns())
 
 function resetFilters() {
-const active = findActive(semesters.value)
-if (active) selectedSemesterId.value = active.id
-if (classrooms.value[0]) selectedClassroomId.value = classrooms.value[0].id
+  const active = findActive(semesters.value)
+  if (active) selectedSemesterId.value = active.id
+  if (classrooms.value[0]) selectedClassroomId.value = classrooms.value[0].id
 }
 </script>
 

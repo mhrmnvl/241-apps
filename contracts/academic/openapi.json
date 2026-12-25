@@ -9798,7 +9798,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "dateFrom",
+            "name": "fromDate",
             "required": true,
             "schema": {
               "format": "date",
@@ -9807,7 +9807,7 @@
           },
           {
             "in": "query",
-            "name": "dateTo",
+            "name": "toDate",
             "required": true,
             "schema": {
               "format": "date",

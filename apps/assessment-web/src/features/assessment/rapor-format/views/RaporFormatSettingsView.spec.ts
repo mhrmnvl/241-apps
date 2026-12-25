@@ -52,7 +52,7 @@ describe('RaporFormatSettingsView', () => {
   })
 
   it('offers a retry when the settings cannot be loaded', async () => {
-    vi.spyOn(raporFormatApi, 'getSettings')
+    vi.spyOn(reportFormatApi, 'getSettings')
       .mockRejectedValueOnce(new Error('offline'))
       .mockResolvedValue(structuredClone(sampleSettings))
     const wrapper = mountView()

@@ -7,7 +7,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::password::PasswordHasher;
@@ -21,7 +20,7 @@ use student_service::clients::report_card_lookup::HttpReportCardLookup;
 use student_service::state::StudentState;
 use uuid::Uuid;
 
-pub use audit::RecordedAuditLog;
+pub(crate) use audit::RecordedAuditLog;
 
 pub(crate) type TestResult = Result<(), Box<dyn std::error::Error>>;
 

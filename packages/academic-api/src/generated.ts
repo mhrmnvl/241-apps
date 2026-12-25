@@ -5907,8 +5907,8 @@ export interface operations {
     handle_list_school_holidays: {
         parameters: {
             query: {
-                dateFrom: string;
-                dateTo: string;
+                fromDate: string;
+                toDate: string;
             };
             header?: never;
             path?: never;

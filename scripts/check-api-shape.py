@@ -18,7 +18,6 @@ EXCEPTIONS = {
     "exam DELETE /exam-packages/{id}/questions/{questionId}: answers with a body": "the page shows the package that is left",
     "employee BulkImportEmployeeRowDto.birthDate: a date without a format": "the cell of the file as typed, valid or not",
     "identity DELETE /profiles/me/photo: answers with a body": "the page shows the profile that is left",
-    "portal GET /portal/public/search: search parameter q": "public address of the search page",
     "student BulkImportStudentRowDto.birthDate: a date without a format": "the cell of the file as typed, valid or not",
 }
 

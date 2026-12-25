@@ -19,7 +19,7 @@ export function createTransferConfirmationColumns(options: {
     ...transferNumberColumns,
     {
       id: 'payer',
-      header: 'Santri / Pendaftar',
+      header: 'Siswa / Pendaftar',
       cell: ({ row }) =>
         h('div', [
           h('div', { class: 'font-medium' }, row.original.payerName || '-'),

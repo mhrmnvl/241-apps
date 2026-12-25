@@ -13,7 +13,7 @@ use sqlx::PgPool;
 use tokio::sync::Mutex;
 use uuid::Uuid;
 
-pub struct FakeIdentity {
+pub(crate) struct FakeIdentity {
     user_id: Uuid,
     permissions: Vec<String>,
 }
@@ -42,7 +42,7 @@ impl IdentityPort for FakeIdentity {
 }
 
 #[derive(Default)]
-pub struct FakeAuditLog {
+pub(crate) struct FakeAuditLog {
     pub entries: Mutex<Vec<AuditLogEntry>>,
 }
 
@@ -54,7 +54,7 @@ impl AuditLogClient for FakeAuditLog {
     }
 }
 
-pub fn make_app(pool: PgPool, permissions: &[&str]) -> (Router, Arc<FakeAuditLog>, Uuid) {
+pub(crate) fn make_app(pool: PgPool, permissions: &[&str]) -> (Router, Arc<FakeAuditLog>, Uuid) {
     let user_id = Uuid::new_v4();
     let audit = Arc::new(FakeAuditLog::default());
     let state = InventoryState {

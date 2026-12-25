@@ -78,7 +78,7 @@ Business rules stay in their service, also when two services have a similar one.
 
 ## Tables
 
-`crates/platform-core/tests/table_rules.rs` checks these rules against the migrations of every service.
+`crates/platform-core/tests/table_rules_tests.rs` checks these rules against the migrations of every service.
 
 - **Who:** a column that points to a person is a verb and `_by_id`: `created_by_id`, `approved_by_id`, `voided_by_id`. The API field is `createdById`. A row that only says "this person did this action" uses `actor_id` next to `action`. The table keeps the id, not the name. A name is copied only when a printed document must keep it (`assignee_name_snapshot`).
 - **Name of the person:** next to `createdById` a response for staff sends `createdByName`. Declare the pairs once with `actor_names!` and wrap the body in the handler: `with_actor_names(&state, body).await`. It asks the identity service for all ids of the page in one request and keeps the names for ten minutes. A name that cannot be fetched is `null` and never fails the page. Answers for students, parents and applicants keep `null`. In the web, show the names with `ActionTrail` or `createPersonColumn` from `packages/ui`.

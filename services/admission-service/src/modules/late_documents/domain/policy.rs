@@ -139,19 +139,19 @@ mod tests {
     #[test]
     fn compares_by_urgency_overdue_lt_late_lt_on_time_then_registration_number() {
         let mut rows = vec![
-            (LateDocumentUrgency::OnTime, "PSB-001"),
-            (LateDocumentUrgency::Late, "PSB-009"),
-            (LateDocumentUrgency::Overdue, "PSB-050"),
-            (LateDocumentUrgency::Late, "PSB-002"),
+            (LateDocumentUrgency::OnTime, "PPDB-001"),
+            (LateDocumentUrgency::Late, "PPDB-009"),
+            (LateDocumentUrgency::Overdue, "PPDB-050"),
+            (LateDocumentUrgency::Late, "PPDB-002"),
         ];
         rows.sort_by(|a, b| compare_by_urgency(a.0, a.1, b.0, b.1));
         assert_eq!(
             rows,
             vec![
-                (LateDocumentUrgency::Overdue, "PSB-050"),
-                (LateDocumentUrgency::Late, "PSB-002"),
-                (LateDocumentUrgency::Late, "PSB-009"),
-                (LateDocumentUrgency::OnTime, "PSB-001"),
+                (LateDocumentUrgency::Overdue, "PPDB-050"),
+                (LateDocumentUrgency::Late, "PPDB-002"),
+                (LateDocumentUrgency::Late, "PPDB-009"),
+                (LateDocumentUrgency::OnTime, "PPDB-001"),
             ]
         );
     }

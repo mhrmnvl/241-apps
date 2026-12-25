@@ -4,7 +4,7 @@
 
 Owns learning evaluation and grading workflows for MTs Persis 241 Al-Ikhlash: assessment items, category weights, student scores, exam-score sync/imports/adjustments, Kemenag RDM `.xlsx` workbook export/template fill/import and direct HTTP push, lesson attendances, extracurricular scores, cocurricular scores (Panca Cinta & DPL), homeroom records, final scores and legger, semester report cards with frozen snapshots, print-ready JSON endpoints, and personal/institution dashboards. Use the [emitted contract](../../contracts/assessment/openapi.json) for the operation inventory and the [assessment standard](../../docs/standards/assessment.md) for cross-layer checks.
 
-Port `4000` locally; database `assessment` (19 tables, idempotent baseline seed for `rdm_settings` in `0001_create_assessment_schema.sql`, plus `rdm_accounts` and `rdm_pushes` in `0002_add_exam_event_and_rdm_push.sql` and the two `persis_report_*` tables in `0005_add_persis_report.sql`).
+Port `4000` locally; database `assessment` (19 tables, idempotent baseline seed for `rdm_settings` in `0001_create_assessment_schema.sql`, plus `rdm_accounts` and `rdm_pushes` in `0002_add_exam_event_and_rdm_push.sql` and the two `persis_report_*` tables in `0008_add_persis_report.sql`).
 
 ## Depends on
 

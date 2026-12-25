@@ -1,6 +1,6 @@
 #![allow(dead_code, reason = "shared across integration tests")]
 
-pub mod semesters;
+pub(crate) mod semesters;
 
 use std::collections::HashMap;
 use std::sync::Arc;

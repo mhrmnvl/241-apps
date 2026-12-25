@@ -14,7 +14,7 @@ pub(in crate::modules::approvals) async fn execute(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let role_code = query
         .role_code
         .as_deref()

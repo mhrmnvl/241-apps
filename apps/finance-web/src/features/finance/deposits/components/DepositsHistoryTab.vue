@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { h } from 'vue'
+import { computed } from 'vue'
 import {
   DataTable,
   DataTableEmpty,
@@ -48,7 +48,7 @@ const statusOptions = filterOptions(
   'Semua Status',
   CASHIER_DEPOSIT_STATUS_LABELS,
 )
-const columns = createDepositColumns((deposit) =>
+const columns = computed(() =>
   createDepositColumns({
     canCreate: props.canCreate,
     canApprove: props.canApprove,
@@ -72,12 +72,14 @@ const columns = createDepositColumns((deposit) =>
     >
       <AlertDescription>{{ actionError }}</AlertDescription>
     </Alert>
+
     <ServiceUnavailable
       v-if="error"
       subject="Daftar setoran"
       message="Terjadi gangguan saat mengambil daftar setoran."
       :retry="() => emit('refetch')"
     />
+
     <DataTable
       v-else
       mobile="cards"
@@ -98,12 +100,14 @@ const columns = createDepositColumns((deposit) =>
           :options="statusOptions"
         />
       </template>
+
       <template #header-right>
         <SearchInput
           v-model="search"
           label="Cari no. setoran atau catatan"
         />
       </template>
+
       <template #empty>
         <DataTableEmpty message="Belum ada setoran kasir yang tercatat." />
       </template>

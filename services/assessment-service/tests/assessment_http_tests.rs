@@ -378,9 +378,8 @@ async fn assessment_items_list_excludes_final_override_and_soft_deleted(
         .1["meta"]["total"],
         0
     );
-    let recorded = common::recorded_actions(&ctx.server).await?;
     assert_eq!(
-        recorded,
+        common::recorded_actions(&ctx.server).await?,
         [
             "assessment-items.create",
             "assessment-items.create",
@@ -659,9 +658,8 @@ async fn student_scores_bulk_tristate_roster_and_assigned_homeroom(pool: PgPool)
         .ok_or("enr2")?;
     assert_eq!(row2["correctedById"], homeroom_user.to_string());
     assert!(!row2["correctedAt"].is_null());
-    let recorded = common::recorded_actions(&ctx.server).await?;
     assert_eq!(
-        recorded,
+        common::recorded_actions(&ctx.server).await?,
         [
             "assessment-items.create",
             "student-scores.save",
@@ -847,9 +845,8 @@ async fn exam_item_imports_and_adjustments_flows(pool: PgPool) -> TestResult {
         ),
         (Some(true), Some(64.0), Some(75.0))
     );
-    let recorded = common::recorded_actions(&ctx.server).await?;
     assert_eq!(
-        recorded,
+        common::recorded_actions(&ctx.server).await?,
         [
             "student-scores.import-exam",
             "assessment-items.create",

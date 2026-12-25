@@ -9,10 +9,7 @@ import {
   filterOptions,
 } from '@mts241alikhlash/ui'
 import { TRANSFER_CONFIRMATION_STATUS_LABELS } from '../../shared/config'
-import type {
-  CashAccountItem,
-  TransferConfirmationItem,
-} from '../../shared/types'
+import type { CashAccountItem } from '../../shared/types'
 import { useTransferConfirmations } from '../composables/useTransferConfirmations'
 import ApproveTransferDialog from './ApproveTransferDialog.vue'
 import RejectTransferDialog from './RejectTransferDialog.vue'

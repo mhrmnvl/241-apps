@@ -19,7 +19,7 @@ use academic_service::shared::person_refs::{
 use academic_service::state::AcademicState;
 use async_trait::async_trait;
 use axum::http::StatusCode;
-use platform_core::audit_log::HttpAuditLogClient;
+
 use platform_core::auth::HasIdentityPort;
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};

@@ -196,7 +196,7 @@ pub(crate) fn patch_trimmed_len(
     raw: PatchField<String>,
     max_len: Option<usize>,
 ) -> Result<PatchField<String>, AppError> {
-    let normalized = raw.validated()?;
+    let normalized = raw.normalize();
     if let PatchField::Set(ref val) = normalized
         && let Some(limit) = max_len
         && val.chars().count() > limit

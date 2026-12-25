@@ -25,11 +25,7 @@ const id = useId()
 const yearId = ref('')
 
 const sortKey = (item: PeriodSemester) =>
-  [
-    item.academicYear?.name,
-    item.startDate,
-    item.type?.name ?? '-',
-  ].join(' ')
+  [item.academicYear?.name, item.startDate, item.type?.name ?? '-'].join(' ')
 const inOrder = computed(() =>
   [...props.semesters].sort((a, b) => sortKey(a).localeCompare(sortKey(b))),
 )

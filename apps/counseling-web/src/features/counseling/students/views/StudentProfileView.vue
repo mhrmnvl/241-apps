@@ -60,7 +60,7 @@ function onPickStudent(student: StudentSearchItem | null) {
         ? (profile?.studentName ?? 'Profil Pembinaan Siswa')
         : 'Profil Pembinaan Siswa'
     "
-    :back-label="studentId ? 'Pilih Santri' : undefined"
+    :back-label="studentId ? 'Pilih Siswa' : undefined"
     @back="() => void router.push('/students')"
   >
     <template #actions>

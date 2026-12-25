@@ -4171,35 +4171,6 @@
         ],
         "type": "object"
       },
-      "EmployeeDirectoryRef": {
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "nip": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "positions": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "userId"
-        ],
-        "type": "object"
-      },
       "EmployeeReferenceDto": {
         "properties": {
           "fullName": {

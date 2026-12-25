@@ -7,21 +7,21 @@ use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 
 #[derive(Default)]
-pub struct RecordedAuditLog(Mutex<Vec<AuditLogEntry>>);
+pub(crate) struct RecordedAuditLog(Mutex<Vec<AuditLogEntry>>);
 
 impl RecordedAuditLog {
-    pub fn shared() -> Arc<Self> {
+    pub(crate) fn shared() -> Arc<Self> {
         Arc::new(Self::default())
     }
 
-    pub fn entries(&self) -> Result<Vec<AuditLogEntry>, AppError> {
+    pub(crate) fn entries(&self) -> Result<Vec<AuditLogEntry>, AppError> {
         self.0
             .lock()
             .map(|entries| entries.clone())
             .map_err(|_| AppError::internal("poisoned"))
     }
 
-    pub fn take(&self) -> Result<Vec<AuditLogEntry>, AppError> {
+    pub(crate) fn take(&self) -> Result<Vec<AuditLogEntry>, AppError> {
         self.0
             .lock()
             .map(|mut entries| std::mem::take(&mut *entries))

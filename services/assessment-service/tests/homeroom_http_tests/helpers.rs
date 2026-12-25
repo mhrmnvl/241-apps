@@ -456,7 +456,12 @@ pub(crate) fn make_enrollment(
     }
 }
 
-pub(crate) fn make_profile(user_id: Uuid, name: &str, gender: &str, birth_place: &str) -> ProfileSummary {
+pub(crate) fn make_profile(
+    user_id: Uuid,
+    name: &str,
+    gender: &str,
+    birth_place: &str,
+) -> ProfileSummary {
     ProfileSummary {
         user_id,
         username: format!("id-{user_id}"),

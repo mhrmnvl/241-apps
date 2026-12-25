@@ -14,7 +14,10 @@ fn map_wave_write_err(err: sqlx::Error, code: &str) -> AppError {
     AppError::from(err)
 }
 
-pub(in crate::modules::waves) async fn create_wave(pool: &PgPool, input: &WaveRepoInput) -> Result<WaveRow, AppError> {
+pub(in crate::modules::waves) async fn create_wave(
+    pool: &PgPool,
+    input: &WaveRepoInput,
+) -> Result<WaveRow, AppError> {
     let sql = format!(
         "INSERT INTO admission_waves \
             (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee, description, is_active, last_registration_seq) \
@@ -70,7 +73,10 @@ pub(in crate::modules::waves) async fn update_wave(
     Ok(WaveRow::from(row))
 }
 
-pub(in crate::modules::waves) async fn soft_delete_wave(pool: &PgPool, id: Uuid) -> Result<WaveRow, AppError> {
+pub(in crate::modules::waves) async fn soft_delete_wave(
+    pool: &PgPool,
+    id: Uuid,
+) -> Result<WaveRow, AppError> {
     let mut tx = pool.begin().await?;
     let locked: Option<Uuid> = sqlx::query_scalar(
         "SELECT id FROM admission_waves WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",

@@ -17,7 +17,7 @@ pub(crate) struct SignerPeople(HashMap<Uuid, SignerPerson>);
 
 impl SignerPeople {
     pub(crate) async fn load(state: &CorrespondenceState) -> Result<Self, AppError> {
-        let signers = repo::list(&state.pool, true).await?;
+        let signers = repo::list(&state.pool, None).await?;
         let employee_ids: Vec<Uuid> = signers.iter().filter_map(|row| row.employee_id).collect();
         if employee_ids.is_empty() {
             return Ok(Self::default());

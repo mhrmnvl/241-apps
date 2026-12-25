@@ -22,7 +22,7 @@ use uuid::Uuid;
 
 use super::fakes::*;
 
-pub fn identity_with_perms(user_id: Uuid, perms: &[&str]) -> Identity {
+pub(crate) fn identity_with_perms(user_id: Uuid, perms: &[&str]) -> Identity {
     Identity {
         user_id: user_id.to_string(),
         username: format!("user-{user_id}@mts241.sch.id"),
@@ -32,7 +32,12 @@ pub fn identity_with_perms(user_id: Uuid, perms: &[&str]) -> Identity {
     }
 }
 
-pub fn make_student(user_id: Uuid, nis: &str, name: &str, grade_id: Uuid) -> StudentLookupRef {
+pub(crate) fn make_student(
+    user_id: Uuid,
+    nis: &str,
+    name: &str,
+    grade_id: Uuid,
+) -> StudentLookupRef {
     StudentLookupRef {
         id: Uuid::new_v4(),
         user_id,
@@ -45,7 +50,7 @@ pub fn make_student(user_id: Uuid, nis: &str, name: &str, grade_id: Uuid) -> Stu
     }
 }
 
-pub fn build_identity_map(
+pub(crate) fn build_identity_map(
     actor_id: Uuid,
     student_a: Uuid,
     student_b: Uuid,
@@ -92,7 +97,7 @@ pub fn build_identity_map(
     ]))
 }
 
-pub struct TestCtx {
+pub(crate) struct TestCtx {
     pub app: axum::Router,
     pub audit: Arc<RecordingAudit>,
     pub storage: Arc<MemoryStorage>,
@@ -103,7 +108,7 @@ pub struct TestCtx {
     pub grade_a: Uuid,
 }
 
-pub fn build_ctx(
+pub(crate) fn build_ctx(
     pool: PgPool,
     school_mode: FakeSchoolProfileMode,
     fail_students: bool,
@@ -154,7 +159,7 @@ pub fn build_ctx(
     })
 }
 
-pub fn default_school() -> FakeSchoolProfileMode {
+pub(crate) fn default_school() -> FakeSchoolProfileMode {
     FakeSchoolProfileMode::Some(SchoolProfileRef {
         name: "MTs Persis 241 Test".to_owned(),
         email: Some("info@mts241.sch.id".to_owned()),
@@ -165,7 +170,7 @@ pub fn default_school() -> FakeSchoolProfileMode {
     })
 }
 
-pub async fn send_json(
+pub(crate) async fn send_json(
     app: &axum::Router,
     method: Method,
     uri: &str,
@@ -194,7 +199,7 @@ pub async fn send_json(
     Ok((status, val))
 }
 
-pub async fn send_multipart_proof(
+pub(crate) async fn send_multipart_proof(
     app: &axum::Router,
     uri: &str,
     token: &str,
@@ -231,7 +236,7 @@ pub async fn send_multipart_proof(
     Ok((status, val))
 }
 
-pub async fn fetch_seeded_cash_account_id(
+pub(crate) async fn fetch_seeded_cash_account_id(
     pool: &PgPool,
 ) -> Result<Uuid, Box<dyn std::error::Error>> {
     Ok(
@@ -241,7 +246,7 @@ pub async fn fetch_seeded_cash_account_id(
     )
 }
 
-pub async fn fetch_fee_type_id(
+pub(crate) async fn fetch_fee_type_id(
     pool: &PgPool,
     code: &str,
 ) -> Result<Uuid, Box<dyn std::error::Error>> {
@@ -253,7 +258,7 @@ pub async fn fetch_fee_type_id(
     )
 }
 
-pub async fn issue_student_bill(
+pub(crate) async fn issue_student_bill(
     app: &axum::Router,
     payer_user_id: Uuid,
     fee_type_id: Uuid,
@@ -289,7 +294,7 @@ pub async fn issue_student_bill(
     Ok((bill_id, item_id))
 }
 
-pub async fn post_single_payment(
+pub(crate) async fn post_single_payment(
     app: &axum::Router,
     payer_user_id: Uuid,
     cash_id: Uuid,
@@ -316,7 +321,7 @@ pub async fn post_single_payment(
     Ok(body["data"]["id"].as_str().ok_or("payment id")?.parse()?)
 }
 
-pub async fn post_savings_tx(
+pub(crate) async fn post_savings_tx(
     app: &axum::Router,
     path: &str,
     user_id: Uuid,
@@ -337,7 +342,7 @@ pub async fn post_savings_tx(
     send_json(app, Method::POST, path, Some("staff"), Some(payload)).await
 }
 
-pub async fn insert_cashier_deposit(
+pub(crate) async fn insert_cashier_deposit(
     pool: &PgPool,
     source_type: &str,
     source_col: &'static str,

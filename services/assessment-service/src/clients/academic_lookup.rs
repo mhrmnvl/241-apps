@@ -5,8 +5,9 @@ use uuid::Uuid;
 pub use service_clients::academic::{
     AcademicClient as HttpAcademicLookup, AcademicSettingSummary, ClassroomDetail,
     ExtracurricularRoster, HomeroomSupervisor, LessonScope, PassingScoreQuery,
-    ResolvedPassingScore, ScheduleRef, SemesterContext, SemesterTypeCode, StudentAchievement, SubjectPlacementRef,
-    SubjectSummary, SupervisedClassroom, TeachingAssignmentDetail, TeachingLoad, TimetableLesson,
+    ResolvedPassingScore, ScheduleRef, SemesterContext, SemesterTypeCode, StudentAchievement,
+    SubjectPlacementRef, SubjectSummary, SupervisedClassroom, TeachingAssignmentDetail,
+    TeachingLoad, TimetableLesson,
 };
 
 #[async_trait]

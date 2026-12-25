@@ -27,7 +27,9 @@ pub(crate) struct ProfileName {
     pub(crate) name: String,
 }
 
-impl HasUserId for ProfileName {
+impl Profile for ProfileName {
+    const VIEW: ProfileView = ProfileView::Names;
+
     fn user_id(&self) -> Uuid {
         self.user_id
     }
