@@ -115,6 +115,7 @@ expect "reloads after the second run" "$(wc -l <"$tmp/reloads")" 1
 
 expect "open" "$(ask "$exam" /)" 200
 expect "page" "$(<"$tmp/body")" "page of exam-web"
+expect "always https" "$(header strict-transport-security)" max-age=31536000
 expect "503 of a service" "$(ask "$exam" /auth/broken)" 503
 expect "body of a service" "$(json message <"$tmp/body")" "from the service"
 for path in "/pemeliharaan/masuk" "/pemeliharaan/masuk?kunci=" "/pemeliharaan/masuk?kunci=0"; do
