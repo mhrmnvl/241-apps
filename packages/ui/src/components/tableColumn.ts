@@ -45,6 +45,21 @@ export interface TableColumn<TData extends object> {
   cell?: (context: { row: { original: TData; index: number } }) => VNodeChild
 }
 
+export function createPersonColumn<T extends object>(
+  id: string,
+  header: string,
+  name: (row: T) => string | null | undefined,
+): TableColumn<T> {
+  const shown = (row: T) => name(row) || '-'
+  return {
+    id,
+    header,
+    enableSorting: false,
+    meta: { mobileLabel: header, mobileValue: shown },
+    cell: ({ row }) => shown(row.original),
+  }
+}
+
 export interface ExternalSelectColumnOptions<T extends { id: string }> {
   rows: () => T[]
   isSelected: (id: string) => boolean

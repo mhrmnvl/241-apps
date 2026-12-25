@@ -58,6 +58,7 @@ export * from './components/ui/toggle'
 export * from './components/ui/toggle-group'
 
 export { default as ActionCell } from './components/ActionCell.vue'
+export { default as ActionTrail } from './components/ActionTrail.vue'
 export { default as AppCombobox } from './components/AppCombobox.vue'
 export { default as AppSwitcher } from './components/AppSwitcher.vue'
 export type { AppSwitcherItem } from './components/AppSwitcher.vue'
@@ -73,6 +74,7 @@ export { vDigits } from './components/vDigits'
 export {
   confirmedDelete,
   createExternalSelectColumn,
+  createPersonColumn,
   type DeleteActionCallbacks,
   type ExternalSelectColumnOptions,
   type TableColumn,
