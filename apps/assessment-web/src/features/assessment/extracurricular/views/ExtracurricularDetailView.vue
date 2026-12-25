@@ -3,12 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ClipboardList, Home, Trophy } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from '@mts241alikhlash/ui/card'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import {
   Empty,
   EmptyHeader,
@@ -50,6 +45,7 @@ watch(extracurricularId, () => {
 })
 
 const {
+  failure,
   semesters,
   semesterId,
   selectedId,
@@ -94,96 +90,95 @@ useBreadcrumbs(() => [
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <Tabs
-        v-model="activeTab"
-        class="flex min-h-0 flex-1 flex-col"
-      >
-        <CardHeader standard>
-          <TabsList v-if="selected">
-            <TabsTrigger value="beranda">
-              <Home />
-              Beranda
-            </TabsTrigger>
-            <TabsTrigger value="penilaian">
-              <ClipboardList />
-              Penilaian
-            </TabsTrigger>
-          </TabsList>
-        </CardHeader>
+  <Tabs
+    v-model="activeTab"
+    class="flex min-h-0 flex-1 flex-col"
+  >
+    <PageCard :title="selected?.name ?? 'Ekstrakurikuler'">
+      <template #actions>
+        <TabsList v-if="selected">
+          <TabsTrigger value="beranda">
+            <Home />
+            Beranda
+          </TabsTrigger>
+          <TabsTrigger value="penilaian">
+            <ClipboardList />
+            Penilaian
+          </TabsTrigger>
+        </TabsList>
+      </template>
 
-        <CardContent
-          variant="standard"
-          class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+      <ServiceUnavailable
+        v-if="failure.isLoadingError.value"
+        subject="Data ekstrakurikuler"
+        message="Terjadi gangguan saat mengambil data ekstrakurikuler."
+        :retry="failure.refetch"
+        :is-retrying="failure.isFetching.value"
+      />
+
+      <Empty v-else-if="!loading && !selected">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <Trophy class="size-4" />
+          </EmptyMedia>
+          <EmptyTitle>Ekstrakurikuler tidak ditemukan</EmptyTitle>
+        </EmptyHeader>
+      </Empty>
+
+      <template v-else-if="selected">
+        <TabsContent
+          value="beranda"
+          class="mt-0"
         >
-          <Empty v-if="!loading && !selected">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <Trophy class="size-4" />
-              </EmptyMedia>
-              <EmptyTitle>Ekstrakurikuler tidak ditemukan</EmptyTitle>
-            </EmptyHeader>
-          </Empty>
+          <ExtracurricularOverviewTab
+            :extracurricular-name="selected.name"
+            :academic-year-name="activeSemester?.academicYear?.name ?? '-'"
+            :semester-name="semesterLabel"
+            :members="members"
+            :loading="loading"
+            :can-manage-members="canManageMembers"
+            @manage-members="membersOpen = true"
+          />
+        </TabsContent>
 
-          <template v-else-if="selected">
-            <TabsContent
-              value="beranda"
-              class="mt-0"
-            >
-              <ExtracurricularOverviewTab
-                :extracurricular-name="selected.name"
-                :academic-year-name="activeSemester?.academicYear?.name ?? '-'"
-                :semester-name="semesterLabel"
-                :members="members"
-                :loading="loading"
-                :can-manage-members="canManageMembers"
-                @manage-members="membersOpen = true"
-              />
-            </TabsContent>
+        <TabsContent
+          value="penilaian"
+          class="mt-0"
+        >
+          <ExtracurricularScoreTab
+            :extracurricular-id="selectedId"
+            :members="members"
+            :loading="loading"
+            :saving="saving"
+            :dirty="dirty"
+            :can-manage="canManage"
+            @update-row="updateRow"
+            @save="confirmOpen = true"
+          />
+        </TabsContent>
+      </template>
 
-            <TabsContent
-              value="penilaian"
-              class="mt-0 flex min-h-0 flex-1 flex-col"
-            >
-              <ExtracurricularScoreTab
-                :extracurricular-id="selectedId"
-                :members="members"
-                :loading="loading"
-                :saving="saving"
-                :dirty="dirty"
-                :can-manage="canManage"
-                @update-row="updateRow"
-                @save="confirmOpen = true"
-              />
-            </TabsContent>
-          </template>
-        </CardContent>
-        <CardFooter plain />
-      </Tabs>
-    </Card>
+      <template #dialogs>
+        <ExtracurricularDialogs
+          v-model:filter-open="filterOpen"
+          v-model:confirm-open="confirmOpen"
+          v-model:semester-id="semesterId"
+          v-model:selected-id="selectedId"
+          :semesters="semesters"
+          :items="items"
+          :total-count="members.length"
+          :graded-count="gradedCount"
+          @confirm-save="handleConfirmSave"
+        />
 
-    <ExtracurricularDialogs
-      v-model:filter-open="filterOpen"
-      v-model:confirm-open="confirmOpen"
-      v-model:semester-id="semesterId"
-      v-model:selected-id="selectedId"
-      :semesters="semesters"
-      :items="items"
-      :total-count="members.length"
-      :graded-count="gradedCount"
-      @confirm-save="handleConfirmSave"
-    />
-
-    <ExtracurricularMembersDialog
-      v-if="selected && semesterId"
-      v-model:open="membersOpen"
-      :item="selected"
-      :semester-id="semesterId"
-      @saved="refreshAfterMembersSaved"
-    />
-  </div>
+        <ExtracurricularMembersDialog
+          v-if="selected && semesterId"
+          v-model:open="membersOpen"
+          :item="selected"
+          :semester-id="semesterId"
+          @saved="refreshAfterMembersSaved"
+        />
+      </template>
+    </PageCard>
+  </Tabs>
 </template>

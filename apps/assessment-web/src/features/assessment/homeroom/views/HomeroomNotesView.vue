@@ -3,15 +3,14 @@ import { computed, ref, watch } from 'vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { Filter, Loader2, Save } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SearchInput,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { toast } from 'vue-sonner'
 import { notifyAssessmentError } from '@/shared/api/errorMessage'
@@ -118,103 +117,98 @@ useBreadcrumbs(() => [
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Catatan Wali Kelas">
+    <ServiceUnavailable
+      v-if="hr.failure.isLoadingError.value"
+      subject="Catatan wali kelas"
+      message="Terjadi gangguan saat mengambil catatan wali kelas."
+      :retry="hr.failure.refetch"
+      :is-retrying="hr.failure.isFetching.value"
+    />
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="filteredRows"
+      :is-loading="hr.loading.value"
+      item-label="siswa"
+      hide-pagination
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Catatan Wali Kelas</CardTitle>
-      </CardHeader>
-
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+      <template
+        v-if="hr.showFilters.value"
+        #filters
       >
-        <DataTable
-          mobile="cards"
-          :columns="columns"
-          :data="filteredRows"
-          :is-loading="hr.loading.value"
-          item-label="siswa"
-          hide-pagination
-        >
-          <template
-            v-if="hr.showFilters.value"
-            #filters
-          >
-            <HomeroomScopeFilters />
-          </template>
-          <template #header-right>
-            <SearchInput
-              v-model="search"
-              class="sm:w-48"
-              label="Cari nama, NIS, NISN"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              v-model="search"
-              class="w-full"
-              label="Cari nama, NIS, NISN"
-            />
-          </template>
-          <template
-            v-if="hr.showFilters.value"
-            #mobile-filter
-          >
-            <Button
-              variant="outline"
-              class="shrink-0"
-              @click="filterOpen = true"
-            >
-              <Filter />
-              Filter
-            </Button>
-          </template>
-          <template #empty>
-            <DataTableEmpty
-              :message="
-                !hr.classroomId.value
-                  ? 'Pilih tingkat dan kelas terlebih dahulu.'
-                  : search.trim()
-                    ? 'Tidak ada siswa yang cocok dengan pencarian.'
-                    : 'Belum ada siswa terdaftar.'
-              "
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-
-      <CardFooter v-if="canEdit && hr.rows.value.length > 0">
+        <HomeroomScopeFilters />
+      </template>
+      <template #header-right>
+        <SearchInput
+          v-model="search"
+          class="sm:w-48"
+          label="Cari nama, NIS, NISN"
+        />
+      </template>
+      <template #mobile-toolbar>
+        <SearchInput
+          v-model="search"
+          class="w-full"
+          label="Cari nama, NIS, NISN"
+        />
+      </template>
+      <template
+        v-if="hr.showFilters.value"
+        #mobile-filter
+      >
         <Button
-          :disabled="saveMutation.isPending.value || !isDirty"
-          @click="saveMutation.mutate()"
+          variant="outline"
+          class="shrink-0"
+          @click="filterOpen = true"
         >
-          <Loader2
-            v-if="saveMutation.isPending.value"
-            class="animate-spin"
-          />
-          <Save v-else />
-          Simpan
+          <Filter />
+          Filter
         </Button>
-      </CardFooter>
-      <CardFooter
-        v-else
-        plain
+      </template>
+      <template #empty>
+        <DataTableEmpty
+          :message="
+            !hr.classroomId.value
+              ? 'Pilih tingkat dan kelas terlebih dahulu.'
+              : search.trim()
+                ? 'Tidak ada siswa yang cocok dengan pencarian.'
+                : 'Belum ada siswa terdaftar.'
+          "
+        />
+      </template>
+    </DataTable>
+
+    <template
+      v-if="canEdit && hr.rows.value.length > 0"
+      #footer
+    >
+      <Button
+        :disabled="saveMutation.isPending.value || !isDirty"
+        @click="saveMutation.mutate()"
+      >
+        <Loader2
+          v-if="saveMutation.isPending.value"
+          class="animate-spin"
+        />
+        <Save v-else />
+        Simpan
+      </Button>
+    </template>
+
+    <template #dialogs>
+      <HomeroomNoteDialog
+        v-model:open="dialogOpen"
+        :target="dialogTarget"
+        :initial-note="dialogTarget ? readNote(dialogTarget) : ''"
+        @save="handleNoteSave"
       />
-    </Card>
-
-    <HomeroomNoteDialog
-      v-model:open="dialogOpen"
-      :target="dialogTarget"
-      :initial-note="dialogTarget ? readNote(dialogTarget) : ''"
-      @save="handleNoteSave"
-    />
-
-    <HomeroomScopeFilterDialog
-      v-if="hr.showFilters.value"
-      v-model:open="filterOpen"
-    />
-  </div>
+      <HomeroomScopeFilterDialog
+        v-if="hr.showFilters.value"
+        v-model:open="filterOpen"
+      />
+    </template>
+  </PageCard>
 </template>

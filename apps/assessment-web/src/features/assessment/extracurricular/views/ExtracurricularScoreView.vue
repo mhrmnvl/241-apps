@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Filter, Loader2, Save, Users } from '@lucide/vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import {
   Select,
@@ -30,6 +28,7 @@ const filterOpen = ref(false)
 const membersOpen = ref(false)
 
 const {
+  failure,
   semesters,
   semesterId,
   selectedId,
@@ -79,122 +78,117 @@ useBreadcrumbs(() => [
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard title="Nilai Ekstrakurikuler">
+    <template #actions>
+      <Button
+        v-if="canManageMembers"
+        variant="outline"
+        class="shrink-0"
+        :disabled="saving"
+        @click="membersOpen = true"
+      >
+        <Users />
+        Kelola Anggota
+      </Button>
+    </template>
+
+    <ServiceUnavailable
+      v-if="failure.isLoadingError.value"
+      subject="Nilai ekstrakurikuler"
+      message="Terjadi gangguan saat mengambil nilai ekstrakurikuler."
+      :retry="failure.refetch"
+      :is-retrying="failure.isFetching.value"
+    />
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="memberColumns"
+      :data="members"
+      :is-loading="loading"
+      item-label="anggota"
+      hide-pagination
     >
-      <CardHeader standard>
-        <CardTitle size="lg">Nilai Ekstrakurikuler</CardTitle>
+      <template #filters>
+        <AcademicPeriodFilter
+          v-model:semester-id="semesterId"
+          :semesters="semesters"
+        />
+        <FloatingLabelField
+          label="Ekstrakurikuler"
+          for="ekskul-select"
+          class="w-fit min-w-44 max-w-64"
+          :floating="Boolean(selectedId)"
+        >
+          <Select v-model="selectedId">
+            <SelectTrigger
+              id="ekskul-select"
+              class="w-full"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem
+                v-for="item in items"
+                :key="item.id"
+                :value="item.id"
+              >
+                {{ item.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </FloatingLabelField>
+      </template>
+      <template #mobile-filter>
         <Button
-          v-if="canManageMembers"
           variant="outline"
           class="shrink-0"
-          :disabled="saving"
-          @click="membersOpen = true"
+          @click="filterOpen = true"
         >
-          <Users />
-          Kelola Anggota
+          <Filter />
+          Filter
         </Button>
-      </CardHeader>
+      </template>
+      <template #empty>
+        <DataTableEmpty :message="emptyMessage" />
+      </template>
+    </DataTable>
 
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col overflow-auto"
+    <template
+      v-if="selectedId && canManage"
+      #footer
+    >
+      <Button
+        :disabled="!dirty || saving"
+        @click="confirmOpen = true"
       >
-        <DataTable
-          mobile="cards"
-          :columns="memberColumns"
-          :data="members"
-          :is-loading="loading"
-          item-label="anggota"
-          hide-pagination
-        >
-          <template #filters>
-            <AcademicPeriodFilter
-              v-model:semester-id="semesterId"
-              :semesters="semesters"
-            />
-            <FloatingLabelField
-              label="Ekstrakurikuler"
-              for="ekskul-select"
-              class="w-fit min-w-44 max-w-64"
-              :floating="Boolean(selectedId)"
-            >
-              <Select v-model="selectedId">
-                <SelectTrigger
-                  id="ekskul-select"
-                  class="w-full"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem
-                    v-for="item in items"
-                    :key="item.id"
-                    :value="item.id"
-                  >
-                    {{ item.name }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FloatingLabelField>
-          </template>
-          <template #mobile-filter>
-            <Button
-              variant="outline"
-              class="shrink-0"
-              @click="filterOpen = true"
-            >
-              <Filter />
-              Filter
-            </Button>
-          </template>
-          <template #empty>
-            <DataTableEmpty :message="emptyMessage" />
-          </template>
-        </DataTable>
-      </CardContent>
+        <Loader2
+          v-if="saving"
+          class="animate-spin"
+        />
+        <Save v-else />
+        Simpan
+      </Button>
+    </template>
 
-      <CardFooter
-        v-if="selectedId && canManage"
-        class="justify-end"
-      >
-        <Button
-          :disabled="!dirty || saving"
-          @click="confirmOpen = true"
-        >
-          <Loader2
-            v-if="saving"
-            class="animate-spin"
-          />
-          <Save v-else />
-          Simpan
-        </Button>
-      </CardFooter>
-      <CardFooter
-        v-else
-        plain
+    <template #dialogs>
+      <ExtracurricularDialogs
+        v-model:filter-open="filterOpen"
+        v-model:confirm-open="confirmOpen"
+        v-model:semester-id="semesterId"
+        v-model:selected-id="selectedId"
+        :semesters="semesters"
+        :items="items"
+        :graded-count="gradedCount"
+        :total-count="members.length"
+        @confirm-save="handleConfirmSave"
       />
-    </Card>
-
-    <ExtracurricularDialogs
-      v-model:filter-open="filterOpen"
-      v-model:confirm-open="confirmOpen"
-      v-model:semester-id="semesterId"
-      v-model:selected-id="selectedId"
-      :semesters="semesters"
-      :items="items"
-      :graded-count="gradedCount"
-      :total-count="members.length"
-      @confirm-save="handleConfirmSave"
-    />
-
-    <ExtracurricularMembersDialog
-      v-model:open="membersOpen"
-      :item="selected"
-      :semester-id="semesterId"
-      @saved="refreshAfterMembersSaved"
-    />
-  </div>
+      <ExtracurricularMembersDialog
+        v-model:open="membersOpen"
+        :item="selected"
+        :semester-id="semesterId"
+        @saved="refreshAfterMembersSaved"
+      />
+    </template>
+  </PageCard>
 </template>

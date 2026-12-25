@@ -5,6 +5,7 @@ import { classroomApi } from '@/features/lookup/classroom'
 import { useSemestersQuery } from '@/features/lookup/semester'
 import { subjectApi } from '@/features/lookup/subject'
 import { loadAssignments } from '@/features/lookup/teaching-assignment'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { assessmentItemQueryKeys } from '../queryKeys'
 
 export function useAssessmentContext() {
@@ -64,6 +65,12 @@ export function useAssessmentContext() {
   )
 
   return {
+    failure: loadFailure(
+      semestersQuery,
+      classroomsQuery,
+      subjectsQuery,
+      assignmentsQuery,
+    ),
     semesters,
     selectedSemesterId,
     classrooms,

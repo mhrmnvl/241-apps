@@ -5,16 +5,11 @@ import {
   ConfirmDialog,
   DataTable,
   DataTableEmpty,
+  PageCard,
   SearchInput,
+  ServiceUnavailable,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import HomeroomScopeFilterDialog from '../components/HomeroomScopeFilterDialog.vue'
 import HomeroomScopeFilters from '../components/HomeroomScopeFilters.vue'
@@ -40,110 +35,108 @@ useBreadcrumbs(() => [
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <CardHeader standard>
-        <CardTitle size="lg">Status Nilai</CardTitle>
-        <Button
-          v-if="state.canManageLock.value"
-          :variant="state.locked.value ? 'outline' : 'default'"
-          :disabled="!state.classroomId.value || state.locking.value"
-          @click="state.lockDialogOpen.value = true"
-        >
-          <Loader2
-            v-if="state.locking.value"
-            class="animate-spin"
-          />
-          <LockOpen v-else-if="state.locked.value" />
-          <Lock v-else />
-          {{ state.locked.value ? 'Buka Kunci Nilai' : 'Kunci Nilai' }}
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+  <PageCard title="Status Nilai">
+    <template #actions>
+      <Button
+        v-if="state.canManageLock.value"
+        :variant="state.locked.value ? 'outline' : 'default'"
+        :disabled="!state.classroomId.value || state.locking.value"
+        @click="state.lockDialogOpen.value = true"
       >
-        <DataTable
-          mobile="cards"
-          :columns="columns"
-          :data="state.visibleRows.value"
-          :is-loading="state.loading.value"
-          item-label="mata pelajaran"
-          hide-pagination
-          :row-clickable="(row: ScoreStatusRow) => row.isGroup"
-          @row-click="state.toggleGroup"
+        <Loader2
+          v-if="state.locking.value"
+          class="animate-spin"
+        />
+        <LockOpen v-else-if="state.locked.value" />
+        <Lock v-else />
+        {{ state.locked.value ? 'Buka Kunci Nilai' : 'Kunci Nilai' }}
+      </Button>
+    </template>
+
+    <ServiceUnavailable
+      v-if="state.failure.isLoadingError.value"
+      subject="Status nilai"
+      message="Terjadi gangguan saat mengambil status nilai."
+      :retry="state.failure.refetch"
+      :is-retrying="state.failure.isFetching.value"
+    />
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="state.visibleRows.value"
+      :is-loading="state.loading.value"
+      item-label="mata pelajaran"
+      hide-pagination
+      :row-clickable="(row: ScoreStatusRow) => row.isGroup"
+      @row-click="state.toggleGroup"
+    >
+      <template
+        v-if="state.showFilters.value"
+        #filters
+      >
+        <HomeroomScopeFilters />
+      </template>
+      <template #header-right>
+        <SearchInput
+          v-model="state.search.value"
+          class="sm:w-48"
+          label="Cari mapel atau guru"
+        />
+      </template>
+      <template #mobile-toolbar>
+        <SearchInput
+          v-model="state.search.value"
+          class="w-full"
+          label="Cari mapel atau guru"
+        />
+      </template>
+      <template
+        v-if="state.showFilters.value"
+        #mobile-filter
+      >
+        <Button
+          variant="outline"
+          class="shrink-0"
+          @click="filterOpen = true"
         >
-          <template
-            v-if="state.showFilters.value"
-            #filters
-          >
-            <HomeroomScopeFilters />
-          </template>
-          <template #header-right>
-            <SearchInput
-              v-model="state.search.value"
-              class="sm:w-48"
-              label="Cari mapel atau guru"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              v-model="state.search.value"
-              class="w-full"
-              label="Cari mapel atau guru"
-            />
-          </template>
-          <template
-            v-if="state.showFilters.value"
-            #mobile-filter
-          >
-            <Button
-              variant="outline"
-              class="shrink-0"
-              @click="filterOpen = true"
-            >
-              <Filter />
-              Filter
-            </Button>
-          </template>
-          <template #empty>
-            <DataTableEmpty
-              :message="
-                !state.classroomId.value
-                  ? 'Pilih tingkat dan kelas terlebih dahulu.'
-                  : state.search.value.trim()
-                    ? 'Tidak ada mata pelajaran yang cocok dengan pencarian.'
-                    : 'Belum ada mata pelajaran untuk kelas ini.'
-              "
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
+          <Filter />
+          Filter
+        </Button>
+      </template>
+      <template #empty>
+        <DataTableEmpty
+          :message="
+            !state.classroomId.value
+              ? 'Pilih tingkat dan kelas terlebih dahulu.'
+              : state.search.value.trim()
+                ? 'Tidak ada mata pelajaran yang cocok dengan pencarian.'
+                : 'Belum ada mata pelajaran untuk kelas ini.'
+          "
+        />
+      </template>
+    </DataTable>
 
-    <HomeroomScopeFilterDialog
-      v-if="state.showFilters.value"
-      v-model:open="filterOpen"
-    />
-
-    <ConfirmDialog
-      v-model:open="state.lockDialogOpen.value"
-      :title="
-        state.locked.value ? 'Buka kunci nilai kelas?' : 'Kunci nilai kelas?'
-      "
-      :description="
-        state.locked.value
-          ? 'Guru pengampu akan dapat mengubah dan mengirim ulang nilai kelas ini, dan status terbit rapor kelas dibatalkan.'
-          : 'Nilai semua mata pelajaran di kelas ini akan dikunci dan disimpan ke riwayat rapor sistem.'
-      "
-      :confirm-label="state.locked.value ? 'Buka Kunci' : 'Kunci Nilai'"
-      :busy="state.locking.value"
-      @confirm="state.confirmToggleLock"
-    />
-  </div>
+    <template #dialogs>
+      <HomeroomScopeFilterDialog
+        v-if="state.showFilters.value"
+        v-model:open="filterOpen"
+      />
+      <ConfirmDialog
+        v-model:open="state.lockDialogOpen.value"
+        :title="
+          state.locked.value ? 'Buka kunci nilai kelas?' : 'Kunci nilai kelas?'
+        "
+        :description="
+          state.locked.value
+            ? 'Guru pengampu akan dapat mengubah dan mengirim ulang nilai kelas ini, dan status terbit rapor kelas dibatalkan.'
+            : 'Nilai semua mata pelajaran di kelas ini akan dikunci dan disimpan ke riwayat rapor sistem.'
+        "
+        :confirm-label="state.locked.value ? 'Buka Kunci' : 'Kunci Nilai'"
+        :busy="state.locking.value"
+        @confirm="state.confirmToggleLock"
+      />
+    </template>
+  </PageCard>
 </template>

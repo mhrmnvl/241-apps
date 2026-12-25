@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { Loader2, Save } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
-import { CardFooter } from '@mts241alikhlash/ui/card'
 
 defineProps<{
-  visible: boolean
   undecidedCount: number
   isSaving: boolean
   loading: boolean
@@ -14,10 +12,7 @@ const emit = defineEmits<{ save: [] }>()
 </script>
 
 <template>
-  <CardFooter
-    v-if="visible"
-    class="justify-between"
-  >
+  <div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
     <p
       v-if="undecidedCount > 0"
       class="text-control text-warning"
@@ -39,9 +34,5 @@ const emit = defineEmits<{ save: [] }>()
       />
       Simpan Kehadiran
     </Button>
-  </CardFooter>
-  <CardFooter
-    v-else
-    plain
-  />
+  </div>
 </template>

@@ -4,13 +4,8 @@ import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { AlertCircle, BookOpen, ClipboardList, Home, Scale } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { PageCard } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from '@mts241alikhlash/ui/card'
 import {
   Empty,
   EmptyDescription,
@@ -57,6 +52,12 @@ const itemsErrorMessage = computed(() =>
     : null,
 )
 
+const pageTitle = computed(() =>
+  assignment.value
+    ? `${assignment.value.subject?.name ?? 'Mata Pelajaran'} · Kelas ${classroomLabel(assignment.value)}`
+    : 'Kelas Mengajar',
+)
+
 useBreadcrumbs(() => [
   {
     title: canReadAll.value ? 'Daftar Kelas Mengajar' : 'Tugas Utama',
@@ -86,106 +87,95 @@ useBreadcrumbs(() => [
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
-    >
-      <Tabs
-        v-model="activeTab"
-        class="flex min-h-0 flex-1 flex-col"
+  <Tabs
+    v-model="activeTab"
+    class="flex min-h-0 flex-1 flex-col"
+  >
+    <PageCard :title="pageTitle">
+      <template #actions>
+        <TabsList v-if="assignment">
+          <TabsTrigger value="beranda">
+            <Home />
+            Beranda
+          </TabsTrigger>
+          <TabsTrigger value="bobot">
+            <Scale />
+            Bobot
+          </TabsTrigger>
+          <TabsTrigger value="penilaian">
+            <ClipboardList />
+            Penilaian
+          </TabsTrigger>
+        </TabsList>
+      </template>
+
+      <div
+        v-if="loadingAssignment"
+        class="space-y-4"
       >
-        <CardHeader standard>
-          <TabsList v-if="assignment">
-            <TabsTrigger value="beranda">
-              <Home />
-              Beranda
-            </TabsTrigger>
-            <TabsTrigger value="bobot">
-              <Scale />
-              Bobot
-            </TabsTrigger>
-            <TabsTrigger value="penilaian">
-              <ClipboardList />
-              Penilaian
-            </TabsTrigger>
-          </TabsList>
-        </CardHeader>
+        <Skeleton class="h-10 w-80 rounded-md" />
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Skeleton
+            v-for="n in 4"
+            :key="n"
+            class="h-24 w-full rounded-lg"
+          />
+        </div>
+      </div>
 
-        <CardContent
-          variant="standard"
-          class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+      <Empty v-else-if="!assignment">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <BookOpen class="size-4" />
+          </EmptyMedia>
+          <EmptyTitle>Kelas mengajar tidak ditemukan</EmptyTitle>
+          <EmptyDescription>
+            Penugasan mengajar tidak tersedia atau Anda tidak memiliki akses ke
+            kelas ini.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+
+      <template v-else>
+        <Alert
+          v-if="itemsErrorMessage"
+          variant="destructive"
         >
-          <div
-            v-if="loadingAssignment"
-            class="space-y-4"
-          >
-            <Skeleton class="h-10 w-80 rounded-md" />
-            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Skeleton
-                v-for="n in 4"
-                :key="n"
-                class="h-24 w-full rounded-lg"
-              />
-            </div>
-          </div>
+          <AlertCircle class="size-4" />
+          <AlertDescription>{{ itemsErrorMessage }}</AlertDescription>
+        </Alert>
 
-          <Empty v-else-if="!assignment">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <BookOpen class="size-4" />
-              </EmptyMedia>
-              <EmptyTitle>Kelas mengajar tidak ditemukan</EmptyTitle>
-              <EmptyDescription>
-                Penugasan mengajar tidak tersedia atau Anda tidak memiliki akses
-                ke kelas ini.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+        <TabsContent
+          value="beranda"
+          class="mt-0"
+        >
+          <TeachingClassDetailTab
+            :assignment="assignment"
+            :sumatif-items="sumatifItems"
+            :sas-items="sasItems"
+          />
+        </TabsContent>
 
-          <template v-else>
-            <Alert
-              v-if="itemsErrorMessage"
-              variant="destructive"
-            >
-              <AlertCircle class="size-4" />
-              <AlertDescription>{{ itemsErrorMessage }}</AlertDescription>
-            </Alert>
+        <TabsContent
+          value="bobot"
+          class="mt-0"
+        >
+          <TeachingWeightTab :assignment="assignment" />
+        </TabsContent>
 
-            <TabsContent
-              value="beranda"
-              class="mt-0"
-            >
-              <TeachingClassDetailTab
-                :assignment="assignment"
-                :sumatif-items="sumatifItems"
-                :sas-items="sasItems"
-              />
-            </TabsContent>
-
-            <TabsContent
-              value="bobot"
-              class="mt-0"
-            >
-              <TeachingWeightTab :assignment="assignment" />
-            </TabsContent>
-
-            <TabsContent
-              value="penilaian"
-              class="mt-0 flex min-h-0 flex-1 flex-col"
-            >
-              <TeachingAssessmentTab
-                :assignment="assignment"
-                :sumatif-items="sumatifItems"
-                :sas-items="sasItems"
-                :loading-items="loadingItems"
-                @refresh="refreshItems"
-              />
-            </TabsContent>
-          </template>
-        </CardContent>
-        <CardFooter plain />
-      </Tabs>
-    </Card>
-  </div>
+        <TabsContent
+          value="penilaian"
+          class="mt-0"
+        >
+          <TeachingAssessmentTab
+            :assignment="assignment"
+            :sumatif-items="sumatifItems"
+            :sas-items="sasItems"
+            :loading-items="loadingItems"
+            @refresh="refreshItems"
+          />
+        </TabsContent>
+      </template>
+    </PageCard>
+  </Tabs>
 </template>

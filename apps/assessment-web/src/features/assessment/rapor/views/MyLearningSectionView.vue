@@ -4,12 +4,11 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { AlertCircle } from '@lucide/vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import { DataTable, DataTableEmpty, PageCard } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import {
   Card,
   CardContent,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
@@ -114,112 +113,97 @@ const noteText = computed(() => {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <Card
-      gap="none"
-      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  <PageCard :title="meta.title">
+    <Alert
+      v-if="errorMessage"
+      variant="destructive"
     >
-      <CardHeader standard>
-        <CardTitle size="lg">{{ meta.title }}</CardTitle>
-      </CardHeader>
+      <AlertCircle />
+      <AlertDescription>{{ errorMessage }}</AlertDescription>
+    </Alert>
 
-      <CardContent
-        variant="standard"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+    <template v-else>
+      <DataTable
+        v-if="section === 'absence'"
+        mobile="cards"
+        :columns="myRaporAbsenceColumns"
+        :data="absenceRows"
+        :is-loading="summaryQuery.isPending.value"
+        :item-label="meta.itemLabel"
+        hide-pagination
       >
-        <Alert
-          v-if="errorMessage"
-          variant="destructive"
-        >
-          <AlertCircle />
-          <AlertDescription>{{ errorMessage }}</AlertDescription>
-        </Alert>
-
-        <template v-else>
-          <DataTable
-            v-if="section === 'absence'"
-            mobile="cards"
-            :columns="myRaporAbsenceColumns"
-            :data="absenceRows"
-            :is-loading="summaryQuery.isPending.value"
-            :item-label="meta.itemLabel"
-            hide-pagination
-          >
-            <template #empty>
-              <DataTableEmpty :message="meta.emptyMessage" />
-            </template>
-          </DataTable>
-
-          <DataTable
-            v-else-if="section === 'conduct'"
-            mobile="cards"
-            :columns="myRaporPersonalityColumns"
-            :data="data?.personality ?? []"
-            :is-loading="summaryQuery.isPending.value"
-            :item-label="meta.itemLabel"
-            hide-pagination
-          >
-            <template #empty>
-              <DataTableEmpty :message="meta.emptyMessage" />
-            </template>
-          </DataTable>
-
-          <DataTable
-            v-else-if="section === 'extracurricular'"
-            mobile="cards"
-            :columns="myRaporExtracurricularColumns"
-            :data="data?.extracurriculars ?? []"
-            :is-loading="summaryQuery.isPending.value"
-            :item-label="meta.itemLabel"
-            hide-pagination
-          >
-            <template #empty>
-              <DataTableEmpty :message="meta.emptyMessage" />
-            </template>
-          </DataTable>
-
-          <DataTable
-            v-else-if="section === 'cocurricular'"
-            mobile="cards"
-            :columns="myRaporCocurricularColumns"
-            :data="data?.cocurriculars ?? []"
-            :is-loading="summaryQuery.isPending.value"
-            :item-label="meta.itemLabel"
-            hide-pagination
-          >
-            <template #empty>
-              <DataTableEmpty :message="meta.emptyMessage" />
-            </template>
-          </DataTable>
-
-          <DataTable
-            v-else
-            mobile="cards"
-            :columns="myRaporAchievementColumns"
-            :data="data?.achievements ?? []"
-            :is-loading="summaryQuery.isPending.value"
-            :item-label="meta.itemLabel"
-            hide-pagination
-          >
-            <template #empty>
-              <DataTableEmpty :message="meta.emptyMessage" />
-            </template>
-          </DataTable>
-
-          <Card
-            v-if="noteLabel && noteText"
-            gap="none"
-          >
-            <CardHeader standard>
-              <CardTitle size="md">{{ noteLabel }}</CardTitle>
-            </CardHeader>
-            <CardContent variant="standard">
-              <p class="whitespace-pre-wrap text-control">{{ noteText }}</p>
-            </CardContent>
-          </Card>
+        <template #empty>
+          <DataTableEmpty :message="meta.emptyMessage" />
         </template>
-      </CardContent>
-      <CardFooter plain />
-    </Card>
-  </div>
+      </DataTable>
+
+      <DataTable
+        v-else-if="section === 'conduct'"
+        mobile="cards"
+        :columns="myRaporPersonalityColumns"
+        :data="data?.personality ?? []"
+        :is-loading="summaryQuery.isPending.value"
+        :item-label="meta.itemLabel"
+        hide-pagination
+      >
+        <template #empty>
+          <DataTableEmpty :message="meta.emptyMessage" />
+        </template>
+      </DataTable>
+
+      <DataTable
+        v-else-if="section === 'extracurricular'"
+        mobile="cards"
+        :columns="myRaporExtracurricularColumns"
+        :data="data?.extracurriculars ?? []"
+        :is-loading="summaryQuery.isPending.value"
+        :item-label="meta.itemLabel"
+        hide-pagination
+      >
+        <template #empty>
+          <DataTableEmpty :message="meta.emptyMessage" />
+        </template>
+      </DataTable>
+
+      <DataTable
+        v-else-if="section === 'cocurricular'"
+        mobile="cards"
+        :columns="myRaporCocurricularColumns"
+        :data="data?.cocurriculars ?? []"
+        :is-loading="summaryQuery.isPending.value"
+        :item-label="meta.itemLabel"
+        hide-pagination
+      >
+        <template #empty>
+          <DataTableEmpty :message="meta.emptyMessage" />
+        </template>
+      </DataTable>
+
+      <DataTable
+        v-else
+        mobile="cards"
+        :columns="myRaporAchievementColumns"
+        :data="data?.achievements ?? []"
+        :is-loading="summaryQuery.isPending.value"
+        :item-label="meta.itemLabel"
+        hide-pagination
+      >
+        <template #empty>
+          <DataTableEmpty :message="meta.emptyMessage" />
+        </template>
+      </DataTable>
+
+      <Card
+        v-if="noteLabel && noteText"
+        gap="none"
+      >
+        <CardHeader standard>
+          <CardTitle size="md">{{ noteLabel }}</CardTitle>
+        </CardHeader>
+        <CardContent variant="standard">
+          <p class="whitespace-pre-wrap text-control">{{ noteText }}</p>
+        </CardContent>
+      </Card>
+    </template>
+  </PageCard>
 </template>
