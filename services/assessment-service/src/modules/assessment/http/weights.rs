@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use super::dto::{AssessmentWeightsQuery, ReplaceAssessmentWeightsRequest};
@@ -18,8 +18,7 @@ use crate::state::AssessmentState;
     params(AssessmentWeightsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<AssessmentWeightDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_weights(
@@ -40,8 +39,7 @@ pub(crate) async fn handle_get_weights(
     request_body = ReplaceAssessmentWeightsRequest,
     responses(
         (status = 200, body = ApiResponse<Vec<AssessmentWeightDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_replace_weights(

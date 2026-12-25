@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -23,7 +23,6 @@ use crate::state::AdmissionState;
     params(DocumentReviewQuery),
     responses(
         (status = 200, body = QueueResponse<DocumentReviewRowDto, DocumentReviewMetaDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_get_queue(
@@ -42,7 +41,7 @@ pub(crate) async fn handle_get_queue(
     params(("applicationId" = Uuid, Path, description = "Application ID")),
     responses(
         (status = 200, body = ApiResponse<DocumentReviewDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_detail(
@@ -67,9 +66,8 @@ pub(crate) async fn handle_get_detail(
     request_body = SaveDocumentDecisionRequest,
     responses(
         (status = 200, body = ApiResponse<ReviewDocumentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_save_decision(
@@ -93,9 +91,8 @@ pub(crate) async fn handle_save_decision(
     request_body = SendDocumentReviewRequest,
     responses(
         (status = 201, body = ApiResponse<DocumentReviewSendDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_send_review(

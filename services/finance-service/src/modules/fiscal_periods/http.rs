@@ -4,7 +4,7 @@ use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use super::dto::{FiscalPeriodDto, ListFiscalPeriodsQuery, ReopenFiscalPeriodRequest};
@@ -31,7 +31,6 @@ pub(super) fn router() -> Router<FinanceState> {
     params(ListFiscalPeriodsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<FiscalPeriodDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_fiscal_periods(
@@ -51,8 +50,7 @@ pub(crate) async fn handle_list_fiscal_periods(
     params(("year" = i32, Path), ("month" = i32, Path)),
     responses(
         (status = 200, body = ApiResponse<FiscalPeriodDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_close_fiscal_period(
@@ -74,9 +72,8 @@ pub(crate) async fn handle_close_fiscal_period(
     request_body = ReopenFiscalPeriodRequest,
     responses(
         (status = 200, body = ApiResponse<FiscalPeriodDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_reopen_fiscal_period(

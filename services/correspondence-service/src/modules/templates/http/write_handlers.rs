@@ -3,7 +3,7 @@ use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -20,8 +20,7 @@ use crate::state::CorrespondenceState;
     request_body = CreateTemplateInput,
     responses(
         (status = 201, body = ApiResponse<LetterTemplate>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_create_template(
@@ -43,8 +42,7 @@ pub(crate) async fn handle_create_template(
     request_body = UpdateTemplateInput,
     responses(
         (status = 200, body = ApiResponse<LetterTemplate>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_template(
@@ -66,7 +64,7 @@ pub(crate) async fn handle_update_template(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Letter template deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_template(
@@ -86,7 +84,7 @@ pub(crate) async fn handle_delete_template(
     params(("id" = Uuid, Path)),
     responses(
         (status = 201, body = ApiResponse<LetterTemplate>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_duplicate_template(

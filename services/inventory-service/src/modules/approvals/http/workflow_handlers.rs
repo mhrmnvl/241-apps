@@ -3,7 +3,7 @@ use axum::routing::get;
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -66,8 +66,7 @@ pub(crate) async fn handle_list_workflows(
     request_body = CreateWorkflowInput,
     responses(
         (status = 201, body = ApiResponse<ApprovalWorkflowDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_workflow(
@@ -94,7 +93,7 @@ pub(crate) async fn handle_create_workflow(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ApprovalWorkflowDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_workflow(

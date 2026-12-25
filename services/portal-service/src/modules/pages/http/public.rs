@@ -2,7 +2,7 @@ use axum::extract::{Path, State};
 use axum::http::header::LOCATION;
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use super::super::domain::{PublicNavItemDto, PublicPageDto};
@@ -35,7 +35,7 @@ pub(crate) async fn handle_list_public_navigation(
     responses(
         (status = 200, body = ApiResponse<PublicPageDto>),
         (status = 301, description = "Permanent redirect to the latest page slug"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_public_page(

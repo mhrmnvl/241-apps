@@ -4,7 +4,7 @@ use axum::routing::{get, patch, put};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -51,8 +51,7 @@ pub(crate) async fn handle_list_patterns(
     post, path = "/presence/work-patterns", tag = "Work Patterns",
     request_body = CreateWorkPatternInput,
     responses(
-        (status = 201, body = ApiResponse<WorkPatternDto>),
-        (status = 400, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope)
+        (status = 201, body = ApiResponse<WorkPatternDto>), (status = 409)
     )
 )]
 pub(crate) async fn handle_create_pattern(
@@ -70,9 +69,8 @@ pub(crate) async fn handle_create_pattern(
     patch, path = "/presence/work-patterns/{id}", tag = "Work Patterns",
     params(("id" = Uuid, Path)), request_body = UpdateWorkPatternInput,
     responses(
-        (status = 200, body = ApiResponse<WorkPatternDto>),
-        (status = 400, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 200, body = ApiResponse<WorkPatternDto>), (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_pattern(
@@ -92,7 +90,7 @@ pub(crate) async fn handle_update_pattern(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 404, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope)
+        (status = 404), (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_pattern(
@@ -109,9 +107,8 @@ pub(crate) async fn handle_delete_pattern(
     put, path = "/presence/work-patterns/{id}/days", tag = "Work Patterns",
     params(("id" = Uuid, Path)), request_body = ReplaceWorkPatternDaysInput,
     responses(
-        (status = 200, body = ApiResponse<Vec<WorkPatternDayDto>>),
-        (status = 400, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 200, body = ApiResponse<Vec<WorkPatternDayDto>>), (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_replace_pattern_days(

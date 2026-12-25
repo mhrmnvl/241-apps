@@ -1,6 +1,6 @@
 use axum::Json;
 use axum::extract::{Path, Query, State};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
@@ -40,7 +40,6 @@ pub(crate) async fn handle_public_summary(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<StudentDirectoryItemDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_directory(
@@ -62,7 +61,6 @@ pub(crate) async fn handle_directory(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<StudentDirectoryItemDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_by_ids(
@@ -83,7 +81,6 @@ pub(crate) async fn handle_by_ids(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<StudentPersonalDataDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_personal_data_by_ids(

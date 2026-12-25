@@ -20,7 +20,7 @@ use crate::state::IdentityState;
     tag = "Single sign-on",
     request_body = LoginDto,
     security(()),
-    responses((status = 204), (status = 401), (status = 403), (status = 429, body = platform_core::error::ErrorEnvelope))
+    responses((status = 204), (status = 401), (status = 403), (status = 429))
 )]
 pub async fn handle_login(
     State(state): State<IdentityState>,
@@ -62,7 +62,7 @@ pub async fn handle_login(
     tag = "Single sign-on",
     request_body = SsoExchangeDto,
     security(()),
-    responses((status = 200, body = ApiResponse<SsoExchangeResponseDto>), (status = 400))
+    responses((status = 200, body = ApiResponse<SsoExchangeResponseDto>),)
 )]
 pub async fn handle_exchange(
     State(state): State<IdentityState>,

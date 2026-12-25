@@ -3,7 +3,7 @@ use axum::routing::get;
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
@@ -45,7 +45,7 @@ pub(crate) fn router() -> Router<AcademicState> {
     tag = "Academic Settings",
     responses(
         (status = 200, body = ApiResponse<AcademicSettingDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_settings(
@@ -63,8 +63,7 @@ pub(crate) async fn handle_get_settings(
     request_body = UpdateAcademicSettingInput,
     responses(
         (status = 200, body = ApiResponse<AcademicSettingDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_settings(

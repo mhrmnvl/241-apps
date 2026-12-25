@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -22,7 +22,7 @@ use crate::state::ExamState;
     params(("id" = Uuid, Path), ("questionId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<QuestionDetailDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_package_question(
@@ -44,9 +44,8 @@ pub(crate) async fn handle_get_package_question(
     request_body = AddPackageQuestionRequest,
     responses(
         (status = 201, body = ApiResponse<ExamPackageDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_add_package_question(
@@ -69,9 +68,8 @@ pub(crate) async fn handle_add_package_question(
     request_body = TakePackageQuestionsRequest,
     responses(
         (status = 201, body = ApiResponse<ExamPackageDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_take_package_questions(
@@ -94,9 +92,8 @@ pub(crate) async fn handle_take_package_questions(
     request_body = ReorderPackageQuestionsRequest,
     responses(
         (status = 200, body = ApiResponse<ExamPackageDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_reorder_package_questions(
@@ -119,9 +116,8 @@ pub(crate) async fn handle_reorder_package_questions(
     request_body = UpdatePackageQuestionRequest,
     responses(
         (status = 200, body = ApiResponse<ExamPackageDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_package_question(
@@ -143,8 +139,8 @@ pub(crate) async fn handle_update_package_question(
     params(("id" = Uuid, Path), ("questionId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ExamPackageDetailDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_remove_package_question(

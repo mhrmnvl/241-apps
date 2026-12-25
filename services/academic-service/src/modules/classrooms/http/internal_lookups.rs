@@ -1,5 +1,5 @@
 use axum::extract::{Path, Query, State};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
@@ -20,7 +20,6 @@ use crate::state::AcademicState;
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<SupervisedClassroomDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_supervised_classrooms(
@@ -41,7 +40,6 @@ pub(crate) async fn handle_list_supervised_classrooms(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<SupervisesClassroomDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_check_supervises_classroom(
@@ -68,8 +66,7 @@ pub(crate) async fn handle_check_supervises_classroom(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<ClassroomContextDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_get_classroom_context(

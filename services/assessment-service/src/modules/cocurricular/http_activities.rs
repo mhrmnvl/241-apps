@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde_json::json;
 use uuid::Uuid;
@@ -23,8 +23,7 @@ use crate::state::AssessmentState;
     request_body = CreateCocurricularActivityRequest,
     responses(
         (status = 201, body = ApiResponse<CocurricularDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_create_activity(
@@ -49,8 +48,7 @@ pub(crate) async fn handle_create_activity(
     request_body = UpdateCocurricularActivityRequest,
     responses(
         (status = 200, body = ApiResponse<CocurricularDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_activity(
@@ -72,7 +70,7 @@ pub(crate) async fn handle_update_activity(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CocurricularDetailDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_activity(
@@ -95,8 +93,7 @@ pub(crate) async fn handle_delete_activity(
     request_body = SaveCocurricularScoresRequest,
     responses(
         (status = 200, body = ApiResponse<CocurricularDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_save_scores(
@@ -126,8 +123,8 @@ pub(crate) async fn handle_save_scores(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CocurricularDetailDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_submit_activity(
@@ -155,8 +152,8 @@ pub(crate) async fn handle_submit_activity(
     params(("classroomId" = Uuid, Path), CocurricularSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<CocurricularDetailDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_submit_classroom(

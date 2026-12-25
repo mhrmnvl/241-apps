@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use super::dto::{
@@ -24,7 +24,6 @@ use crate::state::AssessmentState;
     request_body = BulkUpsertAttendanceRequest,
     responses(
         (status = 201, body = ApiResponse<AttendanceBulkResultDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_bulk_upsert(
@@ -54,7 +53,6 @@ pub(crate) async fn handle_bulk_upsert(
     params(AttendanceRecapQuery),
     responses(
         (status = 200, body = ApiResponse<ClassAttendanceRecapDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_recap(
@@ -81,7 +79,6 @@ pub(crate) async fn handle_recap(
     params(AttendanceTrendQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<AttendanceTrendDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_trend(
@@ -103,7 +100,6 @@ pub(crate) async fn handle_trend(
     params(AttendanceSuggestionQuery),
     responses(
         (status = 200, body = ApiResponse<AttendanceSuggestionsDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_suggestions(

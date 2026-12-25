@@ -4,7 +4,6 @@ mod public;
 
 use axum::Router;
 use axum::routing::{get, patch, post};
-use platform_core::error::ErrorEnvelope;
 use utoipa::OpenApi;
 
 use super::domain::{
@@ -50,7 +49,6 @@ use crate::state::PortalState;
         PublishAlbumInput,
         AlbumVersionInput,
         ContentStatus,
-        ErrorEnvelope,
     ))
 )]
 pub(crate) struct GalleryApi;

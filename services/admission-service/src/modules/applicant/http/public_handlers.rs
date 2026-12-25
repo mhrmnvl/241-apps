@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::State;
 use axum::http::HeaderMap;
 use axum::response::{IntoResponse, Response};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use crate::modules::applicant::domain::dto::{
@@ -20,7 +20,7 @@ use crate::state::AdmissionState;
     security(()),
     responses(
         (status = 200, body = ApiResponse<Vec<AdmissionGradeDto>>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_get_grades(
@@ -37,10 +37,9 @@ pub(crate) async fn handle_get_grades(
     security(()),
     responses(
         (status = 201, body = ApiResponse<RegisteredApplicantDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 429, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 409),
+        (status = 429),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_register(

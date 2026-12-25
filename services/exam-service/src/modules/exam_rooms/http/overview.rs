@@ -2,7 +2,7 @@ use axum::extract::{Path, Query, RawQuery, State};
 use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -82,7 +82,6 @@ pub(crate) async fn handle_list_rooms_overview(
     ),
     responses(
         (status = 200, body = ApiResponse<Vec<RoomFieldNoteDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_field_notes(
@@ -125,7 +124,7 @@ pub(crate) async fn handle_list_room_reports(
     params(("roomId" = Uuid, Path), RoomMonitorQuery),
     responses(
         (status = 200, body = RoomMonitorResponseDto),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_room_monitor(

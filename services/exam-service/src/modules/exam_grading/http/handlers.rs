@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -57,7 +57,7 @@ pub(crate) async fn handle_list_schedules(
     params(("scheduleId" = Uuid, Path), GradingSessionQuery),
     responses(
         (status = 200, body = PaginatedResponse<GradingSessionRowDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_list_sessions(
@@ -85,7 +85,7 @@ pub(crate) async fn handle_list_sessions(
     params(("scheduleId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<GradingSessionDetailDto>>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_list_schedule_details(
@@ -110,8 +110,8 @@ pub(crate) async fn handle_list_schedule_details(
     params(("sessionId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<GradingSessionDetailDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_get_session(
@@ -133,10 +133,8 @@ pub(crate) async fn handle_get_session(
     request_body = GradeAnswerRequest,
     responses(
         (status = 200, body = ApiResponse<GradingItemDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_grade_answer(

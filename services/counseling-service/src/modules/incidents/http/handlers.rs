@@ -3,7 +3,7 @@ use axum::extract::{Multipart, Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::{PaginationParams, SortOrder};
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
@@ -65,7 +65,7 @@ pub(crate) async fn handle_list_incidents(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<IncidentDetailDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_incident(
@@ -84,7 +84,6 @@ pub(crate) async fn handle_get_incident(
     request_body = CreateIncidentInput,
     responses(
         (status = 201, body = ApiResponse<IncidentDetailDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_create_incident(
@@ -106,8 +105,7 @@ pub(crate) async fn handle_create_incident(
     request_body = UpdateIncidentInput,
     responses(
         (status = 200, body = ApiResponse<IncidentDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_incident(
@@ -128,7 +126,7 @@ pub(crate) async fn handle_update_incident(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_incident(
@@ -149,8 +147,7 @@ pub(crate) async fn handle_delete_incident(
     request_body(content = UploadEvidenceForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<IncidentEvidenceDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_upload_incident_evidence(
@@ -176,7 +173,7 @@ pub(crate) async fn handle_upload_incident_evidence(
     params(("id" = Uuid, Path), ("evidenceId" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_incident_evidence(

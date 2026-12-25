@@ -3,7 +3,7 @@ use axum::routing::get;
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
@@ -88,8 +88,7 @@ pub(crate) async fn handle_list_subject_layouts(
     request_body = ReplaceSubjectLayoutInput,
     responses(
         (status = 200, body = ApiResponse<Vec<SubjectLayoutEntryDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_replace_subject_layouts(

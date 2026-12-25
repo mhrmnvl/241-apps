@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -19,7 +19,6 @@ use crate::state::FinanceState;
     params(ListFeePackagesQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<FeePackageDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_fee_packages(
@@ -39,9 +38,8 @@ pub(crate) async fn handle_list_fee_packages(
     request_body = CreateFeePackageRequest,
     responses(
         (status = 201, body = ApiResponse<FeePackageDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_fee_package(
@@ -62,9 +60,8 @@ pub(crate) async fn handle_create_fee_package(
     request_body = UpdateFeePackageRequest,
     responses(
         (status = 200, body = ApiResponse<FeePackageDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_fee_package(

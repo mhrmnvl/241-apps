@@ -4,7 +4,7 @@ use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde_json::json;
 use uuid::Uuid;
@@ -26,7 +26,7 @@ use crate::state::AssessmentState;
     params(HomeroomSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<SupervisedClassroom>>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_classrooms(
@@ -47,7 +47,7 @@ pub(crate) async fn handle_classrooms(
     params(("classroomId" = Uuid, Path), HomeroomSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<ClassFinalScoresDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_for_classroom(
@@ -70,7 +70,7 @@ pub(crate) async fn handle_for_classroom(
     params(("classroomId" = Uuid, Path), ("subjectId" = Uuid, Path), HomeroomSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<SubjectFinalScorePrintDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_for_subject(
@@ -100,9 +100,8 @@ pub(crate) async fn handle_for_subject(
     request_body = SaveManualScoresRequest,
     responses(
         (status = 204, description = "Saved"),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_save_manual(
@@ -134,8 +133,7 @@ pub(crate) async fn handle_save_manual(
     params(("classroomId" = Uuid, Path), ("subjectId" = Uuid, Path), HomeroomSemesterQuery),
     responses(
         (status = 201, body = ApiResponse<ScoreSubmissionResultDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_submit(

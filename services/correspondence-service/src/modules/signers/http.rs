@@ -5,7 +5,7 @@ use axum::routing::{get, patch, post};
 use axum::{Json, Router};
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
@@ -80,7 +80,6 @@ pub(crate) async fn handle_list_signers(
     request_body = CreateSignerInput,
     responses(
         (status = 201, body = ApiResponse<CorrespondenceSigner>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_create_signer(
@@ -101,8 +100,7 @@ pub(crate) async fn handle_create_signer(
     request_body = UpdateSignerInput,
     responses(
         (status = 200, body = ApiResponse<CorrespondenceSigner>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_signer(
@@ -123,7 +121,7 @@ pub(crate) async fn handle_update_signer(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Signer deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_signer(
@@ -144,8 +142,7 @@ pub(crate) async fn handle_delete_signer(
     request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<CorrespondenceSigner>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_upload_signer_signature(
@@ -167,7 +164,7 @@ pub(crate) async fn handle_upload_signer_signature(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "Signature image bytes", content_type = "application/octet-stream"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_download_signer_signature(

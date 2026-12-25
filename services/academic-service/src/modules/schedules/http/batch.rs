@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -19,10 +19,9 @@ use crate::state::AcademicState;
     request_body = BatchUpsertScheduleInput,
     responses(
         (status = 200, body = ApiResponse<BatchScheduleResultDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_batch_upsert_schedules(

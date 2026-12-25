@@ -4,7 +4,7 @@ use axum::routing::{get, patch};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -54,8 +54,7 @@ pub(crate) async fn handle_list_conditions(
     request_body = CreateConditionInput,
     responses(
         (status = 201, body = ApiResponse<InventoryConditionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_condition(
@@ -83,9 +82,8 @@ pub(crate) async fn handle_create_condition(
     request_body = UpdateConditionInput,
     responses(
         (status = 200, body = ApiResponse<InventoryConditionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_condition(
@@ -113,8 +111,8 @@ pub(crate) async fn handle_update_condition(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Condition deleted"),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_condition(

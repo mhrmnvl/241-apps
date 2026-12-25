@@ -3,7 +3,7 @@ use axum::routing::get;
 use axum::{Json, Router};
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 use uuid::Uuid;
@@ -103,7 +103,6 @@ pub(crate) async fn handle_get_settings(
     request_body = SaveRaporFormatSettingsRequest,
     responses(
         (status = 200, body = ApiResponse<RaporFormatSettingsDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_save_settings(
@@ -124,8 +123,7 @@ pub(crate) async fn handle_save_settings(
     params(("classroomId" = Uuid, Path), RaporFormatQuery),
     responses(
         (status = 200, body = ApiResponse<RaporPrintDataDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_classroom_data(
@@ -149,8 +147,7 @@ pub(crate) async fn handle_classroom_data(
     params(("classroomId" = Uuid, Path), ("enrollmentId" = Uuid, Path), RaporFormatQuery),
     responses(
         (status = 200, body = ApiResponse<RaporPrintDataDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_enrollment_data(

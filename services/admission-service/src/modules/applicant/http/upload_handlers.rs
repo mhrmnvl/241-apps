@@ -2,7 +2,7 @@ use axum::extract::multipart::MultipartRejection;
 use axum::extract::{Multipart, Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
@@ -23,10 +23,8 @@ use crate::state::AdmissionState;
     request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<AdmissionDocumentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 413, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_upload_document(
@@ -51,10 +49,8 @@ pub(crate) async fn handle_upload_document(
     request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<AdmissionAttachmentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 413, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_upload_attachment(
@@ -78,10 +74,8 @@ pub(crate) async fn handle_upload_attachment(
     request_body(content = UploadPaymentProofForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<AdmissionPaymentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 413, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_upload_payment_proof(

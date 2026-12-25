@@ -79,7 +79,6 @@ pub async fn handle_deprovision(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<AccountProfileResponseDto>),
-        (status = 400),
         (status = 404),
         (status = 409)
     )

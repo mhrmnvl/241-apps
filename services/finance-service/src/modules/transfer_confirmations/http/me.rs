@@ -3,7 +3,7 @@ use axum::extract::{Multipart, Path, Query, State};
 use axum::response::Response;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -41,7 +41,6 @@ pub(crate) async fn handle_list_bank_accounts(
     params(ListMeTransferConfirmationsQuery),
     responses(
         (status = 200, body = PaginatedResponse<TransferConfirmationDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_me_transfer_confirmations(
@@ -71,11 +70,8 @@ pub(crate) async fn handle_list_me_transfer_confirmations(
     request_body(content = CreateMeTransferConfirmationForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<TransferConfirmationDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 413, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_create_me_transfer_confirmation(
@@ -98,7 +94,7 @@ pub(crate) async fn handle_create_me_transfer_confirmation(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "Proof file bytes", content_type = "application/octet-stream"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_download_me_transfer_confirmation_proof(

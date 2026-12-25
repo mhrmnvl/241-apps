@@ -34,7 +34,6 @@ pub async fn handle_get_mine(
     request_body = UpdateProfileDto,
     responses(
         (status = 200, body = ApiResponse<ProfileWithAvatarResponseDto>),
-        (status = 400),
         (status = 404),
         (status = 409)
     )
@@ -58,7 +57,6 @@ pub async fn handle_update_mine(
     request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<ProfileWithAvatarResponseDto>),
-        (status = 400),
         (status = 503)
     )
 )]
@@ -119,7 +117,6 @@ pub async fn handle_get_by_user(
     request_body = UpdateProfileDto,
     responses(
         (status = 200, body = ApiResponse<ProfileWithAvatarResponseDto>),
-        (status = 400),
         (status = 404),
         (status = 409)
     )

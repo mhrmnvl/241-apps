@@ -3,7 +3,7 @@ use axum::extract::{Multipart, Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
@@ -42,7 +42,6 @@ pub(crate) async fn handle_list_signers(
     request_body = CreateSignerInput,
     responses(
         (status = 201, body = ApiResponse<LetterSignerDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_create_signer(
@@ -63,8 +62,7 @@ pub(crate) async fn handle_create_signer(
     request_body = UpdateSignerInput,
     responses(
         (status = 200, body = ApiResponse<LetterSignerDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_signer(
@@ -85,7 +83,7 @@ pub(crate) async fn handle_update_signer(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_signer(
@@ -106,8 +104,7 @@ pub(crate) async fn handle_delete_signer(
     request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<LetterSignerDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_upload_signer_signature(

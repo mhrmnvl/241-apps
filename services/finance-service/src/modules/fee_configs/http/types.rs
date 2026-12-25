@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -19,7 +19,6 @@ use crate::state::FinanceState;
     params(ListFeeTypesQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<FeeTypeDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_fee_types(
@@ -39,9 +38,8 @@ pub(crate) async fn handle_list_fee_types(
     request_body = CreateFeeTypeRequest,
     responses(
         (status = 201, body = ApiResponse<FeeTypeDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_fee_type(
@@ -62,9 +60,8 @@ pub(crate) async fn handle_create_fee_type(
     request_body = UpdateFeeTypeRequest,
     responses(
         (status = 200, body = ApiResponse<FeeTypeDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_fee_type(

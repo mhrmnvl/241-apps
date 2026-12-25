@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::routing::get;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -42,7 +42,6 @@ pub(super) fn router() -> Router<FinanceState> {
     params(ArrearsReportQuery),
     responses(
         (status = 200, body = ApiResponse<ArrearsReportResponseDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_get_arrears(
@@ -75,8 +74,7 @@ pub(crate) async fn handle_get_arrears(
     params(("userId" = Uuid, Path), StudentBillsReportQuery),
     responses(
         (status = 200, body = ApiResponse<StudentBillsReportResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_student_bills(
@@ -106,8 +104,7 @@ pub(crate) async fn handle_get_student_bills(
     params(SavingsRecapReportQuery),
     responses(
         (status = 200, body = ApiResponse<SavingsRecapReportResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_get_savings_recap(
@@ -135,9 +132,8 @@ pub(crate) async fn handle_get_savings_recap(
     params(("userId" = Uuid, Path), SavingsCardReportQuery),
     responses(
         (status = 200, body = ApiResponse<SavingsCardReportResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_get_savings_card(

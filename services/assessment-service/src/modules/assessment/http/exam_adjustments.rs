@@ -4,7 +4,7 @@ use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde_json::json;
 use uuid::Uuid;
@@ -22,8 +22,7 @@ use crate::state::AssessmentState;
     params(ExamScoreAdjustmentScopeQuery),
     responses(
         (status = 200, body = ApiResponse<ExamScoreAdjustmentsDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_list_adjustments(
@@ -52,9 +51,8 @@ pub(crate) async fn handle_list_adjustments(
     request_body = SaveExamScoreAdjustmentsRequest,
     responses(
         (status = 204, description = "Saved"),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_save_adjustments(

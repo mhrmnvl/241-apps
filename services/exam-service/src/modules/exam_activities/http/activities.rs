@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -50,10 +50,8 @@ pub(crate) async fn handle_list_activities(
     request_body = CreateActivityRequest,
     responses(
         (status = 201, body = ApiResponse<ExamActivityDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_create_activity(
@@ -74,7 +72,7 @@ pub(crate) async fn handle_create_activity(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ExamActivityDetailDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_activity(
@@ -96,8 +94,7 @@ pub(crate) async fn handle_get_activity(
     request_body = AssignActivityClassroomsRequest,
     responses(
         (status = 200, body = ApiResponse<ExamActivityDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_assign_classrooms(
@@ -120,10 +117,8 @@ pub(crate) async fn handle_assign_classrooms(
     request_body = AttachActivityPackageRequest,
     responses(
         (status = 200, body = ApiResponse<ExamActivityDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_attach_package(

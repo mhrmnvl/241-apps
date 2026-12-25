@@ -1,7 +1,7 @@
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -26,7 +26,7 @@ const VIEW_PERMS: &[&str] = &[
     params(("id" = Uuid, Path), ScheduleSessionsQuery),
     responses(
         (status = 200, body = PaginatedResponse<ScheduleSessionDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_list_schedule_sessions(
@@ -50,7 +50,7 @@ pub(crate) async fn handle_list_schedule_sessions(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<AuditLogDto>>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_list_session_audit_logs(
@@ -73,7 +73,7 @@ pub(crate) async fn handle_list_session_audit_logs(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<SessionTimelineEntryDto>>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_session_timeline(

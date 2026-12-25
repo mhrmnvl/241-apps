@@ -86,7 +86,7 @@ pub async fn handle_start(
         ("state" = String, Query, description = "Client opaque state")
     ),
     security(()),
-    responses((status = 302), (status = 400))
+    responses((status = 302),)
 )]
 pub async fn handle_authorize(
     State(state): State<IdentityState>,

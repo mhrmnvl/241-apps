@@ -1,7 +1,7 @@
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
@@ -35,7 +35,6 @@ fn query_to_filter(query: AttendanceQuery) -> (AttendanceListFilter, PaginationP
     params(AttendanceQuery),
     responses(
         (status = 200, body = PaginatedResponse<AttendanceDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_attendances(
@@ -57,7 +56,6 @@ pub(crate) async fn handle_list_attendances(
     params(AttendanceQuery),
     responses(
         (status = 200, body = PaginatedResponse<AttendanceDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_my_attendances(
@@ -79,7 +77,7 @@ pub(crate) async fn handle_list_my_attendances(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<AttendanceDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_attendance(

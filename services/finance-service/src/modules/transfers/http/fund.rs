@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -20,7 +20,6 @@ use crate::state::FinanceState;
     params(ListTransfersQuery),
     responses(
         (status = 200, body = PaginatedResponse<FundTransferDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_fund_transfers(
@@ -40,9 +39,8 @@ pub(crate) async fn handle_list_fund_transfers(
     request_body = CreateFundTransferRequest,
     responses(
         (status = 201, body = ApiResponse<FundTransferDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_fund_transfer(
@@ -64,9 +62,8 @@ pub(crate) async fn handle_create_fund_transfer(
     request_body = VoidTransferRequest,
     responses(
         (status = 200, body = ApiResponse<FundTransferDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_void_fund_transfer(

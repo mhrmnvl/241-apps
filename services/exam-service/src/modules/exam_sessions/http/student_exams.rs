@@ -4,7 +4,7 @@ use axum::http::HeaderMap;
 use jiff::Timestamp;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -41,10 +41,9 @@ pub(crate) async fn handle_list_my_exams(
     request_body = StartSessionRequest,
     responses(
         (status = 201, body = ApiResponse<StartedSessionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 429, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 429)
     )
 )]
 pub(crate) async fn handle_start_session(

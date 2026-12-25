@@ -3,7 +3,7 @@ use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -38,7 +38,7 @@ pub(crate) async fn handle_list_time_slots(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<TimeSlotDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_time_slot(
@@ -59,9 +59,8 @@ pub(crate) async fn handle_get_time_slot(
     request_body = CreateTimeSlotInput,
     responses(
         (status = 201, body = ApiResponse<TimeSlotDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_time_slot(
@@ -83,9 +82,8 @@ pub(crate) async fn handle_create_time_slot(
     request_body = UpdateTimeSlotInput,
     responses(
         (status = 200, body = ApiResponse<TimeSlotDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_time_slot(
@@ -107,8 +105,8 @@ pub(crate) async fn handle_update_time_slot(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Time slot deleted"),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_time_slot(

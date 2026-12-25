@@ -1,4 +1,3 @@
-use platform_core::error::ErrorEnvelope;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use utoipa::openapi::path::{
     HttpMethod, Operation, OperationBuilder, Parameter, ParameterBuilder, ParameterIn, PathItem,
@@ -76,10 +75,9 @@ fn finalize_op(
     mut builder: OperationBuilder,
     errors: &[&str],
 ) -> Operation {
-    let err = ErrorEnvelope::name();
     builder = builder.tag(tag).operation_id(Some(op_id));
     for status in errors {
-        builder = builder.response(*status, json_res(&err));
+        builder = builder.response(*status, Response::new(""));
     }
     builder.build()
 }
@@ -108,11 +106,8 @@ fn public_base_item(kind: SimpleListKind) -> PathItem {
         .request_body(Some(json_body(&CreateSimpleListRequest::name())))
         .response("201", json_res(ITEM_RES));
     PathItemBuilder::new()
-        .operation(HttpMethod::Get, pub_op(kind, "list", list_b, &["400"]))
-        .operation(
-            HttpMethod::Post,
-            pub_op(kind, "create", create_b, &["400", "409"]),
-        )
+        .operation(HttpMethod::Get, pub_op(kind, "list", list_b, &[]))
+        .operation(HttpMethod::Post, pub_op(kind, "create", create_b, &["409"]))
         .build()
 }
 
@@ -139,7 +134,7 @@ fn public_by_id_item(kind: SimpleListKind) -> PathItem {
         .operation(HttpMethod::Get, pub_op(kind, "get", get_b, &["404"]))
         .operation(
             HttpMethod::Patch,
-            pub_op(kind, "update", upd_b, &["400", "404", "409"]),
+            pub_op(kind, "update", upd_b, &["404", "409"]),
         )
         .operation(HttpMethod::Delete, pub_op(kind, "delete", del_b, del_errs))
         .build()
@@ -164,10 +159,7 @@ fn register_internal_paths(doc: &mut OpenApi, kind: SimpleListKind) {
     );
     doc.paths.paths.insert(
         format!("/{path}/by-ids"),
-        PathItem::new(
-            HttpMethod::Post,
-            int_op(kind, "list_by_ids", by_ids_b, &["400"]),
-        ),
+        PathItem::new(HttpMethod::Post, int_op(kind, "list_by_ids", by_ids_b, &[])),
     );
 }
 

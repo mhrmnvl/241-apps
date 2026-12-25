@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -22,7 +22,6 @@ use crate::state::AdmissionState;
     params(DecisionQueueQuery),
     responses(
         (status = 200, body = QueueResponse<DecisionRowDto, DecisionMetaDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_get_queue(
@@ -41,7 +40,6 @@ pub(crate) async fn handle_get_queue(
     request_body = AcceptManyRequest,
     responses(
         (status = 201, body = ApiResponse<AcceptManyResponseDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_accept_many(
@@ -64,8 +62,8 @@ pub(crate) async fn handle_accept_many(
     request_body = AcceptDecisionRequest,
     responses(
         (status = 201, body = ApiResponse<DecisionOutcomeDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_accept(
@@ -90,9 +88,8 @@ pub(crate) async fn handle_accept(
     request_body = RejectDecisionRequest,
     responses(
         (status = 201, body = ApiResponse<DecisionOutcomeDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_reject(
@@ -116,9 +113,8 @@ pub(crate) async fn handle_reject(
     request_body = CancelDecisionRequest,
     responses(
         (status = 201, body = ApiResponse<DecisionOutcomeDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_cancel_acceptance(
@@ -142,9 +138,8 @@ pub(crate) async fn handle_cancel_acceptance(
     request_body = CancelDecisionRequest,
     responses(
         (status = 201, body = ApiResponse<DecisionOutcomeDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_cancel_rejection(

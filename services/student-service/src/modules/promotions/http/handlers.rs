@@ -3,7 +3,7 @@ use axum::extract::State;
 use platform_core::access_control::assert_permissions;
 use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde_json::json;
 use uuid::Uuid;
@@ -22,7 +22,6 @@ use crate::state::StudentState;
     request_body = GenerateRecommendationInput,
     responses(
         (status = 200, body = ApiResponse<PromotionRecommendationDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_recommend_promotions(
@@ -41,8 +40,7 @@ pub(crate) async fn handle_recommend_promotions(
     request_body = PromotionInput,
     responses(
         (status = 200, body = ApiResponse<PromotionPreviewDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_preview_promotions(
@@ -61,9 +59,8 @@ pub(crate) async fn handle_preview_promotions(
     request_body = PromotionInput,
     responses(
         (status = 200, body = ApiResponse<PromotionResultDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_execute_promotions(

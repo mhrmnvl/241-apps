@@ -1,7 +1,7 @@
 use axum::Json;
 use axum::extract::{Query, State};
 use platform_core::caller::Caller;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::{PaginationParams, SortOrder};
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::{ApiResponse, PaginatedResponse};
@@ -40,7 +40,6 @@ pub(crate) struct StudentOptionsQuery {
     security(("bearerAuth" = []), ("provisioningToken" = [])),
     responses(
         (status = 200, body = PaginatedResponse<StudentOptionDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_student_options(
@@ -87,7 +86,6 @@ pub(crate) struct StudentUserIdsInput {
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<StudentOptionDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_by_user_ids(

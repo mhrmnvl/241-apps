@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::routing::get;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 use uuid::Uuid;
@@ -54,7 +54,7 @@ pub(crate) fn router() -> Router<CounselingState> {
     params(DashboardSummaryQuery),
     responses(
         (status = 200, body = ApiResponse<CounselingDashboardSummaryDto>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_dashboard_summary(
@@ -75,8 +75,8 @@ pub(crate) async fn handle_dashboard_summary(
     params(("studentId" = Uuid, Path), StudentProfileQuery),
     responses(
         (status = 200, body = ApiResponse<StudentGuidanceProfileDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_student_profile(

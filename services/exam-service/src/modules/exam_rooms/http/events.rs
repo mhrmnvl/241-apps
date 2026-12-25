@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -65,8 +65,6 @@ pub(crate) async fn handle_list_events(
     request_body = CreateExamEventRequest,
     responses(
         (status = 201, body = ApiResponse<ExamEventDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_event(
@@ -87,7 +85,7 @@ pub(crate) async fn handle_create_event(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ExamEventDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_event(
@@ -109,9 +107,7 @@ pub(crate) async fn handle_get_event(
     request_body = UpdateExamEventRequest,
     responses(
         (status = 200, body = ApiResponse<ExamEventDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 404),
     )
 )]
 pub(crate) async fn handle_update_event(
@@ -133,7 +129,7 @@ pub(crate) async fn handle_update_event(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<ExamRoomDto>>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_list_event_rooms(
@@ -157,9 +153,8 @@ pub(crate) async fn handle_list_event_rooms(
     request_body = CreateExamRoomRequest,
     responses(
         (status = 201, body = ApiResponse<ExamRoomDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_room(

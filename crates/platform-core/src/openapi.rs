@@ -8,7 +8,9 @@ use utoipa::openapi::path::Operation;
 use utoipa::openapi::security::{
     ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder, SecurityRequirement, SecurityScheme,
 };
-use utoipa::openapi::{Components, ContentBuilder, OpenApi, Ref, RefOr, Response, ResponseBuilder};
+use utoipa::openapi::{
+    Components, Content, ContentBuilder, OpenApi, Ref, RefOr, Response, ResponseBuilder,
+};
 
 use crate::error::ErrorEnvelope;
 use crate::health::HealthResponse;
@@ -18,8 +20,25 @@ use crate::response::PaginationMeta;
 
 const BEARER: &str = "bearerAuth";
 const PROVISIONING: &str = "provisioningToken";
-const UNAUTHORIZED: &str = "Unauthorized";
-const FORBIDDEN: &str = "Forbidden";
+const REFUSALS: [(&str, &str, &str); 9] = [
+    ("400", "BadRequest", "The request is wrong by itself"),
+    ("401", "Unauthorized", "The caller is not signed in"),
+    ("403", "Forbidden", "The caller may not do this"),
+    ("404", "NotFound", "The address names nothing"),
+    ("409", "Conflict", "The stored data refuse it now"),
+    ("413", "TooLarge", "The file or body is too large"),
+    ("422", "InvalidBody", "The body does not fit the contract"),
+    (
+        "429",
+        "TooManyRequests",
+        "Too many requests in a short time",
+    ),
+    (
+        "503",
+        "Unavailable",
+        "A service that this one needs does not answer",
+    ),
+];
 
 #[utoipa::path(
     get,
@@ -52,13 +71,14 @@ pub fn document(mut doc: OpenApi, version: &str) -> OpenApi {
     components.add_security_scheme(BEARER, SecurityScheme::Http(bearer));
     let header = ApiKey::Header(ApiKeyValue::new(PROVISIONING_HEADER));
     components.add_security_scheme(PROVISIONING, SecurityScheme::ApiKey(header));
-    for (name, description) in [
-        (UNAUTHORIZED, "The caller is not signed in"),
-        (FORBIDDEN, "The caller may not do this"),
-    ] {
+    for (_, name, description) in REFUSALS {
+        let answer = ResponseBuilder::new()
+            .description(description)
+            .content("application/json", error_content())
+            .build();
         components
             .responses
-            .insert(name.to_owned(), refusal(description).into());
+            .insert(name.to_owned(), RefOr::T(answer));
     }
     let signed_in = SecurityRequirement::new(BEARER, Vec::<String>::new());
     for item in doc.paths.paths.values_mut() {
@@ -78,26 +98,48 @@ pub fn document(mut doc: OpenApi, version: &str) -> OpenApi {
     doc
 }
 
-fn refusal(description: &str) -> Response {
-    let body = ContentBuilder::new().schema(Some(Ref::from_schema_name("ErrorEnvelope")));
-    ResponseBuilder::new()
-        .description(description)
-        .content("application/json", body.build())
+fn error_content() -> Content {
+    ContentBuilder::new()
+        .schema(Some(Ref::from_schema_name("ErrorEnvelope")))
         .build()
 }
 
 fn add_refusals(operation: &mut Operation, signed_in: &SecurityRequirement) {
     let callers = operation.security.as_deref();
-    if callers.is_some_and(|callers| callers.contains(&SecurityRequirement::default())) {
-        return;
-    }
+    let is_public = callers.is_some_and(|all| all.contains(&SecurityRequirement::default()));
+    let has_parameters = operation
+        .parameters
+        .as_ref()
+        .is_some_and(|all| !all.is_empty());
+    let has_body = operation.request_body.is_some();
+    let possible = [
+        ("400", has_parameters || has_body),
+        ("401", !is_public),
+        ("403", callers.is_none_or(|all| all.contains(signed_in))),
+        ("413", has_body),
+        ("422", has_body),
+    ];
     let answers = &mut operation.responses.responses;
-    if callers.is_none_or(|callers| callers.contains(signed_in)) {
-        let forbidden = Ref::from_response_name(FORBIDDEN);
-        answers.insert("403".to_owned(), RefOr::Ref(forbidden));
+    for (status, _) in possible.into_iter().filter(|(_, applies)| *applies) {
+        answers
+            .entry(status.to_owned())
+            .or_insert_with(|| Response::new("").into());
     }
-    let unauthorized = Ref::from_response_name(UNAUTHORIZED);
-    answers.insert("401".to_owned(), RefOr::Ref(unauthorized));
+    for (status, name, _) in REFUSALS {
+        let Some(RefOr::T(answer)) = answers.get_mut(status) else {
+            continue;
+        };
+        if !answer.content.is_empty() {
+            continue;
+        }
+        if answer.description.is_empty() {
+            answers.insert(status.to_owned(), Ref::from_response_name(name).into());
+        } else {
+            answer
+                .content
+                .insert("application/json".to_owned(), error_content().into());
+        }
+    }
 }
 
 fn canonicalize(value: Value) -> Value {

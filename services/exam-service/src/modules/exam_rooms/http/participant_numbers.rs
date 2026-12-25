@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::State;
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use crate::modules::exam_rooms::dto::{
@@ -29,7 +29,6 @@ const LOOKUP_PERMS: &[&str] = &[
     request_body = IssueSemesterNumbersRequest,
     responses(
         (status = 200, body = ApiResponse<IssueSemesterNumbersResponseDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_issue_participant_numbers(
@@ -53,7 +52,6 @@ pub(crate) async fn handle_issue_participant_numbers(
     request_body = LookupParticipantNumbersRequest,
     responses(
         (status = 200, body = ApiResponse<LookupParticipantNumbersResponseDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_lookup_participant_numbers(

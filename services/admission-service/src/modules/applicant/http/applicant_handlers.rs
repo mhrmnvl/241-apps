@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::State;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use crate::modules::applicant::domain::dto::FormOptionsDto;
@@ -17,7 +17,7 @@ use crate::state::AdmissionState;
     tag = "Admission — Applicant",
     responses(
         (status = 200, body = ApiResponse<FormOptionsDto>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_get_form_options(
@@ -33,7 +33,7 @@ pub(crate) async fn handle_get_form_options(
     tag = "Admission — Applicant",
     responses(
         (status = 200, body = ApiResponse<MyApplicationDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_my_application(
@@ -52,7 +52,7 @@ pub(crate) async fn handle_get_my_application(
     responses(
         (status = 200, body = ApiResponse<MyApplicationDto>),
         (status = 201, body = ApiResponse<MyApplicationDto>),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_ensure_my_application(
@@ -76,9 +76,8 @@ pub(crate) async fn handle_ensure_my_application(
     request_body = UpdateMyApplicationRequest,
     responses(
         (status = 200, body = ApiResponse<ApplicationDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_my_application(
@@ -99,9 +98,9 @@ pub(crate) async fn handle_update_my_application(
     tag = "Admission — Applicant",
     responses(
         (status = 201, body = ApiResponse<ApplicationDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 400),
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_submit_my_application(

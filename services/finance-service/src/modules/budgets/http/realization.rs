@@ -4,7 +4,7 @@ use axum::response::Response;
 use axum::routing::get;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -35,7 +35,7 @@ pub(super) fn bulk_router() -> Router<FinanceState> {
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<BudgetRealizationDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_budget_realization(
@@ -55,7 +55,7 @@ pub(crate) async fn handle_get_budget_realization(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "Excel RAPBM realization workbook bytes", content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_export_budget_realization(

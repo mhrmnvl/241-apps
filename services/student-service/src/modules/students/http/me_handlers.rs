@@ -1,7 +1,7 @@
 use axum::extract::State;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use crate::modules::students::domain::{MyClassroomDto, StudentDto};
@@ -14,7 +14,7 @@ use crate::state::StudentState;
     tag = "Students",
     responses(
         (status = 200, body = ApiResponse<StudentDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_my_student(

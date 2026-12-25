@@ -4,7 +4,6 @@ mod public_handlers;
 
 use axum::Router;
 use axum::routing::{get, post};
-use platform_core::error::ErrorEnvelope;
 use utoipa::OpenApi;
 
 use super::domain::{
@@ -48,7 +47,6 @@ use crate::state::PortalState;
         VersionInput,
         PublishPostInput,
         PinPostInput,
-        ErrorEnvelope,
     ))
 )]
 pub(crate) struct PostsApi;

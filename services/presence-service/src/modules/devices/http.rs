@@ -4,7 +4,7 @@ use axum::routing::{get, patch, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use serde::Deserialize;
@@ -80,7 +80,6 @@ pub(crate) async fn handle_list_devices(
     request_body = CreateDeviceInput,
     responses(
         (status = 201, body = ApiResponse<DeviceWithTokenDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_register_device(
@@ -101,7 +100,7 @@ pub(crate) async fn handle_register_device(
     params(("id" = Uuid, Path)),
     responses(
         (status = 201, body = ApiResponse<DeviceWithTokenDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_rotate_device_token(
@@ -123,8 +122,7 @@ pub(crate) async fn handle_rotate_device_token(
     request_body = UpdateDeviceInput,
     responses(
         (status = 200, body = ApiResponse<DeviceDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_device(
@@ -146,7 +144,7 @@ pub(crate) async fn handle_update_device(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_device(

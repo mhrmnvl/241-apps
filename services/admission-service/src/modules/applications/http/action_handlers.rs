@@ -4,7 +4,7 @@ use axum::http::HeaderMap;
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -25,9 +25,8 @@ use crate::state::AdmissionState;
     request_body = RequestRevisionRequest,
     responses(
         (status = 201, body = ApiResponse<ApplicationDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_request_revision(
@@ -50,8 +49,8 @@ pub(crate) async fn handle_request_revision(
     params(("id" = Uuid, Path, description = "Application ID")),
     responses(
         (status = 201, body = ApiResponse<ApplicationDetailDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_verify_application(
@@ -73,8 +72,8 @@ pub(crate) async fn handle_verify_application(
     request_body = AcceptApplicationRequest,
     responses(
         (status = 201, body = ApiResponse<ApplicationDetailDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_accept_application(
@@ -99,9 +98,8 @@ pub(crate) async fn handle_accept_application(
     request_body = RejectApplicationRequest,
     responses(
         (status = 201, body = ApiResponse<ApplicationDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_reject_application(
@@ -125,10 +123,9 @@ pub(crate) async fn handle_reject_application(
     request_body = EnrollApplicantRequest,
     responses(
         (status = 201, body = ApiResponse<EnrolledApplicationDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_enroll_applicant(

@@ -3,7 +3,7 @@ use axum::http::{HeaderName, HeaderValue};
 use axum::response::Response;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use super::super::domain::RDM_XLSX_MIME;
@@ -49,7 +49,7 @@ pub(super) async fn handle_candidates(
                 ("X-Rdm-Items-Not-Included" = String, description = "Count of eligible items omitted past the sheet limit")
             )
         ),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(super) async fn handle_download_workbook(

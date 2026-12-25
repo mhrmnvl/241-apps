@@ -3,7 +3,7 @@ use axum::extract::{OriginalUri, Path, RawQuery, State};
 use axum::http::Method;
 use axum::routing::get;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use super::{
@@ -51,9 +51,8 @@ async fn check_perm(
     params(MyPayslipQuery),
     responses(
         (status = 200, body = ApiResponse<PayslipDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_my_payslip(
@@ -115,9 +114,8 @@ pub(crate) async fn handle_my_latest_period(
     params(("id" = uuid::Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<PayslipDetailDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_get_payslip(
@@ -150,8 +148,7 @@ pub(crate) async fn handle_get_payslip(
     params(("id" = uuid::Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<PayslipSummaryDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_run_payslips(

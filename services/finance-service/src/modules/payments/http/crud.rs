@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -20,7 +20,6 @@ use crate::state::FinanceState;
     params(ListPaymentsQuery),
     responses(
         (status = 200, body = PaginatedResponse<StudentPaymentDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_payments(
@@ -40,7 +39,7 @@ pub(crate) async fn handle_list_payments(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<StudentPaymentDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_payment(
@@ -60,7 +59,7 @@ pub(crate) async fn handle_get_payment(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<PaymentReceiptDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_payment_receipt(
@@ -80,9 +79,8 @@ pub(crate) async fn handle_get_payment_receipt(
     request_body = CreatePaymentRequest,
     responses(
         (status = 201, body = ApiResponse<StudentPaymentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_payment(

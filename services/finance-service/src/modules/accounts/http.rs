@@ -4,7 +4,7 @@ use axum::routing::{get, patch};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -38,7 +38,6 @@ pub(super) fn router() -> Router<FinanceState> {
     params(ListAccountsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<AccountDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_accounts(
@@ -58,9 +57,8 @@ pub(crate) async fn handle_list_accounts(
     request_body = CreateAccountRequest,
     responses(
         (status = 201, body = ApiResponse<AccountDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_account(
@@ -81,8 +79,8 @@ pub(crate) async fn handle_create_account(
     request_body = SetAccountStatusRequest,
     responses(
         (status = 200, body = ApiResponse<AccountDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_set_account_status(
@@ -104,9 +102,8 @@ pub(crate) async fn handle_set_account_status(
     request_body = UpdateAccountRequest,
     responses(
         (status = 200, body = ApiResponse<AccountDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_account(
@@ -127,8 +124,8 @@ pub(crate) async fn handle_update_account(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Account deleted"),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_account(

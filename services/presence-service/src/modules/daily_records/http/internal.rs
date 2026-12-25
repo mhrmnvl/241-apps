@@ -2,7 +2,7 @@ use axum::extract::State;
 use axum::routing::post;
 use axum::{Json, Router};
 use jiff::Timestamp;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use serde::{Deserialize, Serialize};
@@ -53,7 +53,6 @@ pub(super) fn bulk_router() -> Router<PresenceState> {
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<GateSuggestionDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_by_users(
@@ -81,7 +80,6 @@ pub(crate) async fn handle_by_users(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<MonthlyPresenceSummaryDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_monthly_summary(

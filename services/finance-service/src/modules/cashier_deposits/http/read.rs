@@ -2,7 +2,7 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -20,7 +20,6 @@ use crate::state::FinanceState;
     params(ListUnremittedQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<UnremittedCashReceiptDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_unremitted_cash_receipts(
@@ -40,7 +39,6 @@ pub(crate) async fn handle_list_unremitted_cash_receipts(
     params(ListCashierDepositsQuery),
     responses(
         (status = 200, body = PaginatedResponse<CashierDepositDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_cashier_deposits(
@@ -60,7 +58,7 @@ pub(crate) async fn handle_list_cashier_deposits(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CashierDepositDetailDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_cashier_deposit(

@@ -5,7 +5,7 @@ use axum::http::HeaderMap;
 use jiff::Timestamp;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -30,9 +30,8 @@ use crate::state::ExamState;
     request_body = SaveAnswerRequest,
     responses(
         (status = 201, body = ApiResponse<SavedAnswerAckDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_save_answer(
@@ -64,9 +63,8 @@ pub(crate) async fn handle_save_answer(
     request_body = SaveAnswersBatchRequest,
     responses(
         (status = 200, body = ApiResponse<SaveAnswersBatchResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_save_answers_batch(
@@ -105,10 +103,8 @@ pub(crate) async fn handle_save_answers_batch(
     request_body = SubmitSessionRequest,
     responses(
         (status = 200, body = ApiResponse<SubmitSessionResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_submit_session(

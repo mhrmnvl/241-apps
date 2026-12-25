@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::routing::get;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 use uuid::Uuid;
@@ -87,7 +87,7 @@ fn assert_references_read(user: &AuthenticatedUser) -> Result<(), AppError> {
     params(SearchStudentsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<StudentReferenceDto>>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_search_students(
@@ -108,8 +108,8 @@ pub(crate) async fn handle_search_students(
     params(("studentId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<StudentContextDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_get_student_context(
@@ -129,7 +129,7 @@ pub(crate) async fn handle_get_student_context(
     tag = "Counseling References",
     responses(
         (status = 200, body = ApiResponse<Vec<SemesterRef>>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_semesters(
@@ -148,7 +148,7 @@ pub(crate) async fn handle_list_semesters(
     tag = "Counseling References",
     responses(
         (status = 200, body = ApiResponse<Vec<ClassroomRef>>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_classrooms(
@@ -167,7 +167,7 @@ pub(crate) async fn handle_list_classrooms(
     tag = "Counseling References",
     responses(
         (status = 200, body = ApiResponse<Vec<EmployeeReferenceDto>>),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_employees(
@@ -184,8 +184,8 @@ pub(crate) async fn handle_list_employees(
     tag = "Counseling References",
     responses(
         (status = 200, body = ApiResponse<SchoolProfileRef>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_get_school_profile(

@@ -5,7 +5,7 @@ use axum::response::Response;
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -24,7 +24,6 @@ use crate::state::FinanceState;
     params(ListTransferConfirmationsQuery),
     responses(
         (status = 200, body = PaginatedResponse<TransferConfirmationDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_transfer_confirmations(
@@ -44,7 +43,7 @@ pub(crate) async fn handle_list_transfer_confirmations(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "Proof file bytes", content_type = "application/octet-stream"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_download_transfer_confirmation_proof(
@@ -69,10 +68,8 @@ pub(crate) async fn handle_download_transfer_confirmation_proof(
     request_body(content = Option<ApproveTransferConfirmationRequest>, content_type = "application/json"),
     responses(
         (status = 200, body = ApiResponse<TransferConfirmationDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_approve_transfer_confirmation(
@@ -96,9 +93,8 @@ pub(crate) async fn handle_approve_transfer_confirmation(
     request_body = RejectTransferConfirmationRequest,
     responses(
         (status = 200, body = ApiResponse<TransferConfirmationDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_reject_transfer_confirmation(

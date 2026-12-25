@@ -20,10 +20,9 @@ use crate::state::IdentityState;
     security(()),
     responses(
         (status = 200, body = ApiResponse<NativeAuthResponseDto>),
-        (status = 400),
         (status = 401),
         (status = 403),
-        (status = 429, body = platform_core::error::ErrorEnvelope)
+        (status = 429)
     )
 )]
 pub async fn handle_native_login(
@@ -54,7 +53,6 @@ pub async fn handle_native_login(
     security(()),
     responses(
         (status = 200, body = ApiResponse<NativeAuthResponseDto>),
-        (status = 400),
         (status = 401),
         (status = 429)
     )

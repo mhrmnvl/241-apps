@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use crate::modules::enrollments::domain::dto::{
@@ -23,7 +23,6 @@ use crate::state::AdmissionState;
     params(EnrollmentQueueQuery),
     responses(
         (status = 200, body = QueueResponse<EnrollmentRowDto, EnrollmentMetaDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_get_queue(
@@ -42,9 +41,8 @@ pub(crate) async fn handle_get_queue(
     params(NisPreviewQuery),
     responses(
         (status = 200, body = ApiResponse<NisPreviewDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 409),
+        (status = 422)
     )
 )]
 pub(crate) async fn handle_preview_nis(
@@ -65,9 +63,7 @@ pub(crate) async fn handle_preview_nis(
     request_body = LockNisRequest,
     responses(
         (status = 201, body = ApiResponse<NisLockDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_lock_nis(

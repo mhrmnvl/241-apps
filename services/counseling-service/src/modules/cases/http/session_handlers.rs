@@ -3,7 +3,7 @@ use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -18,7 +18,7 @@ use crate::state::CounselingState;
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<CounselingSessionDto>>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_list_case_sessions(
@@ -38,8 +38,7 @@ pub(crate) async fn handle_list_case_sessions(
     request_body = CreateSessionInput,
     responses(
         (status = 201, body = ApiResponse<CounselingSessionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_create_case_session(
@@ -62,8 +61,7 @@ pub(crate) async fn handle_create_case_session(
     request_body = UpdateSessionInput,
     responses(
         (status = 200, body = ApiResponse<CounselingSessionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_case_session(
@@ -84,7 +82,7 @@ pub(crate) async fn handle_update_case_session(
     params(("id" = Uuid, Path), ("sessionId" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_case_session(

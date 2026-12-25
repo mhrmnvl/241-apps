@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -37,7 +37,7 @@ pub(crate) async fn handle_dimensions(
     params(CocurricularClassroomsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<CocurricularClassroomDto>>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_classrooms(
@@ -65,7 +65,7 @@ pub(crate) async fn handle_classrooms(
     params(("classroomId" = Uuid, Path), CocurricularSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<CocurricularDetailDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_detail(
@@ -87,7 +87,7 @@ pub(crate) async fn handle_detail(
     params(("classroomId" = Uuid, Path), CocurricularSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<Uuid>>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_list_teachers(
@@ -110,8 +110,7 @@ pub(crate) async fn handle_list_teachers(
     request_body = SetCocurricularTeachersRequest,
     responses(
         (status = 200, body = ApiResponse<Vec<Uuid>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_set_teachers(

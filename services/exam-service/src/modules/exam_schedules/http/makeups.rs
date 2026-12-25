@@ -3,7 +3,7 @@ use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -37,8 +37,7 @@ const MAKEUP_WRITE_PERMS: &[&str] = &[
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<AbsenteeDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_list_absentees(
@@ -62,9 +61,8 @@ pub(crate) async fn handle_list_absentees(
     request_body = CreateMakeupRequest,
     responses(
         (status = 201, body = ApiResponse<ExamScheduleDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_makeup(
@@ -86,7 +84,7 @@ pub(crate) async fn handle_create_makeup(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<ParticipantDto>>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_participants(
@@ -110,9 +108,8 @@ pub(crate) async fn handle_get_participants(
     request_body = AddParticipantsRequest,
     responses(
         (status = 204),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_add_participants(
@@ -137,8 +134,8 @@ pub(crate) async fn handle_add_participants(
     ),
     responses(
         (status = 204),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_remove_participant(

@@ -3,7 +3,7 @@ use axum::extract::{Query, State};
 use axum::routing::get;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use crate::modules::dashboard::dto::{DashboardQuery, DashboardResponseDto};
@@ -21,7 +21,6 @@ pub(super) fn router() -> Router<FinanceState> {
     params(DashboardQuery),
     responses(
         (status = 200, body = ApiResponse<DashboardResponseDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_get_dashboard(

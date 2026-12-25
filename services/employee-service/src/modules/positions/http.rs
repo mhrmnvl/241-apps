@@ -4,7 +4,7 @@ use axum::routing::get;
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use serde::Deserialize;
@@ -79,7 +79,7 @@ pub(crate) async fn handle_list_positions(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<PositionDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_position(
@@ -98,9 +98,8 @@ pub(crate) async fn handle_get_position(
     request_body = CreatePositionInput,
     responses(
         (status = 201, body = ApiResponse<PositionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_position(
@@ -122,9 +121,8 @@ pub(crate) async fn handle_create_position(
     request_body = UpdatePositionInput,
     responses(
         (status = 200, body = ApiResponse<PositionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_position(
@@ -146,8 +144,8 @@ pub(crate) async fn handle_update_position(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Position deleted"),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_position(

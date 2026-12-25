@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::routing::{get, post};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
@@ -40,7 +40,6 @@ pub(super) fn router() -> Router<PresenceState> {
     params(ListPeriodsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<AttendancePeriodDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_periods(
@@ -61,9 +60,8 @@ pub(crate) async fn handle_list_periods(
     params(("year" = i32, Path), ("month" = i32, Path)),
     responses(
         (status = 200, body = ApiResponse<AttendancePeriodDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_close_period(
@@ -86,7 +84,6 @@ pub(crate) async fn handle_close_period(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<PeriodClosedDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_is_period_closed(

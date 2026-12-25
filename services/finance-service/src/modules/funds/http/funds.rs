@@ -4,7 +4,7 @@ use axum::routing::{get, patch};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -34,7 +34,6 @@ pub(super) fn router() -> Router<FinanceState> {
     params(ListFundsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<FundDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_funds(
@@ -54,8 +53,7 @@ pub(crate) async fn handle_list_funds(
     request_body = CreateFundRequest,
     responses(
         (status = 201, body = ApiResponse<FundDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_fund(
@@ -76,8 +74,8 @@ pub(crate) async fn handle_create_fund(
     request_body = SetFundStatusRequest,
     responses(
         (status = 200, body = ApiResponse<FundDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_set_fund_status(
@@ -99,9 +97,8 @@ pub(crate) async fn handle_set_fund_status(
     request_body = UpdateFundRequest,
     responses(
         (status = 200, body = ApiResponse<FundDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_fund(
@@ -122,8 +119,8 @@ pub(crate) async fn handle_update_fund(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Fund deleted"),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_delete_fund(

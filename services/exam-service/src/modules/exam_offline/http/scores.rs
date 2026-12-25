@@ -4,7 +4,7 @@ use axum::extract::{Path, State};
 use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -45,8 +45,8 @@ pub(crate) async fn handle_list_schedules(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<OfflineRosterRowDto>>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_get_roster(
@@ -70,10 +70,8 @@ pub(crate) async fn handle_get_roster(
     request_body = SaveOfflineScoreRequest,
     responses(
         (status = 200, body = ApiResponse<OfflineRosterRowDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_save_score(
@@ -104,10 +102,8 @@ pub(crate) async fn handle_save_score(
     request_body = RequestOfflinePublicationRequest,
     responses(
         (status = 200, body = ApiResponse<OfflinePublicationCountsDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_request_publication(

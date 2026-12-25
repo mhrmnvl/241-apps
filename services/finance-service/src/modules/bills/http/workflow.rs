@@ -3,7 +3,7 @@ use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -19,9 +19,8 @@ use crate::state::FinanceState;
     request_body = AdjustBillRequest,
     responses(
         (status = 200, body = ApiResponse<StudentBillDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_adjust_bill(
@@ -44,9 +43,8 @@ pub(crate) async fn handle_adjust_bill(
     request_body = VoidBillRequest,
     responses(
         (status = 200, body = ApiResponse<StudentBillDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_void_bill(

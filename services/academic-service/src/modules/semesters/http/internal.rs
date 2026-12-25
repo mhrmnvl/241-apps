@@ -1,6 +1,6 @@
 use axum::Json;
 use axum::extract::{Path, State};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
@@ -52,7 +52,6 @@ pub(crate) async fn handle_list_semesters_internal(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<SemesterContextDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_semesters_by_ids(

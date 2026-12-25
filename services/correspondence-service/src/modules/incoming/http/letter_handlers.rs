@@ -4,7 +4,7 @@ use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::{PaginationParams, SortOrder};
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use serde::Deserialize;
@@ -40,7 +40,6 @@ pub(crate) struct ListIncomingLettersQuery {
     params(ListIncomingLettersQuery),
     responses(
         (status = 200, body = PaginatedResponse<IncomingLetter>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_incoming_letters(
@@ -77,7 +76,6 @@ pub(crate) async fn handle_list_incoming_letters(
     request_body = CreateIncomingLetterInput,
     responses(
         (status = 201, body = ApiResponse<IncomingLetter>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_create_incoming_letter(
@@ -97,7 +95,7 @@ pub(crate) async fn handle_create_incoming_letter(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<IncomingLetter>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_incoming_letter(
@@ -118,9 +116,8 @@ pub(crate) async fn handle_get_incoming_letter(
     request_body = UpdateIncomingLetterInput,
     responses(
         (status = 200, body = ApiResponse<IncomingLetter>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_incoming_letter(
@@ -141,7 +138,7 @@ pub(crate) async fn handle_update_incoming_letter(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Incoming letter deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_incoming_letter(

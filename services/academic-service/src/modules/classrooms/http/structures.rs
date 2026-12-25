@@ -4,7 +4,7 @@ use axum::routing::{get, patch};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
@@ -24,8 +24,7 @@ use crate::state::AcademicState;
     params(ListClassroomStructuresQuery),
     responses(
         (status = 200, body = PaginatedResponse<ClassroomContextStructureDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_classroom_structures(
@@ -56,10 +55,9 @@ pub(crate) async fn handle_list_classroom_structures(
     request_body = CreateClassroomStructureInput,
     responses(
         (status = 201, body = ApiResponse<ClassroomContextStructureDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_create_classroom_structure(
@@ -81,10 +79,9 @@ pub(crate) async fn handle_create_classroom_structure(
     request_body = UpdateClassroomStructureInput,
     responses(
         (status = 200, body = ApiResponse<ClassroomContextStructureDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_update_classroom_structure(
@@ -106,7 +103,7 @@ pub(crate) async fn handle_update_classroom_structure(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Classroom structure deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_classroom_structure(

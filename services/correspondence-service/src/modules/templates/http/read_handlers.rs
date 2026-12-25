@@ -1,7 +1,7 @@
 use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -28,7 +28,6 @@ pub(crate) struct ListTemplatesQuery {
     params(ListTemplatesQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<LetterTemplate>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_templates(
@@ -60,7 +59,7 @@ pub(crate) async fn handle_list_templates(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<LetterTemplate>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_template(

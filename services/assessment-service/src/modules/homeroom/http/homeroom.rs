@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde_json::json;
 use uuid::Uuid;
@@ -25,7 +25,7 @@ use crate::state::AssessmentState;
     params(HomeroomClassroomsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<SupervisedClassroom>>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_classrooms(
@@ -52,7 +52,7 @@ pub(crate) async fn handle_classrooms(
     params(("classroomId" = Uuid, Path), HomeroomSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<HomeroomDataDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_data(
@@ -75,8 +75,7 @@ pub(crate) async fn handle_get_data(
     request_body = SaveHomeroomDataRequest,
     responses(
         (status = 200, body = ApiResponse<SaveHomeroomDataResponse>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_save_data(
@@ -106,7 +105,7 @@ pub(crate) async fn handle_save_data(
     params(("classroomId" = Uuid, Path), HomeroomSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<LeggerDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_legger(
@@ -128,8 +127,7 @@ pub(crate) async fn handle_legger(
     params(("classroomId" = Uuid, Path), HomeroomSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<ClassroomLockResultDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_lock(
@@ -159,7 +157,7 @@ pub(crate) async fn handle_lock(
     params(("classroomId" = Uuid, Path), HomeroomSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<ClassroomUnlockResultDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_unlock(

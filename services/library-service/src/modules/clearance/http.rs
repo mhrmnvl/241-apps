@@ -3,7 +3,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
@@ -49,7 +49,7 @@ pub(super) fn router() -> Router<LibraryState> {
     params(("userId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<BorrowerClearance>),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_borrower_clearance(
@@ -70,7 +70,7 @@ pub(crate) async fn handle_borrower_clearance(
     params(("classroomId" = Uuid, Path), ClassroomClearanceQuery),
     responses(
         (status = 200, body = ApiResponse<ClassroomClearanceReport>),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_classroom_clearance(
@@ -101,7 +101,7 @@ pub(crate) async fn handle_classroom_clearance(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<BorrowerClearance>>),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_internal_batch_clearance(

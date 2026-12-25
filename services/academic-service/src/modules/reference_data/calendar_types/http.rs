@@ -4,7 +4,7 @@ use axum::routing::get;
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use serde::Deserialize;
@@ -58,7 +58,6 @@ pub(crate) fn router() -> Router<AcademicState> {
     params(ListCalendarTypesQuery),
     responses(
         (status = 200, body = PaginatedResponse<CalendarTypeDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_calendar_types(
@@ -86,7 +85,7 @@ pub(crate) async fn handle_list_calendar_types(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CalendarTypeDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_calendar_type(
@@ -107,8 +106,7 @@ pub(crate) async fn handle_get_calendar_type(
     request_body = CreateCalendarTypeInput,
     responses(
         (status = 201, body = ApiResponse<CalendarTypeDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_calendar_type(
@@ -130,9 +128,8 @@ pub(crate) async fn handle_create_calendar_type(
     request_body = UpdateCalendarTypeInput,
     responses(
         (status = 200, body = ApiResponse<CalendarTypeDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_calendar_type(
@@ -154,7 +151,7 @@ pub(crate) async fn handle_update_calendar_type(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Calendar type deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_calendar_type(

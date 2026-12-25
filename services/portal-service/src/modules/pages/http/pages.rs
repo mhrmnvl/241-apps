@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -38,7 +38,7 @@ pub(crate) async fn handle_list_pages(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<PortalPageDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_page(
@@ -57,7 +57,6 @@ pub(crate) async fn handle_get_page(
     request_body = CreatePageInput,
     responses(
         (status = 201, body = ApiResponse<PortalPageDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_create_page(
@@ -80,9 +79,8 @@ pub(crate) async fn handle_create_page(
     request_body = UpdatePageInput,
     responses(
         (status = 200, body = ApiResponse<PortalPageDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_page(
@@ -105,9 +103,8 @@ pub(crate) async fn handle_update_page(
     request_body = PageVersionInput,
     responses(
         (status = 200, body = ApiResponse<PortalPageDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_publish_page(
@@ -130,9 +127,8 @@ pub(crate) async fn handle_publish_page(
     request_body = PageVersionInput,
     responses(
         (status = 200, body = ApiResponse<PortalPageDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_unpublish_page(
@@ -154,7 +150,7 @@ pub(crate) async fn handle_unpublish_page(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Page deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_page(

@@ -3,7 +3,7 @@ use axum::response::Response;
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
@@ -25,9 +25,8 @@ use crate::state::CorrespondenceState;
     request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<OutgoingLetter>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_upload_outgoing_archive(
@@ -49,7 +48,7 @@ pub(crate) async fn handle_upload_outgoing_archive(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "Outgoing letter archive file bytes", content_type = "application/octet-stream"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_download_outgoing_archive(
@@ -72,8 +71,7 @@ pub(crate) async fn handle_download_outgoing_archive(
     ),
     responses(
         (status = 200, description = "Snapshot or live letterhead/signature asset bytes", content_type = "application/octet-stream"),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_download_snapshot_asset(

@@ -5,7 +5,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 
@@ -94,7 +94,6 @@ async fn handle_get_persis_setting(
     request_body = PersisReportSettingDto,
     responses(
         (status = 200, body = ApiResponse<PersisReportSettingDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 async fn handle_replace_persis_setting(

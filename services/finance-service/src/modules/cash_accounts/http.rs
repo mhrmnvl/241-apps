@@ -3,7 +3,7 @@ use axum::routing::{get, patch};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -37,7 +37,6 @@ pub(super) fn router() -> Router<FinanceState> {
     params(ListCashAccountsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<CashAccountDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_cash_accounts(
@@ -57,9 +56,8 @@ pub(crate) async fn handle_list_cash_accounts(
     request_body = CreateCashAccountRequest,
     responses(
         (status = 201, body = ApiResponse<CashAccountDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_cash_account(
@@ -80,7 +78,7 @@ pub(crate) async fn handle_create_cash_account(
     request_body = SetCashAccountStatusRequest,
     responses(
         (status = 200, body = ApiResponse<CashAccountDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_set_cash_account_status(
@@ -102,9 +100,8 @@ pub(crate) async fn handle_set_cash_account_status(
     request_body = UpdateCashAccountRequest,
     responses(
         (status = 200, body = ApiResponse<CashAccountDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_cash_account(

@@ -1,5 +1,5 @@
 use axum::extract::{Query, State};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use super::super::domain::{
@@ -34,7 +34,6 @@ pub(crate) async fn handle_get_public_homepage(
     security(()),
     responses(
         (status = 200, body = ApiResponse<PublicSearchResponseDto>),
-        (status = 400, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_public_search(
@@ -52,7 +51,7 @@ pub(crate) async fn handle_public_search(
     security(()),
     responses(
         (status = 200, body = ApiResponse<PageMetaDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_public_meta(

@@ -8,7 +8,7 @@ use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::multipart::UploadFileForm;
 use platform_core::multipart::read_single_file;
 use platform_core::response::ApiResponse;
@@ -37,8 +37,7 @@ const TEMPLATE_DISPOSITION: &str = "attachment; filename=\"student_import_templa
     params(ExportStudentsQuery),
     responses(
         (status = 200, description = "Excel file (.xlsx) containing exported students", content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_export_students(
@@ -63,7 +62,7 @@ pub(crate) async fn handle_export_students(
     tag = "Students",
     responses(
         (status = 200, description = "Blank Excel import template (.xlsx) for students", content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_import_template(
@@ -82,8 +81,7 @@ pub(crate) async fn handle_import_template(
     request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<BulkImportStudentsResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_bulk_import(
@@ -104,8 +102,7 @@ pub(crate) async fn handle_bulk_import(
     request_body = ResolveBulkImportConflictsDto,
     responses(
         (status = 201, body = ApiResponse<ResolveBulkImportResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_resolve_bulk_import(

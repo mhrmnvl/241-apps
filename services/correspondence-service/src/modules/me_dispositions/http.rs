@@ -5,7 +5,7 @@ use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use serde::Deserialize;
@@ -54,7 +54,6 @@ pub(crate) fn router() -> Router<CorrespondenceState> {
     params(ListMyDispositionsQuery),
     responses(
         (status = 200, body = PaginatedResponse<MyDisposition>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_my_dispositions(
@@ -87,7 +86,7 @@ pub(crate) async fn handle_list_my_dispositions(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<MyDisposition>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_my_disposition(
@@ -108,8 +107,7 @@ pub(crate) async fn handle_get_my_disposition(
     request_body = UpdateMyDispositionInput,
     responses(
         (status = 200, body = ApiResponse<MyDisposition>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_my_disposition(
@@ -130,7 +128,7 @@ pub(crate) async fn handle_update_my_disposition(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "Incoming letter scan file bytes for assigned disposition", content_type = "application/octet-stream"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_download_my_disposition_file(

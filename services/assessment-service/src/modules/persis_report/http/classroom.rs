@@ -2,7 +2,7 @@ use axum::extract::{Multipart, Path, State};
 use axum::response::Response;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::multipart::UploadFileForm;
 use platform_core::multipart::{MultipartFailure, read_single_file};
 use platform_core::response::ApiResponse;
@@ -26,8 +26,7 @@ const ZIP_MIME: &str = "application/zip";
     params(("classroomId" = Uuid, Path)),
     responses(
         (status = 200, description = "Class list in the PERSIS layout", content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(super) async fn handle_persis_roster(
@@ -48,9 +47,7 @@ pub(super) async fn handle_persis_roster(
     request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 200, body = ApiResponse<PersisClassStatusDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 413, body = ErrorEnvelope)
+        (status = 404),
     )
 )]
 pub(super) async fn handle_persis_upload(
@@ -82,8 +79,7 @@ pub(super) async fn handle_persis_upload(
     params(("classroomId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<PersisClassStatusDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(super) async fn handle_persis_status(
@@ -104,8 +100,7 @@ pub(super) async fn handle_persis_status(
     params(("classroomId" = Uuid, Path)),
     responses(
         (status = 200, description = "The package filled from the app", content_type = "application/zip"),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(super) async fn handle_persis_filled(

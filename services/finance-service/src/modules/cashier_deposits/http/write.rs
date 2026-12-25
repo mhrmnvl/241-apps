@@ -3,7 +3,7 @@ use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -21,9 +21,8 @@ use crate::state::FinanceState;
     request_body = CreateCashierDepositRequest,
     responses(
         (status = 201, body = ApiResponse<CashierDepositDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_create_cashier_deposit(
@@ -45,9 +44,8 @@ pub(crate) async fn handle_create_cashier_deposit(
     request_body = UpdateCashierDepositRequest,
     responses(
         (status = 200, body = ApiResponse<CashierDepositDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_update_cashier_deposit(
@@ -69,8 +67,8 @@ pub(crate) async fn handle_update_cashier_deposit(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CashierDepositDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_submit_cashier_deposit(
@@ -91,8 +89,8 @@ pub(crate) async fn handle_submit_cashier_deposit(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CashierDepositDto>),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_receive_cashier_deposit(
@@ -114,9 +112,8 @@ pub(crate) async fn handle_receive_cashier_deposit(
     request_body = RejectCashierDepositRequest,
     responses(
         (status = 200, body = ApiResponse<CashierDepositDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_reject_cashier_deposit(

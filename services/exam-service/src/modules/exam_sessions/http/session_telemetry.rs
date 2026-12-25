@@ -4,7 +4,7 @@ use axum::http::HeaderMap;
 use jiff::Timestamp;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -40,9 +40,8 @@ fn session_actor(user: &AuthenticatedUser, headers: &HeaderMap) -> Result<Sessio
     request_body = RecordViolationsRequest,
     responses(
         (status = 200, body = ApiResponse<ViolationCountDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_record_violations(
@@ -76,9 +75,8 @@ pub(crate) async fn handle_record_violations(
     request_body = RecordSessionEventsRequest,
     responses(
         (status = 200, body = ApiResponse<RecordSessionEventsResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_record_events(
@@ -106,9 +104,8 @@ pub(crate) async fn handle_record_events(
     ),
     responses(
         (status = 200, body = ApiResponse<SessionHeartbeatDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_heartbeat(
@@ -136,9 +133,8 @@ pub(crate) async fn handle_heartbeat(
     request_body = SessionSuspensionRequest,
     responses(
         (status = 201, body = ApiResponse<SessionSuspensionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_suspension(
@@ -164,9 +160,8 @@ pub(crate) async fn handle_suspension(
     request_body = ResumeSessionRequest,
     responses(
         (status = 200, body = ApiResponse<ResumeSessionResponseDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_resume(

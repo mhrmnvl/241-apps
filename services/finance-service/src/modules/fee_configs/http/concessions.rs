@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -40,9 +40,8 @@ pub(crate) async fn handle_list_concessions(
     request_body = CreateStudentFeeConcessionRequest,
     responses(
         (status = 201, body = ApiResponse<StudentFeeConcessionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_create_concession(
@@ -64,8 +63,7 @@ pub(crate) async fn handle_create_concession(
     request_body = UpdateStudentFeeConcessionRequest,
     responses(
         (status = 200, body = ApiResponse<StudentFeeConcessionDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_concession(

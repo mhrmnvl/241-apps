@@ -1,6 +1,6 @@
 use axum::extract::{Query, State};
 use platform_core::caller::Caller;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -23,8 +23,7 @@ pub(crate) struct OfficialsQuery {
     security(("bearerAuth" = []), ("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<OfficialDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_officials(

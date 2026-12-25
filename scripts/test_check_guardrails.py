@@ -328,8 +328,17 @@ class GuardrailsTest(unittest.TestCase):
         self.assertEqual(
             self.mod.check_endpoint_callers(self.root), [f"{path}: handle_open must say security(())"]
         )
-        self.write(path, endpoint("handle_mine", "responses((status = 401)),", "caller: AuthenticatedUser,"))
-        self.assertEqual(len(self.mod.check_endpoint_callers(self.root)), 1)
+        for described in (
+            "responses((status = 401)),",
+            "params(Page), responses((status = 400)),",
+            "request_body = Loan, responses((status = 422)),",
+            "responses((status = 404, body = ErrorEnvelope)),",
+        ):
+            self.write(path, endpoint("handle_mine", described, "caller: AuthenticatedUser,"))
+            self.assertEqual(len(self.mod.check_endpoint_callers(self.root)), 1, described)
+        described = "responses((status = 400), (status = 404)),"
+        self.write(path, endpoint("handle_mine", described, "caller: AuthenticatedUser,"))
+        self.assertEqual(self.mod.check_endpoint_callers(self.root), [])
 
     def test_a_setting_for_a_duration_has_the_unit_in_its_value(self):
         self.write("services/x-service/.env.example", "PORT=1\nUPSTREAM_TIMEOUT_MS=10\n# KEEP_DAYS=3\nCACHE_TTL=60s\n")

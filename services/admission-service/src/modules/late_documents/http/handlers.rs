@@ -3,7 +3,7 @@ use axum::extract::multipart::MultipartRejection;
 use axum::extract::{Multipart, Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::multipart::UploadFileForm;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
@@ -24,8 +24,7 @@ use crate::state::AdmissionState;
     params(LateDocumentQuery),
     responses(
         (status = 200, body = QueueResponse<LateDocumentRowDto, LateDocumentMetaDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_late_documents(
@@ -48,10 +47,8 @@ pub(crate) async fn handle_list_late_documents(
     request_body(content = UploadFileForm, content_type = "multipart/form-data"),
     responses(
         (status = 201, body = ApiResponse<LateDocumentSavedDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 413, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_upload_late_document(
@@ -81,9 +78,8 @@ pub(crate) async fn handle_upload_late_document(
     request_body = DecideLateDocumentRequest,
     responses(
         (status = 200, body = ApiResponse<LateDocumentSavedDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409)
     )
 )]
 pub(crate) async fn handle_decide_late_document(

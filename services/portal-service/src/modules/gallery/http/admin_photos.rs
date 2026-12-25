@@ -3,7 +3,7 @@ use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -21,8 +21,7 @@ use crate::state::PortalState;
     request_body = AddAlbumPhotoInput,
     responses(
         (status = 201, body = ApiResponse<GalleryPhotoAdminDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_add_album_photo(
@@ -45,8 +44,7 @@ pub(crate) async fn handle_add_album_photo(
     request_body = ReorderAlbumPhotosInput,
     responses(
         (status = 204, description = "Photo order updated"),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_reorder_album_photos(
@@ -68,8 +66,7 @@ pub(crate) async fn handle_reorder_album_photos(
     request_body = UpdateAlbumPhotoInput,
     responses(
         (status = 200, body = ApiResponse<GalleryPhotoAdminDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_update_album_photo(
@@ -91,7 +88,7 @@ pub(crate) async fn handle_update_album_photo(
     params(("id" = Uuid, Path), ("photoId" = Uuid, Path)),
     responses(
         (status = 204, description = "Album photo deleted"),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_delete_album_photo(

@@ -1,6 +1,6 @@
 use axum::Json;
 use axum::extract::{Query, State};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 
@@ -18,7 +18,6 @@ use crate::state::AcademicState;
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ScheduleRefDto>>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_by_ids(
@@ -39,8 +38,7 @@ pub(crate) async fn handle_list_by_ids(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<TimetableLessonDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_list_lessons(

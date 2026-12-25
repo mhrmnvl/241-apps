@@ -3,7 +3,7 @@ use axum::extract::{Path, State};
 use axum::http::HeaderMap;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
@@ -22,9 +22,7 @@ use crate::state::AdmissionState;
     request_body = ComposeNisRequest,
     responses(
         (status = 201, body = ApiResponse<NisComposeDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_compose_nis(
@@ -49,8 +47,6 @@ pub(crate) async fn handle_compose_nis(
     request_body = ProcessEnrollmentsRequest,
     responses(
         (status = 201, body = ApiResponse<ProcessEnrollmentsDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_process_enrollments(
@@ -76,10 +72,8 @@ pub(crate) async fn handle_process_enrollments(
     request_body = SetPlacementRequest,
     responses(
         (status = 200, body = ApiResponse<PlacementDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 422, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
     )
 )]
 pub(crate) async fn handle_set_placement(

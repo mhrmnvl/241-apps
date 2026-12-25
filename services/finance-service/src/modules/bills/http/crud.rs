@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::actor_names::with_actor_names;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -20,7 +20,6 @@ use crate::state::FinanceState;
     params(ListBillsQuery),
     responses(
         (status = 200, body = PaginatedResponse<StudentBillDto>),
-        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_list_bills(
@@ -40,7 +39,7 @@ pub(crate) async fn handle_list_bills(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<StudentBillDto>),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404)
     )
 )]
 pub(crate) async fn handle_get_bill(
@@ -60,10 +59,9 @@ pub(crate) async fn handle_get_bill(
     request_body = IssueBillRequest,
     responses(
         (status = 201, body = ApiResponse<StudentBillDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_issue_bill(
@@ -84,10 +82,9 @@ pub(crate) async fn handle_issue_bill(
     request_body = BulkSppRequest,
     responses(
         (status = 201, body = ApiResponse<BulkSppResponse>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope),
-        (status = 503, body = ErrorEnvelope)
+        (status = 404),
+        (status = 409),
+        (status = 503)
     )
 )]
 pub(crate) async fn handle_bulk_spp(
