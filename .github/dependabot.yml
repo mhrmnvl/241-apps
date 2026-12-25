@@ -71,6 +71,8 @@ updates:
     commit-message:
       prefix: "chore"
       include: "scope"
+    ignore:
+      - dependency-name: "oven/bun"
     groups:
       docker-base-images:
         patterns:
