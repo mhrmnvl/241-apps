@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { compressImage } from '@mts241alikhlash/web-shared/utils/compress-image'
 import { useRouter, useRoute } from 'vue-router'
 import { BackButton } from '@mts241alikhlash/ui'
-import { onMounted, ref } from 'vue'
+import { onMounted } from 'vue'
 import { Card } from '@mts241alikhlash/ui/card'
 import {
   Select,
@@ -20,15 +19,9 @@ import {
   TabsTrigger,
 } from '@mts241alikhlash/ui/tabs'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@mts241alikhlash/ui/tooltip'
-import { Camera, Loader2, PencilLine, Trash2 } from '@lucide/vue'
-import { Avatar, AvatarImage, AvatarFallback } from '@mts241alikhlash/ui/avatar'
+import { Loader2, PencilLine } from '@lucide/vue'
 
+import ProfilePhoto from '../components/ProfilePhoto.vue'
 import PersonalInfoTab from '../components/PersonalInfoTab.vue'
 import SchoolIdentityCard from '../components/SchoolIdentityCard.vue'
 import { EditAddressDialog } from '../../address'
@@ -58,16 +51,6 @@ const {
   setPhoto,
   clearPhoto,
 } = useProfileView()
-
-const photoInput = ref<HTMLInputElement | null>(null)
-
-async function onPhotoPicked(event: Event) {
-  const input = event.target as HTMLInputElement
-  const picked = input.files?.[0]
-  input.value = ''
-  const file = picked && (await compressImage(picked))
-  if (file) await setPhoto(file)
-}
 
 onMounted(reloadProfile)
 
@@ -110,72 +93,15 @@ useBreadcrumbs(() => {
               @click="router.back()"
             />
             <div class="flex flex-col items-center text-center shrink-0">
-              <div class="relative shrink-0 mb-4">
-                <Avatar class="size-24 border-2 border-primary/20">
-                  <AvatarImage
-                    v-if="profile.avatarUrl"
-                    :src="profile.avatarUrl"
-                    :alt="profile.name"
-                  />
-                  <AvatarFallback
-                    class="bg-primary/10 text-2xl font-semibold text-primary"
-                  >
-                    {{ initials }}
-                  </AvatarFallback>
-                </Avatar>
-
-                <template v-if="isOwnProfile">
-                  <input
-                    ref="photoInput"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,image/avif"
-                    class="hidden"
-                    @change="onPhotoPicked"
-                  />
-                  <TooltipProvider :delay-duration="300">
-                    <Tooltip>
-                      <TooltipTrigger as-child>
-                        <button
-                          type="button"
-                          :aria-label="
-                            profile.avatarUrl ? 'Ganti foto' : 'Unggah foto'
-                          "
-                          :disabled="isUploadingPhoto"
-                          class="absolute -bottom-1 -right-1 flex size-8 items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground shadow-sm transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
-                          @click="photoInput?.click()"
-                        >
-                          <Loader2
-                            v-if="isUploadingPhoto"
-                            class="size-4 animate-spin"
-                          />
-                          <Camera
-                            v-else
-                            class="size-4"
-                          />
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom">
-                        {{ profile.avatarUrl ? 'Ganti foto' : 'Unggah foto' }}
-                      </TooltipContent>
-                    </Tooltip>
-                    <Tooltip v-if="profile.avatarUrl && !isUploadingPhoto">
-                      <TooltipTrigger as-child>
-                        <button
-                          type="button"
-                          aria-label="Hapus foto"
-                          class="absolute -bottom-1 -left-1 flex size-8 items-center justify-center rounded-full border-2 border-background bg-destructive text-destructive-foreground shadow-sm transition-opacity hover:opacity-90 cursor-pointer"
-                          @click="clearPhoto"
-                        >
-                          <Trash2 class="size-4" />
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom">
-                        Hapus foto
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </template>
-              </div>
+              <ProfilePhoto
+                :name="profile.name"
+                :initials="initials"
+                :url="profile.avatarUrl"
+                :editable="isOwnProfile"
+                :uploading="isUploadingPhoto"
+                @pick="setPhoto"
+                @remove="clearPhoto"
+              />
 
               <h2 class="text-xl font-semibold text-foreground line-clamp-2">
                 {{ profile.name }}
