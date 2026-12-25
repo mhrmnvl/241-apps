@@ -1,0 +1,12 @@
+CREATE INDEX addresses_school_unit_id_idx ON addresses (school_unit_id);
+CREATE INDEX files_uploaded_by_id_idx ON files (uploaded_by_id);
+CREATE INDEX password_reset_tokens_user_id_idx ON password_reset_tokens (user_id);
+CREATE INDEX profiles_religion_id_idx ON profiles (religion_id);
+CREATE INDEX profiles_blood_type_id_idx ON profiles (blood_type_id);
+CREATE INDEX profiles_avatar_file_id_idx ON profiles (avatar_file_id);
+CREATE INDEX role_permissions_permission_id_idx ON role_permissions (permission_id);
+CREATE INDEX school_unit_social_medias_social_media_id_idx ON school_unit_social_medias (social_media_id);
+CREATE INDEX school_unit_social_medias_school_unit_id_idx ON school_unit_social_medias (school_unit_id);
+CREATE INDEX school_units_type_id_idx ON school_units (type_id);
+CREATE INDEX sso_authorization_codes_parent_session_id_idx ON sso_authorization_codes (parent_session_id);
+CREATE INDEX user_roles_role_id_idx ON user_roles (role_id);

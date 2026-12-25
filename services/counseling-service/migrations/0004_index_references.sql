@@ -1,0 +1,9 @@
+CREATE INDEX counseling_letter_settings_logo_attachment_id_idx ON counseling_letter_settings (logo_attachment_id);
+CREATE INDEX counseling_letter_settings_stamp_attachment_id_idx ON counseling_letter_settings (stamp_attachment_id);
+CREATE INDEX counseling_letters_incident_id_idx ON counseling_letters (incident_id);
+CREATE INDEX counseling_letters_case_id_idx ON counseling_letters (case_id);
+CREATE INDEX counseling_letters_primary_signer_id_idx ON counseling_letters (primary_signer_id);
+CREATE INDEX counseling_letters_secondary_signer_id_idx ON counseling_letters (secondary_signer_id);
+CREATE INDEX counseling_letters_signed_archive_attachment_id_idx ON counseling_letters (signed_archive_attachment_id);
+CREATE INDEX counseling_signers_signature_attachment_id_idx ON counseling_signers (signature_attachment_id);
+CREATE INDEX student_incidents_ethics_rule_id_idx ON student_incidents (ethics_rule_id);
