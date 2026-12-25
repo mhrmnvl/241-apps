@@ -1,6 +1,6 @@
 mod describe;
 
-use std::cell::RefCell;
+use std::cell::Cell;
 use std::sync::{Arc, OnceLock};
 
 use axum::Router;
@@ -11,7 +11,7 @@ use axum::http::{HeaderMap, Method};
 use axum::middleware::{Next, from_fn_with_state};
 use axum::response::Response;
 use serde::Deserialize;
-use serde_json::{Map, Value};
+use serde_json::json;
 use uuid::Uuid;
 
 use self::describe::describe;
@@ -21,13 +21,7 @@ const MAX_READ_BODY_BYTES: u64 = 256 * 1024;
 const MAX_USER_AGENT_LEN: usize = 512;
 
 tokio::task_local! {
-    static CHANGE: RefCell<Noted>;
-}
-
-#[derive(Default)]
-struct Noted {
-    has_entry: bool,
-    details: Map<String, Value>,
+    static HAS_ENTRY: Cell<bool>;
 }
 
 #[derive(Clone, Default)]
@@ -59,20 +53,7 @@ pub async fn skip_change_log(request: Request, next: Next) -> Response {
 }
 
 pub fn mark_change_recorded() {
-    CHANGE
-        .try_with(|change| change.borrow_mut().has_entry = true)
-        .ok();
-}
-
-pub fn add_change_detail(key: &'static str, value: impl Into<Value>) {
-    CHANGE
-        .try_with(|change| {
-            change
-                .borrow_mut()
-                .details
-                .insert(key.to_owned(), value.into());
-        })
-        .ok();
+    HAS_ENTRY.try_with(|has_entry| has_entry.set(true)).ok();
 }
 
 async fn record_changes(
@@ -88,16 +69,16 @@ async fn record_changes(
     let actor = ChangeActor::default();
     request.extensions_mut().insert(actor.clone());
 
-    let (response, mut noted) = CHANGE
-        .scope(RefCell::default(), async {
+    let (response, has_entry) = HAS_ENTRY
+        .scope(Cell::new(false), async {
             let response = next.run(request).await;
-            (response, CHANGE.with(RefCell::take))
+            (response, HAS_ENTRY.get())
         })
         .await;
     let Some(user_id) = actor.0.get().cloned() else {
         return response;
     };
-    if noted.has_entry || !response.status().is_success() {
+    if has_entry || !response.status().is_success() {
         return response;
     }
 
@@ -108,10 +89,6 @@ async fn record_changes(
     } else {
         response
     };
-    noted
-        .details
-        .insert("method".to_owned(), method.as_str().into());
-    noted.details.insert("path".to_owned(), change.path.into());
     safe_write_audit(
         client.as_ref(),
         AuditLogEntry {
@@ -119,7 +96,7 @@ async fn record_changes(
             action: change.action,
             resource: change.resource,
             resource_id: change.resource_id,
-            metadata: Some(Value::Object(noted.details)),
+            metadata: Some(json!({ "method": method.as_str(), "path": change.path })),
             ip_address: None,
             user_agent,
         },

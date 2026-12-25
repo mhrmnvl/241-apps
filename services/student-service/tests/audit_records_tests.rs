@@ -3,7 +3,7 @@ mod placement_world;
 
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
-use serde_json::{Value, json};
+use serde_json::json;
 use sqlx::PgPool;
 
 use placement_world::{ENTRIES, Entry, FULL, OPEN, TestResult, World};
@@ -19,15 +19,6 @@ fn expected_action(entry: Entry) -> &'static str {
     }
 }
 
-async fn audit_records(world: &World) -> TestResult<Vec<Value>> {
-    let requests = world.server.received_requests().await.unwrap_or_default();
-    requests
-        .iter()
-        .filter(|request| request.url.path() == "/audit-logs")
-        .map(|request| Ok(serde_json::from_slice(&request.body)?))
-        .collect()
-}
-
 #[sqlx::test(migrations = "./migrations")]
 async fn every_saved_entry_leaves_one_record_without_personal_data(pool: PgPool) -> TestResult {
     let world = World::start(pool, true).await?;
@@ -37,12 +28,12 @@ async fn every_saved_entry_leaves_one_record_without_personal_data(pool: PgPool)
         let result = world.attempt(&request).await?;
         assert_eq!(result, Ok(()), "{entry:?}");
 
-        let records = audit_records(&world).await?;
+        let records = world.audit_log.entries()?;
         assert_eq!(records.len(), index + 1, "{entry:?}");
         let record = &records[index];
-        assert_eq!(record["action"], expected_action(entry));
-        assert!(record["userId"].is_string(), "{record}");
-        let text = record.to_string();
+        assert_eq!(record.action, expected_action(entry));
+        assert!(record.user_id.is_some(), "{record:?}");
+        let text = format!("{record:?}");
         for value in ["320401", "Siswa Baru", "SantriPass2026!", "2011-04-12"] {
             assert!(!text.contains(value), "{entry:?} {text}");
         }
@@ -58,7 +49,7 @@ async fn a_refused_entry_leaves_no_record(pool: PgPool) -> TestResult {
         let request = world.prepare(entry, (room.id, &room.code)).await?;
         assert!(world.attempt(&request).await?.is_err(), "{entry:?}");
     }
-    assert_eq!(audit_records(&world).await?, [] as [Value; 0]);
+    assert!(world.audit_log.entries()?.is_empty());
     Ok(())
 }
 
@@ -78,10 +69,10 @@ async fn an_update_records_the_names_of_the_sent_fields(pool: PgPool) -> TestRes
     let (status, answer) = world.send(request).await?;
 
     assert_eq!(status, StatusCode::OK, "{answer}");
-    let records = audit_records(&world).await?;
+    let records = world.audit_log.entries()?;
     assert_eq!(records.len(), 1);
-    assert_eq!(records[0]["action"], "students.update");
-    assert_eq!(records[0]["resourceId"], student.to_string());
-    assert_eq!(records[0]["metadata"], json!({ "fields": ["nis"] }));
+    assert_eq!(records[0].action, "students.update");
+    assert_eq!(records[0].resource_id, Some(student.to_string()));
+    assert_eq!(records[0].metadata, Some(json!({ "fields": ["nis"] })));
     Ok(())
 }

@@ -57,7 +57,7 @@ async fn who_received_or_lost_a_role_is_written_to_the_history(pool: PgPool) -> 
     .fetch_all(&pool)
     .await?;
     let actions: Vec<&str> = rows.iter().map(|row| row.0.as_str()).collect();
-    assert_eq!(actions, ["roles.assign", "roles.users.delete"]);
+    assert_eq!(actions, ["roles.assign", "roles.unassign"]);
     for (_, user_id, resource_id, metadata) in &rows {
         assert_eq!(*user_id, Some(admin));
         assert_eq!(*resource_id, Some(role));
