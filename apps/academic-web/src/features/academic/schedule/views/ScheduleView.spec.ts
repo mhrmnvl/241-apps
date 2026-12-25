@@ -24,7 +24,10 @@ vi.mock('@/features/academic/lesson', () => ({
     listByClassroom: mocks.listByClassroom,
   },
 }))
-vi.mock('@/features/academic/time-slot', () => ({ timeSlotApi: {} }))
+vi.mock('@/features/academic/time-slot', async () => ({
+  timeSlotApi: {},
+  WEEK_DAYS: (await import('@/features/academic/time-slot/constants')).WEEK_DAYS,
+}))
 
 import ScheduleView from './ScheduleView.vue'
 

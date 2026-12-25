@@ -882,7 +882,7 @@ describe('MyFinanceView', () => {
     expect(wrapper.text()).toContain('TRF-202612-0002')
     expect(wrapper.text()).toContain('Ditolak')
     expect(wrapper.text()).toContain('Nominal di struk tidak terbaca')
-    expect(wrapper.text()).toContain('dari 25 konfirmasi transfer')
+    expect(wrapper.text()).toContain('dari 120 konfirmasi transfer')
 
     await wrapper
       .get('[data-testid="open-transfer-confirmation-button"]')
