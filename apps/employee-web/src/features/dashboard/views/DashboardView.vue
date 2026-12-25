@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PageCard } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import AttendanceTodayCard from '../components/AttendanceTodayCard.vue'
@@ -29,7 +30,7 @@ const showManagement = computed(
 </script>
 
 <template>
-  <div class="space-y-6 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
+  <PageCard title="Dasbor">
     <section
       v-if="showManagement"
       class="space-y-3"
@@ -62,5 +63,5 @@ const showManagement = computed(
     >
       Belum ada ringkasan untuk akun ini.
     </p>
-  </div>
+  </PageCard>
 </template>

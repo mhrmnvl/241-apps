@@ -21,17 +21,14 @@ defineProps<{ payslip: PayslipDetail }>()
 <template>
   <div class="space-y-6">
     <div class="flex flex-wrap items-start justify-between gap-4">
-      <div class="flex items-start gap-3">
-        <slot name="leading" />
-        <div>
-          <h1 class="text-lg font-semibold">
-            Slip Gaji {{ formatMonthYear(payslip.run.year, payslip.run.month) }}
-          </h1>
-          <p class="text-sm text-muted-foreground">
-            {{ payslip.employee.displayName ?? '-' }} ·
-            {{ payslip.employee.username }}
-          </p>
-        </div>
+      <div>
+        <h2 class="text-base font-semibold">
+          Slip Gaji {{ formatMonthYear(payslip.run.year, payslip.run.month) }}
+        </h2>
+        <p class="text-sm text-muted-foreground">
+          {{ payslip.employee.displayName ?? '-' }} ·
+          {{ payslip.employee.username }}
+        </p>
       </div>
       <Badge
         :variant="payslip.run.status === 'APPROVED' ? 'default' : 'secondary'"
@@ -41,7 +38,7 @@ defineProps<{ payslip: PayslipDetail }>()
     </div>
 
     <div>
-      <h2 class="mb-2 text-sm font-medium">Kehadiran bulan ini</h2>
+      <h3 class="mb-2 text-sm font-medium">Kehadiran bulan ini</h3>
       <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <div
           v-for="(label, key) in ATTENDANCE_LABEL"
@@ -61,7 +58,7 @@ defineProps<{ payslip: PayslipDetail }>()
     </div>
 
     <div>
-      <h2 class="mb-2 text-sm font-medium">Rincian</h2>
+      <h3 class="mb-2 text-sm font-medium">Rincian</h3>
       <Table>
         <TableHeader>
           <TableRow>

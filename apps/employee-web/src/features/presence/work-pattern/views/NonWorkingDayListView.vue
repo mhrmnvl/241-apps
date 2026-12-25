@@ -3,22 +3,17 @@ import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { CalendarSync } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { ConfirmDialog, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import {
+  ConfirmDialog,
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  SelectFilter,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
 import { notifyEmployeeError } from '@/shared/api/errorMessage'
+import { yearOptions } from '@/shared/period'
 import { createNonWorkingDayColumns } from '../components/nonWorkingDayColumns'
 import SyncHolidayDialog from '../components/SyncHolidayDialog.vue'
 import {
@@ -29,7 +24,7 @@ import type { BulkNonWorkingDayItem, NonWorkingDay } from '../types'
 
 const { can } = useRoleGuard()
 const currentYear = new Date().getFullYear()
-const YEAR_OPTIONS = Array.from({ length: 5 }, (_, i) => currentYear - 2 + i)
+const YEAR_OPTIONS = yearOptions(currentYear)
 
 const year = ref(currentYear)
 const syncDialogOpen = ref(false)
@@ -83,71 +78,64 @@ const tableColumns = computed(() =>
 </script>
 
 <template>
-  <div class="px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Card gap="none">
-      <CardHeader standard>
-        <CardTitle size="lg">Hari Libur</CardTitle>
-        <Button
-          v-if="can('non-working-days.create')"
-          @click="syncDialogOpen = true"
-        >
-          <CalendarSync class="h-4 w-4" />
-          Sinkronisasi dari Kalender
-        </Button>
-      </CardHeader>
-
-      <CardContent
-        variant="standard"
-        class="space-y-6"
+  <PageCard title="Hari Libur">
+    <template #actions>
+      <Button
+        v-if="can('non-working-days.create')"
+        @click="syncDialogOpen = true"
       >
-        <div class="flex flex-wrap items-center gap-3">
-          <Select v-model="selectedYear">
-            <SelectTrigger class="w-[120px]">
-              <SelectValue placeholder="Tahun" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem
-                v-for="y in YEAR_OPTIONS"
-                :key="y"
-                :value="String(y)"
-              >
-                {{ y }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        <CalendarSync class="h-4 w-4" />
+        Sinkronisasi dari Kalender
+      </Button>
+    </template>
 
-        <DataTable
-          :columns="tableColumns"
-          :data="days"
-          :is-loading="daysQuery.isPending.value"
-          item-label="hari libur"
-        >
-          <template #empty>
-            <DataTableEmpty
-              message="Belum ada hari libur terdaftar pada tahun ini."
-            />
-          </template>
-        </DataTable>
+    <ServiceUnavailable
+      v-if="daysQuery.isError.value"
+      subject="Daftar hari libur"
+      message="Terjadi gangguan saat mengambil daftar hari libur."
+      :retry="() => void daysQuery.refetch()"
+      :is-retrying="daysQuery.isFetching.value"
+    />
 
-        <SyncHolidayDialog
-          v-if="can('non-working-days.create')"
-          v-model:open="syncDialogOpen"
-          :year="year"
-          :is-importing="bulkImportHolidaysMutation.isPending.value"
-          @import="void handleImport($event)"
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="tableColumns"
+      :data="days"
+      :is-loading="daysQuery.isPending.value"
+      item-label="hari libur"
+    >
+      <template #filters>
+        <SelectFilter
+          v-model="selectedYear"
+          label="Tahun"
+          :options="YEAR_OPTIONS"
         />
-
-        <ConfirmDialog
-          v-model:open="deleteDialogOpen"
-          title="Hapus Hari Libur?"
-          :description="`Hapus hari libur “${deletingDay?.name ?? ''}” (${deletingDay?.date ?? ''})?`"
-          confirm-label="Hapus"
-          :busy="deleteHolidayMutation.isPending.value"
-          destructive
-          @confirm="void confirmDelete()"
+      </template>
+      <template #empty>
+        <DataTableEmpty
+          message="Belum ada hari libur terdaftar pada tahun ini."
         />
-      </CardContent>
-    </Card>
-  </div>
+      </template>
+    </DataTable>
+
+    <template #dialogs>
+      <SyncHolidayDialog
+        v-if="can('non-working-days.create')"
+        v-model:open="syncDialogOpen"
+        :year="year"
+        :is-importing="bulkImportHolidaysMutation.isPending.value"
+        @import="void handleImport($event)"
+      />
+      <ConfirmDialog
+        v-model:open="deleteDialogOpen"
+        title="Hapus Hari Libur?"
+        :description="`Hapus hari libur “${deletingDay?.name ?? ''}” (${deletingDay?.date ?? ''})?`"
+        confirm-label="Hapus"
+        :busy="deleteHolidayMutation.isPending.value"
+        destructive
+        @confirm="void confirmDelete()"
+      />
+    </template>
+  </PageCard>
 </template>

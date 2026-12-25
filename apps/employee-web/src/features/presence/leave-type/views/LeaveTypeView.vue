@@ -3,14 +3,14 @@ import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { ConfirmDialog, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+  ConfirmDialog,
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import { notifyEmployeeError } from '@/shared/api/errorMessage'
 import { createLeaveTypeColumns } from '../components/leaveTypeColumns'
 import LeaveTypeFormDialog from '../components/LeaveTypeFormDialog.vue'
@@ -94,48 +94,54 @@ const tableColumns = computed(() =>
 </script>
 
 <template>
-  <div class="px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Card gap="none">
-      <CardHeader standard>
-        <CardTitle size="lg">Jenis Izin &amp; Cuti</CardTitle>
-        <Button
-          v-if="can('leave-types.create')"
-          @click="startNew"
-        >
-          <Plus class="h-4 w-4" />
-          Tambah
-        </Button>
-      </CardHeader>
+  <PageCard title="Jenis Izin & Cuti">
+    <template #actions>
+      <Button
+        v-if="can('leave-types.create')"
+        @click="startNew"
+      >
+        <Plus class="h-4 w-4" />
+        Tambah
+      </Button>
+    </template>
 
-      <CardContent variant="standard">
-        <DataTable
-          :columns="tableColumns"
-          :data="leaveTypes"
-          :is-loading="listQuery.isPending.value"
-          item-label="jenis izin/cuti"
-        >
-          <template #empty>
-            <DataTableEmpty message="Belum ada jenis izin atau cuti." />
-          </template>
-        </DataTable>
+    <ServiceUnavailable
+      v-if="listQuery.isError.value"
+      subject="Daftar jenis izin dan cuti"
+      message="Terjadi gangguan saat mengambil daftar jenis izin dan cuti."
+      :retry="() => void listQuery.refetch()"
+      :is-retrying="listQuery.isFetching.value"
+    />
 
-        <LeaveTypeFormDialog
-          v-model:open="dialogOpen"
-          :initial-data="editing"
-          :is-saving="isSaving"
-          @submit="void handleSubmit($event)"
-        />
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="tableColumns"
+      :data="leaveTypes"
+      :is-loading="listQuery.isPending.value"
+      item-label="jenis izin/cuti"
+    >
+      <template #empty>
+        <DataTableEmpty message="Belum ada jenis izin atau cuti." />
+      </template>
+    </DataTable>
 
-        <ConfirmDialog
-          v-model:open="deleteDialogOpen"
-          title="Hapus Jenis Izin / Cuti?"
-          :description="`Hapus “${deletingTarget?.name ?? ''}”? Jika sudah dipakai pengajuan, nonaktifkan saja.`"
-          confirm-label="Hapus"
-          :busy="deleteMutation.isPending.value"
-          destructive
-          @confirm="void confirmDelete()"
-        />
-      </CardContent>
-    </Card>
-  </div>
+    <template #dialogs>
+      <LeaveTypeFormDialog
+        v-model:open="dialogOpen"
+        :initial-data="editing"
+        :is-saving="isSaving"
+        @submit="void handleSubmit($event)"
+      />
+      <ConfirmDialog
+        v-model:open="deleteDialogOpen"
+        title="Hapus Jenis Izin / Cuti?"
+        :description="`Hapus “${deletingTarget?.name ?? ''}”? Jika sudah dipakai pengajuan, nonaktifkan saja.`"
+        confirm-label="Hapus"
+        :busy="deleteMutation.isPending.value"
+        destructive
+        @confirm="void confirmDelete()"
+      />
+    </template>
+  </PageCard>
 </template>
