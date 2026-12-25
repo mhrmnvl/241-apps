@@ -30,7 +30,6 @@ pub(crate) fn router() -> Router<CorrespondenceState> {
     responses(
         (status = 200, body = ApiResponse<DashboardSummary>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_dashboard(

@@ -21,7 +21,7 @@ use crate::state::IdentityState;
     tag = "Accounts",
     params(("userId" = Uuid, Path, description = "User UUID")),
     security(("provisioningToken" = [])),
-    responses((status = 200, body = ApiResponse<AccountSummaryResponseDto>), (status = 401), (status = 404))
+    responses((status = 200, body = ApiResponse<AccountSummaryResponseDto>), (status = 404))
 )]
 pub async fn handle_get_one(
     State(state): State<IdentityState>,
@@ -40,7 +40,7 @@ pub async fn handle_get_one(
     params(("userId" = Uuid, Path, description = "User UUID")),
     request_body = SetAccountActiveDto,
     security(("provisioningToken" = [])),
-    responses((status = 200, body = ApiResponse<UserPublicResponseDto>), (status = 401), (status = 404))
+    responses((status = 200, body = ApiResponse<UserPublicResponseDto>), (status = 404))
 )]
 pub async fn handle_set_active(
     State(state): State<IdentityState>,
@@ -59,7 +59,7 @@ pub async fn handle_set_active(
     tag = "Accounts",
     params(("userId" = Uuid, Path, description = "User UUID")),
     security(("provisioningToken" = [])),
-    responses((status = 204), (status = 401), (status = 404))
+    responses((status = 204), (status = 404))
 )]
 pub async fn handle_deprovision(
     State(state): State<IdentityState>,
@@ -80,7 +80,6 @@ pub async fn handle_deprovision(
     responses(
         (status = 200, body = ApiResponse<AccountProfileResponseDto>),
         (status = 400),
-        (status = 401),
         (status = 404),
         (status = 409)
     )
@@ -103,7 +102,7 @@ pub async fn handle_update_profile(
     params(("userId" = Uuid, Path, description = "User UUID")),
     request_body = AssignAccountRoleDto,
     security(("provisioningToken" = [])),
-    responses((status = 204), (status = 401), (status = 404))
+    responses((status = 204), (status = 404))
 )]
 pub async fn handle_assign_role(
     State(state): State<IdentityState>,

@@ -26,8 +26,6 @@ const VIEW_PERMS: &[&str] = &[
     params(("id" = Uuid, Path), ScheduleSessionsQuery),
     responses(
         (status = 200, body = PaginatedResponse<ScheduleSessionDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -52,8 +50,6 @@ pub(crate) async fn handle_list_schedule_sessions(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<AuditLogDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -77,8 +73,6 @@ pub(crate) async fn handle_list_session_audit_logs(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<SessionTimelineEntryDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

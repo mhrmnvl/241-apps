@@ -24,8 +24,6 @@ const PRESET_READ_PERMS: &[&str] = &[
     summary = "List the default enforcement policy presets",
     responses(
         (status = 200, body = ApiResponse<Vec<ExamPolicyPresetDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_presets(
@@ -49,8 +47,6 @@ pub(crate) async fn handle_list_presets(
     responses(
         (status = 200, body = ApiResponse<ExamPolicyPresetDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

@@ -22,8 +22,6 @@ use crate::state::FinanceState;
     responses(
         (status = 201, body = ApiResponse<CashierDepositDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -48,8 +46,6 @@ pub(crate) async fn handle_create_cashier_deposit(
     responses(
         (status = 200, body = ApiResponse<CashierDepositDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -73,8 +69,6 @@ pub(crate) async fn handle_update_cashier_deposit(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CashierDepositDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -97,8 +91,6 @@ pub(crate) async fn handle_submit_cashier_deposit(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CashierDepositDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -123,8 +115,6 @@ pub(crate) async fn handle_receive_cashier_deposit(
     responses(
         (status = 200, body = ApiResponse<CashierDepositDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

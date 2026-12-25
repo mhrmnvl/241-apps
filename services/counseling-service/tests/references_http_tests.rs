@@ -235,8 +235,8 @@ async fn mount_employee_and_profile_mocks(server: &MockServer, ids: &RefTestIds)
         .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
-                { "userId": ids.student_user_id, "name": "Ahmad Fauzi" },
-                { "userId": ids.emp_user_id, "name": "Ustadzah Aisyah" }
+                { "userId": ids.student_user_id, "username": "user", "isActive": true, "name": "Ahmad Fauzi" },
+                { "userId": ids.emp_user_id, "username": "user", "isActive": true, "name": "Ustadzah Aisyah" }
             ]
         })))
         .mount(server)

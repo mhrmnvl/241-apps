@@ -55,7 +55,6 @@ pub(crate) fn upload_router() -> Router<CorrespondenceState> {
     params(ListSignersQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<CorrespondenceSigner>>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_signers(
@@ -82,7 +81,6 @@ pub(crate) async fn handle_list_signers(
     responses(
         (status = 201, body = ApiResponse<CorrespondenceSigner>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_signer(
@@ -104,7 +102,6 @@ pub(crate) async fn handle_create_signer(
     responses(
         (status = 200, body = ApiResponse<CorrespondenceSigner>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -126,7 +123,6 @@ pub(crate) async fn handle_update_signer(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Signer deleted"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -149,7 +145,6 @@ pub(crate) async fn handle_delete_signer(
     responses(
         (status = 200, body = ApiResponse<CorrespondenceSigner>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -172,7 +167,6 @@ pub(crate) async fn handle_upload_signer_signature(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "Signature image bytes", content_type = "application/octet-stream"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

@@ -46,8 +46,6 @@ pub(super) fn router() -> Router<EmployeeState> {
     params(ListEmploymentTypesQuery),
     responses(
         (status = 200, body = PaginatedResponse<EmploymentTypeDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_employment_types(
@@ -74,8 +72,6 @@ pub(crate) async fn handle_list_employment_types(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<EmploymentTypeDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -96,8 +92,6 @@ pub(crate) async fn handle_get_employment_type(
     responses(
         (status = 201, body = ApiResponse<EmploymentTypeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -121,8 +115,6 @@ pub(crate) async fn handle_create_employment_type(
     responses(
         (status = 200, body = ApiResponse<EmploymentTypeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -145,8 +137,6 @@ pub(crate) async fn handle_update_employment_type(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Employment type deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

@@ -35,8 +35,6 @@ pub(super) fn router() -> Router<FinanceState> {
     responses(
         (status = 200, body = ApiResponse<Vec<FundDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_funds(
@@ -57,8 +55,6 @@ pub(crate) async fn handle_list_funds(
     responses(
         (status = 201, body = ApiResponse<FundDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -80,8 +76,6 @@ pub(crate) async fn handle_create_fund(
     request_body = SetFundStatusRequest,
     responses(
         (status = 200, body = ApiResponse<FundDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -106,8 +100,6 @@ pub(crate) async fn handle_set_fund_status(
     responses(
         (status = 200, body = ApiResponse<FundDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -130,8 +122,6 @@ pub(crate) async fn handle_update_fund(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Fund deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

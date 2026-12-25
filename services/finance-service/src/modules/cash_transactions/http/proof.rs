@@ -23,8 +23,6 @@ use crate::state::FinanceState;
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "Proof file bytes", content_type = "application/octet-stream"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -51,8 +49,6 @@ pub(crate) async fn handle_download_cash_transaction_proof(
     responses(
         (status = 200, body = ApiResponse<CashTransactionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)

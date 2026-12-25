@@ -19,8 +19,6 @@ use crate::state::PortalState;
     tag = "Portal Navigation",
     responses(
         (status = 200, body = ApiResponse<Vec<NavItemDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_nav_items(
@@ -39,8 +37,6 @@ pub(crate) async fn handle_list_nav_items(
     responses(
         (status = 201, body = ApiResponse<NavItemDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_nav_item(
@@ -62,8 +58,6 @@ pub(crate) async fn handle_create_nav_item(
     responses(
         (status = 204, description = "Navigation order updated"),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_reorder_nav_items(
@@ -85,8 +79,6 @@ pub(crate) async fn handle_reorder_nav_items(
     responses(
         (status = 200, body = ApiResponse<NavItemDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -109,8 +101,6 @@ pub(crate) async fn handle_update_nav_item(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Navigation item deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

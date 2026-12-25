@@ -66,7 +66,6 @@ pub(super) fn bulk_router() -> Router<AdmissionState> {
     tag = "Admission — Applicant",
     responses(
         (status = 200, body = ApiResponse<Vec<AnnouncementDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_published_announcements(
@@ -86,8 +85,6 @@ pub(crate) async fn handle_list_published_announcements(
     params(ListAnnouncementsQuery),
     responses(
         (status = 200, body = QueueResponse<AnnouncementDto, PageMeta>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_manage_announcements(
@@ -107,8 +104,6 @@ pub(crate) async fn handle_list_manage_announcements(
     responses(
         (status = 201, body = ApiResponse<AnnouncementDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_announcement(
@@ -132,8 +127,6 @@ pub(crate) async fn handle_create_announcement(
     responses(
         (status = 200, body = ApiResponse<AnnouncementDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -157,8 +150,6 @@ pub(crate) async fn handle_update_announcement(
     params(("id" = Uuid, Path, description = "Announcement ID")),
     responses(
         (status = 201, body = ApiResponse<AnnouncementDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -181,8 +172,6 @@ pub(crate) async fn handle_publish_announcement(
     params(("id" = Uuid, Path, description = "Announcement ID")),
     responses(
         (status = 204, description = "Announcement deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

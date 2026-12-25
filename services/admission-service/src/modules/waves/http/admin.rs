@@ -21,8 +21,6 @@ use crate::state::AdmissionState;
     params(ListWavesQuery),
     responses(
         (status = 200, body = QueueResponse<WaveSummaryDto, PageMeta>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_waves(
@@ -41,8 +39,6 @@ pub(crate) async fn handle_list_waves(
     params(("id" = Uuid, Path, description = "Wave ID")),
     responses(
         (status = 200, body = ApiResponse<WaveDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -63,8 +59,6 @@ pub(crate) async fn handle_get_wave(
     responses(
         (status = 201, body = ApiResponse<WaveDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -89,8 +83,6 @@ pub(crate) async fn handle_create_wave(
     responses(
         (status = 200, body = ApiResponse<WaveDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -115,8 +107,6 @@ pub(crate) async fn handle_update_wave(
     params(("id" = Uuid, Path, description = "Wave ID")),
     responses(
         (status = 204, description = "Wave deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

@@ -21,8 +21,6 @@ use crate::state::AssessmentState;
     params(ExamItemImportTitlesQuery),
     responses(
         (status = 200, body = ApiResponse<ExamItemImportTitlesDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -44,8 +42,6 @@ pub(crate) async fn handle_list_titles(
     responses(
         (status = 200, body = ApiResponse<ExamItemImportPreviewDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -70,8 +66,6 @@ pub(crate) async fn handle_preview_import(
     responses(
         (status = 200, body = ApiResponse<ExamItemImportResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

@@ -43,8 +43,6 @@ pub(super) fn router() -> Router<AdmissionState> {
     ),
     responses(
         (status = 200, description = "The file bytes with their stored content type", content_type = "application/octet-stream"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

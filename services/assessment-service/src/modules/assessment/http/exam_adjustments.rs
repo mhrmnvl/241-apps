@@ -23,8 +23,6 @@ use crate::state::AssessmentState;
     responses(
         (status = 200, body = ApiResponse<ExamScoreAdjustmentsDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -55,8 +53,6 @@ pub(crate) async fn handle_list_adjustments(
     responses(
         (status = 204, description = "Saved"),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

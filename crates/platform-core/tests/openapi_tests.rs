@@ -1,6 +1,8 @@
 use platform_core::openapi::{document, emit_with};
 use serde_json::{Value, json};
-use utoipa::openapi::{InfoBuilder, OpenApi, OpenApiBuilder};
+use utoipa::openapi::path::{HttpMethod, OperationBuilder};
+use utoipa::openapi::security::SecurityRequirement;
+use utoipa::openapi::{InfoBuilder, OpenApi, OpenApiBuilder, PathItem, PathsBuilder};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -39,6 +41,44 @@ fn every_document_has_the_same_shared_parts() -> TestResult {
             "PaginationMeta",
             "SortOrder"
         ]
+    );
+    Ok(())
+}
+
+#[test]
+fn an_endpoint_answers_the_refusals_its_callers_can_get() -> TestResult {
+    fn requirement(name: &str) -> SecurityRequirement {
+        SecurityRequirement::new(name, Vec::<String>::new())
+    }
+    let endpoint = |callers: Option<Vec<SecurityRequirement>>| {
+        let operation = OperationBuilder::new().securities(callers).build();
+        PathItem::new(HttpMethod::Post, operation)
+    };
+    let token = requirement("provisioningToken");
+    let paths = PathsBuilder::new()
+        .path("/person", endpoint(None))
+        .path("/service", endpoint(Some(vec![token.clone()])))
+        .path(
+            "/either",
+            endpoint(Some(vec![requirement("bearerAuth"), token])),
+        )
+        .path(
+            "/public",
+            endpoint(Some(vec![SecurityRequirement::default()])),
+        );
+    let own = OpenApiBuilder::new().paths(paths.build()).build();
+    let doc = serde_json::to_value(document(own, "1"))?;
+    let refusals = |path: &str| doc.pointer(&format!("/paths/~1{path}/post/responses"));
+    let unauthorized = json!({ "$ref": "#/components/responses/Unauthorized" });
+    let forbidden = json!({ "$ref": "#/components/responses/Forbidden" });
+    let person = json!({ "401": unauthorized, "403": forbidden });
+    assert_eq!(refusals("person"), Some(&person));
+    assert_eq!(refusals("either"), Some(&person));
+    assert_eq!(refusals("service"), Some(&json!({ "401": unauthorized })));
+    assert_eq!(refusals("public"), Some(&json!({})));
+    assert_eq!(
+        doc.pointer("/components/responses/Forbidden/content/application~1json/schema"),
+        Some(&json!({ "$ref": "#/components/schemas/ErrorEnvelope" }))
     );
     Ok(())
 }

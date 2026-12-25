@@ -59,8 +59,6 @@ pub(crate) fn router() -> Router<PortalState> {
     tag = "Portal Media",
     responses(
         (status = 200, body = ApiResponse<Vec<MediaLibraryItemDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_portal_media(
@@ -78,8 +76,6 @@ pub(crate) async fn handle_list_portal_media(
     params(("fileId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<MediaUsageDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

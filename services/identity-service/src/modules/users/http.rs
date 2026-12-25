@@ -37,7 +37,7 @@ pub fn router() -> Router<IdentityState> {
     operation_id = "list_users",
     tag = "Users",
     params(ListUsersQuery),
-    responses((status = 200, body = PaginatedResponse<UserWithRolesDto>), (status = 401), (status = 403))
+    responses((status = 200, body = PaginatedResponse<UserWithRolesDto>),)
 )]
 pub async fn handle_list_users(
     State(state): State<IdentityState>,
@@ -60,7 +60,7 @@ pub async fn handle_list_users(
     path = "/users/summary",
     operation_id = "get_users_summary",
     tag = "Users",
-    responses((status = 200, body = ApiResponse<UserStatsResponseDto>), (status = 401), (status = 403))
+    responses((status = 200, body = ApiResponse<UserStatsResponseDto>),)
 )]
 pub async fn handle_get_users_summary(
     State(state): State<IdentityState>,
@@ -80,8 +80,6 @@ pub async fn handle_get_users_summary(
     request_body = CreateUserDto,
     responses(
         (status = 201, body = ApiResponse<UserPublicResponseDto>),
-        (status = 401),
-        (status = 403),
         (status = 409)
     )
 )]
@@ -102,7 +100,7 @@ pub async fn handle_create_user(
     operation_id = "get_user",
     tag = "Users",
     params(("id" = Uuid, Path, description = "User UUID")),
-    responses((status = 200, body = ApiResponse<UserWithRolesDto>), (status = 401), (status = 403), (status = 404))
+    responses((status = 200, body = ApiResponse<UserWithRolesDto>), (status = 404))
 )]
 pub async fn handle_get_user(
     State(state): State<IdentityState>,
@@ -124,8 +122,6 @@ pub async fn handle_get_user(
     request_body = UpdateUserDto,
     responses(
         (status = 200, body = ApiResponse<UserPublicResponseDto>),
-        (status = 401),
-        (status = 403),
         (status = 404),
         (status = 409)
     )
@@ -149,7 +145,7 @@ pub async fn handle_update_user(
     operation_id = "delete_user",
     tag = "Users",
     params(("id" = Uuid, Path, description = "User UUID")),
-    responses((status = 204), (status = 401), (status = 403), (status = 404))
+    responses((status = 204), (status = 404))
 )]
 pub async fn handle_delete_user(
     State(state): State<IdentityState>,
@@ -165,7 +161,7 @@ pub async fn handle_delete_user(
 #[utoipa::path(
     post, path = "/users/{id}/unlock", operation_id = "unlock_user", tag = "Users",
     params(("id" = Uuid, Path, description = "User UUID")),
-    responses((status = 204), (status = 401), (status = 403), (status = 404))
+    responses((status = 204), (status = 404))
 )]
 pub async fn handle_unlock_user(
     State(state): State<IdentityState>,

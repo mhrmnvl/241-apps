@@ -15,7 +15,6 @@ use exam_service::clients::student::HttpStudentLookup;
 use exam_service::modules::exam_grading::{
     ExamGradingApi, bulk_router, publish_pending_scores, router,
 };
-use exam_service::shared::score_payload::ExamScorePayload;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
@@ -26,6 +25,7 @@ use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
 use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
+use service_clients::assessment::ReceiveExamScoreRequest;
 use sqlx::{PgPool, Row};
 use tokio::sync::{Notify, Semaphore};
 use tower::ServiceExt;
@@ -61,7 +61,7 @@ struct BarrierPublisher {
     release: Arc<Notify>,
     armed: Mutex<bool>,
     outcome: Mutex<PublishOutcome>,
-    sent: Mutex<Vec<ExamScorePayload>>,
+    sent: Mutex<Vec<ReceiveExamScoreRequest>>,
 }
 
 impl BarrierPublisher {
@@ -84,14 +84,14 @@ impl BarrierPublisher {
         }
     }
 
-    fn sent_payloads(&self) -> Vec<ExamScorePayload> {
+    fn sent_payloads(&self) -> Vec<ReceiveExamScoreRequest> {
         self.sent.lock().map_or_default(|g| g.clone())
     }
 }
 
 #[async_trait]
 impl ScorePublisherPort for BarrierPublisher {
-    async fn publish(&self, payload: &ExamScorePayload) -> PublishOutcome {
+    async fn publish(&self, payload: &ReceiveExamScoreRequest) -> PublishOutcome {
         if let Ok(mut guard) = self.sent.lock() {
             guard.push(payload.clone());
         }
@@ -1477,14 +1477,14 @@ async fn adjust_key_revert_deletes_publication_and_publish_skips_ungraded(
     assert_eq!(pub_count, 0);
 
     publish_pending_scores(&state, now).await?;
-    assert_eq!(publisher.sent_payloads(), Vec::<ExamScorePayload>::new());
+    assert_eq!(publisher.sent_payloads(), []);
 
     sqlx::query("INSERT INTO score_publications (session_id) VALUES ($1)")
         .bind(session_id)
         .execute(&pool)
         .await?;
     publish_pending_scores(&state, now).await?;
-    assert_eq!(publisher.sent_payloads(), Vec::<ExamScorePayload>::new());
+    assert_eq!(publisher.sent_payloads(), []);
     let stray_status: String =
         sqlx::query_scalar("SELECT status FROM score_publications WHERE session_id = $1")
             .bind(session_id)

@@ -24,7 +24,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = PaginatedResponse<CurriculumSubjectDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_curriculum_subjects(
@@ -52,7 +51,6 @@ pub(crate) async fn handle_list_curriculum_subjects(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CurriculumSubjectDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -73,7 +71,6 @@ pub(crate) async fn handle_get_curriculum_subject(
     responses(
         (status = 201, body = ApiResponse<CurriculumSubjectDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -97,7 +94,6 @@ pub(crate) async fn handle_create_curriculum_subject(
     responses(
         (status = 201, body = ApiResponse<BulkCreateCurriculumSubjectsResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -121,7 +117,6 @@ pub(crate) async fn handle_bulk_create_curriculum_subjects(
     responses(
         (status = 200, body = ApiResponse<CurriculumSubjectDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -145,7 +140,6 @@ pub(crate) async fn handle_update_curriculum_subject(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Curriculum subject deleted"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

@@ -21,8 +21,6 @@ use crate::state::StudentState;
     tag = "Students",
     responses(
         (status = 200, body = ApiResponse<ParticipantNumberDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_my_participant_number(
@@ -43,8 +41,6 @@ pub(crate) async fn handle_get_my_participant_number(
     responses(
         (status = 200, body = ApiResponse<ParticipantNumberDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_student_participant_number(
@@ -68,7 +64,6 @@ pub(crate) async fn handle_get_student_participant_number(
     responses(
         (status = 200, body = ApiResponse<ParticipantNumberDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_internal_participant_number(
@@ -90,7 +85,6 @@ pub(crate) async fn handle_get_internal_participant_number(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<IssueParticipantNumbersResult>),
-        (status = 401, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
@@ -114,7 +108,6 @@ pub(crate) async fn handle_issue_participant_numbers(
     responses(
         (status = 200, body = ApiResponse<Vec<ParticipantNumberEntryDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_lookup_participant_numbers(

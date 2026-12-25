@@ -22,8 +22,6 @@ use crate::state::ExamState;
     params(("id" = Uuid, Path), ("questionId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<QuestionDetailDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -47,8 +45,6 @@ pub(crate) async fn handle_get_package_question(
     responses(
         (status = 201, body = ApiResponse<ExamPackageDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -74,8 +70,6 @@ pub(crate) async fn handle_add_package_question(
     responses(
         (status = 201, body = ApiResponse<ExamPackageDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -101,8 +95,6 @@ pub(crate) async fn handle_take_package_questions(
     responses(
         (status = 200, body = ApiResponse<ExamPackageDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -128,8 +120,6 @@ pub(crate) async fn handle_reorder_package_questions(
     responses(
         (status = 200, body = ApiResponse<ExamPackageDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -153,8 +143,6 @@ pub(crate) async fn handle_update_package_question(
     params(("id" = Uuid, Path), ("questionId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ExamPackageDetailDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

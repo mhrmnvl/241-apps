@@ -77,8 +77,6 @@ pub(super) fn package_router() -> Router<AssessmentState> {
     tag = "PERSIS Report",
     responses(
         (status = 200, body = ApiResponse<PersisReportSettingDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 async fn handle_get_persis_setting(
@@ -97,8 +95,6 @@ async fn handle_get_persis_setting(
     responses(
         (status = 200, body = ApiResponse<PersisReportSettingDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 async fn handle_replace_persis_setting(

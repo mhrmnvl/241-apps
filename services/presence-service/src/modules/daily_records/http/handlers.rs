@@ -42,8 +42,7 @@ pub(super) fn bulk_router() -> Router<PresenceState> {
     get, path = "/presence/daily-records", tag = "Daily Records", params(ListDailyRecordsQuery),
     responses(
         (status = 200, body = PaginatedResponse<DailyPresenceListItemDto>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
+        (status = 400, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_daily_records(
@@ -73,8 +72,7 @@ pub(crate) async fn handle_list_daily_records(
     get, path = "/presence/daily-records/me", tag = "Daily Records", params(MyDailyRecordsQuery),
     responses(
         (status = 200, body = ApiResponse<MyDailyPresenceDto>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
+        (status = 400, body = ErrorEnvelope),
     )
 )]
 pub(crate) async fn handle_get_my_daily_records(
@@ -93,8 +91,7 @@ pub(crate) async fn handle_get_my_daily_records(
     get, path = "/presence/daily-records/recap", tag = "Daily Records", params(RecapQuery),
     responses(
         (status = 200, body = ApiResponse<PresenceRecapDto>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
+        (status = 400, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_recap(
@@ -118,7 +115,6 @@ pub(crate) async fn handle_get_recap(
     get, path = "/presence/daily-records/{id}", tag = "Daily Records", params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<DailyPresenceDetailDto>),
-        (status = 401, body = ErrorEnvelope), (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -137,8 +133,7 @@ pub(crate) async fn handle_get_daily_record(
     post, path = "/presence/daily-records", tag = "Daily Records", request_body = CreateDailyPresenceInput,
     responses(
         (status = 201, body = ApiResponse<DailyPresenceDto>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope)
+        (status = 400, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_daily_record(
@@ -158,8 +153,7 @@ pub(crate) async fn handle_create_daily_record(
     params(("id" = Uuid, Path)), request_body = UpdateDailyPresenceInput,
     responses(
         (status = 200, body = ApiResponse<DailyPresenceDto>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
+        (status = 400, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]

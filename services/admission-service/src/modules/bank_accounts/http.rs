@@ -43,8 +43,6 @@ pub(super) fn router() -> Router<AdmissionState> {
     tag = "Admission — Bank accounts",
     responses(
         (status = 200, body = ApiResponse<Vec<BankAccountDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_bank_accounts(
@@ -63,8 +61,6 @@ pub(crate) async fn handle_list_bank_accounts(
     responses(
         (status = 201, body = ApiResponse<BankAccountDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_bank_account(
@@ -88,8 +84,6 @@ pub(crate) async fn handle_create_bank_account(
     responses(
         (status = 200, body = ApiResponse<BankAccountDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -113,8 +107,6 @@ pub(crate) async fn handle_update_bank_account(
     params(("id" = Uuid, Path, description = "Bank account ID")),
     responses(
         (status = 204, description = "Bank account deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

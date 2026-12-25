@@ -38,7 +38,6 @@ const TEMPLATE_DISPOSITION: &str = "attachment; filename=\"student_import_templa
     responses(
         (status = 200, description = "Excel file (.xlsx) containing exported students", content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -64,7 +63,6 @@ pub(crate) async fn handle_export_students(
     tag = "Students",
     responses(
         (status = 200, description = "Blank Excel import template (.xlsx) for students", content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -85,7 +83,6 @@ pub(crate) async fn handle_import_template(
     responses(
         (status = 201, body = ApiResponse<BulkImportStudentsResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -108,7 +105,6 @@ pub(crate) async fn handle_bulk_import(
     responses(
         (status = 201, body = ApiResponse<ResolveBulkImportResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]

@@ -32,8 +32,6 @@ const ROOM_TECH_PERMS: &[&str] = &["exam-rooms.technician", "exam-rooms.manage-a
     responses(
         (status = 200, body = ApiResponse<ExamRoomDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -58,8 +56,6 @@ pub(crate) async fn handle_update_room(
     params(("roomId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<RoomAccessCodeDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -84,8 +80,6 @@ pub(crate) async fn handle_get_access_code(
     responses(
         (status = 201, body = ApiResponse<RoomAccessCodeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -109,8 +103,6 @@ pub(crate) async fn handle_rotate_token(
     params(("roomId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<AuditLogDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -134,8 +126,6 @@ pub(crate) async fn handle_list_audit_logs(
     params(("roomId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<ExamRoomSeatResponseDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -164,8 +154,6 @@ pub(crate) async fn handle_list_seats(
     responses(
         (status = 201, body = ApiResponse<Vec<ExamRoomSeatResponseDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

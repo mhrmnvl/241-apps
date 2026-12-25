@@ -26,7 +26,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = ApiResponse<Vec<TeachingAssignmentDetailDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -49,7 +48,6 @@ pub(crate) async fn handle_list_by_ids(
     responses(
         (status = 200, body = ApiResponse<Option<TeachingAssignmentRefDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_find(
@@ -77,7 +75,6 @@ pub(crate) async fn handle_find(
     responses(
         (status = 200, body = ApiResponse<Vec<TeachingAssignmentDetailDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -100,7 +97,6 @@ pub(crate) async fn handle_by_employee(
     responses(
         (status = 200, body = ApiResponse<Vec<TeachingAssignmentDetailDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -123,7 +119,6 @@ pub(crate) async fn handle_by_classroom(
     responses(
         (status = 200, body = ApiResponse<Vec<Uuid>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_employee_ids(
@@ -145,7 +140,6 @@ pub(crate) async fn handle_employee_ids(
     responses(
         (status = 200, body = ApiResponse<TeachingLoadDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_load(
@@ -167,7 +161,6 @@ pub(crate) async fn handle_load(
     responses(
         (status = 200, body = ApiResponse<TeachingAssignmentExistsDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_exists(

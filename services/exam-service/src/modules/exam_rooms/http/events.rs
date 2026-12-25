@@ -40,8 +40,6 @@ const EVENT_VIEW_PERMS: &[&str] = &[
     params(ExamEventQuery),
     responses(
         (status = 200, body = PaginatedResponse<ExamEventDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_events(
@@ -68,8 +66,6 @@ pub(crate) async fn handle_list_events(
     responses(
         (status = 201, body = ApiResponse<ExamEventDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)
     )
 )]
@@ -91,8 +87,6 @@ pub(crate) async fn handle_create_event(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ExamEventDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -116,8 +110,6 @@ pub(crate) async fn handle_get_event(
     responses(
         (status = 200, body = ApiResponse<ExamEventDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)
     )
@@ -141,8 +133,6 @@ pub(crate) async fn handle_update_event(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<ExamRoomDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -168,8 +158,6 @@ pub(crate) async fn handle_list_event_rooms(
     responses(
         (status = 201, body = ApiResponse<ExamRoomDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

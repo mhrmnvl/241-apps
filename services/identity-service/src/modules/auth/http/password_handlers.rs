@@ -23,7 +23,6 @@ use crate::state::IdentityState;
     responses(
         (status = 200, body = ApiResponse<AuthResultResponseDto>),
         (status = 400),
-        (status = 401)
     )
 )]
 pub async fn handle_change_password(

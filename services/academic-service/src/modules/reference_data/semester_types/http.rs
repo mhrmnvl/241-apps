@@ -59,7 +59,6 @@ pub(crate) fn router() -> Router<AcademicState> {
     responses(
         (status = 200, body = PaginatedResponse<SemesterTypeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_semester_types(
@@ -87,7 +86,6 @@ pub(crate) async fn handle_list_semester_types(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<SemesterTypeDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -110,7 +108,6 @@ pub(crate) async fn handle_get_semester_type(
     responses(
         (status = 201, body = ApiResponse<SemesterTypeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -134,7 +131,6 @@ pub(crate) async fn handle_create_semester_type(
     responses(
         (status = 200, body = ApiResponse<SemesterTypeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -159,7 +155,6 @@ pub(crate) async fn handle_update_semester_type(
     responses(
         (status = 204, description = "Semester type deleted"),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

@@ -22,7 +22,6 @@ use crate::state::CorrespondenceState;
     responses(
         (status = 200, body = ApiResponse<IncomingLetter>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -45,7 +44,6 @@ pub(crate) async fn handle_upload_incoming_file(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "Incoming letter scan file bytes", content_type = "application/octet-stream"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

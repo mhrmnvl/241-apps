@@ -29,7 +29,6 @@ pub(crate) struct ListTemplatesQuery {
     responses(
         (status = 200, body = ApiResponse<Vec<LetterTemplate>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_templates(
@@ -61,7 +60,6 @@ pub(crate) async fn handle_list_templates(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<LetterTemplate>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

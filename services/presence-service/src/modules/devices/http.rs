@@ -50,8 +50,6 @@ pub(super) fn router() -> Router<PresenceState> {
     params(ListDevicesQuery),
     responses(
         (status = 200, body = PaginatedResponse<DeviceDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_devices(
@@ -83,8 +81,6 @@ pub(crate) async fn handle_list_devices(
     responses(
         (status = 201, body = ApiResponse<DeviceWithTokenDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_register_device(
@@ -105,8 +101,6 @@ pub(crate) async fn handle_register_device(
     params(("id" = Uuid, Path)),
     responses(
         (status = 201, body = ApiResponse<DeviceWithTokenDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -130,8 +124,6 @@ pub(crate) async fn handle_rotate_device_token(
     responses(
         (status = 200, body = ApiResponse<DeviceDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -154,8 +146,6 @@ pub(crate) async fn handle_update_device(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

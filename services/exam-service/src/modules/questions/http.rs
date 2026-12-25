@@ -3,7 +3,7 @@ use axum::extract::State;
 use axum::routing::get;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 
@@ -54,8 +54,6 @@ pub fn router() -> Router<ExamState> {
     summary = "Subjects and grades the signed-in user may use",
     responses(
         (status = 200, body = ApiResponse<QuestionScopeDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_question_scope(

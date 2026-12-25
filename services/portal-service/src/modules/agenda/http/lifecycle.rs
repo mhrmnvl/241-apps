@@ -20,8 +20,6 @@ use crate::state::PortalState;
     responses(
         (status = 200, body = ApiResponse<AgendaAdminDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -47,8 +45,6 @@ pub(crate) async fn handle_publish_agenda(
     responses(
         (status = 200, body = ApiResponse<AgendaAdminDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -74,8 +70,6 @@ pub(crate) async fn handle_unpublish_agenda(
     responses(
         (status = 200, body = ApiResponse<AgendaAdminDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -99,8 +93,6 @@ pub(crate) async fn handle_archive_agenda(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Agenda deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -122,8 +114,6 @@ pub(crate) async fn handle_delete_agenda(
     responses(
         (status = 200, body = ApiResponse<AgendaAdminDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

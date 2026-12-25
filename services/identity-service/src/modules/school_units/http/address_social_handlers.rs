@@ -17,7 +17,7 @@ use crate::state::IdentityState;
 
 #[utoipa::path(
     get, path = "/school-unit-addresses", operation_id = "get_school_unit_address", tag = "School Unit Addresses",
-    responses((status = 200, body = ApiResponse<Option<SchoolUnitAddressResponseDto>>), (status = 401), (status = 403), (status = 404))
+    responses((status = 200, body = ApiResponse<Option<SchoolUnitAddressResponseDto>>), (status = 404))
 )]
 pub async fn handle_get_address(
     State(state): State<IdentityState>,
@@ -29,7 +29,7 @@ pub async fn handle_get_address(
 
 #[utoipa::path(
     post, path = "/school-unit-addresses", operation_id = "create_school_unit_address", tag = "School Unit Addresses", request_body = CreateAddressDto,
-    responses((status = 201, body = ApiResponse<SchoolUnitAddressResponseDto>), (status = 401), (status = 403), (status = 409))
+    responses((status = 201, body = ApiResponse<SchoolUnitAddressResponseDto>), (status = 409))
 )]
 pub async fn handle_create_address(
     State(state): State<IdentityState>,
@@ -44,7 +44,7 @@ pub async fn handle_create_address(
 
 #[utoipa::path(
     patch, path = "/school-unit-addresses", operation_id = "update_school_unit_address", tag = "School Unit Addresses", request_body = UpdateAddressDto,
-    responses((status = 200, body = ApiResponse<SchoolUnitAddressResponseDto>), (status = 401), (status = 403), (status = 404))
+    responses((status = 200, body = ApiResponse<SchoolUnitAddressResponseDto>), (status = 404))
 )]
 pub async fn handle_update_address(
     State(state): State<IdentityState>,
@@ -59,7 +59,7 @@ pub async fn handle_update_address(
 
 #[utoipa::path(
     delete, path = "/school-unit-addresses", operation_id = "delete_school_unit_address", tag = "School Unit Addresses",
-    responses((status = 204), (status = 401), (status = 403), (status = 404))
+    responses((status = 204), (status = 404))
 )]
 pub async fn handle_delete_address(
     State(state): State<IdentityState>,
@@ -72,7 +72,7 @@ pub async fn handle_delete_address(
 
 #[utoipa::path(
     get, path = "/school-unit-social-medias", operation_id = "list_school_unit_social_medias", tag = "School Unit Social Media",
-    responses((status = 200, body = ApiResponse<Vec<SchoolUnitSocialMediaItemResponseDto>>), (status = 401), (status = 403))
+    responses((status = 200, body = ApiResponse<Vec<SchoolUnitSocialMediaItemResponseDto>>),)
 )]
 pub async fn handle_list_socials(
     State(state): State<IdentityState>,
@@ -86,7 +86,7 @@ pub async fn handle_list_socials(
 
 #[utoipa::path(
     post, path = "/school-unit-social-medias", operation_id = "create_school_unit_social_media", tag = "School Unit Social Media", request_body = CreateSchoolUnitSocialMediaDto,
-    responses((status = 201, body = ApiResponse<SchoolUnitSocialMediaItemResponseDto>), (status = 401), (status = 403), (status = 409))
+    responses((status = 201, body = ApiResponse<SchoolUnitSocialMediaItemResponseDto>), (status = 409))
 )]
 pub async fn handle_create_social(
     State(state): State<IdentityState>,
@@ -102,7 +102,7 @@ pub async fn handle_create_social(
 #[utoipa::path(
     patch, path = "/school-unit-social-medias/{id}", operation_id = "update_school_unit_social_media", tag = "School Unit Social Media", params(("id" = Uuid, Path, description = "Social media link UUID")),
     request_body = UpdateSchoolUnitSocialMediaDto,
-    responses((status = 200, body = ApiResponse<SchoolUnitSocialMediaItemResponseDto>), (status = 401), (status = 403), (status = 404))
+    responses((status = 200, body = ApiResponse<SchoolUnitSocialMediaItemResponseDto>), (status = 404))
 )]
 pub async fn handle_update_social(
     State(state): State<IdentityState>,
@@ -118,7 +118,7 @@ pub async fn handle_update_social(
 
 #[utoipa::path(
     delete, path = "/school-unit-social-medias/{id}", operation_id = "delete_school_unit_social_media", tag = "School Unit Social Media", params(("id" = Uuid, Path, description = "Social media link UUID")),
-    responses((status = 204), (status = 401), (status = 403), (status = 404))
+    responses((status = 204), (status = 404))
 )]
 pub async fn handle_delete_social(
     State(state): State<IdentityState>,

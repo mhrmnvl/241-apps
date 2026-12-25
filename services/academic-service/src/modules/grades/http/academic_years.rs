@@ -20,7 +20,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = PaginatedResponse<GradeAcademicYearDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_grade_academic_years(
@@ -42,7 +41,6 @@ pub(crate) async fn handle_list_grade_academic_years(
     responses(
         (status = 201, body = ApiResponse<GradeAcademicYearDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -64,7 +62,6 @@ pub(crate) async fn handle_assign_curriculum(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Grade curriculum mapping deleted"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

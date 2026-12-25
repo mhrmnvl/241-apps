@@ -87,7 +87,6 @@ fn assert_references_read(user: &AuthenticatedUser) -> Result<(), AppError> {
     params(SearchStudentsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<StudentReferenceDto>>),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -109,7 +108,6 @@ pub(crate) async fn handle_search_students(
     params(("studentId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<StudentContextDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
@@ -131,7 +129,6 @@ pub(crate) async fn handle_get_student_context(
     tag = "Counseling References",
     responses(
         (status = 200, body = ApiResponse<Vec<SemesterRef>>),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -151,7 +148,6 @@ pub(crate) async fn handle_list_semesters(
     tag = "Counseling References",
     responses(
         (status = 200, body = ApiResponse<Vec<ClassroomRef>>),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -171,7 +167,6 @@ pub(crate) async fn handle_list_classrooms(
     tag = "Counseling References",
     responses(
         (status = 200, body = ApiResponse<Vec<EmployeeReferenceDto>>),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -189,7 +184,6 @@ pub(crate) async fn handle_list_employees(
     tag = "Counseling References",
     responses(
         (status = 200, body = ApiResponse<SchoolProfileRef>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )

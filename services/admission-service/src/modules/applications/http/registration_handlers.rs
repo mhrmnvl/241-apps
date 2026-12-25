@@ -23,8 +23,6 @@ use crate::state::AdmissionState;
     responses(
         (status = 201, body = ApiResponse<RegisteredApplicantDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
@@ -59,8 +57,6 @@ pub(crate) async fn handle_admin_register(
     responses(
         (status = 200, body = ApiResponse<ApplicationDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -84,8 +80,6 @@ pub(crate) async fn handle_admin_update_form(
     responses(
         (status = 201, body = ApiResponse<ApplicationDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

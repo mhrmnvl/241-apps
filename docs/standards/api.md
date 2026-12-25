@@ -68,7 +68,7 @@ Applies to every HTTP handler, response DTO, and emitted OpenAPI contract in `co
 ## OpenAPI Emission
 
 - Code-first via `utoipa`: each service exposes `src/bin/emit_openapi.rs` which prints deterministic sorted JSON to `contracts/<service>/openapi.json` without connecting to PostgreSQL.
-- `platform_core::openapi::document` finishes every document: version, `/health`, the shared schemas, the ways to sign in and the default that a caller must be signed in. A service describes only its own endpoints.
+- `platform_core::openapi::document` finishes every document: version, `/health`, the shared schemas, the ways to sign in, the default that a caller must be signed in, and the answers 401 and 403 of every endpoint that is not public. A service describes only its own endpoints.
 - The handler decides who may call it, and its `utoipa::path` says the same. `scripts/check-guardrails.py` fails when they differ, so an endpoint without a caller must say openly that it is public:
 
 | Argument of the handler | In `utoipa::path`                                           |

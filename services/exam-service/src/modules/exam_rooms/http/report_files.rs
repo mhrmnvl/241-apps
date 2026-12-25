@@ -62,8 +62,6 @@ pub(crate) fn attachment_response(bytes: Vec<u8>, mime_type: &str, filename: &st
     responses(
         (status = 201, body = ApiResponse<RoomReportDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
@@ -99,8 +97,6 @@ pub(crate) async fn handle_submit_room_report(
     responses(
         (status = 200, body = ApiResponse<RoomReportDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
@@ -136,8 +132,6 @@ pub(crate) async fn handle_replace_room_report_file(
     params(("roomId" = Uuid, Path), ("slotId" = Uuid, Path)),
     responses(
         (status = 200, description = "The file bytes, always as an attachment", content_type = "application/pdf"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

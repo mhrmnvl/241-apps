@@ -20,8 +20,6 @@ use crate::state::PortalState;
     responses(
         (status = 200, body = ApiResponse<PostAdminDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)
@@ -49,8 +47,6 @@ pub(crate) async fn handle_publish_post(
     responses(
         (status = 200, body = ApiResponse<PostAdminDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -77,8 +73,6 @@ pub(crate) async fn handle_unpublish_post(
     responses(
         (status = 200, body = ApiResponse<PostAdminDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -104,8 +98,6 @@ pub(crate) async fn handle_archive_post(
     responses(
         (status = 200, body = ApiResponse<PostAdminDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -129,8 +121,6 @@ pub(crate) async fn handle_pin_post(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Post deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -153,8 +143,6 @@ pub(crate) async fn handle_delete_post(
     responses(
         (status = 200, body = ApiResponse<PostAdminDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

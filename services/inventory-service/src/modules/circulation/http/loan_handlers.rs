@@ -32,8 +32,6 @@ pub(super) fn router() -> Router<InventoryState> {
     responses(
         (status = 200, body = PaginatedResponse<InventoryLoanDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_loans(
@@ -54,8 +52,6 @@ pub(crate) async fn handle_list_loans(
     responses(
         (status = 201, body = ApiResponse<InventoryLoanDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_loan(
@@ -77,8 +73,6 @@ pub(crate) async fn handle_create_loan(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<InventoryLoanDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -100,8 +94,6 @@ pub(crate) async fn handle_get_loan(
     responses(
         (status = 200, body = ApiResponse<InventoryLoanDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

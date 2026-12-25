@@ -41,8 +41,6 @@ pub(crate) struct StudentOptionsQuery {
     responses(
         (status = 200, body = PaginatedResponse<StudentOptionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_student_options(
@@ -90,7 +88,6 @@ pub(crate) struct StudentUserIdsInput {
     responses(
         (status = 200, body = ApiResponse<Vec<StudentOptionDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_by_user_ids(

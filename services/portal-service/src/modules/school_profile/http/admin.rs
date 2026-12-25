@@ -30,8 +30,6 @@ pub(crate) struct SchoolProfileMediaQuery {
     tag = "Portal School Profile",
     responses(
         (status = 200, body = ApiResponse<AdminSchoolProfileDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_admin_profile(
@@ -50,8 +48,6 @@ pub(crate) async fn handle_get_admin_profile(
     responses(
         (status = 200, body = ApiResponse<AdminSchoolProfileDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_save_draft(
@@ -73,8 +69,6 @@ pub(crate) async fn handle_save_draft(
     responses(
         (status = 200, body = ApiResponse<AdminSchoolProfileDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -95,8 +89,6 @@ pub(crate) async fn handle_publish_profile(
     tag = "Portal School Profile",
     responses(
         (status = 200, body = ApiResponse<AdminSchoolProfileDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_discard_draft(
@@ -115,8 +107,6 @@ pub(crate) async fn handle_discard_draft(
     responses(
         (status = 201, body = ApiResponse<PortalFileResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
     )
 )]
@@ -143,8 +133,6 @@ pub(crate) async fn handle_upload_profile_image(
     params(("fileId" = Uuid, Path), SchoolProfileMediaQuery),
     responses(
         (status = 200, description = "School profile image stream"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

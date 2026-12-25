@@ -1262,7 +1262,26 @@ export interface components {
             reason: string;
         };
     };
-    responses: never;
+    responses: {
+        /** @description The caller may not do this */
+        Forbidden: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorEnvelope"];
+            };
+        };
+        /** @description The caller is not signed in */
+        Unauthorized: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorEnvelope"];
+            };
+        };
+    };
     parameters: never;
     requestBodies: never;
     headers: never;
@@ -1320,6 +1339,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_Vec_BorrowerClearance"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1347,6 +1367,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_Vec_BookCategory"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_create_category: {
@@ -1370,6 +1392,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_BookCategory"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_delete_category: {
@@ -1389,6 +1413,8 @@ export interface operations {
                 };
                 content?: never;
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_update_category: {
@@ -1414,6 +1440,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_BookCategory"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_borrower_clearance: {
@@ -1435,6 +1463,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_BorrowerClearance"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1466,6 +1496,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_ClassroomClearanceReport"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1493,6 +1525,8 @@ export interface operations {
                 };
                 content?: never;
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_update_copy: {
@@ -1518,6 +1552,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_BookCopy"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_find_copy_by_code: {
@@ -1539,6 +1575,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_BookCopy"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_dashboard: {
@@ -1558,6 +1596,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_LibraryDashboard"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_list_fines: {
@@ -1582,6 +1622,8 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedResponse_LoanFine"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_pay_fine: {
@@ -1603,6 +1645,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_LoanFine"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_waive_fine: {
@@ -1628,6 +1672,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_LoanFine"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_list_loans: {
@@ -1657,6 +1703,8 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedResponse_BookLoan"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_borrow: {
@@ -1680,6 +1728,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_BookLoan"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_get_loan: {
@@ -1701,6 +1751,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_BookLoan"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_mark_lost: {
@@ -1726,6 +1778,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_LoanSettlement"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_renew: {
@@ -1747,6 +1801,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_BookLoan"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_return: {
@@ -1772,6 +1828,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_LoanSettlement"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_return_by_code: {
@@ -1795,6 +1853,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_LoanSettlement"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_list_policies: {
@@ -1814,6 +1874,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_Vec_LibraryPolicy"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_update_policy: {
@@ -1839,6 +1901,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_LibraryPolicy"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_search_borrowers: {
@@ -1862,6 +1926,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_Vec_BorrowerSearchItem"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_list_classrooms: {
@@ -1881,6 +1947,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_Vec_ClassroomRef"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_list_semesters: {
@@ -1900,6 +1968,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_Vec_SemesterRef"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_list_titles: {
@@ -1927,6 +1997,8 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedResponse_BookTitle"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_create_title: {
@@ -1950,6 +2022,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_BookTitle"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_get_title: {
@@ -1971,6 +2045,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_BookTitle"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_delete_title: {
@@ -1990,6 +2066,8 @@ export interface operations {
                 };
                 content?: never;
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_update_title: {
@@ -2015,6 +2093,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_BookTitle"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_list_copies: {
@@ -2036,6 +2116,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_Vec_BookCopy"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_create_copy: {
@@ -2061,6 +2143,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_BookCopy"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_my_fines: {
@@ -2084,6 +2168,8 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedResponse_LoanFine"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     handle_my_loans: {
@@ -2107,6 +2193,8 @@ export interface operations {
                     "application/json": components["schemas"]["PaginatedResponse_BookLoan"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
 }

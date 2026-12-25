@@ -19,7 +19,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = ApiResponse<Vec<ClassroomDetailDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_classrooms_internal(
@@ -42,7 +41,6 @@ pub(crate) async fn handle_list_classrooms_internal(
     responses(
         (status = 200, body = ApiResponse<Vec<GradeLevelRefDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_grade_levels(
@@ -64,7 +62,6 @@ pub(crate) async fn handle_list_grade_levels(
     responses(
         (status = 200, body = ApiResponse<Vec<ClassroomDetailDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_classrooms_by_ids(
@@ -85,7 +82,6 @@ pub(crate) async fn handle_list_classrooms_by_ids(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<ClassroomDetailDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_classrooms_by_academic_year(

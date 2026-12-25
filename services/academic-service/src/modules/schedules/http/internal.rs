@@ -19,7 +19,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = ApiResponse<Vec<ScheduleRefDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_by_ids(
@@ -41,7 +40,6 @@ pub(crate) async fn handle_list_by_ids(
     responses(
         (status = 200, body = ApiResponse<Vec<TimetableLessonDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]

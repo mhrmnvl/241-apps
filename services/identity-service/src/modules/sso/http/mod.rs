@@ -126,7 +126,7 @@ pub async fn handle_accounts(
     get,
     path = "/sso/apps", operation_id = "apps",
     tag = "Single sign-on",
-    responses((status = 200, body = ApiResponse<Vec<SsoAppResponseDto>>), (status = 401))
+    responses((status = 200, body = ApiResponse<Vec<SsoAppResponseDto>>),)
 )]
 pub async fn handle_apps(
     State(state): State<IdentityState>,

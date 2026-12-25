@@ -1,7 +1,6 @@
 use axum::extract::{Query, State};
 use axum::routing::get;
 use axum::{Json, Router};
-use jiff::Timestamp;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
@@ -9,40 +8,14 @@ use platform_core::pagination::PaginationParams;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use serde::Deserialize;
-use utoipa::{IntoParams, OpenApi, ToSchema};
+use service_clients::assessment::ReceiveExamScoreRequest;
+use utoipa::{IntoParams, OpenApi};
 use uuid::Uuid;
 
-use super::domain::{ExamScoreDto, ExamScoreReceiptDto, ReceiveExamScoreInput};
+use super::domain::{ExamScoreDto, ExamScoreReceiptDto};
 use super::groups::{self, ExamScoreGroupDto};
 use super::use_cases::{self, ListExamScoresFilter};
 use crate::state::AssessmentState;
-
-#[derive(Debug, Clone, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct ReceiveExamScoreRequest {
-    pub exam_session_id: Uuid,
-    pub enrollment_id: Uuid,
-    pub student_id: Uuid,
-    #[serde(default)]
-    pub student_name: Option<String>,
-    #[serde(default)]
-    pub student_nis: Option<String>,
-    pub subject_id: Uuid,
-    pub grade_id: Uuid,
-    pub classroom_id: Uuid,
-    pub semester_id: Uuid,
-    pub exam_title: String,
-    #[serde(default)]
-    pub event_id: Option<Uuid>,
-    #[serde(default)]
-    pub event_name: Option<String>,
-    #[serde(default)]
-    pub exam_type: Option<String>,
-    pub raw_score: f64,
-    pub max_score: f64,
-    pub score: f64,
-    pub graded_at: Timestamp,
-}
 
 #[derive(Debug, Clone, Copy, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
@@ -97,7 +70,6 @@ pub(crate) fn router() -> Router<AssessmentState> {
     responses(
         (status = 200, body = ApiResponse<ExamScoreReceiptDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -106,27 +78,8 @@ pub(crate) async fn handle_receive_exam_score(
     State(state): State<AssessmentState>,
     Json(body): Json<ReceiveExamScoreRequest>,
 ) -> Result<ApiResponse<ExamScoreReceiptDto>, AppError> {
-    let input = ReceiveExamScoreInput {
-        exam_session_id: body.exam_session_id,
-        enrollment_id: body.enrollment_id,
-        student_id: body.student_id,
-        student_name: body.student_name,
-        student_nis: body.student_nis,
-        subject_id: body.subject_id,
-        grade_id: body.grade_id,
-        classroom_id: body.classroom_id,
-        semester_id: body.semester_id,
-        exam_title: body.exam_title,
-        event_id: body.event_id,
-        event_name: body.event_name,
-        exam_type: body.exam_type,
-        raw_score: body.raw_score,
-        max_score: body.max_score,
-        score: body.score,
-        graded_at: body.graded_at,
-    };
     Ok(ApiResponse::ok(
-        use_cases::upsert_exam_score(&state, input).await?,
+        use_cases::upsert_exam_score(&state, &body).await?,
     ))
 }
 
@@ -138,8 +91,6 @@ pub(crate) async fn handle_receive_exam_score(
     responses(
         (status = 200, body = PaginatedResponse<ExamScoreDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_exam_scores(
@@ -171,8 +122,6 @@ pub(crate) async fn handle_list_exam_scores(
     responses(
         (status = 200, body = ApiResponse<Vec<ExamScoreGroupDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_exam_score_groups(

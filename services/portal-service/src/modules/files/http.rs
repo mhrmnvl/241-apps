@@ -43,8 +43,6 @@ pub(crate) fn upload_router() -> Router<PortalState> {
     responses(
         (status = 201, body = ApiResponse<PortalFileResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
     )
 )]
@@ -79,8 +77,6 @@ pub(crate) async fn handle_upload_file(
     tag = "Files",
     responses(
         (status = 200, body = ApiResponse<Vec<PortalFileResponseDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_files(
@@ -98,8 +94,6 @@ pub(crate) async fn handle_list_files(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "File deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

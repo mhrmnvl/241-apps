@@ -26,8 +26,6 @@ use super::{GRADE_PERMS, READ_PERMS};
     summary = "The offline exams the caller may grade, with score counts",
     responses(
         (status = 200, body = ApiResponse<Vec<OfflineScheduleRowDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_schedules(
@@ -47,8 +45,6 @@ pub(crate) async fn handle_list_schedules(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<OfflineRosterRowDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -75,8 +71,6 @@ pub(crate) async fn handle_get_roster(
     responses(
         (status = 200, body = ApiResponse<OfflineRosterRowDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)
@@ -111,8 +105,6 @@ pub(crate) async fn handle_save_score(
     responses(
         (status = 200, body = ApiResponse<OfflinePublicationCountsDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 422, body = ErrorEnvelope)

@@ -20,7 +20,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = PaginatedResponse<ScheduleDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -53,7 +52,6 @@ pub(crate) async fn handle_list_schedules(
     tag = "Schedules",
     responses(
         (status = 200, body = ApiResponse<MySchedulesDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -75,7 +73,6 @@ pub(crate) async fn handle_get_my_schedules(
     params(("classroomId" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<Vec<ScheduleDto>>),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -97,7 +94,6 @@ pub(crate) async fn handle_list_classroom_schedules(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ScheduleDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )

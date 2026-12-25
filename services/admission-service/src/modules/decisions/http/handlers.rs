@@ -23,8 +23,6 @@ use crate::state::AdmissionState;
     responses(
         (status = 200, body = QueueResponse<DecisionRowDto, DecisionMetaDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_queue(
@@ -44,8 +42,6 @@ pub(crate) async fn handle_get_queue(
     responses(
         (status = 201, body = ApiResponse<AcceptManyResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_accept_many(
@@ -68,8 +64,6 @@ pub(crate) async fn handle_accept_many(
     request_body = AcceptDecisionRequest,
     responses(
         (status = 201, body = ApiResponse<DecisionOutcomeDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -97,8 +91,6 @@ pub(crate) async fn handle_accept(
     responses(
         (status = 201, body = ApiResponse<DecisionOutcomeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -125,8 +117,6 @@ pub(crate) async fn handle_reject(
     responses(
         (status = 201, body = ApiResponse<DecisionOutcomeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -153,8 +143,6 @@ pub(crate) async fn handle_cancel_acceptance(
     responses(
         (status = 201, body = ApiResponse<DecisionOutcomeDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

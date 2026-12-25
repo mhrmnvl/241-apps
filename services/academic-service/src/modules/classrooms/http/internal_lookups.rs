@@ -21,7 +21,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = ApiResponse<Vec<SupervisedClassroomDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_supervised_classrooms(
@@ -43,7 +42,6 @@ pub(crate) async fn handle_list_supervised_classrooms(
     responses(
         (status = 200, body = ApiResponse<SupervisesClassroomDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_check_supervises_classroom(
@@ -71,7 +69,6 @@ pub(crate) async fn handle_check_supervises_classroom(
     responses(
         (status = 200, body = ApiResponse<Option<ClassroomContextDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -94,7 +91,6 @@ pub(crate) async fn handle_get_classroom_context(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<ClassroomDetailDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_classroom_detail(
@@ -115,7 +111,6 @@ pub(crate) async fn handle_get_classroom_detail(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<ClassroomSummaryDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_classroom_summary(

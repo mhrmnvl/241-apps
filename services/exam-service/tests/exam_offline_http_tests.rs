@@ -17,7 +17,6 @@ use exam_service::modules::exam_offline::sheet_parser::parse_score_sheet;
 use exam_service::modules::exam_offline::{
     ExamOfflineApi, bulk_router, publish_pending_offline_scores, router, upload_router,
 };
-use exam_service::shared::score_payload::ExamScorePayload;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
@@ -29,6 +28,7 @@ use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
 use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
+use service_clients::assessment::ReceiveExamScoreRequest;
 use sqlx::{PgPool, Row};
 use tokio::sync::{Notify, Semaphore};
 use tower::ServiceExt;
@@ -64,7 +64,7 @@ struct BarrierPublisher {
     release: Arc<Notify>,
     armed: Mutex<bool>,
     outcome: Mutex<PublishOutcome>,
-    sent: Mutex<Vec<ExamScorePayload>>,
+    sent: Mutex<Vec<ReceiveExamScoreRequest>>,
 }
 
 impl BarrierPublisher {
@@ -87,14 +87,14 @@ impl BarrierPublisher {
         }
     }
 
-    fn sent_payloads(&self) -> Vec<ExamScorePayload> {
+    fn sent_payloads(&self) -> Vec<ReceiveExamScoreRequest> {
         self.sent.lock().map_or_default(|g| g.clone())
     }
 }
 
 #[async_trait]
 impl ScorePublisherPort for BarrierPublisher {
-    async fn publish(&self, payload: &ExamScorePayload) -> PublishOutcome {
+    async fn publish(&self, payload: &ReceiveExamScoreRequest) -> PublishOutcome {
         if let Ok(mut guard) = self.sent.lock() {
             guard.push(payload.clone());
         }

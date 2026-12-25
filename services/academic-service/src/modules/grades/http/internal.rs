@@ -16,7 +16,6 @@ use crate::state::AcademicState;
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<GradeSummaryDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_active_grades(
@@ -35,7 +34,6 @@ pub(crate) async fn handle_list_active_grades(
     responses(
         (status = 200, body = ApiResponse<Vec<GradeSummaryDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_grades_by_ids(

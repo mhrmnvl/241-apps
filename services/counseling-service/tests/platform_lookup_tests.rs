@@ -220,7 +220,7 @@ async fn profile_lookup_resolves_cached_names() -> TestResult {
     Mock::given(method("POST"))
         .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "userId": user_id, "name": "Ustadzah Aisyah" }]
+            "data": [{ "userId": user_id, "username": "user", "isActive": true, "name": "Ustadzah Aisyah" }]
         })))
         .expect(1)
         .mount(&server)

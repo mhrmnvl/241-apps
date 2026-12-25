@@ -22,7 +22,6 @@ use exam_service::jobs::{
     publish_scores, spawn_all,
 };
 use exam_service::openapi::build_openapi_document;
-use exam_service::shared::score_payload::ExamScorePayload;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
@@ -33,6 +32,7 @@ use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
 use platform_core::time::jakarta_tz;
 use serde_json::{Map, Value, json};
+use service_clients::assessment::ReceiveExamScoreRequest;
 use sqlx::PgPool;
 use tokio::sync::{Notify, Semaphore, watch};
 use tower::ServiceExt as _;
@@ -228,7 +228,7 @@ impl BarrierPublisher {
 
 #[async_trait]
 impl ScorePublisherPort for BarrierPublisher {
-    async fn publish(&self, _payload: &ExamScorePayload) -> PublishOutcome {
+    async fn publish(&self, _payload: &ReceiveExamScoreRequest) -> PublishOutcome {
         let should_wait = self.armed.lock().is_ok_and(|g| *g);
         if should_wait {
             self.entered.notify_one();

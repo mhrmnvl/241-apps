@@ -34,8 +34,6 @@ pub(super) fn router() -> Router<InventoryState> {
     params(SearchQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<InventoryLocationDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_locations(
@@ -57,8 +55,6 @@ pub(crate) async fn handle_list_locations(
     responses(
         (status = 201, body = ApiResponse<InventoryLocationDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -88,8 +84,6 @@ pub(crate) async fn handle_create_location(
     responses(
         (status = 200, body = ApiResponse<InventoryLocationDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -119,8 +113,6 @@ pub(crate) async fn handle_update_location(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Location deleted"),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

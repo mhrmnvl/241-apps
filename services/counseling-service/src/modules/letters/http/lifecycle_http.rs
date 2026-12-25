@@ -20,7 +20,6 @@ use crate::state::CounselingState;
     responses(
         (status = 200, body = ApiResponse<LetterDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -45,7 +44,6 @@ pub(crate) async fn handle_issue_letter(
     responses(
         (status = 200, body = ApiResponse<LetterDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -71,7 +69,6 @@ pub(crate) async fn handle_void_letter(
     responses(
         (status = 200, body = ApiResponse<LetterDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

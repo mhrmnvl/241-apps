@@ -17,7 +17,6 @@ use crate::state::AcademicState;
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<AcademicYearSummaryDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_active_academic_year(
@@ -36,7 +35,6 @@ pub(crate) async fn handle_get_active_academic_year(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<AcademicYearSummaryDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_academic_years_internal(
@@ -57,7 +55,6 @@ pub(crate) async fn handle_list_academic_years_internal(
     responses(
         (status = 200, body = ApiResponse<Vec<AcademicYearSummaryDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_academic_years_by_ids(
@@ -78,7 +75,6 @@ pub(crate) async fn handle_list_academic_years_by_ids(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<AcademicYearSummaryDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_academic_year_summary(

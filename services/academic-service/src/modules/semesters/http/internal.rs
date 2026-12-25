@@ -17,7 +17,6 @@ use crate::state::AcademicState;
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<SemesterContextDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_active_semester(
@@ -36,7 +35,6 @@ pub(crate) async fn handle_get_active_semester(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<SemesterContextDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_semesters_internal(
@@ -55,7 +53,6 @@ pub(crate) async fn handle_list_semesters_internal(
     responses(
         (status = 200, body = ApiResponse<Vec<SemesterContextDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_semesters_by_ids(
@@ -76,7 +73,6 @@ pub(crate) async fn handle_list_semesters_by_ids(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Vec<SemesterContextDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_semesters_by_academic_year(
@@ -97,7 +93,6 @@ pub(crate) async fn handle_list_semesters_by_academic_year(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<SemesterContextDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_semester_context(
@@ -118,7 +113,6 @@ pub(crate) async fn handle_get_semester_context(
     security(("provisioningToken" = [])),
     responses(
         (status = 200, body = ApiResponse<Option<SemesterSummaryDto>>),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_semester_summary(

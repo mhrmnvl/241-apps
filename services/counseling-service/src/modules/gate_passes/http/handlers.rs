@@ -21,7 +21,6 @@ use crate::state::CounselingState;
     params(ListGatePassesQuery),
     responses(
         (status = 200, body = PaginatedResponse<GatePassDto>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_gate_passes(
@@ -61,7 +60,6 @@ pub(crate) async fn handle_list_gate_passes(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<GatePassDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -82,7 +80,6 @@ pub(crate) async fn handle_get_gate_pass(
     responses(
         (status = 201, body = ApiResponse<GatePassDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_gate_pass(
@@ -105,7 +102,6 @@ pub(crate) async fn handle_create_gate_pass(
     responses(
         (status = 200, body = ApiResponse<GatePassDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -128,7 +124,6 @@ pub(crate) async fn handle_update_gate_pass(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

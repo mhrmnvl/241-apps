@@ -23,7 +23,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = PaginatedResponse<SubjectDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -51,7 +50,6 @@ pub(crate) async fn handle_list_subjects(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<SubjectDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
@@ -73,7 +71,6 @@ pub(crate) async fn handle_get_subject(
     responses(
         (status = 201, body = ApiResponse<SubjectRecordDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -97,7 +94,6 @@ pub(crate) async fn handle_create_subject(
     responses(
         (status = 200, body = ApiResponse<SubjectRecordDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -119,7 +115,6 @@ pub(crate) async fn handle_update_subject(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Subject deleted"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

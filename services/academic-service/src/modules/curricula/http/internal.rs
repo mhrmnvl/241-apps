@@ -18,7 +18,6 @@ use crate::state::AcademicState;
     responses(
         (status = 200, body = ApiResponse<Vec<ResolvedPassingScoreDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_passing_scores(

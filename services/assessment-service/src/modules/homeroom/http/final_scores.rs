@@ -26,8 +26,6 @@ use crate::state::AssessmentState;
     params(HomeroomSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<SupervisedClassroom>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -49,8 +47,6 @@ pub(crate) async fn handle_classrooms(
     params(("classroomId" = Uuid, Path), HomeroomSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<ClassFinalScoresDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -74,8 +70,6 @@ pub(crate) async fn handle_for_classroom(
     params(("classroomId" = Uuid, Path), ("subjectId" = Uuid, Path), HomeroomSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<SubjectFinalScorePrintDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -107,8 +101,6 @@ pub(crate) async fn handle_for_subject(
     responses(
         (status = 204, description = "Saved"),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -143,8 +135,6 @@ pub(crate) async fn handle_save_manual(
     responses(
         (status = 201, body = ApiResponse<ScoreSubmissionResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

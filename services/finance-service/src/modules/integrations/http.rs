@@ -46,8 +46,6 @@ pub(super) fn bulk_router() -> Router<FinanceState> {
     responses(
         (status = 200, body = ApiResponse<Vec<AdmissionPaymentIntegrationItemDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -69,8 +67,6 @@ pub(crate) async fn handle_list_admission_payments(
     responses(
         (status = 201, body = ApiResponse<PostAdmissionPaymentsResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
@@ -95,8 +91,6 @@ pub(crate) async fn handle_post_admission_payments(
     responses(
         (status = 200, body = ApiResponse<Vec<PayrollRunIntegrationItemDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -118,8 +112,6 @@ pub(crate) async fn handle_list_payroll_runs(
     responses(
         (status = 201, body = ApiResponse<PostPayrollRunResponseDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)

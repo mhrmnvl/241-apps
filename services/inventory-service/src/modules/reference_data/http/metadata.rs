@@ -3,7 +3,7 @@ use axum::extract::State;
 use axum::routing::get;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use platform_core::response::ApiResponse;
 
 use crate::modules::reference_data::domain::InventoryMetadataDto;
@@ -20,8 +20,6 @@ pub(super) fn router() -> Router<InventoryState> {
     tag = "Inventory Reference Data",
     responses(
         (status = 200, body = ApiResponse<InventoryMetadataDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_metadata(

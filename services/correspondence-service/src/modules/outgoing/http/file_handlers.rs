@@ -26,7 +26,6 @@ use crate::state::CorrespondenceState;
     responses(
         (status = 200, body = ApiResponse<OutgoingLetter>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -50,7 +49,6 @@ pub(crate) async fn handle_upload_outgoing_archive(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "Outgoing letter archive file bytes", content_type = "application/octet-stream"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -75,7 +73,6 @@ pub(crate) async fn handle_download_outgoing_archive(
     responses(
         (status = 200, description = "Snapshot or live letterhead/signature asset bytes", content_type = "application/octet-stream"),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

@@ -21,7 +21,6 @@ use crate::state::CounselingState;
     tag = "Counseling Letter Settings",
     responses(
         (status = 200, body = ApiResponse<LetterSettingsDto>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_letter_settings(
@@ -40,7 +39,6 @@ pub(crate) async fn handle_get_letter_settings(
     responses(
         (status = 200, body = ApiResponse<LetterSettingsDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_update_letter_settings(
@@ -63,7 +61,6 @@ pub(crate) async fn handle_update_letter_settings(
     responses(
         (status = 200, body = ApiResponse<LetterSettingsDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_upload_letter_asset(
@@ -88,7 +85,6 @@ pub(crate) async fn handle_upload_letter_asset(
     responses(
         (status = 200, body = ApiResponse<Vec<LetterCounterDto>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_letter_counters(
@@ -110,7 +106,6 @@ pub(crate) async fn handle_get_letter_counters(
     responses(
         (status = 200, body = ApiResponse<LetterCounterDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]

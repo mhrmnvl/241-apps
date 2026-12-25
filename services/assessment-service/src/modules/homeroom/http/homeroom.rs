@@ -25,8 +25,6 @@ use crate::state::AssessmentState;
     params(HomeroomClassroomsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<SupervisedClassroom>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -54,8 +52,6 @@ pub(crate) async fn handle_classrooms(
     params(("classroomId" = Uuid, Path), HomeroomSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<HomeroomDataDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -80,8 +76,6 @@ pub(crate) async fn handle_get_data(
     responses(
         (status = 200, body = ApiResponse<SaveHomeroomDataResponse>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -112,8 +106,6 @@ pub(crate) async fn handle_save_data(
     params(("classroomId" = Uuid, Path), HomeroomSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<LeggerDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -137,8 +129,6 @@ pub(crate) async fn handle_legger(
     responses(
         (status = 200, body = ApiResponse<ClassroomLockResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -169,8 +159,6 @@ pub(crate) async fn handle_lock(
     params(("classroomId" = Uuid, Path), HomeroomSemesterQuery),
     responses(
         (status = 200, body = ApiResponse<ClassroomUnlockResultDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

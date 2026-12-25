@@ -25,7 +25,6 @@ use crate::state::StudentState;
     params(ListEnrollmentsQuery),
     responses(
         (status = 200, body = PaginatedResponse<EnrollmentDto>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_enrollments(
@@ -62,7 +61,6 @@ pub(crate) async fn handle_list_enrollments(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<EnrollmentDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -83,7 +81,6 @@ pub(crate) async fn handle_get_enrollment(
     responses(
         (status = 201, body = ApiResponse<BulkCreateResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -114,7 +111,6 @@ pub(crate) async fn handle_bulk_create_enrollments(
     responses(
         (status = 204, description = "Enrollments deleted"),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

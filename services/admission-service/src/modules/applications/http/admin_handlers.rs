@@ -25,8 +25,6 @@ use crate::state::AdmissionState;
     params(StatsQuery),
     responses(
         (status = 200, body = ApiResponse<AdmissionStatsDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_stats(
@@ -48,8 +46,6 @@ pub(crate) async fn handle_get_stats(
     responses(
         (status = 200, body = QueueResponse<ApplicationSummaryDto, PageMeta>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_applications(
@@ -68,8 +64,6 @@ pub(crate) async fn handle_list_applications(
     params(("id" = Uuid, Path, description = "Application ID")),
     responses(
         (status = 200, body = ApiResponse<ApplicationReviewDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -95,8 +89,6 @@ pub(crate) async fn handle_get_application(
     responses(
         (status = 200, body = ApiResponse<AdmissionDocumentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -123,8 +115,6 @@ pub(crate) async fn handle_verify_document(
     responses(
         (status = 200, body = ApiResponse<AdmissionPaymentDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

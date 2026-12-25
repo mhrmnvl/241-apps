@@ -25,7 +25,6 @@ use crate::state::CorrespondenceState;
     responses(
         (status = 201, body = ApiResponse<DispositionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -49,7 +48,6 @@ pub(crate) async fn handle_create_disposition(
     responses(
         (status = 200, body = ApiResponse<DispositionDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -71,7 +69,6 @@ pub(crate) async fn handle_update_disposition(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Disposition deleted"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

@@ -55,7 +55,6 @@ pub(crate) fn router() -> Router<CorrespondenceState> {
     responses(
         (status = 200, body = PaginatedResponse<MyDisposition>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_my_dispositions(
@@ -88,7 +87,6 @@ pub(crate) async fn handle_list_my_dispositions(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<MyDisposition>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -111,7 +109,6 @@ pub(crate) async fn handle_get_my_disposition(
     responses(
         (status = 200, body = ApiResponse<MyDisposition>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -133,7 +130,6 @@ pub(crate) async fn handle_update_my_disposition(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, description = "Incoming letter scan file bytes for assigned disposition", content_type = "application/octet-stream"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

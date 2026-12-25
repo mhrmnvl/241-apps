@@ -45,7 +45,7 @@ pub fn router() -> Router<IdentityState> {
     path = "/permissions",
     operation_id = "list_permissions",
     tag = "Permissions",
-    responses((status = 200, body = ApiResponse<Vec<PermissionCatalogItemResponseDto>>), (status = 401), (status = 403))
+    responses((status = 200, body = ApiResponse<Vec<PermissionCatalogItemResponseDto>>),)
 )]
 pub async fn handle_list_permissions(
     State(state): State<IdentityState>,
@@ -63,7 +63,7 @@ pub async fn handle_list_permissions(
     operation_id = "create_permission",
     tag = "Permissions",
     request_body = CreatePermissionDto,
-    responses((status = 201, body = ApiResponse<PermissionItemResponseDto>), (status = 401), (status = 403), (status = 409))
+    responses((status = 201, body = ApiResponse<PermissionItemResponseDto>), (status = 409))
 )]
 pub async fn handle_create_permission(
     State(state): State<IdentityState>,
@@ -81,7 +81,7 @@ pub async fn handle_create_permission(
     path = "/permissions/sync",
     operation_id = "sync_permissions",
     tag = "Permissions",
-    responses((status = 200, body = ApiResponse<PermissionSyncResponseDto>), (status = 401), (status = 403))
+    responses((status = 200, body = ApiResponse<PermissionSyncResponseDto>),)
 )]
 pub async fn handle_sync_permissions(
     State(state): State<IdentityState>,
@@ -107,7 +107,7 @@ pub async fn handle_sync_permissions(
     tag = "Permissions",
     params(("id" = Uuid, Path, description = "Permission UUID")),
     request_body = UpdatePermissionDto,
-    responses((status = 200, body = ApiResponse<PermissionItemResponseDto>), (status = 401), (status = 403), (status = 404))
+    responses((status = 200, body = ApiResponse<PermissionItemResponseDto>), (status = 404))
 )]
 pub async fn handle_update_permission(
     State(state): State<IdentityState>,
@@ -128,7 +128,7 @@ pub async fn handle_update_permission(
     operation_id = "delete_permission",
     tag = "Permissions",
     params(("id" = Uuid, Path, description = "Permission UUID")),
-    responses((status = 204), (status = 401), (status = 403), (status = 404))
+    responses((status = 204), (status = 404))
 )]
 pub async fn handle_delete_permission(
     State(state): State<IdentityState>,
@@ -148,7 +148,7 @@ pub async fn handle_delete_permission(
     tag = "Permissions",
     params(("roleId" = Uuid, Path, description = "Role UUID")),
     request_body = AssignPermissionDto,
-    responses((status = 204), (status = 401), (status = 403), (status = 404), (status = 409))
+    responses((status = 204), (status = 404), (status = 409))
 )]
 pub async fn handle_assign_permission_to_role(
     State(state): State<IdentityState>,
@@ -172,7 +172,7 @@ pub async fn handle_assign_permission_to_role(
         ("roleId" = Uuid, Path, description = "Role UUID"),
         ("permissionId" = Uuid, Path, description = "Permission UUID")
     ),
-    responses((status = 204), (status = 401), (status = 403), (status = 404))
+    responses((status = 204), (status = 404))
 )]
 pub async fn handle_remove_permission_from_role(
     State(state): State<IdentityState>,

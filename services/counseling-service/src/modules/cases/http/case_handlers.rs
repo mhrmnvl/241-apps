@@ -23,7 +23,6 @@ use crate::state::CounselingState;
     params(ListCasesQuery),
     responses(
         (status = 200, body = PaginatedResponse<CaseDto>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_cases(
@@ -60,7 +59,6 @@ pub(crate) async fn handle_list_cases(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<CaseDetailDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -81,7 +79,6 @@ pub(crate) async fn handle_get_case(
     responses(
         (status = 201, body = ApiResponse<CaseDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_case(
@@ -104,7 +101,6 @@ pub(crate) async fn handle_create_case(
     responses(
         (status = 200, body = ApiResponse<CaseDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -127,7 +123,6 @@ pub(crate) async fn handle_update_case(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -151,7 +146,6 @@ pub(crate) async fn handle_delete_case(
     responses(
         (status = 200, body = ApiResponse<CaseDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

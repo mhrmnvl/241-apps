@@ -97,7 +97,7 @@ pub async fn handle_clear_my_photo(
     operation_id = "get_user_profile",
     tag = "Profiles",
     params(("userId" = Uuid, Path, description = "User UUID")),
-    responses((status = 200, body = ApiResponse<ProfileWithAvatarResponseDto>), (status = 401), (status = 403), (status = 404))
+    responses((status = 200, body = ApiResponse<ProfileWithAvatarResponseDto>), (status = 404))
 )]
 pub async fn handle_get_by_user(
     State(state): State<IdentityState>,
@@ -120,8 +120,6 @@ pub async fn handle_get_by_user(
     responses(
         (status = 200, body = ApiResponse<ProfileWithAvatarResponseDto>),
         (status = 400),
-        (status = 401),
-        (status = 403),
         (status = 404),
         (status = 409)
     )

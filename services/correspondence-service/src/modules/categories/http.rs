@@ -50,7 +50,6 @@ pub(crate) fn router() -> Router<CorrespondenceState> {
     responses(
         (status = 200, body = ApiResponse<Vec<LetterCategoryWithSequence>>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_categories(
@@ -77,7 +76,6 @@ pub(crate) async fn handle_list_categories(
     responses(
         (status = 201, body = ApiResponse<LetterCategory>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -100,7 +98,6 @@ pub(crate) async fn handle_create_category(
     responses(
         (status = 200, body = ApiResponse<LetterCategory>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -123,7 +120,6 @@ pub(crate) async fn handle_update_category(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Letter category deleted"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -146,7 +142,6 @@ pub(crate) async fn handle_delete_category(
     responses(
         (status = 200, body = ApiResponse<CategorySequenceResponse>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

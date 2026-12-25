@@ -20,8 +20,6 @@ use crate::state::PortalState;
     params(AdminPostListQuery),
     responses(
         (status = 200, body = PaginatedResponse<PostAdminSummaryDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_posts(
@@ -40,8 +38,6 @@ pub(crate) async fn handle_list_posts(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<PostAdminDetailDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -61,8 +57,6 @@ pub(crate) async fn handle_get_post(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<PostDetailDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -85,8 +79,6 @@ pub(crate) async fn handle_preview_post(
     responses(
         (status = 201, body = ApiResponse<PostAdminDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_post(
@@ -110,8 +102,6 @@ pub(crate) async fn handle_create_post(
     responses(
         (status = 200, body = ApiResponse<PostAdminDetailDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )

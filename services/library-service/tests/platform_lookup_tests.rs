@@ -163,7 +163,7 @@ async fn profile_lookup_batches_and_caches_names() -> TestResult {
     Mock::given(method("POST"))
         .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "userId": user_id, "name": "Ustadz Budi" }]
+            "data": [{ "userId": user_id, "username": "user", "isActive": true, "name": "Ustadz Budi" }]
         })))
         .expect(1)
         .mount(&server)
@@ -202,7 +202,7 @@ async fn profile_lookup_bounds_cache_and_evicts_oldest() -> TestResult {
                 json!({ "userIds": [uid] }),
             ))
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-                "data": [{ "userId": uid, "name": name }]
+                "data": [{ "userId": uid, "username": "user", "isActive": true, "name": name }]
             })))
             .expect(expected_calls)
             .mount(&server)

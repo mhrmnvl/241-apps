@@ -33,8 +33,6 @@ pub(super) fn router() -> Router<InventoryState> {
     tag = "Inventory Approvals",
     responses(
         (status = 200, body = ApiResponse<Vec<RoleUsageDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_role_usage(
@@ -51,8 +49,6 @@ pub(crate) async fn handle_get_role_usage(
     tag = "Inventory Approvals",
     responses(
         (status = 200, body = ApiResponse<Vec<ApprovalWorkflowDto>>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_workflows(
@@ -71,8 +67,6 @@ pub(crate) async fn handle_list_workflows(
     responses(
         (status = 201, body = ApiResponse<ApprovalWorkflowDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -100,8 +94,6 @@ pub(crate) async fn handle_create_workflow(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<ApprovalWorkflowDto>),
-        (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

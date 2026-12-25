@@ -26,7 +26,6 @@ use crate::state::StudentState;
     params(ListGraduationsQuery),
     responses(
         (status = 200, body = PaginatedResponse<StudentGraduationDto>),
-        (status = 403, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_graduations(
@@ -60,7 +59,6 @@ pub(crate) async fn handle_list_graduations(
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<StudentGraduationDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -81,7 +79,6 @@ pub(crate) async fn handle_get_graduation(
     responses(
         (status = 201, body = ApiResponse<StudentGraduationDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -113,7 +110,6 @@ pub(crate) async fn handle_create_graduation(
     responses(
         (status = 200, body = ApiResponse<StudentGraduationDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
@@ -144,7 +140,6 @@ pub(crate) async fn handle_update_graduation(
     params(("id" = Uuid, Path)),
     responses(
         (status = 204, description = "Graduation deleted"),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]

@@ -129,7 +129,7 @@ async fn mount_school(server: &MockServer, user_id: Uuid) {
         server,
         "POST",
         "/profiles/names",
-        json!([{ "userId": user_id, "name": "Nama Sekarang" }]),
+        json!([{ "userId": user_id, "username": "user", "isActive": true, "name": "Nama Sekarang" }]),
     )
     .await;
 }

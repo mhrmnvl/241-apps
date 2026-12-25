@@ -17,7 +17,6 @@ use crate::state::AcademicState;
     params(("id" = Uuid, Path)),
     responses(
         (status = 200, body = ApiResponse<AcademicYearDto>),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
@@ -47,7 +46,6 @@ pub(crate) async fn handle_activate_academic_year(
     responses(
         (status = 200, body = ApiResponse<AcademicYearDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
