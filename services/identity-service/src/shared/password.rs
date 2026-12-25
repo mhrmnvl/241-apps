@@ -30,6 +30,10 @@ impl PasswordHasher {
         self.core.hash(plaintext).await
     }
 
+    pub async fn hash_if_idle(&self, plaintext: &str) -> Result<Option<String>, AppError> {
+        self.core.hash_if_idle(plaintext).await
+    }
+
     pub async fn verify(
         &self,
         plaintext: &str,

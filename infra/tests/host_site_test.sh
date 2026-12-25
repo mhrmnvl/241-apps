@@ -146,16 +146,18 @@ done | docker exec -i "$id-echo" \
 expect "requests from outside Cloudflare" "$(grep -cE '^(403|429)$' "$tmp/outside")" 160
 expect "the visitor whose address they used" "$(login 90 203.0.113.20 /auth/login)" 200=90
 
-many="$(login 160 203.0.113.7 /auth/login)"
-[[ "$many" =~ ^200=([0-9]+)\ 429=([0-9]+)$ && "${BASH_REMATCH[1]}" -ge 100 ]] || fail "160 logins at once gave $many"
-login 160 203.0.113.9 /auth/reset-password >/dev/null
-for _ in $(seq 40); do
-  code="$(ask "$exam" /auth/forgot-password -X POST -H 'CF-Connecting-IP: 203.0.113.9')"
-  [[ "$code" == 429 ]] && break
-done
-expect "refused login" "$code" 429
-expect "code of the refusal" "$(json code <"$tmp/body")" TOO_MANY_REQUESTS
-expect "type of the refusal" "$(header content-type)" application/json
+expect "160 logins at once from one school" "$(login 160 203.0.113.7 /auth/login)" 200=160
+for n in $(seq 420); do
+  printf 'url = "https://%s:%s/sso/login"\noutput = "%s"\n' "$exam" "$port" "$tmp/login-$n"
+done >"$tmp/urls"
+curl -sk --parallel --parallel-immediate --parallel-max 420 --max-time 3 -X POST -H 'CF-Connecting-IP: 203.0.113.9' \
+  --resolve "$exam:$port:127.0.0.1" -w '%{http_code} %{content_type} %{filename_effective}\n' -K "$tmp/urls" >"$tmp/logins" || true
+let_in="$(grep -c '^200 ' "$tmp/logins" || true)"
+refused="$(grep -c '^429 ' "$tmp/logins" || true)"
+((let_in >= 100 && let_in < 200 && refused >= 60)) || fail "420 logins at once: $let_in let in within 3 s, $refused refused"
+read -r _ type file < <(grep '^429 ' "$tmp/logins")
+expect "code of the refusal" "$(json code <"$file")" TOO_MANY_REQUESTS
+expect "type of the refusal" "$type" application/json
 expect "another address" "$(login 20 203.0.113.8 /auth/login)" 200=20
 expect "refresh" "$(login 160 203.0.113.9 /auth/refresh)" 200=160
 
