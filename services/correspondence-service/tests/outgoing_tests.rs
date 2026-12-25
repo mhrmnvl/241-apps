@@ -556,7 +556,7 @@ async fn create_sanitized_draft(
     .await?;
     assert_eq!(status, StatusCode::CREATED);
     let data = &created["data"];
-    assert_eq!(data.as_object().map(serde_json::Map::len), Some(46));
+    assert_eq!(data.as_object().map(serde_json::Map::len), Some(50));
     assert_eq!(data["status"], "DRAFT");
     assert_eq!(data["mode"], "COMPOSED");
     assert_eq!(data["sequenceNumber"], Value::Null);
