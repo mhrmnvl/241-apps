@@ -1,18 +1,9 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
-import { Loader2 } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Label } from '@mts241alikhlash/ui/label'
@@ -94,137 +85,97 @@ const onSubmit = handleSubmit(async (values) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="`${initialData ? 'Ubah' : 'Tambah'} Tipe Jam`"
+    description="Atur kode, nama, durasi baku, jenis, dan hari berlaku tipe jam."
+    :submit-label="initialData ? 'Simpan' : 'Tambah'"
+    submitting-label="Menyimpan..."
+    :submitting="isSubmitting"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle
-          >{{ initialData ? 'Ubah' : 'Tambah' }} Tipe Jam</DialogTitle
-        >
-        <DialogDescription>
-          Atur kode, nama, durasi baku, jenis, dan hari berlaku tipe jam.
-        </DialogDescription>
-      </DialogHeader>
-
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-4">
-          <FloatingField
-            v-slot="{ componentField }"
-            name="code"
-            label="Kode"
-            required
-          >
-            <FormControl>
-              <Input
-                :disabled="isSubmitting || Boolean(initialData)"
-                v-bind="componentField"
-              />
-            </FormControl>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="name"
-            label="Nama"
-            required
-          >
-            <FormControl>
-              <Input
-                :disabled="isSubmitting"
-                v-bind="componentField"
-              />
-            </FormControl>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="defaultDurationMinutes"
-            label="Durasi (menit)"
-            required
-          >
-            <div class="space-y-1">
-              <FormControl>
-                <Input
-                  type="number"
-                  min="1"
-                  max="600"
-                  :disabled="isSubmitting"
-                  v-bind="componentField"
-                />
-              </FormControl>
-              <p class="text-xs text-muted-foreground">
-                Mengisi otomatis jam selesai saat baris baru ditambahkan. Jam
-                yang sudah tersimpan tidak ikut berubah.
-              </p>
-            </div>
-          </FloatingField>
-
-          <div class="space-y-2">
-            <Label for="time-slot-type-is-lesson">Jenis</Label>
-            <div class="flex items-center gap-3 rounded-md border p-3">
-              <Switch
-                id="time-slot-type-is-lesson"
-                :model-value="isLesson"
-                :disabled="isSubmitting"
-                @update:model-value="(val: boolean) => (isLesson = val)"
-              />
-              <div class="space-y-0.5">
-                <p class="text-sm font-medium">
-                  {{ isLesson ? 'Pelajaran' : 'Khusus' }}
-                </p>
-                <p class="text-xs text-muted-foreground">{{ lessonHint }}</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <Label>Hari Berlaku</Label>
-            <div class="flex flex-wrap gap-2">
-              <Button
-                v-for="day in WEEK_DAYS"
-                :key="day.value"
-                type="button"
-                size="sm"
-                :variant="days.includes(day.value) ? 'default' : 'outline'"
-                :disabled="isSubmitting"
-                @click="toggleDay(day.value)"
-              >
-                {{ day.short }}
-              </Button>
-            </div>
-            <p class="text-xs text-muted-foreground">{{ daysHint }}</p>
-          </div>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
+    <FloatingField
+      v-slot="{ componentField }"
+      name="code"
+      label="Kode"
+      required
+    >
+      <FormControl>
+        <Input
+          :disabled="isSubmitting || Boolean(initialData)"
+          v-bind="componentField"
+        />
+      </FormControl>
+    </FloatingField>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="name"
+      label="Nama"
+      required
+    >
+      <FormControl>
+        <Input
+          :disabled="isSubmitting"
+          v-bind="componentField"
+        />
+      </FormControl>
+    </FloatingField>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="defaultDurationMinutes"
+      label="Durasi (menit)"
+      required
+    >
+      <div class="space-y-1">
+        <FormControl>
+          <Input
+            type="number"
+            min="1"
+            max="600"
             :disabled="isSubmitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="isSubmitting"
-          >
-            <Loader2
-              v-if="isSubmitting"
-              class="size-4 animate-spin"
-            />
-            {{ initialData ? 'Simpan' : 'Tambah' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+            v-bind="componentField"
+          />
+        </FormControl>
+        <p class="text-xs text-muted-foreground">
+          Mengisi otomatis jam selesai saat baris baru ditambahkan. Jam yang
+          sudah tersimpan tidak ikut berubah.
+        </p>
+      </div>
+    </FloatingField>
+    <div class="space-y-2">
+      <Label for="time-slot-type-is-lesson">Jenis</Label>
+      <div class="flex items-center gap-3 rounded-md border p-3">
+        <Switch
+          id="time-slot-type-is-lesson"
+          :model-value="isLesson"
+          :disabled="isSubmitting"
+          @update:model-value="(val: boolean) => (isLesson = val)"
+        />
+        <div class="space-y-0.5">
+          <p class="text-sm font-medium">
+            {{ isLesson ? 'Pelajaran' : 'Khusus' }}
+          </p>
+          <p class="text-xs text-muted-foreground">{{ lessonHint }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="space-y-2">
+      <Label>Hari Berlaku</Label>
+      <div class="flex flex-wrap gap-2">
+        <Button
+          v-for="day in WEEK_DAYS"
+          :key="day.value"
+          type="button"
+          size="sm"
+          :variant="days.includes(day.value) ? 'default' : 'outline'"
+          :disabled="isSubmitting"
+          @click="toggleDay(day.value)"
+        >
+          {{ day.short }}
+        </Button>
+      </div>
+      <p class="text-xs text-muted-foreground">{{ daysHint }}</p>
+    </div>
+  </FormDialog>
 </template>

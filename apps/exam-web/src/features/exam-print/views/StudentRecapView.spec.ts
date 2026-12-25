@@ -252,6 +252,22 @@ describe('StudentRecapView', () => {
     expect(printSpy).toHaveBeenCalledTimes(1)
   })
 
+  it('offers a retry when the exam data cannot be loaded', async () => {
+    loadSchedules.mockRejectedValueOnce(new Error('offline'))
+    const wrapper = mount(StudentRecapView, {
+      global: { stubs: { ...stubs, Button: false } },
+    })
+    await flushPromises()
+    expect(wrapper.text()).toContain('Rekap siswa belum bisa dimuat')
+
+    await wrapper
+      .findAll('button')
+      .find((item) => item.text() === 'Coba lagi')!
+      .trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="rows"]').text()).toBe('1')
+  })
+
   it('opens detail question recap preview when clicking a student row', async () => {
     routeState.params.eventId = 'e1'
     routeState.params.subjectId = 'matematika'

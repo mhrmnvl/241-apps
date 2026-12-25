@@ -7,18 +7,7 @@ import {
   toTypedSchema,
   useForm,
 } from '@mts241alikhlash/ui/form'
-import { FormattedNumberInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FormattedNumberInput, FormDialog } from '@mts241alikhlash/ui'
 import { Switch } from '@mts241alikhlash/ui/switch'
 import { examActivityApi } from '../api/examActivityApi'
 import type { ExamPolicy } from '../types'
@@ -91,83 +80,50 @@ const onSubmit = handleSubmit(async (form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Ubah Kebijakan Kegiatan"
+    description="Sesuaikan angka pengawasan dan batas pelanggaran untuk kegiatan ini."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="isSubmitting"
+    size="xl"
+    two-columns
+    :error-message="saveError"
     @update:open="emit('update:open', $event)"
+    @open-auto-focus.prevent
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="xl"
-      @open-auto-focus.prevent
+    <FloatingField
+      v-for="field in NUMBER_FIELDS"
+      :key="field.key"
+      v-slot="{ value, handleChange }"
+      :name="field.key"
+      :label="field.label"
+      required
     >
-      <DialogHeader standard>
-        <DialogTitle>Ubah Kebijakan Kegiatan</DialogTitle>
-        <DialogDescription>
-          Sesuaikan angka pengawasan dan batas pelanggaran untuk kegiatan ini.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogBody class="space-y-4">
-        <Alert
-          v-if="saveError"
-          variant="destructive"
-        >
-          <AlertDescription>{{ saveError }}</AlertDescription>
-        </Alert>
+      <div class="content-start">
+        <FormControl>
+          <FormattedNumberInput
+            :model-value="typeof value === 'number' ? value : null"
+            :suffix="field.suffix"
+            @update:model-value="handleChange"
+          />
+        </FormControl>
+      </div>
+    </FloatingField>
 
-        <form
-          id="activity-policy-form"
-          class="grid gap-4 sm:grid-cols-2"
-          @submit.prevent="onSubmit"
-        >
-          <FloatingField
-            v-for="field in NUMBER_FIELDS"
-            :key="field.key"
-            v-slot="{ value, handleChange }"
-            :name="field.key"
-            :label="field.label"
-            required
-          >
-            <div class="content-start">
-              <FormControl>
-                <FormattedNumberInput
-                  :model-value="typeof value === 'number' ? value : null"
-                  :suffix="field.suffix"
-                  @update:model-value="handleChange"
-                />
-              </FormControl>
-            </div>
-          </FloatingField>
-
-          <label
-            v-for="field in SWITCH_FIELDS"
-            :key="field.key"
-            class="flex items-center gap-2 text-control"
-          >
-            <Switch
-              :model-value="values[field.key]"
-              :aria-label="field.label"
-              @update:model-value="setFieldValue(field.key, $event)"
-            />
-            <span>{{ field.label }}</span>
-          </label>
-        </form>
-      </DialogBody>
-      <DialogFooter standard>
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="isSubmitting"
-          @click="emit('update:open', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          form="activity-policy-form"
-          :disabled="isSubmitting"
-        >
-          {{ isSubmitting ? 'Menyimpan…' : 'Simpan' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+    <label
+      v-for="field in SWITCH_FIELDS"
+      :key="field.key"
+      class="flex items-center gap-2 text-control"
+    >
+      <Switch
+        :model-value="values[field.key]"
+        :aria-label="field.label"
+        @update:model-value="setFieldValue(field.key, $event)"
+      />
+      <span>{{ field.label }}</span>
+    </label>
+  </FormDialog>
 </template>

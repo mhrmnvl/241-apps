@@ -142,13 +142,12 @@ describe('SchoolProfileSettingsView', () => {
     await headlineInput.setValue('Judul Diperbarui')
     await flushPromises()
 
-    const navigation = router.push('/admin/profile/preview')
+    void router.push('/admin/profile/preview')
     await flushPromises()
-    const stay = [...document.body.querySelectorAll('button')].find(
-      (button) => button.textContent.trim() === 'Tetap di Halaman',
-    )
-    stay?.click()
-    await navigation
+    const leaveDialog = document.body.querySelector('[role="alertdialog"]')
+    expect(leaveDialog?.textContent).toContain('Tinggalkan halaman ini?')
+    leaveDialog?.querySelector('button')?.click()
+    await flushPromises()
     expect(router.currentRoute.value.path).toBe('/admin/profile')
 
     const publishButton = wrapper

@@ -1,17 +1,7 @@
 <script setup lang="ts">
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
-import { DatePicker } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { DatePicker, FormDialog } from '@mts241alikhlash/ui'
 import {
   FloatingField,
   FormControl,
@@ -19,7 +9,6 @@ import {
   useForm,
 } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
-import { ScrollArea } from '@mts241alikhlash/ui/scroll-area'
 import {
   Select,
   SelectContent,
@@ -101,126 +90,101 @@ const onSubmit = form.handleSubmit(async (values) => {
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogContent size="xl">
-      <form
-        class="flex flex-col"
-        @submit.prevent="onSubmit"
+  <FormDialog
+    v-model:open="open"
+    title="Ubah Biodata Siswa"
+    description="Perbarui identitas akademik dan riwayat sekolah asal siswa."
+    submit-label="Simpan Perubahan"
+    submitting-label="Menyimpan..."
+    :submitting="isSaving"
+    :submit-disabled="!loaded"
+    size="xl"
+    @submit="onSubmit"
+  >
+    <div class="grid gap-4 md:grid-cols-2">
+      <FloatingField
+        v-for="field in PERSONAL_TEXT_FIELDS"
+        :key="field.name"
+        v-slot="{ componentField }"
+        :name="field.name"
+        :label="field.label"
       >
-        <DialogHeader standard>
-          <DialogTitle>Ubah Biodata Siswa</DialogTitle>
-          <DialogDescription>
-            Perbarui identitas akademik dan riwayat sekolah asal siswa.
-          </DialogDescription>
-        </DialogHeader>
+        <FormControl>
+          <Input
+            :maxlength="field.maxlength"
+            :inputmode="field.numeric ? 'numeric' : undefined"
+            v-bind="componentField"
+          />
+        </FormControl>
+      </FloatingField>
 
-        <ScrollArea class="max-h-[70vh]">
-          <DialogBody>
-            <div class="grid gap-4 md:grid-cols-2">
-              <FloatingField
-                v-for="field in PERSONAL_TEXT_FIELDS"
-                :key="field.name"
-                v-slot="{ componentField }"
-                :name="field.name"
-                :label="field.label"
-              >
-                <FormControl>
-                  <Input
-                    :maxlength="field.maxlength"
-                    :inputmode="field.numeric ? 'numeric' : undefined"
-                    v-bind="componentField"
-                  />
-                </FormControl>
-              </FloatingField>
+      <FloatingField
+        v-slot="{ value, handleChange }"
+        name="familyStatus"
+        label="Status dalam keluarga"
+        always-float
+      >
+        <Select
+          :model-value="typeof value === 'string' ? value : ''"
+          @update:model-value="handleChange"
+        >
+          <FormControl>
+            <SelectTrigger class="w-full">
+              <SelectValue placeholder="Pilih status" />
+            </SelectTrigger>
+          </FormControl>
+          <SelectContent>
+            <SelectItem
+              v-for="option in FAMILY_STATUS_OPTIONS"
+              :key="option.value"
+              :value="option.value"
+            >
+              {{ option.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FloatingField>
 
-              <FloatingField
-                v-slot="{ value, handleChange }"
-                name="familyStatus"
-                label="Status dalam keluarga"
-                always-float
-              >
-                <Select
-                  :model-value="typeof value === 'string' ? value : ''"
-                  @update:model-value="handleChange"
-                >
-                  <FormControl>
-                    <SelectTrigger class="w-full">
-                      <SelectValue placeholder="Pilih status" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem
-                      v-for="option in FAMILY_STATUS_OPTIONS"
-                      :key="option.value"
-                      :value="option.value"
-                    >
-                      {{ option.label }}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </FloatingField>
+      <FloatingField
+        v-slot="{ value, handleChange }"
+        name="admittedGradeId"
+        label="Diterima di tingkat"
+        always-float
+      >
+        <Select
+          :model-value="typeof value === 'string' ? value : ''"
+          @update:model-value="handleChange"
+        >
+          <FormControl>
+            <SelectTrigger class="w-full">
+              <SelectValue placeholder="Pilih tingkat" />
+            </SelectTrigger>
+          </FormControl>
+          <SelectContent>
+            <SelectItem
+              v-for="grade in grades"
+              :key="grade.id"
+              :value="grade.id"
+            >
+              {{ gradeText(grade.name) }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FloatingField>
 
-              <FloatingField
-                v-slot="{ value, handleChange }"
-                name="admittedGradeId"
-                label="Diterima di tingkat"
-                always-float
-              >
-                <Select
-                  :model-value="typeof value === 'string' ? value : ''"
-                  @update:model-value="handleChange"
-                >
-                  <FormControl>
-                    <SelectTrigger class="w-full">
-                      <SelectValue placeholder="Pilih tingkat" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem
-                      v-for="grade in grades"
-                      :key="grade.id"
-                      :value="grade.id"
-                    >
-                      {{ gradeText(grade.name) }}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </FloatingField>
-
-              <FloatingField
-                v-slot="{ value, handleChange }"
-                name="admittedAt"
-                label="Diterima tanggal"
-                always-float
-              >
-                <DatePicker
-                  :model-value="typeof value === 'string' ? value : ''"
-                  placeholder="Pilih tanggal"
-                  allow-future-dates
-                  @update:model-value="handleChange"
-                />
-              </FloatingField>
-            </div>
-          </DialogBody>
-        </ScrollArea>
-
-        <DialogFooter standard>
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="isSaving"
-            @click="open = false"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="isSaving || !loaded"
-          >
-            {{ isSaving ? 'Menyimpan...' : 'Simpan Perubahan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+      <FloatingField
+        v-slot="{ value, handleChange }"
+        name="admittedAt"
+        label="Diterima tanggal"
+        always-float
+      >
+        <DatePicker
+          :model-value="typeof value === 'string' ? value : ''"
+          placeholder="Pilih tanggal"
+          allow-future-dates
+          @update:model-value="handleChange"
+        />
+      </FloatingField>
+    </div>
+  </FormDialog>
 </template>

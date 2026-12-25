@@ -1,19 +1,8 @@
 <script setup lang="ts">
-import { ConfirmDialog } from '@mts241alikhlash/ui'
+import { ConfirmDialog, FormDialog } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import type { ComboboxOption } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
-import { ScrollArea } from '@mts241alikhlash/ui/scroll-area'
 import type { ReferenceListItem } from '@/features/academic/reference-list'
 import { parentFormSchema } from '../schemas/parentSchema'
 import type { CreateParentPayload, Parent, UpdateParentPayload } from '../types'
@@ -117,59 +106,28 @@ function confirmSave() {
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ isEditing ? 'Ubah Data Orang Tua' : 'Tambah Data Orang Tua' }}
-        </DialogTitle>
-        <DialogDescription>
-          {{
-            isEditing
-              ? 'Perbarui informasi data orang tua siswa.'
-              : 'Masukkan informasi data orang tua baru.'
-          }}
-        </DialogDescription>
-      </DialogHeader>
-
-      <ScrollArea class="max-h-[70vh]">
-        <DialogBody>
-          <form
-            id="parent-form"
-            class="space-y-4"
-            @submit.prevent="onSubmit"
-          >
-            <ParentFormFields
-              :form-error="formError"
-              :hide-personal="hidePersonal"
-              :can-read-occupations="canReadOccupations"
-              :occupation-options="occupationOptions"
-              :fallback-occupation-name="editData?.occupation?.name ?? '-'"
-            />
-          </form>
-        </DialogBody>
-      </ScrollArea>
-
-      <DialogFooter standard>
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="isSaving"
-          @click="open = false"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          form="parent-form"
-          :disabled="isSaving || (!isEditing && !canReadOccupations)"
-        >
-          {{ isSaving ? 'Menyimpan...' : 'Simpan' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
-
+  <FormDialog
+    v-model:open="open"
+    :title="isEditing ? 'Ubah Data Orang Tua' : 'Tambah Data Orang Tua'"
+    :description="
+      isEditing
+        ? 'Perbarui informasi data orang tua siswa.'
+        : 'Masukkan informasi data orang tua baru.'
+    "
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="isSaving"
+    :submit-disabled="!isEditing && !canReadOccupations"
+    @submit="onSubmit"
+  >
+    <ParentFormFields
+      :form-error="formError"
+      :hide-personal="hidePersonal"
+      :can-read-occupations="canReadOccupations"
+      :occupation-options="occupationOptions"
+      :fallback-occupation-name="editData?.occupation?.name ?? '-'"
+    />
+  </FormDialog>
   <ConfirmDialog
     v-model:open="showConfirmAlert"
     title="Konfirmasi Perubahan"

@@ -1,15 +1,6 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
@@ -100,86 +91,56 @@ watch(
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="title"
+    :description="`${subject} · ${description}`"
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="busy"
+    :submit-disabled="!canAct"
+    :destructive="destructive"
+    :error-message="error"
     @update:open="emit('update:open', $event)"
+    @submit="submit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>{{ title }}</DialogTitle>
-        <DialogDescription>{{ subject }} · {{ description }}</DialogDescription>
-      </DialogHeader>
-      <DialogBody>
-        <form
-          id="recovery-form"
-          class="space-y-4"
-          @submit.prevent="submit"
-        >
-          <div
-            v-if="error"
-            class="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-control text-destructive"
-            role="alert"
-          >
-            {{ error }}
-          </div>
-          <p
-            v-if="windowClosed"
-            class="text-control text-destructive"
-          >
-            Jendela ujian sudah habis. Ubah jam selesai Kegiatan terlebih dahulu
-            agar waktu bisa ditambah.
-          </p>
-          <FloatingField
-            v-if="action === 'extend-time'"
-            v-slot="{ componentField }"
-            name="minutes"
-            label="Tambahan menit"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                type="number"
-                min="1"
-                :max="extendLimit"
-                :disabled="extendLimit === 0"
-              />
-            </FormControl>
-          </FloatingField>
-          <FloatingField
-            v-slot="{ componentField }"
-            name="reason"
-            label="Alasan"
-            required
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                maxlength="300"
-                rows="3"
-              />
-            </FormControl>
-          </FloatingField>
-        </form>
-      </DialogBody>
-      <DialogFooter standard>
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="busy"
-          @click="emit('update:open', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          form="recovery-form"
-          :variant="destructive ? 'destructive' : 'default'"
-          :disabled="busy || !canAct"
-        >
-          {{ busy ? 'Menyimpan...' : 'Simpan' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+    <p
+      v-if="windowClosed"
+      class="text-control text-destructive"
+    >
+      Jendela ujian sudah habis. Ubah jam selesai Kegiatan terlebih dahulu agar
+      waktu bisa ditambah.
+    </p>
+    <FloatingField
+      v-if="action === 'extend-time'"
+      v-slot="{ componentField }"
+      name="minutes"
+      label="Tambahan menit"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          type="number"
+          min="1"
+          :max="extendLimit"
+          :disabled="extendLimit === 0"
+        />
+      </FormControl>
+    </FloatingField>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="reason"
+      label="Alasan"
+      required
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          maxlength="300"
+          rows="3"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>

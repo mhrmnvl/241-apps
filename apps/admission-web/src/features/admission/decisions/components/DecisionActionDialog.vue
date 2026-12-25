@@ -1,14 +1,5 @@
 <script setup lang="ts">
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FormDialog } from '@mts241alikhlash/ui'
 import { FormControl, toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { computed, watch } from 'vue'
@@ -87,59 +78,32 @@ const onSubmit = handleSubmit((parsed) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="Boolean(kind)"
+    :title="kind ? TITLES[kind] : ''"
+    :description="description"
+    submit-label="Konfirmasi"
+    submitting-label="Memproses..."
+    :submitting="acting"
+    :destructive="isDestructive"
+    data-test="decision-form"
     @update:open="(open) => !open && emit('close')"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>{{ kind ? TITLES[kind] : '' }}</DialogTitle>
-        <DialogDescription>{{ description }}</DialogDescription>
-      </DialogHeader>
-      <form
-        data-test="decision-form"
-        class="flex min-h-0 flex-1 flex-col"
-        novalidate
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody>
-          <AdmissionField
-            v-slot="{ componentField }"
-            name="note"
-            :label="reasonRequired ? 'Alasan' : 'Catatan (opsional)'"
-            :required="reasonRequired"
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                rows="3"
-                maxlength="1000"
-                :disabled="acting"
-              />
-            </FormControl>
-          </AdmissionField>
-        </DialogBody>
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="acting"
-            @click="emit('close')"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :variant="isDestructive ? 'destructive' : 'default'"
-            :disabled="acting"
-          >
-            {{ acting ? 'Memproses…' : 'Konfirmasi' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <AdmissionField
+      v-slot="{ componentField }"
+      name="note"
+      :label="reasonRequired ? 'Alasan' : 'Catatan (opsional)'"
+      :required="reasonRequired"
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          rows="3"
+          maxlength="1000"
+          :disabled="acting"
+        />
+      </FormControl>
+    </AdmissionField>
+  </FormDialog>
 </template>

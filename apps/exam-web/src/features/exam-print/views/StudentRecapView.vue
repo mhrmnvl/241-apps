@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PageCard } from '@mts241alikhlash/ui'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Printer } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import StudentRecapDialogs from '../components/StudentRecapDialogs.vue'
@@ -17,6 +17,8 @@ const {
   page,
   pageSize,
   loading,
+  hasFailedLoad,
+  retryFailedLoads,
   activeEvent,
   activeSubject,
   activeClass,
@@ -77,7 +79,15 @@ const {
       </Button>
     </template>
 
+    <ServiceUnavailable
+      v-if="hasFailedLoad"
+      subject="Rekap siswa"
+      message="Terjadi kesalahan saat mengambil daftar ujian atau siswa."
+      :retry="retryFailedLoads"
+    />
+
     <StudentRecapTables
+      v-else
       v-model:semester-id="semesterId"
       v-model:status="status"
       v-model:grade-filter="gradeFilter"

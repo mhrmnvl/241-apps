@@ -1,14 +1,5 @@
 <script setup lang="ts">
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FormDialog } from '@mts241alikhlash/ui'
 import { FormControl, toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { watch } from 'vue'
@@ -69,59 +60,32 @@ const onSubmit = handleSubmit((parsed) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="title"
+    :description="description"
+    :submit-label="submitLabel"
+    :submitting-label="submittingLabel"
+    :submitting="acting"
+    :destructive="destructive"
+    :data-test="formTestId"
     @update:open="(next) => !next && emit('close')"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>{{ title }}</DialogTitle>
-        <DialogDescription>{{ description }}</DialogDescription>
-      </DialogHeader>
-      <form
-        :data-test="formTestId"
-        class="flex min-h-0 flex-1 flex-col"
-        novalidate
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody>
-          <AdmissionField
-            v-slot="{ componentField }"
-            name="text"
-            :label="label"
-            required
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                :rows="rows"
-                :maxlength="maxLength"
-                :disabled="acting"
-              />
-            </FormControl>
-          </AdmissionField>
-        </DialogBody>
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="acting"
-            @click="emit('close')"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :variant="destructive ? 'destructive' : 'default'"
-            :disabled="acting"
-          >
-            {{ acting ? submittingLabel : submitLabel }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <AdmissionField
+      v-slot="{ componentField }"
+      name="text"
+      :label="label"
+      required
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          :rows="rows"
+          :maxlength="maxLength"
+          :disabled="acting"
+        />
+      </FormControl>
+    </AdmissionField>
+  </FormDialog>
 </template>

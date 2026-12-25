@@ -8,6 +8,7 @@ import {
   teachingAssignmentApi,
   type TeachingAssignment,
 } from '@/features/lookup/teaching-assignment'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { teachingQueryKeys } from '../queryKeys'
 
 export function useTeachingClass(teachingAssignmentId: Ref<string>) {
@@ -105,7 +106,8 @@ export function useTeachingClass(teachingAssignmentId: Ref<string>) {
     sasItems,
     loadingAssignment,
     loadingItems: itemsQuery.isPending,
-    itemsError: itemsQuery.error,
+    failure: loadFailure(mineQuery, allQuery),
+    itemsFailure: loadFailure(itemsQuery),
     refreshItems,
   }
 }

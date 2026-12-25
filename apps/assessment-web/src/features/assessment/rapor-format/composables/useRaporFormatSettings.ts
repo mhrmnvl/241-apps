@@ -2,6 +2,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { reportFormatApi } from '../api/reportFormatApi'
 import { reportFormatKeys } from '../queryKeys'
 import type { RaporFormatSettingsDto } from '../types'
@@ -38,13 +39,6 @@ export function useRaporFormatSettings() {
       }
     },
     { immediate: true },
-  )
-
-  watch(
-    () => settingsQuery.error.value,
-    (err) => {
-      if (err) error.value = 'Pengaturan rapor tidak dapat dimuat.'
-    },
   )
 
   function startEdit(section: SettingsSection) {
@@ -97,6 +91,7 @@ export function useRaporFormatSettings() {
     error,
     saved,
     loading: settingsQuery.isPending,
+    failure: loadFailure(settingsQuery),
     saving: saveMutation.isPending,
     startEdit,
     cancelEdit,

@@ -9,6 +9,7 @@ import { computed, ref, watch } from 'vue'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { useSemestersQuery } from '@/features/lookup/semester'
+import { loadFailure } from '@/shared/api/loadFailure'
 import { rdmApi } from '../api/rdmApi'
 import { rdmKeys } from '../queryKeys'
 
@@ -147,16 +148,11 @@ export function useRdmPushAll() {
     },
   })
 
-  const error = computed(() => {
-    if (actionError.value) return actionError.value
-    if (statusQuery.error.value) {
-      return readServiceError(
-        statusQuery.error.value,
-        'Gagal memuat status kirim ke RDM.',
-      )
-    }
-    return ''
-  })
+  const error = computed(() =>
+    !actionError.value && statusQuery.isRefetchError.value
+      ? 'Status kirim belum bisa diperbarui. Yang tampil adalah data terakhir.'
+      : actionError.value,
+  )
 
   const loading = computed(
     () =>
@@ -179,6 +175,7 @@ export function useRdmPushAll() {
     filteredRows,
     loading,
     error,
+    failure: loadFailure(semestersQuery, statusQuery),
     resend,
     running,
     pushAll: async () => {

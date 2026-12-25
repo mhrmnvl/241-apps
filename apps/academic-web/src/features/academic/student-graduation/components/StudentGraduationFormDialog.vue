@@ -1,17 +1,7 @@
 <script setup lang="ts">
-import { ConfirmDialog } from '@mts241alikhlash/ui'
+import { ConfirmDialog, FormDialog } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import type { ComboboxOption } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import type { AcademicYear } from '@/features/academic/academic-year'
 import type { StudentRosterItem } from '@/features/academic/shared/roster/rosterApi'
@@ -119,65 +109,31 @@ function confirmSave() {
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ isEditing ? 'Ubah Data Kelulusan' : 'Tambah Data Kelulusan' }}
-        </DialogTitle>
-        <DialogDescription>
-          {{
-            isEditing
-              ? 'Perbarui data kelulusan dan nomor ijazah alumni.'
-              : 'Catat data kelulusan siswa secara manual.'
-          }}
-        </DialogDescription>
-      </DialogHeader>
-
-      <DialogBody>
-        <form
-          id="student-graduation-form"
-          class="space-y-4"
-          @submit.prevent="onSubmit"
-        >
-          <StudentGraduationFormFields
-            :is-editing="isEditing"
-            :form-error="formError"
-            :can-read-students="canReadStudents"
-            :can-read-academic-years="canReadAcademicYears"
-            :student-options="studentOptions"
-            :academic-year-options="academicYearOptions"
-            :fallback-student-name="
-              editData?.student?.user?.profile?.name ?? '-'
-            "
-            :fallback-academic-year-name="editData?.academicYear?.name ?? '-'"
-          />
-        </form>
-      </DialogBody>
-
-      <DialogFooter standard>
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="isSaving"
-          @click="open = false"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          form="student-graduation-form"
-          :disabled="
-            isSaving ||
-            (!isEditing && (!canReadStudents || !canReadAcademicYears))
-          "
-        >
-          {{ isSaving ? 'Menyimpan...' : 'Simpan' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
-
+  <FormDialog
+    v-model:open="open"
+    :title="isEditing ? 'Ubah Data Kelulusan' : 'Tambah Data Kelulusan'"
+    :description="
+      isEditing
+        ? 'Perbarui data kelulusan dan nomor ijazah alumni.'
+        : 'Catat data kelulusan siswa secara manual.'
+    "
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="isSaving"
+    :submit-disabled="!isEditing && (!canReadStudents || !canReadAcademicYears)"
+    @submit="onSubmit"
+  >
+    <StudentGraduationFormFields
+      :is-editing="isEditing"
+      :form-error="formError"
+      :can-read-students="canReadStudents"
+      :can-read-academic-years="canReadAcademicYears"
+      :student-options="studentOptions"
+      :academic-year-options="academicYearOptions"
+      :fallback-student-name="editData?.student?.user?.profile?.name ?? '-'"
+      :fallback-academic-year-name="editData?.academicYear?.name ?? '-'"
+    />
+  </FormDialog>
   <ConfirmDialog
     v-model:open="showConfirmAlert"
     title="Simpan Perubahan?"

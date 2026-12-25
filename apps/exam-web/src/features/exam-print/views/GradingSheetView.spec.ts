@@ -139,6 +139,22 @@ describe('GradingSheetView', () => {
     expect(wrapper.find('[data-testid="rows"]').text()).toBe('1')
   })
 
+  it('offers a retry when the exam periods cannot be loaded', async () => {
+    loadAllEvents.mockResolvedValueOnce({ success: false, error: 'offline' })
+    const wrapper = mount(GradingSheetView, {
+      global: { stubs: { ...stubs, Button: false } },
+    })
+    await flushPromises()
+    expect(wrapper.text()).toContain('Lembar pemeriksaan belum bisa dimuat')
+
+    await wrapper
+      .findAll('button')
+      .find((item) => item.text() === 'Coba lagi')!
+      .trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="rows"]').text()).toBe('1')
+  })
+
   it('shows exam days cleanly when an exam event is selected', async () => {
     routeState.params.eventId = 'e1'
     const wrapper = mount(GradingSheetView, { global: { stubs } })

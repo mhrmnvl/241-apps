@@ -43,7 +43,7 @@ async function save(name: string) {
   input.dispatchEvent(new Event('input', { bubbles: true }))
   await flushPromises()
   document
-    .querySelector('#parent-form')
+    .querySelector('form')
     ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
   await flushPromises()
   await new Promise((resolve) => setTimeout(resolve, 20))

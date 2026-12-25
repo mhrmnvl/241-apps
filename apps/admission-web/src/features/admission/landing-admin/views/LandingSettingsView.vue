@@ -206,7 +206,7 @@ async function runConfirm(): Promise<void> {
         :busy="busy"
         @confirm="runConfirm"
       />
-      <UnsavedChangesDialog :is-dirty="() => dirtyKeys.size > 0" />
+      <UnsavedChangesDialog :has-changes="dirtyKeys.size > 0" />
     </template>
   </PageCard>
 </template>

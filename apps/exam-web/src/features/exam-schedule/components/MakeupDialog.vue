@@ -1,17 +1,7 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { onMounted, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import {
   Select,
@@ -99,128 +89,97 @@ const onSubmit = handleSubmit(async () => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Buat Ujian Susulan"
+    :description="`${schedule.packageTitle} · ${schedule.classroomName ?? '-'}`"
+    :submit-label="
+      form.selected.value.size > 0
+        ? `Buat susulan (${form.selected.value.size})`
+        : 'Buat susulan'
+    "
+    submitting-label="Menyimpan..."
+    :submitting="isSubmitting || form.saving.value"
+    :error-message="form.error.value"
+    size="xl"
     @update:open="emit('update:open', $event)"
-  >
-    <DialogContent size="xl">
-      <DialogHeader standard>
-        <DialogTitle>Buat Ujian Susulan</DialogTitle>
-        <DialogDescription>
-          {{ schedule.packageTitle }} · {{ schedule.classroomName ?? '-' }}
-        </DialogDescription>
-      </DialogHeader>
-      <DialogBody class="space-y-4">
-        <Alert
-          v-if="form.error.value"
-          variant="destructive"
-        >
-          <AlertDescription>{{ form.error.value }}</AlertDescription>
-        </Alert>
-
-        <MakeupStudentSelector
-          :absentees="form.absentees.value"
-          :loading="form.loading.value"
-          :load-error="form.loadError.value"
-          :selected="form.selected.value"
-          :notes="form.notes.value"
-          :reason-of="form.reasonOf"
-          @select-all="form.selectAll()"
-          @clear="form.clear()"
-          @toggle="form.toggle($event)"
-          @set-reason="form.setReason"
-          @set-note="form.setNote"
-        />
-
-        <form
-          id="makeup-form"
-          class="grid gap-4 sm:grid-cols-2"
-          @submit.prevent="onSubmit"
-        >
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="reason"
-            label="Alasan untuk semua"
+    @submit="onSubmit"
+    ><MakeupStudentSelector
+      :absentees="form.absentees.value"
+      :loading="form.loading.value"
+      :load-error="form.loadError.value"
+      :selected="form.selected.value"
+      :notes="form.notes.value"
+      :reason-of="form.reasonOf"
+      @select-all="form.selectAll()"
+      @clear="form.clear()"
+      @toggle="form.toggle($event)"
+      @set-reason="form.setReason"
+      @set-note="form.setNote"
+    />
+    <div class="grid gap-4 sm:grid-cols-2">
+      <FloatingField
+        v-slot="{ value, handleChange }"
+        name="reason"
+        label="Alasan untuk semua"
+      >
+        <div class="content-start">
+          <Select
+            :model-value="typeof value === 'string' ? value : undefined"
+            @update:model-value="handleChange"
           >
-            <div class="content-start">
-              <Select
-                :model-value="typeof value === 'string' ? value : undefined"
-                @update:model-value="handleChange"
+            <FormControl>
+              <SelectTrigger class="w-full">
+                <SelectValue />
+              </SelectTrigger>
+            </FormControl>
+            <SelectContent>
+              <SelectItem
+                v-for="option in MAKEUP_REASONS"
+                :key="option"
+                :value="option"
               >
-                <FormControl>
-                  <SelectTrigger class="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem
-                    v-for="option in MAKEUP_REASONS"
-                    :key="option"
-                    :value="option"
-                  >
-                    {{ reasonLabel(option) }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </FloatingField>
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="packageId"
-            label="Paket"
-            required
+                {{ reasonLabel(option) }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </FloatingField>
+      <FloatingField
+        v-slot="{ value, handleChange }"
+        name="packageId"
+        label="Paket"
+        required
+      >
+        <div class="content-start">
+          <Select
+            :model-value="
+              typeof value === 'string' && value !== '' ? value : undefined
+            "
+            @update:model-value="handleChange"
           >
-            <div class="content-start">
-              <Select
-                :model-value="
-                  typeof value === 'string' && value !== '' ? value : undefined
-                "
-                @update:model-value="handleChange"
+            <FormControl>
+              <SelectTrigger class="w-full">
+                <SelectValue />
+              </SelectTrigger>
+            </FormControl>
+            <SelectContent>
+              <SelectItem
+                v-for="item in packages"
+                :key="item.id"
+                :value="item.id"
               >
-                <FormControl>
-                  <SelectTrigger class="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem
-                    v-for="item in packages"
-                    :key="item.id"
-                    :value="item.id"
-                  >
-                    {{ item.title }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </FloatingField>
-          <ScheduleWindowFields />
-        </form>
-        <p class="text-control text-muted-foreground">
-          Untuk ASTS dan ASAS, salin paketnya dan ganti sebagian soal agar soal
-          susulan berbeda dari ujian utama.
-        </p>
-      </DialogBody>
-      <DialogFooter standard>
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('update:open', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          form="makeup-form"
-          :disabled="isSubmitting || form.saving.value"
-        >
-          {{
-            form.selected.value.size > 0
-              ? `Buat susulan (${form.selected.value.size})`
-              : 'Buat susulan'
-          }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+                {{ item.title }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </FloatingField>
+      <ScheduleWindowFields />
+    </div>
+    <p class="text-control text-muted-foreground">
+      Untuk ASTS dan ASAS, salin paketnya dan ganti sebagian soal agar soal
+      susulan berbeda dari ujian utama.
+    </p>
+  </FormDialog>
 </template>

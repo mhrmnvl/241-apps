@@ -73,6 +73,10 @@ export function useGradingSheetView() {
     const all = data.schedulesLoaded.value
       ? data.loadedSchedules.value
       : await data.loadSchedules()
+    if (!data.schedulesLoaded.value) {
+      closePrintTab()
+      return
+    }
     const targets = schedulesOfEvent(all, event).filter(
       (schedule) => schedule.kind !== 'MAKEUP',
     )

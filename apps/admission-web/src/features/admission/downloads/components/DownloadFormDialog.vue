@@ -1,15 +1,5 @@
 <script setup lang="ts">
-import { FileDropzone } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FileDropzone, FormDialog } from '@mts241alikhlash/ui'
 import { FormControl, toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {
@@ -95,126 +85,89 @@ const onSubmit = handleSubmit((parsed) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="isEdit ? 'Ubah Berkas Unduhan' : 'Tambah Berkas Unduhan'"
+    description="Berkas PDF yang ditampilkan di halaman depan PPDB."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="isSaving"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ isEdit ? 'Ubah Berkas Unduhan' : 'Tambah Berkas Unduhan' }}
-        </DialogTitle>
-        <DialogDescription>
-          Berkas PDF yang ditampilkan di halaman depan PPDB.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogBody>
-        <form
-          id="download-form"
-          class="space-y-2"
-          @submit.prevent="onSubmit"
-        >
-          <AdmissionField
-            v-slot="{ componentField }"
-            name="title"
-            label="Judul"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                maxlength="100"
-                :disabled="isSaving"
-              />
-            </FormControl>
-          </AdmissionField>
-
-          <AdmissionField
-            v-slot="{ componentField }"
-            name="description"
-            label="Keterangan"
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                maxlength="255"
-                :disabled="isSaving"
-              />
-            </FormControl>
-          </AdmissionField>
-
-          <AdmissionField
-            v-slot="{ rawValue, handleChange }"
-            name="isActive"
-            label="Status"
-            required
-          >
-            <Select
-              :model-value="String(rawValue === true)"
-              :disabled="isSaving"
-              @update:model-value="handleChange($event === 'true')"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem value="true">Aktif</SelectItem>
-                <SelectItem value="false">Nonaktif</SelectItem>
-              </SelectContent>
-            </Select>
-          </AdmissionField>
-
-          <div class="space-y-1.5 pt-2">
-            <p class="text-control font-medium">
-              Berkas PDF
-              <span
-                v-if="!isEdit"
-                class="text-destructive"
-              >
-                *
-              </span>
-            </p>
-            <FileDropzone
-              :file-name="pickedFile?.name ?? item?.fileName"
-              clearable
-              :disabled="isSaving"
-              :invalid="!!fileError"
-              aria-label="Pilih berkas PDF"
-              hint="Format PDF, maks. 10 MB"
-              @change="pickFile"
-              @clear="pickedFile = null"
-            />
-            <p
-              v-if="fileError"
-              class="text-control text-destructive"
-            >
-              {{ fileError }}
-            </p>
-          </div>
-        </form>
-      </DialogBody>
-      <DialogFooter
-        standard
-        class="justify-between"
+    <AdmissionField
+      v-slot="{ componentField }"
+      name="title"
+      label="Judul"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          maxlength="100"
+          :disabled="isSaving"
+        />
+      </FormControl>
+    </AdmissionField>
+    <AdmissionField
+      v-slot="{ componentField }"
+      name="description"
+      label="Keterangan"
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          maxlength="255"
+          :disabled="isSaving"
+        />
+      </FormControl>
+    </AdmissionField>
+    <AdmissionField
+      v-slot="{ rawValue, handleChange }"
+      name="isActive"
+      label="Status"
+      required
+    >
+      <Select
+        :model-value="String(rawValue === true)"
+        :disabled="isSaving"
+        @update:model-value="handleChange($event === 'true')"
       >
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="isSaving"
-          @click="emit('update:open', false)"
+        <FormControl>
+          <SelectTrigger class="w-full"> <SelectValue /> </SelectTrigger>
+        </FormControl>
+        <SelectContent>
+          <SelectItem value="true">Aktif</SelectItem>
+          <SelectItem value="false">Nonaktif</SelectItem>
+        </SelectContent>
+      </Select>
+    </AdmissionField>
+    <div class="space-y-1.5 pt-2">
+      <p class="text-control font-medium">
+        Berkas PDF
+        <span
+          v-if="!isEdit"
+          class="text-destructive"
         >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          form="download-form"
-          :disabled="isSaving"
-        >
-          {{ isSaving ? 'Menyimpan…' : 'Simpan' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+          *
+        </span>
+      </p>
+      <FileDropzone
+        :file-name="pickedFile?.name ?? item?.fileName"
+        clearable
+        :disabled="isSaving"
+        :invalid="!!fileError"
+        aria-label="Pilih berkas PDF"
+        hint="Format PDF, maks. 10 MB"
+        @change="pickFile"
+        @clear="pickedFile = null"
+      />
+      <p
+        v-if="fileError"
+        class="text-control text-destructive"
+      >
+        {{ fileError }}
+      </p>
+    </div>
+  </FormDialog>
 </template>

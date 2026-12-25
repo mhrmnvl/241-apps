@@ -23,20 +23,12 @@ vi.mock('@/features/lookup/classroom', () => ({
 vi.mock('vue-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 const passthrough = defineComponent({ template: '<div><slot /></div>' })
-const button = defineComponent({
-  props: { variant: String, disabled: Boolean, type: String },
-  template:
-    '<button :type="type || \'button\'" :disabled="disabled"><slot /></button>',
-})
 const stubs = {
   Dialog: passthrough,
   DialogContent: passthrough,
   DialogHeader: passthrough,
   DialogTitle: passthrough,
   DialogDescription: passthrough,
-  DialogBody: passthrough,
-  DialogFooter: passthrough,
-  Button: button,
 }
 
 const activity = {
@@ -79,9 +71,12 @@ describe('AttachPackageDialog', () => {
     expect(getPackages).toHaveBeenCalledWith(
       expect.objectContaining({ subjectId: 'sub-1', gradeId: 'grade-7' }),
     )
-    expect(wrapper.text()).toContain('UTS Matematika')
-    expect(wrapper.text()).toContain('Naskah Terkunci')
-    expect(wrapper.text()).not.toContain('Naskah Draf')
+    expect(
+      wrapper.getComponent({ name: 'SelectFilter' }).props('options'),
+    ).toEqual([
+      { value: 'p1', label: 'UTS Matematika' },
+      { value: 'p3', label: 'Naskah Terkunci' },
+    ])
   })
 
   it('offers only the classrooms of the activity grade', async () => {
@@ -97,12 +92,11 @@ describe('AttachPackageDialog', () => {
     const wrapper = open()
     await flushPromises()
 
-    await wrapper.find('#attach-package').setValue('p1')
-    await wrapper.find('input[type="checkbox"]').setValue(true)
-    await wrapper
-      .findAll('button')
-      .find((button) => button.text() === 'Pasang paket')!
-      .trigger('click')
+    wrapper
+      .getComponent({ name: 'SelectFilter' })
+      .vm.$emit('update:modelValue', 'p1')
+    await wrapper.get('[role="checkbox"]').trigger('click')
+    await wrapper.get('form').trigger('submit')
     await flushPromises()
 
     expect(attachPackage).toHaveBeenCalledWith('act-x', {

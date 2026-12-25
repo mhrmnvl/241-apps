@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed, ref, toRef } from 'vue'
 import { AlertCircle, Loader2, Save } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -26,8 +27,15 @@ const canManage = computed(() =>
 const itemIdRef = toRef(props, 'assessmentItemId')
 const confirmOpen = ref(false)
 
-const { assessmentItem, roster, loading, isSaving, formError, saveRoster } =
-  useStudentScoreGrading(itemIdRef)
+const {
+  assessmentItem,
+  roster,
+  loading,
+  failure,
+  isSaving,
+  formError,
+  saveRoster,
+} = useStudentScoreGrading(itemIdRef)
 
 const scoredCount = computed(
   () =>
@@ -71,7 +79,16 @@ async function confirmSave() {
       <AlertDescription>{{ formError }}</AlertDescription>
     </Alert>
 
+    <ServiceUnavailable
+      v-if="failure.isLoadingError.value"
+      subject="Nilai siswa"
+      message="Terjadi kesalahan saat mengambil daftar nilai siswa."
+      :retry="failure.refetch"
+      :is-retrying="failure.isFetching.value"
+    />
+
     <StudentScoreRosterTable
+      v-else
       v-model:rows="roster"
       :loading="loading"
       :max-score="assessmentItem?.maxScore ?? 100"

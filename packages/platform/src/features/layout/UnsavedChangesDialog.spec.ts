@@ -1,31 +1,35 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from '@vue/test-utils'
-import { defineComponent, h } from 'vue'
-import { RouterView, createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, describe, expect, it } from 'vitest'
-import { UnsavedChangesDialog } from './index'
+import { defineComponent, h } from 'vue'
+import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
+import UnsavedChangesDialog from './UnsavedChangesDialog.vue'
 
-async function openForm(isDirty: () => boolean) {
-  const form = defineComponent({
-    render: () => h('main', h(UnsavedChangesDialog, { isDirty })),
-  })
-  const list = defineComponent({ render: () => h('main', 'Daftar') })
+async function openPage(hasChanges: boolean) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/', component: form },
-      { path: '/list', component: list },
+      {
+        path: '/form',
+        component: defineComponent(
+          () => () => h('main', h(UnsavedChangesDialog, { hasChanges })),
+        ),
+      },
+      { path: '/list', component: { template: '<p>Daftar</p>' } },
     ],
   })
-  await router.push('/')
+  await router.push('/form')
   mount(RouterView, { global: { plugins: [router] }, attachTo: document.body })
   await flushPromises()
   return router
 }
 
-function clickButton(label: string) {
-  const buttons = [...document.querySelectorAll('button')]
-  buttons.find((button) => button.textContent.trim() === label)?.click()
+const dialog = () => document.querySelector('[role="alertdialog"]')
+async function press(label: string) {
+  ;[...dialog()!.querySelectorAll('button')]
+    .find((item) => item.textContent?.trim() === label)!
+    .click()
+  await flushPromises()
 }
 
 describe('UnsavedChangesDialog', () => {
@@ -33,25 +37,24 @@ describe('UnsavedChangesDialog', () => {
     document.body.innerHTML = ''
   })
 
-  it('lets a saved form go without a question', async () => {
-    const router = await openForm(() => false)
+  it('leaves at once when nothing changed', async () => {
+    const router = await openPage(false)
     await router.push('/list')
     expect(router.currentRoute.value.path).toBe('/list')
   })
 
-  it.each([
-    ['Tetap di Halaman', '/'],
-    ['Tinggalkan', '/list'],
-  ])('answers "%s" and ends on %s', async (label, path) => {
-    const router = await openForm(() => true)
-    const navigation = router.push('/list')
+  it('stays on the page until leaving is confirmed', async () => {
+    const router = await openPage(true)
+    void router.push('/list')
     await flushPromises()
-    expect(document.body.textContent).toContain(
-      'Ada perubahan yang belum disimpan.',
-    )
-    expect(router.currentRoute.value.path).toBe('/')
-    clickButton(label)
-    await navigation
-    expect(router.currentRoute.value.path).toBe(path)
+    expect(router.currentRoute.value.path).toBe('/form')
+    await press('Batal')
+    expect(router.currentRoute.value.path).toBe('/form')
+    expect(dialog()).toBeNull()
+
+    void router.push('/list')
+    await flushPromises()
+    await press('Tinggalkan')
+    expect(router.currentRoute.value.path).toBe('/list')
   })
 })

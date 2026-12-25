@@ -1,15 +1,5 @@
 <script setup lang="ts">
-import { Loader2 } from '@lucide/vue'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FormDialog } from '@mts241alikhlash/ui'
 import { FormControl, toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {
@@ -74,108 +64,71 @@ const onSubmit = handleSubmit((parsed) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="isEdit ? 'Ubah Pengumuman' : 'Buat Pengumuman'"
+    description="Pengumuman dapat ditujukan ke seluruh gelombang atau gelombang tertentu."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="isSaving"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ isEdit ? 'Ubah Pengumuman' : 'Buat Pengumuman' }}
-        </DialogTitle>
-        <DialogDescription>
-          Pengumuman dapat ditujukan ke seluruh gelombang atau gelombang
-          tertentu.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogBody>
-        <form
-          id="announcement-form"
-          class="space-y-2"
-          @submit.prevent="onSubmit"
-        >
-          <AdmissionField
-            v-slot="{ componentField }"
-            name="title"
-            label="Judul"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                :disabled="isSaving"
-              />
-            </FormControl>
-          </AdmissionField>
+    <AdmissionField
+      v-slot="{ componentField }"
+      name="title"
+      label="Judul"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          :disabled="isSaving"
+        />
+      </FormControl>
+    </AdmissionField>
 
-          <AdmissionField
-            v-slot="{ componentField }"
-            name="content"
-            label="Isi Pengumuman"
-            required
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                class="min-h-24 resize-none"
-                :disabled="isSaving"
-              />
-            </FormControl>
-          </AdmissionField>
+    <AdmissionField
+      v-slot="{ componentField }"
+      name="content"
+      label="Isi Pengumuman"
+      required
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          class="min-h-24 resize-none"
+          :disabled="isSaving"
+        />
+      </FormControl>
+    </AdmissionField>
 
-          <AdmissionField
-            v-slot="{ value, handleChange }"
-            name="waveId"
-            label="Gelombang"
-          >
-            <Select
-              :model-value="toStr(value)"
-              :disabled="isSaving"
-              @update:model-value="handleChange"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem :value="ALL_WAVES">Semua Gelombang</SelectItem>
-                <SelectItem
-                  v-for="wave in waves"
-                  :key="wave.id"
-                  :value="wave.id"
-                >
-                  {{ wave.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </AdmissionField>
-        </form>
-      </DialogBody>
-      <DialogFooter
-        standard
-        class="justify-between"
+    <AdmissionField
+      v-slot="{ value, handleChange }"
+      name="waveId"
+      label="Gelombang"
+    >
+      <Select
+        :model-value="toStr(value)"
+        :disabled="isSaving"
+        @update:model-value="handleChange"
       >
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="isSaving"
-          @click="emit('update:open', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          form="announcement-form"
-          :disabled="isSaving"
-        >
-          <Loader2
-            v-if="isSaving"
-            class="size-4 animate-spin"
-          />
-          {{ isSaving ? 'Menyimpan...' : 'Simpan' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+        <FormControl>
+          <SelectTrigger class="w-full">
+            <SelectValue />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent>
+          <SelectItem :value="ALL_WAVES">Semua Gelombang</SelectItem>
+          <SelectItem
+            v-for="wave in waves"
+            :key="wave.id"
+            :value="wave.id"
+          >
+            {{ wave.name }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </AdmissionField>
+  </FormDialog>
 </template>

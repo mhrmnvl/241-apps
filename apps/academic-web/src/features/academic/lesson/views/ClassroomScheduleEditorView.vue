@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { PageCard } from '@mts241alikhlash/ui'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import {
   Tabs,
@@ -64,6 +64,13 @@ onMounted(() => {
         />
       </div>
     </div>
+
+    <ServiceUnavailable
+      v-else-if="editor.loadFailed.value"
+      subject="Jadwal kelas"
+      message="Terjadi kesalahan saat mengambil jadwal kelas ini."
+      :retry="() => void editor.fetchData()"
+    />
 
     <Tabs
       v-else

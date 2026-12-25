@@ -1,18 +1,7 @@
 <script setup lang="ts">
-import { ref, useId, watch } from 'vue'
-import { AlertCircle } from '@lucide/vue'
+import { FormDialog } from '@mts241alikhlash/ui'
+import { ref, watch } from 'vue'
 import * as z from 'zod'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import {
   FloatingField,
   FormControl,
@@ -30,7 +19,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:open': [value: boolean]; renamed: [] }>()
 
-const formId = useId()
 const saving = ref(false)
 const error = ref<string | null>(null)
 
@@ -74,60 +62,29 @@ const save = handleSubmit(async (values) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Ganti Judul"
+    description="Ganti judul paket soal."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="saving"
+    :error-message="error"
     @update:open="emit('update:open', $event)"
+    @submit="save"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>Ganti Judul</DialogTitle>
-        <DialogDescription>Ganti judul paket soal.</DialogDescription>
-      </DialogHeader>
-      <DialogBody>
-        <form
-          :id="formId"
-          class="space-y-4"
-          @submit.prevent="save"
-        >
-          <Alert
-            v-if="error"
-            variant="destructive"
-          >
-            <AlertCircle class="size-4" />
-            <AlertDescription>{{ error }}</AlertDescription>
-          </Alert>
-          <FloatingField
-            v-slot="{ componentField }"
-            name="title"
-            label="Judul"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                maxlength="200"
-              />
-            </FormControl>
-          </FloatingField>
-        </form>
-      </DialogBody>
-      <DialogFooter standard>
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="saving"
-          @click="emit('update:open', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          :form="formId"
-          :disabled="saving"
-        >
-          {{ saving ? 'Menyimpan…' : 'Simpan' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="title"
+      label="Judul"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          maxlength="200"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>

@@ -71,6 +71,7 @@ export function useTimeSlotManager() {
   const rows = ref<EditableTimeSlotRow[]>([])
   const types = ref<TimeSlotType[]>([])
   const loading = ref(false)
+  const loadFailed = ref(false)
 
   function isDirty(row: EditableTimeSlotRow): boolean {
     return row.id === null || snapshot(row) !== row.original
@@ -78,6 +79,7 @@ export function useTimeSlotManager() {
 
   async function load() {
     loading.value = true
+    loadFailed.value = false
     try {
       const [slots, typeList] = await Promise.all([
         timeSlotApi.list(),
@@ -85,8 +87,8 @@ export function useTimeSlotManager() {
       ])
       rows.value = [...slots].sort((a, b) => a.order - b.order).map(toRow)
       types.value = typeList
-    } catch (error: unknown) {
-      toast.error(readServiceError(error, 'Gagal memuat data jam pelajaran.'))
+    } catch {
+      loadFailed.value = true
     } finally {
       loading.value = false
     }
@@ -197,6 +199,7 @@ export function useTimeSlotManager() {
     rows,
     types,
     loading,
+    loadFailed,
     hasChanges: computed(() => rows.value.some(isDirty)),
     load,
     addRow,

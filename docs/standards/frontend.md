@@ -24,12 +24,12 @@ Look here before writing a helper, dialog or table part. Move code here in the s
 
 Pass a picture through `compressImage` (`web-shared/utils/compress-image`) before its size check and upload. `FileDropzone` already does this.
 
-| Location               | Holds                                                                                                                                                                                                             |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/web-shared`  | Rules without a screen: dates, times, money and file sizes (`utils/format`), grades (`utils/grade`), labels, error messages, list reading, uploads and downloads                                                  |
-| `packages/ui`          | Screen parts without business data: `PageCard` (the frame of every page), tables and their column types, `SelectFilter`, `ConfirmDialog`, `FilterDialog`, `FormDialog`, `confirmedDelete`, `vDigits`, base styles |
-| `packages/platform`    | Signed-in features used by several apps: session, route guard, app start, profile, address, Excel import and step forms                                                                                           |
-| `packages/vite-config` | Build settings and the table of service routes                                                                                                                                                                    |
+| Location               | Holds                                                                                                                                                                                                                                                     |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/web-shared`  | Rules without a screen: dates, times, money and file sizes (`utils/format`), grades (`utils/grade`), labels, error messages, list reading, uploads and downloads                                                                                          |
+| `packages/ui`          | Screen parts without business data: `PageCard` (the frame of every page), tables and their column types, `SelectFilter`, `ConfirmDialog`, `FilterDialog`, `FormDialog`, `confirmedDelete`, `vDigits`, base styles                                         |
+| `packages/platform`    | Signed-in features used by several apps: session, route guard, app start, profile, address, Excel import, step forms, `UnsavedChangesDialog` (asks before leaving a changed form) and `ReferenceCrudView` (list and form of a simple code and name table) |
+| `packages/vite-config` | Build settings and the table of service routes                                                                                                                                                                                                            |
 
 `scripts/check-clones.py` compares blocks of eight or more equal lines between apps and packages and fails when the total in `scripts/clone-baseline.json` grows. Share the new copy. When two files look alike but follow different rules, add them to `allow` with the reason. After removing copies run `python3 scripts/check-clones.py --update`.
 

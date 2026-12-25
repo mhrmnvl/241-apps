@@ -48,7 +48,7 @@ const form = useIssueCredentialForm({
 <template>
   <Dialog
     :open="open"
-    @update:open="emit('update:open', $event)"
+    @update:open="(value) => !isSaving && emit('update:open', value)"
   >
     <DialogContent size="md">
       <DialogHeader standard>
@@ -151,6 +151,7 @@ const form = useIssueCredentialForm({
         <Button
           type="button"
           variant="outline"
+          :disabled="isSaving"
           @click="emit('update:open', false)"
         >
           {{ lastIssued ? 'Selesai' : 'Batal' }}
@@ -161,7 +162,7 @@ const form = useIssueCredentialForm({
           form="issue-credential-form"
           :disabled="isSaving || form.loadingPersons.value"
         >
-          Terbitkan
+          {{ isSaving ? 'Menerbitkan...' : 'Terbitkan' }}
         </Button>
       </DialogFooter>
     </DialogContent>

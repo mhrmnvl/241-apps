@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createReferenceSchema } from '@/features/shared/reference-crud/schemas/referenceSchema'
+import { employmentTypeApi } from '@/features/employee/employment-type/api/employmentTypeApi'
 import { positionFormSchema } from '@/features/employee/position/schemas/positionSchema'
 import EmploymentTypeListView from '@/features/employee/employment-type/views/EmploymentTypeListView.vue'
 import PositionCategoryListView from '@/features/employee/position-category/views/PositionCategoryListView.vue'
@@ -73,12 +73,7 @@ describe('employee reference data modules', () => {
     expect(positionRoutes[0]?.meta?.requiredPermission).toBe('positions.read')
   })
 
-  it('validates reference code/name and position form schemas', () => {
-    const schema = createReferenceSchema(20)
-    expect(schema.safeParse({ code: '', name: 'Test' }).success).toBe(false)
-    expect(
-      schema.safeParse({ code: 'GTY', name: 'Guru Tetap Yayasan' }).success,
-    ).toBe(true)
+  it('validates the position form', () => {
     expect(
       positionFormSchema.safeParse({ name: '', categoryId: '', isActive: true })
         .success,
@@ -101,7 +96,7 @@ describe('employee reference data modules', () => {
     )
     expect(readonlyView.text()).toContain('Guru Tetap Yayasan')
     expect(
-      readonlyView.find('[data-testid="reference-create-button"]').exists(),
+      readonlyView.find('[data-testid="reference-add-button"]').exists(),
     ).toBe(false)
 
     heldPermissions.add('employment-types.create')
@@ -110,8 +105,34 @@ describe('employee reference data modules', () => {
       '/contract-types',
     )
     expect(
-      writeView.find('[data-testid="reference-create-button"]').exists(),
+      writeView.find('[data-testid="reference-add-button"]').exists(),
     ).toBe(true)
+  })
+
+  it('sends only the code and name of a new employment type', async () => {
+    heldPermissions.clear()
+    heldPermissions.add('employment-types.create')
+    const wrapper = await mountWithRouter(
+      EmploymentTypeListView,
+      '/contract-types',
+    )
+    await wrapper.get('[data-testid="reference-add-button"]').trigger('click')
+    await flushPromises()
+    const dialog = document.body.querySelector('[role="dialog"]')!
+    expect(dialog.textContent).not.toContain('Status Aktif')
+    const [code, name] = dialog.querySelectorAll('input')
+    code.value = 'GTT'
+    code.dispatchEvent(new Event('input'))
+    name.value = 'Guru Tidak Tetap'
+    name.dispatchEvent(new Event('input'))
+    await flushPromises()
+    dialog.querySelector('form')!.requestSubmit()
+    await vi.waitFor(() =>
+      expect(employmentTypeApi.create).toHaveBeenCalledWith({
+        code: 'GTT',
+        name: 'Guru Tidak Tetap',
+      }),
+    )
   })
 
   it('gates PositionCategoryListView create button on positions.create', async () => {
@@ -123,7 +144,7 @@ describe('employee reference data modules', () => {
     )
     expect(readonlyView.text()).toContain('Akademik')
     expect(
-      readonlyView.find('[data-testid="reference-create-button"]').exists(),
+      readonlyView.find('[data-testid="reference-add-button"]').exists(),
     ).toBe(false)
 
     heldPermissions.add('positions.create')
@@ -132,7 +153,7 @@ describe('employee reference data modules', () => {
       '/job-categories',
     )
     expect(
-      writeView.find('[data-testid="reference-create-button"]').exists(),
+      writeView.find('[data-testid="reference-add-button"]').exists(),
     ).toBe(true)
   })
 })

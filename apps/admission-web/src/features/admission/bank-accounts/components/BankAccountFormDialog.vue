@@ -1,15 +1,5 @@
 <script setup lang="ts">
-import { vDigits } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FormDialog } from '@mts241alikhlash/ui'
 import { FormControl, toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {
@@ -74,114 +64,82 @@ const onSubmit = handleSubmit((parsed) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="isEdit ? 'Ubah Rekening' : 'Tambah Rekening'"
+    description="Rekening bank tujuan transfer biaya pendaftaran."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="isSaving"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ isEdit ? 'Ubah Rekening' : 'Tambah Rekening' }}
-        </DialogTitle>
-        <DialogDescription>
-          Rekening bank tujuan transfer biaya pendaftaran.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogBody>
-        <form
-          id="bank-account-form"
-          class="space-y-2"
-          @submit.prevent="onSubmit"
-        >
-          <AdmissionField
-            v-slot="{ componentField }"
-            name="bankName"
-            label="Nama Bank"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                :disabled="isSaving"
-              />
-            </FormControl>
-          </AdmissionField>
+    <AdmissionField
+      v-slot="{ componentField }"
+      name="bankName"
+      label="Nama Bank"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          :disabled="isSaving"
+        />
+      </FormControl>
+    </AdmissionField>
 
-          <AdmissionField
-            v-slot="{ componentField }"
-            name="accountNumber"
-            label="Nomor Rekening"
-            required
-          >
-            <FormControl>
-              <Input
-                v-digits
-                v-bind="componentField"
-                inputmode="numeric"
-                maxlength="30"
-                :disabled="isSaving"
-              />
-            </FormControl>
-          </AdmissionField>
+    <AdmissionField
+      v-slot="{ componentField }"
+      name="accountNumber"
+      label="Nomor Rekening"
+      required
+    >
+      <FormControl>
+        <Input
+          v-digits
+          v-bind="componentField"
+          inputmode="numeric"
+          maxlength="30"
+          :disabled="isSaving"
+        />
+      </FormControl>
+    </AdmissionField>
 
-          <AdmissionField
-            v-slot="{ componentField }"
-            name="accountHolder"
-            label="Atas Nama"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                :disabled="isSaving"
-              />
-            </FormControl>
-          </AdmissionField>
+    <AdmissionField
+      v-slot="{ componentField }"
+      name="accountHolder"
+      label="Atas Nama"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          :disabled="isSaving"
+        />
+      </FormControl>
+    </AdmissionField>
 
-          <AdmissionField
-            v-slot="{ rawValue, handleChange }"
-            name="isActive"
-            label="Status"
-            required
-          >
-            <Select
-              :model-value="String(rawValue === true)"
-              :disabled="isSaving"
-              @update:model-value="handleChange($event === 'true')"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem value="true">Aktif</SelectItem>
-                <SelectItem value="false">Nonaktif</SelectItem>
-              </SelectContent>
-            </Select>
-          </AdmissionField>
-        </form>
-      </DialogBody>
-      <DialogFooter
-        standard
-        class="justify-between"
+    <AdmissionField
+      v-slot="{ rawValue, handleChange }"
+      name="isActive"
+      label="Status"
+      required
+    >
+      <Select
+        :model-value="String(rawValue === true)"
+        :disabled="isSaving"
+        @update:model-value="handleChange($event === 'true')"
       >
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="isSaving"
-          @click="emit('update:open', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          form="bank-account-form"
-          :disabled="isSaving"
-        >
-          {{ isSaving ? 'Menyimpan…' : 'Simpan' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+        <FormControl>
+          <SelectTrigger class="w-full">
+            <SelectValue />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent>
+          <SelectItem value="true">Aktif</SelectItem>
+          <SelectItem value="false">Nonaktif</SelectItem>
+        </SelectContent>
+      </Select>
+    </AdmissionField>
+  </FormDialog>
 </template>

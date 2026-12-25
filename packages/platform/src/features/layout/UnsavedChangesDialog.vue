@@ -1,22 +1,22 @@
 <script setup lang="ts">
-import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { ref } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 
-const props = defineProps<{ isDirty: () => boolean }>()
+const props = defineProps<{ hasChanges: boolean }>()
 
 const open = ref(false)
-let answer: ((canLeave: boolean) => void) | null = null
+let answer: ((leave: boolean) => void) | null = null
 
-function settle(canLeave: boolean) {
+function decide(leave: boolean) {
   open.value = false
-  answer?.(canLeave)
+  answer?.(leave)
   answer = null
 }
 
 onBeforeRouteLeave(() => {
-  settle(false)
-  if (!props.isDirty()) return true
+  if (!props.hasChanges) return true
+  answer?.(false)
   open.value = true
   return new Promise<boolean>((resolve) => {
     answer = resolve
@@ -28,11 +28,10 @@ onBeforeRouteLeave(() => {
   <ConfirmDialog
     :open="open"
     title="Tinggalkan halaman ini?"
-    description="Ada perubahan yang belum disimpan."
+    description="Perubahan yang belum disimpan akan hilang."
     confirm-label="Tinggalkan"
-    cancel-label="Tetap di Halaman"
     destructive
-    @update:open="settle(false)"
-    @confirm="settle(true)"
+    @update:open="(value) => !value && decide(false)"
+    @confirm="decide(true)"
   />
 </template>

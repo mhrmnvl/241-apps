@@ -214,6 +214,24 @@ describe('QuestionKeySheetView', () => {
     })
   })
 
+  it('offers a retry when the question list of a period cannot be loaded', async () => {
+    route.params = { eventId: 'e1' }
+    loadTargets.mockRejectedValueOnce(new Error('offline'))
+    const wrapper = mount(QuestionKeySheetView, {
+      global: { stubs: { ...stubs, Button: false } },
+    })
+    await flushPromises()
+    expect(wrapper.text()).toContain('Daftar soal belum bisa dimuat')
+    expect(wrapper.find('[data-test="table"]').exists()).toBe(false)
+
+    await wrapper
+      .findAll('button')
+      .find((item) => item.text() === 'Coba lagi')!
+      .trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-test="table"]').exists()).toBe(true)
+  })
+
   it('lists grouped subjects for the selected period and navigates to grades', async () => {
     route.params = { eventId: 'e1' }
     const wrapper = mount(QuestionKeySheetView, { global: { stubs } })

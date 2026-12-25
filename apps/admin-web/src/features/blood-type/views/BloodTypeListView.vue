@@ -2,9 +2,9 @@
 import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { ReferenceCrudView } from '@/features/reference-data'
-import { usePaginatedReferenceParams } from '@/features/reference-data/composables/usePaginatedReferenceParams'
-import type { ReferenceFormPayload } from '@/features/reference-data'
+import { ReferenceCrudView } from '@mts241alikhlash/platform/reference-data/crud-view'
+import type { ReferenceFormPayload } from '@mts241alikhlash/platform/reference-data/crud-view'
+import { usePaginatedReferenceParams } from '@/features/reference-data'
 import { bloodTypeApi } from '../api/bloodTypeApi'
 import { queryKeys } from '@/shared/queryKeys'
 
@@ -54,6 +54,8 @@ const totalItems = computed(() => query.data.value?.meta.total ?? 0)
     :items="items"
     :is-loading="query.isPending.value"
     :is-error="query.isError.value"
+    :is-retrying="query.isFetching.value"
+    has-status
     name-label="Golongan Darah"
     name-placeholder="Misal: A"
     :can-create="can('blood-types.create')"

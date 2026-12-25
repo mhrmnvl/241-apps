@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { ATTENDANCE_STATUS_LABELS as LABELS } from '@mts241alikhlash/web-shared/constants/labels'
-import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
-import { AlertCircle } from '@lucide/vue'
-import { DataTable, DataTableEmpty, PageCard } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
+import {
+  DataTable,
+  DataTableEmpty,
+  PageCard,
+  ServiceUnavailable,
+} from '@mts241alikhlash/ui'
 import {
   Card,
   CardContent,
@@ -90,14 +92,6 @@ const absenceRows = computed<MyAbsenceRow[]>(() => {
     { label: LABELS.ABSENT, count: absentDays, toneClass: 'text-destructive' },
   ]
 })
-const errorMessage = computed(() =>
-  summaryQuery.error.value
-    ? readServiceError(
-        summaryQuery.error.value,
-        'Gagal memuat data hasil belajar.',
-      )
-    : null,
-)
 const noteLabel = computed(() =>
   section.value === 'conduct'
     ? 'Catatan Wali Kelas'
@@ -116,13 +110,13 @@ const noteText = computed(() => {
 
 <template>
   <PageCard :title="meta.title">
-    <Alert
-      v-if="errorMessage"
-      variant="destructive"
-    >
-      <AlertCircle />
-      <AlertDescription>{{ errorMessage }}</AlertDescription>
-    </Alert>
+    <ServiceUnavailable
+      v-if="summaryQuery.isLoadingError.value"
+      subject="Hasil belajar"
+      message="Terjadi kesalahan saat mengambil data hasil belajar."
+      :retry="() => void summaryQuery.refetch()"
+      :is-retrying="summaryQuery.isFetching.value"
+    />
 
     <template v-else>
       <DataTable

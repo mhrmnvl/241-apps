@@ -1,15 +1,6 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { watch } from 'vue'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import {
   FloatingField,
   FormControl,
@@ -62,66 +53,32 @@ const onSubmit = handleSubmit((values) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="student ? `Catatan ${student.studentName}` : 'Catatan'"
+    description="Tambah atau ubah catatan untuk siswa ini."
+    submit-label="Terapkan"
     @update:open="emit('update:open', $event)"
+    @open-auto-focus.prevent
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="md"
-      @open-auto-focus.prevent
+    <FloatingField
+      v-slot="{ componentField, value }"
+      name="note"
+      label="Catatan"
     >
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ student ? `Catatan ${student.studentName}` : 'Catatan' }}
-        </DialogTitle>
-        <DialogDescription>
-          Tambah atau ubah catatan untuk siswa ini.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogBody>
-        <form
-          id="student-score-note-form"
-          class="space-y-1.5"
-          @submit.prevent="onSubmit"
-        >
-          <FloatingField
-            v-slot="{ componentField, value }"
-            name="note"
-            label="Catatan"
-          >
-            <div class="content-start space-y-1.5">
-              <FormControl>
-                <Textarea
-                  v-bind="componentField"
-                  rows="4"
-                  maxlength="500"
-                />
-              </FormControl>
-              <p class="text-right text-control text-muted-foreground">
-                {{ String(value ?? '').length }}/500
-              </p>
-            </div>
-          </FloatingField>
-        </form>
-      </DialogBody>
-      <DialogFooter
-        standard
-        class="justify-between"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('update:open', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          form="student-score-note-form"
-        >
-          Terapkan
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+      <div class="content-start space-y-1.5">
+        <FormControl>
+          <Textarea
+            v-bind="componentField"
+            rows="4"
+            maxlength="500"
+          />
+        </FormControl>
+        <p class="text-right text-control text-muted-foreground">
+          {{ String(value ?? '').length }}/500
+        </p>
+      </div>
+    </FloatingField>
+  </FormDialog>
 </template>

@@ -14,6 +14,7 @@
     "./profile": "./src/features/profile/index.ts",
     "./address": "./src/features/address/index.ts",
     "./reference-data": "./src/features/reference-data/index.ts",
+    "./reference-data/crud-view": "./src/features/reference-data/crudView.ts",
     "./import-export": "./src/features/import-export/index.ts",
     "./import-preview": "./src/features/import-preview/index.ts",
     "./multi-step-form": "./src/features/multi-step-form/index.ts",

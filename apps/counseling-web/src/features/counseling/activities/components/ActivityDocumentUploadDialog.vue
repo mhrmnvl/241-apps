@@ -1,18 +1,7 @@
 <script setup lang="ts">
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref, watch } from 'vue'
-import { FileDropzone } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FileDropzone, FormDialog } from '@mts241alikhlash/ui'
 import { useForm } from '@mts241alikhlash/ui/form'
 import { activityDocumentUploadSchema } from '../schemas/activitySchema'
 import type {
@@ -92,66 +81,30 @@ const onSubmit = handleSubmit(async (form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Unggah Dokumen Kegiatan"
+    description="Arsipkan proposal, susunan acara, daftar hadir, RAB, LPJ, atau dokumentasi foto kegiatan."
+    submit-label="Unggah Dokumen"
+    submitting-label="Mengunggah..."
+    :submitting="uploading"
+    :submit-disabled="!selectedFile"
+    size="xl"
+    :error-message="errorMessage"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="xl">
-      <DialogHeader standard>
-        <DialogTitle>Unggah Dokumen Kegiatan</DialogTitle>
-        <DialogDescription>
-          Arsipkan proposal, susunan acara, daftar hadir, RAB, LPJ, atau
-          dokumentasi foto kegiatan.
-        </DialogDescription>
-      </DialogHeader>
+    <FileDropzone
+      accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.webp"
+      hint="Format PDF, DOCX, XLSX, JPG, PNG, atau WebP maksimal 10 MB"
+      :file-name="selectedFile?.name ?? null"
+      clearable
+      :disabled="uploading"
+      aria-label="Unggah dokumen kegiatan"
+      @change="onFileChange"
+      @clear="selectedFile = null"
+    />
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-4">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <FileDropzone
-            accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.webp"
-            hint="Format PDF, DOCX, XLSX, JPG, PNG, atau WebP maksimal 10 MB"
-            :file-name="selectedFile?.name ?? null"
-            clearable
-            :disabled="uploading"
-            aria-label="Unggah dokumen kegiatan"
-            @change="onFileChange"
-            @clear="selectedFile = null"
-          />
-
-          <ActivityDocumentUploadFields :disabled="uploading" />
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="uploading"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="!selectedFile || uploading"
-          >
-            {{ uploading ? 'Mengunggah...' : 'Unggah Dokumen' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <ActivityDocumentUploadFields :disabled="uploading" />
+  </FormDialog>
 </template>

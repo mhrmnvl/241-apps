@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ConfirmDialog } from '@mts241alikhlash/ui'
+import { ConfirmDialog, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { onMounted, ref } from 'vue'
 import { Loader2 } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -25,6 +25,7 @@ const {
   rows,
   types,
   loading,
+  loadFailed,
   hasChanges,
   load,
   addRow,
@@ -65,11 +66,20 @@ function gapLabel(index: number): string | null {
     : `Bertabrakan ${Math.abs(gap)} menit dengan jam sebelumnya`
 }
 
-defineExpose({ addRow, saveAll, hasChanges, loading })
+defineExpose({ addRow, saveAll, hasChanges, loading, loadFailed })
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-md border bg-background">
+  <ServiceUnavailable
+    v-if="loadFailed"
+    subject="Jam pelajaran"
+    message="Terjadi kesalahan saat mengambil daftar jam pelajaran."
+    :retry="() => void load()"
+  />
+  <div
+    v-else
+    class="overflow-hidden rounded-md border bg-background"
+  >
     <div class="overflow-x-auto">
       <Table>
         <TableHeader>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { AlertCircle, Loader2, Pencil, Save } from '@lucide/vue'
-import { DatePicker, PageCard } from '@mts241alikhlash/ui'
+import { DatePicker, PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -47,7 +47,14 @@ const printedValue = (key: SettingsTextField) => {
       <AlertCircle />
       <AlertDescription>{{ state.error.value }}</AlertDescription>
     </Alert>
-    <template v-if="state.loading.value && !state.settings.value">
+    <ServiceUnavailable
+      v-if="state.failure.isLoadingError.value"
+      subject="Pengaturan rapor"
+      message="Terjadi kesalahan saat mengambil pengaturan rapor."
+      :retry="state.failure.refetch"
+      :is-retrying="state.failure.isFetching.value"
+    />
+    <template v-else-if="state.loading.value && !state.settings.value">
       <Skeleton class="h-32 w-full rounded-lg" />
       <Skeleton class="h-56 w-full rounded-lg" />
     </template>

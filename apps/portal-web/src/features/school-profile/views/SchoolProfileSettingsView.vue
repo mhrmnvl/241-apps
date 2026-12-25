@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { UnsavedChangesDialog } from '@mts241alikhlash/platform/layout'
 import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
@@ -11,7 +12,6 @@ import {
 } from '@mts241alikhlash/ui/tabs'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import ProfileAboutTab from '../components/ProfileAboutTab.vue'
-import { UnsavedChangesDialog } from '@mts241alikhlash/platform/layout'
 import ProfileAccreditationTab from '../components/ProfileAccreditationTab.vue'
 import ProfileConfirmDialog from '../components/ProfileConfirmDialog.vue'
 import ProfileHeroTab from '../components/ProfileHeroTab.vue'
@@ -178,7 +178,7 @@ const loadError = computed(() =>
         @update:open="confirmOpen = $event"
         @confirm="runConfirm(confirmAction)"
       />
-      <UnsavedChangesDialog :is-dirty="() => form.meta.value.dirty" />
+      <UnsavedChangesDialog :has-changes="form.meta.value.dirty" />
     </template>
   </PageCard>
 </template>

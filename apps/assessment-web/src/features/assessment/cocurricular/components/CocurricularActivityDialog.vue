@@ -1,16 +1,6 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { watch } from 'vue'
-import { Loader2, Save } from '@lucide/vue'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import {
   FloatingField,
   FormControl,
@@ -67,102 +57,63 @@ const onSubmit = handleSubmit((values) => emit('submit', values))
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
-    @update:open="(value) => !saving && emit('update:open', value)"
+    :title="activity ? 'Ubah Kegiatan' : 'Tambah Kegiatan'"
+    description="Isi dimensi dan deskripsi kegiatan kokurikuler."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="saving"
+    @update:open="emit('update:open', $event)"
+    @open-auto-focus.prevent
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="md"
-      @open-auto-focus.prevent
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="dimension"
+      label="DPL/Panca Cinta"
+      required
     >
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ activity ? 'Ubah Kegiatan' : 'Tambah Kegiatan' }}
-        </DialogTitle>
-        <DialogDescription>
-          Isi dimensi dan deskripsi kegiatan kokurikuler.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogBody>
-        <form
-          id="cocurricular-activity-form"
-          class="space-y-4"
-          @submit.prevent="onSubmit"
+      <div class="content-start">
+        <Select
+          :model-value="value || undefined"
+          @update:model-value="handleChange"
         >
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="dimension"
-            label="DPL/Panca Cinta"
-            required
-          >
-            <div class="content-start">
-              <Select
-                :model-value="value || undefined"
-                @update:model-value="handleChange"
-              >
-                <FormControl>
-                  <SelectTrigger class="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem
-                    v-for="d in dimensions"
-                    :key="d.label"
-                    :value="d.label"
-                  >
-                    {{ d.group }} - {{ d.label }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </FloatingField>
-          <FloatingField
-            v-slot="{ componentField, value }"
-            name="description"
-            label="Deskripsi"
-            required
-          >
-            <div class="content-start space-y-1.5">
-              <FormControl>
-                <Textarea
-                  v-bind="componentField"
-                  rows="4"
-                  maxlength="255"
-                />
-              </FormControl>
-              <p class="text-right text-control text-muted-foreground">
-                {{ String(value ?? '').length }}/255
-              </p>
-            </div>
-          </FloatingField>
-        </form>
-      </DialogBody>
-      <DialogFooter
-        standard
-        class="justify-between"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="saving"
-          @click="emit('update:open', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          form="cocurricular-activity-form"
-          :disabled="saving"
-        >
-          <Loader2
-            v-if="saving"
-            class="animate-spin"
+          <FormControl>
+            <SelectTrigger class="w-full">
+              <SelectValue />
+            </SelectTrigger>
+          </FormControl>
+          <SelectContent>
+            <SelectItem
+              v-for="d in dimensions"
+              :key="d.label"
+              :value="d.label"
+            >
+              {{ d.group }} - {{ d.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+    </FloatingField>
+    <FloatingField
+      v-slot="{ componentField, value }"
+      name="description"
+      label="Deskripsi"
+      required
+    >
+      <div class="content-start space-y-1.5">
+        <FormControl>
+          <Textarea
+            v-bind="componentField"
+            rows="4"
+            maxlength="255"
           />
-          <Save v-else />
-          Simpan
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+        </FormControl>
+        <p class="text-right text-control text-muted-foreground">
+          {{ String(value ?? '').length }}/255
+        </p>
+      </div>
+    </FloatingField>
+  </FormDialog>
 </template>

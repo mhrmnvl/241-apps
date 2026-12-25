@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
-import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref } from 'vue'
 import { Plus } from '@lucide/vue'
 import { toast } from 'vue-sonner'
@@ -12,53 +10,54 @@ import {
   ServiceUnavailable,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import type {
-  ReferenceCreatePayload,
-  ReferenceRecord,
-  ReferenceUpdatePayload,
-} from '../types'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
+import type { ReferenceFormPayload, ReferenceRecord } from '../types'
 import { createReferenceColumns } from './referenceColumns'
-import ReferenceCodeNameDialog from './ReferenceCodeNameDialog.vue'
+import ReferenceFormDialog from './ReferenceFormDialog.vue'
 
 const props = withDefaults(
   defineProps<{
     title: string
     singularLabel: string
     itemLabel: string
-    codeLabel: string
+    items: ReferenceRecord[]
+    isLoading: boolean
+    isError?: boolean
+    isRetrying?: boolean
+    codeLabel?: string
     codePlaceholder?: string
     codeMaxLength?: number
-    nameLabel: string
+    hasStatus?: boolean
+    nameLabel?: string
     namePlaceholder?: string
-    items: ReferenceRecord[]
-    totalItems: number
-    page: number
-    pageSize: number
-    search: string
-    isLoading: boolean
-    errorMessage: string | null
     canCreate: boolean
     canUpdate: boolean
     canDelete: boolean
-    onRetry: () => void
-    onCreate: (payload: ReferenceCreatePayload) => Promise<void>
+    totalItems?: number
+    page?: number
+    pageSize?: number
+    searchValue?: string
+    onRetry?: () => void
+    onCreate: (payload: ReferenceFormPayload) => Promise<void>
     onUpdate: (input: {
       id: string
-      data: ReferenceUpdatePayload
+      data: ReferenceFormPayload
     }) => Promise<void>
     onDelete: (id: string) => Promise<void>
   }>(),
   {
+    codeLabel: undefined,
     codePlaceholder: '',
-    codeMaxLength: 30,
+    codeMaxLength: 20,
+    nameLabel: 'Nama',
     namePlaceholder: '',
   },
 )
 
 const emit = defineEmits<{
-  'update:page': [value: number]
-  'update:pageSize': [value: number]
-  'update:search': [value: string]
+  'update:page': [page: number]
+  'update:pageSize': [pageSize: number]
+  'update:searchValue': [search: string]
 }>()
 
 const dialogOpen = ref(false)
@@ -78,55 +77,47 @@ function openEdit(item: ReferenceRecord) {
   dialogOpen.value = true
 }
 
-async function handleSubmit(payload: ReferenceCreatePayload) {
+async function handleSubmit(payload: ReferenceFormPayload) {
   submitting.value = true
   formError.value = null
   try {
     if (editing.value) {
-      await props.onUpdate({
-        id: editing.value.id,
-        data: { name: payload.name },
-      })
-      toast.success(`${props.singularLabel} berhasil diperbarui`)
+      await props.onUpdate({ id: editing.value.id, data: payload })
+      toast.success(`${props.singularLabel} berhasil diperbarui.`)
     } else {
       await props.onCreate(payload)
-      toast.success(`${props.singularLabel} berhasil ditambahkan`)
+      toast.success(`${props.singularLabel} berhasil ditambahkan.`)
     }
     dialogOpen.value = false
   } catch (error: unknown) {
     formError.value = readServiceError(
       error,
-      `Gagal menyimpan ${props.singularLabel.toLowerCase()}`,
+      `Gagal menyimpan ${props.singularLabel.toLowerCase()}.`,
     )
   } finally {
     submitting.value = false
   }
 }
 
-async function handleDelete(
-  item: ReferenceRecord,
-  callbacks: DeleteActionCallbacks,
-) {
-  callbacks.setLoading(true)
+async function handleDelete(item: ReferenceRecord) {
   try {
     await props.onDelete(item.id)
-    toast.success(`Berhasil menghapus ${props.singularLabel.toLowerCase()}`)
-    callbacks.closeAlert()
+    toast.success(`${props.singularLabel} berhasil dihapus.`)
   } catch (error: unknown) {
     toast.error(
       readServiceError(
         error,
-        `Gagal menghapus ${props.singularLabel.toLowerCase()}`,
+        `Gagal menghapus ${props.singularLabel.toLowerCase()}.`,
       ),
     )
-  } finally {
-    callbacks.setLoading(false)
+    throw error
   }
 }
 
 const columns = computed(() =>
   createReferenceColumns({
     codeLabel: props.codeLabel,
+    hasStatus: props.hasStatus,
     nameLabel: props.nameLabel,
     singularLabel: props.singularLabel,
     canUpdate: props.canUpdate,
@@ -135,16 +126,23 @@ const columns = computed(() =>
     onDelete: handleDelete,
   }),
 )
+
+const searchModel = computed({
+  get: () => props.searchValue ?? '',
+  set: (value: string) => emit('update:searchValue', value),
+})
 </script>
 
 <template>
   <PageCard :title="title">
-    <template #actions>
+    <template
+      v-if="canCreate"
+      #actions
+    >
       <Button
-        v-if="canCreate"
         type="button"
-        size="sm"
-        data-testid="reference-create-button"
+        class="shrink-0"
+        data-testid="reference-add-button"
         @click="openCreate"
       >
         <Plus class="size-4" />
@@ -152,49 +150,52 @@ const columns = computed(() =>
       </Button>
     </template>
 
-    <div class="space-y-4">
-      <ServiceUnavailable
-        v-if="errorMessage"
-        :message="errorMessage"
-        :retry="onRetry"
-      />
+    <ServiceUnavailable
+      v-if="isError"
+      :subject="title"
+      message="Terjadi kesalahan saat mengambil data."
+      :retry="onRetry"
+      :is-retrying="isRetrying"
+    />
 
-      <DataTable
-        v-else
-        mobile="cards"
-        :columns="columns"
-        :data="items"
-        :is-loading="isLoading"
-        :total-items="totalItems"
-        :page="page"
-        :page-size="pageSize"
-        :item-label="itemLabel"
-        @update:page="emit('update:page', $event)"
-        @update:page-size="emit('update:pageSize', $event)"
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="items"
+      :is-loading="isLoading"
+      :total-items="totalItems"
+      :page="page"
+      :page-size="pageSize"
+      :item-label="itemLabel"
+      @update:page="emit('update:page', $event)"
+      @update:page-size="emit('update:pageSize', $event)"
+    >
+      <template
+        v-if="searchValue !== undefined"
+        #header-right
       >
-        <template #header-right>
-          <SearchInput
-            :model-value="search"
-            :label="`Cari ${singularLabel.toLowerCase()}`"
-            @update:model-value="emit('update:search', $event ?? '')"
-          />
-        </template>
-        <template #empty>
-          <DataTableEmpty
-            :message="`Belum ada data ${singularLabel.toLowerCase()} terdaftar.`"
-          />
-        </template>
-      </DataTable>
-    </div>
+        <SearchInput
+          v-model="searchModel"
+          :label="`Cari ${singularLabel.toLowerCase()}`"
+        />
+      </template>
+      <template #empty>
+        <DataTableEmpty
+          :message="`Belum ada data ${singularLabel.toLowerCase()} terdaftar.`"
+        />
+      </template>
+    </DataTable>
 
     <template #dialogs>
-      <ReferenceCodeNameDialog
+      <ReferenceFormDialog
         v-model:open="dialogOpen"
         :editing="editing"
         :singular-label="singularLabel"
         :code-label="codeLabel"
         :code-placeholder="codePlaceholder"
         :code-max-length="codeMaxLength"
+        :has-status="hasStatus"
         :name-label="nameLabel"
         :name-placeholder="namePlaceholder"
         :submitting="submitting"

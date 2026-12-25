@@ -32,6 +32,22 @@ describe('useTimeSlotManager', () => {
     vi.restoreAllMocks()
   })
 
+  it('says that loading failed until a retry succeeds', async () => {
+    vi.spyOn(timeSlotApi, 'listTypes').mockResolvedValue([LESSON])
+    const list = vi
+      .spyOn(timeSlotApi, 'list')
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue([])
+    const m = useTimeSlotManager()
+
+    await m.load()
+    expect(m.loadFailed.value).toBe(true)
+
+    await m.load()
+    expect(m.loadFailed.value).toBe(false)
+    expect(list).toHaveBeenCalledTimes(2)
+  })
+
   it('loads time slots without passing a limit query parameter', async () => {
     const listSpy = vi.spyOn(timeSlotApi, 'list').mockResolvedValue([
       {

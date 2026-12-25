@@ -1,18 +1,7 @@
 <script setup lang="ts">
-import { ref, useId, watch } from 'vue'
-import { AlertCircle } from '@lucide/vue'
+import { FormDialog } from '@mts241alikhlash/ui'
+import { ref, watch } from 'vue'
 import * as z from 'zod'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import {
   FloatingField,
   FormControl,
@@ -34,7 +23,6 @@ const emit = defineEmits<{
   rotated: [code: RoomAccessCode]
 }>()
 
-const formId = useId()
 const error = ref<string | null>(null)
 const busy = ref(false)
 
@@ -79,63 +67,30 @@ const submit = handleSubmit(async (values) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Putar Token Ruangan"
+    :description="`${roomName} · Token lama langsung tidak berlaku.`"
+    submit-label="Putar Token"
+    submitting-label="Memutar..."
+    :submitting="busy"
+    :error-message="error"
     @update:open="emit('update:open', $event)"
+    @submit="submit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>Putar Token Ruangan</DialogTitle>
-        <DialogDescription>
-          {{ roomName }} · Token lama langsung tidak berlaku.
-        </DialogDescription>
-      </DialogHeader>
-      <DialogBody>
-        <form
-          :id="formId"
-          class="space-y-4"
-          @submit.prevent="submit"
-        >
-          <Alert
-            v-if="error"
-            variant="destructive"
-          >
-            <AlertCircle class="size-4" />
-            <AlertDescription>{{ error }}</AlertDescription>
-          </Alert>
-          <FloatingField
-            v-slot="{ componentField }"
-            name="reason"
-            label="Alasan"
-            required
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                maxlength="300"
-                rows="3"
-              />
-            </FormControl>
-          </FloatingField>
-        </form>
-      </DialogBody>
-      <DialogFooter standard>
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="busy"
-          @click="emit('update:open', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          :form="formId"
-          :disabled="busy"
-        >
-          {{ busy ? 'Memutar…' : 'Putar Token' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="reason"
+      label="Alasan"
+      required
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          maxlength="300"
+          rows="3"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>

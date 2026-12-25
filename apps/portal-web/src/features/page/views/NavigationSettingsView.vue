@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PageCard } from '@mts241alikhlash/ui'
+import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import NavigationCreateForm from '../components/NavigationCreateForm.vue'
@@ -32,6 +32,16 @@ const publishedPages = computed(() =>
   pages.value.filter((page) => page.status === 'PUBLISHED'),
 )
 const canManage = computed(() => can('portal-pages.update'))
+const loadFailed = computed(
+  () => navQuery.isLoadingError.value || pagesQuery.isLoadingError.value,
+)
+const isRetrying = computed(
+  () => navQuery.isFetching.value || pagesQuery.isFetching.value,
+)
+function retryLoad() {
+  if (navQuery.isLoadingError.value) void navQuery.refetch()
+  if (pagesQuery.isLoadingError.value) void pagesQuery.refetch()
+}
 const busy = computed(
   () =>
     createMutation.isPending.value ||
@@ -74,7 +84,17 @@ function handleRemove(item: NavItem) {
 
 <template>
   <PageCard title="Menu Portal">
-    <div class="mx-auto w-full max-w-4xl space-y-4">
+    <ServiceUnavailable
+      v-if="loadFailed"
+      subject="Menu portal"
+      message="Terjadi kesalahan saat mengambil menu dan halaman portal."
+      :retry="retryLoad"
+      :is-retrying="isRetrying"
+    />
+    <div
+      v-else
+      class="mx-auto w-full max-w-4xl space-y-4"
+    >
       <NavigationCreateForm
         v-if="canManage"
         :published-pages="publishedPages"

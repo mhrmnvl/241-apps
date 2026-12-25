@@ -550,7 +550,7 @@ describe('IntegrationsView', () => {
     await flushPromises()
     expect((submitBtn.element as HTMLButtonElement).disabled).toBe(false)
 
-    await submitBtn.trigger('click')
+    await submitBtn.trigger('submit')
     await flushPromises()
 
     const firstCall = vi.mocked(integrationsApi.postPayrollRun).mock.calls[0]
@@ -588,7 +588,7 @@ describe('IntegrationsView', () => {
       .setValue('200000')
     await flushPromises()
 
-    await negDialog.get('[data-testid="submit-post-payroll"]').trigger('click')
+    await negDialog.get('[data-testid="submit-post-payroll"]').trigger('submit')
     await flushPromises()
 
     expect(integrationsApi.postPayrollRun).toHaveBeenLastCalledWith(

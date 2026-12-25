@@ -51,6 +51,22 @@ describe('RaporFormatSettingsView', () => {
     }
   })
 
+  it('offers a retry when the settings cannot be loaded', async () => {
+    vi.spyOn(raporFormatApi, 'getSettings')
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue(structuredClone(sampleSettings))
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Pengaturan rapor belum bisa dimuat')
+    await wrapper
+      .findAll('button')
+      .find((btn) => btn.text() === 'Coba lagi')!
+      .trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Bandung')
+  })
+
   it('edits print date with shared DatePicker and saves edited conduct scale', async () => {
     vi.spyOn(reportFormatApi, 'getSettings').mockResolvedValue(
       structuredClone(sampleSettings),

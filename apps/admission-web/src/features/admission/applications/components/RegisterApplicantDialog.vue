@@ -1,15 +1,5 @@
 <script setup lang="ts">
-import { Loader2 } from '@lucide/vue'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FormDialog } from '@mts241alikhlash/ui'
 import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import type { AdmissionGradeDto } from '../../shared/types'
 import { registerApplicantSchema } from '../schemas/registerApplicantSchema'
@@ -63,58 +53,24 @@ function handleOpenChange(next: boolean): void {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Tambah Pendaftar"
+    description="Buat akun untuk calon siswa. Setelah akun dibuat, Anda dapat langsung melengkapi formulirnya."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="isSubmitting"
+    :submit-disabled="waves.length === 0"
+    size="xl"
+    two-columns
     @update:open="handleOpenChange"
+    @submit="onSubmit"
   >
-    <DialogContent size="xl">
-      <DialogHeader standard>
-        <DialogTitle>Tambah Pendaftar</DialogTitle>
-        <DialogDescription>
-          Buat akun untuk calon siswa. Setelah akun dibuat, Anda dapat langsung
-          melengkapi formulirnya.
-        </DialogDescription>
-      </DialogHeader>
-
-      <DialogBody>
-        <form
-          id="register-applicant-form"
-          class="grid grid-cols-1 items-start gap-x-4 gap-y-2 sm:grid-cols-2"
-          @submit.prevent="onSubmit"
-        >
-          <RegisterApplicantFields
-            :waves="waves"
-            :grades="grades"
-            :is-submitting="isSubmitting"
-            :error-message="errorMessage"
-          />
-        </form>
-      </DialogBody>
-
-      <DialogFooter
-        standard
-        class="justify-between"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="isSubmitting"
-          @click="handleOpenChange(false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="submit"
-          form="register-applicant-form"
-          :disabled="isSubmitting || waves.length === 0"
-        >
-          <Loader2
-            v-if="isSubmitting"
-            class="size-4 animate-spin"
-          />
-          {{ isSubmitting ? 'Menyimpan...' : 'Simpan' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+    <RegisterApplicantFields
+      :waves="waves"
+      :grades="grades"
+      :is-submitting="isSubmitting"
+      :error-message="errorMessage"
+    />
+  </FormDialog>
 </template>

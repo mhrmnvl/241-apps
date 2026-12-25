@@ -141,6 +141,22 @@ describe('ParticipantNumberView', () => {
     expect(text).toMatch(/Belum bernomor\s*2/)
   })
 
+  it('offers a retry instead of saying that no student is registered', async () => {
+    loadCandidates.mockRejectedValueOnce(new Error('offline'))
+    const wrapper = mountView()
+    await flushPromises()
+    expect(wrapper.text()).toContain('Nomor peserta belum bisa dimuat')
+    expect(wrapper.text()).not.toContain('Belum ada siswa terdaftar')
+    expect(wrapper.text()).not.toContain('Terdaftar')
+
+    await wrapper
+      .findAll('button')
+      .find((item) => item.text() === 'Coba lagi')!
+      .trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Terdaftar')
+  })
+
   it('issues numbers then reloads the roster', async () => {
     const wrapper = mountView()
     await flushPromises()
