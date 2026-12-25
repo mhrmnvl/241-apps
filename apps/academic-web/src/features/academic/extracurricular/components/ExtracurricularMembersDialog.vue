@@ -135,8 +135,8 @@ async function save() {
 
 <template>
   <Dialog
-    :open="open"
-    @update:open="(value) => !saving && (open = value)"
+    v-model:open="open"
+    :busy="saving"
   >
     <DialogContent size="xl">
       <DialogHeader standard>

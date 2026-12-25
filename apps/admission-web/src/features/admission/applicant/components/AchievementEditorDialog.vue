@@ -41,6 +41,7 @@ function toStr(val: string | number | null | undefined): string {
 <template>
   <Dialog
     :open="open"
+    :busy="uploading"
     @update:open="!$event && emit('close')"
   >
     <DialogContent size="xl">

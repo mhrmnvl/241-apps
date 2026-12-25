@@ -105,6 +105,7 @@ function handleUnassign() {
 <template>
   <Dialog
     :open="open"
+    :busy="isPending"
     @update:open="emit('update:open', $event)"
   >
     <DialogContent size="md">

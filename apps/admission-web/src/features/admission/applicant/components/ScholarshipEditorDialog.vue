@@ -50,6 +50,7 @@ const showKip = computed(() =>
 <template>
   <Dialog
     :open="open"
+    :busy="uploading"
     @update:open="!$event && emit('close')"
   >
     <DialogContent size="xl">

@@ -52,7 +52,8 @@ function pick(event: Event) {
 <template>
   <Dialog
     :open="open"
-    @update:open="(value) => !busy && emit('update:open', value)"
+    :busy="busy"
+    @update:open="emit('update:open', $event)"
   >
     <DialogContent size="md">
       <DialogHeader standard>

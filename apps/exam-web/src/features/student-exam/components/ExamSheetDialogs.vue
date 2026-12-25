@@ -36,6 +36,7 @@ const emit = defineEmits<{
 <template>
   <Dialog
     :open="confirmSubmit"
+    :busy="submitting"
     @update:open="emit('update:confirmSubmit', $event)"
   >
     <DialogContent size="md">

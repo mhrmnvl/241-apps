@@ -46,7 +46,8 @@ const {
 <template>
   <Dialog
     :open="open"
-    @update:open="(value) => !isSubmitting && emit('update:open', value)"
+    :busy="isSubmitting"
+    @update:open="emit('update:open', $event)"
   >
     <DialogContent
       size="xl"

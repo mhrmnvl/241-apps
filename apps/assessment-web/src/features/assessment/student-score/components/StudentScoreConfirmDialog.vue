@@ -28,6 +28,7 @@ const emit = defineEmits<{
 <template>
   <Dialog
     :open="open"
+    :busy="isSaving"
     @update:open="emit('update:open', $event)"
   >
     <DialogContent size="md">

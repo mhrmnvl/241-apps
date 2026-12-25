@@ -1,18 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
-import { FileDropzone } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FileDropzone, FormDialog } from '@mts241alikhlash/ui'
 import { extractFirstFile } from '@/shared/api/imageUpload'
 import { validateArchiveUpload } from '../schemas/outgoingSchemas'
 import type { OutgoingLetter } from '../types'
@@ -58,92 +47,57 @@ function submitFile(): void {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Unggah Berkas Scan Arsip"
+    description="Unggah salinan PDF atau gambar surat bertanda tangan dan berstempel sebagai arsip permanen."
+    submit-label="Unggah Berkas"
+    submitting-label="Mengunggah..."
+    :submitting="submitting"
+    :submit-disabled="!selectedFile"
+    :error-message="errorMessage"
+    data-testid="upload-scan-dialog"
     @update:open="emit('update:open', $event)"
+    @submit="submitFile"
   >
-    <DialogContent
-      size="md"
-      data-testid="upload-scan-dialog"
+    <dl
+      v-if="letter"
+      class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
     >
-      <DialogHeader standard>
-        <DialogTitle>Unggah Berkas Scan Arsip</DialogTitle>
-        <DialogDescription>
-          Unggah salinan PDF atau gambar surat bertanda tangan dan berstempel
-          sebagai arsip permanen.
-        </DialogDescription>
-      </DialogHeader>
+      <div class="flex flex-col gap-0.5">
+        <dt class="text-control text-muted-foreground">Nomor Surat</dt>
+        <dd class="text-control font-medium text-foreground tabular-nums">
+          {{ letter.letterNumber || 'Belum Terbit' }}
+        </dd>
+      </div>
+      <div class="flex flex-col gap-0.5">
+        <dt class="text-control text-muted-foreground">Perihal</dt>
+        <dd class="text-control font-medium text-foreground">
+          {{ letter.subject || '-' }}
+        </dd>
+      </div>
+    </dl>
 
-      <DialogBody class="space-y-3">
-        <Alert
-          v-if="errorMessage"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertDescription>{{ errorMessage }}</AlertDescription>
-        </Alert>
+    <p
+      v-if="letter?.archiveFileOriginalName"
+      class="text-control text-muted-foreground"
+    >
+      Berkas saat ini:
+      <span class="font-medium text-foreground">{{
+        letter.archiveFileOriginalName
+      }}</span>
+    </p>
 
-        <dl
-          v-if="letter"
-          class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
-        >
-          <div class="flex flex-col gap-0.5">
-            <dt class="text-control text-muted-foreground">Nomor Surat</dt>
-            <dd class="text-control font-medium text-foreground tabular-nums">
-              {{ letter.letterNumber || 'Belum Terbit' }}
-            </dd>
-          </div>
-          <div class="flex flex-col gap-0.5">
-            <dt class="text-control text-muted-foreground">Perihal</dt>
-            <dd class="text-control font-medium text-foreground">
-              {{ letter.subject || '-' }}
-            </dd>
-          </div>
-        </dl>
-
-        <p
-          v-if="letter?.archiveFileOriginalName"
-          class="text-control text-muted-foreground"
-        >
-          Berkas saat ini:
-          <span class="font-medium text-foreground">{{
-            letter.archiveFileOriginalName
-          }}</span>
-        </p>
-
-        <FileDropzone
-          accept=".pdf,.png,.jpg,.jpeg,.webp"
-          aria-label="Unggah berkas scan surat"
-          placeholder="Klik atau tarik PDF/gambar scan ke sini"
-          hint="PDF, PNG, JPG, atau WebP (maks 5 MB)"
-          :file-name="selectedFile?.name ?? null"
-          clearable
-          :disabled="submitting"
-          @change="handleFileSelect"
-          @clear="selectedFile = null"
-        />
-      </DialogBody>
-
-      <DialogFooter
-        standard
-        class="justify-between"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="submitting"
-          @click="emit('update:open', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="button"
-          :disabled="submitting || !selectedFile"
-          @click="submitFile"
-        >
-          {{ submitting ? 'Mengunggah...' : 'Unggah Berkas' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+    <FileDropzone
+      accept=".pdf,.png,.jpg,.jpeg,.webp"
+      aria-label="Unggah berkas scan surat"
+      placeholder="Klik atau tarik PDF/gambar scan ke sini"
+      hint="PDF, PNG, JPG, atau WebP (maks 5 MB)"
+      :file-name="selectedFile?.name ?? null"
+      clearable
+      :disabled="submitting"
+      @change="handleFileSelect"
+      @clear="selectedFile = null"
+    />
+  </FormDialog>
 </template>

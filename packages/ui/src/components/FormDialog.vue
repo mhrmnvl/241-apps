@@ -44,10 +44,6 @@ const emit = defineEmits<{
   submit: []
 }>()
 
-function setOpen(value: boolean) {
-  if (!props.submitting) emit('update:open', value)
-}
-
 function submit() {
   if (!props.submitting && !props.submitDisabled) emit('submit')
 }
@@ -56,7 +52,8 @@ function submit() {
 <template>
   <Dialog
     :open="open"
-    @update:open="setOpen"
+    :busy="submitting"
+    @update:open="emit('update:open', $event)"
   >
     <DialogContent
       v-bind="$attrs"
@@ -93,7 +90,7 @@ function submit() {
             type="button"
             variant="outline"
             :disabled="submitting"
-            @click="setOpen(false)"
+            @click="emit('update:open', false)"
           >
             {{ cancelLabel }}
           </Button>

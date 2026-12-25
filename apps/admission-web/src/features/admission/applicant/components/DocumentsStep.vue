@@ -178,6 +178,7 @@ const columns = computed<TableColumn<FormDocumentType>[]>(() => [
 
   <Dialog
     :open="Boolean(activeDocType)"
+    :busy="uploadingDoc !== null"
     @update:open="!$event && (activeDocType = null)"
   >
     <DialogContent

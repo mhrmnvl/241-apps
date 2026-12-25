@@ -31,6 +31,7 @@ const emit = defineEmits<{
 <template>
   <Dialog
     :open="open"
+    :busy="importing"
     @update:open="emit('update:open', $event)"
   >
     <DialogContent size="xl">
@@ -52,6 +53,7 @@ const emit = defineEmits<{
         <Button
           type="button"
           variant="outline"
+          :disabled="importing"
           @click="emit('update:open', false)"
         >
           Batal

@@ -60,6 +60,7 @@ const state = useQuickIssueBill(props, {
 <template>
   <Dialog
     :open="open"
+    :busy="state.issueMutation.isPending.value"
     @update:open="emit('update:open', $event)"
   >
     <DialogContent

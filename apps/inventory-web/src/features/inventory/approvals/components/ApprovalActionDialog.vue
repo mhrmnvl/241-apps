@@ -77,6 +77,7 @@ function submitAction(action: ApprovalDecision) {
 <template>
   <Dialog
     :open="open"
+    :busy="isSubmitting"
     @update:open="emit('update:open', $event)"
   >
     <DialogContent size="md">

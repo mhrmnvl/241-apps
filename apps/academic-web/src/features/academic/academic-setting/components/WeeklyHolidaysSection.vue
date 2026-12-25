@@ -74,6 +74,7 @@ function handleSave() {
 
   <Dialog
     :open="showDialog"
+    :busy="isSaving"
     @update:open="(open) => (open ? openDialog() : closeDialog())"
   >
     <DialogContent

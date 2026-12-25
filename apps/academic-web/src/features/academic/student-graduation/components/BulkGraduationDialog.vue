@@ -34,7 +34,10 @@ const emit = defineEmits<{ confirm: [] }>()
 </script>
 
 <template>
-  <Dialog v-model:open="open">
+  <Dialog
+    v-model:open="open"
+    :busy="isGraduating"
+  >
     <DialogContent size="xl">
       <DialogHeader standard>
         <DialogTitle>Konfirmasi Kelulusan</DialogTitle>
