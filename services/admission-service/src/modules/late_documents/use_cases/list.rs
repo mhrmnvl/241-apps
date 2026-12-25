@@ -1,16 +1,17 @@
 use jiff::Timestamp;
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use uuid::Uuid;
 
 use super::list_rows::{build_row, compute_counts, filter_and_sort_rows, missing_dates};
+use crate::clients::reference_lookup::AcademicTimeline;
 use crate::modules::late_documents::domain::dto::{
     LateDocumentCountsDto, LateDocumentMetaDto, LateDocumentQuery, LateDocumentRowDto,
     LateDocumentYearDto,
 };
 use crate::modules::late_documents::domain::policy::overdue_after_of;
 use crate::modules::late_documents::repo::{self, LateDocumentPair};
-use crate::platform::reference_lookup::AcademicTimeline;
-use crate::shared::response::{QueueResponse, compute_total_pages};
+use crate::shared::response::QueueResponse;
 use crate::state::AdmissionState;
 
 async fn resolve_year_name(
@@ -35,7 +36,6 @@ fn empty_queue(page: i64, limit: i64) -> QueueResponse<LateDocumentRowDto, LateD
             page,
             limit,
             total: 0,
-            total_pages: 0,
             year: None,
             dates_missing: Vec::new(),
             counts: LateDocumentCountsDto {
@@ -52,8 +52,12 @@ pub(in crate::modules::late_documents) async fn list_late_documents(
     state: &AdmissionState,
     query: LateDocumentQuery,
 ) -> Result<QueueResponse<LateDocumentRowDto, LateDocumentMetaDto>, AppError> {
-    let page = query.page.unwrap_or(1).max(1);
-    let limit = query.limit.unwrap_or(10).clamp(1, 1000);
+    let paging = PaginationParams {
+        page: query.page,
+        limit: query.limit,
+    }
+    .validated()?;
+    let NormalizedPagination { page, limit, .. } = paging;
     let Some(year_id) = repo::resolve_ppdb_year_id(&state.pool).await? else {
         return Ok(empty_queue(page, limit));
     };
@@ -73,17 +77,13 @@ pub(in crate::modules::late_documents) async fn list_late_documents(
         .collect();
     let counts = compute_counts(&all);
     let matched = filter_and_sort_rows(all, &query);
-    let total = i64::try_from(matched.len()).unwrap_or(i64::MAX);
-    let skip = usize::try_from((page - 1).saturating_mul(limit)).unwrap_or(0);
-    let take = usize::try_from(limit).unwrap_or(0);
-    let page_rows = matched.into_iter().skip(skip).take(take).collect();
+    let (page_rows, total) = paging.slice(matched);
     Ok(QueueResponse::new(
         page_rows,
         LateDocumentMetaDto {
             page,
             limit,
             total,
-            total_pages: compute_total_pages(total, limit),
             year: Some(LateDocumentYearDto {
                 id: year_id,
                 name: year_name,

@@ -6,7 +6,6 @@ use uuid::Uuid;
 pub(crate) const MAX_NAME_CHARS: usize = 50;
 pub(crate) const MIN_LEVEL: i32 = 1;
 pub(crate) const MAX_LEVEL: i32 = 15;
-pub(crate) const MAX_BY_IDS: usize = 200;
 
 #[derive(Debug, Clone, Serialize, ToSchema, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -118,19 +117,6 @@ fn validate_level(level: i32) -> Result<i32, AppError> {
     Ok(level)
 }
 
-pub(crate) fn validate_ids_batch(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
-    if ids.len() > MAX_BY_IDS {
-        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_BY_IDS));
-    }
-    let mut unique = Vec::with_capacity(ids.len());
-    for &id in ids {
-        if !unique.contains(&id) {
-            unique.push(id);
-        }
-    }
-    Ok(unique)
-}
-
 impl CreateGradeInput {
     pub(crate) fn validate(mut self) -> Result<Self, AppError> {
         self.level = validate_level(self.level)?;
@@ -188,12 +174,6 @@ mod tests {
         };
         assert_eq!(
             too_long.validate().err().map(|e| e.status_code()),
-            Some(StatusCode::BAD_REQUEST)
-        );
-
-        let too_many: Vec<Uuid> = (0..201).map(|_| Uuid::new_v4()).collect();
-        assert_eq!(
-            validate_ids_batch(&too_many).err().map(|e| e.status_code()),
             Some(StatusCode::BAD_REQUEST)
         );
         Ok(())

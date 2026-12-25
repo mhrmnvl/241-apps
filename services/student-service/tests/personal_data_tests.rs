@@ -32,7 +32,7 @@ async fn mount_lookups(server: &MockServer, user_id: Uuid) {
     let mut profile = sample_profile_summary(user_id, "Ahmad Fauzi");
     profile.email = Some("ahmad@example.com".to_owned());
     for (endpoint, data) in [
-        ("/profiles/batch", json!([profile])),
+        ("/profiles/by-ids", json!([profile])),
         ("/grades/by-ids", json!([])),
         ("/classrooms/by-ids", json!([])),
         ("/occupations/by-ids", json!([])),

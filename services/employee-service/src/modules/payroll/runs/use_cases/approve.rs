@@ -5,9 +5,7 @@ use serde_json::json;
 use uuid::Uuid;
 
 use super::enrich_one_run;
-use crate::modules::payroll::audit::{
-    ACTION_RUN_APPROVE, record_payroll_audit, record_payroll_denied,
-};
+use crate::modules::payroll::audit::{record_payroll_audit, record_payroll_denied};
 use crate::modules::payroll::runs::http::dto::PayrollRunDto;
 use crate::modules::payroll::runs::repo;
 use crate::state::EmployeeState;
@@ -38,7 +36,7 @@ pub(crate) async fn execute(
     };
     record_payroll_audit(
         state.audit_log.as_ref(),
-        ACTION_RUN_APPROVE,
+        "payroll-runs.approve",
         Some(&actor_str),
         Some(&run_id_str),
         json!({

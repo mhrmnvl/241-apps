@@ -2,11 +2,11 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use uuid::Uuid;
 
-use super::dtos::{
+use super::dto::{
     AttendanceRecapDto, AttendanceSuggestedStatus, AttendanceSuggestionItemDto,
     AttendanceSuggestionsDto, AttendanceTrendDto,
 };
-use crate::platform::presence_lookup::{GateSuggestion, PresenceDayStatus};
+use crate::clients::presence_lookup::{GateSuggestion, PresenceDayStatus};
 use crate::shared::types::AttendanceStatus;
 
 const INDONESIAN_MONTHS: [&str; 12] = [
@@ -62,6 +62,15 @@ pub(crate) fn calc_attendance_percentage(present: i64, late: i64, total: i64) ->
         return 0.0;
     }
     ((((present + late) as f64) / (total as f64)) * 1000.0).round() / 10.0
+}
+
+pub(crate) fn class_percentage(rows: &[AttendanceRecapDto]) -> f64 {
+    let sum = |count: fn(&AttendanceRecapDto) -> i64| rows.iter().map(count).sum();
+    calc_attendance_percentage(
+        sum(|row| row.present),
+        sum(|row| row.late),
+        sum(|row| row.total),
+    )
 }
 
 pub(crate) fn format_month_label(year: i32, month: i32) -> String {
@@ -156,7 +165,7 @@ pub(crate) fn map_gate_suggestions(
             PresenceDayStatus::Absent
             | PresenceDayStatus::OnLeave
             | PresenceDayStatus::OfficialDuty
-            | PresenceDayStatus::Holiday => continue,
+            | PresenceDayStatus::NotExpected => continue,
         };
         if scanned.insert(enrollment_id) {
             suggestions.push(AttendanceSuggestionItemDto {

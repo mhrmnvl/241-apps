@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { toDateInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { isOperationalFund } from '../../shared/format'
@@ -103,7 +104,7 @@ export function useBudgetPlanForm(
         : [createEmptyLine()]
       return
     }
-    academicYearId.value = props.academicYears[0]?.id ?? ''
+    academicYearId.value = findActive(props.academicYears)?.id ?? ''
     name.value = ''
     startDate.value = todayWib()
     endDate.value = todayWib()

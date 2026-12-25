@@ -13,7 +13,7 @@ use super::{
     ANSWER_COLS, AnswerRow, SESSION_COLS, SessionAuditInsert, SessionRow, insert_session_audit_tx,
 };
 
-pub struct SessionClosure {
+pub(crate) struct SessionClosure {
     pub status: ExamSessionStatus,
     pub submitted_at: Option<Timestamp>,
     pub graded_at: Option<Timestamp>,
@@ -23,7 +23,7 @@ pub struct SessionClosure {
     pub publish: bool,
 }
 
-pub struct SessionCloseAudit {
+pub(crate) struct SessionCloseAudit {
     pub action: SessionAuditAction,
     pub actor_id: Uuid,
     pub reason: String,
@@ -41,7 +41,7 @@ async fn update_scores_tx(
     let vals: Vec<Option<f64>> = scores.iter().map(|s| s.score).collect();
     sqlx::query(
         "UPDATE exam_answers a
-         SET score = u.score, updated_at = NOW()
+         SET score = u.score, updated_at = now()
          FROM UNNEST($1::uuid[], $2::float8[]) AS u(id, score)
          WHERE a.id = u.id",
     )
@@ -75,7 +75,7 @@ async fn apply_closure_tx(
     let update_sql = format!(
         "UPDATE exam_sessions
          SET status = $2, submitted_at = $3, graded_at = $4, raw_score = $5,
-             max_score = $6, updated_at = NOW()
+             max_score = $6, updated_at = now()
          WHERE id = $1
          RETURNING {SESSION_COLS}"
     );
@@ -117,7 +117,7 @@ async fn apply_closure_tx(
     updated.try_into()
 }
 
-pub async fn close_session_atomic<F>(
+pub(crate) async fn close_session_atomic<F>(
     pool: &PgPool,
     session_id: Uuid,
     build: F,

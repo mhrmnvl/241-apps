@@ -9,9 +9,7 @@ import DepositsView from './DepositsView.vue'
 const held = vi.hoisted(() => ({ codes: [] as string[] }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => held.codes.includes(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => held.codes.includes(code) }),
 }))
 
 vi.mock('../api/depositsApi', () => ({
@@ -132,7 +130,7 @@ const sampleUnremitted = [
     sourceId: 'sav-cash-1',
     documentNumber: 'TAB-202612-0001',
     transactionDate: '2026-12-07',
-    description: 'Setoran Tabungan Santri',
+    description: 'Setoran Tabungan Siswa',
     counterpartyName: 'Siti Aisyah',
     counterpartyCode: '241002',
     cashAccountId: 'ca-1',
@@ -194,7 +192,7 @@ const sampleDeposits = [
         sourceId: 'sav-cash-1',
         documentNumber: 'TAB-202612-0001',
         transactionDate: '2026-12-07',
-        description: 'Setoran Tabungan Santri',
+        description: 'Setoran Tabungan Siswa',
         counterpartyName: 'Siti Aisyah',
         counterpartyCode: '241002',
         sourceStatus: 'POSTED',
@@ -237,7 +235,7 @@ const sampleDeposits = [
         sourceId: 'sav-cash-1',
         documentNumber: 'TAB-202612-0001',
         transactionDate: '2026-12-07',
-        description: 'Setoran Tabungan Santri',
+        description: 'Setoran Tabungan Siswa',
         counterpartyName: 'Siti Aisyah',
         counterpartyCode: '241002',
         sourceStatus: 'POSTED',

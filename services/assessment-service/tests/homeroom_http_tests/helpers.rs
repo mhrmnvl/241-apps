@@ -3,15 +3,15 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crate::common::semesters::{active_semester, semester};
+use crate::common::semesters::semester;
 use assessment_service::app::build_router;
-use assessment_service::platform::academic_lookup::{
-    AcademicSettingSummary, ActiveSemester, ClassroomSummary, ResolvedPassingScore,
-    SemesterSummary, StudentAchievement, SubjectNameRef, SubjectPlacementRef, SupervisedClassroom,
+use assessment_service::clients::academic_lookup::{
+    AcademicSettingSummary, ClassroomDetail, ResolvedPassingScore, SemesterContext,
+    StudentAchievement, SubjectPlacementRef, SubjectSummary, SupervisedClassroom,
     TeachingAssignmentDetail,
 };
-use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
-use assessment_service::platform::profile_lookup::ProfileSummary;
+use assessment_service::clients::enrollment_lookup::EnrollmentSummary;
+use assessment_service::clients::profile_lookup::ProfileSummary;
 use axum::Router;
 use axum::http::{Method, StatusCode};
 use serde_json::{Value, json};
@@ -24,19 +24,18 @@ use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};
 use crate::common::{MockIdentityPort, PROVISIONING_TOKEN, build_single_server_state, send_json};
 
 #[derive(Default, Clone)]
-pub struct HomeroomWorld {
+pub(crate) struct HomeroomWorld {
     pub setting: Option<AcademicSettingSummary>,
-    pub active_semester: Option<ActiveSemester>,
-    pub semesters: HashMap<Uuid, SemesterSummary>,
-    pub semester_academic_year: HashMap<Uuid, Uuid>,
+    pub active_semester: Option<SemesterContext>,
+    pub semesters: HashMap<Uuid, SemesterContext>,
     pub academic_year_classrooms: HashMap<Uuid, Vec<SupervisedClassroom>>,
-    pub classrooms: HashMap<Uuid, ClassroomSummary>,
+    pub classrooms: HashMap<Uuid, ClassroomDetail>,
     pub supervised_by_employee: HashMap<(Uuid, Uuid), Vec<SupervisedClassroom>>,
     pub teaching_assignments: HashMap<Uuid, TeachingAssignmentDetail>,
     pub passing_scores: Vec<ResolvedPassingScore>,
     pub achievements: HashMap<Uuid, Vec<StudentAchievement>>,
     pub subject_layouts: HashMap<Uuid, Vec<SubjectPlacementRef>>,
-    pub subjects: HashMap<Uuid, SubjectNameRef>,
+    pub subjects: HashMap<Uuid, SubjectSummary>,
     pub enrollments: HashMap<Uuid, EnrollmentSummary>,
     pub employee_by_user: HashMap<Uuid, Uuid>,
     pub profiles: HashMap<Uuid, ProfileSummary>,
@@ -98,25 +97,13 @@ fn route_semesters_settings(
     if verb == "GET" && path == "/semesters/active" {
         return Some(ok_json(&json!(world.active_semester)));
     }
-    if verb == "GET" && path.starts_with("/semesters/") && path.ends_with("/summary") {
-        let id = path
-            .trim_start_matches("/semesters/")
-            .trim_end_matches("/summary")
-            .parse::<Uuid>()
-            .ok()?;
-        return Some(ok_json(&json!(world.semesters.get(&id))));
-    }
     if verb == "GET" && path.starts_with("/semesters/") && path.ends_with("/context") {
         let id = path
             .trim_start_matches("/semesters/")
             .trim_end_matches("/context")
             .parse::<Uuid>()
             .ok()?;
-        let ctx = world
-            .semester_academic_year
-            .get(&id)
-            .map(|ay| json!({ "academicYearId": ay }));
-        return Some(ok_json(&ctx.unwrap_or(Value::Null)));
+        return Some(ok_json(&json!(world.semesters.get(&id))));
     }
     None
 }
@@ -153,11 +140,19 @@ fn route_classrooms(
             .trim_start_matches("/classrooms/by-academic-year/")
             .parse::<Uuid>()
             .ok()?;
-        let list = world
+        let list: Vec<_> = world
             .academic_year_classrooms
             .get(&ay)
-            .cloned()
-            .unwrap_or_default();
+            .into_iter()
+            .flatten()
+            .map(|room| {
+                json!({
+                    "id": room.id, "code": room.code, "name": room.name,
+                    "gradeId": room.grade_id.unwrap_or_else(Uuid::new_v4),
+                    "gradeName": room.grade_name, "academicYearId": ay
+                })
+            })
+            .collect();
         return Some(ok_json(&json!(list)));
     }
     if verb == "POST" && path == "/classrooms/by-ids" {
@@ -334,14 +329,20 @@ fn route_people_enrollments(
             &json!({ "employeeId": world.employee_by_user.get(&uid) }),
         ));
     }
-    if verb == "POST" && path == "/profiles/batch" {
+    if path == "/school-units/profile" {
+        return Some(ok_json(&json!({
+            "name": "MTs Persis 241 Al-Ikhlash",
+            "address": "Jl. Raya Cisurupan No. 1, Garut, 44163"
+        })));
+    }
+    if verb == "POST" && path == "/profiles/by-ids" {
         return Some(ok_json(&json!(collect_by_ids(
             &world.profiles,
             body,
             "userIds"
         ))));
     }
-    if verb == "GET" && path.starts_with("/profiles/by-role/") {
+    if verb == "GET" && path == "/employees/officials" {
         return Some(ok_json(&json!([])));
     }
     if verb == "POST"
@@ -364,13 +365,13 @@ fn route_people_enrollments(
     None
 }
 
-pub struct TestCtx {
+pub(crate) struct TestCtx {
     pub app: Router,
     pub world: Arc<RwLock<HomeroomWorld>>,
     pub server: MockServer,
 }
 
-pub async fn setup_app(
+pub(crate) async fn setup_app(
     pool: PgPool,
     world: HomeroomWorld,
     identity: MockIdentityPort,
@@ -391,35 +392,34 @@ pub async fn setup_app(
     })
 }
 
-pub fn register_semester(
+pub(crate) fn register_semester(
     world: &mut HomeroomWorld,
     sem_id: Uuid,
     ay_id: Uuid,
     type_name: &str,
     active: bool,
 ) {
-    world
-        .semesters
-        .insert(sem_id, semester(sem_id, type_name, "2026/2027"));
-    world.semester_academic_year.insert(sem_id, ay_id);
+    let semester = semester(sem_id, ay_id, type_name, "2026/2027");
+    world.semesters.insert(sem_id, semester.clone());
     if active {
-        world.active_semester = Some(active_semester(sem_id, ay_id, type_name, "2026/2027"));
+        world.active_semester = Some(semester);
     }
 }
 
-pub fn make_classroom(
+pub(crate) fn make_classroom(
     id: Uuid,
     code: &str,
     name: &str,
     grade_id: Uuid,
-) -> (ClassroomSummary, SupervisedClassroom) {
-    let summary = ClassroomSummary {
+) -> (ClassroomDetail, SupervisedClassroom) {
+    let summary = ClassroomDetail {
         id,
-        code: Some(code.to_owned()),
+        code: code.to_owned(),
         name: Some(name.to_owned()),
-        grade_id: Some(grade_id),
+        grade_id,
         grade_level: Some(7),
         grade_name: Some("Kelas 7".to_owned()),
+        ..ClassroomDetail::default()
     };
     let supervised = SupervisedClassroom {
         id,
@@ -432,7 +432,7 @@ pub fn make_classroom(
     (summary, supervised)
 }
 
-pub fn make_enrollment(
+pub(crate) fn make_enrollment(
     id: Uuid,
     classroom_id: Uuid,
     semester_id: Uuid,
@@ -456,7 +456,12 @@ pub fn make_enrollment(
     }
 }
 
-pub fn make_profile(user_id: Uuid, name: &str, gender: &str, birth_place: &str) -> ProfileSummary {
+pub(crate) fn make_profile(
+    user_id: Uuid,
+    name: &str,
+    gender: &str,
+    birth_place: &str,
+) -> ProfileSummary {
     ProfileSummary {
         user_id,
         username: format!("id-{user_id}"),
@@ -473,7 +478,7 @@ pub fn make_profile(user_id: Uuid, name: &str, gender: &str, birth_place: &str) 
     }
 }
 
-pub async fn get(
+pub(crate) async fn get(
     app: &Router,
     uri: &str,
     token: Option<&str>,
@@ -481,7 +486,7 @@ pub async fn get(
     send_json(app, Method::GET, uri, token, None, None).await
 }
 
-pub async fn post_empty(
+pub(crate) async fn post_empty(
     app: &Router,
     uri: &str,
     token: Option<&str>,
@@ -489,7 +494,7 @@ pub async fn post_empty(
     send_json(app, Method::POST, uri, token, None, None).await
 }
 
-pub async fn put(
+pub(crate) async fn put(
     app: &Router,
     uri: &str,
     token: Option<&str>,

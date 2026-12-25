@@ -123,7 +123,7 @@
   "PARTICIPANT_NOT_IN_CLASSROOM": "No. Peserta tidak terdaftar di kelas ini.",
   "PARTICIPANT_NUMBERS_UNAVAILABLE": "Nomor peserta tidak dapat dimuat. Coba lagi nanti.",
   "PARTICIPANT_NUMBER_EMPTY": "No. Peserta kosong.",
-  "PASSWORD_RESET_NOT_CONFIRMED": "Konfirmasi dulu reset kata sandinya.",
+  "PASSWORD_RESET_NOT_CONFIRMED": "Konfirmasi dulu bahwa kata sandinya diatur ulang.",
   "POINTS_EMPTY": "Poin belum diisi. Hapus slot soal yang tidak dipakai.",
   "POINTS_LINE_MISSING": "Soal tidak diakhiri baris Poin.",
   "POINTS_NOT_A_NUMBER": "Poin harus berupa angka.",

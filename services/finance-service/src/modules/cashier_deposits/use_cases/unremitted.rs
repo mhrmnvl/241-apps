@@ -4,9 +4,9 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::enrich_unremitted_receipts;
+use crate::clients::student_lookup::StudentSearchQuery;
 use crate::modules::cashier_deposits::dto::{ListUnremittedQuery, UnremittedCashReceiptDto};
 use crate::modules::cashier_deposits::repo::{ListUnremittedFilter, unremitted};
-use crate::platform::student_lookup::StudentSearchQuery;
 use crate::shared::enums::CashierDepositSourceType;
 use crate::shared::search::search_pattern;
 use crate::state::FinanceState;
@@ -53,7 +53,6 @@ async fn resolve_savings_search_users(
     }
     let query = StudentSearchQuery {
         search: Some(trimmed.to_owned()),
-        limit: Some(200),
         ..StudentSearchQuery::default()
     };
     match state.student_lookup.search_students(&query).await {

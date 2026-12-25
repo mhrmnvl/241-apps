@@ -134,7 +134,7 @@ describe('formPatchSerializer (PatchField explicit null clearing)', () => {
     expect(father?.provinceCode).toBeNull()
 
     const mother = patch?.parents?.[1]
-    expect(mother?.phone).toBe('081234567890')
+    expect(mother?.phone).toBe('0812-3456-7890')
     expect(mother?.postalCode).toBe('40376')
     expect(mother?.villageCode).toBe('3204012001')
   })

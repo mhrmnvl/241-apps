@@ -4,7 +4,8 @@ import { h } from 'vue'
 import { ArrowDownToLine, Send } from '@lucide/vue'
 import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { AGENDA_STATUS_LABELS, type AgendaAdmin } from '../types'
+import { PUBLISH_STATUS_LABELS } from '@/shared/publishStatus'
+import type { AgendaAdmin } from '../types'
 
 export interface AgendaColumnHandlers {
   canUpdate: boolean
@@ -52,7 +53,7 @@ export function createAgendaColumns(
             variant:
               row.original.status === 'PUBLISHED' ? 'default' : 'secondary',
           },
-          () => AGENDA_STATUS_LABELS[row.original.status],
+          () => PUBLISH_STATUS_LABELS[row.original.status],
         ),
     },
     {

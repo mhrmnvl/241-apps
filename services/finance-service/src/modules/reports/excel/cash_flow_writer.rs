@@ -2,8 +2,8 @@ use platform_core::error::AppError;
 use rust_xlsxwriter::Workbook;
 
 use super::builder::SheetCursor;
+use crate::clients::identity_lookup::SchoolProfileRef;
 use crate::modules::reports::domain::{CashFlowItem, CashFlowReport};
-use crate::platform::identity_lookup::SchoolProfileRef;
 use crate::shared::enums::JournalSourceType;
 
 const CASH_FLOW_WIDTHS: [f64; 3] = [20.0, 42.0, 20.0];
@@ -12,7 +12,7 @@ const CASH_FLOW_HEADERS: [&str; 3] = ["Kode", "Uraian Arus Kas", "Jumlah (Rp)"];
 pub(super) fn write_cash_flow_sheet(
     workbook: &mut Workbook,
     report: &CashFlowReport,
-    profile: Option<&SchoolProfileRef>,
+    profile: &SchoolProfileRef,
 ) -> Result<(), AppError> {
     let sheet = workbook.add_worksheet();
     let period = format!("Periode: {} s.d. {}", report.from_date, report.to_date);
@@ -41,7 +41,7 @@ pub(super) fn write_cash_flow_sheet(
     )?;
     write_cash_flow_section(
         &mut cur,
-        "AKTIVITAS PENDANAAN / TABUNGAN SANTRI",
+        "AKTIVITAS PENDANAAN / TABUNGAN SISWA",
         &report.financing_items,
         "Arus Kas Bersih Aktivitas Pendanaan",
         report.net_financing,
@@ -106,11 +106,11 @@ const fn source_label(source_type: JournalSourceType) -> &'static str {
         JournalSourceType::CashTransfer => "Mutasi Antar Kas/Bank",
         JournalSourceType::FundTransfer => "Mutasi Antar Pos/Dana",
         JournalSourceType::BillIssue => "Penerbitan Tagihan",
-        JournalSourceType::BillPayment => "Pembayaran Tagihan Santri",
+        JournalSourceType::BillPayment => "Pembayaran Tagihan Siswa",
         JournalSourceType::BillWaiver => "Potongan Tagihan",
         JournalSourceType::BillWriteoff => "Penghapusan Piutang",
-        JournalSourceType::SavingsDeposit => "Setoran Tabungan Santri",
-        JournalSourceType::SavingsWithdrawal => "Penarikan Tabungan Santri",
+        JournalSourceType::SavingsDeposit => "Setoran Tabungan Siswa",
+        JournalSourceType::SavingsWithdrawal => "Penarikan Tabungan Siswa",
         JournalSourceType::AdmissionImport => "Penerimaan Pendaftaran PPDB",
         JournalSourceType::PayrollImport => "Pembayaran Gaji Pegawai",
         JournalSourceType::ManualAdjustment => "Penyesuaian Kas Manual",

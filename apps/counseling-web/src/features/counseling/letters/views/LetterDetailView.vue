@@ -2,7 +2,7 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import {
@@ -21,12 +21,12 @@ import { useLetterDetail } from '../composables/useLetterDetail'
 
 const route = useRoute()
 const router = useRouter()
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 
-const canUpdate = computed(() => hasPermission('counseling-letters.update'))
-const canIssue = computed(() => hasPermission('counseling-letters.issue'))
-const canVoid = computed(() => hasPermission('counseling-letters.void'))
-const canDelete = computed(() => hasPermission('counseling-letters.delete'))
+const canUpdate = computed(() => can('counseling-letters.update'))
+const canIssue = computed(() => can('counseling-letters.issue'))
+const canVoid = computed(() => can('counseling-letters.void'))
+const canDelete = computed(() => can('counseling-letters.delete'))
 
 const letterId = computed(() => String(route.params.id ?? ''))
 const {
@@ -105,14 +105,12 @@ async function handleVoid(voidReason: string) {
         "
       />
     </template>
-
     <ServiceUnavailable
       v-if="isError"
       subject="Detail surat"
       message="Surat tidak ditemukan atau gagal diambil."
       :retry="() => void refetch()"
     />
-
     <div
       v-else-if="isPending"
       class="space-y-4"
@@ -120,20 +118,17 @@ async function handleVoid(voidReason: string) {
       <Skeleton class="h-32 w-full rounded-lg" />
       <Skeleton class="h-64 w-full rounded-lg" />
     </div>
-
     <template v-else-if="letter">
       <Tabs v-model="activeTab">
         <TabsList class="print:hidden">
           <TabsTrigger value="summary">Ringkasan &amp; Lampiran</TabsTrigger>
           <TabsTrigger value="preview">Pratinjau Cetak</TabsTrigger>
         </TabsList>
-
         <TabsContent
           value="summary"
           class="mt-4 space-y-4"
         >
           <LetterSummaryBox :letter="letter" />
-
           <LetterEvidencePanel
             :letter="letter"
             :can-update="canUpdate"
@@ -156,7 +151,6 @@ async function handleVoid(voidReason: string) {
             @delete-attachment="deleteAttachmentMutation.mutate($event)"
           />
         </TabsContent>
-
         <TabsContent
           value="preview"
           class="mt-4 print:mt-0"
@@ -168,7 +162,6 @@ async function handleVoid(voidReason: string) {
         </TabsContent>
       </Tabs>
     </template>
-
     <template #dialogs>
       <LetterDetailDialogs
         v-model:upload-scan-open="uploadScanOpen"

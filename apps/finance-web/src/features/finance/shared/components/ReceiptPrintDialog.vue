@@ -17,6 +17,7 @@ import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { usePrintReport } from '../composables/usePrintReport'
 import type { PaymentReceiptItem } from '../types'
 import ReceiptPrintContent from './ReceiptPrintContent.vue'
+import { queryKeys } from '@/shared/queryKeys'
 
 const props = withDefaults(
   defineProps<{
@@ -37,12 +38,10 @@ const emit = defineEmits<{
 const { printReport } = usePrintReport()
 
 const receiptQuery = useQuery({
-  queryKey: [
-    'finance',
+  queryKey: queryKeys.receipt(
     computed(() => props.queryKeyScope),
-    'receipt',
     computed(() => props.paymentId),
-  ],
+  ),
   queryFn: () => props.fetchReceipt(props.paymentId!),
   enabled: computed(() => props.open && Boolean(props.paymentId)),
 })

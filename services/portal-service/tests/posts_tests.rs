@@ -23,14 +23,14 @@ use utoipa::OpenApi;
 use uuid::Uuid;
 
 use portal_service::app::build_router;
+use portal_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
+use portal_service::clients::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::config::PortalConfig;
 use portal_service::modules::merge_openapi;
 use portal_service::modules::posts::{
     find_latest_public, find_public_meta, find_visible_for_sitemap, normalize_due_scheduled,
     search_public,
 };
-use portal_service::platform::profile_lookup::{ProfileLookupPort, ProfileSummary};
-use portal_service::platform::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::shared::public_cache::PublicCache;
 use portal_service::shared::visibility::PostType;
 use portal_service::state::{PortalState, S3PresignConfig};
@@ -300,7 +300,7 @@ async fn post_create_sanitizes_html_enforces_type_specific_fields_allocates_uniq
     let body_file_id = insert_test_file(&pool, "body").await?;
     let att_id = insert_test_file(&pool, "att").await?;
     let deleted_file_id = insert_test_file(&pool, "deleted").await?;
-    sqlx::query("UPDATE files SET deleted_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE files SET deleted_at = now() WHERE id = $1")
         .bind(deleted_file_id)
         .execute(&pool)
         .await?;
@@ -398,12 +398,12 @@ async fn post_create_sanitizes_html_enforces_type_specific_fields_allocates_uniq
         Some(json!({
             "type": "BERITA",
             "title": "Lomba Tahfidz Nasional",
-            "summary": "Santri meraih juara",
+            "summary": "Siswa meraih juara",
             "body": dirty_html,
             "coverFileId": cover_id,
-            "coverAltText": "Santri di panggung",
+            "coverAltText": "Siswa di panggung",
             "categoryId": cat_id,
-            "tags": ["Tahfidz", "Prestasi Santri"]
+            "tags": ["Tahfidz", "Prestasi Siswa"]
         })),
     )
     .await?;
@@ -840,7 +840,7 @@ async fn post_publish_validation_422_schedule_audit_unpublish_archive_pin_delete
     .await?;
     assert_eq!(st_del2, StatusCode::NO_CONTENT);
 
-    sqlx::query("UPDATE portal_posts SET deleted_at = NOW() - INTERVAL '31 days' WHERE id = $1")
+    sqlx::query("UPDATE portal_posts SET deleted_at = now() - INTERVAL '31 days' WHERE id = $1")
         .bind(Uuid::parse_str(&id)?)
         .execute(&pool)
         .await?;
@@ -857,14 +857,14 @@ async fn post_publish_validation_422_schedule_audit_unpublish_archive_pin_delete
 
     let logged = h.audit.entries.lock().await;
     let mut actions: Vec<&str> = logged.iter().map(|e| e.action.as_str()).collect();
-    actions.retain(|action| action.starts_with("portal-post."));
+    actions.retain(|action| action.starts_with("portal-posts."));
     assert_eq!(
         actions,
         vec![
-            "portal-post.unpublish",
-            "portal-post.publish",
-            "portal-post.delete",
-            "portal-post.delete",
+            "portal-posts.unpublish",
+            "portal-posts.publish",
+            "portal-posts.delete",
+            "portal-posts.delete",
         ]
     );
     Ok(())
@@ -1349,7 +1349,7 @@ async fn restored_post_with_soft_deleted_category_fails_publish_422(pool: PgPool
     .await?;
     assert_eq!(st_del, StatusCode::NO_CONTENT);
 
-    sqlx::query("UPDATE portal_post_categories SET deleted_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE portal_post_categories SET deleted_at = now() WHERE id = $1")
         .bind(cat_id)
         .execute(&pool)
         .await?;

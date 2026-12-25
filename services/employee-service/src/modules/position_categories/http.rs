@@ -62,7 +62,7 @@ pub(crate) async fn handle_list_position_categories(
         page: query.page,
         limit: Some(query.limit.unwrap_or(DEFAULT_LIMIT)),
     }
-    .normalize();
+    .validated()?;
     let res = use_cases::list(&state.pool, query.search.as_deref(), page).await?;
     Ok(PaginatedResponse::new(
         res.items, res.total, page.page, page.limit,

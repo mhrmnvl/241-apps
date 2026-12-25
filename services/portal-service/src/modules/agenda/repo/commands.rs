@@ -4,7 +4,8 @@ use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 
 use super::super::domain::AgendaRecord;
-use super::{AgendaDbRow, map_slug_conflict};
+use super::AgendaDbRow;
+use crate::shared::unique_slug::map_slug_conflict;
 
 pub(crate) struct InsertAgendaParams<'a> {
     pub title: &'a str,

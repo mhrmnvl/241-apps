@@ -10,7 +10,7 @@ const HH_MM_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 
 export const gatePassFormZod = z
   .object({
-    studentId: z.string().trim().min(1, 'Santri wajib dipilih'),
+    studentId: z.string().trim().min(1, 'Siswa wajib dipilih'),
     passDate: z.string().trim().min(1, 'Tanggal izin wajib diisi'),
     direction: z.enum(['EXIT_RETURN', 'EXIT_EARLY']),
     reasonCategory: z.enum([

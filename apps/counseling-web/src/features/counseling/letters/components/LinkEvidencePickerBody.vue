@@ -51,7 +51,7 @@ const emit = defineEmits<{
 
   <FloatingField
     name="_linkIncidentId"
-    label="Pilih Insiden Santri"
+    label="Pilih Insiden Siswa"
     always-float
   >
     <Select
@@ -88,7 +88,7 @@ const emit = defineEmits<{
     v-if="!incidentsLoading && !hasQueryError && incidents.length === 0"
     class="text-sm text-muted-foreground"
   >
-    Santri belum memiliki catatan insiden untuk ditautkan.
+    Siswa belum memiliki catatan insiden untuk ditautkan.
   </p>
 
   <template v-if="!hasQueryError">

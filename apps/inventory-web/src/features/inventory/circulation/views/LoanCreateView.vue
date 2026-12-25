@@ -108,7 +108,6 @@ function handleCancel() {
           />
         </FormControl>
       </FloatingField>
-
       <FloatingField
         v-slot="{ value, handleChange }"
         name="expectedReturnDate"
@@ -126,7 +125,6 @@ function handleCancel() {
         </FormControl>
       </FloatingField>
     </form>
-
     <ServiceUnavailable
       v-if="loadError"
       subject="Unit tersedia"
@@ -134,7 +132,6 @@ function handleCancel() {
       :retry="() => void refetch()"
       :is-retrying="isFetching"
     />
-
     <DataTable
       v-else
       mobile="cards"
@@ -159,7 +156,7 @@ function handleCancel() {
           size="sm"
           @click="selection.clear()"
         >
-          Reset Pilihan
+          Atur Ulang Pilihan
         </Button>
       </template>
       <template #header-right>
@@ -172,7 +169,6 @@ function handleCancel() {
         <DataTableEmpty message="Belum ada unit tersedia yang sesuai." />
       </template>
     </DataTable>
-
     <template #footer>
       <Button
         type="button"

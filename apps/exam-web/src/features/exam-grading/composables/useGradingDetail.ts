@@ -1,6 +1,6 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { useRouteCategory } from '@/features/exam-shared/useRouteCategory'
 import { buildGradingItemColumns } from '../components/gradingItemColumns'
@@ -14,7 +14,7 @@ export function useGradingDetail() {
   const sessionId = computed(() => String(route.params.sessionId ?? ''))
   const scheduleId = computed(() => String(route.params.scheduleId ?? ''))
 
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const { sectionPrefix } = useRouteCategory()
   const gradingBaseHref = computed(() => `${sectionPrefix.value}/grading`)
   const examTitle = computed(() =>
@@ -41,7 +41,7 @@ export function useGradingDetail() {
   const finished = computed(
     () => detail.value?.session.status !== 'IN_PROGRESS',
   )
-  const hasGradePermission = computed(() => hasPermission('exam-grading.grade'))
+  const hasGradePermission = computed(() => can('exam-grading.grade'))
   const canGrade = computed(() => hasGradePermission.value && finished.value)
   const waiting = computed(
     () => detail.value?.items.filter((item) => item.needsGrading).length ?? 0,

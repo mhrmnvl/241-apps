@@ -3,21 +3,20 @@ use std::collections::HashMap;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::shared::conduct_words::word_of;
 use crate::shared::grading::{class_averages, competition_rank, round2};
-pub use crate::shared::rapor_biodata::{
+pub(crate) use crate::shared::rapor_biodata::{
     RaporExtracurricularInput, RaporHomeroomRecord, RaporStudentInput, RaporStudentSubjectInput,
     biodata_of, cocurricular_predicate,
 };
-use crate::shared::rapor_layout::{
-    SubjectPlacement, arrange_subjects, band_for_score, number_to_indonesian_words,
-};
+use crate::shared::rapor_layout::{SubjectPlacement, arrange_subjects, number_to_indonesian_words};
 use crate::shared::rapor_types::{
     PrintedExtracurricularDto, PrintedPersonalityDto, PrintedStudentDto, PrintedSubjectDto,
     RaporFormatSettingsDto, UnscoredSubjectDto,
 };
-use crate::shared::types::PromotionStatus;
+use crate::shared::types::{PredicateWord, PromotionStatus};
 
-pub const PERSONALITY_ASPECTS: [(&str, &str); 3] = [
+pub(crate) const PERSONALITY_ASPECTS: [(&str, &str); 3] = [
     (
         "Ibadah",
         "menjalankan ibadah wajib dan sunnah, seperti shalat berjamaah, infaq, dan pengajian",
@@ -33,7 +32,7 @@ pub const PERSONALITY_ASPECTS: [(&str, &str); 3] = [
 ];
 
 #[derive(Debug, Clone)]
-pub struct AssembleContext {
+pub(crate) struct AssembleContext {
     pub class_name: String,
     pub class_code: String,
     pub phase: Option<String>,
@@ -97,22 +96,23 @@ fn build_printed_subjects(
 
 fn build_extracurriculars(
     items: &[RaporExtracurricularInput],
-    settings: &RaporFormatSettingsDto,
+    words: &[PredicateWord],
 ) -> Vec<PrintedExtracurricularDto> {
     items
         .iter()
         .map(|item| PrintedExtracurricularDto {
             name: item.name.clone(),
-            predicate: match item.score {
-                Some(score) => Some(band_for_score(score, &settings.conduct_scale).label),
-                None => item.grade.map(|g| g.as_str().to_owned()),
-            },
+            predicate: item.grade.map(|grade| grade.as_str().to_owned()),
+            word: word_of(item.grade, words),
             description: item.description.clone(),
         })
         .collect()
 }
 
-pub fn build_personality(record: &RaporHomeroomRecord) -> Vec<PrintedPersonalityDto> {
+pub(crate) fn build_personality(
+    record: &RaporHomeroomRecord,
+    words: &[PredicateWord],
+) -> Vec<PrintedPersonalityDto> {
     let letters = [
         record.worship_conduct,
         record.moral_conduct,
@@ -125,6 +125,7 @@ pub fn build_personality(record: &RaporHomeroomRecord) -> Vec<PrintedPersonality
             aspect: (*aspect).to_owned(),
             description: (*description).to_owned(),
             letter,
+            word: word_of(letter, words),
         })
         .collect()
 }
@@ -145,9 +146,9 @@ fn assemble_one(
         .filter(|gs| !printed.iter().any(|s| s.subject_id == gs.subject_id))
         .cloned()
         .collect();
-    let extracurriculars =
-        build_extracurriculars(&student.record.extracurriculars, &context.settings);
-    let personality = build_personality(&student.record);
+    let words = &context.settings.conduct_scale;
+    let extracurriculars = build_extracurriculars(&student.record.extracurriculars, words);
+    let personality = build_personality(&student.record, words);
     let promotion = promotion_line(&student.record, context.is_even_semester);
     Ok(PrintedStudentDto {
         is_draft: true,
@@ -180,7 +181,7 @@ fn assemble_one(
     })
 }
 
-pub fn assemble_rapor(
+pub(crate) fn assemble_rapor(
     students: Vec<RaporStudentInput>,
     context: &AssembleContext,
 ) -> Result<Vec<PrintedStudentDto>, AppError> {
@@ -259,8 +260,7 @@ mod tests {
             record: RaporHomeroomRecord {
                 extracurriculars: vec![RaporExtracurricularInput {
                     name: "Pramuka".to_owned(),
-                    score: Some(92.0),
-                    grade: None,
+                    grade: Some(PredicateLetter::A),
                     description: None,
                 }],
                 worship_conduct: Some(PredicateLetter::A),
@@ -283,8 +283,8 @@ mod tests {
         assert_eq!(rows[0].subjects[0].subject.class_average, Some(90.0));
         assert_eq!(rows[0].unscored_subjects.len(), 1);
         assert_eq!(
-            rows[0].extracurriculars[0].predicate.as_deref(),
-            Some("Sangat Baik")
+            rows[0].extracurriculars[0].word.as_deref(),
+            Some("Sangat baik")
         );
         assert_eq!(rows[0].promotion.as_deref(), Some("Naik ke kelas VIII"));
     }

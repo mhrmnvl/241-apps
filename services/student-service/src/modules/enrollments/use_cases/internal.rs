@@ -1,11 +1,11 @@
 use platform_core::error::AppError;
+use platform_core::ids::check_batch;
 use uuid::Uuid;
 
 use crate::modules::enrollments::domain::{
     ActiveEnrollmentSummaryDto, ClassroomCountDto, CountByClassroomsInput, CountBySemestersInput,
-    DEFAULT_INTERNAL_LIMIT, EnrollmentCountDto, EnrollmentIdsInput, MAX_CLASSROOM_COUNT_IDS,
-    MAX_ENROLLMENT_IDS, MAX_SEARCH_LIMIT, MAX_SEMESTER_COUNT_IDS, SearchEnrollmentsInput,
-    SemesterCountDto,
+    DEFAULT_INTERNAL_LIMIT, EnrollmentCountDto, EnrollmentIdsInput, MAX_ENROLLMENT_IDS,
+    MAX_SEARCH_LIMIT, SearchEnrollmentsInput, SemesterCountDto,
 };
 use crate::modules::enrollments::repo::{internal, internal_counts, queries};
 use crate::modules::enrollments::use_cases::enrich::{decorate_summaries, to_bare_summary};
@@ -40,9 +40,7 @@ pub(crate) async fn count_by_classrooms(
     state: &StudentState,
     input: &CountByClassroomsInput,
 ) -> Result<Vec<ClassroomCountDto>, AppError> {
-    if input.classroom_ids.len() > MAX_CLASSROOM_COUNT_IDS {
-        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_CLASSROOM_COUNT_IDS));
-    }
+    check_batch(input.classroom_ids.len())?;
     internal_counts::count_active_by_classrooms(
         &state.pool,
         &input.classroom_ids,
@@ -55,9 +53,7 @@ pub(crate) async fn count_by_semesters(
     state: &StudentState,
     input: &CountBySemestersInput,
 ) -> Result<Vec<SemesterCountDto>, AppError> {
-    if input.semester_ids.len() > MAX_SEMESTER_COUNT_IDS {
-        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_SEMESTER_COUNT_IDS));
-    }
+    check_batch(input.semester_ids.len())?;
     internal_counts::count_by_semesters(&state.pool, &input.semester_ids).await
 }
 

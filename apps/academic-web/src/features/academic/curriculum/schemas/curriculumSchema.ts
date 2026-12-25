@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { z } from 'zod'
 import type {
   AcademicYearRef,
@@ -5,13 +6,6 @@ import type {
   Curriculum,
   UpdateCurriculumPayload,
 } from '../types'
-
-export function resolveCurriculumAcademicYearId(
-  years: readonly AcademicYearRef[],
-): string {
-  const active = years.find((year) => year.isActive)
-  return active ? active.id : (years[0]?.id ?? '')
-}
 
 export const curriculumFormSchema = z.object({
   academicYearId: z
@@ -38,7 +32,7 @@ export function initialCurriculumFormValues(
         isActive: data.isActive,
       }
     : {
-        academicYearId: resolveCurriculumAcademicYearId(years),
+        academicYearId: findActive(years)?.id ?? '',
         name: '',
         isActive: true,
       }

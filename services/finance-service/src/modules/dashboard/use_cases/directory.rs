@@ -2,11 +2,9 @@ use std::collections::HashMap;
 
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::{ClassroomListQuery, ClassroomRef};
+use crate::clients::student_lookup::{EnrollmentSearchQuery, StudentLookupRef, StudentSearchQuery};
 use crate::modules::dashboard::domain::{AcademicYearScope, pick_target_semester};
-use crate::platform::academic_lookup::{ClassroomListQuery, ClassroomRef};
-use crate::platform::student_lookup::{
-    EnrollmentSearchQuery, StudentLookupRef, StudentSearchQuery, StudentStatusFilter,
-};
 use crate::state::FinanceState;
 
 const LOOKUP_LIMIT: i64 = 1000;
@@ -42,28 +40,18 @@ pub(super) async fn load_directory_fail_soft(
     let mut students_by_user_id: HashMap<Uuid, StudentLookupRef> = HashMap::new();
     let mut students_by_id: HashMap<Uuid, StudentLookupRef> = HashMap::new();
 
-    let all_students_query = StudentSearchQuery {
-        limit: Some(LOOKUP_LIMIT),
-        ..StudentSearchQuery::default()
-    };
-    let alumni_query = StudentSearchQuery {
-        status: Some(StudentStatusFilter::Graduated),
-        limit: Some(LOOKUP_LIMIT),
-        ..StudentSearchQuery::default()
-    };
+    let everyone = StudentSearchQuery::default();
     let classrooms_query = ClassroomListQuery {
         academic_year_id: resolved_academic_year_id,
         grade_id: None,
     };
-    let (students_res, alumni_res, semesters_res, classrooms_res) = tokio::join!(
-        state.student_lookup.search_students(&all_students_query),
-        state.student_lookup.search_students(&alumni_query),
+    let (students_res, semesters_res, classrooms_res) = tokio::join!(
+        state.student_lookup.search_students(&everyone),
         state.academic_lookup.list_semesters(),
         state.academic_lookup.list_classrooms(&classrooms_query),
     );
 
     ingest_students(students_res, &mut students_by_user_id, &mut students_by_id);
-    ingest_students(alumni_res, &mut students_by_user_id, &mut students_by_id);
 
     let classrooms_by_id: HashMap<Uuid, ClassroomRef> = classrooms_res
         .unwrap_or_else(|err| {
@@ -95,7 +83,7 @@ pub(super) async fn load_directory_fail_soft(
 
 async fn load_classroom_map(
     state: &FinanceState,
-    semesters: &[crate::platform::academic_lookup::SemesterRef],
+    semesters: &[crate::clients::academic_lookup::SemesterRef],
     resolved_academic_year_id: Option<Uuid>,
     classrooms_by_id: &HashMap<Uuid, ClassroomRef>,
     students_by_id: &HashMap<Uuid, StudentLookupRef>,

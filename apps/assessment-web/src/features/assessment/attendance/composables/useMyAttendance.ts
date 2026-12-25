@@ -1,3 +1,4 @@
+import { ATTENDANCE_STATUS_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
@@ -57,27 +58,27 @@ export function useMyAttendance() {
       filteredRows.value.filter((row) => row.status === status).length
     return [
       {
-        label: 'Hadir',
+        label: ATTENDANCE_STATUS_LABELS.PRESENT,
         value: count('PRESENT'),
         color: ATTENDANCE_TEXT_CLASS.PRESENT,
       },
       {
-        label: 'Terlambat',
+        label: ATTENDANCE_STATUS_LABELS.LATE,
         value: count('LATE'),
         color: ATTENDANCE_TEXT_CLASS.LATE,
       },
       {
-        label: 'Sakit',
+        label: ATTENDANCE_STATUS_LABELS.SICK,
         value: count('SICK'),
         color: ATTENDANCE_TEXT_CLASS.SICK,
       },
       {
-        label: 'Izin',
+        label: ATTENDANCE_STATUS_LABELS.EXCUSED,
         value: count('EXCUSED'),
         color: ATTENDANCE_TEXT_CLASS.EXCUSED,
       },
       {
-        label: 'Alpa',
+        label: ATTENDANCE_STATUS_LABELS.ABSENT,
         value: count('ABSENT'),
         color: ATTENDANCE_TEXT_CLASS.ABSENT,
       },

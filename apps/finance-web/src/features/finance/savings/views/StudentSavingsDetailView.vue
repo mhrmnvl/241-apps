@@ -56,7 +56,7 @@ const studentTitle = computed(
   () =>
     accountMeta.value?.studentName ||
     accountMeta.value?.studentNis ||
-    'Detail Tabungan Santri',
+    'Detail Tabungan Siswa',
 )
 const fixedStudentLabel = computed(() => {
   const name = accountMeta.value?.studentName
@@ -69,7 +69,7 @@ useBreadcrumbs(() => {
   if (!accountMeta.value) return undefined
   return [
     { title: 'Tagihan & Tabungan', href: '#' },
-    { title: 'Tabungan Santri', href: '/savings' },
+    { title: 'Tabungan Siswa', href: '/savings' },
     { title: studentTitle.value },
   ]
 })

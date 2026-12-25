@@ -11,6 +11,7 @@ import {
 import { toast } from 'vue-sonner'
 import { assetService } from '../services/assetService'
 import type { AssetListQuery } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export const ASSETS_QUERY_KEY = ['inventory', 'assets'] as const
 export const ASSET_UNITS_QUERY_KEY = ['inventory', 'asset-units'] as const
@@ -58,7 +59,7 @@ export function useAssets() {
         queryClient.invalidateQueries({ queryKey: ASSETS_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: ASSET_UNITS_QUERY_KEY }),
         queryClient.invalidateQueries({
-          queryKey: ['inventory', 'dashboard', 'assets'],
+          queryKey: queryKeys.dashboardAssets,
         }),
       ])
     },

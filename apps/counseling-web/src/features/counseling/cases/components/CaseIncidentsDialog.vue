@@ -25,6 +25,7 @@ import {
   INCIDENT_KIND_LABELS,
 } from '@/shared/labels'
 import type { LinkedCaseIncident } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const props = defineProps<{
   open: boolean
@@ -51,7 +52,7 @@ watch(
 )
 
 const incidentsQuery = useQuery({
-  queryKey: ['counseling', 'student-incidents-for-case', () => props.studentId],
+  queryKey: queryKeys.studentIncidentsForCase(() => props.studentId),
   queryFn: () =>
     fetchAllPages((page, limit) =>
       incidentsService.list({ studentId: props.studentId, page, limit }),
@@ -86,11 +87,10 @@ function submitSelection() {
       <DialogHeader standard>
         <DialogTitle>Kelola Insiden Terkait</DialogTitle>
         <DialogDescription>
-          Pilih catatan pelanggaran atau kesiangan santri yang ditangani dalam
+          Pilih catatan pelanggaran atau kesiangan siswa yang ditangani dalam
           kasus ini.
         </DialogDescription>
       </DialogHeader>
-
       <DialogBody class="space-y-4">
         <Alert
           v-if="errorMessage"
@@ -99,30 +99,25 @@ function submitSelection() {
         >
           <AlertDescription>{{ errorMessage }}</AlertDescription>
         </Alert>
-
         <div
           v-if="incidentsQuery.isPending.value"
           class="space-y-2"
         >
-          <Skeleton class="h-14 w-full" />
-          <Skeleton class="h-14 w-full" />
+          <Skeleton class="h-14 w-full" /> <Skeleton class="h-14 w-full" />
         </div>
-
         <ServiceUnavailable
           v-else-if="incidentsQuery.isError.value"
-          subject="Daftar insiden santri"
+          subject="Daftar insiden siswa"
           message="Daftar insiden tidak dapat diambil saat ini."
           :retry="() => void incidentsQuery.refetch()"
           :is-retrying="incidentsQuery.isFetching.value"
         />
-
         <p
           v-else-if="availableIncidents.length === 0"
           class="text-sm text-muted-foreground"
         >
-          Belum ada catatan pelanggaran atau kesiangan untuk santri ini.
+          Belum ada catatan pelanggaran atau kesiangan untuk siswa ini.
         </p>
-
         <div
           v-else
           class="max-h-80 space-y-2 overflow-auto pr-1"
@@ -148,15 +143,13 @@ function submitSelection() {
                 </Badge>
               </div>
               <p class="text-xs text-muted-foreground tabular-nums">
-                {{ formatDate(item.occurredOn) }} · {{ item.points }}
-                poin
+                {{ formatDate(item.occurredOn) }} · {{ item.points }} poin
                 {{ item.ethicsRuleCode ? `· ${item.ethicsRuleCode}` : '' }}
               </p>
             </div>
           </label>
         </div>
       </DialogBody>
-
       <DialogFooter
         standard
         class="justify-between"

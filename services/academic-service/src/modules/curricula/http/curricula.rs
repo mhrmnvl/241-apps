@@ -12,7 +12,7 @@ use super::dto::ListCurriculaQuery;
 use crate::modules::curricula::domain::{
     CreateCurriculumInput, CurriculumDetailDto, CurriculumDto, UpdateCurriculumInput,
 };
-use crate::modules::curricula::use_cases::curricula_uc;
+use crate::modules::curricula::use_cases::curricula;
 use crate::state::AcademicState;
 
 #[utoipa::path(
@@ -36,8 +36,8 @@ pub(crate) async fn handle_list_curricula(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
-    let res = curricula_uc::list_paged(
+    .validated()?;
+    let res = curricula::list_paged(
         &state.pool,
         query.academic_year_id,
         query.search.as_deref(),
@@ -68,7 +68,7 @@ pub(crate) async fn handle_get_curriculum(
 ) -> Result<ApiResponse<CurriculumDetailDto>, AppError> {
     assert_permissions(&user, &["curricula.read"])?;
     Ok(ApiResponse::ok(
-        curricula_uc::get_by_id(&state.pool, id).await?,
+        curricula::get_by_id(&state.pool, id).await?,
     ))
 }
 
@@ -92,7 +92,7 @@ pub(crate) async fn handle_create_curriculum(
 ) -> Result<ApiResponse<CurriculumDto>, AppError> {
     assert_permissions(&user, &["curricula.create"])?;
     Ok(ApiResponse::created(
-        curricula_uc::create(&state.pool, input).await?,
+        curricula::create(&state.pool, input).await?,
     ))
 }
 
@@ -118,7 +118,7 @@ pub(crate) async fn handle_update_curriculum(
 ) -> Result<ApiResponse<CurriculumDto>, AppError> {
     assert_permissions(&user, &["curricula.update"])?;
     Ok(ApiResponse::ok(
-        curricula_uc::update(&state.pool, id, input).await?,
+        curricula::update(&state.pool, id, input).await?,
     ))
 }
 
@@ -139,6 +139,6 @@ pub(crate) async fn handle_delete_curriculum(
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["curricula.delete"])?;
-    curricula_uc::delete(&state.pool, id).await?;
+    curricula::delete(&state.pool, id).await?;
     Ok(StatusCode::NO_CONTENT)
 }

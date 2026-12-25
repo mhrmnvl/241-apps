@@ -12,6 +12,7 @@ import {
 } from '@/features/academic/reference-list'
 import { parentApi } from '../api/parentApi'
 import type { CreateParentPayload, UpdateParentPayload } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const PARENTS_KEY = ['academic', 'parents'] as const
 
@@ -53,7 +54,7 @@ export function useParents() {
   })
 
   const occupationsQuery = useQuery({
-    queryKey: ['academic', 'reference-list', OCCUPATIONS.path],
+    queryKey: queryKeys.referenceList(OCCUPATIONS.path),
     queryFn: () => referenceListApi.list(OCCUPATIONS),
     enabled: canReadOccupations,
   })

@@ -1,5 +1,5 @@
 mod domain;
-mod dtos;
+mod dto;
 mod http;
 mod repo;
 mod use_cases;

@@ -11,12 +11,12 @@ pub(super) async fn save_settings(
 ) -> Result<(), AppError> {
     sqlx::query(
         "INSERT INTO rapor_format_settings (key, print_place, print_date, conduct_scale, updated_at) \
-         VALUES ($1, $2, $3, $4, NOW()) \
+         VALUES ($1, $2, $3, $4, now()) \
          ON CONFLICT (key) DO UPDATE SET \
           print_place = EXCLUDED.print_place, \
           print_date = EXCLUDED.print_date, \
           conduct_scale = EXCLUDED.conduct_scale, \
-          updated_at = NOW()",
+          updated_at = now()",
     )
     .bind(RAPOR_FORMAT_SETTINGS_KEY)
     .bind(&settings.print_place)

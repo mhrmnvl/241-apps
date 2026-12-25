@@ -6,7 +6,7 @@
     "**/*.css"
   ],
   "version": "0.1.0",
-  "description": "241 Akun — pintu masuk SSO terpusat, peluncur aplikasi, dan manajemen profil MTs Persis 241 Al-Ikhlash",
+  "description": "Akun — pintu masuk SSO terpusat, peluncur aplikasi, dan manajemen profil MTs Persis 241 Al-Ikhlash",
   "type": "module",
   "scripts": {
     "dev": "vite",

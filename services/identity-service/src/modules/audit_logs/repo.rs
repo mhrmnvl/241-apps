@@ -88,21 +88,11 @@ fn apply_filters(qb: &mut QueryBuilder<Postgres>, query: &ListAuditLogsQuery) {
     if let Some(uid) = query.user_id {
         qb.push(" AND user_id = ").push_bind(uid);
     }
-    if let Some(act) = query
-        .action
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-    {
-        qb.push(" AND action = ").push_bind(act);
+    if let Some(pattern) = contains_pattern(query.action.as_deref()) {
+        qb.push(" AND action ILIKE ").push_bind(pattern);
     }
-    if let Some(res) = query
-        .resource
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-    {
-        qb.push(" AND resource = ").push_bind(res);
+    if let Some(pattern) = contains_pattern(query.resource.as_deref()) {
+        qb.push(" AND resource ILIKE ").push_bind(pattern);
     }
     if let Some(pat) = contains_pattern(query.search.as_deref()) {
         qb.push(" AND (action ILIKE ")

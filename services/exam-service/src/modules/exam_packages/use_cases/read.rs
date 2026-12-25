@@ -2,13 +2,14 @@ use std::collections::HashMap;
 
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use uuid::Uuid;
 
 use crate::modules::exam_packages::domain::{
     ExamPackagePrintView, ExamPackageSummary, ExamPackageView, PackageItemView, PackagePrintItem,
     question_marker,
 };
-use crate::modules::exam_packages::dtos::ExamPackageQuery;
+use crate::modules::exam_packages::dto::ExamPackageQuery;
 use crate::modules::exam_packages::repo;
 use crate::modules::exam_packages::repo::list::PackageListFilter;
 use crate::modules::exam_packages::use_cases::{can_manage_all, ensure_visible};
@@ -18,12 +19,10 @@ use crate::modules::questions::{
 };
 use crate::state::ExamState;
 
-const DEFAULT_PAGE_LIMIT: i64 = 10;
-const MAX_PAGE_LIMIT: i64 = 1000;
 const MAX_SEARCH_LENGTH: usize = 100;
 const SUMMARY_LIMIT: usize = 160;
 
-pub struct PaginatedPackages {
+pub(crate) struct PaginatedPackages {
     pub data: Vec<ExamPackageSummary>,
     pub total: i64,
     pub page: i64,
@@ -42,12 +41,15 @@ pub(crate) async fn list_packages(
     {
         return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", 100));
     }
-    let page = query.page.unwrap_or(1).max(1);
-    let limit = query
-        .limit
-        .unwrap_or(DEFAULT_PAGE_LIMIT)
-        .clamp(1, MAX_PAGE_LIMIT);
-    let offset = (page - 1).saturating_mul(limit);
+    let NormalizedPagination {
+        page,
+        limit,
+        offset,
+    } = PaginationParams {
+        page: query.page,
+        limit: query.limit,
+    }
+    .validated()?;
     let visible_to = if can_manage_all(user) {
         None
     } else {

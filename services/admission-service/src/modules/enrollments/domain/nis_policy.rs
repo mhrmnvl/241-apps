@@ -4,7 +4,7 @@ use platform_core::error::{AppError, Refusal};
 use uuid::Uuid;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NisCandidate {
+pub(crate) struct NisCandidate {
     pub application_id: Uuid,
     pub full_name: String,
     pub registration_number: String,
@@ -13,20 +13,20 @@ pub struct NisCandidate {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NisAssignment {
+pub(crate) struct NisAssignment {
     pub application_id: Uuid,
     pub nis: String,
     pub previous: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NisSkipped {
+pub(crate) struct NisSkipped {
     pub application_id: Uuid,
     pub refusal: Refusal,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NisPlan {
+pub(crate) struct NisPlan {
     pub assignments: Vec<NisAssignment>,
     pub skipped: Vec<NisSkipped>,
     pub changes: i64,
@@ -35,7 +35,7 @@ pub struct NisPlan {
 
 const MAX_SEQUENCE: u32 = 999;
 
-pub fn school_year_code(name: &str) -> Result<String, AppError> {
+pub(crate) fn school_year_code(name: &str) -> Result<String, AppError> {
     let mut years = Vec::new();
     let mut run = String::new();
     for ch in name.chars() {
@@ -76,7 +76,7 @@ fn fold_base_name(raw: &str) -> String {
         .collect()
 }
 
-pub fn compare_by_name(a_name: &str, a_reg: &str, b_name: &str, b_reg: &str) -> Ordering {
+pub(crate) fn compare_by_name(a_name: &str, a_reg: &str, b_name: &str, b_reg: &str) -> Ordering {
     fold_base_name(a_name)
         .cmp(&fold_base_name(b_name))
         .then_with(|| a_reg.cmp(b_reg))
@@ -122,7 +122,7 @@ fn assign_sorted(
     Ok(assignments)
 }
 
-pub fn plan_nis(
+pub(crate) fn plan_nis(
     candidates: &[NisCandidate],
     year_code: &str,
     locked: bool,

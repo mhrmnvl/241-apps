@@ -8,7 +8,7 @@ export const incomingRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       requiredPermission: 'correspondence-incoming.read',
-      title: 'Surat Masuk · 241 Persuratan',
+      title: 'Surat Masuk · Persuratan',
       breadcrumbs: [
         { title: 'Persuratan', href: '#' },
         { title: 'Surat Masuk' },
@@ -22,7 +22,7 @@ export const incomingRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       requiredPermission: 'correspondence-incoming.read',
-      title: 'Detail Surat Masuk · 241 Persuratan',
+      title: 'Detail Surat Masuk · Persuratan',
       breadcrumbs: [
         { title: 'Persuratan', href: '#' },
         { title: 'Surat Masuk', href: '/incoming' },

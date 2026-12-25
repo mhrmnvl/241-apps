@@ -28,10 +28,3 @@ export interface PublicAlbumListQuery {
   page?: number
   limit?: number
 }
-
-export const ALBUM_STATUS_LABELS: Record<AlbumStatus, string> = {
-  DRAFT: 'Draf',
-  SCHEDULED: 'Terjadwal',
-  PUBLISHED: 'Terbit',
-  ARCHIVED: 'Arsip',
-}

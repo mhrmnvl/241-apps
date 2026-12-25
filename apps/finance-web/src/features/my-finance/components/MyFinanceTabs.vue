@@ -74,7 +74,6 @@ const state = injected
         Tabungan Saya
       </TabsTrigger>
     </TabsList>
-
     <TabsContent
       v-if="state.canReadBills.value"
       value="bills"
@@ -98,7 +97,6 @@ const state = injected
         @row-click="emit('openBillDetail', $event)"
       />
     </TabsContent>
-
     <TabsContent
       v-if="state.canReadBills.value"
       value="payments"
@@ -122,7 +120,6 @@ const state = injected
         @row-click="emit('openReceipt', $event)"
       />
     </TabsContent>
-
     <TabsContent
       v-if="state.canReadBills.value"
       value="transfers"
@@ -143,7 +140,6 @@ const state = injected
         @download-proof="emit('downloadTransferProof', $event)"
       />
     </TabsContent>
-
     <TabsContent
       v-if="state.canReadSavings.value"
       value="savings"

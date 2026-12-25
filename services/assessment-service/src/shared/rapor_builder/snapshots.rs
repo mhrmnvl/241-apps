@@ -7,6 +7,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::build_live_rapor_scoped;
+use crate::shared::conduct_words::fill_missing_words;
 use crate::shared::rapor_types::{PrintedStudentDto, RaporPrintPart};
 use crate::state::AssessmentState;
 
@@ -17,7 +18,10 @@ struct PublishedSnapshotRow {
     rapor_snapshot: Option<Value>,
 }
 
-pub fn read_stored_rapor<T: DeserializeOwned>(card_id: Uuid, stored: Value) -> Result<T, AppError> {
+pub(crate) fn read_stored_rapor<T: DeserializeOwned>(
+    card_id: Uuid,
+    stored: Value,
+) -> Result<T, AppError> {
     serde_json::from_value(stored).map_err(|_| {
         AppError::internal(format!(
             "the stored copy of report card {card_id} cannot be read"
@@ -25,7 +29,7 @@ pub fn read_stored_rapor<T: DeserializeOwned>(card_id: Uuid, stored: Value) -> R
     })
 }
 
-pub async fn apply_published_snapshots(
+pub(crate) async fn apply_published_snapshots(
     pool: &PgPool,
     students: Vec<PrintedStudentDto>,
 ) -> Result<Vec<PrintedStudentDto>, AppError> {
@@ -53,6 +57,7 @@ pub async fn apply_published_snapshots(
             };
             if let Some(stored) = card.rapor_snapshot {
                 let mut frozen: PrintedStudentDto = read_stored_rapor(card.id, stored)?;
+                fill_missing_words(&mut frozen.personality, &mut frozen.extracurriculars);
                 frozen.is_draft = false;
                 frozen.biodata = student.biodata;
                 return Ok(frozen);
@@ -72,7 +77,7 @@ fn strip_biodata(student: &PrintedStudentDto) -> Result<Value, AppError> {
     Ok(val)
 }
 
-pub async fn build_frozen_snapshots(
+pub(crate) async fn build_frozen_snapshots(
     state: &AssessmentState,
     classroom_id: Uuid,
     semester_id: Uuid,

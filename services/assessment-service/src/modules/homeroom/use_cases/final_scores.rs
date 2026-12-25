@@ -12,12 +12,12 @@ use super::final_scores_load::{
 use super::final_scores_scope::{
     EditableScope, FinalScoresScope, resolve_scope, seed_taught_subjects,
 };
+use crate::clients::enrollment_lookup::EnrollmentSummary;
 use crate::modules::homeroom::access::resolve_print_header;
 use crate::modules::homeroom::domain::HOMEROOM_ENROLLMENT_LIMIT;
 use crate::modules::homeroom::dtos_final::{
     ClassFinalScoresDto, FinalScoreSubjectDto, SubjectFinalScorePrintDto,
 };
-use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::shared::classroom_lock::is_classroom_locked;
 use crate::shared::grading_query::{find_latest_submissions, resolve_passing_scores_for_rows};
 use crate::shared::signers::resolve_homeroom_semester;
@@ -61,7 +61,7 @@ fn populate_accumulators(
 }
 
 fn teacher_user_map(
-    assignments: &HashMap<Uuid, crate::platform::academic_lookup::TeachingAssignmentDetail>,
+    assignments: &HashMap<Uuid, crate::clients::academic_lookup::TeachingAssignmentDetail>,
 ) -> HashMap<Uuid, Uuid> {
     assignments
         .iter()

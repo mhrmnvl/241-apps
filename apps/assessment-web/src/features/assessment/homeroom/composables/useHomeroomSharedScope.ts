@@ -1,4 +1,5 @@
 import { computed, ref, watch } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useQuery } from '@tanstack/vue-query'
 import { useAuthSession, useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
@@ -14,6 +15,7 @@ import {
 } from '@/features/lookup/teaching-assignment'
 import { loadFailure } from '@/shared/api/loadFailure'
 import { homeroomApi } from '../api/homeroomApi'
+import { queryKeys } from '@/shared/queryKeys'
 
 const sharedSemesterId = ref('')
 const sharedGradeId = ref(EVERY_GRADE)
@@ -52,7 +54,7 @@ export function useHomeroomSharedScope() {
   )
 
   const semestersQuery = useQuery({
-    queryKey: ['lookup', 'scoped-classrooms', 'semesters'] as const,
+    queryKey: queryKeys.scopedClassroomsSemesters,
     queryFn: () => semesterApi.listAll(),
     enabled: canSemesters,
   })
@@ -62,7 +64,7 @@ export function useHomeroomSharedScope() {
     semesters,
     (list) => {
       if (list.length === 0 || sharedSemesterId.value) return
-      const active = list.find((s) => s.isActive) ?? list[0]
+      const active = findActive(list)
       if (active) sharedSemesterId.value = active.id
     },
     { immediate: true },

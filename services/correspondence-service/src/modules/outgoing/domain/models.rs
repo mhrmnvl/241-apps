@@ -94,9 +94,6 @@ actor_names!(OutgoingLetter { issued_by_id => issued_by_name, voided_by_id => vo
 
 impl ListOutgoingLettersFilter {
     pub fn normalize(mut self) -> Result<Self, AppError> {
-        self.page = self.page.max(1);
-        self.limit = self.limit.clamp(1, 100);
-        self.offset = (self.page - 1).saturating_mul(self.limit);
         if let Some(year) = self.year {
             validate_year(year)?;
         }

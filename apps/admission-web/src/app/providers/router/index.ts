@@ -35,19 +35,19 @@ export const routes: RouteRecordRaw[] = [
     name: 'login',
     component: () =>
       import('@/features/admission/auth/views/AdmissionLoginView.vue'),
-    meta: { guestOnly: true, title: 'Masuk PSB' },
+    meta: { guestOnly: true, title: 'Masuk PPDB' },
   },
   {
     path: '/register',
     name: 'register',
     redirect: { name: 'login', query: { signup: '1' } },
-    meta: { guestOnly: true, title: 'Daftar PSB' },
+    meta: { guestOnly: true, title: 'Daftar PPDB' },
   },
   ...guestAuthRoutes,
   {
     path: '/dashboard',
     name: 'dashboard',
-    meta: { requiresAuth: true, title: 'Dasbor PSB' },
+    meta: { requiresAuth: true, title: 'Dasbor PPDB' },
     redirect: () => {
       const { user } = useAuthStore()
       if (!user) return { name: 'login' }
@@ -87,7 +87,7 @@ const router = createRouter({
 
 router.beforeEach(admissionRouteGuard)
 installRouteTitle(router, (title) =>
-  title ? `${title} — PSB MTs Persis 241` : 'PSB — MTs Persis 241 Al-Ikhlash',
+  title ? `${title} · PPDB MTs Persis 241` : 'PPDB · MTs Persis 241 Al-Ikhlash',
 )
 
 export default router

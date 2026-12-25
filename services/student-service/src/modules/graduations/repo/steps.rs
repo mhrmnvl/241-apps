@@ -39,53 +39,20 @@ pub(crate) async fn ensure_student_exists_in_tx(
     Ok(())
 }
 
-pub(crate) async fn has_live_graduation_in_tx(
-    tx: &mut Transaction<'_, Postgres>,
-    student_id: Uuid,
-) -> Result<bool, AppError> {
-    let exists: bool = sqlx::query_scalar(
-        "SELECT EXISTS( \
-           SELECT 1 FROM student_graduations WHERE student_id = $1 AND deleted_at IS NULL \
-         )",
-    )
-    .bind(student_id)
-    .fetch_one(&mut **tx)
-    .await?;
-    Ok(exists)
-}
-
 pub(crate) async fn graduate_student_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     params: &GraduateRowParams<'_>,
-) -> Result<Uuid, AppError> {
-    let id: Uuid = sqlx::query_scalar(
+) -> Result<Option<Uuid>, AppError> {
+    let graduation: Option<Uuid> = sqlx::query_scalar(
         "INSERT INTO student_graduations \
            (student_id, academic_year_id, graduation_date, certificate_no, note) \
          VALUES ($1, $2, $3, $4, $5) \
-         RETURNING id",
-    )
-    .bind(params.student_id)
-    .bind(params.academic_year_id)
-    .bind(params.graduation_date.map(jiff_sqlx::Date::from))
-    .bind(params.certificate_no)
-    .bind(params.note)
-    .fetch_one(&mut **tx)
-    .await
-    .map_err(map_graduation_db_err)?;
-
-    mark_student_graduated_in_tx(tx, params.student_id, params.graduation_date).await?;
-    Ok(id)
-}
-
-pub(crate) async fn graduate_student_if_absent_in_tx(
-    tx: &mut Transaction<'_, Postgres>,
-    params: &GraduateRowParams<'_>,
-) -> Result<bool, AppError> {
-    let inserted: Option<Uuid> = sqlx::query_scalar(
-        "INSERT INTO student_graduations \
-           (student_id, academic_year_id, graduation_date, certificate_no, note) \
-         VALUES ($1, $2, $3, $4, $5) \
-         ON CONFLICT (student_id) DO NOTHING \
+         ON CONFLICT (student_id) DO UPDATE \
+         SET academic_year_id = EXCLUDED.academic_year_id, \
+             graduation_date = EXCLUDED.graduation_date, \
+             certificate_no = EXCLUDED.certificate_no, note = EXCLUDED.note, \
+             created_at = now(), updated_at = now(), deleted_at = NULL \
+         WHERE student_graduations.deleted_at IS NOT NULL \
          RETURNING id",
     )
     .bind(params.student_id)
@@ -96,12 +63,10 @@ pub(crate) async fn graduate_student_if_absent_in_tx(
     .fetch_optional(&mut **tx)
     .await?;
 
-    if inserted.is_none() {
-        return Ok(false);
+    if graduation.is_some() {
+        mark_student_graduated_in_tx(tx, params.student_id, params.graduation_date).await?;
     }
-
-    mark_student_graduated_in_tx(tx, params.student_id, params.graduation_date).await?;
-    Ok(true)
+    Ok(graduation)
 }
 
 async fn mark_student_graduated_in_tx(
@@ -124,6 +89,24 @@ async fn mark_student_graduated_in_tx(
         .bind(student_id)
         .execute(&mut **tx)
         .await?;
+    Ok(())
+}
+
+pub(crate) async fn reactivate_student_in_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    student_id: Uuid,
+) -> Result<(), AppError> {
+    for restore in [
+        "UPDATE student_enrollments SET status = 'ACTIVE', ended_at = NULL \
+         WHERE student_id = $1 AND status = 'GRADUATED' AND deleted_at IS NULL",
+        "UPDATE students SET status = 'ACTIVE' \
+         WHERE id = $1 AND status = 'GRADUATED' AND deleted_at IS NULL",
+    ] {
+        sqlx::query(restore)
+            .bind(student_id)
+            .execute(&mut **tx)
+            .await?;
+    }
     Ok(())
 }
 

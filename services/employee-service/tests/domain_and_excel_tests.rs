@@ -8,10 +8,8 @@ use async_trait::async_trait;
 use axum::extract::OriginalUri;
 use axum::http::{Method, Uri};
 use calamine::{Data, DataType, Reader, SheetVisible, Xlsx};
-use employee_service::modules::payroll::audit::{
-    ACTION_PAYSLIP_DENIED, ACTION_RUN_CREATE, PAYROLL_AUDIT_RESOURCE, assert_payroll_permission,
-    record_payroll_audit,
-};
+use employee_service::clients::presence_lookup::MonthlyPresenceSummary;
+use employee_service::modules::payroll::audit::{assert_payroll_permission, record_payroll_audit};
 use employee_service::modules::payroll::domain::{
     AttendanceDriver, EffectiveAssignment, MAX_MONEY_AMOUNT, PayrollRunStatus, PayslipNetChange,
     PayslipNetSnapshot, SalaryComponentType, assert_approve_allowed, assert_recalculate_allowed,
@@ -19,7 +17,6 @@ use employee_service::modules::payroll::domain::{
     period_end, validate_assignment_value, validate_component_code, validate_component_driver,
     validate_component_name,
 };
-use employee_service::platform::presence_lookup::MonthlyPresenceSummary;
 use employee_service::shared::date::require_date;
 use employee_service::shared::excel::parser::{
     MAX_IMPORT_BYTES, MAX_IMPORT_ROWS, ParsedEmployeeRow, parse_employees_xlsx,
@@ -1030,8 +1027,8 @@ async fn payroll_audit_records_denied_on_403_and_swallows_upstream_errors() -> T
 
     let entries = client.take()?;
     assert_eq!(entries.len(), 1);
-    assert_eq!(entries[0].resource, PAYROLL_AUDIT_RESOURCE);
-    assert_eq!(entries[0].action, ACTION_PAYSLIP_DENIED);
+    assert_eq!(entries[0].resource, "payroll-payslips");
+    assert_eq!(entries[0].action, "payroll-payslips.read-denied");
     assert_eq!(entries[0].user_id.as_deref(), Some("user-1"));
     assert_eq!(entries[0].resource_id.as_deref(), Some(run_id.as_str()));
     assert_eq!(
@@ -1042,7 +1039,7 @@ async fn payroll_audit_records_denied_on_403_and_swallows_upstream_errors() -> T
     let failing_client = RecordingAuditClient::new(true);
     record_payroll_audit(
         &failing_client,
-        ACTION_RUN_CREATE,
+        "payroll-runs.create",
         Some("user-1"),
         Some(&run_id),
         json!({ "net": 100 }),

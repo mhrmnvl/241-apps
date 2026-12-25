@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import type { Ref } from 'vue'
@@ -21,6 +22,7 @@ import type {
   TeachingAssignment,
   TeachingAssignmentSubjectOption,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export const TEACHING_ASSIGNMENTS_QUERY_KEY = [
   'academic',
@@ -76,29 +78,29 @@ export function useTeachingAssignments(options: {
   })
 
   const classroomsQuery = useQuery({
-    queryKey: ['academic', 'classrooms', 'all'],
+    queryKey: queryKeys.classroomsAll,
     queryFn: () => classroomApi.list(),
     enabled: canReadClassrooms,
   })
 
   const employeesQuery = useQuery({
-    queryKey: ['employee', 'employees', 'active'],
+    queryKey: queryKeys.employeeEmployeesActive,
     queryFn: () => employeeRosterApi.list({ isActive: true }),
     enabled: canReadEmployees,
   })
 
   const semestersQuery = useQuery({
-    queryKey: ['academic', 'semesters'],
+    queryKey: queryKeys.semesters,
     queryFn: () => semesterApi.list(),
     enabled: canReadSemesters,
   })
 
   const subjectsQuery = useQuery({
-    queryKey: ['academic', 'teaching-assignments', 'assignable-subjects'],
+    queryKey: queryKeys.teachingAssignmentsAssignableSubjects,
     queryFn: async (): Promise<TeachingAssignmentSubjectOption[]> => {
       if (can('curricula.read') && can('curriculum-subjects.read')) {
         const curricula = await curriculumApi.list().catch(() => [])
-        const active = curricula.find((item) => item.isActive)
+        const active = findActive(curricula)
         if (active) {
           const rows = await curriculumSubjectApi.list(active.id)
           return rows

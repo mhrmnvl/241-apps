@@ -5,6 +5,7 @@ use serde_json::json;
 use uuid::Uuid;
 
 use super::{map_duplicate_source_ref, write_integration_audit};
+use crate::clients::admission_payments::{AdmissionPaymentRef, AdmissionPaymentsQuery};
 use crate::modules::cash_accounts::find_cash_account_by_id_tx;
 use crate::modules::funds::{find_fund_by_code_tx, list_active_categories_by_fund_ids_tx};
 use crate::modules::integrations::domain::PostAdmissionPaymentsResult;
@@ -19,7 +20,6 @@ use crate::modules::integrations::dto::{
     PostAdmissionPaymentsRequest, PostAdmissionPaymentsResponseDto,
 };
 use crate::modules::ledger::{BalanceCheckMode, PostJournalInput, PostedJournal, post_journal_tx};
-use crate::platform::admission_payments::{AdmissionPaymentRef, AdmissionPaymentsQuery};
 use crate::shared::enums::{DocPrefix, JournalSourceType};
 use crate::state::FinanceState;
 

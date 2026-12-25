@@ -13,6 +13,7 @@ use super::hydrate_admin_detail;
 use crate::modules::files;
 use crate::modules::media::{self, MediaOwnerColumn, SyncMediaUsageCommand};
 use crate::modules::taxonomy;
+use crate::shared::unique_slug::{SlugTable, changed_slug_tx};
 use crate::shared::visibility::{ContentStatus, extract_media_ids};
 use crate::state::PortalState;
 
@@ -32,20 +33,16 @@ async fn handle_slug_change_tx(
     existing: &PostRecord,
     requested_slug: Option<&str>,
 ) -> Result<String, AppError> {
-    let Some(next_slug) = requested_slug else {
-        return Ok(existing.slug.clone());
-    };
-    if next_slug == existing.slug {
-        return Ok(existing.slug.clone());
+    let table = SlugTable::Post(existing.post_type);
+    let next = changed_slug_tx(tx, table, existing.id, &existing.slug, requested_slug).await?;
+    if next == existing.slug {
+        return Ok(next);
     }
-    slugs::acquire_post_slug_lock_tx(tx, existing.post_type, next_slug).await?;
-    slugs::assert_explicit_slug_available_tx(tx, existing.post_type, next_slug, existing.id)
-        .await?;
-    slugs::delete_slug_history_entry_tx(tx, existing.post_type, next_slug).await?;
+    slugs::delete_slug_history_entry_tx(tx, existing.post_type, &next).await?;
     if existing.published_at.is_some() {
         slugs::upsert_slug_history_tx(tx, existing.id, existing.post_type, &existing.slug).await?;
     }
-    Ok(next_slug.to_owned())
+    Ok(next)
 }
 
 async fn lock_and_validate_update_tx(

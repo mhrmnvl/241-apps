@@ -7,7 +7,7 @@ use crate::modules::exam_offline::domain::{
     OFFLINE_NOTE_MAX, OfflineRosterRow, OfflineStudentStatus, offline_score_problem,
     offline_status_of,
 };
-use crate::modules::exam_offline::dtos::{NotePatch, SaveOfflineScoreRequest};
+use crate::modules::exam_offline::dto::{NotePatch, SaveOfflineScoreRequest};
 use crate::modules::exam_offline::repo::results::{OfflineScoreWrite, save_offline_result_atomic};
 use crate::state::ExamState;
 

@@ -9,7 +9,7 @@ use super::push_rdm_compare::send_and_verify;
 use super::push_rdm_helpers::{PushFailure, PushStop, find_rdm_class, sync_weights_if_needed};
 use super::push_rdm_upload::{has_unsent_for_assignment, upload_templates};
 use super::rdm_account::{login_teacher, require_cipher};
-use crate::platform::academic_lookup::TeachingAssignmentDetail;
+use crate::clients::academic_lookup::TeachingAssignmentDetail;
 use crate::shared::grading_query::find_latest_submissions;
 use crate::state::AssessmentState;
 

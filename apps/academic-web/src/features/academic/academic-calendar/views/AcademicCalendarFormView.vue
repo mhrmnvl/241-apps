@@ -46,7 +46,7 @@ async function confirmDelete() {
 
 <template>
   <PageCard
-    :title="isEditMode ? 'Edit Agenda Kalender' : 'Tambah Agenda Kalender'"
+    :title="isEditMode ? 'Ubah Agenda Kalender' : 'Tambah Agenda Kalender'"
     back-label="Kembali ke manajemen kalender"
     @back="onCancel"
   >
@@ -60,7 +60,6 @@ async function confirmDelete() {
         class="h-9 w-full"
       />
     </div>
-
     <form
       v-else
       id="calendar-form"
@@ -78,7 +77,6 @@ async function confirmDelete() {
         @update:date-range="handleRangeUpdate"
       />
     </form>
-
     <template
       v-if="!isLoadingEvent"
       #footer
@@ -117,7 +115,6 @@ async function confirmDelete() {
         Simpan
       </Button>
     </template>
-
     <template #dialogs>
       <ConfirmDialog
         v-model:open="isDeleteAlertOpen"

@@ -88,7 +88,7 @@ pub(in crate::modules::cash_transactions) async fn update_tx(
         "UPDATE cash_transactions \
          SET transaction_date = $2, cash_account_id = $3, fund_id = $4, category_id = $5, \
              amount = $6, description = $7, counterparty = $8, status = 'DRAFT', \
-             rejection_reason = NULL, updated_at = NOW() \
+             rejection_reason = NULL, updated_at = now() \
          WHERE id = $1",
     )
     .bind(params.id)
@@ -111,7 +111,7 @@ pub(in crate::modules::cash_transactions) async fn submit_tx(
 ) -> Result<CashTransactionRecord, AppError> {
     sqlx::query(
         "UPDATE cash_transactions \
-         SET status = 'PENDING_APPROVAL', submitted_at = $2, rejection_reason = NULL, updated_at = NOW() \
+         SET status = 'PENDING_APPROVAL', submitted_at = $2, rejection_reason = NULL, updated_at = now() \
          WHERE id = $1",
     )
     .bind(id)
@@ -128,7 +128,7 @@ pub(in crate::modules::cash_transactions) async fn approve_tx(
     sqlx::query(
         "UPDATE cash_transactions \
          SET status = 'APPROVED', approved_by_id = $2, approved_at = $3, journal_entry_id = $4, \
-             budget_warning_confirmed = $5, updated_at = NOW() \
+             budget_warning_confirmed = $5, updated_at = now() \
          WHERE id = $1",
     )
     .bind(params.id)
@@ -148,7 +148,7 @@ pub(in crate::modules::cash_transactions) async fn reject_tx(
 ) -> Result<CashTransactionRecord, AppError> {
     sqlx::query(
         "UPDATE cash_transactions \
-         SET status = 'REJECTED', rejection_reason = $2, updated_at = NOW() \
+         SET status = 'REJECTED', rejection_reason = $2, updated_at = now() \
          WHERE id = $1",
     )
     .bind(id)
@@ -166,8 +166,8 @@ pub(in crate::modules::cash_transactions) async fn void_tx(
 ) -> Result<CashTransactionRecord, AppError> {
     sqlx::query(
         "UPDATE cash_transactions \
-         SET status = 'VOIDED', void_reason = $2, voided_by_id = $3, voided_at = NOW(), \
-             updated_at = NOW() \
+         SET status = 'VOIDED', void_reason = $2, voided_by_id = $3, voided_at = now(), \
+             updated_at = now() \
          WHERE id = $1",
     )
     .bind(id)

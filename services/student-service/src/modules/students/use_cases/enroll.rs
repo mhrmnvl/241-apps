@@ -2,6 +2,7 @@ use platform_core::error::AppError;
 use platform_core::time::today_jakarta;
 use uuid::Uuid;
 
+use crate::clients::account_provisioning::UpdateAccountProfileInput;
 use crate::modules::enrollments::ensure;
 use crate::modules::students::domain::enroll_inputs::ValidatedEnrollStudent;
 use crate::modules::students::domain::{
@@ -9,7 +10,6 @@ use crate::modules::students::domain::{
 };
 use crate::modules::students::repo::{enroll_commands, identity_read};
 use crate::modules::students::use_cases::ensure_unique_nis_nisn;
-use crate::platform::account_provisioning::UpdateAccountProfileInput;
 use crate::state::StudentState;
 
 pub(crate) async fn execute(

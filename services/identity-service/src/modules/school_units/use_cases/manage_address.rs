@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::fields::{parse_changed, parse_postal_code};
 use platform_core::patch::PatchField;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -26,6 +27,7 @@ pub async fn create(
     {
         return Err(AppError::conflict("SCHOOL_UNIT_ADDRESS_EXISTS"));
     }
+    dto.postal_code = parse_postal_code(&dto.postal_code).map_err(|e| e.at("postalCode"))?;
     let fields = [
         opt_to_patch(dto.province_code.as_deref()),
         opt_to_patch(dto.regency_code.as_deref()),
@@ -59,6 +61,11 @@ pub async fn update(
         .ok_or_else(|| AppError::not_found("SCHOOL_ADDRESS_NOT_FOUND"))?;
     let address_id =
         Uuid::parse_str(&current.id).map_err(|_| AppError::internal("Invalid address UUID"))?;
+    dto.postal_code = dto
+        .postal_code
+        .map(|raw| parse_changed(&raw, Some(&current.postal_code), parse_postal_code))
+        .transpose()
+        .map_err(|e| e.at("postalCode"))?;
     if let Some(codes) = extract_region_code_tuple([
         &dto.province_code,
         &dto.regency_code,

@@ -56,7 +56,7 @@ pub(crate) async fn handle_list_daily_records(
         page: query.page,
         limit: Some(query.limit.unwrap_or(DAILY_RECORDS_DEFAULT_LIMIT)),
     }
-    .normalize();
+    .validated()?;
     let filter = ListDailyRecordsFilter {
         date: query.date,
         subject_type: query.subject_type,

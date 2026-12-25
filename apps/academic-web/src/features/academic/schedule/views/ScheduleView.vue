@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { WEEK_DAYS } from '@/features/academic/time-slot'
 import { computed, onMounted } from 'vue'
 import { AppCombobox, PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Empty, EmptyHeader, EmptyTitle } from '@mts241alikhlash/ui/empty'
@@ -19,7 +20,6 @@ const {
   canBrowse,
   isPersonal,
   user,
-  DAYS,
   selectedClassroom,
   lessonMap,
   sortedTimeSlots,
@@ -108,7 +108,7 @@ onMounted(() => {
       :user="user"
       :selected-classroom="selectedClassroom"
       :sorted-time-slots="sortedTimeSlots"
-      :days="DAYS"
+      :days="WEEK_DAYS"
       :lesson-map="lessonMap"
     />
   </PageCard>

@@ -45,7 +45,7 @@ export function useProfileView(): ProfileViewReturn {
   const routeRole = computed(() => route.params.role as string | undefined)
   const routeId = computed(() => route.params.id as string | undefined)
   const isViewingOther = computed(() => !!routeRole.value && !!routeId.value)
-  const isAdmin = computed(() => can('profiles.update'))
+  const isAdmin = computed(() => can('users.update'))
 
   const dialogs = useProfileDialogs()
 

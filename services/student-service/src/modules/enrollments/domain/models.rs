@@ -50,17 +50,6 @@ impl fmt::Display for EnrollmentStatus {
     }
 }
 
-pub fn classroom_display_name(grade_name: Option<&str>, classroom_name: Option<&str>) -> String {
-    let grade = grade_name.filter(|value| !value.is_empty());
-    let name = classroom_name.filter(|value| !value.is_empty());
-    match (grade, name) {
-        (Some(g), Some(n)) => format!("{g} {n}"),
-        (Some(g), None) => g.to_owned(),
-        (None, Some(n)) => n.to_owned(),
-        (None, None) => String::new(),
-    }
-}
-
 pub(crate) fn capacity_lock_key(classroom_id: Uuid, semester_id: Uuid) -> String {
     format!("enroll-cap:{classroom_id}:{semester_id}")
 }
@@ -170,5 +159,6 @@ pub struct ActiveEnrollmentSummaryDto {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub student_birth_place: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(format = Date)]
     pub student_birth_date: Option<String>,
 }

@@ -2,15 +2,15 @@ use jiff::Timestamp;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::student::EnrollmentSummary;
 use crate::modules::exam_rooms::{ExamRoomSeat, find_seat};
 use crate::modules::exam_schedules::{ExamSchedule, ExamScheduleStatus};
 use crate::modules::exam_sessions::domain::ExamClient;
 use crate::modules::exam_sessions::domain::client_gate::ClientPlatform;
 use crate::modules::exam_sessions::domain::session_times::compute_times;
-use crate::modules::exam_sessions::dtos::{StartSessionRequest, StartedSessionDto};
+use crate::modules::exam_sessions::dto::{StartSessionRequest, StartedSessionDto};
 use crate::modules::exam_sessions::repo;
 use crate::modules::exam_sessions::repo::sessions::NewExamSession;
-use crate::platform::student::ActiveEnrollment;
 use crate::shared::policy::ExamPolicy;
 use crate::state::ExamState;
 
@@ -25,7 +25,7 @@ use super::start_setup::{
 struct CreateSessionCtx<'a> {
     schedule: &'a ExamSchedule,
     user_id: Uuid,
-    enrollment: &'a ActiveEnrollment,
+    enrollment: &'a EnrollmentSummary,
     device_id: &'a str,
     seat: Option<&'a ExamRoomSeat>,
     client: ExamClient,
@@ -75,7 +75,7 @@ async fn verify_and_open(
     state: &ExamState,
     user_id: Uuid,
     schedule: &ExamSchedule,
-    enrollment: &ActiveEnrollment,
+    enrollment: &EnrollmentSummary,
     platform: ClientPlatform,
     req: &StartSessionRequest,
     now: Timestamp,
@@ -143,7 +143,7 @@ async fn start_inner(
     verify_and_open(state, user_id, &schedule, &enrollment, platform, &req, now).await
 }
 
-pub async fn start_exam_session(
+pub(crate) async fn start_exam_session(
     state: &ExamState,
     user_id: Uuid,
     schedule_id: Uuid,

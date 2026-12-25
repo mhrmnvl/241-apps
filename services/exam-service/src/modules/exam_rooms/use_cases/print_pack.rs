@@ -4,7 +4,7 @@ use platform_core::error::{AppError, Refusal};
 use uuid::Uuid;
 
 use crate::modules::exam_rooms::domain::{ExamRoom, ExamRoomSeat, ExamRoomSupervisor};
-use crate::modules::exam_rooms::dtos::{
+use crate::modules::exam_rooms::dto::{
     PrintPackDto, PrintPackEventDto, PrintPackRoomDto, PrintPackStudentDto, PrintPackSupervisorDto,
     PrintPackTechnicianDto,
 };

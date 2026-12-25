@@ -1,3 +1,3 @@
-pub mod dto;
-pub mod dto_nis;
-pub mod nis_policy;
+pub(super) mod dto;
+pub(super) mod dto_nis;
+pub(super) mod nis_policy;

@@ -21,6 +21,8 @@ use utoipa::OpenApi;
 use uuid::Uuid;
 
 use portal_service::app::build_router;
+use portal_service::clients::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
+use portal_service::clients::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::config::PortalConfig;
 use portal_service::modules::files::{
     assert_active_file_tx, assert_active_image_files_tx, find_active_file_by_id, upload_portal_file,
@@ -29,8 +31,6 @@ use portal_service::modules::media::{
     MediaOwnerColumn, MediaUsageOwnerType, SyncMediaUsageCommand, find_file_references_tx,
     replace_usages_tx,
 };
-use portal_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
-use portal_service::platform::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::shared::public_cache::PublicCache;
 use portal_service::shared::upload::{MAX_UPLOAD_BODY_BYTES, MAX_UPLOAD_BYTES};
 use portal_service::shared::visibility::AppKey;
@@ -186,7 +186,7 @@ fn build_state(
         "prov-tok".repeat(4),
         Duration::from_secs(3),
     );
-    let profile_lookup: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::new(
+    let profile_lookup: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::with_max_entries(
         client.clone(),
         cfg.platform.identity_service_url.clone(),
         cfg.profile_lookup_cache_ttl,
@@ -751,7 +751,7 @@ async fn public_media_authorizes_all_five_owners_and_blocks_delete_when_in_use(
     assert_public_media_302(&app, post_file).await?;
     assert_usage_and_delete_blocked(&app, post_file, true, "post", "Berita Uji").await?;
 
-    sqlx::query("UPDATE portal_posts SET deleted_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE portal_posts SET deleted_at = now() WHERE id = $1")
         .bind(post_id)
         .execute(&pool)
         .await?;
@@ -927,7 +927,7 @@ async fn replace_usages_tx_ignores_dangling_or_deleted_body_media_uuids(
     let att_id = upload_fixture_file(&pool, "att").await?;
     let body_ok = upload_fixture_file(&pool, "body-ok").await?;
     let body_deleted = upload_fixture_file(&pool, "body-del").await?;
-    sqlx::query("UPDATE files SET deleted_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE files SET deleted_at = now() WHERE id = $1")
         .bind(body_deleted)
         .execute(&pool)
         .await?;

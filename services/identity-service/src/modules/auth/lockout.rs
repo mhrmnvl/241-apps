@@ -23,7 +23,7 @@ pub async fn record_failure(pool: &PgPool, id: Uuid, now: Timestamp) -> Result<(
     let mut tx = pool.begin().await?;
     let result = repo::fail(&mut tx, id, now).await?;
     if let Some(Some(until)) = result {
-        audit(&mut tx, id, None, "ACCOUNT_LOCKED").await?;
+        audit(&mut tx, id, None, "users.lock").await?;
         tx.commit().await?;
         return Err(locked(until.to_jiff(), now));
     }
@@ -49,7 +49,7 @@ pub async fn unlock(
     actor: Option<Uuid>,
 ) -> Result<(), AppError> {
     if repo::clear(conn, id).await? {
-        audit(conn, id, actor, "ACCOUNT_UNLOCKED").await?;
+        audit(conn, id, actor, "users.unlock").await?;
     }
     Ok(())
 }

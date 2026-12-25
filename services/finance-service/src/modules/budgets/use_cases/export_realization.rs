@@ -15,14 +15,8 @@ pub(crate) async fn execute(
     id: Uuid,
 ) -> Result<ExportRealizationResult, AppError> {
     let report = load_report(&state.pool, id).await?;
-    let profile = match state.identity_lookup.get_school_profile().await {
-        Ok(profile) => profile,
-        Err(err) => {
-            tracing::warn!(error = %err, "school profile lookup failed for budget export; using default header");
-            None
-        }
-    };
-    let bytes = build_realization_workbook(&report, profile.as_ref())?;
+    let profile = state.identity_lookup.get_school_profile().await?;
+    let bytes = build_realization_workbook(&report, &profile)?;
     let filename = realization_export_filename(&report.plan);
     Ok(ExportRealizationResult { bytes, filename })
 }

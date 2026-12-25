@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import {
   compareGrades,
@@ -51,7 +52,7 @@ export function useRdmPushAll() {
     semesters,
     (list) => {
       if (list.length === 0 || semesterId.value) return
-      const active = list.find((s) => s.isActive) ?? list[0]
+      const active = findActive(list)
       if (active) semesterId.value = active.id
     },
     { immediate: true },
@@ -89,9 +90,7 @@ export function useRdmPushAll() {
       const cls = row.className.trim()
       if (cls) set.add(cls)
     }
-    return Array.from(set).sort((a, b) =>
-      a.localeCompare(b, 'id', { numeric: true }),
-    )
+    return Array.from(set).sort(compareGrades)
   })
 
   watch(semesterId, (next, prev) => {

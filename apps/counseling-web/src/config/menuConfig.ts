@@ -91,7 +91,7 @@ export const menuSections: MenuSection[] = [
     items: [
       {
         key: 'ethics',
-        title: 'Kode Etik Santri',
+        title: 'Kode Etik Siswa',
         url: '/ethics',
         icon: Scale,
         requiredPermission: 'counseling-ethics.read',

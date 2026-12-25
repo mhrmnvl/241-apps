@@ -59,8 +59,7 @@ const columns = computed(() =>
             exportBillsToCsv(state.bills.value, state.gradeNameByUserId.value)
           "
         >
-          <Download aria-hidden="true" />
-          Unduh Excel
+          <Download aria-hidden="true" /> Unduh Excel
         </Button>
         <Button
           v-if="state.canCreate.value"
@@ -68,8 +67,7 @@ const columns = computed(() =>
           data-testid="issue-bill-button"
           @click="dialogs.openIssueDialog"
         >
-          <Plus aria-hidden="true" />
-          Terbitkan Tagihan
+          <Plus aria-hidden="true" /> Terbitkan Tagihan
         </Button>
         <Button
           v-if="state.canCreate.value"
@@ -78,12 +76,10 @@ const columns = computed(() =>
           data-testid="bulk-spp-button"
           @click="dialogs.openBulkDialog"
         >
-          <Layers aria-hidden="true" />
-          Generate SPP Massal
+          <Layers aria-hidden="true" /> Generate SPP Massal
         </Button>
       </div>
     </template>
-
     <Alert
       v-if="!state.canRead.value"
       class="shrink-0"
@@ -91,18 +87,16 @@ const columns = computed(() =>
     >
       <AlertTitle>Akses daftar tagihan tidak tersedia</AlertTitle>
       <AlertDescription>
-        Anda belum memiliki izin membaca daftar tagihan santri
+        Anda belum memiliki izin membaca daftar tagihan siswa
         (finance-bills.read).
       </AlertDescription>
     </Alert>
-
     <ServiceUnavailable
       v-else-if="state.isError.value"
       subject="Daftar tagihan"
       message="Terjadi gangguan saat mengambil daftar tagihan dan tunggakan."
       :retry="() => void state.refetch()"
     />
-
     <BillsTable
       v-else
       v-model:page="state.page.value"
@@ -127,7 +121,6 @@ const columns = computed(() =>
       @reset-filters="state.resetFilters"
       @row-click="openDetail"
     />
-
     <template #dialogs>
       <FilterDialog
         v-model:open="dialogs.filterOpen.value"

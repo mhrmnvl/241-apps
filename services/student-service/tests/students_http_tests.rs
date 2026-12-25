@@ -199,7 +199,7 @@ async fn mount_json_post(server: &MockServer, endpoint: &str, data: Value) {
 }
 
 async fn mount_empty_lookups(server: &MockServer) {
-    for endpoint in ["/profiles/batch", "/grades/by-ids", "/classrooms/by-ids"] {
+    for endpoint in ["/profiles/by-ids", "/grades/by-ids", "/classrooms/by-ids"] {
         mount_json_post(server, endpoint, json!([])).await;
     }
 }
@@ -214,7 +214,7 @@ async fn mount_active_semester(server: &MockServer, semester_id: Uuid, academic_
                 "academicYearId": academic_year_id,
                 "academicYearName": "2026/2027",
                 "typeId": Uuid::new_v4(),
-                "typeName": "Ganjil",
+                "typeCode": "ODD", "typeName": "Ganjil",
                 "isActive": true,
                 "sequence": 1
             }
@@ -387,7 +387,7 @@ async fn create_with_relations_creates_student_parents_atomically_and_compensate
         .await;
     mount_json_post(
         &server,
-        "/profiles/batch",
+        "/profiles/by-ids",
         json!([sample_profile_summary(user_ok, "Siti Aisyah")]),
     )
     .await;
@@ -496,7 +496,7 @@ async fn mount_enroll_identity_mocks(server: &MockServer, user_id: Uuid) {
             "data": {
                 "id": Uuid::new_v4(),
                 "userId": user_id,
-                "name": "PPDB Santri",
+                "name": "PPDB Siswa",
                 "nik": "3204014504100055",
                 "gender": "FEMALE",
                 "birthPlace": "Bandung",
@@ -530,7 +530,7 @@ fn enroll_payload(
         "nisn": nisn,
         "gradeId": grade_id,
         "profile": {
-            "name": "PPDB Santri",
+            "name": "PPDB Siswa",
             "nik": "3204014504100055",
             "gender": "FEMALE",
             "birthPlace": "Bandung",
@@ -990,7 +990,7 @@ async fn seed_sort_students(
 
     mount_json_post(
         server,
-        "/profiles/batch",
+        "/profiles/by-ids",
         json!([
             build_profile(u1, "Ali", "id-b", "MALE", false),
             build_profile(u2, "Ali", "id-a", "FEMALE", true),
@@ -1025,7 +1025,7 @@ async fn seed_sort_students(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn list_students_clamps_limit_100_sorts_all_8_keys_with_id_tie_breaker_and_get_by_id_uses_permission_only(
+async fn list_students_sorts_all_8_keys_with_id_tie_breaker_and_get_by_id_uses_permission_only(
     pool: PgPool,
 ) -> TestResult {
     let server = MockServer::start().await;
@@ -1047,7 +1047,7 @@ async fn list_students_clamps_limit_100_sorts_all_8_keys_with_id_tie_breaker_and
     let (status, body) = send_json(
         &app,
         Method::GET,
-        "/students?limit=500",
+        "/students?limit=100",
         Some("student-role-reader"),
         None,
         None,
@@ -1189,7 +1189,7 @@ async fn mount_my_classroom_context(
                 "academicYearId": ay_id,
                 "academicYearName": "2026/2027",
                 "typeId": Uuid::new_v4(),
-                "typeName": "Ganjil",
+                "typeCode": "ODD", "typeName": "Ganjil",
                 "isActive": true,
                 "sequence": 1
             }
@@ -1206,7 +1206,7 @@ async fn mount_my_classroom_batches(
     ay_id: Uuid,
     profiles: Value,
 ) {
-    mount_json_post(server, "/profiles/batch", profiles).await;
+    mount_json_post(server, "/profiles/by-ids", profiles).await;
     mount_json_post(
         server,
         "/classrooms/by-ids",
@@ -1230,7 +1230,7 @@ async fn mount_my_classroom_batches(
             "academicYearId": ay_id,
             "academicYearName": "2026/2027",
             "typeId": Uuid::new_v4(),
-            "typeName": "Ganjil",
+            "typeCode": "ODD", "typeName": "Ganjil",
             "isActive": true,
             "sequence": 1
         }]),
@@ -1511,11 +1511,11 @@ async fn mount_internal_mocks(
 ) {
     mount_json_post(
         server,
-        "/profiles/batch",
+        "/profiles/by-ids",
         json!([
             sample_profile_summary(users.0, "Fauzan Hakim"),
             sample_profile_summary(users.1, "Zahra Alumni"),
-            sample_profile_summary(users.2, "Rafi Santri")
+            sample_profile_summary(users.2, "Rafi Siswa")
         ]),
     )
     .await;
@@ -1663,7 +1663,7 @@ async fn verify_internal_search_and_by_ids(app: &Router, seeded: &InternalSeed) 
         app,
         Method::GET,
         &format!(
-            "/students/internal/search?search=fauzan&gradeId={}&limit=999",
+            "/students/options?search=fauzan&gradeId={}&limit=99",
             seeded.grade_id
         ),
         None,
@@ -1674,7 +1674,7 @@ async fn verify_internal_search_and_by_ids(app: &Router, seeded: &InternalSeed) 
     assert_eq!(st_search, StatusCode::OK);
     assert_eq!(found["data"][0]["id"], json!(seeded.s_active));
     assert_eq!(found["data"][0]["gradeName"], "Kelas 7");
-    assert_eq!(found["data"][0]["fullName"], "Fauzan Hakim");
+    assert_eq!(found["data"][0]["name"], "Fauzan Hakim");
 
     let (st_ids, refs) = send_json(
         app,
@@ -1686,8 +1686,10 @@ async fn verify_internal_search_and_by_ids(app: &Router, seeded: &InternalSeed) 
     )
     .await?;
     assert_eq!(st_ids, StatusCode::OK);
-    assert_eq!(refs["data"].as_array().map(Vec::len), Some(1));
-    assert_eq!(refs["data"][0]["nis"], "241001");
+    let rows: Vec<ConsumerDirectoryWire> = serde_json::from_value(refs["data"].clone())?;
+    assert_eq!(rows.len(), 1);
+    assert_eq!((rows[0].id, &*rows[0].nisn), (seeded.s_active, "001001"));
+    assert_eq!(rows[0].active_classroom_id, Some(seeded.cls_latest));
 
     let too_many: Vec<Uuid> = (0..501).map(|_| Uuid::new_v4()).collect();
     let (st_over, _) = send_json(
@@ -1798,6 +1800,7 @@ async fn cross_module_helpers_and_openapi_register_all_20_operations(pool: PgPoo
     let paths: HashSet<String> = doc.paths.paths.keys().cloned().collect();
     for expected in [
         "/students",
+        "/students/options",
         "/students/me",
         "/students/me/classroom",
         "/students/with-relations",
@@ -1808,7 +1811,6 @@ async fn cross_module_helpers_and_openapi_register_all_20_operations(pool: PgPoo
         "/students/bulk-import/resolve",
         "/students/{id}",
         "/students/{id}/toggle-active",
-        "/students/internal/search",
         "/students/public-summary",
         "/students/directory",
         "/students/by-ids",
@@ -1834,7 +1836,7 @@ async fn cross_module_helpers_and_openapi_register_all_20_operations(pool: PgPoo
             .count()
         })
         .sum();
-    assert_eq!(op_count, 20);
+    assert_eq!(op_count, 21);
     Ok(())
 }
 
@@ -1950,7 +1952,7 @@ async fn create_with_relations_enrolls_student_when_classroom_id_is_provided(
     mount_classroom_detail(&server, classroom_id, grade_id, ay_id).await;
     mount_json_post(
         &server,
-        "/profiles/batch",
+        "/profiles/by-ids",
         json!([sample_profile_summary(user_id, "Nadia Putri")]),
     )
     .await;

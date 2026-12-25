@@ -81,7 +81,7 @@ function submitLink() {
       <DialogHeader standard>
         <DialogTitle>Tautkan Bukti Insiden</DialogTitle>
         <DialogDescription>
-          Pilih bukti dari catatan insiden santri untuk dilampirkan pada surat
+          Pilih bukti dari catatan insiden siswa untuk dilampirkan pada surat
           ini tanpa mengunggah ulang berkas.
         </DialogDescription>
       </DialogHeader>
@@ -112,7 +112,7 @@ function submitLink() {
         >
           <AlertDescription>
             Surat untuk pihak eksternal tidak dapat menautkan bukti insiden
-            santri.
+            siswa.
           </AlertDescription>
         </Alert>
 

@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::pagination::PaginationParams;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -6,29 +7,18 @@ use uuid::Uuid;
 #[derive(Debug, Clone, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
 pub struct ReferenceListQuery {
-    #[serde(default = "default_page")]
-    pub page: i64,
-    #[serde(default = "default_limit")]
-    pub limit: i64,
+    pub page: Option<i64>,
+    pub limit: Option<i64>,
     pub search: Option<String>,
     pub is_active: Option<bool>,
 }
 
-fn default_page() -> i64 {
-    1
-}
-
-fn default_limit() -> i64 {
-    10
-}
-
 impl ReferenceListQuery {
-    pub fn normalized_page(&self) -> i64 {
-        self.page.max(1)
-    }
-
-    pub fn normalized_limit(&self) -> i64 {
-        self.limit.clamp(1, 100)
+    pub fn pagination(&self) -> PaginationParams {
+        PaginationParams {
+            page: self.page,
+            limit: self.limit,
+        }
     }
 }
 

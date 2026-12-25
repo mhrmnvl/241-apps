@@ -8,22 +8,21 @@ use platform_core::identity::IdentityPort;
 use platform_core::provisioning::HasProvisioningToken;
 use sqlx::PgPool;
 
+use crate::clients::academic_lookup::AcademicLookupPort;
+use crate::clients::employee_lookup::EmployeeLookupPort;
+use crate::clients::enrollment_lookup::EnrollmentLookupPort;
+use crate::clients::presence_lookup::PresenceLookupPort;
+use crate::clients::profile_lookup::ProfileLookupPort;
+use crate::clients::student_identity::StudentIdentityPort;
 use crate::config::RdmPushConfig;
 use crate::modules::rdm::gateway::RdmGateway;
 use crate::modules::rdm::push_lock::RdmPushLock;
-use crate::platform::academic_lookup::AcademicLookupPort;
-use crate::platform::employee_lookup::EmployeeLookupPort;
-use crate::platform::enrollment_lookup::EnrollmentLookupPort;
-use crate::platform::presence_lookup::PresenceLookupPort;
-use crate::platform::profile_lookup::ProfileLookupPort;
-use crate::platform::student_identity::StudentIdentityPort;
 
 #[derive(Clone)]
 pub struct AssessmentState {
     pub pool: PgPool,
     pub tz: TimeZone,
     pub provisioning_token: String,
-    pub principal_role_code: Option<String>,
     pub bulk_request_timeout: Duration,
     pub identity: Arc<dyn IdentityPort>,
     pub audit_log: Arc<dyn AuditLogClient>,

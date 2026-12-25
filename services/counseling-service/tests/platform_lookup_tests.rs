@@ -1,10 +1,10 @@
 use std::time::Duration;
 
 use axum::http::StatusCode;
-use counseling_service::platform::academic_lookup::{AcademicLookupPort, HttpAcademicLookup};
-use counseling_service::platform::employee_lookup::{EmployeeLookupPort, HttpEmployeeLookup};
-use counseling_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
-use counseling_service::platform::student_lookup::{
+use counseling_service::clients::academic_lookup::{AcademicLookupPort, HttpAcademicLookup};
+use counseling_service::clients::employee_lookup::{EmployeeLookupPort, HttpEmployeeLookup};
+use counseling_service::clients::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
+use counseling_service::clients::student_lookup::{
     HttpStudentLookup, StudentLookupPort, StudentSearchQuery,
 };
 use platform_core::service_client::ServiceClient;
@@ -29,20 +29,12 @@ async fn student_lookup_search_directory_and_by_ids() -> TestResult {
     let (student_id, user_id, classroom_id) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
 
     Mock::given(method("GET"))
-        .and(path("/students/internal/search"))
+        .and(path("/students/options"))
         .and(query_param("search", "Ahmad Fauzi"))
         .and(query_param("limit", "10"))
         .and(header("x-provisioning-token", "prov-token"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": student_id, "userId": user_id, "nis": "241001", "nisn": "009911", "status": "ACTIVE", "fullName": "Ahmad Fauzi" }]
-        })))
-        .mount(&server)
-        .await;
-    Mock::given(method("GET"))
-        .and(path("/students/directory"))
-        .and(query_param("status", "ACTIVE"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": student_id, "userId": user_id, "nis": "241001", "nisn": "009911", "activeClassroomId": classroom_id }]
+            "data": [{ "id": student_id, "userId": user_id, "nis": "241001", "nisn": "009911", "status": "ACTIVE", "name": "Ahmad Fauzi" }]
         })))
         .mount(&server)
         .await;
@@ -50,7 +42,7 @@ async fn student_lookup_search_directory_and_by_ids() -> TestResult {
         .and(path("/students/by-ids"))
         .and(body_json(json!({ "ids": [student_id] })))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": student_id, "userId": user_id, "nis": "241001" }]
+            "data": [{ "id": student_id, "userId": user_id, "nis": "241001", "nisn": "009911", "activeClassroomId": classroom_id }]
         })))
         .expect(1)
         .mount(&server)
@@ -63,13 +55,11 @@ async fn student_lookup_search_directory_and_by_ids() -> TestResult {
             limit: Some(10),
         })
         .await?;
-    assert_eq!(searched[0].full_name.as_deref(), Some("Ahmad Fauzi"));
-    assert_eq!(
-        adapter.list_active_directory().await?[0].active_classroom_id,
-        Some(classroom_id)
-    );
+    assert_eq!(searched[0].name.as_deref(), Some("Ahmad Fauzi"));
     assert_eq!(adapter.by_ids(&[]).await?, vec![]);
-    assert_eq!(adapter.by_ids(&[student_id]).await?[0].nis, "241001");
+    let student = &adapter.by_ids(&[student_id]).await?[0];
+    assert_eq!((&*student.nis, &*student.nisn), ("241001", "009911"));
+    assert_eq!(student.active_classroom_id, Some(classroom_id));
     Ok(())
 }
 
@@ -155,35 +145,34 @@ async fn academic_lookup_fetches_active_semester_list_and_classrooms() -> TestRe
         .and(path("/semesters/active"))
         .and(header("x-provisioning-token", "prov-token"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": semester_id, "academicYearId": year_id, "academicYearName": "2026/2027", "typeName": "Ganjil", "isActive": true, "startDate": "2026-07-13", "endDate": "2026-12-19" }
+            "data": { "id": semester_id, "academicYearId": year_id, "academicYearName": "2026/2027", "typeCode": "ODD", "typeName": "Ganjil", "isActive": true, "startDate": "2026-07-13", "endDate": "2026-12-19" }
         })))
         .mount(&server)
         .await;
     Mock::given(method("GET"))
         .and(path("/semesters/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": semester_id, "academicYearId": year_id, "academicYearName": "2026/2027", "typeName": "Ganjil", "isActive": true }]
+            "data": [{ "id": semester_id, "academicYearId": year_id, "academicYearName": "2026/2027", "typeCode": "ODD", "typeName": "Ganjil", "isActive": true }]
         })))
         .mount(&server)
         .await;
     Mock::given(method("GET"))
         .and(path("/classrooms/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": classroom_id, "code": "8A", "name": null, "academicYearId": year_id, "gradeLevel": 8, "gradeName": "Kelas 8" }]
+            "data": [{ "id": classroom_id, "code": "8A", "name": "Al-Farabi", "displayName": "8A (Al-Farabi)", "gradeId": Uuid::new_v4(), "academicYearId": year_id, "gradeLevel": 8, "gradeName": "Kelas 8" }]
         })))
         .mount(&server)
         .await;
 
     let acad = HttpAcademicLookup::new(make_client()?, server.uri());
-    let active = acad
-        .active_semester()
+    let active = AcademicLookupPort::active_semester(&acad)
         .await?
         .ok_or("expected active semester")?;
     assert_eq!(active.id, semester_id);
     assert_eq!(active.name, "Ganjil 2026/2027");
     assert_eq!(active.academic_year_id, Some(year_id));
     assert_eq!(acad.list_semesters().await?.len(), 1);
-    assert_eq!(acad.list_classrooms().await?[0].name, "8A");
+    assert_eq!(acad.list_classrooms().await?[0].name, "8A (Al-Farabi)");
     Ok(())
 }
 
@@ -256,7 +245,7 @@ async fn profile_lookup_resolves_cached_names() -> TestResult {
 }
 
 #[tokio::test]
-async fn profile_lookup_fetches_school_profile_and_null() -> TestResult {
+async fn profile_lookup_fetches_the_school_profile_or_refuses() -> TestResult {
     let server = MockServer::start().await;
     Mock::given(method("GET"))
         .and(path("/school-units/profile"))
@@ -275,10 +264,7 @@ async fn profile_lookup_fetches_school_profile_and_null() -> TestResult {
         .await;
 
     let prof = HttpProfileLookup::new(make_client()?, server.uri(), Duration::from_secs(60));
-    let school = prof
-        .get_school_profile()
-        .await?
-        .ok_or("expected school profile")?;
+    let school = prof.get_school_profile().await?;
     assert_eq!(school.name, "MTs Persis 241 Al-Ikhlash");
     assert_eq!(school.nsm.as_deref(), Some("121232040123"));
 
@@ -290,6 +276,10 @@ async fn profile_lookup_fetches_school_profile_and_null() -> TestResult {
         .await;
     let empty_prof =
         HttpProfileLookup::new(make_client()?, null_server.uri(), Duration::from_secs(60));
-    assert!(empty_prof.get_school_profile().await?.is_none());
+    let missing = empty_prof.get_school_profile().await.err();
+    assert_eq!(
+        missing.map(|err| err.into_refusal().code).as_deref(),
+        Some("SCHOOL_UNIT_NOT_SET_UP")
+    );
     Ok(())
 }

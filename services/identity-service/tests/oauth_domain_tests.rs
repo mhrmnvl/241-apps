@@ -5,12 +5,12 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::header::{LOCATION, SET_COOKIE};
 use axum::http::{Request, StatusCode};
+use identity_service::clients::google_oauth::HttpGoogleOAuthClient;
 use identity_service::config::IdentityConfig;
 use identity_service::modules::auth;
 use identity_service::modules::auth::oauth_redirect::{
     OAuthIntent, OAuthRealm, encode_oauth_state,
 };
-use identity_service::platform::google_oauth::HttpGoogleOAuthClient;
 use identity_service::state::IdentityState;
 use serde_json::{Value, json};
 use sqlx::PgPool;

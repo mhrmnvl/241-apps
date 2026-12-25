@@ -4,7 +4,7 @@ import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { useRoute, type LocationQueryValue } from 'vue-router'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { fundsService } from '../../settings/services/fundsService'
 import { referencesService } from '../../shared/services/referencesService'
@@ -14,6 +14,7 @@ import type {
   ArrearsStudentStatus,
 } from '../../shared/types'
 import { reportsService } from '../services/reportsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 const VALID_STUDENT_STATUSES = new Set<string>([
   'ACTIVE',
@@ -33,11 +34,9 @@ function parseInitialStudentStatus(
 
 export function useArrearsReport() {
   const route = useRoute()
-  const { hasPermission } = useAuthSession()
-  const canExport = computed(() => hasPermission('finance-reports.export'))
-  const canCreatePayment = computed(() =>
-    hasPermission('finance-payments.create'),
-  )
+  const { can } = useRoleGuard()
+  const canExport = computed(() => can('finance-reports.export'))
+  const canCreatePayment = computed(() => can('finance-payments.create'))
 
   const page = ref(1)
   const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
@@ -93,18 +92,18 @@ export function useArrearsReport() {
   }))
 
   const reportQuery = useQuery({
-    queryKey: ['finance', 'reports', 'arrears', queryParams],
+    queryKey: queryKeys.reportsArrears(queryParams),
     queryFn: () => reportsService.getArrears(queryParams.value),
     placeholderData: keepPreviousData,
   })
 
   const fundsQuery = useQuery({
-    queryKey: ['finance', 'funds'],
+    queryKey: queryKeys.funds,
     queryFn: () => fundsService.listFunds(),
   })
 
   const academicYearsQuery = useQuery({
-    queryKey: ['finance', 'references', 'academic-years'],
+    queryKey: queryKeys.referencesAcademicYears,
     queryFn: () => referencesService.listAcademicYears(),
   })
 

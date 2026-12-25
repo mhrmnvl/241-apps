@@ -5,16 +5,16 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, Method, Request, StatusCode, header};
+use exam_service::clients::academic::HttpAcademicLookup;
+use exam_service::clients::assessment::HttpScorePublisher;
+use exam_service::clients::employee::HttpEmployeeLookup;
+use exam_service::clients::identity::HttpIdentityDirectory;
+use exam_service::clients::student::HttpStudentLookup;
 use exam_service::modules::exam_rooms::{
     ExamRoomsApi, NewExamSessionAuditLog, RoomAccessService, SessionAuditAction, bulk_router,
     events_router, find_room_by_id, find_seat, participant_numbers_router, room_scope,
     rooms_router, write_session_audit_log,
 };
-use exam_service::platform::academic::HttpAcademicLookup;
-use exam_service::platform::assessment::HttpScorePublisher;
-use exam_service::platform::employee::HttpEmployeeLookup;
-use exam_service::platform::identity::HttpIdentityDirectory;
-use exam_service::platform::student::HttpStudentLookup;
 use exam_service::shared::access_code::derive_access_code;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use jiff::{SignedDuration, Timestamp};
@@ -87,10 +87,8 @@ fn make_state(pool: PgPool, mock_uri: &str) -> Result<ExamState, reqwest::Error>
         student: Arc::new(HttpStudentLookup::new(client.clone(), mock_uri.to_owned())),
         identity_directory: Arc::new(HttpIdentityDirectory::new(client, mock_uri.to_owned())),
         score_publisher: Arc::new(HttpScorePublisher::new(
-            http,
+            ServiceClient::new(http, "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123".to_owned(),
-            Duration::from_secs(3),
         )),
         my_exams_cache: Arc::new(TtlCache::new(
             MY_EXAMS_CACHE_TTL,
@@ -667,7 +665,7 @@ async fn seats_generate_manual_distribute_and_allow_late(pool: PgPool) -> TestRe
         .mount(&mock)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
                 { "userId": u_f1, "name": "Anisa", "gender": "FEMALE" },
@@ -679,7 +677,7 @@ async fn seats_generate_manual_distribute_and_allow_late(pool: PgPool) -> TestRe
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": c7, "gradeId": g7, "academicYearId": Uuid::new_v4(), "name": "7A" }]
+            "data": [{ "id": c7, "gradeId": g7, "academicYearId": Uuid::new_v4(), "code": "7A", "name": "7A" }]
         })))
         .mount(&mock)
         .await;
@@ -1174,14 +1172,14 @@ async fn print_pack_single_bulk_lookup_and_credential_reset_hygiene(pool: PgPool
         .mount(&mock)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": profile_rows })))
         .mount(&mock)
         .await;
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": class_id, "gradeId": Uuid::new_v4(), "academicYearId": Uuid::new_v4(), "name": "IX A" }]
+            "data": [{ "id": class_id, "gradeId": Uuid::new_v4(), "academicYearId": Uuid::new_v4(), "code": "7A", "name": "IX A" }]
         })))
         .mount(&mock)
         .await;
@@ -1301,7 +1299,7 @@ async fn print_pack_single_bulk_lookup_and_credential_reset_hygiene(pool: PgPool
         .iter()
         .filter(|r| r.url.path() == "/audit-logs")
         .map(|r| String::from_utf8_lossy(&r.body).into_owned())
-        .filter(|body| body.contains("exam.credentials.reset"))
+        .filter(|body| body.contains("exam-rooms.reset-credentials"))
         .collect();
     assert_eq!(mirror_payloads.len(), 1);
     assert!(!mirror_payloads[0].contains("SECRET-PASS"));
@@ -1357,7 +1355,7 @@ async fn participant_numbers_proxy_room_access_and_concurrency(pool: PgPool) -> 
         .iter()
         .filter(|r| r.url.path() == "/audit-logs")
         .map(|r| String::from_utf8_lossy(&r.body).into_owned())
-        .filter(|body| body.contains("exam.participant_numbers.issue"))
+        .filter(|body| body.contains("exam-rooms.issue-participant-numbers"))
         .collect();
     assert_eq!(issue_audits.len(), 1);
     assert!(issue_audits[0].contains(&sem.to_string()));

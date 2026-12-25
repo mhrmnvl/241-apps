@@ -64,7 +64,7 @@ export const examPrintService = {
         data: await examPrintApi.resetCredentials(eventId, roomId),
       }
     } catch (err: unknown) {
-      return failure(err, 'Kata sandi tidak dapat direset.')
+      return failure(err, 'Kata sandi tidak dapat diatur ulang.')
     }
   },
 

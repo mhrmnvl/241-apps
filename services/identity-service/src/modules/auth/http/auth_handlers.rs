@@ -22,7 +22,7 @@ use crate::state::IdentityState;
 
 #[utoipa::path(
     post,
-    path = "/auth/login",
+    path = "/auth/login", operation_id = "login",
     tag = "Authentication",
     request_body = LoginDto,
     responses(
@@ -32,7 +32,7 @@ use crate::state::IdentityState;
         (status = 429, body = platform_core::error::ErrorEnvelope)
     )
 )]
-pub async fn login(
+pub async fn handle_login(
     State(state): State<IdentityState>,
     OptionalPeerIp(peer_ip): OptionalPeerIp,
     headers: HeaderMap,
@@ -70,14 +70,14 @@ pub async fn login(
 
 #[utoipa::path(
     post,
-    path = "/auth/refresh",
+    path = "/auth/refresh", operation_id = "refresh",
     tag = "Authentication",
     responses(
         (status = 200, body = ApiResponse<AuthRefreshResponseDto>),
         (status = 401)
     )
 )]
-pub async fn refresh(
+pub async fn handle_refresh(
     State(state): State<IdentityState>,
     OptionalPeerIp(peer_ip): OptionalPeerIp,
     headers: HeaderMap,
@@ -111,7 +111,7 @@ pub async fn refresh(
 
 #[utoipa::path(
     post,
-    path = "/auth/logout",
+    path = "/auth/logout", operation_id = "logout",
     tag = "Authentication",
     security(("bearer_auth" = [])),
     responses(
@@ -119,7 +119,7 @@ pub async fn refresh(
         (status = 401)
     )
 )]
-pub async fn logout(
+pub async fn handle_logout(
     State(state): State<IdentityState>,
     headers: HeaderMap,
     user: AuthenticatedUser,
@@ -146,7 +146,7 @@ pub async fn logout(
 
 #[utoipa::path(
     get,
-    path = "/auth/me",
+    path = "/auth/me", operation_id = "get_me",
     tag = "Authentication",
     security(("bearer_auth" = [])),
     responses(
@@ -154,7 +154,7 @@ pub async fn logout(
         (status = 401)
     )
 )]
-pub async fn get_me(
+pub async fn handle_get_me(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
 ) -> Result<ApiResponse<AuthMeResponseDto>, AppError> {
@@ -164,7 +164,7 @@ pub async fn get_me(
 
 #[utoipa::path(
     post,
-    path = "/auth/introspect",
+    path = "/auth/introspect", operation_id = "introspect",
     tag = "Authentication",
     security(("provisioning_token" = [])),
     request_body = IntrospectTokenDto,
@@ -173,7 +173,7 @@ pub async fn get_me(
         (status = 401)
     )
 )]
-pub async fn introspect(
+pub async fn handle_introspect(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Json(dto): Json<IntrospectTokenDto>,

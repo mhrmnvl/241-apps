@@ -13,8 +13,7 @@ use crate::shared::multipart::UploadedFilePart;
 use crate::shared::upload_magic::REPORT_FILE_MAX_BYTES;
 use crate::state::ExamState;
 
-use super::audit_mirror;
-use super::report_files::discard_object;
+use super::{audit_mirror, settle_upload};
 
 pub(crate) struct AttendanceUploadInput {
     pub(crate) kind: AttendanceKind,
@@ -99,8 +98,7 @@ async fn mirror_attendance_upload(state: &ExamState, saved: &AttendanceFile) {
     audit_mirror(
         state,
         saved.uploaded_by_id,
-        "exam.attendance_file.upload",
-        "exam_attendance_file",
+        "exam-rooms.upload-attendance-file",
         saved.id,
         json!({
             "eventId": saved.event_id,
@@ -143,20 +141,10 @@ pub(crate) async fn upload_attendance_file(
         uploaded_by_id: actor_id,
         uploaded_at: now,
     };
-    let (saved, previous) =
-        match repo::attendance_files::upsert_attendance_file_with_audit(&state.pool, &record).await
-        {
-            Ok(pair) => pair,
-            Err(err) => {
-                discard_object(state, &storage_key).await;
-                return Err(err);
-            }
-        };
-    if let Some(prev) = previous
-        && prev.storage_key != storage_key
-    {
-        discard_object(state, &prev.storage_key).await;
-    }
+    let result = repo::attendance_files::upsert_attendance_file_with_audit(&state.pool, &record)
+        .await
+        .map(|(saved, previous)| (saved, previous.map(|file| file.storage_key)));
+    let saved = settle_upload(state, &storage_key, result).await?;
     mirror_attendance_upload(state, &saved).await;
     Ok(saved)
 }

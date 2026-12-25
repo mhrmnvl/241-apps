@@ -2,9 +2,9 @@ use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::AcademicLookupPort;
+use crate::clients::enrollment_lookup::EnrollmentLookupPort;
 use crate::modules::assessment::score_writer::{ScoreRow, ScoreSource, write_scores_tx};
-use crate::platform::academic_lookup::AcademicLookupPort;
-use crate::platform::enrollment_lookup::EnrollmentLookupPort;
 use crate::shared::classroom_lock::{
     ensure_class_unlocked_tx, load_class_scope, lock_assignment_items_tx,
 };

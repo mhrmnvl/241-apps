@@ -4,14 +4,14 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, Refusal};
 use uuid::Uuid;
 
+use crate::clients::academic::ClassroomDetail;
 use crate::modules::exam_activities::domain::{
     ActivityReadiness, ExamDeliveryMode, NamedActivity, ReadinessCheck, ReadinessKey,
     parse_jakarta_day_range,
 };
-use crate::modules::exam_activities::dtos::ActivityReadinessQuery;
+use crate::modules::exam_activities::dto::ActivityReadinessQuery;
 use crate::modules::exam_activities::repo;
 use crate::modules::exam_activities::repo::readiness::EventRoomsSnapshot;
-use crate::platform::academic::ClassroomRef;
 use crate::state::ExamState;
 
 use super::read::list_named_with_semester;
@@ -100,7 +100,7 @@ async fn evaluate_row(
     state: &ExamState,
     row: NamedActivity,
     semester_id: Uuid,
-    classrooms: &[ClassroomRef],
+    classrooms: &[ClassroomDetail],
     roster_cache: &mut HashMap<Uuid, Vec<Uuid>>,
     event_cache: &mut HashMap<Uuid, EventRoomsSnapshot>,
 ) -> Result<ActivityReadiness, AppError> {

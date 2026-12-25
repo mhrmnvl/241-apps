@@ -18,7 +18,7 @@ use crate::state::IdentityState;
     security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<ProfileWithAvatarResponseDto>), (status = 404))
 )]
-pub async fn get_mine(
+pub async fn handle_get_mine(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
 ) -> Result<ApiResponse<ProfileWithAvatarResponseDto>, AppError> {
@@ -40,7 +40,7 @@ pub async fn get_mine(
         (status = 409)
     )
 )]
-pub async fn update_mine(
+pub async fn handle_update_mine(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Json(dto): Json<UpdateProfileDto>,
@@ -63,7 +63,7 @@ pub async fn update_mine(
         (status = 503)
     )
 )]
-pub async fn set_my_photo(
+pub async fn handle_set_my_photo(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     multipart: Multipart,
@@ -85,7 +85,7 @@ pub async fn set_my_photo(
         (status = 503)
     )
 )]
-pub async fn clear_my_photo(
+pub async fn handle_clear_my_photo(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
 ) -> Result<ApiResponse<ProfileWithAvatarResponseDto>, AppError> {
@@ -102,7 +102,7 @@ pub async fn clear_my_photo(
     params(("userId" = Uuid, Path, description = "User UUID")),
     responses((status = 200, body = ApiResponse<ProfileWithAvatarResponseDto>), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn get_by_user(
+pub async fn handle_get_by_user(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(user_id): Path<Uuid>,
@@ -130,7 +130,7 @@ pub async fn get_by_user(
         (status = 409)
     )
 )]
-pub async fn update_by_user(
+pub async fn handle_update_by_user(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(user_id): Path<Uuid>,

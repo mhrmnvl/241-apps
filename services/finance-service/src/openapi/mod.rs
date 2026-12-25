@@ -15,18 +15,16 @@ use utoipa::openapi::schema::Ref;
 use utoipa::openapi::security::{HttpAuthScheme, HttpBuilder, SecurityScheme};
 use utoipa::openapi::{Components, OpenApi as OpenApiDoc, RefOr};
 
-use crate::platform::academic_lookup::{AcademicYearRef, ClassroomRef, GradeRef, SemesterRef};
-use crate::platform::admission_lookup::{AdmissionApplicationRef, AdmissionStatusFilter};
-use crate::platform::admission_payments::{
+use crate::clients::academic_lookup::{AcademicYearRef, ClassroomRef, GradeRef, SemesterRef};
+use crate::clients::admission_lookup::{AdmissionApplicationRef, AdmissionStatusFilter};
+use crate::clients::admission_payments::{
     AdmissionPaymentBankAccountRef, AdmissionPaymentRef, AdmissionPaymentStatus,
 };
-use crate::platform::identity_lookup::SchoolProfileRef;
-use crate::platform::payroll_runs::{
+use crate::clients::identity_lookup::SchoolProfileRef;
+use crate::clients::payroll_runs::{
     PayrollRunKind, PayrollRunRef, PayrollRunStatus, PayrollRunTotalsRef,
 };
-use crate::platform::student_types::{
-    StudentEnrollmentRef, StudentLookupRef, StudentRef, StudentStatusFilter,
-};
+use crate::clients::student_types::{StudentEnrollmentRef, StudentLookupRef, StudentStatusFilter};
 use crate::shared::enums::{
     AccountType, BillAdjustmentKind, BillScheduleStatus, BillStatus, BillingCycle,
     BudgetPlanStatus, CashAccountType, CashTransactionStatus, CashierDepositSourceType,
@@ -89,7 +87,6 @@ use crate::shared::enums::{
         PayrollRunRef,
         StudentStatusFilter,
         StudentLookupRef,
-        StudentRef,
         StudentEnrollmentRef,
     ))
 )]

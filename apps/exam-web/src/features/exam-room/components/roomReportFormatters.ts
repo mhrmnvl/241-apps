@@ -1,4 +1,5 @@
 import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
+import { OFFLINE_KIND_LABELS } from '@/features/exam-activity/types'
 import type { RoomReport } from '../types'
 
 const numberWords = [
@@ -36,9 +37,6 @@ export const spellNumber = (n: number): string => {
 export const capitalizeWords = (text: string) =>
   text.replace(/\b[a-z]/g, (c) => c.toUpperCase())
 
-const offlineWords = { WRITTEN: 'tertulis', PRACTICAL: 'praktik' } as const
-const kindLabels = { WRITTEN: 'Written', PRACTICAL: 'Practical' } as const
-
 const subjectsOf = (
   rows: RoomReport['schedules'],
   label: (row: RoomReport['schedules'][number], name: string) => string,
@@ -64,7 +62,7 @@ export const offlineSubjectsOf = (schedules: RoomReport['schedules']) =>
     (row, name) =>
       row.offlineKind == null
         ? name
-        : `${name} (${offlineWords[row.offlineKind]})`,
+        : `${name} (${OFFLINE_KIND_LABELS[row.offlineKind].toLowerCase()})`,
   )
 
 export const buildReportLines = (schedules: RoomReport['schedules']) =>
@@ -72,7 +70,7 @@ export const buildReportLines = (schedules: RoomReport['schedules']) =>
     key: row.scheduleId ?? row.activityId ?? String(index),
     title: row.packageTitle ?? row.subjectName ?? '-',
     offline: row.deliveryMode === 'OFFLINE',
-    kind: row.offlineKind == null ? null : kindLabels[row.offlineKind],
+    kind: row.offlineKind == null ? null : OFFLINE_KIND_LABELS[row.offlineKind],
     startsAt: formatTime(row.startsAt),
     endsAt: formatTime(row.endsAt),
     registered: row.registeredCount,

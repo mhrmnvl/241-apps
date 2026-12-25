@@ -7,7 +7,7 @@ use uuid::Uuid;
 use crate::modules::exam_rooms::domain::monitor::{ExamRoomActivityRef, MonitorSessionRecord};
 use crate::modules::exam_rooms::domain::reports::{ExamRoomFieldNote, ExamRoomReportAbsence};
 use crate::modules::exam_rooms::domain::{ExamRoomSeat, ExamSessionAuditLog};
-use crate::modules::exam_rooms::dtos::{RoomReportDto, RoomReportSlotDto};
+use crate::modules::exam_rooms::dto::{RoomReportDto, RoomReportSlotDto};
 use crate::modules::exam_rooms::repo;
 use crate::modules::exam_schedules::{ExamSchedule, list_schedules_for_event_window};
 use crate::state::ExamState;

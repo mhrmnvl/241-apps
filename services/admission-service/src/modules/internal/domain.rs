@@ -1,14 +1,14 @@
 use platform_core::error::AppError;
+use platform_core::pagination::PaginationParams;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
 use crate::shared::enums::{AdmissionPaymentStatus, AdmissionStatus};
 
-pub const DEFAULT_INTERNAL_APPLICATIONS_LIMIT: i64 = 50;
-pub const DEFAULT_INTERNAL_PAYMENTS_LIMIT: i64 = 200;
-pub const MAX_INTERNAL_LIMIT: i64 = 1000;
-pub const MAX_BY_USERS_IDS: usize = 500;
+pub(super) const DEFAULT_INTERNAL_PAYMENTS_LIMIT: i64 = 200;
+pub(super) const MAX_INTERNAL_LIMIT: i64 = 1000;
+pub(super) const MAX_BY_USERS_IDS: usize = 500;
 
 #[derive(Debug, Default, IntoParams)]
 #[into_params(parameter_in = Query)]
@@ -18,6 +18,7 @@ pub(crate) struct InternalApplicationsQuery {
     pub status: Option<AdmissionStatus>,
     #[param(rename = "waveId")]
     pub wave_id: Option<Uuid>,
+    pub page: Option<i64>,
     pub limit: Option<i64>,
 }
 
@@ -35,12 +36,12 @@ pub(crate) struct InternalByUsersRequest {
     pub user_ids: Vec<Uuid>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub(crate) struct InternalApplicationsFilter {
     pub search: Option<String>,
     pub status: Option<AdmissionStatus>,
     pub wave_id: Option<Uuid>,
-    pub limit: i64,
+    pub page: PaginationParams,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

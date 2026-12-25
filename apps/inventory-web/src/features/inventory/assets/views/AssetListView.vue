@@ -60,11 +60,9 @@ const tableColumns = computed(() =>
       #actions
     >
       <Button @click="void router.push('/assets/create')">
-        <Plus class="size-4" />
-        Tambah Aset
+        <Plus class="size-4" /> Tambah Aset
       </Button>
     </template>
-
     <ServiceUnavailable
       v-if="loadError"
       subject="Daftar aset"
@@ -72,7 +70,6 @@ const tableColumns = computed(() =>
       :retry="() => void refetch()"
       :is-retrying="isFetching"
     />
-
     <DataTable
       v-else
       mobile="cards"

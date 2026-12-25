@@ -17,8 +17,8 @@ use crate::state::IdentityState;
 
 pub fn router() -> Router<IdentityState> {
     Router::new()
-        .route("/audit-logs", get(list).post(ingest))
-        .route("/audit-logs/summary", get(summary))
+        .route("/audit-logs", get(handle_list).post(handle_ingest))
+        .route("/audit-logs/summary", get(handle_summary))
 }
 
 #[utoipa::path(
@@ -30,13 +30,13 @@ pub fn router() -> Router<IdentityState> {
     params(ListAuditLogsQuery),
     responses((status = 200, body = PaginatedResponse<AuditLogEntryResponseDto>), (status = 401), (status = 403))
 )]
-pub async fn list(
+pub async fn handle_list(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Query(query): Query<ListAuditLogsQuery>,
 ) -> Result<PaginatedResponse<AuditLogEntryResponseDto>, AppError> {
     assert_permissions(&user, &["audit-logs.read"])?;
-    let paging = query.pagination().normalize();
+    let paging = query.pagination().validated()?;
     let (items, total) = list_audit_logs::execute(&state.pool, &query).await?;
     Ok(PaginatedResponse::new(
         items,
@@ -54,7 +54,7 @@ pub async fn list(
     security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<AuditLogStatsResponseDto>), (status = 401), (status = 403))
 )]
-pub async fn summary(
+pub async fn handle_summary(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
 ) -> Result<ApiResponse<AuditLogStatsResponseDto>, AppError> {
@@ -74,7 +74,7 @@ pub async fn summary(
         (status = 401)
     )
 )]
-pub async fn ingest(
+pub async fn handle_ingest(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Json(dto): Json<IngestAuditLogDto>,

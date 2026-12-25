@@ -3,6 +3,7 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic::{ClassroomDetail, SemesterContext};
 use crate::modules::exam_activities::{
     ActivityEventRef, ActivityRuleCheck, ActivityTokenMode, assert_type_allowed,
 };
@@ -11,10 +12,9 @@ use crate::modules::exam_schedules::domain::{
     ExamSchedule, ScheduleWindow, assert_window_not_past, validate_min_submit_minutes,
     validate_schedule_window,
 };
-use crate::modules::exam_schedules::dtos::CreateExamScheduleRequest;
+use crate::modules::exam_schedules::dto::CreateExamScheduleRequest;
 use crate::modules::exam_schedules::repo;
 use crate::modules::exam_schedules::repo::write::NewExamSchedule;
-use crate::platform::academic::{ActiveSemester, ClassroomRef};
 use crate::shared::schedule_scope::ScheduleScopeTarget;
 use crate::shared::teacher_scope::has_permission;
 use crate::state::ExamState;
@@ -25,7 +25,7 @@ async fn load_classroom_and_semester(
     state: &ExamState,
     classroom_id: Uuid,
     package_grade_id: Uuid,
-) -> Result<(ActiveSemester, ClassroomRef), AppError> {
+) -> Result<(SemesterContext, ClassroomDetail), AppError> {
     let semester = state
         .academic
         .active_semester()

@@ -4,13 +4,13 @@ use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::ClassroomDetail;
 use crate::modules::enrollments::domain::{ClassSeats, FullClass, Placement};
 use crate::modules::enrollments::ensure::duplicate_enrollment;
 use crate::modules::enrollments::place::{find_full_classes_in_tx, place_in_tx};
 use crate::modules::promotions::domain::{
     PromotionAction, PromotionResultDto, PromotionStudentInput,
 };
-use crate::platform::academic_types::ClassroomDetail;
 
 #[derive(Debug, Clone, FromRow)]
 pub(crate) struct ActivePromotionEnrollmentRow {

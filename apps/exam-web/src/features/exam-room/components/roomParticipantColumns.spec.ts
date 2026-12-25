@@ -239,7 +239,7 @@ describe('action cell permissions', () => {
     expect(labels).toContain('Riwayat Kejadian')
     expect(labels).toContain('Lepas Perangkat')
     expect(labels).not.toContain('Buka Kembali Sesi')
-    expect(labels).not.toContain('Reset Ulang Sesi')
+    expect(labels).not.toContain('Atur Ulang Sesi')
     expect(labels).not.toContain('Tambah Waktu')
   })
 
@@ -249,7 +249,7 @@ describe('action cell permissions', () => {
     expect(labels).not.toContain('Riwayat Kejadian')
 
     expect(labels).toContain('Buka Kembali Sesi')
-    expect(labels).toContain('Reset Ulang Sesi')
+    expect(labels).toContain('Atur Ulang Sesi')
     expect(labels).toContain('Tambah Waktu')
     expect(labels).toContain('Izinkan Masuk Terlambat')
   })
@@ -257,7 +257,7 @@ describe('action cell permissions', () => {
   it('shows them to a coordinator who holds both abilities', () => {
     const labels = actionLabels({ supervise: true, recover: true })
 
-    expect(labels).toContain('Reset Ulang Sesi')
+    expect(labels).toContain('Atur Ulang Sesi')
     expect(labels).toContain('Catat Absen')
   })
 

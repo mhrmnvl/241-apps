@@ -55,7 +55,7 @@ pub(crate) async fn update(
     repo::patterns::update_pattern(pool, id, name.as_deref(), grace_minutes, input.is_default).await
 }
 
-pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<WorkPatternDto, AppError> {
+pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
     repo::patterns::soft_delete_pattern(pool, id).await
 }
 

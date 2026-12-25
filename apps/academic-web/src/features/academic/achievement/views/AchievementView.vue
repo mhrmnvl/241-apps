@@ -98,11 +98,9 @@ const columns = computed(() =>
         class="shrink-0"
         @click="openForm(null)"
       >
-        <Plus class="size-4" />
-        Tambah
+        <Plus class="size-4" /> Tambah
       </Button>
     </template>
-
     <Alert
       v-if="!canReadSemesters"
       role="status"
@@ -113,7 +111,6 @@ const columns = computed(() =>
         memiliki izin membaca daftar semester.
       </AlertDescription>
     </Alert>
-
     <Alert
       v-else-if="!canReadFields || !canReadLevels"
       role="status"
@@ -124,7 +121,6 @@ const columns = computed(() =>
         karena keterbatasan izin baca.
       </AlertDescription>
     </Alert>
-
     <ServiceUnavailable
       v-if="isError"
       subject="Data prestasi"
@@ -132,7 +128,6 @@ const columns = computed(() =>
       :retry="() => void refetch()"
       :is-retrying="isFetching"
     />
-
     <DataTable
       v-else
       mobile="cards"
@@ -157,7 +152,6 @@ const columns = computed(() =>
         <DataTableEmpty message="Belum ada prestasi." />
       </template>
     </DataTable>
-
     <template #dialogs>
       <AchievementFormDialog
         v-model:open="formOpen"

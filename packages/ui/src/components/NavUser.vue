@@ -134,7 +134,7 @@ const initials = computed(() => {
               @click="emit('changePassword')"
             >
               <KeyRound class="size-[var(--icon-control,0.875rem)]" />
-              Ganti Password
+              Ganti Kata Sandi
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />

@@ -28,7 +28,7 @@ pub(in crate::modules::bills) async fn apply_adjustment_tx(
 
     sqlx::query(
         "UPDATE student_bill_items \
-         SET waived_amount = $2, written_off_amount = $3, updated_at = NOW() \
+         SET waived_amount = $2, written_off_amount = $3, updated_at = now() \
          WHERE id = $1",
     )
     .bind(input.bill_item_id)
@@ -39,7 +39,7 @@ pub(in crate::modules::bills) async fn apply_adjustment_tx(
 
     sqlx::query(
         "UPDATE student_bills \
-         SET waived_amount = $2, written_off_amount = $3, status = $4, updated_at = NOW() \
+         SET waived_amount = $2, written_off_amount = $3, status = $4, updated_at = now() \
          WHERE id = $1",
     )
     .bind(input.bill_id)
@@ -61,14 +61,14 @@ pub(in crate::modules::bills) async fn mark_voided_tx(
     actor_id: Uuid,
 ) -> Result<BillRow, AppError> {
     sqlx::query(
-        "UPDATE student_bill_items SET is_voided = true, updated_at = NOW() WHERE bill_id = $1",
+        "UPDATE student_bill_items SET is_voided = true, updated_at = now() WHERE bill_id = $1",
     )
     .bind(id)
     .execute(&mut **tx)
     .await?;
     sqlx::query(
-        "UPDATE student_bills SET status = 'VOIDED', void_reason = $2, voided_by_id = $3, voided_at = NOW(), \
-             updated_at = NOW() \
+        "UPDATE student_bills SET status = 'VOIDED', void_reason = $2, voided_by_id = $3, voided_at = now(), \
+             updated_at = now() \
          WHERE id = $1",
     )
     .bind(id)
@@ -89,7 +89,7 @@ pub async fn apply_paid_amounts_tx(
     for update in updates {
         for item in &update.items {
             sqlx::query(
-                "UPDATE student_bill_items SET paid_amount = $2, updated_at = NOW() WHERE id = $1",
+                "UPDATE student_bill_items SET paid_amount = $2, updated_at = now() WHERE id = $1",
             )
             .bind(item.bill_item_id)
             .bind(item.new_paid_amount)
@@ -97,7 +97,7 @@ pub async fn apply_paid_amounts_tx(
             .await?;
         }
         sqlx::query(
-            "UPDATE student_bills SET paid_amount = $2, status = $3, updated_at = NOW() \
+            "UPDATE student_bills SET paid_amount = $2, status = $3, updated_at = now() \
              WHERE id = $1",
         )
         .bind(update.bill_id)

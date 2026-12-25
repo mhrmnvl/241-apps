@@ -1,5 +1,3 @@
-use std::fmt::Write as _;
-
 use platform_core::error::Refusal;
 
 use super::domain::RdmKind;
@@ -50,37 +48,6 @@ pub fn build_filled_file_name(original_name: &str) -> String {
         original_name
     };
     format!("{base} - terisi.xlsx")
-}
-
-fn is_rfc5987_unreserved(byte: u8) -> bool {
-    byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'!' | b'~')
-}
-
-pub(super) fn content_disposition_attachment(filename: &str) -> String {
-    let fallback: String = filename
-        .chars()
-        .map(|ch| {
-            if ch.is_ascii()
-                && (ch as u32) >= 0x20
-                && (ch as u32) <= 0x7e
-                && ch != '"'
-                && ch != '\\'
-            {
-                ch
-            } else {
-                '_'
-            }
-        })
-        .collect();
-    let mut encoded = String::with_capacity(filename.len() * 2);
-    for byte in filename.as_bytes() {
-        if is_rfc5987_unreserved(*byte) {
-            encoded.push(char::from(*byte));
-        } else {
-            let _ = write!(encoded, "%{byte:02X}");
-        }
-    }
-    format!("attachment; filename=\"{fallback}\"; filename*=UTF-8''{encoded}")
 }
 
 pub(super) fn build_class_subject_warning(

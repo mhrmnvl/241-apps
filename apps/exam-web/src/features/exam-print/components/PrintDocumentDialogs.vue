@@ -188,7 +188,7 @@ function changeCoverage(value: AcceptableValue) {
   >
     <DialogContent size="md">
       <DialogHeader standard>
-        <DialogTitle>Reset password siswa?</DialogTitle>
+        <DialogTitle>Atur ulang kata sandi siswa?</DialogTitle>
         <DialogDescription>
           Kata sandi lama semua siswa pada tampilan ini tidak berlaku lagi.
           Kartu yang sudah tercetak sebelumnya ikut tidak berlaku. Kata sandi
@@ -207,7 +207,7 @@ function changeCoverage(value: AcceptableValue) {
           :disabled="resetting"
           @click="emit('confirmReset')"
         >
-          Reset password
+          Atur ulang kata sandi
         </Button>
       </DialogFooter>
     </DialogContent>

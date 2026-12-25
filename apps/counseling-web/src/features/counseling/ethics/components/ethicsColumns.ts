@@ -11,7 +11,7 @@ import type { EthicsRule } from '../types'
 export interface EthicsColumnHandlers {
   canManage: boolean
   onEdit: (rule: EthicsRule) => void
-  onDelete: (rule: EthicsRule) => Promise<boolean>
+  onDelete: (rule: EthicsRule) => Promise<void>
 }
 
 export function createEthicsColumns(

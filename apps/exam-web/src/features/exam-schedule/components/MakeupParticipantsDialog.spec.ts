@@ -14,9 +14,7 @@ vi.mock('../services/examScheduleService', () => ({
   examScheduleService: { loadParticipants, removeParticipant },
 }))
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => permissions.has(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => permissions.has(code) }),
 }))
 
 type Wrapper = Pick<VueWrapper, 'findAll' | 'get'>

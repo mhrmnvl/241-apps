@@ -5,7 +5,7 @@ use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::modules::report_cards::dtos::ReportCardSubjectDto;
+use crate::modules::report_cards::dto::ReportCardSubjectDto;
 use crate::shared::types::PredicateLetter;
 
 #[derive(Debug, Clone)]

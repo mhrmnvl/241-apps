@@ -1,4 +1,5 @@
 import { computed, ref, watch } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
@@ -7,6 +8,7 @@ import {
 } from '@/features/academic/classroom'
 import { semesterApi } from '@/features/academic/semester'
 import { achievementApi } from '../api/achievementApi'
+import { queryKeys } from '@/shared/queryKeys'
 
 const KEY = ['academic', 'achievements'] as const
 
@@ -26,7 +28,7 @@ export function useAchievements() {
   const semesterId = ref('')
 
   const semestersQuery = useQuery({
-    queryKey: ['academic', 'semesters', 'all'],
+    queryKey: queryKeys.semestersAll,
     queryFn: () => semesterApi.list(),
     enabled: canReadSemesters,
   })
@@ -35,26 +37,26 @@ export function useAchievements() {
     () => semestersQuery.data.value,
     (list) => {
       if (semesterId.value || !list?.length) return
-      const current = list.find((s) => s.isActive) ?? list[0]
+      const current = findActive(list)
       if (current) semesterId.value = current.id
     },
     { immediate: true },
   )
 
   const classroomsQuery = useQuery({
-    queryKey: ['academic', 'classrooms', 'all'],
+    queryKey: queryKeys.classroomsAll,
     queryFn: () => classroomApi.list(),
     enabled: canReadClassrooms,
   })
 
   const fieldsQuery = useQuery({
-    queryKey: ['academic', 'competition-fields', 'all'],
+    queryKey: queryKeys.competitionFieldsAll,
     queryFn: () => achievementApi.fields(),
     enabled: canReadFields,
   })
 
   const levelsQuery = useQuery({
-    queryKey: ['academic', 'competition-levels', 'all'],
+    queryKey: queryKeys.competitionLevelsAll,
     queryFn: () => achievementApi.levels(),
     enabled: canReadLevels,
   })

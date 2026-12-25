@@ -29,7 +29,7 @@ async fn update_submit_row_tx(
              attachment_storage_key = $4, attachment_mime_type = $5,
              attachment_size_bytes = $6, attachment_original_name = $7,
              attachment_uploaded_by_id = $8, attachment_uploaded_at = $9,
-             updated_at = NOW()
+             updated_at = now()
          WHERE id = $1 AND status = 'DRAFT'
          RETURNING {REPORT_COLS}"
     );
@@ -95,7 +95,7 @@ async fn update_attachment_row_tx(
          SET attachment_storage_key = $2, attachment_mime_type = $3,
              attachment_size_bytes = $4, attachment_original_name = $5,
              attachment_uploaded_by_id = $6, attachment_uploaded_at = $7,
-             updated_at = NOW()
+             updated_at = now()
          WHERE id = $1 AND status = 'SUBMITTED'
          RETURNING {REPORT_COLS}"
     );

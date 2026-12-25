@@ -110,8 +110,8 @@ describe('AlbumFormView', () => {
     const album = {
       id: 'alb-1',
       authorId: 'u-1',
-      title: 'Mabit Santri',
-      slug: 'mabit-santri',
+      title: 'Mabit Siswa',
+      slug: 'mabit-siswa',
       description: 'Dokumentasi',
       eventDate: '2026-08-17',
       status: 'DRAFT' as const,
@@ -126,7 +126,7 @@ describe('AlbumFormView', () => {
     const wrapper = await mountAlbumForm('/admin/gallery/new')
     await flushPromises()
 
-    await wrapper.find('input[name="title"]').setValue('Mabit Santri')
+    await wrapper.find('input[name="title"]').setValue('Mabit Siswa')
     await wrapper.find('[data-testid="album-date-stub"]').setValue('2026-08-17')
     const saveBtn = wrapper
       .findAll('button')
@@ -136,7 +136,7 @@ describe('AlbumFormView', () => {
 
     expect(galleryApi.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: 'Mabit Santri',
+        title: 'Mabit Siswa',
         eventDate: '2026-08-17',
       }),
     )

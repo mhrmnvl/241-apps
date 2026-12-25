@@ -7,7 +7,7 @@ use crate::modules::calendars::domain::{
     CreateAcademicCalendarInput, UpdateAcademicCalendarInput, merge_patch_opt, validate_date_range,
     validate_time_pair,
 };
-use crate::modules::calendars::dtos::{
+use crate::modules::calendars::dto::{
     AcademicCalendarDto, CalendarListFilter, CalendarState, PagedAcademicCalendars,
     ResolvedCalendarUpdate, ValidatedUpdateAcademicCalendar,
 };

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
@@ -24,7 +25,7 @@ import {
 import type { AttendancePeriodRow } from '../types'
 
 const { can } = useRoleGuard()
-const currentYear = new Date().getFullYear()
+const currentYear = currentYearWib()
 const YEAR_OPTIONS = yearOptions(currentYear)
 
 const year = ref(currentYear)
@@ -98,7 +99,6 @@ const tableColumns = computed(() =>
         </li>
       </ul>
     </div>
-
     <ServiceUnavailable
       v-if="periodsQuery.isError.value"
       subject="Periode kehadiran"
@@ -106,7 +106,6 @@ const tableColumns = computed(() =>
       :retry="() => void periodsQuery.refetch()"
       :is-retrying="periodsQuery.isFetching.value"
     />
-
     <DataTable
       v-else
       mobile="cards"

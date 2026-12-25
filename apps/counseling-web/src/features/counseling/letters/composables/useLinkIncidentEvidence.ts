@@ -3,18 +3,17 @@ import { computed, ref, watch } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { toValue } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { incidentsService } from '@/features/counseling/incidents/services/incidentsService'
 import type { LetterDetail } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useLinkIncidentEvidence(
   open: MaybeRefOrGetter<boolean>,
   letter: MaybeRefOrGetter<LetterDetail>,
 ) {
-  const { hasPermission } = useAuthSession()
-  const canReadIncidents = computed(() =>
-    hasPermission('counseling-incidents.read'),
-  )
+  const { can } = useRoleGuard()
+  const canReadIncidents = computed(() => can('counseling-incidents.read'))
 
   const allowedStudentIds = computed(() => {
     const current = toValue(letter)
@@ -33,12 +32,10 @@ export function useLinkIncidentEvidence(
   const includeInPrint = ref(true)
 
   const incidentsQuery = useQuery({
-    queryKey: [
-      'counseling',
-      'incidents-for-letter-link',
+    queryKey: queryKeys.incidentsForLetterLink(
       () => toValue(letter).id,
       allowedStudentIds,
-    ],
+    ),
     queryFn: async () => {
       const lists = await Promise.all(
         allowedStudentIds.value.map((studentId) =>
@@ -94,7 +91,7 @@ export function useLinkIncidentEvidence(
   )
 
   const incidentDetailQuery = useQuery({
-    queryKey: ['counseling', 'incident', selectedIncidentId],
+    queryKey: queryKeys.incident(selectedIncidentId),
     queryFn: () => incidentsService.getById(selectedIncidentId.value),
     enabled: computed(
       () =>

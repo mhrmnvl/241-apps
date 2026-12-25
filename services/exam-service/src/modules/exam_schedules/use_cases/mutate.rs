@@ -9,7 +9,7 @@ use crate::modules::exam_schedules::domain::{
     ExamSchedule, ExamScheduleKind, ExamScheduleStatus, ScheduleWindow,
     assert_post_session_patch_allowed, validate_min_submit_minutes, validate_schedule_window,
 };
-use crate::modules::exam_schedules::dtos::{EventPatch, UpdateExamScheduleRequest};
+use crate::modules::exam_schedules::dto::{EventPatch, UpdateExamScheduleRequest};
 use crate::modules::exam_schedules::repo;
 use crate::modules::exam_schedules::repo::window::{ScheduleWindowFields, UpdateWindowOutcome};
 use crate::modules::exam_schedules::repo::write::CancelOutcome;

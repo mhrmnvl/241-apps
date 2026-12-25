@@ -38,7 +38,7 @@ describe('schoolIdentityProvider', () => {
       id: 'student-user-1',
       username: '241001',
       isActive: true,
-      name: 'Ahmad Santri',
+      name: 'Ahmad Siswa',
       roles: [],
       permissions: ['classrooms.read-own', 'schedules.read-own'],
     })
@@ -128,6 +128,7 @@ describe('schoolIdentityProvider', () => {
               position: {
                 id: 'pos-1',
                 name: 'Guru Mata Pelajaran',
+                code: null,
                 isActive: true,
                 category: { id: 'cat-1', name: 'Pendidik' },
               },
@@ -140,6 +141,7 @@ describe('schoolIdentityProvider', () => {
               position: {
                 id: 'pos-2',
                 name: 'Wali Kelas',
+                code: null,
                 isActive: true,
                 category: { id: 'cat-2', name: 'Tambahan' },
               },

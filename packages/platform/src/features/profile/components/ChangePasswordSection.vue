@@ -40,14 +40,14 @@ const onSubmit = handleSubmit(async (values) => {
       newPassword: values.newPassword,
     })
     toast.success(
-      'Password berhasil diubah. Sesi di perangkat lain telah dicabut.',
+      'Kata sandi berhasil diubah. Sesi di perangkat lain telah dicabut.',
     )
     resetForm()
   } catch (error) {
     const message = passwordError(error)
     if (message && values.newPassword === fields.newPassword)
       verdict.value = message
-    else if (!message) notifyError(error, 'Gagal mengubah password.')
+    else if (!message) notifyError(error, 'Gagal mengubah kata sandi.')
   }
 })
 </script>
@@ -61,7 +61,7 @@ const onSubmit = handleSubmit(async (values) => {
       <FloatingField
         v-slot="{ componentField }"
         name="currentPassword"
-        label="Password Saat Ini"
+        label="Kata Sandi Saat Ini"
         required
       >
         <FormControl>
@@ -75,7 +75,7 @@ const onSubmit = handleSubmit(async (values) => {
       <FloatingField
         v-slot="{ componentField }"
         name="newPassword"
-        label="Password Baru"
+        label="Kata Sandi Baru"
         required
       >
         <FormControl>
@@ -93,7 +93,7 @@ const onSubmit = handleSubmit(async (values) => {
       <FloatingField
         v-slot="{ componentField }"
         name="confirmPassword"
-        label="Konfirmasi Password Baru"
+        label="Konfirmasi Kata Sandi Baru"
         required
       >
         <FormControl>
@@ -113,7 +113,7 @@ const onSubmit = handleSubmit(async (values) => {
             v-if="isSubmitting"
             class="h-4 w-4 animate-spin"
           />
-          {{ isSubmitting ? 'Menyimpan...' : 'Ubah Password' }}
+          {{ isSubmitting ? 'Menyimpan...' : 'Ubah Kata Sandi' }}
         </Button>
       </div>
     </form>

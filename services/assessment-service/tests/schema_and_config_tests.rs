@@ -5,14 +5,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use assessment_service::app::build_router;
-use assessment_service::config::{
-    AssessmentConfig, DEFAULT_BULK_REQUEST_TIMEOUT_SECS, DEFAULT_PORT,
-};
+use assessment_service::config::{AssessmentConfig, DEFAULT_PORT};
 use assessment_service::openapi::build_openapi_document;
-use assessment_service::shared::pagination::LocalPaginationParams;
 use assessment_service::shared::types::{
-    AssessmentType, AttendanceStatus, CocurricularLevel, PredicateLetter, PrintSchoolHeader,
-    PromotionStatus, ScaleBand, SignerDto, SignersDto,
+    AssessmentType, AttendanceStatus, CocurricularLevel, PredicateLetter, PredicateWord,
+    PrintSchoolHeader, PromotionStatus, SignerDto, SignersDto,
 };
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
@@ -26,7 +23,7 @@ use sqlx::PgPool;
 use sqlx::postgres::PgQueryResult;
 use tower::ServiceExt as _;
 
-const EXPECTED_TABLES: [&str; 17] = [
+const EXPECTED_TABLES: [&str; 19] = [
     "assessment_weights",
     "assessment_items",
     "student_scores",
@@ -44,6 +41,8 @@ const EXPECTED_TABLES: [&str; 17] = [
     "cocurricular_scores",
     "rdm_accounts",
     "rdm_pushes",
+    "persis_report_settings",
+    "persis_report_packages",
 ];
 
 fn base_env() -> HashMap<&'static str, String> {
@@ -75,14 +74,13 @@ fn assert_pg_code(result: Result<PgQueryResult, sqlx::Error>, expected: &str) ->
 }
 
 #[test]
-fn config_parses_defaults_clamps_timeout_and_reads_optional_principal_role_code() -> TestResult {
+fn config_parses_defaults_and_clamps_timeout() -> TestResult {
     assert_eq!(DEFAULT_PORT, 4000);
-    assert_eq!(DEFAULT_BULK_REQUEST_TIMEOUT_SECS, 60);
 
     let env = base_env();
     let cfg = AssessmentConfig::from_env_with(|key| env.get(key).cloned())?;
     assert_default_config_values(&cfg);
-    assert_config_timeout_and_principal_variants()?;
+    assert_config_timeout_variants()?;
     assert_config_missing_and_invalid_vars();
     Ok(())
 }
@@ -96,7 +94,6 @@ fn assert_default_config_values(cfg: &AssessmentConfig) {
     assert_eq!(cfg.student_service_url, "http://127.0.0.1:3900");
     assert_eq!(cfg.employee_service_url, "http://127.0.0.1:3400");
     assert_eq!(cfg.presence_service_url, "http://127.0.0.1:3500");
-    assert_eq!(cfg.principal_role_code, None);
     assert_eq!(cfg.profile_lookup_cache_ttl, Duration::from_millis(60_000));
     assert_eq!(cfg.profile_lookup_cache_max_entries, 2_000);
     assert_eq!(cfg.upstream_timeout, Duration::from_millis(10_000));
@@ -150,23 +147,16 @@ fn rdm_push_config_validates_url_key_length_and_redacts_secret_in_debug() -> Tes
     Ok(())
 }
 
-fn assert_config_timeout_and_principal_variants() -> TestResult {
+fn assert_config_timeout_variants() -> TestResult {
     let mut low = base_env();
-    low.insert("BULK_REQUEST_TIMEOUT_SECS", "5".to_owned());
-    low.insert("PRINCIPAL_ROLE_CODE", "   ".to_owned());
+    low.insert("BULK_REQUEST_TIMEOUT", "5s".to_owned());
     let low_cfg = AssessmentConfig::from_env_with(|key| low.get(key).cloned())?;
     assert_eq!(low_cfg.bulk_request_timeout, Duration::from_secs(15));
-    assert_eq!(low_cfg.principal_role_code, None);
 
     let mut high = base_env();
-    high.insert("BULK_REQUEST_TIMEOUT_SECS", "999".to_owned());
-    high.insert("PRINCIPAL_ROLE_CODE", "  HEAD_MADRASAH  ".to_owned());
+    high.insert("BULK_REQUEST_TIMEOUT", "999s".to_owned());
     let high_cfg = AssessmentConfig::from_env_with(|key| high.get(key).cloned())?;
     assert_eq!(high_cfg.bulk_request_timeout, Duration::from_secs(300));
-    assert_eq!(
-        high_cfg.principal_role_code.as_deref(),
-        Some("HEAD_MADRASAH")
-    );
     Ok(())
 }
 
@@ -192,51 +182,12 @@ fn assert_config_missing_and_invalid_vars() {
     }
 
     let mut invalid = base_env();
-    invalid.insert("BULK_REQUEST_TIMEOUT_SECS", "bad-number".to_owned());
+    invalid.insert("BULK_REQUEST_TIMEOUT", "bad-number".to_owned());
     let err = AssessmentConfig::from_env_with(|key| invalid.get(key).cloned());
     assert!(matches!(
         err,
-        Err(ConfigError::Invalid("BULK_REQUEST_TIMEOUT_SECS", _))
+        Err(ConfigError::Invalid("BULK_REQUEST_TIMEOUT", _))
     ));
-}
-
-#[test]
-fn pagination_clamps_limit_between_1_and_1000() {
-    let default_page = LocalPaginationParams {
-        page: None,
-        limit: None,
-    }
-    .normalize_default(10);
-    assert_eq!(default_page.page, 1);
-    assert_eq!(default_page.limit, 10);
-    assert_eq!(default_page.offset, 0);
-
-    let zero_clamped = LocalPaginationParams {
-        page: Some(0),
-        limit: Some(0),
-    }
-    .normalize_default(20);
-    assert_eq!(zero_clamped.page, 1);
-    assert_eq!(zero_clamped.limit, 1);
-    assert_eq!(zero_clamped.offset, 0);
-
-    let max_clamped = LocalPaginationParams {
-        page: Some(3),
-        limit: Some(5000),
-    }
-    .normalize_default(20);
-    assert_eq!(max_clamped.page, 3);
-    assert_eq!(max_clamped.limit, 1000);
-    assert_eq!(max_clamped.offset, 2000);
-
-    let custom_default = LocalPaginationParams {
-        page: Some(2),
-        limit: None,
-    }
-    .normalize_default(25);
-    assert_eq!(custom_default.page, 2);
-    assert_eq!(custom_default.limit, 25);
-    assert_eq!(custom_default.offset, 25);
 }
 
 #[test]
@@ -254,8 +205,7 @@ fn shared_types_serialize_screaming_snake_case_and_parse_db_values() -> TestResu
     );
     assert_eq!(CocurricularLevel::from_db("SB")?, CocurricularLevel::Sb);
 
-    let band = ScaleBand {
-        min_score: 90.0,
+    let band = PredicateWord {
         letter: PredicateLetter::A,
         label: "Sangat Baik".to_owned(),
     };
@@ -296,7 +246,7 @@ async fn assert_tables_columns_and_rdm_seed(pool: &PgPool) -> TestResult {
     )
     .fetch_all(pool)
     .await?;
-    assert_eq!(tables.len(), 17);
+    assert_eq!(tables.len(), 19);
     let table_set: HashSet<&str> = tables.iter().map(String::as_str).collect();
     for expected in EXPECTED_TABLES {
         assert!(table_set.contains(expected), "missing table {expected}");
@@ -483,7 +433,7 @@ async fn assert_attendances_nulls_not_distinct_and_gin_index(pool: &PgPool) -> T
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn schema_creates_all_17_tables_seeds_rdm_and_enforces_checks_and_nulls_not_distinct(
+async fn schema_creates_all_19_tables_seeds_rdm_and_enforces_checks_and_nulls_not_distinct(
     pool: PgPool,
 ) -> TestResult {
     assert_tables_columns_and_rdm_seed(&pool).await?;
@@ -569,7 +519,7 @@ async fn migration_0002_backfills_unique_exam_event_ids_and_skips_ambiguous_or_o
     ] {
         sqlx::query(
             "INSERT INTO exam_scores (exam_session_id, enrollment_id, student_id, subject_id, grade_id, classroom_id, semester_id, exam_title, event_id, event_name, exam_type, raw_score, max_score, score, graded_at) \
-             VALUES ($1::uuid, $2::uuid, gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Ujian', $3::uuid, $4, $5, 85, 100, 85, NOW())",
+             VALUES ($1::uuid, $2::uuid, gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Ujian', $3::uuid, $4, $5, 85, 100, 85, now())",
         )
         .bind(sess)
         .bind(enr)

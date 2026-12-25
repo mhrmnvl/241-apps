@@ -4,13 +4,13 @@ use std::hash::BuildHasher;
 use uuid::Uuid;
 
 use super::{DashboardBillItemRecapRow, DashboardClassActivityRecap, PayerGroup};
-use crate::platform::academic_lookup::ClassroomRef;
-use crate::platform::student_lookup::{StudentLookupRef, StudentStatusFilter};
+use crate::clients::academic_lookup::ClassroomRef;
+use crate::clients::student_lookup::{StudentLookupRef, StudentStatusFilter};
 use crate::shared::enums::PayerKind;
 use crate::shared::money::ratio_percent_2dp;
 
 #[must_use]
-pub fn parse_grade_level_from_name(name: &str) -> Option<i32> {
+pub(crate) fn parse_grade_level_from_name(name: &str) -> Option<i32> {
     for token in name.split(|c: char| !c.is_ascii_alphanumeric()) {
         if (1..=2).contains(&token.len())
             && token.bytes().all(|b| b.is_ascii_digit())
@@ -114,7 +114,7 @@ struct MutableGroup {
 }
 
 #[must_use]
-pub fn build_activity_recaps_by_class<S1: BuildHasher, S2: BuildHasher>(
+pub(crate) fn build_activity_recaps_by_class<S1: BuildHasher, S2: BuildHasher>(
     rows: &[DashboardBillItemRecapRow],
     students_by_user_id: &HashMap<Uuid, StudentLookupRef, S1>,
     classroom_by_user_id: &HashMap<Uuid, ClassroomRef, S2>,

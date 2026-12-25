@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { computed, ref, watch, type Ref } from 'vue'
@@ -16,6 +17,7 @@ import type {
   TransferConfirmationStatus,
 } from '../../shared/types'
 import { transferConfirmationsService } from '../services/transferConfirmationsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useTransferConfirmations(canRead: Ref<boolean>) {
   const queryClient = useQueryClient()
@@ -30,13 +32,13 @@ export function useTransferConfirmations(canRead: Ref<boolean>) {
 
   const queryParams = computed<ListTransferConfirmationsQuery>(() => ({
     page: page.value,
-    limit: 20,
+    limit: PAGINATION.DEFAULT_PAGE_SIZE,
     ...(statusFilter.value !== 'ALL' && { status: statusFilter.value }),
     ...(search.value.trim() && { search: search.value.trim() }),
   }))
 
   const listQuery = useQuery({
-    queryKey: ['finance', 'transfer-confirmations', queryParams],
+    queryKey: queryKeys.transferConfirmationsList(queryParams),
     queryFn: () => transferConfirmationsService.list(queryParams.value),
     enabled: canRead,
     placeholderData: keepPreviousData,
@@ -79,7 +81,7 @@ export function useTransferConfirmations(canRead: Ref<boolean>) {
         `Konfirmasi transfer ${rejected.confirmationNumber} ditolak.`,
       )
       void queryClient.invalidateQueries({
-        queryKey: ['finance', 'transfer-confirmations'],
+        queryKey: queryKeys.transferConfirmations,
       })
     },
   })

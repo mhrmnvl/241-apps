@@ -1,3 +1,5 @@
+mod common;
+
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -5,16 +7,16 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
+use exam_service::clients::academic::HttpAcademicLookup;
+use exam_service::clients::assessment::{HttpScorePublisher, PublishOutcome, ScorePublisherPort};
+use exam_service::clients::employee::HttpEmployeeLookup;
+use exam_service::clients::identity::HttpIdentityDirectory;
+use exam_service::clients::student::HttpStudentLookup;
 use exam_service::modules::exam_offline::domain::OFFLINE_IMPORT_MAX_BYTES;
 use exam_service::modules::exam_offline::sheet_parser::parse_score_sheet;
 use exam_service::modules::exam_offline::{
     ExamOfflineApi, bulk_router, publish_pending_offline_scores, router, upload_router,
 };
-use exam_service::platform::academic::HttpAcademicLookup;
-use exam_service::platform::assessment::{HttpScorePublisher, PublishOutcome, ScorePublisherPort};
-use exam_service::platform::employee::HttpEmployeeLookup;
-use exam_service::platform::identity::HttpIdentityDirectory;
-use exam_service::platform::student::HttpStudentLookup;
 use exam_service::shared::score_payload::ExamScorePayload;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use jiff::{SignedDuration, Timestamp};
@@ -116,10 +118,8 @@ fn make_state(
     let client = ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3));
     let score_publisher = publisher.unwrap_or_else(|| {
         Arc::new(HttpScorePublisher::new(
-            http.clone(),
+            ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123".to_owned(),
-            Duration::from_secs(3),
         ))
     });
     Ok(ExamState {
@@ -445,7 +445,7 @@ async fn mount_academic_peers(server: &MockServer, w: &SeededOffline, year_id: U
     Mock::given(method("GET"))
         .and(path("/semesters/active"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": w.semester_id, "academicYearId": year_id }
+            "data": { "id": w.semester_id, "academicYearId": year_id, "typeCode": "ODD" }
         })))
         .mount(server)
         .await;
@@ -459,7 +459,7 @@ async fn mount_academic_peers(server: &MockServer, w: &SeededOffline, year_id: U
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": w.classroom_id, "gradeId": w.grade_id, "academicYearId": year_id, "name": "VII A" }]
+            "data": [{ "id": w.classroom_id, "gradeId": w.grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]
         })))
         .mount(server)
         .await;
@@ -479,7 +479,7 @@ async fn mount_offline_peers(server: &MockServer, w: &SeededOffline, year_id: Uu
         .mount(server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
                 { "userId": w.u_ani, "name": "Ani" },
@@ -582,7 +582,7 @@ async fn offline_endpoints_cover_all_6_ops_and_legacy_conflict_and_limit_codes(
         .and(query_param("employeeId", emp_id.to_string()))
         .and(query_param("semesterId", w.semester_id.to_string()))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "subjectId": w.subject_id, "classroomId": w.classroom_id }]
+            "data": [common::teaching_assignment(w.subject_id, w.classroom_id, w.grade_id)]
         })))
         .mount(&server)
         .await;
@@ -811,8 +811,9 @@ async fn mount_enrollments_and_seed_pending(
 ) -> Result<(Uuid, Uuid), sqlx::Error> {
     let (enr_ani, enr_citra) = (Uuid::new_v4(), Uuid::new_v4());
     for (stu, enr) in [(w.ani, enr_ani), (w.citra, enr_citra)] {
+        let active = format!("/student-enrollments/active/by-student/{stu}");
         Mock::given(method("GET"))
-            .and(path(format!("/student-enrollments/active/{stu}")))
+            .and(path(active))
             .and(query_param("semesterId", w.semester_id.to_string()))
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({
                 "data": {
@@ -933,14 +934,14 @@ async fn concurrent_offline_edit_during_inflight_publish_preserves_pending_cas(
     pool: PgPool,
 ) -> TestResult {
     let server = MockServer::start().await;
-    let admin_id = Uuid::new_v4();
-    let year_id = Uuid::new_v4();
+    let (admin_id, year_id) = (Uuid::new_v4(), Uuid::new_v4());
     let w = seed_offline_world(&pool, admin_id).await?;
 
     mount_identity(&server, "admin", admin_id, &["exam-grading.manage-all"]).await;
     mount_offline_peers(&server, &w, year_id).await;
+    let active = format!("/student-enrollments/active/by-student/{}", w.ani);
     Mock::given(method("GET"))
-        .and(path(format!("/student-enrollments/active/{}", w.ani)))
+        .and(path(active))
         .and(query_param("semesterId", w.semester_id.to_string()))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": {
@@ -1138,7 +1139,7 @@ async fn concurrent_first_insert_put_preserves_note_under_advisory_xact_lock(
     sqlx::query(
         "INSERT INTO exam_offline_results
          (schedule_id, student_id, raw_score, note, entered_by_id, entered_at)
-         VALUES ($1, $2, 40.0, 'catatan penting', $3, NOW())",
+         VALUES ($1, $2, 40.0, 'catatan penting', $3, now())",
     )
     .bind(w.schedule_id)
     .bind(w.ani)

@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
+import { compressImage } from '@mts241alikhlash/web-shared/utils/compress-image'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import {
   extractFirstFile,
@@ -95,7 +96,8 @@ watch(open, (isOpen) => {
 })
 
 async function handleUpload(event: Event) {
-  const file = extractFirstFile(event)
+  const picked = extractFirstFile(event)
+  const file = picked && (await compressImage(picked))
   if (!file) return
 
   const validationError = props.allowPdf

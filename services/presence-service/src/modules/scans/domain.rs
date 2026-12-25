@@ -6,13 +6,13 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-pub const DUPLICATE_SCAN_WINDOW_SECONDS: i64 = 60;
-pub const MAX_SCAN_BATCH_SIZE: usize = 500;
-pub const MAX_SCAN_CODE_LEN: usize = 64;
+pub(crate) const DUPLICATE_SCAN_WINDOW_SECONDS: i64 = 60;
+pub(crate) const MAX_SCAN_BATCH_SIZE: usize = 500;
+pub(crate) const MAX_SCAN_CODE_LEN: usize = 64;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum ScanOutcome {
+pub(crate) enum ScanOutcome {
     Accepted,
     Duplicate,
     RejectedUnknown,
@@ -22,7 +22,7 @@ pub enum ScanOutcome {
 }
 
 impl ScanOutcome {
-    pub const fn as_str(self) -> &'static str {
+    pub(crate) const fn as_str(self) -> &'static str {
         match self {
             Self::Accepted => "ACCEPTED",
             Self::Duplicate => "DUPLICATE",
@@ -33,7 +33,7 @@ impl ScanOutcome {
         }
     }
 
-    pub fn parse_db(raw: &str) -> Result<Self, AppError> {
+    pub(crate) fn parse_db(raw: &str) -> Result<Self, AppError> {
         match raw {
             "ACCEPTED" => Ok(Self::Accepted),
             "DUPLICATE" => Ok(Self::Duplicate),
@@ -50,20 +50,20 @@ impl ScanOutcome {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum ScanDirection {
+pub(crate) enum ScanDirection {
     CheckIn,
     CheckOut,
     None,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ScanReplayRow {
+pub(crate) struct ScanReplayRow {
     pub outcome: ScanOutcome,
     pub occurred_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ScanWithDeviceRow {
+pub(crate) struct ScanWithDeviceRow {
     pub id: Uuid,
     pub device_id: Uuid,
     pub credential_id: Option<Uuid>,
@@ -77,7 +77,7 @@ pub struct ScanWithDeviceRow {
 }
 
 #[derive(Debug, Clone, Default)]
-pub struct ListScansFilter {
+pub(crate) struct ListScansFilter {
     pub device_id: Option<Uuid>,
     pub credential_id: Option<Uuid>,
     pub outcome: Option<ScanOutcome>,
@@ -85,7 +85,7 @@ pub struct ListScansFilter {
     pub to_date: Option<Timestamp>,
 }
 
-pub fn validate_scan_code(raw: &str) -> Result<String, AppError> {
+pub(crate) fn validate_scan_code(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     let len = trimmed.chars().count();
     if !(1..=MAX_SCAN_CODE_LEN).contains(&len) {
@@ -97,15 +97,15 @@ pub fn validate_scan_code(raw: &str) -> Result<String, AppError> {
     Ok(trimmed.to_owned())
 }
 
-pub fn local_date_in_tz(instant: Timestamp, tz: &TimeZone) -> Date {
+pub(crate) fn local_date_in_tz(instant: Timestamp, tz: &TimeZone) -> Date {
     instant.to_zoned_datetime(tz.clone()).date()
 }
 
-pub fn is_duplicate_scan(occurred_at: Timestamp, recent_accepted: Timestamp) -> bool {
+pub(crate) fn is_duplicate_scan(occurred_at: Timestamp, recent_accepted: Timestamp) -> bool {
     (occurred_at - recent_accepted).abs() < SignedDuration::from_secs(DUPLICATE_SCAN_WINDOW_SECONDS)
 }
 
-pub fn sort_batch_scans<T>(items: &mut [T], occurred_at: impl Fn(&T) -> Option<Timestamp>) {
+pub(crate) fn sort_batch_scans<T>(items: &mut [T], occurred_at: impl Fn(&T) -> Option<Timestamp>) {
     items.sort_by_key(|item| {
         let ts = occurred_at(item);
         (ts.is_none(), ts)

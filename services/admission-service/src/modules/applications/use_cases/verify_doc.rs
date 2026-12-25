@@ -5,9 +5,9 @@ use uuid::Uuid;
 use crate::modules::applicant::AdmissionDocumentDto;
 use crate::modules::applications::domain::dto::{VerifyDocumentRequest, VerifyDocumentStatus};
 use crate::modules::applications::repo::commands::verify_doc_tx;
-use crate::shared::audit::record_audit;
 use crate::shared::enums::AdmissionDocumentStatus;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 pub(in crate::modules::applications) async fn execute(
     state: &AdmissionState,
@@ -42,12 +42,11 @@ pub(in crate::modules::applications) async fn execute(
 
     let actor = admin_id.to_string();
     let res_id = updated.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.document.verify",
-        "admission_documents",
-        Some(&res_id),
+        Some(actor),
+        "admission-documents.verify",
+        Some(res_id),
         Some(json!({
             "applicationId": application_id,
             "status": db_status,

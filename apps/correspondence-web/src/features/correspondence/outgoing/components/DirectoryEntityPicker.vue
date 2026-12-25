@@ -106,7 +106,7 @@ function applyEmployeesTable(): void {
 }
 
 const MODE_OPTIONS: readonly { value: DirectoryLookupMode; label: string }[] = [
-  { value: 'STUDENT', label: '1 Santri' },
+  { value: 'STUDENT', label: '1 Siswa' },
   { value: 'EMPLOYEE', label: '1 Pegawai' },
   { value: 'EMPLOYEES_MULTI', label: 'Banyak Pegawai' },
 ]
@@ -160,7 +160,7 @@ const MODE_OPTIONS: readonly { value: DirectoryLookupMode; label: string }[] = [
       :disabled="disabled"
       :label="
         activeMode === 'STUDENT'
-          ? 'Cari nama atau NIS santri'
+          ? 'Cari nama atau NIS siswa'
           : 'Cari nama atau NIP pegawai'
       "
     />

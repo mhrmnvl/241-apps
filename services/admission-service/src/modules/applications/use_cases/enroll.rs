@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::fields::{optional, parse_nisn};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -10,9 +11,9 @@ use crate::modules::applications::domain::dto::{
 use crate::modules::applications::domain::enroll_rules::build_enroll_payload;
 use crate::modules::applications::repo::enroll_commands::{begin_enroll_tx, mark_enrolled};
 use crate::modules::notifications;
-use crate::shared::audit::record_audit;
 use crate::shared::enums::{AdmissionNotificationType, AdmissionStatus, assert_transition};
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 struct ResolvedEnrollFields {
     nis: String,
@@ -37,16 +38,12 @@ fn resolve_enroll_fields(
         .map(str::to_owned)
         .ok_or_else(|| AppError::bad_request("NIS_NOT_COMPOSED"))?;
 
-    let req_nisn = req.nisn.as_deref().map(str::trim).filter(|s| !s.is_empty());
-    if req_nisn.is_some_and(|s| s.chars().count() > 20) {
-        return Err(AppError::bad_request("FIELD_TOO_LONG")
-            .with("field", "nisn")
-            .with("max", 20));
-    }
-    let fallback_nisn = app.nisn.as_deref().map(str::trim).filter(|s| !s.is_empty());
-    let nisn = req_nisn
-        .or(fallback_nisn)
-        .map(str::to_owned)
+    let nisn = optional(req.nisn.as_deref(), parse_nisn)
+        .and_then(|given| match given {
+            Some(nisn) => Ok(Some(nisn)),
+            None => optional(app.nisn.as_deref(), parse_nisn),
+        })
+        .map_err(|e| e.at("nisn"))?
         .ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "nisn"))?;
 
     let grade_id = req
@@ -73,21 +70,20 @@ async fn notify_and_audit_enroll(
         &state.pool,
         app_id,
         AdmissionNotificationType::StatusChange,
-        "Selamat bergabung sebagai santri",
+        "Selamat bergabung sebagai siswa",
         &format!(
-            "Anda telah resmi terdaftar sebagai santri dengan NIS {nis}. Akun ini kini dapat digunakan untuk mengakses aplikasi akademik."
+            "Anda telah resmi terdaftar sebagai siswa dengan NIS {nis}. Akun ini kini dapat digunakan untuk mengakses aplikasi akademik."
         ),
     )
     .await;
 
     let actor = actor_id.to_string();
     let res_id = app_id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.application.enroll",
-        "admission_applications",
-        Some(&res_id),
+        Some(actor),
+        "admissions.enroll",
+        Some(res_id),
         Some(json!({ "studentId": student_id, "nis": nis })),
     )
     .await;

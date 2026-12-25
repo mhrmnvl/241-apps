@@ -4,17 +4,17 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use crate::common::semesters::{active_semester, semester};
+use crate::common::semesters::semester;
 use assessment_service::app::build_router;
-use assessment_service::platform::academic_lookup::{
-    AcademicSettingSummary, ActiveSemester, ClassroomSummary, ExtracurricularRoster,
-    HomeroomSupervisor, ResolvedPassingScore, SemesterSummary, StudentAchievement, SubjectNameRef,
-    SubjectPlacementRef, TeachingAssignmentDetail,
+use assessment_service::clients::academic_lookup::{
+    AcademicSettingSummary, ClassroomDetail, ExtracurricularRoster, HomeroomSupervisor,
+    ResolvedPassingScore, SemesterContext, StudentAchievement, SubjectPlacementRef, SubjectSummary,
+    TeachingAssignmentDetail,
 };
-use assessment_service::platform::employee_lookup::EmployeeNumbers;
-use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
-use assessment_service::platform::profile_lookup::ProfileSummary;
-use assessment_service::platform::student_identity::StudentPersonalDataSummary;
+use assessment_service::clients::employee_lookup::{EmployeeNumbers, Official};
+use assessment_service::clients::enrollment_lookup::EnrollmentSummary;
+use assessment_service::clients::profile_lookup::ProfileSummary;
+use assessment_service::clients::student_identity::StudentPersonalDataSummary;
 use axum::Router;
 use axum::http::{Method, StatusCode};
 use jiff::civil::Date;
@@ -30,11 +30,11 @@ use crate::common::{
 };
 
 #[derive(Default, Clone)]
-pub struct RaporWorld {
+pub(crate) struct ReportWorld {
     pub setting: Option<AcademicSettingSummary>,
-    pub active_semester: Option<ActiveSemester>,
-    pub semesters: HashMap<Uuid, SemesterSummary>,
-    pub classrooms: HashMap<Uuid, ClassroomSummary>,
+    pub active_semester: Option<SemesterContext>,
+    pub semesters: HashMap<Uuid, SemesterContext>,
+    pub classrooms: HashMap<Uuid, ClassroomDetail>,
     pub supervises: HashMap<(Uuid, Uuid, Uuid), bool>,
     pub homeroom_supervisors: HashMap<(Uuid, Uuid), HomeroomSupervisor>,
     pub teaching_assignments: HashMap<Uuid, TeachingAssignmentDetail>,
@@ -42,14 +42,14 @@ pub struct RaporWorld {
     pub extracurricular_rosters: HashMap<Uuid, Vec<ExtracurricularRoster>>,
     pub achievements: HashMap<Uuid, Vec<StudentAchievement>>,
     pub subject_layouts: HashMap<Uuid, Vec<SubjectPlacementRef>>,
-    pub subjects: HashMap<Uuid, SubjectNameRef>,
+    pub subjects: HashMap<Uuid, SubjectSummary>,
     pub enrollments: HashMap<Uuid, EnrollmentSummary>,
     pub student_by_user: HashMap<Uuid, Uuid>,
     pub biodata: HashMap<Uuid, StudentPersonalDataSummary>,
     pub employee_by_user: HashMap<Uuid, Uuid>,
     pub employee_numbers: HashMap<Uuid, EmployeeNumbers>,
     pub profiles: HashMap<Uuid, ProfileSummary>,
-    pub role_users: HashMap<String, Vec<Uuid>>,
+    pub principal: Option<Official>,
     pub addresses: HashMap<Uuid, Value>,
     pub address_batch_calls: Arc<AtomicUsize>,
     pub max_address_batch_size: Arc<AtomicUsize>,
@@ -62,7 +62,7 @@ pub struct RaporWorld {
 }
 
 struct WorldResponder {
-    world: Arc<RwLock<RaporWorld>>,
+    world: Arc<RwLock<ReportWorld>>,
 }
 
 impl Respond for WorldResponder {
@@ -105,8 +105,14 @@ fn extract_ids(body: &Value, key: &str) -> Vec<Uuid> {
         })
 }
 
+fn by_ids<T: serde::Serialize>(known: &HashMap<Uuid, T>, body: &Value) -> ResponseTemplate {
+    let ids = extract_ids(body, "ids");
+    let found: Vec<_> = ids.iter().filter_map(|id| known.get(id)).collect();
+    ok_json(&json!(found))
+}
+
 fn route_academic(
-    world: &RaporWorld,
+    world: &ReportWorld,
     verb: &str,
     path: &str,
     query: &HashMap<String, String>,
@@ -117,39 +123,34 @@ fn route_academic(
 }
 
 fn route_academic_core(
-    world: &RaporWorld,
+    world: &ReportWorld,
     verb: &str,
     path: &str,
     query: &HashMap<String, String>,
     body: &Value,
 ) -> Option<ResponseTemplate> {
+    if verb == "GET" && path == "/schedules/lessons" {
+        return Some(ok_json(&json!([])));
+    }
     if verb == "GET" && path == "/academic-settings/summary" {
         return Some(ok_json(&json!(world.setting)));
     }
     if verb == "GET" && path == "/semesters/active" {
         return Some(ok_json(&json!(world.active_semester)));
     }
-    if verb == "GET" && path.starts_with("/semesters/") && path.ends_with("/summary") {
+    if verb == "GET" && path.starts_with("/semesters/") && path.ends_with("/context") {
         let id = path
             .trim_start_matches("/semesters/")
-            .trim_end_matches("/summary")
+            .trim_end_matches("/context")
             .parse::<Uuid>()
             .ok()?;
         return Some(ok_json(&json!(world.semesters.get(&id))));
     }
     if verb == "POST" && path == "/semesters/by-ids" {
-        let list: Vec<_> = extract_ids(body, "ids")
-            .iter()
-            .filter_map(|id| world.semesters.get(id).cloned())
-            .collect();
-        return Some(ok_json(&json!(list)));
+        return Some(by_ids(&world.semesters, body));
     }
     if verb == "POST" && path == "/classrooms/by-ids" {
-        let list: Vec<_> = extract_ids(body, "ids")
-            .iter()
-            .filter_map(|id| world.classrooms.get(id).cloned())
-            .collect();
-        return Some(ok_json(&json!(list)));
+        return Some(by_ids(&world.classrooms, body));
     }
     if verb == "GET" && path == "/classrooms/supervises" {
         let key = (
@@ -164,7 +165,7 @@ fn route_academic_core(
 }
 
 fn route_academic_extra(
-    world: &RaporWorld,
+    world: &ReportWorld,
     verb: &str,
     path: &str,
     query: &HashMap<String, String>,
@@ -188,10 +189,12 @@ fn route_academic_extra(
         ));
     }
     if verb == "POST" && path == "/teaching-assignments/by-ids" {
-        let list: Vec<_> = extract_ids(body, "ids")
-            .iter()
-            .filter_map(|id| world.teaching_assignments.get(id).cloned())
-            .collect();
+        return Some(by_ids(&world.teaching_assignments, body));
+    }
+    if verb == "GET" && path == "/teaching-assignments/by-classroom" {
+        let classroom = parse_q(query, "classroomId")?;
+        let all = world.teaching_assignments.values();
+        let list: Vec<_> = all.filter(|a| a.classroom_id == classroom).collect();
         return Some(ok_json(&json!(list)));
     }
     if verb == "POST" && path == "/curriculum-subjects/passing-scores" {
@@ -210,7 +213,7 @@ fn route_academic_extra(
 }
 
 fn route_academic_curriculum(
-    world: &RaporWorld,
+    world: &ReportWorld,
     verb: &str,
     path: &str,
     body: &Value,
@@ -244,17 +247,13 @@ fn route_academic_curriculum(
         return Some(ok_json(&json!(list)));
     }
     if verb == "POST" && path == "/subjects/by-ids" {
-        let list: Vec<_> = extract_ids(body, "ids")
-            .iter()
-            .filter_map(|id| world.subjects.get(id).cloned())
-            .collect();
-        return Some(ok_json(&json!(list)));
+        return Some(by_ids(&world.subjects, body));
     }
     None
 }
 
 fn route_enrollments_students(
-    world: &RaporWorld,
+    world: &ReportWorld,
     verb: &str,
     path: &str,
     query: &HashMap<String, String>,
@@ -272,15 +271,11 @@ fn route_enrollments_students(
     }
     if verb == "POST" && path == "/student-enrollments/by-ids" {
         world.enrollment_by_ids_calls.fetch_add(1, Ordering::SeqCst);
-        let list: Vec<_> = extract_ids(body, "ids")
-            .iter()
-            .filter_map(|id| world.enrollments.get(id).cloned())
-            .collect();
-        return Some(ok_json(&json!(list)));
+        return Some(by_ids(&world.enrollments, body));
     }
-    if verb == "GET" && path.starts_with("/student-enrollments/active/") {
+    if verb == "GET" && path.starts_with("/student-enrollments/active/by-student/") {
         let stu = path
-            .trim_start_matches("/student-enrollments/active/")
+            .trim_start_matches("/student-enrollments/active/by-student/")
             .parse::<Uuid>()
             .ok()?;
         let sem = parse_q(query, "semesterId");
@@ -311,7 +306,7 @@ fn route_enrollments_students(
     route_enrollments_search_and_students(world, verb, path, body)
 }
 
-fn route_enrollment_search(world: &RaporWorld, body: &Value) -> ResponseTemplate {
+fn route_enrollment_search(world: &ReportWorld, body: &Value) -> ResponseTemplate {
     world.enrollment_search_calls.fetch_add(1, Ordering::SeqCst);
     let student_id = body
         .get("studentId")
@@ -348,7 +343,7 @@ fn route_enrollment_search(world: &RaporWorld, body: &Value) -> ResponseTemplate
 }
 
 fn route_enrollments_search_and_students(
-    world: &RaporWorld,
+    world: &ReportWorld,
     verb: &str,
     path: &str,
     body: &Value,
@@ -366,17 +361,13 @@ fn route_enrollments_search_and_students(
         ));
     }
     if verb == "POST" && path == "/students/personal-data/by-ids" {
-        let list: Vec<_> = extract_ids(body, "ids")
-            .iter()
-            .filter_map(|id| world.biodata.get(id).cloned())
-            .collect();
-        return Some(ok_json(&json!(list)));
+        return Some(by_ids(&world.biodata, body));
     }
     None
 }
 
 fn route_employee_profiles(
-    world: &RaporWorld,
+    world: &ReportWorld,
     verb: &str,
     path: &str,
     body: &Value,
@@ -407,12 +398,18 @@ fn route_employee_profiles(
 }
 
 fn route_profiles_and_addresses(
-    world: &RaporWorld,
+    world: &ReportWorld,
     verb: &str,
     path: &str,
     body: &Value,
 ) -> Option<ResponseTemplate> {
-    if verb == "POST" && path == "/profiles/batch" {
+    if path == "/school-units/profile" {
+        return Some(ok_json(&json!({
+            "name": "MTs Persis 241 Al-Ikhlash",
+            "address": "Jl. Raya Cisurupan No. 1, Garut, 44163"
+        })));
+    }
+    if verb == "POST" && path == "/profiles/by-ids" {
         world.profile_batch_calls.fetch_add(1, Ordering::SeqCst);
         let list: Vec<_> = extract_ids(body, "userIds")
             .iter()
@@ -420,10 +417,8 @@ fn route_profiles_and_addresses(
             .collect();
         return Some(ok_json(&json!(list)));
     }
-    if verb == "GET" && path.starts_with("/profiles/by-role/") {
-        let role = path.trim_start_matches("/profiles/by-role/");
-        let list = world.role_users.get(role).cloned().unwrap_or_default();
-        return Some(ok_json(&json!(list)));
+    if verb == "GET" && path == "/employees/officials" {
+        return Some(ok_json(&json!(world.principal.iter().collect::<Vec<_>>())));
     }
     if verb == "POST" && path == "/addresses/by-user-ids" {
         let ids = extract_ids(body, "userIds");
@@ -440,18 +435,17 @@ fn route_profiles_and_addresses(
     None
 }
 
-pub struct TestCtx {
+pub(crate) struct TestCtx {
     pub app: Router,
-    pub world: Arc<RwLock<RaporWorld>>,
+    pub world: Arc<RwLock<ReportWorld>>,
     pub audit: Arc<MockAuditLogClient>,
     pub _server: MockServer,
 }
 
-pub async fn setup_app(
+pub(crate) async fn setup_app(
     pool: PgPool,
-    world: RaporWorld,
+    world: ReportWorld,
     identity: MockIdentityPort,
-    principal_role_code: Option<&str>,
 ) -> Result<TestCtx, Box<dyn std::error::Error>> {
     let server = MockServer::start().await;
     let shared = Arc::new(RwLock::new(world));
@@ -464,7 +458,6 @@ pub async fn setup_app(
     let audit = Arc::new(MockAuditLogClient::new());
     let mut state = build_single_server_state(pool, &server.uri(), Arc::new(identity))?;
     state.audit_log = Arc::clone(&audit) as _;
-    state.principal_role_code = principal_role_code.map(str::to_owned);
     Ok(TestCtx {
         app: build_router(state),
         world: shared,
@@ -473,41 +466,41 @@ pub async fn setup_app(
     })
 }
 
-pub fn register_semester(
-    world: &mut RaporWorld,
+pub(crate) fn register_semester(
+    world: &mut ReportWorld,
     sem_id: Uuid,
     ay_id: Uuid,
     type_name: &str,
     year_name: &str,
     active: bool,
 ) {
-    world
-        .semesters
-        .insert(sem_id, semester(sem_id, type_name, year_name));
+    let semester = semester(sem_id, ay_id, type_name, year_name);
+    world.semesters.insert(sem_id, semester.clone());
     if active {
-        world.active_semester = Some(active_semester(sem_id, ay_id, type_name, year_name));
+        world.active_semester = Some(semester);
     }
 }
 
-pub fn make_classroom(
+pub(crate) fn make_classroom(
     id: Uuid,
     code: &str,
     name: &str,
     grade_id: Uuid,
     grade_level: i32,
     grade_name: &str,
-) -> ClassroomSummary {
-    ClassroomSummary {
+) -> ClassroomDetail {
+    ClassroomDetail {
         id,
-        code: Some(code.to_owned()),
+        code: code.to_owned(),
         name: Some(name.to_owned()),
-        grade_id: Some(grade_id),
+        grade_id,
         grade_level: Some(grade_level),
         grade_name: Some(grade_name.to_owned()),
+        ..ClassroomDetail::default()
     }
 }
 
-pub fn make_enrollment(
+pub(crate) fn make_enrollment(
     id: Uuid,
     student_id: Uuid,
     classroom_id: Uuid,
@@ -532,7 +525,7 @@ pub fn make_enrollment(
     }
 }
 
-pub fn make_assignment(
+pub(crate) fn make_assignment(
     id: Uuid,
     classroom_id: Uuid,
     subject_id: Uuid,
@@ -558,7 +551,7 @@ pub fn make_assignment(
     }
 }
 
-pub fn make_profile(user_id: Uuid, name: &str, gender: &str) -> ProfileSummary {
+pub(crate) fn make_profile(user_id: Uuid, name: &str, gender: &str) -> ProfileSummary {
     ProfileSummary {
         user_id,
         username: format!("u-{user_id}"),
@@ -575,7 +568,7 @@ pub fn make_profile(user_id: Uuid, name: &str, gender: &str) -> ProfileSummary {
     }
 }
 
-pub fn make_address_wire(user_id: Uuid, street: &str) -> Value {
+pub(crate) fn make_address_wire(user_id: Uuid, street: &str) -> Value {
     json!({
         "userId": user_id,
         "addresses": [{
@@ -592,7 +585,7 @@ pub fn make_address_wire(user_id: Uuid, street: &str) -> Value {
     })
 }
 
-pub async fn seed_submission(
+pub(crate) async fn seed_submission(
     pool: &PgPool,
     teaching_assignment_id: Uuid,
     rows: &[(Uuid, f64, Option<&str>)],
@@ -630,7 +623,7 @@ pub async fn seed_submission(
     Ok(())
 }
 
-pub async fn seed_attendance(
+pub(crate) async fn seed_attendance(
     pool: &PgPool,
     enrollment_id: Uuid,
     date: Date,
@@ -645,7 +638,7 @@ pub async fn seed_attendance(
     Ok(())
 }
 
-pub async fn get(
+pub(crate) async fn get(
     app: &Router,
     uri: &str,
     token: Option<&str>,
@@ -653,7 +646,7 @@ pub async fn get(
     send_json(app, Method::GET, uri, token, None, None).await
 }
 
-pub async fn post(
+pub(crate) async fn post(
     app: &Router,
     uri: &str,
     token: Option<&str>,
@@ -662,7 +655,7 @@ pub async fn post(
     send_json(app, Method::POST, uri, token, None, Some(body)).await
 }
 
-pub async fn put(
+pub(crate) async fn put(
     app: &Router,
     uri: &str,
     token: Option<&str>,
@@ -671,7 +664,7 @@ pub async fn put(
     send_json(app, Method::PUT, uri, token, None, Some(body)).await
 }
 
-pub async fn patch(
+pub(crate) async fn patch(
     app: &Router,
     uri: &str,
     token: Option<&str>,
@@ -680,7 +673,7 @@ pub async fn patch(
     send_json(app, Method::PATCH, uri, token, None, body).await
 }
 
-pub async fn delete(
+pub(crate) async fn delete(
     app: &Router,
     uri: &str,
     token: Option<&str>,

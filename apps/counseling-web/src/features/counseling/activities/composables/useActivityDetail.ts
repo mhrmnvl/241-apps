@@ -2,7 +2,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import {
   useEmployeesQuery,
@@ -10,20 +10,17 @@ import {
 } from '@/features/counseling/references/composables/useCounselingReferences'
 import { activitiesService } from '../services/activitiesService'
 import type { UpdateActivityInput, UploadActivityDocumentInput } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useActivityDetail(activityId: MaybeRefOrGetter<string>) {
   const queryClient = useQueryClient()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const resolvedId = computed(() => toValue(activityId).trim())
-  const canReadDashboard = computed(() =>
-    hasPermission('counseling-dashboard.read'),
-  )
-  const canManage = computed(() =>
-    hasPermission('counseling-activities.manage'),
-  )
+  const canReadDashboard = computed(() => can('counseling-dashboard.read'))
+  const canManage = computed(() => can('counseling-activities.manage'))
 
   const detailQuery = useQuery({
-    queryKey: ['counseling', 'activity', resolvedId],
+    queryKey: queryKeys.activity(resolvedId),
     queryFn: () => activitiesService.getById(resolvedId.value),
     enabled: computed(() => resolvedId.value.length > 0),
   })
@@ -38,10 +35,10 @@ export function useActivityDetail(activityId: MaybeRefOrGetter<string>) {
   async function invalidate() {
     await Promise.all([
       queryClient.invalidateQueries({
-        queryKey: ['counseling', 'activity', resolvedId.value],
+        queryKey: queryKeys.activity(resolvedId.value),
       }),
-      queryClient.invalidateQueries({ queryKey: ['counseling', 'activities'] }),
-      queryClient.invalidateQueries({ queryKey: ['counseling', 'dashboard'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.activities }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
     ])
   }
 

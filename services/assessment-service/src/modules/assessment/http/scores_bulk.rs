@@ -1,12 +1,15 @@
 use axum::Json;
 use axum::extract::State;
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::patch::PatchField;
 use platform_core::response::ApiResponse;
+use serde_json::json;
+use uuid::Uuid;
 
-use super::dtos::BulkUpsertStudentScoreRequest;
+use super::dto::BulkUpsertStudentScoreRequest;
 use crate::modules::assessment::models_scores::StudentScoreBulkResultDto;
 use crate::modules::assessment::score_writer::ScoreRow;
 use crate::modules::assessment::use_cases::bulk_scores;
@@ -47,9 +50,17 @@ pub(crate) async fn handle_bulk_upsert(
 ) -> Result<ApiResponse<StudentScoreBulkResultDto>, AppError> {
     assert_permissions(&user, &["student-scores.manage"])?;
     let (item_id, records) = map_records(body);
-    Ok(ApiResponse::created(
-        bulk_scores::bulk_upsert(&state, &user, item_id, records).await?,
-    ))
+    let enrollment_ids: Vec<Uuid> = records.iter().map(|row| row.enrollment_id).collect();
+    let result = bulk_scores::bulk_upsert(&state, &user, item_id, records).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "student-scores.save",
+        Some(item_id.to_string()),
+        Some(json!({ "count": enrollment_ids.len(), "enrollmentIds": enrollment_ids })),
+    )
+    .await;
+    Ok(ApiResponse::created(result))
 }
 
 #[utoipa::path(
@@ -72,7 +83,15 @@ pub(crate) async fn handle_bulk_upsert_assigned(
 ) -> Result<ApiResponse<StudentScoreBulkResultDto>, AppError> {
     assert_permissions(&user, &["student-scores.manage-assigned"])?;
     let (item_id, records) = map_records(body);
-    Ok(ApiResponse::created(
-        bulk_scores::bulk_upsert_assigned(&state, &user, item_id, records).await?,
-    ))
+    let enrollment_ids: Vec<Uuid> = records.iter().map(|row| row.enrollment_id).collect();
+    let result = bulk_scores::bulk_upsert_assigned(&state, &user, item_id, records).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "student-scores.save",
+        Some(item_id.to_string()),
+        Some(json!({ "count": enrollment_ids.len(), "enrollmentIds": enrollment_ids })),
+    )
+    .await;
+    Ok(ApiResponse::created(result))
 }

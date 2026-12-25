@@ -4,7 +4,7 @@ use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
-use platform_core::pagination::SortOrder;
+use platform_core::pagination::{PaginationParams, SortOrder};
 use platform_core::profiles::with_actor_names;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use serde::Deserialize;
@@ -19,9 +19,6 @@ use crate::modules::incoming::use_cases::{
     create_incoming, delete_incoming, get_incoming, list_incoming, update_incoming,
 };
 use crate::state::CorrespondenceState;
-
-const DEFAULT_PAGE: i64 = 1;
-const DEFAULT_LIMIT: i64 = 10;
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
@@ -53,10 +50,15 @@ pub(crate) async fn handle_list_incoming_letters(
     Query(query): Query<ListIncomingLettersQuery>,
 ) -> Result<PaginatedResponse<IncomingLetter>, AppError> {
     assert_permissions(&user, &["correspondence-incoming.read"])?;
+    let page = PaginationParams {
+        page: query.page,
+        limit: query.limit,
+    }
+    .validated()?;
     let filter = ListIncomingLettersFilter {
-        page: query.page.unwrap_or(DEFAULT_PAGE),
-        limit: query.limit.unwrap_or(DEFAULT_LIMIT),
-        offset: 0,
+        page: page.page,
+        limit: page.limit,
+        offset: page.offset,
         year: query.year,
         urgency: query.urgency,
         disposition_status: query.disposition_status,

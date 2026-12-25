@@ -83,7 +83,7 @@ const emit = defineEmits<{
       <SheetHeader class="gap-2 p-3">
         <SheetTitle>Daftar soal</SheetTitle>
         <SheetDescription class="sr-only">
-          Pilih soal yang ingin diedit
+          Pilih soal yang ingin diubah
         </SheetDescription>
         <Progress
           :model-value="

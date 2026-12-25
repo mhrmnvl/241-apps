@@ -3,11 +3,12 @@ use std::collections::HashMap;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use uuid::Uuid;
 
-use crate::modules::exam_rooms::domain::monitor::{MonitorStatus, clamp_monitor_limit};
+use crate::modules::exam_rooms::domain::monitor::{MONITOR_DEFAULT_LIMIT, MonitorStatus};
 use crate::modules::exam_rooms::domain::{ExamRoom, ExamRoomSupervisor};
-use crate::modules::exam_rooms::dtos::{
+use crate::modules::exam_rooms::dto::{
     RoomMonitorMetaDto, RoomMonitorQuery, RoomMonitorResponseDto,
 };
 use crate::modules::exam_rooms::repo;
@@ -157,7 +158,10 @@ pub(crate) async fn get_room_monitor(
                 )
         })
         .collect();
-    let page = query.page.unwrap_or(1).max(1);
-    let limit = clamp_monitor_limit(query.limit);
+    let NormalizedPagination { page, limit, .. } = PaginationParams {
+        page: query.page,
+        limit: query.limit.or(Some(MONITOR_DEFAULT_LIMIT)),
+    }
+    .validated()?;
     build_monitor_page(state, user, &ctx, &filtered, page, limit, now).await
 }

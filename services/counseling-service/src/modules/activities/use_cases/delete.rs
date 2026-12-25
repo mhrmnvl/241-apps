@@ -19,8 +19,7 @@ pub(crate) async fn execute(
     write_activity_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.activity.deleted",
-        "student_activity",
+        "counseling-activities.delete",
         id,
         None,
     )

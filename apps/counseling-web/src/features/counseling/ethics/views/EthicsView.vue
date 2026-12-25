@@ -102,7 +102,7 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <PageCard title="Kode Etik Santri">
+  <PageCard title="Kode Etik Siswa">
     <template #actions>
       <Button
         v-if="canManage"
@@ -110,18 +110,15 @@ const columns = computed(() =>
         data-testid="add-ethics-button"
         @click="openCreate"
       >
-        <Plus aria-hidden="true" />
-        Tambah
+        <Plus aria-hidden="true" /> Tambah
       </Button>
     </template>
-
     <ServiceUnavailable
       v-if="isError"
       subject="Daftar kode etik"
       message="Terjadi kesalahan saat mengambil aturan kode etik."
       :retry="() => void refetch()"
     />
-
     <DataTable
       v-else
       mobile="cards"
@@ -143,7 +140,6 @@ const columns = computed(() =>
           v-model:active-filter="activeFilter"
         />
       </template>
-
       <template #header-right>
         <SearchInput
           v-model="search"
@@ -151,7 +147,6 @@ const columns = computed(() =>
           class="w-44"
         />
       </template>
-
       <template #mobile-filter>
         <Button
           type="button"
@@ -159,11 +154,9 @@ const columns = computed(() =>
           class="shrink-0"
           @click="filterOpen = true"
         >
-          <Filter aria-hidden="true" />
-          Filter
+          <Filter aria-hidden="true" /> Filter
         </Button>
       </template>
-
       <template #mobile-toolbar>
         <SearchInput
           v-model="search"
@@ -171,14 +164,12 @@ const columns = computed(() =>
           class="w-full"
         />
       </template>
-
       <template #empty>
         <DataTableEmpty
           message="Belum ada aturan kode etik yang sesuai filter."
         />
       </template>
     </DataTable>
-
     <template #dialogs>
       <FilterDialog
         v-model:open="filterOpen"

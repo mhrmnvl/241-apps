@@ -6,8 +6,8 @@ use serde_json::json;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use academic_service::platform::employee_lookup::EmployeeRef;
-use academic_service::platform::profile_lookup::ProfileSummary;
+use academic_service::clients::employee_lookup::EmployeeRef;
+use academic_service::clients::profile_lookup::ProfileSummary;
 
 #[sqlx::test(migrations = "./migrations")]
 async fn search_matches_wildcard_characters_literally(pool: PgPool) -> TestResult {

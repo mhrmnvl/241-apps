@@ -7,12 +7,12 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::platform::academic::{AcademicLookupPort, TeachingAssignmentRef};
-use crate::platform::employee::EmployeeLookupPort;
+use crate::clients::academic::{AcademicLookupPort, TeachingAssignmentRef};
+use crate::clients::employee::EmployeeLookupPort;
 use crate::shared::policy::{ExamCategory, ExamType, category_of};
 use crate::shared::teacher_scope::has_permission;
 
-pub use activity::ActivityScopeTarget;
+pub(crate) use activity::ActivityScopeTarget;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ScopeAccess {
@@ -29,7 +29,7 @@ enum CachedEmployee {
 }
 
 #[derive(Debug, Clone)]
-pub struct ScheduleScopeTarget {
+pub(crate) struct ScheduleScopeTarget {
     pub exam_type: ExamType,
     pub is_makeup: bool,
     pub subject_id: Uuid,
@@ -38,7 +38,7 @@ pub struct ScheduleScopeTarget {
     pub created_by_id: Option<Uuid>,
 }
 
-pub struct ScheduleScope {
+pub(crate) struct ScheduleScope {
     access: ScopeAccess,
     pub(super) user_id: Uuid,
     employee: Arc<dyn EmployeeLookupPort>,
@@ -49,7 +49,7 @@ pub struct ScheduleScope {
 }
 
 impl ScheduleScope {
-    pub fn for_user(
+    pub(crate) fn for_user(
         employee: Arc<dyn EmployeeLookupPort>,
         academic: Arc<dyn AcademicLookupPort>,
         user: &AuthenticatedUser,
@@ -74,26 +74,25 @@ impl ScheduleScope {
         })
     }
 
-    pub const fn has_manage_all(&self) -> bool {
+    pub(crate) const fn has_manage_all(&self) -> bool {
         matches!(self.access, ScopeAccess::ManageAll)
     }
 
-    pub const fn all_manage(&self) -> bool {
+    pub(crate) const fn all_manage(&self) -> bool {
         matches!(
             self.access,
             ScopeAccess::ManageAll | ScopeAccess::EventsManage
         )
     }
 
-    pub const fn all_read(&self) -> bool {
+    pub(crate) const fn all_read(&self) -> bool {
         !matches!(self.access, ScopeAccess::Teacher)
     }
 
-    pub const fn non_exam_only(&self) -> bool {
-        !self.all_manage()
-    }
-
-    pub async fn pairs_for(&mut self, sem: Uuid) -> Result<Vec<TeachingAssignmentRef>, AppError> {
+    pub(crate) async fn pairs_for(
+        &mut self,
+        sem: Uuid,
+    ) -> Result<Vec<TeachingAssignmentRef>, AppError> {
         if let Some(cached) = self.assignments.get(&sem) {
             return Ok(cached.clone());
         }
@@ -159,7 +158,7 @@ impl ScheduleScope {
             .any(|p| p.subject_id == subj && p.classroom_id == room))
     }
 
-    pub async fn assert_can_read_schedule(
+    pub(crate) async fn assert_can_read_schedule(
         &mut self,
         sched: &ScheduleScopeTarget,
     ) -> Result<(), AppError> {
@@ -172,7 +171,7 @@ impl ScheduleScope {
         ok.then_some(()).ok_or_else(forbidden_schedule)
     }
 
-    pub async fn assert_can_manage_schedule(
+    pub(crate) async fn assert_can_manage_schedule(
         &mut self,
         sched: &ScheduleScopeTarget,
     ) -> Result<(), AppError> {

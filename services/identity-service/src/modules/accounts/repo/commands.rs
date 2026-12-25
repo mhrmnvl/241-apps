@@ -8,6 +8,8 @@ use crate::modules::accounts::domain::{
     AccountProfileResponseDto, ProvisionAccountAddressDto, UserPublicResponseDto,
 };
 use crate::modules::accounts::repo::queries::{AccountProfileRow, UserPublicRow};
+use crate::modules::auth::lockout::unlock;
+use crate::modules::auth::repo::session_repo::revoke_user_sessions;
 
 pub struct ProvisionProfileParams<'a> {
     pub name: &'a str,
@@ -22,18 +24,20 @@ pub struct ProvisionProfileParams<'a> {
 
 pub async fn provision_account_tx(
     pool: &PgPool,
+    user_id: Uuid,
     username: &str,
     password_hash: &str,
     role_code: Option<&str>,
     profile: Option<&ProvisionProfileParams<'_>>,
-) -> Result<Uuid, AppError> {
+) -> Result<(), AppError> {
     let mut tx = pool.begin().await?;
-    let user_id: Uuid = sqlx::query_scalar(
-        "INSERT INTO users (username, password_hash, is_active) VALUES ($1, $2, true) RETURNING id",
+    sqlx::query(
+        "INSERT INTO users (id, username, password_hash, is_active) VALUES ($1, $2, $3, true)",
     )
+    .bind(user_id)
     .bind(username)
     .bind(password_hash)
-    .fetch_one(&mut *tx)
+    .execute(&mut *tx)
     .await?;
 
     if let Some(code) = role_code {
@@ -71,7 +75,7 @@ pub async fn provision_account_tx(
     }
 
     tx.commit().await?;
-    Ok(user_id)
+    Ok(())
 }
 
 pub async fn set_account_active(
@@ -90,8 +94,7 @@ pub async fn set_account_active(
     .fetch_optional(&mut *tx)
     .await?;
     if row.is_some() && !is_active {
-        sqlx::query("UPDATE auth_sessions SET revoked_at = now(), updated_at = now() WHERE user_id = $1 AND revoked_at IS NULL")
-            .bind(user_id).execute(&mut *tx).await?;
+        revoke_user_sessions(&mut *tx, user_id).await?;
     }
     tx.commit().await?;
     Ok(row.map(Into::into))
@@ -109,8 +112,7 @@ pub async fn soft_delete_account(pool: &PgPool, user_id: Uuid) -> Result<bool, A
     if res.rows_affected() == 0 {
         return Ok(false);
     }
-    sqlx::query("UPDATE auth_sessions SET revoked_at = now(), updated_at = now() WHERE user_id = $1 AND revoked_at IS NULL")
-        .bind(user_id).execute(&mut *tx).await?;
+    revoke_user_sessions(&mut *tx, user_id).await?;
     tx.commit().await?;
     Ok(true)
 }
@@ -183,9 +185,8 @@ pub async fn reset_passwords_tx(
         .fetch_optional(&mut *tx)
         .await?;
         if let Some(username) = ident {
-            crate::modules::auth::lockout::unlock(&mut tx, *uid, None).await?;
-            sqlx::query("UPDATE auth_sessions SET revoked_at = now(), updated_at = now() WHERE user_id = $1 AND revoked_at IS NULL")
-                .bind(*uid).execute(&mut *tx).await?;
+            unlock(&mut tx, *uid, None).await?;
+            revoke_user_sessions(&mut *tx, *uid).await?;
             out.push((*uid, username));
         }
     }

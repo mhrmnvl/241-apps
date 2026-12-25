@@ -8,6 +8,6 @@ pub async fn execute(
     pool: &PgPool,
     query: &ListAuditLogsQuery,
 ) -> Result<(Vec<AuditLogEntryResponseDto>, i64), AppError> {
-    let paging = query.pagination().normalize();
+    let paging = query.pagination().validated()?;
     repo::list_audit_logs(pool, query, paging.limit, paging.offset).await
 }

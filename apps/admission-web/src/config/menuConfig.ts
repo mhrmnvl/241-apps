@@ -37,7 +37,7 @@ export const admissionMenuSections: MenuSection[] = [
   },
   {
     key: 'admin-psb',
-    label: 'Admin PSB',
+    label: 'Admin PPDB',
     requiredPermission: 'admissions.read',
     items: [
       {
@@ -121,7 +121,7 @@ export const admissionMenuSections: MenuSection[] = [
   {
     key: 'settings',
     label: 'Pengaturan',
-    requiredPermission: 'profiles.read',
+    requiredPermission: 'users.read',
     items: [
       {
         title: 'Sistem',

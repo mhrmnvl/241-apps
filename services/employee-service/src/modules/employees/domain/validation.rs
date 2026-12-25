@@ -1,12 +1,12 @@
 use platform_core::error::AppError;
+use platform_core::fields::{optional, parse_email, parse_nik, parse_phone};
 use platform_core::patch::PatchField;
-use uuid::Uuid;
 
 use super::inputs::{
     CreateEmployeeInput, UpdateEmployeeInput, UpdateEmployeeProfileInput, ValidatedCreateEmployee,
     ValidatedUpdateEmployee,
 };
-use crate::platform::account_provisioning::UpdateAccountProfileInput;
+use crate::clients::account_provisioning::UpdateAccountProfileInput;
 use crate::shared::date::require_date;
 use platform_core::password::random_password;
 
@@ -19,7 +19,6 @@ const MAX_EMAIL_LEN: usize = 255;
 pub(super) const MAX_PHONE_LEN: usize = 15;
 pub(super) const MAX_NIP_LEN: usize = 20;
 pub(super) const MAX_NUPTK_LEN: usize = 20;
-const MAX_BY_IDS_COUNT: usize = 500;
 
 pub(super) fn validate_required(
     raw: &str,
@@ -58,23 +57,12 @@ pub(super) fn validate_optional(
     Ok(Some(trimmed.to_owned()))
 }
 
-pub(super) fn validate_email(raw: Option<String>) -> Result<Option<String>, AppError> {
-    let Some(email) = validate_optional(raw, "Email", MAX_EMAIL_LEN)? else {
-        return Ok(None);
-    };
-    let parts: Vec<&str> = email.split('@').collect();
-    let valid = !email.chars().any(char::is_whitespace)
-        && parts.len() == 2
-        && !parts[0].is_empty()
-        && !parts[1].is_empty()
-        && parts[1].contains('.')
-        && !parts[1].starts_with('.')
-        && !parts[1].ends_with('.')
-        && !parts[1].contains("..");
-    if !valid {
-        return Err(AppError::bad_request("FIELD_INVALID").with("field", "email"));
-    }
-    Ok(Some(email))
+pub(super) fn validate_email(raw: Option<&str>) -> Result<Option<String>, AppError> {
+    optional(raw, parse_email).map_err(|e| e.at("email"))
+}
+
+pub(super) fn validate_phone(raw: Option<&str>) -> Result<Option<String>, AppError> {
+    optional(raw, parse_phone).map_err(|e| e.at("phone"))
 }
 
 pub(super) fn validate_gender(raw: &str) -> Result<String, AppError> {
@@ -135,12 +123,12 @@ pub(crate) fn validate_create(
     input: CreateEmployeeInput,
 ) -> Result<ValidatedCreateEmployee, AppError> {
     let name = validate_required(&input.name, "Nama", MAX_NAME_LEN)?;
-    let nik = validate_required(&input.nik, "nik", MAX_NIK_LEN)?;
+    let nik = parse_nik(&input.nik).map_err(|e| e.at("nik"))?;
     let gender = validate_gender(&input.gender)?;
     let birth_place = validate_required(&input.birth_place, "birthPlace", MAX_PLACE_LEN)?;
     let birth_date = require_date(&input.birth_date)?;
-    let email = validate_email(input.email)?;
-    let phone = validate_optional(input.phone, "Telepon", MAX_PHONE_LEN)?;
+    let email = validate_email(input.email.as_deref())?;
+    let phone = validate_phone(input.phone.as_deref())?;
     let nip = validate_optional(input.nip, "nip", MAX_NIP_LEN)?;
     let nuptk = validate_optional(input.nuptk, "nuptk", MAX_NUPTK_LEN)?;
     let chosen_id = input
@@ -188,35 +176,14 @@ pub(crate) fn validate_update_profile(
         gender: input.gender.as_deref().map(validate_gender).transpose()?,
         birth_place: validate_opt_req(input.birth_place.as_deref(), "birthPlace", MAX_PLACE_LEN)?,
         birth_date: input.birth_date.as_deref().map(require_date).transpose()?,
-        email: validate_email(input.email)?,
-        phone: validate_optional(input.phone, "Telepon", MAX_PHONE_LEN)?,
+        email: validate_optional(input.email, "email", MAX_EMAIL_LEN)?,
+        phone: validate_optional(input.phone, "phone", MAX_PHONE_LEN)?,
     })
-}
-
-pub(crate) fn validate_by_ids(ids: &[Uuid]) -> Result<(), AppError> {
-    if ids.len() > MAX_BY_IDS_COUNT {
-        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_BY_IDS_COUNT));
-    }
-    Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn validate_email_checks_basic_format() {
-        assert!(validate_email(Some("a@b.com".to_owned())).is_ok());
-        assert!(validate_email(Some("bad-email".to_owned())).is_err());
-        assert!(validate_email(Some("   ".to_owned())).is_ok_and(|v| v.is_none()));
-    }
-
-    #[test]
-    fn validate_by_ids_rejects_over_500() {
-        let ids: Vec<Uuid> = (0..501).map(|_| Uuid::new_v4()).collect();
-        assert!(validate_by_ids(&ids).is_err());
-        assert!(validate_by_ids(&ids[..500]).is_ok());
-    }
 
     #[test]
     fn validate_optional_password_enforces_length_and_preserves_whitespace() {
@@ -247,7 +214,7 @@ fn employee_password_uses_resolved_username_and_policy() -> Result<(), Box<dyn s
     for password in ["password1234", "laboratory12abc", "abcdefghijk"] {
         let input = serde_json::from_value(serde_json::json!({
             "password": password, "name": "Sample", "nik": "1234567890123456", "gender": "MALE",
-            "birthPlace": "Bandung", "birthDate": "1990-01-01", "nip": "12abc", "employmentTypeId": Uuid::new_v4()
+            "birthPlace": "Bandung", "birthDate": "1990-01-01", "nip": "12abc", "employmentTypeId": uuid::Uuid::new_v4()
         }))?;
         assert!(
             matches!(validate_create(input), Err(AppError::BadRequest(refusal)) if refusal.code.starts_with("PASSWORD_"))

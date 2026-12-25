@@ -9,7 +9,7 @@ Port 4500 locally; database `counseling` (16 tables: `counseling_attachments`, `
 ## Depends on
 
 - Workspace crate: `platform-core` (including `platform_core::storage` for SigV4 S3/MinIO uploads and streaming downloads).
-- Other services over HTTP (`x-provisioning-token`, narrow read models under `src/platform/`): `identity-service`, `student-service`, `employee-service`, `academic-service`.
+- Other services over HTTP (`x-provisioning-token`, narrow read models under `src/clients/`): `identity-service`, `student-service`, `employee-service`, `academic-service`.
 - PostgreSQL 16 (its own `counseling` database) and S3-compatible object storage (MinIO locally).
 
 ## Rules specific to this package

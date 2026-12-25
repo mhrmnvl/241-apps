@@ -1,10 +1,11 @@
 use platform_core::error::AppError;
+use platform_core::ids::unique_batch;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::modules::classrooms::domain::{
     ClassroomDetailDto, ClassroomSummaryDto, GradeLevelRefDto, SupervisedClassroomDto,
-    SupervisesClassroomDto, validate_ids_batch,
+    SupervisesClassroomDto,
 };
 use crate::modules::classrooms::repo::{internal_queries, supervisor_queries};
 use crate::shared::active_period::resolve_active_academic_year_id;
@@ -19,11 +20,6 @@ pub(crate) async fn list_active_details(
         None => resolve_active_academic_year_id(pool).await?,
     };
     internal_queries::list_active_details(pool, resolved_year, grade_id).await
-}
-
-pub(crate) async fn list_active_codes(pool: &PgPool) -> Result<Vec<String>, AppError> {
-    let resolved_year = resolve_active_academic_year_id(pool).await?;
-    internal_queries::list_active_codes(pool, resolved_year).await
 }
 
 pub(crate) async fn list_grade_levels(
@@ -56,22 +52,11 @@ pub(crate) async fn supervises(
     Ok(SupervisesClassroomDto { supervises: value })
 }
 
-pub(crate) async fn find_by_code(
-    pool: &PgPool,
-    code: &str,
-) -> Result<Option<ClassroomSummaryDto>, AppError> {
-    let trimmed = code.trim();
-    if trimmed.is_empty() {
-        return Ok(None);
-    }
-    internal_queries::find_by_code(pool, trimmed).await
-}
-
 pub(crate) async fn list_details_by_ids(
     pool: &PgPool,
     ids: &[Uuid],
 ) -> Result<Vec<ClassroomDetailDto>, AppError> {
-    let unique = validate_ids_batch(ids)?;
+    let unique = unique_batch(ids)?;
     if unique.is_empty() {
         return Ok(Vec::new());
     }

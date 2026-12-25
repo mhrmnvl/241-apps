@@ -3,15 +3,15 @@ use sqlx::migrate::Migrator;
 use std::sync::Arc;
 
 use admission_service::app::build_router;
-use admission_service::config::{AdmissionConfig, DEFAULT_PORT};
-use admission_service::platform::account_provisioning::{
+use admission_service::clients::account_provisioning::{
     AccountProvisioningPort, HttpAccountProvisioning,
 };
-use admission_service::platform::reference_lookup::{HttpReferenceLookup, ReferenceLookupPort};
-use admission_service::platform::region_lookup::{HttpRegionLookup, RegionLookupPort};
-use admission_service::platform::student_enrollment::{
+use admission_service::clients::reference_lookup::{HttpReferenceLookup, ReferenceLookupPort};
+use admission_service::clients::region_lookup::{HttpRegionLookup, RegionLookupPort};
+use admission_service::clients::student_enrollment::{
     HttpStudentEnrollment, StudentEnrollmentPort,
 };
+use admission_service::config::{AdmissionConfig, DEFAULT_PORT};
 use admission_service::shared::rate_limit::RegisterRateLimiter;
 use admission_service::state::AdmissionState;
 use platform_core::audit_log::HttpAuditLogClient;
@@ -47,24 +47,18 @@ struct PlatformPorts {
 fn build_platform_ports(http: reqwest::Client, cfg: &AdmissionConfig) -> PlatformPorts {
     let token = &cfg.platform.provisioning_service_token;
     let id_url = &cfg.platform.identity_service_url;
-    let client = ServiceClient::new(http.clone(), token.clone(), cfg.upstream_timeout);
+    let client = ServiceClient::new(http, token.clone(), cfg.upstream_timeout);
     PlatformPorts {
-        account_provisioning: Arc::new(HttpAccountProvisioning::new(
-            http.clone(),
-            id_url,
-            token,
-            cfg.upstream_timeout,
-        )),
+        account_provisioning: Arc::new(HttpAccountProvisioning::new(client.clone(), id_url)),
         reference_lookup: Arc::new(HttpReferenceLookup::new(
             client.clone(),
             &cfg.academic_service_url,
             id_url,
         )),
-        region_lookup: Arc::new(HttpRegionLookup::new(client, id_url)),
+        region_lookup: Arc::new(HttpRegionLookup::new(client.clone(), id_url)),
         student_enrollment: Arc::new(HttpStudentEnrollment::new(
-            http,
+            client,
             cfg.student_service_url.clone(),
-            cfg.upstream_timeout,
         )),
     }
 }

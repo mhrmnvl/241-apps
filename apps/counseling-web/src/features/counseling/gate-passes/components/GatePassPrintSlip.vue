@@ -19,10 +19,6 @@ const props = defineProps<{
   schoolProfile?: SchoolProfileRef | null
 }>()
 
-const schoolName = computed(
-  () => props.schoolProfile?.name || 'MTs Persis 241 Al-Ikhlash',
-)
-
 function hmLabel(raw: string | null | undefined): string {
   const formatted = formatTime(raw)
   return formatted === '-' ? '-' : `${formatted} WIB`
@@ -64,10 +60,10 @@ function handlePrint() {
         <p
           class="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
         >
-          {{ schoolName }}
+          {{ schoolProfile?.name }}
         </p>
         <h3 class="mt-1 text-base font-bold uppercase tracking-wider">
-          SLIP IZIN KELUAR-MASUK SANTRI
+          SLIP IZIN KELUAR-MASUK SISWA
         </h3>
         <p class="mt-1 text-xs font-medium text-muted-foreground tabular-nums">
           No. {{ gatePass.passNumber }}
@@ -76,7 +72,7 @@ function handlePrint() {
 
       <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
         <div>
-          <dt class="text-xs text-muted-foreground">Nama Santri</dt>
+          <dt class="text-xs text-muted-foreground">Nama Siswa</dt>
           <dd class="font-semibold">{{ gatePass.studentNameSnapshot }}</dd>
         </div>
         <div>

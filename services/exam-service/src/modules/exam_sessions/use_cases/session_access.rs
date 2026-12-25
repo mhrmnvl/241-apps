@@ -9,7 +9,7 @@ use crate::state::ExamState;
 use super::{finalize, lifecycle_gate};
 
 #[derive(Debug, Clone)]
-pub struct SessionActor {
+pub(crate) struct SessionActor {
     pub user_id: Uuid,
     pub device_id: String,
 }
@@ -24,7 +24,7 @@ fn assert_not_gated(session: &ExamSession) -> Result<(), AppError> {
     Ok(())
 }
 
-pub async fn load_owned(
+pub(crate) async fn load_owned(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,
@@ -49,7 +49,7 @@ pub async fn load_owned(
     Ok(current)
 }
 
-pub async fn load_writable(
+pub(crate) async fn load_writable(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,
@@ -60,7 +60,7 @@ pub async fn load_writable(
     Ok(session)
 }
 
-pub async fn load_readable(
+pub(crate) async fn load_readable(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,

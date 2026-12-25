@@ -27,7 +27,7 @@ const paymentDate = defineModel<string>('paymentDate', { required: true })
 <template>
   <dl class="grid gap-2 rounded-md border bg-muted/30 p-3 sm:grid-cols-2">
     <div>
-      <dt class="text-xs text-muted-foreground">Santri / Pendaftar</dt>
+      <dt class="text-xs text-muted-foreground">Siswa / Pendaftar</dt>
       <dd class="text-control font-medium">
         {{ confirmation.payerName || '-' }}
         <span

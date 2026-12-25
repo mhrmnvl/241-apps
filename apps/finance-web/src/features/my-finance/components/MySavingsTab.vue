@@ -125,7 +125,7 @@ const emit = defineEmits<{
           :message="
             activeFiltersCount
               ? 'Tidak ada mutasi tabungan yang cocok dengan filter saat ini.'
-              : 'Belum ada mutasi tabungan santri.'
+              : 'Belum ada mutasi tabungan siswa.'
           "
         >
           <Button

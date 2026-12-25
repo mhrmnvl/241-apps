@@ -7,14 +7,14 @@ use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
+use assessment_service::clients::academic_lookup::TeachingAssignmentDetail;
+use assessment_service::clients::enrollment_lookup::EnrollmentSummary;
 use assessment_service::config::RdmPushConfig;
 use assessment_service::modules::rdm::gateway::{
     RdmClassEntry, RdmClassWeights, RdmGateway, RdmGatewayError, RdmImportResult, RdmReportRow,
     RdmRows, RdmSession, RdmStep, RdmTemplateKind,
 };
 use assessment_service::modules::rdm::push_lock::SingleFlightPushLock;
-use assessment_service::platform::academic_lookup::TeachingAssignmentDetail;
-use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
 use assessment_service::shared::grading::SubmissionWeight;
 use assessment_service::shared::submission_rows::{SubmittedItemSnapshot, SubmittedScoreRow};
 use assessment_service::shared::types::AssessmentType;
@@ -32,7 +32,7 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 use crate::common::{MockIdentityPort, build_single_server_state};
 
-pub struct FakeSessionState {
+pub(crate) struct FakeSessionState {
     pub classes: Vec<RdmClassEntry>,
     pub templates: HashMap<RdmTemplateKind, Vec<u8>>,
     pub rows_queue: VecDeque<RdmRows>,
@@ -86,7 +86,7 @@ impl Default for FakeSessionState {
 }
 
 #[derive(Clone, Default)]
-pub struct FakeRdmGateway {
+pub(crate) struct FakeRdmGateway {
     pub inner: Arc<Mutex<FakeSessionState>>,
 }
 
@@ -207,7 +207,7 @@ impl RdmSession for FakeRdmSession {
     }
 }
 
-pub fn build_template_xlsx(
+pub(crate) fn build_template_xlsx(
     kind: RdmTemplateKind,
     sheet_count: usize,
     students: &[(&str, &str, &str)],
@@ -248,7 +248,7 @@ pub fn build_template_xlsx(
     Ok(wb.save_to_buffer()?)
 }
 
-pub fn make_detail(
+pub(crate) fn make_detail(
     ta_id: Uuid,
     semester_id: Uuid,
     classroom_id: Uuid,
@@ -274,7 +274,7 @@ pub fn make_detail(
     }
 }
 
-pub fn make_enr(
+pub(crate) fn make_enr(
     classroom_id: Uuid,
     semester_id: Uuid,
     nis: Option<&str>,
@@ -297,7 +297,7 @@ pub fn make_enr(
     }
 }
 
-pub fn build_state_with_fake(
+pub(crate) fn build_state_with_fake(
     pool: PgPool,
     server: &MockServer,
     gateway: FakeRdmGateway,
@@ -331,7 +331,7 @@ fn profile_json(user_id: Uuid, name: &str) -> serde_json::Value {
     })
 }
 
-pub async fn mount_basic_peers(
+pub(crate) async fn mount_basic_peers(
     server: &MockServer,
     details: &[TeachingAssignmentDetail],
     enrollments: &[EnrollmentSummary],
@@ -375,7 +375,7 @@ pub async fn mount_basic_peers(
         .mount(server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(
             ResponseTemplate::new(200).set_body_json(profile_json(teacher_user_id, teacher_name)),
         )
@@ -383,7 +383,7 @@ pub async fn mount_basic_peers(
         .await;
 }
 
-pub async fn seed_submission(
+pub(crate) async fn seed_submission(
     pool: &PgPool,
     ta_id: Uuid,
     weights: Vec<SubmissionWeight>,
@@ -402,7 +402,7 @@ pub async fn seed_submission(
     Ok(())
 }
 
-pub fn sub_row(
+pub(crate) fn sub_row(
     enrollment_id: Uuid,
     item_id: Uuid,
     name: &str,

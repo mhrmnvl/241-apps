@@ -11,13 +11,13 @@ export const authRoutes: RouteRecordRaw[] = [
     path: '/forgot-password',
     name: 'forgot-password',
     component: () => import('./views/ForgotPasswordView.vue'),
-    meta: { guestOnly: true, title: 'Lupa Password' },
+    meta: { guestOnly: true, title: 'Lupa Kata Sandi' },
   },
   {
     path: '/reset-password',
     name: 'reset-password',
     component: () => import('./views/ResetPasswordView.vue'),
-    meta: { guestOnly: true, title: 'Reset Password' },
+    meta: { guestOnly: true, title: 'Atur Ulang Kata Sandi' },
   },
   {
     path: '/oauth/callback',

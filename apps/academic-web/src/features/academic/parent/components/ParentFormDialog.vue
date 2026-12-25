@@ -40,7 +40,9 @@ const occupationOptions = computed<ComboboxOption[]>(() =>
 )
 
 const { handleSubmit, resetForm } = useForm({
-  validationSchema: toTypedSchema(parentFormSchema),
+  validationSchema: toTypedSchema(
+    parentFormSchema(() => props.editData?.personal),
+  ),
   initialValues: {
     name: '',
     occupationId: '',
@@ -106,7 +108,7 @@ function confirmSave() {
 <template>
   <FormDialog
     v-model:open="open"
-    :title="isEditing ? 'Edit Data Orang Tua' : 'Tambah Data Orang Tua'"
+    :title="isEditing ? 'Ubah Data Orang Tua' : 'Tambah Data Orang Tua'"
     :description="
       isEditing
         ? 'Perbarui informasi data orang tua siswa.'
@@ -126,7 +128,6 @@ function confirmSave() {
       :fallback-occupation-name="editData?.occupation?.name ?? '-'"
     />
   </FormDialog>
-
   <ConfirmDialog
     v-model:open="showConfirmAlert"
     title="Konfirmasi Perubahan"

@@ -4,7 +4,7 @@ use sqlx::PgPool;
 use super::unit_repo;
 use crate::modules::school_units::domain::{
     SchoolUnitAddressPartsDto, SchoolUnitDetailResponseDto, SchoolUnitProfileResponseDto,
-    SchoolUnitSocialMediaItemDto,
+    SchoolUnitSocialMediaItemDto, format_school_address,
 };
 use crate::modules::school_units::sub_domain::SchoolUnitAddressResponseDto;
 
@@ -62,10 +62,6 @@ fn format_addr_parts(
     Option<f64>,
     Option<SchoolUnitAddressPartsDto>,
 ) {
-    let line = format!(
-        "{} RT {} RW {}, {}, {}, {}, {} {}",
-        a.street, a.rt, a.rw, a.village, a.district, a.city, a.province, a.postal_code
-    );
     let parts = SchoolUnitAddressPartsDto {
         street: a.street.clone(),
         rt: a.rt.clone(),
@@ -76,5 +72,10 @@ fn format_addr_parts(
         province: a.province.clone(),
         postal_code: a.postal_code.clone(),
     };
-    (Some(line), a.latitude, a.longitude, Some(parts))
+    (
+        Some(format_school_address(a)),
+        a.latitude,
+        a.longitude,
+        Some(parts),
+    )
 }

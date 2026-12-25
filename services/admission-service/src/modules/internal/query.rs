@@ -1,11 +1,12 @@
 use std::collections::HashSet;
 
 use platform_core::error::AppError;
+use platform_core::pagination::PaginationParams;
 use uuid::Uuid;
 
 use super::domain::{
-    DEFAULT_INTERNAL_APPLICATIONS_LIMIT, DEFAULT_INTERNAL_PAYMENTS_LIMIT,
-    InternalApplicationsFilter, InternalPaymentsFilter, MAX_INTERNAL_LIMIT,
+    DEFAULT_INTERNAL_PAYMENTS_LIMIT, InternalApplicationsFilter, InternalPaymentsFilter,
+    MAX_INTERNAL_LIMIT,
 };
 use crate::shared::enums::{AdmissionPaymentStatus, AdmissionStatus};
 
@@ -38,14 +39,21 @@ fn decode_query_component(raw: &str) -> Result<String, AppError> {
     String::from_utf8(out).map_err(|_| AppError::bad_request("INVALID_REQUEST"))
 }
 
-fn parse_limit_value(raw: &str) -> Result<Option<i64>, AppError> {
+fn parse_number(raw: &str, field: &str) -> Result<Option<i64>, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
         return Ok(None);
     }
-    let parsed: i64 = trimmed
+    trimmed
         .parse()
-        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", "limit"))?;
+        .map(Some)
+        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", field))
+}
+
+fn parse_limit_value(raw: &str) -> Result<Option<i64>, AppError> {
+    let Some(parsed) = parse_number(raw, "limit")? else {
+        return Ok(None);
+    };
     if !(1..=MAX_INTERNAL_LIMIT).contains(&parsed) {
         return Err(AppError::bad_request("INVALID_REQUEST")
             .with("field", "limit")
@@ -97,7 +105,10 @@ pub(crate) fn parse_internal_applications_query(
         search: None,
         status: None,
         wave_id: None,
-        limit: DEFAULT_INTERNAL_APPLICATIONS_LIMIT,
+        page: PaginationParams {
+            page: None,
+            limit: None,
+        },
     };
     let Some(raw) = raw.filter(|s| !s.is_empty()) else {
         return Ok(filter);
@@ -129,11 +140,8 @@ fn apply_applications_param(
         }
         "status" => filter.status = parse_optional_status(val)?,
         "waveId" => filter.wave_id = parse_optional_wave_id(val)?,
-        "limit" => {
-            if let Some(limit) = parse_limit_value(val)? {
-                filter.limit = limit;
-            }
-        }
+        "page" => filter.page.page = parse_number(val, "page")?,
+        "limit" => filter.page.limit = parse_number(val, "limit")?,
         _ => {
             return Err(AppError::bad_request("INVALID_REQUEST").with("field", key));
         }
@@ -181,24 +189,22 @@ mod tests {
     #[test]
     fn parses_applications_query_defaults_and_rejects_invalid() -> TestResult {
         let def = parse_internal_applications_query(Some("search=&status=&waveId=&limit="))?;
-        assert_eq!(def.limit, 50);
+        assert_eq!(def.page.limit, None);
         assert_eq!(def.search, None);
         assert_eq!(def.status, None);
         assert_eq!(def.wave_id, None);
 
         let wid = Uuid::new_v4();
-        let raw = format!("search=Budi+Santoso&status=ACCEPTED&waveId={wid}&limit=1000");
+        let raw = format!("search=Budi+Santoso&status=ACCEPTED&waveId={wid}&page=3&limit=100");
         let parsed = parse_internal_applications_query(Some(&raw))?;
         assert_eq!(parsed.search.as_deref(), Some("Budi Santoso"));
         assert_eq!(parsed.status, Some(AdmissionStatus::Accepted));
         assert_eq!(parsed.wave_id, Some(wid));
-        assert_eq!(parsed.limit, 1000);
+        assert_eq!((parsed.page.page, parsed.page.limit), (Some(3), Some(100)));
 
         for bad in [
             "status=BOGUS",
             "waveId=nope",
-            "limit=0",
-            "limit=1001",
             "limit=abc",
             "limit[]=10",
             "limit=10&limit=20",

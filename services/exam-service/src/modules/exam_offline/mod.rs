@@ -1,5 +1,5 @@
 pub mod domain;
-pub mod dtos;
+pub mod dto;
 mod http;
 mod repo;
 pub mod sheet_builder;
@@ -15,7 +15,7 @@ pub use domain::{
     compare_roster_rows, from_sheet_text, offline_kind_label, offline_score_problem,
     offline_status_of, publication_after_edit, score_sheet_filename,
 };
-pub use dtos::{
+pub use dto::{
     NotePatch, OfflineImportForm, OfflineImportRejectionDto, OfflineImportResultDto,
     OfflineImportSkipDto, OfflinePublicationCountsDto, OfflineRosterRowDto, OfflineScheduleRowDto,
     RequestOfflinePublicationRequest, SaveOfflineScoreRequest,

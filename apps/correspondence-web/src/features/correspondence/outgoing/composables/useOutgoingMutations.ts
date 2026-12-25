@@ -8,6 +8,7 @@ import type {
   ReserveOutgoingLetterPayload,
   VoidOutgoingLetterPayload,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const ARCHIVE_UPLOAD_FALLBACK =
   'Surat terdaftar, tetapi unggah berkas arsip gagal. Silakan unggah ulang dari aksi baris.'
@@ -41,13 +42,13 @@ export function useOutgoingMutations() {
 
   function invalidateOutgoing(): void {
     void queryClient.invalidateQueries({
-      queryKey: ['correspondence', 'outgoing-letters'],
+      queryKey: queryKeys.outgoingLetters,
     })
     void queryClient.invalidateQueries({
-      queryKey: ['correspondence', 'dashboard'],
+      queryKey: queryKeys.dashboard,
     })
     void queryClient.invalidateQueries({
-      queryKey: ['correspondence', 'categories'],
+      queryKey: queryKeys.categories,
     })
   }
 

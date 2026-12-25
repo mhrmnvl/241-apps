@@ -3,12 +3,12 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::ClassroomDetail;
 use crate::modules::promotions::domain::{
     PromotionInput, PromotionResultDto, validate_student_decision,
 };
 use crate::modules::promotions::repo::{self, PromotionMoves};
 use crate::modules::promotions::use_cases::semester_resolver;
-use crate::platform::academic_types::ClassroomDetail;
 use crate::state::StudentState;
 
 pub(crate) async fn execute(

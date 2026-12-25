@@ -7,8 +7,8 @@ use crate::modules::payments::domain::dto::PaymentDecisionDto;
 use crate::modules::payments::repo::commands::{
     CancelOutcome, cancel_verification, find_payment_summary,
 };
-use crate::shared::audit::record_audit;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 fn map_cancel_outcome(outcome: CancelOutcome) -> Result<(AdmissionPaymentDto, bool), AppError> {
     match outcome {
@@ -39,12 +39,11 @@ pub(in crate::modules::payments) async fn execute(
 
     let actor = actor_id.to_string();
     let res_id = payment.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.payment.cancel",
-        "admission_payments",
-        Some(&res_id),
+        Some(actor),
+        "admission-payments.cancel",
+        Some(res_id),
         Some(json!({
             "applicationId": application_id,
             "note": note,

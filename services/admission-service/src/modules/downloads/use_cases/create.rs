@@ -1,18 +1,17 @@
 use platform_core::error::AppError;
-use platform_core::storage::upload_guard::file_too_large;
+use platform_core::storage::{delete_or_log, upload_guard::file_too_large};
 use serde_json::json;
 use uuid::Uuid;
 
-use super::best_effort_delete;
 use crate::modules::downloads::domain::{
     DownloadRow, clean_description, download_storage_key, parse_is_active, validate_title,
 };
 use crate::modules::downloads::dto::DownloadAdminDto;
 use crate::modules::downloads::repo;
 use crate::modules::downloads::repo::writer::CreateDownloadRecord;
-use crate::shared::audit::record_audit;
 use crate::shared::upload::{MAX_UPLOAD_BYTES, UploadedFile, validate_pdf_upload};
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 pub(in crate::modules::downloads) struct CreateDownloadInput {
     pub title: String,
@@ -75,7 +74,7 @@ async fn upload_and_insert(
     match repo::writer::create_download(&state.pool, &record).await {
         Ok(row) => Ok(row),
         Err(err) => {
-            best_effort_delete(state, &file_key).await;
+            delete_or_log(state.storage.as_ref(), &file_key, "unsaved download").await;
             Err(err)
         }
     }
@@ -96,12 +95,11 @@ pub(in crate::modules::downloads) async fn execute(
 
     let actor_str = actor_id.to_string();
     let res_id = created.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor_str),
-        "admission.download.create",
-        "admission_downloads",
-        Some(&res_id),
+        Some(actor_str),
+        "admission-downloads.create",
+        Some(res_id),
         Some(json!({
             "title": created.title,
             "fileName": created.file_name,

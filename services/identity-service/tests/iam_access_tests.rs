@@ -441,7 +441,7 @@ async fn verify_role_assignment_and_delete(
         Some(json!({ "userId": target_uid })),
     )
     .await?;
-    assert_eq!(st_a, StatusCode::OK);
+    assert_eq!(st_a, StatusCode::NO_CONTENT);
     let (st_dup, _) = send_json(
         app,
         Method::POST,
@@ -475,11 +475,20 @@ async fn permissions_catalog_crud_sync_and_role_assignment(pool: PgPool) -> Test
     let (st_list, list_body) = send_json(&app, Method::GET, "/permissions", &bg_tok, None).await?;
     assert_eq!(st_list, StatusCode::OK);
     let items = list_body["data"].as_array().ok_or("array")?;
-    assert_eq!(items.len(), 502);
-    assert!(
-        items
-            .iter()
-            .any(|p| p["code"] == "library-catalog.read" && p["app"] == "library")
+    assert_eq!(items.len(), 466);
+    let first: Vec<_> = items
+        .iter()
+        .take(4)
+        .map(|p| (&p["appLabel"], &p["moduleLabel"], &p["actionLabel"]))
+        .collect();
+    assert_eq!(
+        json!(first),
+        json!([
+            ["Akademik", "Anggota Ekstrakurikuler", "Kelola"],
+            ["Akademik", "Bidang Lomba", "Lihat"],
+            ["Akademik", "Bidang Lomba", "Tambah"],
+            ["Akademik", "Bidang Lomba", "Ubah"]
+        ])
     );
 
     let (st_cr, created) = send_json(
@@ -528,7 +537,7 @@ async fn permissions_catalog_crud_sync_and_role_assignment(pool: PgPool) -> Test
         Some(json!({ "permissionId": pid })),
     )
     .await?;
-    assert_eq!(st_a, StatusCode::OK);
+    assert_eq!(st_a, StatusCode::NO_CONTENT);
     let (st_a2, _) = send_json(
         &app,
         Method::POST,
@@ -602,7 +611,7 @@ async fn sessions_list_revoke_family_and_revoke_all(pool: PgPool) -> TestResult 
         None,
     )
     .await?;
-    assert_eq!(st_r1, StatusCode::OK);
+    assert_eq!(st_r1, StatusCode::NO_CONTENT);
 
     let (st_rall, _) = send_json(
         &app,
@@ -612,7 +621,7 @@ async fn sessions_list_revoke_family_and_revoke_all(pool: PgPool) -> TestResult 
         None,
     )
     .await?;
-    assert_eq!(st_rall, StatusCode::OK);
+    assert_eq!(st_rall, StatusCode::NO_CONTENT);
 
     let (st_intro, intro) = send_prov(
         &app,
@@ -700,20 +709,14 @@ async fn profiles_admin_and_internal_addresses_batch(pool: PgPool) -> TestResult
     assert_eq!(st_adm, StatusCode::OK);
     assert_eq!(adm_prof["data"]["name"], "Guru Satu Revisi");
 
-    verify_internal_role_and_address_batch(&app, target_uid, no_prof_uid).await
+    verify_internal_address_batch(&app, target_uid, no_prof_uid).await
 }
 
-async fn verify_internal_role_and_address_batch(
+async fn verify_internal_address_batch(
     app: &Router,
     target_uid: Uuid,
     no_prof_uid: Uuid,
 ) -> TestResult {
-    let (st_role, by_role) = send_prov(app, Method::GET, "/profiles/by-role/TEACHER", None).await?;
-    assert_eq!(st_role, StatusCode::OK);
-    let ids = by_role["data"].as_array().ok_or("arr")?;
-    assert_eq!(ids.len(), 2);
-    assert_eq!(ids[0], target_uid.to_string());
-
     let (st_rec, rec) = send_prov(
         app,
         Method::POST,
@@ -747,16 +750,6 @@ async fn verify_internal_role_and_address_batch(
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0]["userId"], target_uid.to_string());
     assert_eq!(entries[0]["addresses"].as_array().ok_or("arr")?.len(), 1);
-
-    let too_many: Vec<Uuid> = (0..201).map(|_| Uuid::new_v4()).collect();
-    let (st_over, _) = send_prov(
-        app,
-        Method::POST,
-        "/addresses/by-user-ids",
-        Some(json!({ "userIds": too_many })),
-    )
-    .await?;
-    assert_eq!(st_over, StatusCode::BAD_REQUEST);
     Ok(())
 }
 

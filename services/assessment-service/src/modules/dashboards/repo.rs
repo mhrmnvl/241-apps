@@ -3,7 +3,8 @@ use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use super::dtos::InstitutionExamScoresDto;
+use super::dto::InstitutionExamScoresDto;
+use crate::shared::attendance_days::attendance_days;
 
 #[derive(Debug, Clone, sqlx::FromRow)]
 pub(crate) struct LatestScoreRow {
@@ -51,12 +52,11 @@ pub(crate) async fn summarize_attendance(
     pool: &PgPool,
     enrollment_id: Uuid,
 ) -> Result<Vec<(String, i64)>, AppError> {
-    let rows = sqlx::query_as::<_, StatusCountRow>(
-        "SELECT status, COUNT(*)::bigint AS total \
-         FROM attendances \
-         WHERE enrollment_id = $1 AND deleted_at IS NULL \
-         GROUP BY status",
-    )
+    let rows = sqlx::query_as::<_, StatusCountRow>(concat!(
+        "SELECT status, COUNT(*) AS total FROM ",
+        attendance_days!(),
+        "WHERE enrollment_id = $1 GROUP BY status"
+    ))
     .bind(enrollment_id)
     .fetch_all(pool)
     .await?;
@@ -157,16 +157,15 @@ pub(crate) async fn list_active_item_filled_counts(
         .collect())
 }
 
-pub(crate) async fn count_attendance_distinct_on(
+pub(crate) async fn count_attendance_on(
     pool: &PgPool,
     date: Date,
 ) -> Result<Vec<(String, i64)>, AppError> {
-    let rows = sqlx::query_as::<_, StatusCountRow>(
-        "SELECT status, COUNT(DISTINCT enrollment_id)::bigint AS total \
-         FROM attendances \
-         WHERE date = $1 AND deleted_at IS NULL \
-         GROUP BY status",
-    )
+    let rows = sqlx::query_as::<_, StatusCountRow>(concat!(
+        "SELECT status, COUNT(*) AS total FROM ",
+        attendance_days!(),
+        "WHERE date = $1 GROUP BY status"
+    ))
     .bind(jiff_sqlx::Date::from(date))
     .fetch_all(pool)
     .await?;

@@ -2,7 +2,7 @@ use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use crate::platform::presence_lookup::MonthlyPresenceSummary;
+use crate::clients::presence_lookup::MonthlyPresenceSummary;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]

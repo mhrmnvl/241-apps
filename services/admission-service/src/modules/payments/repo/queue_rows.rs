@@ -29,7 +29,7 @@ fn bank_account_ref(
 }
 
 #[derive(Debug, FromRow)]
-pub struct PaymentQueueDbRow {
+pub(crate) struct PaymentQueueDbRow {
     pub payment_id: Uuid,
     pub application_id: Uuid,
     pub app_user_id: Uuid,
@@ -114,7 +114,7 @@ impl TryFrom<PaymentQueueDbRow> for PaymentQueueRowDto {
 }
 
 #[derive(Debug, FromRow)]
-pub struct EligibleAppDbRow {
+pub(crate) struct EligibleAppDbRow {
     pub application_id: Uuid,
     pub registration_number: String,
     pub applicant_name: String,

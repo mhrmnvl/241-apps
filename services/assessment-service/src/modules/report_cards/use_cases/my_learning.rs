@@ -4,19 +4,22 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::modules::report_cards::dtos::MyLearningSummaryDto;
-use crate::platform::academic_lookup::{ActiveSemester, ExtracurricularRoster, StudentAchievement};
+use crate::clients::academic_lookup::{ExtracurricularRoster, SemesterContext, StudentAchievement};
+use crate::modules::report_cards::dto::MyLearningSummaryDto;
+use crate::shared::attendance_days::absence_days;
+use crate::shared::conduct_words::word_of;
 use crate::shared::rapor_assemble::build_personality;
 use crate::shared::rapor_builder::{
-    load_attendance_counts, load_cocurriculars, load_extracurricular_scores, load_homeroom_records,
+    load_cocurriculars, load_extracurricular_scores, load_homeroom_records,
+    load_rapor_format_settings,
 };
 use crate::shared::rapor_types::{
     PrintedAbsenceDto, PrintedAchievementDto, PrintedExtracurricularDto,
 };
-use crate::shared::types::PredicateLetter;
+use crate::shared::types::{PredicateLetter, PredicateWord};
 use crate::state::AssessmentState;
 
-fn semester_label(semester: Option<&ActiveSemester>) -> (Option<String>, Option<String>) {
+fn semester_label(semester: Option<&SemesterContext>) -> (Option<String>, Option<String>) {
     let Some(sem) = semester else {
         return (None, None);
     };
@@ -30,6 +33,7 @@ fn map_extracurriculars(
     enrollment_id: Uuid,
     rosters: Vec<ExtracurricularRoster>,
     scores: &ExtraScoreMap,
+    words: &[PredicateWord],
 ) -> Vec<PrintedExtracurricularDto> {
     rosters
         .into_iter()
@@ -42,6 +46,7 @@ fn map_extracurriculars(
             PrintedExtracurricularDto {
                 name: roster.name,
                 predicate: grade.map(|g| g.as_str().to_owned()),
+                word: word_of(grade, words),
                 description,
             }
         })
@@ -67,7 +72,7 @@ async fn resolve_absence(
     absent_days: Option<i32>,
 ) -> Result<PrintedAbsenceDto, AppError> {
     let fallback = if sick_days.is_none() || excused_days.is_none() || absent_days.is_none() {
-        load_attendance_counts(&state.pool, &[enrollment_id])
+        absence_days(&state.pool, &[enrollment_id])
             .await?
             .remove(&enrollment_id)
             .unwrap_or_default()
@@ -86,18 +91,20 @@ async fn load_summary_for_enrollment(
     enrollment_id: Uuid,
     classroom_id: Uuid,
     semester_id: Uuid,
-    active_semester: Option<&ActiveSemester>,
+    active_semester: Option<&SemesterContext>,
 ) -> Result<MyLearningSummaryDto, AppError> {
     let enr_ids = [enrollment_id];
     let cls_ids = [classroom_id];
-    let (mut records, extra_scores, mut cocurr_map, rosters, achievements, classrooms) = tokio::try_join!(
-        load_homeroom_records(&state.pool, &enr_ids),
-        load_extracurricular_scores(&state.pool, semester_id, &enr_ids),
-        load_cocurriculars(&state.pool, classroom_id, semester_id, &enr_ids),
-        state.academic.list_extracurricular_rosters(semester_id),
-        state.academic.list_achievements(semester_id, &enr_ids),
-        state.academic.list_classrooms(&cls_ids),
-    )?;
+    let (mut records, extra_scores, mut cocurr_map, rosters, achievements, classrooms, settings) =
+        tokio::try_join!(
+            load_homeroom_records(&state.pool, &enr_ids),
+            load_extracurricular_scores(&state.pool, semester_id, &enr_ids),
+            load_cocurriculars(&state.pool, classroom_id, semester_id, &enr_ids),
+            state.academic.list_extracurricular_rosters(semester_id),
+            state.academic.list_achievements(semester_id, &enr_ids),
+            state.academic.list_classrooms(&cls_ids),
+            load_rapor_format_settings(&state.pool),
+        )?;
     let record = records.remove(&enrollment_id).unwrap_or_default();
     let absence = resolve_absence(
         state,
@@ -108,19 +115,21 @@ async fn load_summary_for_enrollment(
     )
     .await?;
     let (academic_year_name, semester_name) = semester_label(active_semester);
-    let classroom_code = classrooms
-        .into_iter()
-        .next()
-        .and_then(|c| c.code.or(c.name));
+    let classroom_code = classrooms.into_iter().next().map(|c| c.code);
     Ok(MyLearningSummaryDto {
         semester_id: Some(semester_id),
         academic_year_name,
         semester_name,
         classroom_code,
         absence,
-        personality: build_personality(&record),
+        personality: build_personality(&record, &settings.conduct_scale),
         homeroom_note: record.homeroom_note,
-        extracurriculars: map_extracurriculars(enrollment_id, rosters, &extra_scores),
+        extracurriculars: map_extracurriculars(
+            enrollment_id,
+            rosters,
+            &extra_scores,
+            &settings.conduct_scale,
+        ),
         cocurriculars: cocurr_map.remove(&enrollment_id).unwrap_or_default(),
         cocurricular_note: record.cocurricular_note,
         achievements: map_achievements(achievements),

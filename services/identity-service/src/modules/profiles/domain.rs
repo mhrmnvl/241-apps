@@ -54,6 +54,7 @@ pub struct UpdateProfileDto {
     pub nik: Option<String>,
     pub gender: Option<String>,
     pub birth_place: Option<String>,
+    #[schema(format = Date)]
     pub birth_date: Option<String>,
     #[serde(default)]
     #[schema(value_type = Option<String>)]

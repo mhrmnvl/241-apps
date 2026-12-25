@@ -61,7 +61,7 @@ describe('library router landingPath and guards', () => {
       id: 'user-1',
       username: 'santri1',
       isActive: true,
-      name: 'Santri',
+      name: 'Siswa',
       roles: ['STUDENT'],
       permissions: ['library-catalog.read', 'library-loans.read-own'],
     })
@@ -77,7 +77,7 @@ describe('library router landingPath and guards', () => {
       id: 'user-2',
       username: 'santri2',
       isActive: true,
-      name: 'Santri',
+      name: 'Siswa',
       roles: ['STUDENT'],
       permissions: ['library-catalog.read', 'library-loans.read-own'],
     })

@@ -7,9 +7,9 @@ use crate::modules::document_types::domain::{
 };
 use crate::modules::document_types::dto::{CreateDocumentTypeRequest, DocumentTypeDto};
 use crate::modules::document_types::repo;
-use crate::shared::audit::record_audit;
 use crate::shared::http_utils::require_trimmed_non_empty;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 pub(in crate::modules::document_types) async fn execute(
     state: &AdmissionState,
@@ -44,12 +44,11 @@ pub(in crate::modules::document_types) async fn execute(
 
     let actor_str = actor_id.to_string();
     let res_id = created.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor_str),
-        "admission.document_type.create",
-        "admission_document_types",
-        Some(&res_id),
+        Some(actor_str),
+        "admission-document-types.create",
+        Some(res_id),
         Some(json!({ "code": created.code, "name": created.name })),
     )
     .await;

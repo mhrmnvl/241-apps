@@ -20,8 +20,6 @@ pub struct ExamRoomActivityRef {
 }
 
 pub const MONITOR_STALE_MS: i64 = 45_000;
-pub const MONITOR_MIN_LIMIT: i64 = 5;
-pub const MONITOR_MAX_LIMIT: i64 = 100;
 pub const MONITOR_DEFAULT_LIMIT: i64 = 25;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -67,12 +65,6 @@ pub struct SessionEventSummary {
     pub event_type: String,
     pub occurred_at: Timestamp,
     pub detail: Option<String>,
-}
-
-pub fn clamp_monitor_limit(limit: Option<i64>) -> i64 {
-    limit
-        .unwrap_or(MONITOR_DEFAULT_LIMIT)
-        .clamp(MONITOR_MIN_LIMIT, MONITOR_MAX_LIMIT)
 }
 
 pub fn is_offline_or_unsynced(
@@ -172,14 +164,6 @@ mod tests {
         name: &'static str,
         starts_at: Timestamp,
         ends_at: Timestamp,
-    }
-
-    #[test]
-    fn clamps_monitor_limit_within_bounds() {
-        assert_eq!(clamp_monitor_limit(None), 25);
-        assert_eq!(clamp_monitor_limit(Some(1)), 5);
-        assert_eq!(clamp_monitor_limit(Some(50)), 50);
-        assert_eq!(clamp_monitor_limit(Some(500)), 100);
     }
 
     #[test]

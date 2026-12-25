@@ -1,3 +1,4 @@
+import { PARENT_RELATION_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import type { AdmissionDocumentRequirement } from '../../shared/types'
 import { achievementsSchemaFor } from '../schemas/achievementsAndPaymentSchemas'
 import { addressSchema, schoolSchema } from '../schemas/addressAndSchoolSchemas'
@@ -24,12 +25,6 @@ export interface CompletenessInput {
   scholarshipCategories: NamedOption[]
   documentTypes: (NamedOption & { requirement: AdmissionDocumentRequirement })[]
   documents: { documentTypeId: string; status: string }[]
-}
-
-const RELATION_NAMES: Record<string, string> = {
-  FATHER: 'ayah',
-  MOTHER: 'ibu',
-  GUARDIAN: 'wali',
 }
 
 export interface CompletenessItem {
@@ -75,7 +70,7 @@ export function applicationCompleteness(
         }).success,
       ...(sharedNik
         ? {
-            detail: `NIK ${RELATION_NAMES[sharedNik.relation] ?? 'orang tua'} sama dengan NIK santri`,
+            detail: `NIK ${PARENT_RELATION_LABELS[sharedNik.relation].toLowerCase()} sama dengan NIK siswa`,
           }
         : {}),
     },

@@ -7,7 +7,7 @@ use uuid::Uuid;
 use super::super::domain::{
     PostCategoryDto, PublicPostCategoryDto, ValidatedCategoryCreate, ValidatedCategoryUpdate,
 };
-use super::map_slug_conflict;
+use crate::shared::unique_slug::map_slug_conflict;
 
 type CategoryTuple = (Uuid, String, String, Option<String>, bool, i32);
 type PublicCategoryTuple = (Uuid, String, String, Option<String>, bool, i32, i64);
@@ -127,7 +127,7 @@ pub(crate) async fn update_category(
              END,
              is_active = COALESCE($6, is_active),
              display_order = COALESCE($7, display_order),
-             updated_at = NOW()
+             updated_at = now()
          WHERE id = $1 AND deleted_at IS NULL
          RETURNING id, name, slug, description, is_active, display_order",
     )

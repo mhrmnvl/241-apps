@@ -6,6 +6,7 @@ import type {
   PostManualJournalPayload,
 } from '../../shared/types'
 import { journalsService } from '../services/journalsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 interface JournalsDialogDeps {
   journals: Readonly<Ref<JournalEntryItem[]>>
@@ -27,7 +28,7 @@ export function useJournalsDialogs(deps: JournalsDialogDeps) {
   const reverseError = ref<string | null>(null)
 
   const detailQuery = useQuery({
-    queryKey: ['finance', 'journals', 'detail', detailId],
+    queryKey: queryKeys.journalsDetail(detailId),
     queryFn: () => journalsService.getById(detailId.value!),
     enabled: computed(() => detailOpen.value && Boolean(detailId.value)),
   })

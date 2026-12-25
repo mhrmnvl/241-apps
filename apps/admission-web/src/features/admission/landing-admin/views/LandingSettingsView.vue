@@ -29,7 +29,7 @@ import { useLandingAdmin } from '../composables/useLandingAdmin'
 import { LANDING_SECTIONS } from '../data/landingFormSections'
 
 useBreadcrumbs(() => [
-  { title: 'Admin PSB', href: '/admin' },
+  { title: 'Admin PPDB', href: '/admin' },
   { title: 'Halaman Depan', href: '/admin/landing' },
 ])
 
@@ -114,14 +114,12 @@ async function runConfirm(): Promise<void> {
         Pratinjau
       </Button>
     </template>
-
     <ServiceUnavailable
       v-if="loadError"
       :message="loadError"
       :retry="() => void draftQuery.refetch()"
       :is-retrying="draftQuery.isFetching.value"
     />
-
     <template v-else-if="overview">
       <Card
         gap="none"
@@ -168,7 +166,6 @@ async function runConfirm(): Promise<void> {
           <p class="text-xs text-muted-foreground">{{ publishedLabel }}</p>
         </CardContent>
       </Card>
-
       <Tabs
         class="shrink-0"
         :model-value="activeSection"
@@ -190,7 +187,6 @@ async function runConfirm(): Promise<void> {
           </TabsTrigger>
         </TabsList>
       </Tabs>
-
       <LandingSectionForm
         v-for="section in LANDING_SECTIONS"
         v-show="activeSection === section.key"
@@ -203,7 +199,6 @@ async function runConfirm(): Promise<void> {
         @dirty="onDirty(section.key, $event)"
       />
     </template>
-
     <template #dialogs>
       <LandingConfirmDialog
         v-model:open="confirmOpen"

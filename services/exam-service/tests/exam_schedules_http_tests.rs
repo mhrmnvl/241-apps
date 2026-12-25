@@ -1,3 +1,5 @@
+mod common;
+
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -5,6 +7,11 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
+use exam_service::clients::academic::{HttpAcademicLookup, TeachingAssignmentRef};
+use exam_service::clients::assessment::HttpScorePublisher;
+use exam_service::clients::employee::HttpEmployeeLookup;
+use exam_service::clients::identity::HttpIdentityDirectory;
+use exam_service::clients::student::HttpStudentLookup;
 use exam_service::modules::exam_activities::ExamDeliveryMode;
 use exam_service::modules::exam_schedules::{
     ExamScheduleGradingQuery, ExamScheduleKind, ExamScheduleStatus, ExamSchedulesApi, MakeupReason,
@@ -13,11 +20,6 @@ use exam_service::modules::exam_schedules::{
     list_offline_by_semester, list_schedule_ids_by_package, list_schedule_participants,
     list_schedules_for_event_window, router,
 };
-use exam_service::platform::academic::{HttpAcademicLookup, TeachingAssignmentRef};
-use exam_service::platform::assessment::HttpScorePublisher;
-use exam_service::platform::employee::HttpEmployeeLookup;
-use exam_service::platform::identity::HttpIdentityDirectory;
-use exam_service::platform::student::HttpStudentLookup;
 use exam_service::shared::access_code::{STATIC_SLOT_ORIGIN, derive_access_code};
 use exam_service::shared::policy::ExamCategory;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
@@ -90,10 +92,8 @@ fn make_state(pool: PgPool, mock_uri: &str) -> Result<ExamState, reqwest::Error>
         student: Arc::new(HttpStudentLookup::new(client.clone(), mock_uri.to_owned())),
         identity_directory: Arc::new(HttpIdentityDirectory::new(client, mock_uri.to_owned())),
         score_publisher: Arc::new(HttpScorePublisher::new(
-            http,
+            ServiceClient::new(http, "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123".to_owned(),
-            Duration::from_secs(3),
         )),
         my_exams_cache: Arc::new(TtlCache::new(
             MY_EXAMS_CACHE_TTL,
@@ -157,7 +157,7 @@ async fn mount_semester(server: &MockServer, semester_id: Uuid, year_id: Uuid) {
     Mock::given(method("GET"))
         .and(path("/semesters/active"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": semester_id, "academicYearId": year_id }
+            "data": { "id": semester_id, "academicYearId": year_id, "typeCode": "ODD" }
         })))
         .mount(server)
         .await;
@@ -234,7 +234,7 @@ async fn mount_roster_and_profiles(
         .mount(server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": profiles })))
         .mount(server)
         .await;
@@ -412,8 +412,8 @@ async fn create_list_get_schedules_with_package_lock_and_scoping(pool: PgPool) -
     mount_classrooms(
         &server,
         json!([
-            { "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" },
-            { "id": room_b, "gradeId": grade_id, "academicYearId": year_id, "name": "VII B" }
+            { "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" },
+            { "id": room_b, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII B" }
         ]),
     )
     .await;
@@ -422,7 +422,7 @@ async fn create_list_get_schedules_with_package_lock_and_scoping(pool: PgPool) -
         teacher_id,
         emp_id,
         sem_id,
-        json!([{ "subjectId": subj_id, "classroomId": room_a }]),
+        json!([common::teaching_assignment(subj_id, room_a, grade_id)]),
     )
     .await;
 
@@ -587,9 +587,9 @@ async fn create_schedule_enforces_event_rules_and_validation(pool: PgPool) -> Te
     mount_classrooms(
         &server,
         json!([
-            { "id": room_ok, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" },
-            { "id": room_wrong_grade, "gradeId": other_grade, "academicYearId": year_id, "name": "VIII A" },
-            { "id": room_wrong_year, "gradeId": grade_id, "academicYearId": Uuid::new_v4(), "name": "VII Old" }
+            { "id": room_ok, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" },
+            { "id": room_wrong_grade, "gradeId": other_grade, "academicYearId": year_id, "code": "7A", "name": "VIII A" },
+            { "id": room_wrong_year, "gradeId": grade_id, "academicYearId": Uuid::new_v4(), "code": "7A", "name": "VII Old" }
         ]),
     )
     .await;
@@ -598,7 +598,7 @@ async fn create_schedule_enforces_event_rules_and_validation(pool: PgPool) -> Te
         teacher_id,
         emp_id,
         sem_id,
-        json!([{ "subjectId": subj_id, "classroomId": room_ok }]),
+        json!([common::teaching_assignment(subj_id, room_ok, grade_id)]),
     )
     .await;
 
@@ -809,7 +809,7 @@ async fn patch_schedule_enforces_post_session_extend_only_and_tristate_event(
     mount_semester(&server, sem_id, year_id).await;
     mount_classrooms(
         &server,
-        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]),
+        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]),
     )
     .await;
 
@@ -946,7 +946,7 @@ async fn access_code_rotate_and_cancel_enforces_token_modes_and_errors(pool: PgP
     mount_semester(&server, sem_id, year_id).await;
     mount_classrooms(
         &server,
-        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]),
+        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]),
     )
     .await;
 
@@ -1173,7 +1173,7 @@ async fn absentees_makeups_and_participants_full_lifecycle(pool: PgPool) -> Test
     mount_semester(&server, sem_id, year_id).await;
     mount_classrooms(
         &server,
-        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]),
+        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]),
     )
     .await;
     mount_teacher_assignments(
@@ -1181,7 +1181,7 @@ async fn absentees_makeups_and_participants_full_lifecycle(pool: PgPool) -> Test
         teacher_id,
         emp_id,
         sem_id,
-        json!([{ "subjectId": subj_id, "classroomId": room_a }]),
+        json!([common::teaching_assignment(subj_id, room_a, grade_id)]),
     )
     .await;
     mount_roster_and_profiles(
@@ -1421,7 +1421,7 @@ async fn concurrent_makeup_registration_prevented_by_advisory_xact_lock(
     mount_semester(&server, sem_id, year_id).await;
     mount_classrooms(
         &server,
-        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]),
+        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]),
     )
     .await;
     mount_roster_and_profiles(
@@ -1784,7 +1784,7 @@ async fn makeup_patch_bounds_committee_final_scope_and_teacher_token_scope(
     mount_semester(&server, sem_id, year_id).await;
     mount_classrooms(
         &server,
-        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]),
+        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]),
     )
     .await;
     mount_teacher_assignments(
@@ -1792,7 +1792,7 @@ async fn makeup_patch_bounds_committee_final_scope_and_teacher_token_scope(
         teacher_id,
         emp_id,
         sem_id,
-        json!([{ "subjectId": subj_id, "classroomId": room_a }]),
+        json!([common::teaching_assignment(subj_id, room_a, grade_id)]),
     )
     .await;
     mount_roster_and_profiles(
@@ -2044,7 +2044,7 @@ async fn concurrent_remove_participants_enforces_last_participant_and_404_on_dou
     mount_semester(&server, sem_id, year_id).await;
     mount_classrooms(
         &server,
-        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]),
+        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]),
     )
     .await;
     mount_roster_and_profiles(

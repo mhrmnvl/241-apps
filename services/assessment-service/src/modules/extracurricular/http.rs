@@ -2,10 +2,12 @@ use axum::extract::{Path, Query, State};
 use axum::routing::{get, put};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use serde::Deserialize;
+use serde_json::json;
 use utoipa::{IntoParams, OpenApi};
 use uuid::Uuid;
 
@@ -133,7 +135,8 @@ pub(crate) async fn handle_save_scores(
     Json(body): Json<SaveExtracurricularScoresRequest>,
 ) -> Result<ApiResponse<Vec<ExtracurricularScoreDto>>, AppError> {
     assert_permissions(&user, &["extracurricular-scores.manage"])?;
-    Ok(ApiResponse::ok(
-        use_cases::save_scores(&state, &user, id, query.semester_id, body.scores).await?,
-    ))
+    let enrollment_ids: Vec<Uuid> = body.scores.iter().map(|row| row.enrollment_id).collect();
+    let scores = use_cases::save_scores(&state, &user, id, query.semester_id, body.scores).await?;
+    audit(state.audit_log.as_ref(), Some(user.user_id), "extracurricular-scores.save", Some(id.to_string()), Some(json!({ "count": enrollment_ids.len(), "enrollmentIds": enrollment_ids, "semesterId": query.semester_id }))).await;
+    Ok(ApiResponse::ok(scores))
 }

@@ -79,7 +79,6 @@ describe('EnrollmentListView', () => {
         total: 1,
         page: 1,
         limit: 10,
-        totalPages: 1,
       },
     })
   })
@@ -177,7 +176,7 @@ describe('EnrollmentListView', () => {
 
     const syncBanner = wrapper.find('[data-test="nis-sync-banner"]')
     expect(syncBanner.exists()).toBe(true)
-    expect(syncBanner.text()).toContain('1 santri')
+    expect(syncBanner.text()).toContain('1 siswa')
 
     await wrapper.find('[data-test="retry-nis-sync"]').trigger('click')
     await flushPromises()

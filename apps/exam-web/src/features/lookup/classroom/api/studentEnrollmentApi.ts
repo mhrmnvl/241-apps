@@ -8,5 +8,5 @@ export const studentEnrollmentApi = {
       studentClient.GET('/student-enrollments', { params: { query } }),
     ),
   getStudents: (query?: StudentQueryParams) =>
-    unwrapPage(studentClient.GET('/students', { params: { query } })),
+    unwrapPage(studentClient.GET('/students/options', { params: { query } })),
 }

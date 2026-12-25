@@ -11,9 +11,7 @@ const held = vi.hoisted(() => ({
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => held.codes.includes(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => held.codes.includes(code) }),
 }))
 
 vi.mock('../api/myFinanceApi', () => ({
@@ -651,7 +649,7 @@ describe('MyFinanceView', () => {
       'Koreksi',
       'Batalkan',
       'Hapus',
-      'Edit',
+      'Ubah',
       'Terbitkan',
       'Setujui',
       'Tolak',
@@ -869,7 +867,7 @@ describe('MyFinanceView', () => {
   it('shows school bank accounts, lists transfer confirmations with computed pagination, and submits transfer confirmation with proof', async () => {
     vi.mocked(myFinanceApi.listTransferConfirmations).mockResolvedValueOnce({
       data: sampleTransferConfirmations,
-      meta: { total: 25, page: 1, limit: 10 },
+      meta: { total: 120, page: 1, limit: 50 },
     })
 
     const wrapper = mountView()
@@ -884,7 +882,7 @@ describe('MyFinanceView', () => {
     expect(wrapper.text()).toContain('TRF-202612-0002')
     expect(wrapper.text()).toContain('Ditolak')
     expect(wrapper.text()).toContain('Nominal di struk tidak terbaca')
-    expect(wrapper.text()).toContain('dari 25 konfirmasi transfer')
+    expect(wrapper.text()).toContain('dari 120 konfirmasi transfer')
 
     await wrapper
       .get('[data-testid="open-transfer-confirmation-button"]')

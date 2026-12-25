@@ -17,33 +17,33 @@ fn default_hero_slides() -> Vec<SchoolProfileHeroSlideDto> {
     vec![
         slide(
             "/hero/baiat.webp",
-            "Bai'at Santri",
-            "Upacara rutin tempat santri berikrar dan menumbuhkan kedisiplinan.",
-            "Santri berbaris khidmat dalam upacara bai'at di MTs Persis 241 Al-Ikhlash",
+            "Bai'at Siswa",
+            "Upacara rutin tempat siswa berikrar dan menumbuhkan kedisiplinan.",
+            "Siswa berbaris khidmat dalam upacara bai'at di MTs Persis 241 Al-Ikhlash",
         ),
         slide(
             "/hero/tahfidz.webp",
             "Tahfidz Al-Qur'an",
             "Program unggulan madrasah untuk mencetak generasi penghafal Al-Qur'an.",
-            "Santri menghafal Al-Qur'an bersama pembimbing",
+            "Siswa menghafal Al-Qur'an bersama pembimbing",
         ),
         slide(
             "/hero/mabit-rg.webp",
             "Mabit Rijaalul Ghad",
-            "Program pembentukan iman, takwa, dan karakter santri melalui bina malam.",
-            "Santri mengikuti mabit Rijaalul Ghad",
+            "Program pembentukan iman, takwa, dan karakter siswa melalui bina malam.",
+            "Siswa mengikuti mabit Rijaalul Ghad",
         ),
         slide(
             "/hero/mabit-ug.webp",
             "Mabit Ummahatul Ghad",
-            "Program pembentukan iman, takwa, dan karakter santri melalui bina malam.",
-            "Santri mengikuti mabit Ummahatul Ghad",
+            "Program pembentukan iman, takwa, dan karakter siswa melalui bina malam.",
+            "Siswa mengikuti mabit Ummahatul Ghad",
         ),
         slide(
             "/hero/rapat-orangtua.webp",
             "Rapat Orang Tua",
             "Madrasah dan orang tua berjalan bersama.",
-            "Orang tua santri menghadiri pertemuan di madrasah",
+            "Orang tua siswa menghadiri pertemuan di madrasah",
         ),
         slide(
             "/hero/inhouse-training.webp",
@@ -67,7 +67,7 @@ pub(crate) fn default_editorial() -> SchoolProfileEditorialDto {
                 .to_owned(),
             description: "Madrasah Tsanawiyah Persis 241 Al-Ikhlash memadukan Kurikulum Merdeka dan pendidikan kepesantrenan Persis."
                 .to_owned(),
-            primary_cta_label: "Daftar Santri Baru".to_owned(),
+            primary_cta_label: "Daftar Siswa Baru".to_owned(),
             primary_cta_url: "https://admission.mts241alikhlash.sch.id".to_owned(),
             slides: default_hero_slides(),
         },

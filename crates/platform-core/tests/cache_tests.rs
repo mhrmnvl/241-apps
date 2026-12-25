@@ -73,3 +73,14 @@ async fn parallel_inserts_stay_within_the_limit() {
     let keys: Vec<i32> = (0..50).collect();
     assert_eq!(cache.get_many(&keys).await.0.len(), 10);
 }
+
+#[tokio::test]
+async fn a_fetched_answer_is_kept_and_a_failure_is_not() {
+    let cache = TtlCache::new(LONG, 4);
+    let failed: Result<i32, &str> = cache.get_or_fetch("key", async { Err("down") }).await;
+    assert_eq!(failed, Err("down"));
+    for answer in [1, 2] {
+        let found: Result<i32, &str> = cache.get_or_fetch("key", async { Ok(answer) }).await;
+        assert_eq!(found, Ok(1));
+    }
+}

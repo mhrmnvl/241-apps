@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { PageCard } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
@@ -18,7 +19,7 @@ import PeriodsTab from '../components/PeriodsTab.vue'
 import ReopenPeriodDialog from '../components/ReopenPeriodDialog.vue'
 import { usePeriodsSettings } from '../composables/usePeriodsSettings'
 
-const currentYear = new Date().getFullYear()
+const currentYear = currentYearWib()
 const YEAR_OPTIONS = Array.from(
   { length: 4 },
   (_, index) => currentYear - 2 + index,
@@ -144,7 +145,6 @@ async function confirmOpeningBalance() {
             </TabsTrigger>
           </TabsList>
         </div>
-
         <CardContent class="p-4">
           <TabsContent
             v-if="canReadPeriods"
@@ -168,7 +168,6 @@ async function confirmOpeningBalance() {
               @retry="() => void refetchPeriods()"
             />
           </TabsContent>
-
           <TabsContent
             v-if="canManageOpeningBalance"
             value="opening-balance"
@@ -186,7 +185,6 @@ async function confirmOpeningBalance() {
         </CardContent>
       </Card>
     </Tabs>
-
     <template #dialogs>
       <PeriodActionDialogs
         :close-target="closeTarget"

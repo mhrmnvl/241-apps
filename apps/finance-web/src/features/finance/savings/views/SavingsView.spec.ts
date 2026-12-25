@@ -5,6 +5,7 @@ import { defineComponent } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { accountsApi } from '../../settings/api/accountsApi'
 import { referencesApi } from '../../shared/api/referencesApi'
+import { pageOf } from '@/features/finance/shared/testing/pageOf'
 import { savingsApi } from '../api/savingsApi'
 import SavingsView from './SavingsView.vue'
 
@@ -16,9 +17,7 @@ vi.mock('vue-router', () => ({
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => held.codes.includes(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => held.codes.includes(code) }),
 }))
 
 vi.mock('../api/savingsApi', () => ({
@@ -202,18 +201,20 @@ describe('SavingsView', () => {
         updatedAt: '2026-12-01T00:00:00.000Z',
       },
     ])
-    vi.mocked(referencesApi.searchStudents).mockResolvedValue([
-      {
-        id: 'stu-1',
-        userId: 'user-stu-1',
-        nis: '241001',
-        nisn: '001',
-        status: 'ACTIVE',
-        gradeId: 'grade-7',
-        gradeName: 'Kelas VII',
-        fullName: 'Ahmad Zaki',
-      },
-    ])
+    vi.mocked(referencesApi.searchStudents).mockResolvedValue(
+      pageOf([
+        {
+          id: 'stu-1',
+          userId: 'user-stu-1',
+          nis: '241001',
+          nisn: '001',
+          status: 'ACTIVE',
+          gradeId: 'grade-7',
+          gradeName: 'Kelas VII',
+          fullName: 'Ahmad Zaki',
+        },
+      ]),
+    )
   })
 
   it('displays totalSavingsLiability KPI, lists accounts, navigates to /savings/:userId, and deposits with isOpeningBalance', async () => {

@@ -1,6 +1,6 @@
 import type { components } from '@mts241alikhlash/student-api'
 
-export type StudentRef = components['schemas']['StudentDto']
+export type StudentRef = components['schemas']['StudentOptionDto']
 
 export interface StudentRefQuery {
   classroomId?: string

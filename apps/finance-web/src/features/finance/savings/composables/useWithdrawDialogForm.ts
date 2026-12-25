@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import {
   formatRupiah,
   todayWib,
@@ -13,6 +14,7 @@ import type {
 } from '../../shared/types'
 import { createWithdrawSavingsSchema } from '../schemas/savingsSchemas'
 import { savingsService } from '../services/savingsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useWithdrawDialogForm(
   props: {
@@ -58,14 +60,14 @@ export function useWithdrawDialogForm(
   const defaultCashAccountId = computed(
     () =>
       props.cashAccounts.find((item) => item.isActive && item.isDefault)?.id ??
-      props.cashAccounts.find((item) => item.isActive)?.id ??
+      findActive(props.cashAccounts)?.id ??
       '',
   )
 
   const selectedUserId = ref(props.fixedUserId ?? '')
 
   const studentBalanceQuery = useQuery({
-    queryKey: ['finance', 'savings', 'student-balance', selectedUserId],
+    queryKey: queryKeys.savingsStudentBalance(selectedUserId),
     queryFn: () =>
       savingsService.listTransactions(selectedUserId.value, {
         page: 1,

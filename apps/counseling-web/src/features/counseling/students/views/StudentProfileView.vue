@@ -33,7 +33,7 @@ useBreadcrumbs(() =>
   studentId.value
     ? [
         { title: 'Profil Pembinaan', href: '/students' },
-        { title: profile.value?.studentName ?? 'Detail Santri' },
+        { title: profile.value?.studentName ?? 'Detail Siswa' },
       ]
     : [{ title: 'Profil Pembinaan' }],
 )
@@ -57,10 +57,10 @@ function onPickStudent(student: StudentSearchItem | null) {
   <PageCard
     :title="
       studentId
-        ? (profile?.studentName ?? 'Profil Pembinaan Santri')
-        : 'Profil Pembinaan Santri'
+        ? (profile?.studentName ?? 'Profil Pembinaan Siswa')
+        : 'Profil Pembinaan Siswa'
     "
-    :back-label="studentId ? 'Pilih Santri' : undefined"
+    :back-label="studentId ? 'Pilih Siswa' : undefined"
     @back="() => void router.push('/students')"
   >
     <template #actions>
@@ -71,11 +71,10 @@ function onPickStudent(student: StudentSearchItem | null) {
         :options="semesterFilterOptions(semesters)"
       />
     </template>
-
     <template v-if="!studentId">
       <StudentPickerField
         v-model="selectedPickerId"
-        label="Pilih Santri"
+        label="Pilih Siswa"
         @select="onPickStudent"
       />
       <Empty>
@@ -83,22 +82,20 @@ function onPickStudent(student: StudentSearchItem | null) {
           <EmptyMedia variant="icon">
             <UserCheck aria-hidden="true" />
           </EmptyMedia>
-          <EmptyTitle>Pilih Santri</EmptyTitle>
+          <EmptyTitle>Pilih Siswa</EmptyTitle>
           <EmptyDescription>
-            Cari nama atau NIS santri di atas untuk membuka profil pembinaan
+            Cari nama atau NIS siswa di atas untuk membuka profil pembinaan
             360°.
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
     </template>
-
     <ServiceUnavailable
       v-else-if="isError"
-      subject="Profil pembinaan santri"
-      message="Data pembinaan santri tidak dapat diambil."
+      subject="Profil pembinaan siswa"
+      message="Data pembinaan siswa tidak dapat diambil."
       :retry="() => void refetch()"
     />
-
     <div
       v-else-if="isPending"
       class="space-y-4"
@@ -106,7 +103,6 @@ function onPickStudent(student: StudentSearchItem | null) {
       <Skeleton class="h-24 w-full rounded-lg" />
       <Skeleton class="h-64 w-full rounded-lg" />
     </div>
-
     <template v-else-if="profile">
       <StudentProfileSummaryCard :profile="profile" />
       <StudentGuidanceTabs :profile="profile" />

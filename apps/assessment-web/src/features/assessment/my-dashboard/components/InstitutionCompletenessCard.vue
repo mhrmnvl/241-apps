@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, h } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ChevronRight } from '@lucide/vue'
@@ -34,7 +35,7 @@ function percentOf(row: CompletenessRow): number {
 
 const sortedRows = computed(() =>
   [...props.rows].sort((a, b) =>
-    a.classroomName.localeCompare(b.classroomName, 'id', { numeric: true }),
+    compareGrades(a.classroomName, b.classroomName),
   ),
 )
 

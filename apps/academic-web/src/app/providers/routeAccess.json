@@ -198,12 +198,6 @@
     "academic-settings.read": "passing-score /setting/passing-score",
     "unrelated academic-calendar-types.read": "profile-view /profile"
   },
-  "/setting/school-identity": {
-    "no session": "login /login",
-    "no permission": "profile-view /profile",
-    "academic-settings.read": "school-identity /setting/school-identity",
-    "unrelated academic-calendar-types.read": "profile-view /profile"
-  },
   "/setting/academic-calendar-type": {
     "no session": "login /login",
     "no permission": "profile-view /profile",
@@ -326,13 +320,13 @@
   "/profile/1/1/edit": {
     "no session": "login /login",
     "no permission": "profile-view /profile",
-    "profiles.update": "profile-other-edit /profile/1/1/edit",
+    "users.update": "profile-other-edit /profile/1/1/edit",
     "unrelated academic-calendar-types.read": "profile-view /profile"
   },
   "/profile/1/1": {
     "no session": "login /login",
     "no permission": "profile-view /profile",
-    "profiles.read": "profile-other-view /profile/1/1",
+    "users.read": "profile-other-view /profile/1/1",
     "unrelated academic-calendar-types.read": "profile-view /profile"
   },
   "/schedule": {

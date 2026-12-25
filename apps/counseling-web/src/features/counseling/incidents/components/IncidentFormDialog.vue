@@ -127,7 +127,7 @@ const onSubmit = handleSubmit((form) => {
   <FormDialog
     :open="open"
     :title="dialogEditMode ? 'Ubah Catatan Pelanggaran' : 'Catat Pelanggaran'"
-    description="Catat pelanggaran tata tertib santri beserta rujukan pasal kode etik dan poin pelanggaran."
+    description="Catat pelanggaran tata tertib siswa beserta rujukan pasal kode etik dan poin pelanggaran."
     submit-label="Simpan"
     submitting-label="Menyimpan..."
     :submitting="submitting"
@@ -141,11 +141,9 @@ const onSubmit = handleSubmit((form) => {
       v-if="loading"
       class="space-y-3"
     >
-      <Skeleton class="h-10 w-full" />
-      <Skeleton class="h-10 w-full" />
+      <Skeleton class="h-10 w-full" /> <Skeleton class="h-10 w-full" />
       <Skeleton class="h-24 w-full" />
     </div>
-
     <IncidentFormFields
       v-else-if="!loadError"
       :is-editing="dialogEditMode"

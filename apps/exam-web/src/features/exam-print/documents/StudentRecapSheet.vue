@@ -3,7 +3,8 @@ import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import LetterheadKop from '@/features/exam-room/components/LetterheadKop.vue'
 import { useCardHeader } from '@/features/exam-room/components/cardHeader'
 import QuestionHtml from '@/features/exam-bank/components/QuestionHtml.vue'
-import { itemTypeLabel, type GradingItem } from '@/features/exam-grading/types'
+import { typeLabel } from '@/features/exam-bank/types'
+import type { GradingItem } from '@/features/exam-grading/types'
 import type { GradingSheetStudent } from './gradingSheet'
 import StudentRecapAnswerCell from './StudentRecapAnswerCell.vue'
 import { formatTotalScore } from './studentScoreRecap'
@@ -111,7 +112,7 @@ const itemScoreLabel = (item: GradingItem): string =>
                   <div class="item-head">
                     <span class="item-label">Soal</span>
                     <span class="item-type">
-                      {{ itemTypeLabel(item.type) }}
+                      {{ typeLabel(item.type) }}
                     </span>
                   </div>
                   <QuestionHtml :html="item.bodyHtml" />

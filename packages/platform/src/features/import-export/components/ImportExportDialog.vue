@@ -81,7 +81,7 @@ watch(
             <TabsTrigger value="import">
               {{ labels.importTabLabel }}
             </TabsTrigger>
-            <TabsTrigger value="export">Export Data</TabsTrigger>
+            <TabsTrigger value="export">Ekspor Data</TabsTrigger>
           </TabsList>
 
           <TabsContent
@@ -119,7 +119,7 @@ watch(
                   v-if="isProcessing"
                   class="size-4 animate-spin"
                 />
-                {{ isProcessing ? 'Memproses...' : 'Mulai Import' }}
+                {{ isProcessing ? 'Memproses...' : 'Mulai Impor' }}
               </Button>
             </div>
           </TabsContent>
@@ -147,7 +147,7 @@ watch(
               @click="emit('exportData')"
             >
               <Download class="size-4" />
-              Export Semua Data ke .xlsx
+              Ekspor Semua Data ke .xlsx
             </Button>
           </TabsContent>
         </Tabs>

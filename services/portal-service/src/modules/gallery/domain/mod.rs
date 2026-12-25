@@ -9,12 +9,11 @@ pub(crate) use inputs::{
     UpdateAlbumInput, UpdateAlbumPhotoInput, ValidatedAlbumUpdate,
 };
 pub(crate) use lifecycle_rules::{
-    apply_patch, normalize_pagination, validate_reorder_ids, validate_schedule_time,
-    validate_version,
+    apply_patch, validate_reorder_ids, validate_schedule_time, validate_version,
 };
-pub use models::{
-    AlbumMetaRecord, AlbumSummaryDto, GalleryAlbumDetailDto, GalleryAlbumDto,
-    GalleryAlbumListItemDto, GalleryPhotoAdminDto, GalleryPhotoDto, PublicGalleryAlbumDetailDto,
-    PublicGalleryPhotosDto,
+pub use models::{AlbumMetaRecord, AlbumSummaryDto, GalleryPhotoDto};
+pub(crate) use models::{
+    AlbumRecord, GalleryAlbumDetailDto, GalleryAlbumDto, GalleryAlbumListItemDto,
+    GalleryPhotoAdminDto, PhotoRecord, PublicGalleryAlbumDetailDto, PublicGalleryPhotosDto,
+    to_album_dto, to_photo_admin_dto,
 };
-pub(crate) use models::{AlbumRecord, PhotoRecord, to_album_dto, to_photo_admin_dto};

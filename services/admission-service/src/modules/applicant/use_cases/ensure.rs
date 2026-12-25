@@ -42,7 +42,7 @@ async fn wrap_my_application(
     })
 }
 
-pub async fn execute(
+pub(crate) async fn execute(
     state: &AdmissionState,
     user_id: Uuid,
 ) -> Result<(bool, MyApplicationDto), AppError> {

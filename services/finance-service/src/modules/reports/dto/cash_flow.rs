@@ -8,7 +8,7 @@ use crate::shared::enums::JournalSourceType;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CashFlowItemDto {
+pub(crate) struct CashFlowItemDto {
     pub code: String,
     pub source_type: JournalSourceType,
     pub category_name: Option<String>,
@@ -17,7 +17,7 @@ pub struct CashFlowItemDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CashFlowReportResponseDto {
+pub(crate) struct CashFlowReportResponseDto {
     pub from_date: Date,
     pub to_date: Date,
     pub fund_id: Option<Uuid>,

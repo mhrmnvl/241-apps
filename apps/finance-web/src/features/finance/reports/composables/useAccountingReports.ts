@@ -2,7 +2,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
@@ -20,6 +20,7 @@ import {
   reportsService,
 } from '../services/reportsService'
 import { useSemesterPresets } from './useSemesterPresets'
+import { queryKeys } from '@/shared/queryKeys'
 
 export type AccountingReportTab =
   | 'general-ledger'
@@ -29,8 +30,8 @@ export type AccountingReportTab =
   | 'cash-flow'
 
 export function useAccountingReports() {
-  const { hasPermission } = useAuthSession()
-  const canExport = computed(() => hasPermission('finance-reports.export'))
+  const { can } = useRoleGuard()
+  const canExport = computed(() => can('finance-reports.export'))
   const { semesterPresets } = useSemesterPresets()
 
   const activeTab = ref<AccountingReportTab>('general-ledger')
@@ -40,12 +41,12 @@ export function useAccountingReports() {
   const fundFilter = ref<string>('ALL')
 
   const accountsQuery = useQuery({
-    queryKey: ['finance', 'accounts'],
+    queryKey: queryKeys.accounts,
     queryFn: () => accountsService.listAccounts(),
   })
 
   const fundsQuery = useQuery({
-    queryKey: ['finance', 'funds'],
+    queryKey: queryKeys.funds,
     queryFn: () => fundsService.listFunds(),
   })
 
@@ -79,31 +80,31 @@ export function useAccountingReports() {
   }))
 
   const generalLedgerQuery = useQuery({
-    queryKey: ['finance', 'reports', 'general-ledger', generalLedgerParams],
+    queryKey: queryKeys.reportsGeneralLedger(generalLedgerParams),
     queryFn: () => reportsService.getGeneralLedger(generalLedgerParams.value),
     enabled: computed(() => activeTab.value === 'general-ledger'),
   })
 
   const trialBalanceQuery = useQuery({
-    queryKey: ['finance', 'reports', 'trial-balance', trialBalanceParams],
+    queryKey: queryKeys.reportsTrialBalance(trialBalanceParams),
     queryFn: () => reportsService.getTrialBalance(trialBalanceParams.value),
     enabled: computed(() => activeTab.value === 'trial-balance'),
   })
 
   const activityQuery = useQuery({
-    queryKey: ['finance', 'reports', 'activity', activityParams],
+    queryKey: queryKeys.reportsActivity(activityParams),
     queryFn: () => reportsService.getActivity(activityParams.value),
     enabled: computed(() => activeTab.value === 'activity'),
   })
 
   const balanceSheetQuery = useQuery({
-    queryKey: ['finance', 'reports', 'balance-sheet', balanceSheetParams],
+    queryKey: queryKeys.reportsBalanceSheet(balanceSheetParams),
     queryFn: () => reportsService.getBalanceSheet(balanceSheetParams.value),
     enabled: computed(() => activeTab.value === 'balance-sheet'),
   })
 
   const cashFlowQuery = useQuery({
-    queryKey: ['finance', 'reports', 'cash-flow', cashFlowParams],
+    queryKey: queryKeys.reportsCashFlow(cashFlowParams),
     queryFn: () => reportsService.getCashFlow(cashFlowParams.value),
     enabled: computed(() => activeTab.value === 'cash-flow'),
   })

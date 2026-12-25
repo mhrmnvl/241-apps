@@ -8,7 +8,8 @@ use platform_core::storage::{UploadPolicy, ValidatedUpload, validate_upload};
 
 use crate::shared::image_header::{ImageDimensions, parse_image_dimensions};
 
-pub const MAX_UPLOAD_BYTES: usize = 5 * 1024 * 1024;
+pub const MAX_UPLOAD_BYTES: usize = 10 * 1024 * 1024;
+const MAX_LANDING_IMAGE_BYTES: usize = 5 * 1024 * 1024;
 const PNG_SIGNATURE: [u8; 8] = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -109,7 +110,7 @@ pub fn validate_landing_image(
         original_name,
         bytes,
         UploadPolicy {
-            max_bytes: MAX_UPLOAD_BYTES,
+            max_bytes: MAX_LANDING_IMAGE_BYTES,
             allow_documents: false,
         },
     )?;
@@ -180,6 +181,9 @@ mod tests {
         assert!(validate_admission_document("banner.webp", valid_webp()).is_err());
         assert!(validate_admission_document("empty.pdf", Vec::new()).is_err());
 
+        let mut scan = b"%PDF-1.7\n".to_vec();
+        scan.resize(9 * 1024 * 1024, 0);
+        assert!(validate_admission_document("scan.pdf", scan).is_ok());
         let mut oversized = b"%PDF-1.7\n".to_vec();
         oversized.resize(MAX_UPLOAD_BYTES + 1, 0);
         assert!(validate_admission_document("big.pdf", oversized.clone()).is_err());
@@ -200,6 +204,9 @@ mod tests {
                 height: 200
             })
         );
+        let mut oversized = valid_webp();
+        oversized.resize(MAX_LANDING_IMAGE_BYTES + 1, 0);
+        assert!(validate_landing_image("big.webp", oversized).is_err());
         assert!(validate_landing_image("doc.pdf", b"%PDF-1.7\n".to_vec()).is_err());
         assert!(validate_landing_image("trunc.jpg", vec![0xFF, 0xD8, 0xFF, 0xE0]).is_err());
         Ok(())

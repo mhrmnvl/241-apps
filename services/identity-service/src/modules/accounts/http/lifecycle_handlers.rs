@@ -17,13 +17,13 @@ use crate::state::IdentityState;
 
 #[utoipa::path(
     get,
-    path = "/accounts/{userId}",
+    path = "/accounts/{userId}", operation_id = "get_one",
     tag = "Accounts",
     security(("provisioning_token" = [])),
     params(("userId" = Uuid, Path, description = "User UUID")),
     responses((status = 200, body = ApiResponse<AccountSummaryResponseDto>), (status = 401), (status = 404))
 )]
-pub async fn get_one(
+pub async fn handle_get_one(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Path(user_id): Path<Uuid>,
@@ -35,14 +35,14 @@ pub async fn get_one(
 
 #[utoipa::path(
     patch,
-    path = "/accounts/{userId}",
+    path = "/accounts/{userId}", operation_id = "set_active",
     tag = "Accounts",
     security(("provisioning_token" = [])),
     params(("userId" = Uuid, Path, description = "User UUID")),
     request_body = SetAccountActiveDto,
     responses((status = 200, body = ApiResponse<UserPublicResponseDto>), (status = 401), (status = 404))
 )]
-pub async fn set_active(
+pub async fn handle_set_active(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Path(user_id): Path<Uuid>,
@@ -55,13 +55,13 @@ pub async fn set_active(
 
 #[utoipa::path(
     delete,
-    path = "/accounts/{userId}",
+    path = "/accounts/{userId}", operation_id = "deprovision",
     tag = "Accounts",
     security(("provisioning_token" = [])),
     params(("userId" = Uuid, Path, description = "User UUID")),
     responses((status = 204), (status = 401), (status = 404))
 )]
-pub async fn deprovision(
+pub async fn handle_deprovision(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Path(user_id): Path<Uuid>,
@@ -72,7 +72,7 @@ pub async fn deprovision(
 
 #[utoipa::path(
     patch,
-    path = "/accounts/{userId}/profile",
+    path = "/accounts/{userId}/profile", operation_id = "update_profile",
     tag = "Accounts",
     security(("provisioning_token" = [])),
     params(("userId" = Uuid, Path, description = "User UUID")),
@@ -85,7 +85,7 @@ pub async fn deprovision(
         (status = 409)
     )
 )]
-pub async fn update_profile(
+pub async fn handle_update_profile(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Path(user_id): Path<Uuid>,
@@ -98,14 +98,14 @@ pub async fn update_profile(
 
 #[utoipa::path(
     post,
-    path = "/accounts/{userId}/roles",
+    path = "/accounts/{userId}/roles", operation_id = "assign_role",
     tag = "Accounts",
     security(("provisioning_token" = [])),
     params(("userId" = Uuid, Path, description = "User UUID")),
     request_body = AssignAccountRoleDto,
     responses((status = 204), (status = 401), (status = 404))
 )]
-pub async fn assign_role(
+pub async fn handle_assign_role(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Path(user_id): Path<Uuid>,

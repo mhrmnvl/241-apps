@@ -3,7 +3,7 @@ use uuid::Uuid;
 
 use crate::modules::enrollments::ensure::{ClassTarget, ensure_in_tx};
 use crate::modules::students::domain::{StudentDto, UpdateStudentInput};
-use crate::modules::students::repo::{StudentRow, queries, update_commands};
+use crate::modules::students::repo::{StudentRow, identity_read, queries, update_commands};
 use crate::modules::students::use_cases::enrich::decorate_one;
 use crate::modules::students::use_cases::ensure_unique_nis_nisn;
 use crate::state::StudentState;
@@ -14,13 +14,10 @@ pub(crate) async fn update_raw(
     input: UpdateStudentInput,
     class: Option<&ClassTarget>,
 ) -> Result<StudentRow, AppError> {
-    let data = input.validate()?;
-    if queries::find_user_id_by_student_id(&state.pool, id)
+    let stored = identity_read::find_stored_codes(&state.pool, id)
         .await?
-        .is_none()
-    {
-        return Err(AppError::not_found("STUDENT_NOT_FOUND"));
-    }
+        .ok_or_else(|| AppError::not_found("STUDENT_NOT_FOUND"))?;
+    let data = input.validate(&stored)?;
 
     ensure_unique_nis_nisn(
         &state.pool,

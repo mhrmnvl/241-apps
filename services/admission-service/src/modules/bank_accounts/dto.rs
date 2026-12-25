@@ -7,7 +7,7 @@ use super::domain::BankAccountRow;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct BankAccountDto {
+pub(crate) struct BankAccountDto {
     pub id: Uuid,
     pub bank_name: String,
     pub account_number: String,

@@ -66,7 +66,7 @@ const {
 const activeSemester = computed(
   () => semesters.value.find((s) => s.id === semesterId.value) ?? null,
 )
-const semesterLabel = computed(() => activeSemester.value?.type?.name ?? '-')
+const semesterName = computed(() => activeSemester.value?.type?.name ?? '-')
 
 async function handleConfirmSave() {
   confirmOpen.value = false
@@ -91,17 +91,12 @@ useBreadcrumbs(() => [
     <PageCard :title="selected?.name ?? 'Ekstrakurikuler'">
       <template #actions>
         <TabsList v-if="selected">
-          <TabsTrigger value="beranda">
-            <Home />
-            Beranda
-          </TabsTrigger>
+          <TabsTrigger value="beranda"> <Home /> Beranda </TabsTrigger>
           <TabsTrigger value="penilaian">
-            <ClipboardList />
-            Penilaian
+            <ClipboardList /> Penilaian
           </TabsTrigger>
         </TabsList>
       </template>
-
       <ServiceUnavailable
         v-if="failure.isLoadingError.value"
         subject="Data ekstrakurikuler"
@@ -109,16 +104,12 @@ useBreadcrumbs(() => [
         :retry="failure.refetch"
         :is-retrying="failure.isFetching.value"
       />
-
       <Empty v-else-if="!loading && !selected">
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Trophy class="size-4" />
-          </EmptyMedia>
+          <EmptyMedia variant="icon"> <Trophy class="size-4" /> </EmptyMedia>
           <EmptyTitle>Ekstrakurikuler tidak ditemukan</EmptyTitle>
         </EmptyHeader>
       </Empty>
-
       <template v-else-if="selected">
         <TabsContent
           value="beranda"
@@ -127,14 +118,13 @@ useBreadcrumbs(() => [
           <ExtracurricularOverviewTab
             :extracurricular-name="selected.name"
             :academic-year-name="activeSemester?.academicYear?.name ?? '-'"
-            :semester-name="semesterLabel"
+            :semester-name="semesterName"
             :members="members"
             :loading="loading"
             :can-manage-members="canManageMembers"
             @manage-members="membersOpen = true"
           />
         </TabsContent>
-
         <TabsContent
           value="penilaian"
           class="mt-0"
@@ -151,7 +141,6 @@ useBreadcrumbs(() => [
           />
         </TabsContent>
       </template>
-
       <template #dialogs>
         <ExtracurricularDialogs
           v-model:filter-open="filterOpen"
@@ -164,7 +153,6 @@ useBreadcrumbs(() => [
           :graded-count="gradedCount"
           @confirm-save="handleConfirmSave"
         />
-
         <ExtracurricularMembersDialog
           v-if="selected && semesterId"
           v-model:open="membersOpen"

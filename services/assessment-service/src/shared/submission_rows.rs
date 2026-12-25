@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::platform::academic_lookup::TeachingAssignmentDetail;
+use crate::clients::academic_lookup::TeachingAssignmentDetail;
 pub use crate::shared::grading::{
     AssessedItem, ReportCardAssessmentItem, ReportCardClassroomRef, ReportCardScoreRow,
     ReportCardSubjectRef, ReportCardTeachingAssignment, SubmissionWeight,

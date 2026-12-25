@@ -14,7 +14,7 @@ use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use crate::modules::exam_offline::domain::{OFFLINE_IMPORT_MAX_BYTES, SCORE_SHEET_MIME};
-use crate::modules::exam_offline::dtos::{OfflineImportForm, OfflineImportResultDto};
+use crate::modules::exam_offline::dto::{OfflineImportForm, OfflineImportResultDto};
 use crate::modules::exam_offline::use_cases;
 use crate::shared::multipart::extract_single_file;
 use crate::state::ExamState;

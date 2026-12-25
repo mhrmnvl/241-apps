@@ -8,8 +8,6 @@ use uuid::Uuid;
 use crate::modules::reference_data::SemesterTypeCode;
 use crate::shared::time_format::require_date;
 
-pub(crate) const MAX_BY_IDS: usize = 500;
-
 #[derive(Debug, Clone, Serialize, ToSchema, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct SemesterAcademicYearRefDto {
@@ -78,7 +76,9 @@ pub(crate) struct SemesterSummaryDto {
 pub(crate) struct CreateSemesterInput {
     pub academic_year_id: Uuid,
     pub type_id: Uuid,
+    #[schema(format = Date)]
     pub start_date: Option<String>,
+    #[schema(format = Date)]
     pub end_date: Option<String>,
     pub is_active: Option<bool>,
 }
@@ -98,10 +98,10 @@ pub(crate) struct UpdateSemesterInput {
     pub academic_year_id: Option<Uuid>,
     pub type_id: Option<Uuid>,
     #[serde(default)]
-    #[schema(value_type = Option<String>)]
+    #[schema(value_type = Option<String>, format = Date)]
     pub start_date: PatchField<String>,
     #[serde(default)]
-    #[schema(value_type = Option<String>)]
+    #[schema(value_type = Option<String>, format = Date)]
     pub end_date: PatchField<String>,
 }
 
@@ -152,19 +152,6 @@ fn parse_patch_date(field: PatchField<String>) -> Result<PatchField<Date>, AppEr
         PatchField::Clear => Ok(PatchField::Clear),
         PatchField::Set(raw) => Ok(PatchField::Set(require_date(&raw)?)),
     }
-}
-
-pub(crate) fn validate_ids_batch(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
-    if ids.len() > MAX_BY_IDS {
-        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_BY_IDS));
-    }
-    let mut unique = Vec::with_capacity(ids.len());
-    for &id in ids {
-        if !unique.contains(&id) {
-            unique.push(id);
-        }
-    }
-    Ok(unique)
 }
 
 impl CreateSemesterInput {
@@ -238,12 +225,6 @@ mod tests {
 
         let unknown: Result<UpdateSemesterInput, _> = serde_json::from_str(r#"{"isActive":true}"#);
         assert!(unknown.is_err());
-
-        let too_many: Vec<Uuid> = (0..501).map(|_| Uuid::new_v4()).collect();
-        assert_eq!(
-            validate_ids_batch(&too_many).err().map(|e| e.status_code()),
-            Some(StatusCode::BAD_REQUEST)
-        );
         Ok(())
     }
 }

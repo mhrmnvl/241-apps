@@ -12,12 +12,15 @@ use crate::modules::exam_sessions::domain::{ExamSession, ExamSessionStatus};
 use crate::modules::exam_sessions::repo;
 use crate::state::ExamState;
 
-pub struct ScheduleSource {
+pub(crate) struct ScheduleSource {
     pub activity: Option<ExamActivity>,
     pub event_id: Option<Uuid>,
 }
 
-pub async fn source_of(pool: &PgPool, schedule: &ExamSchedule) -> Result<ScheduleSource, AppError> {
+pub(crate) async fn source_of(
+    pool: &PgPool,
+    schedule: &ExamSchedule,
+) -> Result<ScheduleSource, AppError> {
     let original = if schedule.kind == ExamScheduleKind::Makeup {
         match schedule.makeup_of_id {
             Some(orig_id) => find_schedule_by_id(pool, orig_id).await?,
@@ -38,7 +41,7 @@ pub async fn source_of(pool: &PgPool, schedule: &ExamSchedule) -> Result<Schedul
     Ok(ScheduleSource { activity, event_id })
 }
 
-pub async fn whereabouts(
+pub(crate) async fn whereabouts(
     state: &ExamState,
     event_id: Option<Uuid>,
     student_id: Uuid,
@@ -65,7 +68,7 @@ fn is_window_closed(err: &AppError) -> bool {
     matches!(err, AppError::Conflict(refusal) if refusal.code == "WINDOW_CLOSED")
 }
 
-pub async fn assert_open(
+pub(crate) async fn assert_open(
     state: &ExamState,
     schedule: &ExamSchedule,
     now: Timestamp,
@@ -105,7 +108,7 @@ pub async fn assert_open(
         .with("participantNumber", participant_number))
 }
 
-pub async fn assert_session_open(
+pub(crate) async fn assert_session_open(
     state: &ExamState,
     session: &ExamSession,
     now: Timestamp,

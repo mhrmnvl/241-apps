@@ -1,18 +1,19 @@
 import { computed } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useQuery } from '@tanstack/vue-query'
 import { UserRound } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import type { MenuItem } from '@mts241alikhlash/web-shared/types/menu.types'
 import { useSemestersQuery } from '@/features/lookup/semester'
 import { homeroomApi } from '../api/homeroomApi'
 
 export function useHomeroomSidebarMenu() {
-  const { hasPermission } = useAuthSession()
-  const canReadAll = computed(() => hasPermission('homeroom-records.read-all'))
+  const { can } = useRoleGuard()
+  const canReadAll = computed(() => can('homeroom-records.read-all'))
   const canReadHomeroom = computed(
-    () => hasPermission('homeroom-records.read') || canReadAll.value,
+    () => can('homeroom-records.read') || canReadAll.value,
   )
-  const canReadSemesters = computed(() => hasPermission('semesters.read'))
+  const canReadSemesters = computed(() => can('semesters.read'))
 
   const semestersQuery = useSemestersQuery({
     enabled: computed(() => canReadHomeroom.value && !canReadAll.value),
@@ -20,7 +21,7 @@ export function useHomeroomSidebarMenu() {
 
   const activeSemesterId = computed<string>(() => {
     const list = semestersQuery.data.value ?? []
-    const active = list.find((item) => item.isActive) ?? list[0]
+    const active = findActive(list)
     return active?.id ?? ''
   })
 

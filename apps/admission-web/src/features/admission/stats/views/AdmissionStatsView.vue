@@ -60,13 +60,13 @@ const needsAction = computed(() => {
 
 const loadError = computed(() =>
   statsQuery.isError.value
-    ? readServiceError(statsQuery.error.value, 'Gagal memuat statistik PSB.')
+    ? readServiceError(statsQuery.error.value, 'Gagal memuat statistik PPDB.')
     : null,
 )
 </script>
 
 <template>
-  <PageCard title="Penerimaan Santri Baru">
+  <PageCard title="Penerimaan Siswa Baru">
     <div class="flex shrink-0 flex-wrap items-end gap-3">
       <FloatingLabelField
         v-if="yearOptions.length > 0"
@@ -94,7 +94,6 @@ const loadError = computed(() =>
           </SelectContent>
         </Select>
       </FloatingLabelField>
-
       <FloatingLabelField
         label="Gelombang"
         :for="waveId"
@@ -121,14 +120,12 @@ const loadError = computed(() =>
         </Select>
       </FloatingLabelField>
     </div>
-
     <ServiceUnavailable
       v-if="loadError"
       :message="loadError"
       :retry="() => void statsQuery.refetch()"
       :is-retrying="statsQuery.isFetching.value"
     />
-
     <div
       v-else-if="statsQuery.isLoading.value && !stats"
       class="grid shrink-0 gap-4 sm:grid-cols-2 lg:grid-cols-4"
@@ -139,7 +136,6 @@ const loadError = computed(() =>
         class="h-28 w-full"
       />
     </div>
-
     <template v-else-if="stats">
       <StatsSummaryCards
         :total="stats.total"
@@ -148,7 +144,6 @@ const loadError = computed(() =>
         :enrolled="stats.byStatus.ENROLLED ?? 0"
         :scope-label="scopeLabel"
       />
-
       <div class="grid shrink-0 gap-4 lg:grid-cols-2">
         <StatsStatusBreakdown :by-status="stats.byStatus" />
         <StatsWaveCapacity :waves="stats.waves" />

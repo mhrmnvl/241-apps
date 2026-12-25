@@ -1,6 +1,7 @@
 pub(in crate::modules::employees) mod commands;
 pub(in crate::modules::employees) mod import_queries;
 pub(in crate::modules::employees) mod internal_queries;
+pub(in crate::modules::employees) mod officials;
 pub(in crate::modules::employees) mod queries;
 
 use std::collections::HashMap;
@@ -13,7 +14,7 @@ use super::domain::EmployeeRecord;
 use crate::modules::employee_positions::domain::EmployeePositionDto;
 use crate::modules::employment_types::domain::EmploymentTypeDto;
 use crate::modules::position_categories::domain::PositionCategoryDto;
-use crate::modules::positions::domain::PositionDto;
+use crate::modules::positions::domain::{OfficialCode, PositionDto};
 
 pub(super) const BASE_SELECT: &str = "
     SELECT e.id, e.user_id, e.nip, e.nuptk, e.employment_type_id,
@@ -41,6 +42,7 @@ pub(super) struct PositionJoinRow {
     pub hire_date: jiff_sqlx::Date,
     pub is_primary: bool,
     pub pos_name: String,
+    pub pos_code: Option<OfficialCode>,
     pub pos_is_active: bool,
     pub cat_id: Uuid,
     pub cat_code: String,
@@ -57,6 +59,7 @@ impl From<PositionJoinRow> for EmployeePositionDto {
             position: PositionDto {
                 id: row.position_id,
                 name: row.pos_name,
+                code: row.pos_code,
                 is_active: row.pos_is_active,
                 category: PositionCategoryDto {
                     id: row.cat_id,
@@ -81,7 +84,7 @@ where
     }
     let rows: Vec<PositionJoinRow> = sqlx::query_as(
         "SELECT ep.id, ep.employee_id, ep.position_id, ep.hire_date, ep.is_primary,
-                p.name AS pos_name, p.is_active AS pos_is_active,
+                p.name AS pos_name, p.code::text AS pos_code, p.is_active AS pos_is_active,
                 c.id AS cat_id, c.code AS cat_code, c.name AS cat_name
          FROM employee_positions ep
          JOIN positions p ON p.id = ep.position_id AND p.deleted_at IS NULL AND p.is_active = true

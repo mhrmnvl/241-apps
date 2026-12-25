@@ -27,7 +27,7 @@ const emit = defineEmits<{
         <AlertTitle>Generate SPP Selesai</AlertTitle>
         <AlertDescription>
           {{ result.createdCount }} tagihan berhasil diterbitkan dan
-          {{ result.skippedCount }} santri dilewati karena sudah tertagih pada
+          {{ result.skippedCount }} siswa dilewati karena sudah tertagih pada
           periode tersebut.
         </AlertDescription>
       </Alert>

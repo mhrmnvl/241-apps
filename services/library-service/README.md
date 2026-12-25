@@ -9,7 +9,7 @@ Port 4300 locally; database `library` (6 tables: `book_categories`, `book_titles
 ## Depends on
 
 - Workspace crate: `platform-core`.
-- Other services over HTTP (`x-provisioning-token`, narrow read models under `src/platform/`): `identity-service`, `student-service`, `employee-service`, `academic-service`.
+- Other services over HTTP (`x-provisioning-token`, narrow read models under `src/clients/`): `identity-service`, `student-service`, `employee-service`, `academic-service`.
 - PostgreSQL 16 (its own `library` database).
 
 ## Rules specific to this package

@@ -9,17 +9,17 @@ use axum::http::header::{
     AUTHORIZATION, CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS,
 };
 use axum::http::{Method, Request, StatusCode};
-use correspondence_service::modules::settings::{self, get_or_bootstrap_setting};
-use correspondence_service::modules::signers::{self, find_signer_by_id};
-use correspondence_service::platform::LookupOutcome;
-use correspondence_service::platform::academic_lookup::{
-    AcademicLookupPort, ActiveAcademicYearRef, ClassroomRef,
+use correspondence_service::clients::LookupOutcome;
+use correspondence_service::clients::academic_lookup::{
+    AcademicLookupPort, AcademicYearSummary, ClassroomDetail,
 };
-use correspondence_service::platform::employee_lookup::{EmployeeDirectoryRow, EmployeeLookupPort};
-use correspondence_service::platform::identity_lookup::{
+use correspondence_service::clients::employee_lookup::{EmployeeDirectoryRow, EmployeeLookupPort};
+use correspondence_service::clients::identity_lookup::{
     IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
 };
-use correspondence_service::platform::student_lookup::{StudentDirectoryRow, StudentLookupPort};
+use correspondence_service::clients::student_lookup::{StudentLookupPort, StudentRef};
+use correspondence_service::modules::settings::{self, get_or_bootstrap_setting};
+use correspondence_service::modules::signers::{self, find_signer_by_id};
 use correspondence_service::state::CorrespondenceState;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
@@ -177,11 +177,11 @@ struct StubAcademicLookup;
 
 #[async_trait]
 impl AcademicLookupPort for StubAcademicLookup {
-    async fn get_active_academic_year(&self) -> LookupOutcome<Option<ActiveAcademicYearRef>> {
+    async fn get_active_academic_year(&self) -> LookupOutcome<Option<AcademicYearSummary>> {
         LookupOutcome::ok(None)
     }
 
-    async fn list_classrooms(&self, _academic_year_id: Uuid) -> LookupOutcome<Vec<ClassroomRef>> {
+    async fn list_classrooms(&self, _year: Uuid) -> LookupOutcome<Vec<ClassroomDetail>> {
         LookupOutcome::ok(Vec::new())
     }
 }
@@ -199,7 +199,7 @@ struct StubStudentLookup;
 
 #[async_trait]
 impl StudentLookupPort for StubStudentLookup {
-    async fn list_active_students(&self) -> LookupOutcome<Vec<StudentDirectoryRow>> {
+    async fn list_active_students(&self) -> LookupOutcome<Vec<StudentRef>> {
         LookupOutcome::ok(Vec::new())
     }
 }
@@ -364,6 +364,21 @@ async fn insert_outgoing_letter_with_snapshots(
     .await
 }
 
+fn school() -> LookupOutcome<Option<SchoolProfileRef>> {
+    school_at("Jl. Madrasah No. 1 Garut", Some("0262-123456"))
+}
+
+fn school_at(address: &str, phone: Option<&str>) -> LookupOutcome<Option<SchoolProfileRef>> {
+    LookupOutcome::ok(Some(SchoolProfileRef {
+        name: "MTs Persis 241 Al-Ikhlash Garut".to_owned(),
+        address: Some(address.to_owned()),
+        phone: phone.map(str::to_owned),
+        email: Some("info@mts241.sch.id".to_owned()),
+        nsm: Some("121232050001".to_owned()),
+        npsn: Some("20277777".to_owned()),
+    }))
+}
+
 fn str_field<'a>(val: &'a Value, field: &str) -> Result<&'a str, Box<dyn std::error::Error>> {
     val.get(field)
         .and_then(Value::as_str)
@@ -371,28 +386,14 @@ fn str_field<'a>(val: &'a Value, field: &str) -> Result<&'a str, Box<dyn std::er
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn get_setting_bootstraps_from_school_profile_when_row_missing(pool: PgPool) -> TestResult {
-    let profile = SchoolProfileRef {
-        name: "MTs Persis 241 Al-Ikhlash Garut".to_owned(),
-        address: Some("Jl. Madrasah No. 1 Garut".to_owned()),
-        phone: Some("0262-123456".to_owned()),
-        email: Some("info@mts241.sch.id".to_owned()),
-        nsm: Some("121232050001".to_owned()),
-        npsn: Some("20277777".to_owned()),
-    };
-    let h = TestHarness::new(pool.clone(), LookupOutcome::ok(Some(profile)));
+async fn the_setting_shows_the_contact_data_of_the_school_unit(pool: PgPool) -> TestResult {
+    let h = TestHarness::new(pool.clone(), school());
     sqlx::query("DELETE FROM correspondence_settings WHERE key = 'default'")
         .execute(&pool)
         .await?;
 
-    let (status, body) = send_json(
-        &h.app,
-        Method::GET,
-        "/correspondence/settings",
-        "read-letters",
-        None,
-    )
-    .await?;
+    let uri = "/correspondence/settings";
+    let (status, body) = send_json(&h.app, Method::GET, uri, "read-letters", None).await?;
     assert_eq!(status, StatusCode::OK);
     let data = &body["data"];
     assert_eq!(data["institutionCode"], "PPI-MTs");
@@ -408,35 +409,43 @@ async fn get_setting_bootstraps_from_school_profile_when_row_missing(pool: PgPoo
     sqlx::query("DELETE FROM correspondence_settings WHERE key = 'default'")
         .execute(&pool)
         .await?;
-    h.identity_lookup.set(LookupOutcome::degraded(None)).await;
-
     let (first, second) = tokio::join!(
         get_or_bootstrap_setting(&h.state),
         get_or_bootstrap_setting(&h.state)
     );
-    let first = first?;
-    let second = second?;
+    let (first, second) = (first?, second?);
     assert_eq!(first.id, second.id);
-    assert_eq!(first.institution_code, "PPI-MTs");
-    assert_eq!(first.default_city, "Bandung");
-    assert_eq!(
-        first.institution_title,
-        "MADRASAH TSANAWIYAH PERSIS 241 AL-IKHLASH"
-    );
-    assert_eq!(first.address_lines, "Bandung, Jawa Barat");
-    assert_eq!(first.phone, None);
-    assert_eq!(first.email, None);
-    assert_eq!(first.accreditation_bar, None);
     assert_eq!(
         first.default_number_pattern,
         "{seq}/{inst}/{code}/{romanMonth}/{year}"
     );
+
+    let moved = school_at("Jl. Baru No. 9 Garut", None);
+    h.identity_lookup.set(moved).await;
+    let changed = get_or_bootstrap_setting(&h.state).await?;
+    assert_eq!(changed.address_lines, "Jl. Baru No. 9 Garut");
+    assert_eq!(changed.phone, None);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn the_setting_is_refused_without_a_school_unit(pool: PgPool) -> TestResult {
+    let h = TestHarness::new(pool, LookupOutcome::degraded(None));
+    let uri = "/correspondence/settings";
+    let (down, body) = send_json(&h.app, Method::GET, uri, "read-letters", None).await?;
+    assert_eq!(down, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(body["code"], "UPSTREAM_UNREACHABLE");
+
+    h.identity_lookup.set(LookupOutcome::ok(None)).await;
+    let (missing, body) = send_json(&h.app, Method::GET, uri, "read-letters", None).await?;
+    assert_eq!(missing, StatusCode::NOT_FOUND);
+    assert_eq!(body["code"], "SCHOOL_UNIT_NOT_SET_UP");
     Ok(())
 }
 
 #[sqlx::test(migrations = "./migrations")]
 async fn update_setting_trims_and_clears_blank_optional_fields(pool: PgPool) -> TestResult {
-    let h = TestHarness::new(pool, LookupOutcome::ok(None));
+    let h = TestHarness::new(pool, school());
 
     let (forbidden, _) = send_json(
         &h.app,
@@ -466,8 +475,6 @@ async fn update_setting_trims_and_clears_blank_optional_fields(pool: PgPool) -> 
         Some(json!({
             "institutionCode": "  MTs-241  ",
             "defaultCity": "  Garut  ",
-            "phone": "  0262-999111  ",
-            "email": "  tu@mts241.sch.id  ",
             "accreditationBar": "  Terakreditasi A  "
         })),
     )
@@ -475,8 +482,7 @@ async fn update_setting_trims_and_clears_blank_optional_fields(pool: PgPool) -> 
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body["data"]["institutionCode"], "MTs-241");
     assert_eq!(body["data"]["defaultCity"], "Garut");
-    assert_eq!(body["data"]["phone"], "0262-999111");
-    assert_eq!(body["data"]["email"], "tu@mts241.sch.id");
+    assert_eq!(body["data"]["phone"], "0262-123456");
     assert_eq!(body["data"]["accreditationBar"], "Terakreditasi A");
     assert_eq!(body["data"]["updatedById"], h.actor_id.to_string());
 
@@ -486,8 +492,6 @@ async fn update_setting_trims_and_clears_blank_optional_fields(pool: PgPool) -> 
         "/correspondence/settings",
         "manage",
         Some(json!({
-            "phone": "   ",
-            "email": null,
             "accreditationBar": ""
         })),
     )
@@ -495,8 +499,6 @@ async fn update_setting_trims_and_clears_blank_optional_fields(pool: PgPool) -> 
     assert_eq!(status, StatusCode::OK);
     assert_eq!(cleared["data"]["institutionCode"], "MTs-241");
     assert_eq!(cleared["data"]["defaultCity"], "Garut");
-    assert_eq!(cleared["data"]["phone"], Value::Null);
-    assert_eq!(cleared["data"]["email"], Value::Null);
     assert_eq!(cleared["data"]["accreditationBar"], Value::Null);
 
     let audits = h.audit_log.actions().await;
@@ -505,11 +507,11 @@ async fn update_setting_trims_and_clears_blank_optional_fields(pool: PgPool) -> 
         vec![
             (
                 "correspondence-settings.update".to_owned(),
-                "correspondence_setting".to_owned()
+                "correspondence-settings".to_owned()
             ),
             (
                 "correspondence-settings.update".to_owned(),
-                "correspondence_setting".to_owned()
+                "correspondence-settings".to_owned()
             ),
         ]
     );
@@ -520,7 +522,7 @@ async fn update_setting_trims_and_clears_blank_optional_fields(pool: PgPool) -> 
 async fn upload_setting_asset_retains_old_s3_object_when_referenced_by_issued_snapshot_and_deletes_when_unreferenced(
     pool: PgPool,
 ) -> TestResult {
-    let h = TestHarness::new(pool.clone(), LookupOutcome::ok(None));
+    let h = TestHarness::new(pool.clone(), school());
 
     let (missing, _, _) = send_download(
         &h.app,
@@ -623,7 +625,7 @@ async fn install_fail_update_trigger(pool: &PgPool, table: &str) -> Result<(), s
 
 #[sqlx::test(migrations = "./migrations")]
 async fn upload_rolls_back_new_s3_object_when_db_update_fails(pool: PgPool) -> TestResult {
-    let h = TestHarness::new(pool.clone(), LookupOutcome::ok(None));
+    let h = TestHarness::new(pool.clone(), school());
 
     let missing_id = Uuid::new_v4();
     let (not_found, _) = send_upload(
@@ -874,7 +876,7 @@ async fn assert_signer_deactivation_and_soft_delete(
 
 #[sqlx::test(migrations = "./migrations")]
 async fn signer_single_default_advisory_lock_and_deactivation_rules(pool: PgPool) -> TestResult {
-    let h = TestHarness::new(pool.clone(), LookupOutcome::ok(None));
+    let h = TestHarness::new(pool.clone(), school());
 
     let req_a = send_json(
         &h.app,

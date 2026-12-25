@@ -12,7 +12,7 @@ import { computed, ref, watch } from 'vue'
 import AdmissionField from '../../shared/components/AdmissionField.vue'
 import RegionSelect from '../../shared/components/RegionSelect.vue'
 import { useFormOptions } from '../../shared/composables/useFormOptions'
-import { RELATION_LABELS } from '../../shared/constants'
+import { PARENT_RELATION_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import type { RegionCodes } from '../../shared/types'
 import { addressSchema } from '../schemas/addressAndSchoolSchemas'
 import { addressOwnerOf } from '../schemas/commonSchemas'
@@ -30,7 +30,7 @@ const formOptions = useFormOptions()
 
 const addressOwner = computed(
   () =>
-    RELATION_LABELS[
+    PARENT_RELATION_LABELS[
       addressOwnerOf(
         parents.value,
         formOptions.data.value?.parentLifeStatuses ?? [],

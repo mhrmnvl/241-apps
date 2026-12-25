@@ -54,7 +54,7 @@ const emit = defineEmits<{
       <SearchInput
         v-model="search"
         class="sm:w-44"
-        label="Cari nama atau NIS santri"
+        label="Cari nama atau NIS siswa"
       />
     </template>
 
@@ -81,7 +81,7 @@ const emit = defineEmits<{
       <SearchInput
         v-model="search"
         class="w-full"
-        label="Cari nama atau NIS santri"
+        label="Cari nama atau NIS siswa"
       />
     </template>
 
@@ -105,7 +105,7 @@ const emit = defineEmits<{
         :message="
           activeFiltersCount || search
             ? 'Tidak ada rekening tabungan yang cocok dengan filter saat ini.'
-            : 'Belum ada data rekening tabungan santri per tanggal yang dipilih.'
+            : 'Belum ada data rekening tabungan siswa per tanggal yang dipilih.'
         "
       >
         <Button

@@ -72,8 +72,7 @@ pub(crate) async fn handle_create_status(
     write_ref_audit(
         &state,
         user.user_id,
-        "inventory_status.create",
-        "inventory_status",
+        "inventory-reference-data.create-status",
         created.id,
     )
     .await;
@@ -106,8 +105,7 @@ pub(crate) async fn handle_update_status(
     write_ref_audit(
         &state,
         user.user_id,
-        "inventory_status.update",
-        "inventory_status",
+        "inventory-reference-data.update-status",
         updated.id,
     )
     .await;
@@ -138,8 +136,7 @@ pub(crate) async fn handle_delete_status(
     write_ref_audit(
         &state,
         user.user_id,
-        "inventory_status.delete",
-        "inventory_status",
+        "inventory-reference-data.delete-status",
         id,
     )
     .await;

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Keuangan MTs Persis 241 Al-Ikhlash: dasbor kas, transaksi kas harian (maker-checker dan unggah bukti), pindah kas dan pos, jurnal manual serta saldo awal, pengaturan pos/akun/periode dan paket tarif, tagihan dan tunggakan, pembayaran loket serta kuitansi, setor bendahara, tabungan santri, portal `/my-finance`, tarik PPDB dan gaji, anggaran RAPBM dan realisasi berbasis kas, serta laporan keuangan ISAK 35 dan ekspor Excel.
+Keuangan MTs Persis 241 Al-Ikhlash: dasbor kas, transaksi kas harian (maker-checker dan unggah bukti), pindah kas dan pos, jurnal manual serta saldo awal, pengaturan pos/akun/periode dan paket tarif, tagihan dan tunggakan, pembayaran loket serta kuitansi, setor bendahara, tabungan siswa, portal `/my-finance`, tarik PPDB dan gaji, anggaran RAPBM dan realisasi berbasis kas, serta laporan keuangan ISAK 35 dan ekspor Excel.
 
 Dev port 5182.
 

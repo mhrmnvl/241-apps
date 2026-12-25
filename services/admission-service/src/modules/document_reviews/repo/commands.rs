@@ -97,7 +97,7 @@ pub(in crate::modules::document_reviews) async fn save_decision(
     };
     let verified_at: jiff_sqlx::Timestamp = sqlx::query_scalar(
         "UPDATE admission_documents \
-         SET status = $2, note = $3, verified_by_id = $4, verified_at = NOW(), updated_at = NOW() \
+         SET status = $2, note = $3, verified_by_id = $4, verified_at = now(), updated_at = now() \
          WHERE id = $1 RETURNING verified_at",
     )
     .bind(target.id)

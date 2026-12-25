@@ -8,24 +8,28 @@ use crate::state::IdentityState;
 
 pub fn router() -> Router<IdentityState> {
     Router::new()
-        .route("/accounts", post(handlers::provision))
-        .route("/accounts/lookup", get(handlers::lookup))
+        .route("/accounts", post(handlers::handle_provision))
+        .route("/accounts/lookup", get(handlers::handle_lookup))
+        .route("/accounts/lookups", post(handlers::handle_lookups))
         .route(
             "/accounts/{userId}",
-            get(lifecycle_handlers::get_one)
-                .patch(lifecycle_handlers::set_active)
-                .delete(lifecycle_handlers::deprovision),
+            get(lifecycle_handlers::handle_get_one)
+                .patch(lifecycle_handlers::handle_set_active)
+                .delete(lifecycle_handlers::handle_deprovision),
         )
         .route(
             "/accounts/{userId}/profile",
-            patch(lifecycle_handlers::update_profile),
+            patch(lifecycle_handlers::handle_update_profile),
         )
         .route(
             "/accounts/{userId}/roles",
-            post(lifecycle_handlers::assign_role),
+            post(lifecycle_handlers::handle_assign_role),
         )
 }
 
 pub fn bulk_router() -> Router<IdentityState> {
-    Router::new().route("/accounts/passwords/reset", post(handlers::reset_passwords))
+    Router::new().route(
+        "/accounts/passwords/reset",
+        post(handlers::handle_reset_passwords),
+    )
 }

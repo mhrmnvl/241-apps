@@ -3,12 +3,12 @@ use std::collections::HashMap;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::platform::academic_lookup::{
-    ClassroomSummary, SemesterSummary, SemesterTypeCode, StudentAchievement, SubjectPlacementRef,
+use crate::clients::academic_lookup::{
+    ClassroomDetail, SemesterContext, StudentAchievement, SubjectPlacementRef,
 };
-use crate::platform::enrollment_lookup::EnrollmentSummary;
-use crate::platform::profile_lookup::ProfileSummary;
-use crate::platform::student_identity::StudentPersonalDataSummary;
+use crate::clients::enrollment_lookup::EnrollmentSummary;
+use crate::clients::profile_lookup::ProfileSummary;
+use crate::clients::student_identity::StudentPersonalDataSummary;
 use crate::shared::rapor_assemble::AssembleContext;
 use crate::shared::rapor_layout::{SubjectPlacement, class_name_with_words, phase_of_grade_level};
 use crate::shared::rapor_types::{
@@ -105,26 +105,20 @@ pub(super) async fn load_grade_layout(
 }
 
 pub(super) fn build_context(
-    classroom: ClassroomSummary,
-    sem_summary: Option<SemesterSummary>,
+    classroom: ClassroomDetail,
+    sem_summary: Option<SemesterContext>,
     is_even_semester: bool,
     layouts: HashMap<Uuid, SubjectPlacement>,
     grade_subjects: Vec<UnscoredSubjectDto>,
     settings: RaporFormatSettingsDto,
 ) -> AssembleContext {
-    let is_even = sem_summary
-        .as_ref()
-        .is_some_and(|s| s.type_code == SemesterTypeCode::Even);
+    let is_even = sem_summary.as_ref().is_some_and(SemesterContext::is_even);
     let class_name = class_name_with_words(classroom.grade_name.as_deref(), classroom.grade_level)
-        .or_else(|| classroom.name.clone())
-        .or_else(|| classroom.code.clone())
-        .unwrap_or_else(|| "-".to_owned());
+        .or(classroom.name)
+        .unwrap_or_else(|| classroom.code.clone());
     AssembleContext {
         class_name,
-        class_code: classroom
-            .code
-            .or(classroom.name)
-            .unwrap_or_else(|| "-".to_owned()),
+        class_code: classroom.code,
         phase: phase_of_grade_level(classroom.grade_level).map(str::to_owned),
         semester_label: if is_even {
             "2 (Genap)".to_owned()

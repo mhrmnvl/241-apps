@@ -9,6 +9,7 @@ import type {
   CreateAcademicCalendarTypePayload,
   UpdateAcademicCalendarTypePayload,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const { can } = useRoleGuard()
 
@@ -19,7 +20,7 @@ const config = computed<
     UpdateAcademicCalendarTypePayload
   >
 >(() => ({
-  queryKey: ['academic', 'academic-calendar-types'],
+  queryKey: queryKeys.academicCalendarTypes,
   entityLabel: { singular: 'Tipe Kalender', plural: 'Tipe Kalender' },
   permissions: {
     canCreate: can('academic-calendar-types.create'),
@@ -32,8 +33,16 @@ const config = computed<
       kind: 'text',
       label: 'Tipe Kalender',
       required: true,
-      maxLength: 100,
+      maxLength: 50,
       placeholder: 'Misal: Libur Nasional',
+    },
+    {
+      key: 'isHoliday',
+      kind: 'boolean',
+      label: 'Hari Libur',
+      default: false,
+      trueLabel: 'Libur',
+      falseLabel: 'Bukan Libur',
     },
     {
       key: 'isActive',
@@ -48,10 +57,12 @@ const config = computed<
   remove: (id) => academicCalendarTypeApi.remove(id),
   toCreatePayload: (values) => ({
     name: String(values.name ?? ''),
+    isHoliday: Boolean(values.isHoliday),
     isActive: Boolean(values.isActive ?? true),
   }),
   toUpdatePayload: (values) => ({
     name: String(values.name ?? ''),
+    isHoliday: Boolean(values.isHoliday),
     isActive: Boolean(values.isActive ?? true),
   }),
 }))

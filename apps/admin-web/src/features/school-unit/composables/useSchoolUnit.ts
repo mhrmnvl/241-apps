@@ -13,6 +13,7 @@ import type {
   SchoolUnitProfile,
 } from '../types'
 import { toSchoolUnitAddress, toSchoolUnitProfile } from '../utils'
+import { queryKeys } from '@/shared/queryKeys'
 
 function isSchoolUnitNotSetUpError(error: unknown): boolean {
   return readFailure(error).code === 'SCHOOL_UNIT_NOT_SET_UP'
@@ -22,7 +23,7 @@ export function useSchoolUnit() {
   const queryClient = useQueryClient()
 
   const unitQuery = useQuery({
-    queryKey: ['school-unit'],
+    queryKey: queryKeys.schoolUnit,
     queryFn: schoolUnitApi.getSchoolUnit,
     retry: false,
   })
@@ -36,7 +37,7 @@ export function useSchoolUnit() {
   const isSetUp = computed(() => Boolean(unitQuery.data.value))
 
   const addressQuery = useQuery({
-    queryKey: ['school-unit-address'],
+    queryKey: queryKeys.schoolUnitAddress,
     queryFn: async () => {
       try {
         return await schoolUnitApi.getSchoolUnitAddress()
@@ -97,7 +98,7 @@ export function useSchoolUnit() {
         : schoolUnitApi.createSchoolUnit(payload),
     onSuccess: (updated) => {
       queryClient.setQueryData(['school-unit'], updated)
-      void queryClient.invalidateQueries({ queryKey: ['school-unit'] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.schoolUnit })
       toast.success('Informasi unit sekolah berhasil disimpan.')
     },
     onError: (error: unknown) => {
@@ -114,8 +115,10 @@ export function useSchoolUnit() {
         : schoolUnitApi.createSchoolUnitAddress(payload),
     onSuccess: (updated) => {
       queryClient.setQueryData(['school-unit-address'], updated)
-      void queryClient.invalidateQueries({ queryKey: ['school-unit-address'] })
-      void queryClient.invalidateQueries({ queryKey: ['school-unit'] })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.schoolUnitAddress,
+      })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.schoolUnit })
       toast.success('Alamat unit sekolah berhasil disimpan.')
     },
     onError: (error: unknown) => {

@@ -18,7 +18,7 @@ use crate::state::LibraryState;
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
-pub struct ListLoansQuery {
+pub(crate) struct ListLoansQuery {
     pub status: Option<LoanStatus>,
     pub overdue_only: Option<bool>,
     pub borrower_user_id: Option<Uuid>,
@@ -53,7 +53,7 @@ pub(crate) async fn handle_list_loans(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListLoansFilter {
         status: query.status,
         overdue_only: query.overdue_only.unwrap_or(false),

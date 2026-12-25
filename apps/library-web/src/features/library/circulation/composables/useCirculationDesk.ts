@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { circulationService } from '../services/circulationService'
 import type { BorrowCopyInput, BorrowerType, ReturnByCodeInput } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useCirculationDesk() {
   const queryClient = useQueryClient()
@@ -11,7 +12,7 @@ export function useCirculationDesk() {
   const borrowerSearch = ref('')
 
   const borrowersQuery = useQuery({
-    queryKey: ['library', 'ref-borrowers', borrowerType, borrowerSearch],
+    queryKey: queryKeys.refBorrowers(borrowerType, borrowerSearch),
     queryFn: () =>
       circulationService.searchBorrowers({
         borrowerType: borrowerType.value,
@@ -22,17 +23,17 @@ export function useCirculationDesk() {
 
   async function invalidateCirculation() {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['library', 'loans'] }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'fines'] }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'titles'] }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'title'] }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'title-copies'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.loans }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.fines }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.titles }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.title }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.titleCopies }),
       queryClient.invalidateQueries({
-        queryKey: ['library', 'classroom-clearance'],
+        queryKey: queryKeys.classroomClearance,
       }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'my-loans'] }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'my-fines'] }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'dashboard'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.myLoans }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.myFines }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
     ])
   }
 

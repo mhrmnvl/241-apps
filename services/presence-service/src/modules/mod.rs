@@ -1,10 +1,10 @@
 pub mod attendance_periods;
 pub mod credentials;
 pub mod daily_records;
-pub mod dashboard;
+pub(crate) mod dashboard;
 pub mod devices;
 pub mod leave;
-pub mod scans;
+pub(crate) mod scans;
 pub mod work_patterns;
 
 use axum::Router;

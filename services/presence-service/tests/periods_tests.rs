@@ -7,8 +7,8 @@ use async_trait::async_trait;
 use axum::http::header::AUTHORIZATION;
 use axum::http::{Method, StatusCode};
 use common::{
-    TEST_PROVISIONING_TOKEN, TestHarness, TestResult, mock_introspect, mock_profiles_batch,
-    send_json, send_request,
+    TEST_PROVISIONING_TOKEN, TestHarness, TestResult, mock_introspect, mock_neighbours, send_json,
+    send_request,
 };
 use jiff::civil::{Date, Weekday};
 use jiff::{SignedDuration, Timestamp};
@@ -16,11 +16,11 @@ use platform_core::error::AppError;
 use platform_core::identity::Identity;
 use platform_core::time::jakarta_tz;
 use presence_service::app::build_router;
+use presence_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
 use presence_service::modules::attendance_periods::{
     AttendancePeriodStatus, any_period_closed, find_status, is_closed,
 };
 use presence_service::modules::daily_records::find_by_user_and_date;
-use presence_service::platform::profile_lookup::{ProfileLookupPort, ProfileSummary};
 use presence_service::shared::device_auth::issue_device_token;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -649,7 +649,7 @@ async fn periods_enforce_rbac_401_403_and_super_admin(pool: PgPool) -> TestResul
     let mock = MockServer::start().await;
     let super_id = Uuid::new_v4();
     let denied_id = Uuid::new_v4();
-    mock_profiles_batch(&mock).await;
+    mock_neighbours(&mock).await;
     Mock::given(method("POST"))
         .and(path("/auth/introspect"))
         .and(header("x-provisioning-token", TEST_PROVISIONING_TOKEN))

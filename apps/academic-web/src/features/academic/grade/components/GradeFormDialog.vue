@@ -56,7 +56,7 @@ const onSubmit = handleSubmit((submitted) => {
 <template>
   <FormDialog
     :open="open"
-    :title="isEditing ? 'Edit Tingkat Kelas' : 'Tambah Tingkat Kelas'"
+    :title="isEditing ? 'Ubah Tingkat Kelas' : 'Tambah Tingkat Kelas'"
     description="Kelola data tingkat kelas dan penetapan kurikulumnya."
     submit-label="Simpan"
     submitting-label="Menyimpan..."

@@ -26,6 +26,7 @@ import {
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { reportsService } from '../services/reportsService'
 import SavingsCardTransactionsTable from './SavingsCardTransactionsTable.vue'
+import { queryKeys } from '@/shared/queryKeys'
 
 const props = defineProps<{
   open: boolean
@@ -38,13 +39,10 @@ const emit = defineEmits<{
 }>()
 
 const cardQuery = useQuery({
-  queryKey: [
-    'finance',
-    'reports',
-    'savings-card',
+  queryKey: queryKeys.reportsSavingsCard(
     computed(() => props.userId),
     computed(() => props.asOfDate),
-  ],
+  ),
   queryFn: () =>
     reportsService.getSavingsCard(props.userId ?? '', {
       ...(props.asOfDate && { asOfDate: props.asOfDate }),
@@ -66,39 +64,35 @@ const card = computed(() => cardQuery.data.value ?? null)
     >
       <DialogHeader standard>
         <DialogTitle>
-          Kartu Tabungan Santri{{
+          Kartu Tabungan Siswa{{
             card?.studentName ? `: ${card.studentName}` : ''
           }}
         </DialogTitle>
         <DialogDescription>
-          Mutasi setoran, penarikan, dan saldo tabungan santri per tanggal
+          Mutasi setoran, penarikan, dan saldo tabungan siswa per tanggal
           laporan.
         </DialogDescription>
       </DialogHeader>
-
       <DialogBody class="space-y-4">
         <div
           v-if="cardQuery.isPending.value"
           class="space-y-3"
         >
-          <Skeleton class="h-16 w-full" />
-          <Skeleton class="h-40 w-full" />
+          <Skeleton class="h-16 w-full" /> <Skeleton class="h-40 w-full" />
         </div>
-
         <ServiceUnavailable
           v-else-if="cardQuery.isError.value || !card"
-          subject="Kartu tabungan santri"
-          message="Terjadi gangguan saat mengambil kartu tabungan santri."
+          subject="Kartu tabungan siswa"
+          message="Terjadi gangguan saat mengambil kartu tabungan siswa."
           :retry="() => void cardQuery.refetch()"
           :is-retrying="cardQuery.isFetching.value"
         />
-
         <template v-else>
           <dl
             class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
           >
             <div class="flex flex-col gap-0.5">
-              <dt class="text-control text-muted-foreground">Santri</dt>
+              <dt class="text-control text-muted-foreground">Siswa</dt>
               <dd class="font-medium">
                 {{ card.studentName ?? card.userId }}
                 <span
@@ -139,7 +133,6 @@ const card = computed(() => cardQuery.data.value ?? null)
               </dd>
             </div>
           </dl>
-
           <Empty
             v-if="card.transactions.length === 0"
             class="border"
@@ -152,14 +145,12 @@ const card = computed(() => cardQuery.data.value ?? null)
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
-
           <SavingsCardTransactionsTable
             v-else
             :transactions="card.transactions"
           />
         </template>
       </DialogBody>
-
       <DialogFooter
         standard
         class="justify-end"

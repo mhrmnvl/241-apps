@@ -1,3 +1,5 @@
+mod common;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
@@ -6,6 +8,11 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
+use exam_service::clients::academic::HttpAcademicLookup;
+use exam_service::clients::assessment::HttpScorePublisher;
+use exam_service::clients::employee::HttpEmployeeLookup;
+use exam_service::clients::identity::HttpIdentityDirectory;
+use exam_service::clients::student::HttpStudentLookup;
 use exam_service::modules::exam_packages::{
     ExamPackageStatus, ExamPackagesApi, PackageEdit, add_questions_atomic, bulk_router,
     find_package_detail, find_package_status, find_packages_by_ids, load_paper_sources_for_package,
@@ -16,11 +23,6 @@ use exam_service::modules::questions::{
     QuestionType, QuestionsApi, TrueFalseContent, find_pinned_versions, lookup_author_names,
     router as questions_router,
 };
-use exam_service::platform::academic::HttpAcademicLookup;
-use exam_service::platform::assessment::HttpScorePublisher;
-use exam_service::platform::employee::HttpEmployeeLookup;
-use exam_service::platform::identity::HttpIdentityDirectory;
-use exam_service::platform::student::HttpStudentLookup;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
@@ -86,10 +88,8 @@ fn make_state(pool: PgPool, mock_uri: &str) -> Result<ExamState, reqwest::Error>
         student: Arc::new(HttpStudentLookup::new(client.clone(), mock_uri.to_owned())),
         identity_directory: Arc::new(HttpIdentityDirectory::new(client, mock_uri.to_owned())),
         score_publisher: Arc::new(HttpScorePublisher::new(
-            http,
+            ServiceClient::new(http, "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123".to_owned(),
-            Duration::from_secs(3),
         )),
         my_exams_cache: Arc::new(TtlCache::new(
             MY_EXAMS_CACHE_TTL,
@@ -156,18 +156,16 @@ async fn mount_teaching_scope(
     subject_id: Uuid,
     grade_id: Uuid,
 ) {
-    let semester = json!({ "data": { "id": semester_id, "academicYearId": Uuid::new_v4() } });
+    let semester = json!({
+        "data": { "id": semester_id, "academicYearId": Uuid::new_v4(), "typeCode": "ODD" }
+    });
     mount_json(server, "GET", "/semesters/active".to_owned(), semester).await;
     Mock::given(method("GET"))
         .and(path("/teaching-assignments/by-employee"))
         .and(query_param("employeeId", employee_id.to_string()))
         .and(query_param("semesterId", semester_id.to_string()))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{
-                "subjectId": subject_id,
-                "subjectName": "Matematika",
-                "classroomGradeId": grade_id
-            }]
+            "data": [common::teaching_assignment(subject_id, Uuid::new_v4(), grade_id)]
         })))
         .mount(server)
         .await;
@@ -336,7 +334,7 @@ async fn question_scope_and_best_effort_author_lookup(pool: PgPool) -> TestResul
         .mount(&server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{ "userId": teacher_id, "name": "Ustadz Ahmad" }]
         })))
@@ -1104,7 +1102,10 @@ async fn review_workflow_submit_return_approve_and_audit(pool: PgPool) -> TestRe
 
     let audits = audit_actions(&server).await?;
     let actions: Vec<&str> = audits.iter().filter_map(|v| v["action"].as_str()).collect();
-    assert_eq!(actions, vec!["exam.package.return", "exam.package.approve"]);
+    assert_eq!(
+        actions,
+        vec!["exam-packages.return", "exam-packages.approve"]
+    );
     Ok(())
 }
 
@@ -1179,7 +1180,7 @@ async fn adjust_key_rescores_finished_sessions_requeues_publications_and_audits(
             .ok_or("q_sa")?,
     )?;
 
-    sqlx::query("UPDATE exam_packages SET status = 'LOCKED', locked_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE exam_packages SET status = 'LOCKED', locked_at = now() WHERE id = $1")
         .bind(pkg_id)
         .execute(&pool)
         .await?;
@@ -1392,7 +1393,7 @@ async fn adjust_key_rescores_finished_sessions_requeues_publications_and_audits(
     let actions: Vec<&str> = audits.iter().filter_map(|v| v["action"].as_str()).collect();
     assert_eq!(
         actions,
-        vec!["exam.package.adjust_key", "exam.package.adjust_key"]
+        vec!["exam-packages.adjust-key", "exam-packages.adjust-key"]
     );
 
     let (status, normal_resp) = send_json(

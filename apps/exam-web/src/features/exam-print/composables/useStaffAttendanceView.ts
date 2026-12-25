@@ -2,6 +2,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { ExamEvent } from '@/features/exam-event/types'
 import { provideCardHeader } from '@/features/exam-room/components/cardHeader'
 import {
@@ -13,6 +14,7 @@ import {
 import { closePrintTab, openPrintTab, printStack } from '../printDocument'
 import { waitForPrintImages } from '../printImages'
 import { examPrintService } from '../services/examPrintService'
+import { NO_SIGNERS, loadSchoolSigners } from '../services/schoolSigners'
 import { useStaffAttendanceData } from './useStaffAttendanceData'
 
 export function useStaffAttendanceView() {
@@ -23,6 +25,7 @@ export function useStaffAttendanceView() {
   const previewDay = ref<StaffDayEntry | null>(null)
   const stackSheets = ref<BuiltStaffSheet[]>([])
   const printingAll = ref(false)
+  const signers = ref(NO_SIGNERS)
 
   const daySheet = computed(() =>
     previewDay.value === null
@@ -36,6 +39,14 @@ export function useStaffAttendanceView() {
         ? []
         : [daySheet.value],
   )
+
+  async function loadSigners() {
+    try {
+      signers.value = await loadSchoolSigners()
+    } catch (error: unknown) {
+      toast.error(readServiceError(error, 'Gagal memuat nama kepala madrasah.'))
+    }
+  }
 
   function goTo(nextEventId: string | null) {
     void router.push({
@@ -54,7 +65,7 @@ export function useStaffAttendanceView() {
     printingAll.value = true
     openPrintTab()
     try {
-      const loaded = await data.loadReports()
+      const [loaded] = await Promise.all([data.loadReports(), loadSigners()])
       stackSheets.value = data.filteredDays.value.map((day) =>
         buildStaffSheet(day, loaded),
       )
@@ -86,7 +97,10 @@ export function useStaffAttendanceView() {
         toast.info('Belum ada jadwal pengawas pada periode ini.')
         return
       }
-      const loaded = await data.loadReports(event.id)
+      const [loaded] = await Promise.all([
+        data.loadReports(event.id),
+        loadSigners(),
+      ])
       stackSheets.value = eventDays.map((day) => buildStaffSheet(day, loaded))
       await nextTick()
       await waitForPrintImages()
@@ -102,13 +116,14 @@ export function useStaffAttendanceView() {
     previewDay.value = day
     previewOpen.value = true
     void data.loadReports()
+    void loadSigners()
   }
 
   async function printDay(day: StaffDayEntry) {
     openPrintTab()
     previewDay.value = day
     try {
-      await data.loadReports()
+      await Promise.all([data.loadReports(), loadSigners()])
       await nextTick()
       await waitForPrintImages()
       await printStack()
@@ -169,6 +184,7 @@ export function useStaffAttendanceView() {
     previewOpen,
     daySheet,
     printList,
+    signers,
     printingAll,
     goTo,
     reloadCurrent,

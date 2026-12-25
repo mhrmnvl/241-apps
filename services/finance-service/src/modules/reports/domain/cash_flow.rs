@@ -7,9 +7,8 @@ use super::isak35_types::{CashFlowItem, CashFlowReport};
 use crate::shared::enums::JournalSourceType;
 
 #[derive(Debug, Clone)]
-pub struct RawCashFlowAggregate {
+pub(crate) struct RawCashFlowAggregate {
     pub effective_source_type: JournalSourceType,
-    pub category_id: Option<Uuid>,
     pub category_code: Option<String>,
     pub category_name: Option<String>,
     pub net: i64,
@@ -43,7 +42,7 @@ fn sum_items(items: &[CashFlowItem]) -> i64 {
 }
 
 #[must_use]
-pub fn build_cash_flow_report(
+pub(crate) fn build_cash_flow_report(
     from_date: Date,
     to_date: Date,
     fund_id: Option<Uuid>,
@@ -132,7 +131,6 @@ mod tests {
     ) -> RawCashFlowAggregate {
         RawCashFlowAggregate {
             effective_source_type: source,
-            category_id: None,
             category_code: category.map(|(code, _)| code.to_owned()),
             category_name: category.map(|(_, name)| name.to_owned()),
             net,

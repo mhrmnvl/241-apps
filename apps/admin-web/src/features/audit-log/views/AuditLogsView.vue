@@ -58,7 +58,6 @@ const columns = computed(() =>
       :retry="() => void refetch()"
       :is-retrying="isFetching"
     />
-
     <DataTable
       v-else
       mobile="cards"
@@ -89,15 +88,13 @@ const columns = computed(() =>
           data-testid="reset-audit-filters"
           @click="resetFilters"
         >
-          <RotateCcw class="size-4" />
-          Atur Ulang
+          <RotateCcw class="size-4" /> Atur Ulang
         </Button>
       </template>
       <template #empty>
         <DataTableEmpty message="Belum ada log aktivitas yang sesuai." />
       </template>
     </DataTable>
-
     <template #dialogs>
       <AuditLogDetailDialog
         v-model:open="isDetailOpen"

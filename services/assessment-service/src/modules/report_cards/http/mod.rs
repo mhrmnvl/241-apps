@@ -6,7 +6,7 @@ use axum::Router;
 use axum::routing::{get, patch, post};
 use utoipa::OpenApi;
 
-use crate::modules::report_cards::dtos::{
+use crate::modules::report_cards::dto::{
     BulkGenerateReportCardDto, MyLearningSummaryDto, PublishClassReportCardDto,
     ReportCardAttendanceDto, ReportCardAverageDto, ReportCardDetailDto, ReportCardDto,
     ReportCardSubjectDto, UnpublishClassReportCardDto,

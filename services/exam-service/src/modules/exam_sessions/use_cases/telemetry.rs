@@ -3,7 +3,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_sessions::domain::{ExamSessionStatus, NewExamSessionEvent};
-use crate::modules::exam_sessions::dtos::{
+use crate::modules::exam_sessions::dto::{
     RecordSessionEventsRequest, RecordSessionEventsResponseDto, SessionEventDto,
 };
 use crate::modules::exam_sessions::repo;
@@ -13,7 +13,7 @@ use super::session_access::{SessionActor, load_owned};
 
 const MAX_EVENTS_BATCH: usize = 200;
 
-pub async fn record_violations(
+pub(crate) async fn record_violations(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,
@@ -63,7 +63,7 @@ fn validate_events_request(
     Ok(out)
 }
 
-pub async fn record_session_events(
+pub(crate) async fn record_session_events(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,

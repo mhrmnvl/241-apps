@@ -15,11 +15,11 @@ Port `3700` locally; database `admission` (16 tables, idempotent seed for 7 defa
 
 ## Rules specific to this package
 
-- Public `POST /admissions/register` applies a bounded per-IP fixed-window rate limiter (`TRUST_PROXY`, `REGISTER_RATE_LIMIT_PER_MIN`, `REGISTER_RATE_LIMIT_WINDOW_SECS`) and Argon2id hashing (`m=19456`, `t=2`, `p=1`) under a 2-permit semaphore (`spawn_blocking`); failed DB transactions trigger compensating account deprovisioning in `identity-service`.
+- Public `POST /admissions/register` applies a bounded per-IP fixed-window rate limiter (`TRUST_PROXY`, `REGISTER_RATE_LIMIT_PER_MIN`, `REGISTER_RATE_LIMIT_WINDOW`) and Argon2id hashing (`m=19456`, `t=2`, `p=1`) under a 2-permit semaphore (`spawn_blocking`); failed DB transactions trigger compensating account deprovisioning in `identity-service`.
 - Registration sequence increment, payment verification/rollover, document/decision transitions, and `ACCEPTED -> ENROLLING -> ENROLLED` handovers use short transactions (`SELECT ... FOR UPDATE` and `pg_advisory_xact_lock`, never `pg_advisory_lock`) and never hold database locks across outbound HTTP calls.
 - Registration fees and payment amounts are integer Rupiah (`BIGINT` / `i64`); late-document deadlines (`limitDate`, `overdueAfter`) and active wave dates are evaluated in `Asia/Jakarta`.
-- All protected endpoints enforce 39 explicit `admissions.*` / `admission-*.*` permissions (zero role-name branching), internal endpoints enforce `ProvisioningToken` (`x-provisioning-token`), and admin mutations record post-commit audit logs via `safe_write_audit`.
-- Router is tiered explicitly: standard JSON/streaming (`1 MiB`, 15s), multipart uploads (`6 MiB`, 30s), and bulk/fan-out routes (`1 MiB`, `BULK_REQUEST_TIMEOUT_SECS` default 60s).
+- All protected endpoints enforce 39 explicit `admissions.*` / `admission-*.*` permissions (zero role-name branching), internal endpoints enforce `ProvisioningToken` (`x-provisioning-token`), and admin mutations record post-commit audit logs via `platform_core::audit_log::audit`.
+- Router is tiered explicitly: standard JSON/streaming (`1 MiB`, 15s), multipart uploads (`6 MiB`, 30s), and bulk/fan-out routes (`1 MiB`, `BULK_REQUEST_TIMEOUT` default 60s).
 
 ## Gotchas
 

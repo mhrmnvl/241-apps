@@ -40,7 +40,7 @@ async fn insert_draft_in_tx(
     input: &CreateDraftInput,
 ) -> Result<CreatedApplication, AppError> {
     let wave_row: Option<(i32, i32)> = sqlx::query_as(
-        "UPDATE admission_waves SET last_registration_seq = last_registration_seq + 1, updated_at = NOW() \
+        "UPDATE admission_waves SET last_registration_seq = last_registration_seq + 1, updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL RETURNING quota, last_registration_seq",
     )
     .bind(input.wave_id)
@@ -85,7 +85,7 @@ async fn insert_draft_in_tx(
     })
 }
 
-pub async fn create_draft_application(
+pub(crate) async fn create_draft_application(
     pool: &PgPool,
     input: &CreateDraftInput,
 ) -> Result<CreatedApplication, AppError> {
@@ -95,7 +95,7 @@ pub async fn create_draft_application(
     Ok(created)
 }
 
-pub async fn ensure_draft_application(
+pub(crate) async fn ensure_draft_application(
     pool: &PgPool,
     user_id: Uuid,
     wave_id: Uuid,
@@ -229,7 +229,7 @@ mod tests {
             wave_code: "OPEN".to_owned(),
             registration_fee: 150_000,
             user_id: Uuid::new_v4(),
-            full_name: "Santri".to_owned(),
+            full_name: "Siswa".to_owned(),
             username: email.to_owned(),
             phone: None,
             admission_type: None,

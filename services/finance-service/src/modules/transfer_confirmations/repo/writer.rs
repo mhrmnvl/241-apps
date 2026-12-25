@@ -6,24 +6,13 @@ use uuid::Uuid;
 use super::CreateConfirmationRepoInput;
 use super::reader::find_by_id_on_conn;
 use crate::modules::transfer_confirmations::domain::TransferConfirmationRow;
+use crate::shared::proof_store::insert_proof_file_tx;
 
 pub(in crate::modules::transfer_confirmations) async fn create_with_proof_and_items_tx(
     tx: &mut Transaction<'_, Postgres>,
     input: &CreateConfirmationRepoInput,
 ) -> Result<TransferConfirmationRow, AppError> {
-    sqlx::query(
-        "INSERT INTO finance_proof_files \
-         (id, original_name, mime_type, size_bytes, storage_key, uploaded_by_id) \
-         VALUES ($1, $2, $3, $4, $5, $6)",
-    )
-    .bind(input.proof_file.id)
-    .bind(&input.proof_file.original_name)
-    .bind(&input.proof_file.mime_type)
-    .bind(input.proof_file.size_bytes)
-    .bind(&input.proof_file.storage_key)
-    .bind(input.proof_file.uploaded_by_id)
-    .execute(&mut **tx)
-    .await?;
+    insert_proof_file_tx(tx, &input.proof_file).await?;
 
     sqlx::query(
         "INSERT INTO transfer_confirmations \
@@ -90,7 +79,7 @@ pub(in crate::modules::transfer_confirmations) async fn mark_approved_tx(
              reviewed_by_id = $3, \
              reviewed_at = $4, \
              rejection_reason = NULL, \
-             updated_at = NOW() \
+             updated_at = now() \
          WHERE id = $1",
     )
     .bind(id)
@@ -118,7 +107,7 @@ pub(in crate::modules::transfer_confirmations) async fn mark_rejected_tx(
              rejection_reason = $2, \
              reviewed_by_id = $3, \
              reviewed_at = $4, \
-             updated_at = NOW() \
+             updated_at = now() \
          WHERE id = $1",
     )
     .bind(id)

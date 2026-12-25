@@ -56,7 +56,7 @@ const dialog = useEmployeeEditForm({
 <template>
   <FormDialog
     v-model:open="openModel"
-    title="Edit Data Pegawai"
+    title="Ubah Data Pegawai"
     description="Perbarui informasi kepegawaian dan jabatan utama pegawai."
     size="xl"
     submit-label="Simpan Perubahan"

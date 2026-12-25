@@ -1,3 +1,4 @@
+import { nikSchema } from '@mts241alikhlash/web-shared/utils/fields'
 import type { StudentWizardParent } from '../types'
 
 export const STEPS = [
@@ -31,7 +32,7 @@ export type FieldName =
 export function isValidParent(p: StudentWizardParent): boolean {
   return (
     p.name.trim() !== '' &&
-    /^\d{16}$/.test(p.nik.trim()) &&
+    nikSchema.safeParse(p.nik).success &&
     p.birthPlace.trim() !== '' &&
     p.birthDate !== '' &&
     p.occupationId !== ''

@@ -26,7 +26,15 @@ describe('menuConfig', () => {
       { title: 'Dasbor', url: '/dashboard' },
       { title: 'Daftar Kelas Mengajar', url: '/teaching' },
       { title: 'Kirim ke RDM', url: '/assessment/rdm-push' },
+      {
+        title: 'Rapor Digital PERSIS',
+        url: '/assessment/persis-report',
+      },
       { title: 'Pengaturan Rapor', url: '/settings/report-card' },
+      {
+        title: 'Pengaturan Rapor Digital',
+        url: '/settings/persis-report',
+      },
       { title: 'Nilai', url: '/my/scores' },
       { title: 'Kehadiran', url: '/my/absence' },
       { title: 'Sikap', url: '/my/conduct' },
@@ -47,6 +55,12 @@ describe('menuConfig', () => {
       'assessment-items.rdm-push-all',
     )
     expect(permissionOf('/settings/report-card')).toBe('report-cards.update')
+    expect(permissionOf('/assessment/persis-report')).toBe(
+      'persis-reports.manage',
+    )
+    expect(permissionOf('/settings/persis-report')).toBe(
+      'persis-reports.manage',
+    )
     expect(permissionOf('/my/scores')).toBe('student-scores.read-own')
     expect(permissionOf('/my/absence')).toBe('student-scores.read-own')
     expect(permissionOf('/my/conduct')).toBe('student-scores.read-own')

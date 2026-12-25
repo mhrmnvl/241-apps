@@ -6,6 +6,7 @@ import { ReferenceCrudView } from '@mts241alikhlash/platform/reference-data/crud
 import type { ReferenceFormPayload } from '@mts241alikhlash/platform/reference-data/crud-view'
 import { usePaginatedReferenceParams } from '@/features/reference-data'
 import { bloodTypeApi } from '../api/bloodTypeApi'
+import { queryKeys } from '@/shared/queryKeys'
 
 const { can } = useRoleGuard()
 const queryClient = useQueryClient()
@@ -13,7 +14,7 @@ const { page, limit, searchInput, queryParams, setPage, setPageSize } =
   usePaginatedReferenceParams()
 
 const query = useQuery({
-  queryKey: ['blood-types', queryParams],
+  queryKey: queryKeys.bloodTypesList(queryParams),
   queryFn: () => bloodTypeApi.list(queryParams.value),
 })
 
@@ -21,7 +22,7 @@ const createMutation = useMutation({
   mutationFn: (payload: ReferenceFormPayload) =>
     bloodTypeApi.create({ name: payload.name, isActive: payload.isActive }),
   onSuccess: () => {
-    void queryClient.invalidateQueries({ queryKey: ['blood-types'] })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.bloodTypes })
   },
 })
 
@@ -29,14 +30,14 @@ const updateMutation = useMutation({
   mutationFn: ({ id, data }: { id: string; data: ReferenceFormPayload }) =>
     bloodTypeApi.update(id, { name: data.name, isActive: data.isActive }),
   onSuccess: () => {
-    void queryClient.invalidateQueries({ queryKey: ['blood-types'] })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.bloodTypes })
   },
 })
 
 const deleteMutation = useMutation({
   mutationFn: (id: string) => bloodTypeApi.remove(id),
   onSuccess: () => {
-    void queryClient.invalidateQueries({ queryKey: ['blood-types'] })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.bloodTypes })
   },
 })
 

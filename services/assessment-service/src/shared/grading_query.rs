@@ -1,29 +1,19 @@
 use std::collections::{HashMap, HashSet};
 
 use platform_core::error::AppError;
-use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use sqlx::types::Json;
-use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::grading_query_live::{
     build_live_report_card_rows, load_assessed_items_map, load_live_score_rows, load_weights_map,
     rehydrate_submission_item_names,
 };
-use crate::platform::academic_lookup::{AcademicLookupPort, PassingScoreQuery};
+use crate::clients::academic_lookup::{AcademicLookupPort, PassingScoreQuery};
 use crate::shared::grading::ReportCardScoreRow;
 use crate::shared::submission_rows::{
     ScoreSubmissionRecord, SubmissionWeight, SubmittedScoreRow, to_report_card_rows,
 };
-
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct AttendanceStatusCounts {
-    pub sick: i64,
-    pub excused: i64,
-    pub absent: i64,
-}
 
 #[derive(sqlx::FromRow)]
 struct SubmissionDbRow {
@@ -33,13 +23,6 @@ struct SubmissionDbRow {
     submitted_at: jiff_sqlx::Timestamp,
     weights: Json<Vec<SubmissionWeight>>,
     rows: Json<Vec<SubmittedScoreRow>>,
-}
-
-#[derive(sqlx::FromRow)]
-struct AttendanceCountsDbRow {
-    sick: i64,
-    excused: i64,
-    absent: i64,
 }
 
 pub async fn find_latest_submissions(
@@ -136,28 +119,6 @@ pub async fn find_live_scores_for_report_card(
         load_assessed_items_map(pool, &assignment_ids),
     )?;
     build_live_report_card_rows(rows, &assignments, &weights, &assessed)
-}
-
-pub async fn get_attendance_status_counts(
-    pool: &PgPool,
-    enrollment_id: Uuid,
-) -> Result<AttendanceStatusCounts, AppError> {
-    let row = sqlx::query_as::<_, AttendanceCountsDbRow>(
-        "SELECT \
-         COUNT(*) FILTER (WHERE status = 'SICK') AS sick, \
-         COUNT(*) FILTER (WHERE status = 'EXCUSED') AS excused, \
-         COUNT(*) FILTER (WHERE status = 'ABSENT') AS absent \
-         FROM attendances \
-         WHERE enrollment_id = $1 AND deleted_at IS NULL",
-    )
-    .bind(enrollment_id)
-    .fetch_one(pool)
-    .await?;
-    Ok(AttendanceStatusCounts {
-        sick: row.sick,
-        excused: row.excused,
-        absent: row.absent,
-    })
 }
 
 pub async fn resolve_passing_scores_for_rows(

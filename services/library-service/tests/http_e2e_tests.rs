@@ -5,14 +5,14 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use library_service::app::build_router;
+use library_service::clients::academic_lookup::HttpAcademicLookup;
+use library_service::clients::employee_lookup::HttpEmployeeLookup;
+use library_service::clients::profile_lookup::HttpProfileLookup;
+use library_service::clients::student_lookup::HttpStudentLookup;
 use library_service::modules::catalog::domain::{AcquisitionSource, CopyCondition};
 use library_service::modules::catalog::{
     CreateCopyInput, CreateTitleInput, create_copy, create_title, list_categories,
 };
-use library_service::platform::academic_lookup::HttpAcademicLookup;
-use library_service::platform::employee_lookup::HttpEmployeeLookup;
-use library_service::platform::profile_lookup::HttpProfileLookup;
-use library_service::platform::student_lookup::HttpStudentLookup;
 use library_service::state::LibraryState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
@@ -319,7 +319,7 @@ async fn clearance_classroom_internal_and_references_work_end_to_end(pool: PgPoo
     Mock::given(method("GET"))
         .and(path("/semesters/active"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": semester_id, "academicYearId": semester_id, "academicYearName": "2026/2027", "typeId": null, "typeName": "Ganjil", "isActive": true, "startDate": null, "endDate": null, "sequence": 1 }
+            "data": { "id": semester_id, "academicYearId": semester_id, "academicYearName": "2026/2027", "typeId": null, "typeCode": "ODD", "typeName": "Ganjil", "isActive": true, "startDate": null, "endDate": null, "sequence": 1 }
         })))
         .mount(&mock)
         .await;
@@ -327,8 +327,8 @@ async fn clearance_classroom_internal_and_references_work_end_to_end(pool: PgPoo
         .and(path(format!("/student-enrollments/by-classroom/{classroom_id}")))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
-                { "studentId": s_blocked, "studentUserId": s_blocked, "studentNis": "001", "studentName": "Ali" },
-                { "studentId": s_clear, "studentUserId": s_clear, "studentNis": "002", "studentName": "Budi" }
+                { "id": Uuid::new_v4(), "classroomId": classroom_id, "semesterId": semester_id, "studentId": s_blocked, "studentUserId": s_blocked, "studentNis": "001", "studentName": "Ali" },
+                { "id": Uuid::new_v4(), "classroomId": classroom_id, "semesterId": semester_id, "studentId": s_clear, "studentUserId": s_clear, "studentNis": "002", "studentName": "Budi" }
             ]
         })))
         .mount(&mock)
@@ -407,7 +407,7 @@ async fn reference_routes_and_policy_audit_match_real_upstream_contracts(
     Mock::given(method("GET"))
         .and(path("/semesters/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": semester_id, "academicYearId": semester_id, "academicYearName": "2026/2027", "typeId": null, "typeName": "Genap", "isActive": true, "startDate": null, "endDate": null, "sequence": 2 }]
+            "data": [{ "id": semester_id, "academicYearId": semester_id, "academicYearName": "2026/2027", "typeId": null, "typeCode": "EVEN", "typeName": "Genap", "isActive": true, "startDate": null, "endDate": null, "sequence": 2 }]
         })))
         .mount(&mock)
         .await;
@@ -419,9 +419,9 @@ async fn reference_routes_and_policy_audit_match_real_upstream_contracts(
         .mount(&mock)
         .await;
     Mock::given(method("GET"))
-        .and(path("/employees/roster"))
+        .and(path("/employees/directory"))
         .respond_with(
-            ResponseTemplate::new(200).set_body_json(json!({ "data": [emp_user, emp_no_profile] })),
+            ResponseTemplate::new(200).set_body_json(json!({ "data": [{ "id": emp_user, "userId": emp_user }, { "id": emp_no_profile, "userId": emp_no_profile }] })),
         )
         .mount(&mock)
         .await;
@@ -429,7 +429,7 @@ async fn reference_routes_and_policy_audit_match_real_upstream_contracts(
     Mock::given(method("POST"))
         .and(path("/audit-logs"))
         .and(wiremock::matchers::body_partial_json(
-            json!({ "action": "library.policy.updated", "resourceId": null }),
+            json!({ "action": "library-policies.update", "resourceId": null }),
         ))
         .respond_with(ResponseTemplate::new(201).set_body_json(json!({ "data": null })))
         .expect(1)

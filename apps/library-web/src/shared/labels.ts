@@ -13,7 +13,7 @@ export const BORROWER_TYPE_LABELS: Record<
   components['schemas']['BorrowerType'],
   string
 > = {
-  STUDENT: 'Santri',
+  STUDENT: 'Siswa',
   EMPLOYEE: 'Pegawai',
 }
 

@@ -45,7 +45,7 @@ const onSubmit = handleSubmit((values) => emit('submit', values))
     <p class="text-muted-foreground">
       {{
         initialUsername && verified
-          ? 'Masukkan username dan password baru untuk memperbarui akun RDM.'
+          ? 'Masukkan username dan kata sandi baru untuk memperbarui akun RDM.'
           : initialUsername
             ? 'Akun RDM belum terverifikasi. Simpan ulang untuk mengecek login.'
             : 'Simpan akun RDM Anda sekali untuk mengirim nilai.'
@@ -70,7 +70,7 @@ const onSubmit = handleSubmit((values) => emit('submit', values))
     <FloatingField
       v-slot="{ value, handleChange }"
       name="password"
-      label="Password RDM"
+      label="Kata Sandi RDM"
       required
     >
       <div class="content-start">

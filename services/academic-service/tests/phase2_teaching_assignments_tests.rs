@@ -7,8 +7,8 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use academic_service::platform::employee_lookup::EmployeeRef;
-use academic_service::platform::profile_lookup::ProfileSummary;
+use academic_service::clients::employee_lookup::EmployeeRef;
+use academic_service::clients::profile_lookup::ProfileSummary;
 use platform_core::identity::Identity;
 
 struct InternalFixture {
@@ -297,7 +297,7 @@ async fn assert_list_ordering_and_filters(
     assert_eq!(body_one["data"]["id"], json!(ta1));
 
     let (st_list, body_list) = app
-        .bearer(Method::GET, "/teaching-assignments?limit=500", "read", None)
+        .bearer(Method::GET, "/teaching-assignments?limit=100", "read", None)
         .await?;
     assert_eq!(st_list, StatusCode::OK);
     assert_eq!(

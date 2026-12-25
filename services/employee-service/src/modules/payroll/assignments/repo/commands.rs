@@ -5,7 +5,7 @@ use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::super::SalaryAssignmentComponentDto;
-use super::queries::{AssignmentRecord, AssignmentRow, parse_component_meta};
+use super::queries::{AssignmentRecord, parse_component_meta};
 use crate::modules::payroll::domain::validate_assignment_value;
 
 pub(in super::super) struct InsertAssignmentParams {
@@ -123,28 +123,16 @@ pub(in super::super) async fn insert(
     })
 }
 
-pub(in super::super) async fn soft_delete(
-    pool: &PgPool,
-    id: Uuid,
-) -> Result<AssignmentRecord, AppError> {
-    let row: Option<AssignmentRow> = sqlx::query_as(
-        "WITH deleted AS ( \
-             UPDATE salary_assignments \
-             SET deleted_at = now(), updated_at = now() \
-             WHERE id = $1 AND deleted_at IS NULL \
-             RETURNING id, user_id, component_id, amount, rate, \
-                       effective_from, effective_to, created_by_id \
-         ) \
-         SELECT d.id, d.user_id, d.component_id, d.amount, d.rate, \
-                d.effective_from, d.effective_to, d.created_by_id, \
-                c.code AS component_code, c.name AS component_name, \
-                c.type AS component_type, c.driver AS component_driver \
-         FROM deleted d \
-         JOIN salary_components c ON c.id = d.component_id",
+pub(in super::super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
+    let deleted = sqlx::query(
+        "UPDATE salary_assignments SET deleted_at = now(), updated_at = now() \
+         WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
-    .fetch_optional(pool)
+    .execute(pool)
     .await?;
-    row.ok_or_else(|| AppError::not_found("SALARY_ASSIGNMENT_NOT_FOUND"))?
-        .try_into()
+    if deleted.rows_affected() == 0 {
+        return Err(AppError::not_found("SALARY_ASSIGNMENT_NOT_FOUND"));
+    }
+    Ok(())
 }

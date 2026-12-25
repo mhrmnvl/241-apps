@@ -1,4 +1,5 @@
 use axum::extract::{Path, Query, State};
+use axum::http::StatusCode;
 use axum::routing::{get, patch};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
@@ -95,7 +96,7 @@ pub(crate) async fn handle_update_leave_type(
 #[utoipa::path(
     delete, path = "/presence/leave-types/{id}", tag = "Leave", params(("id" = Uuid, Path)),
     responses(
-        (status = 200, body = ApiResponse<LeaveTypeDto>),
+        (status = 204),
         (status = 401, body = ErrorEnvelope), (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope)
     )
@@ -104,9 +105,8 @@ pub(crate) async fn handle_delete_leave_type(
     user: AuthenticatedUser,
     State(state): State<PresenceState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<LeaveTypeDto>, AppError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["leave-types.delete"])?;
-    Ok(ApiResponse::ok(
-        use_cases::types::soft_delete(&state.pool, id).await?,
-    ))
+    use_cases::types::soft_delete(&state.pool, id).await?;
+    Ok(StatusCode::NO_CONTENT)
 }

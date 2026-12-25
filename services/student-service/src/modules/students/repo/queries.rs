@@ -53,6 +53,29 @@ pub(crate) async fn list_with_enrollments(
     attach_enrollments(pool, rows).await
 }
 
+pub(crate) async fn list_by_user_ids(
+    pool: &PgPool,
+    user_ids: &[Uuid],
+) -> Result<Vec<StudentWithEnrollments>, AppError> {
+    let sql = format!(
+        "SELECT {STUDENT_SELECT_COLS} \
+         FROM students s \
+         WHERE s.user_id = ANY($1) AND s.deleted_at IS NULL \
+         ORDER BY s.id ASC"
+    );
+    let rows = sqlx::query_as::<_, StudentRow>(sqlx::AssertSqlSafe(sql))
+        .bind(user_ids)
+        .fetch_all(pool)
+        .await?;
+    Ok(rows
+        .into_iter()
+        .map(|student| StudentWithEnrollments {
+            student,
+            enrollment_classroom_ids: Vec::new(),
+        })
+        .collect())
+}
+
 pub(crate) async fn find_by_id_with_enrollments(
     pool: &PgPool,
     id: Uuid,

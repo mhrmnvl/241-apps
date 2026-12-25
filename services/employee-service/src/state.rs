@@ -8,10 +8,10 @@ use platform_core::identity::IdentityPort;
 use platform_core::provisioning::HasProvisioningToken;
 use sqlx::PgPool;
 
-use crate::platform::academic_lookup::AcademicLookupPort;
-use crate::platform::account_provisioning::AccountProvisioningPort;
-use crate::platform::presence_lookup::PresenceLookupPort;
-use crate::platform::profile_lookup::ProfileLookupPort;
+use crate::clients::academic_lookup::AcademicLookupPort;
+use crate::clients::account_provisioning::AccountProvisioningPort;
+use crate::clients::presence_lookup::PresenceLookupPort;
+use crate::clients::profile_lookup::ProfileLookupPort;
 use platform_core::password::PasswordHasher;
 
 #[derive(Clone)]

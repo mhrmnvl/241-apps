@@ -8,7 +8,6 @@ export {
 export type { ScheduleSheet, SheetCell, SheetRow } from './logic/scheduleSheet'
 export { toScheduleLesson } from './logic/toScheduleLesson'
 export { scheduleRoutes } from './routes'
-export { DAYS } from './types'
 export type {
   ScheduleClassroom,
   ScheduleDay,

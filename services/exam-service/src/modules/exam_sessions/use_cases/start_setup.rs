@@ -2,19 +2,19 @@ use jiff::Timestamp;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::student::EnrollmentSummary;
 use crate::modules::exam_rooms::ExamRoomSeat;
 use crate::modules::exam_schedules::{ExamSchedule, find_schedule_by_id};
 use crate::modules::exam_sessions::domain::client_gate::{LateGateInput, assert_not_late};
 use crate::modules::exam_sessions::domain::{ExamSession, ExamSessionStatus};
-use crate::modules::exam_sessions::dtos::StartSessionRequest;
-use crate::platform::student::ActiveEnrollment;
+use crate::modules::exam_sessions::dto::StartSessionRequest;
 use crate::shared::policy::{ExamPolicy, ExamType, default_policy, try_parse_policy};
 use crate::state::ExamState;
 
 use super::lifecycle_gate;
 use super::start_guards::assert_schedule_eligibility;
 
-pub fn validate_start_input(req: &StartSessionRequest) -> Result<(), AppError> {
+pub(crate) fn validate_start_input(req: &StartSessionRequest) -> Result<(), AppError> {
     let code_len = req.access_code.chars().count();
     let dev_len = req.device_id.chars().count();
     if code_len == 0 || code_len > 20 {
@@ -26,11 +26,11 @@ pub fn validate_start_input(req: &StartSessionRequest) -> Result<(), AppError> {
     Ok(())
 }
 
-pub async fn load_student_and_schedule(
+pub(crate) async fn load_student_and_schedule(
     state: &ExamState,
     user_id: Uuid,
     schedule_id: Uuid,
-) -> Result<(Uuid, ActiveEnrollment, ExamSchedule), AppError> {
+) -> Result<(Uuid, EnrollmentSummary, ExamSchedule), AppError> {
     let student_id = state
         .student
         .find_student_id_by_user_id(user_id)
@@ -55,7 +55,7 @@ pub async fn load_student_and_schedule(
     Ok((student_id, enrollment, schedule))
 }
 
-pub fn check_late_if_event(
+pub(crate) fn check_late_if_event(
     event_id: Option<Uuid>,
     schedule: &ExamSchedule,
     policy: &ExamPolicy,
@@ -76,7 +76,7 @@ pub fn check_late_if_event(
     })
 }
 
-pub async fn assert_window_and_policy(
+pub(crate) async fn assert_window_and_policy(
     state: &ExamState,
     schedule: &ExamSchedule,
     existing: Option<&ExamSession>,

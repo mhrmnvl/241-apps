@@ -67,15 +67,19 @@ pub(crate) async fn drop_in_tx(
     Ok(())
 }
 
-pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<bool, AppError> {
-    let deleted: Option<Uuid> = sqlx::query_scalar(
+pub(crate) async fn soft_delete(pool: &PgPool, ids: &[Uuid]) -> Result<(), AppError> {
+    let mut tx = pool.begin().await?;
+    let deleted = sqlx::query(
         "UPDATE student_enrollments \
          SET deleted_at = now() \
-         WHERE id = $1 AND deleted_at IS NULL \
-         RETURNING id",
+         WHERE id = ANY($1) AND deleted_at IS NULL",
     )
-    .bind(id)
-    .fetch_optional(pool)
+    .bind(ids)
+    .execute(&mut *tx)
     .await?;
-    Ok(deleted.is_some())
+    if usize::try_from(deleted.rows_affected()) != Ok(ids.len()) {
+        return Err(AppError::not_found("ENROLLMENT_NOT_FOUND"));
+    }
+    tx.commit().await?;
+    Ok(())
 }

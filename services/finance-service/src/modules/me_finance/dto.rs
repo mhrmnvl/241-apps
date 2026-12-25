@@ -15,7 +15,7 @@ use crate::shared::enums::{BillStatus, PaymentStatus, SavingsTxStatus, SavingsTx
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct MeBillsQuery {
+pub(crate) struct MeBillsQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     pub sort_by: Option<BillSortBy>,
@@ -28,7 +28,7 @@ pub struct MeBillsQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct MePaymentsQuery {
+pub(crate) struct MePaymentsQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     pub sort_by: Option<PaymentSortBy>,
@@ -41,7 +41,7 @@ pub struct MePaymentsQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct MeSavingsQuery {
+pub(crate) struct MeSavingsQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     pub sort_by: Option<SavingsTxSortBy>,
@@ -55,7 +55,7 @@ pub struct MeSavingsQuery {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct MeFinanceSummaryDto {
+pub(crate) struct MeFinanceSummaryDto {
     pub running_installment_remaining: i64,
     pub overdue_amount: i64,
     pub total_remaining: i64,
@@ -69,7 +69,7 @@ pub struct MeFinanceSummaryDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct MeSavingsMetaDto {
+pub(crate) struct MeSavingsMetaDto {
     pub total: i64,
     pub page: i64,
     pub limit: i64,
@@ -81,7 +81,7 @@ pub struct MeSavingsMetaDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct MeSavingsListResponse {
+pub(crate) struct MeSavingsListResponse {
     pub status_code: u16,
     pub message: String,
     pub data: Vec<StudentSavingsTransactionDto>,
@@ -89,7 +89,7 @@ pub struct MeSavingsListResponse {
 }
 
 impl MeSavingsListResponse {
-    pub fn ok(data: Vec<StudentSavingsTransactionDto>, meta: MeSavingsMetaDto) -> Self {
+    pub(crate) fn ok(data: Vec<StudentSavingsTransactionDto>, meta: MeSavingsMetaDto) -> Self {
         Self {
             status_code: StatusCode::OK.as_u16(),
             message: "Success".to_owned(),

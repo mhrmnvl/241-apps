@@ -8,37 +8,38 @@ import type {
   UpdateCopyInput,
   UpdateTitleInput,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useTitleDetail(titleId: Ref<string>) {
   const queryClient = useQueryClient()
 
   const titleQuery = useQuery({
-    queryKey: ['library', 'title', titleId],
+    queryKey: queryKeys.titleById(titleId),
     queryFn: () => catalogService.getTitle(titleId.value),
     enabled: computed(() => Boolean(titleId.value)),
   })
 
   const copiesQuery = useQuery({
-    queryKey: ['library', 'title-copies', titleId],
+    queryKey: queryKeys.titleCopiesById(titleId),
     queryFn: () => catalogService.listCopies(titleId.value),
     enabled: computed(() => Boolean(titleId.value)),
   })
 
   const categoriesQuery = useQuery({
-    queryKey: ['library', 'categories'],
+    queryKey: queryKeys.categories,
     queryFn: () => catalogService.listCategories(),
   })
 
   async function invalidateAll() {
     await Promise.all([
       queryClient.invalidateQueries({
-        queryKey: ['library', 'title', titleId.value],
+        queryKey: queryKeys.titleById(titleId.value),
       }),
       queryClient.invalidateQueries({
-        queryKey: ['library', 'title-copies', titleId.value],
+        queryKey: queryKeys.titleCopiesById(titleId.value),
       }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'titles'] }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'dashboard'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.titles }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
     ])
   }
 

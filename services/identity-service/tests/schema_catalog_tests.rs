@@ -33,9 +33,9 @@ async fn migration_seeds_lightweight_reference_rows_and_enforces_enum_checks(
 }
 
 #[test]
-fn catalog_merges_502_unique_permissions_35_roles_and_13_sso_apps() {
+fn catalog_merges_466_unique_permissions_35_roles_and_13_sso_apps() {
     let perms = catalog::system_permissions();
-    assert_eq!(perms.len(), 502);
+    assert_eq!(perms.len(), 466);
     assert_eq!(catalog::break_glass_role_code(), "SUPER_ADMIN");
     assert_eq!(catalog::applicant_role_code(), "APPLICANT");
     assert_eq!(catalog::native_exam_role_codes(), &["STUDENT", "TEACHER"]);
@@ -62,27 +62,38 @@ fn catalog_merges_502_unique_permissions_35_roles_and_13_sso_apps() {
 }
 
 #[test]
-fn catalog_grants_rdm_push_all_only_to_operator_and_academic_admin() {
-    let perms = catalog::system_permissions();
-    assert!(
-        perms
+fn every_permission_has_a_name_for_its_app_module_and_action() {
+    for permission in catalog::system_permissions() {
+        let app = catalog::app_for_module(&permission.module);
+        assert!(catalog::app_label(app).is_some(), "{}", permission.code);
+        assert!(
+            catalog::module_label(&permission.module).is_some(),
+            "{}",
+            permission.code
+        );
+        assert!(
+            catalog::action_label(&permission.action).is_some(),
+            "{}",
+            permission.code
+        );
+    }
+}
+
+#[test]
+fn only_operator_and_academic_admin_act_for_every_class() {
+    for permission in ["assessment-items.rdm-push-all", "persis-reports.manage"] {
+        assert!(
+            catalog::system_permissions()
+                .iter()
+                .any(|known| known.code == permission)
+        );
+        let holders: Vec<_> = catalog::default_roles()
             .iter()
-            .any(|p| p.code == "assessment-items.rdm-push-all")
-    );
-    let has_rdm_push_all = |role_code: &str| {
-        catalog::default_roles()
-            .iter()
-            .find(|r| r.code == role_code)
-            .is_some_and(|r| {
-                r.grants
-                    .iter()
-                    .any(|g| g == "assessment-items.rdm-push-all")
-            })
-    };
-    assert!(has_rdm_push_all("OPERATOR"));
-    assert!(has_rdm_push_all("ACADEMIC_ADMIN"));
-    assert!(!has_rdm_push_all("TEACHER"));
-    assert!(!has_rdm_push_all("PRINCIPAL"));
+            .filter(|role| role.grants.iter().any(|grant| grant == permission))
+            .map(|role| role.code.as_str())
+            .collect();
+        assert_eq!(holders, ["ACADEMIC_ADMIN", "OPERATOR"], "{permission}");
+    }
 }
 
 #[test]
@@ -259,7 +270,7 @@ async fn the_old_code_of_the_employee_admin_role_is_renamed_once(pool: PgPool) -
 async fn sync_catalog_seed_admin_and_seed_regions_are_idempotent(pool: PgPool) -> TestResult {
     let first = catalog::sync::sync_catalog(&pool).await?;
     let second = catalog::sync::sync_catalog(&pool).await?;
-    assert_eq!(first.total_permissions, 502);
+    assert_eq!(first.total_permissions, 466);
     assert_eq!(first.newly_created_roles, 35);
     assert_eq!(second.newly_created_roles, 0);
 

@@ -24,7 +24,7 @@ function createBaseLetter(
     letterNumber: '012/MTs-241/PO/XII/2026',
     letterDate: '2026-12-08',
     city: 'Garut',
-    subject: 'Panggilan Orang Tua/Wali Santri',
+    subject: 'Panggilan Orang Tua/Wali Siswa',
     attachmentLabel: '1 berkas',
     subjectKind: 'STUDENT',
     studentId: 'stu-1',
@@ -42,7 +42,7 @@ function createBaseLetter(
       meetingDay: 'Kamis',
       meetingTime: '09:00 WIB',
       meetingPlace: 'Ruang BK MTs Persis 241',
-      purpose: 'Koordinasi pembinaan kedisiplinan santri',
+      purpose: 'Koordinasi pembinaan kedisiplinan siswa',
     },
     bodyText:
       'Paragraf pembuka resmi.\nParagraf kedua dengan teks <b>literal</b>.',
@@ -134,7 +134,7 @@ describe('CounselingLetterPrintDocument & CounselingLetterEvidenceAppendix', () 
     expect(text).toContain('10 Desember 2026')
     expect(text).toContain('09:00 WIB')
     expect(text).toContain('Ruang BK MTs Persis 241')
-    expect(text).toContain('Koordinasi pembinaan kedisiplinan santri')
+    expect(text).toContain('Koordinasi pembinaan kedisiplinan siswa')
     expect(text).toContain('H. Rahmat Hidayat, M.Pd.')
     expect(text).toContain('والسلام عليكم ورحمة الله وبركاته')
     expect(text).toContain('Paragraf kedua dengan teks <b>literal</b>.')
@@ -174,7 +174,7 @@ describe('CounselingLetterPrintDocument & CounselingLetterEvidenceAppendix', () 
       props: {
         letter: createBaseLetter({
           letterType: 'STATEMENT_LETTER',
-          subject: 'Surat Pernyataan Santri',
+          subject: 'Surat Pernyataan Siswa',
           includeStudentSignature: true,
           includeParentSignature: true,
           parentName: 'Ibu Siti Aminah',
@@ -318,7 +318,7 @@ describe('CounselingLetterPrintDocument & CounselingLetterEvidenceAppendix', () 
       props: {
         letter: createBaseLetter({
           letterType: 'ATTENDANCE_NOTICE',
-          subject: 'Pemberitahuan Kehadiran Santri',
+          subject: 'Pemberitahuan Kehadiran Siswa',
           details: {
             type: 'ATTENDANCE_NOTICE',
             periodLabel: 'Bulan November 2026',

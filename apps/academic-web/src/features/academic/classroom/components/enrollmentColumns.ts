@@ -3,16 +3,8 @@ import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
 import { formatEntityName } from '@mts241alikhlash/web-shared/utils/utils'
+import { enrollmentOutcome } from '../logic/enrollmentOutcome'
 import type { ClassroomEnrollment } from '../types'
-
-const STATUS_LABELS: Record<string, string> = {
-  ACTIVE: 'Aktif',
-  PROMOTED: 'Naik Kelas',
-  REPEATED: 'Tinggal Kelas',
-  TRANSFERRED: 'Pindah',
-  DROPPED: 'Dikeluarkan',
-  GRADUATED: 'Lulus',
-}
 
 export const baseEnrollmentColumns: DataTableColumnDef<ClassroomEnrollment>[] =
   [
@@ -41,7 +33,7 @@ export const baseEnrollmentColumns: DataTableColumnDef<ClassroomEnrollment>[] =
         return h(
           Badge,
           { variant: status === 'ACTIVE' ? 'default' : 'secondary' },
-          () => STATUS_LABELS[status] ?? status,
+          () => enrollmentOutcome(status).label,
         )
       },
     },

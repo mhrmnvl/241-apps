@@ -6,7 +6,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_rooms::domain::{ExamRoom, ExamRoomSupervisor};
-use crate::modules::exam_rooms::dtos::{RoomFieldNoteDto, RoomOverviewDto};
+use crate::modules::exam_rooms::dto::{RoomFieldNoteDto, RoomOverviewDto};
 use crate::modules::exam_rooms::repo;
 use crate::state::ExamState;
 

@@ -5,8 +5,8 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+use crate::clients::identity_lookup::SchoolProfileRef;
 use crate::modules::payments::domain::{PaymentAllocationRow, PaymentProofFileRow, PaymentRow};
-use crate::platform::identity_lookup::SchoolProfileRef;
 use crate::shared::enums::{BillStatus, PayerKind, PaymentMethod, PaymentStatus};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

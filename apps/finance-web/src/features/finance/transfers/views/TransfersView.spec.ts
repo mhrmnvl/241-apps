@@ -12,9 +12,7 @@ import TransfersView from './TransfersView.vue'
 const held = vi.hoisted(() => ({ codes: [] as string[] }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => held.codes.includes(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => held.codes.includes(code) }),
 }))
 
 vi.mock('../api/transfersApi', () => ({
@@ -189,7 +187,7 @@ const sampleFunds = [
   {
     id: 'fund-tab',
     code: 'TABUNGAN',
-    name: 'Tabungan Santri',
+    name: 'Tabungan Siswa',
     restriction: 'RESTRICTED' as const,
     kind: 'SAVINGS' as const,
     description: null,
@@ -445,7 +443,7 @@ describe('TransfersView', () => {
     expect(
       wrapper.find('[data-testid="fund-transfers-mobile-filter"]').exists(),
     ).toBe(true)
-    expect(wrapper.text()).not.toContain('Tabungan Santri')
+    expect(wrapper.text()).not.toContain('Tabungan Siswa')
 
     await wrapper
       .get('[data-testid="add-fund-transfer-button"]')
@@ -455,8 +453,8 @@ describe('TransfersView', () => {
     const dialog = wrapper.get('[data-testid="fund-transfer-form-dialog"]')
     const fromFundSelect = dialog.get('[data-testid="ft-from-fund-select"]')
     const toFundSelect = dialog.get('[data-testid="ft-to-fund-select"]')
-    expect(fromFundSelect.text()).not.toContain('Tabungan Santri')
-    expect(toFundSelect.text()).not.toContain('Tabungan Santri')
+    expect(fromFundSelect.text()).not.toContain('Tabungan Siswa')
+    expect(toFundSelect.text()).not.toContain('Tabungan Siswa')
 
     await dialog.get('[data-testid="ft-cash-select"]').setValue('ca-1')
     await fromFundSelect.setValue('fund-spp')

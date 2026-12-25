@@ -11,6 +11,7 @@ import { gradeApi } from '@/features/academic/grade'
 import { studentApi } from '../api/studentApi'
 import { STUDENT_SORT_BY } from '../components/studentColumns'
 import type { StudentSortBy } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const STUDENTS_KEY = ['academic', 'students'] as const
 
@@ -91,7 +92,7 @@ export function useStudents() {
   })
 
   const gradesQuery = useQuery({
-    queryKey: ['academic', 'grades', 'active'],
+    queryKey: queryKeys.gradesActive,
     queryFn: async () =>
       (await gradeApi.list()).filter((grade) => grade.isActive),
     enabled: canReadClassrooms,

@@ -2,7 +2,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { referencesApi } from '@/features/counseling/references/api/referencesApi'
 import { letterSettingsService } from '../services/letterSettingsService'
@@ -13,49 +13,50 @@ import type {
   UpdateLetterSettingsInput,
   UpdateSignerInput,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useLetterSettings() {
   const queryClient = useQueryClient()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const counterYear = ref(Number(todayWib().slice(0, 4)) || 2026)
 
   const settingsQuery = useQuery({
-    queryKey: ['counseling', 'letter-settings'],
+    queryKey: queryKeys.letterSettings,
     queryFn: () => letterSettingsService.getSettings(),
   })
 
   const signersQuery = useQuery({
-    queryKey: ['counseling', 'letter-signers'],
+    queryKey: queryKeys.letterSigners,
     queryFn: () => letterSettingsService.listSigners(),
   })
 
   const countersQuery = useQuery({
-    queryKey: ['counseling', 'letter-counters', counterYear],
+    queryKey: queryKeys.letterCountersByYear(counterYear),
     queryFn: () => letterSettingsService.getCounters(counterYear.value),
   })
 
   const employeesQuery = useQuery({
-    queryKey: ['counseling', 'references', 'employees'],
+    queryKey: queryKeys.referencesEmployees,
     queryFn: () => referencesApi.listEmployees(),
-    enabled: computed(() => hasPermission('counseling-dashboard.read')),
+    enabled: computed(() => can('counseling-dashboard.read')),
     staleTime: 5 * 60_000,
   })
 
   async function invalidateSettings() {
     await queryClient.invalidateQueries({
-      queryKey: ['counseling', 'letter-settings'],
+      queryKey: queryKeys.letterSettings,
     })
   }
 
   async function invalidateSigners() {
     await queryClient.invalidateQueries({
-      queryKey: ['counseling', 'letter-signers'],
+      queryKey: queryKeys.letterSigners,
     })
   }
 
   async function invalidateCounters() {
     await queryClient.invalidateQueries({
-      queryKey: ['counseling', 'letter-counters'],
+      queryKey: queryKeys.letterCounters,
     })
   }
 

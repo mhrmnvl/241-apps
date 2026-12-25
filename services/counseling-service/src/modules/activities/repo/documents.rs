@@ -179,11 +179,11 @@ mod tests {
     use tokio::sync::Mutex;
 
     use super::*;
+    use crate::clients::academic_lookup::HttpAcademicLookup;
+    use crate::clients::employee_lookup::HttpEmployeeLookup;
+    use crate::clients::profile_lookup::HttpProfileLookup;
+    use crate::clients::student_lookup::HttpStudentLookup;
     use crate::modules::attachments::{delete_if_unreferenced, store_attachment};
-    use crate::platform::academic_lookup::HttpAcademicLookup;
-    use crate::platform::employee_lookup::HttpEmployeeLookup;
-    use crate::platform::profile_lookup::HttpProfileLookup;
-    use crate::platform::student_lookup::HttpStudentLookup;
     use crate::state::CounselingState;
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;

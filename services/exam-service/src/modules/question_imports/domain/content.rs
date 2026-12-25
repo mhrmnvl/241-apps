@@ -7,7 +7,7 @@ use crate::modules::question_imports::domain::TypeCounts;
 use crate::modules::question_imports::domain::inline_latex::text_to_html;
 use crate::modules::questions::{Choice, QuestionType};
 
-pub fn count_warnings(counts: &TypeCounts) -> Vec<Refusal> {
+pub(crate) fn count_warnings(counts: &TypeCounts) -> Vec<Refusal> {
     let types = [
         QuestionType::MultipleChoice,
         QuestionType::MultipleResponse,
@@ -32,7 +32,7 @@ pub fn count_warnings(counts: &TypeCounts) -> Vec<Refusal> {
     warnings
 }
 
-pub fn parse_question_type(raw: &str) -> Option<QuestionType> {
+pub(crate) fn parse_question_type(raw: &str) -> Option<QuestionType> {
     match raw.trim().to_lowercase().as_str() {
         "pg" => Some(QuestionType::MultipleChoice),
         "pg kompleks" => Some(QuestionType::MultipleResponse),
@@ -43,7 +43,7 @@ pub fn parse_question_type(raw: &str) -> Option<QuestionType> {
     }
 }
 
-pub fn parse_points(text: &str) -> Result<f64, Refusal> {
+pub(crate) fn parse_points(text: &str) -> Result<f64, Refusal> {
     let trimmed = text.trim();
     if trimmed.is_empty() {
         return Ok(1.0);
@@ -58,7 +58,7 @@ pub fn parse_points(text: &str) -> Result<f64, Refusal> {
     Ok(parsed)
 }
 
-pub fn build_import_content(
+pub(crate) fn build_import_content(
     q_type: QuestionType,
     choices: &[Choice],
     key: &str,

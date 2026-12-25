@@ -12,8 +12,8 @@ async function openDialog(hideExport?: boolean) {
       hideExport,
       labels: {
         dialogDescription: 'Kelola data siswa.',
-        importTabLabel: 'Import Siswa',
-        exportHeading: 'Export siswa',
+        importTabLabel: 'Impor Siswa',
+        exportHeading: 'Ekspor siswa',
         exportDescription: 'Unduh semua siswa.',
       },
     },
@@ -28,10 +28,10 @@ describe('ImportExportDialog', () => {
   })
 
   it('offers the export unless the user may not export', async () => {
-    expect(await openDialog()).toContain('Export Data')
+    expect(await openDialog()).toContain('Ekspor Data')
     document.body.innerHTML = ''
     const text = await openDialog(true)
-    expect(text).not.toContain('Export Data')
-    expect(text).toContain('Mulai Import')
+    expect(text).not.toContain('Ekspor Data')
+    expect(text).toContain('Mulai Impor')
   })
 })

@@ -7,7 +7,7 @@ use super::dto::{LateDocumentStatus, LateDocumentUrgency};
 use crate::shared::enums::{AdmissionDocumentStatus, AdmissionStatus};
 use crate::shared::time::{add_months_clamped, end_of_day_jakarta};
 
-pub const TRACKED_STATUSES: [AdmissionStatus; 6] = [
+pub(crate) const TRACKED_STATUSES: [AdmissionStatus; 6] = [
     AdmissionStatus::Submitted,
     AdmissionStatus::RevisionNeeded,
     AdmissionStatus::Verified,
@@ -16,17 +16,17 @@ pub const TRACKED_STATUSES: [AdmissionStatus; 6] = [
     AdmissionStatus::Enrolled,
 ];
 
-pub fn limit_date_of(start_date: Option<Date>, months: Option<i32>) -> Option<Timestamp> {
+pub(crate) fn limit_date_of(start_date: Option<Date>, months: Option<i32>) -> Option<Timestamp> {
     let start = start_date?;
     let months_u32 = months.and_then(|m| u32::try_from(m).ok())?;
     Some(end_of_day_jakarta(add_months_clamped(start, months_u32)))
 }
 
-pub fn overdue_after_of(end_date: Option<Date>) -> Option<Timestamp> {
+pub(crate) fn overdue_after_of(end_date: Option<Date>) -> Option<Timestamp> {
     end_date.map(end_of_day_jakarta)
 }
 
-pub fn derive_late_document(
+pub(crate) fn derive_late_document(
     document_status: Option<AdmissionDocumentStatus>,
     now: Timestamp,
     limit_date: Option<Timestamp>,
@@ -58,7 +58,7 @@ const fn urgency_rank(u: LateDocumentUrgency) -> u8 {
     }
 }
 
-pub fn compare_by_urgency(
+pub(crate) fn compare_by_urgency(
     a_urgency: LateDocumentUrgency,
     a_reg: &str,
     b_urgency: LateDocumentUrgency,
@@ -139,19 +139,19 @@ mod tests {
     #[test]
     fn compares_by_urgency_overdue_lt_late_lt_on_time_then_registration_number() {
         let mut rows = vec![
-            (LateDocumentUrgency::OnTime, "PSB-001"),
-            (LateDocumentUrgency::Late, "PSB-009"),
-            (LateDocumentUrgency::Overdue, "PSB-050"),
-            (LateDocumentUrgency::Late, "PSB-002"),
+            (LateDocumentUrgency::OnTime, "PPDB-001"),
+            (LateDocumentUrgency::Late, "PPDB-009"),
+            (LateDocumentUrgency::Overdue, "PPDB-050"),
+            (LateDocumentUrgency::Late, "PPDB-002"),
         ];
         rows.sort_by(|a, b| compare_by_urgency(a.0, a.1, b.0, b.1));
         assert_eq!(
             rows,
             vec![
-                (LateDocumentUrgency::Overdue, "PSB-050"),
-                (LateDocumentUrgency::Late, "PSB-002"),
-                (LateDocumentUrgency::Late, "PSB-009"),
-                (LateDocumentUrgency::OnTime, "PSB-001"),
+                (LateDocumentUrgency::Overdue, "PPDB-050"),
+                (LateDocumentUrgency::Late, "PPDB-002"),
+                (LateDocumentUrgency::Late, "PPDB-009"),
+                (LateDocumentUrgency::OnTime, "PPDB-001"),
             ]
         );
     }

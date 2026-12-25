@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { formatEntityName } from '@mts241alikhlash/web-shared/utils/utils'
 import { appliesOn, buildSlotOverlay } from '../logic/scheduleSheet'
 import type {
@@ -21,9 +21,9 @@ const props = defineProps<{
   lessonMap: ScheduleLessonMap
 }>()
 
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 const isStudent = computed(
-  () => hasPermission('students.read-own') && !hasPermission('students.read'),
+  () => can('students.read-own') && !can('students.read'),
 )
 
 const gridCols = computed(() => `auto auto repeat(${props.days.length}, 1fr)`)

@@ -9,7 +9,7 @@ use crate::shared::person_refs::{EmployeePersonRef, UserRefDto};
 
 pub(crate) use inputs::{
     CreateTeachingAssignmentInput, TeachingAssignmentListFilter, UpdateTeachingAssignmentInput,
-    ValidatedCreateTeachingAssignment, ValidatedUpdateTeachingAssignment, validate_ids_batch,
+    ValidatedCreateTeachingAssignment, ValidatedUpdateTeachingAssignment,
 };
 
 pub(crate) const SKIP_ALREADY_ASSIGNED: &str = "ALREADY_ASSIGNED";

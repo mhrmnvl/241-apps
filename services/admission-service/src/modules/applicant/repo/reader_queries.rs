@@ -10,7 +10,7 @@ use crate::modules::applicant::domain::dto_parts::{
     ApplicationScholarshipDto, ApplicationWaveDto,
 };
 
-pub async fn load_wave<'e, E>(
+pub(crate) async fn load_wave<'e, E>(
     executor: E,
     wave_id: Uuid,
 ) -> Result<Option<ApplicationWaveDto>, AppError>
@@ -28,7 +28,7 @@ where
     Ok(row.map(ApplicationWaveDto::from))
 }
 
-pub async fn load_parents<'e, E>(
+pub(crate) async fn load_parents<'e, E>(
     executor: E,
     application_id: Uuid,
 ) -> Result<Vec<ApplicationParentDto>, AppError>
@@ -51,7 +51,7 @@ where
         .collect()
 }
 
-pub async fn load_achievements<'e, E>(
+pub(crate) async fn load_achievements<'e, E>(
     executor: E,
     application_id: Uuid,
 ) -> Result<Vec<ApplicationAchievementDto>, AppError>
@@ -76,7 +76,7 @@ where
         .collect())
 }
 
-pub async fn load_scholarships<'e, E>(
+pub(crate) async fn load_scholarships<'e, E>(
     executor: E,
     application_id: Uuid,
 ) -> Result<Vec<ApplicationScholarshipDto>, AppError>
@@ -113,7 +113,7 @@ const DOC_SELECT: &str = "\
     JOIN admission_document_types dt ON dt.id = d.document_type_id \
     LEFT JOIN files f ON f.id = d.file_id AND f.deleted_at IS NULL";
 
-pub async fn load_documents<'e, E>(
+pub(crate) async fn load_documents<'e, E>(
     executor: E,
     application_id: Uuid,
 ) -> Result<Vec<AdmissionDocumentDto>, AppError>
@@ -131,7 +131,7 @@ where
         .collect()
 }
 
-pub async fn load_document_by_id<'e, E>(
+pub(crate) async fn load_document_by_id<'e, E>(
     executor: E,
     document_id: Uuid,
 ) -> Result<AdmissionDocumentDto, AppError>
@@ -158,7 +158,7 @@ const PAY_SELECT: &str = "\
     LEFT JOIN admission_bank_accounts ba ON ba.id = p.bank_account_id \
     LEFT JOIN files f ON f.id = p.proof_file_id AND f.deleted_at IS NULL";
 
-pub async fn load_payment_by_app<'e, E>(
+pub(crate) async fn load_payment_by_app<'e, E>(
     executor: E,
     application_id: Uuid,
 ) -> Result<Option<AdmissionPaymentDto>, AppError>
@@ -173,7 +173,7 @@ where
     row.map(AdmissionPaymentDto::try_from).transpose()
 }
 
-pub async fn load_payment_by_id<'e, E>(
+pub(crate) async fn load_payment_by_id<'e, E>(
     executor: E,
     payment_id: Uuid,
 ) -> Result<AdmissionPaymentDto, AppError>

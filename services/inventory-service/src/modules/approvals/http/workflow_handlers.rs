@@ -86,8 +86,7 @@ pub(crate) async fn handle_create_workflow(
     write_approval_audit(
         &state,
         user.user_id,
-        "inventory_workflow.create",
-        "inventory_workflow",
+        "inventory-approvals.create-workflow",
         created.id,
     )
     .await;

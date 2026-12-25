@@ -11,6 +11,7 @@ import type {
   UpdateAssetInput,
   UpdateUnitInput,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useAssetMutations() {
   const queryClient = useQueryClient()
@@ -20,7 +21,7 @@ export function useAssetMutations() {
       queryClient.invalidateQueries({ queryKey: ASSETS_QUERY_KEY }),
       queryClient.invalidateQueries({ queryKey: ASSET_UNITS_QUERY_KEY }),
       queryClient.invalidateQueries({
-        queryKey: ['inventory', 'dashboard', 'assets'],
+        queryKey: queryKeys.dashboardAssets,
       }),
     ])
   }

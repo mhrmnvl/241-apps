@@ -104,7 +104,7 @@ const emit = defineEmits<{
       :disabled="acting"
       @click="emit('enroll')"
     >
-      Proses Santri
+      Proses Siswa
     </Button>
   </div>
 </template>

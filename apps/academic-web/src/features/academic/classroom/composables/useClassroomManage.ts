@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import type { Ref } from 'vue'
@@ -14,6 +15,7 @@ import type { ClassroomFormValues } from '../schemas/classroomSchemas'
 import type { StructureFormValues } from '../types'
 import { CLASSROOMS_QUERY_KEY } from './useClassrooms'
 import { useClassroomEnrollments } from './useClassroomEnrollments'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useClassroomManage(classroomId: Ref<string>) {
   const queryClient = useQueryClient()
@@ -26,17 +28,12 @@ export function useClassroomManage(classroomId: Ref<string>) {
   const canReadEmployees = computed(() => can('employees.read'))
 
   const semestersQuery = useQuery({
-    queryKey: ['academic', 'semesters'],
+    queryKey: queryKeys.semesters,
     queryFn: () => semesterApi.list(),
     enabled: canReadSemesters,
   })
 
-  const activeSemester = computed(
-    () =>
-      semestersQuery.data.value?.find((s) => s.isActive) ??
-      semestersQuery.data.value?.[0] ??
-      null,
-  )
+  const activeSemester = computed(() => findActive(semestersQuery.data.value))
   const activeSemesterId = computed(() => activeSemester.value?.id ?? '')
 
   const classroomQuery = useQuery({
@@ -91,7 +88,7 @@ export function useClassroomManage(classroomId: Ref<string>) {
   })
 
   const employeesQuery = useQuery({
-    queryKey: ['employee', 'employees', 'active'],
+    queryKey: queryKeys.employeeEmployeesActive,
     queryFn: () => employeeRosterApi.list({ isActive: true }),
     enabled: canReadEmployees,
   })
@@ -125,7 +122,7 @@ export function useClassroomManage(classroomId: Ref<string>) {
     const emp = employeesQuery.data.value?.find(
       (item) => item.id === assignment.employeeId,
     )
-    return emp?.user?.profile?.name ?? emp?.nip ?? '-'
+    return emp?.name ?? emp?.nip ?? '-'
   })
 
   const isSavingStructure = ref(false)
@@ -171,10 +168,10 @@ export function useClassroomManage(classroomId: Ref<string>) {
       toast.success('Struktur kelas berhasil disimpan.')
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: ['academic', 'classroom-supervisors', classroomId.value],
+          queryKey: queryKeys.classroomSupervisors(classroomId.value),
         }),
         queryClient.invalidateQueries({
-          queryKey: ['academic', 'classroom-structures', classroomId.value],
+          queryKey: queryKeys.classroomStructures(classroomId.value),
         }),
       ])
       return true

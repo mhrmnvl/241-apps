@@ -83,7 +83,6 @@ pub(crate) async fn update(
     Ok(LeaveTypeDto::from(updated))
 }
 
-pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<LeaveTypeDto, AppError> {
-    let deleted = soft_delete_leave_type(pool, id).await?;
-    Ok(LeaveTypeDto::from(deleted))
+pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
+    soft_delete_leave_type(pool, id).await
 }

@@ -10,7 +10,7 @@ use super::domain::{
     NormalizedScoreRow, sort_score_rows, validate_save_scores,
 };
 use super::repo;
-use crate::platform::academic_lookup::ExtracurricularRoster;
+use crate::clients::academic_lookup::ExtracurricularRoster;
 use crate::shared::classroom_lock::{ClassScope, load_class_scope};
 use crate::shared::signers::resolve_homeroom_semester;
 use crate::state::AssessmentState;
@@ -132,7 +132,7 @@ async fn scores_for_roster(
             student_nis: enrollment.and_then(|e| e.student_nis.clone()),
             student_nisn: enrollment.and_then(|e| e.student_nisn.clone()),
             student_gender: enrollment.and_then(|e| e.student_gender.clone()),
-            classroom_code: classroom.and_then(|c| c.code.clone()),
+            classroom_code: classroom.map(|c| c.code.clone()),
             grade_name: classroom.and_then(|c| c.grade_name.clone()),
             grade: score.and_then(|s| s.grade),
             description: score.and_then(|s| s.description.clone()),

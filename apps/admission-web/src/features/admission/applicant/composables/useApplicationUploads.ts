@@ -2,9 +2,9 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { ref } from 'vue'
 import type { Ref } from 'vue'
 import { toast } from 'vue-sonner'
+import { MAX_DOCUMENT_BYTES } from '@/shared/format'
 import type { PaymentForm, PaymentProofPayload } from '../types'
 
-export const MAX_FILE_SIZE = 5 * 1024 * 1024
 const ALLOWED_MIME_TYPES = new Set([
   'image/jpeg',
   'image/png',
@@ -37,8 +37,8 @@ export function useApplicationUploads(options: UseApplicationUploadsOptions) {
       documentFiles.value[typeCode] = null
       return
     }
-    if (selected && selected.size > MAX_FILE_SIZE) {
-      toast.error('Ukuran berkas melebihi batas maksimal 5 MB.')
+    if (selected && selected.size > MAX_DOCUMENT_BYTES) {
+      toast.error('Ukuran berkas melebihi batas maksimal 10 MB.')
       input.value = ''
       documentFiles.value[typeCode] = null
       return
@@ -57,8 +57,8 @@ export function useApplicationUploads(options: UseApplicationUploadsOptions) {
       toast.error('Pilih berkas terlebih dahulu.')
       return false
     }
-    if (file.size > MAX_FILE_SIZE) {
-      toast.error('Ukuran berkas melebihi batas maksimal 5 MB.')
+    if (file.size > MAX_DOCUMENT_BYTES) {
+      toast.error('Ukuran berkas melebihi batas maksimal 10 MB.')
       return false
     }
     uploadingDoc.value = typeCode
@@ -85,8 +85,8 @@ export function useApplicationUploads(options: UseApplicationUploadsOptions) {
       paymentFile.value = null
       return
     }
-    if (selected && selected.size > MAX_FILE_SIZE) {
-      toast.error('Ukuran berkas melebihi batas maksimal 5 MB.')
+    if (selected && selected.size > MAX_DOCUMENT_BYTES) {
+      toast.error('Ukuran berkas melebihi batas maksimal 10 MB.')
       input.value = ''
       paymentFile.value = null
       return
@@ -100,8 +100,8 @@ export function useApplicationUploads(options: UseApplicationUploadsOptions) {
       toast.error('Pilih berkas bukti transfer.')
       return
     }
-    if (paymentFile.value.size > MAX_FILE_SIZE) {
-      toast.error('Ukuran berkas melebihi batas maksimal 5 MB.')
+    if (paymentFile.value.size > MAX_DOCUMENT_BYTES) {
+      toast.error('Ukuran berkas melebihi batas maksimal 10 MB.')
       return
     }
     uploadingPayment.value = true

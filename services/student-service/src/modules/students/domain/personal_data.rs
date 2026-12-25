@@ -2,14 +2,13 @@ use std::collections::HashMap;
 
 use jiff::civil::Date;
 use platform_core::error::AppError;
+use platform_core::ids::check_batch;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::enums::{FamilyStatus, StudentStatus};
 use crate::modules::student_parents::domain::ParentRelation;
-
-pub const MAX_IDS_BATCH: usize = 500;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -19,10 +18,7 @@ pub struct StudentIdsInput {
 
 impl StudentIdsInput {
     pub(crate) fn validate(&self) -> Result<(), AppError> {
-        if self.ids.len() > MAX_IDS_BATCH {
-            return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_IDS_BATCH));
-        }
-        Ok(())
+        check_batch(self.ids.len())
     }
 }
 
@@ -33,14 +29,6 @@ pub struct StudentIssueRef {
     pub user_id: Uuid,
     pub nis: String,
     pub grade_id: Option<Uuid>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct StudentRefDto {
-    pub id: Uuid,
-    pub user_id: Uuid,
-    pub nis: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -58,19 +46,6 @@ pub struct StudentDirectoryItemDto {
 pub struct StudentByUserDto {
     pub student_id: Option<Uuid>,
     pub status: Option<StudentStatus>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct StudentInternalSearchItemDto {
-    pub id: Uuid,
-    pub user_id: Uuid,
-    pub nis: String,
-    pub nisn: String,
-    pub status: StudentStatus,
-    pub grade_id: Option<Uuid>,
-    pub grade_name: Option<String>,
-    pub full_name: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

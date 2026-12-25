@@ -1,11 +1,11 @@
 use std::time::Duration;
 
 use axum::http::StatusCode;
-use exam_service::platform::academic::{AcademicLookupPort, HttpAcademicLookup};
-use exam_service::platform::assessment::{HttpScorePublisher, PublishOutcome, ScorePublisherPort};
-use exam_service::platform::employee::{EmployeeLookupPort, HttpEmployeeLookup};
-use exam_service::platform::identity::{HttpIdentityDirectory, IdentityDirectoryPort};
-use exam_service::platform::student::{HttpStudentLookup, StudentLookupPort};
+use exam_service::clients::academic::{AcademicLookupPort, HttpAcademicLookup};
+use exam_service::clients::assessment::{HttpScorePublisher, PublishOutcome, ScorePublisherPort};
+use exam_service::clients::employee::{EmployeeLookupPort, HttpEmployeeLookup};
+use exam_service::clients::identity::{HttpIdentityDirectory, IdentityDirectoryPort};
+use exam_service::clients::student::{HttpStudentLookup, StudentLookupPort};
 use exam_service::shared::score_payload::ExamScorePayload;
 use jiff::Timestamp;
 use platform_core::cache::TtlCache;
@@ -49,7 +49,9 @@ async fn academic_semester_and_teaching_pairs_deduplicate_by_subject_and_grade()
     Mock::given(method("GET"))
         .and(path("/semesters/active"))
         .and(header(PROVISIONING_HEADER, TOKEN))
-        .respond_with(envelope(&json!({"id": sem_id, "academicYearId": ay_id})))
+        .respond_with(envelope(
+            &json!({"id": sem_id, "academicYearId": ay_id, "typeCode": "ODD"}),
+        ))
         .mount(&server)
         .await;
     let row = |room: Uuid| {
@@ -95,8 +97,7 @@ async fn academic_classrooms_grades_and_subjects_lookup() -> TestResult {
         Uuid::new_v4(),
         Uuid::new_v4(),
     );
-    let room_json =
-        json!([{"id": room_id, "gradeId": grade_id, "academicYearId": ay_id, "name": "VII-A"}]);
+    let room_json = json!([{"id": room_id, "gradeId": grade_id, "academicYearId": ay_id, "code": "7A", "name": "VII-A"}]);
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .and(body_json(json!({"ids": [room_id]})))
@@ -209,7 +210,7 @@ async fn identity_adapter_covers_profiles_lookup_and_chunks_password_reset_by_25
     let server = MockServer::start().await;
     let u1 = Uuid::new_v4();
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .and(body_json(json!({"userIds": [u1]})))
         .respond_with(envelope(
             &json!([{"userId": u1, "name": "Ustadz Ahmad", "gender": "MALE"}]),
@@ -233,7 +234,7 @@ async fn identity_adapter_covers_profiles_lookup_and_chunks_password_reset_by_25
             .collect();
         Mock::given(method("POST"))
             .and(path("/accounts/passwords/reset"))
-            .and(body_json(json!({"userIds": chunk})))
+            .and(body_json(json!({"userIds": chunk, "actorId": Uuid::nil()})))
             .respond_with(envelope(&Value::Array(rows)))
             .expect(1)
             .mount(&server)
@@ -249,7 +250,7 @@ async fn identity_adapter_covers_profiles_lookup_and_chunks_password_reset_by_25
         adapter.find_user_id_by_nik("3201010101010001").await?,
         Some(u1)
     );
-    let issued = adapter.reset_passwords(&reset_ids).await?;
+    let issued = adapter.reset_passwords(&reset_ids, Uuid::nil()).await?;
     assert_eq!(issued.len(), 60);
     assert!(!format!("{:?}", issued[0]).contains("secret-pw"));
     Ok(())
@@ -288,15 +289,12 @@ async fn student_directory_endpoints_match_contracts() -> TestResult {
 #[tokio::test]
 async fn student_enrollment_endpoints_match_contracts() -> TestResult {
     let server = MockServer::start().await;
-    let (student_id, sem_id, room_id, enroll_id) = (
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-    );
+    let [student_id, sem_id, room_id, enroll_id] = [(); 4].map(|()| Uuid::new_v4());
     let enroll = json!({"id": enroll_id, "studentId": student_id, "classroomId": room_id, "semesterId": sem_id});
     Mock::given(method("GET"))
-        .and(path(format!("/student-enrollments/active/{student_id}")))
+        .and(path(format!(
+            "/student-enrollments/active/by-student/{student_id}"
+        )))
         .and(query_param("semesterId", sem_id.to_string()))
         .respond_with(envelope(&enroll))
         .mount(&server)
@@ -429,35 +427,36 @@ async fn assessment_score_publisher_classifies_statuses_and_network_error() -> T
         Mock::given(method("POST"))
             .and(path("/exam-scores"))
             .and(header(PROVISIONING_HEADER, TOKEN))
-            .respond_with(ResponseTemplate::new(code))
+            .respond_with(ResponseTemplate::new(code).set_body_json(json!({
+                "code": "SCORE_ABOVE_MAXIMUM", "message": "Score above maximum", "data": null
+            })))
             .expect(1)
             .mount(&server)
             .await;
-        let publisher = HttpScorePublisher::new(
-            ServiceClient::build_http_client()?,
-            &server.uri(),
-            TOKEN.to_owned(),
-            Duration::from_secs(2),
-        );
+        let publisher = HttpScorePublisher::new(service_client()?, server.uri());
         let outcome = publisher.publish(&payload).await;
         match expected {
             "sent" => assert_eq!(outcome, PublishOutcome::Sent, "status {code}"),
-            "retry" => assert!(matches!(outcome, PublishOutcome::Retry(_)), "status {code}"),
-            _ => assert!(
-                matches!(outcome, PublishOutcome::Rejected(_)),
-                "status {code}"
-            ),
+            "retry" => {
+                let expected = format!("answered {code} SCORE_ABOVE_MAXIMUM: Score above maximum");
+                assert!(
+                    matches!(outcome, PublishOutcome::Retry(reason) if reason.ends_with(&expected)),
+                    "status {code}"
+                );
+            }
+            _ => {
+                let expected =
+                    format!("refused with {code} SCORE_ABOVE_MAXIMUM: Score above maximum");
+                assert!(
+                    matches!(outcome, PublishOutcome::Rejected(reason) if reason.ends_with(&expected))
+                );
+            }
         }
     }
     let listener = std::net::TcpListener::bind("127.0.0.1:0")?;
     let dead_addr = listener.local_addr()?;
     drop(listener);
-    let dead = HttpScorePublisher::new(
-        ServiceClient::build_http_client()?,
-        &format!("http://{dead_addr}"),
-        TOKEN.to_owned(),
-        Duration::from_millis(500),
-    );
+    let dead = HttpScorePublisher::new(service_client()?, format!("http://{dead_addr}"));
     assert!(matches!(
         dead.publish(&payload).await,
         PublishOutcome::Retry(_)
@@ -538,7 +537,7 @@ async fn identity_profiles_batch_deduplicates_and_chunks_by_200() -> TestResult 
             .map(|(i, id)| json!({"userId": id, "name": format!("User-{idx}-{i}")}))
             .collect();
         Mock::given(method("POST"))
-            .and(path("/profiles/batch"))
+            .and(path("/profiles/by-ids"))
             .and(body_json(json!({"userIds": chunk})))
             .respond_with(envelope(&Value::Array(rows)))
             .expect(1)
@@ -600,8 +599,8 @@ async fn employee_and_academic_by_ids_deduplicate_and_chunk_to_peer_caps() -> Te
             .mount(&server)
             .await;
     }
-    let subj_ids: Vec<Uuid> = (0..250).map(|_| Uuid::new_v4()).collect();
-    for chunk in subj_ids.chunks(200) {
+    let subj_ids: Vec<Uuid> = (0..550).map(|_| Uuid::new_v4()).collect();
+    for chunk in subj_ids.chunks(500) {
         let rows: Vec<Value> = chunk
             .iter()
             .map(|id| json!({"id": id, "name": "Mapel"}))
@@ -619,6 +618,6 @@ async fn employee_and_academic_by_ids_deduplicate_and_chunk_to_peer_caps() -> Te
     assert_eq!(employee.employees_by_ids(&emp_dups).await?.len(), 550);
 
     let academic = HttpAcademicLookup::new(service_client()?, server.uri());
-    assert_eq!(academic.subjects_by_ids(&subj_ids).await?.len(), 250);
+    assert_eq!(academic.subjects_by_ids(&subj_ids).await?.len(), 550);
     Ok(())
 }

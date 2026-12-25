@@ -1,15 +1,13 @@
-use platform_core::audit_log::safe_write_audit;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
 
 use super::generate::bulk_generate_for_enrollments;
-use super::publish::audit_entry;
-use crate::modules::report_cards::domain::{
-    AUDIT_BULK_PUBLISHED, AUDIT_BULK_UNPUBLISHED, BULK_GENERATE_ENROLLMENT_LIMIT,
-};
-use crate::modules::report_cards::dtos::{PublishClassReportCardDto, UnpublishClassReportCardDto};
+use crate::modules::report_cards::domain::BULK_GENERATE_ENROLLMENT_LIMIT;
+
+use crate::modules::report_cards::dto::{PublishClassReportCardDto, UnpublishClassReportCardDto};
 use crate::modules::report_cards::repo::commands_publish::{self, ClassKey};
 use crate::modules::report_cards::repo::queries;
 use crate::shared::rapor_builder::build_frozen_snapshots;
@@ -85,21 +83,19 @@ pub(crate) async fn publish_class(
         already_published,
         without_scores,
     };
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        audit_entry(
-            user,
-            AUDIT_BULK_PUBLISHED,
-            classroom_id,
-            json!({
-                "classroomId": classroom_id,
-                "semesterId": semester_id,
-                "total": result.total,
-                "published": result.published,
-                "alreadyPublished": result.already_published,
-                "withoutScores": result.without_scores,
-            }),
-        ),
+        Some(user.user_id.clone()),
+        "report-cards.publish-bulk",
+        Some(classroom_id.to_string()),
+        Some(json!({
+            "classroomId": classroom_id,
+            "semesterId": semester_id,
+            "total": result.total,
+            "published": result.published,
+            "alreadyPublished": result.already_published,
+            "withoutScores": result.without_scores,
+        })),
     )
     .await;
     Ok(result)
@@ -133,19 +129,17 @@ pub(crate) async fn unpublish_class(
         total: enrollments.len(),
         unpublished,
     };
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        audit_entry(
-            user,
-            AUDIT_BULK_UNPUBLISHED,
-            classroom_id,
-            json!({
-                "classroomId": classroom_id,
-                "semesterId": semester_id,
-                "total": result.total,
-                "unpublished": result.unpublished,
-            }),
-        ),
+        Some(user.user_id.clone()),
+        "report-cards.unpublish-bulk",
+        Some(classroom_id.to_string()),
+        Some(json!({
+            "classroomId": classroom_id,
+            "semesterId": semester_id,
+            "total": result.total,
+            "unpublished": result.unpublished,
+        })),
     )
     .await;
     Ok(result)

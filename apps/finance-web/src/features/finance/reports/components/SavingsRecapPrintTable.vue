@@ -26,7 +26,7 @@ defineProps<{
       <TableHeader>
         <TableRow>
           <TableHead class="px-2">NIS</TableHead>
-          <TableHead class="px-2">Nama Santri</TableHead>
+          <TableHead class="px-2">Nama Siswa</TableHead>
           <TableHead class="px-2">Kelas</TableHead>
           <TableHead class="px-2">Status</TableHead>
           <TableHead class="px-2 text-right">Total Setoran</TableHead>
@@ -68,7 +68,7 @@ defineProps<{
             colspan="4"
             class="px-2 py-1.5 font-semibold"
           >
-            Total Kewajiban Tabungan Santri
+            Total Kewajiban Tabungan Siswa
           </TableCell>
           <TableCell class="px-2 py-1.5 text-right font-semibold tabular-nums">
             {{ formatRupiah(report.totals.totalDeposits) }}

@@ -75,7 +75,7 @@ const importExport = useStudentImportExport({
 const columns = computed(() =>
   createStudentColumns(
     {
-      canReadProfiles: can('profiles.read'),
+      canReadProfiles: can('users.read'),
       canUpdate: can('students.update'),
       canDelete: can('students.delete'),
       onViewDetail: (student) => {

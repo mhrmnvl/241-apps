@@ -5,8 +5,8 @@ use uuid::Uuid;
 use crate::modules::downloads::domain::validate_reorder_ids;
 use crate::modules::downloads::dto::{DownloadAdminDto, ReorderDownloadsRequest};
 use crate::modules::downloads::repo;
-use crate::shared::audit::record_audit;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 pub(in crate::modules::downloads) async fn execute(
     state: &AdmissionState,
@@ -22,11 +22,10 @@ pub(in crate::modules::downloads) async fn execute(
     repo::writer::reorder_downloads(&state.pool, &req.ids).await?;
 
     let actor_str = actor_id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor_str),
-        "admission.download.reorder",
-        "admission_downloads",
+        Some(actor_str),
+        "admission-downloads.reorder",
         None,
         Some(json!({ "ids": req.ids })),
     )

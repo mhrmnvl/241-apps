@@ -4,13 +4,13 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::super::domain::{LATEST_SCORE_LIMIT, attendance_recap_from_counts};
-use super::super::dtos::{
+use super::super::dto::{
     DashboardAttendanceRecapDto, DashboardClassroomDto, DashboardLessonDto, DashboardReportCardDto,
     DashboardScoreDto, MyStudentDashboardDto,
 };
 use super::super::repo;
-use crate::platform::academic_lookup::LessonScope;
-use crate::platform::enrollment_lookup::EnrollmentSearchQuery;
+use crate::clients::academic_lookup::LessonScope;
+use crate::clients::enrollment_lookup::EnrollmentSearchQuery;
 use crate::state::AssessmentState;
 
 pub(super) async fn load_student_half(
@@ -71,7 +71,7 @@ async fn find_enrolled_classroom(
         enrollment.id,
         DashboardClassroomDto {
             id: classroom.id,
-            code: classroom.code.unwrap_or_default(),
+            code: classroom.code,
             name: classroom.name,
         },
     )))

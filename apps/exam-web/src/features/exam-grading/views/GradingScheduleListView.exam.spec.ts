@@ -50,7 +50,7 @@ vi.mock('vue-router', () => ({
   useRoute: () => ({ meta: { category: 'EXAM' }, params: params.value }),
 }))
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({ hasPermission: () => true }),
+  useRoleGuard: () => ({ can: () => true }),
 }))
 vi.mock('../composables/useGradingLists', () => ({
   useGradingSchedules: () => ({

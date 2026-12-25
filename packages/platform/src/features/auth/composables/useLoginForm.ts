@@ -24,7 +24,7 @@ export function useLoginForm(submit?: LoginSubmit) {
         .string()
         .trim()
         .min(1, `${authConfig.value.usernameLabel} wajib diisi.`),
-      password: z.string().min(1, 'Password wajib diisi.'),
+      password: z.string().min(1, 'Kata sandi wajib diisi.'),
     }),
   )
 

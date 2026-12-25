@@ -18,9 +18,7 @@ const { loadAllEvents, loadPack, resetCredentials, push, permissions } =
   }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => permissions.has(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => permissions.has(code) }),
 }))
 
 const routeState = reactive<{ params: Record<string, string> }>({
@@ -200,13 +198,13 @@ describe('PrintDocumentView', () => {
     const wrapper = mountView('cards')
     await flushPromises()
 
-    expect(wrapper.text()).not.toContain('Reset password')
+    expect(wrapper.text()).not.toContain('Atur ulang kata sandi')
     wrapper.unmount()
 
     permissions.add('exam-events.manage')
     const manager = mountView('cards')
     await flushPromises()
-    expect(manager.text()).toContain('Reset password')
+    expect(manager.text()).toContain('Atur ulang kata sandi')
     manager.unmount()
   })
 

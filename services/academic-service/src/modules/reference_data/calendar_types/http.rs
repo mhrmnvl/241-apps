@@ -72,7 +72,7 @@ pub(crate) async fn handle_list_calendar_types(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let res =
         use_cases::list_paged(&state.pool, query.search.as_deref(), query.is_active, page).await?;
     Ok(PaginatedResponse::new(

@@ -14,9 +14,9 @@ describe('admission homeRoute', () => {
     const staff = effectivePermissions([
       'admissions.read',
       'admissions.apply',
-      'profiles.read',
+      'users.read',
     ])
-    expect(staff).toEqual(['admissions.read', 'profiles.read'])
+    expect(staff).toEqual(['admissions.read', 'users.read'])
     expect(resolveHomeRoute(staff)).toBe('/admin')
   })
 

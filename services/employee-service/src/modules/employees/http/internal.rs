@@ -32,24 +32,6 @@ pub(crate) async fn handle_public_summary(
 
 #[utoipa::path(
     get,
-    path = "/employees/roster",
-    tag = "Employees Internal",
-    responses(
-        (status = 200, body = ApiResponse<Vec<Uuid>>),
-        (status = 401, body = ErrorEnvelope)
-    )
-)]
-pub(crate) async fn handle_roster(
-    _token: ProvisioningToken,
-    State(state): State<EmployeeState>,
-) -> Result<ApiResponse<Vec<Uuid>>, AppError> {
-    Ok(ApiResponse::ok(
-        use_cases::internal::roster(&state.pool).await?,
-    ))
-}
-
-#[utoipa::path(
-    get,
     path = "/employees/directory",
     tag = "Employees Internal",
     responses(

@@ -67,7 +67,7 @@ pub(crate) async fn handle_list_credentials(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListCredentialsFilter {
         subject_type: query.subject_type,
         status: query.status,

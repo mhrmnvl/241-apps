@@ -8,18 +8,17 @@ use super::domain::{
 };
 use super::dto::{BankAccountDto, CreateBankAccountRequest, UpdateBankAccountRequest};
 use super::repo;
-use crate::shared::audit::record_audit;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 async fn emit_audit(state: &AdmissionState, actor_id: Uuid, action: &str, row: &BankAccountRow) {
     let actor_str = actor_id.to_string();
     let res_id = row.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor_str),
+        Some(actor_str),
         action,
-        "admission_bank_accounts",
-        Some(&res_id),
+        Some(res_id),
         Some(json!({ "bankName": row.bank_name, "accountNumber": row.account_number })),
     )
     .await;
@@ -50,7 +49,7 @@ pub(super) async fn create(
         is_active,
     )
     .await?;
-    emit_audit(state, actor_id, "admission.bank_account.create", &created).await;
+    emit_audit(state, actor_id, "admission-bank-accounts.create", &created).await;
     Ok(BankAccountDto::from(created))
 }
 
@@ -88,7 +87,7 @@ pub(super) async fn update(
         is_active,
     )
     .await?;
-    emit_audit(state, actor_id, "admission.bank_account.update", &updated).await;
+    emit_audit(state, actor_id, "admission-bank-accounts.update", &updated).await;
     Ok(BankAccountDto::from(updated))
 }
 
@@ -101,6 +100,6 @@ pub(super) async fn delete(
         .await?
         .ok_or_else(|| AppError::not_found("BANK_ACCOUNT_NOT_FOUND"))?;
     repo::soft_delete(&state.pool, id).await?;
-    emit_audit(state, actor_id, "admission.bank_account.delete", &existing).await;
+    emit_audit(state, actor_id, "admission-bank-accounts.delete", &existing).await;
     Ok(())
 }

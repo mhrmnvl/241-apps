@@ -61,7 +61,6 @@ const loadError = computed(() =>
         Pratinjau
       </Button>
     </template>
-
     <p
       v-if="profileQuery.isPending.value"
       role="status"
@@ -69,14 +68,12 @@ const loadError = computed(() =>
     >
       Memuat pengaturan profil madrasah…
     </p>
-
     <ServiceUnavailable
       v-else-if="loadError"
       :message="loadError"
       :retry="() => void profileQuery.refetch()"
       :is-retrying="profileQuery.isFetching.value"
     />
-
     <template v-else-if="profileState">
       <ProfileStatusBanner
         :profile="profileState"
@@ -86,7 +83,6 @@ const loadError = computed(() =>
         @discard="askConfirm('discard')"
         @publish="askConfirm('publish')"
       />
-
       <Tabs v-model="activeTab">
         <TabsList class="flex-wrap">
           <TabsTrigger value="hero">Hero &amp; Foto</TabsTrigger>
@@ -97,7 +93,6 @@ const loadError = computed(() =>
           </TabsTrigger>
           <TabsTrigger value="live">Data Live</TabsTrigger>
         </TabsList>
-
         <TabsContent
           v-show="activeTab === 'hero'"
           force-mount
@@ -111,7 +106,6 @@ const loadError = computed(() =>
             @uploaded="onUploaded"
           />
         </TabsContent>
-
         <TabsContent
           v-show="activeTab === 'about'"
           force-mount
@@ -125,7 +119,6 @@ const loadError = computed(() =>
             @uploaded="onUploaded"
           />
         </TabsContent>
-
         <TabsContent
           v-show="activeTab === 'vision'"
           force-mount
@@ -137,7 +130,6 @@ const loadError = computed(() =>
             :helpers="arrayHelpers"
           />
         </TabsContent>
-
         <TabsContent
           v-show="activeTab === 'accreditation'"
           force-mount
@@ -149,7 +141,6 @@ const loadError = computed(() =>
             :helpers="arrayHelpers"
           />
         </TabsContent>
-
         <TabsContent
           v-show="activeTab === 'live'"
           force-mount
@@ -159,7 +150,6 @@ const loadError = computed(() =>
         </TabsContent>
       </Tabs>
     </template>
-
     <template
       v-if="profileState && !loadError"
       #footer
@@ -180,7 +170,6 @@ const loadError = computed(() =>
         {{ busy ? 'Menyimpan…' : 'Simpan draf' }}
       </Button>
     </template>
-
     <template #dialogs>
       <ProfileConfirmDialog
         :open="confirmOpen"

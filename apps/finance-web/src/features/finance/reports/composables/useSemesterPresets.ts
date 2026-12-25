@@ -2,6 +2,7 @@ import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import type { AcademicYearRefItem, SemesterRefItem } from '../../shared/types'
 import { reportsService } from '../services/reportsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export interface SemesterPresetOption {
   id: string
@@ -36,12 +37,12 @@ export function buildSemesterPresets(
 
 export function useSemesterPresets() {
   const yearsQuery = useQuery({
-    queryKey: ['finance', 'references', 'academic-years'],
+    queryKey: queryKeys.referencesAcademicYears,
     queryFn: () => reportsService.listAcademicYears(),
   })
 
   const semestersQuery = useQuery({
-    queryKey: ['finance', 'references', 'semesters'],
+    queryKey: queryKeys.referencesSemesters,
     queryFn: () => reportsService.listSemesters(),
   })
 

@@ -32,14 +32,14 @@ pub struct GalleryPhotoDto {
 
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PublicGalleryPhotosDto {
+pub(crate) struct PublicGalleryPhotosDto {
     pub data: Vec<GalleryPhotoDto>,
     pub meta: PaginationMeta,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PublicGalleryAlbumDetailDto {
+pub(crate) struct PublicGalleryAlbumDetailDto {
     pub id: Uuid,
     pub title: String,
     pub slug: String,
@@ -53,7 +53,7 @@ pub struct PublicGalleryAlbumDetailDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct GalleryAlbumDto {
+pub(crate) struct GalleryAlbumDto {
     pub id: Uuid,
     pub title: String,
     pub slug: String,
@@ -72,7 +72,7 @@ pub struct GalleryAlbumDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct GalleryAlbumListItemDto {
+pub(crate) struct GalleryAlbumListItemDto {
     pub id: Uuid,
     pub title: String,
     pub slug: String,
@@ -91,7 +91,7 @@ pub struct GalleryAlbumListItemDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct GalleryPhotoAdminDto {
+pub(crate) struct GalleryPhotoAdminDto {
     pub id: Uuid,
     pub album_id: Uuid,
     pub file_id: Uuid,
@@ -104,7 +104,7 @@ pub struct GalleryPhotoAdminDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct GalleryAlbumDetailDto {
+pub(crate) struct GalleryAlbumDetailDto {
     pub id: Uuid,
     pub title: String,
     pub slug: String,

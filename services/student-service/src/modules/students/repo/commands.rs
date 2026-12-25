@@ -4,7 +4,7 @@ use uuid::Uuid;
 
 use super::{STUDENT_SELECT_COLS, StudentRow};
 use crate::modules::enrollments::ensure::{ClassTarget, ensure_in_tx};
-use crate::modules::parents::domain::IncomeRange;
+use crate::modules::parents::insert_parent_in_tx;
 use crate::modules::students::domain::validation::ValidatedParentInput;
 
 pub(crate) async fn create_with_relations_tx(
@@ -19,7 +19,7 @@ pub(crate) async fn create_with_relations_tx(
     let mut tx = pool.begin().await?;
     let student = insert_basic_student(&mut tx, user_id, nis, nisn, grade_id).await?;
     for parent in parents {
-        let parent_id = insert_parent_in_tx(&mut tx, parent).await?;
+        let parent_id = insert_parent_in_tx(&mut tx, &parent.person).await?;
         insert_student_parent_in_tx(
             &mut tx,
             student.id,
@@ -58,31 +58,6 @@ async fn insert_basic_student(
         .map_err(|err| map_student_conflict(err, nis, nisn))
 }
 
-async fn insert_parent_in_tx(
-    tx: &mut Transaction<'_, Postgres>,
-    parent: &ValidatedParentInput,
-) -> Result<Uuid, AppError> {
-    sqlx::query_scalar(
-        "INSERT INTO parents ( \
-           name, nik, birth_place, birth_date, email, phone, occupation_id, education_id, income \
-         ) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) \
-         RETURNING id",
-    )
-    .bind(&parent.name)
-    .bind(&parent.nik)
-    .bind(&parent.birth_place)
-    .bind(jiff_sqlx::Date::from(parent.birth_date))
-    .bind(parent.email.as_deref())
-    .bind(parent.phone.as_deref())
-    .bind(parent.occupation_id)
-    .bind(parent.education_id)
-    .bind(parent.income.map(IncomeRange::as_str))
-    .fetch_one(&mut **tx)
-    .await
-    .map_err(|err| map_parent_conflict(err, &parent.nik))
-}
-
 pub(crate) async fn insert_student_parent_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     student_id: Uuid,
@@ -119,16 +94,6 @@ pub(crate) fn map_student_conflict(err: sqlx::Error, nis: &str, nisn: &str) -> A
             }
             _ => {}
         }
-    }
-    AppError::from(err)
-}
-
-fn map_parent_conflict(err: sqlx::Error, nik: &str) -> AppError {
-    if let sqlx::Error::Database(ref db_err) = err
-        && db_err.code().as_deref() == Some("23505")
-        && db_err.constraint() == Some("parents_nik_active_key")
-    {
-        return AppError::conflict("DUPLICATE_NIK").with("nik", nik);
     }
     AppError::from(err)
 }

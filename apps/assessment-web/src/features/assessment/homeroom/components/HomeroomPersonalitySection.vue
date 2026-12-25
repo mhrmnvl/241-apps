@@ -15,11 +15,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
+import { usePredicateWords } from '@/features/assessment/rapor-format'
 import {
   parsePredicateSelect,
   SELECT_NONE,
 } from '../composables/useHomeroomStudentDraft'
-import type { HomeroomStudentDto, PredicateLetter } from '../types'
+import type { HomeroomStudentDto } from '../types'
 
 defineProps<{
   disabled?: boolean
@@ -28,12 +29,7 @@ defineProps<{
 const form = defineModel<HomeroomStudentDto>({ required: true })
 const id = useId()
 
-const PREDICATES: { value: PredicateLetter; label: string }[] = [
-  { value: 'A', label: 'Sangat baik' },
-  { value: 'B', label: 'Baik' },
-  { value: 'C', label: 'Cukup' },
-  { value: 'D', label: 'Perlu bimbingan' },
-]
+const { predicateOptions } = usePredicateWords()
 
 const PERSONALITY = [
   [
@@ -94,7 +90,7 @@ function updateConduct(field: ConductKey, value: AcceptableValue) {
               <SelectContent>
                 <SelectItem :value="SELECT_NONE">Belum dinilai</SelectItem>
                 <SelectItem
-                  v-for="p in PREDICATES"
+                  v-for="p in predicateOptions"
                   :key="p.value"
                   :value="p.value"
                 >

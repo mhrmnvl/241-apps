@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Aplikasi BK & Kesantrian MTs Persis 241 Al-Ikhlash: dasbor ringkas pembinaan, profil pembinaan santri 360°, pelanggaran & kesiangan, kasus & catatan sesi konseling BK, surat internal & pengarsipan scan bertanda tangan, izin keluar-masuk santri, arsip kegiatan kesantrian, kode etik santri, dan pengaturan surat.
+Aplikasi BK & Kesantrian MTs Persis 241 Al-Ikhlash: dasbor ringkas pembinaan, profil pembinaan siswa 360°, pelanggaran & kesiangan, kasus & catatan sesi konseling BK, surat internal & pengarsipan scan bertanda tangan, izin keluar-masuk siswa, arsip kegiatan kesantrian, kode etik siswa, dan pengaturan surat.
 
 ## Depends on
 

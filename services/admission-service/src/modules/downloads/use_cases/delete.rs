@@ -1,11 +1,11 @@
 use platform_core::error::AppError;
+use platform_core::storage::delete_or_log;
 use serde_json::json;
 use uuid::Uuid;
 
-use super::best_effort_delete;
 use crate::modules::downloads::repo;
-use crate::shared::audit::record_audit;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 pub(in crate::modules::downloads) async fn execute(
     state: &AdmissionState,
@@ -13,16 +13,20 @@ pub(in crate::modules::downloads) async fn execute(
     id: Uuid,
 ) -> Result<(), AppError> {
     let removed = repo::writer::delete_download(&state.pool, id).await?;
-    best_effort_delete(state, &removed.file_key).await;
+    delete_or_log(
+        state.storage.as_ref(),
+        &removed.file_key,
+        "removed download",
+    )
+    .await;
 
     let actor_str = actor_id.to_string();
     let res_id = removed.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor_str),
-        "admission.download.delete",
-        "admission_downloads",
-        Some(&res_id),
+        Some(actor_str),
+        "admission-downloads.delete",
+        Some(res_id),
         Some(json!({ "title": removed.title })),
     )
     .await;

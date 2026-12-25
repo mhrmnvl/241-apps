@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use jiff::Timestamp;
 use platform_core::error::AppError;
-use platform_core::storage::upload_guard::invalid_file_type;
+use platform_core::storage::{delete_or_log, upload_guard::invalid_file_type};
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -65,13 +65,7 @@ pub async fn upload_portal_file(
     {
         Ok(row) => row,
         Err(err) => {
-            if let Err(cleanup_err) = state.storage.delete(&storage_key).await {
-                tracing::warn!(
-                    storage_key = %storage_key,
-                    error = %cleanup_err,
-                    "failed to delete S3 object after DB insert error"
-                );
-            }
+            delete_or_log(state.storage.as_ref(), &storage_key, "unsaved portal file").await;
             return Err(err);
         }
     };
@@ -109,14 +103,12 @@ pub(crate) async fn delete_file(state: &PortalState, id: Uuid) -> Result<(), App
         return Err(AppError::not_found("FILE_NOT_FOUND"));
     }
     tx.commit().await?;
-    if let Err(err) = state.storage.delete(&file.storage_key).await {
-        tracing::warn!(
-            file_id = %id,
-            storage_key = %file.storage_key,
-            error = %err,
-            "failed to delete S3 object after file soft-delete"
-        );
-    }
+    delete_or_log(
+        state.storage.as_ref(),
+        &file.storage_key,
+        "removed portal file",
+    )
+    .await;
     Ok(())
 }
 

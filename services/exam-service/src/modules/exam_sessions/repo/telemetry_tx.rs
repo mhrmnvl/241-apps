@@ -98,7 +98,7 @@ fn build_events_patch(
     }
 }
 
-pub async fn record_session_events_tx(
+pub(crate) async fn record_session_events_tx(
     pool: &PgPool,
     session_id: Uuid,
     events: &[NewExamSessionEvent],

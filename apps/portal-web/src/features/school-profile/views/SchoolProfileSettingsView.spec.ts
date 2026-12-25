@@ -19,15 +19,15 @@ function makeAdminProfile(
     hero: {
       headline: 'Judul Bawaan',
       description: 'Deskripsi bawaan madrasah.',
-      primaryCtaLabel: 'Daftar Santri Baru',
+      primaryCtaLabel: 'Daftar Siswa Baru',
       primaryCtaUrl: 'https://admission.mts241alikhlash.sch.id',
       slides: [
         {
           fileId: null,
           builtInSrc: '/hero/baiat.webp',
-          title: 'Baiat Santri',
-          caption: 'Upacara santri.',
-          alt: 'Santri baiat',
+          title: 'Baiat Siswa',
+          caption: 'Upacara siswa.',
+          alt: 'Siswa baiat',
         },
       ],
     },

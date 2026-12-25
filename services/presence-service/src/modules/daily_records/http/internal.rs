@@ -15,14 +15,15 @@ use crate::state::PresenceState;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ByUsersDailyPresencesInput {
+pub(crate) struct ByUsersDailyPresencesInput {
     pub user_ids: Vec<Uuid>,
+    #[schema(format = Date)]
     pub date: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct GateSuggestionDto {
+pub(crate) struct GateSuggestionDto {
     pub user_id: Uuid,
     pub status: PresenceDayStatus,
     pub check_in_at: Option<Timestamp>,
@@ -31,7 +32,7 @@ pub struct GateSuggestionDto {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct MonthlySummaryInput {
+pub(crate) struct MonthlySummaryInput {
     pub user_ids: Vec<Uuid>,
     pub year: i32,
     pub month: i32,

@@ -260,14 +260,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/employees/public-summary": {
+    "/employees/officials": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["handle_public_summary"];
+        get: operations["handle_officials"];
         put?: never;
         post?: never;
         delete?: never;
@@ -276,14 +276,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/employees/roster": {
+    "/employees/options": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["handle_roster"];
+        get: operations["handle_employee_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/public-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_public_summary"];
         put?: never;
         post?: never;
         delete?: never;
@@ -388,7 +404,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/payroll/assignments/user/{userId}": {
+    "/payroll/assignments/by-user/{userId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -895,6 +911,7 @@ export interface components {
         ApiResponse_PositionDto: {
             data: {
                 category: components["schemas"]["PositionCategoryDto"];
+                code?: components["schemas"]["OfficialCode"] | null;
                 /** Format: uuid */
                 id: string;
                 isActive: boolean;
@@ -1025,6 +1042,19 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_Vec_OfficialDto: {
+            data: {
+                code: components["schemas"]["OfficialCode"];
+                /** Format: uuid */
+                employeeId: string;
+                name: string;
+                nip?: string | null;
+                title: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_Vec_PayrollRunDto: {
             data: {
                 /** Format: date-time */
@@ -1109,12 +1139,6 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_Vec_String: {
-            data: string[];
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
         /** @enum {string} */
         AttendanceDriver: "PRESENT_DAYS" | "ABSENT_DAYS" | "LATE_COUNT" | "LATE_MINUTES" | "EARLY_LEAVE_COUNT" | "LEAVE_DAYS" | "OFFICIAL_DUTY_DAYS";
         BulkImportEmployeeRowDto: {
@@ -1154,6 +1178,7 @@ export interface components {
         /** @enum {string} */
         BulkImportRowStatus: "SUCCESS" | "FAILED" | "CONFLICT";
         CreateEmployeeInput: {
+            /** Format: date */
             birthDate: string;
             birthPlace: string;
             email?: string | null;
@@ -1171,6 +1196,7 @@ export interface components {
             username?: string | null;
         };
         CreateEmployeePositionInput: {
+            /** Format: date */
             hireDate: string;
             isPrimary?: boolean | null;
             /** Format: uuid */
@@ -1195,6 +1221,7 @@ export interface components {
         CreatePositionInput: {
             /** Format: uuid */
             categoryId: string;
+            code?: components["schemas"]["OfficialCode"] | null;
             isActive?: boolean | null;
             name: string;
         };
@@ -1250,6 +1277,16 @@ export interface components {
         EmployeeNumbersDto: {
             nip?: string | null;
             nuptk?: string | null;
+        };
+        EmployeeOptionDto: {
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            name?: string | null;
+            nip?: string | null;
+            /** Format: uuid */
+            userId: string;
+            username?: string | null;
         };
         EmployeePositionDto: {
             /** Format: date */
@@ -1333,6 +1370,16 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
+        /** @enum {string} */
+        OfficialCode: "PRINCIPAL" | "VICE_PRINCIPAL_CURRICULUM" | "VICE_PRINCIPAL_STUDENT_AFFAIRS" | "TREASURER";
+        OfficialDto: {
+            code: components["schemas"]["OfficialCode"];
+            /** Format: uuid */
+            employeeId: string;
+            name: string;
+            nip?: string | null;
+            title: string;
+        };
         PaginatedResponse_EmployeeDto: {
             data: {
                 employmentType: components["schemas"]["EmploymentTypeDto"];
@@ -1347,6 +1394,22 @@ export interface components {
                 user?: components["schemas"]["EmployeeUserDto"] | null;
                 /** Format: uuid */
                 userId: string;
+            }[];
+            message: string;
+            meta: components["schemas"]["PaginationMeta"];
+            /** Format: int32 */
+            statusCode: number;
+        };
+        PaginatedResponse_EmployeeOptionDto: {
+            data: {
+                /** Format: uuid */
+                id: string;
+                isActive: boolean;
+                name?: string | null;
+                nip?: string | null;
+                /** Format: uuid */
+                userId: string;
+                username?: string | null;
             }[];
             message: string;
             meta: components["schemas"]["PaginationMeta"];
@@ -1380,6 +1443,7 @@ export interface components {
         PaginatedResponse_PositionDto: {
             data: {
                 category: components["schemas"]["PositionCategoryDto"];
+                code?: components["schemas"]["OfficialCode"] | null;
                 /** Format: uuid */
                 id: string;
                 isActive: boolean;
@@ -1535,6 +1599,7 @@ export interface components {
         };
         PositionDto: {
             category: components["schemas"]["PositionCategoryDto"];
+            code?: components["schemas"]["OfficialCode"] | null;
             /** Format: uuid */
             id: string;
             isActive: boolean;
@@ -1591,6 +1656,7 @@ export interface components {
         ResolveBulkImportErrorDto: {
             error: components["schemas"]["Refusal"];
             existingId: string;
+            index: number;
         };
         ResolveBulkImportResponseDto: {
             errors: components["schemas"]["ResolveBulkImportErrorDto"][];
@@ -1650,10 +1716,12 @@ export interface components {
             nuptk?: string | null;
         };
         UpdateEmployeePositionInput: {
+            /** Format: date */
             hireDate?: string | null;
             isPrimary?: boolean | null;
         };
         UpdateEmployeeProfileInput: {
+            /** Format: date */
             birthDate?: string | null;
             birthPlace?: string | null;
             email?: string | null;
@@ -1671,6 +1739,7 @@ export interface components {
         UpdatePositionInput: {
             /** Format: uuid */
             categoryId?: string | null;
+            code?: components["schemas"]["OfficialCode"] | null;
             isActive?: boolean | null;
             name?: string | null;
         };
@@ -2755,6 +2824,100 @@ export interface operations {
             };
         };
     };
+    handle_officials: {
+        parameters: {
+            query: {
+                /** @example PRINCIPAL,VICE_PRINCIPAL_CURRICULUM */
+                codes: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_OfficialDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_employee_options: {
+        parameters: {
+            query?: {
+                isActive?: boolean | null;
+                limit?: number | null;
+                page?: number | null;
+                search?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_EmployeeOptionDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     handle_public_summary: {
         parameters: {
             query?: never;
@@ -2770,33 +2933,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_EmployeePublicSummaryDto"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    handle_roster: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_String"];
                 };
             };
             401: {
@@ -3248,13 +3384,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_SalaryAssignmentDto"];
-                };
+                content?: never;
             };
             401: {
                 headers: {
@@ -3446,13 +3580,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_SalaryComponentDto"];
-                };
+                content?: never;
             };
             401: {
                 headers: {

@@ -49,23 +49,3 @@ pub(crate) fn parse_optional_uuid(
         .map(Some)
         .map_err(|_| AppError::bad_request("INVALID_FILTER").with("field", label))
 }
-
-pub(crate) fn parse_optional_limit(
-    raw: Option<&str>,
-    default: usize,
-    max: usize,
-) -> Result<usize, AppError> {
-    let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
-        return Ok(default);
-    };
-    let limit: usize = trimmed
-        .parse()
-        .map_err(|_| AppError::bad_request("FIELD_INVALID").with("field", "limit"))?;
-    if !(1..=max).contains(&limit) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
-            .with("field", "limit")
-            .with("min", 1)
-            .with("max", max));
-    }
-    Ok(limit)
-}

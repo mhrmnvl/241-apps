@@ -13,7 +13,7 @@ use crate::shared::enums::{
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CashbookEntryDto {
+pub(crate) struct CashbookEntryDto {
     pub journal_entry_id: Uuid,
     pub entry_number: String,
     pub entry_date: Date,
@@ -39,7 +39,7 @@ pub struct CashbookEntryDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CashbookReportResponseDto {
+pub(crate) struct CashbookReportResponseDto {
     pub from_date: Date,
     pub to_date: Date,
     pub cash_account_id: Option<Uuid>,
@@ -53,7 +53,7 @@ pub struct CashbookReportResponseDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct FundCashbookHeaderDto {
+pub(crate) struct FundCashbookHeaderDto {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -63,7 +63,7 @@ pub struct FundCashbookHeaderDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct FundCashbookCategoryBreakdownDto {
+pub(crate) struct FundCashbookCategoryBreakdownDto {
     pub category_id: Option<Uuid>,
     pub category_code: Option<String>,
     pub category_name: Option<String>,
@@ -76,7 +76,7 @@ pub struct FundCashbookCategoryBreakdownDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct FundCashbookReportResponseDto {
+pub(crate) struct FundCashbookReportResponseDto {
     pub from_date: Date,
     pub to_date: Date,
     pub fund: Option<FundCashbookHeaderDto>,

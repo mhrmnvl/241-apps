@@ -68,7 +68,7 @@ pub(crate) async fn record_absence(
          SET reason = EXCLUDED.reason,
              note = EXCLUDED.note,
              recorded_by_id = EXCLUDED.recorded_by_id,
-             updated_at = NOW()
+             updated_at = now()
          RETURNING id, report_id, student_id, schedule_id, reason, note, recorded_by_id, updated_at",
     )
     .bind(input.report_id)

@@ -69,10 +69,10 @@ pub(crate) async fn handle_process_approval(
     let caller_id = user.user_uuid()?;
     let result = process_approval::execute(&state.pool, id, caller_id, input).await?;
     let audit_action = if result.action == ApprovalProcessAction::Reject {
-        "inventory_approval.reject"
+        "inventory-approvals.reject"
     } else {
-        "inventory_approval.approve"
+        "inventory-approvals.approve"
     };
-    write_approval_audit(&state, user.user_id, audit_action, "inventory_approval", id).await;
+    write_approval_audit(&state, user.user_id, audit_action, id).await;
     Ok(ApiResponse::ok(result))
 }

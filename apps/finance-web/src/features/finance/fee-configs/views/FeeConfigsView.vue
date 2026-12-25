@@ -102,7 +102,7 @@ function handleAddActiveTab() {
           <TabsList class="-mb-px items-stretch border-b-0">
             <TabsTrigger value="types">Jenis Biaya</TabsTrigger>
             <TabsTrigger value="packages">Paket Biaya PPDB</TabsTrigger>
-            <TabsTrigger value="concessions">Keringanan Santri</TabsTrigger>
+            <TabsTrigger value="concessions">Keringanan Siswa</TabsTrigger>
           </TabsList>
           <Button
             v-if="showAddButton"
@@ -111,11 +111,9 @@ function handleAddActiveTab() {
             :data-testid="addButtonTestId"
             @click="handleAddActiveTab"
           >
-            <Plus aria-hidden="true" />
-            Tambah
+            <Plus aria-hidden="true" /> Tambah
           </Button>
         </div>
-
         <CardContent class="p-4">
           <TabsContent value="types">
             <FeeTypesTab
@@ -130,7 +128,6 @@ function handleAddActiveTab() {
               @retry="() => void refetchFeeTypes()"
             />
           </TabsContent>
-
           <TabsContent value="packages">
             <FeePackagesTab
               :fee-packages="feePackages"
@@ -142,7 +139,6 @@ function handleAddActiveTab() {
               @retry="() => void refetchFeePackages()"
             />
           </TabsContent>
-
           <TabsContent value="concessions">
             <ConcessionsTab
               :concessions="concessions"
@@ -159,7 +155,6 @@ function handleAddActiveTab() {
         </CardContent>
       </Card>
     </Tabs>
-
     <template #dialogs>
       <FeeTypeFormDialog
         v-model:open="dialogs.feeTypeDialogOpen.value"

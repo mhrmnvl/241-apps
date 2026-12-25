@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::fields::{parse_changed, parse_email, parse_nik, parse_patch, parse_phone};
 use platform_core::patch::PatchField;
 use uuid::Uuid;
 
@@ -20,8 +21,15 @@ pub async fn execute(
         .await?
         .ok_or_else(|| AppError::not_found("PROFILE_NOT_FOUND"))?;
 
-    let email = apply_opt_string(dto.email, current.email);
-    let phone = apply_opt_string(dto.phone, current.phone);
+    let email =
+        parse_patch(dto.email, current.email.as_deref(), parse_email).map_err(|e| e.at("email"))?;
+    let phone =
+        parse_patch(dto.phone, current.phone.as_deref(), parse_phone).map_err(|e| e.at("phone"))?;
+    let nik = dto
+        .nik
+        .map(|raw| parse_changed(&raw, Some(&current.nik), parse_nik))
+        .transpose()
+        .map_err(|e| e.at("nik"))?;
     let religion_id = apply_opt_uuid(
         &dto.religion_id,
         current.religion.as_ref().map(|r| r.id.as_str()),
@@ -34,7 +42,7 @@ pub async fn execute(
 
     let values = ProfileUpdateValues {
         name: dto.name.map_or(current.name, |s| s.trim().to_owned()),
-        nik: dto.nik.map_or(current.nik, |s| s.trim().to_owned()),
+        nik: nik.unwrap_or(current.nik),
         gender: match dto.gender.as_deref() {
             Some(g) => validate_gender(g)?.to_owned(),
             None => current.gender,
@@ -46,8 +54,8 @@ pub async fn execute(
             Some(raw) => require_date(raw)?,
             None => current.birth_date,
         },
-        email,
-        phone,
+        email: apply_opt_string(email, current.email),
+        phone: apply_opt_string(phone, current.phone),
         marital_status,
         no_kk: apply_opt_string(dto.no_kk, current.no_kk),
         npwp: apply_opt_string(dto.npwp, current.npwp),

@@ -1,7 +1,6 @@
 import type { TableColumn } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { resolveAppLabel } from '@/features/role/constants/permissionLabels'
 import type { PermissionCatalogItem } from '../types'
 
 export function createPermissionColumns(): TableColumn<PermissionCatalogItem>[] {
@@ -11,16 +10,14 @@ export function createPermissionColumns(): TableColumn<PermissionCatalogItem>[] 
       header: 'Aplikasi',
       meta: { mobileLabel: 'Aplikasi' },
       cell: ({ row }) =>
-        h(Badge, { variant: 'outline' }, () =>
-          resolveAppLabel(row.original.app),
-        ),
+        h(Badge, { variant: 'outline' }, () => row.original.appLabel),
     },
     {
       accessorKey: 'module',
       header: 'Modul',
       meta: { mobileLabel: 'Modul' },
       cell: ({ row }) =>
-        h(Badge, { variant: 'secondary' }, () => row.original.module),
+        h(Badge, { variant: 'secondary' }, () => row.original.moduleLabel),
     },
     {
       accessorKey: 'code',

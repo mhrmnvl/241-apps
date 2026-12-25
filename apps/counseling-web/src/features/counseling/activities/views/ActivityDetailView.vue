@@ -4,7 +4,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Pencil } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
@@ -17,12 +17,10 @@ import type { UpdateActivityInput } from '../types'
 
 const route = useRoute()
 const router = useRouter()
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 
-const canManage = computed(() => hasPermission('counseling-activities.manage'))
-const canCreateLetter = computed(() =>
-  hasPermission('counseling-letters.create'),
-)
+const canManage = computed(() => can('counseling-activities.manage'))
+const canCreateLetter = computed(() => can('counseling-letters.create'))
 
 const activityId = computed(() => String(route.params.id ?? ''))
 const {
@@ -88,18 +86,15 @@ function handleDeleteDocument(docId: string) {
         data-testid="edit-activity-button"
         @click="openEdit"
       >
-        <Pencil aria-hidden="true" />
-        Ubah Kegiatan
+        <Pencil aria-hidden="true" /> Ubah Kegiatan
       </Button>
     </template>
-
     <ServiceUnavailable
       v-if="isError"
       subject="Detail kegiatan"
       message="Arsip kegiatan tidak ditemukan atau gagal diambil."
       :retry="() => void refetch()"
     />
-
     <div
       v-else-if="isPending"
       class="space-y-4"
@@ -107,13 +102,11 @@ function handleDeleteDocument(docId: string) {
       <Skeleton class="h-32 w-full rounded-lg" />
       <Skeleton class="h-48 w-full rounded-lg" />
     </div>
-
     <template v-else-if="activity">
       <ActivitySummaryBox
         :activity="activity"
         :semester-name="semesterName"
       />
-
       <ActivityDocumentsCard
         :documents="activity.documents"
         :can-manage="canManage"
@@ -122,14 +115,12 @@ function handleDeleteDocument(docId: string) {
         :upload-document="(input) => uploadDocumentMutation.mutateAsync(input)"
         @delete="handleDeleteDocument"
       />
-
       <ActivityLinkedLettersCard
         :activity-id="activity.id"
         :letters="activity.linkedLetters"
         :can-create-letter="canCreateLetter"
       />
     </template>
-
     <template #dialogs>
       <ActivityFormDialog
         v-if="canManage"

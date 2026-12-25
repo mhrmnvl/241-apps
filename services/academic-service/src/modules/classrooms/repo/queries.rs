@@ -58,7 +58,7 @@ pub(crate) async fn list_paged(
            AND ($2::uuid IS NULL OR c.grade_id = $2)
            AND ($3::bool IS NULL OR c.is_active = $3)
            AND ($4::text IS NULL OR c.code ILIKE $4 OR COALESCE(c.name, '') ILIKE $4)
-         ORDER BY g.level ASC, c.code ASC, c.id ASC
+         ORDER BY g.level ASC, length(c.code) ASC, c.code ASC, c.id ASC
          LIMIT $5 OFFSET $6"
     );
     let rows: Vec<ClassroomJoinedRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))

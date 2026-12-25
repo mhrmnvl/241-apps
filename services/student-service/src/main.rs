@@ -9,11 +9,11 @@ use platform_core::middleware::build_runtime;
 use platform_core::password::PasswordHasher;
 use platform_core::service_client::ServiceClient;
 use student_service::app::build_router;
+use student_service::clients::academic_lookup::HttpAcademicLookup;
+use student_service::clients::account_provisioning::HttpAccountProvisioning;
+use student_service::clients::profile_lookup::HttpProfileLookup;
+use student_service::clients::report_card_lookup::HttpReportCardLookup;
 use student_service::config::{DEFAULT_PORT, StudentConfig};
-use student_service::platform::academic_lookup::HttpAcademicLookup;
-use student_service::platform::account_provisioning::HttpAccountProvisioning;
-use student_service::platform::profile_lookup::HttpProfileLookup;
-use student_service::platform::report_card_lookup::HttpReportCardLookup;
 use student_service::state::StudentState;
 
 static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
@@ -54,13 +54,11 @@ async fn build_state(cfg: StudentConfig) -> Result<StudentState, Box<dyn std::er
             http.clone(),
             &id_url,
             token.clone(),
-            cfg.upstream_timeout,
+            cfg.platform.identity_timeout,
         )),
         account_provisioning: Arc::new(HttpAccountProvisioning::new(
-            http,
-            &id_url,
-            token,
-            cfg.upstream_timeout,
+            service_client.clone(),
+            id_url.clone(),
         )),
         profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
             service_client.clone(),

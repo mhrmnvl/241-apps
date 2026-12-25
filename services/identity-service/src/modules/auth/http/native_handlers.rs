@@ -25,7 +25,7 @@ use crate::state::IdentityState;
         (status = 429, body = platform_core::error::ErrorEnvelope)
     )
 )]
-pub async fn native_login(
+pub async fn handle_native_login(
     State(state): State<IdentityState>,
     OptionalPeerIp(peer_ip): OptionalPeerIp,
     headers: HeaderMap,
@@ -57,7 +57,7 @@ pub async fn native_login(
         (status = 429)
     )
 )]
-pub async fn native_refresh(
+pub async fn handle_native_refresh(
     State(state): State<IdentityState>,
     OptionalPeerIp(peer_ip): OptionalPeerIp,
     headers: HeaderMap,
@@ -84,7 +84,7 @@ pub async fn native_refresh(
     request_body = NativeLogoutDto,
     responses((status = 204), (status = 429))
 )]
-pub async fn native_logout(
+pub async fn handle_native_logout(
     State(state): State<IdentityState>,
     OptionalPeerIp(peer_ip): OptionalPeerIp,
     headers: HeaderMap,

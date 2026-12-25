@@ -1,18 +1,19 @@
 use jiff::civil::Date;
 use platform_core::error::AppError;
+use platform_core::fields::{optional, parse_nik, parse_nisn};
 use serde::Deserialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::enums::UserGender;
 use super::validation::{
-    MAX_BIRTH_PLACE_LEN, MAX_EMAIL_LEN, MAX_NAME_LEN, MAX_NIK_LEN, MAX_NIS_LEN, MAX_PHONE_LEN,
-    ValidatedParentInput, resolve_password, resolve_username, validate_address,
-    validate_code_allow_empty, validate_optional_text, validate_required_text,
+    MAX_BIRTH_PLACE_LEN, MAX_NAME_LEN, MAX_NIS_LEN, ValidatedParentInput, resolve_password,
+    resolve_username, validate_address, validate_code_allow_empty, validate_email, validate_phone,
+    validate_required_text,
 };
-use crate::modules::parents::domain::IncomeRange;
+use crate::clients::account_provisioning::PersonAddressInput;
+use crate::modules::parents::domain::{IncomeRange, ValidatedCreateParent};
 use crate::modules::student_parents::domain::ParentRelation;
-use crate::platform::account_provisioning::PersonAddressInput;
 use crate::shared::date::require_date;
 
 const fn default_parent_relation() -> ParentRelation {
@@ -22,26 +23,19 @@ const fn default_parent_relation() -> ParentRelation {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateStudentInput {
-    #[serde(default)]
     pub username: Option<String>,
-    #[serde(default)]
     pub password: Option<String>,
     pub name: String,
     pub nik: String,
     pub gender: UserGender,
     pub birth_place: String,
+    #[schema(format = Date)]
     pub birth_date: String,
-    #[serde(default)]
     pub email: Option<String>,
-    #[serde(default)]
     pub phone: Option<String>,
-    #[serde(default)]
     pub grade_id: Option<Uuid>,
-    #[serde(default)]
     pub classroom_id: Option<Uuid>,
-    #[serde(default)]
     pub nis: Option<String>,
-    #[serde(default)]
     pub nisn: Option<String>,
 }
 
@@ -66,13 +60,15 @@ impl CreateStudentInput {
     pub(crate) fn validate(self) -> Result<ValidatedCreateStudent, AppError> {
         let name = validate_required_text(&self.name, MAX_NAME_LEN, "Nama")?;
         let nis = validate_code_allow_empty(self.nis, MAX_NIS_LEN, "nis")?;
-        let nisn = validate_code_allow_empty(self.nisn, MAX_NIS_LEN, "nisn")?;
+        let nisn = optional(self.nisn.as_deref(), parse_nisn)
+            .map_err(|e| e.at("nisn"))?
+            .unwrap_or_default();
         let username = resolve_username(self.username, &nis, &name)?;
         Ok(ValidatedCreateStudent {
             password: resolve_password(self.password, &username)?,
             username,
             name,
-            nik: validate_required_text(&self.nik, MAX_NIK_LEN, "nik")?,
+            nik: parse_nik(&self.nik).map_err(|e| e.at("nik"))?,
             gender: self.gender,
             birth_place: validate_required_text(
                 &self.birth_place,
@@ -80,8 +76,8 @@ impl CreateStudentInput {
                 "Tempat lahir",
             )?,
             birth_date: require_date(&self.birth_date)?,
-            email: validate_optional_text(self.email, MAX_EMAIL_LEN, "Email")?,
-            phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "phone")?,
+            email: validate_email(self.email.as_deref(), "email")?,
+            phone: validate_phone(self.phone.as_deref(), "phone")?,
             grade_id: self.grade_id,
             classroom_id: self.classroom_id,
             nis,
@@ -96,38 +92,36 @@ pub struct ParentWithRelationInput {
     pub name: String,
     pub nik: String,
     pub birth_place: String,
+    #[schema(format = Date)]
     pub birth_date: String,
-    #[serde(default)]
     pub email: Option<String>,
-    #[serde(default)]
     pub phone: Option<String>,
     pub occupation_id: Uuid,
-    #[serde(default)]
     pub education_id: Option<Uuid>,
-    #[serde(default)]
     pub income: Option<IncomeRange>,
     #[serde(default = "default_parent_relation")]
     pub relation: ParentRelation,
-    #[serde(default)]
     pub is_primary: Option<bool>,
 }
 
 impl ParentWithRelationInput {
     pub(crate) fn validate(self) -> Result<ValidatedParentInput, AppError> {
         Ok(ValidatedParentInput {
-            name: validate_required_text(&self.name, MAX_NAME_LEN, "parentName")?,
-            nik: validate_required_text(&self.nik, MAX_NIK_LEN, "parentNik")?,
-            birth_place: validate_required_text(
-                &self.birth_place,
-                MAX_BIRTH_PLACE_LEN,
-                "parentBirthPlace",
-            )?,
-            birth_date: require_date(&self.birth_date)?,
-            email: validate_optional_text(self.email, MAX_EMAIL_LEN, "parentEmail")?,
-            phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "parentPhone")?,
-            occupation_id: self.occupation_id,
-            education_id: self.education_id,
-            income: self.income,
+            person: ValidatedCreateParent {
+                name: validate_required_text(&self.name, MAX_NAME_LEN, "parentName")?,
+                nik: parse_nik(&self.nik).map_err(|e| e.at("parentNik"))?,
+                birth_place: validate_required_text(
+                    &self.birth_place,
+                    MAX_BIRTH_PLACE_LEN,
+                    "parentBirthPlace",
+                )?,
+                birth_date: require_date(&self.birth_date)?,
+                email: validate_email(self.email.as_deref(), "parentEmail")?,
+                phone: validate_phone(self.phone.as_deref(), "parentPhone")?,
+                occupation_id: self.occupation_id,
+                education_id: self.education_id,
+                income: self.income,
+            },
             relation: self.relation,
             is_primary: self.is_primary.unwrap_or(false),
         })
@@ -137,30 +131,21 @@ impl ParentWithRelationInput {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateStudentWithRelationsInput {
-    #[serde(default)]
     pub username: Option<String>,
-    #[serde(default)]
     pub password: Option<String>,
     pub name: String,
     pub nik: String,
     pub gender: UserGender,
     pub birth_place: String,
+    #[schema(format = Date)]
     pub birth_date: String,
-    #[serde(default)]
     pub email: Option<String>,
-    #[serde(default)]
     pub phone: Option<String>,
-    #[serde(default)]
     pub grade_id: Option<Uuid>,
-    #[serde(default)]
     pub classroom_id: Option<Uuid>,
-    #[serde(default)]
     pub nis: Option<String>,
-    #[serde(default)]
     pub nisn: Option<String>,
-    #[serde(default)]
     pub address: Option<PersonAddressInput>,
-    #[serde(default)]
     pub parents: Option<Vec<ParentWithRelationInput>>,
 }
 

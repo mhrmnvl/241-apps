@@ -17,6 +17,7 @@ import {
 } from '../../circulation/composables/useLoans'
 import { approvalService } from '../services/approvalService'
 import type { ApproveActionInput } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export const APPROVALS_QUERY_KEY = [
   'inventory',
@@ -56,12 +57,12 @@ export function useApprovals() {
         toast.success('Tahap persetujuan disetujui dan diteruskan.')
       }
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['inventory', 'approvals'] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.approvals }),
         queryClient.invalidateQueries({ queryKey: LOANS_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: HISTORIES_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: ASSETS_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: ASSET_UNITS_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: ['inventory', 'dashboard'] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
       ])
     },
     onError: (error: unknown) => {

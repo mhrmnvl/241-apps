@@ -145,19 +145,18 @@ pub(super) async fn update(
         .ok_or_else(|| AppError::not_found("DEVICE_NOT_FOUND"))
 }
 
-pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<DeviceDto, AppError> {
-    let sql = format!(
-        "UPDATE presence_devices \
-         SET deleted_at = now(), is_active = false, updated_at = now() \
-         WHERE id = $1 AND deleted_at IS NULL \
-         RETURNING {DEVICE_COLUMNS}"
-    );
-    let row: Option<DeviceRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(id)
-        .fetch_optional(pool)
-        .await?;
-    row.map(DeviceDto::from)
-        .ok_or_else(|| AppError::not_found("DEVICE_NOT_FOUND"))
+pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
+    let deleted = sqlx::query(
+        "UPDATE presence_devices SET deleted_at = now(), is_active = false, updated_at = now() \
+         WHERE id = $1 AND deleted_at IS NULL",
+    )
+    .bind(id)
+    .execute(pool)
+    .await?;
+    if deleted.rows_affected() == 0 {
+        return Err(AppError::not_found("DEVICE_NOT_FOUND"));
+    }
+    Ok(())
 }
 
 pub(super) async fn touch_last_seen(

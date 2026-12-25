@@ -226,7 +226,7 @@ async fn assert_filter_and_inactive_exclusion(app: &TestApp, id: Uuid) -> TestRe
     let (list_st, list_body) = app
         .bearer(
             Method::GET,
-            "/educations?search=diploma&isActive=false&limit=500",
+            "/educations?search=diploma&isActive=false&limit=100",
             "edu",
             None,
         )
@@ -299,16 +299,6 @@ async fn assert_by_ids_and_recreate(app: &TestApp, deleted_id: Uuid) -> TestResu
         .await?;
     assert_eq!(empty_st, StatusCode::OK);
     assert_eq!(empty_body["data"], json!([]));
-
-    let too_many: Vec<Uuid> = (0..201).map(|_| Uuid::new_v4()).collect();
-    let (over_st, _) = app
-        .internal(
-            Method::POST,
-            "/educations/by-ids",
-            Some(json!({ "ids": too_many })),
-        )
-        .await?;
-    assert_eq!(over_st, StatusCode::BAD_REQUEST);
 
     let (by_st, by_body) = app
         .internal(

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
 import {
   Table,
@@ -40,7 +41,9 @@ function emitDecisions() {
 }
 
 const uniqueClasses = computed(() =>
-  Array.from(new Set(props.candidates.map((c) => c.classroomName))).sort(),
+  Array.from(new Set(props.candidates.map((c) => c.classroomName))).sort(
+    compareGrades,
+  ),
 )
 
 const filteredCandidates = computed(() => {

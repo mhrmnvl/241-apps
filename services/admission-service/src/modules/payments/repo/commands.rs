@@ -87,7 +87,7 @@ pub(in crate::modules::payments) async fn reject_payment(
     }
     sqlx::query(
         "UPDATE admission_payments \
-         SET status = 'REJECTED', note = $2, verified_by_id = $3, verified_at = NOW(), updated_at = NOW() \
+         SET status = 'REJECTED', note = $2, verified_by_id = $3, verified_at = now(), updated_at = now() \
          WHERE id = $1",
     )
     .bind(payment_id)
@@ -156,7 +156,7 @@ pub(in crate::modules::payments) async fn cancel_verification(
 
     sqlx::query(
         "UPDATE admission_payments \
-         SET status = 'PENDING', note = $2, verified_by_id = NULL, verified_at = NULL, updated_at = NOW() \
+         SET status = 'PENDING', note = $2, verified_by_id = NULL, verified_at = NULL, updated_at = now() \
          WHERE id = $1",
     )
     .bind(payment_id)
@@ -168,7 +168,7 @@ pub(in crate::modules::payments) async fn cancel_verification(
     if reopened {
         sqlx::query(
             "UPDATE admission_applications \
-             SET status = 'SUBMITTED', verified_by_id = NULL, verified_at = NULL, updated_at = NOW() \
+             SET status = 'SUBMITTED', verified_by_id = NULL, verified_at = NULL, updated_at = now() \
              WHERE id = $1",
         )
         .bind(application_id)
@@ -227,7 +227,7 @@ mod tests {
         .await?;
         sqlx::query(
             "INSERT INTO admission_applications (id, user_id, wave_id, registration_number, full_name, status, verified_by_id, verified_at) \
-             VALUES ($1, $2, $3, $4, 'Santri', $5, $6, NOW())",
+             VALUES ($1, $2, $3, $4, 'Siswa', $5, $6, now())",
         )
         .bind(app_id)
         .bind(Uuid::new_v4())
@@ -239,7 +239,7 @@ mod tests {
         .await?;
         sqlx::query(
             "INSERT INTO admission_payments (id, application_id, amount, status, verified_by_id, verified_at) \
-             VALUES ($1, $2, 100000, $3, $4, NOW())",
+             VALUES ($1, $2, 100000, $3, $4, now())",
         )
         .bind(pay_id)
         .bind(app_id)

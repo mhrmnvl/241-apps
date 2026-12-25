@@ -19,7 +19,6 @@ const passthrough = { template: '<div><slot /></div>' }
 
 function mountSwitcher() {
   return mount(HeaderAppSwitcher, {
-    props: { name: 'PSB MTs Persis 241' },
     global: {
       stubs: {
         DropdownMenu: passthrough,
@@ -40,7 +39,7 @@ describe('HeaderAppSwitcher', () => {
     sso.list = [
       {
         key: 'admission',
-        label: 'Penerimaan Santri Baru',
+        label: 'Penerimaan Siswa Baru',
         url: 'http://admission.test',
       },
       { key: 'academic', label: 'Akademik', url: 'http://academic.test' },
@@ -58,7 +57,7 @@ describe('HeaderAppSwitcher', () => {
 
     assign.mockClear()
     for (const button of buttons.filter(
-      (candidate) => candidate.text() === 'Penerimaan Santri Baru',
+      (candidate) => candidate.text() === 'Penerimaan Siswa Baru',
     ))
       await button.trigger('click')
     expect(assign).not.toHaveBeenCalled()

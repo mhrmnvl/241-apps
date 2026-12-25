@@ -38,8 +38,7 @@ pub(in crate::modules::transfers) async fn execute(
     write_transfer_audit(
         state,
         actor_id,
-        "finance-fund-transfers.manage",
-        "finance-fund-transfers",
+        "finance-fund-transfers.create",
         created.id,
         json!({
             "documentNumber": created.document_number,

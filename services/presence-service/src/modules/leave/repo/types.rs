@@ -161,7 +161,7 @@ pub(in crate::modules::leave) async fn apply_leave_type_update_in_tx(
 pub(in crate::modules::leave) async fn soft_delete_leave_type(
     pool: &PgPool,
     id: Uuid,
-) -> Result<LeaveTypeRow, AppError> {
+) -> Result<(), AppError> {
     let mut tx = pool.begin().await?;
     let found = find_leave_type_for_update_in_tx(&mut tx, id)
         .await?
@@ -175,14 +175,10 @@ pub(in crate::modules::leave) async fn soft_delete_leave_type(
     if in_use {
         return Err(AppError::conflict("LEAVE_TYPE_IN_USE"));
     }
-    let sql = format!(
-        "UPDATE leave_types SET deleted_at = now(), is_active = false \
-         WHERE id = $1 AND deleted_at IS NULL RETURNING {TYPE_COLUMNS}"
-    );
-    let deleted: LeaveTypeDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+    sqlx::query("UPDATE leave_types SET deleted_at = now(), is_active = false WHERE id = $1")
         .bind(found.id)
-        .fetch_one(&mut *tx)
+        .execute(&mut *tx)
         .await?;
     tx.commit().await?;
-    LeaveTypeRow::try_from(deleted)
+    Ok(())
 }

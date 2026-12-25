@@ -6,10 +6,10 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use counseling_service::app::build_router;
-use counseling_service::platform::academic_lookup::HttpAcademicLookup;
-use counseling_service::platform::employee_lookup::HttpEmployeeLookup;
-use counseling_service::platform::profile_lookup::HttpProfileLookup;
-use counseling_service::platform::student_lookup::HttpStudentLookup;
+use counseling_service::clients::academic_lookup::HttpAcademicLookup;
+use counseling_service::clients::employee_lookup::HttpEmployeeLookup;
+use counseling_service::clients::profile_lookup::HttpProfileLookup;
+use counseling_service::clients::student_lookup::HttpStudentLookup;
 use counseling_service::state::CounselingState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
@@ -113,7 +113,7 @@ async fn send_get(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn search_matches_wildcard_characters_literally(pool: PgPool) -> TestResult {
+async fn counseling_search_matches_wildcard_characters_literally(pool: PgPool) -> TestResult {
     for (code, title) in [("ET-201", "Baju_olahraga"), ("ET-202", "Baju batik")] {
         sqlx::query("INSERT INTO ethics_rules (code, article, title, description, severity, points) VALUES ($1, 'Pasal 9', $2, 'Seragam', 'LIGHT', 1)")
             .bind(code)

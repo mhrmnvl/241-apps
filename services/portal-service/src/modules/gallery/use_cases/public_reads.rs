@@ -1,5 +1,6 @@
 use jiff::Timestamp;
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use platform_core::response::{PaginatedResponse, PaginationMeta};
 use platform_core::sql::contains_pattern;
 use serde::{Deserialize, Serialize};
@@ -8,7 +9,6 @@ use sqlx::PgPool;
 use super::super::domain::{
     AlbumMetaRecord, AlbumSummaryDto, GalleryPhotoDto, PublicAlbumDetailQuery,
     PublicAlbumListQuery, PublicGalleryAlbumDetailDto, PublicGalleryPhotosDto,
-    normalize_pagination,
 };
 use super::super::repo::{discovery as discovery_repo, public as public_repo};
 use crate::state::PortalState;
@@ -30,7 +30,15 @@ pub(crate) async fn list_public_albums(
     state: &PortalState,
     query: PublicAlbumListQuery,
 ) -> Result<PaginatedResponse<AlbumSummaryDto>, AppError> {
-    let (page, limit, offset) = normalize_pagination(query.page, query.limit, 24, 60);
+    let NormalizedPagination {
+        page,
+        limit,
+        offset,
+    } = PaginationParams {
+        page: query.page,
+        limit: query.limit.or(Some(24)),
+    }
+    .validated()?;
     let cache_key = format!("public:albums:list:{page}:{limit}");
     let page_data = state
         .public_cache
@@ -54,7 +62,15 @@ pub(crate) async fn get_public_album(
     slug: &str,
     query: PublicAlbumDetailQuery,
 ) -> Result<PublicGalleryAlbumDetailDto, AppError> {
-    let (page, limit, offset) = normalize_pagination(query.page, query.limit, 24, 60);
+    let NormalizedPagination {
+        page,
+        limit,
+        offset,
+    } = PaginationParams {
+        page: query.page,
+        limit: query.limit.or(Some(24)),
+    }
+    .validated()?;
     let cache_key = format!("public:albums:detail:{slug}:{page}:{limit}");
     let cached = state
         .public_cache

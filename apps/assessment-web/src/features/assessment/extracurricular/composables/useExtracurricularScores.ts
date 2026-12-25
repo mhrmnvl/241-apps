@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -53,7 +54,7 @@ export function useExtracurricularScores(
     semesters,
     (list) => {
       if (list.length === 0 || semesterId.value) return
-      const active = list.find((s) => s.isActive) ?? list[0]
+      const active = findActive(list)
       if (active) semesterId.value = active.id
     },
     { immediate: true },

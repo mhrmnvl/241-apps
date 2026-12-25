@@ -40,7 +40,7 @@ const open = computed({
 const studentOptions = computed<ComboboxOption[]>(() =>
   props.students.map((s) => ({
     value: s.id,
-    label: `${s.nis} - ${s.user.profile?.name ?? '-'}`,
+    label: `${s.nis} - ${s.name ?? '-'}`,
   })),
 )
 
@@ -111,7 +111,7 @@ function confirmSave() {
 <template>
   <FormDialog
     v-model:open="open"
-    :title="isEditing ? 'Edit Data Kelulusan' : 'Tambah Data Kelulusan'"
+    :title="isEditing ? 'Ubah Data Kelulusan' : 'Tambah Data Kelulusan'"
     :description="
       isEditing
         ? 'Perbarui data kelulusan dan nomor ijazah alumni.'
@@ -134,7 +134,6 @@ function confirmSave() {
       :fallback-academic-year-name="editData?.academicYear?.name ?? '-'"
     />
   </FormDialog>
-
   <ConfirmDialog
     v-model:open="showConfirmAlert"
     title="Simpan Perubahan?"

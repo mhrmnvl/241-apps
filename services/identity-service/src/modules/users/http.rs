@@ -17,12 +17,17 @@ use crate::state::IdentityState;
 
 pub fn router() -> Router<IdentityState> {
     Router::new()
-        .route("/users", get(list_users).post(create_user))
-        .route("/users/{id}/unlock", axum::routing::post(unlock_user))
-        .route("/users/summary", get(get_users_summary))
+        .route("/users", get(handle_list_users).post(handle_create_user))
+        .route(
+            "/users/{id}/unlock",
+            axum::routing::post(handle_unlock_user),
+        )
+        .route("/users/summary", get(handle_get_users_summary))
         .route(
             "/users/{id}",
-            get(get_user).patch(update_user).delete(delete_user),
+            get(handle_get_user)
+                .patch(handle_update_user)
+                .delete(handle_delete_user),
         )
 }
 
@@ -35,13 +40,13 @@ pub fn router() -> Router<IdentityState> {
     params(ListUsersQuery),
     responses((status = 200, body = PaginatedResponse<UserWithRolesDto>), (status = 401), (status = 403))
 )]
-pub async fn list_users(
+pub async fn handle_list_users(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Query(query): Query<ListUsersQuery>,
 ) -> Result<PaginatedResponse<UserWithRolesDto>, AppError> {
     assert_permissions(&user, &["users.read"])?;
-    let paging = query.pagination().normalize();
+    let paging = query.pagination().validated()?;
     let (items, total) = use_cases::list_users::execute(&state.pool, &query).await?;
     Ok(PaginatedResponse::new(
         items,
@@ -59,7 +64,7 @@ pub async fn list_users(
     security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<UserStatsResponseDto>), (status = 401), (status = 403))
 )]
-pub async fn get_users_summary(
+pub async fn handle_get_users_summary(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
 ) -> Result<ApiResponse<UserStatsResponseDto>, AppError> {
@@ -83,7 +88,7 @@ pub async fn get_users_summary(
         (status = 409)
     )
 )]
-pub async fn create_user(
+pub async fn handle_create_user(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Json(dto): Json<CreateUserDto>,
@@ -103,7 +108,7 @@ pub async fn create_user(
     params(("id" = Uuid, Path, description = "User UUID")),
     responses((status = 200, body = ApiResponse<UserWithRolesDto>), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn get_user(
+pub async fn handle_get_user(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -130,7 +135,7 @@ pub async fn get_user(
         (status = 409)
     )
 )]
-pub async fn update_user(
+pub async fn handle_update_user(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -152,7 +157,7 @@ pub async fn update_user(
     params(("id" = Uuid, Path, description = "User UUID")),
     responses((status = 204), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn delete_user(
+pub async fn handle_delete_user(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -169,7 +174,7 @@ pub async fn delete_user(
     params(("id" = Uuid, Path, description = "User UUID")),
     responses((status = 204), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn unlock_user(
+pub async fn handle_unlock_user(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,

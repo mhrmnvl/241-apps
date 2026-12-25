@@ -5,12 +5,12 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::auth_scope::ensure_can_read_assignment;
+use crate::clients::enrollment_lookup::{EnrollmentSearchQuery, EnrollmentSummary};
 use crate::modules::assessment::models_scores::{
     RosterAssessmentItemDto, StudentScoreRosterDto, StudentScoreRosterItemDto,
 };
 use crate::modules::assessment::repo::scores::ItemEnrollmentScoreRow;
 use crate::modules::assessment::repo::{items, scores};
-use crate::platform::enrollment_lookup::{EnrollmentSearchQuery, EnrollmentSummary};
 use crate::shared::types::AssessmentType;
 use crate::state::AssessmentState;
 

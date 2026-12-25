@@ -4,8 +4,7 @@ use uuid::Uuid;
 
 use crate::modules::school_units::repo::type_repo;
 use crate::modules::school_units::sub_domain::{
-    CreateSchoolUnitTypeDto, SchoolUnitTypeDeletedResponseDto, SchoolUnitTypeItemResponseDto,
-    UpdateSchoolUnitTypeDto,
+    CreateSchoolUnitTypeDto, SchoolUnitTypeItemResponseDto, UpdateSchoolUnitTypeDto,
 };
 
 pub async fn list(pool: &PgPool) -> Result<Vec<SchoolUnitTypeItemResponseDto>, AppError> {
@@ -44,9 +43,9 @@ pub async fn update(
         .ok_or_else(|| AppError::not_found("SCHOOL_UNIT_TYPE_NOT_FOUND"))
 }
 
-pub async fn remove(pool: &PgPool, id: Uuid) -> Result<SchoolUnitTypeDeletedResponseDto, AppError> {
+pub async fn remove(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
     if !type_repo::delete_unit_type(pool, id).await? {
         return Err(AppError::not_found("SCHOOL_UNIT_TYPE_NOT_FOUND"));
     }
-    Ok(SchoolUnitTypeDeletedResponseDto { success: true })
+    Ok(())
 }

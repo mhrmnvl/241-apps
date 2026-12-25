@@ -159,7 +159,7 @@ pub(in crate::modules::fee_configs) async fn update_fee_type_tx(
         "UPDATE fee_types \
          SET code = $2, name = $3, fund_id = $4, category_id = $5, receivable_coa_id = $6, \
              revenue_coa_id = $7, billing_cycle = $8, default_amount = $9, is_active = $10, \
-             updated_at = NOW() \
+             updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {SELECT_COLS}"
     );

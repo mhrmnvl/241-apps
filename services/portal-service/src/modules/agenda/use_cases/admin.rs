@@ -1,5 +1,6 @@
 use jiff::Timestamp;
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use platform_core::patch::PatchField;
 use platform_core::response::PaginatedResponse;
 use platform_core::sql::contains_pattern;
@@ -8,14 +9,14 @@ use uuid::Uuid;
 
 use super::super::domain::{
     AdminAgendaListQuery, AgendaAdminDto, AgendaRecord, CreateAgendaInput, UpdateAgendaInput,
-    ValidatedAgendaUpdate, apply_patch, normalize_pagination, to_admin_dto, validate_time_range,
+    ValidatedAgendaUpdate, apply_patch, to_admin_dto, validate_time_range,
 };
 use super::super::repo::commands::{InsertAgendaParams, UpdateAgendaParams};
 use super::super::repo::queries::AdminAgendaFilter;
-use super::super::repo::{commands, queries, slugs};
+use super::super::repo::{commands, queries};
 use super::{invalidate_if_visible, sync_agenda_media_tx};
 use crate::modules::files;
-use crate::shared::slug::to_unique_slug;
+use crate::shared::unique_slug::{SlugTable, changed_slug_tx, new_slug_tx};
 use crate::shared::visibility::extract_media_ids;
 use crate::state::PortalState;
 
@@ -41,7 +42,15 @@ pub(crate) async fn list_admin_agendas(
     state: &PortalState,
     query: AdminAgendaListQuery,
 ) -> Result<PaginatedResponse<AgendaAdminDto>, AppError> {
-    let (page, limit, offset) = normalize_pagination(query.page, query.limit, 10, 50);
+    let NormalizedPagination {
+        page,
+        limit,
+        offset,
+    } = PaginationParams {
+        page: query.page,
+        limit: query.limit.or(Some(10)),
+    }
+    .validated()?;
     let search_pattern = contains_pattern(query.search.as_deref());
     let filter = AdminAgendaFilter {
         status: query.status,
@@ -70,9 +79,7 @@ pub(crate) async fn create_agenda(
 ) -> Result<AgendaAdminDto, AppError> {
     let cmd = input.validate()?;
     let mut tx = state.pool.begin().await?;
-    slugs::acquire_agenda_slug_lock_tx(&mut tx, &cmd.base_slug).await?;
-    let taken = slugs::find_taken_agenda_slugs_tx(&mut tx, &cmd.base_slug).await?;
-    let slug = to_unique_slug(&cmd.base_slug, &taken)?;
+    let slug = new_slug_tx(&mut tx, SlugTable::Agenda, &cmd.base_slug).await?;
     let required_files: Vec<Uuid> = cmd.cover_file_id.into_iter().collect();
     let body_media_ids = extract_media_ids(&cmd.description);
     files::assert_active_files_tx(&mut tx, &required_files, &body_media_ids).await?;
@@ -95,22 +102,6 @@ pub(crate) async fn create_agenda(
     Ok(to_admin_dto(created))
 }
 
-async fn resolve_agenda_slug_tx(
-    tx: &mut Transaction<'_, Postgres>,
-    existing: &AgendaRecord,
-    requested_slug: Option<&str>,
-) -> Result<String, AppError> {
-    let Some(next_slug) = requested_slug else {
-        return Ok(existing.slug.clone());
-    };
-    if next_slug == existing.slug {
-        return Ok(existing.slug.clone());
-    }
-    slugs::acquire_agenda_slug_lock_tx(tx, next_slug).await?;
-    slugs::assert_explicit_slug_available_tx(tx, next_slug, existing.id).await?;
-    Ok(next_slug.to_owned())
-}
-
 async fn persist_agenda_update(
     state: &PortalState,
     id: Uuid,
@@ -121,7 +112,14 @@ async fn persist_agenda_update(
     let start_time = cmd.start_time.unwrap_or(existing.start_time);
     let end_time = cmd.end_time.unwrap_or(existing.end_time);
     validate_time_range(start_time, end_time)?;
-    let slug = resolve_agenda_slug_tx(&mut tx, &existing, cmd.slug.as_deref()).await?;
+    let slug = changed_slug_tx(
+        &mut tx,
+        SlugTable::Agenda,
+        existing.id,
+        &existing.slug,
+        cmd.slug.as_deref(),
+    )
+    .await?;
     let required_files: Vec<Uuid> = match cmd.cover_file_id {
         PatchField::Set(cover_id) => vec![cover_id],
         _ => Vec::new(),

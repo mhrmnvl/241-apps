@@ -85,7 +85,7 @@ export function createEmployeeColumns(
         const employee = row.original
         return h(ActionCell, {
           viewLabel: 'Lihat Detail',
-          editLabel: 'Edit Data',
+          editLabel: 'Ubah Data',
           hideEdit: !actions.canUpdate,
           hideDelete: !actions.canDelete,
           deleteTitle: 'Hapus Pegawai?',

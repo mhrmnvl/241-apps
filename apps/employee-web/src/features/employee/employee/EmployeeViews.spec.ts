@@ -50,12 +50,14 @@ vi.mock('../position/composables/usePositions', () => ({
         {
           id: 'pos-1',
           name: 'Guru IPA',
+          code: null,
           isActive: true,
           category: { id: 'cat-1', code: 'ACADEMIC', name: 'Akademik' },
         },
         {
           id: 'pos-2',
           name: 'Kepala Sekolah',
+          code: null,
           isActive: true,
           category: { id: 'cat-1', code: 'MANAGEMENT', name: 'Pimpinan' },
         },
@@ -86,6 +88,7 @@ const sampleEmployee: Employee = {
       position: {
         id: 'pos-1',
         name: 'Guru IPA',
+        code: null,
         isActive: true,
         category: { id: 'cat-1', code: 'ACADEMIC', name: 'Akademik' },
       },
@@ -163,13 +166,13 @@ describe('Employee views', () => {
     const readonlyWrapper = await mountView(EmployeeListView, '/staff')
     expect(readonlyWrapper.text()).toContain('Budi Santoso')
     expect(readonlyWrapper.text()).not.toContain('Tambah Pegawai')
-    expect(readonlyWrapper.text()).not.toContain('Import / Export')
+    expect(readonlyWrapper.text()).not.toContain('Impor / Ekspor')
 
     heldPermissions.add('employees.create')
     heldPermissions.add('employees.update')
     const adminWrapper = await mountView(EmployeeListView, '/staff')
     expect(adminWrapper.text()).toContain('Tambah Pegawai')
-    expect(adminWrapper.text()).toContain('Import / Export')
+    expect(adminWrapper.text()).toContain('Impor / Ekspor')
   })
 
   it('uses listAll when positionFilter is set in EmployeeAccountView so later pages are never missed', async () => {

@@ -1,15 +1,12 @@
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useSsoApps } from '@mts241alikhlash/platform/auth'
+import { APP_NAMES } from '@mts241alikhlash/web-shared/constants/app-names'
 import {
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import {
-  LAUNCHER_DETAILS,
-  LAUNCHER_GROUPS,
-  LAUNCHER_LABELS,
-} from '../catalog/launcherCatalog'
+import { LAUNCHER_DETAILS, LAUNCHER_GROUPS } from '../catalog/launcherCatalog'
 import type { LauncherTile } from '../types'
 
 function groupForKey(key: string) {
@@ -43,10 +40,6 @@ export function useLauncherApps() {
     return apps.value
       .map((app) => ({
         ...app,
-        label:
-          app.key === 'portal'
-            ? (LAUNCHER_LABELS.portal ?? app.label)
-            : app.label,
         group: groupForKey(app.key)?.title ?? 'Lainnya',
       }))
       .filter(
@@ -62,7 +55,8 @@ export function useLauncherApps() {
 
   const denied = computed(() => {
     const key = route.query.denied
-    return typeof key === 'string' ? (LAUNCHER_LABELS[key] ?? key) : null
+    const names: Record<string, string | undefined> = APP_NAMES
+    return typeof key === 'string' ? (names[key] ?? key) : null
   })
 
   async function loadApps(): Promise<void> {

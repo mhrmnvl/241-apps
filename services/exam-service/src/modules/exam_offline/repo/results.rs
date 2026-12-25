@@ -73,7 +73,7 @@ async fn upsert_result_tx(
              publication_error = CASE WHEN $8 THEN NULL ELSE exam_offline_results.publication_error END,
              last_attempt_at = CASE WHEN $8 THEN NULL ELSE exam_offline_results.last_attempt_at END,
              sent_at = CASE WHEN $8 THEN NULL ELSE exam_offline_results.sent_at END,
-             updated_at = NOW()
+             updated_at = now()
          RETURNING {RESULT_COLS}"
     );
     let row: OfflineResultRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))

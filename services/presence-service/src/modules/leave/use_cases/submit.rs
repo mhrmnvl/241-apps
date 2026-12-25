@@ -32,8 +32,7 @@ async fn validate_and_expand_submit(
     }
 
     let ctx =
-        work_patterns::load_expansion_context(&state.pool, requester_id, start_date, end_date)
-            .await?;
+        work_patterns::load_expansion_context(state, requester_id, start_date, end_date).await?;
     let days = expand_working_days(&ctx, start_date, end_date);
     if days.is_empty() {
         return Err(AppError::unprocessable("NO_WORKING_DAYS"));

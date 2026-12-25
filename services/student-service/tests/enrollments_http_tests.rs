@@ -8,7 +8,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use serde_json::{Value, json};
 use sqlx::PgPool;
-use student_service::modules::enrollments::domain::{EnrollmentStatus, classroom_display_name};
+use student_service::modules::enrollments::domain::EnrollmentStatus;
 use student_service::modules::enrollments::{
     EnrollmentsApi, bulk_router, find_active_semester_for_student, list_active_for_semester, router,
 };
@@ -105,7 +105,7 @@ async fn mount_enrichment_mocks(
     semesters: Vec<Value>,
 ) {
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "data": profiles
@@ -142,6 +142,7 @@ fn classroom_json(
         "id": id,
         "code": "7A",
         "name": name,
+        "displayName": name.map(|alias| format!("7A ({alias})")),
         "gradeId": grade_id,
         "academicYearId": academic_year_id,
         "capacity": capacity,
@@ -156,7 +157,7 @@ fn semester_json(id: Uuid, academic_year_id: Uuid, is_active: bool) -> Value {
         "academicYearId": academic_year_id,
         "academicYearName": "2026/2027",
         "typeId": Uuid::new_v4(),
-        "typeName": "Ganjil",
+        "typeCode": "ODD", "typeName": "Ganjil",
         "isActive": is_active,
         "sequence": 1
     })
@@ -271,7 +272,7 @@ async fn bulk_create_restores_soft_deleted_row_skips_live_duplicate_and_single_w
     assert_eq!(kept_status, StatusCode::OK);
     assert_eq!(kept["data"]["status"], "ACTIVE");
     assert_eq!(kept["data"]["classroomId"], classroom1.to_string());
-    assert_eq!(kept["data"]["classroom"]["displayName"], "Kelas 7 A");
+    assert_eq!(kept["data"]["classroom"]["displayName"], "7A (A)");
     assert_eq!(
         kept["data"]["student"]["user"]["profile"]["name"],
         "Ahmad Fauzi"
@@ -280,10 +281,10 @@ async fn bulk_create_restores_soft_deleted_row_skips_live_duplicate_and_single_w
     let (del_status, _) = send_json(
         &app,
         Method::DELETE,
-        &format!("/student-enrollments/{enrollment_id}"),
+        "/student-enrollments/bulk",
         Some("admin-token"),
         None,
-        None,
+        Some(json!({ "ids": [enrollment_id] })),
     )
     .await?;
     assert_eq!(del_status, StatusCode::NO_CONTENT);
@@ -531,17 +532,9 @@ async fn concurrent_enrollment_create_and_transfer_respect_classroom_capacity_ad
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn list_enrollments_clamps_limit_to_100_defaults_to_active_semester_and_formats_display_name(
+async fn list_enrollments_defaults_to_active_semester_and_formats_display_name(
     pool: PgPool,
 ) -> TestResult {
-    assert_eq!(
-        classroom_display_name(Some("Kelas 7"), Some("A")),
-        "Kelas 7 A"
-    );
-    assert_eq!(classroom_display_name(Some("Kelas 7"), None), "Kelas 7");
-    assert_eq!(classroom_display_name(None, Some("7A")), "7A");
-    assert_eq!(classroom_display_name(None, None), "");
-
     let server = MockServer::start().await;
     let reader_id = Uuid::new_v4();
     let identity =
@@ -626,7 +619,7 @@ async fn list_enrollments_clamps_limit_to_100_defaults_to_active_semester_and_fo
     let (status, body) = send_json(
         &app,
         Method::GET,
-        "/student-enrollments?page=1&limit=500",
+        "/student-enrollments?page=1&limit=100",
         Some("read-token"),
         None,
         None,
@@ -641,13 +634,13 @@ async fn list_enrollments_clamps_limit_to_100_defaults_to_active_semester_and_fo
         .iter()
         .filter_map(|item| item["classroom"]["displayName"].as_str().map(str::to_owned))
         .collect();
-    assert!(names.contains("Kelas 7 A"));
-    assert!(names.contains("Kelas 8"));
+    assert!(names.contains("7A (A)"));
+    assert!(names.contains("7A"));
 
     let (ay_status, ay_body) = send_json(
         &app,
         Method::GET,
-        &format!("/student-enrollments?academicYearId={ay_id}&limit=0"),
+        &format!("/student-enrollments?academicYearId={ay_id}&limit=1"),
         Some("read-token"),
         None,
         None,
@@ -963,7 +956,7 @@ async fn internal_endpoints_cover_all_11_routes_and_match_library_service_by_cla
     let (unauth_status, _) = send_json(
         &app,
         Method::GET,
-        &format!("/student-enrollments/active/{s1}"),
+        &format!("/student-enrollments/active/by-student/{s1}"),
         None,
         Some("wrong-token"),
         None,
@@ -974,7 +967,7 @@ async fn internal_endpoints_cover_all_11_routes_and_match_library_service_by_cla
     let (active_status, active_body) = send_json(
         &app,
         Method::GET,
-        &format!("/student-enrollments/active/{s1}?semesterId={sem1}"),
+        &format!("/student-enrollments/active/by-student/{s1}?semesterId={sem1}"),
         None,
         Some(PROVISIONING_TOKEN),
         None,
@@ -988,7 +981,7 @@ async fn internal_endpoints_cover_all_11_routes_and_match_library_service_by_cla
     assert!(active_body["data"]["studentGender"].is_null());
 
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "data": [
@@ -1099,6 +1092,22 @@ async fn internal_endpoints_cover_all_11_routes_and_match_library_service_by_cla
         cbs_body["data"],
         json!([{ "semesterId": sem1, "count": 2 }])
     );
+    for (count, expected) in [(500, StatusCode::OK), (501, StatusCode::BAD_REQUEST)] {
+        for (uri, body) in [
+            (
+                "/student-enrollments/count-by-semesters",
+                json!({ "semesterIds": vec![sem1; count] }),
+            ),
+            (
+                "/student-enrollments/count-by-classrooms",
+                json!({ "classroomIds": vec![cls1; count], "semesterId": sem1 }),
+            ),
+        ] {
+            let token = Some(PROVISIONING_TOKEN);
+            let (status, _) = send_json(&app, Method::POST, uri, None, token, Some(body)).await?;
+            assert_eq!(status, expected, "{uri} with {count}");
+        }
+    }
 
     let (sum_status, sum_body) = send_json(
         &app,

@@ -36,6 +36,9 @@ export const fundsApi = {
       }),
     ),
 
+  listAllCategories: () =>
+    unwrap(financeClient.GET('/finance-funds/categories')),
+
   listCategories: (fundId: string) =>
     unwrap(
       financeClient.GET('/finance-funds/{fundId}/categories', {

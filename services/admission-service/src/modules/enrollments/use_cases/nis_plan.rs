@@ -1,11 +1,11 @@
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::reference_lookup::NamedRef;
 use crate::modules::enrollments::domain::nis_policy::{
     NisCandidate, NisPlan, plan_nis, school_year_code,
 };
 use crate::modules::enrollments::repo::{self, NisCandidateRow};
-use crate::platform::reference_lookup::NamedRef;
 use crate::state::AdmissionState;
 
 pub(super) struct BuiltNisPlan {

@@ -9,8 +9,6 @@ use super::models::EnrollmentStatus;
 
 pub const MAX_SEARCH_LIMIT: i64 = 2_000;
 pub const DEFAULT_INTERNAL_LIMIT: i64 = 1_000;
-pub const MAX_CLASSROOM_COUNT_IDS: usize = 500;
-pub const MAX_SEMESTER_COUNT_IDS: usize = 200;
 pub const MAX_ENROLLMENT_IDS: usize = 1_000;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]

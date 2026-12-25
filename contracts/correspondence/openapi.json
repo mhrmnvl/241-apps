@@ -3077,6 +3077,7 @@
             "items": {
               "properties": {
                 "birthDate": {
+                  "format": "date",
                   "type": [
                     "string",
                     "null"
@@ -4456,6 +4457,7 @@
       "StudentLookupItem": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -4868,12 +4870,6 @@
               "null"
             ]
           },
-          "addressLines": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "arabicInstitutionName": {
             "type": [
               "string",
@@ -4898,12 +4894,6 @@
               "null"
             ]
           },
-          "email": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "institutionCode": {
             "type": [
               "string",
@@ -4911,12 +4901,6 @@
             ]
           },
           "institutionTitle": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "phone": {
             "type": [
               "string",
               "null"

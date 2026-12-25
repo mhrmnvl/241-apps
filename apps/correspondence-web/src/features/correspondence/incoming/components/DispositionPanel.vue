@@ -167,7 +167,7 @@ function confirmDelete(): void {
               :data-testid="`disposition-edit-button-${item.id}`"
               @click="emit('edit', item)"
             >
-              Edit
+              Ubah
             </Button>
             <Button
               type="button"

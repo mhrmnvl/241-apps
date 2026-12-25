@@ -10,12 +10,8 @@ installPrintFont()
 void mountApp({
   router,
   auth: {
-    appKey: 'EXAM',
-    appTitle: 'Istiqra',
     appSubtitle: 'Sistem Ujian Berbasis Komputer',
-    logoAlt: 'Logo Istiqra',
     logoSrc: '/istiqra.webp',
-    loginTitle: 'Masuk ke Istiqra',
     loginSubtitle: 'Masuk untuk melanjutkan ke ujian.',
     homeRoute: '/',
     ssoApp: 'exam',

@@ -30,6 +30,6 @@ pub async fn execute(
     }
     let new_hash = state.password.hash(&dto.new_password).await?;
     commands::update_user_password(&state.pool, user_id, &new_hash).await?;
-    commands::revoke_all_other_sessions(&state.pool, user_id, Some(current_session_id)).await?;
+    commands::revoke_all_other_sessions(&state.pool, user_id, current_session_id).await?;
     Ok(())
 }

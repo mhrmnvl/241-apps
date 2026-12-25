@@ -9,7 +9,7 @@ use crate::modules::reports::domain::{
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct TriColumnAmountDto {
+pub(crate) struct TriColumnAmountDto {
     pub unrestricted: i64,
     pub restricted: i64,
     pub total: i64,
@@ -17,7 +17,7 @@ pub struct TriColumnAmountDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct Isak35AccountRowDto {
+pub(crate) struct Isak35AccountRowDto {
     pub account_id: Uuid,
     pub account_code: String,
     pub account_name: String,
@@ -28,7 +28,7 @@ pub struct Isak35AccountRowDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ActivityReportResponseDto {
+pub(crate) struct ActivityReportResponseDto {
     pub from_date: Date,
     pub to_date: Date,
     pub revenues: Vec<Isak35AccountRowDto>,
@@ -48,7 +48,7 @@ pub struct ActivityReportResponseDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct BalanceSheetTotalsDto {
+pub(crate) struct BalanceSheetTotalsDto {
     pub assets: TriColumnAmountDto,
     pub liabilities: TriColumnAmountDto,
     pub net_assets: TriColumnAmountDto,
@@ -57,7 +57,7 @@ pub struct BalanceSheetTotalsDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct BalanceSheetReportResponseDto {
+pub(crate) struct BalanceSheetReportResponseDto {
     pub as_of_date: Date,
     pub asset_items: Vec<Isak35AccountRowDto>,
     pub liability_items: Vec<Isak35AccountRowDto>,

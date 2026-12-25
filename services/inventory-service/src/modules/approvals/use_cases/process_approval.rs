@@ -15,7 +15,7 @@ use crate::modules::reference_data::domain::{InventoryStatusKey, optional_trimme
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ApproveActionInput {
+pub(crate) struct ApproveActionInput {
     pub action: ApprovalDecision,
     pub note: Option<String>,
     pub forward_to_next_approver: Option<bool>,

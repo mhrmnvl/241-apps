@@ -10,6 +10,7 @@ use crate::modules::transfer_confirmations::domain::{
     TransferConfirmationItemRow, TransferConfirmationProofFileRow, TransferConfirmationRow,
 };
 use crate::shared::enums::{PayerKind, TransferConfirmationStatus};
+use crate::shared::proof_store::NewProofFile;
 
 pub(super) const SELECT_CONFIRMATION_JOIN_SQL: &str = "\
     SELECT \
@@ -73,15 +74,6 @@ pub(in crate::modules::transfer_confirmations) struct ListConfirmationsFilter {
     pub search_pattern: Option<String>,
 }
 
-pub(in crate::modules::transfer_confirmations) struct NewProofRepoInput {
-    pub id: Uuid,
-    pub original_name: String,
-    pub mime_type: String,
-    pub size_bytes: i32,
-    pub storage_key: String,
-    pub uploaded_by_id: Uuid,
-}
-
 pub(in crate::modules::transfer_confirmations) struct NewConfirmationItemRepoInput {
     pub id: Uuid,
     pub bill_id: Uuid,
@@ -97,7 +89,7 @@ pub(in crate::modules::transfer_confirmations) struct CreateConfirmationRepoInpu
     pub transfer_date: Date,
     pub amount: i64,
     pub note: Option<String>,
-    pub proof_file: NewProofRepoInput,
+    pub proof_file: NewProofFile,
     pub items: Vec<NewConfirmationItemRepoInput>,
 }
 

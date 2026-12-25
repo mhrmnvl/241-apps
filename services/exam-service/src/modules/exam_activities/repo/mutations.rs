@@ -32,7 +32,7 @@ pub(crate) async fn update_status(
     };
     let before = before_row.into_entity()?;
     let upd_sql = format!(
-        "UPDATE exam_activities SET status = $2, updated_at = NOW()
+        "UPDATE exam_activities SET status = $2, updated_at = now()
          WHERE id = $1 RETURNING {ACTIVITY_COLS}"
     );
     let updated = sqlx::query_as::<_, ActivityRow>(sqlx::AssertSqlSafe(upd_sql))
@@ -66,7 +66,7 @@ pub(crate) async fn update_auto_status(
     };
     let before_flag = before_row.auto_status;
     let upd_sql = format!(
-        "UPDATE exam_activities SET auto_status = $2, updated_at = NOW()
+        "UPDATE exam_activities SET auto_status = $2, updated_at = now()
          WHERE id = $1 RETURNING {ACTIVITY_COLS}"
     );
     let updated = sqlx::query_as::<_, ActivityRow>(sqlx::AssertSqlSafe(upd_sql))
@@ -107,7 +107,7 @@ pub(crate) async fn update_policy(
     let policy_json =
         serde_json::to_value(merged).map_err(|e| AppError::internal(e.to_string()))?;
     let upd_sql = format!(
-        "UPDATE exam_activities SET policy = $2, updated_at = NOW()
+        "UPDATE exam_activities SET policy = $2, updated_at = now()
          WHERE id = $1 RETURNING {ACTIVITY_COLS}"
     );
     let updated = sqlx::query_as::<_, ActivityRow>(sqlx::AssertSqlSafe(upd_sql))
@@ -140,7 +140,7 @@ pub(crate) async fn rotate_token(
     };
     let previous_rotation = before_row.token_rotation;
     let upd_sql = format!(
-        "UPDATE exam_activities SET token_rotation = token_rotation + 1, updated_at = NOW()
+        "UPDATE exam_activities SET token_rotation = token_rotation + 1, updated_at = now()
          WHERE id = $1 RETURNING {ACTIVITY_COLS}"
     );
     let updated = sqlx::query_as::<_, ActivityRow>(sqlx::AssertSqlSafe(upd_sql))

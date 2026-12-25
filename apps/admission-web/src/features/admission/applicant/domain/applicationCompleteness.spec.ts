@@ -66,7 +66,7 @@ describe('applicationCompleteness', () => {
 
     expect(items[0]?.done).toBe(true)
     expect(items[1]?.done).toBe(false)
-    expect(items[1]?.detail).toContain('NIK ayah sama dengan NIK santri')
+    expect(items[1]?.detail).toContain('NIK ayah sama dengan NIK siswa')
     expect(items[2]?.done).toBe(false)
     expect(items[5]?.done).toBe(false)
     expect(items[5]?.detail).toContain('Kartu Keluarga')

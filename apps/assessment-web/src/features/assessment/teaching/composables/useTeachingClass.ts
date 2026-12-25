@@ -1,6 +1,7 @@
 import { computed, type Ref } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { fetchItemsForAssignments } from '@/features/assessment/assessment-item'
 import { useSemestersQuery } from '@/features/lookup/semester'
 import {
@@ -11,19 +12,17 @@ import { loadFailure } from '@/shared/api/loadFailure'
 import { teachingQueryKeys } from '../queryKeys'
 
 export function useTeachingClass(teachingAssignmentId: Ref<string>) {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const queryClient = useQueryClient()
 
-  const canReadOwn = computed(() =>
-    hasPermission('teaching-assignments.read-own'),
-  )
-  const canReadAll = computed(() => hasPermission('teaching-assignments.read'))
-  const canReadSemesters = computed(() => hasPermission('semesters.read'))
+  const canReadOwn = computed(() => can('teaching-assignments.read-own'))
+  const canReadAll = computed(() => can('teaching-assignments.read'))
+  const canReadSemesters = computed(() => can('semesters.read'))
 
   const semestersQuery = useSemestersQuery()
   const activeSemesterId = computed<string | null>(() => {
     const list = semestersQuery.data.value ?? []
-    const active = list.find((item) => item.isActive) ?? list[0]
+    const active = findActive(list)
     return active?.id ?? null
   })
 

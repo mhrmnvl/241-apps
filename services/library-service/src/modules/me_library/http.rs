@@ -15,7 +15,7 @@ use crate::state::LibraryState;
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
-pub struct MyLoansQuery {
+pub(crate) struct MyLoansQuery {
     pub status: Option<LoanStatus>,
     pub page: Option<i64>,
     pub limit: Option<i64>,
@@ -23,7 +23,7 @@ pub struct MyLoansQuery {
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
-pub struct MyFinesQuery {
+pub(crate) struct MyFinesQuery {
     pub status: Option<FineStatus>,
     pub page: Option<i64>,
     pub limit: Option<i64>,
@@ -53,7 +53,7 @@ pub(crate) async fn handle_my_loans(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListLoansFilter {
         status: query.status,
         overdue_only: false,
@@ -87,7 +87,7 @@ pub(crate) async fn handle_my_fines(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let res = list_fines(&state.pool, query.status, Some(caller_id), page).await?;
     Ok(PaginatedResponse::new(
         res.items, res.total, page.page, page.limit,

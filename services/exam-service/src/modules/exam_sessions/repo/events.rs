@@ -70,7 +70,7 @@ impl TryFrom<AuditRow> for ExamSessionAuditLog {
     }
 }
 
-pub async fn list_session_events(
+pub(crate) async fn list_session_events(
     pool: &PgPool,
     session_id: Uuid,
 ) -> Result<Vec<ExamSessionEvent>, AppError> {
@@ -86,7 +86,7 @@ pub async fn list_session_events(
     rows.into_iter().map(TryInto::try_into).collect()
 }
 
-pub async fn list_audit_logs_by_session(
+pub(crate) async fn list_audit_logs_by_session(
     pool: &PgPool,
     session_id: Uuid,
 ) -> Result<Vec<ExamSessionAuditLog>, AppError> {

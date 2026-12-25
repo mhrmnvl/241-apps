@@ -3,7 +3,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::provisioning::ProvisioningToken;
-use platform_core::response::ApiResponse;
+use platform_core::response::{ApiResponse, PaginatedResponse};
 use utoipa::OpenApi;
 
 use super::domain::{
@@ -51,7 +51,7 @@ pub(super) fn router() -> Router<AdmissionState> {
     params(InternalApplicationsQuery),
     security(("provisioningToken" = [])),
     responses(
-        (status = 200, body = ApiResponse<Vec<InternalApplicationDto>>),
+        (status = 200, body = PaginatedResponse<InternalApplicationDto>),
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope)
     )
@@ -60,17 +60,18 @@ pub(crate) async fn handle_list_applications(
     _token: ProvisioningToken,
     State(state): State<AdmissionState>,
     RawQuery(raw_query): RawQuery,
-) -> Result<ApiResponse<Vec<InternalApplicationDto>>, AppError> {
+) -> Result<PaginatedResponse<InternalApplicationDto>, AppError> {
     let filter = parse_internal_applications_query(raw_query.as_deref())?;
-    let rows = find_internal_applications(
+    let page = filter.page.validated()?;
+    let (rows, total) = find_internal_applications(
         &state.pool,
         filter.search.as_deref(),
         filter.status,
         filter.wave_id,
-        filter.limit,
+        page,
     )
     .await?;
-    Ok(ApiResponse::ok(rows))
+    Ok(PaginatedResponse::new(rows, total, page.page, page.limit))
 }
 
 #[utoipa::path(

@@ -71,7 +71,7 @@ pub(super) async fn find_servable(
     }))
 }
 
-pub async fn save_file_record<'e, E>(
+pub(crate) async fn save_file_record<'e, E>(
     executor: E,
     input: &SaveFileRecordInput,
 ) -> Result<FileRow, AppError>
@@ -96,22 +96,6 @@ where
     .await?;
 
     Ok(FileRow::from(row))
-}
-
-pub async fn count_application_files<'e, E>(
-    executor: E,
-    application_id: Uuid,
-) -> Result<i64, AppError>
-where
-    E: PgExecutor<'e>,
-{
-    let count: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*)::bigint FROM files WHERE application_id = $1 AND deleted_at IS NULL",
-    )
-    .bind(application_id)
-    .fetch_one(executor)
-    .await?;
-    Ok(count)
 }
 
 #[cfg(test)]
@@ -166,7 +150,6 @@ mod tests {
             },
         )
         .await?;
-        assert_eq!(count_application_files(&pool, app_id).await?, 1);
         assert!(find_servable(&pool, saved.id).await?.is_some());
 
         let unlinked = save_file_record(
@@ -184,12 +167,11 @@ mod tests {
         .await?;
         assert!(find_servable(&pool, unlinked.id).await?.is_none());
 
-        sqlx::query("UPDATE files SET deleted_at = NOW() WHERE id = $1")
+        sqlx::query("UPDATE files SET deleted_at = now() WHERE id = $1")
             .bind(saved.id)
             .execute(&pool)
             .await?;
         assert!(find_servable(&pool, saved.id).await?.is_none());
-        assert_eq!(count_application_files(&pool, app_id).await?, 0);
         Ok(())
     }
 }

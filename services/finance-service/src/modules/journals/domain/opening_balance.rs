@@ -12,16 +12,14 @@ const NET_ASSET_RESTRICTED_CODE: &str = "3201";
 const OPENING_OFFSET_MEMO: &str = "Auto-offset opening balance equity";
 
 #[derive(Debug, Clone)]
-pub struct OpeningAccountRef {
-    pub id: Uuid,
+pub(crate) struct OpeningAccountRef {
     pub code: String,
     pub is_active: bool,
     pub is_posting: bool,
 }
 
 #[derive(Debug, Clone)]
-pub struct OpeningFundRef {
-    pub id: Uuid,
+pub(crate) struct OpeningFundRef {
     pub code: String,
     pub restriction: FundRestriction,
     pub kind: FundKind,
@@ -29,7 +27,7 @@ pub struct OpeningFundRef {
 }
 
 #[derive(Debug, Clone)]
-pub struct OpeningLineCandidate {
+pub(crate) struct OpeningLineCandidate {
     pub account_id: Uuid,
     pub fund_id: Option<Uuid>,
     pub debit: i64,
@@ -38,13 +36,15 @@ pub struct OpeningLineCandidate {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct OpeningBalanceBucket {
+pub(crate) struct OpeningBalanceBucket {
     pub restriction: FundRestriction,
     pub fund_id: Option<Uuid>,
     pub net: i128,
 }
 
-pub fn validate_opening_line_amounts(lines: &[OpeningLineCandidate]) -> Result<(), AppError> {
+pub(crate) fn validate_opening_line_amounts(
+    lines: &[OpeningLineCandidate],
+) -> Result<(), AppError> {
     if lines.is_empty() {
         return Err(AppError::bad_request("OPENING_BALANCE_EMPTY"));
     }
@@ -63,7 +63,7 @@ pub fn validate_opening_line_amounts(lines: &[OpeningLineCandidate]) -> Result<(
     Ok(())
 }
 
-pub fn validate_opening_references<S1: BuildHasher, S2: BuildHasher>(
+pub(crate) fn validate_opening_references<S1: BuildHasher, S2: BuildHasher>(
     lines: &[OpeningLineCandidate],
     accounts: &HashMap<Uuid, OpeningAccountRef, S1>,
     funds: &HashMap<Uuid, OpeningFundRef, S2>,
@@ -107,7 +107,7 @@ fn validate_opening_fund<S: BuildHasher>(
     Ok(())
 }
 
-pub fn compute_opening_buckets<S: BuildHasher>(
+pub(crate) fn compute_opening_buckets<S: BuildHasher>(
     lines: &[OpeningLineCandidate],
     funds: &HashMap<Uuid, OpeningFundRef, S>,
 ) -> Vec<OpeningBalanceBucket> {
@@ -134,7 +134,7 @@ pub fn compute_opening_buckets<S: BuildHasher>(
     buckets.into_iter().filter(|b| b.net != 0).collect()
 }
 
-pub fn build_opening_offset_lines(
+pub(crate) fn build_opening_offset_lines(
     buckets: &[OpeningBalanceBucket],
     unrestricted_account_id: Option<Uuid>,
     restricted_account_id: Option<Uuid>,
@@ -171,9 +171,8 @@ mod tests {
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-    fn acc(id: Uuid, code: &str, active: bool, posting: bool) -> OpeningAccountRef {
+    fn acc(code: &str, active: bool, posting: bool) -> OpeningAccountRef {
         OpeningAccountRef {
-            id,
             code: code.to_owned(),
             is_active: active,
             is_posting: posting,
@@ -181,14 +180,12 @@ mod tests {
     }
 
     fn fund(
-        id: Uuid,
         code: &str,
         restriction: FundRestriction,
         kind: FundKind,
         active: bool,
     ) -> OpeningFundRef {
         OpeningFundRef {
-            id,
             code: code.to_owned(),
             restriction,
             kind,
@@ -211,8 +208,8 @@ mod tests {
         }
     }
 
-    fn op_fund(id: Uuid, code: &str, restriction: FundRestriction) -> OpeningFundRef {
-        fund(id, code, restriction, FundKind::Operational, true)
+    fn op_fund(code: &str, restriction: FundRestriction) -> OpeningFundRef {
+        fund(code, restriction, FundKind::Operational, true)
     }
 
     #[test]
@@ -224,8 +221,8 @@ mod tests {
         let eq_unres = Uuid::new_v4();
         let eq_res = Uuid::new_v4();
         let funds = HashMap::from([
-            (spp, op_fund(spp, "SPP", FundRestriction::Unrestricted)),
-            (bos, op_fund(bos, "BOS", FundRestriction::Restricted)),
+            (spp, op_fund("SPP", FundRestriction::Unrestricted)),
+            (bos, op_fund("BOS", FundRestriction::Restricted)),
         ]);
         let lines = vec![
             cand(cash, Some(spp), 500_000, 0),
@@ -263,14 +260,13 @@ mod tests {
         let f_sav = Uuid::new_v4();
 
         let accounts = HashMap::from([
-            (a_3101, acc(a_3101, "3101", true, true)),
-            (a_3201, acc(a_3201, "3201", true, true)),
-            (a_cash, acc(a_cash, "1101", true, true)),
+            (a_3101, acc("3101", true, true)),
+            (a_3201, acc("3201", true, true)),
+            (a_cash, acc("1101", true, true)),
         ]);
         let funds = HashMap::from([(
             f_sav,
             fund(
-                f_sav,
                 "TABUNGAN",
                 FundRestriction::Restricted,
                 FundKind::Savings,

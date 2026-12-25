@@ -1,8 +1,8 @@
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::account_provisioning::AccountRecord;
 use crate::modules::students::repo::queries;
-use crate::platform::account_provisioning::AccountRecord;
 use crate::state::StudentState;
 
 pub(crate) async fn execute(

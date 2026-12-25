@@ -39,9 +39,7 @@ async fn query_named_table(
     table: &str,
     query: &ReferenceListQuery,
 ) -> Result<(Vec<NamedRefRow>, i64), AppError> {
-    let page = query.normalized_page();
-    let limit = query.normalized_limit();
-    let offset = (page - 1).saturating_mul(limit);
+    let page = query.pagination().validated()?;
     let search = contains_pattern(query.search.as_deref());
 
     let mut count_qb = QueryBuilder::new(format!(
@@ -66,9 +64,9 @@ async fn query_named_table(
     }
     list_qb
         .push(" ORDER BY name ASC, id ASC LIMIT ")
-        .push_bind(limit)
+        .push_bind(page.limit)
         .push(" OFFSET ")
-        .push_bind(offset);
+        .push_bind(page.offset);
     let rows: Vec<NamedRefRow> = list_qb.build_query_as().fetch_all(pool).await?;
     Ok((rows, total))
 }

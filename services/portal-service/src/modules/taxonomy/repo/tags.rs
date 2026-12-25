@@ -3,7 +3,7 @@ use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::super::domain::{PostTagDto, PostTagRefDto, ValidatedTag};
-use super::map_slug_conflict;
+use crate::shared::unique_slug::map_slug_conflict;
 
 #[derive(FromRow)]
 struct TagDbRow {

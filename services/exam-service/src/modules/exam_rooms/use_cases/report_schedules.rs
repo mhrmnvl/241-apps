@@ -8,7 +8,7 @@ use crate::modules::exam_rooms::domain::reports::{ExamRoomFieldNote, ExamRoomRep
 use crate::modules::exam_rooms::domain::{
     ExamRoomSeat, ExamRoomSupervisor, ExamSessionAuditLog, ExamSessionStatus,
 };
-use crate::modules::exam_rooms::dtos::{
+use crate::modules::exam_rooms::dto::{
     ReportAbsenceDto, ReportAuditDto, ReportFieldNoteDto, ReportScheduleDto,
 };
 use crate::modules::exam_schedules::ExamSchedule;

@@ -59,7 +59,7 @@ describe('WeeklyHolidaysSection', () => {
 
     const editButton = wrapper
       .findAll('button')
-      .find((btn) => btn.text().trim() === 'Edit')
+      .find((btn) => btn.text().trim() === 'Ubah')
     expect(editButton).toBeDefined()
     await editButton!.trigger('click')
 
@@ -82,7 +82,7 @@ describe('WeeklyHolidaysSection', () => {
 
     await wrapper
       .findAll('button')
-      .find((btn) => btn.text().trim() === 'Edit')!
+      .find((btn) => btn.text().trim() === 'Ubah')!
       .trigger('click')
 
     await wrapper
@@ -105,7 +105,7 @@ describe('WeeklyHolidaysSection', () => {
 
     await wrapper
       .findAll('button')
-      .find((btn) => btn.text().trim() === 'Edit')!
+      .find((btn) => btn.text().trim() === 'Ubah')!
       .trigger('click')
 
     await wrapper

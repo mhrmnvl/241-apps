@@ -1,7 +1,7 @@
 pub mod catalog;
 pub mod circulation;
-pub mod clearance;
-pub mod dashboard;
-pub mod me_library;
+pub(crate) mod clearance;
+pub(crate) mod dashboard;
+pub(crate) mod me_library;
 pub mod policy;
-pub mod references;
+pub(crate) mod references;

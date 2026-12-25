@@ -2,10 +2,10 @@ use platform_core::error::AppError;
 use platform_core::pagination::{PaginationParams, SortOrder};
 use platform_core::response::PaginatedResponse;
 
+use crate::clients::student_lookup::payer_ids_of_grade;
 use crate::modules::bills::domain::validate_required_period;
 use crate::modules::bills::dto::{ListBillsQuery, StudentBillDto};
 use crate::modules::bills::repo::{ListBillsFilter, reader};
-use crate::platform::student_lookup::payer_ids_of_grade;
 use crate::shared::date::today_jakarta;
 use crate::shared::search::search_pattern;
 use crate::state::FinanceState;
@@ -32,7 +32,7 @@ pub(crate) async fn execute(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
 
     let filter = ListBillsFilter {
         limit: pagination.limit,

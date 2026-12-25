@@ -5,24 +5,24 @@ use uuid::Uuid;
 
 use crate::modules::exam_sessions::domain::{ExamSession, SessionAuditAction};
 
-pub use super::session_patch::{PatchNullable, SessionPatch};
+pub(crate) use super::session_patch::{PatchNullable, SessionPatch};
 use super::session_patch::{lock_session_tx, update_session_with_patch};
 use super::{SessionAuditInsert, insert_session_audit_tx};
 
 #[derive(Debug, Clone, Copy, Default)]
-pub struct RecoveryEffects {
+pub(crate) struct RecoveryEffects {
     pub delete_answers: bool,
     pub clear_answer_scores: bool,
     pub delete_publication: bool,
 }
 
-pub struct RecoveryAuditHeader {
+pub(crate) struct RecoveryAuditHeader {
     pub action: SessionAuditAction,
     pub actor_id: Uuid,
     pub reason: String,
 }
 
-pub struct RecoveryBuild {
+pub(crate) struct RecoveryBuild {
     pub patch: SessionPatch,
     pub metadata: Value,
 }
@@ -40,7 +40,7 @@ async fn apply_effects_tx(
     }
     if effects.clear_answer_scores {
         sqlx::query(
-            "UPDATE exam_answers SET score = NULL, updated_at = NOW()
+            "UPDATE exam_answers SET score = NULL, updated_at = now()
              WHERE session_id = $1 AND graded_by_id IS NULL",
         )
         .bind(session_id)
@@ -56,7 +56,7 @@ async fn apply_effects_tx(
     Ok(())
 }
 
-pub async fn recover_one_atomic<F>(
+pub(crate) async fn recover_one_atomic<F>(
     pool: &PgPool,
     session_id: Uuid,
     build: F,

@@ -1,16 +1,16 @@
-pub mod access_attempts;
-pub mod answers;
-pub mod answers_batch;
-pub mod events;
-pub mod finalize;
-pub mod heartbeat_tx;
-pub mod recovery;
-pub mod session_patch;
-pub mod session_queries;
-pub mod session_tx;
-pub mod sessions;
-pub mod suspension_tx;
-pub mod telemetry_tx;
+pub(super) mod access_attempts;
+pub(super) mod answers;
+pub(super) mod answers_batch;
+pub(super) mod events;
+pub(super) mod finalize;
+pub(super) mod heartbeat_tx;
+pub(super) mod recovery;
+pub(super) mod session_patch;
+pub(super) mod session_queries;
+pub(super) mod session_tx;
+pub(super) mod sessions;
+pub(super) mod suspension_tx;
+pub(super) mod telemetry_tx;
 
 use std::str::FromStr;
 
@@ -25,7 +25,8 @@ use crate::modules::exam_sessions::domain::{
 use crate::modules::questions::AnswerPayload;
 use crate::shared::policy::{ExamType, default_policy, try_parse_policy};
 
-pub const SESSION_COLS: &str = "id, schedule_id, student_id, user_id, device_id, enrollment_id,
+pub(super) const SESSION_COLS: &str =
+    "id, schedule_id, student_id, user_id, device_id, enrollment_id,
     shuffle_seed, started_at, deadline, finalize_at, status, submitted_at, raw_score, max_score,
     released_at, released_by_id, graded_at, violation_count, last_seen_at, absent_since, room_id,
     seat_number, requires_token_reentry, locked_by_violation, client, allow_late_entry,
@@ -33,7 +34,7 @@ pub const SESSION_COLS: &str = "id, schedule_id, student_id, user_id, device_id,
     is_charging, policy, dnd_granted, lock_task_active, battery_unrestricted, created_at,
     updated_at";
 
-pub const ANSWER_COLS: &str = "id, session_id, question_id, answer, client_id,
+pub(super) const ANSWER_COLS: &str = "id, session_id, question_id, answer, client_id,
     received_after_deadline, score, graded_by_id, graded_at, grade_note, created_at, updated_at";
 
 #[derive(FromRow)]
@@ -166,11 +167,11 @@ impl TryFrom<AnswerRow> for ExamAnswerRecord {
     }
 }
 
-pub fn is_pg_unique_violation(err: &sqlx::Error) -> bool {
+pub(super) fn is_pg_unique_violation(err: &sqlx::Error) -> bool {
     matches!(err, sqlx::Error::Database(db) if db.code().as_deref() == Some("23505"))
 }
 
-pub struct SessionAuditInsert<'a> {
+pub(super) struct SessionAuditInsert<'a> {
     pub session_id: Uuid,
     pub room_id: Option<Uuid>,
     pub schedule_id: Uuid,
@@ -180,7 +181,7 @@ pub struct SessionAuditInsert<'a> {
     pub metadata: &'a Value,
 }
 
-pub async fn insert_session_audit_tx(
+pub(super) async fn insert_session_audit_tx(
     conn: &mut PgConnection,
     entry: &SessionAuditInsert<'_>,
 ) -> Result<(), AppError> {

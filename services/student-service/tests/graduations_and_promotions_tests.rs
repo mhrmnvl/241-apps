@@ -129,7 +129,7 @@ fn semester_json(id: Uuid, academic_year_id: Uuid, year_name: &str, sequence: i3
         "academicYearId": academic_year_id,
         "academicYearName": year_name,
         "typeId": Uuid::new_v4(),
-        "typeName": if sequence == 1 { "Ganjil" } else { "Genap" },
+        "typeCode": if sequence == 1 { "ODD" } else { "EVEN" }, "typeName": if sequence == 1 { "Ganjil" } else { "Genap" },
         "isActive": sequence == 2,
         "sequence": sequence
     })
@@ -213,7 +213,7 @@ async fn graduation_candidates_selects_max_grade_level_excludes_graduated_and_at
         .mount(&mock)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "data": [
@@ -351,7 +351,7 @@ async fn bulk_graduate_rejects_duplicates_or_student_in_both_lists_400_and_atomi
         .mount(&mock)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "data": [
@@ -552,7 +552,7 @@ async fn bulk_graduate_rejects_duplicates_or_student_in_both_lists_400_and_atomi
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn graduation_crud_enforces_unique_student_409_clamps_limit_100_uses_patch_field_and_emits_certificate_no_and_note(
+async fn graduation_crud_enforces_unique_student_409_uses_patch_field_and_emits_certificate_no_and_note(
     pool: PgPool,
 ) -> TestResult {
     let mock = MockServer::start().await;
@@ -565,7 +565,7 @@ async fn graduation_crud_enforces_unique_student_409_clamps_limit_100_uses_patch
     let enr_1 = insert_enrollment(&pool, stu_1, cls_id, sem_id, "ACTIVE").await?;
 
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "data": [
@@ -673,7 +673,7 @@ async fn graduation_crud_enforces_unique_student_409_clamps_limit_100_uses_patch
     let (list_status, list_body) = send_json(
         &app,
         Method::GET,
-        "/student-graduations?page=1&limit=500",
+        "/student-graduations?page=1&limit=100",
         Some("admin"),
         None,
     )
@@ -856,7 +856,7 @@ async fn promotion_recommend_excludes_final_year_matches_classroom_section_and_a
         .mount(&mock)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "data": [
@@ -1498,7 +1498,7 @@ async fn promotion_execute_skips_soft_deleted_students_and_preserves_enrollment_
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn bulk_graduate_skips_soft_deleted_graduation_row_and_concurrent_duplicates_without_409(
+async fn bulk_graduate_renews_a_cancelled_graduation_and_skips_concurrent_duplicates_without_409(
     pool: PgPool,
 ) -> TestResult {
     let mock = MockServer::start().await;
@@ -1547,15 +1547,15 @@ async fn bulk_graduate_skips_soft_deleted_graduation_row_and_concurrent_duplicat
     )
     .await?;
     assert_eq!(status, StatusCode::CREATED);
-    assert_eq!(body["data"]["graduated"], 1);
-    assert_eq!(body["data"]["skipped"], 1);
+    assert_eq!(body["data"]["graduated"], 2);
+    assert_eq!(body["data"]["skipped"], 0);
     assert_eq!(body["data"]["held"], 0);
 
     let soft_grad_status: String = sqlx::query_scalar("SELECT status FROM students WHERE id = $1")
         .bind(stu_soft_grad)
         .fetch_one(&pool)
         .await?;
-    assert_eq!(soft_grad_status, "ACTIVE");
+    assert_eq!(soft_grad_status, "GRADUATED");
 
     let payload = json!({ "students": [{ "studentId": stu_race }] });
     let (res_a, res_b) = tokio::join!(
@@ -1641,7 +1641,7 @@ async fn graduation_patch_cannot_reassign_student_id_and_bulk_graduate_handles_r
         .mount(&mock)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "data": [
@@ -1822,7 +1822,7 @@ async fn promotions_and_graduations_reject_or_skip_classrooms_with_null_grade_le
         .mount(&mock)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "data": [
@@ -1945,7 +1945,7 @@ async fn mount_candidates_mocks(
         .await;
     if let Some(profile_rows) = profiles {
         Mock::given(method("POST"))
-            .and(path("/profiles/batch"))
+            .and(path("/profiles/by-ids"))
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({
                 "statusCode": 200,
                 "data": profile_rows

@@ -97,7 +97,7 @@ useBreadcrumbs(() => {
   const name = application.value?.fullName
   if (!name) return null
   return [
-    { title: 'Admin PSB', href: '/admin' },
+    { title: 'Admin PPDB', href: '/admin' },
     { title: 'Pendaftar', href: '/admin/applicants' },
     { title: name },
   ]

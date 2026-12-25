@@ -12,7 +12,7 @@ use crate::modules::reference_data::repo;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateFundingSourceInput {
+pub(crate) struct CreateFundingSourceInput {
     pub code: String,
     pub name: String,
     pub description: Option<String>,
@@ -20,7 +20,7 @@ pub struct CreateFundingSourceInput {
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateFundingSourceInput {
+pub(crate) struct UpdateFundingSourceInput {
     pub code: Option<String>,
     pub name: Option<String>,
     #[serde(default)]

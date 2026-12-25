@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::storage::delete_or_log;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -8,7 +9,7 @@ use crate::modules::seb::domain::{
     validate_quit_password, validate_seb_file_bytes, validate_seb_filename, validate_seb_name,
 };
 use crate::modules::seb::repo::{self, NewSebConfig};
-use crate::modules::seb::use_cases::{audit_seb_mutation, delete_storage_best_effort};
+use crate::modules::seb::use_cases::audit_seb_mutation;
 use crate::state::ExamState;
 
 const SEB_CONTENT_TYPE: &str = "application/seb";
@@ -52,7 +53,12 @@ async fn store_new_config(
     match repo::insert(&state.pool, &new_row).await {
         Ok(record) => Ok(record),
         Err(err) => {
-            delete_storage_best_effort(state, &storage_key, "seb_db_insert_rollback").await;
+            delete_or_log(
+                state.storage.as_ref(),
+                &storage_key,
+                "unsaved SEB configuration",
+            )
+            .await;
             Err(err)
         }
     }
@@ -72,7 +78,7 @@ pub(crate) async fn create(
     audit_seb_mutation(
         state,
         actor_id,
-        "exam.seb_config.create",
+        "exam-settings.create-seb-config",
         created.id,
         json!({ "name": created.name, "configKey": created.config_key }),
     )
@@ -108,7 +114,7 @@ pub(crate) async fn generate(
     audit_seb_mutation(
         state,
         actor_id,
-        "exam.seb_config.generate",
+        "exam-settings.generate-seb-config",
         created.id,
         json!({
             "name": created.name,
@@ -138,12 +144,12 @@ mod tests {
     use uuid::Uuid;
 
     use super::*;
+    use crate::clients::academic::HttpAcademicLookup;
+    use crate::clients::assessment::HttpScorePublisher;
+    use crate::clients::employee::HttpEmployeeLookup;
+    use crate::clients::identity::HttpIdentityDirectory;
+    use crate::clients::student::HttpStudentLookup;
     use crate::modules::seb::use_cases::mutate;
-    use crate::platform::academic::HttpAcademicLookup;
-    use crate::platform::assessment::HttpScorePublisher;
-    use crate::platform::employee::HttpEmployeeLookup;
-    use crate::platform::identity::HttpIdentityDirectory;
-    use crate::platform::student::HttpStudentLookup;
     use crate::state::{MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
     use platform_core::cache::TtlCache;
 
@@ -228,10 +234,8 @@ mod tests {
                 "http://127.0.0.1:1".to_owned(),
             )),
             score_publisher: Arc::new(HttpScorePublisher::new(
-                http,
+                ServiceClient::new(http, "prov".to_owned(), Duration::from_secs(2)),
                 "http://127.0.0.1:1",
-                "prov".to_owned(),
-                Duration::from_secs(2),
             )),
             my_exams_cache: Arc::new(TtlCache::new(
                 MY_EXAMS_CACHE_TTL,

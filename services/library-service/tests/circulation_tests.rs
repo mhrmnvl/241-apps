@@ -5,6 +5,10 @@ use async_trait::async_trait;
 use jiff::civil::date;
 use jiff::{Timestamp, ToSpan};
 use jiff_sqlx::ToSqlx;
+use library_service::clients::employee_lookup::EmployeeLookupPort;
+use library_service::clients::student_lookup::{
+    ClassroomStudentRef, StudentByUser, StudentLookupPort, StudentSearchQuery, StudentSearchRef,
+};
 use library_service::modules::catalog::domain::{AcquisitionSource, CopyCondition, CopyStatus};
 use library_service::modules::catalog::{
     CreateCopyInput, CreateTitleInput, create_copy, create_title, find_copy_by_code,
@@ -19,10 +23,6 @@ use library_service::modules::circulation::{
     pay_fine, renew_loan, return_by_code, return_loan, waive_fine,
 };
 use library_service::modules::policy::domain::BorrowerType;
-use library_service::platform::employee_lookup::EmployeeLookupPort;
-use library_service::platform::student_lookup::{
-    ClassroomStudentRef, StudentByUser, StudentLookupPort, StudentSearchQuery, StudentSearchRef,
-};
 use platform_core::error::AppError;
 use platform_core::time::{jakarta_tz, today_jakarta};
 use sqlx::PgPool;

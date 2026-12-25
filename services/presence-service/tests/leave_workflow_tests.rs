@@ -2,12 +2,12 @@ mod common;
 
 use axum::http::{Method, StatusCode};
 use common::{
-    TEST_PROVISIONING_TOKEN, TestHarness, TestResult, make_app, mock_profiles_batch, send_json,
+    TEST_PROVISIONING_TOKEN, TestHarness, TestResult, make_app, mock_neighbours, send_json,
 };
 use jiff::Timestamp;
 use jiff::civil::Date;
+use presence_service::clients::profile_lookup::ProfileSummary;
 use presence_service::modules::leave::{count_pending_requests, find_balances_for_user};
-use presence_service::platform::profile_lookup::ProfileSummary;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -335,7 +335,7 @@ async fn leave_types_seeded_quota_coherence_and_delete_guard(pool: PgPool) -> Te
         None,
     )
     .await?;
-    assert_eq!(st_del, StatusCode::OK);
+    assert_eq!(st_del, StatusCode::NO_CONTENT);
 
     let permit_id = leave_type_id_by_code(&pool, "PERMIT").await?;
     let (st_req, _) = create_leave_request(
@@ -917,7 +917,7 @@ async fn student_absences_validation_closed_period_and_materialization(pool: PgP
         .await;
     let student_uid = Uuid::new_v4();
     seed_profile(&harness, teacher_uid, "Ustadz Ali", "TCH-01").await;
-    seed_profile(&harness, student_uid, "Santri Hasan", "STD-01").await;
+    seed_profile(&harness, student_uid, "Siswa Hasan", "STD-01").await;
     seed_default_mon_fri_pattern(&pool).await?;
 
     let emp_sick = leave_type_id_by_code(&pool, "SICK").await?;
@@ -996,7 +996,7 @@ async fn student_absences_validation_closed_period_and_materialization(pool: PgP
     assert_eq!(st_ok, StatusCode::CREATED);
     assert_eq!(body["data"]["status"], "APPROVED");
     assert_eq!(body["data"]["workingDayCount"], 2);
-    assert_eq!(body["data"]["requester"]["displayName"], "Santri Hasan");
+    assert_eq!(body["data"]["requester"]["displayName"], "Siswa Hasan");
     assert_eq!(body["data"]["approver"]["displayName"], "Ustadz Ali");
 
     let dp: (String, String) = sqlx::query_as(
@@ -1051,7 +1051,7 @@ async fn query_isolation_balances_and_wiremock_identity_integration(pool: PgPool
         })
         .mount(&server)
         .await;
-    mock_profiles_batch(&server).await;
+    mock_neighbours(&server).await;
 
     let app = make_app(pool.clone(), &server.uri())?;
     seed_default_mon_fri_pattern(&pool).await?;

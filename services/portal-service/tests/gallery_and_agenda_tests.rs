@@ -22,6 +22,8 @@ use utoipa::OpenApi;
 use uuid::Uuid;
 
 use portal_service::app::build_router;
+use portal_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
+use portal_service::clients::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::config::PortalConfig;
 use portal_service::modules::agenda::{
     AgendaMetaRecord, AgendaSummaryDto, find_public_meta as find_agenda_meta,
@@ -34,8 +36,6 @@ use portal_service::modules::gallery::{
     normalize_due_scheduled as normalize_due_albums, search_public_albums,
 };
 use portal_service::modules::merge_openapi;
-use portal_service::platform::profile_lookup::{ProfileLookupPort, ProfileSummary};
-use portal_service::platform::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::shared::public_cache::PublicCache;
 use portal_service::state::{PortalState, S3PresignConfig};
 
@@ -329,7 +329,7 @@ async fn create_gallery_pair(
         "/portal/albums",
         Some("tok-portal"),
         Some(json!({
-            "title": "Wisuda Santri",
+            "title": "Wisuda Siswa",
             "description": "  Dokumentasi wisuda  ",
             "eventDate": "2026-12-10T20:00:00-05:00",
             "coverFileId": cover_id
@@ -338,7 +338,7 @@ async fn create_gallery_pair(
     .await?;
     assert_eq!(st_c1, StatusCode::CREATED);
     assert_eq!(c1["data"]["eventDate"], "2026-12-11");
-    assert_eq!(c1["data"]["slug"], "wisuda-santri");
+    assert_eq!(c1["data"]["slug"], "wisuda-siswa");
     assert_eq!(c1["data"]["status"], "DRAFT");
 
     let (st_c2, _, c2) = send_json(
@@ -347,14 +347,14 @@ async fn create_gallery_pair(
         "/portal/albums",
         Some("tok-portal"),
         Some(json!({
-            "title": "Wisuda Santri",
+            "title": "Wisuda Siswa",
             "eventDate": "2026-12-15"
         })),
     )
     .await?;
     assert_eq!(st_c2, StatusCode::CREATED);
     assert_eq!(c2["data"]["eventDate"], "2026-12-15");
-    assert_eq!(c2["data"]["slug"], "wisuda-santri-2");
+    assert_eq!(c2["data"]["slug"], "wisuda-siswa-2");
     assert!(c2["data"]["coverImageUrl"].is_null());
 
     Ok((
@@ -593,7 +593,7 @@ async fn assert_gallery_public_detail(app: &Router, fx: &GalleryFixtures) -> Tes
     let (st_det, _, pub_det) = send_json(
         app,
         Method::GET,
-        "/portal/public/albums/wisuda-santri?page=1&limit=2",
+        "/portal/public/albums/wisuda-siswa?page=1&limit=2",
         None,
         None,
     )
@@ -710,7 +710,7 @@ async fn gallery_album_photo_crud_reorder_publish_422_and_media_auth(pool: PgPoo
     let f2 = insert_test_file(&pool, "f2").await?;
     let f3 = insert_test_file(&pool, "f3").await?;
     let deleted_file_id = insert_test_file(&pool, "del").await?;
-    sqlx::query("UPDATE files SET deleted_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE files SET deleted_at = now() WHERE id = $1")
         .bind(deleted_file_id)
         .execute(&pool)
         .await?;
@@ -952,7 +952,7 @@ async fn assert_agenda_delete_and_restore(
 
     let uuid1 = Uuid::parse_str(id1)?;
     sqlx::query(
-        "UPDATE portal_agenda_entries SET deleted_at = NOW() - INTERVAL '45 days' WHERE id = $1",
+        "UPDATE portal_agenda_entries SET deleted_at = now() - INTERVAL '45 days' WHERE id = $1",
     )
     .bind(uuid1)
     .execute(pool)
@@ -1276,8 +1276,8 @@ async fn gallery_and_agenda_concurrent_slugs_admin_detail_and_patch_clear(
 async fn gallery_and_agenda_discovery_scheduler_and_exports(pool: PgPool) -> TestResult {
     let author_id = Uuid::new_v4();
     let now = Timestamp::now();
-    let long_album_desc = "Dokumentasi kegiatan santri madrasah ".repeat(8);
-    let long_agenda_desc = format!("<p>{}</p>", "Agenda kajian bulanan santri ".repeat(8));
+    let long_album_desc = "Dokumentasi kegiatan siswa madrasah ".repeat(8);
+    let long_agenda_desc = format!("<p>{}</p>", "Agenda kajian bulanan siswa ".repeat(8));
     sqlx::query(
         "INSERT INTO portal_gallery_albums (title, slug, description, event_date, status, published_at, scheduled_at, author_id)
          VALUES

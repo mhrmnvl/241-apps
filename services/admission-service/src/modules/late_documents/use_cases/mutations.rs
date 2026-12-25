@@ -1,5 +1,5 @@
 use platform_core::error::AppError;
-use platform_core::storage::upload_guard::file_too_large;
+use platform_core::storage::{delete_or_log, upload_guard::file_too_large};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -8,17 +8,11 @@ use crate::modules::late_documents::domain::dto::{
 };
 use crate::modules::late_documents::domain::policy::TRACKED_STATUSES;
 use crate::modules::late_documents::repo::{self, SaveLateDocumentDbInput};
-use crate::shared::audit::record_audit;
 use crate::shared::enums::AdmissionDocumentStatus;
 use crate::shared::http_utils::require_trimmed_non_empty;
 use crate::shared::upload::{MAX_UPLOAD_BYTES, UploadedFile, validate_admission_document};
 use crate::state::AdmissionState;
-
-async fn best_effort_delete_s3(state: &AdmissionState, key: &str) {
-    if let Err(err) = state.storage.delete(key).await {
-        tracing::warn!(storage_key = %key, error = %err, "failed to delete orphaned late document S3 object");
-    }
-}
+use platform_core::audit_log::audit;
 
 async fn validate_late_upload_target(
     state: &AdmissionState,
@@ -73,18 +67,22 @@ pub(in crate::modules::late_documents) async fn upload_late_document(
     let saved = match repo::save_late_document_tx(&state.pool, &db_input).await {
         Ok(saved) => saved,
         Err(err) => {
-            best_effort_delete_s3(state, &storage_key).await;
+            delete_or_log(
+                state.storage.as_ref(),
+                &storage_key,
+                "unsaved late document",
+            )
+            .await;
             return Err(err);
         }
     };
     let actor = admin_id.to_string();
     let res_id = saved.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.late_document.upload",
-        "admission_documents",
-        Some(&res_id),
+        Some(actor),
+        "admission-late-documents.upload",
+        Some(res_id),
         Some(json!({ "applicationId": application_id, "documentTypeId": document_type_id })),
     )
     .await;
@@ -121,12 +119,11 @@ pub(in crate::modules::late_documents) async fn decide_late_document(
     .await?;
     let actor = admin_id.to_string();
     let res_id = saved.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.late_document.decide",
-        "admission_documents",
-        Some(&res_id),
+        Some(actor),
+        "admission-late-documents.decide",
+        Some(res_id),
         Some(json!({ "applicationId": application_id, "status": saved.status, "note": note })),
     )
     .await;

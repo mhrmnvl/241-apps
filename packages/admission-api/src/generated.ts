@@ -1338,6 +1338,7 @@ export interface components {
             /** Format: binary */
             file: string;
             senderAccountName: string;
+            /** Format: date */
             transferDate: string;
         };
         AdminRegisterApplicantRequest: {
@@ -2578,6 +2579,7 @@ export interface components {
             academicYearId: string;
             code: string;
             description?: string | null;
+            /** Format: date */
             endDate: string;
             isActive?: boolean | null;
             name: string;
@@ -2585,6 +2587,7 @@ export interface components {
             quota: number;
             /** Format: int64 */
             registrationFee: number;
+            /** Format: date */
             startDate: string;
         };
         DecideLateDocumentRequest: {
@@ -2609,8 +2612,6 @@ export interface components {
             page: number;
             /** Format: int64 */
             total: number;
-            /** Format: int64 */
-            totalPages: number;
         };
         DecisionOutcomeDto: {
             /** Format: uuid */
@@ -2670,8 +2671,6 @@ export interface components {
             page: number;
             /** Format: int64 */
             total: number;
-            /** Format: int64 */
-            totalPages: number;
         };
         DocumentReviewRowDto: {
             applicantName: string;
@@ -2821,8 +2820,6 @@ export interface components {
             page: number;
             /** Format: int64 */
             total: number;
-            /** Format: int64 */
-            totalPages: number;
             years: components["schemas"]["EnrollmentYearDto"][];
         };
         EnrollmentRowDto: {
@@ -2990,8 +2987,6 @@ export interface components {
             page: number;
             /** Format: int64 */
             total: number;
-            /** Format: int64 */
-            totalPages: number;
             year?: components["schemas"]["LateDocumentYearDto"] | null;
         };
         /** @enum {string} */
@@ -3137,8 +3132,26 @@ export interface components {
             page: number;
             /** Format: int64 */
             total: number;
-            /** Format: int64 */
-            totalPages: number;
+        };
+        PaginatedResponse_InternalApplicationDto: {
+            data: {
+                fullName: string;
+                /** Format: uuid */
+                id: string;
+                registrationNumber: string;
+                status: components["schemas"]["AdmissionStatus"];
+                /** Format: uuid */
+                targetGradeId?: string | null;
+                /** Format: uuid */
+                userId: string;
+                /** Format: uuid */
+                waveId: string;
+                waveName?: string | null;
+            }[];
+            message: string;
+            meta: components["schemas"]["PaginationMeta"];
+            /** Format: int32 */
+            statusCode: number;
         };
         PaginationMeta: {
             /** Format: int64 */
@@ -3178,8 +3191,6 @@ export interface components {
             page: number;
             /** Format: int64 */
             total: number;
-            /** Format: int64 */
-            totalPages: number;
         };
         PaymentQueueProofFileDto: {
             /** Format: uuid */
@@ -3286,8 +3297,6 @@ export interface components {
                 page: number;
                 /** Format: int64 */
                 total: number;
-                /** Format: int64 */
-                totalPages: number;
             };
             /** Format: int32 */
             statusCode: number;
@@ -3363,8 +3372,6 @@ export interface components {
                 page: number;
                 /** Format: int64 */
                 total: number;
-                /** Format: int64 */
-                totalPages: number;
             };
             /** Format: int32 */
             statusCode: number;
@@ -3396,8 +3403,6 @@ export interface components {
                 page: number;
                 /** Format: int64 */
                 total: number;
-                /** Format: int64 */
-                totalPages: number;
             };
             /** Format: int32 */
             statusCode: number;
@@ -3424,8 +3429,6 @@ export interface components {
                 page: number;
                 /** Format: int64 */
                 total: number;
-                /** Format: int64 */
-                totalPages: number;
             };
             /** Format: int32 */
             statusCode: number;
@@ -3457,8 +3460,6 @@ export interface components {
                 page: number;
                 /** Format: int64 */
                 total: number;
-                /** Format: int64 */
-                totalPages: number;
                 years: components["schemas"]["EnrollmentYearDto"][];
             };
             /** Format: int32 */
@@ -3499,8 +3500,6 @@ export interface components {
                 page: number;
                 /** Format: int64 */
                 total: number;
-                /** Format: int64 */
-                totalPages: number;
                 year?: components["schemas"]["LateDocumentYearDto"] | null;
             };
             /** Format: int32 */
@@ -3567,8 +3566,6 @@ export interface components {
                 page: number;
                 /** Format: int64 */
                 total: number;
-                /** Format: int64 */
-                totalPages: number;
             };
             /** Format: int32 */
             statusCode: number;
@@ -3610,8 +3607,6 @@ export interface components {
                 page: number;
                 /** Format: int64 */
                 total: number;
-                /** Format: int64 */
-                totalPages: number;
             };
             /** Format: int32 */
             statusCode: number;
@@ -3710,6 +3705,7 @@ export interface components {
             year: number;
         };
         UpdateApplicationParentRequest: {
+            /** Format: date */
             birthDate?: string | null;
             birthPlace?: string | null;
             districtCode?: string | null;
@@ -3774,6 +3770,7 @@ export interface components {
         UpdateMyApplicationRequest: {
             achievements?: components["schemas"]["UpdateApplicationAchievementRequest"][] | null;
             aspiration?: string | null;
+            /** Format: date */
             birthDate?: string | null;
             birthPlace?: string | null;
             /** Format: int32 */
@@ -3824,6 +3821,7 @@ export interface components {
             academicYearId?: string | null;
             code?: string | null;
             description?: string | null;
+            /** Format: date */
             endDate?: string | null;
             isActive?: boolean | null;
             name?: string | null;
@@ -3831,6 +3829,7 @@ export interface components {
             quota?: number | null;
             /** Format: int64 */
             registrationFee?: number | null;
+            /** Format: date */
             startDate?: string | null;
         };
         UploadLateDocumentForm: {
@@ -3844,6 +3843,7 @@ export interface components {
             /** Format: binary */
             file: string;
             senderAccountName: string;
+            /** Format: date */
             transferDate: string;
         };
         /** @enum {string} */
@@ -6746,6 +6746,7 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: number;
+                page?: number;
                 search?: string;
                 status?: components["schemas"]["AdmissionStatus"];
                 waveId?: string;
@@ -6761,7 +6762,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_InternalApplicationDto"];
+                    "application/json": components["schemas"]["PaginatedResponse_InternalApplicationDto"];
                 };
             };
             400: {

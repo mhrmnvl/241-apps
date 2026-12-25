@@ -14,11 +14,11 @@ use axum::http::header::{
 use axum::http::{Method, Request, StatusCode};
 use axum::response::Response;
 use correspondence_service::app::build_router;
+use correspondence_service::clients::academic_lookup::HttpAcademicLookup;
+use correspondence_service::clients::employee_lookup::HttpEmployeeLookup;
+use correspondence_service::clients::identity_lookup::HttpIdentityLookup;
+use correspondence_service::clients::student_lookup::HttpStudentLookup;
 use correspondence_service::openapi::build_openapi_document;
-use correspondence_service::platform::academic_lookup::HttpAcademicLookup;
-use correspondence_service::platform::employee_lookup::HttpEmployeeLookup;
-use correspondence_service::platform::identity_lookup::HttpIdentityLookup;
-use correspondence_service::platform::student_lookup::HttpStudentLookup;
 use correspondence_service::state::CorrespondenceState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
@@ -148,6 +148,12 @@ async fn mount_identity(
                 "permissions": perms
             }
         })))
+        .mount(server)
+        .await;
+    let school = json!({ "name": "MTs Persis 241 Al-Ikhlash" });
+    Mock::given(method("GET"))
+        .and(path("/school-units/profile"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": school })))
         .mount(server)
         .await;
 }
@@ -958,7 +964,7 @@ async fn lookups_degrade_to_200_when_upstream_services_fail(pool: PgPool) -> Tes
             .await;
     }
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(500))
         .mount(&failing_upstream)
         .await;
@@ -983,14 +989,8 @@ async fn lookups_degrade_to_200_when_upstream_services_fail(pool: PgPool) -> Tes
     assert!(ctx_body["data"]["activeAcademicYearName"].is_null());
     assert!(ctx_body["data"]["schoolProfile"].is_null());
 
-    let (stu_200, stu_body) = send_json(
-        &app,
-        Method::GET,
-        "/correspondence/lookups/students",
-        Some("tok-lookup"),
-        None,
-    )
-    .await?;
+    let uri = "/correspondence/lookups/students";
+    let (stu_200, stu_body) = send_json(&app, Method::GET, uri, Some("tok-lookup"), None).await?;
     assert_eq!(stu_200, StatusCode::OK);
     assert_eq!(stu_body["meta"]["degraded"], true);
     assert_eq!(stu_body["data"], json!([]));

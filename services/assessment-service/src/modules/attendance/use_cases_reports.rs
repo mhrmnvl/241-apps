@@ -5,58 +5,80 @@ use uuid::Uuid;
 
 use super::domain::{date_to_utc_midnight, parse_iso_date, validate_recap_range};
 use super::domain_reports::{
-    build_recap_rows, build_trend_points, degraded_gate_suggestions, map_gate_suggestions,
+    build_recap_rows, build_trend_points, class_percentage, degraded_gate_suggestions,
+    map_gate_suggestions,
 };
-use super::dtos::{AttendanceRecapDto, AttendanceSuggestionsDto, AttendanceTrendDto};
+use super::dto::{AttendanceSuggestionsDto, AttendanceTrendDto, ClassAttendanceRecapDto};
 use super::reports_repo;
-use crate::platform::enrollment_lookup::EnrollmentSearchQuery;
+use crate::clients::enrollment_lookup::{EnrollmentSearchQuery, EnrollmentSummary};
 use crate::state::AssessmentState;
 
 const SUGGESTIONS_ROSTER_LIMIT: i64 = 1_000;
+const MAX_SEMESTER_ENROLLMENTS: u16 = 2_000;
 
-pub(crate) async fn get_attendance_recap(
+async fn find_enrollments(
     state: &AssessmentState,
-    classroom_id: Uuid,
+    classroom_ids: &[Uuid],
     semester_id: Uuid,
-    month: Option<i32>,
-    year: Option<i32>,
-) -> Result<Vec<AttendanceRecapDto>, AppError> {
-    let date_range = validate_recap_range(month, year)?;
-    let enrollments = state
+) -> Result<Vec<EnrollmentSummary>, AppError> {
+    let only_classroom = match classroom_ids {
+        [id] => Some(*id),
+        _ => None,
+    };
+    let mut found = state
         .enrollments
         .search(&EnrollmentSearchQuery {
             student_id: None,
-            classroom_id: Some(classroom_id),
+            classroom_id: only_classroom,
             semester_id: Some(semester_id),
-            limit: None,
+            limit: Some(MAX_SEMESTER_ENROLLMENTS.into()),
         })
         .await?;
-    if enrollments.is_empty() {
-        return Ok(Vec::new());
+    if found.len() >= usize::from(MAX_SEMESTER_ENROLLMENTS) {
+        return Err(AppError::bad_request("TOO_MANY_ROWS").with("max", MAX_SEMESTER_ENROLLMENTS));
     }
+    found.retain(|enrollment| classroom_ids.contains(&enrollment.classroom_id));
+    Ok(found)
+}
+
+pub(crate) async fn get_attendance_recap(
+    state: &AssessmentState,
+    classroom_ids: &[Uuid],
+    semester_id: Uuid,
+    month: Option<i32>,
+    year: Option<i32>,
+) -> Result<ClassAttendanceRecapDto, AppError> {
+    let date_range = validate_recap_range(month, year)?;
+    let enrollments = find_enrollments(state, classroom_ids, semester_id).await?;
     let enrollment_ids: Vec<Uuid> = enrollments.iter().map(|e| e.id).collect();
+    let classroom_order: HashMap<Uuid, Option<usize>> = enrollments
+        .iter()
+        .map(|e| {
+            (
+                e.id,
+                classroom_ids.iter().position(|id| *id == e.classroom_id),
+            )
+        })
+        .collect();
     let student_names: HashMap<Uuid, String> = enrollments
         .into_iter()
         .map(|e| (e.id, e.student_name.unwrap_or_else(|| "-".to_owned())))
         .collect();
     let counts = reports_repo::find_recap_counts(&state.pool, &enrollment_ids, date_range).await?;
-    Ok(build_recap_rows(&counts, &student_names))
+    let mut rows = build_recap_rows(&counts, &student_names);
+    rows.sort_by_key(|row| classroom_order.get(&row.enrollment_id).copied().flatten());
+    Ok(ClassAttendanceRecapDto {
+        class_percentage: class_percentage(&rows),
+        students: rows,
+    })
 }
 
 pub(crate) async fn get_attendance_trend(
     state: &AssessmentState,
-    classroom_id: Uuid,
+    classroom_ids: &[Uuid],
     semester_id: Uuid,
 ) -> Result<Vec<AttendanceTrendDto>, AppError> {
-    let enrollments = state
-        .enrollments
-        .search(&EnrollmentSearchQuery {
-            student_id: None,
-            classroom_id: Some(classroom_id),
-            semester_id: Some(semester_id),
-            limit: None,
-        })
-        .await?;
+    let enrollments = find_enrollments(state, classroom_ids, semester_id).await?;
     if enrollments.is_empty() {
         return Ok(Vec::new());
     }

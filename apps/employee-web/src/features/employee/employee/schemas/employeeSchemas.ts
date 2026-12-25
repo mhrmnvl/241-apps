@@ -1,4 +1,8 @@
 import { toTypedSchema } from '@mts241alikhlash/ui/form'
+import {
+  nikSchema,
+  optionalField,
+} from '@mts241alikhlash/web-shared/utils/fields'
 import * as z from 'zod'
 
 export const employeeCreateSchema = z.object({
@@ -6,27 +10,15 @@ export const employeeCreateSchema = z.object({
     .string()
     .min(1, 'Mohon masukkan nama lengkap guru.')
     .max(100, 'Nama tidak boleh lebih dari 100 karakter.'),
-  nik: z
-    .string()
-    .min(1, 'Nomor Induk Kependudukan (NIK) wajib diisi.')
-    .length(16, 'NIK harus berjumlah tepat 16 digit angka.'),
+  nik: nikSchema,
   gender: z.enum(['MALE', 'FEMALE']),
   birthPlace: z
     .string()
     .min(1, 'Kota tempat lahir wajib dicantumkan.')
     .max(100, 'Tempat lahir tidak boleh lebih dari 100 karakter.'),
   birthDate: z.string().min(1, 'Mohon tentukan tanggal lahir guru.'),
-  email: z
-    .string()
-    .max(255, 'Email tidak boleh lebih dari 255 karakter.')
-    .email('Format alamat email tidak valid (contoh: nama@email.com).')
-    .optional()
-    .or(z.literal('')),
-  phone: z
-    .string()
-    .max(15, 'Nomor HP tidak boleh lebih dari 15 digit.')
-    .optional()
-    .or(z.literal('')),
+  email: optionalField('email'),
+  phone: optionalField('phone'),
   nip: z
     .string()
     .max(20, 'NIP tidak boleh lebih dari 20 karakter.')

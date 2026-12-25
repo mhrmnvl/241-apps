@@ -63,7 +63,7 @@ fn write_notes_sheet(ws: &mut Worksheet) -> Result<(), XlsxError> {
     Ok(())
 }
 
-pub fn build_xlsx_template() -> Result<Vec<u8>, AppError> {
+pub(crate) fn build_xlsx_template() -> Result<Vec<u8>, AppError> {
     let mut wb = Workbook::new();
     write_identity_sheet(wb.add_worksheet()).map_err(|e| map_xlsx_err(&e))?;
     write_questions_sheet(wb.add_worksheet()).map_err(|e| map_xlsx_err(&e))?;

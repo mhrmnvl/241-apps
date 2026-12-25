@@ -1,13 +1,12 @@
 use platform_core::error::AppError;
-use platform_core::storage::ObjectStoragePort;
+use platform_core::storage::delete_or_log;
 use uuid::Uuid;
 
 use crate::modules::payments::domain::assert_proof_attachable_status;
 use crate::modules::payments::dto::StudentPaymentDto;
-use crate::modules::payments::repo::proof_repo::{
-    AttachProofResult, NewProofFileParams, attach_proof_file_tx,
-};
+use crate::modules::payments::repo::proof_repo::{AttachProofResult, attach_proof_file_tx};
 use crate::modules::payments::repo::reader::{find_by_id, find_by_id_for_update_tx};
+use crate::shared::proof_store::NewProofFile;
 use crate::shared::proof_upload::{build_proof_storage_key, validate_proof_upload};
 use crate::state::FinanceState;
 
@@ -34,7 +33,7 @@ pub(in crate::modules::payments) async fn execute(
         .put(&storage_key, validated.bytes, validated.mime_type)
         .await?;
 
-    let params = NewProofFileParams {
+    let params = NewProofFile {
         id: proof_id,
         original_name: validated.original_name,
         mime_type: validated.mime_type.to_owned(),
@@ -46,12 +45,12 @@ pub(in crate::modules::payments) async fn execute(
     match commit_proof_attachment(state, id, params).await {
         Ok(result) => {
             if let Some(old_key) = result.replaced_storage_key {
-                delete_object_safely(state.storage.as_ref(), &old_key).await;
+                delete_or_log(state.storage.as_ref(), &old_key, "payment proof").await;
             }
             Ok(StudentPaymentDto::from(result.payment))
         }
         Err(err) => {
-            delete_object_safely(state.storage.as_ref(), &storage_key).await;
+            delete_or_log(state.storage.as_ref(), &storage_key, "payment proof").await;
             Err(err)
         }
     }
@@ -60,7 +59,7 @@ pub(in crate::modules::payments) async fn execute(
 async fn commit_proof_attachment(
     state: &FinanceState,
     id: Uuid,
-    params: NewProofFileParams,
+    params: NewProofFile,
 ) -> Result<AttachProofResult, AppError> {
     let mut tx = state.pool.begin().await?;
     let locked = find_by_id_for_update_tx(&mut tx, id)
@@ -70,10 +69,4 @@ async fn commit_proof_attachment(
     let result = attach_proof_file_tx(&mut tx, locked.id, params).await?;
     tx.commit().await?;
     Ok(result)
-}
-
-async fn delete_object_safely(storage: &dyn ObjectStoragePort, key: &str) {
-    if let Err(err) = storage.delete(key).await {
-        tracing::error!(storage_key = %key, error = %err, "failed to delete payment proof object");
-    }
 }

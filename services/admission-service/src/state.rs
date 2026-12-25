@@ -9,10 +9,10 @@ use platform_core::provisioning::HasProvisioningToken;
 use platform_core::storage::ObjectStoragePort;
 use sqlx::PgPool;
 
-use crate::platform::account_provisioning::AccountProvisioningPort;
-use crate::platform::reference_lookup::ReferenceLookupPort;
-use crate::platform::region_lookup::RegionLookupPort;
-use crate::platform::student_enrollment::StudentEnrollmentPort;
+use crate::clients::account_provisioning::AccountProvisioningPort;
+use crate::clients::reference_lookup::ReferenceLookupPort;
+use crate::clients::region_lookup::RegionLookupPort;
+use crate::clients::student_enrollment::StudentEnrollmentPort;
 use crate::shared::rate_limit::RegisterRateLimiter;
 use platform_core::password::PasswordHasher;
 

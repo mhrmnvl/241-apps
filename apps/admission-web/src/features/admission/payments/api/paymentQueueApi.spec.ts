@@ -47,7 +47,6 @@ describe('paymentQueueApi', () => {
           total: 3,
           page: 1,
           limit: 10,
-          totalPages: 1,
         },
         message: 'ok',
         statusCode: 200,

@@ -4,7 +4,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Plus, X } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import CaseFormDialog from '../components/CaseFormDialog.vue'
@@ -14,10 +14,10 @@ import { useCases } from '../composables/useCases'
 import type { CaseItem, CreateCaseInput, UpdateCaseInput } from '../types'
 
 const router = useRouter()
-const { hasPermission } = useAuthSession()
-const canCreate = computed(() => hasPermission('counseling-cases.create'))
-const canUpdate = computed(() => hasPermission('counseling-cases.update'))
-const canDelete = computed(() => hasPermission('counseling-cases.delete'))
+const { can } = useRoleGuard()
+const canCreate = computed(() => can('counseling-cases.create'))
+const canUpdate = computed(() => can('counseling-cases.update'))
+const canDelete = computed(() => can('counseling-cases.delete'))
 
 const {
   page,
@@ -114,33 +114,29 @@ const columns = computed(() =>
         data-testid="add-case-button"
         @click="openCreate"
       >
-        <Plus aria-hidden="true" />
-        Buka Kasus
+        <Plus aria-hidden="true" /> Buka Kasus
       </Button>
     </template>
-
     <Badge
       v-if="studentId"
       variant="secondary"
       class="w-fit gap-2"
     >
-      <span>Filter santri aktif</span>
+      <span>Filter siswa aktif</span>
       <button
         type="button"
-        aria-label="Hapus filter santri"
+        aria-label="Hapus filter siswa"
         @click="studentId = ''"
       >
         <X class="size-3" />
       </button>
     </Badge>
-
     <ServiceUnavailable
       v-if="isError"
       subject="Daftar kasus konseling"
       message="Terjadi kesalahan saat mengambil data kasus."
       :retry="() => void refetch()"
     />
-
     <CasesDataTable
       v-else
       v-model:page="page"
@@ -158,7 +154,6 @@ const columns = computed(() =>
       @row-click="openDetail"
       @reset-filters="resetFilters"
     />
-
     <template #dialogs>
       <CaseFormDialog
         v-if="canCreate || canUpdate"

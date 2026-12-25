@@ -1,16 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { StudentEnrollment } from '@/features/lookup/classroom'
-import type {
-  Attendance,
-  AttendanceRecapItem,
-  AttendanceTrendPoint,
-} from '../types'
-import {
-  computeClassPercentage,
-  computeMonthDelta,
-  mergeGateSuggestions,
-  mergeTrend,
-} from './gateSuggestionMerge'
+import type { Attendance, AttendanceTrendPoint } from '../types'
+import { computeMonthDelta, mergeGateSuggestions } from './gateSuggestionMerge'
 
 function makeEnrollment(
   id: string,
@@ -128,32 +119,7 @@ describe('gateSuggestionMerge', () => {
     ).toBe(true)
   })
 
-  it('merges multi-classroom monthly trends and recomputes percentages', () => {
-    const merged = mergeTrend([
-      [makeTrendPoint(9, 9, 10), makeTrendPoint(8, 5, 10)],
-      [makeTrendPoint(9, 1, 10)],
-    ])
-    expect(merged.map((p) => [p.month, p.total, p.percentage])).toEqual([
-      [8, 10, 50],
-      [9, 20, 50],
-    ])
-  })
-
-  it('computes class percentage and month delta', () => {
-    const recap: AttendanceRecapItem[] = [
-      {
-        enrollmentId: 'enr-1',
-        studentName: 'Ahmad',
-        PRESENT: 8,
-        LATE: 1,
-        SICK: 1,
-        EXCUSED: 0,
-        ABSENT: 0,
-        total: 10,
-        percentage: 90,
-      },
-    ]
-    expect(computeClassPercentage(recap)).toBe(90)
+  it('computes the month delta', () => {
     expect(
       computeMonthDelta(
         [makeTrendPoint(8, 8, 10), makeTrendPoint(9, 9, 10)],

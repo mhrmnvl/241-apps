@@ -39,7 +39,7 @@ const studentSearch = defineModel<string>('studentSearch', { required: true })
   <div class="space-y-3 sm:col-span-2">
     <div
       role="group"
-      aria-label="Target Santri"
+      aria-label="Target Siswa"
       class="flex flex-wrap gap-2"
     >
       <Button
@@ -49,7 +49,7 @@ const studentSearch = defineModel<string>('studentSearch', { required: true })
         data-testid="bulk-target-all"
         @click="emit('selectTargetMode', 'ALL')"
       >
-        Semua Santri Aktif
+        Semua Siswa Aktif
       </Button>
       <Button
         type="button"
@@ -76,7 +76,7 @@ const studentSearch = defineModel<string>('studentSearch', { required: true })
         data-testid="bulk-target-manual"
         @click="emit('selectTargetMode', 'MANUAL')"
       >
-        Pilih Santri Manual
+        Pilih Siswa Manual
       </Button>
     </div>
 
@@ -147,12 +147,12 @@ const studentSearch = defineModel<string>('studentSearch', { required: true })
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="font-medium text-foreground">
-          Santri Terpilih ({{ selectedUserIds.length }})
+          Siswa Terpilih ({{ selectedUserIds.length }})
         </span>
         <SearchInput
           v-model="studentSearch"
           class="sm:w-56"
-          label="Cari santri"
+          label="Cari siswa"
         />
       </div>
 

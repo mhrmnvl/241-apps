@@ -109,7 +109,6 @@ const onSubmit = handleSubmit((parsed) => {
         />
       </FormControl>
     </AdmissionField>
-
     <AdmissionField
       v-slot="{ componentField }"
       name="description"
@@ -123,7 +122,6 @@ const onSubmit = handleSubmit((parsed) => {
         />
       </FormControl>
     </AdmissionField>
-
     <AdmissionField
       v-slot="{ rawValue, handleChange }"
       name="isActive"
@@ -136,9 +134,7 @@ const onSubmit = handleSubmit((parsed) => {
         @update:model-value="handleChange($event === 'true')"
       >
         <FormControl>
-          <SelectTrigger class="w-full">
-            <SelectValue />
-          </SelectTrigger>
+          <SelectTrigger class="w-full"> <SelectValue /> </SelectTrigger>
         </FormControl>
         <SelectContent>
           <SelectItem value="true">Aktif</SelectItem>
@@ -146,7 +142,6 @@ const onSubmit = handleSubmit((parsed) => {
         </SelectContent>
       </Select>
     </AdmissionField>
-
     <div class="space-y-1.5 pt-2">
       <p class="text-control font-medium">
         Berkas PDF
@@ -163,7 +158,7 @@ const onSubmit = handleSubmit((parsed) => {
         :disabled="isSaving"
         :invalid="!!fileError"
         aria-label="Pilih berkas PDF"
-        hint="Format PDF, maks. 5 MB"
+        hint="Format PDF, maks. 10 MB"
         @change="pickFile"
         @clear="pickedFile = null"
       />

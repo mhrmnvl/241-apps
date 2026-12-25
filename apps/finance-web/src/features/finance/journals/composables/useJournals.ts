@@ -2,7 +2,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
@@ -14,16 +14,15 @@ import type {
   PostManualJournalPayload,
 } from '../../shared/types'
 import { journalsService } from '../services/journalsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export type JournalSortState = { id: string; desc: boolean } | null
 
 export function useJournals() {
   const queryClient = useQueryClient()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
 
-  const canManageJournals = computed(() =>
-    hasPermission('finance-journals.manage'),
-  )
+  const canManageJournals = computed(() => can('finance-journals.manage'))
 
   const page = ref(1)
   const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
@@ -72,22 +71,22 @@ export function useJournals() {
   })
 
   const journalsQuery = useQuery({
-    queryKey: ['finance', 'journals', queryParams],
+    queryKey: queryKeys.journals(queryParams),
     queryFn: () => journalsService.list(queryParams.value),
   })
 
   const accountsQuery = useQuery({
-    queryKey: ['finance', 'accounts'],
+    queryKey: queryKeys.accounts,
     queryFn: () => accountsService.listAccounts(),
   })
 
   const cashAccountsQuery = useQuery({
-    queryKey: ['finance', 'cash-accounts'],
+    queryKey: queryKeys.cashAccounts,
     queryFn: () => accountsService.listCashAccounts(),
   })
 
   const fundsQuery = useQuery({
-    queryKey: ['finance', 'funds'],
+    queryKey: queryKeys.funds,
     queryFn: () => fundsService.listFunds(),
   })
 

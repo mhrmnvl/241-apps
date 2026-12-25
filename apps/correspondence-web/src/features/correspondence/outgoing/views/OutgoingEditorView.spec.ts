@@ -40,9 +40,8 @@ vi.mock('vue-router', async () => {
 })
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => held.codes.includes(code),
-    hasAnyPermission: (...codes: string[]) =>
+  useRoleGuard: () => ({
+    can: (...codes: string[]) =>
       codes.some((code) => held.codes.includes(code)),
   }),
 }))
@@ -214,7 +213,7 @@ function makeDraft(overrides: Partial<OutgoingLetter> = {}): OutgoingLetter {
     hijriDateText: '27 Jumadil Akhir 1448 H',
     city: 'Bandung',
     subject: 'Draf Surat',
-    recipientSummary: 'Wali Santri',
+    recipientSummary: 'Wali Siswa',
     attachmentLabel: '-',
     showRecipientBlock: true,
     recipientHtml: '<p>Kepada Yth.</p>',

@@ -13,9 +13,7 @@ const held = vi.hoisted(() => ({
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => held.codes.includes(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => held.codes.includes(code) }),
 }))
 
 vi.mock('../api/reportsApi', () => ({

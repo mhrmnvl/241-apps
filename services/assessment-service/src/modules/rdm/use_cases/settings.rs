@@ -1,7 +1,7 @@
 use platform_core::error::AppError;
 
 use super::super::domain::{RdmSetting, validate_rdm_setting};
-use super::super::dtos::{RdmSettingDto, ReplaceRdmSettingRequest};
+use super::super::dto::{RdmSettingDto, ReplaceRdmSettingRequest};
 use super::super::repo;
 use crate::state::AssessmentState;
 

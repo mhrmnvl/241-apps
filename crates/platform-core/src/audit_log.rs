@@ -75,6 +75,28 @@ impl AuditLogClient for HttpAuditLogClient {
     }
 }
 
+pub async fn audit(
+    client: &dyn AuditLogClient,
+    user_id: Option<String>,
+    action: &str,
+    resource_id: Option<String>,
+    metadata: Option<serde_json::Value>,
+) {
+    let resource = action
+        .rsplit_once('.')
+        .map_or(action, |(resource, _)| resource);
+    let entry = AuditLogEntry {
+        user_id,
+        action: action.to_owned(),
+        resource: resource.to_owned(),
+        resource_id,
+        metadata,
+        ip_address: None,
+        user_agent: None,
+    };
+    safe_write_audit(client, entry).await;
+}
+
 pub async fn safe_write_audit(client: &dyn AuditLogClient, entry: AuditLogEntry) {
     mark_change_recorded();
     let action = entry.action.clone();

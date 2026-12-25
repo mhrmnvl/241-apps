@@ -18,9 +18,7 @@ vi.mock('vue-router', () => ({
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => held.codes.includes(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => held.codes.includes(code) }),
 }))
 
 vi.mock('../api/transactionsApi', () => ({
@@ -146,7 +144,7 @@ const sampleFunds = [
   {
     id: 'fund-tab',
     code: 'TABUNGAN',
-    name: 'Tabungan Santri',
+    name: 'Tabungan Siswa',
     restriction: 'RESTRICTED' as const,
     kind: 'SAVINGS' as const,
     description: null,
@@ -195,7 +193,7 @@ const sampleTransactions = [
     categoryId: 'cat-in',
     amount: 500000,
     description: 'Donasi kegiatan',
-    counterparty: 'Wali Santri',
+    counterparty: 'Wali Siswa',
     proofFileId: 'pf-1',
     proofFile: {
       id: 'pf-1',
@@ -260,7 +258,7 @@ describe('TransactionsView', () => {
     expect(
       wrapper.find('[data-testid="transactions-mobile-filter"]').exists(),
     ).toBe(true)
-    expect(wrapper.text()).not.toContain('Tabungan Santri')
+    expect(wrapper.text()).not.toContain('Tabungan Siswa')
 
     await wrapper.get('[data-testid="add-transaction-button"]').trigger('click')
     expect(routerPushMock).toHaveBeenCalledWith({

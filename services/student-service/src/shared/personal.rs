@@ -10,6 +10,7 @@ pub(crate) const READ_PERSONAL: &str = "students.read-personal";
 pub struct PersonalDto {
     pub nik: String,
     pub birth_place: String,
+    #[schema(format = Date)]
     pub birth_date: String,
     pub email: Option<String>,
     pub phone: Option<String>,

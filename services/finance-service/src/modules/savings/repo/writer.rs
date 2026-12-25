@@ -80,8 +80,8 @@ pub(in crate::modules::savings) async fn mark_voided_and_recalculate_tx(
 ) -> Result<SavingsTransactionRow, AppError> {
     sqlx::query(
         "UPDATE student_savings_transactions \
-         SET status = 'VOIDED', void_reason = $2, voided_by_id = $3, voided_at = NOW(), \
-             updated_at = NOW() \
+         SET status = 'VOIDED', void_reason = $2, voided_by_id = $3, voided_at = now(), \
+             updated_at = now() \
          WHERE id = $1",
     )
     .bind(tx_id)
@@ -128,7 +128,7 @@ async fn recalculate_posted_balances_tx(
     for change in computed.changed_updates {
         sqlx::query(
             "UPDATE student_savings_transactions \
-             SET balance_after = $2, updated_at = NOW() WHERE id = $1",
+             SET balance_after = $2, updated_at = now() WHERE id = $1",
         )
         .bind(change.id)
         .bind(change.balance_after)
@@ -138,7 +138,7 @@ async fn recalculate_posted_balances_tx(
 
     sqlx::query(
         "UPDATE student_savings_accounts \
-         SET current_balance = $2, updated_at = NOW() WHERE id = $1",
+         SET current_balance = $2, updated_at = now() WHERE id = $1",
     )
     .bind(savings_account_id)
     .bind(computed.final_balance)

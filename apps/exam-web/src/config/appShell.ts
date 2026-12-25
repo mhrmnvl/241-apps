@@ -3,7 +3,5 @@ import { usePackageSidebarMenu } from '@/features/exam-package/composables/usePa
 import { menuSections } from './menuConfig'
 
 export const appShell: AppShellConfig = {
-  name: 'Istiqra',
-  logo: '/istiqra.webp',
   menuSections: () => usePackageSidebarMenu(menuSections).resolvedMenuSections,
 }

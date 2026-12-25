@@ -1,5 +1,5 @@
 mod domain;
-mod dtos;
+mod dto;
 mod dtos_enrollment;
 mod http;
 mod repo;

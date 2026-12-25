@@ -35,7 +35,7 @@ const open = computed({
 const studentOptions = computed<ComboboxOption[]>(() =>
   props.students.map((s) => ({
     value: s.id,
-    label: `${s.user.profile?.name ?? s.nis} (${s.nisn})`,
+    label: `${s.name ?? s.nis} (${s.nisn})`,
   })),
 )
 
@@ -89,7 +89,7 @@ const onSubmit = handleSubmit((values) => {
 <template>
   <FormDialog
     v-model:open="open"
-    :title="isEditing ? 'Edit Relasi Orang Tua' : 'Tambah Relasi Orang Tua'"
+    :title="isEditing ? 'Ubah Relasi Orang Tua' : 'Tambah Relasi Orang Tua'"
     :description="
       isEditing
         ? 'Ubah hubungan atau status wali utama.'

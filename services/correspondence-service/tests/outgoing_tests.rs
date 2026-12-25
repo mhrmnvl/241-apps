@@ -12,20 +12,20 @@ use axum::http::header::{
     AUTHORIZATION, CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS,
 };
 use axum::http::{Method, Request, StatusCode};
+use correspondence_service::clients::LookupOutcome;
+use correspondence_service::clients::academic_lookup::{
+    AcademicLookupPort, AcademicYearSummary, ClassroomDetail,
+};
+use correspondence_service::clients::employee_lookup::{EmployeeDirectoryRow, EmployeeLookupPort};
+use correspondence_service::clients::identity_lookup::{
+    IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
+};
+use correspondence_service::clients::student_lookup::{StudentLookupPort, StudentRef};
 use correspondence_service::modules::outgoing::domain::resolve_letter_date;
 use correspondence_service::modules::outgoing::number_policy::{
     format_letter_number, resolve_number_pattern,
 };
 use correspondence_service::modules::{outgoing, settings, signers};
-use correspondence_service::platform::LookupOutcome;
-use correspondence_service::platform::academic_lookup::{
-    AcademicLookupPort, ActiveAcademicYearRef, ClassroomRef,
-};
-use correspondence_service::platform::employee_lookup::{EmployeeDirectoryRow, EmployeeLookupPort};
-use correspondence_service::platform::identity_lookup::{
-    IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
-};
-use correspondence_service::platform::student_lookup::{StudentDirectoryRow, StudentLookupPort};
 use correspondence_service::state::CorrespondenceState;
 use jiff::Timestamp;
 use jiff::civil::{Date, date};
@@ -94,7 +94,7 @@ struct StubIdentityLookup;
 #[async_trait]
 impl IdentityLookupPort for StubIdentityLookup {
     async fn get_school_profile(&self) -> LookupOutcome<Option<SchoolProfileRef>> {
-        LookupOutcome::ok(None)
+        LookupOutcome::ok(serde_json::from_value(json!({ "name": "MTs Persis 241" })).ok())
     }
 
     async fn resolve_profiles(
@@ -109,11 +109,11 @@ struct StubAcademicLookup;
 
 #[async_trait]
 impl AcademicLookupPort for StubAcademicLookup {
-    async fn get_active_academic_year(&self) -> LookupOutcome<Option<ActiveAcademicYearRef>> {
+    async fn get_active_academic_year(&self) -> LookupOutcome<Option<AcademicYearSummary>> {
         LookupOutcome::ok(None)
     }
 
-    async fn list_classrooms(&self, _academic_year_id: Uuid) -> LookupOutcome<Vec<ClassroomRef>> {
+    async fn list_classrooms(&self, _year: Uuid) -> LookupOutcome<Vec<ClassroomDetail>> {
         LookupOutcome::ok(Vec::new())
     }
 }
@@ -131,7 +131,7 @@ struct StubStudentLookup;
 
 #[async_trait]
 impl StudentLookupPort for StubStudentLookup {
-    async fn list_active_students(&self) -> LookupOutcome<Vec<StudentDirectoryRow>> {
+    async fn list_active_students(&self) -> LookupOutcome<Vec<StudentRef>> {
         LookupOutcome::ok(Vec::new())
     }
 }
@@ -992,31 +992,31 @@ async fn lifecycle_invariants_draft_reserved_issued_void(pool: PgPool) -> TestRe
     let audits = h.audit_log.actions().await;
     assert!(audits.contains(&(
         "correspondence-letters.create".to_owned(),
-        "outgoing_letter".to_owned()
+        "correspondence-letters".to_owned()
     )));
     assert!(audits.contains(&(
         "correspondence-letters.reserve".to_owned(),
-        "outgoing_letter".to_owned()
+        "correspondence-letters".to_owned()
     )));
     assert!(audits.contains(&(
         "correspondence-letters.issue".to_owned(),
-        "outgoing_letter".to_owned()
+        "correspondence-letters".to_owned()
     )));
     assert!(audits.contains(&(
         "correspondence-letters.void".to_owned(),
-        "outgoing_letter".to_owned()
+        "correspondence-letters".to_owned()
     )));
     assert!(audits.contains(&(
         "correspondence-letters.duplicate".to_owned(),
-        "outgoing_letter".to_owned()
+        "correspondence-letters".to_owned()
     )));
     assert!(audits.contains(&(
-        "correspondence-letters.archive-upload".to_owned(),
-        "outgoing_letter".to_owned()
+        "correspondence-letters.upload-archive".to_owned(),
+        "correspondence-letters".to_owned()
     )));
     assert!(audits.contains(&(
         "correspondence-letters.delete".to_owned(),
-        "outgoing_letter".to_owned()
+        "correspondence-letters".to_owned()
     )));
     Ok(())
 }
@@ -1354,14 +1354,14 @@ async fn pagination_sort_tie_breaker_is_deterministic_by_id_asc(pool: PgPool) ->
     .await?;
     assert_eq!(def_st, StatusCode::OK);
     assert_eq!(def_body["meta"]["page"], 1);
-    assert_eq!(def_body["meta"]["limit"], 10);
+    assert_eq!(def_body["meta"]["limit"], 20);
     assert_eq!(def_body["meta"]["total"], 12);
-    assert_eq!(array_field(&def_body, "data")?.len(), 10);
+    assert_eq!(array_field(&def_body, "data")?.len(), 12);
 
     let (clamp_st, clamp_body) = send_json(
         &h.app,
         Method::GET,
-        "/correspondence/outgoing-letters?page=0&limit=500",
+        "/correspondence/outgoing-letters?page=1&limit=100",
         "read-only",
         None,
     )

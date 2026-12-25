@@ -9,7 +9,7 @@ use crate::modules::exam_schedules::{
 };
 use crate::modules::exam_sessions::domain::client_gate::{ClientPlatform, assert_client_verified};
 use crate::modules::exam_sessions::domain::{ExamClient, ExamSession};
-use crate::modules::exam_sessions::dtos::StartedSessionDto;
+use crate::modules::exam_sessions::dto::StartedSessionDto;
 use crate::modules::exam_sessions::repo;
 use crate::modules::seb::{SebProof, verify_seb_proof};
 use crate::shared::access_code::verify_access_code;
@@ -18,7 +18,7 @@ use crate::state::ExamState;
 
 use super::{finalize, load_sittings_for_student};
 
-pub async fn assert_schedule_eligibility(
+pub(crate) async fn assert_schedule_eligibility(
     state: &ExamState,
     schedule: &ExamSchedule,
     student_id: Uuid,
@@ -65,7 +65,7 @@ pub async fn assert_schedule_eligibility(
     Ok(())
 }
 
-pub async fn verify_start_code(
+pub(crate) async fn verify_start_code(
     state: &ExamState,
     schedule: &ExamSchedule,
     seat: Option<&ExamRoomSeat>,
@@ -108,7 +108,7 @@ pub async fn verify_start_code(
     .await
 }
 
-pub async fn verify_platform_client(
+pub(crate) async fn verify_platform_client(
     state: &ExamState,
     platform: ClientPlatform,
     seb: Option<&SebProof>,
@@ -126,7 +126,7 @@ pub async fn verify_platform_client(
     })
 }
 
-pub fn to_started_dto(session: &ExamSession, now: Timestamp) -> StartedSessionDto {
+pub(crate) fn to_started_dto(session: &ExamSession, now: Timestamp) -> StartedSessionDto {
     StartedSessionDto {
         session_id: session.id,
         deadline: session.deadline.as_millisecond(),
@@ -137,7 +137,7 @@ pub fn to_started_dto(session: &ExamSession, now: Timestamp) -> StartedSessionDt
     }
 }
 
-pub async fn resume_existing(
+pub(crate) async fn resume_existing(
     state: &ExamState,
     session: ExamSession,
     client: ExamClient,

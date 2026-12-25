@@ -1,3 +1,5 @@
+mod common;
+
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -5,14 +7,14 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
+use exam_service::clients::academic::HttpAcademicLookup;
+use exam_service::clients::assessment::{HttpScorePublisher, PublishOutcome, ScorePublisherPort};
+use exam_service::clients::employee::HttpEmployeeLookup;
+use exam_service::clients::identity::HttpIdentityDirectory;
+use exam_service::clients::student::HttpStudentLookup;
 use exam_service::modules::exam_grading::{
     ExamGradingApi, bulk_router, publish_pending_scores, router,
 };
-use exam_service::platform::academic::HttpAcademicLookup;
-use exam_service::platform::assessment::{HttpScorePublisher, PublishOutcome, ScorePublisherPort};
-use exam_service::platform::employee::HttpEmployeeLookup;
-use exam_service::platform::identity::HttpIdentityDirectory;
-use exam_service::platform::student::HttpStudentLookup;
 use exam_service::shared::score_payload::ExamScorePayload;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use jiff::{SignedDuration, Timestamp};
@@ -113,10 +115,8 @@ fn make_state(
     let client = ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3));
     let score_publisher = publisher.unwrap_or_else(|| {
         Arc::new(HttpScorePublisher::new(
-            http.clone(),
+            ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123".to_owned(),
-            Duration::from_secs(3),
         ))
     });
     Ok(ExamState {
@@ -208,7 +208,7 @@ async fn mount_semester(server: &MockServer, semester_id: Uuid, year_id: Uuid) {
     Mock::given(method("GET"))
         .and(path("/semesters/active"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": semester_id, "academicYearId": year_id }
+            "data": { "id": semester_id, "academicYearId": year_id, "typeCode": "ODD" }
         })))
         .mount(server)
         .await;
@@ -515,15 +515,15 @@ async fn grading_endpoints_enforce_permissions_scope_makeup_superseding_and_essa
         teacher_id,
         emp_id,
         sem_id,
-        json!([{ "subjectId": subj_id, "classroomId": room_a }]),
+        json!([common::teaching_assignment(subj_id, room_a, grade_id)]),
     )
     .await;
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
-                { "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" },
-                { "id": room_b, "gradeId": grade_id, "academicYearId": year_id, "name": "VII B" }
+                { "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" },
+                { "id": room_b, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII B" }
             ]
         })))
         .mount(&server)
@@ -552,7 +552,7 @@ async fn grading_endpoints_enforce_permissions_scope_makeup_superseding_and_essa
         .mount(&server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
                 { "userId": u1, "name": "Ani" },
@@ -626,7 +626,7 @@ async fn grading_endpoints_enforce_permissions_scope_makeup_superseding_and_essa
     )
     .await?;
 
-    let _superseded_ses = seed_session(
+    let superseded = seed_session(
         &pool,
         &SessionSeed {
             schedule_id: sched_a,
@@ -706,36 +706,19 @@ async fn grading_endpoints_enforce_permissions_scope_makeup_superseding_and_essa
     .await?;
     assert_eq!(st, StatusCode::FORBIDDEN);
 
-    let (st, list_t) = req_json(
-        &app,
-        Method::GET,
-        "/exam-grading/schedules?category=NON_EXAM",
-        Some("teacher"),
-        None,
-    )
-    .await?;
+    let teacher = Some("teacher");
+    let uri = "/exam-grading/schedules?category=NON_EXAM";
+    let (st, list_t) = req_json(&app, Method::GET, uri, teacher, None).await?;
     assert_eq!(st, StatusCode::OK);
     assert_eq!(list_t["meta"]["total"], 2);
 
-    let (st, list_p) = req_json(
-        &app,
-        Method::GET,
-        "/exam-grading/schedules",
-        Some("principal"),
-        None,
-    )
-    .await?;
+    let (principal, uri) = (Some("principal"), "/exam-grading/schedules");
+    let (st, list_p) = req_json(&app, Method::GET, uri, principal, None).await?;
     assert_eq!(st, StatusCode::OK);
     assert_eq!(list_p["meta"]["total"], 3);
 
-    let (st, sess_list) = req_json(
-        &app,
-        Method::GET,
-        &format!("/exam-grading/schedules/{sched_a}/sessions"),
-        Some("teacher"),
-        None,
-    )
-    .await?;
+    let sessions_uri = format!("/exam-grading/schedules/{sched_a}/sessions");
+    let (st, sess_list) = req_json(&app, Method::GET, &sessions_uri, teacher, None).await?;
     assert_eq!(st, StatusCode::OK);
     assert_eq!(sess_list["meta"]["total"], 3);
     let rows = sess_list["data"].as_array().ok_or("array")?;
@@ -750,6 +733,23 @@ async fn grading_endpoints_enforce_permissions_scope_makeup_superseding_and_essa
         .find(|r| r["studentId"] == stu3.to_string())
         .ok_or("stu3 row")?;
     assert_eq!(stu3_row["sessionId"], Value::Null);
+
+    for status in ["SUBMITTED", "EXPIRED"] {
+        sqlx::query("UPDATE exam_sessions SET status = $1 WHERE id = $2")
+            .bind(status)
+            .bind(superseded)
+            .execute(&pool)
+            .await?;
+        for (query, total) in [
+            ("status=SUBMITTED&limit=1&page=1", 2),
+            ("status=SUBMITTED&limit=1&page=2", 2),
+            ("status=EXPIRED", 0),
+        ] {
+            let uri = format!("{sessions_uri}?{query}");
+            let (_, page) = req_json(&app, Method::GET, &uri, teacher, None).await?;
+            assert_eq!(page["meta"]["total"], total, "{status} {query}");
+        }
+    }
 
     let (st, details) = req_json(
         &app,
@@ -877,7 +877,7 @@ async fn publish_pending_scores_handles_sent_retry_backoff_and_rejected_exhausti
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]
+            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]
         })))
         .mount(&server)
         .await;
@@ -969,7 +969,7 @@ async fn publish_pending_scores_handles_sent_retry_backoff_and_rejected_exhausti
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]
+            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]
         })))
         .mount(&server_retry)
         .await;
@@ -1013,7 +1013,7 @@ async fn publish_pending_scores_handles_sent_retry_backoff_and_rejected_exhausti
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]
+            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]
         })))
         .mount(&server_rej)
         .await;
@@ -1070,7 +1070,7 @@ async fn concurrent_regrade_during_inflight_publish_preserves_pending_cas(
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]
+            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]
         })))
         .mount(&server)
         .await;
@@ -1377,7 +1377,7 @@ async fn adjust_key_revert_deletes_publication_and_publish_skips_ungraded(
     Mock::given(method("POST"))
         .and(path("/classrooms/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]
+            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]
         })))
         .mount(&server)
         .await;

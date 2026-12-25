@@ -188,7 +188,7 @@ const columns = computed<TableColumn<FormDocumentType>[]>(() => [
       <DialogHeader standard>
         <DialogTitle>{{ activeDocType.name }}</DialogTitle>
         <DialogDescription>
-          Unggah berkas dalam format JPG, PNG, atau PDF, maksimal 5 MB.
+          Unggah berkas dalam format JPG, PNG, atau PDF, maksimal 10 MB.
         </DialogDescription>
       </DialogHeader>
       <DialogBody>
@@ -197,7 +197,7 @@ const columns = computed<TableColumn<FormDocumentType>[]>(() => [
           clearable
           :disabled="uploadingDoc === activeDocType.code"
           aria-label="Pilih berkas"
-          hint="JPG, PNG, atau PDF, maks. 5 MB"
+          hint="JPG, PNG, atau PDF, maks. 10 MB"
           @change="onFileChange(activeDocType.code, $event)"
           @clear="onClearFile(activeDocType.code)"
         />

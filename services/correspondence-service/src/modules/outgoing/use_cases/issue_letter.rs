@@ -17,6 +17,7 @@ use crate::modules::outgoing::use_cases::{
 };
 use crate::modules::settings;
 use crate::modules::settings::domain::CorrespondenceSetting;
+use crate::modules::signers::people::SignerPeople;
 use crate::state::CorrespondenceState;
 
 fn validate_issue_preconditions(
@@ -80,12 +81,14 @@ pub(crate) async fn execute(
 ) -> Result<OutgoingLetter, AppError> {
     let actor_id = user.user_uuid()?;
     let setting = settings::get_or_bootstrap_setting(state).await?;
+    let people = SignerPeople::load(state).await?;
     let mut tx = state.pool.begin().await?;
     let existing = repo::lock_by_id_for_update(&mut tx, id)
         .await?
         .ok_or_else(|| AppError::not_found("OUTGOING_LETTER_NOT_FOUND"))?;
     validate_issue_preconditions(user, &existing)?;
-    let signer = resolve_signer_for_issuance(&mut tx, existing.mode, existing.signer_id).await?;
+    let signer =
+        resolve_signer_for_issuance(&mut tx, existing.mode, existing.signer_id, &people).await?;
     if existing.mode == OutgoingLetterMode::Composed
         && existing.layout_type == LetterLayoutType::Decree
     {

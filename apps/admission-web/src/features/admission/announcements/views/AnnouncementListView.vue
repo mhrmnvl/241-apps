@@ -104,18 +104,16 @@ async function confirmPendingAction(): Promise<void> {
 </script>
 
 <template>
-  <PageCard title="Pengumuman PSB">
+  <PageCard title="Pengumuman PPDB">
     <template #actions>
       <Button
         v-if="canCreate"
         class="shrink-0"
         @click="((selected = null), (isFormOpen = true))"
       >
-        <Plus class="size-4" />
-        Buat Pengumuman
+        <Plus class="size-4" /> Buat Pengumuman
       </Button>
     </template>
-
     <ServiceUnavailable
       v-if="loadError"
       :message="loadError"
@@ -165,7 +163,6 @@ async function confirmPendingAction(): Promise<void> {
         />
       </template>
     </DataTable>
-
     <template #dialogs>
       <FilterDialog
         v-model:open="filterOpen"

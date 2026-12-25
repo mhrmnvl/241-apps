@@ -58,7 +58,7 @@ pub(crate) async fn update_status_if(
 ) -> Result<bool, AppError> {
     let mut tx = pool.begin().await?;
     let sql = if require_no_regular_in_progress {
-        "UPDATE exam_activities SET status = $3, updated_at = NOW()
+        "UPDATE exam_activities SET status = $3, updated_at = now()
          WHERE id = $1
            AND status = $2
            AND auto_status = TRUE
@@ -71,7 +71,7 @@ pub(crate) async fn update_status_if(
                  AND s.status = 'IN_PROGRESS'
            )"
     } else {
-        "UPDATE exam_activities SET status = $3, updated_at = NOW()
+        "UPDATE exam_activities SET status = $3, updated_at = now()
          WHERE id = $1 AND status = $2 AND auto_status = TRUE"
     };
     let res = sqlx::query(sql)

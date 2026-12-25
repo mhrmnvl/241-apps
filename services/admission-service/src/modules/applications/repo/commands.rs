@@ -85,7 +85,7 @@ pub(in crate::modules::applications) async fn verify_doc_tx(
 
     sqlx::query(
         "UPDATE admission_documents \
-         SET status = $2, note = $3, verified_by_id = $4, verified_at = NOW(), updated_at = NOW() \
+         SET status = $2, note = $3, verified_by_id = $4, verified_at = now(), updated_at = now() \
          WHERE id = $1",
     )
     .bind(target.id)
@@ -130,7 +130,7 @@ pub(in crate::modules::applications) async fn set_revision_needed_tx(
 
     sqlx::query(
         "UPDATE admission_applications \
-         SET status = 'REVISION_NEEDED', revision_note = $2, updated_at = NOW() \
+         SET status = 'REVISION_NEEDED', revision_note = $2, updated_at = now() \
          WHERE id = $1",
     )
     .bind(application_id)

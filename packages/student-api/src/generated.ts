@@ -94,7 +94,7 @@ export interface paths {
         get: operations["handle_get_enrollment"];
         put?: never;
         post?: never;
-        delete: operations["handle_delete_enrollment"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -132,7 +132,7 @@ export interface paths {
         patch: operations["handle_transfer_enrollment"];
         trace?: never;
     };
-    "/student-enrollments/active/{studentId}": {
+    "/student-enrollments/active/by-student/{studentId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -158,7 +158,7 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["handle_bulk_create_enrollments"];
-        delete?: never;
+        delete: operations["handle_bulk_delete_enrollments"];
         options?: never;
         head?: never;
         patch?: never;
@@ -628,6 +628,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/students/by-user-ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_by_user_ids"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/students/by-user/{userId}": {
         parameters: {
             query?: never;
@@ -708,22 +724,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/students/internal/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["handle_internal_search"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/students/me": {
         parameters: {
             query?: never;
@@ -764,6 +764,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["handle_get_my_participant_number"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_student_options"];
         put?: never;
         post?: never;
         delete?: never;
@@ -876,6 +892,7 @@ export interface components {
             /** Format: uuid */
             semesterId: string;
             status?: components["schemas"]["EnrollmentStatus"] | null;
+            /** Format: date */
             studentBirthDate?: string | null;
             studentBirthPlace?: string | null;
             studentGender?: string | null;
@@ -1019,6 +1036,7 @@ export interface components {
                 /** Format: uuid */
                 semesterId: string;
                 status?: components["schemas"]["EnrollmentStatus"] | null;
+                /** Format: date */
                 studentBirthDate?: string | null;
                 studentBirthPlace?: string | null;
                 studentGender?: string | null;
@@ -1255,6 +1273,7 @@ export interface components {
                 /** Format: uuid */
                 semesterId: string;
                 status?: components["schemas"]["EnrollmentStatus"] | null;
+                /** Format: date */
                 studentBirthDate?: string | null;
                 studentBirthPlace?: string | null;
                 studentGender?: string | null;
@@ -1336,19 +1355,22 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_Vec_StudentInternalSearchItemDto: {
+        ApiResponse_Vec_StudentOptionDto: {
             data: {
-                fullName?: string | null;
+                gender?: string | null;
                 /** Format: uuid */
                 gradeId?: string | null;
                 gradeName?: string | null;
                 /** Format: uuid */
                 id: string;
+                isActive: boolean;
+                name?: string | null;
                 nis: string;
                 nisn: string;
                 status: components["schemas"]["StudentStatus"];
                 /** Format: uuid */
                 userId: string;
+                username: string;
             }[];
             message: string;
             /** Format: int32 */
@@ -1376,18 +1398,6 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_Vec_StudentRefDto: {
-            data: {
-                /** Format: uuid */
-                id: string;
-                nis: string;
-                /** Format: uuid */
-                userId: string;
-            }[];
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
         BulkCreateEnrollmentInput: {
             enrollments: components["schemas"]["CreateEnrollmentInput"][];
         };
@@ -1396,6 +1406,7 @@ export interface components {
             skipped: number;
         };
         BulkGraduateInput: {
+            /** Format: date */
             graduationDate?: string | null;
             held?: components["schemas"]["BulkGraduationHeldStudentInput"][];
             students: components["schemas"]["BulkGraduationStudentInput"][];
@@ -1539,10 +1550,12 @@ export interface components {
             academicYear?: components["schemas"]["ContextAcademicYearRef"] | null;
             /** Format: uuid */
             academicYearId: string;
+            /** Format: date */
             endDate?: string | null;
             /** Format: uuid */
             id: string;
             isActive: boolean;
+            /** Format: date */
             startDate?: string | null;
             /** Format: uuid */
             typeId: string;
@@ -1638,6 +1651,7 @@ export interface components {
             studentId: string;
         };
         CreateParentInput: {
+            /** Format: date */
             birthDate: string;
             birthPlace: string;
             /** Format: uuid */
@@ -1654,12 +1668,14 @@ export interface components {
             /** Format: uuid */
             academicYearId: string;
             certificateNo?: string | null;
+            /** Format: date */
             graduationDate?: string | null;
             note?: string | null;
             /** Format: uuid */
             studentId: string;
         };
         CreateStudentInput: {
+            /** Format: date */
             birthDate: string;
             birthPlace: string;
             /** Format: uuid */
@@ -1686,6 +1702,7 @@ export interface components {
         };
         CreateStudentWithRelationsInput: {
             address?: components["schemas"]["PersonAddressInput"] | null;
+            /** Format: date */
             birthDate: string;
             birthPlace: string;
             /** Format: uuid */
@@ -1821,6 +1838,7 @@ export interface components {
             username: string;
         };
         EnrollParentInput: {
+            /** Format: date */
             birthDate: string;
             birthPlace: string;
             /** Format: uuid */
@@ -1836,6 +1854,7 @@ export interface components {
             relation: components["schemas"]["ParentRelation"];
         };
         EnrollProfileInput: {
+            /** Format: date */
             birthDate: string;
             birthPlace: string;
             email?: string | null;
@@ -2057,6 +2076,28 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        PaginatedResponse_StudentOptionDto: {
+            data: {
+                gender?: string | null;
+                /** Format: uuid */
+                gradeId?: string | null;
+                gradeName?: string | null;
+                /** Format: uuid */
+                id: string;
+                isActive: boolean;
+                name?: string | null;
+                nis: string;
+                nisn: string;
+                status: components["schemas"]["StudentStatus"];
+                /** Format: uuid */
+                userId: string;
+                username: string;
+            }[];
+            message: string;
+            meta: components["schemas"]["PaginationMeta"];
+            /** Format: int32 */
+            statusCode: number;
+        };
         PaginatedResponse_StudentParentDto: {
             data: {
                 /** Format: uuid */
@@ -2124,6 +2165,7 @@ export interface components {
             studentId: string;
         };
         ParentWithRelationInput: {
+            /** Format: date */
             birthDate: string;
             birthPlace: string;
             /** Format: uuid */
@@ -2158,6 +2200,7 @@ export interface components {
             village: string;
         };
         PersonalDto: {
+            /** Format: date */
             birthDate: string;
             birthPlace: string;
             email?: string | null;
@@ -2393,18 +2436,21 @@ export interface components {
         StudentIdsInput: {
             ids: string[];
         };
-        StudentInternalSearchItemDto: {
-            fullName?: string | null;
+        StudentOptionDto: {
+            gender?: string | null;
             /** Format: uuid */
             gradeId?: string | null;
             gradeName?: string | null;
             /** Format: uuid */
             id: string;
+            isActive: boolean;
+            name?: string | null;
             nis: string;
             nisn: string;
             status: components["schemas"]["StudentStatus"];
             /** Format: uuid */
             userId: string;
+            username: string;
         };
         StudentParentDto: {
             /** Format: uuid */
@@ -2479,13 +2525,6 @@ export interface components {
             /** Format: int64 */
             graduatedStudentCount: number;
         };
-        StudentRefDto: {
-            /** Format: uuid */
-            id: string;
-            nis: string;
-            /** Format: uuid */
-            userId: string;
-        };
         /** @enum {string} */
         StudentSortKey: "nis" | "nisn" | "name" | "username" | "gender" | "grade" | "classroom" | "status";
         /** @enum {string} */
@@ -2497,6 +2536,9 @@ export interface components {
             profile?: components["schemas"]["StudentUserProfileDto"] | null;
             username: string;
         };
+        StudentUserIdsInput: {
+            userIds: string[];
+        };
         StudentUserProfileDto: {
             gender?: string | null;
             name?: string | null;
@@ -2507,6 +2549,7 @@ export interface components {
             targetClassroomId: string;
         };
         UpdateParentInput: {
+            /** Format: date */
             birthDate?: string | null;
             birthPlace?: string | null;
             /** Format: uuid */
@@ -2523,6 +2566,7 @@ export interface components {
             /** Format: uuid */
             academicYearId?: string | null;
             certificateNo?: string | null;
+            /** Format: date */
             graduationDate?: string | null;
             note?: string | null;
         };
@@ -2906,42 +2950,6 @@ export interface operations {
             };
         };
     };
-    handle_delete_enrollment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Enrollment deleted */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
     handle_drop_enrollment: {
         parameters: {
             query?: never;
@@ -3091,6 +3099,52 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiResponse_BulkCreateResultDto"];
                 };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_bulk_delete_enrollments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrollmentIdsInput"];
+            };
+        };
+        responses: {
+            /** @description Enrollments deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             400: {
                 headers: {
@@ -4660,7 +4714,46 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_StudentRefDto"];
+                    "application/json": components["schemas"]["ApiResponse_Vec_StudentDirectoryItemDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_by_user_ids: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentUserIdsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_StudentOptionDto"];
                 };
             };
             400: {
@@ -4895,47 +4988,6 @@ export interface operations {
             };
         };
     };
-    handle_internal_search: {
-        parameters: {
-            query?: {
-                classroomId?: string | null;
-                gradeId?: string | null;
-                limit?: number | null;
-                search?: string | null;
-                status?: components["schemas"]["StudentStatus"] | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_StudentInternalSearchItemDto"];
-                };
-            };
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
     handle_get_my_student: {
         parameters: {
             query?: never;
@@ -5013,6 +5065,58 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_ParticipantNumberDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_student_options: {
+        parameters: {
+            query?: {
+                classroomId?: string | null;
+                gradeId?: string | null;
+                isActive?: boolean | null;
+                limit?: number | null;
+                page?: number | null;
+                search?: string | null;
+                semesterId?: string | null;
+                status?: components["schemas"]["StudentStatus"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_StudentOptionDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             401: {

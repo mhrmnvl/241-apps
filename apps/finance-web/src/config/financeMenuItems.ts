@@ -77,7 +77,7 @@ export const financeMenuItems: MenuItem[] = [
       },
       {
         key: 'savings',
-        title: 'Tabungan Santri',
+        title: 'Tabungan Siswa',
         url: '/savings',
         requiredAnyPermission: [
           'finance-savings.transact',

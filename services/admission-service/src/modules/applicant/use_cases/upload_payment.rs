@@ -1,8 +1,7 @@
 use platform_core::error::AppError;
-use platform_core::storage::upload_guard::file_too_large;
+use platform_core::storage::{delete_or_log, upload_guard::file_too_large};
 use uuid::Uuid;
 
-use super::best_effort_delete_s3;
 use crate::modules::applicant::domain::dto::UploadPaymentProofInput;
 use crate::modules::applicant::domain::dto_parts::AdmissionPaymentDto;
 use crate::modules::applicant::domain::validation::validate_payment_fields;
@@ -82,20 +81,21 @@ async fn upload_for_payment(
         size_bytes,
         storage_key: storage_key.clone(),
     };
-    match save_payment_proof_tx(&state.pool, &db_input).await {
-        Ok(Some(dto)) => Ok(dto),
-        Ok(None) => {
-            best_effort_delete_s3(state, &storage_key).await;
-            Err(AppError::conflict("PAYMENT_ALREADY_VERIFIED"))
-        }
-        Err(err) => {
-            best_effort_delete_s3(state, &storage_key).await;
-            Err(err)
-        }
+    let saved = save_payment_proof_tx(&state.pool, &db_input)
+        .await
+        .and_then(|dto| dto.ok_or_else(|| AppError::conflict("PAYMENT_ALREADY_VERIFIED")));
+    if saved.is_err() {
+        delete_or_log(
+            state.storage.as_ref(),
+            &storage_key,
+            "unsaved payment proof",
+        )
+        .await;
     }
+    saved
 }
 
-pub async fn upload_my_payment_proof(
+pub(crate) async fn upload_my_payment_proof(
     state: &AdmissionState,
     user_id: Uuid,
     input: UploadPaymentProofInput,
@@ -106,7 +106,7 @@ pub async fn upload_my_payment_proof(
     upload_for_payment(state, app, input).await
 }
 
-pub async fn upload_payment_proof_for_application(
+pub(crate) async fn upload_payment_proof_for_application(
     state: &AdmissionState,
     input: UploadPaymentProofInput,
 ) -> Result<AdmissionPaymentDto, AppError> {

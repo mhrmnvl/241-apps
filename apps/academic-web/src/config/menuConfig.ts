@@ -152,7 +152,7 @@ export const academicMenuSections: MenuSection[] = [
     items: [
       {
         key: 'settings-reference-lists',
-        title: 'Data Referensi Santri',
+        title: 'Data Referensi Siswa',
         url: '#',
         icon: ClipboardList,
         items: REFERENCE_LISTS.map((list) =>
@@ -173,11 +173,6 @@ export const academicMenuSections: MenuSection[] = [
           sub(
             'Hari Libur Mingguan',
             '/setting/weekly-holiday',
-            'academic-settings.read',
-          ),
-          sub(
-            'Identitas Madrasah',
-            '/setting/school-identity',
             'academic-settings.read',
           ),
           sub('Nilai KKM', '/setting/passing-score', 'academic-settings.read'),

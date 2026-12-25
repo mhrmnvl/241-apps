@@ -1,4 +1,5 @@
 import { computed, ref, watch } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { semesterApi } from '@/features/lookup/semester'
@@ -8,6 +9,7 @@ import {
 } from '@/features/lookup/teaching-assignment'
 import { loadFailure } from '@/shared/api/loadFailure'
 import { buildGradeFilterOptions, filterClassroomsByGrade } from '../utils'
+import { queryKeys } from '@/shared/queryKeys'
 
 export interface ScopedClassroomOption {
   id: string
@@ -41,7 +43,7 @@ export function useScopedClassrooms(
   const selectedClassroomId = ref(initialClassroom)
 
   const semestersQuery = useQuery({
-    queryKey: ['lookup', 'scoped-classrooms', 'semesters'] as const,
+    queryKey: queryKeys.scopedClassroomsSemesters,
     queryFn: () => semesterApi.listAll(),
     enabled: canSemesters,
   })
@@ -51,7 +53,7 @@ export function useScopedClassrooms(
     semesters,
     (list) => {
       if (list.length === 0 || selectedSemesterId.value) return
-      const active = list.find((s) => s.isActive) ?? list[0]
+      const active = findActive(list)
       if (active) selectedSemesterId.value = active.id
     },
     { immediate: true },

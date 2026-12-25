@@ -40,7 +40,7 @@ const withdrawOpen = defineModel<boolean>('withdrawOpen', { required: true })
 <template>
   <FilterDialog
     v-model:open="filterOpen"
-    title="Filter Tabungan Santri"
+    title="Filter Tabungan Siswa"
     description="Saring daftar rekening tabungan berdasarkan status aktif rekening."
     @reset="emit('resetFilters')"
   >

@@ -1,14 +1,16 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use platform_core::sql::contains_pattern;
-use sqlx::{AssertSqlSafe, FromRow, PgPool, Postgres, Transaction};
+use sqlx::{AssertSqlSafe, FromRow, PgExecutor, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use super::domain::{ListPositionsFilter, PositionDto};
+use super::domain::{
+    CreatePositionInput, ListPositionsFilter, OfficialCode, PositionDto, UpdatePositionInput,
+};
 use crate::modules::position_categories::domain::PositionCategoryDto;
 
 const POSITION_SELECT: &str = "
-    SELECT p.id, p.name, p.is_active,
+    SELECT p.id, p.name, p.code::text AS code, p.is_active,
            c.id AS category_id, c.code AS category_code, c.name AS category_name
     FROM positions p
     JOIN position_categories c ON c.id = p.category_id AND c.deleted_at IS NULL
@@ -25,6 +27,7 @@ const LIST_WHERE: &str = "
 struct PositionRow {
     id: Uuid,
     name: String,
+    code: Option<OfficialCode>,
     is_active: bool,
     category_id: Uuid,
     category_code: String,
@@ -36,6 +39,7 @@ impl From<PositionRow> for PositionDto {
         Self {
             id: row.id,
             name: row.name,
+            code: row.code,
             is_active: row.is_active,
             category: PositionCategoryDto {
                 id: row.category_id,
@@ -50,6 +54,9 @@ fn map_unique_error(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
     {
+        if db_err.constraint() == Some("positions_code_active_key") {
+            return AppError::conflict("POSITION_CODE_EXISTS");
+        }
         return AppError::conflict("POSITION_NAME_EXISTS");
     }
     AppError::from(err)
@@ -103,11 +110,11 @@ pub(super) async fn list_paged(
     Ok((rows.into_iter().map(PositionDto::from).collect(), total))
 }
 
-pub(super) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<PositionDto, AppError> {
+pub(super) async fn find_by_id(db: impl PgExecutor<'_>, id: Uuid) -> Result<PositionDto, AppError> {
     let sql = AssertSqlSafe(format!(
         "{POSITION_SELECT} WHERE p.id = $1 AND p.deleted_at IS NULL"
     ));
-    let row: Option<PositionRow> = sqlx::query_as(sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<PositionRow> = sqlx::query_as(sql).bind(id).fetch_optional(db).await?;
     row.map(PositionDto::from)
         .ok_or_else(|| AppError::not_found("POSITION_NOT_FOUND"))
 }
@@ -115,66 +122,56 @@ pub(super) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<PositionDto, A
 pub(super) async fn insert(
     pool: &PgPool,
     name: &str,
-    category_id: Uuid,
-    is_active: bool,
+    input: &CreatePositionInput,
 ) -> Result<PositionDto, AppError> {
     let mut tx = pool.begin().await?;
-    lock_active_category(&mut tx, category_id).await?;
-    let row: PositionRow = sqlx::query_as(
-        "WITH inserted AS (
-             INSERT INTO positions (name, category_id, is_active) VALUES ($1, $2, $3)
-             RETURNING id, name, category_id, is_active
-         )
-         SELECT i.id, i.name, i.is_active,
-                c.id AS category_id, c.code AS category_code, c.name AS category_name
-         FROM inserted i
-         JOIN position_categories c ON c.id = i.category_id AND c.deleted_at IS NULL",
+    lock_active_category(&mut tx, input.category_id).await?;
+    let id: Uuid = sqlx::query_scalar(
+        "INSERT INTO positions (name, category_id, is_active, code)
+         VALUES ($1, $2, $3, $4) RETURNING id",
     )
     .bind(name)
-    .bind(category_id)
-    .bind(is_active)
+    .bind(input.category_id)
+    .bind(input.is_active.unwrap_or(true))
+    .bind(input.code)
     .fetch_one(&mut *tx)
     .await
     .map_err(map_unique_error)?;
+    let position = find_by_id(&mut *tx, id).await?;
     tx.commit().await?;
-    Ok(PositionDto::from(row))
+    Ok(position)
 }
 
 pub(super) async fn update(
     pool: &PgPool,
     id: Uuid,
     name: Option<&str>,
-    category_id: Option<Uuid>,
-    is_active: Option<bool>,
+    input: &UpdatePositionInput,
 ) -> Result<PositionDto, AppError> {
     let mut tx = pool.begin().await?;
-    if let Some(cat_id) = category_id {
+    if let Some(cat_id) = input.category_id {
         lock_active_category(&mut tx, cat_id).await?;
     }
-    let row: Option<PositionRow> = sqlx::query_as(
-        "WITH updated AS (
-             UPDATE positions
-             SET name = COALESCE($2, name),
-                 category_id = COALESCE($3, category_id),
-                 is_active = COALESCE($4, is_active)
-             WHERE id = $1 AND deleted_at IS NULL
-             RETURNING id, name, category_id, is_active
-         )
-         SELECT u.id, u.name, u.is_active,
-                c.id AS category_id, c.code AS category_code, c.name AS category_name
-         FROM updated u
-         JOIN position_categories c ON c.id = u.category_id AND c.deleted_at IS NULL",
+    sqlx::query(
+        "UPDATE positions
+         SET name = COALESCE($2, name),
+             category_id = COALESCE($3, category_id),
+             is_active = COALESCE($4, is_active),
+             code = CASE WHEN $5 THEN $6 ELSE code END
+         WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
     .bind(name)
-    .bind(category_id)
-    .bind(is_active)
-    .fetch_optional(&mut *tx)
+    .bind(input.category_id)
+    .bind(input.is_active)
+    .bind(input.code.is_changed())
+    .bind(input.code.value())
+    .execute(&mut *tx)
     .await
     .map_err(map_unique_error)?;
-    let row = row.ok_or_else(|| AppError::not_found("POSITION_NOT_FOUND"))?;
+    let position = find_by_id(&mut *tx, id).await?;
     tx.commit().await?;
-    Ok(PositionDto::from(row))
+    Ok(position)
 }
 
 pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {

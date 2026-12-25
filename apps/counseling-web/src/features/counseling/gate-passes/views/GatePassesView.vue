@@ -2,7 +2,7 @@
 import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { Plus, X } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import GatePassesDataTable from '../components/GatePassesDataTable.vue'
@@ -11,8 +11,8 @@ import { createGatePassesColumns } from '../components/gatePassesColumns'
 import { useGatePassDialogs } from '../composables/useGatePassDialogs'
 import { useGatePasses } from '../composables/useGatePasses'
 
-const { hasPermission } = useAuthSession()
-const canManage = computed(() => hasPermission('counseling-gate-passes.manage'))
+const { can } = useRoleGuard()
+const canManage = computed(() => can('counseling-gate-passes.manage'))
 
 const {
   page,
@@ -97,33 +97,29 @@ const columns = computed(() =>
         data-testid="add-gate-pass-button"
         @click="openCreate"
       >
-        <Plus aria-hidden="true" />
-        Catat Izin
+        <Plus aria-hidden="true" /> Catat Izin
       </Button>
     </template>
-
     <Badge
       v-if="studentId"
       variant="secondary"
       class="w-fit gap-2"
     >
-      <span>Filter santri aktif</span>
+      <span>Filter siswa aktif</span>
       <button
         type="button"
-        aria-label="Hapus filter santri"
+        aria-label="Hapus filter siswa"
         @click="studentId = ''"
       >
         <X class="size-3" />
       </button>
     </Badge>
-
     <ServiceUnavailable
       v-if="isError"
       subject="Data izin keluar-masuk"
-      message="Terjadi kesalahan saat mengambil daftar izin santri."
+      message="Terjadi kesalahan saat mengambil daftar izin siswa."
       :retry="() => void refetch()"
     />
-
     <GatePassesDataTable
       v-else
       v-model:page="page"
@@ -143,7 +139,6 @@ const columns = computed(() =>
       :is-loading="isPending"
       @reset-filters="resetFilters"
     />
-
     <template #dialogs>
       <GatePassesDialogs
         v-model:form-open="formOpen"

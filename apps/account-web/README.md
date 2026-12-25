@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Aplikasi 241 Akun MTs Persis 241 Al-Ikhlash: gerbang login SSO terpusat, peluncur 12 aplikasi Bento berbasis hak akses, ringkasan profil dan agenda opsional, serta manajemen profil dan kata sandi mandiri.
+Aplikasi Akun MTs Persis 241 Al-Ikhlash: gerbang login SSO terpusat, peluncur 12 aplikasi Bento berbasis hak akses, ringkasan profil dan agenda opsional, serta manajemen profil dan kata sandi mandiri.
 
 ## Depends on
 

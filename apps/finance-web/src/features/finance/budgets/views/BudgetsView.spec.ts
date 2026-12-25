@@ -18,9 +18,7 @@ vi.mock('vue-router', () => ({
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => held.codes.includes(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => held.codes.includes(code) }),
 }))
 
 vi.mock('../api/budgetsApi', () => ({
@@ -39,7 +37,7 @@ vi.mock('../api/budgetsApi', () => ({
 vi.mock('../../settings/api/fundsApi', () => ({
   fundsApi: {
     listFunds: vi.fn(),
-    listCategories: vi.fn(),
+    listAllCategories: vi.fn(),
   },
 }))
 
@@ -162,7 +160,7 @@ const sampleFunds = [
   {
     id: 'fund-tab',
     code: 'TABUNGAN',
-    name: 'Tabungan Santri',
+    name: 'Tabungan Siswa',
     restriction: 'RESTRICTED' as const,
     kind: 'SAVINGS' as const,
     description: null,
@@ -278,9 +276,7 @@ describe('BudgetsView', () => {
     ]
     vi.mocked(budgetsApi.list).mockResolvedValue(samplePlans)
     vi.mocked(fundsApi.listFunds).mockResolvedValue(sampleFunds)
-    vi.mocked(fundsApi.listCategories).mockImplementation((fundId) =>
-      Promise.resolve(sampleCategories.filter((cat) => cat.fundId === fundId)),
-    )
+    vi.mocked(fundsApi.listAllCategories).mockResolvedValue(sampleCategories)
     vi.mocked(referencesApi.listAcademicYears).mockResolvedValue([
       { id: 'ay-1', name: '2026/2027', isActive: true },
     ])
@@ -311,7 +307,7 @@ describe('BudgetsView', () => {
     const dialog = wrapper.get('[data-testid="budget-form-dialog"]')
     const fundSelect = dialog.get('[data-testid="budget-line-fund-0"]')
     expect(fundSelect.text()).toContain('SPP')
-    expect(fundSelect.text()).not.toContain('Tabungan Santri')
+    expect(fundSelect.text()).not.toContain('Tabungan Siswa')
 
     await dialog
       .get('[data-testid="budget-academic-year-select"]')

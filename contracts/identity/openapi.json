@@ -1,9 +1,27 @@
 {
   "components": {
     "schemas": {
+      "AccountLookupQuery": {
+        "properties": {
+          "nik": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "AccountLookupResponseDto": {
         "properties": {
           "nikOwnerId": {
+            "format": "uuid",
             "type": [
               "string",
               "null"
@@ -15,6 +33,20 @@
         },
         "required": [
           "usernameTaken"
+        ],
+        "type": "object"
+      },
+      "AccountLookupsDto": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountLookupQuery"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "accounts"
         ],
         "type": "object"
       },
@@ -122,6 +154,7 @@
           "data": {
             "properties": {
               "nikOwnerId": {
+                "format": "uuid",
                 "type": [
                   "string",
                   "null"
@@ -1659,6 +1692,12 @@
               "address": {
                 "type": "string"
               },
+              "email": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "name": {
                 "type": "string"
               },
@@ -1669,6 +1708,12 @@
                 ]
               },
               "nsm": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "phone": {
                 "type": [
                   "string",
                   "null"
@@ -1721,35 +1766,6 @@
               "id",
               "schoolUnitId",
               "socialMediaId"
-            ],
-            "type": "object"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
-      "ApiResponse_SchoolUnitTypeDeletedResponseDto": {
-        "properties": {
-          "data": {
-            "properties": {
-              "success": {
-                "type": "boolean"
-              }
-            },
-            "required": [
-              "success"
             ],
             "type": "object"
           },
@@ -2000,6 +2016,45 @@
         ],
         "type": "object"
       },
+      "ApiResponse_Vec_AccountLookupResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "nikOwnerId": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "usernameTaken": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "usernameTaken"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ApiResponse_Vec_AddressesForUserDto": {
         "properties": {
           "data": {
@@ -2162,7 +2217,13 @@
                 "action": {
                   "type": "string"
                 },
+                "actionLabel": {
+                  "type": "string"
+                },
                 "app": {
+                  "type": "string"
+                },
+                "appLabel": {
                   "type": "string"
                 },
                 "code": {
@@ -2184,6 +2245,9 @@
                 "module": {
                   "type": "string"
                 },
+                "moduleLabel": {
+                  "type": "string"
+                },
                 "updatedAt": {
                   "format": "date-time",
                   "type": "string"
@@ -2191,9 +2255,12 @@
               },
               "required": [
                 "app",
+                "appLabel",
                 "id",
                 "module",
+                "moduleLabel",
                 "action",
+                "actionLabel",
                 "code",
                 "createdAt",
                 "updatedAt"
@@ -2768,30 +2835,6 @@
                 "url"
               ],
               "type": "object"
-            },
-            "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
-      "ApiResponse_Vec_String": {
-        "properties": {
-          "data": {
-            "items": {
-              "type": "string"
             },
             "type": "array"
           },
@@ -4031,7 +4074,13 @@
           "action": {
             "type": "string"
           },
+          "actionLabel": {
+            "type": "string"
+          },
           "app": {
+            "type": "string"
+          },
+          "appLabel": {
             "type": "string"
           },
           "code": {
@@ -4053,6 +4102,9 @@
           "module": {
             "type": "string"
           },
+          "moduleLabel": {
+            "type": "string"
+          },
           "updatedAt": {
             "format": "date-time",
             "type": "string"
@@ -4060,9 +4112,12 @@
         },
         "required": [
           "app",
+          "appLabel",
           "id",
           "module",
+          "moduleLabel",
           "action",
+          "actionLabel",
           "code",
           "createdAt",
           "updatedAt"
@@ -4503,6 +4558,13 @@
       },
       "ProvisionAccountDto": {
         "properties": {
+          "id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "passwordHash": {
             "type": "string"
           },
@@ -4545,6 +4607,7 @@
             ]
           },
           "birthDate": {
+            "format": "date",
             "type": "string"
           },
           "birthPlace": {
@@ -4694,6 +4757,13 @@
       },
       "ResetPasswordsDto": {
         "properties": {
+          "actorId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "userIds": {
             "items": {
               "format": "uuid",
@@ -5018,6 +5088,12 @@
           "address": {
             "type": "string"
           },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "name": {
             "type": "string"
           },
@@ -5028,6 +5104,12 @@
             ]
           },
           "nsm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
             "type": [
               "string",
               "null"
@@ -5205,17 +5287,6 @@
         ],
         "type": "object"
       },
-      "SchoolUnitTypeDeletedResponseDto": {
-        "properties": {
-          "success": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "success"
-        ],
-        "type": "object"
-      },
       "SchoolUnitTypeItemResponseDto": {
         "properties": {
           "code": {
@@ -5336,6 +5407,7 @@
       "UpdateAccountProfileDto": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -5514,6 +5586,7 @@
       "UpdateProfileDto": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -5983,6 +6056,42 @@
               }
             }
           },
+          "401": {}
+        },
+        "security": [
+          {
+            "provisioning_token": []
+          }
+        ],
+        "tags": [
+          "Accounts"
+        ]
+      }
+    },
+    "/accounts/lookups": {
+      "post": {
+        "operationId": "lookups",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountLookupsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_AccountLookupResponseDto"
+                }
+              }
+            }
+          },
+          "400": {},
           "401": {}
         },
         "security": [
@@ -6891,7 +7000,10 @@
             "required": false,
             "schema": {
               "format": "int64",
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
           {
@@ -6900,7 +7012,10 @@
             "required": false,
             "schema": {
               "format": "int64",
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
           {
@@ -7243,7 +7358,7 @@
           "required": true
         },
         "responses": {
-          "200": {},
+          "204": {},
           "401": {},
           "403": {},
           "404": {},
@@ -7404,7 +7519,7 @@
         ]
       }
     },
-    "/profiles/batch": {
+    "/profiles/by-ids": {
       "post": {
         "operationId": "batch_profiles",
         "requestBody": {
@@ -7428,42 +7543,6 @@
             }
           },
           "400": {},
-          "401": {}
-        },
-        "security": [
-          {
-            "provisioning_token": []
-          }
-        ],
-        "tags": [
-          "Profiles"
-        ]
-      }
-    },
-    "/profiles/by-role/{roleCode}": {
-      "get": {
-        "operationId": "list_user_ids_by_role",
-        "parameters": [
-          {
-            "description": "Role code",
-            "in": "path",
-            "name": "roleCode",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_String"
-                }
-              }
-            }
-          },
           "401": {}
         },
         "security": [
@@ -8134,7 +8213,10 @@
             "required": false,
             "schema": {
               "format": "int64",
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
           {
@@ -8143,7 +8225,10 @@
             "required": false,
             "schema": {
               "format": "int64",
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
           {
@@ -8607,7 +8692,7 @@
           "required": true
         },
         "responses": {
-          "200": {},
+          "204": {},
           "401": {},
           "403": {},
           "404": {},
@@ -8994,15 +9079,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_SchoolUnitTypeDeletedResponseDto"
-                }
-              }
-            }
-          },
+          "204": {},
           "401": {},
           "403": {},
           "404": {}
@@ -9305,7 +9382,7 @@
           }
         ],
         "responses": {
-          "200": {},
+          "204": {},
           "401": {},
           "403": {},
           "404": {}
@@ -9336,7 +9413,7 @@
           }
         ],
         "responses": {
-          "200": {},
+          "204": {},
           "401": {},
           "403": {},
           "404": {}

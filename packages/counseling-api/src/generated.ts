@@ -807,12 +807,6 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_bool: {
-            data: boolean;
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
         ApiResponse_CaseDetailDto: {
             data: {
                 assignedCounselorName?: string | null;
@@ -1213,8 +1207,8 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_Option_SchoolProfileRef: {
-            data: null | {
+        ApiResponse_SchoolProfileRef: {
+            data: {
                 address?: string | null;
                 email?: string | null;
                 name: string;
@@ -1386,11 +1380,13 @@ export interface components {
                 /** Format: uuid */
                 academicYearId?: string | null;
                 academicYearName?: string | null;
+                /** Format: date */
                 endDate?: string | null;
                 /** Format: uuid */
                 id: string;
                 isActive: boolean;
                 name: string;
+                /** Format: date */
                 startDate?: string | null;
                 typeName?: string | null;
             }[];
@@ -1745,14 +1741,6 @@ export interface components {
             startDate: string;
             status: components["schemas"]["ActivityStatus"];
             title: string;
-        };
-        EmployeeDirectoryRef: {
-            /** Format: uuid */
-            id: string;
-            nip?: string | null;
-            positions?: string[];
-            /** Format: uuid */
-            userId: string;
         };
         EmployeeReferenceDto: {
             fullName?: string | null;
@@ -2598,11 +2586,13 @@ export interface components {
             /** Format: uuid */
             academicYearId?: string | null;
             academicYearName?: string | null;
+            /** Format: date */
             endDate?: string | null;
             /** Format: uuid */
             id: string;
             isActive: boolean;
             name: string;
+            /** Format: date */
             startDate?: string | null;
             typeName?: string | null;
         };
@@ -2614,13 +2604,6 @@ export interface components {
         SignerRoleSlot: "PRINCIPAL" | "STUDENT_AFFAIRS" | "COUNSELOR" | "OTHER";
         /** @enum {string} */
         SortOrder: "asc" | "desc";
-        StudentBasicRef: {
-            /** Format: uuid */
-            id: string;
-            nis: string;
-            /** Format: uuid */
-            userId: string;
-        };
         StudentContextDto: {
             /** Format: uuid */
             classroomId?: string | null;
@@ -2634,16 +2617,6 @@ export interface components {
             studentId: string;
             /** Format: uuid */
             studentUserId: string;
-        };
-        StudentDirectoryRef: {
-            /** Format: uuid */
-            activeClassroomId?: string | null;
-            /** Format: uuid */
-            id: string;
-            nis: string;
-            nisn?: string;
-            /** Format: uuid */
-            userId: string;
         };
         StudentGuidanceProfileDto: {
             activeAcademicYearLabel?: string | null;
@@ -2671,19 +2644,6 @@ export interface components {
             /** Format: int64 */
             violationCount: number;
             warningHistory: components["schemas"]["StudentWarningHistoryItemDto"][];
-        };
-        StudentPersonalDataPartyRef: {
-            name: string;
-            occupation?: string | null;
-        };
-        StudentPersonalDataRef: {
-            father?: components["schemas"]["StudentPersonalDataPartyRef"] | null;
-            guardian?: components["schemas"]["StudentPersonalDataPartyRef"] | null;
-            /** Format: uuid */
-            id: string;
-            mother?: components["schemas"]["StudentPersonalDataPartyRef"] | null;
-            /** Format: uuid */
-            userId: string;
         };
         StudentProfileCaseDto: {
             assignedCounselorName?: string | null;
@@ -2785,19 +2745,6 @@ export interface components {
             /** Format: uuid */
             classroomId?: string | null;
             classroomName?: string | null;
-            fullName?: string | null;
-            /** Format: uuid */
-            gradeId?: string | null;
-            gradeName?: string | null;
-            /** Format: uuid */
-            id: string;
-            nis: string;
-            nisn?: string | null;
-            status: string;
-            /** Format: uuid */
-            userId: string;
-        };
-        StudentSearchRef: {
             fullName?: string | null;
             /** Format: uuid */
             gradeId?: string | null;
@@ -2949,15 +2896,12 @@ export interface components {
         UpdateLetterSettingsInput: {
             academicYearCode: string;
             accreditationBar?: string | null;
-            addressLines: string;
             arabicInstitutionName: string;
             closingMottoArabic: string;
             defaultCity: string;
-            email?: string | null;
             institutionCode: string;
             institutionTitle: string;
             numberPattern: string;
-            phone?: string | null;
         };
         UpdateSessionInput: {
             actionPlan?: string | null;
@@ -3149,13 +3093,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {
@@ -3285,13 +3227,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {
@@ -3476,13 +3416,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {
@@ -3698,13 +3636,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {
@@ -3893,13 +3829,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
         };
     };
@@ -4056,13 +3990,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {
@@ -4267,13 +4199,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {
@@ -4403,13 +4333,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {
@@ -4746,13 +4674,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {
@@ -4849,13 +4775,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {
@@ -5306,10 +5230,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_Option_SchoolProfileRef"];
+                    "application/json": components["schemas"]["ApiResponse_SchoolProfileRef"];
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5524,13 +5456,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
             403: {
                 headers: {

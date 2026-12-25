@@ -17,7 +17,7 @@ use crate::modules::reference_data::domain::{InventoryStatusKey, require_trimmed
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateLoanInput {
+pub(crate) struct CreateLoanInput {
     pub expected_return_date: Date,
     pub purpose: String,
     pub unit_ids: Vec<Uuid>,

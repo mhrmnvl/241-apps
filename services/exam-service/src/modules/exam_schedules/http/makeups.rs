@@ -7,7 +7,7 @@ use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::modules::exam_schedules::dtos::{
+use crate::modules::exam_schedules::dto::{
     AbsenteeDto, AddParticipantsRequest, CreateMakeupRequest, ExamScheduleDto, ParticipantDto,
 };
 use crate::modules::exam_schedules::use_cases;

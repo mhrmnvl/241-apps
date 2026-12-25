@@ -36,16 +36,10 @@ function makeStudent(id: string, name: string, nis: string): StudentRef {
     nis,
     nisn: `00${nis}`,
     status: 'ACTIVE',
-    enrollments: [],
-    user: {
-      id: `user-${id}`,
-      username: nis,
-      isActive: true,
-      profile: {
-        name,
-        gender: 'FEMALE',
-      },
-    },
+    name,
+    username: nis,
+    gender: 'FEMALE',
+    isActive: true,
   }
 }
 

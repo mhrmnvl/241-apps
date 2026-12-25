@@ -185,7 +185,7 @@ mod tests {
 
     fn sample_hero() -> Value {
         json!({
-            "eyebrow": "Penerimaan Santri Baru · MTs Persis 241 Al-Ikhlash",
+            "eyebrow": "Penerimaan Siswa Baru · MTs Persis 241 Al-Ikhlash",
             "titleLines": ["Di sini, cerita", "barumu dimulai."],
             "description": "Kenali lingkungan belajarmu.",
             "registerLabel": "Mulai pendaftaran",
@@ -194,12 +194,12 @@ mod tests {
             "photoNoteLines": ["Awal langkah.", "Banyak cerita."],
             "schoolPhoto": {
                 "image": { "src": "/hero/baiat.webp" },
-                "alt": "Santri berbaris",
-                "caption": "Bai'at santri"
+                "alt": "Siswa berbaris",
+                "caption": "Bai'at siswa"
             },
             "studyPhoto": {
                 "image": { "imageId": IMG_UUID },
-                "alt": "Santri menghafal",
+                "alt": "Siswa menghafal",
                 "title": "Tahfidz",
                 "tag": "Program unggulan"
             }
@@ -272,7 +272,7 @@ mod tests {
             "description": "Mulai dengan satu akun.",
             "registerLabel": "Mulai pendaftaran",
             "requirementsLabel": "Periksa persyaratan",
-            "photo": { "image": { "src": "/hero/baiat.webp" }, "alt": "Orang tua santri" }
+            "photo": { "image": { "src": "/hero/baiat.webp" }, "alt": "Orang tua siswa" }
         })
     }
 

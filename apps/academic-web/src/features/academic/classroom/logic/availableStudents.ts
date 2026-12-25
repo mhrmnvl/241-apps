@@ -10,12 +10,7 @@ export function filterAvailableStudents(
   )
   return activeStudents
     .filter((student) => !enrolledStudentIds.has(student.id))
-    .sort((a, b) =>
-      (a.user.profile?.name ?? '').localeCompare(
-        b.user.profile?.name ?? '',
-        'id',
-      ),
-    )
+    .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '', 'id'))
 }
 
 export function resolveClassroomSupervisorName(

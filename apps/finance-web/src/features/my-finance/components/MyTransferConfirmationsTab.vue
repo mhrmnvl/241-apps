@@ -53,18 +53,15 @@ const columns = createMyTransferConfirmationColumns({
       @open-dialog="emit('openDialog')"
       @copy-account-number="emit('copyAccountNumber', $event)"
     />
-
     <h3 class="text-control font-semibold text-foreground">
       Riwayat Konfirmasi Transfer
     </h3>
-
     <ServiceUnavailable
       v-if="isError"
       subject="Riwayat konfirmasi transfer"
       message="Terjadi gangguan saat mengambil data konfirmasi transfer."
       :retry="() => emit('refetch')"
     />
-
     <DataTable
       v-else
       mobile="cards"
@@ -85,7 +82,6 @@ const columns = createMyTransferConfirmationColumns({
           :options="statusOptions"
         />
       </template>
-
       <template #empty>
         <DataTableEmpty message="Belum ada konfirmasi transfer yang dikirim." />
       </template>

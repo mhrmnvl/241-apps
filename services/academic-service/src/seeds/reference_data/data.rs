@@ -11,6 +11,12 @@ pub const CALENDAR_TYPE_NAMES: [&str; 10] = [
     "Lainnya",
 ];
 
+pub const HOLIDAY_TYPE_NAMES: [&str; 3] = [
+    "Hari Libur Nasional",
+    "Hari Libur Mingguan",
+    "Hari Libur Sekolah",
+];
+
 #[derive(Debug, Clone, Copy)]
 pub struct CalendarSeedEntry {
     pub title: &'static str,

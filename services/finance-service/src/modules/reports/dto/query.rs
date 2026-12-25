@@ -3,14 +3,14 @@ use serde::Deserialize;
 use utoipa::IntoParams;
 use uuid::Uuid;
 
+use crate::clients::student_lookup::StudentStatusFilter;
 use crate::modules::reports::domain::ExportFormat;
-use crate::platform::student_lookup::StudentStatusFilter;
 use crate::shared::enums::PayerKind;
 
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct ActivityReportQuery {
+pub(crate) struct ActivityReportQuery {
     pub from_date: Option<Date>,
     pub to_date: Option<Date>,
 }
@@ -18,7 +18,7 @@ pub struct ActivityReportQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct CashbookReportQuery {
+pub(crate) struct CashbookReportQuery {
     pub from_date: Option<Date>,
     pub to_date: Option<Date>,
     pub cash_account_id: Option<Uuid>,
@@ -28,7 +28,7 @@ pub struct CashbookReportQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct FundCashbookReportQuery {
+pub(crate) struct FundCashbookReportQuery {
     pub from_date: Option<Date>,
     pub to_date: Option<Date>,
     pub fund_id: Option<Uuid>,
@@ -37,7 +37,7 @@ pub struct FundCashbookReportQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct GeneralLedgerReportQuery {
+pub(crate) struct GeneralLedgerReportQuery {
     pub from_date: Option<Date>,
     pub to_date: Option<Date>,
     pub account_id: Option<Uuid>,
@@ -47,7 +47,7 @@ pub struct GeneralLedgerReportQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct TrialBalanceReportQuery {
+pub(crate) struct TrialBalanceReportQuery {
     pub from_date: Option<Date>,
     pub to_date: Option<Date>,
     pub as_of_date: Option<Date>,
@@ -57,14 +57,14 @@ pub struct TrialBalanceReportQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct BalanceSheetReportQuery {
+pub(crate) struct BalanceSheetReportQuery {
     pub as_of_date: Option<Date>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct CashFlowReportQuery {
+pub(crate) struct CashFlowReportQuery {
     pub from_date: Option<Date>,
     pub to_date: Option<Date>,
     pub fund_id: Option<Uuid>,
@@ -73,7 +73,7 @@ pub struct CashFlowReportQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct ArrearsReportQuery {
+pub(crate) struct ArrearsReportQuery {
     pub as_of_date: Option<Date>,
     pub payer_kind: Option<PayerKind>,
     pub student_status: Option<StudentStatusFilter>,
@@ -87,7 +87,7 @@ pub struct ArrearsReportQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct StudentBillsReportQuery {
+pub(crate) struct StudentBillsReportQuery {
     pub as_of_date: Option<Date>,
     pub academic_year_id: Option<Uuid>,
     pub fund_id: Option<Uuid>,
@@ -96,7 +96,7 @@ pub struct StudentBillsReportQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct SavingsRecapReportQuery {
+pub(crate) struct SavingsRecapReportQuery {
     pub as_of_date: Option<Date>,
     pub search: Option<String>,
     pub is_active: Option<bool>,
@@ -105,7 +105,11 @@ pub struct SavingsRecapReportQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct SavingsCardReportQuery {
+#[expect(
+    clippy::struct_field_names,
+    reason = "the names of the filters in the API"
+)]
+pub(crate) struct SavingsCardReportQuery {
     pub as_of_date: Option<Date>,
     pub from_date: Option<Date>,
     pub to_date: Option<Date>,
@@ -114,7 +118,7 @@ pub struct SavingsCardReportQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct ExportReportQuery {
+pub(crate) struct ExportReportQuery {
     #[param(value_type = Option<ExportFormat>)]
     pub format: Option<String>,
     pub from_date: Option<Date>,

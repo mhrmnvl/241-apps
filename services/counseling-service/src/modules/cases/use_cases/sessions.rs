@@ -86,8 +86,7 @@ pub(crate) async fn create(
     write_case_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.session.created",
-        "counseling_session",
+        "counseling-sessions.create",
         dto.id,
         Some(audit_meta),
     )
@@ -109,8 +108,7 @@ pub(crate) async fn update(
     write_case_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.session.updated",
-        "counseling_session",
+        "counseling-sessions.update",
         updated.id,
         Some(audit_meta),
     )
@@ -129,8 +127,7 @@ pub(crate) async fn delete(
     write_case_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.session.deleted",
-        "counseling_session",
+        "counseling-sessions.delete",
         session_id,
         Some(json!({ "caseId": case_id })),
     )

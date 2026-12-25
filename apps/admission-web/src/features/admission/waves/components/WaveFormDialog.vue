@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { FormDialog } from '@mts241alikhlash/ui'
 import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { computed, watch } from 'vue'
@@ -40,7 +41,7 @@ watch(
   () => [props.open, props.wave] as const,
   ([isOpen, current]) => {
     if (!isOpen) return
-    const activeYear = props.academicYears.find((y) => y.isActive)?.id ?? ''
+    const activeYear = findActive(props.academicYears)?.id ?? ''
     resetForm({
       values: {
         code: current?.code ?? '',

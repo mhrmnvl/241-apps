@@ -2,15 +2,16 @@ use std::collections::HashMap;
 
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::StudentAchievement;
+use crate::clients::enrollment_lookup::EnrollmentSummary;
+use crate::clients::profile_lookup::ProfileSummary;
+use crate::clients::student_identity::ParentContactDto;
 use crate::modules::homeroom::domain::{cmp_name, format_achievement_note};
-use crate::modules::homeroom::dtos::{
-    AbsenceTotalsDto, HomeroomAchievementDto, HomeroomCocurricularDto, HomeroomStudentDto,
+use crate::modules::homeroom::dto::{
+    HomeroomAchievementDto, HomeroomCocurricularDto, HomeroomStudentDto,
 };
 use crate::modules::homeroom::repo::homeroom_records::StoredHomeroomRecord;
-use crate::platform::academic_lookup::StudentAchievement;
-use crate::platform::enrollment_lookup::EnrollmentSummary;
-use crate::platform::profile_lookup::ProfileSummary;
-use crate::platform::student_identity::ParentContactDto;
+use crate::shared::rapor_types::PrintedAbsenceDto;
 
 pub(super) fn group_achievements(
     rows: Vec<StudentAchievement>,
@@ -45,7 +46,7 @@ fn build_student_dto(
     profile: Option<&ProfileSummary>,
     parent_contacts: Vec<ParentContactDto>,
     saved: Option<StoredHomeroomRecord>,
-    prefill: AbsenceTotalsDto,
+    prefill: PrintedAbsenceDto,
     achievements: Vec<HomeroomAchievementDto>,
     cocurriculars: Vec<HomeroomCocurricularDto>,
 ) -> HomeroomStudentDto {
@@ -90,7 +91,7 @@ pub(super) fn assemble_students(
     profiles: &HashMap<Uuid, ProfileSummary>,
     contacts: &mut HashMap<Uuid, Vec<ParentContactDto>>,
     saved: &mut HashMap<Uuid, StoredHomeroomRecord>,
-    attendance_map: &HashMap<Uuid, AbsenceTotalsDto>,
+    attendance_map: &HashMap<Uuid, PrintedAbsenceDto>,
     achievements: &mut HashMap<Uuid, Vec<HomeroomAchievementDto>>,
     cocurriculars: &mut HashMap<Uuid, Vec<HomeroomCocurricularDto>>,
 ) -> Vec<HomeroomStudentDto> {

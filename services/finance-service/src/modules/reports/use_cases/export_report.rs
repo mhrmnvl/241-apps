@@ -3,12 +3,11 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::export_payload::load_payload;
+use crate::clients::student_lookup::StudentStatusFilter;
 use crate::modules::reports::domain::{
     build_export_filename, parse_export_format, parse_report_type,
 };
 use crate::modules::reports::excel::build_report_workbook;
-use crate::platform::identity_lookup::SchoolProfileRef;
-use crate::platform::student_lookup::StudentStatusFilter;
 use crate::shared::enums::PayerKind;
 use crate::state::FinanceState;
 
@@ -42,22 +41,11 @@ pub(crate) async fn execute(
 ) -> Result<ExportReportResult, AppError> {
     let report_type = parse_report_type(&input.report_type)?;
     let format = parse_export_format(input.format.as_deref())?;
-    let (payload_res, profile) = tokio::join!(
+    let (payload, profile) = tokio::try_join!(
         load_payload(state, report_type, input),
-        load_school_profile_fail_soft(state),
-    );
-    let payload = payload_res?;
-    let bytes = build_report_workbook(&payload, profile.as_ref())?;
+        state.identity_lookup.get_school_profile(),
+    )?;
+    let bytes = build_report_workbook(&payload, &profile)?;
     let filename = build_export_filename(&payload, format);
     Ok(ExportReportResult { bytes, filename })
-}
-
-async fn load_school_profile_fail_soft(state: &FinanceState) -> Option<SchoolProfileRef> {
-    match state.identity_lookup.get_school_profile().await {
-        Ok(profile) => profile,
-        Err(err) => {
-            tracing::warn!(error = %err, "school profile lookup failed for report export; using default header");
-            None
-        }
-    }
 }

@@ -6,7 +6,7 @@
     "**/*.css"
   ],
   "version": "0.1.0",
-  "description": "241 Kepegawaian: kepegawaian, presensi, izin & cuti, pola kerja, kartu & kiosk presensi, dan penggajian",
+  "description": "Kepegawaian: kepegawaian, presensi, izin & cuti, pola kerja, kartu & kiosk presensi, dan penggajian",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -24,7 +24,6 @@
   },
   "dependencies": {
     "@lucide/vue": "catalog:",
-    "@mts241alikhlash/academic-api": "workspace:*",
     "@mts241alikhlash/employee-api": "workspace:*",
     "@mts241alikhlash/platform": "workspace:*",
     "@mts241alikhlash/presence-api": "workspace:*",

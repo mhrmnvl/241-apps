@@ -55,6 +55,6 @@ pub(super) async fn update(
     repo::update(pool, id, name.as_deref(), location, input.is_active).await
 }
 
-pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<DeviceDto, AppError> {
+pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
     repo::soft_delete(pool, id).await
 }

@@ -184,6 +184,14 @@ export function todayWib(now: Date = new Date()): string {
   return toDateInput(now)
 }
 
+export function currentYearWib(now?: Date): number {
+  return Number(todayWib(now).slice(0, 4))
+}
+
+export function currentMonthWib(now?: Date): number {
+  return Number(todayWib(now).slice(5, 7))
+}
+
 export function toDateInput(value: DateValue): string {
   const parsed = parseDate(value)
   return parsed ? formatWith(INPUT_FORMATTERS, parsed).slice(0, 10) : ''

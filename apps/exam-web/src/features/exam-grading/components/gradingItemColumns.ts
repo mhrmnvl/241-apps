@@ -8,6 +8,7 @@ import {
   TooltipTrigger,
 } from '@mts241alikhlash/ui/tooltip'
 import { Check, X } from '@lucide/vue'
+import { typeLabel } from '@/features/exam-bank/types'
 import type { GradingItem } from '../types'
 import {
   answerText,
@@ -16,7 +17,6 @@ import {
   chosenKeys,
   isAnswered,
   isCorrectable,
-  itemTypeLabel,
 } from '../types'
 import ScoreCell from './ScoreCell.vue'
 
@@ -104,9 +104,9 @@ export function buildGradingItemColumns(
       meta: {
         align: 'center',
         mobileLabel: 'Jenis',
-        mobileValue: (item: GradingItem) => itemTypeLabel(item.type),
+        mobileValue: (item: GradingItem) => typeLabel(item.type),
       },
-      cell: ({ row }) => itemTypeLabel(row.original.type),
+      cell: ({ row }) => typeLabel(row.original.type),
     },
     {
       id: 'question',

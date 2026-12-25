@@ -31,7 +31,7 @@ export const profileRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       title: 'Profil Pengguna',
-      requiredPermission: 'profiles.read',
+      requiredPermission: 'users.read',
       breadcrumbs: [{ title: 'Profil', href: '#' }, { title: 'Detail Profil' }],
     },
   },
@@ -42,7 +42,7 @@ export const profileRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       title: 'Ubah Data Diri',
-      requiredPermission: 'profiles.update',
+      requiredPermission: 'users.update',
       breadcrumbs: [
         { title: 'Profil', href: '/profile' },
         { title: 'Ubah Data Diri' },

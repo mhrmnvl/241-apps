@@ -1,7 +1,7 @@
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::modules::parents::domain::{ParentDto, UpdateParentInput};
+use crate::modules::parents::domain::{ParentDto, StoredContact, UpdateParentInput};
 use crate::modules::parents::repo;
 use crate::modules::parents::use_cases::{
     decorate_one, duplicate_nik_error, not_found_error, require_active_occupation,
@@ -13,10 +13,14 @@ pub(crate) async fn execute(
     id: Uuid,
     input: UpdateParentInput,
 ) -> Result<ParentDto, AppError> {
-    let validated = input.validate()?;
     let existing = repo::find_by_id(&state.pool, id)
         .await?
         .ok_or_else(not_found_error)?;
+    let validated = input.validate(StoredContact {
+        nik: &existing.nik,
+        email: existing.email.as_deref(),
+        phone: existing.phone.as_deref(),
+    })?;
     if let Some(ref nik) = validated.nik
         && nik != &existing.nik
         && repo::exists_by_nik(&state.pool, nik, Some(id)).await?

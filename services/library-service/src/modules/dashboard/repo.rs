@@ -8,7 +8,7 @@ use uuid::Uuid;
 
 #[derive(Debug, Clone, Serialize, ToSchema, FromRow)]
 #[serde(rename_all = "camelCase")]
-pub struct TopBorrowedTitle {
+pub(crate) struct TopBorrowedTitle {
     pub title_id: Uuid,
     pub title: String,
     pub author: String,
@@ -17,7 +17,7 @@ pub struct TopBorrowedTitle {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct LibraryDashboard {
+pub(crate) struct LibraryDashboard {
     pub total_titles: i64,
     pub total_copies: i64,
     pub available_copies: i64,

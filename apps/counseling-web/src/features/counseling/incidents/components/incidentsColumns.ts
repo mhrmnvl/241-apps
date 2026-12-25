@@ -21,7 +21,7 @@ export interface IncidentColumnHandlers {
   canDelete: boolean
   onView: (incident: Incident) => void
   onEdit: (incident: Incident) => void
-  onDelete: (incident: Incident) => Promise<boolean>
+  onDelete: (incident: Incident) => Promise<void>
   onPrintSlip: (incident: Incident) => void
 }
 
@@ -51,7 +51,7 @@ export function createIncidentColumns(
     },
     {
       accessorKey: 'studentNameSnapshot',
-      header: 'Santri',
+      header: 'Siswa',
       enableSorting: false,
       meta: { strong: true, mobile: 'title' },
       cell: ({ row }) =>

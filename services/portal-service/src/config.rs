@@ -4,14 +4,11 @@ use platform_core::config::{ConfigError, EnvReader, PlatformConfig};
 use platform_core::storage::S3StorageConfig;
 
 pub const DEFAULT_PORT: u16 = 3600;
-pub const DEFAULT_S3_SIGNED_URL_EXPIRY_SECONDS: u64 = 3_600;
-pub const MIN_S3_SIGNED_URL_EXPIRY_SECONDS: u64 = 60;
-pub const MAX_S3_SIGNED_URL_EXPIRY_SECONDS: u64 = 604_800;
-pub const DEFAULT_PROFILE_LOOKUP_CACHE_TTL_MS: u64 = 60_000;
+pub const DEFAULT_PROFILE_LOOKUP_CACHE_TTL: Duration = Duration::from_mins(1);
 pub const DEFAULT_PROFILE_LOOKUP_CACHE_MAX_ENTRIES: usize = 1_000;
-pub const DEFAULT_SCHOOL_SNAPSHOT_TIMEOUT_MS: u64 = 3_000;
-pub const DEFAULT_SCHOOL_SNAPSHOT_CACHE_TTL_MS: u64 = 300_000;
-pub const DEFAULT_PORTAL_PUBLIC_CACHE_TTL_MS: u64 = 60_000;
+pub const DEFAULT_SCHOOL_SNAPSHOT_TIMEOUT: Duration = Duration::from_secs(3);
+pub const DEFAULT_SCHOOL_SNAPSHOT_CACHE_TTL: Duration = Duration::from_mins(5);
+pub const DEFAULT_PORTAL_PUBLIC_CACHE_TTL: Duration = Duration::from_mins(1);
 pub const DEFAULT_PORTAL_BASE_URL: &str = "http://localhost:3600";
 pub const DEFAULT_PORTAL_DIST_PATH: &str = "./public";
 
@@ -20,7 +17,7 @@ pub struct PortalConfig {
     pub platform: PlatformConfig,
     pub storage: S3StorageConfig,
     pub s3_public_endpoint: String,
-    pub s3_signed_url_expiry_secs: u64,
+    pub s3_signed_url_ttl: Duration,
     pub academic_service_url: Option<String>,
     pub employee_service_url: Option<String>,
     pub student_service_url: Option<String>,
@@ -49,30 +46,24 @@ impl PortalConfig {
             platform: PlatformConfig::from_reader(&env, DEFAULT_PORT)?,
             storage,
             s3_public_endpoint,
-            s3_signed_url_expiry_secs: parse_presign_expiry(&env)?,
+            s3_signed_url_ttl: env.signed_url_ttl()?,
             academic_service_url: env.optional("ACADEMIC_SERVICE_URL"),
             employee_service_url: env.optional("EMPLOYEE_SERVICE_URL"),
             student_service_url: env.optional("STUDENT_SERVICE_URL"),
-            profile_lookup_cache_ttl: Duration::from_millis(env.parsed(
-                "PROFILE_LOOKUP_CACHE_TTL_MS",
-                DEFAULT_PROFILE_LOOKUP_CACHE_TTL_MS,
-            )?),
+            profile_lookup_cache_ttl: env
+                .duration("PROFILE_LOOKUP_CACHE_TTL", DEFAULT_PROFILE_LOOKUP_CACHE_TTL)?,
             profile_lookup_cache_max_entries: env.parsed(
                 "PROFILE_LOOKUP_CACHE_MAX_ENTRIES",
                 DEFAULT_PROFILE_LOOKUP_CACHE_MAX_ENTRIES,
             )?,
-            school_snapshot_timeout: Duration::from_millis(env.parsed(
-                "SCHOOL_SNAPSHOT_TIMEOUT_MS",
-                DEFAULT_SCHOOL_SNAPSHOT_TIMEOUT_MS,
-            )?),
-            school_snapshot_cache_ttl: Duration::from_millis(env.parsed(
-                "SCHOOL_SNAPSHOT_CACHE_TTL_MS",
-                DEFAULT_SCHOOL_SNAPSHOT_CACHE_TTL_MS,
-            )?),
-            portal_public_cache_ttl: Duration::from_millis(env.parsed(
-                "PORTAL_PUBLIC_CACHE_TTL_MS",
-                DEFAULT_PORTAL_PUBLIC_CACHE_TTL_MS,
-            )?),
+            school_snapshot_timeout: env
+                .duration("SCHOOL_SNAPSHOT_TIMEOUT", DEFAULT_SCHOOL_SNAPSHOT_TIMEOUT)?,
+            school_snapshot_cache_ttl: env.duration(
+                "SCHOOL_SNAPSHOT_CACHE_TTL",
+                DEFAULT_SCHOOL_SNAPSHOT_CACHE_TTL,
+            )?,
+            portal_public_cache_ttl: env
+                .duration("PORTAL_PUBLIC_CACHE_TTL", DEFAULT_PORTAL_PUBLIC_CACHE_TTL)?,
             portal_base_url: parse_base_url(&env),
             portal_dist_path: env
                 .optional("PORTAL_DIST_PATH")
@@ -84,18 +75,6 @@ impl PortalConfig {
             )?,
         })
     }
-}
-
-fn parse_presign_expiry(env: &EnvReader) -> Result<u64, ConfigError> {
-    Ok(env
-        .parsed(
-            "S3_SIGNED_URL_EXPIRY_SECONDS",
-            DEFAULT_S3_SIGNED_URL_EXPIRY_SECONDS,
-        )?
-        .clamp(
-            MIN_S3_SIGNED_URL_EXPIRY_SECONDS,
-            MAX_S3_SIGNED_URL_EXPIRY_SECONDS,
-        ))
 }
 
 fn parse_base_url(env: &EnvReader) -> String {

@@ -19,7 +19,7 @@ async fn assert_makeup_and_original_live(
     original_id: Uuid,
 ) -> Result<(), AppError> {
     let makeup: Option<MakeupLivenessRow> = sqlx::query_as(
-        "SELECT status, (ends_at <= NOW()) AS is_past FROM exam_schedules WHERE id = $1",
+        "SELECT status, (ends_at <= now()) AS is_past FROM exam_schedules WHERE id = $1",
     )
     .bind(makeup_id)
     .fetch_optional(&mut **tx)

@@ -17,7 +17,7 @@ use crate::modules::exam_sessions::domain::{
     CallSuspensionReason, ExamClient, ExamSessionStatus, MyExamStatus, SessionAuditAction,
     SessionEventType, TimelineKind,
 };
-use crate::modules::exam_sessions::dtos::{
+use crate::modules::exam_sessions::dto::{
     AuditLogDto, ConfirmedAnswerDto, ExtendSessionTimeRequest, MyExamDto, PaperChoiceDto,
     PaperQuestionDto, RecordSessionEventsRequest, RecordSessionEventsResponseDto,
     RecordViolationsRequest, RecoveryReasonRequest, RecoverySessionDto, ResumeSessionRequest,

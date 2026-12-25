@@ -3,24 +3,21 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::platform::academic::{AcademicLookupPort, TeachingPair};
-use crate::platform::employee::EmployeeLookupPort;
+use crate::clients::academic::{AcademicLookupPort, TeachingPair};
+use crate::clients::employee::EmployeeLookupPort;
 
-pub use crate::shared::grading_scope::GradingScope;
-pub use crate::shared::schedule_scope::{ActivityScopeTarget, ScheduleScope, ScheduleScopeTarget};
-
-pub fn has_permission(user: &AuthenticatedUser, code: &str) -> bool {
+pub(crate) fn has_permission(user: &AuthenticatedUser, code: &str) -> bool {
     assert_permissions(user, &[code]).is_ok()
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum TeacherScopeResult {
+pub(crate) enum TeacherScopeResult {
     All,
     Scoped(Vec<TeachingPair>),
 }
 
 impl TeacherScopeResult {
-    pub fn assert_covers(&self, subject_id: Uuid, grade_id: Uuid) -> Result<(), AppError> {
+    pub(crate) fn assert_covers(&self, subject_id: Uuid, grade_id: Uuid) -> Result<(), AppError> {
         let Self::Scoped(pairs) = self else {
             return Ok(());
         };
@@ -35,10 +32,10 @@ impl TeacherScopeResult {
     }
 }
 
-pub struct TeacherScope;
+pub(crate) struct TeacherScope;
 
 impl TeacherScope {
-    pub async fn for_user(
+    pub(crate) async fn for_user(
         employee: &dyn EmployeeLookupPort,
         academic: &dyn AcademicLookupPort,
         user: &AuthenticatedUser,
@@ -54,17 +51,6 @@ impl TeacherScope {
             academic.teaching_pairs_of(emp_id).await?,
         ))
     }
-
-    pub async fn employee_id_of(
-        employee: &dyn EmployeeLookupPort,
-        user: &AuthenticatedUser,
-    ) -> Result<Uuid, AppError> {
-        let user_id = user.user_uuid()?;
-        employee
-            .find_employee_id_by_user_id(user_id)
-            .await?
-            .ok_or_else(|| AppError::forbidden("ACCOUNT_NOT_LINKED_TO_EMPLOYEE"))
-    }
 }
 
 #[cfg(test)]
@@ -76,11 +62,13 @@ mod tests {
     use platform_core::error::AppError;
 
     use super::*;
-    use crate::platform::academic::{
-        ActiveSemester, ClassroomRef, GradeRef, SubjectRef, TeachingAssignmentRef,
+    use crate::clients::academic::{
+        ClassroomDetail, GradeSummary, SemesterContext, SubjectSummary, TeachingAssignmentRef,
     };
-    use crate::platform::employee::EmployeeRef;
+    use crate::clients::employee::EmployeeRef;
+    use crate::shared::grading_scope::GradingScope;
     use crate::shared::policy::ExamType;
+    use crate::shared::schedule_scope::{ActivityScopeTarget, ScheduleScope, ScheduleScopeTarget};
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -107,12 +95,12 @@ mod tests {
     struct FakeAcademic {
         pairs: Vec<TeachingPair>,
         assignments: Vec<TeachingAssignmentRef>,
-        classrooms: Vec<ClassroomRef>,
+        classrooms: Vec<ClassroomDetail>,
     }
 
     #[async_trait]
     impl AcademicLookupPort for FakeAcademic {
-        async fn active_semester(&self) -> Result<Option<ActiveSemester>, AppError> {
+        async fn active_semester(&self) -> Result<Option<SemesterContext>, AppError> {
             Ok(None)
         }
         async fn teaching_assignments_of(
@@ -128,16 +116,16 @@ mod tests {
         ) -> Result<Vec<TeachingPair>, AppError> {
             Ok(self.pairs.clone())
         }
-        async fn classrooms_by_ids(&self, _ids: &[Uuid]) -> Result<Vec<ClassroomRef>, AppError> {
+        async fn classrooms_by_ids(&self, _ids: &[Uuid]) -> Result<Vec<ClassroomDetail>, AppError> {
             Ok(self.classrooms.clone())
         }
-        async fn classrooms_of_year(&self, _id: Uuid) -> Result<Vec<ClassroomRef>, AppError> {
+        async fn classrooms_of_year(&self, _id: Uuid) -> Result<Vec<ClassroomDetail>, AppError> {
             Ok(Vec::new())
         }
-        async fn grades_by_ids(&self, _ids: &[Uuid]) -> Result<Vec<GradeRef>, AppError> {
+        async fn grades_by_ids(&self, _ids: &[Uuid]) -> Result<Vec<GradeSummary>, AppError> {
             Ok(Vec::new())
         }
-        async fn subjects_by_ids(&self, _ids: &[Uuid]) -> Result<Vec<SubjectRef>, AppError> {
+        async fn subjects_by_ids(&self, _ids: &[Uuid]) -> Result<Vec<SubjectSummary>, AppError> {
             Ok(Vec::new())
         }
     }
@@ -180,10 +168,6 @@ mod tests {
         scoped.assert_covers(subject, grade)?;
         let err = scoped.assert_covers(Uuid::new_v4(), grade).err();
         assert_eq!(err.map(|e| e.status_code()), Some(StatusCode::FORBIDDEN));
-        assert_eq!(
-            TeacherScope::employee_id_of(&employee, &teacher).await?,
-            emp
-        );
         Ok(())
     }
 
@@ -210,11 +194,12 @@ mod tests {
                 subject_id: subj,
                 classroom_id: room,
             }],
-            classrooms: vec![ClassroomRef {
+            classrooms: vec![ClassroomDetail {
                 id: room,
                 grade_id: grade,
                 academic_year_id: Uuid::new_v4(),
                 name: Some("7A".to_owned()),
+                ..ClassroomDetail::default()
             }],
         });
         ScopeFixture {
@@ -234,7 +219,6 @@ mod tests {
         let mut scope = ScheduleScope::for_user(f.employee, f.academic, &teacher)?;
         assert!(!scope.all_read());
         assert!(!scope.all_manage());
-        assert!(scope.non_exam_only());
 
         let base = ActivityScopeTarget {
             exam_type: ExamType::Final,

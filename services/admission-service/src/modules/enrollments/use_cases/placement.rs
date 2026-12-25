@@ -4,9 +4,9 @@ use uuid::Uuid;
 
 use crate::modules::enrollments::domain::dto::{PlacementDto, SetPlacementRequest};
 use crate::modules::enrollments::repo::{self, SetPlacementOutcome};
-use crate::shared::audit::record_audit;
 use crate::shared::enums::AdmissionStatus;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 fn map_placement_outcome(outcome: SetPlacementOutcome) -> Result<bool, AppError> {
     match outcome {
@@ -28,12 +28,11 @@ async fn audit_placement(state: &AdmissionState, actor_id: Uuid, dto: &Placement
         "targetGradeLevel": dto.target_grade_level,
         "nisCleared": dto.nis_cleared,
     });
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.enrollment.set_placement",
-        "admission_applications",
-        Some(&res_id),
+        Some(actor),
+        "admission-enrollments.set-placement",
+        Some(res_id),
         Some(payload),
     )
     .await;

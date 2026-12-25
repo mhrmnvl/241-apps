@@ -1,3 +1,4 @@
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { referencesApi } from '../api/referencesApi'
 import type {
   AcademicYearRefItem,
@@ -5,8 +6,6 @@ import type {
   ClassroomRefItem,
   GradeRefItem,
   ListClassroomsQuery,
-  SearchApplicantsQuery,
-  SearchStudentsQuery,
   SemesterRefItem,
   StudentRefItem,
 } from '../types'
@@ -30,13 +29,13 @@ export const referencesService = {
     return (await referencesApi.listClassrooms(query)) ?? []
   },
 
-  async searchStudents(query?: SearchStudentsQuery): Promise<StudentRefItem[]> {
-    return (await referencesApi.searchStudents(query)) ?? []
-  },
+  searchStudents: (): Promise<StudentRefItem[]> =>
+    fetchAllPages((page, limit) =>
+      referencesApi.searchStudents({ page, limit }),
+    ),
 
-  async searchApplicants(
-    query?: SearchApplicantsQuery,
-  ): Promise<ApplicantRefItem[]> {
-    return (await referencesApi.searchApplicants(query)) ?? []
-  },
+  searchApplicants: (): Promise<ApplicantRefItem[]> =>
+    fetchAllPages((page, limit) =>
+      referencesApi.searchApplicants({ page, limit }),
+    ),
 }

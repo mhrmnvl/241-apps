@@ -4,7 +4,8 @@ use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 
 use super::super::domain::PostRecord;
-use super::{PostDbRow, SELECT_POST_JOIN_CATEGORY, map_slug_conflict};
+use super::{PostDbRow, SELECT_POST_JOIN_CATEGORY};
+use crate::shared::unique_slug::map_slug_conflict;
 use crate::shared::visibility::PostType;
 
 pub(crate) struct InsertPostParams<'a> {

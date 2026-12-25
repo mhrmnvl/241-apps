@@ -86,10 +86,10 @@ const emit = defineEmits<{
             <TableCell class="px-4">{{ student.nis }}</TableCell>
             <TableCell class="px-4">{{ student.nisn }}</TableCell>
             <TableCell class="px-4">
-              {{ formatEntityName(student.user.profile?.name ?? '-') }}
+              {{ formatEntityName(student.name ?? '-') }}
             </TableCell>
             <TableCell class="px-4">
-              {{ genderInitial(student.user.profile?.gender) }}
+              {{ genderInitial(student.gender) }}
             </TableCell>
           </TableRow>
         </template>

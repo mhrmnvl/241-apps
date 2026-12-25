@@ -10,11 +10,11 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
+import { usePredicateWords } from '@/features/assessment/rapor-format'
 import type {
   HomeroomAchievementDto,
   HomeroomCocurricularDto,
   HomeroomExtracurricularDto,
-  PredicateLetter,
 } from '../types'
 
 defineProps<{
@@ -23,12 +23,7 @@ defineProps<{
   achievements: HomeroomAchievementDto[]
 }>()
 
-const PREDICATE_LABELS: Record<PredicateLetter, string> = {
-  A: 'Sangat baik',
-  B: 'Baik',
-  C: 'Cukup',
-  D: 'Perlu bimbingan',
-}
+const { wordOf } = usePredicateWords()
 
 const cocurricularColumns: DataTableColumnDef<HomeroomCocurricularDto>[] = [
   {
@@ -66,7 +61,7 @@ const extracurricularColumns: DataTableColumnDef<HomeroomExtracurricularDto>[] =
       header: 'Nilai',
       meta: { align: 'center' },
       cell: ({ row }) =>
-        row.original.grade ? PREDICATE_LABELS[row.original.grade] : '-',
+        row.original.grade ? wordOf(row.original.grade) : '-',
     },
     {
       id: 'description',

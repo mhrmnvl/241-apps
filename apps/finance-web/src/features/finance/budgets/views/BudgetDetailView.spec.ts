@@ -19,9 +19,7 @@ vi.mock('vue-router', () => ({
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => held.codes.includes(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => held.codes.includes(code) }),
 }))
 
 vi.mock('../api/budgetsApi', () => ({
@@ -38,7 +36,7 @@ vi.mock('../api/budgetsApi', () => ({
 vi.mock('../../settings/api/fundsApi', () => ({
   fundsApi: {
     listFunds: vi.fn(),
-    listCategories: vi.fn(),
+    listAllCategories: vi.fn(),
   },
 }))
 
@@ -232,7 +230,7 @@ describe('BudgetDetailView', () => {
     vi.mocked(budgetsApi.getById).mockResolvedValue(samplePlan)
     vi.mocked(budgetsApi.getRealization).mockResolvedValue(sampleRealization)
     vi.mocked(fundsApi.listFunds).mockResolvedValue([])
-    vi.mocked(fundsApi.listCategories).mockResolvedValue([])
+    vi.mocked(fundsApi.listAllCategories).mockResolvedValue([])
     vi.mocked(referencesApi.listAcademicYears).mockResolvedValue([
       { id: 'ay-1', name: '2026/2027', isActive: true },
     ])

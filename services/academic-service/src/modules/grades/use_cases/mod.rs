@@ -1,2 +1,2 @@
-pub(crate) mod grade_years_uc;
-pub(crate) mod grades_uc;
+pub(crate) mod grade_years;
+pub(crate) mod grades;

@@ -1,6 +1,7 @@
 mod batch_and_cancel;
 
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use uuid::Uuid;
 
 use crate::modules::applications::{accept_application, reject_application};
@@ -11,7 +12,7 @@ use crate::modules::decisions::domain::{
 use crate::modules::decisions::repo;
 use crate::modules::document_reviews::summarize_documents;
 use crate::shared::http_utils::require_trimmed_non_empty;
-use crate::shared::response::{QueueResponse, compute_total_pages, normalize_optional_note};
+use crate::shared::response::{QueueResponse, normalize_optional_note};
 use crate::state::AdmissionState;
 
 pub(in crate::modules::decisions) use batch_and_cancel::{
@@ -22,9 +23,15 @@ pub(in crate::modules::decisions) async fn get_queue(
     state: &AdmissionState,
     query: DecisionQueueQuery,
 ) -> Result<QueueResponse<DecisionRowDto, DecisionMetaDto>, AppError> {
-    let page = query.page.unwrap_or(1).max(1);
-    let limit = query.limit.unwrap_or(20).clamp(1, 1000);
-    let offset = (page - 1).saturating_mul(limit);
+    let NormalizedPagination {
+        page,
+        limit,
+        offset,
+    } = PaginationParams {
+        page: query.page,
+        limit: query.limit,
+    }
+    .validated()?;
     let tab = query.tab.unwrap_or(DecisionTab::Waiting);
     let (records, total, counts, required_ids) = repo::find_queue(
         &state.pool,
@@ -57,7 +64,6 @@ pub(in crate::modules::decisions) async fn get_queue(
             page,
             limit,
             total,
-            total_pages: compute_total_pages(total, limit),
             counts,
         },
     ))

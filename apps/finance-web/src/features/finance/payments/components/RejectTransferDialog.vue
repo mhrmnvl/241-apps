@@ -48,7 +48,7 @@ const rejectionReason = defineModel<string>('rejectionReason', {
           }}
         </DialogTitle>
         <DialogDescription>
-          Tuliskan alasan penolakan agar santri atau wali dapat mengirim ulang
+          Tuliskan alasan penolakan agar siswa atau wali dapat mengirim ulang
           bukti yang sesuai.
         </DialogDescription>
       </DialogHeader>

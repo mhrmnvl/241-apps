@@ -39,10 +39,10 @@ describe('LetterPrintDocument', () => {
         hijriDateText: '9 Jumadil Akhir 1448 H',
         city: 'Bandung',
         subject: 'Pemberitahuan Ujian',
-        recipientSummary: 'Wali Santri',
+        recipientSummary: 'Wali Siswa',
         attachmentLabel: '1 berkas',
         showRecipientBlock: true,
-        recipientHtml: '<p>Kepada Yth.<br>Wali Santri</p>',
+        recipientHtml: '<p>Kepada Yth.<br>Wali Siswa</p>',
         showBasmalah: true,
         showHijriDate: true,
         showClosingMotto: true,
@@ -64,7 +64,7 @@ describe('LetterPrintDocument', () => {
     expect(wrapper.text()).toContain('Bandung, 19 November 2026')
     expect(wrapper.text()).toContain('9 Jumadil Akhir 1448 H')
     expect(wrapper.text()).toContain('Pemberitahuan Ujian')
-    expect(wrapper.text()).toContain('Wali Santri')
+    expect(wrapper.text()).toContain('Wali Siswa')
     expect(wrapper.text()).toContain('Isi surat resmi.')
     expect(wrapper.text()).toContain(baseLetterhead.closingMottoArabic)
     expect(wrapper.find('script').exists()).toBe(false)

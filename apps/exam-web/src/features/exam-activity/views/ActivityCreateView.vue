@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { PageCard } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
@@ -6,7 +7,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRouteCategory } from '@/features/exam-shared/useRouteCategory'
 import { toast } from 'vue-sonner'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Button } from '@mts241alikhlash/ui/button'
 import { classroomApi } from '@/features/lookup/classroom'
 import { semesterApi } from '@/features/lookup/semester'
@@ -25,7 +26,7 @@ import type {
   SubjectOption,
 } from '../types'
 
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 const route = useRoute()
 const router = useRouter()
 const { category, sectionPrefix } = useRouteCategory()
@@ -38,8 +39,8 @@ const classrooms = ref<ClassroomOption[]>([])
 const packages = ref<PackageOption[]>([])
 const subjects = ref<SubjectOption[]>([])
 const events = ref<EventOption[]>([])
-const isAdmin = computed(() => hasPermission('exam-schedules.manage-all'))
-const canManageEvents = computed(() => hasPermission('exam-events.manage'))
+const isAdmin = computed(() => can('exam-schedules.manage-all'))
+const canManageEvents = computed(() => can('exam-events.manage'))
 const submitting = ref(false)
 const error = ref<string | null>(null)
 
@@ -55,8 +56,12 @@ async function load(): Promise<void> {
     label: item.name,
   }))
 
-  const activeSemester = semesters.find((item) => item.isActive) ?? semesters[0]
+  const activeSemester = findActive(semesters)
   semesterId.value = activeSemester?.id ?? ''
+  if (!activeSemester) {
+    error.value =
+      'Belum ada semester aktif. Aktifkan satu lewat menu Periode Akademik.'
+  }
   if (semesterId.value !== '' && category.value === 'EXAM') {
     const activeEvents = await examEventService.loadEventOptions(
       semesterId.value,
@@ -146,7 +151,6 @@ onMounted(load)
         Simpan
       </Button>
     </template>
-
     <p
       v-if="error !== null"
       role="alert"
@@ -169,6 +173,8 @@ onMounted(load)
       :submitting="submitting"
       @submit="submit"
     />
-    <p v-else>Memuat data tingkat, kelas, dan paket soal…</p>
+    <p v-else-if="error === null">
+      Memuat data tingkat, kelas, dan paket soal…
+    </p>
   </PageCard>
 </template>

@@ -7,7 +7,7 @@ use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::modules::exam_sessions::dtos::{
+use crate::modules::exam_sessions::dto::{
     ExtendSessionTimeRequest, RecoveryReasonRequest, RecoverySessionDto, ScheduleSessionDto,
 };
 use crate::modules::exam_sessions::use_cases;

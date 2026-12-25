@@ -2,21 +2,19 @@ use std::collections::HashMap;
 
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use serde_json::json;
 use uuid::Uuid;
 
 use crate::modules::exam_rooms::{ExamSessionAuditLog, RoomAccessService};
 use crate::modules::exam_schedules::{ExamScheduleKind, find_schedule_by_id};
 use crate::modules::exam_sessions::domain::{ExamSession, SessionTimelineEntry, TimelineKind};
-use crate::modules::exam_sessions::dtos::{ScheduleSessionDto, ScheduleSessionsQuery};
+use crate::modules::exam_sessions::dto::{ScheduleSessionDto, ScheduleSessionsQuery};
 use crate::modules::exam_sessions::repo;
 use crate::shared::schedule_scope::{ScheduleScope, ScheduleScopeTarget};
 use crate::state::ExamState;
 
-const DEFAULT_PAGE_LIMIT: i64 = 10;
-const MAX_PAGE_LIMIT: i64 = 1_000;
-
-pub struct PaginatedScheduleSessions {
+pub(crate) struct PaginatedScheduleSessions {
     pub data: Vec<ScheduleSessionDto>,
     pub total: i64,
     pub page: i64,
@@ -61,7 +59,7 @@ async fn resolve_student_meta(
     Ok((refs, numbers))
 }
 
-pub async fn list_schedule_sessions(
+pub(crate) async fn list_schedule_sessions(
     state: &ExamState,
     user: &AuthenticatedUser,
     schedule_id: Uuid,
@@ -81,12 +79,15 @@ pub async fn list_schedule_sessions(
     };
     scope.assert_can_read_schedule(&target).await?;
 
-    let page = query.page.unwrap_or(1).max(1);
-    let limit = query
-        .limit
-        .unwrap_or(DEFAULT_PAGE_LIMIT)
-        .clamp(1, MAX_PAGE_LIMIT);
-    let offset = (page - 1).saturating_mul(limit);
+    let NormalizedPagination {
+        page,
+        limit,
+        offset,
+    } = PaginationParams {
+        page: query.page,
+        limit: query.limit,
+    }
+    .validated()?;
     let (sessions, total) =
         repo::sessions::find_page_by_schedule(&state.pool, schedule_id, limit, offset).await?;
     let student_ids: Vec<Uuid> = sessions.iter().map(|s| s.student_id).collect();
@@ -126,7 +127,7 @@ async fn authorize_session_view(
     }
 }
 
-pub async fn list_session_audit_logs(
+pub(crate) async fn list_session_audit_logs(
     state: &ExamState,
     user: &AuthenticatedUser,
     session_id: Uuid,
@@ -138,7 +139,7 @@ pub async fn list_session_audit_logs(
     repo::events::list_audit_logs_by_session(&state.pool, session_id).await
 }
 
-pub async fn get_session_timeline(
+pub(crate) async fn get_session_timeline(
     state: &ExamState,
     user: &AuthenticatedUser,
     session_id: Uuid,

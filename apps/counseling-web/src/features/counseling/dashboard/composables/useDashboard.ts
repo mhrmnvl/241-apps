@@ -6,6 +6,7 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { useSemestersQuery } from '@/features/counseling/references/composables/useCounselingReferences'
 import { dashboardService } from '../services/dashboardService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useDashboard() {
   const semesterId = useQueryState('semesterId', queryString('ALL'))
@@ -15,7 +16,7 @@ export function useDashboard() {
 
   const semestersQuery = useSemestersQuery()
   const summaryQuery = useQuery({
-    queryKey: ['counseling', 'dashboard', selectedSemesterId],
+    queryKey: queryKeys.dashboardBySemesterId(selectedSemesterId),
     queryFn: () => dashboardService.getSummary(selectedSemesterId.value),
   })
 

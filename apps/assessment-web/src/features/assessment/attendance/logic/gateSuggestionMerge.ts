@@ -2,7 +2,6 @@ import type { StudentEnrollment } from '@/features/lookup/classroom'
 import type {
   Attendance,
   AttendanceInputRow,
-  AttendanceRecapItem,
   AttendanceStatus,
   AttendanceSuggestionResult,
   AttendanceTrendPoint,
@@ -40,53 +39,6 @@ export function mergeGateSuggestions(
       needsDecision: !existing && unscanned.has(enrollment.id),
     }
   })
-}
-
-export function mergeTrend(
-  series: AttendanceTrendPoint[][],
-): AttendanceTrendPoint[] {
-  if (series.length === 1) return series[0] ?? []
-  const byMonth = new Map<string, AttendanceTrendPoint>()
-  for (const point of series.flat()) {
-    const key = `${point.year}-${point.month}`
-    const sum = byMonth.get(key)
-    if (!sum) {
-      byMonth.set(key, { ...point })
-      continue
-    }
-    sum.PRESENT += point.PRESENT
-    sum.SICK += point.SICK
-    sum.EXCUSED += point.EXCUSED
-    sum.ABSENT += point.ABSENT
-    sum.LATE += point.LATE
-    sum.total += point.total
-  }
-  return [...byMonth.values()]
-    .map((point) => ({
-      ...point,
-      percentage:
-        point.total === 0
-          ? 0
-          : Math.round(((point.PRESENT + point.LATE) / point.total) * 1000) /
-            10,
-    }))
-    .sort((a, b) => a.year - b.year || a.month - b.month)
-}
-
-export function computeClassPercentage(
-  recapItems: AttendanceRecapItem[],
-): number {
-  if (recapItems.length === 0) return 0
-  const totals = recapItems.reduce(
-    (acc, item) => {
-      acc.attended += item.PRESENT + item.LATE
-      acc.total += item.total
-      return acc
-    },
-    { attended: 0, total: 0 },
-  )
-  if (totals.total === 0) return 0
-  return Math.round((totals.attended / totals.total) * 1000) / 10
 }
 
 export function computeMonthDelta(

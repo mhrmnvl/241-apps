@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   curriculumFormSchema,
   initialCurriculumFormValues,
-  resolveCurriculumAcademicYearId,
 } from './curriculumSchema'
 
 describe('curriculumFormSchema', () => {
@@ -37,19 +36,12 @@ describe('curriculumFormSchema', () => {
     ).toBe(false)
   })
 
-  it('resolves active academic year first, falling back to first year', () => {
+  it('starts with the active academic year and never with an old one', () => {
     expect(
-      resolveCurriculumAcademicYearId([
+      initialCurriculumFormValues(null, [
         { id: 'ay-1', name: '2025/2026', isActive: false },
-        { id: 'ay-2', name: '2026/2027', isActive: true },
-      ]),
-    ).toBe('ay-2')
-
-    expect(
-      resolveCurriculumAcademicYearId([
-        { id: 'ay-1', name: '2025/2026', isActive: false },
-      ]),
-    ).toBe('ay-1')
+      ]).academicYearId,
+    ).toBe('')
 
     expect(
       initialCurriculumFormValues(null, [

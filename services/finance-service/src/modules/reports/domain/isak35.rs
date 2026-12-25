@@ -7,7 +7,7 @@ use super::isak35_types::{ActivityLineRow, ActivityReport, TriColumnAmount};
 use crate::shared::enums::{AccountType, FundRestriction, JournalSourceType, NormalBalance};
 
 #[derive(Debug, Clone)]
-pub struct RawRestrictedAccountAggregate {
+pub(crate) struct RawRestrictedAccountAggregate {
     pub account_id: Uuid,
     pub account_code: String,
     pub account_name: String,
@@ -19,7 +19,7 @@ pub struct RawRestrictedAccountAggregate {
 }
 
 #[derive(Debug, Clone)]
-pub struct RawActivityAggregate {
+pub(crate) struct RawActivityAggregate {
     pub account: RawRestrictedAccountAggregate,
     pub effective_source_type: JournalSourceType,
 }
@@ -99,7 +99,7 @@ pub(super) fn sum_rows(rows: &[ActivityLineRow]) -> TriColumnAmount {
 }
 
 #[must_use]
-pub fn build_activity_report(
+pub(crate) fn build_activity_report(
     from_date: Date,
     to_date: Date,
     beginning_unrestricted: i64,

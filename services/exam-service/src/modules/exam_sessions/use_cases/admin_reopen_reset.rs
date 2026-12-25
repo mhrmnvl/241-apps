@@ -53,7 +53,7 @@ fn build_reopen(
     })
 }
 
-pub async fn reopen_session(
+pub(crate) async fn reopen_session(
     state: &ExamState,
     user: &AuthenticatedUser,
     session_id: Uuid,
@@ -93,7 +93,7 @@ pub async fn reopen_session(
         "from": meta["from"],
         "lockedByViolation": meta["lockedByViolation"]
     });
-    audit_session_mirror(state, actor_id, "exam.session.reopen", updated.id, mirror).await;
+    audit_session_mirror(state, actor_id, "exam-sessions.reopen", updated.id, mirror).await;
     Ok(updated)
 }
 
@@ -144,7 +144,7 @@ async fn compute_reset_times(
     Ok((times.deadline, times.finalize_at))
 }
 
-pub async fn reset_session(
+pub(crate) async fn reset_session(
     state: &ExamState,
     user: &AuthenticatedUser,
     session_id: Uuid,
@@ -182,6 +182,6 @@ pub async fn reset_session(
         "from": meta["from"],
         "answerCount": meta["answerCount"]
     });
-    audit_session_mirror(state, actor_id, "exam.session.reset", updated.id, mirror).await;
+    audit_session_mirror(state, actor_id, "exam-sessions.reset", updated.id, mirror).await;
     Ok(updated)
 }

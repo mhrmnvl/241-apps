@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import type { Ref } from 'vue'
@@ -14,6 +15,7 @@ import {
 } from '../schemas/classroomSchemas'
 import type { ClassroomFormValues } from '../schemas/classroomSchemas'
 import type { Classroom } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export const CLASSROOMS_QUERY_KEY = ['academic', 'classrooms'] as const
 
@@ -29,7 +31,7 @@ export function useClassrooms(
   const { grades } = useGrades()
 
   const semestersQuery = useQuery({
-    queryKey: ['academic', 'semesters'],
+    queryKey: queryKeys.semesters,
     queryFn: () => semesterApi.list(),
     enabled: canReadSemesters,
   })
@@ -49,10 +51,7 @@ export function useClassrooms(
   })
 
   const activeSemesterId = computed(
-    () =>
-      semestersQuery.data.value?.find((sem) => sem.isActive)?.id ??
-      semestersQuery.data.value?.[0]?.id ??
-      '',
+    () => findActive(semestersQuery.data.value)?.id ?? '',
   )
 
   function invalidate() {

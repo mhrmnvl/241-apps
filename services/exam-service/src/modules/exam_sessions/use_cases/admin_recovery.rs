@@ -80,7 +80,7 @@ fn build_release_patch(
     })
 }
 
-pub async fn release_session(
+pub(crate) async fn release_session(
     state: &ExamState,
     user: &AuthenticatedUser,
     session_id: Uuid,
@@ -109,7 +109,7 @@ pub async fn release_session(
     audit_session_mirror(
         state,
         actor_id,
-        "exam.session.release",
+        "exam-sessions.release",
         released.id,
         json!({ "sessionId": released.id, "reason": trimmed, "roomId": released.room_id }),
     )
@@ -140,7 +140,7 @@ fn build_extend_patch(
     })
 }
 
-pub async fn extend_session_time(
+pub(crate) async fn extend_session_time(
     state: &ExamState,
     user: &AuthenticatedUser,
     session_id: Uuid,
@@ -174,7 +174,7 @@ pub async fn extend_session_time(
     audit_session_mirror(
         state,
         actor_id,
-        "exam.session.extend_time",
+        "exam-sessions.extend-time",
         updated.id,
         json!({
             "sessionId": updated.id,

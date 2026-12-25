@@ -50,7 +50,7 @@ const printedDate = computed(() => formatDate(todayWib()))
   >
     <header class="border-b-2 border-foreground pb-2 text-center">
       <p class="text-lg font-semibold uppercase tracking-wide">
-        {{ detail.school.name || 'MTs Persis 241 Al-Ikhlash' }}
+        {{ detail.school.name }}
       </p>
       <p
         v-if="detail.school.address"
@@ -118,7 +118,7 @@ const printedDate = computed(() => formatDate(todayWib()))
       data-testid="deposit-slip-source-breakdown"
     >
       <div>
-        <dt class="text-xs text-muted-foreground">Tagihan Santri</dt>
+        <dt class="text-xs text-muted-foreground">Tagihan Siswa</dt>
         <dd class="text-control font-semibold tabular-nums">
           {{ formatRupiah(sourceSubtotals.billPayment) }}
         </dd>

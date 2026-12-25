@@ -44,7 +44,7 @@ export const lettersApi = {
     ),
 
   remove: (id: string) =>
-    unwrap(
+    unwrap<void>(
       counselingClient.DELETE('/counseling-letters/{id}', {
         params: { path: { id } },
       }),
@@ -128,7 +128,7 @@ export const lettersApi = {
     ),
 
   deleteAttachment: (id: string, entryId: string) =>
-    unwrap(
+    unwrap<void>(
       counselingClient.DELETE(
         '/counseling-letters/{id}/attachments/{entryId}',
         {

@@ -10,7 +10,7 @@ export interface GatePassActionHandlers {
   onPrintSlip: (row: GatePass) => void
   onEdit: (row: GatePass) => void
   onCancel: (row: GatePass) => void
-  onDelete: (row: GatePass) => Promise<boolean>
+  onDelete: (row: GatePass) => Promise<void>
 }
 
 export function renderGatePassActions(

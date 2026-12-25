@@ -45,13 +45,6 @@ export const SUMATIF_TYPES: SumatifType[] = [
   'MIDTERM',
 ]
 
-export const SUMATIF_TYPE_LABELS: Record<SumatifType, string> = {
-  DAILY: 'Harian',
-  ASSIGNMENT: 'Tugas',
-  PRACTICAL: 'Praktikum',
-  MIDTERM: 'ASTS',
-}
-
 export const emptySumatifShares = (): SumatifShares => ({
   DAILY: 0,
   ASSIGNMENT: 0,

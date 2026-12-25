@@ -1,6 +1,7 @@
 use std::cmp::Ordering;
 
 use platform_core::pagination::SortOrder;
+use platform_core::text::natural_cmp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
@@ -107,54 +108,4 @@ fn text_of(row: &StudentDto, key: StudentSortKey) -> &str {
         }
         StudentSortKey::Grade => "",
     }
-}
-
-pub(crate) fn natural_cmp(left: &str, right: &str) -> Ordering {
-    let mut a = left.as_bytes();
-    let mut b = right.as_bytes();
-    while !a.is_empty() && !b.is_empty() {
-        if a[0].is_ascii_digit() && b[0].is_ascii_digit() {
-            let (a_num, a_rest) = take_digits(a);
-            let (b_num, b_rest) = take_digits(b);
-            let ord = cmp_numeric_slice(a_num, b_num);
-            if ord != Ordering::Equal {
-                return ord;
-            }
-            a = a_rest;
-            b = b_rest;
-        } else {
-            let ord = a[0].to_ascii_lowercase().cmp(&b[0].to_ascii_lowercase());
-            if ord != Ordering::Equal {
-                return ord;
-            }
-            a = &a[1..];
-            b = &b[1..];
-        }
-    }
-    a.len().cmp(&b.len()).then_with(|| left.cmp(right))
-}
-
-fn take_digits(bytes: &[u8]) -> (&[u8], &[u8]) {
-    let end = bytes
-        .iter()
-        .position(|byte| !byte.is_ascii_digit())
-        .unwrap_or(bytes.len());
-    bytes.split_at(end)
-}
-
-fn cmp_numeric_slice(left: &[u8], right: &[u8]) -> Ordering {
-    let a = strip_leading_zeros(left);
-    let b = strip_leading_zeros(right);
-    a.len()
-        .cmp(&b.len())
-        .then_with(|| a.cmp(b))
-        .then_with(|| left.len().cmp(&right.len()))
-}
-
-fn strip_leading_zeros(digits: &[u8]) -> &[u8] {
-    let first_non_zero = digits
-        .iter()
-        .position(|byte| *byte != b'0')
-        .unwrap_or(digits.len());
-    &digits[first_non_zero..]
 }

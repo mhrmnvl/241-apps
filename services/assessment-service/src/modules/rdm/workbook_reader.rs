@@ -1,9 +1,11 @@
 use platform_core::error::AppError;
 
-use super::domain::{RdmKind, detect_rdm_kind};
-use super::xml_sheet::{ParsedCell, find_rows, parse_cells};
-use super::xml_values::{CellRawValue, read_cell_raw_value, read_cell_student_id, read_cell_text};
-use super::zip_archive::{
+use super::domain::{RdmKind, detect_rdm_kind, workbook_error};
+use crate::shared::xlsx::xml_sheet::{ParsedCell, find_rows, parse_cells};
+use crate::shared::xlsx::xml_values::{
+    CellRawValue, read_cell_raw_value, read_cell_student_id, read_cell_text,
+};
+use crate::shared::xlsx::zip_archive::{
     DecompressionBudget, load_shared_strings, open_workbook_zip, read_zip_text,
     resolve_workbook_sheets,
 };
@@ -185,15 +187,16 @@ pub(super) fn read_rdm_workbook(
     max_uncompressed: usize,
 ) -> Result<RdmWorkbookReadResult, AppError> {
     let mut budget = DecompressionBudget::new(max_uncompressed);
-    let mut archive = open_workbook_zip(bytes)?;
-    let sheet_parts = resolve_workbook_sheets(&mut archive, &mut budget)?;
+    let mut archive = open_workbook_zip(bytes).map_err(workbook_error)?;
+    let sheet_parts = resolve_workbook_sheets(&mut archive, &mut budget).map_err(workbook_error)?;
     let sheet_names: Vec<String> = sheet_parts.iter().map(|s| s.name.clone()).collect();
     let kind = detect_rdm_kind(&sheet_names)?;
-    let shared = load_shared_strings(&mut archive, &mut budget)?;
+    let shared = load_shared_strings(&mut archive, &mut budget).map_err(workbook_error)?;
 
     let mut sheets = Vec::with_capacity(sheet_parts.len());
     for part in sheet_parts {
-        let sheet_xml = read_zip_text(&mut archive, &part.part_path, &mut budget)?;
+        let sheet_xml =
+            read_zip_text(&mut archive, &part.part_path, &mut budget).map_err(workbook_error)?;
         sheets.push(parse_sheet_xml(part.name, &sheet_xml, &shared));
     }
 

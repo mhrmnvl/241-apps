@@ -3,14 +3,16 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::platform::option_lists::{OptionListKey, OptionRef};
+use crate::clients::option_lists::{OptionListKey, OptionRef};
 
 #[derive(Debug, Clone, Default)]
-pub struct OptionCheck {
+pub(crate) struct OptionCheck {
     pub pairs: Vec<(OptionListKey, Option<Uuid>, Option<Uuid>)>,
 }
 
-pub fn collect_wanted_option_ids(checks: &[OptionCheck]) -> HashMap<OptionListKey, Vec<Uuid>> {
+pub(crate) fn collect_wanted_option_ids(
+    checks: &[OptionCheck],
+) -> HashMap<OptionListKey, Vec<Uuid>> {
     let mut grouped: HashMap<OptionListKey, HashSet<Uuid>> = HashMap::new();
     for check in checks {
         for &(key, chosen, _) in &check.pairs {
@@ -25,7 +27,7 @@ pub fn collect_wanted_option_ids(checks: &[OptionCheck]) -> HashMap<OptionListKe
         .collect()
 }
 
-pub fn verify_option_checks(
+pub(crate) fn verify_option_checks(
     checks: &[OptionCheck],
     found: &HashMap<(OptionListKey, Uuid), OptionRef>,
 ) -> Result<(), AppError> {

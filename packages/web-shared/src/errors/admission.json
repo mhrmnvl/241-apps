@@ -79,8 +79,6 @@
   "SAME_NIK": "NIK yang sama dipakai untuk {person}.",
   "STUDENT_NIS_NOT_UPDATED": "Gagal memperbarui NIS di data siswa.",
   "STUDENT_SERVICE_NOT_CONFIGURED": "Layanan siswa belum dikonfigurasi.",
-  "STUDENT_SERVICE_REFUSED": "Permintaan ditolak oleh layanan siswa.",
-  "STUDENT_SERVICE_UNAVAILABLE": "Layanan siswa sedang tidak dapat dihubungi. Coba lagi sebentar lagi.",
   "TOO_MANY_ACHIEVEMENTS": "Data prestasi maksimal {max}.",
   "TOO_MANY_PARENTS": "Data orang tua/wali maksimal {max}.",
   "TOO_MANY_SCHOLARSHIPS": "Data beasiswa maksimal {max}.",

@@ -68,13 +68,9 @@ async fn load_validated_context(
         return Err(AppError::unprocessable("LEAVE_TYPE_NOT_FOR_STUDENTS"));
     }
 
-    let ctx = work_patterns::load_expansion_context(
-        &state.pool,
-        input.student_user_id,
-        start_date,
-        end_date,
-    )
-    .await?;
+    let ctx =
+        work_patterns::load_expansion_context(state, input.student_user_id, start_date, end_date)
+            .await?;
     let days = expand_working_days(&ctx, start_date, end_date);
     if days.is_empty() {
         return Err(AppError::unprocessable("NO_SCHOOL_DAYS"));

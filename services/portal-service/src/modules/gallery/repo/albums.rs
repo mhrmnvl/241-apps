@@ -5,7 +5,8 @@ use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::super::domain::{AlbumRecord, GalleryAlbumListItemDto};
-use super::{AlbumDbRow, AlbumListDbRow, SELECT_ALBUM_COLUMNS, map_slug_conflict};
+use super::{AlbumDbRow, AlbumListDbRow, SELECT_ALBUM_COLUMNS};
+use crate::shared::unique_slug::map_slug_conflict;
 
 pub(crate) struct UpdateAlbumParams<'a> {
     pub id: Uuid,

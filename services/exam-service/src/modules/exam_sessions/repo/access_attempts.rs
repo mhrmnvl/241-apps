@@ -15,9 +15,9 @@ async fn increment_or_lock_tx(
 ) -> Result<(), AppError> {
     let failures: i32 = sqlx::query_scalar(
         "INSERT INTO exam_access_attempts (schedule_id, student_id, failures, updated_at)
-         VALUES ($1, $2, 1, NOW())
+         VALUES ($1, $2, 1, now())
          ON CONFLICT (schedule_id, student_id) DO UPDATE
-         SET failures = exam_access_attempts.failures + 1, updated_at = NOW()
+         SET failures = exam_access_attempts.failures + 1, updated_at = now()
          RETURNING failures",
     )
     .bind(schedule_id)
@@ -28,7 +28,7 @@ async fn increment_or_lock_tx(
         let locked_until = now + SignedDuration::from_mins(LOCK_MINUTES);
         sqlx::query(
             "UPDATE exam_access_attempts
-             SET failures = 0, locked_until = $3, updated_at = NOW()
+             SET failures = 0, locked_until = $3, updated_at = now()
              WHERE schedule_id = $1 AND student_id = $2 AND failures >= $4",
         )
         .bind(schedule_id)
@@ -41,7 +41,7 @@ async fn increment_or_lock_tx(
     Ok(())
 }
 
-pub async fn verify_and_record_attempt<F>(
+pub(crate) async fn verify_and_record_attempt<F>(
     pool: &PgPool,
     schedule_id: Uuid,
     student_id: Uuid,

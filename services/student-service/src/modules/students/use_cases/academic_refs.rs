@@ -1,4 +1,4 @@
-use std::collections::{BTreeSet, HashMap};
+use std::collections::HashMap;
 
 use platform_core::error::AppError;
 use uuid::Uuid;
@@ -6,38 +6,34 @@ use uuid::Uuid;
 use crate::modules::students::http::import_export_dto::BulkImportStudentRowDto;
 use crate::state::StudentState;
 
-pub(crate) struct ResolvedAcademicRefs {
+#[derive(Default)]
+pub(crate) struct AcademicRefs {
     pub grades: HashMap<i32, Uuid>,
-    pub classrooms: HashMap<String, Uuid>,
+    classrooms: HashMap<String, Uuid>,
 }
 
-pub(crate) async fn resolve_academic_refs<'a>(
+impl AcademicRefs {
+    pub(crate) fn classroom(&self, code: &str) -> Option<Uuid> {
+        self.classrooms.get(&code.trim().to_lowercase()).copied()
+    }
+}
+
+pub(crate) async fn load_academic_refs<'a>(
     state: &StudentState,
-    rows: impl Iterator<Item = &'a BulkImportStudentRowDto>,
-) -> Result<ResolvedAcademicRefs, AppError> {
-    let mut level_set = BTreeSet::new();
-    let mut code_set = BTreeSet::new();
-    for row in rows {
-        if let Some(level) = row.grade {
-            level_set.insert(level);
-        }
-        if let Some(code) = row.classroom_code.as_deref().map(str::trim)
-            && !code.is_empty()
-        {
-            code_set.insert(code.to_owned());
-        }
+    mut rows: impl Iterator<Item = &'a BulkImportStudentRowDto>,
+) -> Result<AcademicRefs, AppError> {
+    if !rows.any(|row| row.grade.is_some() || row.classroom_code.is_some()) {
+        return Ok(AcademicRefs::default());
     }
-    let mut grades = HashMap::with_capacity(level_set.len());
-    for level in level_set {
-        if let Some(grade) = state.academic_lookup.find_grade_by_level(level).await? {
-            grades.insert(level, grade.id);
-        }
-    }
-    let mut classrooms = HashMap::with_capacity(code_set.len());
-    for code in code_set {
-        if let Some(classroom) = state.academic_lookup.find_classroom_by_code(&code).await? {
-            classrooms.insert(code, classroom.id);
-        }
-    }
-    Ok(ResolvedAcademicRefs { grades, classrooms })
+    let (grades, classrooms) = tokio::try_join!(
+        state.academic_lookup.list_active_grades(),
+        state.academic_lookup.list_active_classrooms(),
+    )?;
+    Ok(AcademicRefs {
+        grades: grades.into_iter().map(|g| (g.level, g.id)).collect(),
+        classrooms: classrooms
+            .into_iter()
+            .map(|c| (c.code.to_lowercase(), c.id))
+            .collect(),
+    })
 }

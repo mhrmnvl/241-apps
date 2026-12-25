@@ -141,5 +141,5 @@ pub async fn verify_payment(
     state: &AdmissionState,
     input: VerifyPaymentInput,
 ) -> Result<AdmissionPaymentDto, AppError> {
-    verify_with_audit(state, input, "admission.payment.verify").await
+    verify_with_audit(state, input, "admission-payments.verify").await
 }

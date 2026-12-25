@@ -25,9 +25,7 @@ vi.mock('vue-router', () => ({
   useRoute: () => ({ params: { scheduleId: 's1' }, query: {} }),
 }))
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => permissions.has(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => permissions.has(code) }),
 }))
 vi.mock('../components/ScoreImportDialog.vue', () => ({
   default: defineComponent({
@@ -161,7 +159,7 @@ describe('OfflineScoreEntryView', () => {
     const summary = wrapper.get('[data-test="summary"]').text()
     expect(summary).toContain('Tafsir')
     expect(summary).toContain('VII A')
-    expect(summary).toContain('Written')
+    expect(summary).toContain('Tertulis')
     expect(summary).toContain('50')
   })
 

@@ -103,7 +103,7 @@ fn build_docx_package(body: &str) -> Result<Vec<u8>, AppError> {
     Ok(cursor.into_inner())
 }
 
-pub fn build_docx_template() -> Result<Vec<u8>, AppError> {
+pub(crate) fn build_docx_template() -> Result<Vec<u8>, AppError> {
     let id_rows: Vec<Vec<String>> = TEMPLATE_IDENTITY
         .iter()
         .map(|(k, v)| vec![(*k).to_owned(), (*v).to_owned()])
@@ -143,7 +143,7 @@ fn vertical_section_meta(q_type: QuestionType) -> (&'static str, &'static [&'sta
     }
 }
 
-pub fn build_vertical_docx_template(counts: TypeCounts) -> Result<Vec<u8>, AppError> {
+pub(crate) fn build_vertical_docx_template(counts: TypeCounts) -> Result<Vec<u8>, AppError> {
     let id_rows = vec![
         vec!["Versi Template".to_owned(), "2".to_owned()],
         vec!["Nama Guru".to_owned(), String::new()],

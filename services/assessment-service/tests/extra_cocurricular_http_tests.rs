@@ -2,8 +2,8 @@ mod common;
 #[path = "extra_cocurricular_http_tests/helpers.rs"]
 mod helpers;
 
+use assessment_service::clients::academic_lookup::ExtracurricularRoster;
 use assessment_service::openapi::build_openapi_document;
-use assessment_service::platform::academic_lookup::ExtracurricularRoster;
 use axum::http::StatusCode;
 use common::{MockIdentityPort, TestResult};
 use helpers::{
@@ -396,6 +396,8 @@ async fn extracurricular_get_members_and_save_scores_atomically(pool: PgPool) ->
     assert_extra_save_rejections(&fx).await?;
     assert_extra_save(&pool, &fx).await?;
     assert_extra_clear(&pool, &fx).await?;
+    let recorded = common::recorded_actions(&fx.ctx.server).await?;
+    assert_eq!(recorded, ["extracurricular-scores.save"; 2]);
     Ok(())
 }
 
@@ -1017,29 +1019,12 @@ async fn cocurricular_submit_and_mine_only_work_end_to_end(pool: PgPool) -> Test
     .await?;
     assert_eq!(st_save, StatusCode::OK);
 
-    let (st_sub_read_only, _) = post(
-        &fx.ctx.app,
-        &format!("/cocurricular-scores/activities/{act_id}/submit"),
-        Some("outsider"),
-        json!({}),
-    )
-    .await?;
-    assert_eq!(st_sub_read_only, StatusCode::FORBIDDEN);
-    let (st_sub_unassigned, _) = post(
-        &fx.ctx.app,
-        &format!("/cocurricular-scores/activities/{act_id}/submit"),
-        Some("teacher2"),
-        json!({}),
-    )
-    .await?;
-    assert_eq!(st_sub_unassigned, StatusCode::FORBIDDEN);
-    let (st_sub, sub_body) = post(
-        &fx.ctx.app,
-        &format!("/cocurricular-scores/activities/{act_id}/submit"),
-        Some("teacher1"),
-        json!({}),
-    )
-    .await?;
+    let submit_url = format!("/cocurricular-scores/activities/{act_id}/submit");
+    for token in ["outsider", "teacher2"] {
+        let (status, _) = post(&fx.ctx.app, &submit_url, Some(token), json!({})).await?;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+    }
+    let (st_sub, sub_body) = post(&fx.ctx.app, &submit_url, Some("teacher1"), json!({})).await?;
     assert_eq!(st_sub, StatusCode::OK);
     assert!(!sub_body["data"]["activities"][0]["submittedAt"].is_null());
     assert_eq!(status(&sub_body), "SUBMITTED");
@@ -1079,5 +1064,10 @@ async fn cocurricular_submit_and_mine_only_work_end_to_end(pool: PgPool) -> Test
     .await?;
     assert_eq!(st_sub_all, StatusCode::OK);
     assert_eq!(status(&all_body), "SUBMITTED");
+    let recorded = common::recorded_actions(&fx.ctx.server).await?;
+    assert_eq!(
+        recorded,
+        ["cocurricular-scores.save", "cocurricular-scores.submit"].repeat(2)
+    );
     Ok(())
 }

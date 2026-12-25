@@ -56,7 +56,7 @@ defineProps<{
       <FloatingField
         v-slot="{ componentField }"
         name="birthPlaceDate"
-        label="Tempat, Tanggal Lahir Santri"
+        label="Tempat, Tanggal Lahir Siswa"
       >
         <FormControl>
           <Input

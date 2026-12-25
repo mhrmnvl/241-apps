@@ -26,6 +26,7 @@ platform-core = { path = "../../crates/platform-core", features = ["html"] }
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+service-clients = { path = "../../crates/service-clients" }
 sha2.workspace = true
 sqlx.workspace = true
 tokio.workspace = true

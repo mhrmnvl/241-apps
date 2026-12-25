@@ -27,7 +27,7 @@ export const leaveTypeApi = {
     )
   },
 
-  remove(id: string): Promise<LeaveType> {
+  remove(id: string): Promise<void> {
     return unwrap(
       presenceClient.DELETE('/presence/leave-types/{id}', {
         params: { path: { id } },

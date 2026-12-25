@@ -5,8 +5,8 @@ use uuid::Uuid;
 use crate::modules::document_types::domain::validate_reorder_ids;
 use crate::modules::document_types::dto::{DocumentTypeDto, ReorderDocumentTypesRequest};
 use crate::modules::document_types::repo;
-use crate::shared::audit::record_audit;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 pub(in crate::modules::document_types) async fn execute(
     state: &AdmissionState,
@@ -22,11 +22,10 @@ pub(in crate::modules::document_types) async fn execute(
     repo::writer::reorder_document_types(&state.pool, &req.ids).await?;
 
     let actor_str = actor_id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor_str),
-        "admission.document_type.reorder",
-        "admission_document_types",
+        Some(actor_str),
+        "admission-document-types.reorder",
         None,
         Some(json!({ "ids": req.ids })),
     )

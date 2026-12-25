@@ -14,21 +14,6 @@ import {
 } from '@lucide/vue'
 import type { LauncherAppDetail, LauncherGroup } from '../types'
 
-export const LAUNCHER_LABELS: Record<string, string> = {
-  academic: 'Akademik',
-  admin: 'Administrasi',
-  admission: 'PPDB',
-  assessment: 'Penilaian',
-  correspondence: 'Persuratan',
-  counseling: 'BK & Kesantrian',
-  exam: 'Ujian',
-  finance: 'Keuangan',
-  employee: 'Kepegawaian',
-  inventory: 'Inventaris',
-  library: 'Perpustakaan',
-  portal: 'Website Sekolah',
-}
-
 export const LAUNCHER_DETAILS: Record<string, LauncherAppDetail> = {
   academic: {
     icon: GraduationCap,
@@ -50,7 +35,7 @@ export const LAUNCHER_DETAILS: Record<string, LauncherAppDetail> = {
     tile: 'bg-success',
     wash: 'from-success/8',
     mark: 'text-success',
-    description: 'Pendaftaran santri baru',
+    description: 'Pendaftaran siswa baru',
   },
   assessment: {
     icon: BookOpenCheck,
@@ -72,7 +57,7 @@ export const LAUNCHER_DETAILS: Record<string, LauncherAppDetail> = {
     wash: 'from-chart-2/8',
     mark: 'text-chart-2',
     description:
-      'Layanan bimbingan konseling, catatan pelanggaran, dan pembinaan santri',
+      'Layanan bimbingan konseling, catatan pelanggaran, dan pembinaan siswa',
   },
   exam: {
     icon: ClipboardList,

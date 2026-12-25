@@ -73,11 +73,9 @@ const columns = computed(() =>
       #actions
     >
       <Button @click="void router.push('/loans/create')">
-        <Plus class="size-4" />
-        Pinjam Aset
+        <Plus class="size-4" /> Pinjam Aset
       </Button>
     </template>
-
     <ServiceUnavailable
       v-if="loadError"
       subject="Transaksi peminjaman"
@@ -85,7 +83,6 @@ const columns = computed(() =>
       :retry="() => void refetch()"
       :is-retrying="isFetching"
     />
-
     <DataTable
       v-else
       mobile="cards"
@@ -109,7 +106,6 @@ const columns = computed(() =>
         <DataTableEmpty message="Belum ada peminjaman yang sesuai." />
       </template>
     </DataTable>
-
     <template #dialogs>
       <ReturnLoanDialog
         v-if="can('inventory-loans.update')"

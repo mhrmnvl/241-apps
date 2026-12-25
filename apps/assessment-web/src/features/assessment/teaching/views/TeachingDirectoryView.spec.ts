@@ -9,7 +9,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { teachingAssignmentApi } from '@/features/lookup/teaching-assignment'
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({ hasPermission: () => true }),
+  useRoleGuard: () => ({ can: () => true }),
 }))
 
 vi.mock('@/features/lookup/semester', async (importOriginal) => ({

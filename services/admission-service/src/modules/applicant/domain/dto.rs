@@ -8,7 +8,7 @@ use crate::shared::enums::{AdmissionDocumentRequirement, AdmissionType};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AdmissionGradeDto {
+pub(crate) struct AdmissionGradeDto {
     pub id: Uuid,
     pub level: i32,
     pub name: Option<String>,
@@ -16,7 +16,7 @@ pub struct AdmissionGradeDto {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PublicRegisterApplicantRequest {
+pub(crate) struct PublicRegisterApplicantRequest {
     pub full_name: String,
     pub email: String,
     #[serde(default)]
@@ -30,7 +30,7 @@ pub struct PublicRegisterApplicantRequest {
 }
 
 #[derive(Debug, Clone)]
-pub struct RegisterApplicantInput {
+pub(crate) struct RegisterApplicantInput {
     pub full_name: String,
     pub email: String,
     pub phone: Option<String>,
@@ -43,7 +43,7 @@ pub struct RegisterApplicantInput {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct RegisteredApplicantDto {
+pub(crate) struct RegisteredApplicantDto {
     pub id: Uuid,
     pub registration_number: String,
     pub username: String,
@@ -51,14 +51,14 @@ pub struct RegisteredApplicantDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct FormOptionDto {
+pub(crate) struct FormOptionDto {
     pub id: Uuid,
     pub name: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct FormOptionsDto {
+pub(crate) struct FormOptionsDto {
     pub bank_accounts: Vec<BankAccountRefDto>,
     pub religions: Vec<FormOptionDto>,
     pub occupations: Vec<FormOptionDto>,
@@ -82,13 +82,13 @@ pub struct FormOptionsDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AdmissionAttachmentDto {
+pub(crate) struct AdmissionAttachmentDto {
     pub id: Uuid,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DocumentTypeWithDueDateDto {
+pub(crate) struct DocumentTypeWithDueDateDto {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -101,7 +101,7 @@ pub struct DocumentTypeWithDueDateDto {
 }
 
 #[derive(Debug, Clone)]
-pub struct UploadPaymentProofInput {
+pub(crate) struct UploadPaymentProofInput {
     pub application_id: Uuid,
     pub uploaded_by_id: Uuid,
     pub bank_name: String,
@@ -125,6 +125,7 @@ pub(crate) struct UploadPaymentProofForm {
     pub bank_name: String,
     pub bank_account_id: Uuid,
     pub sender_account_name: String,
+    #[schema(format = Date)]
     pub transfer_date: String,
     #[schema(value_type = String, format = Binary)]
     pub file: Vec<u8>,

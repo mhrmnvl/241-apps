@@ -1,32 +1,20 @@
 use platform_core::error::AppError;
 use sqlx::PgPool;
 
-use crate::modules::school_units::domain::{
-    SchoolUnitLetterheadResponseDto, format_letterhead_address,
-};
-use crate::modules::school_units::repo::unit_repo;
+use crate::modules::school_units::domain::SchoolUnitLetterheadResponseDto;
+use crate::modules::school_units::repo;
 
 pub async fn execute(pool: &PgPool) -> Result<SchoolUnitLetterheadResponseDto, AppError> {
-    let detail = unit_repo::fetch_first_school_unit_detail(pool)
+    let school = repo::fetch_first_school_profile(pool)
         .await?
         .ok_or_else(|| AppError::not_found("SCHOOL_UNIT_NOT_SET_UP"))?;
-    let primary = detail
-        .addresses
-        .iter()
-        .find(|a| a.is_primary)
-        .or_else(|| detail.addresses.first());
+    let filled = |value: Option<String>| value.filter(|text| !text.trim().is_empty());
     Ok(SchoolUnitLetterheadResponseDto {
-        name: detail.name,
-        address: format_letterhead_address(primary),
-        nsm: if detail.nsm.is_empty() {
-            None
-        } else {
-            Some(detail.nsm)
-        },
-        npsn: if detail.npsn.is_empty() {
-            None
-        } else {
-            Some(detail.npsn)
-        },
+        name: school.name,
+        address: school.address.unwrap_or_default(),
+        phone: filled(school.phone),
+        email: filled(school.email),
+        nsm: filled(school.nsm),
+        npsn: filled(school.npsn),
     })
 }

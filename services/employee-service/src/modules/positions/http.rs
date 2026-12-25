@@ -62,7 +62,7 @@ pub(crate) async fn handle_list_positions(
         page: query.page,
         limit: Some(query.limit.unwrap_or(DEFAULT_LIMIT)),
     }
-    .normalize();
+    .validated()?;
     let filter = ListPositionsFilter {
         search: query.search,
         category_id: query.category_id,

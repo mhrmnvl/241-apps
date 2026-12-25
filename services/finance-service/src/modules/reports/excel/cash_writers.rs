@@ -2,8 +2,8 @@ use platform_core::error::AppError;
 use rust_xlsxwriter::Workbook;
 
 use super::builder::SheetCursor;
+use crate::clients::identity_lookup::SchoolProfileRef;
 use crate::modules::reports::domain::{CashbookReport, FundCashbookReport};
-use crate::platform::identity_lookup::SchoolProfileRef;
 use crate::shared::enums::CategoryDirection;
 
 const CASHBOOK_WIDTHS: [f64; 8] = [14.0, 18.0, 22.0, 16.0, 34.0, 16.0, 16.0, 18.0];
@@ -32,7 +32,7 @@ const FUND_CASHBOOK_HEADERS: [&str; 6] = [
 pub(super) fn write_cashbook_sheet(
     workbook: &mut Workbook,
     report: &CashbookReport,
-    profile: Option<&SchoolProfileRef>,
+    profile: &SchoolProfileRef,
 ) -> Result<(), AppError> {
     let sheet = workbook.add_worksheet();
     let period = format!("Periode: {} s.d. {}", report.from_date, report.to_date);
@@ -78,7 +78,7 @@ pub(super) fn write_cashbook_sheet(
 pub(super) fn write_fund_cashbook_sheet(
     workbook: &mut Workbook,
     report: &FundCashbookReport,
-    profile: Option<&SchoolProfileRef>,
+    profile: &SchoolProfileRef,
 ) -> Result<(), AppError> {
     let sheet = workbook.add_worksheet();
     let title = report.fund.as_ref().map_or_else(

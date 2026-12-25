@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { computed, ref, watch } from 'vue'
+import { MAX_DOCUMENT_BYTES } from '@/shared/format'
 import AdmissionField from '../../shared/components/AdmissionField.vue'
 import { useFormOptions } from '../../shared/composables/useFormOptions'
 import { useAddPayment } from '../composables/useAddPayment'
@@ -28,7 +29,6 @@ const props = defineProps<{
 const emit = defineEmits<{ saved: []; cancel: [] }>()
 
 const ACCEPTED = new Set(['image/jpeg', 'image/png', 'application/pdf'])
-const MAX_BYTES = 5 * 1024 * 1024
 
 const search = ref('')
 const enabled = computed(() => props.active)
@@ -90,8 +90,8 @@ function pickFile(event: Event): void {
     input.value = ''
     return
   }
-  if (file && file.size > MAX_BYTES) {
-    fileError.value = 'Ukuran berkas maksimal 5 MB.'
+  if (file && file.size > MAX_DOCUMENT_BYTES) {
+    fileError.value = 'Ukuran berkas maksimal 10 MB.'
     pickedFile.value = null
     input.value = ''
     return

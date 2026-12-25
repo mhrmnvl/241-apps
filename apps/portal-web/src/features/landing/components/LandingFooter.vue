@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ssoService } from '@mts241alikhlash/platform/auth'
@@ -20,7 +21,7 @@ const props = withDefaults(
   },
 )
 
-const currentYear = new Date().getFullYear()
+const currentYear = currentYearWib()
 const addressText = computed(() => formatIdentityAddress(props.identity))
 
 const defaultNav = [
@@ -152,7 +153,7 @@ const extraNav = computed(() =>
                 rel="noopener noreferrer"
                 class="footer-link"
               >
-                Penerimaan Santri Baru (PPDB)
+                Penerimaan Siswa Baru (PPDB)
               </a>
             </li>
             <li>
@@ -160,7 +161,7 @@ const extraNav = computed(() =>
                 :href="ssoService.accountsUrl('/')"
                 class="footer-link"
               >
-                Portal Staf (241 Akun)
+                Portal Staf (Akun)
               </a>
             </li>
           </ul>

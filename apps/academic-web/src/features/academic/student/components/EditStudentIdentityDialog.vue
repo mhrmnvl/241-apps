@@ -27,6 +27,7 @@ import {
   toStudentPersonalValues,
   toStudentUpdatePayload,
 } from '../schemas/studentSchemas'
+import type { Student } from '../types'
 
 const props = defineProps<{
   open: boolean
@@ -43,9 +44,10 @@ const open = computed({
 
 const loaded = ref(false)
 const isSaving = ref(false)
+const saved = ref<Student>()
 
 const form = useForm({
-  validationSchema: toTypedSchema(studentPersonalSchema),
+  validationSchema: toTypedSchema(studentPersonalSchema(() => saved.value)),
   initialValues: toStudentPersonalValues(),
 })
 
@@ -57,6 +59,7 @@ watch(
     form.resetForm({ values: toStudentPersonalValues() })
     try {
       const student = await studentApi.getStudent(studentId)
+      saved.value = student
       form.resetForm({ values: toStudentPersonalValues(student) })
       loaded.value = true
     } catch (err) {

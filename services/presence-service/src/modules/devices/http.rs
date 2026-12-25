@@ -1,4 +1,5 @@
 use axum::extract::{Path, Query, State};
+use axum::http::StatusCode;
 use axum::routing::{get, patch, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
@@ -63,7 +64,7 @@ pub(crate) async fn handle_list_devices(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListDevicesFilter {
         is_active: query.is_active,
         search: query.search,
@@ -152,7 +153,7 @@ pub(crate) async fn handle_update_device(
     tag = "Gate Devices",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 200, body = ApiResponse<DeviceDto>),
+        (status = 204),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
@@ -162,9 +163,8 @@ pub(crate) async fn handle_delete_device(
     user: AuthenticatedUser,
     State(state): State<PresenceState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<DeviceDto>, AppError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["presence-devices.delete"])?;
-    Ok(ApiResponse::ok(
-        use_cases::soft_delete(&state.pool, id).await?,
-    ))
+    use_cases::soft_delete(&state.pool, id).await?;
+    Ok(StatusCode::NO_CONTENT)
 }

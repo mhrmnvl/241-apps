@@ -12,8 +12,8 @@ describe('DeliveryBadge', () => {
   })
 
   it.each([
-    ['WRITTEN', 'Written'],
-    ['PRACTICAL', 'Practical'],
+    ['WRITTEN', 'Tertulis'],
+    ['PRACTICAL', 'Praktik'],
   ] as const)('shows Offline with the kind %s', (kind, label) => {
     const wrapper = mount(DeliveryBadge, {
       props: { deliveryMode: 'OFFLINE', offlineKind: kind },

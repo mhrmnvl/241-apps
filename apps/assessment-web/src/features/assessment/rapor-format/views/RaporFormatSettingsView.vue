@@ -47,7 +47,6 @@ const printedValue = (key: SettingsTextField) => {
       <AlertCircle />
       <AlertDescription>{{ state.error.value }}</AlertDescription>
     </Alert>
-
     <ServiceUnavailable
       v-if="state.failure.isLoadingError.value"
       subject="Pengaturan rapor"
@@ -55,12 +54,10 @@ const printedValue = (key: SettingsTextField) => {
       :retry="state.failure.refetch"
       :is-retrying="state.failure.isFetching.value"
     />
-
     <template v-else-if="state.loading.value && !state.settings.value">
       <Skeleton class="h-32 w-full rounded-lg" />
       <Skeleton class="h-56 w-full rounded-lg" />
     </template>
-
     <template v-else-if="state.settings.value">
       <Card gap="none">
         <CardHeader standard>
@@ -93,11 +90,9 @@ const printedValue = (key: SettingsTextField) => {
             variant="outline"
             @click="state.startEdit('identity')"
           >
-            <Pencil />
-            Ubah
+            <Pencil /> Ubah
           </Button>
         </CardHeader>
-
         <CardContent
           variant="standard"
           class="space-y-4"
@@ -113,12 +108,9 @@ const printedValue = (key: SettingsTextField) => {
               <dt class="text-[var(--text-label)] text-muted-foreground">
                 {{ field.label }}
               </dt>
-              <dd class="mt-0.5 font-medium">
-                {{ printedValue(field.key) }}
-              </dd>
+              <dd class="mt-0.5 font-medium">{{ printedValue(field.key) }}</dd>
             </div>
           </dl>
-
           <div
             v-else
             class="grid gap-4 md:grid-cols-2"
@@ -149,17 +141,14 @@ const printedValue = (key: SettingsTextField) => {
           </div>
         </CardContent>
       </Card>
-
       <ConductScaleEditor
         title="Predikat Sikap dan Ekstrakurikuler"
-        :bands="state.settings.value.conductScale"
+        :words="state.settings.value.conductScale"
         :editing="state.editing.value === 'conductScale'"
         :saving="state.saving.value"
         @start-edit="state.startEdit('conductScale')"
         @cancel-edit="state.cancelEdit"
         @save="state.save"
-        @add-band="state.addBand"
-        @remove-band="state.removeBand"
       />
     </template>
   </PageCard>

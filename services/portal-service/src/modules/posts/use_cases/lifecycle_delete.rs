@@ -1,12 +1,11 @@
 use jiff::Timestamp;
-use platform_core::audit_log::safe_write_audit;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::super::domain::{PostAdminDetailDto, validate_restore_window};
 use super::super::repo::{commands, lifecycle_commands, parse_post_type};
-use super::{hydrate_admin_detail, post_audit_entry};
+use super::{audit_post, hydrate_admin_detail};
 use crate::state::PortalState;
 
 pub(crate) async fn delete_post(
@@ -21,16 +20,12 @@ pub(crate) async fn delete_post(
     tx.commit().await?;
 
     let post_type = parse_post_type(&deleted.0)?;
-    safe_write_audit(
-        state.audit_log.as_ref(),
-        post_audit_entry(
-            actor_id,
-            "portal-post.delete",
-            id,
-            post_type,
-            &deleted.1,
-            &deleted.2,
-        ),
+    audit_post(
+        state,
+        actor_id,
+        "portal-posts.delete",
+        id,
+        (post_type, &deleted.1, &deleted.2),
     )
     .await;
     state.public_cache.invalidate().await;

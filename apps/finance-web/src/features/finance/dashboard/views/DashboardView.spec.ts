@@ -10,9 +10,7 @@ import DashboardView from './DashboardView.vue'
 const held = vi.hoisted(() => ({ codes: [] as string[] }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => held.codes.includes(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => held.codes.includes(code) }),
 }))
 
 vi.mock('../api/dashboardApi', () => ({
@@ -129,7 +127,7 @@ const sampleDashboard = {
     {
       id: 'fund-2',
       code: 'TABUNGAN',
-      name: 'Tabungan Santri',
+      name: 'Tabungan Siswa',
       restriction: 'RESTRICTED' as const,
       kind: 'SAVINGS' as const,
       isActive: true,
@@ -209,7 +207,7 @@ describe('Finance DashboardView', () => {
     expect(text).toContain('2.600.000')
     expect(text).toContain('SPP & Operasional')
     expect(text).toContain('3.100.000')
-    expect(text).toContain('Tabungan Santri')
+    expect(text).toContain('Tabungan Siswa')
     expect(text).toContain('1.000.000')
     expect(text).toContain('Desember 2026')
     expect(text).toContain('3.500.000')
@@ -261,14 +259,14 @@ describe('Finance DashboardView', () => {
     wrapper.unmount()
   })
 
-  it('renders separate Active Student/PSB receivables and Alumni receivables linking to /reports/arrears?studentStatus=GRADUATED', async () => {
+  it('renders separate Active Student/PPDB receivables and Alumni receivables linking to /reports/arrears?studentStatus=GRADUATED', async () => {
     const wrapper = renderDashboard()
     await flushPromises()
 
     const activeCard = wrapper.get(
       '[data-testid="dashboard-active-receivables-card"]',
     )
-    expect(activeCard.text()).toContain('Tunggakan Santri Aktif')
+    expect(activeCard.text()).toContain('Tunggakan Siswa Aktif')
     expect(activeCard.text()).toContain('1.250.000')
 
     const alumniCard = wrapper.get(

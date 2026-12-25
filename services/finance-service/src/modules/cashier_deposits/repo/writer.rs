@@ -52,7 +52,7 @@ pub(in crate::modules::cashier_deposits) async fn update_draft_tx(
              received_by_id = NULL, \
              received_at = NULL, \
              submitted_at = NULL, \
-             updated_at = NOW() \
+             updated_at = now() \
          WHERE id = $1",
     )
     .bind(input.id)
@@ -76,7 +76,7 @@ pub(in crate::modules::cashier_deposits) async fn mark_submitted_tx(
 ) -> Result<CashierDepositRow, AppError> {
     sqlx::query(
         "UPDATE cashier_deposits \
-         SET status = 'SUBMITTED', submitted_by_id = $2, submitted_at = $3, updated_at = NOW() \
+         SET status = 'SUBMITTED', submitted_by_id = $2, submitted_at = $3, updated_at = now() \
          WHERE id = $1",
     )
     .bind(id)
@@ -98,7 +98,7 @@ pub(in crate::modules::cashier_deposits) async fn mark_received_tx(
 ) -> Result<CashierDepositRow, AppError> {
     sqlx::query(
         "UPDATE cashier_deposits \
-         SET status = 'RECEIVED', received_by_id = $2, received_at = $3, updated_at = NOW() \
+         SET status = 'RECEIVED', received_by_id = $2, received_at = $3, updated_at = now() \
          WHERE id = $1",
     )
     .bind(id)
@@ -130,7 +130,7 @@ pub(in crate::modules::cashier_deposits) async fn mark_rejected_tx(
              received_by_id = $2, \
              received_at = $3, \
              rejection_reason = $4, \
-             updated_at = NOW() \
+             updated_at = now() \
          WHERE id = $1",
     )
     .bind(id)

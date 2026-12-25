@@ -73,7 +73,6 @@ function onSaveCaption(
           </Button>
         </AlertDescription>
       </Alert>
-
       <Alert
         v-if="missingPhotosWarning"
         variant="destructive"
@@ -85,7 +84,6 @@ function onSaveCaption(
           Minimal satu foto wajib ditambahkan sebelum album diterbitkan.
         </AlertDescription>
       </Alert>
-
       <FloatingField
         v-slot="{ componentField }"
         name="title"
@@ -96,11 +94,10 @@ function onSaveCaption(
           <Input
             v-bind="componentField"
             name="title"
-            placeholder="mis. Dokumentasi Mabit Santri 2026"
+            placeholder="mis. Dokumentasi Mabit Siswa 2026"
           />
         </FormControl>
       </FloatingField>
-
       <FloatingField
         v-slot="{ componentField }"
         name="eventDate"
@@ -117,7 +114,6 @@ function onSaveCaption(
           />
         </FormControl>
       </FloatingField>
-
       <FloatingField
         v-slot="{ componentField }"
         name="description"
@@ -131,7 +127,6 @@ function onSaveCaption(
           />
         </FormControl>
       </FloatingField>
-
       <AlbumPhotoGrid
         :photos="photos"
         :is-published="status === 'PUBLISHED'"
@@ -142,7 +137,6 @@ function onSaveCaption(
         @remove="(photoId) => void handleRemovePhoto(photoId)"
       />
     </div>
-
     <template #footer>
       <Button
         type="button"
@@ -170,7 +164,6 @@ function onSaveCaption(
         Tarik ke draf
       </Button>
     </template>
-
     <template #dialogs>
       <MediaLibraryDialog
         v-model:open="libraryOpen"

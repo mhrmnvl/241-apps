@@ -10,7 +10,7 @@ use crate::modules::exam_sessions::domain::{ExamSession, ExamSessionStatus};
 
 use super::session_patch::{SessionPatch, lock_session_tx, update_session_with_patch};
 
-pub struct SuspensionTxOutcome {
+pub(crate) struct SuspensionTxOutcome {
     pub deadline: Timestamp,
     pub finalize_at: Timestamp,
     pub extra_minutes: i32,
@@ -24,7 +24,7 @@ const fn no_ext(cur: &ExamSession) -> SuspensionTxOutcome {
     }
 }
 
-pub async fn suspend_session_tx(
+pub(crate) async fn suspend_session_tx(
     pool: &PgPool,
     session_id: Uuid,
     client_id: &str,

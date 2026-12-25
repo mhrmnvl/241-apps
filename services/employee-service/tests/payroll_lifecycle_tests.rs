@@ -5,14 +5,14 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use employee_service::app::build_router;
+use employee_service::clients::academic_lookup::HttpAcademicLookup;
+use employee_service::clients::account_provisioning::HttpAccountProvisioning;
+use employee_service::clients::presence_lookup::HttpPresenceLookup;
+use employee_service::clients::profile_lookup::HttpProfileLookup;
 use employee_service::modules::payroll::assignments::find_effective_on;
 use employee_service::modules::payroll::domain::MAX_MONEY_AMOUNT;
 use employee_service::modules::payroll::payslips::MyPayslipQuery;
 use employee_service::modules::payroll::runs::PayrollRunQuery;
-use employee_service::platform::academic_lookup::HttpAcademicLookup;
-use employee_service::platform::account_provisioning::HttpAccountProvisioning;
-use employee_service::platform::presence_lookup::HttpPresenceLookup;
-use employee_service::platform::profile_lookup::HttpProfileLookup;
 use employee_service::state::EmployeeState;
 use jiff::civil::Date;
 use platform_core::audit_log::HttpAuditLogClient;
@@ -63,10 +63,8 @@ fn make_app(pool: PgPool, mock_uri: &str) -> Result<Router, Box<dyn std::error::
         )),
         password_hasher: Arc::new(PasswordHasher::new(2)),
         account_provisioning: Arc::new(HttpAccountProvisioning::new(
-            http,
+            ServiceClient::new(http, "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123",
-            Duration::from_secs(3),
         )),
         profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
             client.clone(),
@@ -138,7 +136,7 @@ async fn mount_profiles(server: &MockServer, entries: &[(Uuid, &str)]) {
         })
         .collect();
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": data })))
         .mount(server)
         .await;
@@ -203,7 +201,11 @@ async fn payroll_component_and_assignment_routes_enforce_auth_and_permissions(
         ),
         (Method::DELETE, format!("/payroll/components/{id}"), None),
         (Method::GET, "/payroll/assignments".to_owned(), None),
-        (Method::GET, format!("/payroll/assignments/user/{id}"), None),
+        (
+            Method::GET,
+            format!("/payroll/assignments/by-user/{id}"),
+            None,
+        ),
         (
             Method::POST,
             "/payroll/assignments".to_owned(),
@@ -407,14 +409,13 @@ async fn components_patch_flip_mode_rules_and_delete_returns_200(pool: PgPool) -
         None,
     )
     .await?;
-    assert_eq!(st_del_assign, StatusCode::OK);
-    assert_eq!(del_assign["data"]["id"], assign_id);
+    assert_eq!(st_del_assign, StatusCode::NO_CONTENT);
+    assert!(del_assign.is_null());
 
     let (st_del_comp, del_comp) =
         send_json(&app, Method::DELETE, &patch_uri, Some("t"), None).await?;
-    assert_eq!(st_del_comp, StatusCode::OK);
-    assert_eq!(del_comp["data"]["id"], comp_id.to_string());
-    assert_eq!(del_comp["data"]["isActive"], false);
+    assert_eq!(st_del_comp, StatusCode::NO_CONTENT);
+    assert!(del_comp.is_null());
 
     create_component(&app, "POT_FLEX", "Potongan Flex Baru", "DEDUCTION", None).await?;
     Ok(())
@@ -512,7 +513,7 @@ async fn assignments_crud_validation_holder_enrichment_and_filtering(pool: PgPoo
     let (st_by_path, path_resp) = send_json(
         &app,
         Method::GET,
-        &format!("/payroll/assignments/user/{user_b}"),
+        &format!("/payroll/assignments/by-user/{user_b}"),
         Some("t"),
         None,
     )
@@ -625,7 +626,7 @@ async fn assignments_supersede_prior_open_row_and_resolve_same_day_newest(
     let (_, list) = send_json(
         &app,
         Method::GET,
-        &format!("/payroll/assignments/user/{uid}"),
+        &format!("/payroll/assignments/by-user/{uid}"),
         Some("t"),
         None,
     )
@@ -976,7 +977,7 @@ async fn mount_profiles_with_status(server: &MockServer, entries: &[(Uuid, &str,
         })
         .collect();
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": data })))
         .mount(server)
         .await;
@@ -1255,9 +1256,10 @@ async fn runs_create_enforces_closed_period_active_roster_unconfigured_and_kind_
     assert_eq!(created["data"]["createdBy"]["displayName"], "Admin Pembuat");
 
     let mut audits = audit_events(&mock2).await?;
-    audits.retain(|event| event["action"] == "payroll.run.create");
+    audits.retain(|event| event["action"] == "payroll-runs.create");
     assert_eq!(audits.len(), 1);
-    assert_eq!(audits[0]["resource"], "payroll");
+    assert_eq!(audits[0]["action"], "payroll-runs.create");
+    assert_eq!(audits[0]["resource"], "payroll-runs");
     assert_eq!(audits[0]["metadata"]["year"], 2026);
     assert_eq!(audits[0]["metadata"]["month"], 7);
     assert_eq!(audits[0]["metadata"]["kind"], "ORIGINAL");
@@ -1455,7 +1457,7 @@ async fn runs_recalculate_reports_changed_only_emits_audit_and_races_safely_with
     let audits = audit_events(&mock).await?;
     let recalc_audit = audits
         .iter()
-        .find(|e| e["action"] == "payroll.run.recalculate")
+        .find(|e| e["action"] == "payroll-runs.recalculate")
         .ok_or("missing recalculate audit")?;
     assert_eq!(recalc_audit["metadata"]["changed"], 1);
     assert_eq!(recalc_audit["metadata"]["net"], 7_400_000);
@@ -1574,12 +1576,12 @@ async fn runs_submit_approve_lifecycle_enforces_maker_checker_and_terminal_appro
 
     let audits = audit_events(&mock).await?;
     let actions: Vec<&str> = audits.iter().filter_map(|e| e["action"].as_str()).collect();
-    assert!(actions.contains(&"payroll.run.submit"));
-    assert!(actions.contains(&"payroll.payslip.denied"));
-    assert!(actions.contains(&"payroll.run.approve"));
+    assert!(actions.contains(&"payroll-runs.submit"));
+    assert!(actions.contains(&"payroll-payslips.read-denied"));
+    assert!(actions.contains(&"payroll-runs.approve"));
     let approve_audit = audits
         .iter()
-        .find(|e| e["action"] == "payroll.run.approve")
+        .find(|e| e["action"] == "payroll-runs.approve")
         .ok_or("missing approve audit")?;
     assert_eq!(approve_audit["metadata"]["net"], 3_500_000);
     assert_eq!(approve_audit["metadata"]["employees"], 1);
@@ -2029,17 +2031,17 @@ async fn payslips_enforce_approved_only_adjustment_precedence_line_sort_and_audi
 
     let audits = audit_events(&mock).await?;
     assert!(audits.iter().any(|e| {
-        e["action"] == "payroll.payslip.read"
+        e["action"] == "payroll-payslips.read"
             && e["metadata"]["scope"] == "run"
             && e["metadata"]["count"] == 2
     }));
     assert!(audits.iter().any(|e| {
-        e["action"] == "payroll.payslip.read"
+        e["action"] == "payroll-payslips.read"
             && e["metadata"]["owner"] == emp_a.to_string()
             && e["metadata"]["runId"] == orig_id
     }));
     assert!(audits.iter().any(|e| {
-        e["action"] == "payroll.payslip.read-own"
+        e["action"] == "payroll-payslips.read-own"
             && e["metadata"]["runId"] == adj_id
             && e["metadata"]["year"] == 2026
             && e["metadata"]["month"] == 7
@@ -2137,7 +2139,7 @@ async fn run_mutations_emit_audit_even_when_post_commit_profile_lookup_fails(
     mount_monthly_summary(&mock, json!([])).await;
 
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .and(body_partial_json(json!({ "userIds": [emp] })))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
@@ -2154,7 +2156,7 @@ async fn run_mutations_emit_audit_even_when_post_commit_profile_lookup_fails(
         .mount(&mock)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(500))
         .mount(&mock)
         .await;
@@ -2224,10 +2226,10 @@ async fn run_mutations_emit_audit_even_when_post_commit_profile_lookup_fails(
     assert_eq!(
         actions,
         vec![
-            "payroll.run.create",
-            "payroll.run.recalculate",
-            "payroll.run.submit",
-            "payroll.run.approve",
+            "payroll-runs.create",
+            "payroll-runs.recalculate",
+            "payroll-runs.submit",
+            "payroll-runs.approve",
         ]
     );
     Ok(())

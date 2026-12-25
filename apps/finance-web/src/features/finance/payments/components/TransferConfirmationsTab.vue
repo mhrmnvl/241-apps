@@ -70,7 +70,6 @@ const columns = computed(() =>
       :retry="() => void listQuery.refetch()"
       :is-retrying="listQuery.isFetching.value"
     />
-
     <DataTable
       v-else
       mobile="cards"
@@ -92,21 +91,18 @@ const columns = computed(() =>
           data-testid="transfer-status-filter"
         />
       </template>
-
       <template #header-right>
         <SearchInput
           v-model="search"
           label="Cari no. konfirmasi, nama, atau NIS"
         />
       </template>
-
       <template #empty>
         <DataTableEmpty
           message="Tidak ada konfirmasi transfer pada filter saat ini."
         />
       </template>
     </DataTable>
-
     <ApproveTransferDialog
       :open="approveTarget !== null"
       :confirmation="approveTarget"
@@ -116,7 +112,6 @@ const columns = computed(() =>
       @update:open="(val) => val || (approveTarget = null)"
       @submit="handleApprove"
     />
-
     <RejectTransferDialog
       v-model:rejection-reason="rejectionReason"
       :target="rejectTarget"

@@ -16,10 +16,8 @@ vi.mock('../services/examPackageService', () => ({
   examPackageService: { loadPackage, reorder, removeQuestion },
 }))
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    user,
-    hasPermission: (code: string) => permissions.has(code),
-  }),
+  useAuthSession: () => ({ user }),
+  useRoleGuard: () => ({ can: (code: string) => permissions.has(code) }),
 }))
 
 const view = (overrides: Partial<ExamPackageView> = {}): ExamPackageView => ({

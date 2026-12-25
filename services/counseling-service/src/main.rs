@@ -4,11 +4,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use counseling_service::app::build_router;
+use counseling_service::clients::academic_lookup::HttpAcademicLookup;
+use counseling_service::clients::employee_lookup::HttpEmployeeLookup;
+use counseling_service::clients::profile_lookup::HttpProfileLookup;
+use counseling_service::clients::student_lookup::HttpStudentLookup;
 use counseling_service::config::CounselingConfig;
-use counseling_service::platform::academic_lookup::HttpAcademicLookup;
-use counseling_service::platform::employee_lookup::HttpEmployeeLookup;
-use counseling_service::platform::profile_lookup::HttpProfileLookup;
-use counseling_service::platform::student_lookup::HttpStudentLookup;
 use counseling_service::state::CounselingState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::db::create_pool;

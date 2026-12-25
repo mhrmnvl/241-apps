@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { toDateInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
@@ -15,6 +16,7 @@ import {
   createTransactionFormSchema,
   validateProofFileSelection,
 } from '../schemas/transactionSchema'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useTransactionForm(
   props: {
@@ -57,7 +59,7 @@ export function useTransactionForm(
   const defaultCashAccountId = computed(
     () =>
       props.cashAccounts.find((item) => item.isActive && item.isDefault)?.id ??
-      props.cashAccounts.find((item) => item.isActive)?.id ??
+      findActive(props.cashAccounts)?.id ??
       '',
   )
 
@@ -85,7 +87,7 @@ export function useTransactionForm(
 
   const selectedFundId = computed(() => values.fundId || null)
   const categoriesQuery = useQuery({
-    queryKey: ['finance', 'fund-categories', selectedFundId],
+    queryKey: queryKeys.fundCategories(selectedFundId),
     queryFn: () => fundsService.listCategories(selectedFundId.value!),
     enabled: computed(() => Boolean(selectedFundId.value)),
   })

@@ -6,11 +6,11 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use employee_service::app::build_router;
+use employee_service::clients::academic_lookup::HttpAcademicLookup;
+use employee_service::clients::account_provisioning::HttpAccountProvisioning;
+use employee_service::clients::presence_lookup::HttpPresenceLookup;
+use employee_service::clients::profile_lookup::HttpProfileLookup;
 use employee_service::openapi::build_openapi_document;
-use employee_service::platform::academic_lookup::HttpAcademicLookup;
-use employee_service::platform::account_provisioning::HttpAccountProvisioning;
-use employee_service::platform::presence_lookup::HttpPresenceLookup;
-use employee_service::platform::profile_lookup::HttpProfileLookup;
 use employee_service::state::EmployeeState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
@@ -55,7 +55,10 @@ fn build_app(pool: PgPool, uri: &str) -> Result<Router, Box<dyn std::error::Erro
             timeout,
         )),
         password_hasher: Arc::new(PasswordHasher::new(2)),
-        account_provisioning: Arc::new(HttpAccountProvisioning::new(http, uri, TOKEN, timeout)),
+        account_provisioning: Arc::new(HttpAccountProvisioning::new(
+            ServiceClient::new(http, TOKEN.to_owned(), timeout),
+            uri,
+        )),
         profile_lookup: Arc::new(HttpProfileLookup::new(
             client.clone(),
             uri.to_owned(),
@@ -92,7 +95,7 @@ async fn mount_identity(server: &MockServer, user_id: Uuid) {
             .await;
     }
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [{
             "userId": user_id, "username": "emp-1", "isActive": true, "name": "Budi",
             "nik": NIK, "gender": "MALE", "birthPlace": "Garut", "birthDate": "1985-04-10",
@@ -213,6 +216,45 @@ async fn changes_and_exports_do_not_reveal_personal_data_of_staff(pool: PgPool) 
         let (status, _) = office
             .send(token, Method::GET, "/employees/export", None)
             .await?;
+        assert_eq!(status, expected, "{token}");
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn options_hold_only_what_a_picker_shows(pool: PgPool) -> TestResult {
+    let server = MockServer::start().await;
+    let office = Office::new(pool, &server).await?;
+    let (status, body) = office
+        .send("staff", Method::GET, "/employees/options", None)
+        .await?;
+    assert_eq!(status, StatusCode::OK);
+    let row = body["data"][0].as_object().cloned().unwrap_or_default();
+    let keys: BTreeSet<&str> = row.keys().map(String::as_str).collect();
+    let expected = ["id", "isActive", "name", "nip", "userId", "username"];
+    assert_eq!(keys, expected.into());
+    assert_eq!(row["name"], "Budi");
+
+    for (query, total) in [
+        ("search=bud", 1),
+        ("search=EMP-1", 1),
+        ("search=nip-1", 1),
+        ("search=siti", 0),
+        ("isActive=false", 0),
+    ] {
+        let uri = format!("/employees/options?{query}");
+        let (_, body) = office.send("staff", Method::GET, &uri, None).await?;
+        assert_eq!(body["meta"]["total"], total, "{query}");
+    }
+    let (status, _) = office
+        .send("self", Method::GET, "/employees/options", None)
+        .await?;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    for (token, expected) in [(TOKEN, StatusCode::OK), ("wrong", StatusCode::UNAUTHORIZED)] {
+        let request = Request::get("/employees/options")
+            .header("x-provisioning-token", token)
+            .body(Body::empty())?;
+        let status = office.app.clone().oneshot(request).await?.status();
         assert_eq!(status, expected, "{token}");
     }
     Ok(())

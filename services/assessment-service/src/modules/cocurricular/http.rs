@@ -2,7 +2,7 @@ use axum::Router;
 use axum::routing::{get, patch, post, put};
 use utoipa::OpenApi;
 
-use super::dtos::{
+use super::dto::{
     CocurricularActivityDto, CocurricularClassroomDto, CocurricularDetailDto,
     CocurricularDimensionDto, CocurricularLevelInput, CocurricularStudentDto,
     CreateCocurricularActivityRequest, SaveCocurricularScoresRequest,

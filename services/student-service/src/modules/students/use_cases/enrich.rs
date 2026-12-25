@@ -3,13 +3,13 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::GradeSummary;
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::students::domain::{
     FamilyStatus, StudentDto, StudentEnrollmentClassroomDto, StudentEnrollmentItemDto,
     StudentGradeDto, StudentStatus, StudentUserDto, StudentUserProfileDto,
 };
 use crate::modules::students::repo::StudentWithEnrollments;
-use crate::platform::academic_types::GradeSummary;
-use crate::platform::profile_lookup::ProfileSummary;
 use crate::shared::personal::PersonalDto;
 use crate::state::StudentState;
 
@@ -81,7 +81,10 @@ fn matches_filters(item: &StudentDto, needle: Option<&str>, is_active: Option<bo
     let Some(query) = needle else {
         return true;
     };
-    if item.nis.to_lowercase().contains(query) || item.nisn.to_lowercase().contains(query) {
+    if [&item.nis, &item.nisn, &item.user.username]
+        .iter()
+        .any(|text| text.to_lowercase().contains(query))
+    {
         return true;
     }
     item.user

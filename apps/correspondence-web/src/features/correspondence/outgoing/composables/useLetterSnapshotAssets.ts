@@ -26,7 +26,7 @@ export function resolvePrintLetterhead(
       'المدرسة الثانوية برساتوان إسلام ٢٤١ الإخلاص',
     institutionTitle:
       source?.institutionTitle ?? 'MADRASAH TSANAWIYAH PERSIS 241 AL-IKHLASH',
-    addressLines: source?.addressLines ?? 'Bandung, Jawa Barat',
+    addressLines: source?.addressLines ?? '',
     phone: source?.phone ?? null,
     email: source?.email ?? null,
     accreditationBar: source?.accreditationBar ?? null,

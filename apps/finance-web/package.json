@@ -6,7 +6,7 @@
     "**/*.css"
   ],
   "version": "0.1.0",
-  "description": "Keuangan MTs Persis 241 Al-Ikhlash: kas harian, tagihan, pembayaran loket, tabungan santri, RAPBM, integrasi PPDB/gaji, dan laporan ISAK 35",
+  "description": "Keuangan MTs Persis 241 Al-Ikhlash: kas harian, tagihan, pembayaran loket, tabungan siswa, RAPBM, integrasi PPDB/gaji, dan laporan ISAK 35",
   "type": "module",
   "scripts": {
     "dev": "vite",

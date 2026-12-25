@@ -8,9 +8,9 @@ use super::super::domain::{
     compute_attendance_rate, summarize_daily_rows,
 };
 use super::super::repo;
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::credentials::PresenceSubjectType;
 use crate::modules::{attendance_periods, credentials, work_patterns};
-use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::PresenceState;
 
 pub(crate) struct RecapFilter {
@@ -51,6 +51,23 @@ fn build_sorted_recap_rows(
     rows
 }
 
+async fn count_working_days(
+    state: &PresenceState,
+    year: i32,
+    month: i32,
+    month_u32: u32,
+) -> Result<Option<i32>, AppError> {
+    let kept = attendance_periods::find_kept_working_days(&state.pool, year, month).await?;
+    if kept.is_some() {
+        return Ok(kept);
+    }
+    match work_patterns::count_working_days_in_month(state, year, month_u32).await {
+        Ok(days) => Ok(Some(days)),
+        Err(AppError::ServiceUnavailable(_)) => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
 pub(crate) async fn execute(
     state: &PresenceState,
     filter: RecapFilter,
@@ -66,8 +83,7 @@ pub(crate) async fn execute(
     let roster_ids =
         credentials::list_active_roster_user_ids(&state.pool, subject_type, filter.user_id).await?;
     let period_status = attendance_periods::find_status(&state.pool, year, month).await?;
-    let working_days =
-        work_patterns::count_working_days_in_month(&state.pool, year, month_u32).await?;
+    let working_days = count_working_days(state, year, month, month_u32).await?;
     let profiles = state.profile_lookup.resolve_profiles(&roster_ids).await?;
     let summary_rows =
         repo::recap::list_summary_rows_for_users(&state.pool, &roster_ids, first, last).await?;

@@ -1,16 +1,16 @@
-pub mod admission;
-pub mod payroll;
+pub(crate) mod admission;
+pub(crate) mod payroll;
 mod payroll_lines;
 mod payroll_queue;
 
 use uuid::Uuid;
 
+use crate::clients::admission_payments::{AdmissionPaymentBankAccountRef, AdmissionPaymentStatus};
+use crate::clients::payroll_runs::{PayrollRunKind, PayrollRunStatus, PayrollRunTotalsRef};
 use crate::modules::ledger::PostedJournal;
-use crate::platform::admission_payments::{AdmissionPaymentBankAccountRef, AdmissionPaymentStatus};
-use crate::platform::payroll_runs::{PayrollRunKind, PayrollRunStatus, PayrollRunTotalsRef};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PostedIntegrationJournalRef {
+pub(crate) struct PostedIntegrationJournalRef {
     pub id: Uuid,
     pub entry_number: String,
     pub source_id: Option<Uuid>,
@@ -19,7 +19,7 @@ pub struct PostedIntegrationJournalRef {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct AdmissionPaymentQueueItem {
+pub(crate) struct AdmissionPaymentQueueItem {
     pub payment_id: Uuid,
     pub application_id: Uuid,
     pub registration_number: String,
@@ -36,14 +36,14 @@ pub struct AdmissionPaymentQueueItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PostAdmissionPaymentsResult {
+pub(crate) struct PostAdmissionPaymentsResult {
     pub imported_count: usize,
     pub total_amount: i64,
     pub entries: Vec<PostedJournal>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PayrollRunQueueItem {
+pub(crate) struct PayrollRunQueueItem {
     pub id: Uuid,
     pub year: i32,
     pub month: i32,
@@ -62,7 +62,7 @@ pub struct PayrollRunQueueItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PostPayrollRunResult {
+pub(crate) struct PostPayrollRunResult {
     pub payroll_run_id: Uuid,
     pub year: i32,
     pub month: i32,

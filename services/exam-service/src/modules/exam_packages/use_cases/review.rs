@@ -10,7 +10,7 @@ use crate::modules::exam_packages::domain::{
     PackageReviewAction, assert_can_change, assert_can_review, assert_can_submit,
     assert_not_own_review,
 };
-use crate::modules::exam_packages::dtos::{
+use crate::modules::exam_packages::dto::{
     ApproveExamPackageRequest, PackageQuestionNoteRequest, ReturnExamPackageRequest,
 };
 use crate::modules::exam_packages::repo;
@@ -138,7 +138,7 @@ pub(crate) async fn approve_package(
     audit_package_action(
         state,
         user_id,
-        "exam.package.approve",
+        "exam-packages.approve",
         id,
         json!({ "packageId": id, "status": updated.package.status }),
     )
@@ -190,7 +190,7 @@ pub(crate) async fn return_package(
     audit_package_action(
         state,
         user_id,
-        "exam.package.return",
+        "exam-packages.return",
         id,
         json!({ "packageId": id, "questionNoteCount": note_count }),
     )

@@ -63,10 +63,8 @@ vi.mock('@mts241alikhlash/web-shared/composables/useBreadcrumbs', () => ({
   useBreadcrumbs: vi.fn(),
 }))
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    user,
-    hasPermission: (code: string) => permissions.has(code),
-  }),
+  useAuthSession: () => ({ user }),
+  useRoleGuard: () => ({ can: (code: string) => permissions.has(code) }),
 }))
 vi.mock('../services/examPackageService', () => ({
   examPackageService: { loadPackage },
@@ -221,7 +219,7 @@ describe('PackageImportView', () => {
     await choose(wrapper, new File(['x'], 'soal.xlsx'))
 
     expect(wrapper.text()).toContain('Siti Aminah')
-    expect(wrapper.text()).toContain('Pilihan ganda')
+    expect(wrapper.text()).toContain('Pilihan Ganda')
     wrapper.unmount()
   })
 

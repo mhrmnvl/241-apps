@@ -13,7 +13,7 @@ Apply to new or changed user journeys. Reuse the existing shared UI components, 
 | Table | Use semantic headers, stable row identity, visible sort and page state, and named row actions. Keep essential actions reachable when columns overflow. Put search in `#header-right` and `SelectFilter` in `#filters`: `DataTable` shows both on phones. | Reorder equal values, change page, return with Back, open an action by keyboard |
 | Print or export | State the scope, preserve ordering and totals, escape untrusted text and clean up resources on error or cancellation. | Empty result, long content, page break, blocked print tab and interrupted download |
 
-Use concise Indonesian labels for the actual action. Give icon-only controls an accessible name. Communicate status with text and announce important asynchronous changes without moving focus unexpectedly. Keep visible focus, readable contrast and recovery actions. Localize dates in school time and preserve numeric precision. Display missing values separately from zero.
+Use concise Indonesian labels for the actual action. Write one word per action: "Ubah", "Impor", "Ekspor", "Atur Ulang" and "Kata Sandi". The names of the apps come from `packages/web-shared/src/constants/app-names.ts`, which follows the identity catalog. `scripts/check-wording.py` rejects the other words. Give icon-only controls an accessible name. Communicate status with text and announce important asynchronous changes without moving focus unexpectedly. Keep visible focus, readable contrast and recovery actions. Localize dates in school time and preserve numeric precision. Display missing values separately from zero.
 
 ## Verification
 

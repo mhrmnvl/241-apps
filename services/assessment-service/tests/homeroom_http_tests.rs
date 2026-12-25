@@ -2,11 +2,11 @@ mod common;
 #[path = "homeroom_http_tests/helpers.rs"]
 mod helpers;
 
-use assessment_service::openapi::build_openapi_document;
-use assessment_service::platform::academic_lookup::{
-    AcademicSettingSummary, StudentAchievement, SubjectNameRef, SubjectPlacementRef,
+use assessment_service::clients::academic_lookup::{
+    AcademicSettingSummary, StudentAchievement, SubjectPlacementRef, SubjectSummary,
     TeachingAssignmentDetail,
 };
+use assessment_service::openapi::build_openapi_document;
 use axum::http::StatusCode;
 use common::{MockIdentityPort, TestResult};
 use helpers::{
@@ -220,7 +220,7 @@ fn populate_layouts_and_achievements(world: &mut HomeroomWorld, ids: &FixtureIds
     );
     world.subjects.insert(
         ids.sub_sunda,
-        SubjectNameRef {
+        SubjectSummary {
             id: ids.sub_sunda,
             code: Some("SND".to_owned()),
             name: "Bahasa Sunda".to_owned(),
@@ -243,8 +243,6 @@ fn populate_world(ids: &FixtureIds) -> HomeroomWorld {
         setting: Some(AcademicSettingSummary {
             default_passing_score: Some(72),
             weekly_holidays: vec![5],
-            school_name: Some("MTs Persis 241 Al-Ikhlash".to_owned()),
-            school_address: Some("Jl. Raya Cisurupan No. 1\nGarut 44163".to_owned()),
         }),
         ..HomeroomWorld::default()
     };
@@ -474,7 +472,7 @@ async fn seed_cocurricular_rows(pool: &PgPool, fx: &Fixture) -> Result<(), sqlx:
          (classroom_id, semester_id, dimension, description, created_by_id, created_at, \
           submitted_at, submitted_by_id, submitted_scores) \
          VALUES ($1, $2, 'Cinta Ilmu', 'Literasi pagi', $3, '2026-08-01T01:00:00Z', \
-                 NOW(), $3, jsonb_build_object($4::text, 'SB')) RETURNING id",
+                 now(), $3, jsonb_build_object($4::text, 'SB')) RETURNING id",
     )
     .bind(fx.room_a)
     .bind(fx.sem_odd)
@@ -487,7 +485,7 @@ async fn seed_cocurricular_rows(pool: &PgPool, fx: &Fixture) -> Result<(), sqlx:
          (classroom_id, semester_id, dimension, description, created_by_id, created_at, \
           submitted_at, submitted_by_id, submitted_scores) \
          VALUES ($1, $2, 'Kolaborasi', 'Kerja bakti', $3, '2026-08-02T01:00:00Z', \
-                 NOW(), $3, jsonb_build_object($4::text, 'K')) RETURNING id",
+                 now(), $3, jsonb_build_object($4::text, 'K')) RETURNING id",
     )
     .bind(fx.room_a)
     .bind(fx.sem_odd)
@@ -498,7 +496,7 @@ async fn seed_cocurricular_rows(pool: &PgPool, fx: &Fixture) -> Result<(), sqlx:
     sqlx::query(
         "INSERT INTO cocurricular_activities \
          (classroom_id, semester_id, dimension, description, created_by_id, deleted_at) \
-         VALUES ($1, $2, 'Kemandirian', 'Dihapus', $3, NOW())",
+         VALUES ($1, $2, 'Kemandirian', 'Dihapus', $3, now())",
     )
     .bind(fx.room_a)
     .bind(fx.sem_odd)
@@ -535,7 +533,7 @@ async fn seed_homeroom_data_rows(pool: &PgPool, fx: &Fixture) -> Result<(), sqlx
     ] {
         sqlx::query(
             "INSERT INTO attendances (enrollment_id, date, status, deleted_at) \
-             VALUES ($1, $2::date, $3, CASE WHEN $4 THEN NOW() ELSE NULL END)",
+             VALUES ($1, $2::date, $3, CASE WHEN $4 THEN now() ELSE NULL END)",
         )
         .bind(enr)
         .bind(date)
@@ -803,7 +801,7 @@ async fn legger_reads_only_latest_submissions_orders_subjects_ranks_and_print_he
     assert_eq!(data["school"]["name"], "MTs Persis 241 Al-Ikhlash");
     assert_eq!(
         data["school"]["addressLines"],
-        json!(["Jl. Raya Cisurupan No. 1", "Garut 44163"])
+        json!(["Jl. Raya Cisurupan No. 1, Garut, 44163"])
     );
     let subject_names: Vec<&str> = data["subjects"]
         .as_array()
@@ -1081,6 +1079,8 @@ async fn manual_override_writes_reuses_and_clears_final_override_item(pool: PgPo
     let ali_cleared = &after_clear["data"]["subject"]["students"][0];
     assert!(ali_cleared["manualScore"].is_null());
     assert_eq!(ali_cleared["score"], 70.0);
+    let recorded = common::recorded_actions(&fx.ctx.server).await?;
+    assert_eq!(recorded, ["student-scores.save-final"; 2]);
     Ok(())
 }
 
@@ -1129,6 +1129,8 @@ async fn submit_scores_snapshots_active_preserves_inactive_and_resets_has_unsent
     );
 
     assert_inactive_student_preserved(&pool, &fx, item, &submit_url, &subject_url).await?;
+    let recorded = common::recorded_actions(&fx.ctx.server).await?;
+    assert_eq!(recorded, ["student-scores.submit"; 2]);
     Ok(())
 }
 
@@ -1155,7 +1157,7 @@ async fn assert_latest_snapshot_has_active_and_inactive(
         rows.iter()
             .any(|r| r["enrollmentId"] == fx.enr_budi.to_string() && r["score"] == 75.0)
     );
-    sqlx::query("UPDATE assessment_items SET deleted_at = NOW() WHERE id = $1")
+    sqlx::query("UPDATE assessment_items SET deleted_at = now() WHERE id = $1")
         .bind(item)
         .execute(pool)
         .await?;
@@ -1325,23 +1327,12 @@ async fn homeroom_lock_blocks_writes_and_final_scores_exposes_teacher_name_and_c
     let fx = setup_fixture(pool.clone()).await?;
     seed_final_scores_data(&pool, &fx).await?;
 
-    let (st_mine_admin, mine_admin) = get(
-        &fx.ctx.app,
-        "/homeroom/classrooms?mineOnly=true",
-        Some("admin"),
-    )
-    .await?;
-    assert_eq!(st_mine_admin, StatusCode::OK);
-    assert_eq!(mine_admin["data"].as_array().map(Vec::len), Some(0));
-
-    let (st_mine_hr, mine_hr) = get(
-        &fx.ctx.app,
-        "/homeroom/classrooms?mineOnly=true",
-        Some("homeroom"),
-    )
-    .await?;
-    assert_eq!(st_mine_hr, StatusCode::OK);
-    assert_eq!(mine_hr["data"].as_array().map(Vec::len), Some(1));
+    let mine_url = "/homeroom/classrooms?mineOnly=true";
+    for (token, expected) in [("admin", 0), ("homeroom", 1)] {
+        let (status, mine) = get(&fx.ctx.app, mine_url, Some(token)).await?;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(mine["data"].as_array().map(Vec::len), Some(expected));
+    }
 
     let fs_url = format!("/final-scores/classrooms/{}", fx.room_a);
     let (st_fs, fs_body) = get(&fx.ctx.app, &fs_url, Some("homeroom")).await?;
@@ -1377,10 +1368,7 @@ async fn homeroom_lock_blocks_writes_and_final_scores_exposes_teacher_name_and_c
 
     let (st_submit_blocked, _) = post_empty(
         &fx.ctx.app,
-        &format!(
-            "/final-scores/classrooms/{}/subjects/{}/submissions",
-            fx.room_a, fx.sub_mtk
-        ),
+        &format!("{fs_url}/subjects/{}/submissions", fx.sub_mtk),
         Some("teacher"),
     )
     .await?;
@@ -1412,5 +1400,15 @@ async fn homeroom_lock_blocks_writes_and_final_scores_exposes_teacher_name_and_c
     )
     .await?;
     assert_eq!(st_save_ok, StatusCode::OK);
+    let recorded = common::recorded_actions(&fx.ctx.server).await?;
+    assert_eq!(
+        recorded,
+        [
+            "report-cards.publish-bulk",
+            "homeroom-records.lock",
+            "report-cards.unpublish-bulk",
+            "homeroom-records.unlock"
+        ]
+    );
     Ok(())
 }

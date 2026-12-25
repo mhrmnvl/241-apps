@@ -39,7 +39,7 @@ const { isEditing, showConfirmAlert, onSubmit, confirmSave } = useClassroomForm(
 <template>
   <FormDialog
     :open="open"
-    :title="isEditing ? 'Edit Kelas' : 'Tambah Kelas Baru'"
+    :title="isEditing ? 'Ubah Kelas' : 'Tambah Kelas Baru'"
     description="Lengkapi informasi tingkat, kode, kapasitas, dan status kelas."
     size="xl"
     submit-label="Simpan"

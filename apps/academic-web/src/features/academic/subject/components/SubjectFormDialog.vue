@@ -65,7 +65,7 @@ function confirmSave() {
 <template>
   <FormDialog
     :open="open"
-    :title="isEditing ? 'Edit Mata Pelajaran' : 'Tambah Mata Pelajaran Baru'"
+    :title="isEditing ? 'Ubah Mata Pelajaran' : 'Tambah Mata Pelajaran Baru'"
     description="Lengkapi kode dan nama mata pelajaran di bawah ini."
     submit-label="Simpan"
     submitting-label="Menyimpan..."

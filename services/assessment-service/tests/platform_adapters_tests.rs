@@ -3,18 +3,18 @@ mod common;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use assessment_service::platform::academic_lookup::{
+use assessment_service::clients::academic_lookup::{
     AcademicLookupPort, HttpAcademicLookup, LessonScope, PassingScoreQuery,
 };
-use assessment_service::platform::employee_lookup::{EmployeeLookupPort, HttpEmployeeLookup};
-use assessment_service::platform::enrollment_lookup::{
+use assessment_service::clients::employee_lookup::{EmployeeLookupPort, HttpEmployeeLookup};
+use assessment_service::clients::enrollment_lookup::{
     EnrollmentLookupPort, EnrollmentSearchQuery, HttpEnrollmentLookup,
 };
-use assessment_service::platform::presence_lookup::{
+use assessment_service::clients::presence_lookup::{
     HttpPresenceLookup, PresenceDayStatus, PresenceLookupPort,
 };
-use assessment_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
-use assessment_service::platform::student_identity::{HttpStudentIdentity, StudentIdentityPort};
+use assessment_service::clients::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
+use assessment_service::clients::student_identity::{HttpStudentIdentity, StudentIdentityPort};
 use common::{PROVISIONING_TOKEN as TOKEN, TestResult, make_service_client as make_client};
 use jiff::Timestamp;
 use platform_core::error::AppError;
@@ -164,12 +164,12 @@ fn address_entry_for(uid: &str, cfg: &BatchAddressResponder) -> Value {
 }
 
 #[tokio::test]
-async fn profile_lookup_addresses_chunks_250_users_at_200_and_formats_primary_address() -> TestResult
+async fn profile_lookup_addresses_chunks_510_users_at_500_and_formats_primary_address() -> TestResult
 {
     let server = MockServer::start().await;
     let chunk_sizes = Arc::new(Mutex::new(Vec::new()));
-    let mut user_ids: Vec<Uuid> = (0..250).map(|_| Uuid::new_v4()).collect();
-    let (primary_user, fallback_user, empty_user) = (user_ids[0], user_ids[200], user_ids[249]);
+    let mut user_ids: Vec<Uuid> = (0..510).map(|_| Uuid::new_v4()).collect();
+    let (primary_user, fallback_user, empty_user) = (user_ids[0], user_ids[500], user_ids[509]);
     user_ids.push(primary_user);
 
     Mock::given(method("POST"))
@@ -193,8 +193,8 @@ async fn profile_lookup_addresses_chunks_250_users_at_200_and_formats_primary_ad
 
     let map = adapter.find_addresses_by_user_ids(&user_ids).await?;
     let recorded = chunk_sizes.lock().map_err(|_| "mutex poisoned")?.clone();
-    assert_eq!(recorded, vec![200, 50]);
-    assert_eq!(map.len(), 249);
+    assert_eq!(recorded, vec![500, 10]);
+    assert_eq!(map.len(), 509);
     assert_eq!(
         map.get(&primary_user).map(String::as_str),
         Some(
@@ -239,14 +239,6 @@ async fn profile_lookup_caches_batches_sweeps_expired_and_resolves_role() -> Tes
         Some("Islam")
     );
     assert_eq!(chunk_sizes.lock().map_err(|_| "mutex poisoned")?.len(), 2);
-    assert_eq!(
-        adapter.find_user_ids_by_role("   ").await?,
-        Vec::<Uuid>::new()
-    );
-    assert_eq!(
-        adapter.find_user_ids_by_role("..").await?,
-        Vec::<Uuid>::new()
-    );
 
     verify_profile_expiry_eviction_and_zero_ttl(&server.uri(), &chunk_sizes).await
 }
@@ -257,7 +249,7 @@ async fn mount_profile_and_role_mocks(
     missing_id: Uuid,
 ) {
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .and(header("x-provisioning-token", TOKEN))
         .respond_with(BatchProfileResponder {
             chunk_sizes: Arc::clone(chunk_sizes),
@@ -302,20 +294,12 @@ async fn verify_profile_expiry_eviction_and_zero_ttl(
     Ok(())
 }
 
-async fn mount_role_employee_and_student_mocks(
+async fn mount_employee_and_student_mocks(
     server: &MockServer,
     user_id: Uuid,
     emp_id: Uuid,
     student_id: Uuid,
-    role_uid: Uuid,
 ) {
-    mount_json(
-        server,
-        "GET",
-        "/profiles/by-role/HEAD_OF_SCHOOL",
-        json!([role_uid]),
-    )
-    .await;
     mount_json(
         server,
         "GET",
@@ -332,9 +316,9 @@ async fn mount_role_employee_and_student_mocks(
     .await;
     mount_json(
         server,
-        "GET",
-        &format!("/employees/{emp_id}/exists"),
-        json!({ "exists": true }),
+        "POST",
+        "/employees/by-ids",
+        json!([{ "id": emp_id, "userId": user_id }]),
     )
     .await;
     mount_json(
@@ -347,26 +331,10 @@ async fn mount_role_employee_and_student_mocks(
 }
 
 #[tokio::test]
-async fn profile_lookup_role_holder_and_employee_and_student_identity_match_contract() -> TestResult
-{
+async fn employee_and_student_identity_match_contract() -> TestResult {
     let server = MockServer::start().await;
-    let (user_id, emp_id, student_id, role_uid) = (
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-    );
-    mount_role_employee_and_student_mocks(&server, user_id, emp_id, student_id, role_uid).await;
-
-    let profiles = HttpProfileLookup::new(
-        make_client(Duration::from_secs(3))?,
-        server.uri(),
-        Duration::ZERO,
-    );
-    assert_eq!(
-        profiles.find_user_ids_by_role("HEAD_OF_SCHOOL").await?,
-        vec![role_uid]
-    );
+    let (user_id, emp_id, student_id) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
+    mount_employee_and_student_mocks(&server, user_id, emp_id, student_id).await;
 
     let employee = HttpEmployeeLookup::new(make_client(Duration::from_secs(3))?, server.uri());
     assert_eq!(
@@ -378,7 +346,10 @@ async fn profile_lookup_role_holder_and_employee_and_student_identity_match_cont
         (numbers.nip.as_deref(), numbers.nuptk.as_deref()),
         (Some("19800101"), None)
     );
-    assert!(employee.employee_exists(emp_id).await?);
+    let known = employee
+        .list_known_employees(&[emp_id, Uuid::new_v4()])
+        .await?;
+    assert_eq!(known, [emp_id].into());
 
     verify_student_identity_and_biodata_chunks(&server, user_id, student_id).await
 }
@@ -553,7 +524,9 @@ async fn mount_enrollment_mocks_part_1(
     )
     .await;
     Mock::given(method("GET"))
-        .and(path(format!("/student-enrollments/active/{student_id}")))
+        .and(path(format!(
+            "/student-enrollments/active/by-student/{student_id}"
+        )))
         .and(query_param("semesterId", sem_id.to_string()))
         .and(header("x-provisioning-token", TOKEN))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": row })))
@@ -698,9 +671,7 @@ async fn mount_academic_settings_and_years(server: &MockServer, ids: &AcademicId
         "/academic-settings/summary",
         json!({
             "defaultPassingScore": 75,
-            "weeklyHolidays": [0],
-            "schoolName": "MTs Persis 241",
-            "schoolAddress": "Garut"
+            "weeklyHolidays": [0]
         }),
     )
     .await;
@@ -731,7 +702,7 @@ async fn mount_academic_semesters(server: &MockServer, ids: &AcademicIds) {
         "academicYearId": ids.year,
         "academicYearName": "2026/2027",
         "typeCode": "ODD",
-        "typeName": "Ganjil",
+        "typeCode": "ODD", "typeName": "Ganjil",
         "isActive": true,
         "sequence": 1,
         "startDate": "2026-07-01",
@@ -746,13 +717,6 @@ async fn mount_academic_semesters(server: &MockServer, ids: &AcademicIds) {
     )
     .await;
     mount_json(server, "POST", "/semesters/by-ids", json!([sem_ctx])).await;
-    mount_json(
-        server,
-        "GET",
-        &format!("/semesters/{}/summary", ids.semester),
-        json!({ "id": ids.semester, "typeCode": "ODD", "typeName": "Ganjil", "academicYearName": "2026/2027" }),
-    )
-    .await;
 }
 
 fn teaching_assignment_json(ids: &AcademicIds) -> Value {
@@ -849,8 +813,8 @@ async fn mount_academic_classrooms(server: &MockServer, ids: &AcademicIds) {
     mount_json(
         server,
         "GET",
-        &format!("/classrooms/{}/summary", ids.classroom),
-        json!({ "id": ids.classroom, "code": "VII-A", "name": "Kelas 7A" }),
+        &format!("/classrooms/{}/detail", ids.classroom),
+        class_detail,
     )
     .await;
     mount_json(
@@ -1024,7 +988,7 @@ async fn assert_academic_settings_and_ta(
         }])
         .await?;
     assert_eq!(passing[0].passing_score, 78);
-    assert!(acad.teaching_assignment_exists(ids.ta).await?);
+    assert!(AcademicLookupPort::teaching_assignment_exists(acad, ids.ta).await?);
     assert!(
         acad.teaching_assignment_belongs_to(ids.ta, ids.employee)
             .await?
@@ -1116,9 +1080,7 @@ async fn assert_academic_refs(acad: &HttpAcademicLookup, ids: &AcademicIds) -> T
     assert_eq!(acad.list_subjects(&[ids.subject]).await?.len(), 1);
     assert_eq!(acad.list_classrooms(&[ids.classroom]).await?.len(), 1);
     assert_eq!(
-        acad.find_classroom(ids.classroom)
-            .await?
-            .and_then(|c| c.code),
+        acad.find_classroom(ids.classroom).await?.map(|c| c.code),
         Some("VII-A".to_owned())
     );
     Ok(())
@@ -1224,7 +1186,7 @@ async fn verify_malformed_and_timeout_503(uid: Uuid) -> TestResult {
     let client = make_client(Duration::from_secs(3))?;
     assert_status(
         HttpEmployeeLookup::new(client.clone(), bad_server.uri())
-            .employee_exists(uid)
+            .find_employee_id_by_user_id(uid)
             .await,
         StatusCode::SERVICE_UNAVAILABLE,
     )?;
@@ -1246,12 +1208,6 @@ async fn verify_malformed_and_timeout_503(uid: Uuid) -> TestResult {
         .mount(&slow_server)
         .await;
     let short_client = make_client(Duration::from_millis(50))?;
-    assert_status(
-        HttpPresenceLookup::new(short_client.clone(), slow_server.uri())
-            .find_by_users_and_date(&[uid], target_date)
-            .await,
-        StatusCode::SERVICE_UNAVAILABLE,
-    )?;
     assert_status(
         HttpProfileLookup::new(short_client, slow_server.uri(), Duration::from_secs(60))
             .find_by_user_ids(&[uid])

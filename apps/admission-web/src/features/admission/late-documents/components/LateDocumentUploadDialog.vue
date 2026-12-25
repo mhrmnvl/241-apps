@@ -3,6 +3,7 @@ import { FileDropzone, FormDialog } from '@mts241alikhlash/ui'
 import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { watch } from 'vue'
 import * as z from 'zod'
+import { MAX_DOCUMENT_BYTES } from '@/shared/format'
 import type { LateDocumentRowDto } from '../types'
 
 const props = defineProps<{
@@ -15,22 +16,19 @@ const emit = defineEmits<{
   upload: [file: File]
 }>()
 
-const MAX_BYTES = 5 * 1024 * 1024
-const ACCEPTED = new Set([
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'application/pdf',
-])
+const ACCEPTED = new Set(['image/jpeg', 'image/png', 'application/pdf'])
 
 const schema = z.object({
   file: z
     .instanceof(File, { error: 'Berkas susulan wajib dipilih.' })
     .refine(
       (f) => !f.type || ACCEPTED.has(f.type),
-      'Format berkas harus JPG, PNG, WebP, atau PDF.',
+      'Format berkas harus JPG, PNG, atau PDF.',
     )
-    .refine((f) => f.size <= MAX_BYTES, 'Ukuran berkas maksimal 5 MB.'),
+    .refine(
+      (f) => f.size <= MAX_DOCUMENT_BYTES,
+      'Ukuran berkas maksimal 10 MB.',
+    ),
 })
 
 const { values, errors, handleSubmit, resetForm, setFieldValue } = useForm({
@@ -74,9 +72,9 @@ const onSubmit = handleSubmit((parsed) => {
       clearable
       :disabled="saving"
       :invalid="Boolean(errors.file)"
-      accept=".jpg,.jpeg,.png,.webp,.pdf"
+      accept=".jpg,.jpeg,.png,.pdf"
       aria-label="Pilih berkas susulan"
-      hint="JPG, PNG, WebP, atau PDF, maks. 5 MB"
+      hint="JPG, PNG, atau PDF, maks. 10 MB"
       @change="handlePick"
       @clear="setFieldValue('file', undefined)"
     />

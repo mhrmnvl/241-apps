@@ -1,7 +1,7 @@
 mod access;
 mod domain;
 mod domain_final;
-mod dtos;
+mod dto;
 mod dtos_final;
 mod http;
 pub(crate) mod repo;

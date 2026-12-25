@@ -6,7 +6,7 @@ use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 
-use super::dtos::{
+use super::dto::{
     AcademicPublicExtracurricularDto, AcademicPublicGradeDto, AcademicPublicSubjectDto,
     AcademicPublicSubjectGroupDto, AcademicPublicSummaryDto, AcademicPublicYearDto,
 };

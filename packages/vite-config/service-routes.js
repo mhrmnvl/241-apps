@@ -100,6 +100,7 @@ export const SERVICE_ROUTES = {
       '/extracurricular-scores',
       '/final-scores',
       '/homeroom',
+      '/persis-reports',
       '/report-card-formats',
       '/student-report-cards',
       '/student-scores',
@@ -185,7 +186,10 @@ export const APP_SERVICES = {
   },
   correspondence: { port: 5184, services: ['identity', 'correspondence'] },
   counseling: { port: 5185, services: ['identity', 'counseling'] },
-  exam: { port: 5181, services: ['identity', 'exam', 'academic', 'student'] },
+  exam: {
+    port: 5181,
+    services: ['identity', 'exam', 'academic', 'student', 'employee'],
+  },
   finance: { port: 5182, services: ['identity', 'finance'] },
   games: { port: 5186, services: [] },
   employee: {

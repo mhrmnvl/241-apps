@@ -7,8 +7,8 @@ use super::super::dtos_push::{RdmAccountResponseDto, RdmPushStep, SaveRdmAccount
 use super::super::gateway::RdmSession;
 use super::super::repo::account_repo;
 use super::push_rdm_helpers::{PushFailure, PushStop};
+use crate::clients::academic_lookup::TeachingAssignmentDetail;
 use crate::config::RdmPushConfig;
-use crate::platform::academic_lookup::TeachingAssignmentDetail;
 use crate::state::AssessmentState;
 
 const MAX_USERNAME_LEN: usize = 100;

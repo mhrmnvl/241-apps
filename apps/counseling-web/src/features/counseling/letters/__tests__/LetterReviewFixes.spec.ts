@@ -326,7 +326,7 @@ describe('Task 14 review regression checks', () => {
     )
     await flushPromises()
     expect(document.body.textContent).toContain(
-      'Santri belum memiliki catatan insiden untuk ditautkan.',
+      'Siswa belum memiliki catatan insiden untuk ditautkan.',
     )
     wrapperEmpty.unmount()
   })

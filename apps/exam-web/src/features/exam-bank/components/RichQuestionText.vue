@@ -2,6 +2,7 @@
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
 import { toast } from 'vue-sonner'
+import { compressImage } from '@mts241alikhlash/web-shared/utils/compress-image'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 import { examBankApi } from '../api/examBankApi'
 import MathDialog from './MathDialog.vue'
@@ -75,11 +76,13 @@ function insertMath(latex: string) {
   editingAt.value = null
 }
 
-async function uploadImage(file: File) {
-  if (!IMAGE_TYPES.includes(file.type)) {
+async function uploadImage(picked: File) {
+  if (!IMAGE_TYPES.includes(picked.type)) {
     toast.error('Gambar harus JPG, PNG, atau WebP.')
     return
   }
+  const file = await compressImage(picked)
+  if (!file) return
   if (file.size > MAX_IMAGE_BYTES) {
     toast.error('Ukuran gambar maksimal 2 MB.')
     return

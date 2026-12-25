@@ -3,7 +3,7 @@ import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { X } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Tabs, TabsList, TabsTrigger } from '@mts241alikhlash/ui/tabs'
 import IncidentsDataTable from '../components/IncidentsDataTable.vue'
@@ -15,10 +15,10 @@ import { useIncidents } from '../composables/useIncidents'
 import type { Incident } from '../types'
 
 const router = useRouter()
-const { hasPermission } = useAuthSession()
-const canCreate = computed(() => hasPermission('counseling-incidents.create'))
-const canUpdate = computed(() => hasPermission('counseling-incidents.update'))
-const canDelete = computed(() => hasPermission('counseling-incidents.delete'))
+const { can } = useRoleGuard()
+const canCreate = computed(() => can('counseling-incidents.create'))
+const canUpdate = computed(() => can('counseling-incidents.update'))
+const canDelete = computed(() => can('counseling-incidents.delete'))
 
 const {
   kind,
@@ -111,7 +111,6 @@ const columns = computed(() =>
         @create-violation="openCreateViolation"
       />
     </template>
-
     <div class="flex flex-wrap items-center justify-between gap-3">
       <Tabs
         :model-value="kind"
@@ -122,30 +121,27 @@ const columns = computed(() =>
           <TabsTrigger value="TARDINESS">Rekap Kesiangan</TabsTrigger>
         </TabsList>
       </Tabs>
-
       <Badge
         v-if="studentId"
         variant="secondary"
         class="gap-2"
       >
-        <span>Filter santri aktif</span>
+        <span>Filter siswa aktif</span>
         <button
           type="button"
-          aria-label="Hapus filter santri"
+          aria-label="Hapus filter siswa"
           @click="studentId = ''"
         >
           <X class="size-3" />
         </button>
       </Badge>
     </div>
-
     <ServiceUnavailable
       v-if="isError"
       subject="Data pelanggaran &amp; kesiangan"
       message="Terjadi kesalahan saat mengambil daftar insiden."
       :retry="() => void refetch()"
     />
-
     <IncidentsDataTable
       v-else
       v-model:page="page"
@@ -166,7 +162,6 @@ const columns = computed(() =>
       @row-click="openDetail"
       @reset-filters="resetFilters"
     />
-
     <template #dialogs>
       <IncidentsDialogs
         v-model:violation-open="violationOpen"

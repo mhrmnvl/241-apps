@@ -60,7 +60,6 @@ pub(crate) async fn load_accounts_by_ids_tx(
             (
                 row.id,
                 OpeningAccountRef {
-                    id: row.id,
                     code: row.code,
                     is_active: row.is_active,
                     is_posting: row.is_posting,
@@ -110,7 +109,6 @@ pub(crate) async fn load_funds_by_ids_tx(
         map.insert(
             row.id,
             OpeningFundRef {
-                id: row.id,
                 code: row.code,
                 restriction,
                 kind,

@@ -72,8 +72,7 @@ pub(crate) async fn handle_create_category(
     write_ref_audit(
         &state,
         user.user_id,
-        "inventory_category.create",
-        "inventory_category",
+        "inventory-reference-data.create-category",
         created.id,
     )
     .await;
@@ -106,8 +105,7 @@ pub(crate) async fn handle_update_category(
     write_ref_audit(
         &state,
         user.user_id,
-        "inventory_category.update",
-        "inventory_category",
+        "inventory-reference-data.update-category",
         updated.id,
     )
     .await;
@@ -137,8 +135,7 @@ pub(crate) async fn handle_delete_category(
     write_ref_audit(
         &state,
         user.user_id,
-        "inventory_category.delete",
-        "inventory_category",
+        "inventory-reference-data.delete-category",
         id,
     )
     .await;

@@ -4,10 +4,10 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::enrollment_lookup::EnrollmentSummary;
 use crate::modules::assessment::models_scores::StudentScoreBulkResultDto;
 use crate::modules::assessment::repo::items;
 use crate::modules::assessment::score_writer::{ScoreRow, ScoreSource, write_scores_tx};
-use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::shared::classroom_lock::load_class_scope;
 use crate::state::AssessmentState;
 

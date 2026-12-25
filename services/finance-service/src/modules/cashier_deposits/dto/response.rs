@@ -5,15 +5,15 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+use crate::clients::identity_lookup::SchoolProfileRef;
 use crate::modules::cashier_deposits::domain::{
     CashierDepositItemRow, CashierDepositRow, UnremittedCashReceiptRow,
 };
-use crate::platform::identity_lookup::SchoolProfileRef;
 use crate::shared::enums::{CashierDepositSourceType, CashierDepositStatus};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UnremittedCashReceiptDto {
+pub(crate) struct UnremittedCashReceiptDto {
     pub source_type: CashierDepositSourceType,
     pub source_id: Uuid,
     pub document_number: String,
@@ -31,7 +31,7 @@ pub struct UnremittedCashReceiptDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CashierDepositItemDto {
+pub(crate) struct CashierDepositItemDto {
     pub id: Uuid,
     pub source_type: CashierDepositSourceType,
     pub source_id: Uuid,
@@ -47,7 +47,7 @@ pub struct CashierDepositItemDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CashierDepositDto {
+pub(crate) struct CashierDepositDto {
     pub id: Uuid,
     pub deposit_number: String,
     pub deposit_date: Date,
@@ -68,7 +68,7 @@ pub struct CashierDepositDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CashierDepositDetailDto {
+pub(crate) struct CashierDepositDetailDto {
     pub school: SchoolProfileRef,
     pub deposit: CashierDepositDto,
 }

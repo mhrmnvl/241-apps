@@ -10,6 +10,7 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { userRoleApi } from '../api/userRoleApi'
 import type { ListUsersQuery } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useUsers() {
   const { can } = useRoleGuard()
@@ -47,12 +48,12 @@ export function useUsers() {
   }))
 
   const usersQuery = useQuery({
-    queryKey: ['users', queryParams],
+    queryKey: queryKeys.usersList(queryParams),
     queryFn: () => userRoleApi.listUsers(queryParams.value),
   })
 
   const rolesQuery = useQuery({
-    queryKey: ['roles'],
+    queryKey: queryKeys.roles,
     queryFn: userRoleApi.listRoles,
     enabled: canReadRoles,
   })
@@ -61,7 +62,7 @@ export function useUsers() {
     mutationFn: ({ roleId, userId }: { roleId: string; userId: string }) =>
       userRoleApi.assignRole(roleId, userId),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['users'] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.users })
     },
   })
 
@@ -69,7 +70,7 @@ export function useUsers() {
     mutationFn: ({ roleId, userId }: { roleId: string; userId: string }) =>
       userRoleApi.unassignRole(roleId, userId),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['users'] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.users })
     },
   })
 

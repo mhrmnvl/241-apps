@@ -6,13 +6,13 @@ use jiff::Timestamp;
 use jiff::civil::Date;
 use platform_core::identity::Identity;
 use platform_core::time::jakarta_tz;
+use presence_service::clients::profile_lookup::ProfileSummary;
 use presence_service::modules::credentials::PresenceSubjectType;
 use presence_service::modules::daily_records::{
     PresenceDayStatus, PresenceValueSource, UpsertScanCheckInInput, find_by_user_and_date,
     find_by_user_and_date_for_update_in_tx, judge_arrival, judge_departure,
     record_scan_check_out_in_tx, upsert_leave_day_in_tx, upsert_scan_check_in_in_tx,
 };
-use presence_service::platform::profile_lookup::ProfileSummary;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -118,6 +118,7 @@ async fn facade_judge_arrival_and_departure_cover_grace_and_three_not_expected_c
     pool: PgPool,
 ) -> TestResult {
     let pid = seed_default_pattern(&pool, 15).await?;
+    let state = TestHarness::new(pool.clone()).state;
     let user_id = Uuid::new_v4();
     seed_credential(
         &pool,
@@ -131,8 +132,7 @@ async fn facade_judge_arrival_and_departure_cover_grace_and_three_not_expected_c
     seed_holiday(&pool, d(2026, 8, 12)?, "Libur Madrasah").await?;
 
     let on_grace = judge_arrival(
-        &pool,
-        &jakarta_tz(),
+        &state,
         user_id,
         d(2026, 8, 10)?,
         jkt(2026, 8, 10, 7, 15, 30)?,
@@ -143,8 +143,7 @@ async fn facade_judge_arrival_and_departure_cover_grace_and_three_not_expected_c
     assert_eq!(on_grace.work_pattern_id, Some(pid));
 
     let late = judge_arrival(
-        &pool,
-        &jakarta_tz(),
+        &state,
         user_id,
         d(2026, 8, 10)?,
         jkt(2026, 8, 10, 7, 16, 0)?,
@@ -153,20 +152,13 @@ async fn facade_judge_arrival_and_departure_cover_grace_and_three_not_expected_c
     assert_eq!(late.status, PresenceDayStatus::Late);
     assert_eq!(late.late_minutes, 1);
 
-    let weekend = judge_arrival(
-        &pool,
-        &jakarta_tz(),
-        user_id,
-        d(2026, 8, 9)?,
-        jkt(2026, 8, 9, 7, 30, 0)?,
-    )
-    .await?;
+    let weekend =
+        judge_arrival(&state, user_id, d(2026, 8, 9)?, jkt(2026, 8, 9, 7, 30, 0)?).await?;
     assert_eq!(weekend.status, PresenceDayStatus::NotExpected);
     assert_eq!(weekend.late_minutes, 0);
 
     let holiday = judge_arrival(
-        &pool,
-        &jakarta_tz(),
+        &state,
         user_id,
         d(2026, 8, 12)?,
         jkt(2026, 8, 12, 7, 30, 0)?,
@@ -175,19 +167,12 @@ async fn facade_judge_arrival_and_departure_cover_grace_and_three_not_expected_c
     assert_eq!(holiday.status, PresenceDayStatus::NotExpected);
     assert_eq!(holiday.late_minutes, 0);
 
-    let before_issue = judge_arrival(
-        &pool,
-        &jakarta_tz(),
-        user_id,
-        d(2026, 8, 7)?,
-        jkt(2026, 8, 7, 7, 30, 0)?,
-    )
-    .await?;
+    let before_issue =
+        judge_arrival(&state, user_id, d(2026, 8, 7)?, jkt(2026, 8, 7, 7, 30, 0)?).await?;
     assert_eq!(before_issue.status, PresenceDayStatus::NotExpected);
 
     let after_revoke = judge_arrival(
-        &pool,
-        &jakarta_tz(),
+        &state,
         user_id,
         d(2026, 8, 14)?,
         jkt(2026, 8, 14, 7, 30, 0)?,
@@ -197,8 +182,7 @@ async fn facade_judge_arrival_and_departure_cover_grace_and_three_not_expected_c
 
     assert_eq!(
         judge_departure(
-            &pool,
-            &jakarta_tz(),
+            &state,
             user_id,
             d(2026, 8, 10)?,
             jkt(2026, 8, 10, 13, 30, 0)?
@@ -208,8 +192,7 @@ async fn facade_judge_arrival_and_departure_cover_grace_and_three_not_expected_c
     );
     assert_eq!(
         judge_departure(
-            &pool,
-            &jakarta_tz(),
+            &state,
             user_id,
             d(2026, 8, 10)?,
             jkt(2026, 8, 10, 14, 5, 0)?
@@ -219,8 +202,7 @@ async fn facade_judge_arrival_and_departure_cover_grace_and_three_not_expected_c
     );
     assert_eq!(
         judge_departure(
-            &pool,
-            &jakarta_tz(),
+            &state,
             user_id,
             d(2026, 8, 12)?,
             jkt(2026, 8, 12, 10, 0, 0)?
@@ -369,8 +351,8 @@ async fn post_daily_record_creates_allows_self_rejects_dup_closed_and_tolerates_
 
     let entries = harness.audit_log.entries().await;
     assert_eq!(entries.len(), 1);
-    assert_eq!(entries[0].action, "presence-record.create");
-    assert_eq!(entries[0].resource, "presence-record");
+    assert_eq!(entries[0].action, "presence-records.create");
+    assert_eq!(entries[0].resource, "presence-records");
 
     let (dup_st, dup_body) = send_json(
         &harness.router,
@@ -549,7 +531,7 @@ async fn patch_daily_record_enforces_rules_writes_corrections_and_applies_call_b
     let audit = harness.audit_log.entries().await;
     assert_eq!(
         audit.last().map(|a| a.action.as_str()),
-        Some("presence-record.correct")
+        Some("presence-records.correct")
     );
     assert_eq!(
         audit

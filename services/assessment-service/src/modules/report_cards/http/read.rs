@@ -8,7 +8,7 @@ use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use super::query::{ReportCardQuery, parse_report_card_query};
-use crate::modules::report_cards::dtos::{
+use crate::modules::report_cards::dto::{
     MyLearningSummaryDto, ReportCardAverageDto, ReportCardDetailDto, ReportCardDto,
 };
 use crate::modules::report_cards::dtos_enrollment::{
@@ -58,7 +58,7 @@ pub(crate) async fn handle_list(
 ) -> Result<ReportCardPaginatedResponse, AppError> {
     assert_permissions(&user, &["report-cards.read"])?;
     let (filter, params) = parse_report_card_query(raw.as_deref())?.into_parts();
-    let page = params.normalize();
+    let page = params.validated()?;
     let (data, total, summary) = queries::list_report_cards(&state, &filter, page).await?;
     Ok(ReportCardPaginatedResponse::new(
         data, total, page.page, page.limit, summary,
@@ -84,7 +84,7 @@ pub(crate) async fn handle_list_mine(
 ) -> Result<ReportCardPaginatedResponse, AppError> {
     assert_permissions(&user, &["report-cards.read-own"])?;
     let (filter, params) = parse_report_card_query(raw.as_deref())?.into_parts();
-    let page = params.normalize();
+    let page = params.validated()?;
     let (data, total, summary) = queries::list_my_report_cards(&state, &user, filter, page).await?;
     Ok(ReportCardPaginatedResponse::new(
         data, total, page.page, page.limit, summary,

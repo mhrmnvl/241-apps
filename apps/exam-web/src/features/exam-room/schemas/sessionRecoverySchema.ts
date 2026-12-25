@@ -6,7 +6,7 @@ import type { RecoveryAction } from '../types'
 export const RECOVERY_TITLES: Record<RecoveryAction, string> = {
   release: 'Lepas Perangkat',
   reopen: 'Buka Kembali Sesi',
-  reset: 'Reset Ulang Sesi',
+  reset: 'Atur Ulang Sesi',
   'extend-time': 'Tambah Waktu Ujian',
   'allow-late': 'Izinkan Masuk Terlambat',
 }

@@ -10,13 +10,14 @@ import type {
   UpdateFeeTypePayload,
 } from '../../shared/types'
 import { feeConfigsService } from '../services/feeConfigsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useFeeConfigMutations() {
   const queryClient = useQueryClient()
 
   async function invalidateFeeConfigs() {
     await queryClient.invalidateQueries({
-      queryKey: ['finance', 'fee-configs'],
+      queryKey: queryKeys.feeConfigs,
     })
   }
 
@@ -82,7 +83,7 @@ export function useFeeConfigMutations() {
     mutationFn: (payload: CreateConcessionPayload) =>
       feeConfigsService.createConcession(payload),
     onSuccess: async () => {
-      toast.success('Keringanan biaya santri berhasil disimpan.')
+      toast.success('Keringanan biaya siswa berhasil disimpan.')
       await invalidateFeeConfigs()
     },
     onError: (error: unknown) => {
@@ -99,7 +100,7 @@ export function useFeeConfigMutations() {
       payload: UpdateConcessionPayload
     }) => feeConfigsService.updateConcession(id, payload),
     onSuccess: async () => {
-      toast.success('Keringanan biaya santri berhasil diperbarui.')
+      toast.success('Keringanan biaya siswa berhasil diperbarui.')
       await invalidateFeeConfigs()
     },
     onError: (error: unknown) => {

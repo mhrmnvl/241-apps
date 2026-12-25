@@ -10,6 +10,7 @@ use super::repo::{
     ClosePeriodParams, CloseTxOutcome, IncompletePage, commands as repo_commands,
     queries as repo_queries,
 };
+use crate::modules::work_patterns;
 use crate::state::PresenceState;
 
 pub(super) async fn list(
@@ -64,6 +65,9 @@ pub(super) async fn close(
         return Err(reject_incomplete(state, pre_incomplete).await);
     }
 
+    let month_number = month.unsigned_abs();
+    let working_days =
+        work_patterns::count_working_days_in_month(state, year, month_number).await?;
     let params = ClosePeriodParams {
         year,
         month,
@@ -71,6 +75,7 @@ pub(super) async fn close(
         last,
         actor_id,
         closed_at: state.clock.now(),
+        working_days,
     };
     match repo_commands::close_period_tx(&state.pool, params).await? {
         CloseTxOutcome::Closed(dto) => Ok(dto),

@@ -1,3 +1,4 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { ref, type Ref } from 'vue'
@@ -31,7 +32,7 @@ export function useStudentImportExport(options: {
       downloadBlob(blob, 'template_import_siswa.xlsx')
     } catch (err) {
       toast.error(
-        readServiceError(err, 'Gagal mengunduh template import siswa.'),
+        readServiceError(err, 'Gagal mengunduh template impor siswa.'),
       )
     }
   }
@@ -47,8 +48,7 @@ export function useStudentImportExport(options: {
         gradeId:
           options.gradeId.value === 'all' ? undefined : options.gradeId.value,
       })
-      const dateStr = new Date().toISOString().split('T')[0] ?? 'export'
-      downloadBlob(blob, `Data_Siswa_${dateStr}.xlsx`)
+      downloadBlob(blob, `Data_Siswa_${todayWib()}.xlsx`)
     } catch (err) {
       toast.error(readServiceError(err, 'Gagal mengekspor data siswa.'))
     }
@@ -67,7 +67,7 @@ export function useStudentImportExport(options: {
       isConflictDialogOpen.value = true
     } catch (err) {
       toast.error(
-        readServiceError(err, 'Terjadi kesalahan saat mengunggah file import.'),
+        readServiceError(err, 'Terjadi kesalahan saat mengunggah file impor.'),
       )
     } finally {
       isImporting.value = false

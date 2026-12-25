@@ -6,7 +6,7 @@ use uuid::Uuid;
 use crate::modules::exam_rooms::domain::{
     RecoverySession, assert_extra_minutes, assert_recovery_reason,
 };
-use crate::modules::exam_rooms::dtos::{ExtendRoomTimeRequest, SeatFlagDto};
+use crate::modules::exam_rooms::dto::{ExtendRoomTimeRequest, SeatFlagDto};
 use crate::modules::exam_rooms::repo;
 use crate::state::ExamState;
 
@@ -39,8 +39,7 @@ pub(crate) async fn allow_late_entry(
     audit_mirror(
         state,
         actor_id,
-        "exam.room.allow_late_entry",
-        "exam_room",
+        "exam-rooms.allow-late-entry",
         room.id,
         json!({ "roomId": room.id, "studentId": student_id, "reason": trimmed }),
     )
@@ -72,8 +71,7 @@ pub(crate) async fn extend_room_time(
     audit_mirror(
         state,
         actor_id,
-        "exam.room.extend_time",
-        "exam_room",
+        "exam-rooms.extend-time",
         room_id,
         json!({
             "roomId": room_id,

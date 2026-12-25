@@ -1,7 +1,7 @@
-pub mod content;
-pub mod inline_latex;
-pub mod validate;
-pub mod vertical_lines;
+pub(super) mod content;
+pub(super) mod inline_latex;
+pub(super) mod validate;
+pub(super) mod vertical_lines;
 
 use platform_core::error::Refusal;
 use serde::{Deserialize, Serialize};
@@ -10,12 +10,12 @@ use utoipa::ToSchema;
 
 use crate::modules::questions::QuestionType;
 
-pub use content::{build_import_content, count_warnings, parse_points, parse_question_type};
+pub(super) use content::{build_import_content, count_warnings, parse_points, parse_question_type};
 
-pub const IMPORT_MAX_QUESTIONS: usize = 500;
-pub const IMPORT_MAX_IMAGES: usize = 100;
-pub const IMPORT_MAX_IMAGE_BYTES: usize = 20 * 1024 * 1024;
-pub const TEMPLATE_VERSION: i32 = 2;
+pub(super) const IMPORT_MAX_QUESTIONS: usize = 500;
+pub(super) const IMPORT_MAX_IMAGES: usize = 100;
+pub(super) const IMPORT_MAX_IMAGE_BYTES: usize = 20 * 1024 * 1024;
+pub(super) const TEMPLATE_VERSION: i32 = 2;
 
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -28,7 +28,7 @@ pub struct SheetIdentity {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct ParsedQuestion {
+pub(super) struct ParsedQuestion {
     pub row: usize,
     pub question_type: QuestionType,
     pub body_html: String,
@@ -44,7 +44,7 @@ pub struct ImportRowIssue {
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]
-pub struct ImportSheet {
+pub(super) struct ImportSheet {
     pub identity: SheetIdentity,
     pub questions: Vec<ParsedQuestion>,
     pub errors: Vec<ImportRowIssue>,
@@ -52,7 +52,7 @@ pub struct ImportSheet {
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]
-pub struct ParseResult {
+pub(super) struct ParseResult {
     pub questions: Vec<ParsedQuestion>,
     pub errors: Vec<ImportRowIssue>,
 }

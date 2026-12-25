@@ -13,7 +13,7 @@ use crate::shared::enums::{
 use crate::shared::time::date_to_utc_midnight;
 
 #[derive(Debug, FromRow)]
-pub struct AppSummaryDbRow {
+pub(crate) struct AppSummaryDbRow {
     pub id: Uuid,
     pub user_id: Uuid,
     pub wave_id: Uuid,

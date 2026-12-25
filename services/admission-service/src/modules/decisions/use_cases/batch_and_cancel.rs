@@ -12,11 +12,11 @@ use crate::modules::decisions::domain::{
 };
 use crate::modules::decisions::repo::{self, CancelAcceptanceOutcome, CancelRejectionOutcome};
 use crate::modules::verification;
-use crate::shared::audit::record_audit;
 use crate::shared::enums::AdmissionStatus;
 use crate::shared::http_utils::require_trimmed_non_empty;
 use crate::shared::response::normalize_optional_note;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 const MAX_BATCH_ACCEPT: usize = 50;
 
@@ -72,11 +72,10 @@ pub(in crate::modules::decisions) async fn accept_many(
         }
     }
     let actor = admin_id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.decision.accept_many",
-        "admission_applications",
+        Some(actor),
+        "admission-decisions.accept-many",
         None,
         Some(json!({ "count": ids.len() })),
     )
@@ -109,12 +108,11 @@ pub(in crate::modules::decisions) async fn cancel_acceptance(
     run_cancel_acceptance_repo(&state.pool, application_id, &reason).await?;
     let actor = admin_id.to_string();
     let res_id = application_id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.decision.cancel_acceptance",
-        "admission_applications",
-        Some(&res_id),
+        Some(actor),
+        "admission-decisions.cancel-acceptance",
+        Some(res_id),
         Some(json!({ "reason": reason })),
     )
     .await;
@@ -150,12 +148,11 @@ pub(in crate::modules::decisions) async fn cancel_rejection(
     let verified = verification::verify_when_ready(state, application_id, Some(admin_id)).await;
     let actor = admin_id.to_string();
     let res_id = application_id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.decision.cancel_rejection",
-        "admission_applications",
-        Some(&res_id),
+        Some(actor),
+        "admission-decisions.cancel-rejection",
+        Some(res_id),
         Some(json!({ "reason": reason, "verified": verified })),
     )
     .await;

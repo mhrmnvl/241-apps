@@ -9,11 +9,11 @@ export const newPasswordSchema = z
   .string()
   .refine(
     (value) => passwordLength(value) >= 12,
-    'Password baru minimal 12 karakter.',
+    'Kata sandi baru minimal 12 karakter.',
   )
   .refine(
     (value) => passwordLength(value) <= 128,
-    'Password baru maksimal 128 karakter.',
+    'Kata sandi baru maksimal 128 karakter.',
   )
 
 export function passwordError(error: unknown) {
@@ -35,9 +35,9 @@ export function usePasswordVerdict(value: () => string) {
 export const resetPasswordSchema = z
   .object({
     password: newPasswordSchema,
-    confirmPassword: z.string().min(1, 'Konfirmasi password wajib diisi.'),
+    confirmPassword: z.string().min(1, 'Konfirmasi kata sandi wajib diisi.'),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: 'Konfirmasi password tidak cocok.',
+    message: 'Konfirmasi kata sandi tidak cocok.',
     path: ['confirmPassword'],
   })

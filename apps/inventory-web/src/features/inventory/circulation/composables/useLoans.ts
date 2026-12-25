@@ -15,6 +15,7 @@ import {
 } from '../../assets/composables/useAssets'
 import { circulationService } from '../services/circulationService'
 import type { LoanListQuery, ReturnLoanInput } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export const LOANS_QUERY_KEY = ['inventory', 'loans'] as const
 export const HISTORIES_QUERY_KEY = ['inventory', 'histories'] as const
@@ -52,8 +53,8 @@ export function useLoans() {
         queryClient.invalidateQueries({ queryKey: HISTORIES_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: ASSETS_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: ASSET_UNITS_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: ['inventory', 'approvals'] }),
-        queryClient.invalidateQueries({ queryKey: ['inventory', 'dashboard'] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.approvals }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
       ])
     },
     onError: (error: unknown) => {

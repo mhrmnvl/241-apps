@@ -11,7 +11,7 @@ use crate::shared::enums::{JournalSourceType, JournalStatus};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub enum JournalSortBy {
+pub(crate) enum JournalSortBy {
     #[default]
     EntryDate,
     EntryNumber,
@@ -21,7 +21,7 @@ pub enum JournalSortBy {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct ListJournalsQuery {
+pub(crate) struct ListJournalsQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     pub sort_by: Option<JournalSortBy>,
@@ -37,7 +37,7 @@ pub struct ListJournalsQuery {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ManualJournalLineRequest {
+pub(crate) struct ManualJournalLineRequest {
     pub account_id: Uuid,
     #[serde(default)]
     pub fund_id: Option<Uuid>,
@@ -53,7 +53,7 @@ pub struct ManualJournalLineRequest {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PostManualJournalRequest {
+pub(crate) struct PostManualJournalRequest {
     pub entry_date: Date,
     pub description: String,
     pub lines: Vec<ManualJournalLineRequest>,
@@ -61,7 +61,7 @@ pub struct PostManualJournalRequest {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct OpeningBalanceLineRequest {
+pub(crate) struct OpeningBalanceLineRequest {
     pub account_id: Uuid,
     #[serde(default)]
     pub fund_id: Option<Uuid>,
@@ -75,7 +75,7 @@ pub struct OpeningBalanceLineRequest {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PostOpeningBalanceRequest {
+pub(crate) struct PostOpeningBalanceRequest {
     pub entry_date: Date,
     pub description: String,
     pub lines: Vec<OpeningBalanceLineRequest>,
@@ -83,7 +83,7 @@ pub struct PostOpeningBalanceRequest {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ReverseJournalRequest {
+pub(crate) struct ReverseJournalRequest {
     pub reason: String,
     #[serde(default)]
     pub reversal_date: Option<Date>,
@@ -91,7 +91,7 @@ pub struct ReverseJournalRequest {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct JournalLineDto {
+pub(crate) struct JournalLineDto {
     pub id: Uuid,
     pub line_order: i32,
     pub account_id: Uuid,
@@ -104,7 +104,7 @@ pub struct JournalLineDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct JournalEntryDto {
+pub(crate) struct JournalEntryDto {
     pub id: Uuid,
     pub entry_number: String,
     pub entry_date: Date,

@@ -14,7 +14,7 @@ use crate::modules::classrooms::domain::context::ClassroomContextStructureDto;
 use crate::modules::classrooms::domain::roles::{
     ClassroomStructureListFilter, CreateClassroomStructureInput, UpdateClassroomStructureInput,
 };
-use crate::modules::classrooms::use_cases::structures_uc;
+use crate::modules::classrooms::use_cases::structures;
 use crate::state::AcademicState;
 
 #[utoipa::path(
@@ -39,12 +39,12 @@ pub(crate) async fn handle_list_classroom_structures(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ClassroomStructureListFilter {
         classroom_id: query.classroom_id,
         semester_id: query.semester_id,
     };
-    let res = structures_uc::list_paged(&state, &filter, page).await?;
+    let res = structures::list_paged(&state, &filter, page).await?;
     Ok(PaginatedResponse::new(
         res.items, res.total, page.page, page.limit,
     ))
@@ -71,7 +71,7 @@ pub(crate) async fn handle_create_classroom_structure(
 ) -> Result<ApiResponse<ClassroomContextStructureDto>, AppError> {
     assert_permissions(&user, &["classrooms.create"])?;
     Ok(ApiResponse::created(
-        structures_uc::create(&state, input).await?,
+        structures::create(&state, input).await?,
     ))
 }
 
@@ -98,7 +98,7 @@ pub(crate) async fn handle_update_classroom_structure(
 ) -> Result<ApiResponse<ClassroomContextStructureDto>, AppError> {
     assert_permissions(&user, &["classrooms.update"])?;
     Ok(ApiResponse::ok(
-        structures_uc::update(&state, id, input).await?,
+        structures::update(&state, id, input).await?,
     ))
 }
 
@@ -119,7 +119,7 @@ pub(crate) async fn handle_delete_classroom_structure(
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["classrooms.delete"])?;
-    structures_uc::delete(&state, id).await?;
+    structures::delete(&state, id).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

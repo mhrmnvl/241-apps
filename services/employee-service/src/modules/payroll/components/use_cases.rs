@@ -54,6 +54,6 @@ pub(super) async fn update(
     .await
 }
 
-pub(super) async fn delete(pool: &PgPool, id: Uuid) -> Result<SalaryComponentDto, AppError> {
+pub(super) async fn delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
     repo::soft_delete(pool, id).await
 }

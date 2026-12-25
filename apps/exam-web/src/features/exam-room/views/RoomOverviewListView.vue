@@ -2,7 +2,7 @@
 import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import MyAssignedRoomsTable from '../components/MyAssignedRoomsTable.vue'
 import RoomDrilldownTable from '../components/RoomDrilldownTable.vue'
 import RoomOverviewRoomTable from '../components/RoomOverviewRoomTable.vue'
@@ -22,15 +22,13 @@ import { examRoomService } from '../services/examRoomService'
 import type { RoomOverview } from '../types'
 
 const router = useRouter()
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 const rooms = ref<RoomOverview[]>([])
 const statusFilter = ref<'ALL' | RoomSlotPhase>('ALL')
 const redirected = ref(false)
 
 const canReadAll = computed(
-  () =>
-    hasPermission('exam-rooms.read-all') ||
-    hasPermission('exam-rooms.manage-all'),
+  () => can('exam-rooms.read-all') || can('exam-rooms.manage-all'),
 )
 const directMode = computed(() => !canReadAll.value)
 const myRooms = useMyAssignedRooms(directMode)

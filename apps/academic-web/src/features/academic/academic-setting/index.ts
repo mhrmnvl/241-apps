@@ -4,7 +4,6 @@ export {
   useAcademicSetting,
 } from './composables/useAcademicSetting'
 export { default as PassingScoreSection } from './components/PassingScoreSection.vue'
-export { default as SchoolIdentitySection } from './components/SchoolIdentitySection.vue'
 export { default as WeeklyHolidaysSection } from './components/WeeklyHolidaysSection.vue'
 export { academicSettingRoutes } from './routes'
 export {

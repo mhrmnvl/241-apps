@@ -86,7 +86,7 @@ async fn execute_window_update(
              min_submit_minutes = $5,
              type = $6,
              event_id = $7,
-             updated_at = NOW()
+             updated_at = now()
          WHERE id = $1
            AND status = 'SCHEDULED'
            AND (

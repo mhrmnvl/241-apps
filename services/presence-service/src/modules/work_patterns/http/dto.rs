@@ -4,11 +4,11 @@ use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
-use crate::platform::profile_lookup::ProfileSummary;
+use crate::clients::profile_lookup::ProfileSummary;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct WorkPatternDto {
+pub(crate) struct WorkPatternDto {
     pub id: Uuid,
     pub name: String,
     pub is_default: bool,
@@ -19,7 +19,7 @@ pub struct WorkPatternDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct WorkPatternDayDto {
+pub(crate) struct WorkPatternDayDto {
     pub id: Uuid,
     pub work_pattern_id: Uuid,
     pub weekday: i32,
@@ -30,7 +30,7 @@ pub struct WorkPatternDayDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct WorkPatternWithDaysDto {
+pub(crate) struct WorkPatternWithDaysDto {
     pub id: Uuid,
     pub name: String,
     pub is_default: bool,
@@ -42,7 +42,7 @@ pub struct WorkPatternWithDaysDto {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateWorkPatternInput {
+pub(crate) struct CreateWorkPatternInput {
     pub name: String,
     pub grace_minutes: i32,
     #[serde(default)]
@@ -51,7 +51,7 @@ pub struct CreateWorkPatternInput {
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateWorkPatternInput {
+pub(crate) struct UpdateWorkPatternInput {
     pub name: Option<String>,
     pub grace_minutes: Option<i32>,
     pub is_default: Option<bool>,
@@ -59,7 +59,7 @@ pub struct UpdateWorkPatternInput {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct WorkPatternDayInput {
+pub(crate) struct WorkPatternDayInput {
     pub weekday: i32,
     pub is_working_day: bool,
     pub start_time: String,
@@ -68,20 +68,20 @@ pub struct WorkPatternDayInput {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ReplaceWorkPatternDaysInput {
+pub(crate) struct ReplaceWorkPatternDaysInput {
     pub days: Vec<WorkPatternDayInput>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct WorkPatternAssignmentHolderDto {
+pub(crate) struct WorkPatternAssignmentHolderDto {
     pub id: Uuid,
     pub username: String,
     pub display_name: Option<String>,
 }
 
 impl WorkPatternAssignmentHolderDto {
-    pub fn from_profile(user_id: Uuid, profile: Option<&ProfileSummary>) -> Self {
+    pub(crate) fn from_profile(user_id: Uuid, profile: Option<&ProfileSummary>) -> Self {
         match profile {
             Some(found) => Self {
                 id: user_id,
@@ -99,7 +99,7 @@ impl WorkPatternAssignmentHolderDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct WorkPatternAssignmentDto {
+pub(crate) struct WorkPatternAssignmentDto {
     pub id: Uuid,
     pub user_id: Uuid,
     pub work_pattern_id: Uuid,
@@ -113,7 +113,7 @@ pub struct WorkPatternAssignmentDto {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateWorkPatternAssignmentInput {
+pub(crate) struct CreateWorkPatternAssignmentInput {
     pub user_id: Uuid,
     pub work_pattern_id: Uuid,
     pub effective_from: String,
@@ -122,13 +122,13 @@ pub struct CreateWorkPatternAssignmentInput {
 #[derive(Debug, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct ListAssignmentsQuery {
+pub(crate) struct ListAssignmentsQuery {
     pub user_id: Option<Uuid>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct NonWorkingDayDto {
+pub(crate) struct NonWorkingDayDto {
     pub id: Uuid,
     pub date: Date,
     pub name: String,
@@ -139,36 +139,44 @@ pub struct NonWorkingDayDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct NonWorkingDayImportDto {
+pub(crate) struct NonWorkingDayImportDto {
     pub imported: i32,
     pub skipped: i32,
 }
 
-#[derive(Debug, Default, Deserialize, IntoParams)]
-#[into_params(parameter_in = Query)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ListNonWorkingDaysQuery {
-    pub from_date: Option<String>,
-    pub to_date: Option<String>,
-}
-
-#[derive(Debug, Clone, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct BulkNonWorkingDayItemInput {
-    pub date: String,
+pub(crate) struct HolidayDto {
+    pub id: Option<Uuid>,
+    pub date: Date,
     pub name: String,
-    #[serde(default)]
     pub source_calendar_id: Option<Uuid>,
 }
 
+#[derive(Debug, Clone, Copy, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ListNonWorkingDaysQuery {
+    pub from_date: Date,
+    pub to_date: Date,
+}
+
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct BulkNonWorkingDaysInput {
+pub(crate) struct BulkNonWorkingDayItemInput {
+    #[schema(format = Date)]
+    pub date: String,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct BulkNonWorkingDaysInput {
     pub days: Vec<BulkNonWorkingDayItemInput>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateNonWorkingDayInput {
+pub(crate) struct UpdateNonWorkingDayInput {
     pub name: String,
 }

@@ -190,7 +190,7 @@ describe('ActivityForm delivery mode', () => {
       .get('[data-field="offlineKind"]')
       .findAll('option')
       .map((opt) => opt.text())
-    expect(kinds).toEqual(['Written', 'Practical'])
+    expect(kinds).toEqual(['Tertulis', 'Praktik'])
     expect(wrapper.find('[data-field="maxScore"]').exists()).toBe(true)
     expect(wrapper.find('[data-field="classroomIds"]').exists()).toBe(true)
     wrapper.unmount()

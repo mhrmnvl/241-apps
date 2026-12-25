@@ -66,7 +66,7 @@ const saveMutation = useMutation({
           {{ props.hasAccount ? 'Ubah Akun RDM' : 'Atur Akun RDM' }}
         </DialogTitle>
         <DialogDescription>
-          Masukkan username dan password akun RDM untuk mengirim nilai secara
+          Masukkan username dan kata sandi akun RDM untuk mengirim nilai secara
           langsung.
         </DialogDescription>
       </DialogHeader>

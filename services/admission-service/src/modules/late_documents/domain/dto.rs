@@ -11,7 +11,7 @@ use crate::shared::http_utils::{deserialize_optional_from_str, deserialize_optio
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum LateDocumentStatus {
+pub(crate) enum LateDocumentStatus {
     Missing,
     Pending,
     Rejected,
@@ -20,7 +20,7 @@ pub enum LateDocumentStatus {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum LateDocumentUrgency {
+pub(crate) enum LateDocumentUrgency {
     OnTime,
     Late,
     Overdue,
@@ -28,7 +28,7 @@ pub enum LateDocumentUrgency {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum LateDocumentStatusFilter {
+pub(crate) enum LateDocumentStatusFilter {
     Open,
     Missing,
     Pending,
@@ -37,7 +37,7 @@ pub enum LateDocumentStatusFilter {
 }
 
 impl LateDocumentStatusFilter {
-    pub const fn as_str(self) -> &'static str {
+    pub(crate) const fn as_str(self) -> &'static str {
         match self {
             Self::Open => "OPEN",
             Self::Missing => "MISSING",
@@ -72,7 +72,7 @@ impl FromStr for LateDocumentStatusFilter {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct LateDocumentQuery {
+pub(crate) struct LateDocumentQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     pub search: Option<String>,
@@ -89,14 +89,14 @@ pub struct LateDocumentQuery {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum DecideLateDocumentStatus {
+pub(crate) enum DecideLateDocumentStatus {
     Approved,
     Rejected,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DecideLateDocumentRequest {
+pub(crate) struct DecideLateDocumentRequest {
     pub status: DecideLateDocumentStatus,
     #[serde(default)]
     pub note: Option<String>,
@@ -111,7 +111,7 @@ pub(crate) struct UploadLateDocumentForm {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct LateDocumentRowDto {
+pub(crate) struct LateDocumentRowDto {
     pub application_id: Uuid,
     pub registration_number: String,
     pub applicant_name: String,
@@ -132,21 +132,21 @@ pub struct LateDocumentRowDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct LateDocumentYearDto {
+pub(crate) struct LateDocumentYearDto {
     pub id: Uuid,
     pub name: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
-pub enum LateDocumentMissingDate {
+pub(crate) enum LateDocumentMissingDate {
     Start,
     End,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct LateDocumentCountsDto {
+pub(crate) struct LateDocumentCountsDto {
     pub on_time: i64,
     pub late: i64,
     pub overdue: i64,
@@ -155,11 +155,10 @@ pub struct LateDocumentCountsDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct LateDocumentMetaDto {
+pub(crate) struct LateDocumentMetaDto {
     pub page: i64,
     pub limit: i64,
     pub total: i64,
-    pub total_pages: i64,
     pub year: Option<LateDocumentYearDto>,
     pub dates_missing: Vec<LateDocumentMissingDate>,
     pub counts: LateDocumentCountsDto,
@@ -167,7 +166,7 @@ pub struct LateDocumentMetaDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct LateDocumentSavedDto {
+pub(crate) struct LateDocumentSavedDto {
     pub id: Uuid,
     pub document_type_id: Uuid,
     pub status: AdmissionDocumentStatus,

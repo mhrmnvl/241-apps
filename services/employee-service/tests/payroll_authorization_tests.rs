@@ -5,10 +5,10 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use employee_service::app::build_router;
-use employee_service::platform::academic_lookup::HttpAcademicLookup;
-use employee_service::platform::account_provisioning::HttpAccountProvisioning;
-use employee_service::platform::presence_lookup::HttpPresenceLookup;
-use employee_service::platform::profile_lookup::HttpProfileLookup;
+use employee_service::clients::academic_lookup::HttpAcademicLookup;
+use employee_service::clients::account_provisioning::HttpAccountProvisioning;
+use employee_service::clients::presence_lookup::HttpPresenceLookup;
+use employee_service::clients::profile_lookup::HttpProfileLookup;
 use employee_service::state::EmployeeState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
@@ -76,7 +76,7 @@ const ROUTE_SPECS: &[(&str, &str, &str, bool, bool, bool)] = &[
     ),
     (
         "GET",
-        "/payroll/assignments/user/{id}",
+        "/payroll/assignments/by-user/{id}",
         "payroll-salaries.read",
         false,
         true,
@@ -222,10 +222,8 @@ fn make_app(pool: PgPool, mock_uri: &str) -> Result<Router, Box<dyn std::error::
         )),
         password_hasher: Arc::new(PasswordHasher::new(2)),
         account_provisioning: Arc::new(HttpAccountProvisioning::new(
-            http,
+            ServiceClient::new(http, "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123",
-            Duration::from_secs(3),
         )),
         profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
             client.clone(),
@@ -246,7 +244,7 @@ async fn mount_audit_and_profiles(server: &MockServer) {
         .mount(server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [] })))
         .mount(server)
         .await;
@@ -327,8 +325,8 @@ fn assert_denied_audit_delta(
     }
     assert_eq!(audits.len(), *seen + 1, "{label}: missing denied audit");
     let entry = audits.last().ok_or("missing denied audit entry")?;
-    assert_eq!(entry["action"], "payroll.payslip.denied");
-    assert_eq!(entry["resource"], "payroll");
+    assert_eq!(entry["action"], "payroll-payslips.read-denied");
+    assert_eq!(entry["resource"], "payroll-payslips");
     assert_eq!(entry["userId"], actor_id.to_string());
     let expected_res = case
         .resource_id
@@ -485,8 +483,8 @@ async fn maker_checker_self_approval_returns_403_and_writes_denied_audit(
     let audits = audit_requests(&mock).await?;
     assert_eq!(audits.len(), 2);
     for entry in &audits {
-        assert_eq!(entry["action"], "payroll.payslip.denied");
-        assert_eq!(entry["resource"], "payroll");
+        assert_eq!(entry["action"], "payroll-payslips.read-denied");
+        assert_eq!(entry["resource"], "payroll-payslips");
         assert_eq!(entry["userId"], creator_id.to_string());
         assert_eq!(entry["resourceId"], run_id.to_string());
         assert_eq!(entry["metadata"]["path"], approve_path);
@@ -518,8 +516,8 @@ async fn denied_audit_omits_non_uuid_resource_id_while_preserving_raw_path(
     let audits = audit_requests(&mock).await?;
     assert_eq!(audits.len(), 1);
     let entry = &audits[0];
-    assert_eq!(entry["action"], "payroll.payslip.denied");
-    assert_eq!(entry["resource"], "payroll");
+    assert_eq!(entry["action"], "payroll-payslips.read-denied");
+    assert_eq!(entry["resource"], "payroll-payslips");
     assert_eq!(entry["userId"], actor_id.to_string());
     assert_eq!(entry["resourceId"], Value::Null);
     assert_eq!(entry["metadata"]["path"], "/payroll/payslips/not-a-uuid");

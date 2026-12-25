@@ -2075,73 +2075,66 @@
         ],
         "type": "object"
       },
-      "ApiResponse_Option_SchoolProfileRef": {
+      "ApiResponse_SchoolProfileRef": {
         "properties": {
           "data": {
-            "oneOf": [
-              {
-                "type": "null"
+            "properties": {
+              "address": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
-              {
-                "properties": {
-                  "address": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "email": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "name": {
-                    "type": "string"
-                  },
-                  "npsn": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "nsm": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "phone": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "surname": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "typeName": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "website": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                },
-                "required": [
-                  "name"
-                ],
-                "type": "object"
+              "email": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "npsn": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "nsm": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "surname": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "typeName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "website": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
-            ]
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
           },
           "message": {
             "type": "string"
@@ -2762,6 +2755,7 @@
                   ]
                 },
                 "endDate": {
+                  "format": "date",
                   "type": [
                     "string",
                     "null"
@@ -2778,6 +2772,7 @@
                   "type": "string"
                 },
                 "startDate": {
+                  "format": "date",
                   "type": [
                     "string",
                     "null"
@@ -2882,27 +2877,6 @@
               "type": "object"
             },
             "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
-      "ApiResponse_bool": {
-        "properties": {
-          "data": {
-            "type": "boolean"
           },
           "message": {
             "type": "string"
@@ -4194,35 +4168,6 @@
           "startDate",
           "endDate",
           "status"
-        ],
-        "type": "object"
-      },
-      "EmployeeDirectoryRef": {
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "nip": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "positions": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "userId"
         ],
         "type": "object"
       },
@@ -7413,6 +7358,7 @@
             ]
           },
           "endDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -7429,6 +7375,7 @@
             "type": "string"
           },
           "startDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -7480,27 +7427,6 @@
           "desc"
         ],
         "type": "string"
-      },
-      "StudentBasicRef": {
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "nis": {
-            "type": "string"
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "userId",
-          "nis"
-        ],
-        "type": "object"
       },
       "StudentContextDto": {
         "properties": {
@@ -7555,37 +7481,6 @@
           "studentUserId",
           "nis",
           "fullName"
-        ],
-        "type": "object"
-      },
-      "StudentDirectoryRef": {
-        "properties": {
-          "activeClassroomId": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "nis": {
-            "type": "string"
-          },
-          "nisn": {
-            "type": "string"
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "userId",
-          "nis"
         ],
         "type": "object"
       },
@@ -7696,70 +7591,6 @@
           "cases",
           "letters",
           "gatePasses"
-        ],
-        "type": "object"
-      },
-      "StudentPersonalDataPartyRef": {
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "occupation": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "name"
-        ],
-        "type": "object"
-      },
-      "StudentPersonalDataRef": {
-        "properties": {
-          "father": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/StudentPersonalDataPartyRef"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "guardian": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/StudentPersonalDataPartyRef"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "mother": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/StudentPersonalDataPartyRef"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "userId"
         ],
         "type": "object"
       },
@@ -8122,56 +7953,6 @@
               "null"
             ]
           },
-          "fullName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "gradeId": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "gradeName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "nis": {
-            "type": "string"
-          },
-          "nisn": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "status": {
-            "type": "string"
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "userId",
-          "nis",
-          "status"
-        ],
-        "type": "object"
-      },
-      "StudentSearchRef": {
-        "properties": {
           "fullName": {
             "type": [
               "string",
@@ -8886,9 +8667,6 @@
               "null"
             ]
           },
-          "addressLines": {
-            "type": "string"
-          },
           "arabicInstitutionName": {
             "type": "string"
           },
@@ -8898,12 +8676,6 @@
           "defaultCity": {
             "type": "string"
           },
-          "email": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "institutionCode": {
             "type": "string"
           },
@@ -8912,12 +8684,6 @@
           },
           "numberPattern": {
             "type": "string"
-          },
-          "phone": {
-            "type": [
-              "string",
-              "null"
-            ]
           }
         },
         "required": [
@@ -8927,7 +8693,6 @@
           "defaultCity",
           "arabicInstitutionName",
           "institutionTitle",
-          "addressLines",
           "closingMottoArabic"
         ],
         "type": "object"
@@ -9385,15 +9150,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {
@@ -9620,15 +9377,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {
@@ -9930,15 +9679,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {
@@ -10278,15 +10019,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {
@@ -10590,15 +10323,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          }
+          "204": {}
         },
         "tags": [
           "Counseling Ethics"
@@ -10928,15 +10653,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {
@@ -11341,15 +11058,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {
@@ -11576,15 +11285,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {
@@ -12077,15 +11778,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {
@@ -12415,15 +12108,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {
@@ -12840,12 +12525,21 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Option_SchoolProfileRef"
+                  "$ref": "#/components/schemas/ApiResponse_SchoolProfileRef"
                 }
               }
             }
           },
           "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
             "content": {
               "application/json": {
                 "schema": {
@@ -13127,15 +12821,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_bool"
-                }
-              }
-            }
-          },
+          "204": {},
           "403": {
             "content": {
               "application/json": {

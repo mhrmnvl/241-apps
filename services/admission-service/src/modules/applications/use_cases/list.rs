@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 
 use crate::modules::applications::domain::dto::ListApplicationsQuery;
 use crate::modules::applications::domain::dto_summary::ApplicationSummaryDto;
@@ -10,9 +11,15 @@ pub(in crate::modules::applications) async fn execute(
     state: &AdmissionState,
     query: ListApplicationsQuery,
 ) -> Result<QueueResponse<ApplicationSummaryDto, PageMeta>, AppError> {
-    let page = query.page.unwrap_or(1).max(1);
-    let limit = query.limit.unwrap_or(10).clamp(1, 100);
-    let offset = (page - 1).saturating_mul(limit);
+    let NormalizedPagination {
+        page,
+        limit,
+        offset,
+    } = PaginationParams {
+        page: query.page,
+        limit: query.limit,
+    }
+    .validated()?;
 
     let (items, total) = list_applications(
         &state.pool,

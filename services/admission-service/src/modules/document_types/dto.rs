@@ -8,7 +8,7 @@ use crate::shared::enums::AdmissionDocumentRequirement;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DocumentTypeDto {
+pub(crate) struct DocumentTypeDto {
     pub id: Uuid,
     pub code: String,
     pub name: String,

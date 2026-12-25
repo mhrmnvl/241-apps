@@ -3,7 +3,7 @@ import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { FilePlus2, X } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import LettersDataTable from '../components/LettersDataTable.vue'
@@ -12,11 +12,11 @@ import { useLetters } from '../composables/useLetters'
 import type { LetterSummary } from '../types'
 
 const router = useRouter()
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 
-const canCreate = computed(() => hasPermission('counseling-letters.create'))
-const canUpdate = computed(() => hasPermission('counseling-letters.update'))
-const canDelete = computed(() => hasPermission('counseling-letters.delete'))
+const canCreate = computed(() => can('counseling-letters.create'))
+const canUpdate = computed(() => can('counseling-letters.update'))
+const canDelete = computed(() => can('counseling-letters.delete'))
 
 const {
   page,
@@ -61,10 +61,7 @@ const columns = computed(() =>
     onView: openDetail,
     onEdit: openEdit,
     onPrint: openPrint,
-    onDelete: async (row) => {
-      await deleteMutation.mutateAsync(row.id)
-      return true
-    },
+    onDelete: (row) => deleteMutation.mutateAsync(row.id),
   }),
 )
 </script>
@@ -83,12 +80,10 @@ const columns = computed(() =>
             query: studentId ? { studentId } : undefined,
           }"
         >
-          <FilePlus2 aria-hidden="true" />
-          Buat Surat
+          <FilePlus2 aria-hidden="true" /> Buat Surat
         </RouterLink>
       </Button>
     </template>
-
     <div
       v-if="studentId"
       class="flex items-center gap-2"
@@ -97,24 +92,22 @@ const columns = computed(() =>
         variant="secondary"
         class="gap-2"
       >
-        <span>Filter santri aktif</span>
+        <span>Filter siswa aktif</span>
         <button
           type="button"
-          aria-label="Hapus filter santri"
+          aria-label="Hapus filter siswa"
           @click="studentId = ''"
         >
           <X class="size-3" />
         </button>
       </Badge>
     </div>
-
     <ServiceUnavailable
       v-if="isError"
       subject="Daftar surat internal"
       message="Terjadi kesalahan saat mengambil daftar surat."
       :retry="() => void refetch()"
     />
-
     <LettersDataTable
       v-else
       v-model:page="page"

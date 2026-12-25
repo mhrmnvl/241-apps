@@ -31,10 +31,10 @@ async fn upsert_homeroom_extras_tx(
 ) -> Result<(), AppError> {
     sqlx::query(
         "INSERT INTO homeroom_records (enrollment_id, extracurriculars, updated_at) \
-         VALUES ($1, $2, NOW()) \
+         VALUES ($1, $2, now()) \
          ON CONFLICT (enrollment_id) DO UPDATE SET \
              extracurriculars = EXCLUDED.extracurriculars, \
-             updated_at = NOW()",
+             updated_at = now()",
     )
     .bind(enrollment_id)
     .bind(next)

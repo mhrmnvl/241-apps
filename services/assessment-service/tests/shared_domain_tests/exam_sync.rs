@@ -1,8 +1,8 @@
 use std::time::Duration;
 
 use crate::common::{TestResult, make_service_client as make_client};
-use assessment_service::platform::academic_lookup::HttpAcademicLookup;
-use assessment_service::platform::enrollment_lookup::HttpEnrollmentLookup;
+use assessment_service::clients::academic_lookup::HttpAcademicLookup;
+use assessment_service::clients::enrollment_lookup::HttpEnrollmentLookup;
 use assessment_service::shared::exam_sync::{
     ExamItemCandidate, ExamPeriod, ExamSyncInput, find_exam_item, rapor_item_name_of,
     rapor_item_type_of, sync_exam_score_to_assessment,

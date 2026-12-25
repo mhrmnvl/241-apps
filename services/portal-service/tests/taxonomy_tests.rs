@@ -21,9 +21,9 @@ use utoipa::OpenApi;
 use uuid::Uuid;
 
 use portal_service::app::build_router;
+use portal_service::clients::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
+use portal_service::clients::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::config::PortalConfig;
-use portal_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
-use portal_service::platform::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use portal_service::shared::public_cache::PublicCache;
 use portal_service::state::{PortalState, S3PresignConfig};
 
@@ -160,7 +160,7 @@ fn build_state(pool: PgPool, user_id: Uuid) -> Result<PortalState, Box<dyn std::
         "prov-tok".repeat(4),
         Duration::from_secs(3),
     );
-    let profile_lookup: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::new(
+    let profile_lookup: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::with_max_entries(
         client.clone(),
         cfg.platform.identity_service_url.clone(),
         cfg.profile_lookup_cache_ttl,
@@ -375,7 +375,7 @@ async fn seed_posts_for_delete_guard(pool: &PgPool, cat_id: Uuid) -> TestResult 
     }
     sqlx::query(
         "INSERT INTO portal_posts (type, title, slug, summary, body, category_id, author_id, deleted_at)
-         VALUES ('BERITA', 'Terhapus', 'terhapus', 'S', '<p>B</p>', $1, $2, NOW())",
+         VALUES ('BERITA', 'Terhapus', 'terhapus', 'S', '<p>B</p>', $1, $2, now())",
     )
     .bind(cat_id)
     .bind(author_id)
@@ -435,7 +435,7 @@ async fn categories_crud_permissions_partial_unique_slug_and_delete_guard(
         .collect();
     assert_eq!(titles, ["Judul 6", "Judul 5", "Judul 4"]);
 
-    sqlx::query("UPDATE portal_posts SET deleted_at = NOW() WHERE category_id = $1")
+    sqlx::query("UPDATE portal_posts SET deleted_at = now() WHERE category_id = $1")
         .bind(cat_id)
         .execute(&pool)
         .await?;

@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { CalendarSync } from '@lucide/vue'
+import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   ConfirmDialog,
@@ -14,26 +15,25 @@ import {
 import { Button } from '@mts241alikhlash/ui/button'
 import { notifyEmployeeError } from '@/shared/api/errorMessage'
 import { yearOptions } from '@/shared/period'
+import AddHolidayDialog from '../components/AddHolidayDialog.vue'
 import { createNonWorkingDayColumns } from '../components/nonWorkingDayColumns'
-import SyncHolidayDialog from '../components/SyncHolidayDialog.vue'
 import {
   useNonWorkingDays,
   useWorkPatternMutations,
 } from '../composables/useWorkPatterns'
-import type { BulkNonWorkingDayItem, NonWorkingDay } from '../types'
+import type { Holiday, StaffHoliday } from '../types'
 
 const { can } = useRoleGuard()
-const currentYear = new Date().getFullYear()
+const currentYear = currentYearWib()
 const YEAR_OPTIONS = yearOptions(currentYear)
 
 const year = ref(currentYear)
-const syncDialogOpen = ref(false)
+const addDialogOpen = ref(false)
 const deleteDialogOpen = ref(false)
-const deletingDay = ref<NonWorkingDay | null>(null)
+const deletingDay = ref<Holiday | null>(null)
 
 const daysQuery = useNonWorkingDays(year)
-const { bulkImportHolidaysMutation, deleteHolidayMutation } =
-  useWorkPatternMutations()
+const { addHolidayMutation, deleteHolidayMutation } = useWorkPatternMutations()
 
 const days = computed(() => daysQuery.data.value ?? [])
 const selectedYear = computed({
@@ -43,25 +43,27 @@ const selectedYear = computed({
   },
 })
 
-function requestDelete(day: NonWorkingDay) {
+function requestDelete(day: Holiday) {
   deletingDay.value = day
   deleteDialogOpen.value = true
 }
 
-async function handleImport(entries: BulkNonWorkingDayItem[]) {
+async function addHoliday(day: StaffHoliday) {
   try {
-    const result = await bulkImportHolidaysMutation.mutateAsync(entries)
-    toast.success(
-      `Berhasil mengimpor ${result.imported} hari libur (${result.skipped} dilewati).`,
-    )
-    syncDialogOpen.value = false
+    const result = await addHolidayMutation.mutateAsync(day)
+    if (result.imported === 0) {
+      toast.error('Tanggal itu sudah tercatat sebagai hari libur.')
+      return
+    }
+    toast.success('Hari libur pegawai ditambahkan.')
+    addDialogOpen.value = false
   } catch (error: unknown) {
-    notifyEmployeeError(error, 'Gagal mengimpor hari libur.')
+    notifyEmployeeError(error, 'Gagal menambahkan hari libur.')
   }
 }
 
 async function confirmDelete() {
-  if (!deletingDay.value) return
+  if (!deletingDay.value?.id) return
   try {
     await deleteHolidayMutation.mutateAsync(deletingDay.value.id)
     toast.success('Hari libur dihapus.')
@@ -82,13 +84,11 @@ const tableColumns = computed(() =>
     <template #actions>
       <Button
         v-if="can('non-working-days.create')"
-        @click="syncDialogOpen = true"
+        @click="addDialogOpen = true"
       >
-        <CalendarSync class="h-4 w-4" />
-        Sinkronisasi dari Kalender
+        <Plus class="h-4 w-4" /> Tambah Libur Pegawai
       </Button>
     </template>
-
     <ServiceUnavailable
       v-if="daysQuery.isError.value"
       subject="Daftar hari libur"
@@ -96,7 +96,6 @@ const tableColumns = computed(() =>
       :retry="() => void daysQuery.refetch()"
       :is-retrying="daysQuery.isFetching.value"
     />
-
     <DataTable
       v-else
       mobile="cards"
@@ -118,14 +117,12 @@ const tableColumns = computed(() =>
         />
       </template>
     </DataTable>
-
     <template #dialogs>
-      <SyncHolidayDialog
+      <AddHolidayDialog
         v-if="can('non-working-days.create')"
-        v-model:open="syncDialogOpen"
-        :year="year"
-        :is-importing="bulkImportHolidaysMutation.isPending.value"
-        @import="void handleImport($event)"
+        v-model:open="addDialogOpen"
+        :is-saving="addHolidayMutation.isPending.value"
+        @submit="void addHoliday($event)"
       />
       <ConfirmDialog
         v-model:open="deleteDialogOpen"

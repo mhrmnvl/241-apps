@@ -12,7 +12,7 @@ use crate::modules::reference_data::repo;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateLocationInput {
+pub(crate) struct CreateLocationInput {
     pub code: String,
     pub name: String,
     pub building: Option<String>,
@@ -23,7 +23,7 @@ pub struct CreateLocationInput {
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateLocationInput {
+pub(crate) struct UpdateLocationInput {
     pub code: Option<String>,
     pub name: Option<String>,
     #[serde(default)]

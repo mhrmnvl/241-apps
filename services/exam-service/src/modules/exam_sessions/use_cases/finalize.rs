@@ -13,7 +13,7 @@ use crate::state::ExamState;
 
 use super::{audit_session_mirror, load_paper_sources_for_schedule};
 
-pub const FINALIZE_BATCH: i64 = 100;
+pub(crate) const FINALIZE_BATCH: i64 = 100;
 const MAX_ROUNDS: usize = 20;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -80,7 +80,7 @@ async fn close_running(
     Ok(closed)
 }
 
-pub async fn finalize_if_due(
+pub(crate) async fn finalize_if_due(
     state: &ExamState,
     session: ExamSession,
     now: Timestamp,
@@ -111,7 +111,7 @@ pub async fn finalize_session(
         .ok_or_else(|| AppError::not_found("EXAM_SESSION_NOT_FOUND"))
 }
 
-pub async fn finalize_if_running(
+pub(crate) async fn finalize_if_running(
     state: &ExamState,
     session_id: Uuid,
     as_status: FinalizeAs,
@@ -171,7 +171,7 @@ pub async fn close_activity_sessions(
             audit_session_mirror(
                 state,
                 actor_id,
-                "exam.session.closed_by_admin",
+                "exam-sessions.close",
                 session.id,
                 json!({
                     "sessionId": session.id,

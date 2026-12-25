@@ -35,7 +35,6 @@ const {
 <template>
   <PageCard title="Dasbor Keuangan">
     <DashboardLoadingState v-if="isPending" />
-
     <ServiceUnavailable
       v-else-if="isError"
       data-testid="dashboard-retry"
@@ -43,7 +42,6 @@ const {
       message="Terjadi gangguan saat mengambil saldo kas dan arus kas bulanan."
       :retry="() => void refetch()"
     />
-
     <template v-else-if="dashboard">
       <div
         class="grid shrink-0 gap-4"
@@ -68,19 +66,16 @@ const {
             </p>
           </CardContent>
         </Card>
-
         <DashboardPendingApprovalsAlert
           v-if="canViewApprovals"
           :pending-approval-count="dashboard.pendingApprovalCount"
         />
       </div>
-
       <DashboardDailyReceiptsCard
         v-model:date="dailyDate"
         class="shrink-0"
         :daily-receipts="dashboard.dailyReceipts"
       />
-
       <DashboardReceivablesGrid
         :active-student-receivables="dashboard.activeStudentReceivables"
         :alumni-receivables="dashboard.alumniReceivables"
@@ -89,7 +84,6 @@ const {
         :total-receivables="dashboard.totalReceivables"
         :can-view-reports="canViewReports"
       />
-
       <div class="grid shrink-0 gap-4 md:grid-cols-2">
         <Card
           gap="none"
@@ -103,12 +97,11 @@ const {
               {{ formatRupiah(dashboard.totalSavingsLiability) }}
             </p>
             <p class="mt-1 text-control text-muted-foreground">
-              Total saldo aktif rekening tabungan santri yang dikelola pada pos
+              Total saldo aktif rekening tabungan siswa yang dikelola pada pos
               Tabungan.
             </p>
           </CardContent>
         </Card>
-
         <DashboardBudgetCard
           :active-budget-absorption-percent="
             dashboard.activeBudgetAbsorptionPercent
@@ -117,17 +110,14 @@ const {
           :can-view-budgets="canViewBudgets"
         />
       </div>
-
       <div class="grid shrink-0 gap-4 lg:grid-cols-2">
         <DashboardCashSummaryCard :cash-accounts="dashboard.cashAccounts" />
         <DashboardFundsCard :funds="dashboard.funds" />
       </div>
-
       <DashboardMonthlyFlowsCard
         class="shrink-0"
         :monthly-series="dashboard.monthlySeries"
       />
-
       <DashboardActivityRecapCard
         v-model:academic-year-id="academicYearId"
         class="shrink-0"

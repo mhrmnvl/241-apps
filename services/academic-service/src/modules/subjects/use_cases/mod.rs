@@ -3,12 +3,13 @@ pub(crate) mod crud;
 use std::collections::{HashMap, HashSet};
 
 use platform_core::error::AppError;
+use platform_core::ids::unique_batch;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::modules::subjects::domain::{
     SubjectAssignmentClassroomDto, SubjectAssignmentEmployeeDto, SubjectAssignmentEmployeeUserDto,
-    SubjectDto, SubjectSummaryDto, SubjectTeachingAssignmentDto, validate_ids_batch,
+    SubjectDto, SubjectSummaryDto, SubjectTeachingAssignmentDto,
 };
 use crate::modules::subjects::repo;
 use crate::shared::active_period::resolve_active_semester_id;
@@ -85,7 +86,7 @@ pub(crate) async fn list_by_ids(
     pool: &PgPool,
     ids: &[Uuid],
 ) -> Result<Vec<SubjectSummaryDto>, AppError> {
-    let unique = validate_ids_batch(ids)?;
+    let unique = unique_batch(ids)?;
     if unique.is_empty() {
         return Ok(Vec::new());
     }

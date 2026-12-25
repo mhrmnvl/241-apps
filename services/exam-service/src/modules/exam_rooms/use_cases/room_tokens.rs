@@ -7,7 +7,7 @@ use uuid::Uuid;
 use crate::modules::exam_rooms::domain::{
     NewExamSessionAuditLog, SessionAuditAction, assert_recovery_reason, room_scope,
 };
-use crate::modules::exam_rooms::dtos::RoomAccessCodeDto;
+use crate::modules::exam_rooms::dto::RoomAccessCodeDto;
 use crate::modules::exam_rooms::repo;
 use crate::shared::access_code::derive_access_code;
 use crate::state::ExamState;
@@ -61,8 +61,7 @@ pub(crate) async fn rotate_room_token(
     audit_mirror(
         state,
         actor_id,
-        "exam.room.rotate_token",
-        "exam_room",
+        "exam-rooms.rotate-token",
         room_id,
         json!({ "roomId": room_id, "reason": trimmed }),
     )

@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/accounts/lookups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["lookups"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/accounts/passwords/reset": {
         parameters: {
             query?: never;
@@ -564,7 +580,7 @@ export interface paths {
         patch: operations["update_user_address"];
         trace?: never;
     };
-    "/profiles/batch": {
+    "/profiles/by-ids": {
         parameters: {
             query?: never;
             header?: never;
@@ -574,22 +590,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["batch_profiles"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/profiles/by-role/{roleCode}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list_user_ids_by_role"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1208,9 +1208,17 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AccountLookupQuery: {
+            nik?: string | null;
+            username?: string | null;
+        };
         AccountLookupResponseDto: {
+            /** Format: uuid */
             nikOwnerId?: string | null;
             usernameTaken: boolean;
+        };
+        AccountLookupsDto: {
+            accounts: components["schemas"]["AccountLookupQuery"][];
         };
         AccountProfileResponseDto: {
             /** Format: date */
@@ -1239,6 +1247,7 @@ export interface components {
         };
         ApiResponse_AccountLookupResponseDto: {
             data: {
+                /** Format: uuid */
                 nikOwnerId?: string | null;
                 usernameTaken: boolean;
             };
@@ -1611,9 +1620,11 @@ export interface components {
         ApiResponse_SchoolUnitLetterheadResponseDto: {
             data: {
                 address: string;
+                email?: string | null;
                 name: string;
                 npsn?: string | null;
                 nsm?: string | null;
+                phone?: string | null;
             };
             message: string;
             /** Format: int32 */
@@ -1625,14 +1636,6 @@ export interface components {
                 schoolUnitId: string;
                 socialMediaId: string;
                 username?: string | null;
-            };
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
-        ApiResponse_SchoolUnitTypeDeletedResponseDto: {
-            data: {
-                success: boolean;
             };
             message: string;
             /** Format: int32 */
@@ -1704,6 +1707,16 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_Vec_AccountLookupResponseDto: {
+            data: {
+                /** Format: uuid */
+                nikOwnerId?: string | null;
+                usernameTaken: boolean;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_Vec_AddressesForUserDto: {
             data: {
                 addresses: components["schemas"]["ProfileAddressResponseDto"][];
@@ -1747,13 +1760,16 @@ export interface components {
         ApiResponse_Vec_PermissionCatalogItemResponseDto: {
             data: {
                 action: string;
+                actionLabel: string;
                 app: string;
+                appLabel: string;
                 code: string;
                 /** Format: date-time */
                 createdAt: string;
                 description?: string | null;
                 id: string;
                 module: string;
+                moduleLabel: string;
                 /** Format: date-time */
                 updatedAt: string;
             }[];
@@ -1896,12 +1912,6 @@ export interface components {
                 label: string;
                 url: string;
             }[];
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
-        ApiResponse_Vec_String: {
-            data: string[];
             message: string;
             /** Format: int32 */
             statusCode: number;
@@ -2216,13 +2226,16 @@ export interface components {
         };
         PermissionCatalogItemResponseDto: {
             action: string;
+            actionLabel: string;
             app: string;
+            appLabel: string;
             code: string;
             /** Format: date-time */
             createdAt: string;
             description?: string | null;
             id: string;
             module: string;
+            moduleLabel: string;
             /** Format: date-time */
             updatedAt: string;
         };
@@ -2330,6 +2343,8 @@ export interface components {
             village: string;
         };
         ProvisionAccountDto: {
+            /** Format: uuid */
+            id?: string | null;
             passwordHash: string;
             profile?: components["schemas"]["ProvisionAccountProfileDto"] | null;
             roleCode?: string | null;
@@ -2337,6 +2352,7 @@ export interface components {
         };
         ProvisionAccountProfileDto: {
             address?: components["schemas"]["ProvisionAccountAddressDto"] | null;
+            /** Format: date */
             birthDate: string;
             birthPlace: string;
             email?: string | null;
@@ -2373,6 +2389,8 @@ export interface components {
             username: string;
         };
         ResetPasswordsDto: {
+            /** Format: uuid */
+            actorId?: string | null;
             userIds: string[];
         };
         RolePermissionResponseDto: {
@@ -2450,9 +2468,11 @@ export interface components {
         };
         SchoolUnitLetterheadResponseDto: {
             address: string;
+            email?: string | null;
             name: string;
             npsn?: string | null;
             nsm?: string | null;
+            phone?: string | null;
         };
         SchoolUnitProfileResponseDto: {
             address?: string | null;
@@ -2489,9 +2509,6 @@ export interface components {
             socialMediaId: string;
             username?: string | null;
         };
-        SchoolUnitTypeDeletedResponseDto: {
-            success: boolean;
-        };
         SchoolUnitTypeItemResponseDto: {
             code: string;
             id: string;
@@ -2524,6 +2541,7 @@ export interface components {
             accessToken: string;
         };
         UpdateAccountProfileDto: {
+            /** Format: date */
             birthDate?: string | null;
             birthPlace?: string | null;
             email?: string | null;
@@ -2560,6 +2578,7 @@ export interface components {
             description?: string | null;
         };
         UpdateProfileDto: {
+            /** Format: date */
             birthDate?: string | null;
             birthPlace?: string | null;
             /** Format: uuid */
@@ -2907,6 +2926,41 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiResponse_AccountLookupResponseDto"];
                 };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    lookups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountLookupsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_AccountLookupResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             401: {
                 headers: {
@@ -3561,8 +3615,8 @@ export interface operations {
         parameters: {
             query?: {
                 isActive?: boolean | null;
-                limit?: number;
-                page?: number;
+                limit?: number | null;
+                page?: number | null;
                 search?: string | null;
             };
             header?: never;
@@ -3992,7 +4046,7 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4408,34 +4462,6 @@ export interface operations {
             };
         };
     };
-    list_user_ids_by_role: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Role code */
-                roleCode: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_String"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     get_my_profile: {
         parameters: {
             query?: never;
@@ -4797,8 +4823,8 @@ export interface operations {
         parameters: {
             query?: {
                 isActive?: boolean | null;
-                limit?: number;
-                page?: number;
+                limit?: number | null;
+                page?: number | null;
                 search?: string | null;
             };
             header?: never;
@@ -5274,7 +5300,7 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5778,13 +5804,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_SchoolUnitTypeDeletedResponseDto"];
-                };
+                content?: never;
             };
             401: {
                 headers: {
@@ -6043,7 +6067,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6121,7 +6145,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };

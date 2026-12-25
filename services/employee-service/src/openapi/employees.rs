@@ -1,5 +1,6 @@
 use utoipa::OpenApi;
 
+use crate::clients::account_provisioning::{AccountProfile, AccountRecord};
 use crate::modules::employee_positions::domain::{
     CreateEmployeePositionInput, EmployeePositionDto, UpdateEmployeePositionInput,
 };
@@ -8,14 +9,16 @@ use crate::modules::employees::BulkImportEmployeesForm;
 use crate::modules::employees::domain::{
     BulkImportEmployeeRowDto, BulkImportEmployeeRowResultDto, BulkImportEmployeesResponseDto,
     BulkImportRowStatus, CreateEmployeeInput, EmployeeDirectoryDto, EmployeeDto, EmployeeExistsDto,
-    EmployeeIdByUserDto, EmployeeIdsInput, EmployeeNumbersDto, EmployeeProfileRefDto,
-    EmployeePublicLeadershipDto, EmployeePublicSummaryDto, EmployeeRefDto, EmployeeSummaryDto,
-    EmployeeUserDto, NamedTotalDto, PersonalDto, ResolveBulkImportAction,
-    ResolveBulkImportConflictDto, ResolveBulkImportConflictsDto, ResolveBulkImportErrorDto,
-    ResolveBulkImportResponseDto, UpdateEmployeeInput, UpdateEmployeeProfileInput,
+    EmployeeIdByUserDto, EmployeeIdsInput, EmployeeNumbersDto, EmployeeOptionDto,
+    EmployeeProfileRefDto, EmployeePublicLeadershipDto, EmployeePublicSummaryDto, EmployeeRefDto,
+    EmployeeSummaryDto, EmployeeUserDto, NamedTotalDto, OfficialDto, PersonalDto,
+    ResolveBulkImportAction, ResolveBulkImportConflictDto, ResolveBulkImportConflictsDto,
+    ResolveBulkImportErrorDto, ResolveBulkImportResponseDto, UpdateEmployeeInput,
+    UpdateEmployeeProfileInput,
 };
 use crate::modules::employees::http::{
     crud as emp_crud, import_export as emp_io, internal as emp_internal, me as emp_me,
+    officials as emp_officials, options as emp_options,
 };
 use crate::modules::employment_types::domain::{
     CreateEmploymentTypeInput, EmploymentTypeDto, UpdateEmploymentTypeInput,
@@ -25,9 +28,10 @@ use crate::modules::position_categories::domain::{
     CreatePositionCategoryInput, PositionCategoryDto, UpdatePositionCategoryInput,
 };
 use crate::modules::position_categories::http as pc_http;
-use crate::modules::positions::domain::{CreatePositionInput, PositionDto, UpdatePositionInput};
+use crate::modules::positions::domain::{
+    CreatePositionInput, OfficialCode, PositionDto, UpdatePositionInput,
+};
 use crate::modules::positions::http as pos_http;
-use crate::platform::account_provisioning::{AccountProfile, AccountRecord};
 
 #[derive(OpenApi)]
 #[openapi(
@@ -52,6 +56,8 @@ use crate::platform::account_provisioning::{AccountProfile, AccountRecord};
         ep_http::handle_update_employee_position,
         ep_http::handle_remove_employee_position,
         emp_crud::handle_list_employees,
+        emp_options::handle_employee_options,
+        emp_officials::handle_officials,
         emp_crud::handle_get_employee,
         emp_crud::handle_create_employee,
         emp_crud::handle_update_employee,
@@ -61,7 +67,6 @@ use crate::platform::account_provisioning::{AccountProfile, AccountRecord};
         emp_me::handle_update_employee_profile,
         emp_me::handle_toggle_employee_active,
         emp_internal::handle_public_summary,
-        emp_internal::handle_roster,
         emp_internal::handle_directory,
         emp_internal::handle_by_ids,
         emp_internal::handle_numbers_by_user,
@@ -95,6 +100,9 @@ use crate::platform::account_provisioning::{AccountProfile, AccountRecord};
         EmployeeSummaryDto,
         EmployeePublicLeadershipDto,
         EmployeePublicSummaryDto,
+        EmployeeOptionDto,
+        OfficialDto,
+        OfficialCode,
         EmployeeDirectoryDto,
         EmployeeRefDto,
         EmployeeNumbersDto,

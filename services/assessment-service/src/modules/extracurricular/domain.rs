@@ -1,7 +1,7 @@
-use std::cmp::Ordering;
 use std::collections::HashSet;
 
 use platform_core::error::AppError;
+use platform_core::text::{class_cmp, natural_cmp};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use utoipa::ToSchema;
@@ -122,54 +122,9 @@ pub(crate) fn merge_homeroom_extracurriculars(
     Value::Array(next)
 }
 
-fn split_chunk(s: &str) -> Option<(bool, &str, &str)> {
-    let first = s.chars().next()?;
-    let is_num = first.is_ascii_digit();
-    let idx = s
-        .char_indices()
-        .find(|&(_, ch)| ch.is_ascii_digit() != is_num)
-        .map_or(s.len(), |(i, _)| i);
-    Some((is_num, &s[..idx], &s[idx..]))
-}
-
-fn cmp_numeric_chunk(a: &str, b: &str) -> Ordering {
-    let a_trim = a.trim_start_matches('0');
-    let b_trim = b.trim_start_matches('0');
-    a_trim
-        .len()
-        .cmp(&b_trim.len())
-        .then_with(|| a_trim.cmp(b_trim))
-        .then_with(|| a.len().cmp(&b.len()))
-}
-
-pub(crate) fn natural_cmp(mut a: &str, mut b: &str) -> Ordering {
-    loop {
-        match (split_chunk(a), split_chunk(b)) {
-            (None, None) => return Ordering::Equal,
-            (None, Some(_)) => return Ordering::Less,
-            (Some(_), None) => return Ordering::Greater,
-            (Some((a_num, a_part, a_rest)), Some((b_num, b_part, b_rest))) => {
-                let ord = if a_num && b_num {
-                    cmp_numeric_chunk(a_part, b_part)
-                } else {
-                    a_part
-                        .to_lowercase()
-                        .cmp(&b_part.to_lowercase())
-                        .then_with(|| a_part.cmp(b_part))
-                };
-                if ord != Ordering::Equal {
-                    return ord;
-                }
-                a = a_rest;
-                b = b_rest;
-            }
-        }
-    }
-}
-
 pub(crate) fn sort_score_rows(rows: &mut [ExtracurricularScoreDto]) {
     rows.sort_by(|a, b| {
-        natural_cmp(
+        class_cmp(
             a.classroom_code.as_deref().unwrap_or(""),
             b.classroom_code.as_deref().unwrap_or(""),
         )
@@ -186,13 +141,6 @@ pub(crate) fn sort_score_rows(rows: &mut [ExtracurricularScoreDto]) {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn natural_cmp_orders_classroom_codes_numerically() {
-        assert_eq!(natural_cmp("VII-2", "VII-10"), Ordering::Less);
-        assert_eq!(natural_cmp("VII-10", "VII-2"), Ordering::Greater);
-        assert_eq!(natural_cmp("ahmad", "Budi"), Ordering::Less);
-    }
 
     #[test]
     fn validate_save_scores_enforces_membership_and_description_limits() {
@@ -263,5 +211,33 @@ mod tests {
             cleared,
             json!([{ "name": "Silat", "score": null, "grade": "A" }])
         );
+    }
+
+    #[test]
+    fn members_are_listed_by_grade_level_then_class_then_name() {
+        let mut rows: Vec<ExtracurricularScoreDto> = [
+            ("IX-A", "Ali"),
+            ("VIII-A", "Budi"),
+            ("VII-2", "Dewi"),
+            ("VII-2", "Citra"),
+        ]
+        .map(|(class, name)| ExtracurricularScoreDto {
+            enrollment_id: Uuid::new_v4(),
+            student_name: Some(name.to_owned()),
+            student_nis: None,
+            student_nisn: None,
+            student_gender: None,
+            classroom_code: Some(class.to_owned()),
+            grade_name: None,
+            grade: None,
+            description: None,
+        })
+        .into();
+        sort_score_rows(&mut rows);
+        let names: Vec<_> = rows
+            .iter()
+            .filter_map(|row| row.student_name.as_deref())
+            .collect();
+        assert_eq!(names, ["Citra", "Dewi", "Budi", "Ali"]);
     }
 }

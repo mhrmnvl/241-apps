@@ -34,7 +34,7 @@ async fn can_sit_makeup(
     Ok(assess_makeup_eligibility(&sittings, false).is_eligible())
 }
 
-pub async fn filter_candidates(
+pub(crate) async fn filter_candidates(
     state: &ExamState,
     schedules: Vec<ExamSchedule>,
     origin_of: &HashMap<Uuid, ExamSchedule>,
@@ -110,7 +110,7 @@ fn plan_schedule(
     })
 }
 
-pub async fn load_planned(
+pub(crate) async fn load_planned(
     state: &ExamState,
     candidates: Vec<ExamSchedule>,
     origin_of: &HashMap<Uuid, ExamSchedule>,

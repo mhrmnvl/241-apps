@@ -334,8 +334,8 @@ async fn school_units_singleton_letterhead_address_socials_and_types(pool: PgPoo
         None,
     )
     .await?;
-    assert_eq!(st_dt, StatusCode::OK);
-    assert_eq!(del_t["data"]["success"], true);
+    assert_eq!(st_dt, StatusCode::NO_CONTENT);
+    assert!(del_t.is_null());
     Ok(())
 }
 
@@ -390,7 +390,7 @@ async fn verify_letterhead_formats(app: &Router, admin_tok: &str, teacher_tok: &
     assert_eq!(st_lh, StatusCode::OK);
     assert_eq!(
         lh["data"]["address"],
-        "Jl. Pendidikan No. 1, RT 001/RW 002, Ciparay, Ciparay, Kab. Bandung, Jawa Barat, 40381"
+        "Pendidikan No. 1, RT 001/RW 002, Ciparay, Ciparay, Kab. Bandung, Jawa Barat, 40381"
     );
 
     let (st_pa, _) = send_bearer(
@@ -412,7 +412,7 @@ async fn verify_letterhead_formats(app: &Router, admin_tok: &str, teacher_tok: &
     .await?;
     assert_eq!(
         lh2["data"]["address"],
-        "Jl. Pendidikan No. 1, Ciparay, Ciparay, Kab. Bandung, Jawa Barat, 40381"
+        "Pendidikan No. 1, Ciparay, Ciparay, Kab. Bandung, Jawa Barat, 40381"
     );
     Ok(())
 }

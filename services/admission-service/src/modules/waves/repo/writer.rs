@@ -50,7 +50,7 @@ pub(in crate::modules::waves) async fn update_wave(
     let sql = format!(
         "UPDATE admission_waves \
          SET name = $2, code = $3, academic_year_id = $4, start_date = $5, end_date = $6, \
-             quota = $7, registration_fee = $8, description = $9, is_active = $10, updated_at = NOW(), \
+             quota = $7, registration_fee = $8, description = $9, is_active = $10, updated_at = now(), \
              last_registration_seq = GREATEST(last_registration_seq, \
                  (SELECT MAX(other.last_registration_seq) FROM admission_waves other WHERE other.code = $3)) \
          WHERE id = $1 AND deleted_at IS NULL \
@@ -103,7 +103,7 @@ pub(in crate::modules::waves) async fn soft_delete_wave(
 
     let sql = format!(
         "UPDATE admission_waves \
-         SET deleted_at = NOW(), is_active = false, updated_at = NOW() \
+         SET deleted_at = now(), is_active = false, updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {WAVE_COLS}"
     );
@@ -150,7 +150,7 @@ mod tests {
         let empty = insert_test_wave(&pool, "WD2").await?;
         sqlx::query(
             "INSERT INTO admission_applications (user_id, wave_id, registration_number, full_name) \
-             VALUES ($1, $2, 'WD1-0001', 'Santri')",
+             VALUES ($1, $2, 'WD1-0001', 'Siswa')",
         )
         .bind(Uuid::new_v4())
         .bind(occupied)

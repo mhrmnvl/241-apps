@@ -17,11 +17,11 @@ export const GENERAL_PLACEHOLDERS: readonly PlaceholderItem[] = [
 ]
 
 export const STUDENT_PLACEHOLDERS: readonly PlaceholderItem[] = [
-  { token: '{{nama_siswa}}', label: 'Nama Santri' },
+  { token: '{{nama_siswa}}', label: 'Nama Siswa' },
   { token: '{{nis}}', label: 'NIS' },
   { token: '{{nisn}}', label: 'NISN' },
   { token: '{{ttl_siswa}}', label: 'Tempat, Tgl Lahir' },
-  { token: '{{kelas_siswa}}', label: 'Kelas Santri' },
+  { token: '{{kelas_siswa}}', label: 'Kelas Siswa' },
   { token: '{{jenis_kelamin_siswa}}', label: 'Jenis Kelamin' },
 ]
 
@@ -61,7 +61,7 @@ export const LAYOUT_TYPE_LABELS: Record<LetterLayoutType, string> = {
 
 export const ENTITY_SOURCE_LABELS: Record<TemplateEntitySource, string> = {
   NONE: 'Tanpa Entitas SIAKAD',
-  STUDENT: '1 Santri',
+  STUDENT: '1 Siswa',
   EMPLOYEE: '1 Pegawai',
   EMPLOYEES_MULTI: 'Banyak Pegawai (Tabel)',
 }

@@ -10,7 +10,7 @@ import {
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Plus } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
 import { buildEventColumns } from '../components/eventColumns'
 import EventFormDialog from '../components/EventFormDialog.vue'
@@ -18,7 +18,7 @@ import { useEventList } from '../composables/useEventList'
 import { EVENT_STATUSES, eventStatusLabel } from '../types'
 import type { ExamEvent } from '../types'
 
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 
 const statusOptions = [
   { value: 'ALL', label: 'Semua' },
@@ -35,7 +35,7 @@ const editing = ref<ExamEvent | null>(null)
 const { events, totalItems, loading, listError, filtersPending, refresh } =
   useEventList({ status, semesterId }, page, pageSize)
 
-const canManage = computed(() => hasPermission('exam-events.manage'))
+const canManage = computed(() => can('exam-events.manage'))
 
 const openEdit = (event: ExamEvent) => {
   editing.value = event

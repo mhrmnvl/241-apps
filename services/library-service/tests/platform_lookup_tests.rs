@@ -1,9 +1,9 @@
 use std::time::Duration;
 
-use library_service::platform::academic_lookup::{AcademicLookupPort, HttpAcademicLookup};
-use library_service::platform::employee_lookup::{EmployeeLookupPort, HttpEmployeeLookup};
-use library_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
-use library_service::platform::student_lookup::{
+use library_service::clients::academic_lookup::{AcademicLookupPort, HttpAcademicLookup};
+use library_service::clients::employee_lookup::{EmployeeLookupPort, HttpEmployeeLookup};
+use library_service::clients::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
+use library_service::clients::student_lookup::{
     HttpStudentLookup, StudentLookupPort, StudentSearchQuery,
 };
 use platform_core::service_client::ServiceClient;
@@ -38,10 +38,10 @@ async fn student_lookup_resolves_by_user_and_search() -> TestResult {
         .await;
 
     Mock::given(method("GET"))
-        .and(path("/students/internal/search"))
+        .and(path("/students/options"))
         .and(query_param("search", "Ahmad"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": student_id, "userId": user_id, "nis": "241001", "status": "ACTIVE", "fullName": "Ahmad" }]
+            "data": [{ "id": student_id, "userId": user_id, "nis": "241001", "status": "ACTIVE", "name": "Ahmad" }]
         })))
         .mount(&server)
         .await;
@@ -77,7 +77,7 @@ async fn student_lookup_lists_active_by_classroom_and_semester() -> TestResult {
         .and(path(format!("/student-enrollments/by-classroom/{classroom_id}")))
         .and(query_param("semesterId", semester_id.to_string()))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "studentId": student_id, "studentUserId": user_id, "studentNis": "241001", "studentName": "Ahmad" }]
+            "data": [{ "id": Uuid::new_v4(), "classroomId": classroom_id, "semesterId": semester_id, "studentId": student_id, "studentUserId": user_id, "studentNis": "241001", "studentName": "Ahmad" }]
         })))
         .mount(&server)
         .await;
@@ -106,8 +106,11 @@ async fn employee_lookup_fetches_by_user_and_roster() -> TestResult {
         .mount(&server)
         .await;
     Mock::given(method("GET"))
-        .and(path("/employees/roster"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [user_id] })))
+        .and(path("/employees/directory"))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_body_json(json!({ "data": [{ "id": employee_id, "userId": user_id }] })),
+        )
         .mount(&server)
         .await;
 
@@ -127,21 +130,21 @@ async fn academic_lookup_matches_real_internal_contracts() -> TestResult {
     Mock::given(method("GET"))
         .and(path("/semesters/active"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": semester_id, "academicYearId": year_id, "academicYearName": "2026/2027", "typeId": null, "typeName": "Ganjil", "isActive": true, "startDate": "2026-07-13", "endDate": "2026-12-19", "sequence": 1 }
+            "data": { "id": semester_id, "academicYearId": year_id, "academicYearName": "2026/2027", "typeId": null, "typeCode": "ODD", "typeName": "Ganjil", "isActive": true, "startDate": "2026-07-13", "endDate": "2026-12-19", "sequence": 1 }
         })))
         .mount(&server)
         .await;
     Mock::given(method("GET"))
         .and(path("/semesters/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": semester_id, "academicYearId": year_id, "academicYearName": "2026/2027", "typeId": null, "typeName": "Ganjil", "isActive": true, "startDate": "2026-07-13", "endDate": "2026-12-19", "sequence": 1 }]
+            "data": [{ "id": semester_id, "academicYearId": year_id, "academicYearName": "2026/2027", "typeId": null, "typeCode": "ODD", "typeName": "Ganjil", "isActive": true, "startDate": "2026-07-13", "endDate": "2026-12-19", "sequence": 1 }]
         })))
         .mount(&server)
         .await;
     Mock::given(method("GET"))
         .and(path("/classrooms/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": classroom_id, "code": "7A", "name": null, "gradeId": year_id, "academicYearId": year_id, "capacity": 32, "gradeLevel": 7, "gradeName": "Kelas 7" }]
+            "data": [{ "id": classroom_id, "code": "7A", "name": "Al-Farabi", "displayName": "7A (Al-Farabi)", "gradeId": year_id, "academicYearId": year_id, "capacity": 32, "gradeLevel": 7, "gradeName": "Kelas 7" }]
         })))
         .mount(&server)
         .await;
@@ -149,7 +152,7 @@ async fn academic_lookup_matches_real_internal_contracts() -> TestResult {
     let acad = HttpAcademicLookup::new(make_client()?, server.uri());
     assert_eq!(acad.active_semester_id().await?, Some(semester_id));
     assert_eq!(acad.list_semesters().await?[0].name, "Ganjil 2026/2027");
-    assert_eq!(acad.list_classrooms().await?[0].name, "7A");
+    assert_eq!(acad.list_classrooms().await?[0].name, "7A (Al-Farabi)");
     Ok(())
 }
 

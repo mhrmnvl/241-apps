@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
 import { PAYER_KINDS } from '../../shared/config'
@@ -8,6 +8,7 @@ import { referencesService } from '../../shared/services/referencesService'
 import type { StudentBillItem } from '../../shared/types'
 import { feeConfigsService } from '../services/feeConfigsService'
 import { useFeeConfigMutations } from './useFeeConfigMutations'
+import { queryKeys } from '@/shared/queryKeys'
 
 export interface PayerLookupDisplay {
   userId: string
@@ -17,55 +18,51 @@ export interface PayerLookupDisplay {
 }
 
 export function useFeeConfigs() {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
 
   const canRead = computed(
-    () =>
-      hasPermission('finance-fee-configs.read') ||
-      hasPermission('finance-fee-configs.manage'),
+    () => can('finance-fee-configs.read') || can('finance-fee-configs.manage'),
   )
-  const canManage = computed(() => hasPermission('finance-fee-configs.manage'))
-  const canReadReferences = computed(() =>
-    hasPermission('finance-reports.read'),
-  )
+  const canManage = computed(() => can('finance-fee-configs.manage'))
+  const canReadReferences = computed(() => can('finance-reports.read'))
 
   const feeTypesQuery = useQuery({
-    queryKey: ['finance', 'fee-configs', 'types'],
+    queryKey: queryKeys.feeConfigsTypes,
     queryFn: () => feeConfigsService.listFeeTypes(),
     enabled: canRead,
   })
 
   const feePackagesQuery = useQuery({
-    queryKey: ['finance', 'fee-configs', 'packages'],
+    queryKey: queryKeys.feeConfigsPackages,
     queryFn: () => feeConfigsService.listFeePackages(),
     enabled: canRead,
   })
 
   const concessionsQuery = useQuery({
-    queryKey: ['finance', 'fee-configs', 'concessions'],
+    queryKey: queryKeys.feeConfigsConcessions,
     queryFn: () => feeConfigsService.listConcessions(),
     enabled: canRead,
   })
 
   const fundsQuery = useQuery({
-    queryKey: ['finance', 'funds'],
+    queryKey: queryKeys.funds,
     queryFn: () => fundsService.listFunds(),
   })
 
   const accountsQuery = useQuery({
-    queryKey: ['finance', 'accounts'],
+    queryKey: queryKeys.accounts,
     queryFn: () => accountsService.listAccounts(),
   })
 
   const studentsQuery = useQuery({
-    queryKey: ['finance', 'references', 'students', 'all'],
-    queryFn: () => referencesService.searchStudents({ limit: 1000 }),
+    queryKey: queryKeys.referencesStudentsAll,
+    queryFn: () => referencesService.searchStudents(),
     enabled: canReadReferences,
   })
 
   const applicantsQuery = useQuery({
-    queryKey: ['finance', 'references', 'applicants', 'all'],
-    queryFn: () => referencesService.searchApplicants({ limit: 1000 }),
+    queryKey: queryKeys.referencesApplicantsAll,
+    queryFn: () => referencesService.searchApplicants(),
     enabled: canReadReferences,
   })
 

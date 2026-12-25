@@ -1,7 +1,7 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   queryEnum,
   queryInt,
@@ -22,6 +22,7 @@ import type {
   ListActivitiesQuery,
   UpdateActivityInput,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const SORT_COLUMN_MAP: Record<string, ActivitySortBy> = {
   startDate: 'START_DATE',
@@ -32,13 +33,9 @@ const SORT_COLUMN_MAP: Record<string, ActivitySortBy> = {
 
 export function useActivities() {
   const queryClient = useQueryClient()
-  const { hasPermission } = useAuthSession()
-  const canReadDashboard = computed(() =>
-    hasPermission('counseling-dashboard.read'),
-  )
-  const canManage = computed(() =>
-    hasPermission('counseling-activities.manage'),
-  )
+  const { can } = useRoleGuard()
+  const canReadDashboard = computed(() => can('counseling-dashboard.read'))
+  const canManage = computed(() => can('counseling-activities.manage'))
 
   const page = useQueryState('page', queryInt(1))
   const pageSize = useQueryState('limit', queryPageSize())
@@ -85,7 +82,7 @@ export function useActivities() {
   }))
 
   const listQuery = useQuery({
-    queryKey: ['counseling', 'activities', queryParams],
+    queryKey: queryKeys.activitiesList(queryParams),
     queryFn: () => activitiesService.list(queryParams.value),
   })
 
@@ -96,8 +93,8 @@ export function useActivities() {
 
   async function invalidate() {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['counseling', 'activities'] }),
-      queryClient.invalidateQueries({ queryKey: ['counseling', 'dashboard'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.activities }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
     ])
   }
 
@@ -121,7 +118,7 @@ export function useActivities() {
       await Promise.all([
         invalidate(),
         queryClient.invalidateQueries({
-          queryKey: ['counseling', 'activity', updated.id],
+          queryKey: queryKeys.activity(updated.id),
         }),
       ])
     },

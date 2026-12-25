@@ -29,10 +29,13 @@ const samplePerms = [
   {
     id: 'p-1',
     module: 'students',
+    moduleLabel: 'Siswa',
     action: 'read',
+    actionLabel: 'Lihat',
     code: 'students.read',
     description: 'Read students',
     app: 'academic',
+    appLabel: 'Akademik',
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
   },
@@ -60,7 +63,7 @@ async function mountFormView(path: string) {
           breadcrumbs: [
             { title: 'Pengaturan', href: '#' },
             { title: 'Manajemen Role', href: '/setting/role' },
-            { title: 'Edit Role' },
+            { title: 'Ubah Role' },
           ],
         },
       },

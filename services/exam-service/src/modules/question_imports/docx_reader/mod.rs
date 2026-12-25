@@ -14,29 +14,29 @@ use crate::modules::question_imports::docx_reader::numbering::NumberingInfo;
 use crate::modules::question_imports::docx_reader::ooxml::parse_image_rels;
 use crate::modules::question_imports::domain::{IMPORT_MAX_IMAGE_BYTES, IMPORT_MAX_IMAGES};
 
-pub const UNREADABLE_DOCX: &str = "INVALID_WORD_FILE";
+pub(super) const UNREADABLE_DOCX: &str = "INVALID_WORD_FILE";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum BlockKind {
+pub(super) enum BlockKind {
     Paragraph,
     Item,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DocBlock {
+pub(super) struct DocBlock {
     pub kind: BlockKind,
     pub html: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ExtractedImage {
+pub(super) struct ExtractedImage {
     pub placeholder_id: Uuid,
     pub sha256_hex: String,
     pub bytes: Vec<u8>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DocxDocument {
+pub(super) struct DocxDocument {
     pub tables: Vec<Vec<Vec<String>>>,
     pub blocks: Vec<DocBlock>,
     pub images: Vec<ExtractedImage>,
@@ -121,13 +121,13 @@ fn hex_lower(bytes: &[u8]) -> String {
     out
 }
 
-pub fn read_docx_parts(parts: &BTreeMap<String, Vec<u8>>) -> Result<DocxDocument, AppError> {
+pub(super) fn read_docx_parts(parts: &BTreeMap<String, Vec<u8>>) -> Result<DocxDocument, AppError> {
     let rels = parse_image_rels(parts)?;
     let numbering = NumberingInfo::parse(parts)?;
     parse_document_body(parts, &rels, &numbering)
 }
 
-pub fn is_docx_kept_entry(name: &str) -> bool {
+pub(super) fn is_docx_kept_entry(name: &str) -> bool {
     let lower = name.strip_prefix('/').unwrap_or(name).to_ascii_lowercase();
     lower == "word/document.xml"
         || lower == "word/_rels/document.xml.rels"

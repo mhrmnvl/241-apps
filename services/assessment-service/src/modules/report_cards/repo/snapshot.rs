@@ -4,6 +4,7 @@ use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use crate::shared::conduct_words::fill_missing_words;
 use crate::shared::rapor_builder::read_stored_rapor;
 use crate::shared::rapor_types::{
     PrintedAbsenceDto, PrintedAchievementDto, PrintedCocurricularDto, PrintedExtracurricularDto,
@@ -39,7 +40,10 @@ pub(crate) async fn find_snapshot_by_id(
     .bind(id)
     .fetch_optional(pool)
     .await?;
-    row.and_then(|found| found.rapor_snapshot)
-        .map(|stored| read_stored_rapor(id, stored))
-        .transpose()
+    let Some(stored) = row.and_then(|found| found.rapor_snapshot) else {
+        return Ok(None);
+    };
+    let mut sections: ReportCardSnapshotSections = read_stored_rapor(id, stored)?;
+    fill_missing_words(&mut sections.personality, &mut sections.extracurriculars);
+    Ok(Some(sections))
 }

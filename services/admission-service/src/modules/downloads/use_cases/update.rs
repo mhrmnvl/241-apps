@@ -1,19 +1,18 @@
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
-use platform_core::storage::upload_guard::file_too_large;
+use platform_core::storage::{delete_or_log, upload_guard::file_too_large};
 use serde_json::json;
 use uuid::Uuid;
 
-use super::best_effort_delete;
 use crate::modules::downloads::domain::{
     DownloadRow, clean_description, download_storage_key, parse_is_active, validate_title,
 };
 use crate::modules::downloads::dto::DownloadAdminDto;
 use crate::modules::downloads::repo;
 use crate::modules::downloads::repo::writer::{ReplacementFile, UpdateDownloadPatch};
-use crate::shared::audit::record_audit;
 use crate::shared::upload::{MAX_UPLOAD_BYTES, UploadedFile, validate_pdf_upload};
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 pub(in crate::modules::downloads) struct UpdateDownloadInput {
     pub title: Option<String>,
@@ -95,13 +94,13 @@ async fn save_with_optional_pdf(
     match repo::writer::update_download(&state.pool, id, &patch).await {
         Ok((row, superseded_key)) => {
             if let Some(old_key) = superseded_key {
-                best_effort_delete(state, &old_key).await;
+                delete_or_log(state.storage.as_ref(), &old_key, "replaced download").await;
             }
             Ok((row, uploaded.is_some()))
         }
         Err(err) => {
             if let Some((ref new_key, _, _)) = uploaded {
-                best_effort_delete(state, new_key).await;
+                delete_or_log(state.storage.as_ref(), new_key, "replaced download").await;
             }
             Err(err)
         }
@@ -127,12 +126,11 @@ pub(in crate::modules::downloads) async fn execute(
     let (updated, replaced_file) = save_with_optional_pdf(state, id, parsed).await?;
     let actor_str = actor_id.to_string();
     let res_id = updated.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor_str),
-        "admission.download.update",
-        "admission_downloads",
-        Some(&res_id),
+        Some(actor_str),
+        "admission-downloads.update",
+        Some(res_id),
         Some(json!({
             "title": updated.title,
             "isActive": updated.is_active,

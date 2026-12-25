@@ -2,6 +2,8 @@ use jiff::Timestamp;
 use jiff::civil::{Date, DateTime};
 use jiff::tz::{TimeZone, offset};
 
+use crate::error::AppError;
+
 const EXCEL_UNIX_EPOCH_DAYS: i64 = 25_569;
 const EXCEL_LOTUS_BUG_DAY: i64 = 60;
 const EXCEL_MAX_SERIAL_DAYS: i64 = 2_958_465;
@@ -29,6 +31,16 @@ pub fn parse_flexible_date(raw: &str) -> Option<Date> {
         return Some(jakarta_date(instant, &jakarta_tz()));
     }
     trimmed.parse::<DateTime>().ok().map(DateTime::date)
+}
+
+pub fn check_date_range(start: Date, end: Date, max_days: i64) -> Result<(), AppError> {
+    if end < start {
+        return Err(AppError::bad_request("END_DATE_BEFORE_START"));
+    }
+    if i64::from((end - start).get_days()) >= max_days {
+        return Err(AppError::bad_request("DATE_RANGE_TOO_LARGE").with("max", max_days));
+    }
+    Ok(())
 }
 
 fn excel_days_to_ymd(days: i64) -> Option<(i64, i64, i64)> {

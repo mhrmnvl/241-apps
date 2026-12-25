@@ -28,26 +28,26 @@ export interface LetterTemplateDefaults {
 
 const TEMPLATES: Record<LetterType, LetterTemplateDefaults> = {
   PARENT_SUMMONS: {
-    subject: 'Panggilan Orang Tua / Wali Santri',
+    subject: 'Panggilan Orang Tua / Wali Siswa',
     attachmentLabel: '-',
     bodyText:
-      "Assalamu'alaikum warahmatullahi wabarakatuh.\nDengan hormat, dalam rangka pembinaan dan pendampingan santri di MTs Persis 241 Al-Ikhlash, kami mengharap kehadiran Bapak/Ibu Orang Tua/Wali santri pada jadwal berikut:",
+      "Assalamu'alaikum warahmatullahi wabarakatuh.\nDengan hormat, dalam rangka pembinaan dan pendampingan siswa di MTs Persis 241 Al-Ikhlash, kami mengharap kehadiran Bapak/Ibu Orang Tua/Wali siswa pada jadwal berikut:",
     commitments: [],
   },
   WARNING_LETTER: {
-    subject: 'Surat Peringatan Pembinaan Santri',
+    subject: 'Surat Peringatan Pembinaan Siswa',
     attachmentLabel: '-',
     bodyText:
-      'Berdasarkan catatan pembinaan dan penegakan tata tertib santri MTs Persis 241 Al-Ikhlash, bersama surat ini madrasah menyampaikan peringatan resmi kepada santri bersangkutan sebagai bahan perbaikan dan pembinaan bersama.',
+      'Berdasarkan catatan pembinaan dan penegakan tata tertib siswa MTs Persis 241 Al-Ikhlash, bersama surat ini madrasah menyampaikan peringatan resmi kepada siswa bersangkutan sebagai bahan perbaikan dan pembinaan bersama.',
     commitments: [],
   },
   STATEMENT_LETTER: {
-    subject: 'Surat Pernyataan Komitmen Santri',
+    subject: 'Surat Pernyataan Komitmen Siswa',
     attachmentLabel: '-',
     bodyText:
-      'Yang bertanda tangan di bawah ini menyatakan kesanggupan untuk mematuhi seluruh tata tertib dan kode etik santri MTs Persis 241 Al-Ikhlash serta melaksanakan butir komitmen berikut:',
+      'Yang bertanda tangan di bawah ini menyatakan kesanggupan untuk mematuhi seluruh tata tertib dan kode etik siswa MTs Persis 241 Al-Ikhlash serta melaksanakan butir komitmen berikut:',
     commitments: [
-      'Mematuhi seluruh tata tertib dan kode etik santri MTs Persis 241 Al-Ikhlash.',
+      'Mematuhi seluruh tata tertib dan kode etik siswa MTs Persis 241 Al-Ikhlash.',
       'Mengikuti arahan serta program pembinaan dari Guru BK dan Wali Kelas.',
     ],
   },
@@ -59,10 +59,10 @@ const TEMPLATES: Record<LetterType, LetterTemplateDefaults> = {
     commitments: [],
   },
   ATTENDANCE_NOTICE: {
-    subject: 'Surat Pemberitahuan Rekapitulasi Kehadiran Santri',
+    subject: 'Surat Pemberitahuan Rekapitulasi Kehadiran Siswa',
     attachmentLabel: '-',
     bodyText:
-      "Assalamu'alaikum warahmatullahi wabarakatuh.\nDengan hormat, bersama surat ini kami sampaikan laporan rekapitulasi kehadiran santri sebagai bahan pemantauan dan perhatian bersama antara pihak madrasah dan orang tua/wali.",
+      "Assalamu'alaikum warahmatullahi wabarakatuh.\nDengan hormat, bersama surat ini kami sampaikan laporan rekapitulasi kehadiran siswa sebagai bahan pemantauan dan perhatian bersama antara pihak madrasah dan orang tua/wali.",
     commitments: [],
   },
 }

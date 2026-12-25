@@ -8,11 +8,6 @@ use axum::Router;
 
 use crate::state::PortalState;
 
-pub use domain::{
-    HomepageItemDto, HomepageResponseDto, HomepageSectionDto, HomepageSectionKind,
-    HomepageSectionSettingDto, PageMetaDto, PageMetaType, PublicSearchResponseDto, SitemapEntryDto,
-    UpdateHomepageSectionInput,
-};
 pub(crate) use http::HomepageApi;
 
 pub(crate) fn router() -> Router<PortalState> {

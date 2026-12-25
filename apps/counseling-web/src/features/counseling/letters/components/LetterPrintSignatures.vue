@@ -28,7 +28,7 @@ const secondarySigner = computed(
         data-testid="parent-signature-block"
       >
         <p>Mengetahui,</p>
-        <p>Orang Tua / Wali Santri</p>
+        <p>Orang Tua / Wali Siswa</p>
         <div class="h-16" />
         <p class="font-semibold underline underline-offset-4">
           {{ letter.parentName || '________________________' }}

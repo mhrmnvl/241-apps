@@ -13,7 +13,7 @@ describe('enrollmentOutcome', () => {
     ].map((status) => enrollmentOutcome(status).label)
 
     expect(named).toEqual([
-      'Sedang Berjalan',
+      'Aktif',
       'Naik Kelas',
       'Tinggal Kelas',
       'Pindah Kelas',

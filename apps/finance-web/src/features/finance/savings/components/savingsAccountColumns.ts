@@ -25,7 +25,7 @@ export function createSavingsAccountColumns(options: {
     {
       id: 'studentName',
       accessorKey: 'studentName',
-      header: 'Nama Santri',
+      header: 'Nama Siswa',
       meta: {
         strong: true,
         mobile: 'title',

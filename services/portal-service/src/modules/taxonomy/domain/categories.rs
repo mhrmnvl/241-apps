@@ -5,13 +5,13 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::{cap_slug, validate_trimmed_len};
-use crate::shared::slug::to_slug;
+use crate::shared::slug::{explicit_slug, to_slug};
 
 const MAX_CATEGORY_SLUG_LEN: usize = 120;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PostCategoryDto {
+pub(crate) struct PostCategoryDto {
     pub id: Uuid,
     pub name: String,
     pub slug: String,
@@ -22,7 +22,7 @@ pub struct PostCategoryDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PublicPostCategoryDto {
+pub(crate) struct PublicPostCategoryDto {
     pub id: Uuid,
     pub name: String,
     pub slug: String,
@@ -78,23 +78,9 @@ pub(crate) struct ValidatedCategoryUpdate {
     pub display_order: Option<i32>,
 }
 
-fn validate_explicit_category_slug(raw: &str) -> Result<String, AppError> {
-    let trimmed = raw.trim();
-    if trimmed.chars().count() > MAX_CATEGORY_SLUG_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG")
-            .with("field", "slug")
-            .with("max", MAX_CATEGORY_SLUG_LEN));
-    }
-    let slug = to_slug(trimmed);
-    if slug.is_empty() || slug.len() > MAX_CATEGORY_SLUG_LEN {
-        return Err(AppError::bad_request("INVALID_SLUG"));
-    }
-    Ok(slug)
-}
-
 fn derive_category_slug(raw_slug: Option<&str>, name: &str) -> Result<String, AppError> {
     if let Some(explicit) = raw_slug.map(str::trim).filter(|s| !s.is_empty()) {
-        return validate_explicit_category_slug(explicit);
+        return explicit_slug(explicit, MAX_CATEGORY_SLUG_LEN);
     }
     let slug = cap_slug(to_slug(name), MAX_CATEGORY_SLUG_LEN);
     if slug.is_empty() {
@@ -138,7 +124,7 @@ impl UpdateCategoryInput {
             None => None,
         };
         let slug = match self.slug {
-            Some(raw) => Some(validate_explicit_category_slug(&raw)?),
+            Some(raw) => Some(explicit_slug(&raw, MAX_CATEGORY_SLUG_LEN)?),
             None => None,
         };
         let display_order = match self.display_order {

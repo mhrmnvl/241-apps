@@ -1,10 +1,10 @@
-use std::cmp::Ordering;
 use std::collections::HashSet;
 
 use platform_core::error::AppError;
+use platform_core::text::{class_cmp, natural_cmp};
 use uuid::Uuid;
 
-use super::dtos::{
+use super::dto::{
     CocurricularClassroomDto, CocurricularDimensionDto, CocurricularLevelInput,
     CocurricularStudentDto, CreateCocurricularActivityRequest, UpdateCocurricularActivityRequest,
 };
@@ -115,53 +115,8 @@ pub(crate) fn dedup_teacher_ids(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
     Ok(unique)
 }
 
-fn split_chunk(s: &str) -> Option<(bool, &str, &str)> {
-    let first = s.chars().next()?;
-    let is_num = first.is_ascii_digit();
-    let idx = s
-        .char_indices()
-        .find(|&(_, ch)| ch.is_ascii_digit() != is_num)
-        .map_or(s.len(), |(i, _)| i);
-    Some((is_num, &s[..idx], &s[idx..]))
-}
-
-fn cmp_numeric_chunk(a: &str, b: &str) -> Ordering {
-    let a_trim = a.trim_start_matches('0');
-    let b_trim = b.trim_start_matches('0');
-    a_trim
-        .len()
-        .cmp(&b_trim.len())
-        .then_with(|| a_trim.cmp(b_trim))
-        .then_with(|| a.len().cmp(&b.len()))
-}
-
-fn natural_cmp(mut a: &str, mut b: &str) -> Ordering {
-    loop {
-        match (split_chunk(a), split_chunk(b)) {
-            (None, None) => return Ordering::Equal,
-            (None, Some(_)) => return Ordering::Less,
-            (Some(_), None) => return Ordering::Greater,
-            (Some((a_num, a_part, a_rest)), Some((b_num, b_part, b_rest))) => {
-                let ord = if a_num && b_num {
-                    cmp_numeric_chunk(a_part, b_part)
-                } else {
-                    a_part
-                        .to_lowercase()
-                        .cmp(&b_part.to_lowercase())
-                        .then_with(|| a_part.cmp(b_part))
-                };
-                if ord != Ordering::Equal {
-                    return ord;
-                }
-                a = a_rest;
-                b = b_rest;
-            }
-        }
-    }
-}
-
 pub(crate) fn sort_classrooms(rows: &mut [CocurricularClassroomDto]) {
-    rows.sort_by(|a, b| natural_cmp(&a.code, &b.code).then_with(|| a.id.cmp(&b.id)));
+    rows.sort_by(|a, b| class_cmp(&a.code, &b.code).then_with(|| a.id.cmp(&b.id)));
 }
 
 pub(crate) fn sort_students(rows: &mut [CocurricularStudentDto]) {
@@ -202,5 +157,23 @@ mod tests {
         );
         let too_many: Vec<Uuid> = (0..51).map(|_| Uuid::new_v4()).collect();
         assert!(dedup_teacher_ids(&too_many).is_err());
+    }
+
+    #[test]
+    fn classes_are_listed_by_grade_level() {
+        let mut rows: Vec<CocurricularClassroomDto> = ["VIII-A", "IX-B", "VII-10", "VII-2", "IX-A"]
+            .map(|code| CocurricularClassroomDto {
+                id: Uuid::new_v4(),
+                code: code.to_owned(),
+                grade_id: None,
+                grade_name: None,
+                grade_level: None,
+                activity_count: 0,
+                can_manage: false,
+            })
+            .into();
+        sort_classrooms(&mut rows);
+        let codes: Vec<&str> = rows.iter().map(|row| row.code.as_str()).collect();
+        assert_eq!(codes, ["VII-2", "VII-10", "VIII-A", "IX-A", "IX-B"]);
     }
 }

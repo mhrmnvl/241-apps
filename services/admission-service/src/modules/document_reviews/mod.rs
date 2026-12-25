@@ -7,8 +7,8 @@ use axum::Router;
 
 use crate::state::AdmissionState;
 
-pub use domain::dto::DocumentSummaryDto;
-pub use domain::policies::summarize_documents;
+pub(crate) use domain::dto::DocumentSummaryDto;
+pub(crate) use domain::policies::summarize_documents;
 pub(crate) use http::DocumentReviewsApi;
 
 pub(crate) fn router() -> Router<AdmissionState> {

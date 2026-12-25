@@ -7,7 +7,7 @@ use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 
-use super::dtos::{
+use super::dto::{
     DashboardAttendanceRecapDto, DashboardClassroomDto, DashboardLessonDto, DashboardReportCardDto,
     DashboardScoreDto, DashboardSemesterDto, DashboardSupervisedClassroomDto,
     DashboardTeachingLoadDto, DashboardTodayDto, DashboardUngradedAssessmentDto,

@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use uuid::Uuid;
 
-use super::dtos::{
+use super::dto::{
     AcademicPublicExtracurricularDto, AcademicPublicGradeDto, AcademicPublicSummaryDto,
     AcademicPublicYearDto, RawAcademicPublicSummary, RawActiveClassroom, RawActiveCurriculum,
     RawActiveExtracurricular, RawActiveSubject, RawGradeAcademicYear, RawGradeSubjectLayout,
@@ -168,7 +168,7 @@ pub(crate) fn build_summary(raw: RawAcademicPublicSummary) -> AcademicPublicSumm
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::modules::academic_public::dtos::{
+    use crate::modules::academic_public::dto::{
         RawActiveAcademicYear, RawCurriculumSubject, RawGradeCurriculum, RawGradeRef,
     };
 

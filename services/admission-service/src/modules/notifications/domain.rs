@@ -6,7 +6,7 @@ use uuid::Uuid;
 use crate::shared::enums::AdmissionNotificationType;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NotificationRow {
+pub(crate) struct NotificationRow {
     pub id: Uuid,
     pub application_id: Uuid,
     pub kind: AdmissionNotificationType,
@@ -18,7 +18,7 @@ pub struct NotificationRow {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct NotificationDto {
+pub(crate) struct NotificationDto {
     pub id: Uuid,
     pub application_id: Uuid,
     #[serde(rename = "type")]
@@ -45,13 +45,13 @@ impl From<NotificationRow> for NotificationDto {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct NotificationListMeta {
+pub(crate) struct NotificationListMeta {
     pub unread_count: i64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct NotificationsReadDto {
+pub(crate) struct NotificationsReadDto {
     pub success: bool,
     pub updated_count: i64,
 }

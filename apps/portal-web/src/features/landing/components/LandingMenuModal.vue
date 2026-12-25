@@ -133,14 +133,14 @@ onBeforeUnmount(() => {
             class="menu-primary-cta"
             @click="closeMenu"
           >
-            Daftar Santri Baru (PPDB)
+            Daftar Siswa Baru (PPDB)
           </a>
           <a
             :href="ssoService.accountsUrl('/')"
             class="menu-secondary-cta"
             @click="closeMenu"
           >
-            Masuk Portal Staf (241 Akun)
+            Masuk Portal Staf (Akun)
           </a>
         </div>
 

@@ -1,4 +1,5 @@
 import { refusalSentence } from '@mts241alikhlash/web-shared/utils/error-sentences'
+import { nisnSchema } from '@mts241alikhlash/web-shared/utils/fields'
 import { computed, ref, watch, type Ref } from 'vue'
 import type { AdmissionType } from '../../shared/types'
 import type {
@@ -9,7 +10,6 @@ import type {
 } from '../types'
 import type { useEnrollmentList } from './useEnrollmentList'
 
-const NISN_PATTERN = /^\d{10}$/
 type EnrollmentService = ReturnType<typeof useEnrollmentList>
 
 export function useEnrollmentController(
@@ -86,8 +86,10 @@ export function useEnrollmentController(
 
   async function submitProcess(): Promise<void> {
     nisnError.value = ''
-    if (typedNisn.value.some((item) => !NISN_PATTERN.test(item.nisn))) {
-      nisnError.value = 'NISN harus 10 digit angka'
+    for (const { nisn } of typedNisn.value) {
+      const { error } = nisnSchema.safeParse(nisn)
+      if (!error) continue
+      nisnError.value = error.issues[0]?.message ?? ''
       return
     }
     const names = new Map(

@@ -8,12 +8,12 @@ use platform_core::response::ApiResponse;
 use utoipa::OpenApi;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::{ClassroomRef, SemesterRef};
+use crate::clients::profile_lookup::SchoolProfileRef;
 use crate::modules::references::dto::{
     EmployeeReferenceDto, SearchStudentsQuery, StudentContextDto, StudentReferenceDto,
 };
 use crate::modules::references::use_cases;
-use crate::platform::academic_lookup::{ClassroomRef, SemesterRef};
-use crate::platform::profile_lookup::SchoolProfileRef;
 use crate::state::CounselingState;
 
 #[derive(OpenApi)]
@@ -188,15 +188,16 @@ pub(crate) async fn handle_list_employees(
     path = "/counseling-references/school-profile",
     tag = "Counseling References",
     responses(
-        (status = 200, body = ApiResponse<Option<SchoolProfileRef>>),
+        (status = 200, body = ApiResponse<SchoolProfileRef>),
         (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_get_school_profile(
     user: AuthenticatedUser,
     State(state): State<CounselingState>,
-) -> Result<ApiResponse<Option<SchoolProfileRef>>, AppError> {
+) -> Result<ApiResponse<SchoolProfileRef>, AppError> {
     assert_references_read(&user)?;
     Ok(ApiResponse::ok(
         state.profile_lookup.get_school_profile().await?,

@@ -3,7 +3,7 @@ import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { computed, ref, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   queryEnum,
   queryInt,
@@ -18,6 +18,7 @@ import type {
   MyDisposition,
   UpdateMyDispositionPayload,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const STATUS_FILTER_VALUES = [
   'ALL',
@@ -55,7 +56,7 @@ export async function downloadMyDispositionFileWithToast(
 }
 
 export function useMyDispositions() {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const queryClient = useQueryClient()
 
   const page = useQueryState('page', queryInt(1))
@@ -68,7 +69,7 @@ export function useMyDispositions() {
   const previewTarget = ref<MyDisposition | null>(null)
 
   const canUpdateOwn = computed(() =>
-    hasPermission('correspondence-dispositions.update-own'),
+    can('correspondence-dispositions.update-own'),
   )
 
   const listQueryParams = computed<ListMyDispositionsQuery>(() => ({
@@ -137,10 +138,10 @@ export function useMyDispositions() {
         previewTarget.value = updated
       }
       void queryClient.invalidateQueries({
-        queryKey: ['correspondence', 'my-dispositions'],
+        queryKey: queryKeys.myDispositions,
       })
       void queryClient.invalidateQueries({
-        queryKey: ['correspondence', 'dashboard'],
+        queryKey: queryKeys.dashboard,
       })
       toast.success('Status disposisi berhasil diperbarui.')
     },

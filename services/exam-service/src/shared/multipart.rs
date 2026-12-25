@@ -6,7 +6,7 @@ use platform_core::error::AppError;
 use platform_core::multipart::{MultipartFailure, read_file_and_fields};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UploadedFilePart {
+pub(crate) struct UploadedFilePart {
     pub file_name: String,
     pub bytes: Vec<u8>,
 }
@@ -24,7 +24,7 @@ async fn read_parts(
     Ok((part, fields))
 }
 
-pub async fn extract_single_file(
+pub(crate) async fn extract_single_file(
     multipart: Result<Multipart, MultipartRejection>,
     max_bytes: usize,
 ) -> Result<UploadedFilePart, AppError> {
@@ -32,7 +32,7 @@ pub async fn extract_single_file(
     Ok(file)
 }
 
-pub async fn extract_file_and_fields(
+pub(crate) async fn extract_file_and_fields(
     multipart: Result<Multipart, MultipartRejection>,
     max_bytes: usize,
 ) -> Result<(UploadedFilePart, HashMap<String, String>), AppError> {

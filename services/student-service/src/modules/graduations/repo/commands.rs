@@ -4,9 +4,8 @@ use uuid::Uuid;
 
 use super::GraduationRow;
 use super::steps::{
-    GraduateRowParams, ensure_student_exists_in_tx, graduate_student_if_absent_in_tx,
-    graduate_student_in_tx, has_live_graduation_in_tx, map_graduation_db_err, patch_copy_parts,
-    patch_str_parts,
+    GraduateRowParams, ensure_student_exists_in_tx, graduate_student_in_tx, map_graduation_db_err,
+    patch_copy_parts, patch_str_parts, reactivate_student_in_tx,
 };
 use crate::modules::graduations::domain::{
     BulkGraduationResultDto, ValidatedBulkGraduate, ValidatedCreateGraduation,
@@ -19,9 +18,6 @@ pub(crate) async fn create_graduation(
 ) -> Result<GraduationRow, AppError> {
     let mut tx = pool.begin().await?;
     ensure_student_exists_in_tx(&mut tx, input.student_id).await?;
-    if has_live_graduation_in_tx(&mut tx, input.student_id).await? {
-        return Err(AppError::conflict("DUPLICATE_GRADUATION"));
-    }
     let id = graduate_student_in_tx(
         &mut tx,
         &GraduateRowParams {
@@ -32,7 +28,8 @@ pub(crate) async fn create_graduation(
             note: input.note.as_deref(),
         },
     )
-    .await?;
+    .await?
+    .ok_or_else(|| AppError::conflict("DUPLICATE_GRADUATION"))?;
     let row = fetch_graduation_in_tx(&mut tx, id).await?;
     tx.commit().await?;
     Ok(row)
@@ -55,7 +52,7 @@ pub(crate) async fn bulk_graduate(
 
     for student in students {
         ensure_student_exists_in_tx(&mut tx, student.student_id).await?;
-        let inserted = graduate_student_if_absent_in_tx(
+        let graduation = graduate_student_in_tx(
             &mut tx,
             &GraduateRowParams {
                 student_id: student.student_id,
@@ -66,7 +63,7 @@ pub(crate) async fn bulk_graduate(
             },
         )
         .await?;
-        if inserted {
+        if graduation.is_some() {
             graduated += 1;
         } else {
             skipped += 1;
@@ -128,16 +125,22 @@ pub(crate) async fn update_graduation(
 }
 
 pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<bool, AppError> {
-    let deleted: Option<Uuid> = sqlx::query_scalar(
+    let mut tx = pool.begin().await?;
+    let student_id: Option<Uuid> = sqlx::query_scalar(
         "UPDATE student_graduations \
          SET deleted_at = now(), updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL \
-         RETURNING id",
+         RETURNING student_id",
     )
     .bind(id)
-    .fetch_optional(pool)
+    .fetch_optional(&mut *tx)
     .await?;
-    Ok(deleted.is_some())
+    let Some(student_id) = student_id else {
+        return Ok(false);
+    };
+    reactivate_student_in_tx(&mut tx, student_id).await?;
+    tx.commit().await?;
+    Ok(true)
 }
 
 async fn fetch_graduation_in_tx(

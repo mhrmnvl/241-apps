@@ -2,11 +2,9 @@ use std::collections::HashMap;
 
 use crate::common::TestResult;
 use assessment_service::shared::rapor_layout::{
-    ArrangeableSubject, DEFAULT_CONDUCT_SCALE, SubjectPlacement, arrange_nilai_subjects,
-    arrange_subjects, band_for_score, class_name_with_words, number_to_indonesian_words,
-    phase_of_grade_level,
+    ArrangeableSubject, SubjectPlacement, arrange_nilai_subjects, arrange_subjects,
+    class_name_with_words, number_to_indonesian_words, phase_of_grade_level,
 };
-use assessment_service::shared::types::PredicateLetter;
 use uuid::Uuid;
 
 #[derive(Clone)]
@@ -26,7 +24,7 @@ impl ArrangeableSubject for SimpleSubject {
 }
 
 #[test]
-fn rapor_layout_words_and_scale_band() -> TestResult {
+fn rapor_layout_number_words() -> TestResult {
     let word_cases = [
         (0.0, "nol"),
         (10.0, "sepuluh"),
@@ -41,12 +39,6 @@ fn rapor_layout_words_and_scale_band() -> TestResult {
     assert!(number_to_indonesian_words(-1.0).is_err());
     assert!(number_to_indonesian_words(101.0).is_err());
     assert!(number_to_indonesian_words(f64::NAN).is_err());
-
-    let scale = &*DEFAULT_CONDUCT_SCALE;
-    assert_eq!(band_for_score(90.0, scale).letter, PredicateLetter::A);
-    assert_eq!(band_for_score(89.99, scale).letter, PredicateLetter::B);
-    assert_eq!(band_for_score(70.0, scale).letter, PredicateLetter::C);
-    assert_eq!(band_for_score(69.99, scale).letter, PredicateLetter::D);
     Ok(())
 }
 

@@ -20,7 +20,7 @@ use crate::modules::reference_data::domain::{InventoryStatusKey, optional_trimme
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ReturnLoanInput {
+pub(crate) struct ReturnLoanInput {
     pub items: Vec<ReturnLoanItemInput>,
 }
 

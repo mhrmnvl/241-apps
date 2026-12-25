@@ -1,9 +1,9 @@
 use platform_core::error::AppError;
+use platform_core::pagination::PaginationParams;
 use utoipa::IntoParams;
 use uuid::Uuid;
 
 use crate::modules::report_cards::use_cases::queries::ReportCardListFilter;
-use crate::shared::pagination::LocalPaginationParams;
 
 #[derive(Debug, Clone, Default, IntoParams)]
 #[into_params(parameter_in = Query)]
@@ -23,7 +23,7 @@ pub(crate) struct ReportCardQuery {
 }
 
 impl ReportCardQuery {
-    pub(super) fn into_parts(self) -> (ReportCardListFilter, LocalPaginationParams) {
+    pub(super) fn into_parts(self) -> (ReportCardListFilter, PaginationParams) {
         let filter = ReportCardListFilter {
             student_id: self.student_id,
             classroom_id: self.classroom_id,
@@ -31,7 +31,7 @@ impl ReportCardQuery {
             semester_id: self.semester_id,
             is_published: self.is_published,
         };
-        let page = LocalPaginationParams {
+        let page = PaginationParams {
             page: self.page,
             limit: self.limit,
         };

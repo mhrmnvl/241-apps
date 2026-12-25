@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/academic-calendars/holidays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_school_holidays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/academic-public/summary": {
         parameters: {
             query?: never;
@@ -468,22 +484,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/classrooms/by-code/{code}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["handle_get_classroom_by_code"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/classrooms/by-ids": {
         parameters: {
             query?: never;
@@ -494,22 +494,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["handle_list_classrooms_by_ids"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/classrooms/codes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["handle_list_classroom_codes"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1338,38 +1322,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/grades/by-level/{level}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["handle_get_grade_by_level"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/grades/levels": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["handle_list_grade_levels"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/health": {
         parameters: {
             query?: never;
@@ -1742,23 +1694,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/schedules/by-ids": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["handle_list_schedules_by_ids"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/schedules/classroom/{classroomId}": {
+    "/schedules/by-classroom/{classroomId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1774,7 +1710,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/schedules/classroom/{classroomId}/batch": {
+    "/schedules/by-classroom/{classroomId}/batch": {
         parameters: {
             query?: never;
             header?: never;
@@ -1784,6 +1720,22 @@ export interface paths {
         get?: never;
         put: operations["handle_batch_upsert_schedules"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/schedules/by-ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_list_schedules_by_ids"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2972,8 +2924,6 @@ export interface components {
             defaultPassingScore: number;
             /** Format: uuid */
             id: string;
-            schoolAddress?: string | null;
-            schoolName?: string | null;
             /** Format: date-time */
             updatedAt: string;
             weeklyHolidays: number[];
@@ -2981,8 +2931,6 @@ export interface components {
         AcademicSettingSummaryDto: {
             /** Format: int32 */
             defaultPassingScore: number;
-            schoolAddress?: string | null;
-            schoolName?: string | null;
             weeklyHolidays: number[];
         };
         AcademicYearDto: {
@@ -3076,8 +3024,6 @@ export interface components {
                 defaultPassingScore: number;
                 /** Format: uuid */
                 id: string;
-                schoolAddress?: string | null;
-                schoolName?: string | null;
                 /** Format: date-time */
                 updatedAt: string;
                 weeklyHolidays: number[];
@@ -3125,6 +3071,7 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 isActive: boolean;
+                isHoliday: boolean;
                 name: string;
             };
             message: string;
@@ -3312,8 +3259,6 @@ export interface components {
             data: null | {
                 /** Format: int32 */
                 defaultPassingScore: number;
-                schoolAddress?: string | null;
-                schoolName?: string | null;
                 weeklyHolidays: number[];
             };
             message: string;
@@ -3348,6 +3293,7 @@ export interface components {
                 /** Format: int32 */
                 capacity: number;
                 code: string;
+                displayName: string;
                 /** Format: uuid */
                 gradeId: string;
                 /** Format: int32 */
@@ -3367,18 +3313,6 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 name?: string | null;
-            };
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
-        ApiResponse_Option_GradeSummaryDto: {
-            data: null | {
-                /** Format: uuid */
-                id: string;
-                /** Format: int32 */
-                level: number;
-                name: string;
             };
             message: string;
             /** Format: int32 */
@@ -3662,6 +3596,7 @@ export interface components {
                 /** Format: int32 */
                 capacity: number;
                 code: string;
+                displayName: string;
                 /** Format: uuid */
                 gradeId: string;
                 /** Format: int32 */
@@ -3726,12 +3661,6 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_Vec_i32: {
-            data: number[];
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
         ApiResponse_Vec_ResolvedPassingScoreDto: {
             data: {
                 /** Format: uuid */
@@ -3772,6 +3701,20 @@ export interface components {
                 teachingAssignmentId: string;
                 /** Format: uuid */
                 timeSlotId: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_SchoolHolidayDto: {
+            data: {
+                /** Format: date */
+                endDate: string;
+                /** Format: uuid */
+                id: string;
+                /** Format: date */
+                startDate: string;
+                title: string;
             }[];
             message: string;
             /** Format: int32 */
@@ -3992,6 +3935,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             isActive: boolean;
+            isHoliday: boolean;
             name: string;
         };
         CalendarTypeRefDto: {
@@ -4116,6 +4060,7 @@ export interface components {
             /** Format: int32 */
             capacity: number;
             code: string;
+            displayName: string;
             /** Format: uuid */
             gradeId: string;
             /** Format: int32 */
@@ -4187,10 +4132,12 @@ export interface components {
             academicYearId: string;
             classroomIds?: string[] | null;
             description?: string | null;
+            /** Format: date */
             endDate: string;
             endTime?: string | null;
             /** Format: uuid */
             semesterId?: string | null;
+            /** Format: date */
             startDate: string;
             startTime?: string | null;
             title: string;
@@ -4205,6 +4152,7 @@ export interface components {
         };
         CreateCalendarTypeInput: {
             isActive?: boolean | null;
+            isHoliday?: boolean | null;
             name: string;
         };
         CreateClassroomInput: {
@@ -4265,8 +4213,10 @@ export interface components {
         CreateSemesterInput: {
             /** Format: uuid */
             academicYearId: string;
+            /** Format: date */
             endDate?: string | null;
             isActive?: boolean | null;
+            /** Format: date */
             startDate?: string | null;
             /** Format: uuid */
             typeId: string;
@@ -4551,6 +4501,7 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 isActive: boolean;
+                isHoliday: boolean;
                 name: string;
             }[];
             message: string;
@@ -4979,6 +4930,15 @@ export interface components {
             /** Format: uuid */
             typeId: string;
         };
+        SchoolHolidayDto: {
+            /** Format: date */
+            endDate: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            startDate: string;
+            title: string;
+        };
         SemesterAcademicYearRefDto: {
             /** Format: uuid */
             id: string;
@@ -5314,10 +5274,12 @@ export interface components {
             academicYearId?: string | null;
             classroomIds?: string[] | null;
             description?: string | null;
+            /** Format: date */
             endDate?: string | null;
             endTime?: string | null;
             /** Format: uuid */
             semesterId?: string | null;
+            /** Format: date */
             startDate?: string | null;
             startTime?: string | null;
             title?: string | null;
@@ -5327,8 +5289,6 @@ export interface components {
         UpdateAcademicSettingInput: {
             /** Format: int32 */
             defaultPassingScore?: number | null;
-            schoolAddress?: string | null;
-            schoolName?: string | null;
             weeklyHolidays?: number[] | null;
         };
         UpdateAcademicYearInput: {
@@ -5338,6 +5298,7 @@ export interface components {
         };
         UpdateCalendarTypeInput: {
             isActive?: boolean | null;
+            isHoliday?: boolean | null;
             name?: string | null;
         };
         UpdateClassroomInput: {
@@ -5398,7 +5359,9 @@ export interface components {
         UpdateSemesterInput: {
             /** Format: uuid */
             academicYearId?: string | null;
+            /** Format: date */
             endDate?: string | null;
+            /** Format: date */
             startDate?: string | null;
             /** Format: uuid */
             typeId?: string | null;
@@ -5932,6 +5895,44 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_list_school_holidays: {
+        parameters: {
+            query: {
+                fromDate: string;
+                toDate: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_SchoolHolidayDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7575,35 +7576,6 @@ export interface operations {
             };
         };
     };
-    handle_get_classroom_by_code: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                code: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_Option_ClassroomSummaryDto"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
     handle_list_classrooms_by_ids: {
         parameters: {
             query?: never;
@@ -7631,33 +7603,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    handle_list_classroom_codes: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_String"];
                 };
             };
             401: {
@@ -11231,62 +11176,6 @@ export interface operations {
             };
         };
     };
-    handle_get_grade_by_level: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                level: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_Option_GradeSummaryDto"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    handle_list_grade_levels: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_i32"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
     handle_health: {
         parameters: {
             query?: never;
@@ -12835,45 +12724,6 @@ export interface operations {
             };
         };
     };
-    handle_list_schedules_by_ids: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ScheduleIdsRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_ScheduleRefDto"];
-                };
-            };
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
     handle_list_classroom_schedules: {
         parameters: {
             query?: never;
@@ -12967,6 +12817,45 @@ export interface operations {
                 };
             };
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_list_schedules_by_ids: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleIdsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_ScheduleRefDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

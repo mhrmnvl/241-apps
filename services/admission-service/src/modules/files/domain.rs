@@ -42,7 +42,7 @@ impl From<FileRow> for FileSummaryDto {
 }
 
 #[derive(Debug, Clone)]
-pub struct SaveFileRecordInput {
+pub(crate) struct SaveFileRecordInput {
     pub uploaded_by_id: Option<Uuid>,
     pub application_id: Option<Uuid>,
     pub filename: String,

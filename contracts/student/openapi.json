@@ -63,6 +63,7 @@
             ]
           },
           "studentBirthDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -630,6 +631,7 @@
                     ]
                   },
                   "studentBirthDate": {
+                    "format": "date",
                     "type": [
                       "string",
                       "null"
@@ -1625,6 +1627,7 @@
                   ]
                 },
                 "studentBirthDate": {
+                  "format": "date",
                   "type": [
                     "string",
                     "null"
@@ -1928,12 +1931,12 @@
         ],
         "type": "object"
       },
-      "ApiResponse_Vec_StudentInternalSearchItemDto": {
+      "ApiResponse_Vec_StudentOptionDto": {
         "properties": {
           "data": {
             "items": {
               "properties": {
-                "fullName": {
+                "gender": {
                   "type": [
                     "string",
                     "null"
@@ -1956,6 +1959,15 @@
                   "format": "uuid",
                   "type": "string"
                 },
+                "isActive": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "nis": {
                   "type": "string"
                 },
@@ -1968,14 +1980,19 @@
                 "userId": {
                   "format": "uuid",
                   "type": "string"
+                },
+                "username": {
+                  "type": "string"
                 }
               },
               "required": [
                 "id",
                 "userId",
+                "username",
                 "nis",
                 "nisn",
-                "status"
+                "status",
+                "isActive"
               ],
               "type": "object"
             },
@@ -2104,48 +2121,6 @@
         ],
         "type": "object"
       },
-      "ApiResponse_Vec_StudentRefDto": {
-        "properties": {
-          "data": {
-            "items": {
-              "properties": {
-                "id": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "nis": {
-                  "type": "string"
-                },
-                "userId": {
-                  "format": "uuid",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "id",
-                "userId",
-                "nis"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
       "BulkCreateEnrollmentInput": {
         "properties": {
           "enrollments": {
@@ -2180,6 +2155,7 @@
       "BulkGraduateInput": {
         "properties": {
           "graduationDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -2763,6 +2739,7 @@
             "type": "string"
           },
           "endDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -2776,6 +2753,7 @@
             "type": "boolean"
           },
           "startDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -3183,6 +3161,7 @@
       "CreateParentInput": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": "string"
           },
           "birthPlace": {
@@ -3250,6 +3229,7 @@
             ]
           },
           "graduationDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -3275,6 +3255,7 @@
       "CreateStudentInput": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": "string"
           },
           "birthPlace": {
@@ -3389,6 +3370,7 @@
             ]
           },
           "birthDate": {
+            "format": "date",
             "type": "string"
           },
           "birthPlace": {
@@ -3607,6 +3589,7 @@
       "EnrollParentInput": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": "string"
           },
           "birthPlace": {
@@ -3674,6 +3657,7 @@
       "EnrollProfileInput": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": "string"
           },
           "birthPlace": {
@@ -4934,6 +4918,93 @@
         ],
         "type": "object"
       },
+      "PaginatedResponse_StudentOptionDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "gender": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gradeId": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gradeName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "isActive": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "nis": {
+                  "type": "string"
+                },
+                "nisn": {
+                  "type": "string"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/StudentStatus"
+                },
+                "userId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "username": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "userId",
+                "username",
+                "nis",
+                "nisn",
+                "status",
+                "isActive"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
       "PaginatedResponse_StudentParentDto": {
         "properties": {
           "data": {
@@ -5204,6 +5275,7 @@
       "ParentWithRelationInput": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": "string"
           },
           "birthPlace": {
@@ -5342,6 +5414,7 @@
       "PersonalDto": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": "string"
           },
           "birthPlace": {
@@ -6231,9 +6304,9 @@
         ],
         "type": "object"
       },
-      "StudentInternalSearchItemDto": {
+      "StudentOptionDto": {
         "properties": {
-          "fullName": {
+          "gender": {
             "type": [
               "string",
               "null"
@@ -6256,6 +6329,15 @@
             "format": "uuid",
             "type": "string"
           },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "nis": {
             "type": "string"
           },
@@ -6268,14 +6350,19 @@
           "userId": {
             "format": "uuid",
             "type": "string"
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
           "id",
           "userId",
+          "username",
           "nis",
           "nisn",
-          "status"
+          "status",
+          "isActive"
         ],
         "type": "object"
       },
@@ -6591,27 +6678,6 @@
         ],
         "type": "object"
       },
-      "StudentRefDto": {
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "nis": {
-            "type": "string"
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "userId",
-          "nis"
-        ],
-        "type": "object"
-      },
       "StudentSortKey": {
         "enum": [
           "nis",
@@ -6664,6 +6730,21 @@
         ],
         "type": "object"
       },
+      "StudentUserIdsInput": {
+        "properties": {
+          "userIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "userIds"
+        ],
+        "type": "object"
+      },
       "StudentUserProfileDto": {
         "properties": {
           "gender": {
@@ -6702,6 +6783,7 @@
       "UpdateParentInput": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -6780,6 +6862,7 @@
             ]
           },
           "graduationDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -7412,7 +7495,7 @@
         ]
       }
     },
-    "/student-enrollments/active/{studentId}": {
+    "/student-enrollments/active/by-student/{studentId}": {
       "get": {
         "operationId": "handle_get_active_enrollment",
         "parameters": [
@@ -7464,6 +7547,54 @@
       }
     },
     "/student-enrollments/bulk": {
+      "delete": {
+        "operationId": "handle_bulk_delete_enrollments",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollmentIdsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Enrollments deleted"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Enrollments"
+        ]
+      },
       "post": {
         "operationId": "handle_bulk_create_enrollments",
         "requestBody": {
@@ -8040,46 +8171,6 @@
       }
     },
     "/student-enrollments/{id}": {
-      "delete": {
-        "operationId": "handle_delete_enrollment",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Enrollment deleted"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Enrollments"
-        ]
-      },
       "get": {
         "operationId": "handle_get_enrollment",
         "parameters": [
@@ -9607,7 +9698,54 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_StudentRefDto"
+                  "$ref": "#/components/schemas/ApiResponse_Vec_StudentDirectoryItemDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/students/by-user-ids": {
+      "post": {
+        "operationId": "handle_by_user_ids",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentUserIdsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_StudentOptionDto"
                 }
               }
             }
@@ -9928,107 +10066,6 @@
         ]
       }
     },
-    "/students/internal/search": {
-      "get": {
-        "operationId": "handle_internal_search",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "search",
-            "required": false,
-            "schema": {
-              "type": [
-                "string",
-                "null"
-              ]
-            }
-          },
-          {
-            "in": "query",
-            "name": "status",
-            "required": false,
-            "schema": {
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/StudentStatus"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
-          },
-          {
-            "in": "query",
-            "name": "gradeId",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "type": [
-                "string",
-                "null"
-              ]
-            }
-          },
-          {
-            "in": "query",
-            "name": "classroomId",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "type": [
-                "string",
-                "null"
-              ]
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "format": "int64",
-              "type": [
-                "integer",
-                "null"
-              ]
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_StudentInternalSearchItemDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Students"
-        ]
-      }
-    },
     "/students/me": {
       "get": {
         "operationId": "handle_get_my_student",
@@ -10103,6 +10140,151 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponse_ParticipantNumberDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/students/options": {
+      "get": {
+        "operationId": "handle_student_options",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "semesterId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "classroomId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "gradeId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/StudentStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "isActive",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponse_StudentOptionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }

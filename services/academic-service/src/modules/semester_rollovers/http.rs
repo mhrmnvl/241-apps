@@ -2,6 +2,7 @@ use axum::extract::State;
 use axum::routing::post;
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
@@ -42,7 +43,15 @@ pub(crate) async fn handle_rollover_semester(
     Json(input): Json<RolloverSemesterInput>,
 ) -> Result<ApiResponse<RolloverSummaryDto>, AppError> {
     assert_permissions(&user, &["semesters.create"])?;
-    Ok(ApiResponse::created(
-        use_cases::execute(&state, input).await?,
-    ))
+    let target_id = input.target_semester_id;
+    let summary = use_cases::execute(&state, input).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "semesters.rollover",
+        Some(target_id.to_string()),
+        None,
+    )
+    .await;
+    Ok(ApiResponse::created(summary))
 }

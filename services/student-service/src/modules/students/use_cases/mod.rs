@@ -12,7 +12,6 @@ pub(crate) mod get_my_classroom;
 pub(crate) mod import_accounts;
 pub(crate) mod import_template;
 pub(crate) mod internal_reads;
-pub(crate) mod internal_search;
 pub(crate) mod list;
 pub(crate) mod personal_data;
 pub(crate) mod resolve_bulk_import;

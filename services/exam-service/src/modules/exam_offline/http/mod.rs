@@ -9,7 +9,7 @@ use crate::modules::exam_activities::ExamOfflineKind;
 use crate::modules::exam_offline::domain::{
     OfflineImportSkipReason, OfflinePublicationStatus, OfflineStudentStatus,
 };
-use crate::modules::exam_offline::dtos::{
+use crate::modules::exam_offline::dto::{
     OfflineImportForm, OfflineImportRejectionDto, OfflineImportResultDto, OfflineImportSkipDto,
     OfflinePublicationCountsDto, OfflineRosterRowDto, OfflineScheduleRowDto,
     RequestOfflinePublicationRequest, SaveOfflineScoreRequest,

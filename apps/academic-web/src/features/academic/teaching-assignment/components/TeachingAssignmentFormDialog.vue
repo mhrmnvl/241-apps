@@ -46,7 +46,7 @@ const isEditing = computed(() => Boolean(props.editData))
 const employeeOptions = computed<ComboboxOption[]>(() =>
   props.employees.map((emp) => ({
     value: emp.id,
-    label: emp.user?.profile?.name ?? emp.nip ?? emp.id,
+    label: emp.name ?? emp.nip ?? emp.id,
   })),
 )
 
@@ -109,7 +109,7 @@ function confirmSave() {
 <template>
   <FormDialog
     :open="open"
-    :title="isEditing ? 'Edit Penugasan Mengajar' : 'Tambah Penugasan Mengajar'"
+    :title="isEditing ? 'Ubah Penugasan Mengajar' : 'Tambah Penugasan Mengajar'"
     :description="
       isEditing
         ? 'Perbarui informasi penugasan mengajar.'
@@ -132,7 +132,6 @@ function confirmSave() {
       :semester-options="semesterOptions"
       :submitting="submitting"
     />
-
     <Alert
       v-if="errorMessage"
       variant="destructive"
@@ -142,7 +141,6 @@ function confirmSave() {
       <AlertDescription>{{ errorMessage }}</AlertDescription>
     </Alert>
   </FormDialog>
-
   <ConfirmDialog
     v-model:open="showConfirmAlert"
     title="Simpan Perubahan?"

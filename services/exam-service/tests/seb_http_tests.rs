@@ -9,14 +9,14 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::extract::DefaultBodyLimit;
 use axum::http::{Method, Request, StatusCode, header};
+use exam_service::clients::academic::HttpAcademicLookup;
+use exam_service::clients::assessment::HttpScorePublisher;
+use exam_service::clients::employee::HttpEmployeeLookup;
+use exam_service::clients::identity::HttpIdentityDirectory;
+use exam_service::clients::student::HttpStudentLookup;
 use exam_service::modules::seb::{
     SebApi, SebProof, public_router, router, upload_router, verify_seb_proof,
 };
-use exam_service::platform::academic::HttpAcademicLookup;
-use exam_service::platform::assessment::HttpScorePublisher;
-use exam_service::platform::employee::HttpEmployeeLookup;
-use exam_service::platform::identity::HttpIdentityDirectory;
-use exam_service::platform::student::HttpStudentLookup;
 use exam_service::shared::upload_magic::SEB_CONFIG_MAX_BYTES;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use flate2::read::GzDecoder;
@@ -109,10 +109,8 @@ fn make_state(
         student: Arc::new(HttpStudentLookup::new(client.clone(), mock_uri.to_owned())),
         identity_directory: Arc::new(HttpIdentityDirectory::new(client, mock_uri.to_owned())),
         score_publisher: Arc::new(HttpScorePublisher::new(
-            http,
+            ServiceClient::new(http, "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123".to_owned(),
-            Duration::from_secs(3),
         )),
         my_exams_cache: Arc::new(TtlCache::new(
             MY_EXAMS_CACHE_TTL,
@@ -421,9 +419,9 @@ async fn full_seb_lifecycle_and_audit_mirror(pool: PgPool) -> TestResult {
     assert_eq!(
         actions,
         vec![
-            "exam.seb_config.create",
-            "exam.seb_config.update",
-            "exam.seb_config.delete"
+            "exam-settings.create-seb-config",
+            "exam-settings.update-seb-config",
+            "exam-settings.delete-seb-config"
         ]
     );
     Ok(())
@@ -507,7 +505,7 @@ async fn generate_validates_origin_builds_double_gzip_and_audits_without_secret(
 
     let audits = audit_actions(&server).await?;
     assert_eq!(audits.len(), 1);
-    assert_eq!(audits[0]["action"], "exam.seb_config.generate");
+    assert_eq!(audits[0]["action"], "exam-settings.generate-seb-config");
     assert!(!audits[0].to_string().contains("rahasia123"));
     Ok(())
 }

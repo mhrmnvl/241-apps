@@ -191,6 +191,18 @@
     "assessment-items.rdm-push-all": "rdm-push-all /assessment/rdm-push",
     "unrelated assessment-items.rdm": "dashboard /dashboard"
   },
+  "/assessment/persis-report": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "persis-reports.manage": "persis-report /assessment/persis-report",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/settings/persis-report": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "persis-reports.manage": "persis-report-settings /settings/persis-report",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
   "/profile/edit": {
     "no session": "login /login",
     "no permission": "profile-edit /profile/edit",
@@ -199,13 +211,13 @@
   "/profile/1/1/edit": {
     "no session": "login /login",
     "no permission": "dashboard /dashboard",
-    "profiles.update": "profile-other-edit /profile/1/1/edit",
+    "users.update": "profile-other-edit /profile/1/1/edit",
     "unrelated assessment-items.rdm": "dashboard /dashboard"
   },
   "/profile/1/1": {
     "no session": "login /login",
     "no permission": "dashboard /dashboard",
-    "profiles.read": "profile-other-view /profile/1/1",
+    "users.read": "profile-other-view /profile/1/1",
     "unrelated assessment-items.rdm": "dashboard /dashboard"
   },
   "/teaching/1": {

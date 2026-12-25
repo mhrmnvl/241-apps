@@ -53,7 +53,7 @@ async fn transition_accepted_to_enrolling(
 ) -> Result<(), AppError> {
     let res = sqlx::query(
         "UPDATE admission_applications \
-         SET status = 'ENROLLING', nis = $2, updated_at = NOW() \
+         SET status = 'ENROLLING', nis = $2, updated_at = now() \
          WHERE id = $1 AND status = 'ACCEPTED' AND deleted_at IS NULL",
     )
     .bind(application_id)
@@ -167,7 +167,7 @@ pub(in crate::modules::applications) async fn mark_enrolled(
 ) -> Result<(), AppError> {
     let res = sqlx::query(
         "UPDATE admission_applications \
-         SET status = 'ENROLLED', enrolled_student_id = $2, enrolled_at = NOW(), updated_at = NOW() \
+         SET status = 'ENROLLED', enrolled_student_id = $2, enrolled_at = now(), updated_at = now() \
          WHERE id = $1 AND status = 'ENROLLING' AND deleted_at IS NULL",
     )
     .bind(application_id)
@@ -212,7 +212,7 @@ mod tests {
         .await?;
         sqlx::query(
             "INSERT INTO admission_applications (id, user_id, wave_id, registration_number, full_name, status, nis) \
-             VALUES ($1, $2, $3, $4, 'Santri', $5, $6)",
+             VALUES ($1, $2, $3, $4, 'Siswa', $5, $6)",
         )
         .bind(app_id)
         .bind(Uuid::new_v4())

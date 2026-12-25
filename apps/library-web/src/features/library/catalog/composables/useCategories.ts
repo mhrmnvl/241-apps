@@ -4,19 +4,20 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { catalogService } from '../services/catalogService'
 import type { CreateCategoryInput, UpdateCategoryInput } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useCategories() {
   const queryClient = useQueryClient()
 
   const query = useQuery({
-    queryKey: ['library', 'categories'],
+    queryKey: queryKeys.categories,
     queryFn: () => catalogService.listCategories(),
   })
 
   async function invalidate() {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['library', 'categories'] }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'titles'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.titles }),
     ])
   }
 

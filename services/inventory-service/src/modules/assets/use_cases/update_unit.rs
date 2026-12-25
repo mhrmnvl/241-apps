@@ -12,7 +12,7 @@ use crate::modules::reference_data::domain::patch_trimmed_len;
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateUnitInput {
+pub(crate) struct UpdateUnitInput {
     pub condition_id: Option<Uuid>,
     pub status_id: Option<Uuid>,
     pub location_id: Option<Uuid>,

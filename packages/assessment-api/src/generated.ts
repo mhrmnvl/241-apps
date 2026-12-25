@@ -804,6 +804,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/persis-reports/classrooms/{classroomId}/filled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_persis_filled"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/persis-reports/classrooms/{classroomId}/package": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_persis_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/persis-reports/classrooms/{classroomId}/roster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_persis_roster"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/persis-reports/classrooms/{classroomId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_persis_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/persis-reports/setting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_get_persis_setting"];
+        put: operations["handle_replace_persis_setting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/report-card-formats/classrooms/{classroomId}/data": {
         parameters: {
             query?: never;
@@ -1144,14 +1224,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        AbsenceTotalsDto: {
-            /** Format: int32 */
-            absentDays: number;
-            /** Format: int32 */
-            excusedDays: number;
-            /** Format: int32 */
-            sickDays: number;
-        };
         ApiResponse_AssessmentItemDto: {
             data: {
                 _count?: components["schemas"]["AssessmentItemCountDto"] | null;
@@ -1212,6 +1284,7 @@ export interface components {
         ApiResponse_AttendanceSuggestionsDto: {
             data: {
                 available: boolean;
+                /** Format: date */
                 date: string;
                 suggestions: components["schemas"]["AttendanceSuggestionItemDto"][];
                 unscannedEnrollmentIds: string[];
@@ -1226,6 +1299,16 @@ export interface components {
                 skipped: number;
                 skippedEnrollmentIds: string[];
                 total: number;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_ClassAttendanceRecapDto: {
+            data: {
+                /** Format: double */
+                classPercentage: number;
+                students: components["schemas"]["AttendanceRecapDto"][];
             };
             message: string;
             /** Format: int32 */
@@ -1410,6 +1493,29 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_PersisClassStatusDto: {
+            data: {
+                package?: components["schemas"]["PersisPackageInfoDto"] | null;
+                programs: components["schemas"]["PersisProgramStatusDto"][];
+                subjects: components["schemas"]["PersisSubjectStatusDto"][];
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_PersisReportSettingDto: {
+            data: {
+                /** Format: int32 */
+                aboveTargetMin: number;
+                bandDescriptions: components["schemas"]["PersisBandDescriptionsDto"][];
+                /** Format: int32 */
+                onTargetMin: number;
+                subjectMapping: components["schemas"]["PersisSubjectMappingDto"][];
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_PublishClassReportCardDto: {
             data: {
                 alreadyPublished: number;
@@ -1423,7 +1529,8 @@ export interface components {
         };
         ApiResponse_RaporFormatSettingsDto: {
             data: {
-                conductScale: components["schemas"]["ScaleBand"][];
+                conductScale: components["schemas"]["PredicateWord"][];
+                /** Format: date */
                 printDate?: string | null;
                 printPlace?: string | null;
             };
@@ -1481,6 +1588,7 @@ export interface components {
             data: {
                 classSubjectWarning?: components["schemas"]["Refusal"] | null;
                 invalidValues: components["schemas"]["RdmImportRowIssueDto"][];
+                refusedRows: components["schemas"]["RdmImportRefusedRowDto"][];
                 sheets: components["schemas"]["RdmImportSheetPreviewDto"][];
                 unmatchedRows: components["schemas"]["RdmImportRowIssueDto"][];
             };
@@ -1677,30 +1785,6 @@ export interface components {
                 type: components["schemas"]["AssessmentType"];
                 /** Format: double */
                 weight: number;
-            }[];
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
-        ApiResponse_Vec_AttendanceRecapDto: {
-            data: {
-                /** Format: int64 */
-                ABSENT: number;
-                /** Format: uuid */
-                enrollmentId: string;
-                /** Format: int64 */
-                EXCUSED: number;
-                /** Format: int64 */
-                LATE: number;
-                /** Format: double */
-                percentage: number;
-                /** Format: int64 */
-                PRESENT: number;
-                /** Format: int64 */
-                SICK: number;
-                studentName?: string | null;
-                /** Format: int64 */
-                total: number;
             }[];
             message: string;
             /** Format: int32 */
@@ -2059,6 +2143,7 @@ export interface components {
         };
         AttendanceSuggestionsDto: {
             available: boolean;
+            /** Format: date */
             date: string;
             suggestions: components["schemas"]["AttendanceSuggestionItemDto"][];
             unscannedEnrollmentIds: string[];
@@ -2133,6 +2218,7 @@ export interface components {
             score?: number | null;
         };
         BulkUpsertAttendanceRequest: {
+            /** Format: date */
             date: string;
             records: components["schemas"]["BulkAttendanceRecordRequest"][];
             /** Format: uuid */
@@ -2142,6 +2228,11 @@ export interface components {
             /** Format: uuid */
             assessmentItemId: string;
             records: components["schemas"]["BulkStudentScoreRecordRequest"][];
+        };
+        ClassAttendanceRecapDto: {
+            /** Format: double */
+            classPercentage: number;
+            students: components["schemas"]["AttendanceRecapDto"][];
         };
         ClassFinalScoresDto: {
             academicYearName: string;
@@ -2494,6 +2585,7 @@ export interface components {
             sas?: number | null;
             /** Format: double */
             score?: number | null;
+            /** Format: date */
             studentBirthDate?: string | null;
             studentBirthPlace?: string | null;
             studentGender?: string | null;
@@ -2583,6 +2675,7 @@ export interface components {
             /** Format: int32 */
             absentDays: number;
             achievements: components["schemas"]["HomeroomAchievementDto"][];
+            /** Format: date */
             birthDate?: string | null;
             birthPlace?: string | null;
             cleanliness?: components["schemas"]["PredicateLetter"] | null;
@@ -2667,7 +2760,7 @@ export interface components {
             subjects: components["schemas"]["LeggerSubjectDto"][];
         };
         LeggerStudentDto: {
-            absence: components["schemas"]["AbsenceTotalsDto"];
+            absence: components["schemas"]["PrintedAbsenceDto"];
             /** Format: double */
             average?: number | null;
             /** Format: uuid */
@@ -2863,8 +2956,58 @@ export interface components {
             phone: string;
             relation: string;
         };
+        PersisBandDescriptionsDto: {
+            descriptions: string[];
+            persisName: string;
+        };
+        PersisClassStatusDto: {
+            package?: components["schemas"]["PersisPackageInfoDto"] | null;
+            programs: components["schemas"]["PersisProgramStatusDto"][];
+            subjects: components["schemas"]["PersisSubjectStatusDto"][];
+        };
+        PersisPackageInfoDto: {
+            packageCode: string;
+            /** Format: date-time */
+            uploadedAt: string;
+        };
+        PersisPackageUploadForm: {
+            /** Format: binary */
+            file: string;
+        };
+        PersisProgramStatusDto: {
+            counts: {
+                [key: string]: number;
+            };
+            name: string;
+        };
+        PersisReportSettingDto: {
+            /** Format: int32 */
+            aboveTargetMin: number;
+            bandDescriptions: components["schemas"]["PersisBandDescriptionsDto"][];
+            /** Format: int32 */
+            onTargetMin: number;
+            subjectMapping: components["schemas"]["PersisSubjectMappingDto"][];
+        };
+        PersisSubjectMappingDto: {
+            appSubject?: string | null;
+            persisName: string;
+        };
+        /** @enum {string} */
+        PersisSubjectState: "ready" | "incomplete" | "unmapped";
+        PersisSubjectStatusDto: {
+            persisName: string;
+            scored: number;
+            sourceSubject?: string | null;
+            state: components["schemas"]["PersisSubjectState"];
+            teacher?: string | null;
+            total: number;
+        };
         /** @enum {string} */
         PredicateLetter: "A" | "B" | "C" | "D";
+        PredicateWord: {
+            label: string;
+            letter: components["schemas"]["PredicateLetter"];
+        };
         PrintedAbsenceDto: {
             /** Format: int32 */
             absentDays: number;
@@ -2889,11 +3032,13 @@ export interface components {
             description?: string | null;
             name: string;
             predicate?: string | null;
+            word?: string | null;
         };
         PrintedPersonalityDto: {
             aspect: string;
             description: string;
             letter?: components["schemas"]["PredicateLetter"] | null;
+            word?: string | null;
         };
         PrintedStudentDto: {
             absence: components["schemas"]["PrintedAbsenceDto"];
@@ -2962,7 +3107,8 @@ export interface components {
             confirmResend?: boolean;
         };
         RaporFormatSettingsDto: {
-            conductScale: components["schemas"]["ScaleBand"][];
+            conductScale: components["schemas"]["PredicateWord"][];
+            /** Format: date */
             printDate?: string | null;
             printPlace?: string | null;
         };
@@ -3032,8 +3178,15 @@ export interface components {
         RdmImportPreviewDto: {
             classSubjectWarning?: components["schemas"]["Refusal"] | null;
             invalidValues: components["schemas"]["RdmImportRowIssueDto"][];
+            refusedRows: components["schemas"]["RdmImportRefusedRowDto"][];
             sheets: components["schemas"]["RdmImportSheetPreviewDto"][];
             unmatchedRows: components["schemas"]["RdmImportRowIssueDto"][];
+        };
+        RdmImportRefusedRowDto: {
+            refusal: components["schemas"]["Refusal"];
+            /** Format: int32 */
+            row: number;
+            sheetName: string;
         };
         RdmImportResponseDto: {
             itemsCreated: number;
@@ -3337,19 +3490,14 @@ export interface components {
             scores: components["schemas"]["ManualScoreInput"][];
         };
         SaveRaporFormatSettingsRequest: {
-            conductScale: components["schemas"]["ScaleBand"][];
+            conductScale: components["schemas"]["PredicateWord"][];
+            /** Format: date */
             printDate?: string | null;
             printPlace?: string | null;
         };
         SaveRdmAccountRequest: {
             password: string;
             username: string;
-        };
-        ScaleBand: {
-            label: string;
-            letter: components["schemas"]["PredicateLetter"];
-            /** Format: double */
-            minScore: number;
         };
         ScoreCompletenessDto: {
             /** Format: uuid */
@@ -3382,6 +3530,7 @@ export interface components {
             address?: string | null;
             admittedAt?: string | null;
             admittedGrade?: string | null;
+            /** Format: date */
             birthDate?: string | null;
             birthPlace?: string | null;
             /** Format: int32 */
@@ -4689,7 +4838,7 @@ export interface operations {
     handle_recap: {
         parameters: {
             query: {
-                classroomId: string;
+                classroomIds: string;
                 month?: number;
                 semesterId: string;
                 year?: number;
@@ -4705,7 +4854,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_AttendanceRecapDto"];
+                    "application/json": components["schemas"]["ApiResponse_ClassAttendanceRecapDto"];
                 };
             };
             400: {
@@ -4737,7 +4886,7 @@ export interface operations {
     handle_trend: {
         parameters: {
             query: {
-                classroomId: string;
+                classroomIds: string;
                 semesterId: string;
             };
             header?: never;
@@ -6650,6 +6799,314 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_persis_filled: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The package filled from the app */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_persis_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PersisPackageUploadForm"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PersisClassStatusDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_persis_roster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Class list in the PERSIS layout */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_persis_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PersisClassStatusDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_get_persis_setting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PersisReportSettingDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_replace_persis_setting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersisReportSettingDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PersisReportSettingDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

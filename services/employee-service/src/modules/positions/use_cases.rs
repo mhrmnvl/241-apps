@@ -31,8 +31,7 @@ pub(super) async fn create(
     input: CreatePositionInput,
 ) -> Result<PositionDto, AppError> {
     let name = validate_name(&input.name)?;
-    let is_active = input.is_active.unwrap_or(true);
-    repo::insert(pool, &name, input.category_id, is_active).await
+    repo::insert(pool, &name, &input).await
 }
 
 pub(super) async fn update(
@@ -41,14 +40,7 @@ pub(super) async fn update(
     input: UpdatePositionInput,
 ) -> Result<PositionDto, AppError> {
     let name = input.name.as_deref().map(validate_name).transpose()?;
-    repo::update(
-        pool,
-        id,
-        name.as_deref(),
-        input.category_id,
-        input.is_active,
-    )
-    .await
+    repo::update(pool, id, name.as_deref(), &input).await
 }
 
 pub(super) async fn delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {

@@ -81,7 +81,7 @@ export function renderParticipantActionsCell(
         onClick: () => options.onAllowLate(target),
       },
       {
-        label: 'Reset Ulang Sesi',
+        label: 'Atur Ulang Sesi',
         icon: RefreshCw,
         destructive: true,
         onClick: () => options.onReset(target),

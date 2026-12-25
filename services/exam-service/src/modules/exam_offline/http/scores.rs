@@ -8,7 +8,7 @@ use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::modules::exam_offline::dtos::{
+use crate::modules::exam_offline::dto::{
     OfflinePublicationCountsDto, OfflineRosterRowDto, OfflineScheduleRowDto,
     RequestOfflinePublicationRequest, SaveOfflineScoreRequest,
 };

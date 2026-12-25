@@ -101,10 +101,12 @@ export const examScheduleLookupService = {
   async resetSession(sessionId: string, reason: string): Promise<boolean> {
     try {
       await examScheduleApi.resetSession(sessionId, reason)
-      toast.success('Sesi direset. Siswa mulai dari awal dengan token baru.')
+      toast.success(
+        'Sesi diatur ulang. Siswa mulai dari awal dengan token baru.',
+      )
       return true
     } catch (err: unknown) {
-      toast.error(readServiceError(err, 'Gagal mereset sesi.'))
+      toast.error(readServiceError(err, 'Gagal mengatur ulang sesi.'))
       return false
     }
   },

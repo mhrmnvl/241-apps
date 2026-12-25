@@ -11,12 +11,8 @@ installZodErrorMap()
 void mountApp({
   router,
   auth: {
-    appKey: 'admission',
-    appTitle: 'PSB MTs Persis 241',
-    appSubtitle: 'Penerimaan Santri Baru',
-    logoAlt: 'Logo MTs Persis 241 Al-Ikhlash',
-    loginTitle: 'Masuk PSB',
-    loginSubtitle: 'Masuk untuk melanjutkan pendaftaran atau mengelola PSB.',
+    appSubtitle: 'Penerimaan Siswa Baru',
+    loginSubtitle: 'Masuk untuk melanjutkan pendaftaran atau mengelola PPDB.',
     homeRoute: '/dashboard',
     ssoApp: 'admission',
     signUpUrl: '/register',

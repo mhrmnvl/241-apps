@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 
@@ -11,7 +12,7 @@ const props = withDefaults(
   { showDownloads: false, showInfo: false, showStories: true },
 )
 
-const currentYear = new Date().getFullYear()
+const currentYear = currentYearWib()
 
 const navigationItems = computed(() => [
   { label: 'Mengenal', id: 'kehidupan' },

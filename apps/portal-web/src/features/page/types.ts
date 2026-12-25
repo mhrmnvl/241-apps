@@ -12,13 +12,6 @@ export type PublicNavItem = components['schemas']['PublicNavItemDto']
 export type CreateNavItemInput = components['schemas']['CreateNavItemInput']
 export type UpdateNavItemInput = components['schemas']['UpdateNavItemInput']
 
-export const PAGE_STATUS_LABELS: Record<PageStatus, string> = {
-  DRAFT: 'Draf',
-  SCHEDULED: 'Terjadwal',
-  PUBLISHED: 'Terbit',
-  ARCHIVED: 'Arsip',
-}
-
 export const NAV_ROUTE_KEYS = [
   { value: 'berita', label: 'Berita' },
   { value: 'artikel', label: 'Artikel' },

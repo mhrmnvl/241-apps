@@ -13,6 +13,7 @@ import {
 import { Button } from '@mts241alikhlash/ui/button'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { toast } from 'vue-sonner'
+import { usePredicateWords } from '@/features/assessment/rapor-format'
 import { notifyAssessmentError } from '@/shared/api/errorMessage'
 import { homeroomApi } from '../api/homeroomApi'
 import HomeroomScopeFilterDialog from '../components/HomeroomScopeFilterDialog.vue'
@@ -32,6 +33,7 @@ import {
 type ConductDraft = Record<HomeroomConductField, PredicateLetter | null>
 
 const { can } = useRoleGuard()
+const { predicateOptions } = usePredicateWords()
 const queryClient = useQueryClient()
 const selectedStudentId = ref<string | null>(null)
 const search = ref('')
@@ -99,6 +101,7 @@ const filteredRows = computed(() => {
 
 const columns = createHomeroomConductColumns({
   canEdit: () => canEdit.value,
+  predicateOptions: () => predicateOptions.value,
   readValue,
   onUpdate: updateField,
 })

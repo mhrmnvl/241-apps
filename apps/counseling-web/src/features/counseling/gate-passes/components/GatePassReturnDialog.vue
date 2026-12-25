@@ -59,8 +59,8 @@ const onSubmit = handleSubmit((form) => {
 <template>
   <FormDialog
     :open="open"
-    title="Tandai Santri Kembali"
-    description="Konfirmasi jam kedatangan kembali santri ke lingkungan madrasah."
+    title="Tandai Siswa Kembali"
+    description="Konfirmasi jam kedatangan kembali siswa ke lingkungan madrasah."
     data-testid="gate-pass-return-dialog"
     submit-label="Simpan Kepulangan"
     submitting-label="Menyimpan..."

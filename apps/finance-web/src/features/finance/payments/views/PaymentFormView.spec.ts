@@ -8,6 +8,7 @@ import { billsApi } from '../../bills/api/billsApi'
 import { feeConfigsApi } from '../../fee-configs/api/feeConfigsApi'
 import { accountsApi } from '../../settings/api/accountsApi'
 import { referencesApi } from '../../shared/api/referencesApi'
+import { pageOf } from '@/features/finance/shared/testing/pageOf'
 import { paymentsApi } from '../api/paymentsApi'
 import PaymentFormView from './PaymentFormView.vue'
 
@@ -23,9 +24,7 @@ vi.mock('vue-router', () => ({
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => held.codes.includes(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => held.codes.includes(code) }),
 }))
 
 vi.mock('../api/paymentsApi', () => ({
@@ -366,30 +365,34 @@ describe('PaymentFormView', () => {
         updatedAt: '2026-12-01T00:00:00.000Z',
       },
     ])
-    vi.mocked(referencesApi.searchStudents).mockResolvedValue([
-      {
-        id: 'stu-1',
-        userId: 'user-stu-1',
-        nis: '241001',
-        nisn: '001',
-        status: 'ACTIVE',
-        gradeId: 'grade-7',
-        gradeName: 'Kelas VII',
-        fullName: 'Ahmad Zaki',
-      },
-    ])
-    vi.mocked(referencesApi.searchApplicants).mockResolvedValue([
-      {
-        id: 'app-1',
-        userId: 'user-app-1',
-        registrationNumber: 'PSB-2026-001',
-        fullName: 'Bilal Hakim',
-        status: 'ACCEPTED',
-        waveId: 'w-1',
-        waveName: 'Gelombang 1',
-        targetGradeId: 'grade-7',
-      },
-    ])
+    vi.mocked(referencesApi.searchStudents).mockResolvedValue(
+      pageOf([
+        {
+          id: 'stu-1',
+          userId: 'user-stu-1',
+          nis: '241001',
+          nisn: '001',
+          status: 'ACTIVE',
+          gradeId: 'grade-7',
+          gradeName: 'Kelas VII',
+          fullName: 'Ahmad Zaki',
+        },
+      ]),
+    )
+    vi.mocked(referencesApi.searchApplicants).mockResolvedValue(
+      pageOf([
+        {
+          id: 'app-1',
+          userId: 'user-app-1',
+          registrationNumber: 'PSB-2026-001',
+          fullName: 'Bilal Hakim',
+          status: 'ACCEPTED',
+          waveId: 'w-1',
+          waveName: 'Gelombang 1',
+          targetGradeId: 'grade-7',
+        },
+      ]),
+    )
     vi.mocked(referencesApi.listAcademicYears).mockResolvedValue([
       { id: 'ay-1', name: '2026/2027', isActive: true },
       { id: 'ay-2', name: '2027/2028', isActive: false },
@@ -556,6 +559,31 @@ describe('PaymentFormView', () => {
     ]) {
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: key })
     }
+    wrapper.unmount()
+  })
+
+  it('finds a student after the first hundred rows', async () => {
+    const students = Array.from({ length: 450 }, (_, index) => ({
+      id: `stu-${index + 1}`,
+      userId: `user-stu-${index + 1}`,
+      nis: String(index + 1),
+      nisn: String(index + 1),
+      status: 'ACTIVE' as const,
+      gradeId: 'grade-7',
+      gradeName: 'Kelas VII',
+      fullName: `Siswa ${index + 1}`,
+    }))
+    vi.mocked(referencesApi.searchStudents).mockImplementation((query) =>
+      Promise.resolve(pageOf(students, query?.page ?? 1, query?.limit ?? 20)),
+    )
+
+    const { wrapper } = mountFormView()
+    await flushPromises()
+    await flushPromises()
+
+    expect(
+      wrapper.get('[data-testid="payment-payer-select"]').text(),
+    ).toContain('Siswa 450')
     wrapper.unmount()
   })
 

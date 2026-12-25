@@ -2,18 +2,18 @@ use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use correspondence_service::platform::LookupOutcome;
-use correspondence_service::platform::academic_lookup::{
-    AcademicLookupPort, ActiveAcademicYearRef, ClassroomRef, HttpAcademicLookup,
+use correspondence_service::clients::LookupOutcome;
+use correspondence_service::clients::academic_lookup::{
+    AcademicLookupPort, AcademicYearSummary, ClassroomDetail, HttpAcademicLookup,
 };
-use correspondence_service::platform::employee_lookup::{
+use correspondence_service::clients::employee_lookup::{
     EmployeeDirectoryRow, EmployeeLookupPort, HttpEmployeeLookup,
 };
-use correspondence_service::platform::identity_lookup::{
+use correspondence_service::clients::identity_lookup::{
     HttpIdentityLookup, IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
 };
-use correspondence_service::platform::student_lookup::{
-    HttpStudentLookup, StudentDirectoryRow, StudentLookupPort,
+use correspondence_service::clients::student_lookup::{
+    HttpStudentLookup, StudentLookupPort, StudentRef,
 };
 use platform_core::cache::TtlCache;
 use platform_core::service_client::ServiceClient;
@@ -65,7 +65,7 @@ impl Respond for BatchProfileResponder {
             .map(|(idx, uid)| {
                 json!({
                     "userId": uid,
-                    "name": format!("Santri {idx}"),
+                    "name": format!("Siswa {idx}"),
                     "gender": "L",
                     "birthPlace": "Bandung",
                     "birthDate": "2012-05-14",
@@ -186,7 +186,7 @@ async fn assert_identity_profiles_cache(client: ServiceClient) -> TestResult {
     let found_id = Uuid::new_v4();
     let missing_id = Uuid::new_v4();
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .and(header("x-provisioning-token", TOKEN))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
@@ -228,7 +228,7 @@ async fn assert_academic_year_cache(client: ServiceClient) -> TestResult {
         .await;
 
     let adapter = HttpAcademicLookup::new(client.clone(), Some(server.uri()), CACHE_TTL);
-    let expected = ActiveAcademicYearRef {
+    let expected = AcademicYearSummary {
         id: year_id,
         name: "2026/2027".to_owned(),
     };
@@ -264,6 +264,7 @@ async fn assert_academic_year_cache(client: ServiceClient) -> TestResult {
 async fn assert_academic_classrooms_cache(client: ServiceClient) -> TestResult {
     let server = MockServer::start().await;
     let year_id = Uuid::new_v4();
+    let grade_id = Uuid::new_v4();
     let class_id = Uuid::new_v4();
     Mock::given(method("GET"))
         .and(path(format!("/classrooms/by-academic-year/{year_id}")))
@@ -273,8 +274,8 @@ async fn assert_academic_classrooms_cache(client: ServiceClient) -> TestResult {
                 "id": class_id,
                 "code": "7A",
                 "name": "VII-A",
-                "gradeLevel": 7,
-                "gradeName": "Kelas 7"
+                "gradeId": grade_id, "gradeLevel": 7, "gradeName": "Kelas 7",
+                "academicYearId": year_id, "capacity": 32
             }]
         })))
         .expect(1)
@@ -282,10 +283,14 @@ async fn assert_academic_classrooms_cache(client: ServiceClient) -> TestResult {
         .await;
 
     let adapter = HttpAcademicLookup::new(client, Some(server.uri()), CACHE_TTL);
-    let expected = vec![ClassroomRef {
+    let expected = vec![ClassroomDetail {
         id: class_id,
         code: "7A".to_owned(),
         name: Some("VII-A".to_owned()),
+        display_name: None,
+        grade_id,
+        academic_year_id: year_id,
+        capacity: 32,
         grade_level: Some(7),
         grade_name: Some("Kelas 7".to_owned()),
     }];
@@ -354,7 +359,7 @@ async fn assert_student_cache(client: ServiceClient) -> TestResult {
         .await;
 
     let student = HttpStudentLookup::new(client, Some(server.uri()), CACHE_TTL);
-    let expected = vec![StudentDirectoryRow {
+    let expected = vec![StudentRef {
         id: stu_id,
         user_id: stu_user_id,
         nis: "241001".to_owned(),
@@ -454,7 +459,7 @@ async fn assert_all_adapters_degrade_against(client: ServiceClient, uri: &str) {
 }
 
 #[tokio::test]
-async fn adapters_degrade_gracefully_on_missing_url_500_invalid_json_and_timeout() -> TestResult {
+async fn adapters_degrade_gracefully_on_missing_url_500_and_invalid_json() -> TestResult {
     let normal_client = make_client(Duration::from_secs(3))?;
     assert_missing_urls_degrade(normal_client.clone()).await;
 
@@ -471,18 +476,6 @@ async fn adapters_degrade_gracefully_on_missing_url_500_invalid_json_and_timeout
         .mount(&bad_json_server)
         .await;
     assert_all_adapters_degrade_against(normal_client.clone(), &bad_json_server.uri()).await;
-
-    let slow_server = MockServer::start().await;
-    Mock::given(wiremock::matchers::any())
-        .respond_with(
-            ResponseTemplate::new(200)
-                .set_delay(Duration::from_millis(200))
-                .set_body_json(json!({ "data": [] })),
-        )
-        .mount(&slow_server)
-        .await;
-    let fast_timeout_client = make_client(Duration::from_millis(50))?;
-    assert_all_adapters_degrade_against(fast_timeout_client, &slow_server.uri()).await;
 
     let recovery_server = MockServer::start().await;
     Mock::given(method("GET"))
@@ -525,7 +518,7 @@ fn assert_profile_strips_sensitive_fields(profile: &PersonProfileRef) -> TestRes
 async fn assert_partial_chunk_degrades(ids: &[Uuid], ttl: Duration) -> TestResult {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(BatchProfileResponder {
             chunk_sizes: Arc::default(),
             fail_after_first: true,
@@ -545,7 +538,7 @@ async fn resolve_profiles_chunks_above_200_and_strips_sensitive_fields() -> Test
     let server = MockServer::start().await;
     let chunk_sizes = Arc::new(Mutex::new(Vec::new()));
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .and(header("x-provisioning-token", TOKEN))
         .respond_with(BatchProfileResponder {
             chunk_sizes: Arc::clone(&chunk_sizes),

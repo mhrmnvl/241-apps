@@ -12,12 +12,12 @@ use sqlx::PgPool;
 use tokio::sync::Semaphore;
 use uuid::Uuid;
 
+use crate::clients::academic::{AcademicLookupPort, HttpAcademicLookup};
+use crate::clients::assessment::{HttpScorePublisher, ScorePublisherPort};
+use crate::clients::employee::{EmployeeLookupPort, HttpEmployeeLookup};
+use crate::clients::identity::{HttpIdentityDirectory, IdentityDirectoryPort};
+use crate::clients::student::{HttpStudentLookup, StudentLookupPort};
 use crate::config::ExamConfig;
-use crate::platform::academic::{AcademicLookupPort, HttpAcademicLookup};
-use crate::platform::assessment::{HttpScorePublisher, ScorePublisherPort};
-use crate::platform::employee::{EmployeeLookupPort, HttpEmployeeLookup};
-use crate::platform::identity::{HttpIdentityDirectory, IdentityDirectoryPort};
-use crate::platform::student::{HttpStudentLookup, StudentLookupPort};
 use platform_core::cache::TtlCache;
 
 pub const MY_EXAMS_CACHE_TTL: Duration = Duration::from_secs(5);
@@ -71,7 +71,7 @@ impl ExamState {
         let http = ServiceClient::build_http_client()?;
         let token = cfg.platform.provisioning_service_token.clone();
         let id_url = cfg.platform.identity_service_url.clone();
-        let client = ServiceClient::new(http.clone(), token.clone(), cfg.upstream_timeout);
+        let client = ServiceClient::new(http.clone(), token, cfg.upstream_timeout);
         Ok(Self {
             pool,
             tz: cfg.platform.school_time_zone.clone(),
@@ -97,13 +97,8 @@ impl ExamState {
                 client.clone(),
                 cfg.student_service_url.clone(),
             )),
-            identity_directory: Arc::new(HttpIdentityDirectory::new(client, id_url)),
-            score_publisher: Arc::new(HttpScorePublisher::new(
-                http,
-                &cfg.assessment_service_url,
-                token,
-                cfg.upstream_timeout,
-            )),
+            identity_directory: Arc::new(HttpIdentityDirectory::new(client.clone(), id_url)),
+            score_publisher: Arc::new(HttpScorePublisher::new(client, &cfg.assessment_service_url)),
             my_exams_cache: Arc::new(TtlCache::new(
                 MY_EXAMS_CACHE_TTL,
                 MY_EXAMS_CACHE_MAX_ENTRIES,

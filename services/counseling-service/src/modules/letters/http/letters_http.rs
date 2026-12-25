@@ -1,5 +1,6 @@
 use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
@@ -35,7 +36,7 @@ pub(crate) async fn handle_list_letters(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListLettersFilter {
         letter_type: query.letter_type,
         status: query.status,
@@ -127,7 +128,7 @@ pub(crate) async fn handle_update_letter(
     tag = "Counseling Letters",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 200, body = ApiResponse<bool>),
+        (status = 204),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
@@ -137,9 +138,9 @@ pub(crate) async fn handle_delete_letter(
     user: AuthenticatedUser,
     State(state): State<CounselingState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<bool>, AppError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["counseling-letters.delete"])?;
     let actor_uuid = user.user_uuid()?;
     delete::execute(&state, &user.user_id, actor_uuid, id).await?;
-    Ok(ApiResponse::ok(true))
+    Ok(StatusCode::NO_CONTENT)
 }

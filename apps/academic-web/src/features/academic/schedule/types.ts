@@ -6,15 +6,6 @@ export interface ScheduleDay {
   label: string
 }
 
-export const DAYS: ScheduleDay[] = [
-  { value: 'MONDAY', label: 'Senin' },
-  { value: 'TUESDAY', label: 'Selasa' },
-  { value: 'WEDNESDAY', label: 'Rabu' },
-  { value: 'THURSDAY', label: 'Kamis' },
-  { value: 'FRIDAY', label: 'Jumat' },
-  { value: 'SATURDAY', label: 'Sabtu' },
-]
-
 export type ScheduleClassroom = Classroom
 
 export interface ScheduleTimeSlot {

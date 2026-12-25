@@ -1,6 +1,7 @@
 pub(crate) mod batch_repo;
 mod batch_ta_repo;
 pub(crate) mod internal_queries;
+pub(crate) mod place_repo;
 pub(crate) mod schedule_queries;
 pub(crate) mod time_slot_repo;
 pub(crate) mod time_slot_type_repo;
@@ -9,7 +10,7 @@ use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
 
-use crate::modules::schedules::domain::schedule_dtos::{
+use crate::modules::schedules::domain::schedule_dto::{
     ScheduleClassroomRefDto, ScheduleConflictInfo, ScheduleDto, ScheduleGradeRefDto,
     ScheduleSubjectRefDto, ScheduleTeachingAssignmentDto, ScheduleTimeSlotRefDto,
 };

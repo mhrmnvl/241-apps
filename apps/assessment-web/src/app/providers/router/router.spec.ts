@@ -155,19 +155,29 @@ const EXPECTED_DOMAIN_ROUTES: {
     permission: 'assessment-items.rdm-push-all',
   },
   {
+    path: '/assessment/persis-report',
+    name: 'persis-report',
+    permission: 'persis-reports.manage',
+  },
+  {
+    path: '/settings/persis-report',
+    name: 'persis-report-settings',
+    permission: 'persis-reports.manage',
+  },
+  {
     path: '/exam-score',
     name: 'ExamScores',
     permission: 'exam-scores.read',
   },
 ]
 
-describe('assessment-web router & 29-route permission matrix', () => {
+describe('assessment-web router & 31-route permission matrix', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
     setActivePinia(createPinia())
   })
 
-  it('registers all 29 domain routes, root redirect, not-found, and matches every menuConfig URL', () => {
+  it('registers all 31 domain routes, root redirect, not-found, and matches every menuConfig URL', () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes,

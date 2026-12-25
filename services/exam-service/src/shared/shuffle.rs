@@ -14,7 +14,7 @@ fn next_unit(state: &mut u32) -> f64 {
     clippy::cast_sign_loss,
     reason = "matches legacy JavaScript Mulberry32 Fisher-Yates Math.floor(next() * (index + 1))"
 )]
-pub fn seeded_shuffle<T: Clone>(items: &[T], seed: &str) -> Vec<T> {
+pub(crate) fn seeded_shuffle<T: Clone>(items: &[T], seed: &str) -> Vec<T> {
     let mut result = items.to_vec();
     if result.len() <= 1 {
         return result;

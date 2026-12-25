@@ -13,7 +13,7 @@ import { Label } from '@mts241alikhlash/ui/label'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { RichTextEditor } from '@/features/post'
 import { usePageForm } from '../composables/usePageForm'
-import { PAGE_STATUS_LABELS } from '../types'
+import { PUBLISH_STATUS_LABELS } from '@/shared/publishStatus'
 
 const router = useRouter()
 const { can } = useRoleGuard()
@@ -45,10 +45,9 @@ const {
         v-if="isEdit"
         variant="secondary"
       >
-        {{ PAGE_STATUS_LABELS[status] }}
+        {{ PUBLISH_STATUS_LABELS[status] }}
       </Badge>
     </template>
-
     <div class="mx-auto w-full max-w-4xl space-y-4">
       <Alert
         v-if="conflictDetected"
@@ -69,7 +68,6 @@ const {
           </Button>
         </AlertDescription>
       </Alert>
-
       <FloatingField
         v-slot="{ componentField }"
         name="title"
@@ -84,7 +82,6 @@ const {
           />
         </FormControl>
       </FloatingField>
-
       <div
         v-if="isEdit"
         class="space-y-1.5"
@@ -109,7 +106,6 @@ const {
           dicetak sebaiknya diperbarui.
         </p>
       </div>
-
       <div class="space-y-1.5">
         <Label>Isi Halaman</Label>
         <RichTextEditor
@@ -117,7 +113,6 @@ const {
           @update:model-value="setFieldValue('body', $event)"
         />
       </div>
-
       <details class="rounded-md border p-4">
         <summary class="cursor-pointer text-sm font-medium">
           Pengaturan pencarian &amp; berbagi
@@ -136,7 +131,6 @@ const {
               />
             </FormControl>
           </FloatingField>
-
           <FloatingField
             v-slot="{ componentField }"
             name="metaDescription"
@@ -154,7 +148,6 @@ const {
         </div>
       </details>
     </div>
-
     <template #footer>
       <Button
         type="button"
@@ -162,8 +155,7 @@ const {
         :disabled="busy"
         @click="void persist()"
       >
-        <Save class="size-4" />
-        Simpan
+        <Save class="size-4" /> Simpan
       </Button>
       <Button
         v-if="canPublish"

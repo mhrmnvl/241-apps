@@ -2,16 +2,14 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use crate::common::semesters::active_semester;
+use crate::common::semesters::semester;
 use assessment_service::app::build_router;
-use assessment_service::platform::academic_lookup::{
-    AcademicSettingSummary, ActiveSemester, ClassroomSummary, SemesterSummary, SupervisedClassroom,
+use assessment_service::clients::academic_lookup::{
+    AcademicSettingSummary, ClassroomDetail, SemesterContext, SupervisedClassroom,
     TeachingAssignmentDetail, TeachingLoad, TimetableLesson,
 };
-use assessment_service::platform::enrollment_lookup::{
-    ClassroomEnrollmentCount, EnrollmentSummary,
-};
-use assessment_service::platform::profile_lookup::ProfileSummary;
+use assessment_service::clients::enrollment_lookup::{ClassroomEnrollmentCount, EnrollmentSummary};
+use assessment_service::clients::profile_lookup::ProfileSummary;
 use axum::Router;
 use jiff::Timestamp;
 use jiff::civil::{Date, Weekday};
@@ -28,7 +26,7 @@ use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};
 use crate::common::{MockIdentityPort, PROVISIONING_TOKEN, TestResult, build_single_server_state};
 
 #[derive(Default, Clone)]
-pub struct CallCounters {
+pub(crate) struct CallCounters {
     pub ta_by_ids: Arc<AtomicUsize>,
     pub profile_batch: Arc<AtomicUsize>,
     pub lessons: Arc<AtomicUsize>,
@@ -38,14 +36,14 @@ pub struct CallCounters {
 }
 
 #[derive(Default, Clone)]
-pub struct DashboardsWorld {
-    pub active_semester: Option<ActiveSemester>,
+pub(crate) struct DashboardsWorld {
+    pub active_semester: Option<SemesterContext>,
     pub setting: Option<AcademicSettingSummary>,
     pub student_by_user: HashMap<Uuid, Uuid>,
     pub employee_by_user: HashMap<Uuid, Uuid>,
     pub enrollments: Vec<EnrollmentSummary>,
-    pub classrooms: HashMap<Uuid, ClassroomSummary>,
-    pub semesters: HashMap<Uuid, SemesterSummary>,
+    pub classrooms: HashMap<Uuid, ClassroomDetail>,
+    pub semesters: HashMap<Uuid, SemesterContext>,
     pub assignments: Vec<TeachingAssignmentDetail>,
     pub classroom_lessons: HashMap<(Uuid, String), Vec<TimetableLesson>>,
     pub employee_lessons: HashMap<(Uuid, String), Vec<TimetableLesson>>,
@@ -56,7 +54,7 @@ pub struct DashboardsWorld {
     pub counters: CallCounters,
 }
 
-pub struct TestCtx {
+pub(crate) struct TestCtx {
     pub app: Router,
     pub counters: CallCounters,
     pub _server: MockServer,
@@ -228,13 +226,13 @@ fn route_student_employee_profile(
             &json!({ "employeeId": world.employee_by_user.get(&uid) }),
         ));
     }
-    if verb == "GET" && path.starts_with("/student-enrollments/active/") {
+    if verb == "GET" && path.starts_with("/student-enrollments/active/by-student/") {
         world
             .counters
             .enrolled_active
             .fetch_add(1, Ordering::SeqCst);
         let sid = path
-            .trim_start_matches("/student-enrollments/active/")
+            .trim_start_matches("/student-enrollments/active/by-student/")
             .parse::<Uuid>()
             .ok()?;
         let sem = parse_q(query, "semesterId");
@@ -293,7 +291,7 @@ fn route_student_profile_post(
                     .collect();
             Some(ok_json(&json!(list)))
         }
-        "/profiles/batch" => {
+        "/profiles/by-ids" => {
             world.counters.profile_batch.fetch_add(1, Ordering::SeqCst);
             let ids = extract_ids(body, "userIds");
             let list: Vec<_> = ids
@@ -331,7 +329,7 @@ fn ok_json(data: &Value) -> ResponseTemplate {
     ResponseTemplate::new(200).set_body_json(json!({ "data": data }))
 }
 
-pub async fn setup_app_with_tz(
+pub(crate) async fn setup_app_with_tz(
     pool: PgPool,
     world: DashboardsWorld,
     identity: MockIdentityPort,
@@ -358,7 +356,7 @@ pub async fn setup_app_with_tz(
     })
 }
 
-pub fn non_sunday_tz() -> TimeZone {
+pub(crate) fn non_sunday_tz() -> TimeZone {
     let candidates = [
         Some(jakarta_tz()),
         TimeZone::get("Pacific/Honolulu").ok(),
@@ -372,7 +370,7 @@ pub fn non_sunday_tz() -> TimeZone {
     jakarta_tz()
 }
 
-pub fn weekday_num(date: Date) -> i32 {
+pub(crate) fn weekday_num(date: Date) -> i32 {
     match date.weekday() {
         Weekday::Sunday => 0,
         Weekday::Monday => 1,
@@ -384,7 +382,7 @@ pub fn weekday_num(date: Date) -> i32 {
     }
 }
 
-pub fn day_name(date: Date) -> &'static str {
+pub(crate) fn day_name(date: Date) -> &'static str {
     match date.weekday() {
         Weekday::Sunday => "SUNDAY",
         Weekday::Monday => "MONDAY",
@@ -396,15 +394,15 @@ pub fn day_name(date: Date) -> &'static str {
     }
 }
 
-pub fn make_semester(id: Uuid, name: &str) -> ActiveSemester {
-    active_semester(id, Uuid::new_v4(), name, "2026/2027")
+pub(crate) fn make_semester(id: Uuid, name: &str) -> SemesterContext {
+    semester(id, Uuid::new_v4(), name, "2026/2027")
 }
 
-pub fn make_enrollment(id: Uuid, student: Uuid, classroom: Uuid, sem: Uuid) -> EnrollmentSummary {
+pub(crate) fn make_enrollment(id: Uuid, student: Uuid, room: Uuid, sem: Uuid) -> EnrollmentSummary {
     EnrollmentSummary {
         id,
         student_id: student,
-        classroom_id: classroom,
+        classroom_id: room,
         semester_id: sem,
         status: Some("ACTIVE".to_owned()),
         student_user_id: Some(Uuid::new_v4()),
@@ -417,18 +415,19 @@ pub fn make_enrollment(id: Uuid, student: Uuid, classroom: Uuid, sem: Uuid) -> E
     }
 }
 
-pub fn make_classroom(id: Uuid, code: Option<&str>, name: Option<&str>) -> ClassroomSummary {
-    ClassroomSummary {
+pub(crate) fn make_classroom(id: Uuid, code: Option<&str>, name: Option<&str>) -> ClassroomDetail {
+    ClassroomDetail {
         id,
-        code: code.map(str::to_owned),
+        code: code.unwrap_or_default().to_owned(),
         name: name.map(str::to_owned),
-        grade_id: Some(Uuid::new_v4()),
+        grade_id: Uuid::new_v4(),
         grade_level: Some(8),
         grade_name: Some("Kelas 8".to_owned()),
+        ..ClassroomDetail::default()
     }
 }
 
-pub fn make_assignment(
+pub(crate) fn make_assignment(
     id: Uuid,
     employee: Uuid,
     classroom: Uuid,
@@ -453,7 +452,7 @@ pub fn make_assignment(
     }
 }
 
-pub fn make_profile(user_id: Uuid, name: &str) -> ProfileSummary {
+pub(crate) fn make_profile(user_id: Uuid, name: &str) -> ProfileSummary {
     ProfileSummary {
         user_id,
         username: format!("id-{user_id}"),
@@ -470,7 +469,7 @@ pub fn make_profile(user_id: Uuid, name: &str) -> ProfileSummary {
     }
 }
 
-pub async fn insert_item(
+pub(crate) async fn insert_item(
     pool: &PgPool,
     id: Uuid,
     ta_id: Uuid,
@@ -495,7 +494,7 @@ pub async fn insert_item(
     Ok(())
 }
 
-pub struct ScoreSeed {
+pub(crate) struct ScoreSeed {
     pub id: Uuid,
     pub enrollment_id: Uuid,
     pub item_id: Uuid,
@@ -505,7 +504,7 @@ pub struct ScoreSeed {
     pub deleted: bool,
 }
 
-pub async fn insert_score(pool: &PgPool, seed: ScoreSeed) -> TestResult {
+pub(crate) async fn insert_score(pool: &PgPool, seed: ScoreSeed) -> TestResult {
     let deleted_at: Option<jiff_sqlx::Timestamp> = seed
         .deleted
         .then(|| jiff_sqlx::Timestamp::from(Timestamp::now()));
@@ -526,7 +525,7 @@ pub async fn insert_score(pool: &PgPool, seed: ScoreSeed) -> TestResult {
     Ok(())
 }
 
-pub async fn insert_attendance(
+pub(crate) async fn insert_attendance(
     pool: &PgPool,
     enrollment_id: Uuid,
     schedule_id: Option<Uuid>,
@@ -550,7 +549,7 @@ pub async fn insert_attendance(
     Ok(())
 }
 
-pub async fn insert_report_card(
+pub(crate) async fn insert_report_card(
     pool: &PgPool,
     id: Uuid,
     enrollment_id: Uuid,

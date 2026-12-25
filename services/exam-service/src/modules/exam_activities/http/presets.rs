@@ -5,7 +5,7 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 
-use crate::modules::exam_activities::dtos::{ExamPolicyPresetDto, UpdateActivityPolicyRequest};
+use crate::modules::exam_activities::dto::{ExamPolicyPresetDto, UpdateActivityPolicyRequest};
 use crate::modules::exam_activities::use_cases;
 use crate::shared::policy::ExamType;
 use crate::state::ExamState;

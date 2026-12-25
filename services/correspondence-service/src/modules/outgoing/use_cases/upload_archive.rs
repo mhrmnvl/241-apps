@@ -1,6 +1,6 @@
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
-use platform_core::storage::upload_guard::file_too_large;
+use platform_core::storage::{delete_or_log, upload_guard::file_too_large};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -9,12 +9,6 @@ use crate::modules::outgoing::repo;
 use crate::modules::outgoing::use_cases::write_outgoing_audit;
 use crate::shared::upload::{MAX_UPLOAD_BYTES, validate_archive_upload};
 use crate::state::CorrespondenceState;
-
-async fn delete_best_effort(state: &CorrespondenceState, key: &str, reason: &str) {
-    if let Err(err) = state.storage.delete(key).await {
-        tracing::warn!(key = %key, error = %err, "{reason}");
-    }
-}
 
 async fn prune_old_archive(
     state: &CorrespondenceState,
@@ -26,10 +20,10 @@ async fn prune_old_archive(
     };
     match repo::is_archive_key_referenced(&state.pool, &old_key).await {
         Ok(false) => {
-            delete_best_effort(
-                state,
+            delete_or_log(
+                state.storage.as_ref(),
                 &old_key,
-                "failed to delete replaced outgoing archive",
+                "replaced outgoing archive",
             )
             .await;
         }
@@ -89,7 +83,7 @@ pub(crate) async fn execute(
         match repo::set_archive_file(&state.pool, id, actor_id, &meta).await {
             Ok(result) => result,
             Err(err) => {
-                delete_best_effort(state, &new_key, "failed to rollback outgoing archive").await;
+                delete_or_log(state.storage.as_ref(), &new_key, "unsaved outgoing archive").await;
                 return Err(err);
             }
         };
@@ -97,7 +91,7 @@ pub(crate) async fn execute(
     write_outgoing_audit(
         state,
         &user.user_id,
-        "correspondence-letters.archive-upload",
+        "correspondence-letters.upload-archive",
         updated.id,
         json!({
             "storageKey": meta.storage_key,

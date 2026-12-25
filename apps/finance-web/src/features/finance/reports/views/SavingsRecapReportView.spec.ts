@@ -12,9 +12,7 @@ const held = vi.hoisted(() => ({
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => held.codes.includes(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => held.codes.includes(code) }),
 }))
 
 vi.mock('../api/reportsApi', () => ({
@@ -73,7 +71,7 @@ const sampleRecapItems = Array.from({ length: 60 }, (_, idx) => ({
   accountId: `sav-${idx + 1}`,
   userId: `user-${idx + 1}`,
   studentId: `stu-${idx + 1}`,
-  studentName: idx === 0 ? 'Ahmad Fauzan' : `Santri Tabungan ${idx + 1}`,
+  studentName: idx === 0 ? 'Ahmad Fauzan' : `Siswa Tabungan ${idx + 1}`,
   nis: `241${String(idx + 1).padStart(3, '0')}`,
   gradeName: 'VII-A',
   isActive: true,

@@ -5,12 +5,12 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 
-use super::dtos::{
-    AttendanceBulkResultDto, AttendanceRecapDto, AttendanceSuggestionsDto, AttendanceTrendDto,
+use super::dto::{
+    AttendanceBulkResultDto, AttendanceSuggestionsDto, AttendanceTrendDto, ClassAttendanceRecapDto,
 };
-use super::http_dtos::{
+use super::http_dto::{
     AttendanceRecapQuery, AttendanceSuggestionQuery, AttendanceTrendQuery,
-    BulkUpsertAttendanceRequest,
+    BulkUpsertAttendanceRequest, parse_classroom_ids,
 };
 use super::repo_bulk::BulkAttendanceUpsertItem;
 use super::{use_cases, use_cases_reports};
@@ -55,7 +55,7 @@ pub(crate) async fn handle_bulk_upsert(
     tag = "Attendances",
     params(AttendanceRecapQuery),
     responses(
-        (status = 200, body = ApiResponse<Vec<AttendanceRecapDto>>),
+        (status = 200, body = ApiResponse<ClassAttendanceRecapDto>),
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope)
@@ -65,17 +65,17 @@ pub(crate) async fn handle_recap(
     user: AuthenticatedUser,
     State(state): State<AssessmentState>,
     Query(query): Query<AttendanceRecapQuery>,
-) -> Result<ApiResponse<Vec<AttendanceRecapDto>>, AppError> {
+) -> Result<ApiResponse<ClassAttendanceRecapDto>, AppError> {
     assert_permissions(&user, &["attendances.read"])?;
-    let rows = use_cases_reports::get_attendance_recap(
+    let recap = use_cases_reports::get_attendance_recap(
         &state,
-        query.classroom_id,
+        &parse_classroom_ids(&query.classroom_ids)?,
         query.semester_id,
         query.month,
         query.year,
     )
     .await?;
-    Ok(ApiResponse::ok(rows))
+    Ok(ApiResponse::ok(recap))
 }
 
 #[utoipa::path(
@@ -96,9 +96,9 @@ pub(crate) async fn handle_trend(
     Query(query): Query<AttendanceTrendQuery>,
 ) -> Result<ApiResponse<Vec<AttendanceTrendDto>>, AppError> {
     assert_permissions(&user, &["attendances.read"])?;
+    let classroom_ids = parse_classroom_ids(&query.classroom_ids)?;
     let points =
-        use_cases_reports::get_attendance_trend(&state, query.classroom_id, query.semester_id)
-            .await?;
+        use_cases_reports::get_attendance_trend(&state, &classroom_ids, query.semester_id).await?;
     Ok(ApiResponse::ok(points))
 }
 

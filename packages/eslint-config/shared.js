@@ -116,26 +116,44 @@ export const UNSAFE_CAST_SELECTORS = [
   },
 ]
 
+export const ACTIVE_ITEM_SELECTOR = {
+  selector:
+    "CallExpression[callee.property.name='find'] > ArrowFunctionExpression > MemberExpression.body[property.name='isActive']",
+  message:
+    'Use findActive from web-shared/utils/academic-period; it never falls back to an old item.',
+}
+
+export const QUERY_KEY_SELECTOR = {
+  selector:
+    "Property[key.name='queryKey'] > ArrayExpression > Literal:first-child",
+  message: 'Take the key from queryKeys.ts; a key has one place.',
+}
+
+export const CONFIRM_SELECTOR = {
+  selector: "MemberExpression[object.name='window'][property.name='confirm']",
+  message:
+    'Use ConfirmDialog, or UnsavedChangesDialog for a form that is not saved.',
+}
+
+const APP_SELECTORS = [
+  UNKNOWN_PARAM_SELECTOR,
+  ACTIVE_ITEM_SELECTOR,
+  QUERY_KEY_SELECTOR,
+  CONFIRM_SELECTOR,
+]
+
 export const UI_RULES = {
-  'no-restricted-syntax': [
-    'error',
-    UNKNOWN_PARAM_SELECTOR,
-    SLICE_PAGE_SELECTOR,
-  ],
+  'no-restricted-syntax': ['error', ...APP_SELECTORS, SLICE_PAGE_SELECTOR],
 }
 
 export const STRICT_TS_RULES = {
-  'no-restricted-syntax': [
-    'error',
-    UNKNOWN_PARAM_SELECTOR,
-    ...UNSAFE_CAST_SELECTORS,
-  ],
+  'no-restricted-syntax': ['error', ...APP_SELECTORS, ...UNSAFE_CAST_SELECTORS],
 }
 
 export const STRICT_VUE_RULES = {
   'no-restricted-syntax': [
     'error',
-    UNKNOWN_PARAM_SELECTOR,
+    ...APP_SELECTORS,
     SLICE_PAGE_SELECTOR,
     ...UNSAFE_CAST_SELECTORS,
   ],

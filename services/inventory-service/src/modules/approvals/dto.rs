@@ -6,19 +6,19 @@ use uuid::Uuid;
 
 use crate::modules::reference_data::domain::default_true;
 
-pub const APPROVE_ACTION_ID: Uuid = Uuid::from_u128(1);
-pub const REJECT_ACTION_ID: Uuid = Uuid::from_u128(2);
+pub(crate) const APPROVE_ACTION_ID: Uuid = Uuid::from_u128(1);
+pub(crate) const REJECT_ACTION_ID: Uuid = Uuid::from_u128(2);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum ApprovalDecision {
+pub(crate) enum ApprovalDecision {
     Approve,
     Reject,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum ApprovalProcessAction {
+pub(crate) enum ApprovalProcessAction {
     Reject,
     ApproveStep,
     ApproveFinal,
@@ -26,7 +26,7 @@ pub enum ApprovalProcessAction {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum ApprovalConsequenceType {
+pub(crate) enum ApprovalConsequenceType {
     None,
     FinalApproval,
     Rejection,
@@ -34,7 +34,7 @@ pub enum ApprovalConsequenceType {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum ApprovalConsequenceStatus {
+pub(crate) enum ApprovalConsequenceStatus {
     NotRequired,
     Pending,
     Completed,
@@ -43,7 +43,7 @@ pub enum ApprovalConsequenceStatus {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct RoleUsageDto {
+pub(crate) struct RoleUsageDto {
     pub role_code: String,
     pub steps: i64,
     pub workflows: Vec<String>,
@@ -51,7 +51,7 @@ pub struct RoleUsageDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ApprovalStepDto {
+pub(crate) struct ApprovalStepDto {
     pub id: Uuid,
     pub workflow_id: Uuid,
     pub step_sequence: i32,
@@ -62,7 +62,7 @@ pub struct ApprovalStepDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ApprovalWorkflowDto {
+pub(crate) struct ApprovalWorkflowDto {
     pub id: Uuid,
     pub name: String,
     pub target_entity: String,
@@ -75,7 +75,7 @@ pub struct ApprovalWorkflowDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ApprovalLogDto {
+pub(crate) struct ApprovalLogDto {
     pub id: Uuid,
     pub instance_id: Uuid,
     pub step_sequence: i32,
@@ -91,7 +91,7 @@ pub struct ApprovalLogDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ApprovalConsequenceDto {
+pub(crate) struct ApprovalConsequenceDto {
     #[serde(rename = "type")]
     pub consequence_type: ApprovalConsequenceType,
     pub status: ApprovalConsequenceStatus,
@@ -101,7 +101,7 @@ pub struct ApprovalConsequenceDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ApprovalProcessResultDto {
+pub(crate) struct ApprovalProcessResultDto {
     pub success: bool,
     pub action: ApprovalProcessAction,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -113,14 +113,14 @@ pub struct ApprovalProcessResultDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PendingApprovalLoanItemAssetDto {
+pub(crate) struct PendingApprovalLoanItemAssetDto {
     pub id: Uuid,
     pub name: String,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PendingApprovalLoanItemUnitDto {
+pub(crate) struct PendingApprovalLoanItemUnitDto {
     pub id: Uuid,
     pub unit_number: String,
     pub asset: Option<PendingApprovalLoanItemAssetDto>,
@@ -128,7 +128,7 @@ pub struct PendingApprovalLoanItemUnitDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PendingApprovalLoanItemDto {
+pub(crate) struct PendingApprovalLoanItemDto {
     pub id: Uuid,
     pub unit_id: Uuid,
     pub unit: Option<PendingApprovalLoanItemUnitDto>,
@@ -136,7 +136,7 @@ pub struct PendingApprovalLoanItemDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PendingApprovalLoanDetailsDto {
+pub(crate) struct PendingApprovalLoanDetailsDto {
     pub id: Uuid,
     pub loan_number: String,
     pub purpose: String,
@@ -146,7 +146,7 @@ pub struct PendingApprovalLoanDetailsDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PendingApprovalDto {
+pub(crate) struct PendingApprovalDto {
     pub id: Uuid,
     pub workflow_id: Uuid,
     pub reference_id: Uuid,
@@ -161,7 +161,7 @@ pub struct PendingApprovalDto {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateWorkflowStepInput {
+pub(crate) struct CreateWorkflowStepInput {
     pub step_sequence: i32,
     pub approver_role_code: String,
     #[serde(default = "default_true")]
@@ -170,7 +170,7 @@ pub struct CreateWorkflowStepInput {
 
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
-pub struct PendingApprovalsQuery {
+pub(crate) struct PendingApprovalsQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     pub role_code: Option<String>,

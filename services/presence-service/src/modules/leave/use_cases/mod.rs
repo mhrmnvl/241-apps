@@ -12,7 +12,7 @@ use uuid::Uuid;
 
 use super::domain::{LeaveRequestRow, LeaveTypeSummary};
 use super::http::dto::{LeaveActorDto, LeaveRequestDto, LeaveRequestTypeSummaryDto};
-use crate::platform::profile_lookup::ProfileSummary;
+use crate::clients::profile_lookup::ProfileSummary;
 
 pub(super) fn build_leave_request_dto(
     row: LeaveRequestRow,

@@ -9,10 +9,10 @@ use crate::modules::document_types::domain::{
 use crate::modules::document_types::dto::{DocumentTypeDto, UpdateDocumentTypeRequest};
 use crate::modules::document_types::repo;
 use crate::modules::verification;
-use crate::shared::audit::record_audit;
 use crate::shared::enums::AdmissionDocumentRequirement;
 use crate::shared::http_utils::require_trimmed_non_empty;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 fn resolve_update_fields(
     existing: &DocumentTypeRow,
@@ -83,12 +83,11 @@ pub(in crate::modules::document_types) async fn execute(
 
     let actor_str = actor_id.to_string();
     let res_id = updated.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor_str),
-        "admission.document_type.update",
-        "admission_document_types",
-        Some(&res_id),
+        Some(actor_str),
+        "admission-document-types.update",
+        Some(res_id),
         Some(json!({ "code": updated.code, "requirement": updated.requirement })),
     )
     .await;

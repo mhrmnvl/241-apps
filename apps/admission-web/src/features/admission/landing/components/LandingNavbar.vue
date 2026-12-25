@@ -60,7 +60,7 @@ function closeMenu(): void {
       <RouterLink
         to="/"
         class="col-start-2 row-start-1 flex h-11 items-center justify-center rounded-lg px-1 lg:col-start-1 lg:justify-self-start"
-        aria-label="PSB 241, kembali ke halaman utama"
+        aria-label="PPDB 241, kembali ke halaman utama"
         @click="closeMenu"
       >
         <picture>

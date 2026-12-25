@@ -44,8 +44,11 @@ describe('PermissionsView', () => {
       {
         id: 'p-1',
         app: 'library',
+        appLabel: 'Perpustakaan',
         module: 'library-catalog',
+        moduleLabel: 'Katalog Perpustakaan',
         action: 'read',
+        actionLabel: 'Lihat',
         code: 'library-catalog.read',
         description: 'Read library catalog',
         createdAt: '2026-01-01T00:00:00Z',
@@ -63,7 +66,7 @@ describe('PermissionsView', () => {
 
     expect(wrapper.text()).toContain('Manajemen Permission')
     expect(wrapper.text()).toContain('Perpustakaan')
-    expect(wrapper.text()).toContain('library-catalog')
+    expect(wrapper.text()).toContain('Katalog Perpustakaan')
     expect(wrapper.text()).toContain('library-catalog.read')
     expect(wrapper.text()).toContain('Read library catalog')
   })

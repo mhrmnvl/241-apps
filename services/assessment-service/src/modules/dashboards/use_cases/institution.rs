@@ -8,11 +8,11 @@ use super::super::domain::{
     ENROLLMENT_SCAN_LIMIT, build_score_completeness, group_classroom_item_counts,
     institution_attendance_from_counts,
 };
-use super::super::dtos::{
+use super::super::dto::{
     DashboardSemesterDto, InstitutionDashboardDto, InstitutionExamScoresDto, ScoreCompletenessDto,
 };
 use super::super::repo;
-use crate::platform::enrollment_lookup::EnrollmentSearchQuery;
+use crate::clients::enrollment_lookup::EnrollmentSearchQuery;
 use crate::state::AssessmentState;
 
 pub(crate) async fn get_institution_dashboard(
@@ -23,7 +23,7 @@ pub(crate) async fn get_institution_dashboard(
     let semester_id = active_semester.as_ref().map(|s| s.id);
     let (score_completeness, attendance_rows, exam_scores) = tokio::try_join!(
         load_score_completeness(state, semester_id),
-        repo::count_attendance_distinct_on(&state.pool, today),
+        repo::count_attendance_on(&state.pool, today),
         load_report_card_counts(state, semester_id),
     )?;
     let semester = active_semester.map(|sem| DashboardSemesterDto {
@@ -69,7 +69,7 @@ async fn load_score_completeness(
         .collect();
     let classroom_names: HashMap<Uuid, String> = classrooms
         .into_iter()
-        .map(|room| (room.id, room.name.or(room.code).unwrap_or_default()))
+        .map(|room| (room.id, room.name.unwrap_or(room.code)))
         .collect();
     Ok(build_score_completeness(
         &grouped,

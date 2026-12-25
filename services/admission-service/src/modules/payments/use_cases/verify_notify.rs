@@ -5,10 +5,10 @@ use crate::modules::applicant::AdmissionPaymentDto;
 use crate::modules::notifications;
 use crate::modules::payments::repo::rollover::TargetWaveSummary;
 use crate::modules::verification;
-use crate::shared::audit::record_audit;
 use crate::shared::enums::AdmissionNotificationType;
 use crate::shared::http_utils::format_rupiah_id;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 async fn notify_rollover(state: &AdmissionState, moved_ids: &[Uuid], target: &TargetWaveSummary) {
     if moved_ids.is_empty() {
@@ -52,12 +52,11 @@ pub(super) async fn finish_payment_rejected(
     .await;
     let actor = admin_id.to_string();
     let res_id = payment.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
+        Some(actor),
         audit_action,
-        "admission_payments",
-        Some(&res_id),
+        Some(res_id),
         Some(json!({ "applicationId": application_id, "status": "REJECTED", "note": reason })),
     )
     .await;
@@ -87,12 +86,11 @@ pub(super) async fn finish_payment_verified(
 
     let actor = admin_id.to_string();
     let res_id = payment.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
+        Some(actor),
         audit_action,
-        "admission_payments",
-        Some(&res_id),
+        Some(res_id),
         Some(json!({
             "applicationId": application_id,
             "status": "VERIFIED",

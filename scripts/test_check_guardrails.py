@@ -142,12 +142,12 @@ class GuardrailsTest(unittest.TestCase):
         self.assertIn("services/a/src/app.rs", errors[0])
 
     def test_accepts_test_file_within_limit(self):
-        self.write("services/a/tests/small.rs", self.rust_lines(10))
+        self.write("services/a/tests/small_tests.rs", self.rust_lines(10))
         self.assertEqual(self.mod.check_workspace(self.root, {}), [])
 
     def test_rejects_unlisted_test_file_over_limit(self):
         self.write(
-            "services/a/tests/big.rs",
+            "services/a/tests/big_tests.rs",
             self.rust_lines(self.mod.MAX_TEST_LINES + 1),
         )
         errors = self.mod.check_workspace(self.root, {})
@@ -155,13 +155,13 @@ class GuardrailsTest(unittest.TestCase):
         self.assertIn("exceeds limit", errors[0])
 
     def test_accepts_baselined_test_file_at_frozen_size(self):
-        self.write("services/a/tests/legacy.rs", self.rust_lines(900))
-        baseline = {"services/a/tests/legacy.rs": 900}
+        self.write("services/a/tests/legacy_tests.rs", self.rust_lines(900))
+        baseline = {"services/a/tests/legacy_tests.rs": 900}
         self.assertEqual(self.mod.check_workspace(self.root, baseline), [])
 
     def test_rejects_baselined_test_file_that_grew(self):
-        self.write("services/a/tests/legacy.rs", self.rust_lines(901))
-        baseline = {"services/a/tests/legacy.rs": 900}
+        self.write("services/a/tests/legacy_tests.rs", self.rust_lines(901))
+        baseline = {"services/a/tests/legacy_tests.rs": 900}
         errors = self.mod.check_workspace(self.root, baseline)
         self.assertEqual(len(errors), 1)
         self.assertIn("frozen baseline 900", errors[0])
@@ -177,6 +177,169 @@ class GuardrailsTest(unittest.TestCase):
                 target.read_text(encoding="utf-8")
             )
             self.assertLessEqual(actual, frozen, f"{rel} grew beyond baseline")
+
+    def test_rejects_a_service_that_calls_another_service_itself(self):
+        self.write(
+            "services/a/src/clients/students.rs",
+            'pub async fn all(c: &ServiceClient) { c.get_data(BASE, "/students").await; }\n',
+        )
+        self.write(
+            "services/a/src/clients/raw.rs",
+            'pub fn raw(c: &ServiceClient) { c.request(Method::GET, BASE, "/students"); }\n',
+        )
+        self.write(
+            "services/a/src/main.rs",
+            "fn main() { StudentClient::new(ServiceClient::new(http, token, limit), url); }\n",
+        )
+        self.write(
+            "services/a/src/gateway.rs",
+            "pub fn page(&self) { self.http.request(Method::GET, url); }\n",
+        )
+        self.write(
+            "crates/service-clients/src/provider.rs",
+            'pub async fn all(c: &ServiceClient) { c.get_data(BASE, "/students").await; }\n',
+        )
+        errors = self.mod.check_workspace(self.root)
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(all("crates/service-clients" in e for e in errors))
+
+    def test_rejects_a_file_name_that_has_another_form_elsewhere(self):
+        for rel in (
+            "services/a/src/modules/x/dtos.rs",
+            "services/a/src/modules/x/dtos/list.rs",
+            "services/a/src/modules/x/http_dtos.rs",
+            "services/a/src/modules/x/use_cases/create_uc.rs",
+            "services/a/src/platform/students.rs",
+            "services/a/tests/routes.rs",
+        ):
+            self.write(rel, "fn f() {}\n")
+        for rel in (
+            "services/a/src/modules/x/dto.rs",
+            "services/a/src/clients/students.rs",
+            "services/a/tests/routes_tests.rs",
+            "services/a/tests/common/mod.rs",
+        ):
+            self.write(rel, "fn f() {}\n")
+        errors = self.mod.check_workspace(self.root)
+        self.assertEqual(len(errors), 6, errors)
+
+    def test_a_handler_starts_with_handle(self):
+        path = '#[utoipa::path(\n    get,\n    path = "/a/{id}",\n)]\n'
+        self.write("services/a/src/modules/x/http.rs", path + "pub(crate) async fn list() {}\n")
+        self.write("services/a/src/modules/y/http.rs", path + "pub(super) async fn handle_list() {}\n")
+        errors = self.mod.check_workspace(self.root)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("list", errors[0])
+
+    def test_a_new_request_body_ends_in_request(self):
+        def body(name, kind="application/json"):
+            return {"post": {"requestBody": {"content": {kind: {"schema": {"$ref": f"#/components/schemas/{name}"}}}}}}
+
+        paths = {
+            "/a": body("CreateAInput"),
+            "/b": body("CreateBInput"),
+            "/c": body("CreateCRequest"),
+            "/d": body("PhotoForm", "multipart/form-data"),
+        }
+        self.write("contracts/a/openapi.json", json.dumps({"paths": paths}))
+        errors = self.mod.check_request_names(self.root, {"a": ["CreateAInput"]})
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("CreateBInput", errors[0])
+        errors = self.mod.check_request_names(self.root, {"a": ["CreateAInput", "CreateBInput", "Gone"]})
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("Gone", errors[0])
+
+    def write_sql(self, module: str, sql: str) -> None:
+        self.write(
+            f"services/student-service/src/modules/{module}/repo.rs",
+            f'fn save() {{ sqlx::query("{sql}") }}\n',
+        )
+
+    def test_a_table_has_one_module_that_writes_it(self):
+        self.write_sql("parents", "INSERT INTO parents (name) VALUES ($1)")
+        self.assertEqual(self.mod.check_table_writers(self.root, {}), [])
+
+        self.write_sql("students", "UPDATE parents SET name = $1 WHERE id = $2")
+        errors = self.mod.check_table_writers(self.root, {})
+        self.assertEqual(
+            errors, ["student-service/parents is written by parents, students: use one module"]
+        )
+
+    def test_a_second_writer_needs_an_owner_and_a_reason(self):
+        self.write_sql("parents", "INSERT INTO parents (name) VALUES ($1)")
+        self.write_sql("students", "UPDATE parents SET name = $1")
+        listed = {"owner": "parents", "also": {"students": "keeps the name of the applicant"}}
+        writers = {"student-service/parents": listed}
+        self.assertEqual(self.mod.check_table_writers(self.root, writers), [])
+
+        self.write_sql("imports", "INSERT INTO parents (name) VALUES ($1)")
+        errors = self.mod.check_table_writers(self.root, writers)
+        self.assertEqual(
+            errors, ["student-service/parents belongs to parents: imports must not write it"]
+        )
+
+        listed["also"] = {"students": "", "imports": "loads the first list"}
+        errors = self.mod.check_table_writers(self.root, writers)
+        self.assertEqual(errors, ["student-service/parents: students needs a reason"])
+
+    def test_a_table_entry_that_is_no_longer_needed_must_go(self):
+        self.write_sql("parents", "INSERT INTO parents (name) VALUES ($1)")
+        writers = {"student-service/parents": {"owner": "parents", "also": {"students": "why"}}}
+        errors = self.mod.check_table_writers(self.root, writers)
+        self.assertEqual(errors, ["student-service/parents: students no longer writes it"])
+
+    def test_locks_upserts_tests_and_seeds_are_not_second_writers(self):
+        self.write_sql("parents", "INSERT INTO parents (name) VALUES ($1) DO UPDATE SET name = $1")
+        self.write_sql("students", "SELECT id FROM parents FOR UPDATE OF parents")
+        self.write_sql("graduations", "SELECT id FROM parents FOR NO KEY UPDATE")
+        write = 'sqlx::query("INSERT INTO parents (name) VALUES ($1)")'
+        self.write("services/student-service/src/seeds/parents.rs", f"fn seed() {{ {write} }}\n")
+        self.write(
+            "services/student-service/src/modules/enrollments/repo.rs",
+            f"fn save() {{}}\n\n#[cfg(test)]\nmod tests {{ fn t() {{ {write} }} }}\n",
+        )
+        self.assertEqual(self.mod.check_table_writers(self.root, {}), [])
+
+    def write_list_contract(self, path: str, row: dict, listed: bool = True) -> None:
+        page = {"data": {"type": "array", "items": {"$ref": "#/components/schemas/Row"}}}
+        if listed:
+            page["meta"] = {"type": "object"}
+        answer = {"200": {"content": {"application/json": {"schema": {"properties": page}}}}}
+        contract = {
+            "paths": {path: {"get": {"responses": answer}}},
+            "components": {"schemas": {"Row": {"properties": row}}},
+        }
+        self.write("contracts/employee/openapi.json", json.dumps(contract))
+
+    def test_a_setting_for_a_duration_has_the_unit_in_its_value(self):
+        self.write("services/x-service/.env.example", "PORT=1\nUPSTREAM_TIMEOUT_MS=10\n# KEEP_DAYS=3\nCACHE_TTL=60s\n")
+        errors = self.mod.check_duration_names(self.root)
+        self.assertEqual(len(errors), 2)
+        self.assertIn("UPSTREAM_TIMEOUT_MS", errors[0])
+        self.assertIn("KEEP_DAYS", errors[1])
+
+    def test_rejects_a_list_that_shows_personal_fields_to_every_reader(self):
+        self.write_list_contract("/employees", {"name": {}, "nik": {"type": "string"}})
+        errors = self.mod.check_personal_lists(self.root)
+        self.assertEqual(errors, ["employee GET /employees: a list must not return nik outside personal"])
+
+    def test_accepts_personal_fields_behind_their_own_permission(self):
+        personal = {"properties": {"nik": {}, "birthDate": {}}}
+        self.write_list_contract("/employees", {"name": {}, "personal": personal})
+        self.assertEqual(self.mod.check_personal_lists(self.root), [])
+
+    def test_accepts_one_record_and_listed_exceptions(self):
+        self.write_list_contract("/employees/me", {"nik": {}}, listed=False)
+        self.assertEqual(self.mod.check_personal_lists(self.root), [])
+        self.write_list_contract("/employees", {"nik": {}})
+        allowed = {("employee", "/employees"): {"nik"}}
+        self.assertEqual(self.mod.check_personal_lists(self.root, allowed), [])
+
+    def test_an_exception_that_is_no_longer_needed_must_go(self):
+        self.write_list_contract("/employees", {"name": {}})
+        allowed = {("employee", "/employees"): {"nik"}}
+        errors = self.mod.check_personal_lists(self.root, allowed)
+        self.assertEqual(errors, ["employee /employees no longer returns nik: remove the exception"])
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 mod send;
 
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -10,11 +11,11 @@ use crate::modules::document_reviews::domain::dto::{
 };
 use crate::modules::document_reviews::domain::policies::summarize_documents;
 use crate::modules::document_reviews::repo::{self, SaveDecisionInput, SaveDecisionOutcome};
-use crate::shared::audit::record_audit;
 use crate::shared::enums::AdmissionStatus;
 use crate::shared::http_utils::require_trimmed_non_empty;
-use crate::shared::response::{QueueResponse, compute_total_pages};
+use crate::shared::response::QueueResponse;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 pub(in crate::modules::document_reviews) use send::send_review;
 
@@ -22,9 +23,15 @@ pub(in crate::modules::document_reviews) async fn get_queue(
     state: &AdmissionState,
     query: DocumentReviewQuery,
 ) -> Result<QueueResponse<DocumentReviewRowDto, DocumentReviewMetaDto>, AppError> {
-    let page = query.page.unwrap_or(1).max(1);
-    let limit = query.limit.unwrap_or(20).clamp(1, 100);
-    let offset = (page - 1).saturating_mul(limit);
+    let NormalizedPagination {
+        page,
+        limit,
+        offset,
+    } = PaginationParams {
+        page: query.page,
+        limit: query.limit,
+    }
+    .validated()?;
     let tab = query.tab.unwrap_or(DocumentReviewTab::Waiting);
     let (records, total, counts, required_ids) = repo::find_queue(
         &state.pool,
@@ -54,7 +61,6 @@ pub(in crate::modules::document_reviews) async fn get_queue(
             page,
             limit,
             total,
-            total_pages: compute_total_pages(total, limit),
             counts,
         },
     ))
@@ -109,12 +115,11 @@ pub(in crate::modules::document_reviews) async fn save_decision(
     )?;
     let actor = admin_id.to_string();
     let res_id = doc.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor),
-        "admission.document_review.decide",
-        "admission_documents",
-        Some(&res_id),
+        Some(actor),
+        "admission-documents.decide-review",
+        Some(res_id),
         Some(json!({ "applicationId": application_id, "status": doc.status })),
     )
     .await;

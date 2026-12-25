@@ -21,6 +21,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { userRoleApi } from '../api/userRoleApi'
 import { userAccountSchema } from '../schemas/userAccountSchema'
 import type { UpdateUserPayload } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const route = useRoute()
 const router = useRouter()
@@ -28,8 +29,8 @@ const queryClient = useQueryClient()
 
 const userId = computed(() => String(route.params.id ?? ''))
 const passwordLabels = {
-  password: 'Password Baru',
-  confirmPassword: 'Konfirmasi Password Baru',
+  password: 'Kata Sandi Baru',
+  confirmPassword: 'Konfirmasi Kata Sandi Baru',
 }
 const currentUsername = ref('')
 const submitError = ref<string | null>(null)
@@ -41,7 +42,7 @@ const { handleSubmit, resetForm } = useForm({
 })
 
 const userQuery = useQuery({
-  queryKey: ['users', userId],
+  queryKey: queryKeys.usersById(userId),
   queryFn: () => userRoleApi.getUserById(userId.value),
   enabled: computed(() => userId.value.length > 0),
 })
@@ -60,7 +61,7 @@ const updateMutation = useMutation({
   mutationFn: (payload: UpdateUserPayload) =>
     userRoleApi.updateUser(userId.value, payload),
   onSuccess: () => {
-    void queryClient.invalidateQueries({ queryKey: ['users'] })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.users })
     toast.success('Akun pengguna berhasil diperbarui.')
     goBack()
   },

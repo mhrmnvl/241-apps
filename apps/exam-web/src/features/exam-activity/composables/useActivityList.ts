@@ -2,7 +2,7 @@ import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { examEventService } from '@/features/exam-event/services/examEventService'
 import type { ExamEvent } from '@/features/exam-event/types'
 import { useRouteCategory } from '@/features/exam-shared/useRouteCategory'
@@ -17,15 +17,13 @@ import {
 export function useActivityList() {
   const router = useRouter()
   const route = useRoute()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const { category, sectionPrefix } = useRouteCategory()
 
   const canManage = computed(() =>
     category.value === 'EXAM'
-      ? hasPermission('exam-schedules.manage-all') ||
-        hasPermission('exam-events.manage')
-      : hasPermission('exam-schedules.manage') ||
-        hasPermission('exam-schedules.manage-all'),
+      ? can('exam-schedules.manage-all') || can('exam-events.manage')
+      : can('exam-schedules.manage') || can('exam-schedules.manage-all'),
   )
 
   const periodId = computed(() => {

@@ -15,7 +15,7 @@ import { createSignerColumns } from './signersColumns'
 const props = defineProps<{
   signers: readonly LetterSigner[]
   isLoading: boolean
-  deleteSigner: (id: string) => Promise<boolean>
+  deleteSigner: (id: string) => Promise<void>
 }>()
 
 const emit = defineEmits<{
@@ -28,10 +28,7 @@ const columns = computed(() =>
   createSignerColumns({
     onEdit: (signer) => emit('edit', signer),
     onSetDefault: (signer) => emit('setDefault', signer),
-    onDelete: async (signer) => {
-      await props.deleteSigner(signer.id)
-      return true
-    },
+    onDelete: (signer) => props.deleteSigner(signer.id),
   }),
 )
 

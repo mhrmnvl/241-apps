@@ -80,8 +80,8 @@ export const DELIVERY_MODE_LABELS: Record<DeliveryMode, string> = {
 }
 
 export const OFFLINE_KIND_LABELS: Record<OfflineKind, string> = {
-  WRITTEN: 'Written',
-  PRACTICAL: 'Practical',
+  WRITTEN: 'Tertulis',
+  PRACTICAL: 'Praktik',
 }
 
 export const ACTIVITY_POLICY_DEFAULTS = {

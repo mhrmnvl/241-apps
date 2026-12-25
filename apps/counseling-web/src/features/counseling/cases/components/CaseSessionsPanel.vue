@@ -2,7 +2,7 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { Lock, Plus } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -38,11 +38,11 @@ const props = defineProps<{
   employees: readonly EmployeeRef[]
 }>()
 
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 const canReadSensitive = computed(() =>
-  hasPermission('counseling-sessions.read-sensitive'),
+  can('counseling-sessions.read-sensitive'),
 )
-const canManage = computed(() => hasPermission('counseling-sessions.manage'))
+const canManage = computed(() => can('counseling-sessions.manage'))
 
 const {
   data: sessions,
@@ -117,8 +117,7 @@ async function handleUpdate(payload: {
         data-testid="add-session-button"
         @click="openCreate"
       >
-        <Plus aria-hidden="true" />
-        Tambah Sesi
+        <Plus aria-hidden="true" /> Tambah Sesi
       </Button>
     </CardHeader>
     <CardContent
@@ -136,14 +135,12 @@ async function handleUpdate(payload: {
           dibagikan ke ringkasan non-BK.
         </AlertDescription>
       </Alert>
-
       <ServiceUnavailable
         v-if="isError"
         subject="Catatan sesi BK"
         message="Catatan sesi konseling tidak dapat diambil."
         :retry="() => void refetch()"
       />
-
       <div
         v-else-if="isPending"
         class="space-y-3"
@@ -151,12 +148,9 @@ async function handleUpdate(payload: {
         <Skeleton class="h-28 w-full rounded-md" />
         <Skeleton class="h-28 w-full rounded-md" />
       </div>
-
       <Empty v-else-if="!sessions || sessions.length === 0">
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Lock aria-hidden="true" />
-          </EmptyMedia>
+          <EmptyMedia variant="icon"> <Lock aria-hidden="true" /> </EmptyMedia>
           <EmptyTitle>Belum ada catatan sesi BK</EmptyTitle>
           <EmptyDescription>
             Tambahkan catatan sesi konseling untuk mendokumentasikan asesmen dan
@@ -164,7 +158,6 @@ async function handleUpdate(payload: {
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
-
       <div
         v-else
         class="space-y-3"
@@ -180,7 +173,6 @@ async function handleUpdate(payload: {
         />
       </div>
     </CardContent>
-
     <SessionFormDialog
       v-if="canManage"
       v-model:open="dialogOpen"

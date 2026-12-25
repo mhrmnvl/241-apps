@@ -13,7 +13,7 @@ pub(in crate::modules::assets) async fn execute(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let mut conn = pool.acquire().await?;
     let (items, total) =
         repo::unit_queries::list_units(&mut conn, query.lendable, query.search.as_deref(), page)

@@ -48,7 +48,7 @@ const {
 <template>
   <FormDialog
     :open="open"
-    :title="isEditing ? 'Edit Kurikulum' : 'Tambah Kurikulum Baru'"
+    :title="isEditing ? 'Ubah Kurikulum' : 'Tambah Kurikulum Baru'"
     description="Kelola data kurikulum pada tahun ajaran yang berlaku."
     submit-label="Simpan"
     submitting-label="Menyimpan..."

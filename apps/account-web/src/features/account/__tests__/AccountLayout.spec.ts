@@ -37,7 +37,7 @@ vi.mock('@mts241alikhlash/ui', () => ({
     template: `
       <div>
         <button data-test="nav-profile" @click="$emit('view-profile')">Profil</button>
-        <button data-test="nav-password" @click="$emit('change-password')">Password</button>
+        <button data-test="nav-password" @click="$emit('change-password')">Kata sandi</button>
         <button data-test="nav-logout" @click="$emit('logout')">Keluar</button>
       </div>
     `,

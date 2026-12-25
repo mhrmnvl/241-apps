@@ -8,6 +8,7 @@ import { billsApi } from '../../bills/api/billsApi'
 import { feeConfigsApi } from '../../fee-configs/api/feeConfigsApi'
 import { fundsApi } from '../../settings/api/fundsApi'
 import { referencesApi } from '../../shared/api/referencesApi'
+import { pageOf } from '@/features/finance/shared/testing/pageOf'
 import { reportsApi } from '../api/reportsApi'
 import ArrearsReportView from './ArrearsReportView.vue'
 
@@ -25,9 +26,7 @@ vi.mock('vue-router', () => ({
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => held.codes.includes(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => held.codes.includes(code) }),
 }))
 
 vi.mock('../api/reportsApi', () => ({
@@ -112,7 +111,7 @@ const stubs = {
 const sampleArrearsItems = Array.from({ length: 60 }, (_, idx) => ({
   payerUserId: `user-${idx + 1}`,
   payerKind: idx === 11 ? ('APPLICANT' as const) : ('STUDENT' as const),
-  payerName: idx === 0 ? 'Ahmad Fauzan' : `Santri Ke-${idx + 1}`,
+  payerName: idx === 0 ? 'Ahmad Fauzan' : `Siswa Ke-${idx + 1}`,
   payerCode: `241${String(idx + 1).padStart(3, '0')}`,
   nis: idx === 11 ? null : `241${String(idx + 1).padStart(3, '0')}`,
   gradeName: idx === 11 ? null : 'VII-A',
@@ -234,18 +233,20 @@ describe('ArrearsReportView', () => {
     vi.mocked(referencesApi.listAcademicYears).mockResolvedValue([
       { id: 'ay-1', name: '2026/2027', isActive: true },
     ])
-    vi.mocked(referencesApi.searchStudents).mockResolvedValue([
-      {
-        id: 'stu-1',
-        userId: 'user-1',
-        nis: '241001',
-        nisn: '001',
-        status: 'ACTIVE',
-        gradeId: 'grade-7',
-        gradeName: 'VII-A',
-        fullName: 'Ahmad Fauzan',
-      },
-    ])
+    vi.mocked(referencesApi.searchStudents).mockResolvedValue(
+      pageOf([
+        {
+          id: 'stu-1',
+          userId: 'user-1',
+          nis: '241001',
+          nisn: '001',
+          status: 'ACTIVE',
+          gradeId: 'grade-7',
+          gradeName: 'VII-A',
+          fullName: 'Ahmad Fauzan',
+        },
+      ]),
+    )
     vi.mocked(feeConfigsApi.listFeeTypes).mockResolvedValue([])
     vi.mocked(billsApi.list).mockResolvedValue({
       data: [],

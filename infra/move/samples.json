@@ -83,23 +83,17 @@
     "type,slug": {
       "database": "portal",
       "sql": "SELECT type::text AS type, slug FROM portal_posts WHERE status::text = 'PUBLISHED' AND deleted_at IS NULL ORDER BY published_at DESC, id LIMIT 3"
+    },
+    "classroomId,classroomIds,semesterId": {
+      "database": "academic",
+      "sql": "SELECT c.id AS \"classroomId\", c.id AS \"classroomIds\", s.id AS \"semesterId\" FROM classrooms c JOIN semesters s ON s.academic_year_id = c.academic_year_id AND s.deleted_at IS NULL WHERE c.deleted_at IS NULL ORDER BY s.is_active DESC, s.start_date DESC, c.code, c.id LIMIT 3"
+    },
+    "fromDate,toDate": {
+      "database": "presence",
+      "sql": "SELECT to_char(date_trunc('month', max(date)), 'YYYY-MM-DD') AS \"fromDate\", to_char(date_trunc('month', max(date)) + interval '1 month - 1 day', 'YYYY-MM-DD') AS \"toDate\" FROM daily_presences HAVING max(date) IS NOT NULL"
     }
   },
   "endpoints": {
-    "academic /classrooms/by-code/{code}": {
-      "names": [
-        "code"
-      ],
-      "database": "academic",
-      "sql": "SELECT DISTINCT code FROM classrooms WHERE deleted_at IS NULL ORDER BY code LIMIT 3"
-    },
-    "academic /grades/by-level/{level}": {
-      "names": [
-        "level"
-      ],
-      "database": "academic",
-      "sql": "SELECT DISTINCT level FROM grades WHERE deleted_at IS NULL ORDER BY level LIMIT 3"
-    },
     "admission /admissions/landing/images/{id}": {
       "names": [
         "id"
@@ -282,26 +276,12 @@
       "database": "hr",
       "sql": "SELECT user_id AS \"userId\" FROM employees WHERE deleted_at IS NULL ORDER BY (user_id = :user) DESC, id LIMIT 3"
     },
-    "hr /payroll/assignments/user/{userId}": {
-      "names": [
-        "userId"
-      ],
-      "database": "hr",
-      "sql": "SELECT user_id AS \"userId\" FROM salary_assignments GROUP BY 1 ORDER BY 1 LIMIT 3"
-    },
     "hr /payroll/payslips/{id}": {
       "names": [
         "id"
       ],
       "database": "hr",
       "sql": "SELECT id FROM payslips WHERE deleted_at IS NULL ORDER BY (user_id = :user) DESC, created_at DESC, id LIMIT 3"
-    },
-    "identity /profiles/by-role/{roleCode}": {
-      "names": [
-        "roleCode"
-      ],
-      "database": "identity",
-      "sql": "SELECT unnest(ARRAY['TEACHER', 'STUDENT', 'OPERATOR']) AS \"roleCode\""
     },
     "identity /regions/{code}/children": {
       "names": [

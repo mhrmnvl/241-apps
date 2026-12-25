@@ -1,23 +1,27 @@
 mod common;
 mod extra_cocurricular_http_tests {
-    pub mod helpers;
+    pub(crate) mod helpers;
+}
+mod homeroom_http_tests {
+    pub(crate) mod helpers;
 }
 mod rdm_http_tests {
-    pub mod helpers;
+    pub(crate) mod helpers;
 }
 mod report_cards_and_rapor_tests {
-    pub mod helpers;
+    pub(crate) mod helpers;
 }
 
 use std::time::Duration;
 
-use assessment_service::platform::academic_lookup::ExtracurricularRoster;
+use assessment_service::clients::academic_lookup::ExtracurricularRoster;
 use axum::http::StatusCode;
 use common::{MockIdentityPort, TestResult};
 use extra_cocurricular_http_tests::helpers as extra;
+use homeroom_http_tests::helpers as homeroom;
 use rdm_http_tests::helpers as rdm;
 use report_cards_and_rapor_tests::helpers as cards;
-use serde_json::json;
+use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -175,14 +179,14 @@ fn publish_world(
     semester: Uuid,
     assignment: Uuid,
     enrollment: Uuid,
-) -> cards::RaporWorld {
+) -> cards::ReportWorld {
     let (year, grade, subject, user) = (
         Uuid::new_v4(),
         Uuid::new_v4(),
         Uuid::new_v4(),
         Uuid::new_v4(),
     );
-    let mut world = cards::RaporWorld::default();
+    let mut world = cards::ReportWorld::default();
     cards::register_semester(&mut world, semester, year, "Ganjil", "2026/2027", true);
     world.classrooms.insert(
         classroom,
@@ -218,31 +222,33 @@ fn publish_world(
     world
 }
 
-async fn assert_waits_for_class_guard(
+type Answer = Result<(StatusCode, Value), Box<dyn std::error::Error>>;
+
+async fn answer_after_the_class_guard(
     pool: &PgPool,
-    app: &axum::Router,
-    uri: &str,
-    classroom: Uuid,
-    semester: Uuid,
-) -> TestResult {
+    (classroom, semester): (Uuid, Uuid),
+    published_meanwhile: Option<Uuid>,
+    request: impl Future<Output = Answer>,
+) -> Answer {
     let mut guard = pool.begin().await?;
     sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
         .bind(format!("score-class:{classroom}:{semester}"))
         .execute(&mut *guard)
         .await?;
-    let request = cards::post(
-        app,
-        uri,
-        Some("admin"),
-        json!({ "classroomId": classroom, "semesterId": semester }),
-    );
+    if let Some(enrollment) = published_meanwhile {
+        sqlx::query("INSERT INTO report_cards (enrollment_id, is_published) VALUES ($1, TRUE)")
+            .bind(enrollment)
+            .execute(&mut *guard)
+            .await?;
+    }
     tokio::pin!(request);
     let early = tokio::time::timeout(Duration::from_secs(2), &mut request).await;
-    assert!(early.is_err(), "{uri} did not wait for the class guard");
+    assert!(
+        early.is_err(),
+        "did not wait for the class guard: {early:?}"
+    );
     guard.commit().await?;
-    let (status, _) = request.await?;
-    assert_eq!(status, StatusCode::CREATED);
-    Ok(())
+    request.await
 }
 
 #[sqlx::test(migrations = "./migrations")]
@@ -256,16 +262,90 @@ async fn publish_and_unpublish_wait_for_the_class_guard(pool: PgPool) -> TestRes
         Uuid::new_v4(),
         &["report-cards.read", "report-cards.publish"],
     );
-    let ctx = cards::setup_app(pool.clone(), world, identity, None).await?;
+    let ctx = cards::setup_app(pool.clone(), world, identity).await?;
     for (uri, published) in [
         ("/student-report-cards/publish/bulk", true),
         ("/student-report-cards/unpublish/bulk", false),
     ] {
-        assert_waits_for_class_guard(&pool, &ctx.app, uri, classroom, semester).await?;
-        let stored: bool = sqlx::query_scalar("SELECT is_published FROM report_cards")
-            .fetch_one(&pool)
-            .await?;
-        assert_eq!(stored, published);
+        let body = json!({ "classroomId": classroom, "semesterId": semester });
+        let request = cards::post(&ctx.app, uri, Some("admin"), body);
+        let (status, _) =
+            answer_after_the_class_guard(&pool, (classroom, semester), None, request).await?;
+        assert_eq!(status, StatusCode::CREATED);
+        assert_eq!(published_cards(&pool).await?, i64::from(published));
     }
+    let card: Uuid = sqlx::query_scalar("SELECT id FROM report_cards")
+        .fetch_one(&pool)
+        .await?;
+    let uri = format!("/student-report-cards/{card}/publish");
+    for published in [true, false] {
+        let request = cards::patch(&ctx.app, &uri, Some("admin"), None);
+        let (status, _) =
+            answer_after_the_class_guard(&pool, (classroom, semester), None, request).await?;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(published_cards(&pool).await?, i64::from(published));
+    }
+    Ok(())
+}
+
+async fn published_cards(pool: &PgPool) -> Result<i64, sqlx::Error> {
+    sqlx::query_scalar("SELECT COUNT(*) FROM report_cards WHERE is_published")
+        .fetch_one(pool)
+        .await
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn scores_cannot_be_sent_while_the_class_is_being_published(pool: PgPool) -> TestResult {
+    let (classroom, semester, subject) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
+    let (year, grade, assignment, enrollment) = (
+        Uuid::new_v4(),
+        Uuid::new_v4(),
+        Uuid::new_v4(),
+        Uuid::new_v4(),
+    );
+    let mut world = homeroom::HomeroomWorld::default();
+    homeroom::register_semester(&mut world, semester, year, "Ganjil", true);
+    world.teaching_assignments.insert(
+        assignment,
+        cards::make_assignment(
+            assignment,
+            classroom,
+            subject,
+            semester,
+            (grade, year),
+            "Fikih",
+            None,
+        ),
+    );
+    world.enrollments.insert(
+        enrollment,
+        homeroom::make_enrollment(
+            enrollment,
+            classroom,
+            semester,
+            Uuid::new_v4(),
+            "Ahmad",
+            "1",
+        ),
+    );
+    let identity = MockIdentityPort::new().with_user(
+        "admin",
+        Uuid::new_v4(),
+        &["student-scores.update", "student-scores.manage"],
+    );
+    let ctx = homeroom::setup_app(pool.clone(), world, identity).await?;
+    let uri = format!("/final-scores/classrooms/{classroom}/subjects/{subject}/submissions");
+    let send = || homeroom::post_empty(&ctx.app, &uri, Some("admin"));
+    assert_eq!(send().await?.0, StatusCode::CREATED);
+
+    let (status, refusal) =
+        answer_after_the_class_guard(&pool, (classroom, semester), Some(enrollment), send())
+            .await?;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(refusal["code"], "CLASS_LOCKED");
+    let sent: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM score_submissions")
+        .fetch_one(&pool)
+        .await?;
+    assert_eq!(sent, 1);
     Ok(())
 }

@@ -1,4 +1,5 @@
 use axum::extract::{Path, Query, State};
+use axum::http::StatusCode;
 use axum::routing::{get, patch, post};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
@@ -9,7 +10,7 @@ use uuid::Uuid;
 
 use super::super::use_cases;
 use super::dto::{
-    BulkNonWorkingDaysInput, CreateWorkPatternAssignmentInput, ListAssignmentsQuery,
+    BulkNonWorkingDaysInput, CreateWorkPatternAssignmentInput, HolidayDto, ListAssignmentsQuery,
     ListNonWorkingDaysQuery, NonWorkingDayDto, NonWorkingDayImportDto, UpdateNonWorkingDayInput,
     WorkPatternAssignmentDto,
 };
@@ -83,19 +84,19 @@ pub(crate) async fn handle_assign_pattern(
     get, path = "/presence/non-working-days", tag = "Non-Working Days",
     params(ListNonWorkingDaysQuery),
     responses(
-        (status = 200, body = ApiResponse<Vec<NonWorkingDayDto>>),
+        (status = 200, body = ApiResponse<Vec<HolidayDto>>),
         (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
+        (status = 403, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_list_non_working_days(
     user: AuthenticatedUser,
     State(state): State<PresenceState>,
     Query(query): Query<ListNonWorkingDaysQuery>,
-) -> Result<ApiResponse<Vec<NonWorkingDayDto>>, AppError> {
+) -> Result<ApiResponse<Vec<HolidayDto>>, AppError> {
     assert_permissions(&user, &["non-working-days.read"])?;
     Ok(ApiResponse::ok(
-        use_cases::holidays::list(&state.pool, query).await?,
+        use_cases::holidays::list(&state, query).await?,
     ))
 }
 
@@ -144,7 +145,7 @@ pub(crate) async fn handle_update_non_working_day(
     delete, path = "/presence/non-working-days/{id}", tag = "Non-Working Days",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 200, body = ApiResponse<NonWorkingDayDto>),
+        (status = 204),
         (status = 401, body = ErrorEnvelope), (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
@@ -153,9 +154,8 @@ pub(crate) async fn handle_delete_non_working_day(
     user: AuthenticatedUser,
     State(state): State<PresenceState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<NonWorkingDayDto>, AppError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["non-working-days.delete"])?;
-    Ok(ApiResponse::ok(
-        use_cases::holidays::soft_delete(&state.pool, id).await?,
-    ))
+    use_cases::holidays::soft_delete(&state.pool, id).await?;
+    Ok(StatusCode::NO_CONTENT)
 }

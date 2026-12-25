@@ -5,7 +5,7 @@ import { Plus } from '@lucide/vue'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import EventWorkspacePage from '../components/EventWorkspacePage.vue'
 import RoomFormDialog from '../components/RoomFormDialog.vue'
 import { buildRoomColumns } from '../components/roomColumns'
@@ -14,7 +14,7 @@ import { examEventService } from '../services/examEventService'
 import type { ExamRoom, UserOption } from '../types'
 
 const router = useRouter()
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 const workspace = useEventWorkspace()
 const {
   events,
@@ -59,7 +59,7 @@ useBreadcrumbs(() => [
 ])
 
 onMounted(async () => {
-  technicians.value = hasPermission('users.read')
+  technicians.value = can('users.read')
     ? await examEventService.loadStaff('EXAM_TECHNICIAN', true)
     : []
 })

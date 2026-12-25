@@ -8,6 +8,7 @@ import type {
   PageVersionInput,
   UpdatePageInput,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export const PAGES_KEY = ['portal', 'pages'] as const
 export const PUBLIC_PAGE_KEY = ['portal', 'public-page'] as const
@@ -19,7 +20,7 @@ async function invalidatePageQueries(
     queryClient.invalidateQueries({ queryKey: PAGES_KEY }),
     queryClient.invalidateQueries({ queryKey: PUBLIC_PAGE_KEY }),
     queryClient.invalidateQueries({
-      queryKey: ['portal', 'public-navigation'],
+      queryKey: queryKeys.publicNavigation,
     }),
   ])
 }

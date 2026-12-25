@@ -9,6 +9,7 @@ import { extracurricularRoutes } from '@/features/assessment/extracurricular'
 import { finalScoreRoutes } from '@/features/assessment/final-score'
 import { homeroomRoutes } from '@/features/assessment/homeroom'
 import { myDashboardRoutes } from '@/features/assessment/my-dashboard'
+import { persisReportRoutes } from '@/features/assessment/persis-report'
 import { raporRoutes } from '@/features/assessment/rapor'
 import { raporFormatRoutes } from '@/features/assessment/rapor-format'
 import { rdmRoutes } from '@/features/assessment/rdm'
@@ -38,6 +39,7 @@ export const routes: RouteRecordRaw[] = [
     ...raporFormatRoutes,
     ...raporRoutes,
     ...rdmRoutes,
+    ...persisReportRoutes,
     ...profileRoutes,
   ]),
   notFoundRoute,

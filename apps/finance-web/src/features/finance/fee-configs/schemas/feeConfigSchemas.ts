@@ -104,7 +104,7 @@ export const feePackageFormSchema = toTypedSchema(
 export const concessionZodSchema = z
   .object({
     payerKind: z.enum(PAYER_KIND_VALUES),
-    userId: z.string().min(1, 'Santri atau pendaftar wajib dipilih'),
+    userId: z.string().min(1, 'Siswa atau pendaftar wajib dipilih'),
     feeTypeId: z.string().min(1, 'Jenis biaya wajib dipilih'),
     discountType: z.enum(['PERCENTAGE', 'FIXED_AMOUNT']),
     discountValue: z

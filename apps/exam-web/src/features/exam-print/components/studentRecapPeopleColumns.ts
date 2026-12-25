@@ -2,13 +2,8 @@ import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Printer } from '@lucide/vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
+import { sessionStatusLabel } from '@/features/exam-schedule/types'
 import type { SessionPerson } from '../services/gradingSheetService'
-
-const SESSION_LABELS: Record<string, string> = {
-  SUBMITTED: 'Terkumpul',
-  GRADED: 'Dinilai',
-  EXPIRED: 'Waktu habis',
-}
 
 const sessionScoreLabel = (person: SessionPerson): string => {
   if (person.rawScore == null && person.maxScore == null) return '-'
@@ -48,11 +43,9 @@ export function buildRecapPeopleColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Status',
-        mobileValue: (row: SessionPerson) =>
-          SESSION_LABELS[row.status] ?? row.status,
+        mobileValue: (row: SessionPerson) => sessionStatusLabel(row.status),
       },
-      cell: ({ row }) =>
-        SESSION_LABELS[row.original.status] ?? row.original.status,
+      cell: ({ row }) => sessionStatusLabel(row.original.status),
     },
     {
       id: 'score',

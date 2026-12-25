@@ -1,6 +1,7 @@
 import { computed, watch } from 'vue'
 import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from '@mts241alikhlash/ui/form'
+import { optionalField } from '@mts241alikhlash/web-shared/utils/fields'
 import * as z from 'zod'
 import type { AddressSavePayload, UseAddressFormOptions } from '../types'
 import type { RegionCodes, RegionNames } from '../types'
@@ -36,11 +37,10 @@ export function useAddressForm({
       regencyCode: z.string().min(1, 'Kabupaten / Kota wajib dipilih'),
       districtCode: z.string().min(1, 'Kecamatan wajib dipilih'),
       villageCode: z.string().min(1, 'Desa / Kelurahan wajib dipilih'),
-      postalCode: z
-        .string()
-        .max(10, 'Maksimal 10 digit')
-        .optional()
-        .or(z.literal('')),
+      postalCode: optionalField(
+        'postalCode',
+        () => existingAddress.value?.postalCode,
+      ),
       country: z
         .string()
         .min(1, 'Negara wajib diisi')

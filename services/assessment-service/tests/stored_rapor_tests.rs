@@ -1,16 +1,15 @@
 mod common;
 #[path = "report_cards_and_rapor_tests/helpers.rs"]
 mod helpers;
+#[path = "report_cards_and_rapor_tests/one_student.rs"]
+mod one_student;
 
 use std::sync::{Arc, Mutex};
 
-use assessment_service::platform::academic_lookup::SubjectNameRef;
 use axum::http::StatusCode;
 use common::{MockIdentityPort, TestResult};
-use helpers::{
-    RaporWorld, TestCtx, get, make_assignment, make_classroom, make_enrollment, make_profile,
-    register_semester, seed_submission, setup_app,
-};
+use helpers::{TestCtx, get, seed_submission, setup_app};
+use one_student::{OneStudent, one_student};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -46,64 +45,6 @@ impl std::io::Write for LogLines {
 
     fn flush(&mut self) -> std::io::Result<()> {
         Ok(())
-    }
-}
-
-struct OneStudent {
-    world: RaporWorld,
-    semester: Uuid,
-    classroom: Uuid,
-    assignment: Uuid,
-    user: Uuid,
-    enrollment: Uuid,
-}
-
-fn one_student() -> OneStudent {
-    let mut world = RaporWorld::default();
-    let [year, semester, grade, classroom, subject, assignment] = [(); 6].map(|()| Uuid::new_v4());
-    let [student, user, enrollment] = [(); 3].map(|()| Uuid::new_v4());
-    register_semester(&mut world, semester, year, "Ganjil", "2026/2027", true);
-    world.classrooms.insert(
-        classroom,
-        make_classroom(classroom, "7A", "Kelas 7A", grade, 7, "Kelas 7"),
-    );
-    world.subjects.insert(
-        subject,
-        SubjectNameRef {
-            id: subject,
-            code: None,
-            name: "Matematika".to_owned(),
-        },
-    );
-    world.teaching_assignments.insert(
-        assignment,
-        make_assignment(
-            assignment,
-            classroom,
-            subject,
-            semester,
-            (grade, year),
-            "Matematika",
-            Some(75),
-        ),
-    );
-    world.enrollments.insert(
-        enrollment,
-        make_enrollment(
-            enrollment, student, classroom, semester, user, "Ahmad", "1001",
-        ),
-    );
-    world.student_by_user.insert(user, student);
-    world
-        .profiles
-        .insert(user, make_profile(user, "Ahmad", "MALE"));
-    OneStudent {
-        world,
-        semester,
-        classroom,
-        assignment,
-        user,
-        enrollment,
     }
 }
 
@@ -146,7 +87,7 @@ async fn publish_with_stored_rapor(
             ],
         )
         .with_user("student", user, &["report-cards.read-own"]);
-    let ctx = setup_app(pool.clone(), world, identity, None).await?;
+    let ctx = setup_app(pool.clone(), world, identity).await?;
     Ok((ctx, card_id, paths))
 }
 

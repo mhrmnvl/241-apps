@@ -16,6 +16,7 @@ import { reportsService } from '../../reports/services/reportsService'
 import { usePrintReport } from '../../shared/composables/usePrintReport'
 import type { StudentSavingsTransactionItem } from '../../shared/types'
 import SavingsSlipPrintContent from './SavingsSlipPrintContent.vue'
+import { queryKeys } from '@/shared/queryKeys'
 
 const props = defineProps<{
   open: boolean
@@ -32,7 +33,7 @@ const emit = defineEmits<{
 const { printReport } = usePrintReport()
 
 const letterheadQuery = useQuery({
-  queryKey: ['finance', 'reports', 'letterhead'],
+  queryKey: queryKeys.reportsLetterhead,
   queryFn: () => reportsService.getLetterhead(),
   staleTime: 5 * 60_000,
   enabled: computed(() => props.open),
@@ -55,12 +56,12 @@ const letterhead = computed(() => letterheadQuery.data.value ?? null)
         class="no-print"
       >
         <DialogTitle>
-          Slip Tabungan Santri{{
+          Slip Tabungan Siswa{{
             transaction ? ` (${transaction.slipNumber})` : ''
           }}
         </DialogTitle>
         <DialogDescription>
-          Pratinjau dan cetak bukti mutasi tabungan santri resmi.
+          Pratinjau dan cetak bukti mutasi tabungan siswa resmi.
         </DialogDescription>
       </DialogHeader>
 

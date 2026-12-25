@@ -7,10 +7,10 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use counseling_service::app::build_router;
-use counseling_service::platform::academic_lookup::HttpAcademicLookup;
-use counseling_service::platform::employee_lookup::HttpEmployeeLookup;
-use counseling_service::platform::profile_lookup::HttpProfileLookup;
-use counseling_service::platform::student_lookup::HttpStudentLookup;
+use counseling_service::clients::academic_lookup::HttpAcademicLookup;
+use counseling_service::clients::employee_lookup::HttpEmployeeLookup;
+use counseling_service::clients::profile_lookup::HttpProfileLookup;
+use counseling_service::clients::student_lookup::HttpStudentLookup;
 use counseling_service::state::CounselingState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
@@ -23,7 +23,7 @@ use sqlx::PgPool;
 use tokio::sync::Mutex;
 use tower::ServiceExt;
 use uuid::Uuid;
-use wiremock::matchers::{body_json, method, path, query_param};
+use wiremock::matchers::{body_json, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -190,21 +190,7 @@ async fn mount_student_mocks(server: &MockServer, ids: &TestIds) {
     Mock::given(method("POST"))
         .and(path("/students/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": ids.student_id, "userId": ids.student_user_id, "nis": "2026001" }]
-        })))
-        .mount(server)
-        .await;
-    Mock::given(method("GET"))
-        .and(path("/students/directory"))
-        .and(query_param("status", "ACTIVE"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{
-                "id": ids.student_id,
-                "userId": ids.student_user_id,
-                "nis": "2026001",
-                "nisn": "0011223344",
-                "activeClassroomId": ids.classroom_id
-            }]
+            "data": [{ "id": ids.student_id, "userId": ids.student_user_id, "nis": "2026001", "activeClassroomId": ids.classroom_id }]
         })))
         .mount(server)
         .await;
@@ -214,14 +200,14 @@ async fn mount_academic_and_profile_mocks(server: &MockServer, ids: &TestIds) {
     Mock::given(method("GET"))
         .and(path("/classrooms/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": ids.classroom_id, "code": "7A", "name": "VII-A" }]
+            "data": [{ "id": ids.classroom_id, "code": "7A", "name": "VII-A", "displayName": "VII-A", "gradeId": Uuid::new_v4(), "academicYearId": Uuid::new_v4() }]
         })))
         .mount(server)
         .await;
     Mock::given(method("GET"))
         .and(path("/semesters/active"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": ids.semester_id, "academicYearName": "2026/2027", "typeName": "Ganjil", "isActive": true }
+            "data": { "id": ids.semester_id, "academicYearId": Uuid::new_v4(), "academicYearName": "2026/2027", "typeCode": "ODD", "typeName": "Ganjil", "isActive": true }
         })))
         .mount(server)
         .await;
@@ -282,7 +268,7 @@ async fn seed_incident(
         "INSERT INTO student_incidents
             (kind, student_id, student_user_id, student_name_snapshot, occurred_on,
              severity, points, summary, reported_by_id, recorded_by_id)
-         VALUES ('VIOLATION', $1, $2, 'Santri', '2026-08-10', 'LIGHT', 5, $3, $2, $2)
+         VALUES ('VIOLATION', $1, $2, 'Siswa', '2026-08-10', 'LIGHT', 5, $3, $2, $2)
          RETURNING id",
     )
     .bind(student_id)
@@ -467,7 +453,7 @@ async fn cases_sessions_require_sensitive_read_and_never_leak_to_audit_logs(
 
     assert_audit_logs_exclude_secrets(
         &mock,
-        &["counseling.session.created"],
+        &["counseling-sessions.create"],
         &[
             "RAHASIA_KONFIDENSIAL_SANTRI_991",
             "Asesmen rahasia ABC",
@@ -486,7 +472,7 @@ async fn cases_incident_sync_and_closed_on_transitions_work(pool: PgPool) -> Tes
     mount_all_defaults(&mock, &ids).await;
     let inc1 = seed_incident(&pool, ids.student_id, "Terlambat upacara").await?;
     let inc2 = seed_incident(&pool, ids.student_id, "Seragam tidak rapi").await?;
-    let other_inc = seed_incident(&pool, Uuid::new_v4(), "Insiden santri lain").await?;
+    let other_inc = seed_incident(&pool, Uuid::new_v4(), "Insiden siswa lain").await?;
     let app = make_app(pool, &mock.uri())?;
 
     let (bad_400, _) = send_json(
@@ -498,7 +484,7 @@ async fn cases_incident_sync_and_closed_on_transitions_work(pool: PgPool) -> Tes
             "studentId": ids.student_id,
             "category": "DISCIPLINE",
             "source": "STUDENT_AFFAIRS",
-            "title": "Insiden salah santri",
+            "title": "Insiden salah siswa",
             "incidentIds": [other_inc]
         })),
     )
@@ -605,7 +591,7 @@ async fn cases_sessions_require_manage_and_audit_updates(pool: PgPool) -> TestRe
     );
     assert_audit_logs_exclude_secrets(
         &mock,
-        &["counseling.session.updated"],
+        &["counseling-sessions.update"],
         &[
             "Catatan sesi diperbarui",
             "Asesmen rahasia PATCH",
@@ -644,7 +630,7 @@ async fn cases_sessions_update_delete_and_soft_delete_cascade(pool: PgPool) -> T
         None,
     )
     .await?;
-    assert_eq!(del_sess_200, StatusCode::OK);
+    assert_eq!(del_sess_200, StatusCode::NO_CONTENT);
 
     let (del_case_200, _) = send_json(
         &app,
@@ -654,7 +640,7 @@ async fn cases_sessions_update_delete_and_soft_delete_cascade(pool: PgPool) -> T
         None,
     )
     .await?;
-    assert_eq!(del_case_200, StatusCode::OK);
+    assert_eq!(del_case_200, StatusCode::NO_CONTENT);
 
     let (get_404, _) = send_json(
         &app,
@@ -804,7 +790,7 @@ async fn committed_updates_succeed_and_audit_when_profile_lookup_returns_503(
     assert!(sess_patched["data"]["counselorName"].is_null());
     assert_audit_logs_exclude_secrets(
         &degraded,
-        &["counseling.case.updated", "counseling.session.updated"],
+        &["counseling-cases.update", "counseling-sessions.update"],
         &["Catatan tersimpan walau profil 503"],
     )
     .await?;

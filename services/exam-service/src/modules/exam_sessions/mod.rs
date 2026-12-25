@@ -1,5 +1,5 @@
 pub mod domain;
-pub mod dtos;
+pub mod dto;
 mod http;
 mod repo;
 mod use_cases;
@@ -9,7 +9,7 @@ pub use domain::{
     ExamSessionEvent, ExamSessionStatus, MyExamStatus, NewExamSessionEvent, SessionAuditAction,
     SessionEventType, SessionTimelineEntry, TimelineKind, session_status_str,
 };
-pub use dtos::*;
+pub use dto::*;
 pub use http::{ExamSessionsApi, bulk_router, router};
 pub use use_cases::ExamSessionsActivityCloser;
 pub use use_cases::finalize::{

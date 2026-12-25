@@ -14,7 +14,7 @@ import {
 import { watch } from 'vue'
 import OptionSelect from '../../shared/components/OptionSelect.vue'
 import { useFormOptions } from '../../shared/composables/useFormOptions'
-import { RELATION_LABELS } from '../../shared/constants'
+import { PARENT_RELATION_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import { normalizeParentForm } from '../domain/blankForms'
 import { parentsSchemaFor } from '../schemas/parentsSchema'
 import type { ParentForm, ParentRelation } from '../types'
@@ -90,8 +90,8 @@ defineExpose({ validate })
         >
           {{
             parent.relation === 'GUARDIAN'
-              ? 'Wali santri'
-              : `${RELATION_LABELS[parent.relation]} Kandung`
+              ? 'Wali siswa'
+              : `${PARENT_RELATION_LABELS[parent.relation]} Kandung`
           }}
           <Badge
             v-if="parent.isPrimary && parent.relation === 'MOTHER'"
@@ -110,12 +110,12 @@ defineExpose({ validate })
           class="sm:col-span-2"
         >
           <FloatingLabelField
-            label="Wali santri"
+            label="Wali siswa"
             :floating="true"
             class="admission-field"
           >
             <OptionSelect
-              label="Wali santri"
+              label="Wali siswa"
               :model-value="guardianRelation"
               :options="GUARDIAN_CHOICES"
               :disabled="!editable"
@@ -139,16 +139,16 @@ defineExpose({ validate })
       class="overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle size="md">Wali Santri</CardTitle>
+        <CardTitle size="md">Wali Siswa</CardTitle>
       </CardHeader>
       <CardContent variant="standard">
         <FloatingLabelField
-          label="Wali santri"
+          label="Wali siswa"
           :floating="true"
           class="admission-field"
         >
           <OptionSelect
-            label="Wali santri"
+            label="Wali siswa"
             :model-value="guardianRelation"
             :options="GUARDIAN_CHOICES"
             :disabled="!editable"

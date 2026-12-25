@@ -9,7 +9,7 @@ use serde::Deserialize;
 use serde::de::Deserializer;
 use uuid::Uuid;
 
-pub fn extract_bearer_token(headers: &HeaderMap) -> Option<String> {
+pub(crate) fn extract_bearer_token(headers: &HeaderMap) -> Option<String> {
     let raw = headers.get(AUTHORIZATION)?.to_str().ok()?.trim();
     let (scheme, token) = raw.split_once(char::is_whitespace)?;
     if !scheme.eq_ignore_ascii_case("bearer") {
@@ -23,7 +23,7 @@ pub fn extract_bearer_token(headers: &HeaderMap) -> Option<String> {
     }
 }
 
-pub fn content_disposition(disposition_type: &str, filename: &str) -> String {
+pub(crate) fn content_disposition(disposition_type: &str, filename: &str) -> String {
     let kind = if disposition_type.eq_ignore_ascii_case("attachment") {
         "attachment"
     } else {
@@ -61,20 +61,11 @@ fn percent_encode_rfc5987(input: &str) -> String {
     out
 }
 
-pub fn require_date(raw: &str) -> Result<Date, AppError> {
+pub(crate) fn require_date(raw: &str) -> Result<Date, AppError> {
     parse_flexible_date(raw).ok_or_else(|| AppError::bad_request("INVALID_DATE"))
 }
 
-pub fn parse_optional_uuid(raw: Option<&str>, field_label: &str) -> Result<Option<Uuid>, AppError> {
-    let Some(trimmed) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
-        return Ok(None);
-    };
-    Uuid::parse_str(trimmed)
-        .map(Some)
-        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", field_label))
-}
-
-pub fn format_rupiah_id(amount: i64) -> String {
+pub(crate) fn format_rupiah_id(amount: i64) -> String {
     let digits = amount.unsigned_abs().to_string();
     let len = digits.len();
     let mut grouped = String::with_capacity(len + len / 3);
@@ -91,7 +82,7 @@ pub fn format_rupiah_id(amount: i64) -> String {
     }
 }
 
-pub fn require_trimmed_non_empty(
+pub(crate) fn require_trimmed_non_empty(
     raw: &str,
     max_chars: usize,
     field: &str,
@@ -108,7 +99,7 @@ pub fn require_trimmed_non_empty(
     Ok(trimmed.to_owned())
 }
 
-pub fn deserialize_optional_bool<'de, D>(deserializer: D) -> Result<Option<bool>, D::Error>
+pub(crate) fn deserialize_optional_bool<'de, D>(deserializer: D) -> Result<Option<bool>, D::Error>
 where
     D: Deserializer<'de>,
 {
@@ -153,7 +144,7 @@ where
     deserializer.deserialize_option(OptBoolVisitor)
 }
 
-pub fn deserialize_optional_uuid<'de, D>(deserializer: D) -> Result<Option<Uuid>, D::Error>
+pub(crate) fn deserialize_optional_uuid<'de, D>(deserializer: D) -> Result<Option<Uuid>, D::Error>
 where
     D: Deserializer<'de>,
 {
@@ -166,7 +157,9 @@ where
         .map_err(|_| serde::de::Error::custom("invalid UUID"))
 }
 
-pub fn deserialize_optional_from_str<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+pub(crate) fn deserialize_optional_from_str<'de, D, T>(
+    deserializer: D,
+) -> Result<Option<T>, D::Error>
 where
     D: Deserializer<'de>,
     T: std::str::FromStr,
@@ -250,20 +243,11 @@ mod tests {
     }
 
     #[test]
-    fn parses_flexible_dates_and_optional_uuids() -> TestResult {
+    fn parses_flexible_dates() -> TestResult {
         let expected = jiff::civil::date(2026, 7, 1);
         assert_eq!(require_date("2026-07-01")?, expected);
         assert_eq!(require_date("2026-07-01T10:15:00Z")?, expected);
         assert!(require_date("2026-02-30").is_err());
-
-        assert_eq!(parse_optional_uuid(None, "waveId")?, None);
-        assert_eq!(parse_optional_uuid(Some("   "), "waveId")?, None);
-        let id = Uuid::new_v4();
-        assert_eq!(
-            parse_optional_uuid(Some(&id.to_string()), "waveId")?,
-            Some(id)
-        );
-        assert!(parse_optional_uuid(Some("not-a-uuid"), "waveId").is_err());
         Ok(())
     }
 }

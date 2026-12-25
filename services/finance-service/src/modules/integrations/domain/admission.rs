@@ -5,29 +5,29 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::{AdmissionPaymentQueueItem, PostedIntegrationJournalRef};
+use crate::clients::admission_payments::{AdmissionPaymentRef, AdmissionPaymentStatus};
 use crate::modules::cash_accounts::CashAccountRow;
 use crate::modules::funds::{CategoryRow, FundRow};
 use crate::modules::ledger::PostJournalLineInput;
-use crate::platform::admission_payments::{AdmissionPaymentRef, AdmissionPaymentStatus};
 use crate::shared::enums::CategoryDirection;
 
-pub const ADMISSION_SOURCE_REF_PREFIX: &str = "ADMISSION_PAYMENT:";
-pub const PPDB_FUND_CODE: &str = "PPDB";
-pub const DEFAULT_PPDB_CATEGORY_CODES: [&str; 2] = ["PENDAFTARAN_PPDB", "PPDB_PENDAFTARAN"];
-pub const DEFAULT_ADMISSION_QUEUE_LIMIT: i64 = 200;
-pub const ADMISSION_FETCH_LIMIT: i64 = 1000;
-pub const ADMISSION_QUEUE_STATUSES: [AdmissionPaymentStatus; 3] = [
+pub(crate) const ADMISSION_SOURCE_REF_PREFIX: &str = "ADMISSION_PAYMENT:";
+pub(crate) const PPDB_FUND_CODE: &str = "PPDB";
+pub(crate) const DEFAULT_PPDB_CATEGORY_CODES: [&str; 2] = ["PENDAFTARAN_PPDB", "PPDB_PENDAFTARAN"];
+pub(crate) const DEFAULT_ADMISSION_QUEUE_LIMIT: i64 = 200;
+pub(crate) const ADMISSION_FETCH_LIMIT: i64 = 1000;
+pub(crate) const ADMISSION_QUEUE_STATUSES: [AdmissionPaymentStatus; 3] = [
     AdmissionPaymentStatus::Verified,
     AdmissionPaymentStatus::Pending,
     AdmissionPaymentStatus::Rejected,
 ];
 
 #[must_use]
-pub fn admission_source_ref(payment_id: Uuid) -> String {
+pub(crate) fn admission_source_ref(payment_id: Uuid) -> String {
     format!("{ADMISSION_SOURCE_REF_PREFIX}{payment_id}")
 }
 
-pub fn validate_admission_queue_limit(limit: Option<i64>) -> Result<i64, AppError> {
+pub(crate) fn validate_admission_queue_limit(limit: Option<i64>) -> Result<i64, AppError> {
     let resolved = limit.unwrap_or(DEFAULT_ADMISSION_QUEUE_LIMIT);
     if !(1..=ADMISSION_FETCH_LIMIT).contains(&resolved) {
         return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
@@ -39,7 +39,7 @@ pub fn validate_admission_queue_limit(limit: Option<i64>) -> Result<i64, AppErro
 }
 
 #[must_use]
-pub fn build_admission_payment_queue<S: BuildHasher>(
+pub(crate) fn build_admission_payment_queue<S: BuildHasher>(
     payments: &[AdmissionPaymentRef],
     posted_by_source_ref: &HashMap<String, PostedIntegrationJournalRef, S>,
 ) -> Vec<AdmissionPaymentQueueItem> {
@@ -71,7 +71,7 @@ pub fn build_admission_payment_queue<S: BuildHasher>(
     items
 }
 
-pub fn assert_unique_non_empty_payment_ids(payment_ids: &[Uuid]) -> Result<(), AppError> {
+pub(crate) fn assert_unique_non_empty_payment_ids(payment_ids: &[Uuid]) -> Result<(), AppError> {
     if payment_ids.is_empty() {
         return Err(AppError::bad_request("NO_ADMISSION_PAYMENT_SELECTED"));
     }
@@ -84,7 +84,7 @@ pub fn assert_unique_non_empty_payment_ids(payment_ids: &[Uuid]) -> Result<(), A
     Ok(())
 }
 
-pub fn validate_admission_payment_selection<'a, S: BuildHasher>(
+pub(crate) fn validate_admission_payment_selection<'a, S: BuildHasher>(
     payment_ids: &[Uuid],
     payments_by_id: &'a HashMap<Uuid, AdmissionPaymentRef, S>,
 ) -> Result<Vec<&'a AdmissionPaymentRef>, AppError> {
@@ -107,7 +107,7 @@ pub fn validate_admission_payment_selection<'a, S: BuildHasher>(
     Ok(resolved)
 }
 
-pub fn validate_admission_posting_targets(
+pub(crate) fn validate_admission_posting_targets(
     cash_account: Option<CashAccountRow>,
     ppdb_fund: Option<FundRow>,
 ) -> Result<(CashAccountRow, FundRow), AppError> {
@@ -122,7 +122,7 @@ pub fn validate_admission_posting_targets(
     Ok((cash_account, ppdb_fund))
 }
 
-pub fn pick_default_ppdb_inflow_category(
+pub(crate) fn pick_default_ppdb_inflow_category(
     categories: &[CategoryRow],
     ppdb_fund_id: Uuid,
 ) -> Result<CategoryRow, AppError> {
@@ -146,7 +146,7 @@ pub fn pick_default_ppdb_inflow_category(
 }
 
 #[must_use]
-pub fn build_admission_import_journal_lines(
+pub(crate) fn build_admission_import_journal_lines(
     cash_coa_account_id: Uuid,
     revenue_coa_account_id: Uuid,
     ppdb_fund_id: Uuid,
@@ -191,7 +191,7 @@ mod tests {
             payment_id: id,
             application_id: Uuid::new_v4(),
             registration_number: "PPDB-2026-001".to_owned(),
-            applicant_name: "Calon Santri".to_owned(),
+            applicant_name: "Calon Siswa".to_owned(),
             wave_name: "Gelombang 1".to_owned(),
             amount,
             status,

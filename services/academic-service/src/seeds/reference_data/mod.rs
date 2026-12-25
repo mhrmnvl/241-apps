@@ -7,7 +7,7 @@ use jiff_sqlx::ToSqlx;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use self::data::{CALENDAR_ENTRIES, CALENDAR_TYPE_NAMES, CalendarSeedEntry};
+use self::data::{CALENDAR_ENTRIES, CALENDAR_TYPE_NAMES, CalendarSeedEntry, HOLIDAY_TYPE_NAMES};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReferenceSeedReport {
@@ -75,9 +75,10 @@ async fn seed_calendar_types(
         } else {
             created += 1;
             sqlx::query_scalar(
-                "INSERT INTO academic_calendar_types (name) VALUES ($1) RETURNING id",
+                "INSERT INTO academic_calendar_types (name, is_holiday) VALUES ($1, $2) RETURNING id",
             )
             .bind(name)
+            .bind(HOLIDAY_TYPE_NAMES.contains(&name))
             .fetch_one(&mut **tx)
             .await?
         };

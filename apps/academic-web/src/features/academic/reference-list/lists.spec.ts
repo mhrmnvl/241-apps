@@ -54,7 +54,7 @@ describe('reference lists and reference routes in academic-web', () => {
     const refGroup = settingsSection?.items.find(
       (item) => item.key === 'settings-reference-lists',
     )
-    expect(refGroup?.title).toBe('Data Referensi Santri')
+    expect(refGroup?.title).toBe('Data Referensi Siswa')
     expect(refGroup?.items).toHaveLength(17)
 
     for (const list of REFERENCE_LISTS) {

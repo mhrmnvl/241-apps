@@ -2,7 +2,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch } from 'vue'
 import { useMutation, useQuery } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
@@ -12,10 +12,11 @@ import {
   reportsService,
 } from '../services/reportsService'
 import { useSemesterPresets } from './useSemesterPresets'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useCashbookReport() {
-  const { hasPermission } = useAuthSession()
-  const canExport = computed(() => hasPermission('finance-reports.export'))
+  const { can } = useRoleGuard()
+  const canExport = computed(() => can('finance-reports.export'))
   const { semesterPresets } = useSemesterPresets()
 
   const page = ref(1)
@@ -38,17 +39,17 @@ export function useCashbookReport() {
   }))
 
   const reportQuery = useQuery({
-    queryKey: ['finance', 'reports', 'cashbook', queryParams],
+    queryKey: queryKeys.reportsCashbook(queryParams),
     queryFn: () => reportsService.getCashbook(queryParams.value),
   })
 
   const cashAccountsQuery = useQuery({
-    queryKey: ['finance', 'cash-accounts'],
+    queryKey: queryKeys.cashAccounts,
     queryFn: () => accountsService.listCashAccounts(),
   })
 
   const fundsQuery = useQuery({
-    queryKey: ['finance', 'funds'],
+    queryKey: queryKeys.funds,
     queryFn: () => fundsService.listFunds(),
   })
 

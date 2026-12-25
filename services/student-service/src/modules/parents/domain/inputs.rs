@@ -1,5 +1,8 @@
 use jiff::civil::Date;
 use platform_core::error::AppError;
+use platform_core::fields::{
+    optional, parse_changed, parse_email, parse_nik, parse_patch, parse_phone,
+};
 use platform_core::patch::PatchField;
 use serde::Deserialize;
 use utoipa::ToSchema;
@@ -9,10 +12,7 @@ use super::models::IncomeRange;
 use crate::shared::date::require_date;
 
 pub const MAX_NAME_LEN: usize = 100;
-pub const MAX_NIK_LEN: usize = 16;
 pub const MAX_BIRTH_PLACE_LEN: usize = 100;
-pub const MAX_EMAIL_LEN: usize = 255;
-pub const MAX_PHONE_LEN: usize = 15;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -20,6 +20,7 @@ pub struct CreateParentInput {
     pub name: String,
     pub nik: String,
     pub birth_place: String,
+    #[schema(format = Date)]
     pub birth_date: String,
     #[serde(default)]
     pub email: Option<String>,
@@ -49,15 +50,15 @@ impl CreateParentInput {
     pub(crate) fn validate(self) -> Result<ValidatedCreateParent, AppError> {
         Ok(ValidatedCreateParent {
             name: validate_required_text(&self.name, MAX_NAME_LEN, "Nama")?,
-            nik: validate_required_text(&self.nik, MAX_NIK_LEN, "nik")?,
+            nik: parse_nik(&self.nik).map_err(|e| e.at("nik"))?,
             birth_place: validate_required_text(
                 &self.birth_place,
                 MAX_BIRTH_PLACE_LEN,
                 "Tempat lahir",
             )?,
             birth_date: require_date(&self.birth_date)?,
-            email: validate_optional_text(self.email, MAX_EMAIL_LEN, "Email")?,
-            phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "phone")?,
+            email: optional(self.email.as_deref(), parse_email).map_err(|e| e.at("email"))?,
+            phone: optional(self.phone.as_deref(), parse_phone).map_err(|e| e.at("phone"))?,
             occupation_id: self.occupation_id,
             education_id: self.education_id,
             income: self.income,
@@ -71,6 +72,7 @@ pub struct UpdateParentInput {
     pub name: Option<String>,
     pub nik: Option<String>,
     pub birth_place: Option<String>,
+    #[schema(format = Date)]
     pub birth_date: Option<String>,
     #[serde(default)]
     #[schema(value_type = Option<String>)]
@@ -100,16 +102,27 @@ pub(crate) struct ValidatedUpdateParent {
     pub income: PatchField<IncomeRange>,
 }
 
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct StoredContact<'a> {
+    pub nik: &'a str,
+    pub email: Option<&'a str>,
+    pub phone: Option<&'a str>,
+}
+
 impl UpdateParentInput {
-    pub(crate) fn validate(self) -> Result<ValidatedUpdateParent, AppError> {
+    pub(crate) fn validate(
+        self,
+        stored: StoredContact<'_>,
+    ) -> Result<ValidatedUpdateParent, AppError> {
         let name = self
             .name
             .map(|raw| validate_required_text(&raw, MAX_NAME_LEN, "Nama"))
             .transpose()?;
         let nik = self
             .nik
-            .map(|raw| validate_required_text(&raw, MAX_NIK_LEN, "nik"))
-            .transpose()?;
+            .map(|raw| parse_changed(&raw, Some(stored.nik), parse_nik))
+            .transpose()
+            .map_err(|e| e.at("nik"))?;
         let birth_place = self
             .birth_place
             .map(|raw| validate_required_text(&raw, MAX_BIRTH_PLACE_LEN, "Tempat lahir"))
@@ -120,8 +133,8 @@ impl UpdateParentInput {
             nik,
             birth_place,
             birth_date,
-            email: validate_patch_text(self.email, MAX_EMAIL_LEN, "Email")?,
-            phone: validate_patch_text(self.phone, MAX_PHONE_LEN, "phone")?,
+            email: parse_patch(self.email, stored.email, parse_email).map_err(|e| e.at("email"))?,
+            phone: parse_patch(self.phone, stored.phone, parse_phone).map_err(|e| e.at("phone"))?,
             occupation_id: self.occupation_id,
             education_id: self.education_id,
             income: self.income,
@@ -146,45 +159,4 @@ fn validate_required_text(raw: &str, max: usize, label: &str) -> Result<String, 
             .with("max", max));
     }
     Ok(trimmed.to_owned())
-}
-
-fn validate_optional_text(
-    raw: Option<String>,
-    max: usize,
-    label: &str,
-) -> Result<Option<String>, AppError> {
-    match raw {
-        None => Ok(None),
-        Some(value) => {
-            let trimmed = value.trim();
-            if trimmed.is_empty() {
-                return Ok(None);
-            }
-            if trimmed.chars().count() > max {
-                return Err(AppError::bad_request("FIELD_TOO_LONG")
-                    .with("field", label)
-                    .with("max", max));
-            }
-            Ok(Some(trimmed.to_owned()))
-        }
-    }
-}
-
-fn validate_patch_text(
-    field: PatchField<String>,
-    max: usize,
-    label: &str,
-) -> Result<PatchField<String>, AppError> {
-    match field.normalize() {
-        PatchField::Unchanged => Ok(PatchField::Unchanged),
-        PatchField::Clear => Ok(PatchField::Clear),
-        PatchField::Set(value) => {
-            if value.chars().count() > max {
-                return Err(AppError::bad_request("FIELD_TOO_LONG")
-                    .with("field", label)
-                    .with("max", max));
-            }
-            Ok(PatchField::Set(value))
-        }
-    }
 }

@@ -1,4 +1,5 @@
 use axum::extract::{Path, Query, State};
+use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
@@ -19,7 +20,7 @@ use crate::state::LibraryState;
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
-pub struct ListTitlesQuery {
+pub(crate) struct ListTitlesQuery {
     pub search: Option<String>,
     pub category_id: Option<Uuid>,
     pub available_only: Option<bool>,
@@ -60,7 +61,7 @@ pub(crate) async fn handle_list_titles(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListTitlesFilter {
         search: query.search,
         category_id: query.category_id,
@@ -131,14 +132,14 @@ pub(crate) async fn handle_update_title(
     path = "/library/titles/{id}",
     tag = "Library Catalog",
     params(("id" = Uuid, Path)),
-    responses((status = 200, body = ApiResponse<bool>))
+    responses((status = 204))
 )]
 pub(crate) async fn handle_delete_title(
     user: AuthenticatedUser,
     State(state): State<LibraryState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<bool>, AppError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["library-catalog.manage"])?;
     delete_title(&state.pool, id).await?;
-    Ok(ApiResponse::ok(true))
+    Ok(StatusCode::NO_CONTENT)
 }

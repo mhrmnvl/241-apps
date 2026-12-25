@@ -1,3 +1,4 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import type { BadgeVariants } from '@mts241alikhlash/ui/badge'
 import {
   ASSESSMENT_TYPES,
@@ -76,9 +77,7 @@ export function compareAssessmentItems(
     subjectName(left).localeCompare(subjectName(right), 'id', {
       numeric: true,
     }) ||
-    classroomName(left).localeCompare(classroomName(right), 'id', {
-      numeric: true,
-    }) ||
+    compareGrades(classroomName(left), classroomName(right)) ||
     left.name.localeCompare(right.name, 'id', { numeric: true })
   )
 }

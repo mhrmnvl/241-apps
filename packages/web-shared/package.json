@@ -23,7 +23,8 @@
     "clsx": "catalog:",
     "openapi-fetch": "catalog:",
     "tailwind-merge": "catalog:",
-    "vue-sonner": "catalog:"
+    "vue-sonner": "catalog:",
+    "zod": "catalog:"
   },
   "peerDependencies": {
     "vue": "^3.5.44",

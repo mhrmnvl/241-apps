@@ -45,6 +45,7 @@ pub(super) const DETAIL_SELECT: &str = "
     FROM teaching_assignments ta
     JOIN subjects subj ON subj.id = ta.subject_id
     JOIN classrooms c ON c.id = ta.classroom_id
+    JOIN grades g ON g.id = c.grade_id
 ";
 
 #[derive(FromRow)]

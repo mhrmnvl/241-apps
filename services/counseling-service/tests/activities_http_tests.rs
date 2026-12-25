@@ -7,10 +7,10 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use counseling_service::app::build_router;
-use counseling_service::platform::academic_lookup::HttpAcademicLookup;
-use counseling_service::platform::employee_lookup::HttpEmployeeLookup;
-use counseling_service::platform::profile_lookup::HttpProfileLookup;
-use counseling_service::platform::student_lookup::HttpStudentLookup;
+use counseling_service::clients::academic_lookup::HttpAcademicLookup;
+use counseling_service::clients::employee_lookup::HttpEmployeeLookup;
+use counseling_service::clients::profile_lookup::HttpProfileLookup;
+use counseling_service::clients::student_lookup::HttpStudentLookup;
 use counseling_service::state::CounselingState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
@@ -572,7 +572,7 @@ async fn verify_doc_delete(
         None,
     )
     .await?;
-    assert_eq!(del_doc_ok, StatusCode::OK);
+    assert_eq!(del_doc_ok, StatusCode::NO_CONTENT);
     assert!(!storage.contains(pdf_key).await);
     Ok(())
 }
@@ -599,7 +599,7 @@ async fn verify_doc_and_activity_cleanup(
         None,
     )
     .await?;
-    assert_eq!(del_act_ok, StatusCode::OK);
+    assert_eq!(del_act_ok, StatusCode::NO_CONTENT);
     assert!(!storage.contains(&png_key).await);
 
     let (get_deleted, _) = send_json(

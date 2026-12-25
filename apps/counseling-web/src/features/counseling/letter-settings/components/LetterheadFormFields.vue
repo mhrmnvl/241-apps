@@ -6,6 +6,7 @@ import { Textarea } from '@mts241alikhlash/ui/textarea'
 defineProps<{
   disabled?: boolean
   previewNumber: string
+  contact: string
 }>()
 </script>
 
@@ -82,35 +83,6 @@ defineProps<{
 
     <FloatingField
       v-slot="{ componentField }"
-      name="phone"
-      label="Telepon Madrasah"
-    >
-      <FormControl>
-        <Input
-          v-bind="componentField"
-          maxlength="40"
-          :disabled="disabled"
-        />
-      </FormControl>
-    </FloatingField>
-
-    <FloatingField
-      v-slot="{ componentField }"
-      name="email"
-      label="Email Madrasah"
-    >
-      <FormControl>
-        <Input
-          v-bind="componentField"
-          type="email"
-          maxlength="150"
-          :disabled="disabled"
-        />
-      </FormControl>
-    </FloatingField>
-
-    <FloatingField
-      v-slot="{ componentField }"
       name="accreditationBar"
       label="Baris Akreditasi / NSM"
     >
@@ -154,23 +126,11 @@ defineProps<{
       </FormControl>
     </FloatingField>
 
-    <div class="sm:col-span-2">
-      <FloatingField
-        v-slot="{ componentField }"
-        name="addressLines"
-        label="Alamat Kop Surat"
-        required
-      >
-        <FormControl>
-          <Textarea
-            v-bind="componentField"
-            rows="2"
-            maxlength="1000"
-            :disabled="disabled"
-          />
-        </FormControl>
-      </FloatingField>
-    </div>
+    <p class="text-sm text-muted-foreground sm:col-span-2">
+      Alamat, telepon, dan email diambil dari menu Profil Sekolah di aplikasi
+      Admin:
+      <span class="text-foreground">{{ contact }}</span>
+    </p>
 
     <div class="sm:col-span-2">
       <FloatingField

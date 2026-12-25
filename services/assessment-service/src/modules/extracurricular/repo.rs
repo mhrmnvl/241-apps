@@ -97,12 +97,12 @@ async fn apply_score_row(
         sqlx::query(
             "INSERT INTO extracurricular_scores \
                  (extracurricular_id, enrollment_id, semester_id, grade, description, updated_at) \
-             VALUES ($1, $2, $3, $4, $5, NOW()) \
+             VALUES ($1, $2, $3, $4, $5, now()) \
              ON CONFLICT (extracurricular_id, enrollment_id) DO UPDATE SET \
                  semester_id = EXCLUDED.semester_id, \
                  grade = EXCLUDED.grade, \
                  description = EXCLUDED.description, \
-                 updated_at = NOW()",
+                 updated_at = now()",
         )
         .bind(extracurricular_id)
         .bind(row.enrollment_id)

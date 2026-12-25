@@ -11,7 +11,7 @@ use crate::modules::reference_data::repo;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateConditionInput {
+pub(crate) struct CreateConditionInput {
     pub code: String,
     pub name: String,
     #[serde(default = "default_true")]
@@ -20,7 +20,7 @@ pub struct CreateConditionInput {
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateConditionInput {
+pub(crate) struct UpdateConditionInput {
     pub code: Option<String>,
     pub name: Option<String>,
     pub is_usable: Option<bool>,

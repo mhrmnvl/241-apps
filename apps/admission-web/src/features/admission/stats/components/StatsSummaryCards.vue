@@ -66,7 +66,7 @@ defineProps<{
       </CardHeader>
       <CardContent variant="standard">
         <p class="text-2xl font-semibold tabular-nums">{{ enrolled }}</p>
-        <p class="text-xs text-muted-foreground">Sudah menjadi santri</p>
+        <p class="text-xs text-muted-foreground">Sudah menjadi siswa</p>
       </CardContent>
     </Card>
   </div>

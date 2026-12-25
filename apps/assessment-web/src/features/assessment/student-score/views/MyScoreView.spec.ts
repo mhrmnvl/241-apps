@@ -15,9 +15,6 @@ vi.mock('@mts241alikhlash/platform/auth', () => ({
   useRoleGuard: () => ({
     can: () => false,
   }),
-  useAuthSession: () => ({
-    hasPermission: () => false,
-  }),
 }))
 
 const mockedListMyScores = vi.mocked(studentScoreApi.listMyScores)

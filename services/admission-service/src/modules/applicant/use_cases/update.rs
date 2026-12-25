@@ -8,6 +8,7 @@ use super::update_addresses::resolve_addresses;
 use super::update_refs::{
     SettledParent, build_option_checks, collect_attachment_file_ids, fetch_and_verify_options,
 };
+use crate::clients::option_lists::OptionListKey;
 use crate::modules::applicant::domain::dto_detail::ApplicationDetailDto;
 use crate::modules::applicant::domain::dto_request::{
     UpdateApplicationScholarshipRequest, UpdateMyApplicationRequest,
@@ -20,7 +21,6 @@ use crate::modules::applicant::repo::reader::find_application_detail_by_id;
 use crate::modules::applicant::repo::reader::find_application_detail_by_user;
 use crate::modules::applicant::repo::reader_refs::count_owned_files;
 use crate::modules::applicant::repo::writer::update_application_tx;
-use crate::platform::option_lists::OptionListKey;
 use crate::shared::enums::is_editable;
 use crate::state::AdmissionState;
 
@@ -81,7 +81,7 @@ async fn apply_update(
     if !is_editable(app.status) {
         return Err(AppError::conflict("APPLICATION_NOT_EDITABLE"));
     }
-    let validated = validate_update_request(&req)?;
+    let validated = validate_update_request(&mut req)?;
     let settled_parents = settle_parents_input(&mut req, validated.parent_birth_dates);
     let scholarships =
         verify_options_and_files(state, &app, &mut req, settled_parents.as_deref()).await?;
@@ -115,7 +115,7 @@ async fn apply_update(
         .ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))
 }
 
-pub async fn update_my_application(
+pub(crate) async fn update_my_application(
     state: &AdmissionState,
     user_id: Uuid,
     req: UpdateMyApplicationRequest,
@@ -127,7 +127,7 @@ pub async fn update_my_application(
     apply_update(state, app, req).await
 }
 
-pub async fn update_application_by_id(
+pub(crate) async fn update_application_by_id(
     state: &AdmissionState,
     application_id: Uuid,
     req: UpdateMyApplicationRequest,

@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -57,7 +58,7 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
     semesters,
     (list) => {
       if (list.length === 0 || selectedSemesterId.value) return
-      const active = list.find((s) => s.isActive) ?? list[0]
+      const active = findActive(list)
       if (active) selectedSemesterId.value = active.id
     },
     { immediate: true },

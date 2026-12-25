@@ -1,3 +1,5 @@
+mod common;
+
 use std::collections::HashMap;
 use std::io::{Cursor, Read, Write};
 use std::sync::Arc;
@@ -10,6 +12,11 @@ use axum::body::{Body, to_bytes};
 use axum::extract::DefaultBodyLimit;
 use axum::http::{Method, Request, StatusCode, header};
 use calamine::{Reader, Xlsx};
+use exam_service::clients::academic::HttpAcademicLookup;
+use exam_service::clients::assessment::HttpScorePublisher;
+use exam_service::clients::employee::HttpEmployeeLookup;
+use exam_service::clients::identity::HttpIdentityDirectory;
+use exam_service::clients::student::HttpStudentLookup;
 use exam_service::modules::exam_packages::{
     ExamPackageStatus, find_package_detail, router as packages_router,
 };
@@ -17,11 +24,6 @@ use exam_service::modules::question_imports::{
     QuestionImportsApi, bulk_router as imports_bulk_router, upload_router as imports_upload_router,
 };
 use exam_service::modules::questions::{QuestionPin, find_pinned_versions};
-use exam_service::platform::academic::HttpAcademicLookup;
-use exam_service::platform::assessment::HttpScorePublisher;
-use exam_service::platform::employee::HttpEmployeeLookup;
-use exam_service::platform::identity::HttpIdentityDirectory;
-use exam_service::platform::student::HttpStudentLookup;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::cache::TtlCache;
@@ -119,10 +121,8 @@ fn make_state(
         student: Arc::new(HttpStudentLookup::new(client.clone(), mock_uri.to_owned())),
         identity_directory: Arc::new(HttpIdentityDirectory::new(client, mock_uri.to_owned())),
         score_publisher: Arc::new(HttpScorePublisher::new(
-            http,
+            ServiceClient::new(http, "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123".to_owned(),
-            Duration::from_secs(3),
         )),
         my_exams_cache: Arc::new(TtlCache::new(
             MY_EXAMS_CACHE_TTL,
@@ -184,7 +184,7 @@ async fn mount_nik(server: &MockServer, nik: &str, user_id: Option<Uuid>) {
         .and(path("/accounts/lookup"))
         .and(query_param("nik", nik))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "nikOwnerId": user_id }
+            "data": { "usernameTaken": false, "nikOwnerId": user_id }
         })))
         .mount(server)
         .await;
@@ -200,7 +200,7 @@ async fn mount_academic(
     Mock::given(method("GET"))
         .and(path("/semesters/active"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": semester_id, "academicYearId": Uuid::new_v4() }
+            "data": { "id": semester_id, "academicYearId": Uuid::new_v4(), "typeCode": "ODD" }
         })))
         .mount(server)
         .await;
@@ -209,11 +209,7 @@ async fn mount_academic(
         .and(query_param("employeeId", employee_id.to_string()))
         .and(query_param("semesterId", semester_id.to_string()))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{
-                "subjectId": subject_id,
-                "subjectName": "Matematika",
-                "classroomGradeId": grade_id
-            }]
+            "data": [common::teaching_assignment(subject_id, Uuid::new_v4(), grade_id)]
         })))
         .mount(server)
         .await;

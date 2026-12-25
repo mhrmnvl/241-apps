@@ -115,13 +115,13 @@
   "/profile/1/1/edit": {
     "no session": "login /login",
     "no permission": "not-found /",
-    "profiles.update": "profile-other-edit /profile/1/1/edit",
+    "users.update": "profile-other-edit /profile/1/1/edit",
     "unrelated admission-announcements.read": "not-found /"
   },
   "/profile/1/1": {
     "no session": "login /login",
     "no permission": "not-found /",
-    "profiles.read": "profile-other-view /profile/1/1",
+    "users.read": "profile-other-view /profile/1/1",
     "unrelated admission-announcements.read": "not-found /"
   },
   "/login": {

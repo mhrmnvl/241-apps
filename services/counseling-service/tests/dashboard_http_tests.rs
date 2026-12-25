@@ -7,10 +7,10 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use counseling_service::app::build_router;
-use counseling_service::platform::academic_lookup::HttpAcademicLookup;
-use counseling_service::platform::employee_lookup::HttpEmployeeLookup;
-use counseling_service::platform::profile_lookup::HttpProfileLookup;
-use counseling_service::platform::student_lookup::HttpStudentLookup;
+use counseling_service::clients::academic_lookup::HttpAcademicLookup;
+use counseling_service::clients::employee_lookup::HttpEmployeeLookup;
+use counseling_service::clients::profile_lookup::HttpProfileLookup;
+use counseling_service::clients::student_lookup::HttpStudentLookup;
 use counseling_service::state::CounselingState;
 use jiff::civil::Date;
 use platform_core::audit_log::HttpAuditLogClient;
@@ -25,7 +25,7 @@ use sqlx::PgPool;
 use tokio::sync::Mutex;
 use tower::ServiceExt;
 use uuid::Uuid;
-use wiremock::matchers::{body_json, method, path, query_param};
+use wiremock::matchers::{body_json, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -171,9 +171,9 @@ async fn mount_semesters_and_classrooms(server: &MockServer, ids: &DashIds) {
         .and(path("/semesters/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
-                { "id": ids.sem_active, "academicYearName": "2026/2027", "typeName": "Ganjil", "isActive": true },
-                { "id": ids.sem_active_2, "academicYearName": "2026/2027", "typeName": "Genap", "isActive": false },
-                { "id": ids.sem_old, "academicYearName": "2025/2026", "typeName": "Genap", "isActive": false }
+                { "id": ids.sem_active, "academicYearId": Uuid::new_v4(), "academicYearName": "2026/2027", "typeCode": "ODD", "typeName": "Ganjil", "isActive": true },
+                { "id": ids.sem_active_2, "academicYearId": Uuid::new_v4(), "academicYearName": "2026/2027", "typeCode": "EVEN", "typeName": "Genap", "isActive": false },
+                { "id": ids.sem_old, "academicYearId": Uuid::new_v4(), "academicYearName": "2025/2026", "typeCode": "EVEN", "typeName": "Genap", "isActive": false }
             ]
         })))
         .mount(server)
@@ -181,7 +181,7 @@ async fn mount_semesters_and_classrooms(server: &MockServer, ids: &DashIds) {
     Mock::given(method("GET"))
         .and(path("/classrooms/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": ids.classroom_id, "code": "8A", "name": "VIII-A" }]
+            "data": [{ "id": ids.classroom_id, "code": "8A", "name": "VIII-A", "displayName": "VIII-A", "gradeId": Uuid::new_v4(), "academicYearId": Uuid::new_v4() }]
         })))
         .mount(server)
         .await;
@@ -189,19 +189,11 @@ async fn mount_semesters_and_classrooms(server: &MockServer, ids: &DashIds) {
 
 async fn mount_semesters_and_lookups(server: &MockServer, ids: &DashIds) {
     mount_semesters_and_classrooms(server, ids).await;
-    Mock::given(method("GET"))
-        .and(path("/students/directory"))
-        .and(query_param("status", "ACTIVE"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": ids.stu_a, "userId": ids.stu_a_user, "nis": "241001", "activeClassroomId": ids.classroom_id }]
-        })))
-        .mount(server)
-        .await;
     Mock::given(method("POST"))
         .and(path("/students/by-ids"))
         .and(body_json(json!({ "ids": [ids.stu_a] })))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": ids.stu_a, "userId": ids.stu_a_user, "nis": "241001" }]
+            "data": [{ "id": ids.stu_a, "userId": ids.stu_a_user, "nis": "241001", "activeClassroomId": ids.classroom_id }]
         })))
         .mount(server)
         .await;
@@ -299,7 +291,7 @@ async fn seed_dashboard_violations(
     for (st, pts) in [("OPEN", 10), ("FOLLOW_UP", 15), ("RESOLVED", 5)] {
         insert_incident(pool, a, ids.sem_active, ("VIOLATION", st), today, pts).await?;
     }
-    let e = (ids.stu_e, Uuid::new_v4(), "Santri E");
+    let e = (ids.stu_e, Uuid::new_v4(), "Siswa E");
     insert_incident(pool, e, ids.sem_old, ("VIOLATION", "OPEN"), prev_month, 10).await?;
     Ok(())
 }
@@ -310,11 +302,11 @@ async fn seed_dashboard_tardiness(
     today: Date,
     prev_month: Date,
 ) -> Result<(), sqlx::Error> {
-    let b = (ids.stu_b, Uuid::new_v4(), "Santri B");
+    let b = (ids.stu_b, Uuid::new_v4(), "Siswa B");
     for _ in 0..3 {
         insert_incident(pool, b, ids.sem_active, ("TARDINESS", "OPEN"), today, 2).await?;
     }
-    let e = (ids.stu_e, Uuid::new_v4(), "Santri E");
+    let e = (ids.stu_e, Uuid::new_v4(), "Siswa E");
     insert_incident(pool, e, ids.sem_old, ("TARDINESS", "OPEN"), prev_month, 2).await?;
     let a = (ids.stu_a, ids.stu_a_user, "Ahmad Fauzi");
     let del_inc = insert_incident(pool, a, ids.sem_active, ("TARDINESS", "OPEN"), today, 2).await?;
@@ -331,9 +323,9 @@ async fn seed_dashboard_warnings(
     today: Date,
     prev_month: Date,
 ) -> Result<(), sqlx::Error> {
-    let c = (ids.stu_c, "Santri C");
-    let d = (ids.stu_d, "Santri D");
-    let e = (ids.stu_e, "Santri E");
+    let c = (ids.stu_c, "Siswa C");
+    let d = (ids.stu_d, "Siswa D");
+    let e = (ids.stu_e, "Siswa E");
     insert_warning(
         pool,
         c,
@@ -753,14 +745,14 @@ async fn references_allow_module_permissions_and_forbid_zero_permissions(
     .await;
     mount_identity(&server, "tok-zero", Uuid::new_v4(), &[]).await;
     Mock::given(method("GET"))
-        .and(path("/students/internal/search"))
+        .and(path("/students/options"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
                 "id": ids.stu_a,
                 "userId": ids.stu_a_user,
                 "nis": "241001",
                 "status": "ACTIVE",
-                "fullName": "Ahmad Fauzi"
+                "name": "Ahmad Fauzi"
             }]
         })))
         .mount(&server)

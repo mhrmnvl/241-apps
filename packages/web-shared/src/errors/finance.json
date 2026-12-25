@@ -96,7 +96,6 @@
   "FUND_TRANSFER_NOT_FOUND": "Pindah pos tidak ditemukan.",
   "INSUFFICIENT_SAVINGS_BALANCE": "Saldo tabungan siswa tidak mencukupi.",
   "INVALID_PAYROLL_DIFFERENCE": "Nominal selisih gaji tidak valid.",
-  "INVALID_RUPIAH_AMOUNT": "Nominal harus berupa bilangan bulat dan tidak boleh negatif.",
   "JOURNAL_ALREADY_REVERSED": "Entri jurnal sudah dibalik sebelumnya.",
   "JOURNAL_LINE_ACCOUNT_INACTIVE": "Baris {line} merujuk akun yang tidak aktif.",
   "JOURNAL_LINE_ACCOUNT_NOT_FOUND": "Baris {line} merujuk akun yang tidak dikenal.",

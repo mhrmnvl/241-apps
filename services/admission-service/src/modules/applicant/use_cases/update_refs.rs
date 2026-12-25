@@ -6,6 +6,8 @@ use platform_core::error::AppError;
 use tokio::task::JoinSet;
 use uuid::Uuid;
 
+use crate::clients::option_lists::{OptionListKey, OptionRef};
+use crate::clients::reference_lookup::ReferenceLookupPort;
 use crate::modules::applicant::domain::dto_detail::ApplicationDetailDto;
 use crate::modules::applicant::domain::dto_request::{
     UpdateApplicationParentRequest, UpdateMyApplicationRequest,
@@ -14,12 +16,10 @@ use crate::modules::applicant::domain::options::{
     OptionCheck, collect_wanted_option_ids, verify_option_checks,
 };
 use crate::modules::applicant::domain::parents::GuardianCandidate;
-use crate::platform::option_lists::{OptionListKey, OptionRef};
-use crate::platform::reference_lookup::ReferenceLookupPort;
 use crate::shared::enums::ParentRelation;
 
 #[derive(Debug, Clone)]
-pub struct SettledParent {
+pub(crate) struct SettledParent {
     pub req: UpdateApplicationParentRequest,
     pub birth_date: Option<Date>,
     pub is_primary: bool,
@@ -119,7 +119,7 @@ fn row_pair_check(
     }
 }
 
-pub fn build_option_checks(
+pub(crate) fn build_option_checks(
     app: &ApplicationDetailDto,
     req: &UpdateMyApplicationRequest,
     parents: Option<&[SettledParent]>,
@@ -163,7 +163,7 @@ pub fn build_option_checks(
     checks
 }
 
-pub async fn fetch_and_verify_options(
+pub(crate) async fn fetch_and_verify_options(
     checks: &[OptionCheck],
     lookup: &Arc<dyn ReferenceLookupPort>,
 ) -> Result<HashMap<(OptionListKey, Uuid), OptionRef>, AppError> {
@@ -187,7 +187,7 @@ pub async fn fetch_and_verify_options(
     Ok(found)
 }
 
-pub fn collect_attachment_file_ids(req: &UpdateMyApplicationRequest) -> Vec<Uuid> {
+pub(crate) fn collect_attachment_file_ids(req: &UpdateMyApplicationRequest) -> Vec<Uuid> {
     let mut ids = HashSet::new();
     if let Some(rows) = &req.achievements {
         ids.extend(rows.iter().filter_map(|r| r.file_id));

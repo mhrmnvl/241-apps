@@ -17,6 +17,7 @@ import type { SignerRoleSlot } from '../types'
 
 defineProps<{
   employees: readonly EmployeeRef[]
+  linked: boolean
   disabled?: boolean
 }>()
 
@@ -113,7 +114,7 @@ function onEmployeeChange(
         <Input
           v-bind="componentField"
           maxlength="150"
-          :disabled="disabled"
+          :disabled="disabled || linked"
         />
       </FormControl>
     </FloatingField>
@@ -143,7 +144,7 @@ function onEmployeeChange(
       <Input
         v-bind="componentField"
         maxlength="50"
-        :disabled="disabled"
+        :disabled="disabled || linked"
       />
     </FormControl>
   </FloatingField>

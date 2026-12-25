@@ -1,3 +1,4 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import type { TeachingAssignment } from '@/features/lookup/teaching-assignment'
 import type { Semester } from '@/features/lookup/semester'
 
@@ -61,9 +62,7 @@ export function compareAssignmentsByClass(
 ): number {
   return (
     gradeLevelOf(left) - gradeLevelOf(right) ||
-    classroomLabel(left).localeCompare(classroomLabel(right), 'id', {
-      numeric: true,
-    }) ||
+    compareGrades(classroomLabel(left), classroomLabel(right)) ||
     teacherNameOf(left).localeCompare(teacherNameOf(right), 'id')
   )
 }

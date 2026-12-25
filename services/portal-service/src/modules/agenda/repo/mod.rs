@@ -2,7 +2,6 @@ pub(crate) mod commands;
 pub(crate) mod lifecycle_commands;
 pub(crate) mod public;
 pub(crate) mod queries;
-pub(crate) mod slugs;
 
 use platform_core::error::AppError;
 use sqlx::FromRow;
@@ -88,13 +87,4 @@ impl AgendaDbRow {
 
 pub(super) fn map_records(rows: Vec<AgendaDbRow>) -> Result<Vec<AgendaRecord>, AppError> {
     rows.into_iter().map(AgendaDbRow::into_record).collect()
-}
-
-pub(super) fn map_slug_conflict(err: sqlx::Error) -> AppError {
-    if let sqlx::Error::Database(ref db) = err
-        && db.code().as_deref() == Some("23505")
-    {
-        return AppError::conflict("DUPLICATE_SLUG");
-    }
-    AppError::from(err)
 }

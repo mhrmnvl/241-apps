@@ -56,7 +56,7 @@ function handleOpenChange(next: boolean): void {
   <FormDialog
     :open="open"
     title="Tambah Pendaftar"
-    description="Buat akun untuk calon santri. Setelah akun dibuat, Anda dapat langsung melengkapi formulirnya."
+    description="Buat akun untuk calon siswa. Setelah akun dibuat, Anda dapat langsung melengkapi formulirnya."
     submit-label="Simpan"
     submitting-label="Menyimpan..."
     :submitting="isSubmitting"

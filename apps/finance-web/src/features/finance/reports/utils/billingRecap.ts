@@ -64,7 +64,7 @@ export function buildGradeBillingProgress(
     if (bill.status === 'VOIDED') continue
     const groupName =
       studentGradeByUserId.get(bill.payerUserId) ??
-      (bill.payerKind === 'APPLICANT' ? 'Pendaftar PSB' : 'Tanpa Tingkat')
+      (bill.payerKind === 'APPLICANT' ? 'Pendaftar PPDB' : 'Tanpa Tingkat')
     const netBilled = Math.max(
       0,
       bill.totalAmount - bill.waivedAmount - bill.writtenOffAmount,

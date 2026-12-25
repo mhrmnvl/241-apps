@@ -2,6 +2,7 @@ use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 
 use platform_core::error::AppError;
+use platform_core::ids::check_batch;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -9,7 +10,6 @@ use uuid::Uuid;
 pub const SCHOOL_CODE: &str = "241";
 pub const GRADE_LEVEL_WIDTH: usize = 2;
 pub const ORDINAL_WIDTH: usize = 3;
-pub const MAX_LOOKUP_STUDENT_IDS: usize = 500;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -46,10 +46,7 @@ pub struct LookupParticipantNumbersInput {
 
 impl LookupParticipantNumbersInput {
     pub(crate) fn validate(&self) -> Result<(), AppError> {
-        if self.student_ids.len() > MAX_LOOKUP_STUDENT_IDS {
-            return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_LOOKUP_STUDENT_IDS));
-        }
-        Ok(())
+        check_batch(self.student_ids.len())
     }
 }
 

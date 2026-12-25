@@ -1,5 +1,5 @@
 pub(crate) mod balances;
-pub mod dto;
+pub(crate) mod dto;
 pub(crate) mod requests;
 pub(crate) mod types;
 

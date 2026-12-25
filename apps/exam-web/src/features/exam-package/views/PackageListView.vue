@@ -11,7 +11,7 @@ import {
   ServiceUnavailable,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   categoryOf,
   sectionPrefixOf,
@@ -25,7 +25,7 @@ import { usePackageListScope } from '../composables/usePackageListScope'
 import { useExamPackageStore } from '../stores/examPackageStore'
 
 const router = useRouter()
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 const store = useExamPackageStore()
 const { subjectOptions, gradeOptions } = storeToRefs(store)
 
@@ -75,15 +75,13 @@ const onScheduled = (type: ExamType) =>
   >
     <template #actions>
       <Button
-        v-if="hasPermission('exam-packages.create')"
+        v-if="can('exam-packages.create')"
         class="shrink-0"
         @click="createOpen = true"
       >
-        <Plus class="size-4" />
-        Tambah
+        <Plus class="size-4" /> Tambah
       </Button>
     </template>
-
     <ServiceUnavailable
       v-if="listError"
       :message="listError"
@@ -133,8 +131,7 @@ const onScheduled = (type: ExamType) =>
           class="relative shrink-0"
           @click="filterOpen = true"
         >
-          <Filter class="size-4" />
-          Filter
+          <Filter class="size-4" /> Filter
           <span
             v-if="activeFiltersCount"
             class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
@@ -153,7 +150,6 @@ const onScheduled = (type: ExamType) =>
         />
       </template>
     </DataTable>
-
     <template #dialogs>
       <PackageListDialogs
         v-model:filter-open="filterOpen"

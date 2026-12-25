@@ -13,9 +13,7 @@ const held = vi.hoisted(() => ({
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => held.codes.includes(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => held.codes.includes(code) }),
 }))
 
 vi.mock('../api/integrationsApi', () => ({
@@ -172,7 +170,7 @@ const sampleFunds = [
   {
     id: 'fund-tab',
     code: 'TABUNGAN',
-    name: 'Tabungan Santri',
+    name: 'Tabungan Siswa',
     restriction: 'RESTRICTED' as const,
     kind: 'SAVINGS' as const,
     description: null,
@@ -524,7 +522,7 @@ describe('IntegrationsView', () => {
     const fund0 = dialog.get('[data-testid="payroll-alloc-fund-0"]')
     expect(fund0.text()).toContain('SPP')
     expect(fund0.text()).toContain('BOS')
-    expect(fund0.text()).not.toContain('Tabungan Santri')
+    expect(fund0.text()).not.toContain('Tabungan Siswa')
 
     await dialog.get('[data-testid="add-payroll-allocation"]').trigger('click')
     await flushPromises()

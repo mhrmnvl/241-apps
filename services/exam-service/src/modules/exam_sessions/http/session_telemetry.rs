@@ -11,7 +11,7 @@ use uuid::Uuid;
 use crate::modules::exam_sessions::domain::client_gate::{
     parse_device_id_header, platform_from_headers,
 };
-use crate::modules::exam_sessions::dtos::{
+use crate::modules::exam_sessions::dto::{
     RecordSessionEventsRequest, RecordSessionEventsResponseDto, RecordViolationsRequest,
     ResumeSessionRequest, ResumeSessionResponseDto, SessionHeartbeatDto, SessionSuspensionDto,
     SessionSuspensionRequest, ViolationCountDto,

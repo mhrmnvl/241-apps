@@ -3,10 +3,10 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::decorate::decorate_one;
-use crate::modules::report_cards::dtos::{ReportCardAttendanceDto, ReportCardDetailDto};
+use crate::modules::report_cards::dto::ReportCardDetailDto;
 use crate::modules::report_cards::repo::models::ReportCardRow;
 use crate::modules::report_cards::repo::{queries as repo, snapshot};
-use crate::shared::grading_query::get_attendance_status_counts;
+use crate::shared::attendance_days::absence_days;
 use crate::state::AssessmentState;
 
 fn not_found() -> AppError {
@@ -18,20 +18,16 @@ async fn assemble_detail(
     row: ReportCardRow,
 ) -> Result<ReportCardDetailDto, AppError> {
     let card_id = row.id;
-    let enrollment_id = row.enrollment_id;
-    let (card, counts, frozen) = tokio::try_join!(
+    let enrollment_ids = [row.enrollment_id];
+    let (card, counted, frozen) = tokio::try_join!(
         decorate_one(state, row),
-        get_attendance_status_counts(&state.pool, enrollment_id),
+        absence_days(&state.pool, &enrollment_ids),
         snapshot::find_snapshot_by_id(&state.pool, card_id),
     )?;
-    let fallback_attendance = ReportCardAttendanceDto {
-        sick: counts.sick,
-        excused: counts.excused,
-        absent: counts.absent,
-    };
+    let counted_absence = counted.into_values().next().unwrap_or_default();
     Ok(ReportCardDetailDto::from_card(
         card,
-        fallback_attendance,
+        counted_absence,
         frozen,
     ))
 }

@@ -63,7 +63,7 @@ const yearSelectId = useId()
           </Badge>
         </div>
         <DialogDescription>
-          Kelola penomoran induk santri (NIS) tahun ajaran dan status
+          Kelola penomoran induk siswa (NIS) tahun ajaran dan status
           sinkronisasi.
         </DialogDescription>
       </DialogHeader>
@@ -104,10 +104,10 @@ const yearSelectId = useId()
           variant="destructive"
         >
           <AlertTitle>
-            {{ syncPending }} santri belum diperbarui NIS-nya.
+            {{ syncPending }} siswa belum diperbarui NIS-nya.
           </AlertTitle>
           <AlertDescription>
-            Lakukan sinkronkan ulang agar nomor NIS tersimpan di data santri
+            Lakukan sinkronkan ulang agar nomor NIS tersimpan di data siswa
             aktif.
           </AlertDescription>
         </Alert>
@@ -149,7 +149,7 @@ const yearSelectId = useId()
             :disabled="acting"
             @click="emit('retrySync')"
           >
-            Sinkronkan santri
+            Sinkronkan siswa
           </Button>
           <Button
             v-if="currentYear && !currentYear.locked"

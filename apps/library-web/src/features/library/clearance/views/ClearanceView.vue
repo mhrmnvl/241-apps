@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { Filter } from '@lucide/vue'
 import {
   DataTable,
@@ -9,14 +10,7 @@ import {
   ServiceUnavailable,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
-import type { AcceptableValue } from '@mts241alikhlash/ui/select'
+import ClearanceFilters from '../components/ClearanceFilters.vue'
 import { createClearanceColumns } from '../components/clearanceColumns'
 import { useClearance } from '../composables/useClearance'
 
@@ -35,16 +29,8 @@ const {
 const filterOpen = ref(false)
 const columns = computed(() => createClearanceColumns())
 
-function onSemesterChange(val: AcceptableValue) {
-  if (typeof val === 'string') selectedSemesterId.value = val
-}
-
-function onClassroomChange(val: AcceptableValue) {
-  if (typeof val === 'string') selectedClassroomId.value = val
-}
-
 function resetFilters() {
-  const active = semesters.value.find((s) => s.isActive) ?? semesters.value[0]
+  const active = findActive(semesters.value)
   if (active) selectedSemesterId.value = active.id
   if (classrooms.value[0]) selectedClassroomId.value = classrooms.value[0].id
 }
@@ -58,14 +44,13 @@ function resetFilters() {
       message="Terjadi kesalahan saat mengambil data kelas atau semester."
       :retry="() => void refetch()"
     />
-
     <template v-else>
       <dl
         v-if="report"
         class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
       >
         <div class="flex flex-col gap-0.5">
-          <dt class="text-xs text-muted-foreground">Total Santri</dt>
+          <dt class="text-xs text-muted-foreground">Total Siswa</dt>
           <dd class="text-sm font-medium tabular-nums">
             {{ report.totalStudents }}
           </dd>
@@ -83,7 +68,6 @@ function resetFilters() {
           </dd>
         </div>
       </dl>
-
       <DataTable
         mobile="cards"
         :columns="columns"
@@ -91,52 +75,16 @@ function resetFilters() {
         :is-loading="isPending"
         hide-pagination
         hide-per-page
-        item-label="santri"
+        item-label="siswa"
       >
         <template #filters>
-          <Select
-            :model-value="selectedSemesterId"
-            @update:model-value="onSemesterChange"
-          >
-            <SelectTrigger
-              aria-label="Pilih semester"
-              class="w-48"
-            >
-              <SelectValue placeholder="Pilih semester" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem
-                v-for="sem in semesters"
-                :key="sem.id"
-                :value="sem.id"
-              >
-                {{ sem.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select
-            :model-value="selectedClassroomId"
-            @update:model-value="onClassroomChange"
-          >
-            <SelectTrigger
-              aria-label="Pilih kelas"
-              class="w-40"
-            >
-              <SelectValue placeholder="Pilih kelas" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem
-                v-for="cls in classrooms"
-                :key="cls.id"
-                :value="cls.id"
-              >
-                {{ cls.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <ClearanceFilters
+            v-model:semester-id="selectedSemesterId"
+            v-model:classroom-id="selectedClassroomId"
+            :semesters="semesters"
+            :classrooms="classrooms"
+          />
         </template>
-
         <template #mobile-filter>
           <Button
             type="button"
@@ -144,19 +92,14 @@ function resetFilters() {
             class="shrink-0"
             @click="filterOpen = true"
           >
-            <Filter aria-hidden="true" />
-            Filter
+            <Filter aria-hidden="true" /> Filter
           </Button>
         </template>
-
         <template #empty>
-          <DataTableEmpty
-            message="Belum ada data santri pada kelas terpilih."
-          />
+          <DataTableEmpty message="Belum ada data siswa pada kelas terpilih." />
         </template>
       </DataTable>
     </template>
-
     <template #dialogs>
       <FilterDialog
         v-if="!isError"
@@ -165,40 +108,13 @@ function resetFilters() {
         description="Pilih semester dan kelas untuk laporan bebas pustaka."
         @reset="resetFilters"
       >
-        <Select
-          :model-value="selectedSemesterId"
-          @update:model-value="onSemesterChange"
-        >
-          <SelectTrigger class="w-full">
-            <SelectValue placeholder="Pilih semester" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem
-              v-for="sem in semesters"
-              :key="sem.id"
-              :value="sem.id"
-            >
-              {{ sem.name }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-        <Select
-          :model-value="selectedClassroomId"
-          @update:model-value="onClassroomChange"
-        >
-          <SelectTrigger class="w-full">
-            <SelectValue placeholder="Pilih kelas" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem
-              v-for="cls in classrooms"
-              :key="cls.id"
-              :value="cls.id"
-            >
-              {{ cls.name }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
+        <ClearanceFilters
+          v-model:semester-id="selectedSemesterId"
+          v-model:classroom-id="selectedClassroomId"
+          :semesters="semesters"
+          :classrooms="classrooms"
+          full-width
+        />
       </FilterDialog>
     </template>
   </PageCard>

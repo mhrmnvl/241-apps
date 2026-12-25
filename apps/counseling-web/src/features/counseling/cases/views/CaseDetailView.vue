@@ -3,7 +3,7 @@ import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import {
   Tabs,
@@ -21,14 +21,12 @@ import type { UpdateCaseInput } from '../types'
 
 const route = useRoute()
 const router = useRouter()
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 
-const canUpdate = computed(() => hasPermission('counseling-cases.update'))
-const canCreateLetter = computed(() =>
-  hasPermission('counseling-letters.create'),
-)
+const canUpdate = computed(() => can('counseling-cases.update'))
+const canCreateLetter = computed(() => can('counseling-letters.create'))
 const canReadSensitiveSessions = computed(() =>
-  hasPermission('counseling-sessions.read-sensitive'),
+  can('counseling-sessions.read-sensitive'),
 )
 
 const caseId = computed(() => String(route.params.id ?? ''))
@@ -108,14 +106,12 @@ async function handleSyncIncidents(incidentIds: string[]) {
         @sync-incidents="handleSyncIncidents"
       />
     </template>
-
     <ServiceUnavailable
       v-if="isError"
       subject="Detail kasus konseling"
       message="Kasus konseling tidak ditemukan atau gagal diambil."
       :retry="() => void refetch()"
     />
-
     <div
       v-else-if="isPending"
       class="space-y-4"
@@ -123,10 +119,8 @@ async function handleSyncIncidents(incidentIds: string[]) {
       <Skeleton class="h-32 w-full rounded-lg" />
       <Skeleton class="h-48 w-full rounded-lg" />
     </div>
-
     <template v-else-if="caseDetail">
       <CaseSummaryBox :case-detail="caseDetail" />
-
       <Tabs v-model="activeTab">
         <TabsList>
           <TabsTrigger value="summary">
@@ -141,7 +135,6 @@ async function handleSyncIncidents(incidentIds: string[]) {
             Catatan Sesi BK ({{ caseDetail.sessionCount }})
           </TabsTrigger>
         </TabsList>
-
         <TabsContent
           value="summary"
           class="mt-4"
@@ -152,7 +145,6 @@ async function handleSyncIncidents(incidentIds: string[]) {
             @manage-incidents="openIncidents"
           />
         </TabsContent>
-
         <TabsContent
           v-if="canReadSensitiveSessions"
           value="sessions"

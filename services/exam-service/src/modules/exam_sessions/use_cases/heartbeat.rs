@@ -3,13 +3,13 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_sessions::domain::ExamSessionStatus;
-use crate::modules::exam_sessions::dtos::SessionHeartbeatDto;
+use crate::modules::exam_sessions::dto::SessionHeartbeatDto;
 use crate::modules::exam_sessions::repo;
 use crate::state::ExamState;
 
 use super::session_access::{SessionActor, load_owned};
 
-pub async fn session_heartbeat(
+pub(crate) async fn session_heartbeat(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,

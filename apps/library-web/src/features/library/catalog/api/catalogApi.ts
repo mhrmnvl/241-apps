@@ -28,7 +28,7 @@ export const catalogApi = {
     ),
 
   deleteCategory: (id: string) =>
-    unwrap(
+    unwrap<void>(
       libraryClient.DELETE('/library/categories/{id}', {
         params: { path: { id } },
       }),
@@ -56,7 +56,7 @@ export const catalogApi = {
     ),
 
   deleteTitle: (id: string) =>
-    unwrap(
+    unwrap<void>(
       libraryClient.DELETE('/library/titles/{id}', {
         params: { path: { id } },
       }),
@@ -93,7 +93,7 @@ export const catalogApi = {
     ),
 
   deleteCopy: (id: string) =>
-    unwrap(
+    unwrap<void>(
       libraryClient.DELETE('/library/copies/{id}', {
         params: { path: { id } },
       }),

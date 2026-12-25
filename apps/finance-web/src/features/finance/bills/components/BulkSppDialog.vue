@@ -75,7 +75,7 @@ const {
         <DialogTitle>Generate Tagihan SPP Massal</DialogTitle>
         <DialogDescription>
           Terbitkan tagihan bulanan secara idempoten dengan penerapan otomatis
-          keringanan santri yang berlaku.
+          keringanan siswa yang berlaku.
         </DialogDescription>
       </DialogHeader>
 

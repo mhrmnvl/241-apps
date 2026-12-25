@@ -1,5 +1,4 @@
 pub(crate) mod album_lifecycle;
-pub(crate) mod album_slugs;
 pub(crate) mod albums;
 pub(crate) mod discovery;
 pub(crate) mod photos;
@@ -141,13 +140,4 @@ impl PhotoDbRow {
             created_at: self.created_at.to_jiff(),
         }
     }
-}
-
-pub(super) fn map_slug_conflict(err: sqlx::Error) -> AppError {
-    if let sqlx::Error::Database(ref db) = err
-        && db.code().as_deref() == Some("23505")
-    {
-        return AppError::conflict("DUPLICATE_SLUG");
-    }
-    AppError::from(err)
 }

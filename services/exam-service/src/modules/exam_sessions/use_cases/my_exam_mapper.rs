@@ -10,13 +10,13 @@ use crate::modules::exam_schedules::{ExamLifecycle, ExamSchedule, ExamScheduleKi
 use crate::modules::exam_sessions::domain::ExamSession;
 use crate::modules::exam_sessions::domain::my_exam_status::my_exam_status;
 use crate::modules::exam_sessions::domain::session_times::effective_min_submit;
-use crate::modules::exam_sessions::dtos::MyExamDto;
+use crate::modules::exam_sessions::dto::MyExamDto;
 use crate::modules::exam_sessions::repo;
 use crate::modules::exam_sessions::repo::sessions::StudentSeatInfo;
 use crate::shared::policy::{ExamType, category_of, default_policy, try_parse_policy};
 use crate::state::ExamState;
 
-pub struct PlannedExam {
+pub(crate) struct PlannedExam {
     pub schedule: ExamSchedule,
     pub pkg: Option<ExamPackageDetail>,
     pub activity: Option<ExamActivity>,
@@ -25,7 +25,7 @@ pub struct PlannedExam {
     pub lifecycle: ExamLifecycle,
 }
 
-pub struct MyExamEnrichment {
+pub(crate) struct MyExamEnrichment {
     pub seat_of: HashMap<Uuid, StudentSeatInfo>,
     pub event_names: HashMap<Uuid, String>,
     pub participant_number: Option<String>,
@@ -60,7 +60,7 @@ fn collect_ids(planned: &[PlannedExam]) -> (Vec<Uuid>, Vec<Uuid>, Vec<Uuid>) {
     (open_events, all_events, subj_ids)
 }
 
-pub async fn load_enrichment(
+pub(crate) async fn load_enrichment(
     state: &ExamState,
     planned: &[PlannedExam],
     student_id: Uuid,
@@ -133,7 +133,7 @@ fn policy_min_submit(row: &PlannedExam) -> i32 {
     effective_min_submit(Some(&pol), row.schedule.min_submit_minutes)
 }
 
-pub fn build_my_exam_dto(
+pub(crate) fn build_my_exam_dto(
     row: &PlannedExam,
     enrichment: &MyExamEnrichment,
     now: Timestamp,

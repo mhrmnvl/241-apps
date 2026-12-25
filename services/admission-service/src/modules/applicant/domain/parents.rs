@@ -4,16 +4,16 @@ use uuid::Uuid;
 
 use crate::shared::enums::ParentRelation;
 
-pub const LIFE_STATUS_ALIVE: &str = "Masih hidup";
+pub(crate) const LIFE_STATUS_ALIVE: &str = "Masih hidup";
 
-pub trait GuardianCandidate {
+pub(crate) trait GuardianCandidate {
     fn relation(&self) -> ParentRelation;
     fn is_primary_flag(&self) -> Option<bool>;
     fn set_primary_flag(&mut self, primary: bool);
 }
 
 #[derive(Debug, Clone)]
-pub struct ParentFacts<'a> {
+pub(crate) struct ParentFacts<'a> {
     pub relation: ParentRelation,
     pub name: &'a str,
     pub nik: Option<&'a str>,
@@ -26,7 +26,7 @@ pub struct ParentFacts<'a> {
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
-pub struct ParentGaps {
+pub(crate) struct ParentGaps {
     pub missing: Vec<&'static str>,
     pub problems: Vec<Refusal>,
 }
@@ -43,7 +43,7 @@ fn has_text(val: Option<&str>) -> bool {
     val.is_some_and(|s| !s.trim().is_empty())
 }
 
-pub fn settle_guardian<T: GuardianCandidate>(parents: Vec<T>) -> Vec<T> {
+pub(crate) fn settle_guardian<T: GuardianCandidate>(parents: Vec<T>) -> Vec<T> {
     let chosen = parents
         .iter()
         .find(|parent| parent.is_primary_flag() == Some(true))
@@ -98,7 +98,7 @@ where
     }
 }
 
-pub fn parent_gaps<'a, F>(
+pub(crate) fn parent_gaps<'a, F>(
     parents: &[ParentFacts<'_>],
     student_nik: Option<&str>,
     status_name: F,

@@ -21,7 +21,7 @@ const ALL_TWELVE_APPS: SsoApp[] = [
   { key: 'inventory', label: 'Inventaris', url: 'http://localhost:5179' },
   { key: 'correspondence', label: 'Persuratan', url: 'http://localhost:5184' },
   { key: 'admission', label: 'PPDB', url: 'http://localhost:5181' },
-  { key: 'portal', label: 'Portal', url: 'http://localhost:5182' },
+  { key: 'portal', label: 'Website Sekolah', url: 'http://localhost:5182' },
   { key: 'admin', label: 'Administrasi', url: 'http://localhost:5183' },
 ]
 

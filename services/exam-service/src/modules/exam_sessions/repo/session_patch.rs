@@ -10,7 +10,7 @@ use crate::modules::exam_sessions::domain::{
 use super::{SESSION_COLS, SessionRow};
 
 #[derive(Debug, Clone, Default)]
-pub enum PatchNullable<T> {
+pub(crate) enum PatchNullable<T> {
     #[default]
     Keep,
     Clear,
@@ -28,7 +28,7 @@ impl<T: Clone> PatchNullable<T> {
 }
 
 #[derive(Debug, Clone, Default)]
-pub struct SessionPatch {
+pub(crate) struct SessionPatch {
     pub device_id: PatchNullable<String>,
     pub status: Option<ExamSessionStatus>,
     pub submitted_at: PatchNullable<Timestamp>,
@@ -52,7 +52,7 @@ pub struct SessionPatch {
     pub unsynced_count: Option<i32>,
 }
 
-pub async fn lock_session_tx(
+pub(crate) async fn lock_session_tx(
     conn: &mut PgConnection,
     session_id: Uuid,
 ) -> Result<Option<ExamSession>, AppError> {
@@ -64,7 +64,7 @@ pub async fn lock_session_tx(
     row.map(TryInto::try_into).transpose()
 }
 
-pub async fn update_session_with_patch(
+pub(crate) async fn update_session_with_patch(
     conn: &mut PgConnection,
     cur: &ExamSession,
     p: &SessionPatch,
@@ -77,7 +77,7 @@ pub async fn update_session_with_patch(
              requires_token_reentry = $13, locked_by_violation = $14, client = $15,
              extra_minutes = $16, shuffle_seed = $17, started_at = $18, deadline = $19,
              finalize_at = $20, synced_answer_count = $21, unsynced_count = $22,
-             updated_at = NOW()
+             updated_at = now()
          WHERE id = $1
          RETURNING {SESSION_COLS}"
     );

@@ -120,7 +120,7 @@ function toStr(val: string | number | null | undefined): string {
       :disabled="isSaving"
       :invalid="!!fileError"
       aria-label="Pilih bukti transfer"
-      hint="JPG, PNG, atau PDF, maks. 5 MB"
+      hint="JPG, PNG, atau PDF, maks. 10 MB"
       @change="emit('pickFile', $event)"
       @clear="emit('clearFile')"
     />

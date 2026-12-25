@@ -4,7 +4,7 @@ use platform_core::error::AppError;
 use regex::Regex;
 
 use crate::shared::archive_guard::{TOO_BIG, XmlBudget};
-pub use crate::shared::xlsx_guard::UNREADABLE_XLSX;
+pub(super) use crate::shared::xlsx_guard::UNREADABLE_XLSX;
 use crate::shared::xlsx_guard::{
     CountedPartLimit, XlsxGuardConfig, sanitize_xlsx, strip_leading_slash,
 };
@@ -20,11 +20,11 @@ const MAX_SHEET_ELEMENTS: usize = 60_000;
 const MAX_MERGED_CELLS: usize = 5_000;
 const MAX_MERGE_ROW: usize = 2_000;
 
-pub const TOO_MANY_SHEETS: &str = "TOO_MANY_WORKSHEETS";
-pub const WIDE_MERGE: &str = "MERGED_CELLS_TOO_WIDE";
-pub const TOO_MANY_CELLS: &str = "TOO_MANY_CELLS";
-pub const TOO_MANY_STRINGS: &str = "TOO_MANY_STRINGS";
-pub const TOO_MANY_STYLES: &str = "TOO_MANY_CELL_STYLES";
+pub(super) const TOO_MANY_SHEETS: &str = "TOO_MANY_WORKSHEETS";
+pub(super) const WIDE_MERGE: &str = "MERGED_CELLS_TOO_WIDE";
+pub(super) const TOO_MANY_CELLS: &str = "TOO_MANY_CELLS";
+pub(super) const TOO_MANY_STRINGS: &str = "TOO_MANY_STRINGS";
+pub(super) const TOO_MANY_STYLES: &str = "TOO_MANY_CELL_STYLES";
 
 const SHEET_LAYOUT: &[&str] = &[
     "cols",
@@ -150,7 +150,7 @@ fn tally_sheet_open(
     Ok(())
 }
 
-pub fn prepare_xlsx(bytes: &[u8]) -> Result<Vec<u8>, AppError> {
+pub(super) fn prepare_xlsx(bytes: &[u8]) -> Result<Vec<u8>, AppError> {
     let mut tally = SheetTally::default();
     sanitize_xlsx(bytes, &QUESTION_XLSX_CONFIG, |local, mref| {
         tally_sheet_open(local, mref, &mut tally)

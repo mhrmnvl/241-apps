@@ -118,7 +118,7 @@ pub(super) async fn load_and_map_letter_detail(
     let attachments = repo::attachment_cmds::list_letter_attachments(&state.pool, r.id).await?;
     let (linked_inc, linked_case, linked_act) =
         repo::relations::load_linked_summaries(&state.pool, &r).await?;
-    let (letterhead, signers) = resolve_letterhead_and_signers(&state.pool, &r).await?;
+    let (letterhead, signers) = resolve_letterhead_and_signers(state, &r).await?;
     let signed_archive = match r.signed_archive_attachment_id {
         Some(aid) => repo::relations::find_attachments_map_by_ids(&state.pool, &[aid])
             .await?

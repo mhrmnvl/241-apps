@@ -85,7 +85,7 @@ const filterOpen = ref(false)
     <template #header-right>
       <SearchInput
         :model-value="search"
-        placeholder="Cari no. izin, santri, alasan..."
+        placeholder="Cari no. izin, siswa, alasan..."
         class="w-48"
         @update:model-value="emit('update:search', $event ?? '')"
       />
@@ -106,14 +106,14 @@ const filterOpen = ref(false)
     <template #mobile-toolbar>
       <SearchInput
         :model-value="search"
-        placeholder="Cari no. izin, santri, alasan..."
+        placeholder="Cari no. izin, siswa, alasan..."
         class="w-full"
         @update:model-value="emit('update:search', $event ?? '')"
       />
     </template>
 
     <template #empty>
-      <DataTableEmpty message="Belum ada catatan izin keluar-masuk santri." />
+      <DataTableEmpty message="Belum ada catatan izin keluar-masuk siswa." />
     </template>
   </DataTable>
 

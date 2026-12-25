@@ -3,8 +3,8 @@ use serde_json::json;
 use uuid::Uuid;
 
 use crate::modules::waves::repo;
-use crate::shared::audit::record_audit;
 use crate::state::AdmissionState;
+use platform_core::audit_log::audit;
 
 pub(in crate::modules::waves) async fn execute(
     state: &AdmissionState,
@@ -15,12 +15,11 @@ pub(in crate::modules::waves) async fn execute(
 
     let actor_str = actor_id.to_string();
     let res_id = deleted.id.to_string();
-    record_audit(
+    audit(
         state.audit_log.as_ref(),
-        Some(&actor_str),
-        "admission.wave.delete",
-        "admission_waves",
-        Some(&res_id),
+        Some(actor_str),
+        "admission-waves.delete",
+        Some(res_id),
         Some(json!({ "code": deleted.code })),
     )
     .await;

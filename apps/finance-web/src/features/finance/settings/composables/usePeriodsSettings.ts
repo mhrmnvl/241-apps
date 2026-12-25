@@ -1,54 +1,52 @@
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import type { PostOpeningBalancePayload } from '../../shared/types'
 import { accountsService } from '../services/accountsService'
 import { fundsService } from '../services/fundsService'
 import { periodsService } from '../services/periodsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function usePeriodsSettings() {
   const queryClient = useQueryClient()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
 
-  const selectedYear = ref(new Date().getFullYear())
+  const selectedYear = ref(currentYearWib())
 
   const canReadPeriods = computed(
     () =>
-      hasPermission('finance-periods.read') ||
-      hasPermission('finance-periods.close') ||
-      hasPermission('finance-periods.reopen'),
+      can('finance-periods.read') ||
+      can('finance-periods.close') ||
+      can('finance-periods.reopen'),
   )
-  const canClosePeriod = computed(() => hasPermission('finance-periods.close'))
-  const canReopenPeriod = computed(() =>
-    hasPermission('finance-periods.reopen'),
-  )
-  const canManageOpeningBalance = computed(() =>
-    hasPermission('finance-journals.manage'),
-  )
+  const canClosePeriod = computed(() => can('finance-periods.close'))
+  const canReopenPeriod = computed(() => can('finance-periods.reopen'))
+  const canManageOpeningBalance = computed(() => can('finance-journals.manage'))
 
   const periodsQuery = useQuery({
-    queryKey: ['finance', 'periods', selectedYear],
+    queryKey: queryKeys.periodsByYear(selectedYear),
     queryFn: () => periodsService.listPeriods(selectedYear.value),
     enabled: canReadPeriods,
   })
 
   const accountsQuery = useQuery({
-    queryKey: ['finance', 'accounts', 'opening-balance'],
+    queryKey: queryKeys.accountsOpeningBalance,
     queryFn: () =>
       accountsService.listAccounts({ isActive: true, isPosting: true }),
     enabled: canManageOpeningBalance,
   })
 
   const cashAccountsQuery = useQuery({
-    queryKey: ['finance', 'cash-accounts', 'opening-balance'],
+    queryKey: queryKeys.cashAccountsOpeningBalance,
     queryFn: () => accountsService.listCashAccounts(),
     enabled: canManageOpeningBalance,
   })
 
   const fundsQuery = useQuery({
-    queryKey: ['finance', 'funds', 'opening-balance'],
+    queryKey: queryKeys.fundsOpeningBalance,
     queryFn: () => fundsService.listFunds(),
     enabled: canManageOpeningBalance,
   })
@@ -59,7 +57,7 @@ export function usePeriodsSettings() {
     onSuccess: async (closed) => {
       toast.success(`Periode ${closed.month}/${closed.year} berhasil ditutup.`)
       await queryClient.invalidateQueries({
-        queryKey: ['finance', 'periods'],
+        queryKey: queryKeys.periods,
       })
     },
     onError: (error: unknown) => {
@@ -82,7 +80,7 @@ export function usePeriodsSettings() {
         `Periode ${reopened.month}/${reopened.year} dibuka kembali.`,
       )
       await queryClient.invalidateQueries({
-        queryKey: ['finance', 'periods'],
+        queryKey: queryKeys.periods,
       })
     },
     onError: (error: unknown) => {
@@ -98,12 +96,12 @@ export function usePeriodsSettings() {
     onSuccess: async (entry) => {
       toast.success(`Saldo awal diposting (${entry.entryNumber}).`)
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['finance', 'dashboard'] }),
-        queryClient.invalidateQueries({ queryKey: ['finance', 'accounts'] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.accounts }),
         queryClient.invalidateQueries({
-          queryKey: ['finance', 'cash-accounts'],
+          queryKey: queryKeys.cashAccounts,
         }),
-        queryClient.invalidateQueries({ queryKey: ['finance', 'funds'] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.funds }),
       ])
     },
     onError: (error: unknown) => {

@@ -7,7 +7,7 @@ use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
-use crate::modules::exam_grading::dtos::{
+use crate::modules::exam_grading::dto::{
     GradeAnswerRequest, GradingItemDto, GradingScheduleDto, GradingScheduleQuery,
     GradingSessionDetailDto, GradingSessionQuery, GradingSessionRowDto,
 };

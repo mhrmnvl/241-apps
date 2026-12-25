@@ -3,11 +3,11 @@ use sqlx::migrate::Migrator;
 use std::sync::Arc;
 
 use employee_service::app::build_router;
+use employee_service::clients::academic_lookup::HttpAcademicLookup;
+use employee_service::clients::account_provisioning::HttpAccountProvisioning;
+use employee_service::clients::presence_lookup::HttpPresenceLookup;
+use employee_service::clients::profile_lookup::HttpProfileLookup;
 use employee_service::config::{DEFAULT_PORT, EmployeeConfig};
-use employee_service::platform::academic_lookup::HttpAcademicLookup;
-use employee_service::platform::account_provisioning::HttpAccountProvisioning;
-use employee_service::platform::presence_lookup::HttpPresenceLookup;
-use employee_service::platform::profile_lookup::HttpProfileLookup;
 use employee_service::state::EmployeeState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::db::create_pool;
@@ -57,10 +57,8 @@ async fn build_state(cfg: EmployeeConfig) -> Result<EmployeeState, Box<dyn std::
         )),
         password_hasher: Arc::new(PasswordHasher::new(cfg.password_hash_concurrency)),
         account_provisioning: Arc::new(HttpAccountProvisioning::new(
-            http,
+            service_client.clone(),
             id_url.clone(),
-            token,
-            cfg.upstream_timeout,
         )),
         profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
             service_client.clone(),

@@ -1,19 +1,19 @@
 use jiff::civil::Date;
 use platform_core::error::AppError;
+use platform_core::fields::{optional, parse_nik, parse_nisn, parse_npsn};
 use serde::Deserialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::enums::UserGender;
 use super::validation::{
-    MAX_BIRTH_PLACE_LEN, MAX_EMAIL_LEN, MAX_NAME_LEN, MAX_NIK_LEN, MAX_NIS_LEN, MAX_PHONE_LEN,
-    MAX_PREV_SCHOOL_ADDR_LEN, MAX_PREV_SCHOOL_NAME_LEN, MAX_PREV_SCHOOL_NPSN_LEN,
-    ValidatedParentInput, validate_address, validate_optional_range, validate_optional_text,
-    validate_required_text,
+    MAX_BIRTH_PLACE_LEN, MAX_NAME_LEN, MAX_NIS_LEN, MAX_PREV_SCHOOL_ADDR_LEN,
+    MAX_PREV_SCHOOL_NAME_LEN, ValidatedParentInput, validate_address, validate_email,
+    validate_optional_range, validate_optional_text, validate_phone, validate_required_text,
 };
-use crate::modules::parents::domain::IncomeRange;
+use crate::clients::account_provisioning::PersonAddressInput;
+use crate::modules::parents::domain::{IncomeRange, ValidatedCreateParent};
 use crate::modules::student_parents::domain::ParentRelation;
-use crate::platform::account_provisioning::PersonAddressInput;
 use crate::shared::date::require_date;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -23,6 +23,7 @@ pub struct EnrollProfileInput {
     pub nik: String,
     pub gender: UserGender,
     pub birth_place: String,
+    #[schema(format = Date)]
     pub birth_date: String,
     #[serde(default)]
     pub email: Option<String>,
@@ -38,6 +39,7 @@ pub struct EnrollParentInput {
     pub name: String,
     pub nik: String,
     pub birth_place: String,
+    #[schema(format = Date)]
     pub birth_date: String,
     #[serde(default)]
     pub email: Option<String>,
@@ -116,7 +118,7 @@ impl EnrollProfileInput {
         let _ = self.religion_id;
         Ok(ValidatedEnrollProfile {
             name: validate_required_text(&self.name, MAX_NAME_LEN, "Nama")?,
-            nik: validate_required_text(&self.nik, MAX_NIK_LEN, "nik")?,
+            nik: parse_nik(&self.nik).map_err(|e| e.at("nik"))?,
             gender: self.gender,
             birth_place: validate_required_text(
                 &self.birth_place,
@@ -124,8 +126,8 @@ impl EnrollProfileInput {
                 "Tempat lahir",
             )?,
             birth_date: require_date(&self.birth_date)?,
-            email: validate_optional_text(self.email, MAX_EMAIL_LEN, "Email")?,
-            phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "phone")?,
+            email: validate_email(self.email.as_deref(), "email")?,
+            phone: validate_phone(self.phone.as_deref(), "phone")?,
         })
     }
 }
@@ -133,19 +135,21 @@ impl EnrollProfileInput {
 impl EnrollParentInput {
     fn validate(self) -> Result<ValidatedParentInput, AppError> {
         Ok(ValidatedParentInput {
-            name: validate_required_text(&self.name, MAX_NAME_LEN, "parentName")?,
-            nik: validate_required_text(&self.nik, MAX_NIK_LEN, "parentNik")?,
-            birth_place: validate_required_text(
-                &self.birth_place,
-                MAX_BIRTH_PLACE_LEN,
-                "parentBirthPlace",
-            )?,
-            birth_date: require_date(&self.birth_date)?,
-            email: validate_optional_text(self.email, MAX_EMAIL_LEN, "parentEmail")?,
-            phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "parentPhone")?,
-            occupation_id: self.occupation_id,
-            education_id: self.education_id,
-            income: self.income,
+            person: ValidatedCreateParent {
+                name: validate_required_text(&self.name, MAX_NAME_LEN, "parentName")?,
+                nik: parse_nik(&self.nik).map_err(|e| e.at("parentNik"))?,
+                birth_place: validate_required_text(
+                    &self.birth_place,
+                    MAX_BIRTH_PLACE_LEN,
+                    "parentBirthPlace",
+                )?,
+                birth_date: require_date(&self.birth_date)?,
+                email: validate_email(self.email.as_deref(), "parentEmail")?,
+                phone: validate_phone(self.phone.as_deref(), "parentPhone")?,
+                occupation_id: self.occupation_id,
+                education_id: self.education_id,
+                income: self.income,
+            },
             relation: self.relation,
             is_primary: self.is_primary.unwrap_or(false),
         })
@@ -164,7 +168,7 @@ impl EnrollExistingAccountInput {
             application_id: self.application_id,
             user_id: self.user_id,
             nis: validate_required_text(&self.nis, MAX_NIS_LEN, "nis")?,
-            nisn: validate_required_text(&self.nisn, MAX_NIS_LEN, "nisn")?,
+            nisn: parse_nisn(&self.nisn).map_err(|e| e.at("nisn"))?,
             grade_id: self.grade_id,
             classroom_id: self.classroom_id,
             profile: self.profile.validate()?,
@@ -177,11 +181,8 @@ impl EnrollExistingAccountInput {
                 MAX_PREV_SCHOOL_NAME_LEN,
                 "previousSchoolName",
             )?,
-            previous_school_npsn: validate_optional_text(
-                self.previous_school_npsn,
-                MAX_PREV_SCHOOL_NPSN_LEN,
-                "previousSchoolNpsn",
-            )?,
+            previous_school_npsn: optional(self.previous_school_npsn.as_deref(), parse_npsn)
+                .map_err(|e| e.at("previousSchoolNpsn"))?,
             previous_school_address: validate_optional_text(
                 self.previous_school_address,
                 MAX_PREV_SCHOOL_ADDR_LEN,

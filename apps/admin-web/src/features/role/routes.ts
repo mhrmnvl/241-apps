@@ -35,13 +35,13 @@ export const rolesRoutes: RouteRecordRaw[] = [
     name: 'RoleEdit',
     component: () => import('./views/RoleFormView.vue'),
     meta: {
-      title: 'Edit Role',
+      title: 'Ubah Role',
       requiresAuth: true,
       requiredPermission: 'roles.update',
       breadcrumbs: [
         { title: 'Pengaturan', href: '#' },
         { title: 'Manajemen Role', href: '/setting/role' },
-        { title: 'Edit Role', href: '#' },
+        { title: 'Ubah Role', href: '#' },
       ],
     },
   },

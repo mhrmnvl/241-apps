@@ -2,12 +2,12 @@ use std::collections::HashMap;
 
 use platform_core::error::AppError;
 
+use crate::clients::payroll_runs::{PayrollRunRef, PayrollRunStatus, PayrollRunsQuery};
 use crate::modules::integrations::domain::payroll::{
     build_payroll_run_queue, payroll_source_ref, validate_payroll_year_filter,
 };
 use crate::modules::integrations::dto::{ListPayrollRunsQuery, PayrollRunIntegrationItemDto};
 use crate::modules::integrations::repo::find_posted_by_source_refs;
-use crate::platform::payroll_runs::{PayrollRunRef, PayrollRunStatus, PayrollRunsQuery};
 use crate::shared::enums::JournalSourceType;
 use crate::state::FinanceState;
 

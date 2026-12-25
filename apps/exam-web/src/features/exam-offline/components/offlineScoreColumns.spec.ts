@@ -56,7 +56,7 @@ describe('buildOfflineScheduleColumns', () => {
   it('shows the kind in English and the counts of the row', () => {
     expect(cellOf('subject')).toBe('Tafsir')
     expect(cellOf('classroom')).toBe('VII A')
-    expect(cellOf('kind')).toBe('Practical')
+    expect(cellOf('kind')).toBe('Praktik')
     expect(cellOf('maxScore')).toBe('50')
     expect(cellOf('scored')).toBe('20')
     expect(cellOf('absent')).toBe('2')

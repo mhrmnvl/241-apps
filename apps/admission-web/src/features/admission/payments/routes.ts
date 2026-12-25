@@ -10,7 +10,7 @@ export const paymentRoutes: RouteRecordRaw[] = [
       requiredPermission: 'admission-payments.read',
       title: 'Verifikasi Pembayaran',
       breadcrumbs: [
-        { title: 'Admin PSB', href: '/admin' },
+        { title: 'Admin PPDB', href: '/admin' },
         { title: 'Pembayaran', href: '/admin/payments' },
       ],
     },
@@ -24,7 +24,7 @@ export const paymentRoutes: RouteRecordRaw[] = [
       requiredPermission: 'admission-payments.create',
       title: 'Catat Pembayaran',
       breadcrumbs: [
-        { title: 'Admin PSB', href: '/admin' },
+        { title: 'Admin PPDB', href: '/admin' },
         { title: 'Pembayaran', href: '/admin/payments' },
         { title: 'Catat Pembayaran' },
       ],

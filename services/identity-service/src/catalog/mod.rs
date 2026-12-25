@@ -58,9 +58,17 @@ pub struct SsoAppMeta {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
+struct ModuleMeta {
+    app: String,
+    label: String,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct ModuleAppsDocument {
     permission_apps: Vec<PermissionAppMeta>,
-    module_app: HashMap<String, String>,
+    actions: HashMap<String, String>,
+    modules: HashMap<String, ModuleMeta>,
     sso_apps: Vec<SsoAppMeta>,
 }
 
@@ -81,13 +89,7 @@ fn roles_doc() -> &'static RolesDocument {
 }
 
 fn module_apps_doc() -> &'static ModuleAppsDocument {
-    MODULE_APPS_DOC.get_or_init(|| {
-        serde_json::from_str(MODULE_APPS_JSON).unwrap_or(ModuleAppsDocument {
-            permission_apps: Vec::new(),
-            module_app: HashMap::new(),
-            sso_apps: Vec::new(),
-        })
-    })
+    MODULE_APPS_DOC.get_or_init(|| serde_json::from_str(MODULE_APPS_JSON).unwrap_or_default())
 }
 
 pub fn system_permissions() -> &'static [CatalogPermission] {
@@ -130,9 +132,25 @@ pub fn permission_apps() -> &'static [PermissionAppMeta] {
 
 pub fn app_for_module(module: &str) -> &'static str {
     module_apps_doc()
-        .module_app
+        .modules
         .get(module)
-        .map_or("platform", String::as_str)
+        .map_or("platform", |meta| meta.app.as_str())
+}
+
+pub fn app_label(app: &str) -> Option<&'static str> {
+    permission_apps()
+        .iter()
+        .find(|meta| meta.key == app)
+        .map(|meta| meta.label.as_str())
+}
+
+pub fn module_label(module: &str) -> Option<&'static str> {
+    let meta = module_apps_doc().modules.get(module)?;
+    Some(meta.label.as_str())
+}
+
+pub fn action_label(action: &str) -> Option<&'static str> {
+    module_apps_doc().actions.get(action).map(String::as_str)
 }
 
 pub fn sso_app_keys() -> &'static [SsoAppMeta] {

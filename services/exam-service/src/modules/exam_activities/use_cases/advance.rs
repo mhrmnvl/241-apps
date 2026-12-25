@@ -48,7 +48,7 @@ async fn try_open(
         audit_activity_mirror(
             state,
             None,
-            "exam.activity.status_change",
+            "exam-schedules.change-status",
             activity.id,
             json!({
                 "activityId": activity.id,
@@ -87,7 +87,7 @@ async fn try_close(
     audit_activity_mirror(
         state,
         None,
-        "exam.activity.status_change",
+        "exam-schedules.change-status",
         activity.id,
         json!({
             "activityId": activity.id,

@@ -97,7 +97,7 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <PageCard title="Tabungan Santri">
+  <PageCard title="Tabungan Siswa">
     <template #actions>
       <div
         v-if="canTransact"
@@ -108,8 +108,7 @@ const columns = computed(() =>
           data-testid="savings-deposit-button"
           @click="openDeposit"
         >
-          <ArrowDownCircle aria-hidden="true" />
-          Setor
+          <ArrowDownCircle aria-hidden="true" /> Setor
         </Button>
         <Button
           type="button"
@@ -117,12 +116,10 @@ const columns = computed(() =>
           data-testid="savings-withdraw-button"
           @click="openWithdraw"
         >
-          <ArrowUpCircle aria-hidden="true" />
-          Tarik
+          <ArrowUpCircle aria-hidden="true" /> Tarik
         </Button>
       </div>
     </template>
-
     <Alert
       v-if="!canRead"
       class="shrink-0"
@@ -130,24 +127,21 @@ const columns = computed(() =>
     >
       <AlertTitle>Akses daftar tabungan tidak tersedia</AlertTitle>
       <AlertDescription>
-        Anda belum memiliki izin membaca daftar rekening tabungan santri
+        Anda belum memiliki izin membaca daftar rekening tabungan siswa
         (finance-savings.read).
       </AlertDescription>
     </Alert>
-
     <ServiceUnavailable
       v-else-if="isError"
-      subject="Data tabungan santri"
-      message="Terjadi gangguan saat mengambil daftar rekening tabungan santri."
+      subject="Data tabungan siswa"
+      message="Terjadi gangguan saat mengambil daftar rekening tabungan siswa."
       :retry="() => void refetch()"
     />
-
     <template v-else>
       <SavingsLiabilityCard
         :is-pending="isPending"
         :total-savings-liability="totalSavingsLiability"
       />
-
       <SavingsAccountsTable
         v-model:page="page"
         v-model:page-size="pageSize"
@@ -164,7 +158,6 @@ const columns = computed(() =>
         @row-click="openDetail"
       />
     </template>
-
     <template #dialogs>
       <SavingsDialogs
         v-model:filter-open="filterOpen"

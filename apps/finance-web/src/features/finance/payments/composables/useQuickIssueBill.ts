@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
@@ -12,6 +13,7 @@ import type {
   SemesterRefItem,
   StudentBillItem,
 } from '../../shared/types'
+import { queryKeys } from '@/shared/queryKeys'
 
 interface QuickIssueBillProps {
   open: boolean
@@ -64,11 +66,7 @@ export function useQuickIssueBill(
   })
 
   function defaultAcademicYearId(): string {
-    return (
-      props.academicYears.find((year) => year.isActive)?.id ??
-      props.academicYears[0]?.id ??
-      ''
-    )
+    return findActive(props.academicYears)?.id ?? ''
   }
 
   watch(
@@ -104,7 +102,7 @@ export function useQuickIssueBill(
     if (!ft) return
     amount.value = ft.defaultAmount
     if (ft.billingCycle === 'SEMESTER') {
-      const activeSem = filteredSemesters.value.find((sem) => sem.isActive)
+      const activeSem = findActive(filteredSemesters.value)
       semesterId.value = activeSem?.id ?? 'NONE'
     } else {
       semesterId.value = 'NONE'
@@ -127,7 +125,7 @@ export function useQuickIssueBill(
     mutationFn: (payload: IssueBillPayload) => billsService.issue(payload),
     onSuccess: async (bill) => {
       toast.success(`Tagihan ${bill.billNumber} berhasil diterbitkan.`)
-      await queryClient.invalidateQueries({ queryKey: ['finance', 'bills'] })
+      await queryClient.invalidateQueries({ queryKey: queryKeys.bills })
       callbacks.onIssued(bill)
       callbacks.onClose()
     },

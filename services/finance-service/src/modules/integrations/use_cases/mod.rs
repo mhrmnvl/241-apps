@@ -4,7 +4,7 @@ pub(in crate::modules::integrations) mod post_admissions;
 pub(in crate::modules::integrations) mod post_payroll;
 mod post_payroll_tx;
 
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::error::AppError;
 use serde_json::Value;
 use uuid::Uuid;
@@ -27,17 +27,12 @@ pub(super) async fn write_integration_audit(
     resource_id: Option<Uuid>,
     metadata: Value,
 ) {
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(actor_id.to_string()),
-            action: "finance-integrations.post".to_owned(),
-            resource: "finance-integrations".to_owned(),
-            resource_id: resource_id.map(|id| id.to_string()),
-            metadata: Some(metadata),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_id.to_string()),
+        "finance-integrations.post",
+        resource_id.map(|id| id.to_string()),
+        Some(metadata),
     )
     .await;
 }

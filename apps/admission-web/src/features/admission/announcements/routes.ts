@@ -8,9 +8,9 @@ export const announcementRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       requiredPermission: 'admission-announcements.read',
-      title: 'Pengumuman PSB',
+      title: 'Pengumuman PPDB',
       breadcrumbs: [
-        { title: 'Admin PSB', href: '/admin' },
+        { title: 'Admin PPDB', href: '/admin' },
         { title: 'Pengumuman', href: '/admin/announcements' },
       ],
     },

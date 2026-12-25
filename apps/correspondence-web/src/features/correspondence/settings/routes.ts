@@ -8,7 +8,7 @@ export const settingsRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       requiredPermission: 'correspondence-settings.read',
-      title: 'Pengaturan · 241 Persuratan',
+      title: 'Pengaturan · Persuratan',
       breadcrumbs: [
         { title: 'Pengaturan', href: '#' },
         { title: 'Pengaturan Kop & Penandatangan' },

@@ -6,7 +6,7 @@
     "**/*.css"
   ],
   "version": "0.1.0",
-  "description": "241 Academic: sistem informasi akademik, kurikulum, jadwal pelajaran, kalender pendidikan, dan kesiswaan MTs Persis 241 Al-Ikhlash",
+  "description": "Akademik: sistem informasi akademik, kurikulum, jadwal pelajaran, kalender pendidikan, dan kesiswaan MTs Persis 241 Al-Ikhlash",
   "type": "module",
   "scripts": {
     "dev": "vite",

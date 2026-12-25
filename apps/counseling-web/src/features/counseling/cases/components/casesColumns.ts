@@ -16,7 +16,7 @@ export interface CaseColumnHandlers {
   canDelete: boolean
   onView: (item: CaseItem) => void
   onEdit: (item: CaseItem) => void
-  onDelete: (item: CaseItem) => Promise<boolean>
+  onDelete: (item: CaseItem) => Promise<void>
 }
 
 export function createCasesColumns(
@@ -39,7 +39,7 @@ export function createCasesColumns(
     },
     {
       accessorKey: 'studentName',
-      header: 'Santri',
+      header: 'Siswa',
       enableSorting: false,
       meta: { strong: true, mobile: 'title' },
       cell: ({ row }) =>

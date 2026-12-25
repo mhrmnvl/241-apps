@@ -9,7 +9,7 @@ use crate::modules::reference_data::domain::InventoryStatusKey;
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct InventoryRefSummaryDto {
+pub(crate) struct InventoryRefSummaryDto {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -17,7 +17,7 @@ pub struct InventoryRefSummaryDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AssetUnitAssetRefDto {
+pub(crate) struct AssetUnitAssetRefDto {
     pub id: Uuid,
     pub asset_number: String,
     pub name: String,
@@ -26,14 +26,14 @@ pub struct AssetUnitAssetRefDto {
 
 #[derive(Debug, Clone, Default, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct InventoryAssetCountDto {
+pub(crate) struct InventoryAssetCountDto {
     pub units: i64,
     pub available: i64,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct InventoryAssetUnitDto {
+pub(crate) struct InventoryAssetUnitDto {
     pub id: Uuid,
     pub asset_id: Uuid,
     pub unit_number: String,
@@ -56,7 +56,7 @@ pub struct InventoryAssetUnitDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct InventoryAssetDto {
+pub(crate) struct InventoryAssetDto {
     pub id: Uuid,
     pub asset_number: String,
     pub name: String,
@@ -81,7 +81,7 @@ pub struct InventoryAssetDto {
 
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
-pub struct AssetListQuery {
+pub(crate) struct AssetListQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     pub search: Option<String>,
@@ -95,26 +95,26 @@ pub struct AssetListQuery {
 
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
-pub struct AssetUnitListQuery {
+pub(crate) struct AssetUnitListQuery {
     pub page: Option<i64>,
     pub limit: Option<i64>,
     pub lendable: Option<bool>,
     pub search: Option<String>,
 }
 
-pub fn format_asset_prefix(category_code: &str, year: i32) -> String {
+pub(crate) fn format_asset_prefix(category_code: &str, year: i32) -> String {
     format!("AST-{}/{year}", category_code.trim().to_uppercase())
 }
 
-pub fn format_asset_number(prefix: &str, seq: i32) -> String {
+pub(crate) fn format_asset_number(prefix: &str, seq: i32) -> String {
     format!("{prefix}/{seq:03}")
 }
 
-pub fn format_unit_number(asset_number: &str, seq: i32) -> String {
+pub(crate) fn format_unit_number(asset_number: &str, seq: i32) -> String {
     format!("{asset_number}-{seq:02}")
 }
 
-pub fn validate_quantity(qty: Option<i32>) -> Result<i32, AppError> {
+pub(crate) fn validate_quantity(qty: Option<i32>) -> Result<i32, AppError> {
     let val = qty.unwrap_or(1);
     if !(1..=500).contains(&val) {
         return Err(AppError::bad_request("UNIT_COUNT_OUT_OF_RANGE"));
@@ -122,21 +122,21 @@ pub fn validate_quantity(qty: Option<i32>) -> Result<i32, AppError> {
     Ok(val)
 }
 
-pub fn validate_non_negative_i64(field: &str, value: i64) -> Result<i64, AppError> {
+pub(crate) fn validate_non_negative_i64(field: &str, value: i64) -> Result<i64, AppError> {
     if value < 0 {
         return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", field));
     }
     Ok(value)
 }
 
-pub fn validate_non_negative_i32(field: &str, value: i32) -> Result<i32, AppError> {
+pub(crate) fn validate_non_negative_i32(field: &str, value: i32) -> Result<i32, AppError> {
     if value < 0 {
         return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", field));
     }
     Ok(value)
 }
 
-pub fn is_loan_managed_status_key(key: Option<InventoryStatusKey>) -> bool {
+pub(crate) fn is_loan_managed_status_key(key: Option<InventoryStatusKey>) -> bool {
     matches!(
         key,
         Some(
@@ -149,7 +149,7 @@ pub fn is_loan_managed_status_key(key: Option<InventoryStatusKey>) -> bool {
     )
 }
 
-pub fn is_locked_unit_status_key(key: Option<InventoryStatusKey>) -> bool {
+pub(crate) fn is_locked_unit_status_key(key: Option<InventoryStatusKey>) -> bool {
     matches!(
         key,
         Some(InventoryStatusKey::LoanPending | InventoryStatusKey::Loaned)

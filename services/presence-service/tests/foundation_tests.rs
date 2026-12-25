@@ -10,16 +10,16 @@ use axum::http::header::{AUTHORIZATION, COOKIE};
 use axum::http::{HeaderMap, HeaderValue, Method, Request, StatusCode};
 use axum::routing::get;
 use common::{
-    FixedClock, TEST_PROVISIONING_TOKEN, TestHarness, TestResult, mock_profiles_batch, send_request,
+    FixedClock, TEST_PROVISIONING_TOKEN, TestHarness, TestResult, mock_neighbours, send_request,
 };
 use jiff::civil::Date;
 use jiff::{SignedDuration, Timestamp};
 use platform_core::service_client::ServiceClient;
 use platform_core::time::jakarta_tz;
-use presence_service::config::{DEFAULT_PORT, PresenceConfig};
-use presence_service::platform::profile_lookup::{
+use presence_service::clients::profile_lookup::{
     HttpProfileLookup, ProfileLookupPort, ProfileSummary,
 };
+use presence_service::config::{DEFAULT_PORT, PresenceConfig};
 use presence_service::shared::clock::{
     ClockAnchor, ClockPort, ScanTimeVerdict, resolve_occurred_at,
 };
@@ -55,6 +55,10 @@ fn base_env() -> HashMap<String, String> {
         (
             "IDENTITY_SERVICE_URL".to_owned(),
             "http://127.0.0.1:3100".to_owned(),
+        ),
+        (
+            "ACADEMIC_SERVICE_URL".to_owned(),
+            "http://127.0.0.1:3200".to_owned(),
         ),
         (
             "PROVISIONING_SERVICE_TOKEN".to_owned(),
@@ -250,13 +254,13 @@ fn presence_config_parses_defaults_clamps_and_cookie_secure() -> TestResult {
 
     let mut prod = base_env();
     prod.insert("APP_ENV".to_owned(), "Production".to_owned());
-    prod.insert("BULK_REQUEST_TIMEOUT_SECS".to_owned(), "999".to_owned());
+    prod.insert("BULK_REQUEST_TIMEOUT".to_owned(), "999s".to_owned());
     let prod_cfg = PresenceConfig::from_env_with(|k| prod.get(k).cloned())?;
     assert!(prod_cfg.cookie_secure);
     assert_eq!(prod_cfg.bulk_request_timeout, Duration::from_secs(300));
 
     prod.insert("COOKIE_SECURE".to_owned(), "false".to_owned());
-    prod.insert("BULK_REQUEST_TIMEOUT_SECS".to_owned(), "1".to_owned());
+    prod.insert("BULK_REQUEST_TIMEOUT".to_owned(), "1s".to_owned());
     let overridden = PresenceConfig::from_env_with(|k| prod.get(k).cloned())?;
     assert!(!overridden.cookie_secure);
     assert_eq!(overridden.bulk_request_timeout, Duration::from_secs(15));
@@ -423,7 +427,7 @@ async fn migration_seeds_8_leave_types_idempotently(pool: PgPool) -> TestResult 
 #[tokio::test]
 async fn http_profile_lookup_chunks_batches_over_200_and_deduplicates() -> TestResult {
     let server = MockServer::start().await;
-    mock_profiles_batch(&server).await;
+    mock_neighbours(&server).await;
     let client = ServiceClient::new(
         ServiceClient::build_http_client()?,
         TEST_PROVISIONING_TOKEN.to_owned(),
@@ -458,7 +462,7 @@ async fn http_profile_lookup_chunks_batches_over_200_and_deduplicates() -> TestR
 #[tokio::test]
 async fn http_profile_lookup_caches_within_ttl_and_evicts_oldest() -> TestResult {
     let server = MockServer::start().await;
-    mock_profiles_batch(&server).await;
+    mock_neighbours(&server).await;
     let client = ServiceClient::new(
         ServiceClient::build_http_client()?,
         TEST_PROVISIONING_TOKEN.to_owned(),

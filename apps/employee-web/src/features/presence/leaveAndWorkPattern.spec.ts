@@ -11,13 +11,14 @@ import {
 } from './leave/schemas/leaveSchemas'
 import {
   defaultWeek,
-  expandCalendarEntriesToDays,
+  staffHolidaySchema,
 } from './work-pattern/schemas/workPatternSchemas'
 import LeaveTypeView from './leave-type/views/LeaveTypeView.vue'
 import MyLeaveView from './leave/views/MyLeaveView.vue'
 import LeaveApprovalView from './leave/views/LeaveApprovalView.vue'
 import WorkPatternListView from './work-pattern/views/WorkPatternListView.vue'
 import AttendancePeriodView from './work-pattern/views/AttendancePeriodView.vue'
+import NonWorkingDayListView from './work-pattern/views/NonWorkingDayListView.vue'
 import type { LeaveType } from './leave-type/types'
 import type { LeaveRequest } from './leave/types'
 import type { WorkPattern } from './work-pattern/types'
@@ -35,6 +36,7 @@ const createWorkPatternMock = vi.fn()
 const replaceWorkPatternDaysMock = vi.fn()
 const deleteWorkPatternMock = vi.fn()
 const listPeriodsMock = vi.fn()
+const listHolidaysMock = vi.fn()
 const closePeriodMock = vi.fn()
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
@@ -77,8 +79,8 @@ vi.mock('./work-pattern/api/workPatternApi', () => ({
     deletePattern: (...args: unknown[]) => deleteWorkPatternMock(...args),
     listAssignments: vi.fn().mockResolvedValue([]),
     createAssignment: vi.fn(),
-    listNonWorkingDays: vi.fn().mockResolvedValue([]),
-    bulkImportNonWorkingDays: vi.fn(),
+    listNonWorkingDays: (...args: unknown[]) => listHolidaysMock(...args),
+    addStaffHoliday: vi.fn(),
     deleteNonWorkingDay: vi.fn(),
     listPeriods: (...args: unknown[]) => listPeriodsMock(...args),
     closePeriod: (...args: unknown[]) => closePeriodMock(...args),
@@ -197,24 +199,46 @@ describe('Leave & work-pattern schemas and helpers', () => {
     ).toBe(true)
   })
 
-  it('expands inclusive academic calendar date ranges into BulkNonWorkingDay items', () => {
-    const expanded = expandCalendarEntriesToDays([
-      {
-        id: 'cal-1',
-        title: 'Libur Semester',
-        startDate: '2026-06-20',
-        endDate: '2026-06-22',
-      },
-    ])
-    expect(expanded).toEqual([
-      { date: '2026-06-20', name: 'Libur Semester', sourceCalendarId: 'cal-1' },
-      { date: '2026-06-21', name: 'Libur Semester', sourceCalendarId: 'cal-1' },
-      { date: '2026-06-22', name: 'Libur Semester', sourceCalendarId: 'cal-1' },
-    ])
+  it('asks a date and a short name for a staff holiday', () => {
+    const valid = { date: '2026-08-24', name: ' Rapat Kerja ' }
+    expect(staffHolidaySchema.parse(valid).name).toBe('Rapat Kerja')
+    expect(staffHolidaySchema.safeParse({ ...valid, name: 'R' }).success).toBe(
+      false,
+    )
+    expect(staffHolidaySchema.safeParse({ ...valid, date: '' }).success).toBe(
+      false,
+    )
   })
 })
 
 describe('Leave & work-pattern views', () => {
+  it('lets HR delete only the days that were added for staff', async () => {
+    heldPermissions.clear()
+    heldPermissions.add('non-working-days.delete')
+    listHolidaysMock.mockResolvedValue([
+      {
+        id: null,
+        date: '2026-08-17',
+        name: 'HUT RI',
+        sourceCalendarId: 'cal-1',
+      },
+      {
+        id: 'nwd-1',
+        date: '2026-08-24',
+        name: 'Rapat Kerja',
+        sourceCalendarId: null,
+      },
+    ])
+    const wrapper = mountWithProviders(NonWorkingDayListView)
+    await flushPromises()
+    expect(wrapper.text()).toContain('Semua (Kalender Akademik)')
+    const deleteButtons = wrapper
+      .get('table')
+      .findAll('button')
+      .filter((button) => button.text() === 'Hapus')
+    expect(deleteButtons).toHaveLength(1)
+  })
+
   it('uses AlertDialog instead of window.confirm in LeaveTypeView and WorkPatternListView', async () => {
     heldPermissions.clear()
     heldPermissions.add('leave-types.read')

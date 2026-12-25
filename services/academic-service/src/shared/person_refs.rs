@@ -5,9 +5,9 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::platform::employee_lookup::EmployeeLookupPort;
-use crate::platform::profile_lookup::{ProfileLookupPort, ProfileSummary};
-use crate::platform::student_lookup::StudentLookupPort;
+use crate::clients::employee_lookup::EmployeeLookupPort;
+use crate::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
+use crate::clients::student_lookup::StudentLookupPort;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]

@@ -56,7 +56,7 @@ pub(crate) async fn upsert_draft_tx(
     let card_id = sqlx::query_scalar::<_, Uuid>(
         "INSERT INTO report_cards \
          (enrollment_id, total_average, rank, employee_note, is_published, rapor_snapshot, deleted_at, updated_at) \
-         VALUES ($1, $2, NULL, $3, FALSE, NULL, NULL, NOW()) \
+         VALUES ($1, $2, NULL, $3, FALSE, NULL, NULL, now()) \
          ON CONFLICT (enrollment_id) DO UPDATE SET \
           total_average = EXCLUDED.total_average, \
           rank = NULL, \
@@ -68,7 +68,7 @@ pub(crate) async fn upsert_draft_tx(
           is_published = FALSE, \
           rapor_snapshot = NULL, \
           deleted_at = NULL, \
-          updated_at = NOW() \
+          updated_at = now() \
          RETURNING id",
     )
     .bind(input.enrollment_id)
@@ -104,7 +104,7 @@ pub(crate) async fn apply_draft_averages_and_ranks_tx(
     for update in updates {
         sqlx::query(
             "UPDATE report_cards \
-             SET total_average = $1, rank = $2, updated_at = NOW() \
+             SET total_average = $1, rank = $2, updated_at = now() \
              WHERE id = $3 AND is_published = FALSE AND deleted_at IS NULL",
         )
         .bind(update.total_average)
@@ -124,7 +124,7 @@ pub(crate) async fn update_employee_note(
 ) -> Result<Option<ReportCardRow>, AppError> {
     let updated = sqlx::query(
         "UPDATE report_cards \
-         SET employee_note = $1, updated_at = NOW() \
+         SET employee_note = $1, updated_at = now() \
          WHERE id = $2 AND deleted_at IS NULL",
     )
     .bind(note)

@@ -14,7 +14,7 @@ pub(in crate::modules::announcements) async fn execute(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
 
     let (rows, total) = repo::reader::find_all_paginated(
         &state.pool,

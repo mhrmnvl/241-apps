@@ -22,7 +22,7 @@ pub(in crate::modules::cash_transactions) async fn execute(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
 
     let filter = ListCashTransactionsFilter {
         limit: pagination.limit,

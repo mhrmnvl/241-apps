@@ -167,7 +167,7 @@ mod tests {
         FundRow {
             id: Uuid::new_v4(),
             code: "TABUNGAN".to_owned(),
-            name: "Tabungan Santri".to_owned(),
+            name: "Tabungan Siswa".to_owned(),
             restriction: FundRestriction::Restricted,
             kind: FundKind::Savings,
             description: None,

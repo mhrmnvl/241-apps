@@ -1,3 +1,5 @@
+mod common;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -7,17 +9,17 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
+use exam_service::clients::academic::HttpAcademicLookup;
+use exam_service::clients::assessment::HttpScorePublisher;
+use exam_service::clients::employee::HttpEmployeeLookup;
+use exam_service::clients::identity::HttpIdentityDirectory;
+use exam_service::clients::student::HttpStudentLookup;
 use exam_service::modules::exam_activities::{
     ActivitySessionCloser, ActivityStatus, AutoStatusReason, ExamActivitiesApi, SYSTEM_ACTOR_ID,
     advance_activity_statuses, advance_activity_statuses_with_closer, bulk_router,
     find_activities_by_ids, find_activity_by_id, router, update_activity_status_with_closer,
     update_status_if_cas, update_status_if_idle_cas,
 };
-use exam_service::platform::academic::HttpAcademicLookup;
-use exam_service::platform::assessment::HttpScorePublisher;
-use exam_service::platform::employee::HttpEmployeeLookup;
-use exam_service::platform::identity::HttpIdentityDirectory;
-use exam_service::platform::student::HttpStudentLookup;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
@@ -116,10 +118,8 @@ fn make_state(pool: PgPool, mock_uri: &str) -> Result<ExamState, reqwest::Error>
         student: Arc::new(HttpStudentLookup::new(client.clone(), mock_uri.to_owned())),
         identity_directory: Arc::new(HttpIdentityDirectory::new(client, mock_uri.to_owned())),
         score_publisher: Arc::new(HttpScorePublisher::new(
-            http,
+            ServiceClient::new(http, "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123".to_owned(),
-            Duration::from_secs(3),
         )),
         my_exams_cache: Arc::new(TtlCache::new(
             MY_EXAMS_CACHE_TTL,
@@ -180,7 +180,7 @@ async fn mount_semester(server: &MockServer, semester_id: Uuid, year_id: Uuid) {
     Mock::given(method("GET"))
         .and(path("/semesters/active"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": semester_id, "academicYearId": year_id }
+            "data": { "id": semester_id, "academicYearId": year_id, "typeCode": "ODD" }
         })))
         .mount(server)
         .await;
@@ -387,9 +387,9 @@ async fn full_activity_crud_package_classrooms_policy_token_and_presets_flow(
         &server,
         year_id,
         json!([
-            { "id": room_7a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" },
-            { "id": room_7b, "gradeId": grade_id, "academicYearId": year_id, "name": "VII B" },
-            { "id": room_8a, "gradeId": other_grade_id, "academicYearId": year_id, "name": "VIII A" }
+            { "id": room_7a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" },
+            { "id": room_7b, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII B" },
+            { "id": room_8a, "gradeId": other_grade_id, "academicYearId": year_id, "code": "7A", "name": "VIII A" }
         ]),
         json!([{ "id": grade_id, "level": 7, "name": null }]),
         json!([{ "id": subject_id, "name": "Matematika" }]),
@@ -773,10 +773,10 @@ async fn full_activity_crud_package_classrooms_policy_token_and_presets_flow(
     assert_eq!(
         actions,
         vec![
-            "exam.policy_preset.update",
-            "exam.activity.policy_update",
-            "exam.activity.token_rotate",
-            "exam.activity.status_change"
+            "exam-settings.update-policy-preset",
+            "exam-schedules.update-policy",
+            "exam-schedules.rotate-token",
+            "exam-schedules.change-status"
         ]
     );
     for entry in &mirrored {
@@ -837,8 +837,8 @@ async fn teacher_scope_isolation_and_role_code_rejections(pool: PgPool) -> TestR
         &server,
         year_id,
         json!([
-            { "id": room_7a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" },
-            { "id": room_7b, "gradeId": grade_id, "academicYearId": year_id, "name": "VII B" }
+            { "id": room_7a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" },
+            { "id": room_7b, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII B" }
         ]),
         json!([{ "id": grade_id, "level": 7, "name": "Kelas 7" }]),
         json!([{ "id": subject_id, "name": "Informatika" }]),
@@ -849,7 +849,7 @@ async fn teacher_scope_isolation_and_role_code_rejections(pool: PgPool) -> TestR
         teacher_a_id,
         emp_a,
         sem_id,
-        json!([{ "subjectId": subject_id, "classroomId": room_7a }]),
+        json!([common::teaching_assignment(subject_id, room_7a, grade_id)]),
     )
     .await;
 
@@ -1075,8 +1075,8 @@ async fn readiness_reports_all_seven_checks_on_jakarta_day(pool: PgPool) -> Test
         &server,
         year_id,
         json!([
-            { "id": room_7a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" },
-            { "id": room_7b, "gradeId": grade_id, "academicYearId": year_id, "name": "VII B" }
+            { "id": room_7a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" },
+            { "id": room_7b, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII B" }
         ]),
         json!([{ "id": grade_id, "level": 7, "name": "Kelas 7" }]),
         json!([{ "id": subject_id, "name": "Informatika" }]),
@@ -1412,7 +1412,7 @@ async fn advance_status_cas_race_regular_sessions_and_audit_mirror(pool: PgPool)
     let mirrored = audit_logs_sent(&server).await?;
     assert_eq!(mirrored.len(), 3);
     for entry in &mirrored {
-        assert_eq!(entry["action"], "exam.activity.status_change");
+        assert_eq!(entry["action"], "exam-schedules.change-status");
         assert_eq!(entry["userId"], Value::Null);
     }
 
@@ -1533,8 +1533,8 @@ async fn concurrent_assign_and_attach_dedupes_schedules_and_preset_preserves_act
         &server,
         year_id,
         json!([
-            { "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" },
-            { "id": room_b, "gradeId": grade_id, "academicYearId": year_id, "name": "VII B" }
+            { "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" },
+            { "id": room_b, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII B" }
         ]),
         json!([{ "id": grade_id, "level": 7, "name": "Kelas 7" }]),
         json!([{ "id": subject_id, "name": "IPA" }]),
@@ -1711,7 +1711,7 @@ async fn readiness_handles_numbers_outage_event_filter_and_package_states(
     mount_academic_refs(
         &server,
         year_id,
-        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]),
+        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]),
         json!([{ "id": grade_id, "level": 7, "name": "Kelas 7" }]),
         json!([{ "id": subject_id, "name": "IPS" }]),
     )
@@ -2212,7 +2212,7 @@ async fn readiness_skips_student_service_for_non_event_activities(pool: PgPool) 
     mount_academic_refs(
         &server,
         year_id,
-        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]),
+        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "code": "7A", "name": "VII A" }]),
         json!([{ "id": grade_id, "level": 7, "name": "Kelas 7" }]),
         json!([{ "id": subject_id, "name": "Bahasa" }]),
     )

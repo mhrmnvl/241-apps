@@ -7,9 +7,9 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use academic_service::platform::employee_lookup::EmployeeRef;
-use academic_service::platform::profile_lookup::ProfileSummary;
-use academic_service::platform::student_lookup::StudentRef;
+use academic_service::clients::employee_lookup::EmployeeRef;
+use academic_service::clients::profile_lookup::ProfileSummary;
+use academic_service::clients::student_lookup::StudentRef;
 
 fn data_uuid(body: &Value) -> Result<Uuid, Box<dyn std::error::Error>> {
     let raw = body["data"]["id"].as_str().ok_or("missing data.id")?;
@@ -116,13 +116,13 @@ async fn seed_employee(app: &TestApp, nip: &str, username: &str, name: &str) -> 
 }
 
 async fn seed_student(app: &TestApp, nis: &str, username: &str, name: &str) -> (Uuid, Uuid) {
-    let student_id = Uuid::new_v4();
-    let user_id = Uuid::new_v4();
+    let (student_id, user_id) = (Uuid::new_v4(), Uuid::new_v4());
     app.student_lookup
         .insert_student(StudentRef {
             id: student_id,
             user_id,
             nis: nis.to_owned(),
+            ..StudentRef::default()
         })
         .await;
     app.profile_lookup
@@ -269,7 +269,7 @@ async fn assert_supervisor_list(
     let (st_def, body_def) = app
         .bearer(
             Method::GET,
-            "/classroom-supervisors?limit=250",
+            "/classroom-supervisors?limit=100",
             "read",
             None,
         )
@@ -766,7 +766,7 @@ async fn assert_structure_no_active_semester_and_soft_deleted_joins(
         .execute(pool)
         .await?;
     let (st_all, body_all) = app
-        .bearer(Method::GET, "/classroom-structures?limit=500", "read", None)
+        .bearer(Method::GET, "/classroom-structures?limit=100", "read", None)
         .await?;
     assert_eq!(st_all, StatusCode::OK);
     assert_eq!(body_all["meta"]["total"], json!(2));
@@ -828,8 +828,8 @@ async fn classroom_context_internal_returns_populated_supervisor_and_structure(
     let classroom_id = insert_classroom(&pool, year, grade_7, "VII-A", Some("Al-Kindi")).await?;
 
     let (emp_id, _) = seed_employee(&app, "199010", "guru.ctx", "Ustadz Context").await;
-    let (pres_id, _) = seed_student(&app, "25101", "stu.pres", "Santri Ketua").await;
-    let (sec_id, _) = seed_student(&app, "25102", "stu.sec", "Santri Sekretaris").await;
+    let (pres_id, _) = seed_student(&app, "25101", "stu.pres", "Siswa Ketua").await;
+    let (sec_id, _) = seed_student(&app, "25102", "stu.sec", "Siswa Sekretaris").await;
 
     let (st_sup, sup_body) = app
         .bearer(
@@ -892,7 +892,7 @@ fn openapi_registers_classroom_supervisors_and_structures_operations() {
     };
     assert_eq!(count_for("/classroom-supervisors"), 5);
     assert_eq!(count_for("/classroom-structures"), 4);
-    assert_eq!(count_for("/classrooms"), 17);
+    assert_eq!(count_for("/classrooms"), 15);
     let structure_item = doc.paths.paths.get("/classroom-structures/{id}");
     assert!(structure_item.is_some());
     assert!(structure_item.is_some_and(|item| item.get.is_none()));

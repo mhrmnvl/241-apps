@@ -21,7 +21,7 @@ use crate::state::IdentityState;
     request_body = LoginDto,
     responses((status = 204), (status = 401), (status = 403), (status = 429, body = platform_core::error::ErrorEnvelope))
 )]
-pub async fn login(
+pub async fn handle_login(
     State(state): State<IdentityState>,
     OptionalPeerIp(peer_ip): OptionalPeerIp,
     headers: HeaderMap,
@@ -57,12 +57,12 @@ pub async fn login(
 
 #[utoipa::path(
     post,
-    path = "/sso/exchange",
+    path = "/sso/exchange", operation_id = "exchange",
     tag = "Single sign-on",
     request_body = SsoExchangeDto,
     responses((status = 200, body = ApiResponse<SsoExchangeResponseDto>), (status = 400))
 )]
-pub async fn exchange(
+pub async fn handle_exchange(
     State(state): State<IdentityState>,
     OptionalPeerIp(peer_ip): OptionalPeerIp,
     headers: HeaderMap,

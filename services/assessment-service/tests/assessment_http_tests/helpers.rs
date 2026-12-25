@@ -2,9 +2,9 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use assessment_service::app::build_router;
-use assessment_service::platform::academic_lookup::TeachingAssignmentDetail;
-use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
-use assessment_service::platform::profile_lookup::ProfileSummary;
+use assessment_service::clients::academic_lookup::TeachingAssignmentDetail;
+use assessment_service::clients::enrollment_lookup::EnrollmentSummary;
+use assessment_service::clients::profile_lookup::ProfileSummary;
 use assessment_service::state::AssessmentState;
 use axum::Router;
 use axum::http::Method;
@@ -22,7 +22,7 @@ use crate::common::{
 };
 
 #[derive(Default, Clone)]
-pub struct PlatformWorld {
+pub(crate) struct PlatformWorld {
     pub assignments: HashMap<Uuid, TeachingAssignmentDetail>,
     pub enrollments: HashMap<Uuid, EnrollmentSummary>,
     pub profiles: HashMap<Uuid, ProfileSummary>,
@@ -154,7 +154,7 @@ fn route_student_employee_profile(
             &json!({ "studentId": world.student_by_user.get(&uid) }),
         ));
     }
-    if verb == "POST" && path == "/profiles/batch" {
+    if verb == "POST" && path == "/profiles/by-ids" {
         let ids = extract_ids(body, "userIds");
         let list: Vec<_> = ids
             .iter()
@@ -279,13 +279,13 @@ fn ok_json(data: &Value) -> ResponseTemplate {
     ResponseTemplate::new(200).set_body_json(json!({ "data": data }))
 }
 
-pub struct TestCtx {
+pub(crate) struct TestCtx {
     pub app: Router,
     pub pool: PgPool,
-    pub _server: MockServer,
+    pub server: MockServer,
 }
 
-pub async fn setup_app(
+pub(crate) async fn setup_app(
     pool: PgPool,
     world: PlatformWorld,
     identity: MockIdentityPort,
@@ -302,11 +302,11 @@ pub async fn setup_app(
     Ok(TestCtx {
         app: build_router(state),
         pool,
-        _server: server,
+        server,
     })
 }
 
-pub fn make_assignment(
+pub(crate) fn make_assignment(
     id: Uuid,
     employee_id: Uuid,
     employee_user_id: Uuid,
@@ -331,7 +331,7 @@ pub fn make_assignment(
     }
 }
 
-pub fn make_enrollment(
+pub(crate) fn make_enrollment(
     id: Uuid,
     student_id: Uuid,
     student_user_id: Uuid,
@@ -356,7 +356,7 @@ pub fn make_enrollment(
     }
 }
 
-pub fn make_profile(user_id: Uuid, name: &str) -> ProfileSummary {
+pub(crate) fn make_profile(user_id: Uuid, name: &str) -> ProfileSummary {
     ProfileSummary {
         user_id,
         username: format!("nip-{user_id}"),
@@ -373,7 +373,7 @@ pub fn make_profile(user_id: Uuid, name: &str) -> ProfileSummary {
     }
 }
 
-pub fn full_identity(
+pub(crate) fn full_identity(
     identity: MockIdentityPort,
     token: &str,
     user_id: Uuid,
@@ -391,7 +391,7 @@ pub fn full_identity(
     )
 }
 
-pub struct ExamScoreSeed<'a> {
+pub(crate) struct ExamScoreSeed<'a> {
     pub enrollment_id: Uuid,
     pub student_id: Uuid,
     pub student_name: &'a str,
@@ -400,7 +400,7 @@ pub struct ExamScoreSeed<'a> {
     pub score: f64,
 }
 
-pub async fn insert_exam_score(
+pub(crate) async fn insert_exam_score(
     pool: &PgPool,
     ta: &TeachingAssignmentDetail,
     seed: ExamScoreSeed<'_>,
@@ -426,7 +426,7 @@ pub async fn insert_exam_score(
     Ok(())
 }
 
-pub async fn post(
+pub(crate) async fn post(
     ctx: &TestCtx,
     uri: &str,
     token: &str,
@@ -435,7 +435,7 @@ pub async fn post(
     send_json(&ctx.app, Method::POST, uri, Some(token), None, Some(body)).await
 }
 
-pub async fn patch(
+pub(crate) async fn patch(
     ctx: &TestCtx,
     uri: &str,
     token: &str,
@@ -444,7 +444,7 @@ pub async fn patch(
     send_json(&ctx.app, Method::PATCH, uri, Some(token), None, Some(body)).await
 }
 
-pub async fn put(
+pub(crate) async fn put(
     ctx: &TestCtx,
     uri: &str,
     token: &str,
@@ -453,7 +453,7 @@ pub async fn put(
     send_json(&ctx.app, Method::PUT, uri, Some(token), None, Some(body)).await
 }
 
-pub async fn get(
+pub(crate) async fn get(
     ctx: &TestCtx,
     uri: &str,
     token: &str,
@@ -461,7 +461,7 @@ pub async fn get(
     send_json(&ctx.app, Method::GET, uri, Some(token), None, None).await
 }
 
-pub async fn del(
+pub(crate) async fn del(
     ctx: &TestCtx,
     uri: &str,
     token: &str,

@@ -16,13 +16,13 @@ use crate::state::LibraryState;
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
-pub struct ClassroomClearanceQuery {
+pub(crate) struct ClassroomClearanceQuery {
     pub semester_id: Option<Uuid>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct BatchClearanceInput {
+pub(crate) struct BatchClearanceInput {
     pub user_ids: Vec<Uuid>,
 }
 

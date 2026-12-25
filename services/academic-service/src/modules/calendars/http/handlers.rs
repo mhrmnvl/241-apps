@@ -10,7 +10,7 @@ use uuid::Uuid;
 
 use super::dto::{BulkDeleteAcademicCalendarsRequest, ListAcademicCalendarsQuery};
 use crate::modules::calendars::domain::{CreateAcademicCalendarInput, UpdateAcademicCalendarInput};
-use crate::modules::calendars::dtos::{AcademicCalendarDto, CalendarListFilter};
+use crate::modules::calendars::dto::{AcademicCalendarDto, CalendarListFilter};
 use crate::modules::calendars::use_cases::{bulk_delete, crud};
 use crate::state::AcademicState;
 
@@ -35,7 +35,7 @@ pub(crate) async fn handle_list_academic_calendars(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = CalendarListFilter {
         academic_year: query.academic_year_id,
         semester: query.semester_id,

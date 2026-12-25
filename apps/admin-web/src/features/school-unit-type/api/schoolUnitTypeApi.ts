@@ -1,7 +1,6 @@
 import { identityClient, unwrap } from '@/shared/api/clients'
 import type {
   CreateSchoolUnitTypePayload,
-  SchoolUnitTypeDeleted,
   SchoolUnitTypeItem,
   UpdateSchoolUnitTypePayload,
 } from '../types'
@@ -24,7 +23,7 @@ export const schoolUnitTypeApi = {
     ),
 
   remove: async (id: string): Promise<void> => {
-    await unwrap<SchoolUnitTypeDeleted>(
+    await unwrap(
       identityClient.DELETE('/school-unit-types/{id}', {
         params: { path: { id } },
       }),

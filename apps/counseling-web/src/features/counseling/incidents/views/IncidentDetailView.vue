@@ -3,7 +3,7 @@ import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import IncidentDetailActions from '../components/IncidentDetailActions.vue'
@@ -15,16 +15,14 @@ import type { UpdateIncidentInput } from '../types'
 
 const route = useRoute()
 const router = useRouter()
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 
-const canCreate = computed(() => hasPermission('counseling-incidents.create'))
-const canUpdate = computed(() => hasPermission('counseling-incidents.update'))
-const canDelete = computed(() => hasPermission('counseling-incidents.delete'))
+const canCreate = computed(() => can('counseling-incidents.create'))
+const canUpdate = computed(() => can('counseling-incidents.update'))
+const canDelete = computed(() => can('counseling-incidents.delete'))
 const canUploadEvidence = computed(() => canCreate.value || canUpdate.value)
 const canDeleteEvidence = computed(() => canUpdate.value || canDelete.value)
-const canCreateLetter = computed(() =>
-  hasPermission('counseling-letters.create'),
-)
+const canCreateLetter = computed(() => can('counseling-letters.create'))
 
 const incidentId = computed(() => String(route.params.id ?? ''))
 const {
@@ -81,14 +79,12 @@ async function handleUpdate(payload: {
         @open-edit="editOpen = true"
       />
     </template>
-
     <ServiceUnavailable
       v-if="isError"
       subject="Detail insiden"
       message="Catatan insiden tidak ditemukan atau gagal diambil."
       :retry="() => void refetch()"
     />
-
     <div
       v-else-if="isPending"
       class="space-y-4"
@@ -96,10 +92,8 @@ async function handleUpdate(payload: {
       <Skeleton class="h-32 w-full rounded-lg" />
       <Skeleton class="h-48 w-full rounded-lg" />
     </div>
-
     <template v-else-if="incident">
       <IncidentSummaryBox :incident="incident" />
-
       <IncidentEvidenceGallery
         :evidences="incident.evidences"
         :can-upload="canUploadEvidence"
@@ -110,7 +104,6 @@ async function handleUpdate(payload: {
         @delete="deleteEvidenceMutation.mutate($event)"
       />
     </template>
-
     <template #dialogs>
       <IncidentDetailDialogs
         v-model:edit-open="editOpen"

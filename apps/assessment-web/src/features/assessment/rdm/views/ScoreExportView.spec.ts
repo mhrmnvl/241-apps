@@ -11,7 +11,6 @@ import { parseAttachmentFilename } from '../utils/rdmDownload'
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
   useRoleGuard: () => ({ can: () => true }),
-  useAuthSession: () => ({ hasPermission: () => true }),
 }))
 
 const panelStub = (name: string) =>

@@ -8,7 +8,7 @@ use uuid::Uuid;
 
 use super::super::domain::{RDM_MAX_UNCOMPRESSED_BYTES, RdmKind, detect_rdm_kind, match_students};
 use super::super::domain_naming::{build_class_subject_warning, build_filled_file_name};
-use super::super::dtos::{
+use super::super::dto::{
     RdmFillResponseDto, RdmFillSheetSummaryDto, RdmFillSummaryDto, RdmItemRefDto,
 };
 use super::super::plan_sheets::{

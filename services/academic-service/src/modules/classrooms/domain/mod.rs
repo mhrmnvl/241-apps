@@ -10,7 +10,7 @@ use crate::shared::person_refs::EmployeePersonRef;
 
 pub(crate) use inputs::{
     ClassroomListFilter, CopyClassroomsInput, CreateClassroomInput, UpdateClassroomInput,
-    ValidatedCreateClassroom, ValidatedUpdateClassroom, clamp_subject_limit, validate_ids_batch,
+    ValidatedCreateClassroom, ValidatedUpdateClassroom, clamp_subject_limit,
 };
 
 #[derive(Debug, Clone, Serialize, ToSchema, PartialEq, Eq)]
@@ -63,6 +63,7 @@ pub(crate) struct ClassroomDetailDto {
     pub id: Uuid,
     pub code: String,
     pub name: Option<String>,
+    pub display_name: String,
     pub grade_id: Uuid,
     pub academic_year_id: Uuid,
     pub capacity: i32,

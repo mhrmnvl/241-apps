@@ -4,8 +4,8 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-pub const MIN_SEQUENCE_YEAR: i32 = 2000;
-pub const MAX_SEQUENCE_YEAR: i32 = 2100;
+pub(super) const MIN_SEQUENCE_YEAR: i32 = 2000;
+pub(super) const MAX_SEQUENCE_YEAR: i32 = 2100;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]

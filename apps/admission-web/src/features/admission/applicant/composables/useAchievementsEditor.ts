@@ -2,7 +2,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { ref } from 'vue'
 import type { Ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { MAX_FILE_SIZE } from './useApplicationUploads'
+import { MAX_DOCUMENT_BYTES } from '@/shared/format'
 import { blankAchievement, blankScholarship } from '../domain/formMappers'
 import type { AchievementForm, ScholarshipForm } from '../types'
 
@@ -125,8 +125,8 @@ export function useAchievementsEditor(options: UseAchievementsEditorOptions) {
   function onAttach(event: Event): void {
     const input = event.target as HTMLInputElement
     const file = input.files?.[0] ?? null
-    if (file && file.size > MAX_FILE_SIZE) {
-      toast.error('Ukuran berkas maksimal 5 MB.')
+    if (file && file.size > MAX_DOCUMENT_BYTES) {
+      toast.error('Ukuran berkas maksimal 10 MB.')
       input.value = ''
       return
     }

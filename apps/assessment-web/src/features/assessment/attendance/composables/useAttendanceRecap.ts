@@ -1,4 +1,9 @@
+import {
+  currentMonthWib,
+  currentYearWib,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
@@ -11,11 +16,7 @@ import { semesterApi } from '@/features/lookup/semester'
 import { EVERY_GRADE } from '@/features/lookup/teaching-assignment'
 import { loadFailure } from '@/shared/api/loadFailure'
 import { attendanceApi } from '../api/attendanceApi'
-import {
-  computeClassPercentage,
-  computeMonthDelta,
-  mergeTrend,
-} from '../logic/gateSuggestionMerge'
+import { computeMonthDelta } from '../logic/gateSuggestionMerge'
 import { attendanceQueryKeys } from '../queryKeys'
 
 export function useAttendanceRecap() {
@@ -29,12 +30,11 @@ export function useAttendanceRecap() {
     return missing
   })
 
-  const now = new Date()
   const selectedSemesterId = ref('')
   const selectedGradeId = ref(EVERY_GRADE)
   const selectedClassroomId = ref('')
-  const selectedMonth = ref(now.getMonth() + 1)
-  const selectedYear = ref(now.getFullYear())
+  const selectedMonth = ref(currentMonthWib())
+  const selectedYear = ref(currentYearWib())
 
   const hasRequiredLookups = computed(
     () => missingPermissions.value.length === 0,
@@ -58,7 +58,7 @@ export function useAttendanceRecap() {
     semesters,
     (list) => {
       if (list.length === 0 || selectedSemesterId.value) return
-      const active = list.find((s) => s.isActive) ?? list[0]
+      const active = findActive(list)
       if (active) selectedSemesterId.value = active.id
     },
     { immediate: true },
@@ -120,19 +120,13 @@ export function useAttendanceRecap() {
         selectedYear.value,
       ),
     ),
-    queryFn: async () => {
-      const results = await Promise.all(
-        recapTargetIds.value.map((classroomId) =>
-          attendanceApi.getRecap({
-            classroomId,
-            semesterId: selectedSemesterId.value,
-            month: selectedMonth.value,
-            year: selectedYear.value,
-          }),
-        ),
-      )
-      return results.flat()
-    },
+    queryFn: () =>
+      attendanceApi.getRecap({
+        classroomIds: recapTargetIds.value.join(','),
+        semesterId: selectedSemesterId.value,
+        month: selectedMonth.value,
+        year: selectedYear.value,
+      }),
     enabled: isFilterReady,
   })
 
@@ -140,24 +134,18 @@ export function useAttendanceRecap() {
     queryKey: computed(() =>
       attendanceQueryKeys.trend(selectedSemesterId.value, recapTargetIds.value),
     ),
-    queryFn: async () => {
-      const results = await Promise.all(
-        recapTargetIds.value.map((classroomId) =>
-          attendanceApi.getMonthlyTrend({
-            classroomId,
-            semesterId: selectedSemesterId.value,
-          }),
-        ),
-      )
-      return mergeTrend(results)
-    },
+    queryFn: () =>
+      attendanceApi.getMonthlyTrend({
+        classroomIds: recapTargetIds.value.join(','),
+        semesterId: selectedSemesterId.value,
+      }),
     enabled: isFilterReady,
   })
 
-  const recapItems = computed(() => recapQuery.data.value ?? [])
+  const recapItems = computed(() => recapQuery.data.value?.students ?? [])
   const trendData = computed(() => trendQuery.data.value ?? [])
-  const classPercentage = computed(() =>
-    computeClassPercentage(recapItems.value),
+  const classPercentage = computed(
+    () => recapQuery.data.value?.classPercentage ?? 0,
   )
   const monthDelta = computed(() =>
     computeMonthDelta(trendData.value, selectedMonth.value, selectedYear.value),

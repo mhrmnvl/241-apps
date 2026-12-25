@@ -1,12 +1,11 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
-use std::time::Duration;
 
 use assessment_service::app::build_router;
-use assessment_service::platform::academic_lookup::{ScheduleRef, TeachingAssignmentDetail};
-use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
-use assessment_service::platform::presence_lookup::{GateSuggestion, HttpPresenceLookup};
+use assessment_service::clients::academic_lookup::{ScheduleRef, TeachingAssignmentDetail};
+use assessment_service::clients::enrollment_lookup::EnrollmentSummary;
+use assessment_service::clients::presence_lookup::GateSuggestion;
 use axum::Router;
 use axum::http::{Method, StatusCode};
 use jiff::civil::Date;
@@ -18,15 +17,13 @@ use wiremock::matchers::{header, method};
 use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};
 
 use crate::common::{
-    MockIdentityPort, PROVISIONING_TOKEN, TestResult, build_single_server_state,
-    make_service_client, send_json,
+    MockIdentityPort, PROVISIONING_TOKEN, TestResult, build_single_server_state, send_json,
 };
 
-pub const PRESENCE_FAIL_500: u8 = 1;
-pub const PRESENCE_TIMEOUT: u8 = 2;
+pub(crate) const PRESENCE_FAIL_500: u8 = 1;
 
 #[derive(Default, Clone)]
-pub struct AttendanceWorld {
+pub(crate) struct AttendanceWorld {
     pub schedules: HashMap<Uuid, ScheduleRef>,
     pub assignments: HashMap<Uuid, TeachingAssignmentDetail>,
     pub enrollments: HashMap<Uuid, EnrollmentSummary>,
@@ -181,13 +178,6 @@ fn route_students_presence(
         if mode == PRESENCE_FAIL_500 {
             return Some(ResponseTemplate::new(500));
         }
-        if mode == PRESENCE_TIMEOUT {
-            return Some(
-                ResponseTemplate::new(200)
-                    .set_delay(Duration::from_millis(350))
-                    .set_body_json(json!({ "data": [] })),
-            );
-        }
         return Some(ok_json(&json!(world.gate_rows)));
     }
     None
@@ -208,18 +198,17 @@ fn ok_json(data: &Value) -> ResponseTemplate {
     ResponseTemplate::new(200).set_body_json(json!({ "data": data }))
 }
 
-pub struct TestCtx {
+pub(crate) struct TestCtx {
     pub app: Router,
     pub pool: PgPool,
     pub presence_mode: Arc<AtomicU8>,
     _server: MockServer,
 }
 
-pub async fn setup_app(
+pub(crate) async fn setup_app(
     pool: PgPool,
     world: AttendanceWorld,
     identity: MockIdentityPort,
-    presence_timeout: Option<Duration>,
 ) -> Result<TestCtx, Box<dyn std::error::Error>> {
     let presence_mode = Arc::clone(&world.presence_mode);
     let server = MockServer::start().await;
@@ -233,11 +222,7 @@ pub async fn setup_app(
             .mount(&server)
             .await;
     }
-    let mut state = build_single_server_state(pool.clone(), &server.uri(), Arc::new(identity))?;
-    if let Some(timeout) = presence_timeout {
-        let client = make_service_client(timeout)?;
-        state.presence = Arc::new(HttpPresenceLookup::new(client, server.uri()));
-    }
+    let state = build_single_server_state(pool.clone(), &server.uri(), Arc::new(identity))?;
     Ok(TestCtx {
         app: build_router(state),
         pool,
@@ -246,7 +231,7 @@ pub async fn setup_app(
     })
 }
 
-pub fn make_enrollment(
+pub(crate) fn make_enrollment(
     id: Uuid,
     student_id: Uuid,
     classroom_id: Uuid,
@@ -271,7 +256,7 @@ pub fn make_enrollment(
     }
 }
 
-pub fn make_assignment(ta_id: Uuid, cls: Uuid, sem: Uuid) -> TeachingAssignmentDetail {
+pub(crate) fn make_assignment(ta_id: Uuid, cls: Uuid, sem: Uuid) -> TeachingAssignmentDetail {
     TeachingAssignmentDetail {
         id: ta_id,
         employee_id: Uuid::new_v4(),
@@ -289,7 +274,7 @@ pub fn make_assignment(ta_id: Uuid, cls: Uuid, sem: Uuid) -> TeachingAssignmentD
     }
 }
 
-pub async fn insert_attendance_row(
+pub(crate) async fn insert_attendance_row(
     pool: &PgPool,
     id: Uuid,
     enrollment_id: Uuid,
@@ -301,7 +286,7 @@ pub async fn insert_attendance_row(
     let parsed = date.parse::<Date>()?;
     sqlx::query(
         "INSERT INTO attendances (id, enrollment_id, schedule_id, date, status, deleted_at) \
-         VALUES ($1, $2, $3, $4, $5, CASE WHEN $6 THEN NOW() ELSE NULL END)",
+         VALUES ($1, $2, $3, $4, $5, CASE WHEN $6 THEN now() ELSE NULL END)",
     )
     .bind(id)
     .bind(enrollment_id)
@@ -314,7 +299,7 @@ pub async fn insert_attendance_row(
     Ok(())
 }
 
-pub async fn get(
+pub(crate) async fn get(
     ctx: &TestCtx,
     uri: &str,
     tok: Option<&str>,
@@ -322,7 +307,7 @@ pub async fn get(
     send_json(&ctx.app, Method::GET, uri, tok, None, None).await
 }
 
-pub async fn post(
+pub(crate) async fn post(
     ctx: &TestCtx,
     uri: &str,
     tok: Option<&str>,
@@ -331,7 +316,7 @@ pub async fn post(
     send_json(&ctx.app, Method::POST, uri, tok, None, Some(body)).await
 }
 
-pub async fn patch(
+pub(crate) async fn patch(
     ctx: &TestCtx,
     uri: &str,
     tok: Option<&str>,
@@ -340,7 +325,7 @@ pub async fn patch(
     send_json(&ctx.app, Method::PATCH, uri, tok, None, Some(body)).await
 }
 
-pub async fn del(
+pub(crate) async fn del(
     ctx: &TestCtx,
     uri: &str,
     tok: Option<&str>,

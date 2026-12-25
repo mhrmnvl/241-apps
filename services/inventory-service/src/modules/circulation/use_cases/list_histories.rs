@@ -14,7 +14,7 @@ pub(in crate::modules::circulation) async fn execute(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let unit_id = parse_optional_uuid_filter("unitId", query.unit_id.as_deref())?;
     let mut conn = pool.acquire().await?;
     let (items, total) = repo::history_queries::list_histories(&mut conn, unit_id, page).await?;

@@ -80,18 +80,16 @@ const roomColumns = buildPrintRoomColumns({
           :disabled="resetting || !hasContent"
           @click="confirmingReset = true"
         >
-          Reset password
+          Atur ulang kata sandi
         </Button>
         <Button
           :disabled="loading || !hasContent"
           @click="openPrint"
         >
-          <Printer class="size-4" />
-          Cetak
+          <Printer class="size-4" /> Cetak
         </Button>
       </div>
     </template>
-
     <ServiceUnavailable
       v-if="error"
       :subject="definitionTitle"
@@ -108,7 +106,6 @@ const roomColumns = buildPrintRoomColumns({
       >
         {{ warning }}
       </p>
-
       <PrintDataTable
         v-if="!activeEvent"
         v-model:page="page"
@@ -155,7 +152,6 @@ const roomColumns = buildPrintRoomColumns({
         "
         @row-click="goTo(activeEvent.id, $event.id)"
       />
-
       <PrintParticipantDocument
         v-if="printSourcePack !== null || activeRoom !== null"
         :kind="kind"
@@ -165,7 +161,6 @@ const roomColumns = buildPrintRoomColumns({
         @print-one="printWith(`one:${$event}`)"
       />
     </template>
-
     <template #dialogs>
       <PrintDocumentDialogs
         v-model:print-open="printOpen"

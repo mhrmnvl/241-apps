@@ -2,14 +2,17 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
+use serde_json::json;
 use uuid::Uuid;
 
 use crate::modules::enrollments::domain::{
-    BulkCreateEnrollmentInput, BulkCreateResultDto, EnrollmentDto, ListEnrollmentsFilter,
+    BulkCreateEnrollmentInput, BulkCreateResultDto, EnrollmentDto, EnrollmentIdsInput,
+    ListEnrollmentsFilter,
 };
 use crate::modules::enrollments::http::dto::ListEnrollmentsQuery;
 use crate::modules::enrollments::use_cases::{bulk_create, delete, get, list};
@@ -35,7 +38,7 @@ pub(crate) async fn handle_list_enrollments(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListEnrollmentsFilter {
         student_id: query.student_id,
         classroom_id: query.classroom_id,
@@ -90,28 +93,45 @@ pub(crate) async fn handle_bulk_create_enrollments(
     Json(input): Json<BulkCreateEnrollmentInput>,
 ) -> Result<ApiResponse<BulkCreateResultDto>, AppError> {
     assert_permissions(&user, &["enrollments.create"])?;
-    Ok(ApiResponse::created(
-        bulk_create::execute(&state, input).await?,
-    ))
+    let student_ids: Vec<Uuid> = input.enrollments.iter().map(|row| row.student_id).collect();
+    let result = bulk_create::execute(&state, input).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "enrollments.create",
+        None,
+        Some(json!({ "count": result.created, "studentIds": student_ids })),
+    )
+    .await;
+    Ok(ApiResponse::created(result))
 }
 
 #[utoipa::path(
     delete,
-    path = "/student-enrollments/{id}",
+    path = "/student-enrollments/bulk",
     tag = "Enrollments",
-    params(("id" = Uuid, Path)),
+    request_body = EnrollmentIdsInput,
     responses(
-        (status = 204, description = "Enrollment deleted"),
+        (status = 204, description = "Enrollments deleted"),
+        (status = 400, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )
 )]
-pub(crate) async fn handle_delete_enrollment(
+pub(crate) async fn handle_bulk_delete_enrollments(
     user: AuthenticatedUser,
     State(state): State<StudentState>,
-    Path(id): Path<Uuid>,
+    Json(input): Json<EnrollmentIdsInput>,
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["enrollments.delete"])?;
-    delete::execute(&state, id).await?;
+    delete::execute(&state, &input.ids).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "enrollments.delete",
+        None,
+        Some(json!({ "count": input.ids.len(), "ids": input.ids })),
+    )
+    .await;
     Ok(StatusCode::NO_CONTENT)
 }

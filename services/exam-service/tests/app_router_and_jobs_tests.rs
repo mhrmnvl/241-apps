@@ -12,16 +12,16 @@ use axum::http::header::{
 };
 use axum::http::{Method, Request, StatusCode};
 use exam_service::app::build_router;
+use exam_service::clients::academic::HttpAcademicLookup;
+use exam_service::clients::assessment::{HttpScorePublisher, PublishOutcome, ScorePublisherPort};
+use exam_service::clients::employee::HttpEmployeeLookup;
+use exam_service::clients::identity::HttpIdentityDirectory;
+use exam_service::clients::student::HttpStudentLookup;
 use exam_service::jobs::{
     SingleFlight, TickOutcome, activity_lifecycle, finalize_due_sessions, publish_offline_scores,
     publish_scores, spawn_all,
 };
 use exam_service::openapi::build_openapi_document;
-use exam_service::platform::academic::HttpAcademicLookup;
-use exam_service::platform::assessment::{HttpScorePublisher, PublishOutcome, ScorePublisherPort};
-use exam_service::platform::employee::HttpEmployeeLookup;
-use exam_service::platform::identity::HttpIdentityDirectory;
-use exam_service::platform::student::HttpStudentLookup;
 use exam_service::shared::score_payload::ExamScorePayload;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use jiff::{SignedDuration, Timestamp};
@@ -247,10 +247,8 @@ fn make_state(
     let client = ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3));
     let score_publisher = publisher.unwrap_or_else(|| {
         Arc::new(HttpScorePublisher::new(
-            http.clone(),
+            ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123".to_owned(),
-            Duration::from_secs(3),
         ))
     });
     Ok(ExamState {
@@ -930,7 +928,10 @@ async fn mount_student_lookups(server: &MockServer, ids: &JobSeed) {
         .mount(server)
         .await;
     Mock::given(method("GET"))
-        .and(path(format!("/student-enrollments/active/{}", ids.student)))
+        .and(path(format!(
+            "/student-enrollments/active/by-student/{}",
+            ids.student
+        )))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": {
                 "id": ids.enrollment,
@@ -954,6 +955,7 @@ async fn mount_publish_lookups(server: &MockServer, ids: &JobSeed) {
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
                 "id": ids.classroom,
+                "code": "7A",
                 "name": "7A",
                 "gradeId": ids.grade,
                 "academicYearId": Uuid::new_v4()

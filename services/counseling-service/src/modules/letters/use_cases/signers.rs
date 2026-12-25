@@ -8,6 +8,7 @@ use crate::modules::letters::domain::{CreateSignerInput, UpdateSignerInput};
 use crate::modules::letters::repo::{self, LetterSignerRecord};
 use crate::modules::letters::use_cases::mappers::map_signer_dto;
 use crate::modules::letters::use_cases::settings_dto::LetterSignerDto;
+use crate::modules::letters::use_cases::signer_people::SignerPeople;
 use crate::modules::letters::use_cases::write_letter_audit;
 use crate::state::CounselingState;
 
@@ -30,9 +31,10 @@ pub(crate) async fn list_signers(
         .filter_map(|r| r.signature_attachment_id)
         .collect();
     let att_map = repo::relations::find_attachments_map_by_ids(&state.pool, &ids).await?;
+    let people = SignerPeople::load(state).await?;
     Ok(rows
         .into_iter()
-        .map(|row| map_signer_dto(row, &att_map))
+        .map(|row| map_signer_dto(people.apply(row), &att_map))
         .collect())
 }
 
@@ -47,8 +49,7 @@ pub(crate) async fn create_signer(
     write_letter_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.signer.created",
-        "counseling_signer",
+        "counseling-letters.create-signer",
         dto.id,
         Some(json!({
             "name": dto.name,
@@ -72,8 +73,7 @@ pub(crate) async fn update_signer(
     write_letter_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.signer.updated",
-        "counseling_signer",
+        "counseling-letters.update-signer",
         dto.id,
         Some(json!({
             "name": dto.name,
@@ -98,8 +98,7 @@ pub(crate) async fn delete_signer(
     write_letter_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.signer.deleted",
-        "counseling_signer",
+        "counseling-letters.delete-signer",
         id,
         None,
     )
@@ -144,8 +143,7 @@ pub(crate) async fn upload_signature(
     write_letter_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.signer.signature_updated",
-        "counseling_signer",
+        "counseling-letters.upload-signature",
         dto.id,
         Some(json!({ "attachmentId": new_id })),
     )

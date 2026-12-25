@@ -21,7 +21,7 @@ use crate::state::IdentityState;
     security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<Vec<ProfileAddressResponseDto>>))
 )]
-pub async fn list_mine(
+pub async fn handle_list_mine(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
 ) -> Result<ApiResponse<Vec<ProfileAddressResponseDto>>, AppError> {
@@ -40,7 +40,7 @@ pub async fn list_mine(
     request_body = CreateAddressDto,
     responses((status = 201, body = ApiResponse<ProfileAddressResponseDto>), (status = 400))
 )]
-pub async fn add_mine(
+pub async fn handle_add_mine(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Json(dto): Json<CreateAddressDto>,
@@ -61,7 +61,7 @@ pub async fn add_mine(
     request_body = UpdateAddressDto,
     responses((status = 200, body = ApiResponse<ProfileAddressResponseDto>), (status = 400), (status = 404))
 )]
-pub async fn update_mine(
+pub async fn handle_update_mine(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(address_id): Path<Uuid>,
@@ -82,7 +82,7 @@ pub async fn update_mine(
     params(("addressId" = Uuid, Path, description = "Address UUID")),
     responses((status = 204), (status = 404))
 )]
-pub async fn remove_mine(
+pub async fn handle_remove_mine(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(address_id): Path<Uuid>,
@@ -101,7 +101,7 @@ pub async fn remove_mine(
     params(("userId" = Uuid, Path, description = "User UUID")),
     responses((status = 200, body = ApiResponse<Vec<ProfileAddressResponseDto>>), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn list_for_user(
+pub async fn handle_list_for_user(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(user_id): Path<Uuid>,
@@ -122,7 +122,7 @@ pub async fn list_for_user(
     request_body = CreateAddressDto,
     responses((status = 201, body = ApiResponse<ProfileAddressResponseDto>), (status = 400), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn add_for_user(
+pub async fn handle_add_for_user(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(user_id): Path<Uuid>,
@@ -147,7 +147,7 @@ pub async fn add_for_user(
     request_body = UpdateAddressDto,
     responses((status = 200, body = ApiResponse<ProfileAddressResponseDto>), (status = 400), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn update_for_user(
+pub async fn handle_update_for_user(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path((user_id, address_id)): Path<(Uuid, Uuid)>,
@@ -171,7 +171,7 @@ pub async fn update_for_user(
     ),
     responses((status = 204), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn remove_for_user(
+pub async fn handle_remove_for_user(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path((user_id, address_id)): Path<(Uuid, Uuid)>,

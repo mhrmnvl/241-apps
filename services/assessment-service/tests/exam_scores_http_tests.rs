@@ -4,13 +4,13 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use crate::common::semesters::active_semester;
+use crate::common::semesters::semester;
 use assessment_service::app::build_router;
-use assessment_service::openapi::build_openapi_document;
-use assessment_service::platform::academic_lookup::{
-    ActiveSemester, ClassroomSummary, TeachingAssignmentDetail,
+use assessment_service::clients::academic_lookup::{
+    ClassroomDetail, SemesterContext, TeachingAssignmentDetail,
 };
-use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
+use assessment_service::clients::enrollment_lookup::EnrollmentSummary;
+use assessment_service::openapi::build_openapi_document;
 use axum::Router;
 use axum::http::{Method, StatusCode};
 use common::{
@@ -26,9 +26,9 @@ use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};
 
 #[derive(Default, Clone)]
 struct ExamWorld {
-    active_semester: Option<ActiveSemester>,
+    active_semester: Option<SemesterContext>,
     assignments: Vec<TeachingAssignmentDetail>,
-    classrooms: HashMap<Uuid, ClassroomSummary>,
+    classrooms: HashMap<Uuid, ClassroomDetail>,
     enrollments: HashMap<Uuid, EnrollmentSummary>,
     employee_by_user: HashMap<Uuid, Uuid>,
     fail_classrooms: Arc<AtomicBool>,
@@ -263,14 +263,14 @@ fn make_enrollment(
     }
 }
 
-fn make_classroom(id: Uuid, code: &str, name: Option<&str>) -> ClassroomSummary {
-    ClassroomSummary {
+fn make_classroom(id: Uuid, code: &str, name: Option<&str>) -> ClassroomDetail {
+    ClassroomDetail {
         id,
-        code: Some(code.to_owned()),
+        code: code.to_owned(),
         name: name.map(str::to_owned),
-        grade_id: None,
         grade_level: Some(7),
         grade_name: Some("Kelas 7".to_owned()),
+        ..ClassroomDetail::default()
     }
 }
 
@@ -668,7 +668,7 @@ fn build_list_world(
     idle_emp: Uuid,
 ) -> ExamWorld {
     let mut world = ExamWorld {
-        active_semester: Some(active_semester(
+        active_semester: Some(semester(
             s.sem_active,
             Uuid::new_v4(),
             "Ganjil",
@@ -789,7 +789,7 @@ async fn get_exam_scores_scoping_enrichment_degradation_and_tie_breaker(
     assert_eq!(st_t, StatusCode::OK);
     assert_eq!(
         body_t["meta"],
-        json!({ "total": 3, "page": 1, "limit": 10 })
+        json!({ "total": 3, "page": 1, "limit": 20 })
     );
     let ids_t: Vec<&str> = body_t["data"]
         .as_array()

@@ -68,7 +68,7 @@ export const letterSettingsApi = {
     ),
 
   deleteSigner: (id: string) =>
-    unwrap(
+    unwrap<void>(
       counselingClient.DELETE('/counseling-signers/{id}', {
         params: { path: { id } },
       }),

@@ -1,3 +1,4 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -34,7 +35,7 @@ export function useExtracurricularMembers(options: {
           { id: e.classroomId, code: e.classroom?.displayName ?? '-' },
         ]),
       ).values(),
-    ].sort((a, b) => a.code.localeCompare(b.code, 'id', { numeric: true })),
+    ].sort((a, b) => compareGrades(a.code, b.code)),
   )
   const classroomCode = (cid: string) =>
     classrooms.value.find((c) => c.id === cid)?.code ?? '-'
@@ -47,10 +48,9 @@ export function useExtracurricularMembers(options: {
       .filter((e): e is StudentEnrollment => Boolean(e))
       .sort(
         (a, b) =>
-          classroomCode(a.classroomId).localeCompare(
+          compareGrades(
+            classroomCode(a.classroomId),
             classroomCode(b.classroomId),
-            'id',
-            { numeric: true },
           ) || nameOf(a).localeCompare(nameOf(b), 'id'),
       ),
   )

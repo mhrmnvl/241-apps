@@ -7,7 +7,7 @@ use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use super::domain::all_dimensions;
-use super::dtos::{
+use super::dto::{
     CocurricularClassroomDto, CocurricularClassroomsQuery, CocurricularDetailDto,
     CocurricularDimensionDto, CocurricularSemesterQuery, SetCocurricularTeachersRequest,
 };

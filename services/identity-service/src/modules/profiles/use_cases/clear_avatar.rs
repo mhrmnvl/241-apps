@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::storage::delete_or_log;
 use uuid::Uuid;
 
 use crate::modules::profiles::domain::ProfileWithAvatarResponseDto;
@@ -22,10 +23,8 @@ pub async fn execute(
         return Err(AppError::not_found("PROFILE_NOT_FOUND"));
     }
     let old_key = avatar_repo::clear_avatar_file(&state.pool, user_id).await?;
-    if let Some(prev) = old_key
-        && let Err(err) = storage.delete(&prev).await
-    {
-        tracing::warn!(key = %prev, error = %err, "failed to delete cleared avatar");
+    if let Some(prev) = old_key {
+        delete_or_log(storage.as_ref(), &prev, "cleared avatar").await;
     }
     get_profile::execute(state, user_id).await
 }

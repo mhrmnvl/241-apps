@@ -3,6 +3,7 @@ import { formatDate, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { reportsService } from '../services/reportsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 defineProps<{
   title: string
@@ -11,14 +12,10 @@ defineProps<{
 }>()
 
 const { data: letterhead } = useQuery({
-  queryKey: ['finance', 'reports', 'letterhead'],
+  queryKey: queryKeys.reportsLetterhead,
   queryFn: () => reportsService.getLetterhead(),
   staleTime: 5 * 60_000,
 })
-
-const schoolName = computed(
-  () => letterhead.value?.name?.trim() || 'MTs Persis 241 Al-Ikhlash',
-)
 
 const codesLine = computed(() => {
   const parts: string[] = []
@@ -37,7 +34,7 @@ const printedDate = computed(() => formatDate(todayWib()))
   >
     <div class="border-b-2 border-foreground pb-2 text-center">
       <p class="text-lg font-semibold uppercase tracking-wide">
-        {{ schoolName }}
+        {{ letterhead?.name }}
       </p>
       <p
         v-if="letterhead?.address"

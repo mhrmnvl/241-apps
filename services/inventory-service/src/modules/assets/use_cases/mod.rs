@@ -8,7 +8,7 @@ pub(super) mod list_units;
 pub(super) mod update_asset;
 pub(super) mod update_unit;
 
-pub use add_units::AddUnitsInput;
-pub use create_asset::CreateAssetInput;
-pub use update_asset::UpdateAssetInput;
-pub use update_unit::UpdateUnitInput;
+pub(crate) use add_units::AddUnitsInput;
+pub(crate) use create_asset::CreateAssetInput;
+pub(crate) use update_asset::UpdateAssetInput;
+pub(crate) use update_unit::UpdateUnitInput;

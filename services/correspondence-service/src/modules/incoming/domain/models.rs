@@ -98,9 +98,6 @@ pub struct ListIncomingLettersFilter {
 
 impl ListIncomingLettersFilter {
     pub fn normalize(mut self) -> Result<Self, AppError> {
-        self.page = self.page.max(1);
-        self.limit = self.limit.clamp(1, 100);
-        self.offset = (self.page - 1).saturating_mul(self.limit);
         if let Some(year) = self.year {
             validate_year(year)?;
         }

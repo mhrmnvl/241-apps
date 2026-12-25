@@ -4,11 +4,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use correspondence_service::app::build_router;
+use correspondence_service::clients::academic_lookup::HttpAcademicLookup;
+use correspondence_service::clients::employee_lookup::HttpEmployeeLookup;
+use correspondence_service::clients::identity_lookup::HttpIdentityLookup;
+use correspondence_service::clients::student_lookup::HttpStudentLookup;
 use correspondence_service::config::{CorrespondenceConfig, DEFAULT_PORT};
-use correspondence_service::platform::academic_lookup::HttpAcademicLookup;
-use correspondence_service::platform::employee_lookup::HttpEmployeeLookup;
-use correspondence_service::platform::identity_lookup::HttpIdentityLookup;
-use correspondence_service::platform::student_lookup::HttpStudentLookup;
 use correspondence_service::state::CorrespondenceState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::db::create_pool;

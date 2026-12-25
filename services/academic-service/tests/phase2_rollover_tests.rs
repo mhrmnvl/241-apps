@@ -5,9 +5,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use academic_service::app::build_router;
-use academic_service::platform::employee_lookup::EmployeeLookupPort;
-use academic_service::platform::profile_lookup::ProfileLookupPort;
-use academic_service::platform::student_lookup::{RolloverCounts, StudentLookupPort, StudentRef};
+use academic_service::clients::employee_lookup::EmployeeLookupPort;
+use academic_service::clients::profile_lookup::ProfileLookupPort;
+use academic_service::clients::student_lookup::{RolloverCounts, StudentLookupPort, StudentRef};
 use academic_service::state::AcademicState;
 use async_trait::async_trait;
 use axum::http::{Method, StatusCode};

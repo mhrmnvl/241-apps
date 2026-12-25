@@ -7,10 +7,10 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use counseling_service::app::build_router;
-use counseling_service::platform::academic_lookup::HttpAcademicLookup;
-use counseling_service::platform::employee_lookup::HttpEmployeeLookup;
-use counseling_service::platform::profile_lookup::HttpProfileLookup;
-use counseling_service::platform::student_lookup::HttpStudentLookup;
+use counseling_service::clients::academic_lookup::HttpAcademicLookup;
+use counseling_service::clients::employee_lookup::HttpEmployeeLookup;
+use counseling_service::clients::profile_lookup::HttpProfileLookup;
+use counseling_service::clients::student_lookup::HttpStudentLookup;
 use counseling_service::state::CounselingState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
@@ -24,7 +24,7 @@ use sqlx::PgPool;
 use tokio::sync::Mutex;
 use tower::ServiceExt;
 use uuid::Uuid;
-use wiremock::matchers::{body_json, method, path, query_param};
+use wiremock::matchers::{body_json, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -208,19 +208,8 @@ async fn mount_student_mocks(server: &MockServer, ids: &TestIds) {
         .and(path("/students/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
-                { "id": ids.student_a, "userId": ids.student_a_user, "nis": "2026001" },
-                { "id": ids.student_b, "userId": ids.student_b_user, "nis": "2026002" }
-            ]
-        })))
-        .mount(server)
-        .await;
-    Mock::given(method("GET"))
-        .and(path("/students/directory"))
-        .and(query_param("status", "ACTIVE"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [
-                { "id": ids.student_a, "userId": ids.student_a_user, "nis": "2026001", "nisn": "0011223344", "activeClassroomId": ids.classroom_a },
-                { "id": ids.student_b, "userId": ids.student_b_user, "nis": "2026002", "nisn": "0011223345", "activeClassroomId": ids.classroom_b }
+                { "id": ids.student_a, "userId": ids.student_a_user, "nis": "2026001", "activeClassroomId": ids.classroom_a },
+                { "id": ids.student_b, "userId": ids.student_b_user, "nis": "2026002", "activeClassroomId": ids.classroom_b }
             ]
         })))
         .mount(server)
@@ -242,8 +231,8 @@ async fn mount_academic_profile_mocks(server: &MockServer, ids: &TestIds) {
         .and(path("/classrooms/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
-                { "id": ids.classroom_a, "code": "7A", "name": "VII-A" },
-                { "id": ids.classroom_b, "code": "8B", "name": "VIII-B" }
+                { "id": ids.classroom_a, "code": "7A", "name": "VII-A", "displayName": "VII-A", "gradeId": Uuid::new_v4(), "academicYearId": Uuid::new_v4() },
+                { "id": ids.classroom_b, "code": "8B", "name": "VIII-B", "displayName": "VIII-B", "gradeId": Uuid::new_v4(), "academicYearId": Uuid::new_v4() }
             ]
         })))
         .mount(server)
@@ -251,7 +240,7 @@ async fn mount_academic_profile_mocks(server: &MockServer, ids: &TestIds) {
     Mock::given(method("GET"))
         .and(path("/semesters/active"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": ids.semester_id, "academicYearName": "2026/2027", "typeName": "Ganjil", "isActive": true }
+            "data": { "id": ids.semester_id, "academicYearId": Uuid::new_v4(), "academicYearName": "2026/2027", "typeCode": "ODD", "typeName": "Ganjil", "isActive": true }
         })))
         .mount(server)
         .await;
@@ -273,10 +262,20 @@ async fn mount_academic_profile_mocks(server: &MockServer, ids: &TestIds) {
         .await;
 }
 
+async fn mount_school(server: &MockServer) {
+    let school = json!({ "name": "MTs Persis 241 Al-Ikhlash", "address": "Jl. Lama No. 1, Garut" });
+    Mock::given(method("GET"))
+        .and(path("/school-units/profile"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": school })))
+        .mount(server)
+        .await;
+}
+
 async fn mount_all_defaults(server: &MockServer, ids: &TestIds) {
     mount_tokens(server, ids).await;
     mount_student_mocks(server, ids).await;
     mount_academic_profile_mocks(server, ids).await;
+    mount_school(server).await;
 }
 
 async fn send_json(
@@ -596,7 +595,7 @@ async fn link_evidence_enforces_student_scope_streams_for_letter_reader_and_reta
         None,
     )
     .await?;
-    assert_eq!(del_ev_200, StatusCode::OK);
+    assert_eq!(del_ev_200, StatusCode::NO_CONTENT);
     assert_eq!(storage.len().await, s3_before);
 
     let req = Request::builder()
@@ -768,6 +767,8 @@ async fn multi_student_dispensation_and_frozen_snapshots_work(pool: PgPool) -> T
     assert_eq!(issued_200, StatusCode::OK);
     assert_eq!(issued["data"]["letterNumber"], "001/MTs-241/SDIS/IX/2026");
     assert_eq!(issued["data"]["letterhead"]["logoAttachmentId"], logo1_id);
+    let letterhead = &issued["data"]["letterhead"];
+    assert_eq!(letterhead["addressLines"], "Jl. Lama No. 1, Garut");
     assert_eq!(issued["data"]["signers"][0]["name"], "K.H. Ahmad");
 
     mutate_settings_and_signers_after_issue(&app, &storage, &logo1_id, &signer1_id).await?;
@@ -977,7 +978,7 @@ async fn letter_full_lifecycle_guards_and_settings_signers_work(pool: PgPool) ->
                 "meetingDate": "2026-08-19",
                 "meetingTime": "09.00 WIB",
                 "meetingPlace": "Ruang BK",
-                "purpose": "Konsultasi perkembangan santri"
+                "purpose": "Konsultasi perkembangan siswa"
             },
             "bodyText": "Mengharap kehadiran Bapak/Ibu."
         })),
@@ -1107,7 +1108,7 @@ async fn letter_draft_edit_delete_external_dispensation_and_degraded_profile_wor
         None,
     )
     .await?;
-    assert_eq!(del_200, StatusCode::OK);
+    assert_eq!(del_200, StatusCode::NO_CONTENT);
 
     let degraded = MockServer::start().await;
     mount_tokens(&degraded, &ids).await;
@@ -1207,7 +1208,7 @@ async fn settings_get_and_signer_signature_preserved_after_issue_and_delete(
         None,
     )
     .await?;
-    assert_eq!(del_sig_200, StatusCode::OK);
+    assert_eq!(del_sig_200, StatusCode::NO_CONTENT);
     assert!(
         storage
             .contains(&format!("counseling/signers/{sig_att_id}.png"))
@@ -1275,7 +1276,7 @@ async fn letter_cross_incident_guard_and_delete_attachment_cleanup_work(
         None,
     )
     .await?;
-    assert_eq!(del_entry_200, StatusCode::OK);
+    assert_eq!(del_entry_200, StatusCode::NO_CONTENT);
     assert!(
         !storage
             .contains(&format!("counseling/letters/{up_att_id}.png"))

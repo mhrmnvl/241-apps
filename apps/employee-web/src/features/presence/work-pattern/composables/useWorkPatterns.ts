@@ -2,10 +2,11 @@ import { computed, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { workPatternApi } from '../api/workPatternApi'
 import type {
-  BulkNonWorkingDayItem,
   CreateWorkPatternAssignmentInput,
+  StaffHoliday,
   WorkPatternDay,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export const workPatternKeys = {
   all: ['presence', 'work-patterns'] as const,
@@ -85,12 +86,11 @@ export function useWorkPatternMutations() {
       queryClient.invalidateQueries({ queryKey: workPatternKeys.assignments }),
   })
 
-  const bulkImportHolidaysMutation = useMutation({
-    mutationFn: (days: BulkNonWorkingDayItem[]) =>
-      workPatternApi.bulkImportNonWorkingDays(days),
+  const addHolidayMutation = useMutation({
+    mutationFn: (day: StaffHoliday) => workPatternApi.addStaffHoliday(day),
     onSuccess: () =>
       queryClient.invalidateQueries({
-        queryKey: ['presence', 'non-working-days'],
+        queryKey: queryKeys.presenceNonWorkingDays,
       }),
   })
 
@@ -98,7 +98,7 @@ export function useWorkPatternMutations() {
     mutationFn: (id: string) => workPatternApi.deleteNonWorkingDay(id),
     onSuccess: () =>
       queryClient.invalidateQueries({
-        queryKey: ['presence', 'non-working-days'],
+        queryKey: queryKeys.presenceNonWorkingDays,
       }),
   })
 
@@ -115,7 +115,7 @@ export function useWorkPatternMutations() {
     savePatternMutation,
     deletePatternMutation,
     createAssignmentMutation,
-    bulkImportHolidaysMutation,
+    addHolidayMutation,
     deleteHolidayMutation,
     closePeriodMutation,
   }

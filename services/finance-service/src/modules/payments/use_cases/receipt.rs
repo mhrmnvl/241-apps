@@ -12,10 +12,7 @@ use crate::modules::payments::dto::{
     PaymentReceiptBillDto, PaymentReceiptDto, PaymentReceiptItemDto,
 };
 use crate::modules::payments::repo::reader;
-use crate::platform::identity_lookup::SchoolProfileRef;
 use crate::state::FinanceState;
-
-const DEFAULT_SCHOOL_NAME: &str = "MTs Persis 241 Al-Ikhlash";
 
 pub async fn execute(
     state: &FinanceState,
@@ -30,7 +27,7 @@ pub async fn execute(
     let bill_ids = unique_ordered_bill_ids(&payment);
     let loaded_bills = find_bills_by_ids(&state.pool, &bill_ids).await?;
     let cash_account = find_cash_account_by_id_tx(&state.pool, payment.cash_account_id).await?;
-    let school = load_school_profile_fail_soft(state).await;
+    let school = state.identity_lookup.get_school_profile().await?;
 
     let bills_by_id: HashMap<Uuid, &BillRow> = loaded_bills.iter().map(|b| (b.id, b)).collect();
     let items = build_receipt_items(&payment, &bills_by_id)?;
@@ -134,28 +131,4 @@ fn build_receipt_bills(
             })
         })
         .collect()
-}
-
-async fn load_school_profile_fail_soft(state: &FinanceState) -> SchoolProfileRef {
-    let profile = match state.identity_lookup.get_school_profile().await {
-        Ok(p) => p,
-        Err(err) => {
-            tracing::warn!(error = %err, "school profile lookup failed for receipt; using default");
-            None
-        }
-    };
-    let name = profile
-        .as_ref()
-        .map(|p| p.name.trim())
-        .filter(|n| !n.is_empty())
-        .unwrap_or(DEFAULT_SCHOOL_NAME)
-        .to_owned();
-    SchoolProfileRef {
-        name,
-        email: profile.as_ref().and_then(|p| p.email.clone()),
-        phone: profile.as_ref().and_then(|p| p.phone.clone()),
-        nsm: profile.as_ref().and_then(|p| p.nsm.clone()),
-        npsn: profile.as_ref().and_then(|p| p.npsn.clone()),
-        address: profile.as_ref().and_then(|p| p.address.clone()),
-    }
 }

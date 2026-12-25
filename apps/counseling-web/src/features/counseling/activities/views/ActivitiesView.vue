@@ -3,7 +3,7 @@ import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Button } from '@mts241alikhlash/ui/button'
 import ActivitiesDataTable from '../components/ActivitiesDataTable.vue'
 import ActivityFormDialog from '../components/ActivityFormDialog.vue'
@@ -13,8 +13,8 @@ import { useActivityDialogs } from '../composables/useActivityDialogs'
 import type { Activity } from '../types'
 
 const router = useRouter()
-const { hasPermission } = useAuthSession()
-const canManage = computed(() => hasPermission('counseling-activities.manage'))
+const { can } = useRoleGuard()
+const canManage = computed(() => can('counseling-activities.manage'))
 
 const {
   page,
@@ -85,18 +85,15 @@ const columns = computed(() =>
         data-testid="add-activity-button"
         @click="openCreate"
       >
-        <Plus aria-hidden="true" />
-        Tambah Kegiatan
+        <Plus aria-hidden="true" /> Tambah Kegiatan
       </Button>
     </template>
-
     <ServiceUnavailable
       v-if="isError"
       subject="Daftar arsip kegiatan"
       message="Terjadi kesalahan saat mengambil data kegiatan."
       :retry="() => void refetch()"
     />
-
     <ActivitiesDataTable
       v-else
       v-model:page="page"
@@ -114,7 +111,6 @@ const columns = computed(() =>
       @row-click="openDetail"
       @reset-filters="resetFilters"
     />
-
     <template #dialogs>
       <ActivityFormDialog
         v-if="canManage"

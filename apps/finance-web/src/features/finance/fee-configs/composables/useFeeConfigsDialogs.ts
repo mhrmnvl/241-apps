@@ -169,7 +169,7 @@ export function useFeeConfigsDialogs(actions: FeeConfigDialogActions) {
     } catch (error: unknown) {
       concessionFormError.value = readServiceError(
         error,
-        'Gagal menyimpan keringanan santri.',
+        'Gagal menyimpan keringanan siswa.',
       )
     }
   }
@@ -185,7 +185,7 @@ export function useFeeConfigsDialogs(actions: FeeConfigDialogActions) {
     } catch (error: unknown) {
       concessionFormError.value = readServiceError(
         error,
-        'Gagal memperbarui keringanan santri.',
+        'Gagal memperbarui keringanan siswa.',
       )
     }
   }

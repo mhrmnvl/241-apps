@@ -7,9 +7,9 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use academic_service::platform::employee_lookup::EmployeeRef;
-use academic_service::platform::profile_lookup::ProfileSummary;
-use academic_service::platform::student_lookup::StudentRef;
+use academic_service::clients::employee_lookup::EmployeeRef;
+use academic_service::clients::profile_lookup::ProfileSummary;
+use academic_service::clients::student_lookup::StudentRef;
 use platform_core::identity::Identity;
 
 async fn grant_all_perms(app: &TestApp) {
@@ -635,7 +635,7 @@ async fn put_tuesday_lesson(
     let lessons = json!([{ "timeSlotId": fx.slot1, "subjectId": fx.mtk }]);
     app.bearer(
         Method::PUT,
-        &format!("/schedules/classroom/{classroom_id}/batch"),
+        &format!("/schedules/by-classroom/{classroom_id}/batch"),
         "admin",
         Some(json!({ "day": "TUESDAY", "lessons": lessons })),
     )
@@ -757,7 +757,7 @@ async fn assert_schedule_historical_and_classroom(
     let (st_cls, b_cls) = app
         .bearer(
             Method::GET,
-            &format!("/schedules/classroom/{}", fx.c1),
+            &format!("/schedules/by-classroom/{}", fx.c1),
             "read",
             None,
         )
@@ -792,6 +792,7 @@ async fn assert_schedule_me_dual_role(app: &TestApp, fx: &CrudFixture) -> TestRe
             id: student_id,
             user_id: fx.emp1_user,
             nis: "2025001".to_owned(),
+            ..StudentRef::default()
         })
         .await;
     app.student_lookup
@@ -848,7 +849,7 @@ async fn assert_schedule_me_empty_and_no_active_semester(
     let (st_empty, b_empty) = app
         .bearer(
             Method::GET,
-            &format!("/schedules/classroom/{classroom_id}"),
+            &format!("/schedules/by-classroom/{classroom_id}"),
             "read",
             None,
         )
@@ -1013,7 +1014,7 @@ async fn assert_batch_rollback_on_conflict(
     let (st_conflict, body_conflict) = app
         .bearer(
             Method::PUT,
-            &format!("/schedules/classroom/{}/batch", fx.c1),
+            &format!("/schedules/by-classroom/{}/batch", fx.c1),
             "admin",
             Some(json!({
                 "day": "MONDAY",
@@ -1055,7 +1056,7 @@ async fn assert_batch_validation_errors(app: &TestApp, fx: &BatchFixture) -> Tes
     let (st_404, _) = app
         .bearer(
             Method::PUT,
-            &format!("/schedules/classroom/{}/batch", Uuid::new_v4()),
+            &format!("/schedules/by-classroom/{}/batch", Uuid::new_v4()),
             "admin",
             Some(json!({ "day": "MONDAY", "lessons": [] })),
         )
@@ -1085,7 +1086,7 @@ async fn assert_batch_validation_errors(app: &TestApp, fx: &BatchFixture) -> Tes
         let (st, _) = app
             .bearer(
                 Method::PUT,
-                &format!("/schedules/classroom/{cid}/batch"),
+                &format!("/schedules/by-classroom/{cid}/batch"),
                 "admin",
                 Some(body),
             )
@@ -1100,7 +1101,7 @@ async fn assert_batch_commit_and_auto_ta(
     pool: &PgPool,
     fx: &BatchFixture,
 ) -> TestResult {
-    let uri = format!("/schedules/classroom/{}/batch", fx.c1);
+    let uri = format!("/schedules/by-classroom/{}/batch", fx.c1);
     let body = json!({
         "day": "MONDAY",
         "lessons": [
@@ -1133,7 +1134,7 @@ async fn assert_batch_inactive_and_clear(app: &TestApp, fx: &BatchFixture) -> Te
     let (st_inact, body_inact) = app
         .bearer(
             Method::PUT,
-            &format!("/schedules/classroom/{}/batch", fx.c_inactive),
+            &format!("/schedules/by-classroom/{}/batch", fx.c_inactive),
             "admin",
             Some(json!({ "day": "TUESDAY", "lessons": [] })),
         )
@@ -1141,7 +1142,7 @@ async fn assert_batch_inactive_and_clear(app: &TestApp, fx: &BatchFixture) -> Te
     let (st_clear, body_clear) = app
         .bearer(
             Method::PUT,
-            &format!("/schedules/classroom/{}/batch", fx.c1),
+            &format!("/schedules/by-classroom/{}/batch", fx.c1),
             "admin",
             Some(json!({ "day": "MONDAY", "lessons": [] })),
         )
@@ -1187,7 +1188,7 @@ async fn schedules_batch_upsert_is_atomic_and_scoped_to_active_semester(
     let (st_no_sem, body_no_sem) = app
         .bearer(
             Method::PUT,
-            &format!("/schedules/classroom/{}/batch", fx.c1),
+            &format!("/schedules/by-classroom/{}/batch", fx.c1),
             "admin",
             Some(json!({ "day": "MONDAY", "lessons": [] })),
         )

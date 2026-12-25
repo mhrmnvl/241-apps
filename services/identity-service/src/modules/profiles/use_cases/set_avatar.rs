@@ -1,6 +1,7 @@
 use axum::extract::Multipart;
 use platform_core::error::AppError;
 use platform_core::multipart::read_single_file;
+use platform_core::storage::delete_or_log;
 use uuid::Uuid;
 
 use crate::modules::profiles::domain::ProfileWithAvatarResponseDto;
@@ -54,19 +55,13 @@ pub async fn execute(
     let old_key = match replaced {
         Ok(old_key) => old_key,
         Err(err) => {
-            let _ = storage.delete(&storage_key).await;
+            delete_or_log(storage.as_ref(), &storage_key, "unsaved avatar").await;
             return Err(err);
         }
     };
     if let Some(prev) = old_key {
-        delete_best_effort(storage.as_ref(), &prev).await;
+        delete_or_log(storage.as_ref(), &prev, "replaced avatar").await;
     }
 
     get_profile::execute(state, user_id).await
-}
-
-async fn delete_best_effort(storage: &dyn platform_core::storage::ObjectStoragePort, key: &str) {
-    if let Err(err) = storage.delete(key).await {
-        tracing::warn!(key = %key, error = %err, "failed to delete previous avatar");
-    }
 }

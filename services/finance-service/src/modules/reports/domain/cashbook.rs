@@ -10,7 +10,7 @@ use super::types::{
 use crate::shared::enums::{CategoryDirection, CategoryScope, JournalSourceType, JournalStatus};
 
 #[derive(Debug, Clone)]
-pub struct RawCashbookLine {
+pub(crate) struct RawCashbookLine {
     pub journal_entry_id: Uuid,
     pub entry_number: String,
     pub entry_date: Date,
@@ -72,7 +72,7 @@ fn apply_cash_running_balances(
 }
 
 #[must_use]
-pub fn build_cashbook_report(
+pub(crate) fn build_cashbook_report(
     from_date: Date,
     to_date: Date,
     cash_account_id: Option<Uuid>,
@@ -104,7 +104,7 @@ pub fn build_cashbook_report(
 }
 
 #[must_use]
-pub fn build_fund_cashbook_report(
+pub(crate) fn build_fund_cashbook_report(
     from_date: Date,
     to_date: Date,
     fund: Option<FundCashbookHeader>,

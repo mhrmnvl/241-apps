@@ -17,6 +17,7 @@ import type {
   ListEthicsRulesQuery,
   UpdateEthicsRuleInput,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const SORT_COLUMN_MAP: Record<string, EthicsSortBy> = {
   sortOrder: 'SORT_ORDER',
@@ -62,12 +63,12 @@ export function useEthicsRules() {
   }))
 
   const listQuery = useQuery({
-    queryKey: ['counseling', 'ethics', queryParams],
+    queryKey: queryKeys.ethicsList(queryParams),
     queryFn: () => ethicsService.list(queryParams.value),
   })
 
   async function invalidate() {
-    await queryClient.invalidateQueries({ queryKey: ['counseling', 'ethics'] })
+    await queryClient.invalidateQueries({ queryKey: queryKeys.ethics })
   }
 
   const createMutation = useMutation({

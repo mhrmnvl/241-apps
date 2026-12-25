@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
   "crates/platform-core",
+  "crates/service-clients",
   "services/library-service",
   "services/counseling-service",
   "services/correspondence-service",
@@ -27,6 +28,7 @@ publish = false
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+unreachable_pub = "warn"
 
 [workspace.lints.clippy]
 pedantic = { level = "warn", priority = -1 }

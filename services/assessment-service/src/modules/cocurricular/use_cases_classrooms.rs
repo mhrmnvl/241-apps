@@ -5,10 +5,10 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::domain::{dedup_teacher_ids, sort_classrooms};
-use super::dtos::CocurricularClassroomDto;
+use super::dto::CocurricularClassroomDto;
 use super::use_cases::{PERM_MANAGE, PERM_MANAGE_ALL, has_permission};
 use super::{repo, repo_activities};
-use crate::platform::academic_lookup::SupervisedClassroom;
+use crate::clients::academic_lookup::SupervisedClassroom;
 use crate::shared::signers::resolve_homeroom_semester;
 use crate::state::AssessmentState;
 
@@ -26,17 +26,7 @@ async fn load_missing_classrooms(
         return Ok(());
     }
     for room in state.academic.list_classrooms(&missing).await? {
-        by_id.insert(
-            room.id,
-            SupervisedClassroom {
-                id: room.id,
-                code: room.code.unwrap_or_default(),
-                name: room.name,
-                grade_id: room.grade_id,
-                grade_name: room.grade_name,
-                grade_level: room.grade_level,
-            },
-        );
+        by_id.insert(room.id, SupervisedClassroom::from(room));
     }
     Ok(())
 }
@@ -134,10 +124,9 @@ pub(crate) async fn set_teachers(
 ) -> Result<Vec<Uuid>, AppError> {
     let semester = resolve_homeroom_semester(state.academic.as_ref(), semester_id).await?;
     let unique = dedup_teacher_ids(&employee_ids)?;
-    for &employee_id in &unique {
-        if !state.employee.employee_exists(employee_id).await? {
-            return Err(AppError::bad_request("TEACHER_NOT_FOUND"));
-        }
+    let known = state.employee.list_known_employees(&unique).await?;
+    if unique.iter().any(|id| !known.contains(id)) {
+        return Err(AppError::bad_request("TEACHER_NOT_FOUND"));
     }
     repo_activities::replace_teachers_tx(&state.pool, classroom_id, semester.id, &unique).await?;
     Ok(unique)

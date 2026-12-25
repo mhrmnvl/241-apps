@@ -2,7 +2,7 @@ import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter, type LocationQueryValue } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useAuthSession, useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { buildRoomParticipantColumns } from '../components/roomParticipantColumns'
 import { abilitiesFor, examRoomService } from '../services/examRoomService'
@@ -17,7 +17,8 @@ const paramText = (
 export function useRoomMonitorDetail() {
   const route = useRoute()
   const router = useRouter()
-  const { hasPermission, user } = useAuthSession()
+  const { user } = useAuthSession()
+  const { can } = useRoleGuard()
 
   const roomId = computed(() => String(route.params.roomId ?? ''))
   const activeSlotId = ref('')
@@ -29,7 +30,7 @@ export function useRoomMonitorDetail() {
 
   const monitor = useRoomMonitor({ roomId, slotId })
   monitor.pageSize.value = PAGINATION.FETCH_PAGE_SIZE
-  const abilities = computed(() => abilitiesFor(hasPermission))
+  const abilities = computed(() => abilitiesFor(can))
 
   const notePicker = ref(false)
   const filterOpen = ref(false)
@@ -123,7 +124,7 @@ export function useRoomMonitorDetail() {
       .filter((slot) => slot.lifecycle === 'FINISHED')
       .at(-1)
     const overview =
-      abilities.value.recover || hasPermission('exam-rooms.read-all')
+      abilities.value.recover || can('exam-rooms.read-all')
         ? (current ?? upcoming ?? latest ?? slots[0])
         : undefined
     activeSlotId.value =

@@ -2,6 +2,7 @@ import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { dashboardApi } from '../api/dashboardApi'
+import { queryKeys } from '@/shared/queryKeys'
 
 const FIVE_MINUTES = 5 * 60 * 1000
 
@@ -13,7 +14,7 @@ export function useDashboardStats() {
   const canReadAuditLogs = computed(() => can('audit-logs.read'))
 
   const users = useQuery({
-    queryKey: ['dashboard', 'users'],
+    queryKey: queryKeys.dashboardUsers,
     queryFn: dashboardApi.getUserSummary,
     select: (summary) => summary.total,
     staleTime: FIVE_MINUTES,
@@ -21,21 +22,21 @@ export function useDashboardStats() {
   })
 
   const roles = useQuery({
-    queryKey: ['dashboard', 'roles'],
+    queryKey: queryKeys.dashboardRoles,
     queryFn: dashboardApi.getRoleCount,
     staleTime: FIVE_MINUTES,
     enabled: canReadRoles,
   })
 
   const permissions = useQuery({
-    queryKey: ['dashboard', 'permissions'],
+    queryKey: queryKeys.dashboardPermissions,
     queryFn: dashboardApi.getPermissionCount,
     staleTime: FIVE_MINUTES,
     enabled: canReadRoles,
   })
 
   const auditLogs = useQuery({
-    queryKey: ['dashboard', 'audit-logs'],
+    queryKey: queryKeys.dashboardAuditLogs,
     queryFn: dashboardApi.getAuditLogSummary,
     select: (summary) => summary.since,
     staleTime: FIVE_MINUTES,

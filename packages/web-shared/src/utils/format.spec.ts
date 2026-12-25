@@ -19,6 +19,8 @@ import {
   formatTime,
   formatWeekday,
   toDateInput,
+  currentMonthWib,
+  currentYearWib,
   todayWib,
   toTimeInput,
   toWibIso,
@@ -176,6 +178,15 @@ describe('input helpers', () => {
   it('gives the WIB day and clock', () => {
     expect(todayWib(new Date('2026-12-21T17:30:00Z'))).toBe('2026-12-22')
     expect(todayWib()).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+
+  it('starts the year and the month at midnight in Jakarta', () => {
+    const newYear = new Date('2026-12-31T17:00:00Z')
+    expect(currentYearWib(newYear)).toBe(2027)
+    expect(currentMonthWib(newYear)).toBe(1)
+  })
+
+  it('turns a value into the text of an input field', () => {
     expect(toDateInput('2026-12-22')).toBe('2026-12-22')
     expect(toDateInput('2026-12-21T17:30:00Z')).toBe('2026-12-22')
     expect(toTimeInput(T)).toBe('08:00')

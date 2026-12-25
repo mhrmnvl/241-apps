@@ -54,8 +54,7 @@ describe('appShellRoute', () => {
             createPinia(),
             router,
             {
-              install: (app: App) =>
-                provideAppShell(app, { name: 'x', menuSections: [] }),
+              install: (app: App) => provideAppShell(app, { menuSections: [] }),
             },
           ],
         },

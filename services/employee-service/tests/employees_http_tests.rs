@@ -9,13 +9,13 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use employee_service::app::build_router;
-use employee_service::platform::academic_lookup::HttpAcademicLookup;
-use employee_service::platform::account_provisioning::{
-    AccountLookupResult, AccountProfile, AccountProvisioningPort, AccountRecord,
-    HttpAccountProvisioning, ProvisionAccountInput, UpdateAccountProfileInput,
+use employee_service::clients::academic_lookup::HttpAcademicLookup;
+use employee_service::clients::account_provisioning::{
+    AccountLookupInput, AccountLookupResult, AccountProfile, AccountProvisioningPort,
+    AccountRecord, HttpAccountProvisioning, ProvisionAccountInput, UpdateAccountProfileInput,
 };
-use employee_service::platform::presence_lookup::HttpPresenceLookup;
-use employee_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
+use employee_service::clients::presence_lookup::HttpPresenceLookup;
+use employee_service::clients::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
 use employee_service::state::EmployeeState;
 use jiff::civil::Date;
 use platform_core::audit_log::HttpAuditLogClient;
@@ -39,10 +39,8 @@ const PROV_TOKEN: &str = "prov-123";
 fn make_app(pool: PgPool, mock_uri: &str) -> Result<Router, Box<dyn std::error::Error>> {
     let http = ServiceClient::build_http_client()?;
     let provisioning = Arc::new(HttpAccountProvisioning::new(
-        http,
+        ServiceClient::new(http, PROV_TOKEN.to_owned(), Duration::from_secs(3)),
         mock_uri,
-        PROV_TOKEN,
-        Duration::from_secs(3),
     ));
     make_app_with_provisioning(pool, mock_uri, provisioning)
 }
@@ -282,6 +280,13 @@ impl AccountProvisioningPort for SoftDeleteAfterProvision {
         nik: Option<&str>,
     ) -> Result<AccountLookupResult, AppError> {
         self.inner.lookup(username, nik).await
+    }
+
+    async fn lookup_many(
+        &self,
+        accounts: &[AccountLookupInput],
+    ) -> Result<Vec<AccountLookupResult>, AppError> {
+        self.inner.lookup_many(accounts).await
     }
 }
 
@@ -835,10 +840,8 @@ async fn create_employee_compensates_account_on_constraint_and_race_failure(
         &mock.uri(),
         Arc::new(SoftDeleteAfterProvision {
             inner: HttpAccountProvisioning::new(
-                http,
+                ServiceClient::new(http, PROV_TOKEN.to_owned(), Duration::from_secs(3)),
                 mock.uri(),
-                PROV_TOKEN,
-                Duration::from_secs(3),
             ),
             pool,
             et_id: race_et,
@@ -888,7 +891,7 @@ async fn list_employees_filters_sorts_and_returns_primary_position_only(
     insert_emp_pos_row(&pool, e2, teacher, d, false).await?;
 
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
                 profile_json(u1, "zainab", "3201010000000001", true),
@@ -1039,7 +1042,7 @@ async fn get_by_id_me_and_summary_respect_scoping_and_local_db_only(pool: PgPool
 
     let profile_hits = Arc::new(AtomicUsize::new(0));
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(CountingProfilesResponder {
             calls: Arc::clone(&profile_hits),
             payload: json!([profile_json(me_uid, "Self User", "3201010000000099", true)]),
@@ -1123,7 +1126,7 @@ async fn patch_employee_clears_nullable_fields_and_checks_active_uniqueness(
         .await?;
 
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [profile_json(u1, "Update Target", "3201010000000033", true)]
         })))
@@ -1186,7 +1189,7 @@ async fn patch_profile_and_toggle_active_invalidate_profile_cache(pool: PgPool) 
 
     let batch_hits = Arc::new(AtomicUsize::new(0));
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(CountingProfilesResponder {
             calls: Arc::clone(&batch_hits),
             payload: json!([profile_json(u1, "Cached Name", "3201010000000044", true)]),
@@ -1229,7 +1232,8 @@ async fn patch_profile_and_toggle_active_invalidate_profile_cache(pool: PgPool) 
     Mock::given(method("PATCH"))
         .and(path(format!("/accounts/{u1}")))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": u1.to_string(), "username": "emp-1", "isActive": false }
+            "data": { "id": u1.to_string(), "username": "emp-1", "isActive": false,
+                "createdAt": "2026-01-01T00:00:00Z", "updatedAt": "2026-01-02T00:00:00Z" }
         })))
         .mount(&mock)
         .await;
@@ -1335,7 +1339,7 @@ async fn delete_employee_compensates_on_503_and_accepts_upstream_404(pool: PgPoo
 
     let batch_hits = Arc::new(AtomicUsize::new(0));
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(CountingProfilesResponder {
             calls: Arc::clone(&batch_hits),
             payload: json!([profile_json(u1, "Delete Target", "3201010000000077", true)]),
@@ -1357,10 +1361,8 @@ async fn delete_employee_compensates_on_503_and_accepts_upstream_404(pool: PgPoo
     let http = ServiceClient::build_http_client()?;
     let client = ServiceClient::new(http.clone(), PROV_TOKEN.to_owned(), Duration::from_secs(3));
     let provisioning = Arc::new(HttpAccountProvisioning::new(
-        http,
+        ServiceClient::new(http, PROV_TOKEN.to_owned(), Duration::from_secs(3)),
         mock.uri(),
-        PROV_TOKEN,
-        Duration::from_secs(3),
     ));
     let profile_lookup: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::with_max_entries(
         client,
@@ -1587,7 +1589,6 @@ async fn internal_routes_require_provisioning_token(pool: PgPool) -> TestResult 
     let id = Uuid::new_v4();
     let routes = vec![
         (Method::GET, "/employees/public-summary".to_owned(), None),
-        (Method::GET, "/employees/roster".to_owned(), None),
         (Method::GET, "/employees/directory".to_owned(), None),
         (
             Method::POST,
@@ -1712,23 +1713,6 @@ async fn internal_endpoints_return_exact_consumer_contracts(pool: PgPool) -> Tes
     .await?;
     assert_eq!(ex_del["data"]["exists"], false);
 
-    let (_, roster) = send_req(
-        &app,
-        Method::GET,
-        "/employees/roster",
-        None,
-        Some(PROV_TOKEN),
-        None,
-    )
-    .await?;
-    let mut expected_pairs = [(e1, u1), (e2, u2)];
-    expected_pairs.sort_by_key(|(eid, _)| *eid);
-    let expected_roster: Vec<Value> = expected_pairs
-        .iter()
-        .map(|(_, uid)| Value::String(uid.to_string()))
-        .collect();
-    assert_eq!(roster["data"], Value::Array(expected_roster));
-
     let (_, dir) = send_req(
         &app,
         Method::GET,
@@ -1740,6 +1724,11 @@ async fn internal_endpoints_return_exact_consumer_contracts(pool: PgPool) -> Tes
     .await?;
     let dir_items = dir["data"].as_array().ok_or("dir")?;
     assert_eq!(dir_items.len(), 2);
+    for (employee, user) in [(e1, u1), (e2, u2)] {
+        let of_user = |item: &&Value| item["userId"] == user.to_string();
+        let row = dir_items.iter().find(of_user).ok_or("no row")?;
+        assert_eq!(row["id"], employee.to_string());
+    }
     let e1_entry = dir_items
         .iter()
         .find(|item| item["id"] == e1.to_string())

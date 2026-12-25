@@ -133,13 +133,13 @@
   "/profile/1/1/edit": {
     "no session": "login /login",
     "no permission": "dashboard /dashboard",
-    "profiles.update": "profile-other-edit /profile/1/1/edit",
+    "users.update": "profile-other-edit /profile/1/1/edit",
     "unrelated employees.create": "dashboard /dashboard"
   },
   "/profile/1/1": {
     "no session": "login /login",
     "no permission": "dashboard /dashboard",
-    "profiles.read": "profile-other-view /profile/1/1",
+    "users.read": "profile-other-view /profile/1/1",
     "unrelated employees.create": "dashboard /dashboard"
   },
   "/login": {

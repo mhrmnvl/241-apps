@@ -8,16 +8,6 @@ export type ExtracurricularScore =
 export type ExtracurricularScoreInput =
   components['schemas']['ExtracurricularScoreInput']
 
-export const EXTRACURRICULAR_GRADES: {
-  value: ExtracurricularGrade
-  label: string
-}[] = [
-  { value: 'A', label: 'Sangat baik' },
-  { value: 'B', label: 'Baik' },
-  { value: 'C', label: 'Cukup' },
-  { value: 'D', label: 'Perlu bimbingan' },
-]
-
 export function toExtracurricularGrade(
   value: string,
 ): ExtracurricularGrade | null {

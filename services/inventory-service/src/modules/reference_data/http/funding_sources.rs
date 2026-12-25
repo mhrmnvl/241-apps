@@ -72,8 +72,7 @@ pub(crate) async fn handle_create_funding_source(
     write_ref_audit(
         &state,
         user.user_id,
-        "inventory_funding_source.create",
-        "inventory_funding_source",
+        "inventory-reference-data.create-funding-source",
         created.id,
     )
     .await;
@@ -106,8 +105,7 @@ pub(crate) async fn handle_update_funding_source(
     write_ref_audit(
         &state,
         user.user_id,
-        "inventory_funding_source.update",
-        "inventory_funding_source",
+        "inventory-reference-data.update-funding-source",
         updated.id,
     )
     .await;
@@ -137,8 +135,7 @@ pub(crate) async fn handle_delete_funding_source(
     write_ref_audit(
         &state,
         user.user_id,
-        "inventory_funding_source.delete",
-        "inventory_funding_source",
+        "inventory-reference-data.delete-funding-source",
         id,
     )
     .await;

@@ -71,15 +71,3 @@ pub async fn list_active_for_user(
     .await?;
     Ok(rows.into_iter().map(Into::into).collect())
 }
-
-pub async fn revoke_all_for_user(pool: &PgPool, user_id: Uuid) -> Result<(), AppError> {
-    sqlx::query(
-        "UPDATE auth_sessions
-         SET revoked_at = now(), updated_at = now()
-         WHERE user_id = $1 AND revoked_at IS NULL",
-    )
-    .bind(user_id)
-    .execute(pool)
-    .await?;
-    Ok(())
-}

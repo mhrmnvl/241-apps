@@ -5,7 +5,7 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 
-use super::super::dtos::{RdmSettingDto, ReplaceRdmSettingRequest};
+use super::super::dto::{RdmSettingDto, ReplaceRdmSettingRequest};
 use super::super::use_cases::settings;
 use crate::state::AssessmentState;
 

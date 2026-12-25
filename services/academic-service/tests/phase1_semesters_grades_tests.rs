@@ -723,7 +723,7 @@ async fn semester_delete_blocks_for_supervisor_structure_and_calendar_dependents
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn semester_public_list_enriches_counts_and_clamps_pagination(pool: PgPool) -> TestResult {
+async fn semester_public_list_enriches_counts(pool: PgPool) -> TestResult {
     let app = TestApp::new(pool.clone());
     grant_semester_perms(&app).await;
     let y2025 = insert_year(&pool, "2025/2026", 2025, true).await?;
@@ -751,7 +751,7 @@ async fn semester_public_list_enriches_counts_and_clamps_pagination(pool: PgPool
     assert_eq!(bad_bool, StatusCode::BAD_REQUEST);
 
     let (st, body) = app
-        .bearer(Method::GET, "/semesters?limit=500", "sem", None)
+        .bearer(Method::GET, "/semesters?limit=100", "sem", None)
         .await?;
     assert_eq!(st, StatusCode::OK);
     assert_eq!(body["meta"]["limit"], json!(100));
@@ -841,7 +841,7 @@ async fn assert_grades_crud(app: &TestApp) -> Result<(Uuid, Uuid), Box<dyn std::
         StatusCode::BAD_REQUEST
     );
     let (list_st, list_body) = app
-        .bearer(Method::GET, "/grades?limit=500&search=VI", "grade", None)
+        .bearer(Method::GET, "/grades?limit=100&search=VI", "grade", None)
         .await?;
     assert_eq!(list_st, StatusCode::OK);
     assert_eq!(list_body["meta"]["limit"], json!(100));
@@ -852,17 +852,6 @@ async fn assert_grades_crud(app: &TestApp) -> Result<(Uuid, Uuid), Box<dyn std::
 }
 
 async fn assert_grades_internal_by_ids(app: &TestApp, g7: Uuid, g8: Uuid) -> TestResult {
-    let too_many: Vec<Uuid> = (0..201).map(|_| Uuid::new_v4()).collect();
-    assert_eq!(
-        app.internal(
-            Method::POST,
-            "/grades/by-ids",
-            Some(json!({ "ids": too_many })),
-        )
-        .await?
-        .0,
-        StatusCode::BAD_REQUEST
-    );
     let (ids_st, ids_body) = app
         .internal(
             Method::POST,
@@ -873,21 +862,6 @@ async fn assert_grades_internal_by_ids(app: &TestApp, g7: Uuid, g8: Uuid) -> Tes
     assert_eq!(ids_st, StatusCode::OK);
     assert_eq!(ids_body["data"][0]["id"], json!(g7));
     assert_eq!(ids_body["data"][1]["id"], json!(g8));
-    Ok(())
-}
-
-async fn assert_grades_internal_by_level(app: &TestApp, g8: Uuid) -> TestResult {
-    let (by_lvl_st, by_lvl_body) = app
-        .internal(Method::GET, "/grades/by-level/8", None)
-        .await?;
-    assert_eq!(by_lvl_st, StatusCode::OK);
-    assert_eq!(by_lvl_body["data"]["id"], json!(g8));
-
-    let (miss_lvl_st, miss_lvl_body) = app
-        .internal(Method::GET, "/grades/by-level/12", None)
-        .await?;
-    assert_eq!(miss_lvl_st, StatusCode::OK);
-    assert!(miss_lvl_body["data"].is_null());
     Ok(())
 }
 
@@ -905,11 +879,6 @@ async fn assert_grades_internal(app: &TestApp, g7: Uuid, g8: Uuid) -> TestResult
         json!([{ "id": g7, "level": 7, "name": "VII" }])
     );
 
-    let (lvl_st, lvl_body) = app.internal(Method::GET, "/grades/levels", None).await?;
-    assert_eq!(lvl_st, StatusCode::OK);
-    assert_eq!(lvl_body["data"], json!([7]));
-
-    assert_grades_internal_by_level(app, g8).await?;
     assert_grades_internal_by_ids(app, g7, g8).await
 }
 
@@ -1311,5 +1280,5 @@ fn openapi_registers_semesters_and_grades_operations() {
             .sum()
     };
     assert_eq!(count_for(&["/semesters"]), 13);
-    assert_eq!(count_for(&["/grades", "/grade-academic-years"]), 12);
+    assert_eq!(count_for(&["/grades", "/grade-academic-years"]), 10);
 }

@@ -1,10 +1,12 @@
 import { computed, ref, watch } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { classroomApi } from '@/features/academic/classroom'
 import { semesterApi } from '@/features/academic/semester'
 import { employeeRosterApi } from '@/features/academic/shared/roster/rosterApi'
 import { extracurricularApi } from '../api/extracurricularApi'
+import { queryKeys } from '@/shared/queryKeys'
 
 const KEY = ['academic', 'extracurriculars'] as const
 
@@ -25,7 +27,7 @@ export function useExtracurriculars() {
   const semesterId = ref('')
 
   const semestersQuery = useQuery({
-    queryKey: ['academic', 'semesters', 'all'],
+    queryKey: queryKeys.semestersAll,
     queryFn: () => semesterApi.list(),
     enabled: canReadSemesters,
   })
@@ -34,27 +36,24 @@ export function useExtracurriculars() {
     () => semestersQuery.data.value,
     (list) => {
       if (semesterId.value || !list?.length) return
-      const current = list.find((s) => s.isActive) ?? list[0]
+      const current = findActive(list)
       if (current) semesterId.value = current.id
     },
     { immediate: true },
   )
 
   const classroomsQuery = useQuery({
-    queryKey: ['academic', 'classrooms', 'all'],
+    queryKey: queryKeys.classroomsAll,
     queryFn: () => classroomApi.list(),
     enabled: canReadClassrooms,
   })
 
   const employeesQuery = useQuery({
-    queryKey: ['academic', 'roster', 'employees', 'all'],
+    queryKey: queryKeys.rosterEmployeesAll,
     queryFn: async () => {
       const list = await employeeRosterApi.list()
       return [...list].sort((a, b) =>
-        (a.user?.profile?.name ?? '').localeCompare(
-          b.user?.profile?.name ?? '',
-          'id',
-        ),
+        (a.name ?? '').localeCompare(b.name ?? '', 'id'),
       )
     },
     enabled: canReadEmployees,

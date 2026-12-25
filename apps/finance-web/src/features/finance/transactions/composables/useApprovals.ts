@@ -3,7 +3,7 @@ import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
@@ -16,12 +16,13 @@ import type {
 } from '../../shared/types'
 import { transactionsService } from '../services/transactionsService'
 import type { TransactionSortState } from './useTransactions'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useApprovals() {
   const queryClient = useQueryClient()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
 
-  const canRead = computed(() => hasPermission('finance-transactions.read'))
+  const canRead = computed(() => can('finance-transactions.read'))
 
   const page = ref(1)
   const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
@@ -63,18 +64,18 @@ export function useApprovals() {
   })
 
   const queueQuery = useQuery({
-    queryKey: ['finance', 'transactions', 'approvals', queryParams],
+    queryKey: queryKeys.transactionsApprovals(queryParams),
     queryFn: () => transactionsService.list(queryParams.value),
     enabled: canRead,
   })
 
   const cashAccountsQuery = useQuery({
-    queryKey: ['finance', 'cash-accounts'],
+    queryKey: queryKeys.cashAccounts,
     queryFn: () => accountsService.listCashAccounts(),
   })
 
   const fundsQuery = useQuery({
-    queryKey: ['finance', 'funds'],
+    queryKey: queryKeys.funds,
     queryFn: () => fundsService.listFunds(),
   })
 

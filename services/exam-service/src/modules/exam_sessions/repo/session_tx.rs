@@ -28,7 +28,7 @@ fn same_device_patch(cur: &ExamSession, client: ExamClient, now: Timestamp) -> S
     }
 }
 
-pub async fn resume_or_bind_device_tx(
+pub(crate) async fn resume_or_bind_device_tx(
     pool: &PgPool,
     session_id: Uuid,
     client: ExamClient,
@@ -79,7 +79,7 @@ fn assert_resumable_unlocked(
     Ok(())
 }
 
-pub async fn resume_session_tx(
+pub(crate) async fn resume_session_tx(
     pool: &PgPool,
     session_id: Uuid,
     device_id: &str,

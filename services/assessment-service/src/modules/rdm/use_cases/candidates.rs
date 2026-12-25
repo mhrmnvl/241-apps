@@ -4,7 +4,7 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use super::super::dtos::{RdmCandidateItemDto, RdmCandidatesResponseDto};
+use super::super::dto::{RdmCandidateItemDto, RdmCandidatesResponseDto};
 use super::super::repo::{self, RdmItemRow};
 use super::helpers::assert_teaches;
 use crate::shared::types::AssessmentType;

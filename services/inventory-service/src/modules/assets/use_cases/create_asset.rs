@@ -16,7 +16,7 @@ use crate::modules::reference_data::domain::{optional_trimmed_len, require_trimm
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateAssetInput {
+pub(crate) struct CreateAssetInput {
     pub name: String,
     pub quantity: Option<i32>,
     pub category_id: Uuid,

@@ -1,7 +1,8 @@
 import { computed } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useQuery } from '@tanstack/vue-query'
 import { BookOpen } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import type { MenuSection } from '@mts241alikhlash/web-shared/types/menu.types'
 import { useSemestersQuery } from '@/features/lookup/semester'
 import { teachingAssignmentApi } from '@/features/lookup/teaching-assignment'
@@ -14,11 +15,9 @@ import {
 import { teachingQueryKeys } from '../queryKeys'
 
 export function useTeachingSidebarMenu() {
-  const { hasPermission } = useAuthSession()
-  const canReadOwn = computed(() =>
-    hasPermission('teaching-assignments.read-own'),
-  )
-  const canReadSemesters = computed(() => hasPermission('semesters.read'))
+  const { can } = useRoleGuard()
+  const canReadOwn = computed(() => can('teaching-assignments.read-own'))
+  const canReadSemesters = computed(() => can('semesters.read'))
 
   const semestersQuery = useSemestersQuery({
     enabled: canReadOwn,
@@ -26,7 +25,7 @@ export function useTeachingSidebarMenu() {
 
   const activeSemesterId = computed<string | null>(() => {
     const list = semestersQuery.data.value ?? []
-    const active = list.find((item) => item.isActive) ?? list[0]
+    const active = findActive(list)
     return active?.id ?? null
   })
 

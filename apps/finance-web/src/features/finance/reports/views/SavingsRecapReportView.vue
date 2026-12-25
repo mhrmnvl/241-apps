@@ -64,28 +64,24 @@ const printSubtitle = computed(() => {
         @export="() => exportMutation.mutate()"
       />
     </template>
-
     <div class="print-report shrink-0 space-y-4">
       <ReportPrintHeader
         class="print-only"
-        title="Laporan Rekap Tabungan Santri"
+        title="Laporan Rekap Tabungan Siswa"
         :subtitle="printSubtitle"
       />
-
       <ServiceUnavailable
         v-if="isError"
         class="no-print"
         data-testid="savings-recap-retry"
-        subject="Rekap Tabungan Santri"
-        message="Terjadi gangguan saat mengambil rekap saldo tabungan santri."
+        subject="Rekap Tabungan Siswa"
+        message="Terjadi gangguan saat mengambil rekap saldo tabungan siswa."
         :retry="() => void refetch()"
       />
-
       <SavingsRecapSummaryStrip
         v-if="report && !isError"
         :report="report"
       />
-
       <SavingsRecapTable
         v-if="!isError"
         v-model:page="page"
@@ -101,14 +97,12 @@ const printSubtitle = computed(() => {
         @reset-filters="resetFilters"
         @row-click="openSavingsCard"
       />
-
       <SavingsRecapPrintTable
         v-if="report && !isError"
         :report="report"
         :items="items"
       />
     </div>
-
     <template #dialogs>
       <SavingsRecapDialogs
         v-model:filter-open="filterOpen"

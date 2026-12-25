@@ -15,7 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { categoryOf, type ExamType } from '@/features/exam-shared/examType'
 import { canManageMakeup } from '@/features/exam-shared/makeupAccess'
 import { examScheduleService } from '../services/examScheduleService'
@@ -31,7 +31,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 
 const participants = ref<MakeupParticipant[]>([])
 const error = ref<string | null>(null)
@@ -73,7 +73,7 @@ async function confirmRemove() {
 
 const columns = computed(() =>
   buildParticipantColumns({
-    canRemove: canManageMakeup(categoryOf(props.type), hasPermission),
+    canRemove: canManageMakeup(categoryOf(props.type), can),
     onRemove: (participant) => {
       removeTarget.value = participant
     },

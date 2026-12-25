@@ -11,6 +11,7 @@ import type {
   ReferenceListItem,
   UpdateReferenceListPayload,
 } from '../lists'
+import { queryKeys } from '@/shared/queryKeys'
 
 const route = useRoute()
 const { can } = useRoleGuard()
@@ -30,7 +31,7 @@ const config = computed<
 >(() => {
   const current = list.value
   return {
-    queryKey: ['academic', 'reference-list', current.path],
+    queryKey: queryKeys.referenceList(current.path),
     entityLabel: { singular: current.singular, plural: current.singular },
     permissions: {
       canCreate: can(`${current.path}.create`),

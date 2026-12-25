@@ -168,15 +168,7 @@ mod tests {
             .await?;
             matching_ids.push(id);
         }
-        seed_activity(
-            pool,
-            "Mabit Santri",
-            "MABIT",
-            sem_a,
-            "PLANNED",
-            "2026-09-10",
-        )
-        .await?;
+        seed_activity(pool, "Mabit Siswa", "MABIT", sem_a, "PLANNED", "2026-09-10").await?;
         seed_activity(
             pool,
             "LDKS Sem B",

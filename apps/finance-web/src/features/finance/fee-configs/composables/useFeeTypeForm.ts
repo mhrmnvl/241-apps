@@ -11,6 +11,7 @@ import type {
   UpdateFeeTypePayload,
 } from '../../shared/types'
 import { createFeeTypeFormSchema } from '../schemas/feeConfigSchemas'
+import { queryKeys } from '@/shared/queryKeys'
 
 interface FeeTypeFormProps {
   open: boolean
@@ -90,7 +91,7 @@ export function useFeeTypeForm(
 
   const selectedFundId = computed(() => values.fundId)
   const categoriesQuery = useQuery({
-    queryKey: ['finance', 'fund-categories', selectedFundId],
+    queryKey: queryKeys.fundCategories(selectedFundId),
     queryFn: () => fundsService.listCategories(selectedFundId.value),
     enabled: computed(() => props.open && Boolean(selectedFundId.value)),
   })

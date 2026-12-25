@@ -6,22 +6,22 @@ import type {
 } from '../types'
 
 export const HERO_DEFAULT: LandingHeroContent = {
-  eyebrow: 'Penerimaan Santri Baru · MTs Persis 241 Al-Ikhlash',
+  eyebrow: 'Penerimaan Siswa Baru · MTs Persis 241 Al-Ikhlash',
   titleLines: ['Di sini, cerita', 'barumu dimulai.'],
   description:
-    'Kenali lingkungan belajarmu, siapkan langkah berikutnya. Pendaftaran santri baru MTs Persis 241 Al-Ikhlash dimulai dari sini.',
+    'Kenali lingkungan belajarmu, siapkan langkah berikutnya. Pendaftaran siswa baru MTs Persis 241 Al-Ikhlash dimulai dari sini.',
   registerLabel: 'Mulai pendaftaran',
   guideLabel: 'Lihat cara mendaftar',
   exploreLabel: 'Mengenal MTs Persis 241 Al-Ikhlash lebih dekat',
   photoNoteLines: ['Awal langkah.', 'Banyak cerita.'],
   schoolPhoto: {
     image: { src: '/hero/baiat.webp' },
-    alt: "Santri berbaris khidmat dalam upacara bai'at di MTs Persis 241 Al-Ikhlash",
-    caption: "Bai'at santri, upacara rutin di MTs Persis 241 Al-Ikhlash",
+    alt: "Siswa berbaris khidmat dalam upacara bai'at di MTs Persis 241 Al-Ikhlash",
+    caption: "Bai'at siswa, upacara rutin di MTs Persis 241 Al-Ikhlash",
   },
   studyPhoto: {
     image: { src: '/hero/tahfidz.webp' },
-    alt: "Santri menghafal Al-Qur'an bersama pembimbing",
+    alt: "Siswa menghafal Al-Qur'an bersama pembimbing",
     title: "Tahfidz Al-Qur'an",
     tag: 'Program unggulan',
   },
@@ -37,34 +37,34 @@ export const LIFE_DEFAULT: LandingLifeContent = {
   photos: [
     {
       image: { src: '/hero/baiat.webp' },
-      alt: "Santri berbaris khidmat dalam upacara bai'at",
-      title: "Bai'at Santri",
+      alt: "Siswa berbaris khidmat dalam upacara bai'at",
+      title: "Bai'at Siswa",
       caption:
-        'Upacara rutin tempat santri berikrar dan menumbuhkan kedisiplinan.',
+        'Upacara rutin tempat siswa berikrar dan menumbuhkan kedisiplinan.',
     },
     {
       image: { src: '/hero/tahfidz.webp' },
-      alt: "Santri menghafal Al-Qur'an bersama pembimbing",
+      alt: "Siswa menghafal Al-Qur'an bersama pembimbing",
       title: "Tahfidz Al-Qur'an",
       caption:
         "Program unggulan madrasah untuk mencetak generasi penghafal Al-Qur'an.",
     },
     {
       image: { src: '/hero/mabit-rg.webp' },
-      alt: 'Santri mengikuti mabit Rijaalul Ghad',
+      alt: 'Siswa mengikuti mabit Rijaalul Ghad',
       title: 'Mabit Rijaalul Ghad',
       caption:
-        'Program pembentukan iman, takwa, dan karakter santri melalui bina malam.',
+        'Program pembentukan iman, takwa, dan karakter siswa melalui bina malam.',
     },
     {
       image: { src: '/hero/mabit-ug.webp' },
-      alt: 'Santriwati mengikuti mabit Ummahatul Ghad',
+      alt: 'Siswi mengikuti mabit Ummahatul Ghad',
       title: 'Mabit Ummahatul Ghad',
-      caption: 'Bina malam untuk membentuk karakter dan kedekatan santriwati.',
+      caption: 'Bina malam untuk membentuk karakter dan kedekatan siswi.',
     },
     {
       image: { src: '/hero/rapat-orangtua.webp' },
-      alt: 'Orang tua santri menghadiri pertemuan di madrasah',
+      alt: 'Orang tua siswa menghadiri pertemuan di madrasah',
       title: 'Rapat Orang Tua',
       caption: 'Madrasah dan orang tua berjalan bersama.',
     },
@@ -85,7 +85,7 @@ export const LIFE_DEFAULT: LandingLifeContent = {
 
 export const INFO_DEFAULT: LandingInfoContent = {
   title: 'Informasi PPDB',
-  description: 'Poster dan informasi terbaru seputar penerimaan santri baru.',
+  description: 'Poster dan informasi terbaru seputar penerimaan siswa baru.',
   posters: [],
 }
 

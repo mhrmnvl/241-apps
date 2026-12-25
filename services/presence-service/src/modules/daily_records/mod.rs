@@ -11,7 +11,6 @@ pub use domain::{
 use axum::Router;
 use jiff::Timestamp;
 use jiff::civil::Date;
-use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -28,23 +27,21 @@ pub(crate) fn bulk_router() -> Router<PresenceState> {
 }
 
 pub async fn judge_arrival(
-    pool: &PgPool,
-    tz: &TimeZone,
+    state: &PresenceState,
     user_id: Uuid,
     date: Date,
     arrived_at: Timestamp,
 ) -> Result<ArrivalVerdict, AppError> {
-    use_cases::judge_arrival(pool, tz, user_id, date, arrived_at).await
+    use_cases::judge_arrival(state, user_id, date, arrived_at).await
 }
 
 pub async fn judge_departure(
-    pool: &PgPool,
-    tz: &TimeZone,
+    state: &PresenceState,
     user_id: Uuid,
     date: Date,
     left_at: Timestamp,
 ) -> Result<i32, AppError> {
-    use_cases::judge_departure(pool, tz, user_id, date, left_at).await
+    use_cases::judge_departure(state, user_id, date, left_at).await
 }
 
 pub async fn find_by_user_and_date(

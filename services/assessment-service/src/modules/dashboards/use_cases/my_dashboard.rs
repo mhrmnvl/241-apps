@@ -3,7 +3,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::super::domain::today_context;
-use super::super::dtos::{DashboardSemesterDto, DashboardTodayDto, MyDashboardDto};
+use super::super::dto::{DashboardSemesterDto, DashboardTodayDto, MyDashboardDto};
 use super::{my_employee, my_student};
 use crate::state::AssessmentState;
 

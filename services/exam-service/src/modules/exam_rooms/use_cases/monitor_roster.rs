@@ -9,7 +9,7 @@ use crate::modules::exam_rooms::domain::monitor::{
 };
 use crate::modules::exam_rooms::domain::reports::ExamRoomReportAbsence;
 use crate::modules::exam_rooms::domain::{ExamRoomSeat, ExamSessionStatus};
-use crate::modules::exam_rooms::dtos::RoomMonitorSummaryDto;
+use crate::modules::exam_rooms::dto::RoomMonitorSummaryDto;
 use crate::modules::exam_schedules::ExamSchedule;
 
 use super::directory::StudentDirectoryEntry;

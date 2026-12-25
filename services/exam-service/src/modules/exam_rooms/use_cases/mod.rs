@@ -25,8 +25,9 @@ pub(crate) mod room_visibility;
 pub(crate) mod rooms;
 pub(crate) mod supervisors;
 
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::error::AppError;
+use platform_core::storage::delete_or_log;
 use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -78,25 +79,34 @@ pub async fn list_absences_by_schedules(
     repo::report_absences::list_absences_by_schedules(pool, schedule_ids).await
 }
 
+async fn settle_upload<T>(
+    state: &ExamState,
+    new_key: &str,
+    result: Result<(T, Option<String>), AppError>,
+) -> Result<T, AppError> {
+    let unused_key = match &result {
+        Ok((_, previous_key)) => previous_key.as_deref().filter(|key| *key != new_key),
+        Err(_) => Some(new_key),
+    };
+    if let Some(key) = unused_key {
+        delete_or_log(state.storage.as_ref(), key, "unused exam room file").await;
+    }
+    result.map(|(saved, _)| saved)
+}
+
 pub(crate) async fn audit_mirror(
     state: &ExamState,
     actor_id: Uuid,
     action: &str,
-    resource: &str,
     resource_id: Uuid,
     metadata: Value,
 ) {
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(actor_id.to_string()),
-            action: action.to_owned(),
-            resource: resource.to_owned(),
-            resource_id: Some(resource_id.to_string()),
-            metadata: Some(metadata),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_id.to_string()),
+        action,
+        Some(resource_id.to_string()),
+        Some(metadata),
     )
     .await;
 }

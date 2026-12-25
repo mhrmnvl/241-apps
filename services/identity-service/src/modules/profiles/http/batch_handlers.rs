@@ -12,13 +12,13 @@ use crate::state::IdentityState;
 
 #[utoipa::path(
     post,
-    path = "/profiles/batch",
+    path = "/profiles/by-ids", operation_id = "batch_profiles",
     tag = "Profiles",
     security(("provisioning_token" = [])),
     request_body = BatchProfileLookupDto,
     responses((status = 200, body = ApiResponse<Vec<ProfileSummaryResponseDto>>), (status = 400), (status = 401))
 )]
-pub async fn batch_profiles(
+pub async fn handle_batch_profiles(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Json(dto): Json<BatchProfileLookupDto>,
@@ -30,13 +30,13 @@ pub async fn batch_profiles(
 
 #[utoipa::path(
     post,
-    path = "/profiles/names",
+    path = "/profiles/names", operation_id = "profile_names",
     tag = "Profiles",
     security(("provisioning_token" = [])),
     request_body = BatchProfileLookupDto,
     responses((status = 200, body = ApiResponse<Vec<ProfileNameResponseDto>>), (status = 400), (status = 401))
 )]
-pub async fn profile_names(
+pub async fn handle_profile_names(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Json(dto): Json<BatchProfileLookupDto>,

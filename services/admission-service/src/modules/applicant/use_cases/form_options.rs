@@ -1,9 +1,9 @@
 use platform_core::error::AppError;
 
+use crate::clients::option_lists::{OptionListKey, OptionRef};
+use crate::clients::reference_lookup::ReferenceLookupPort;
 use crate::modules::applicant::domain::dto::{FormOptionDto, FormOptionsDto};
 use crate::modules::bank_accounts::{BankAccountRefDto, list_active_bank_accounts};
-use crate::platform::option_lists::{OptionListKey, OptionRef};
-use crate::platform::reference_lookup::ReferenceLookupPort;
 use crate::state::AdmissionState;
 
 fn map_options(rows: Vec<OptionRef>) -> Vec<FormOptionDto> {
@@ -105,7 +105,7 @@ async fn fetch_group_b(ref_port: &dyn ReferenceLookupPort) -> Result<GroupB, App
     })
 }
 
-pub async fn execute(state: &AdmissionState) -> Result<FormOptionsDto, AppError> {
+pub(crate) async fn execute(state: &AdmissionState) -> Result<FormOptionsDto, AppError> {
     let ref_port = state.reference_lookup.as_ref();
     let (accounts, religions, group_a, group_b) = tokio::try_join!(
         list_active_bank_accounts(&state.pool),

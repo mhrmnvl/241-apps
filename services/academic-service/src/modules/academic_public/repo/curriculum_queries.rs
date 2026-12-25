@@ -4,7 +4,7 @@ use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
-use super::super::dtos::{RawActiveSubject, RawCurriculumSubject, RawGradeSubjectLayout};
+use super::super::dto::{RawActiveSubject, RawCurriculumSubject, RawGradeSubjectLayout};
 
 #[derive(FromRow)]
 pub(super) struct GradeYearRow {

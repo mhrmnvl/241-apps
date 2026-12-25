@@ -1,5 +1,7 @@
 #![allow(dead_code, reason = "shared across integration test binaries")]
 
+pub(crate) mod calendar;
+
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -9,6 +11,7 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, HeaderName, Method, Request, StatusCode};
+use calendar::MockSchoolCalendar;
 use jiff::Timestamp;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry, HttpAuditLogClient};
 use platform_core::error::AppError;
@@ -16,9 +19,10 @@ use platform_core::identity::{HttpIdentityClient, Identity, IdentityCacheConfig,
 use platform_core::service_client::ServiceClient;
 use platform_core::time::jakarta_tz;
 use presence_service::app::build_router;
-use presence_service::platform::profile_lookup::{
+use presence_service::clients::profile_lookup::{
     HttpProfileLookup, ProfileLookupPort, ProfileSummary,
 };
+use presence_service::clients::school_calendar::{HttpSchoolCalendar, SchoolCalendarPort};
 use presence_service::shared::clock::ClockPort;
 use presence_service::state::PresenceState;
 use serde_json::{Value, json};
@@ -29,26 +33,26 @@ use uuid::Uuid;
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, Request as WireRequest, Respond, ResponseTemplate};
 
-pub type TestResult = Result<(), Box<dyn std::error::Error>>;
+pub(crate) type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-pub const TEST_PROVISIONING_TOKEN: &str = "test-provisioning-token";
+pub(crate) const TEST_PROVISIONING_TOKEN: &str = "test-provisioning-token";
 
-pub struct FixedClock {
+pub(crate) struct FixedClock {
     now: Mutex<Timestamp>,
 }
 
 impl FixedClock {
-    pub fn new(now: Timestamp) -> Self {
+    pub(crate) fn new(now: Timestamp) -> Self {
         Self {
             now: Mutex::new(now),
         }
     }
 
-    pub fn set(&self, now: Timestamp) {
+    pub(crate) fn set(&self, now: Timestamp) {
         *self.now.lock().unwrap_or_else(PoisonError::into_inner) = now;
     }
 
-    pub fn advance(&self, delta: jiff::SignedDuration) {
+    pub(crate) fn advance(&self, delta: jiff::SignedDuration) {
         let mut guard = self.now.lock().unwrap_or_else(PoisonError::into_inner);
         *guard += delta;
     }
@@ -61,21 +65,21 @@ impl ClockPort for FixedClock {
 }
 
 #[derive(Default)]
-pub struct StubIdentityPort {
+pub(crate) struct StubIdentityPort {
     tokens: RwLock<HashMap<String, Identity>>,
     fail_503: AtomicBool,
 }
 
 impl StubIdentityPort {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self::default()
     }
 
-    pub async fn insert(&self, token: &str, identity: Identity) {
+    pub(crate) async fn insert(&self, token: &str, identity: Identity) {
         self.tokens.write().await.insert(token.to_owned(), identity);
     }
 
-    pub async fn grant(&self, token: &str, permissions: &[&str]) -> Uuid {
+    pub(crate) async fn grant(&self, token: &str, permissions: &[&str]) -> Uuid {
         let user_id = Uuid::new_v4();
         self.insert(
             token,
@@ -91,7 +95,7 @@ impl StubIdentityPort {
         user_id
     }
 
-    pub fn set_fail_503(&self, fail: bool) {
+    pub(crate) fn set_fail_503(&self, fail: bool) {
         self.fail_503.store(fail, Ordering::SeqCst);
     }
 }
@@ -107,26 +111,26 @@ impl IdentityPort for StubIdentityPort {
 }
 
 #[derive(Default)]
-pub struct MockProfileLookup {
+pub(crate) struct MockProfileLookup {
     profiles: RwLock<HashMap<Uuid, ProfileSummary>>,
     fail_503: AtomicBool,
     calls: AtomicUsize,
 }
 
 impl MockProfileLookup {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self::default()
     }
 
-    pub async fn insert(&self, profile: ProfileSummary) {
+    pub(crate) async fn insert(&self, profile: ProfileSummary) {
         self.profiles.write().await.insert(profile.user_id, profile);
     }
 
-    pub fn call_count(&self) -> usize {
+    pub(crate) fn call_count(&self) -> usize {
         self.calls.load(Ordering::SeqCst)
     }
 
-    pub fn set_fail_503(&self, fail: bool) {
+    pub(crate) fn set_fail_503(&self, fail: bool) {
         self.fail_503.store(fail, Ordering::SeqCst);
     }
 }
@@ -153,21 +157,21 @@ impl ProfileLookupPort for MockProfileLookup {
 }
 
 #[derive(Default)]
-pub struct MockAuditLogClient {
+pub(crate) struct MockAuditLogClient {
     entries: RwLock<Vec<AuditLogEntry>>,
     fail_503: AtomicBool,
 }
 
 impl MockAuditLogClient {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self::default()
     }
 
-    pub async fn entries(&self) -> Vec<AuditLogEntry> {
+    pub(crate) async fn entries(&self) -> Vec<AuditLogEntry> {
         self.entries.read().await.clone()
     }
 
-    pub fn set_fail_503(&self, fail: bool) {
+    pub(crate) fn set_fail_503(&self, fail: bool) {
         self.fail_503.store(fail, Ordering::SeqCst);
     }
 }
@@ -183,7 +187,7 @@ impl AuditLogClient for MockAuditLogClient {
     }
 }
 
-pub struct TestHarness {
+pub(crate) struct TestHarness {
     pub pool: PgPool,
     pub state: PresenceState,
     pub router: Router,
@@ -191,14 +195,16 @@ pub struct TestHarness {
     pub identity: Arc<StubIdentityPort>,
     pub profile_lookup: Arc<MockProfileLookup>,
     pub audit_log: Arc<MockAuditLogClient>,
+    pub calendar: Arc<MockSchoolCalendar>,
 }
 
 impl TestHarness {
-    pub fn new(pool: PgPool) -> Self {
+    pub(crate) fn new(pool: PgPool) -> Self {
         let clock = Arc::new(FixedClock::new(Timestamp::now()));
         let identity = Arc::new(StubIdentityPort::new());
         let profile_lookup = Arc::new(MockProfileLookup::new());
         let audit_log = Arc::new(MockAuditLogClient::new());
+        let calendar = Arc::new(MockSchoolCalendar::default());
         let state = PresenceState {
             pool: pool.clone(),
             tz: jakarta_tz(),
@@ -208,6 +214,7 @@ impl TestHarness {
             identity: Arc::clone(&identity) as Arc<dyn IdentityPort>,
             audit_log: Arc::clone(&audit_log) as Arc<dyn AuditLogClient>,
             profile_lookup: Arc::clone(&profile_lookup) as Arc<dyn ProfileLookupPort>,
+            school_calendar: Arc::clone(&calendar) as Arc<dyn SchoolCalendarPort>,
             clock: Arc::clone(&clock) as Arc<dyn ClockPort>,
         };
         let router = build_router(state.clone());
@@ -219,10 +226,14 @@ impl TestHarness {
             identity,
             profile_lookup,
             audit_log,
+            calendar,
         }
     }
 
-    pub fn with_wiremock(pool: PgPool, mock_uri: &str) -> Result<Self, Box<dyn std::error::Error>> {
+    pub(crate) fn with_wiremock(
+        pool: PgPool,
+        mock_uri: &str,
+    ) -> Result<Self, Box<dyn std::error::Error>> {
         let clock = Arc::new(FixedClock::new(Timestamp::now()));
         let http = ServiceClient::build_http_client()?;
         let timeout = Duration::from_secs(3);
@@ -249,11 +260,12 @@ impl TestHarness {
                 timeout,
             )),
             profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
-                client,
+                client.clone(),
                 mock_uri.to_owned(),
                 Duration::ZERO,
                 0,
             )),
+            school_calendar: Arc::new(HttpSchoolCalendar::new(client, mock_uri, Duration::ZERO)),
             clock: Arc::clone(&clock) as Arc<dyn ClockPort>,
         };
         let router = build_router(state.clone());
@@ -265,15 +277,16 @@ impl TestHarness {
             identity: Arc::new(StubIdentityPort::new()),
             profile_lookup: Arc::new(MockProfileLookup::new()),
             audit_log: Arc::new(MockAuditLogClient::new()),
+            calendar: Arc::new(MockSchoolCalendar::default()),
         })
     }
 }
 
-pub fn make_app(pool: PgPool, mock_uri: &str) -> Result<Router, Box<dyn std::error::Error>> {
+pub(crate) fn make_app(pool: PgPool, mock_uri: &str) -> Result<Router, Box<dyn std::error::Error>> {
     Ok(TestHarness::with_wiremock(pool, mock_uri)?.router)
 }
 
-pub async fn send_request_raw(
+pub(crate) async fn send_request_raw(
     app: &Router,
     method: Method,
     uri: &str,
@@ -297,7 +310,7 @@ pub async fn send_request_raw(
     Ok((status, resp_headers, bytes))
 }
 
-pub async fn send_request(
+pub(crate) async fn send_request(
     app: &Router,
     method: Method,
     uri: &str,
@@ -309,7 +322,7 @@ pub async fn send_request(
     Ok((status, parsed))
 }
 
-pub async fn send_json(
+pub(crate) async fn send_json(
     app: &Router,
     method: Method,
     uri: &str,
@@ -333,7 +346,7 @@ pub async fn send_json(
     send_request(app, method, uri, &headers, body).await
 }
 
-pub async fn mock_introspect(
+pub(crate) async fn mock_introspect(
     server: &MockServer,
     token: &str,
     user_id: Uuid,
@@ -399,16 +412,17 @@ impl Respond for BatchProfileResponder {
     }
 }
 
-pub async fn mock_profiles_batch(server: &MockServer) {
+pub(crate) async fn mock_neighbours(server: &MockServer) {
     Mock::given(method("POST"))
         .and(path("/profiles/names"))
         .and(header("x-provisioning-token", TEST_PROVISIONING_TOKEN))
         .respond_with(BatchProfileResponder)
         .mount(server)
         .await;
+    calendar::mock_empty_calendar(server).await;
 }
 
-pub async fn mock_audit_log(server: &MockServer) {
+pub(crate) async fn mock_audit_log(server: &MockServer) {
     Mock::given(method("POST"))
         .and(path("/audit-logs"))
         .and(header("x-provisioning-token", TEST_PROVISIONING_TOKEN))

@@ -1,22 +1,23 @@
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import type { AdjustBillPayload, VoidBillPayload } from '../../shared/types'
 import { billsService } from '../services/billsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useBillDetail(billId: Ref<string>) {
   const queryClient = useQueryClient()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
 
-  const canRead = computed(() => hasPermission('finance-bills.read'))
-  const canAdjust = computed(() => hasPermission('finance-bills.adjust'))
-  const canVoid = computed(() => hasPermission('finance-bills.void'))
+  const canRead = computed(() => can('finance-bills.read'))
+  const canAdjust = computed(() => can('finance-bills.adjust'))
+  const canVoid = computed(() => can('finance-bills.void'))
 
   const billQuery = useQuery({
-    queryKey: ['finance', 'bills', 'detail', billId],
+    queryKey: queryKeys.billsDetail(billId),
     queryFn: () => billsService.getById(billId.value),
     enabled: computed(() => canRead.value && Boolean(billId.value)),
   })

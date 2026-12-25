@@ -59,7 +59,7 @@ const emit = defineEmits<{
             :to="{ name: 'question-bank-editor', params: { packId: pack.id } }"
           >
             <Pencil class="size-3.5" />
-            Edit Soal
+            Ubah Soal
           </router-link>
         </Button>
       </div>

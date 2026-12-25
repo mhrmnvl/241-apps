@@ -1,2 +1,2 @@
-pub mod dto;
-pub mod rules;
+pub(super) mod dto;
+pub(super) mod rules;

@@ -2,24 +2,24 @@ use uuid::Uuid;
 
 use crate::shared::enums::{AdmissionDocumentStatus, AdmissionPaymentStatus, AdmissionStatus};
 
-pub const APPLICATION_VERIFIED_TITLE: &str = "Data pendaftaran terverifikasi";
-pub const APPLICATION_VERIFIED_MESSAGE: &str = "Data, berkas, dan pembayaran Anda telah diverifikasi panitia. Keputusan penerimaan akan diumumkan melalui akun ini.";
+pub(crate) const APPLICATION_VERIFIED_TITLE: &str = "Data pendaftaran terverifikasi";
+pub(crate) const APPLICATION_VERIFIED_MESSAGE: &str = "Data, berkas, dan pembayaran Anda telah diverifikasi panitia. Keputusan penerimaan akan diumumkan melalui akun ini.";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ReadinessDocument {
+pub(crate) struct ReadinessDocument {
     pub document_type_id: Uuid,
     pub status: AdmissionDocumentStatus,
 }
 
 #[derive(Debug, Clone)]
-pub struct ReadinessInput<'a> {
+pub(crate) struct ReadinessInput<'a> {
     pub status: AdmissionStatus,
     pub required_type_ids: &'a [Uuid],
     pub documents: &'a [ReadinessDocument],
     pub payment_status: Option<AdmissionPaymentStatus>,
 }
 
-pub fn unapproved_required_type_ids(
+pub(crate) fn unapproved_required_type_ids(
     required_type_ids: &[Uuid],
     documents: &[ReadinessDocument],
 ) -> Vec<Uuid> {
@@ -34,7 +34,7 @@ pub fn unapproved_required_type_ids(
         .collect()
 }
 
-pub fn is_ready_for_verification(input: &ReadinessInput<'_>) -> bool {
+pub(crate) fn is_ready_for_verification(input: &ReadinessInput<'_>) -> bool {
     input.status == AdmissionStatus::Submitted
         && input.payment_status == Some(AdmissionPaymentStatus::Verified)
         && unapproved_required_type_ids(input.required_type_ids, input.documents).is_empty()

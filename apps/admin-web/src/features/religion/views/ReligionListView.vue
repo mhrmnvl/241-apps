@@ -6,6 +6,7 @@ import { ReferenceCrudView } from '@mts241alikhlash/platform/reference-data/crud
 import type { ReferenceFormPayload } from '@mts241alikhlash/platform/reference-data/crud-view'
 import { usePaginatedReferenceParams } from '@/features/reference-data'
 import { religionApi } from '../api/religionApi'
+import { queryKeys } from '@/shared/queryKeys'
 
 const { can } = useRoleGuard()
 const queryClient = useQueryClient()
@@ -13,7 +14,7 @@ const { page, limit, searchInput, queryParams, setPage, setPageSize } =
   usePaginatedReferenceParams()
 
 const query = useQuery({
-  queryKey: ['religions', queryParams],
+  queryKey: queryKeys.religionsList(queryParams),
   queryFn: () => religionApi.list(queryParams.value),
 })
 
@@ -21,7 +22,7 @@ const createMutation = useMutation({
   mutationFn: (payload: ReferenceFormPayload) =>
     religionApi.create({ name: payload.name, isActive: payload.isActive }),
   onSuccess: () => {
-    void queryClient.invalidateQueries({ queryKey: ['religions'] })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.religions })
   },
 })
 
@@ -29,14 +30,14 @@ const updateMutation = useMutation({
   mutationFn: ({ id, data }: { id: string; data: ReferenceFormPayload }) =>
     religionApi.update(id, { name: data.name, isActive: data.isActive }),
   onSuccess: () => {
-    void queryClient.invalidateQueries({ queryKey: ['religions'] })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.religions })
   },
 })
 
 const deleteMutation = useMutation({
   mutationFn: (id: string) => religionApi.remove(id),
   onSuccess: () => {
-    void queryClient.invalidateQueries({ queryKey: ['religions'] })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.religions })
   },
 })
 

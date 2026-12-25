@@ -5,10 +5,10 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use employee_service::app::build_router;
-use employee_service::platform::academic_lookup::HttpAcademicLookup;
-use employee_service::platform::account_provisioning::HttpAccountProvisioning;
-use employee_service::platform::presence_lookup::HttpPresenceLookup;
-use employee_service::platform::profile_lookup::HttpProfileLookup;
+use employee_service::clients::academic_lookup::HttpAcademicLookup;
+use employee_service::clients::account_provisioning::HttpAccountProvisioning;
+use employee_service::clients::presence_lookup::HttpPresenceLookup;
+use employee_service::clients::profile_lookup::HttpProfileLookup;
 use employee_service::state::EmployeeState;
 use jiff_sqlx::ToSqlx;
 use platform_core::audit_log::HttpAuditLogClient;
@@ -50,10 +50,8 @@ fn make_app(pool: PgPool, mock_uri: &str) -> Result<Router, Box<dyn std::error::
         )),
         password_hasher: Arc::new(PasswordHasher::new(2)),
         account_provisioning: Arc::new(HttpAccountProvisioning::new(
-            http,
+            ServiceClient::new(http, "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123",
-            Duration::from_secs(3),
         )),
         profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
             client.clone(),
@@ -518,7 +516,7 @@ async fn positions_list_filters_pagination_and_nested_category(pool: PgPool) -> 
     let (st_clamp, clamped) = send_json(
         &app,
         Method::GET,
-        "/positions?page=0&limit=500",
+        "/positions?page=1&limit=100",
         Some("t"),
         None,
     )

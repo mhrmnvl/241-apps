@@ -41,10 +41,8 @@ vi.mock('vue-router', () => ({
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => permissions.has(code),
-    user: ref({ id: 'u1' }),
-  }),
+  useAuthSession: () => ({ user: ref({ id: 'u1' }) }),
+  useRoleGuard: () => ({ can: (code: string) => permissions.has(code) }),
 }))
 
 vi.mock('@mts241alikhlash/web-shared/composables/useBreadcrumbs', () => ({

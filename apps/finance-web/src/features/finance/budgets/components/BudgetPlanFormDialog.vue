@@ -56,7 +56,7 @@ const {
 <template>
   <FormDialog
     :open="open"
-    :title="editing ? 'Edit Draf RAPBM' : 'Buat Draf RAPBM Baru'"
+    :title="editing ? 'Ubah Draf RAPBM' : 'Buat Draf RAPBM Baru'"
     description="Tentukan tahun ajaran, periode berlaku, serta pagu per pos dana dan kategori. Pos Tabungan dikecualikan dari anggaran RAPBM."
     size="xl"
     data-testid="budget-form-dialog"

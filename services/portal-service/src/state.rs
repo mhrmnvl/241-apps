@@ -12,9 +12,9 @@ use platform_core::service_client::ServiceClient;
 use platform_core::storage::{HttpS3Storage, ObjectStoragePort};
 use sqlx::PgPool;
 
+use crate::clients::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
+use crate::clients::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use crate::config::PortalConfig;
-use crate::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
-use crate::platform::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use crate::shared::public_cache::{DEFAULT_PUBLIC_CACHE_MAX_ENTRIES, PublicCache};
 use platform_core::storage::{S3StorageConfig, presign_get};
 
@@ -25,7 +25,7 @@ pub struct S3PresignConfig {
     pub bucket: String,
     pub access_key_id: String,
     pub secret_access_key: String,
-    pub signed_url_expiry_secs: u64,
+    pub signed_url_ttl: Duration,
 }
 
 impl S3PresignConfig {
@@ -36,7 +36,7 @@ impl S3PresignConfig {
             bucket: cfg.storage.bucket.clone(),
             access_key_id: cfg.storage.access_key_id.clone(),
             secret_access_key: cfg.storage.secret_access_key.clone(),
-            signed_url_expiry_secs: cfg.s3_signed_url_expiry_secs,
+            signed_url_ttl: cfg.s3_signed_url_ttl,
         }
     }
 
@@ -48,8 +48,7 @@ impl S3PresignConfig {
             access_key_id: self.access_key_id.clone(),
             secret_access_key: self.secret_access_key.clone(),
         };
-        let expires = Duration::from_secs(self.signed_url_expiry_secs);
-        presign_get(&storage, key, expires, now)
+        presign_get(&storage, key, self.signed_url_ttl, now)
     }
 }
 
@@ -104,12 +103,13 @@ impl PortalState {
         let id_url = cfg.platform.identity_service_url.clone();
         let profile_client =
             ServiceClient::new(http.clone(), token.clone(), cfg.platform.identity_timeout);
-        let profile_lookup: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::new(
-            profile_client,
-            id_url.clone(),
-            cfg.profile_lookup_cache_ttl,
-            cfg.profile_lookup_cache_max_entries,
-        ));
+        let profile_lookup: Arc<dyn ProfileLookupPort> =
+            Arc::new(HttpProfileLookup::with_max_entries(
+                profile_client,
+                id_url.clone(),
+                cfg.profile_lookup_cache_ttl,
+                cfg.profile_lookup_cache_max_entries,
+            ));
         let school_snapshot = build_snapshot_port(&cfg, &http, &profile_lookup);
         let s3_presign_cfg = S3PresignConfig::from_portal_config(&cfg);
 

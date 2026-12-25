@@ -12,8 +12,11 @@ use crate::response::{ApiResponse, PaginatedResponse};
 use crate::service_client::ServiceClient;
 
 const BATCH_LIMIT: usize = 200;
+const DEFAULT_MAX_ENTRIES: usize = 2_000;
 
-pub trait HasUserId {
+pub trait Profile {
+    const VIEW: ProfileView;
+
     fn user_id(&self) -> Uuid;
 }
 
@@ -24,7 +27,9 @@ pub(crate) struct ProfileName {
     pub(crate) name: String,
 }
 
-impl HasUserId for ProfileName {
+impl Profile for ProfileName {
+    const VIEW: ProfileView = ProfileView::Names;
+
     fn user_id(&self) -> Uuid {
         self.user_id
     }
@@ -101,7 +106,7 @@ impl ProfileView {
     const fn path(self) -> &'static str {
         match self {
             Self::Names => "/profiles/names",
-            Self::Full => "/profiles/batch",
+            Self::Full => "/profiles/by-ids",
         }
     }
 }
@@ -120,25 +125,26 @@ pub struct ProfileBatchFailure {
 pub struct ProfileBatchClient<P> {
     client: ServiceClient,
     base_url: String,
-    view: ProfileView,
     cache: TtlCache<Uuid, Option<P>>,
 }
 
 impl<P> ProfileBatchClient<P>
 where
-    P: DeserializeOwned + Clone + HasUserId + Send + Sync,
+    P: DeserializeOwned + Clone + Profile + Send + Sync,
 {
-    pub fn new(
+    pub fn new(client: ServiceClient, base_url: impl Into<String>, ttl: Duration) -> Self {
+        Self::with_max_entries(client, base_url, ttl, DEFAULT_MAX_ENTRIES)
+    }
+
+    pub fn with_max_entries(
         client: ServiceClient,
-        base_url: String,
-        view: ProfileView,
+        base_url: impl Into<String>,
         ttl: Duration,
         max_entries: usize,
     ) -> Self {
         Self {
             client,
-            base_url,
-            view,
+            base_url: base_url.into(),
             cache: TtlCache::new(ttl, max_entries),
         }
     }
@@ -160,7 +166,7 @@ where
             let request = BatchRequest { user_ids: chunk };
             let rows: Vec<P> = match self
                 .client
-                .post_data(&self.base_url, self.view.path(), &request)
+                .post_data(&self.base_url, P::VIEW.path(), &request)
                 .await
             {
                 Ok(rows) => rows,

@@ -79,13 +79,13 @@ mod tests {
         sqlx::query(
             "INSERT INTO admission_applications \
                 (id, user_id, wave_id, registration_number, full_name, status, nis, verified_at, decided_at, decision_note) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW(), 'catatan')",
+             VALUES ($1, $2, $3, $4, $5, $6, $7, now(), now(), 'catatan')",
         )
         .bind(app_id)
         .bind(Uuid::new_v4())
         .bind(wave_id)
         .bind(reg)
-        .bind(format!("Santri {reg}"))
+        .bind(format!("Siswa {reg}"))
         .bind(status)
         .bind(nis)
         .execute(pool)

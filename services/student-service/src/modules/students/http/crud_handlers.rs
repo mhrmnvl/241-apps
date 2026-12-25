@@ -2,10 +2,13 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::pagination::{PaginationParams, SortOrder};
+use platform_core::patch::PatchBody;
 use platform_core::response::{ApiResponse, PaginatedResponse};
+use serde_json::json;
 use uuid::Uuid;
 
 use crate::modules::students::domain::update_inputs::ListStudentsFilter;
@@ -39,7 +42,7 @@ pub(crate) async fn handle_list_students(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListStudentsFilter {
         search: query.search,
         semester_id: parse_optional_uuid(query.semester_id.as_deref(), "semesterId")?,
@@ -100,7 +103,16 @@ pub(crate) async fn handle_create_student(
     Json(input): Json<CreateStudentInput>,
 ) -> Result<ApiResponse<StudentCreatedDto>, AppError> {
     assert_permissions(&user, &["students.create"])?;
-    Ok(ApiResponse::created(create::execute(&state, input).await?))
+    let created = create::execute(&state, input).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "students.create",
+        Some(created.id.to_string()),
+        None,
+    )
+    .await;
+    Ok(ApiResponse::created(created))
 }
 
 #[utoipa::path(
@@ -121,12 +133,19 @@ pub(crate) async fn handle_update_student(
     user: AuthenticatedUser,
     State(state): State<StudentState>,
     Path(id): Path<Uuid>,
-    Json(input): Json<UpdateStudentInput>,
+    body: PatchBody<UpdateStudentInput>,
 ) -> Result<ApiResponse<StudentDto>, AppError> {
     assert_permissions(&user, &["students.update"])?;
-    Ok(ApiResponse::ok(
-        update::execute(&state, id, input).await?.for_reader(&user),
-    ))
+    let updated = update::execute(&state, id, body.input).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id.clone()),
+        "students.update",
+        Some(id.to_string()),
+        Some(json!({ "fields": body.fields })),
+    )
+    .await;
+    Ok(ApiResponse::ok(updated.for_reader(&user)))
 }
 
 #[utoipa::path(
@@ -147,5 +166,13 @@ pub(crate) async fn handle_delete_student(
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["students.delete"])?;
     delete::execute(&state, id).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "students.delete",
+        Some(id.to_string()),
+        None,
+    )
+    .await;
     Ok(StatusCode::NO_CONTENT)
 }

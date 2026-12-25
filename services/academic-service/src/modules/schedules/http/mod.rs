@@ -9,7 +9,7 @@ use axum::Router;
 use axum::routing::{get, patch, post, put};
 use utoipa::OpenApi;
 
-use crate::modules::schedules::domain::schedule_dtos::{
+use crate::modules::schedules::domain::schedule_dto::{
     BatchScheduleResultDto, MySchedulesDto, ScheduleClassroomRefDto, ScheduleDto,
     ScheduleGradeRefDto, ScheduleRefDto, ScheduleSubjectRefDto, ScheduleTeachingAssignmentDto,
     ScheduleTimeSlotRefDto, TimetableLessonDto,
@@ -101,7 +101,7 @@ pub(crate) fn router() -> Router<AcademicState> {
         .route("/schedules/by-ids", post(internal::handle_list_by_ids))
         .route("/schedules/lessons", get(internal::handle_list_lessons))
         .route(
-            "/schedules/classroom/{classroomId}",
+            "/schedules/by-classroom/{classroomId}",
             get(schedules::handle_list_classroom_schedules),
         )
         .route("/schedules/{id}", get(schedules::handle_get_schedule))
@@ -109,7 +109,7 @@ pub(crate) fn router() -> Router<AcademicState> {
 
 pub(crate) fn batch_router() -> Router<AcademicState> {
     Router::new().route(
-        "/schedules/classroom/{classroomId}/batch",
+        "/schedules/by-classroom/{classroomId}/batch",
         put(batch::handle_batch_upsert_schedules),
     )
 }

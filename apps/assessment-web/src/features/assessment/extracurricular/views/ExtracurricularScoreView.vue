@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
+import { usePredicateWords } from '@/features/assessment/rapor-format'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
 import ExtracurricularDialogs from '../components/ExtracurricularDialogs.vue'
 import ExtracurricularMembersDialog from '../components/ExtracurricularMembersDialog.vue'
@@ -46,9 +47,12 @@ const {
   refreshAfterMembersSaved,
 } = useExtracurricularScores()
 
+const { predicateOptions } = usePredicateWords()
+
 const memberColumns = computed(() =>
   createExtracurricularColumns({
     canManage: () => canManage.value,
+    predicateOptions: () => predicateOptions.value,
     onUpdate: updateRow,
   }),
 )

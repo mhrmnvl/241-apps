@@ -546,12 +546,6 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_bool: {
-            data: boolean;
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
         ApiResponse_BorrowerClearance: {
             data: {
                 /** Format: int64 */
@@ -1344,13 +1338,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
         };
     };
@@ -1450,13 +1442,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
         };
     };
@@ -1949,13 +1939,11 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_bool"];
-                };
+                content?: never;
             };
         };
     };

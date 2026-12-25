@@ -36,7 +36,7 @@ export function buildArrearsWhatsAppMessage(
     'Assalamu’alaikum Wr. Wb.',
     'Informasi tagihan keuangan MTs Persis 241 Al-Ikhlash:',
     '',
-    `Santri: ${headerName}`,
+    `Siswa: ${headerName}`,
     `Tagihan terbuka: ${input.openBillCount} tagihan`,
   ]
 

@@ -39,15 +39,10 @@ async fn resolve_student_payer(
     state: &FinanceState,
     payer_user_id: Uuid,
 ) -> Result<ResolvedPayer, AppError> {
-    let student_id = state
+    let student = state
         .student_lookup
-        .find_student_id_by_user_id(payer_user_id)
+        .find_by_user_id(payer_user_id)
         .await?
-        .ok_or_else(|| AppError::not_found("STUDENT_NOT_FOUND"))?;
-    let students = state.student_lookup.list_by_ids(&[student_id]).await?;
-    let student = students
-        .into_iter()
-        .next()
         .ok_or_else(|| AppError::not_found("STUDENT_NOT_FOUND"))?;
     let name = student
         .full_name

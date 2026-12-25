@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { computed, ref } from 'vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { canReadMakeup } from '@/features/exam-shared/makeupAccess'
 import AdjustKeyDialog from '@/features/exam-package/components/AdjustKeyDialog.vue'
 import MakeupParticipantsDialog from '@/features/exam-schedule/components/MakeupParticipantsDialog.vue'
@@ -15,13 +15,11 @@ import {
 import GradingScheduleDataTable from '../components/GradingScheduleDataTable.vue'
 import { useGradingScheduleTree } from '../composables/useGradingScheduleTree'
 
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 const participantsTarget = ref<GradingSchedule | null>(null)
 const adjustKeyTarget = ref<{ packageId: string; title: string } | null>(null)
 const canAdjustKey = computed(
-  () =>
-    hasPermission('exam-packages.adjust-key') &&
-    hasPermission('exam-packages.read'),
+  () => can('exam-packages.adjust-key') && can('exam-packages.read'),
 )
 const openAdjustKey = (packageId: string, title: string) => {
   adjustKeyTarget.value = { packageId, title }
@@ -51,7 +49,7 @@ const gradeColumns = computed(() =>
 const classColumns = computed(() =>
   buildClassColumns({
     subjectName: tree.subjectName,
-    canParticipants: canReadMakeup(hasPermission),
+    canParticipants: canReadMakeup(can),
     onParticipants: (schedule) => (participantsTarget.value = schedule),
     canAdjustKey: canAdjustKey.value,
     onAdjustKey: (schedule) =>
@@ -156,7 +154,6 @@ const classColumns = computed(() =>
       @update:page-size="tree.pageSize.value = $event"
       @update:semester-id="tree.semesterId.value = $event"
     />
-
     <template #dialogs>
       <MakeupParticipantsDialog
         v-if="participantsTarget"

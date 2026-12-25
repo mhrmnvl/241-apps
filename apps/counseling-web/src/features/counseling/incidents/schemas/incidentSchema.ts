@@ -5,7 +5,7 @@ import type { CreateIncidentInput, UpdateIncidentInput } from '../types'
 const HH_MM_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 
 export const violationFormZod = z.object({
-  studentId: z.string().trim().min(1, 'Santri wajib dipilih'),
+  studentId: z.string().trim().min(1, 'Siswa wajib dipilih'),
   ethicsRuleId: z.string(),
   occurredOn: z.string().trim().min(1, 'Tanggal kejadian wajib diisi'),
   occurredTime: z
@@ -31,7 +31,7 @@ export const violationFormZod = z.object({
 })
 
 export const tardinessFormZod = z.object({
-  studentId: z.string().trim().min(1, 'Santri wajib dipilih'),
+  studentId: z.string().trim().min(1, 'Siswa wajib dipilih'),
   occurredOn: z.string().trim().min(1, 'Tanggal kesiangan wajib diisi'),
   occurredTime: z
     .string()

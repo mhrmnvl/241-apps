@@ -1,7 +1,8 @@
 import { toDateInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { formatAttachmentName } from '@mts241alikhlash/web-shared/utils/attachment-name'
 
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 const IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 const IMAGE_EXT_REGEX = /\.(?:jpe?g|png|webp)$/i
 
@@ -31,10 +32,6 @@ export function isWaveClosed(
   if (!endDate) return false
   const dateOnly = endDate.slice(0, 10)
   return dateOnly < todayWib(now)
-}
-
-export function normalizePhone(value: string): string {
-  return value.replace(/[\s-]/g, '')
 }
 
 export function presentValue(value?: string | number | null): string {
@@ -69,7 +66,7 @@ export function pdfFileError(file: File): string | null {
   const isPdf =
     file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
   if (!isPdf) return 'Berkas harus PDF.'
-  if (file.size > MAX_UPLOAD_BYTES) return 'Ukuran berkas maksimal 5 MB.'
+  if (file.size > MAX_DOCUMENT_BYTES) return 'Ukuran berkas maksimal 10 MB.'
   return null
 }
 
@@ -78,6 +75,6 @@ export function imageFileError(file: File): string | null {
   const isImage =
     IMAGE_MIME_TYPES.has(file.type) || IMAGE_EXT_REGEX.test(file.name)
   if (!isImage) return 'Gambar harus JPG, PNG, atau WebP.'
-  if (file.size > MAX_UPLOAD_BYTES) return 'Ukuran gambar maksimal 5 MB.'
+  if (file.size > MAX_IMAGE_BYTES) return 'Ukuran gambar maksimal 5 MB.'
   return null
 }

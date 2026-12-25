@@ -66,7 +66,7 @@ describe('admission router and guard', () => {
       id: 'applicant-1',
       username: 'calon@example.com',
       isActive: true,
-      name: 'Calon Santri',
+      name: 'Calon Siswa',
       roles: [],
       permissions: ['admissions.apply'],
     })
@@ -84,7 +84,7 @@ describe('admission router and guard', () => {
       id: 'staff-2',
       username: 'panitia@example.com',
       isActive: true,
-      name: 'Panitia PSB',
+      name: 'Panitia PPDB',
       roles: [],
       permissions: ['admissions.read', 'admissions.apply'],
     })

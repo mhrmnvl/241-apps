@@ -41,7 +41,7 @@ async fn update_placement_row(
     sqlx::query(
         "UPDATE admission_applications \
          SET admission_type = $2, target_grade_id = $3, target_grade_level = $4, \
-             nis = CASE WHEN $5 THEN NULL ELSE nis END, updated_at = NOW() \
+             nis = CASE WHEN $5 THEN NULL ELSE nis END, updated_at = now() \
          WHERE id = $1",
     )
     .bind(application_id)

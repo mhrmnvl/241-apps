@@ -18,9 +18,9 @@ const emit = defineEmits<{
 <template>
   <FormDialog
     :open="open"
-    title="Proses jadi santri"
-    :description="`${selectedCount} pendaftar akan diproses menjadi santri dan akunnya menjadi akun santri.`"
-    submit-label="Proses jadi santri"
+    title="Proses jadi siswa"
+    :description="`${selectedCount} pendaftar akan diproses menjadi siswa dan akunnya menjadi akun siswa.`"
+    submit-label="Proses jadi siswa"
     submitting-label="Memproses..."
     :submitting="acting"
     data-test="process-form"
@@ -32,8 +32,8 @@ const emit = defineEmits<{
         {{ selectedCount }} pendaftar dipilih
       </p>
       <p class="text-muted-foreground">
-        Semua pendaftar terpilih akan diproses menjadi santri dan akunnya
-        otomatis menjadi akun santri.
+        Semua pendaftar terpilih akan diproses menjadi siswa dan akunnya
+        otomatis menjadi akun siswa.
       </p>
     </div>
     <Alert

@@ -1,6 +1,6 @@
-pub mod analytics;
-pub mod class_recaps;
-pub mod months;
+pub(crate) mod analytics;
+pub(crate) mod class_recaps;
+pub(crate) mod months;
 
 use jiff::civil::Date;
 use platform_core::error::AppError;
@@ -8,33 +8,33 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-pub use analytics::{
+pub(crate) use analytics::{
     compute_daily_receipts, pick_target_semester, split_active_and_alumni_receivables,
 };
-pub use class_recaps::{build_activity_recaps_by_class, parse_grade_level_from_name};
-pub use months::{
+pub(crate) use class_recaps::build_activity_recaps_by_class;
+pub(crate) use months::{
     MonthSlot, build_month_window, build_monthly_series, build_year_month_window,
-    format_year_month_key, month_slot_to_range,
+    month_slot_to_range,
 };
 
 use crate::shared::enums::{CashAccountType, FundKind, FundRestriction, PayerKind};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum AcademicYearScope {
+pub(crate) enum AcademicYearScope {
     All,
     Specific(Uuid),
     ActiveDefault,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ValidatedDashboardInput {
+pub(crate) struct ValidatedDashboardInput {
     pub year: Option<i32>,
     pub months: Option<i32>,
     pub date: Option<Date>,
     pub academic_year_scope: AcademicYearScope,
 }
 
-pub fn validate_dashboard_input(
+pub(crate) fn validate_dashboard_input(
     year: Option<i32>,
     months: Option<i32>,
     date: Option<Date>,
@@ -77,7 +77,7 @@ fn parse_academic_year_scope(raw: Option<&str>) -> Result<AcademicYearScope, App
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DashboardCashAccountItem {
+pub(crate) struct DashboardCashAccountItem {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -88,7 +88,7 @@ pub struct DashboardCashAccountItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DashboardFundItem {
+pub(crate) struct DashboardFundItem {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -99,14 +99,14 @@ pub struct DashboardFundItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MonthlyFlowRawRow {
+pub(crate) struct MonthlyFlowRawRow {
     pub month: String,
     pub inflow: i64,
     pub outflow: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DashboardMonthlyPoint {
+pub(crate) struct DashboardMonthlyPoint {
     pub month: String,
     pub year: i32,
     pub month_number: u32,
@@ -116,7 +116,7 @@ pub struct DashboardMonthlyPoint {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DashboardDailyPaymentAllocationRow {
+pub(crate) struct DashboardDailyPaymentAllocationRow {
     pub fee_type_code: String,
     pub fund_code: String,
     pub category_code: String,
@@ -124,14 +124,14 @@ pub struct DashboardDailyPaymentAllocationRow {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DashboardDailyCashInflowRow {
+pub(crate) struct DashboardDailyCashInflowRow {
     pub fund_code: String,
     pub category_code: String,
     pub amount: i64,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct DashboardDailyReceiptSources {
+pub(crate) struct DashboardDailyReceiptSources {
     pub payment_allocations: Vec<DashboardDailyPaymentAllocationRow>,
     pub cash_inflows: Vec<DashboardDailyCashInflowRow>,
     pub admission_import_net: i64,
@@ -139,7 +139,7 @@ pub struct DashboardDailyReceiptSources {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DashboardDailyReceipts {
+pub(crate) struct DashboardDailyReceipts {
     pub date: Date,
     pub spp: i64,
     pub ppdb: i64,
@@ -149,14 +149,14 @@ pub struct DashboardDailyReceipts {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DashboardOpenPayerReceivableRow {
+pub(crate) struct DashboardOpenPayerReceivableRow {
     pub payer_user_id: Uuid,
     pub payer_kind: PayerKind,
     pub remaining_amount: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DashboardBillItemRecapRow {
+pub(crate) struct DashboardBillItemRecapRow {
     pub payer_user_id: Uuid,
     pub payer_kind: PayerKind,
     pub fee_type_id: Uuid,
@@ -169,7 +169,7 @@ pub struct DashboardBillItemRecapRow {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum PayerGroup {
+pub(crate) enum PayerGroup {
     Class,
     Alumni,
     Applicant,
@@ -177,7 +177,7 @@ pub enum PayerGroup {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct DashboardClassActivityRecap {
+pub(crate) struct DashboardClassActivityRecap {
     pub payer_group: PayerGroup,
     pub class_label: Option<String>,
     pub grade_level: Option<i32>,
@@ -193,7 +193,7 @@ pub struct DashboardClassActivityRecap {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct DashboardSummary {
+pub(crate) struct DashboardSummary {
     pub total_cash_balance: i64,
     pub total_fund_cash_balance: i64,
     pub pending_approval_count: i64,

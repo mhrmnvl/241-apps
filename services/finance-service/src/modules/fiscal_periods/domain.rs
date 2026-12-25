@@ -10,7 +10,7 @@ const MAX_YEAR: i32 = 2100;
 const MAX_REASON_LEN: usize = 500;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct FiscalPeriod {
+pub(crate) struct FiscalPeriod {
     pub id: Uuid,
     pub year: i32,
     pub month: i32,
@@ -24,7 +24,7 @@ pub struct FiscalPeriod {
     pub updated_at: Timestamp,
 }
 
-pub fn validate_period(year: i32, month: i32) -> Result<(), AppError> {
+pub(crate) fn validate_period(year: i32, month: i32) -> Result<(), AppError> {
     if !(MIN_YEAR..=MAX_YEAR).contains(&year) {
         return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
             .with("field", "periodYear")
@@ -40,7 +40,7 @@ pub fn validate_period(year: i32, month: i32) -> Result<(), AppError> {
     Ok(())
 }
 
-pub fn validate_year_filter(year: Option<i32>) -> Result<Option<i32>, AppError> {
+pub(crate) fn validate_year_filter(year: Option<i32>) -> Result<Option<i32>, AppError> {
     if let Some(y) = year
         && !(MIN_YEAR..=MAX_YEAR).contains(&y)
     {
@@ -52,7 +52,7 @@ pub fn validate_year_filter(year: Option<i32>) -> Result<Option<i32>, AppError> 
     Ok(year)
 }
 
-pub fn validate_reopen_reason(raw: &str) -> Result<String, AppError> {
+pub(crate) fn validate_reopen_reason(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "reopenReason"));
@@ -65,7 +65,7 @@ pub fn validate_reopen_reason(raw: &str) -> Result<String, AppError> {
     Ok(trimmed.to_owned())
 }
 
-pub fn month_date_range(year: i32, month: i32) -> Result<(Date, Date), AppError> {
+pub(crate) fn month_date_range(year: i32, month: i32) -> Result<(Date, Date), AppError> {
     validate_period(year, month)?;
     let year_i16 = i16::try_from(year).map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
     let month_i8 = i8::try_from(month).map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  currentMonthWib,
+  currentYearWib,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { PageCard, SelectFilter, ServiceUnavailable } from '@mts241alikhlash/ui'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
@@ -9,12 +13,11 @@ import { MONTH_OPTIONS, yearOptions } from '@/shared/period'
 import PayslipCard from '../components/PayslipCard.vue'
 import { useMyPayslip } from '../composables/usePayslips'
 
-const now = new Date()
-const year = ref(now.getFullYear())
-const month = ref(now.getMonth() + 1)
+const year = ref(currentYearWib())
+const month = ref(currentMonthWib())
 const hasManualFilter = ref(false)
 
-const YEAR_OPTIONS = yearOptions(now.getFullYear())
+const YEAR_OPTIONS = yearOptions(currentYearWib())
 
 const periodFilter = computed(() =>
   hasManualFilter.value ? { year: year.value, month: month.value } : null,
@@ -74,7 +77,6 @@ const loadError = computed(() =>
         :options="YEAR_OPTIONS"
       />
     </div>
-
     <div
       v-if="payslipQuery.isPending.value"
       class="space-y-4 py-6"
@@ -89,12 +91,10 @@ const loadError = computed(() =>
       </div>
       <Skeleton class="h-48 w-full rounded-xl" />
     </div>
-
     <PayslipCard
       v-else-if="payslipQuery.data.value"
       :payslip="payslipQuery.data.value"
     />
-
     <div
       v-else-if="notYetPublished"
       class="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground"
@@ -105,7 +105,6 @@ const loadError = computed(() =>
         Slip gaji untuk periode ini belum disetujui atau terbit.
       </p>
     </div>
-
     <ServiceUnavailable
       v-else-if="loadError"
       subject="Slip gaji"

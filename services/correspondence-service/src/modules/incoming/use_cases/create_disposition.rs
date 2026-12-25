@@ -3,13 +3,13 @@ use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
 
+use crate::clients::employee_lookup::EmployeeDirectoryRow;
 use crate::modules::incoming::domain::{
     CreateDispositionInput, DispositionDto, resolve_assignee_snapshot,
     validate_create_disposition_instruction,
 };
 use crate::modules::incoming::repo::{self, NewDispositionRecord};
 use crate::modules::incoming::use_cases::write_disposition_audit;
-use crate::platform::employee_lookup::EmployeeDirectoryRow;
 use crate::state::CorrespondenceState;
 
 fn find_employee_position(employees: &[EmployeeDirectoryRow], user_id: Uuid) -> Option<String> {

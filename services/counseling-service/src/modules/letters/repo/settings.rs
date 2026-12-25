@@ -8,7 +8,7 @@ use crate::modules::letters::repo::LetterSettingsRecord;
 
 const SETTINGS_COLS: &str = "
     id, institution_code, academic_year_code, number_pattern, default_city,
-    arabic_institution_name, institution_title, address_lines, phone, email,
+    arabic_institution_name, institution_title,
     accreditation_bar, closing_motto_arabic, logo_attachment_id, stamp_attachment_id,
     updated_by_id, updated_at
 ";
@@ -37,12 +37,9 @@ pub(in crate::modules::letters) async fn update_settings(
              default_city = $4,
              arabic_institution_name = $5,
              institution_title = $6,
-             address_lines = $7,
-             phone = $8,
-             email = $9,
-             accreditation_bar = $10,
-             closing_motto_arabic = $11,
-             updated_by_id = $12,
+             accreditation_bar = $7,
+             closing_motto_arabic = $8,
+             updated_by_id = $9,
              updated_at = now()
          WHERE key = 'default'
          RETURNING {SETTINGS_COLS}"
@@ -54,9 +51,6 @@ pub(in crate::modules::letters) async fn update_settings(
         .bind(&input.default_city)
         .bind(&input.arabic_institution_name)
         .bind(&input.institution_title)
-        .bind(&input.address_lines)
-        .bind(&input.phone)
-        .bind(&input.email)
         .bind(&input.accreditation_bar)
         .bind(&input.closing_motto_arabic)
         .bind(actor_uuid)

@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::fields::{Parser, optional, parse_changed, parse_email, parse_nik, parse_phone};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -55,19 +56,40 @@ fn merge_existing(
         Some(raw) => require_date(raw)?,
         None => cur.birth_date,
     };
+    let nik = match dto.nik.as_deref() {
+        Some(raw) => parse_changed(raw, Some(&cur.nik), parse_nik).map_err(|e| e.at("nik"))?,
+        None => cur.nik,
+    };
+    let email = merge_contact(dto.email.as_deref(), cur.email, parse_email, "email")?;
+    let phone = merge_contact(dto.phone.as_deref(), cur.phone, parse_phone, "phone")?;
     Ok((
         dto.name
             .as_deref()
             .map_or(cur.name, |s| s.trim().to_owned()),
-        dto.nik.as_deref().map_or(cur.nik, |s| s.trim().to_owned()),
+        nik,
         gender,
         dto.birth_place
             .as_deref()
             .map_or(cur.birth_place, |s| s.trim().to_owned()),
         birth_date,
-        dto.email.as_ref().map_or(cur.email, |s| non_empty(s)),
-        dto.phone.as_ref().map_or(cur.phone, |s| non_empty(s)),
+        email,
+        phone,
     ))
+}
+
+fn merge_contact(
+    raw: Option<&str>,
+    stored: Option<String>,
+    parse: Parser,
+    field: &str,
+) -> Result<Option<String>, AppError> {
+    match raw.map(str::trim) {
+        None => Ok(stored),
+        Some("") => Ok(None),
+        Some(value) => parse_changed(value, stored.as_deref(), parse)
+            .map(Some)
+            .map_err(|e| e.at(field)),
+    }
 }
 
 fn require_new_profile(dto: &UpdateAccountProfileDto) -> Result<MergedProfile, AppError> {
@@ -78,12 +100,7 @@ fn require_new_profile(dto: &UpdateAccountProfileDto) -> Result<MergedProfile, A
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .ok_or_else(missing)?;
-    let nik = dto
-        .nik
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .ok_or_else(missing)?;
+    let nik = parse_nik(dto.nik.as_deref().ok_or_else(missing)?).map_err(|e| e.at("nik"))?;
     let gender = validate_gender(dto.gender.as_deref().ok_or_else(missing)?)?;
     let birth_place = dto
         .birth_place
@@ -94,16 +111,11 @@ fn require_new_profile(dto: &UpdateAccountProfileDto) -> Result<MergedProfile, A
     let birth_date = require_date(dto.birth_date.as_deref().ok_or_else(missing)?)?;
     Ok((
         name.to_owned(),
-        nik.to_owned(),
+        nik,
         gender.to_owned(),
         birth_place.to_owned(),
         birth_date,
-        dto.email.as_deref().and_then(non_empty),
-        dto.phone.as_deref().and_then(non_empty),
+        optional(dto.email.as_deref(), parse_email).map_err(|e| e.at("email"))?,
+        optional(dto.phone.as_deref(), parse_phone).map_err(|e| e.at("phone"))?,
     ))
-}
-
-fn non_empty(s: &str) -> Option<String> {
-    let trimmed = s.trim();
-    (!trimmed.is_empty()).then(|| trimmed.to_owned())
 }

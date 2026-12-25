@@ -7,16 +7,16 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::extract::DefaultBodyLimit;
 use axum::http::{HeaderMap, Method, Request, StatusCode, header};
+use exam_service::clients::academic::HttpAcademicLookup;
+use exam_service::clients::assessment::HttpScorePublisher;
+use exam_service::clients::employee::HttpEmployeeLookup;
+use exam_service::clients::identity::HttpIdentityDirectory;
+use exam_service::clients::student::HttpStudentLookup;
 use exam_service::modules::exam_rooms::{
     ExamRoomsApi, bulk_router, events_router, list_absences_by_schedule_student,
     list_absences_by_schedules, participant_numbers_router, rooms_router, upload_10mb_router,
 };
 use exam_service::modules::exam_schedules::MakeupReason;
-use exam_service::platform::academic::HttpAcademicLookup;
-use exam_service::platform::assessment::HttpScorePublisher;
-use exam_service::platform::employee::HttpEmployeeLookup;
-use exam_service::platform::identity::HttpIdentityDirectory;
-use exam_service::platform::student::HttpStudentLookup;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
@@ -160,10 +160,8 @@ fn make_state(
         student: Arc::new(HttpStudentLookup::new(client.clone(), mock_uri.to_owned())),
         identity_directory: Arc::new(HttpIdentityDirectory::new(client, mock_uri.to_owned())),
         score_publisher: Arc::new(HttpScorePublisher::new(
-            http,
+            ServiceClient::new(http, "prov-123".to_owned(), Duration::from_secs(3)),
             mock_uri,
-            "prov-123".to_owned(),
-            Duration::from_secs(3),
         )),
         my_exams_cache: Arc::new(TtlCache::new(
             MY_EXAMS_CACHE_TTL,
@@ -332,11 +330,11 @@ async fn mount_directory_mocks(
     for (uid, name) in staff {
         profile_rows.push(json!({ "userId": uid, "name": name }));
     }
-    mount_json_post(server, "/profiles/batch", Value::Array(profile_rows)).await;
+    mount_json_post(server, "/profiles/by-ids", Value::Array(profile_rows)).await;
     let classroom_rows: Vec<Value> = classrooms
         .iter()
         .map(|(cid, gid, name)| {
-            json!({ "id": cid, "gradeId": gid, "academicYearId": Uuid::new_v4(), "name": name })
+            json!({ "id": cid, "gradeId": gid, "academicYearId": Uuid::new_v4(), "code": "7A", "name": name })
         })
         .collect();
     mount_json_post(server, "/classrooms/by-ids", Value::Array(classroom_rows)).await;
@@ -1551,10 +1549,10 @@ async fn exam_report_lifecycle_draft_submit_replace_download_verify_reopen(
         .iter()
         .filter_map(|e| e["action"].as_str())
         .collect();
-    assert!(actions.contains(&"exam.room_report.submit"));
-    assert!(actions.contains(&"exam.room_report.replace_file"));
-    assert!(actions.contains(&"exam.room_report.verify"));
-    assert!(actions.contains(&"exam.room_report.reopen"));
+    assert!(actions.contains(&"exam-rooms.submit-report"));
+    assert!(actions.contains(&"exam-rooms.replace-report-file"));
+    assert!(actions.contains(&"exam-rooms.verify-report"));
+    assert!(actions.contains(&"exam-rooms.reopen-report"));
     for entry in mirrored.iter() {
         assert!(!entry.to_string().contains("%PDF"));
     }
@@ -1947,7 +1945,7 @@ async fn attendance_files_wib_validation_upsert_download_and_s3_rollback(
     assert!(
         mirrored
             .iter()
-            .any(|e| e["action"] == "exam.attendance_file.upload")
+            .any(|e| e["action"] == "exam-rooms.upload-attendance-file")
     );
     Ok(())
 }

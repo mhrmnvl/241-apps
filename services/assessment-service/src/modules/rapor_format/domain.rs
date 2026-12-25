@@ -5,11 +5,10 @@ use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
 use crate::shared::rapor_types::{RaporFormatSettingsDto, RaporPrintPart};
-use crate::shared::types::ScaleBand;
+use crate::shared::types::PredicateWord;
 
 const MAX_PRINT_PLACE_LEN: usize = 100;
-const MAX_SCALE_BANDS: usize = 12;
-const MAX_BAND_LABEL_LEN: usize = 60;
+const MAX_WORD_LEN: usize = 60;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -17,8 +16,9 @@ pub(crate) struct SaveRaporFormatSettingsRequest {
     #[serde(default)]
     pub print_place: Option<String>,
     #[serde(default)]
+    #[schema(format = Date)]
     pub print_date: Option<String>,
-    pub conduct_scale: Vec<ScaleBand>,
+    pub conduct_scale: Vec<PredicateWord>,
 }
 
 #[derive(Debug, Clone, Copy, Default, Deserialize, IntoParams)]
@@ -29,26 +29,19 @@ pub(crate) struct RaporFormatQuery {
     pub semester_id: Option<Uuid>,
 }
 
-pub(crate) fn is_valid_scale(bands: &[ScaleBand]) -> bool {
-    if bands.is_empty() || bands.len() > MAX_SCALE_BANDS {
-        return false;
+fn complete_words(mut words: Vec<PredicateWord>) -> Option<Vec<PredicateWord>> {
+    for word in &mut words {
+        word.label = word.label.trim().to_owned();
     }
-    let valid_items = bands.iter().all(|band| {
-        band.min_score.is_finite()
-            && (0.0..=100.0).contains(&band.min_score)
-            && !band.label.trim().is_empty()
-            && band.label.chars().count() <= MAX_BAND_LABEL_LEN
-    });
-    if !valid_items {
-        return false;
-    }
-    let descending = bands
-        .windows(2)
-        .all(|pair| pair[0].min_score > pair[1].min_score);
-    let ends_at_zero = bands
-        .last()
-        .is_some_and(|last| (last.min_score - 0.0).abs() == 0.0);
-    descending && ends_at_zero
+    words.sort_by_key(|word| word.letter.as_str());
+    let every_letter_once = words
+        .iter()
+        .map(|word| word.letter.as_str())
+        .eq(["A", "B", "C", "D"]);
+    let every_label_fits = words
+        .iter()
+        .all(|word| (1..=MAX_WORD_LEN).contains(&word.label.chars().count()));
+    (every_letter_once && every_label_fits).then_some(words)
 }
 
 fn validate_print_date(raw: Option<String>) -> Result<Option<String>, AppError> {
@@ -77,18 +70,8 @@ pub(crate) fn validate_settings_request(
         None => None,
     };
     let print_date = validate_print_date(req.print_date)?;
-    if !is_valid_scale(&req.conduct_scale) {
-        return Err(AppError::bad_request("INVALID_PREDICATE_SCALE"));
-    }
-    let conduct_scale = req
-        .conduct_scale
-        .into_iter()
-        .map(|band| ScaleBand {
-            min_score: band.min_score,
-            letter: band.letter,
-            label: band.label.trim().to_owned(),
-        })
-        .collect();
+    let conduct_scale = complete_words(req.conduct_scale)
+        .ok_or_else(|| AppError::bad_request("INVALID_PREDICATE_SCALE"))?;
     Ok(RaporFormatSettingsDto {
         print_place,
         print_date,
@@ -99,38 +82,14 @@ pub(crate) fn validate_settings_request(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::shared::types::PredicateLetter;
-
-    fn band(min_score: f64, letter: PredicateLetter, label: &str) -> ScaleBand {
-        ScaleBand {
-            min_score,
-            letter,
-            label: label.to_owned(),
-        }
-    }
-
-    #[test]
-    fn scale_validation_requires_descending_unique_ending_at_zero() {
-        let ok = vec![
-            band(90.0, PredicateLetter::A, "Sangat Baik"),
-            band(0.0, PredicateLetter::D, "Kurang"),
-        ];
-        assert!(is_valid_scale(&ok));
-        assert!(!is_valid_scale(&[band(10.0, PredicateLetter::D, "Kurang")]));
-        assert!(!is_valid_scale(&[
-            band(80.0, PredicateLetter::B, "Baik"),
-            band(80.0, PredicateLetter::C, "Cukup"),
-            band(0.0, PredicateLetter::D, "Kurang"),
-        ]));
-        assert!(!is_valid_scale(&[]));
-    }
+    use crate::shared::conduct_words::default_conduct_words;
 
     #[test]
     fn settings_validation_rejects_bad_date_and_trims_place() {
         let req = SaveRaporFormatSettingsRequest {
             print_place: Some("  Bandung  ".to_owned()),
             print_date: Some("2026-12-20".to_owned()),
-            conduct_scale: vec![band(0.0, PredicateLetter::D, "Kurang")],
+            conduct_scale: default_conduct_words(),
         };
         let valid = validate_settings_request(req);
         assert!(valid.is_ok());
@@ -141,7 +100,7 @@ mod tests {
         let bad = SaveRaporFormatSettingsRequest {
             print_place: None,
             print_date: Some("2026-02-30".to_owned()),
-            conduct_scale: vec![band(0.0, PredicateLetter::D, "Kurang")],
+            conduct_scale: default_conduct_words(),
         };
         assert!(validate_settings_request(bad).is_err());
     }

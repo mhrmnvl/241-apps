@@ -106,7 +106,7 @@ function clearDateRange() {
             size="sm"
             @click="clearDateRange"
           >
-            Reset
+            Atur Ulang
           </Button>
         </div>
 

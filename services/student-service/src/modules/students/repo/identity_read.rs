@@ -2,6 +2,7 @@ use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
+use crate::modules::students::domain::update_inputs::StoredCodes;
 use crate::modules::students::domain::{
     StudentByUserDto, StudentDirectoryItemDto, StudentIssueRef, StudentPublicSummaryDto,
     StudentStatus,
@@ -34,6 +35,22 @@ struct DirectoryRow {
 struct PublicSummaryRow {
     active_student_count: i64,
     graduated_student_count: i64,
+}
+
+pub(crate) async fn find_stored_codes(
+    pool: &PgPool,
+    id: Uuid,
+) -> Result<Option<StoredCodes>, AppError> {
+    let codes: Option<(String, Option<String>)> = sqlx::query_as(
+        "SELECT nisn, previous_school_npsn FROM students WHERE id = $1 AND deleted_at IS NULL",
+    )
+    .bind(id)
+    .fetch_optional(pool)
+    .await?;
+    Ok(codes.map(|(nisn, previous_school_npsn)| StoredCodes {
+        nisn,
+        previous_school_npsn,
+    }))
 }
 
 pub(crate) async fn find_student_id_by_user(
@@ -101,6 +118,7 @@ pub(crate) async fn list_refs_by_ids(
 pub(crate) async fn list_directory(
     pool: &PgPool,
     status: Option<StudentStatus>,
+    ids: Option<&[Uuid]>,
 ) -> Result<Vec<StudentDirectoryItemDto>, AppError> {
     let status_str = status.map(StudentStatus::as_str);
     let rows = sqlx::query_as::<_, DirectoryRow>(
@@ -115,9 +133,11 @@ pub(crate) async fn list_directory(
          FROM students s \
          WHERE s.deleted_at IS NULL \
            AND ($1::text IS NULL OR s.status = $1) \
+           AND ($2::uuid[] IS NULL OR s.id = ANY($2)) \
          ORDER BY s.nis ASC, s.id ASC",
     )
     .bind(status_str)
+    .bind(ids)
     .fetch_all(pool)
     .await?;
     Ok(rows

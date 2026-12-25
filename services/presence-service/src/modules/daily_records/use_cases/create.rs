@@ -1,4 +1,4 @@
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
@@ -19,22 +19,17 @@ async fn write_create_audit(
     created: &DailyPresenceRow,
     reason: &str,
 ) {
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(actor_id.to_string()),
-            action: "presence-record.create".to_owned(),
-            resource: "presence-record".to_owned(),
-            resource_id: Some(created.id.to_string()),
-            metadata: Some(json!({
-                "subjectUserId": created.user_id,
-                "date": created.date.to_string(),
-                "status": created.status,
-                "reason": reason,
-            })),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_id.to_string()),
+        "presence-records.create",
+        Some(created.id.to_string()),
+        Some(json!({
+            "subjectUserId": created.user_id,
+            "date": created.date.to_string(),
+            "status": created.status,
+            "reason": reason,
+        })),
     )
     .await;
 }

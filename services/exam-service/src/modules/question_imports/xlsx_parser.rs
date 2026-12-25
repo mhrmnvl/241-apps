@@ -90,7 +90,7 @@ fn parse_question_row(
     }))
 }
 
-pub fn parse_excel_sheet(bytes: &[u8]) -> Result<ImportSheet, AppError> {
+pub(super) fn parse_excel_sheet(bytes: &[u8]) -> Result<ImportSheet, AppError> {
     let mut book: Xlsx<_> =
         Xlsx::new(Cursor::new(bytes)).map_err(|_| AppError::bad_request(UNREADABLE_XLSX))?;
     let mut result = ImportSheet {

@@ -7,7 +7,7 @@ pub(super) mod update;
 
 use jiff::Timestamp;
 use jiff::civil::Date;
-use platform_core::audit_log::{AuditLogClient, AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::{AuditLogClient, audit};
 use serde::Serialize;
 use serde_json::Value;
 use utoipa::ToSchema;
@@ -187,21 +187,15 @@ pub(super) async fn write_activity_audit(
     audit_log: &dyn AuditLogClient,
     actor_user_id: &str,
     action: &str,
-    resource: &str,
     resource_id: Uuid,
     metadata: Option<Value>,
 ) {
-    safe_write_audit(
+    audit(
         audit_log,
-        AuditLogEntry {
-            user_id: Some(actor_user_id.to_owned()),
-            action: action.to_owned(),
-            resource: resource.to_owned(),
-            resource_id: Some(resource_id.to_string()),
-            metadata,
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_user_id.to_owned()),
+        action,
+        Some(resource_id.to_string()),
+        metadata,
     )
     .await;
 }

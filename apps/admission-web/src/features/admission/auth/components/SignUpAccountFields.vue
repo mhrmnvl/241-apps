@@ -11,7 +11,7 @@ defineEmits<{ 'clear-email-error': [] }>()
   <AdmissionField
     v-slot="{ componentField, errorMessage }"
     name="fullName"
-    label="Nama Lengkap Calon Santri"
+    label="Nama Lengkap Calon Siswa"
     required
   >
     <FormControl>

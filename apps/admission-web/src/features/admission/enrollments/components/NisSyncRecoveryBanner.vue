@@ -27,7 +27,7 @@ const emit = defineEmits<{
     <AlertTitle>Sinkronisasi NIS Tertunda</AlertTitle>
     <AlertDescription class="flex flex-wrap items-center justify-between gap-3">
       <span>
-        {{ syncPending }} santri belum diperbarui NIS-nya di layanan santri.
+        {{ syncPending }} siswa belum diperbarui NIS-nya di layanan siswa.
       </span>
       <Button
         variant="outline"
@@ -82,7 +82,7 @@ const emit = defineEmits<{
       :disabled="acting || selectedCount > maxProcess"
       @click="emit('openProcess')"
     >
-      Proses jadi santri
+      Proses jadi siswa
     </Button>
   </div>
 </template>

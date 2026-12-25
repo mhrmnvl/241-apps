@@ -1,9 +1,9 @@
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::platform::academic_lookup::{AcademicLookupPort, SemesterSummary, SemesterTypeCode};
-use crate::platform::employee_lookup::EmployeeLookupPort;
-use crate::platform::profile_lookup::ProfileLookupPort;
+use crate::clients::academic_lookup::AcademicLookupPort;
+use crate::clients::employee_lookup::EmployeeLookupPort;
+use crate::clients::profile_lookup::ProfileLookupPort;
 use crate::shared::types::{PrintSchoolHeader, SignerDto, SignersDto};
 
 pub const DEFAULT_PASSING_SCORE: i32 = 70;
@@ -48,25 +48,16 @@ async fn resolve_signer_by_user(
     }
 }
 
-async fn resolve_principal_signer(
-    profiles: &dyn ProfileLookupPort,
-    employee: &dyn EmployeeLookupPort,
-    principal_role_code: Option<&str>,
-) -> SignerDto {
-    let Some(role_code) = principal_role_code
-        .map(str::trim)
-        .filter(|code| !code.is_empty())
-    else {
+async fn resolve_principal_signer(employee: &dyn EmployeeLookupPort) -> SignerDto {
+    let Ok(principal) = employee.find_principal().await else {
+        tracing::warn!("report card signers: principal lookup failed");
         return blank_signer();
     };
-    let Ok(user_ids) = profiles.find_user_ids_by_role(role_code).await else {
-        tracing::warn!("report card signers: principal role lookup failed");
-        return blank_signer();
-    };
-    let Some(user_id) = user_ids.into_iter().next() else {
-        return blank_signer();
-    };
-    resolve_signer_by_user(profiles, employee, user_id).await
+    principal.map_or_else(blank_signer, |official| SignerDto {
+        name: Some(official.name),
+        number_label: "NIP".to_owned(),
+        number: official.nip,
+    })
 }
 
 async fn resolve_homeroom_signer(
@@ -93,12 +84,11 @@ pub async fn resolve_signers(
     academic: &dyn AcademicLookupPort,
     profiles: &dyn ProfileLookupPort,
     employee: &dyn EmployeeLookupPort,
-    principal_role_code: Option<&str>,
     classroom_id: Option<Uuid>,
     semester_id: Option<Uuid>,
 ) -> SignersDto {
     let (principal, homeroom) = tokio::join!(
-        resolve_principal_signer(profiles, employee, principal_role_code),
+        resolve_principal_signer(employee),
         resolve_homeroom_signer(academic, profiles, employee, classroom_id, semester_id),
     );
     SignersDto {
@@ -113,22 +103,14 @@ pub async fn resolve_homeroom_semester(
 ) -> Result<HomeroomSemester, AppError> {
     let semester = match semester_id {
         Some(id) => academic.find_semester(id).await?,
-        None => academic
-            .find_active_semester()
-            .await?
-            .map(|active| SemesterSummary {
-                id: active.id,
-                type_code: active.type_code,
-                type_name: active.type_name,
-                academic_year_name: active.academic_year_name,
-            }),
+        None => academic.find_active_semester().await?,
     };
     let Some(semester) = semester else {
         return Err(AppError::not_found("NO_ACTIVE_SEMESTER"));
     };
     Ok(HomeroomSemester {
         id: semester.id,
-        is_even: semester.type_code == SemesterTypeCode::Even,
+        is_even: semester.is_even(),
     })
 }
 
@@ -142,23 +124,11 @@ pub async fn resolve_default_passing_score(
 }
 
 pub async fn resolve_print_school_header(
-    academic: &dyn AcademicLookupPort,
+    profiles: &dyn ProfileLookupPort,
 ) -> Result<PrintSchoolHeader, AppError> {
-    let setting = academic.find_setting().await?;
-    let name = setting
-        .as_ref()
-        .and_then(|summary| summary.school_name.clone());
-    let address_lines = setting
-        .and_then(|summary| summary.school_address)
-        .map_or_default(|raw| {
-            raw.lines()
-                .map(str::trim)
-                .filter(|line| !line.is_empty())
-                .map(str::to_owned)
-                .collect()
-        });
+    let school = profiles.find_school().await?;
     Ok(PrintSchoolHeader {
-        name,
-        address_lines,
+        name: Some(school.name),
+        address_lines: school.address.into_iter().collect(),
     })
 }

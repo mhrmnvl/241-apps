@@ -2,11 +2,11 @@ use jiff::Timestamp;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::assessment::PublishOutcome;
 use crate::modules::exam_offline::domain::{
     OFFLINE_PUBLISH_BATCH, OFFLINE_PUBLISH_MAX_ROUNDS, OfflineResult,
 };
 use crate::modules::exam_offline::repo::publications::{find_candidates, mark_failed, mark_sent};
-use crate::platform::assessment::PublishOutcome;
 use crate::state::ExamState;
 
 use super::publish_payload::{PrepareError, build_offline_payload};

@@ -10,7 +10,7 @@ export const downloadRoutes: RouteRecordRaw[] = [
       requiredPermission: 'admission-downloads.read',
       title: 'Berkas Unduhan',
       breadcrumbs: [
-        { title: 'Admin PSB', href: '/admin' },
+        { title: 'Admin PPDB', href: '/admin' },
         { title: 'Berkas Unduhan', href: '/admin/downloads' },
       ],
     },

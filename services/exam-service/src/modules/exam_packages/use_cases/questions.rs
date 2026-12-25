@@ -7,7 +7,7 @@ use uuid::Uuid;
 use crate::modules::exam_packages::domain::{
     ExamPackageDetail, MAX_PACKAGE_QUESTIONS, assert_can_take_from,
 };
-use crate::modules::exam_packages::dtos::{
+use crate::modules::exam_packages::dto::{
     AddPackageQuestionRequest, ReorderPackageQuestionsRequest, TakePackageQuestionsRequest,
     UpdatePackageQuestionRequest,
 };

@@ -60,13 +60,6 @@ export const POST_TYPE_ADMIN_ROUTES: Record<PostType, string> = {
   PENGUMUMAN: '/admin/announcements',
 }
 
-export const CONTENT_STATUS_LABELS: Record<ContentStatus, string> = {
-  DRAFT: 'Draf',
-  SCHEDULED: 'Terjadwal',
-  PUBLISHED: 'Terbit',
-  ARCHIVED: 'Arsip',
-}
-
 export const POST_MISSING_FIELD_LABELS: Record<string, string> = {
   title: 'Judul',
   summary: 'Ringkasan',

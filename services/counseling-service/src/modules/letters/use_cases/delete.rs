@@ -22,8 +22,7 @@ pub(crate) async fn execute(
     write_letter_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.letter.deleted",
-        "counseling_letter",
+        "counseling-letters.delete",
         id,
         Some(json!({ "deleted": true })),
     )

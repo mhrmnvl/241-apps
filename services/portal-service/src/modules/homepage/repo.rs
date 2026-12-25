@@ -68,7 +68,7 @@ pub(crate) async fn update_section(
          SET item_count = COALESCE($2, item_count),
              is_active = COALESCE($3, is_active),
              display_order = COALESCE($4, display_order),
-             updated_at = NOW()
+             updated_at = now()
          WHERE key = $1
          RETURNING id, key, item_count, is_active, display_order",
     )

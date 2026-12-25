@@ -5,7 +5,7 @@ use uuid::Uuid;
 use crate::modules::exam_packages::domain::{
     ExamPackageDetail, MAX_TITLE_LENGTH, assert_can_change, assert_can_take_from, normalize_title,
 };
-use crate::modules::exam_packages::dtos::CreateExamPackageRequest;
+use crate::modules::exam_packages::dto::CreateExamPackageRequest;
 use crate::modules::exam_packages::repo;
 use crate::modules::exam_packages::repo::mutations::NewExamPackageInput;
 use crate::modules::exam_packages::use_cases::{

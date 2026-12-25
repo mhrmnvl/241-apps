@@ -6,10 +6,10 @@ export const ethicsRoutes: RouteRecordRaw[] = [
     name: 'counseling-ethics',
     component: () => import('./views/EthicsView.vue'),
     meta: {
-      title: 'Kode Etik Santri · 241 BK & Kesantrian',
+      title: 'Kode Etik Siswa · 241 BK & Kesantrian',
       requiresAuth: true,
       requiredPermission: 'counseling-ethics.read',
-      breadcrumbs: [{ title: 'Kode Etik Santri' }],
+      breadcrumbs: [{ title: 'Kode Etik Siswa' }],
     },
   },
 ]

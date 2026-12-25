@@ -47,7 +47,7 @@ pub(in crate::modules::announcements) async fn update_announcement(
 ) -> Result<AnnouncementRow, AppError> {
     sqlx::query(
         "UPDATE admission_announcements \
-         SET title = $2, content = $3, wave_id = $4, is_published = $5, published_at = $6, updated_at = NOW() \
+         SET title = $2, content = $3, wave_id = $4, is_published = $5, published_at = $6, updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
@@ -70,7 +70,7 @@ pub(in crate::modules::announcements) async fn publish_announcement_in_tx(
 ) -> Result<AnnouncementRow, AppError> {
     let res = sqlx::query(
         "UPDATE admission_announcements \
-         SET is_published = true, published_at = NOW(), updated_at = NOW() \
+         SET is_published = true, published_at = now(), updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
@@ -102,7 +102,7 @@ pub(in crate::modules::announcements) async fn soft_delete_announcement(
 ) -> Result<(), AppError> {
     let res = sqlx::query(
         "UPDATE admission_announcements \
-         SET deleted_at = NOW(), is_published = false, updated_at = NOW() \
+         SET deleted_at = now(), is_published = false, updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
@@ -148,7 +148,7 @@ mod tests {
         .await?;
         sqlx::query(
             "INSERT INTO admission_applications (user_id, wave_id, registration_number, full_name) \
-             VALUES ($1, $2, 'A1-0001', 'Santri')",
+             VALUES ($1, $2, 'A1-0001', 'Siswa')",
         )
         .bind(u1)
         .bind(w1)
@@ -211,7 +211,7 @@ mod tests {
         .await?;
         sqlx::query(
             "INSERT INTO admission_applications (id, user_id, wave_id, registration_number, full_name) \
-             VALUES ($1, $2, $3, 'PUB1-0001', 'Santri')",
+             VALUES ($1, $2, $3, 'PUB1-0001', 'Siswa')",
         )
         .bind(app_id)
         .bind(Uuid::new_v4())

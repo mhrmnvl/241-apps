@@ -63,7 +63,7 @@ describe('OfflineScoreListView', () => {
     await flushPromises()
     const firstRow = wrapper.get('tbody tr')
     const cells = firstRow.findAll('td').map((cell) => cell.text())
-    expect(cells.slice(0, 3)).toEqual(['Tafsir', 'VII A', 'Written'])
+    expect(cells.slice(0, 3)).toEqual(['Tafsir', 'VII A', 'Tertulis'])
     expect(cells.slice(6, 11)).toEqual(['50', '20', '2', '8', '15'])
   })
 

@@ -105,18 +105,6 @@ pub(crate) async fn list_active_summaries(pool: &PgPool) -> Result<Vec<GradeSumm
     Ok(rows.into_iter().map(GradeSummaryDto::from).collect())
 }
 
-pub(crate) async fn list_active_levels(pool: &PgPool) -> Result<Vec<i32>, AppError> {
-    let levels: Vec<i32> = sqlx::query_scalar(
-        "SELECT DISTINCT level
-         FROM grades
-         WHERE is_active = true AND deleted_at IS NULL
-         ORDER BY level ASC",
-    )
-    .fetch_all(pool)
-    .await?;
-    Ok(levels)
-}
-
 pub(crate) async fn list_summaries_by_ids(
     pool: &PgPool,
     ids: &[Uuid],
@@ -131,22 +119,6 @@ pub(crate) async fn list_summaries_by_ids(
     .fetch_all(pool)
     .await?;
     Ok(rows.into_iter().map(GradeSummaryDto::from).collect())
-}
-
-pub(crate) async fn find_summary_by_level(
-    pool: &PgPool,
-    level: i32,
-) -> Result<Option<GradeSummaryDto>, AppError> {
-    let row: Option<GradeSummaryRow> = sqlx::query_as(
-        "SELECT id, level, name
-         FROM grades
-         WHERE level = $1 AND deleted_at IS NULL
-         LIMIT 1",
-    )
-    .bind(level)
-    .fetch_optional(pool)
-    .await?;
-    Ok(row.map(GradeSummaryDto::from))
 }
 
 pub(crate) async fn insert(pool: &PgPool, input: &CreateGradeInput) -> Result<GradeDto, AppError> {

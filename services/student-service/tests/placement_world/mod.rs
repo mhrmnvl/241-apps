@@ -1,3 +1,5 @@
+#![allow(dead_code, reason = "shared across integration tests")]
+
 use std::sync::Arc;
 
 use axum::Router;
@@ -11,18 +13,18 @@ use uuid::Uuid;
 use wiremock::matchers::{method, path, path_regex};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
-use crate::common::{MockIdentityPort, build_single_server_state};
+use crate::common::{MockIdentityPort, RecordedAuditLog, build_single_server_state};
 
-pub type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
+pub(crate) type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
 
-pub const FULL: usize = 0;
-pub const OPEN: usize = 1;
-pub const SOURCE: usize = 2;
-pub const FIRST_FREE: usize = 3;
-pub const NO_SEATS: usize = FIRST_FREE + ENTRIES.len();
+pub(crate) const FULL: usize = 0;
+pub(crate) const OPEN: usize = 1;
+pub(crate) const SOURCE: usize = 2;
+pub(crate) const FIRST_FREE: usize = 3;
+pub(crate) const NO_SEATS: usize = FIRST_FREE + ENTRIES.len();
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Entry {
+pub(crate) enum Entry {
     BulkCreate,
     Transfer,
     BulkTransfer,
@@ -34,7 +36,7 @@ pub enum Entry {
     Promotion,
 }
 
-pub const ENTRIES: [Entry; 9] = [
+pub(crate) const ENTRIES: [Entry; 9] = [
     Entry::BulkCreate,
     Entry::Transfer,
     Entry::BulkTransfer,
@@ -54,22 +56,23 @@ impl Entry {
         )
     }
 
-    pub fn needs_active_semester(self) -> bool {
+    pub(crate) fn needs_active_semester(self) -> bool {
         self.creates_account() || matches!(self, Self::ImportExisting | Self::Admission)
     }
 }
 
 #[derive(Debug, Clone)]
-pub struct Room {
+pub(crate) struct Room {
     pub id: Uuid,
     pub code: String,
     pub capacity: i32,
 }
 
-pub struct World {
+pub(crate) struct World {
     pub pool: PgPool,
     pub server: MockServer,
     pub app: Router,
+    pub audit_log: Arc<RecordedAuditLog>,
     pub rooms: Vec<Room>,
     pub source_year: Uuid,
     pub target_year: Uuid,
@@ -78,29 +81,29 @@ pub struct World {
 }
 
 #[derive(Debug)]
-pub struct PlacementRequest {
+pub(crate) struct PlacementRequest {
     verb: Method,
     uri: String,
     body: Value,
 }
 
-pub fn ok(data: &Value) -> ResponseTemplate {
+pub(crate) fn ok(data: &Value) -> ResponseTemplate {
     ResponseTemplate::new(200).set_body_json(json!({ "statusCode": 200, "data": data }))
 }
 
 fn semester_json(id: Uuid, year: Uuid) -> Value {
-    json!({ "id": id, "academicYearId": year, "academicYearName": "2026/2027", "isActive": true, "sequence": 1 })
+    json!({ "id": id, "academicYearId": year, "academicYearName": "2026/2027", "typeCode": "ODD", "isActive": true, "sequence": 1 })
 }
 
-pub fn profile_json() -> Value {
+pub(crate) fn profile_json() -> Value {
     json!({
-        "id": Uuid::new_v4(), "userId": Uuid::new_v4(), "name": "Santri", "nik": "3204011111111111",
+        "id": Uuid::new_v4(), "userId": Uuid::new_v4(), "name": "Siswa", "nik": "3204011111111111",
         "gender": "MALE", "birthPlace": "Bandung", "birthDate": "2011-04-12"
     })
 }
 
 impl World {
-    pub async fn start(pool: PgPool, has_active_semester: bool) -> TestResult<Self> {
+    pub(crate) async fn start(pool: PgPool, has_active_semester: bool) -> TestResult<Self> {
         let server = MockServer::start().await;
         let identity = Arc::new(MockIdentityPort::new().with_user(
             "admin",
@@ -113,11 +116,9 @@ impl World {
                 "semesters.create",
             ],
         ));
-        let app = build_router(build_single_server_state(
-            pool.clone(),
-            &server.uri(),
-            identity,
-        )?);
+        let audit_log = RecordedAuditLog::shared();
+        let mut state = build_single_server_state(pool.clone(), &server.uri(), identity)?;
+        state.audit_log = audit_log.clone();
         let rooms = (0..=NO_SEATS)
             .map(|index| Room {
                 id: Uuid::new_v4(),
@@ -132,7 +133,8 @@ impl World {
         let world = Self {
             pool,
             server,
-            app,
+            app: build_router(state),
+            audit_log,
             rooms,
             source_year: Uuid::new_v4(),
             target_year: Uuid::new_v4(),
@@ -164,11 +166,12 @@ impl World {
                 })
             })
             .collect();
-        for detail in &details {
-            let code = detail["code"].as_str().unwrap_or_default();
-            self.get(&format!("/classrooms/by-code/{code}"), detail)
-                .await;
-        }
+        let this_year: Vec<&Value> = details
+            .iter()
+            .filter(|detail| detail["academicYearId"] == json!(self.target_year))
+            .collect();
+        self.get("/classrooms/list", &json!(this_year)).await;
+        self.get("/grades/active", &json!([])).await;
         Mock::given(method("POST"))
             .and(path("/classrooms/by-ids"))
             .respond_with(move |request: &wiremock::Request| {
@@ -182,33 +185,22 @@ impl World {
             })
             .mount(&self.server)
             .await;
-        self.get("/classrooms/by-code/HILANG", &Value::Null).await;
     }
 
     async fn mount_semesters(&self, has_active_semester: bool) {
         let target = semester_json(self.semester, self.target_year);
-        let active = if has_active_semester {
-            target.clone()
-        } else {
-            Value::Null
-        };
-        self.get("/semesters/active", &active).await;
+        let active = has_active_semester.then(|| target.clone());
+        self.get("/semesters/active", &json!(active)).await;
         let year_path = "/semesters/by-academic-year";
-        self.get(
-            &format!("{year_path}/{}", self.target_year),
-            &json!([target]),
-        )
-        .await;
+        let target_path = format!("{year_path}/{}", self.target_year);
+        self.get(&target_path, &json!([target])).await;
         let source = semester_json(self.source_semester, self.source_year);
-        self.get(
-            &format!("{year_path}/{}", self.source_year),
-            &json!([source]),
-        )
-        .await;
+        let source_path = format!("{year_path}/{}", self.source_year);
+        self.get(&source_path, &json!([source])).await;
     }
 
     async fn mount_identity(&self) {
-        for endpoint in ["/profiles/batch", "/semesters/by-ids", "/grades/by-ids"] {
+        for endpoint in ["/profiles/by-ids", "/semesters/by-ids", "/grades/by-ids"] {
             Mock::given(method("POST"))
                 .and(path(endpoint))
                 .respond_with(ok(&json!([])))
@@ -237,14 +229,14 @@ impl World {
             .await;
     }
 
-    pub async fn get(&self, endpoint: &str, data: &Value) {
+    pub(crate) async fn get(&self, endpoint: &str, data: &Value) {
         Mock::given(path(endpoint))
             .respond_with(ok(data))
             .mount(&self.server)
             .await;
     }
 
-    pub async fn student(&self) -> TestResult<Uuid> {
+    pub(crate) async fn student(&self) -> TestResult<Uuid> {
         let digits = Uuid::new_v4().as_u128() % 10_000_000_000;
         Ok(sqlx::query_scalar(
             "INSERT INTO students (user_id, nis, nisn, status) VALUES ($1, $2, $2, 'ACTIVE') RETURNING id",
@@ -255,7 +247,12 @@ impl World {
         .await?)
     }
 
-    pub async fn enroll(&self, student: Uuid, room: usize, semester: Uuid) -> TestResult<Uuid> {
+    pub(crate) async fn enroll(
+        &self,
+        student: Uuid,
+        room: usize,
+        semester: Uuid,
+    ) -> TestResult<Uuid> {
         Ok(sqlx::query_scalar(
             "INSERT INTO student_enrollments (student_id, classroom_id, semester_id, status) \
              VALUES ($1, $2, $3, 'ACTIVE') RETURNING id",
@@ -267,7 +264,7 @@ impl World {
         .await?)
     }
 
-    pub async fn snapshot(&self) -> TestResult<String> {
+    pub(crate) async fn snapshot(&self) -> TestResult<String> {
         Ok(sqlx::query_scalar(
             "SELECT concat( \
                (SELECT string_agg(concat(id, nis, nisn, grade_id), ',' ORDER BY id) FROM students), '|', \
@@ -278,7 +275,7 @@ impl World {
         .await?)
     }
 
-    pub async fn occupancy(&self, room: usize) -> TestResult<i64> {
+    pub(crate) async fn occupancy(&self, room: usize) -> TestResult<i64> {
         Ok(sqlx::query_scalar(
             "SELECT count(*) FROM student_enrollments \
              WHERE classroom_id = $1 AND semester_id = $2 AND status = 'ACTIVE' AND deleted_at IS NULL",
@@ -289,7 +286,7 @@ impl World {
         .await?)
     }
 
-    pub async fn identity_calls(&self, verb: &str, suffix: &str) -> usize {
+    pub(crate) async fn identity_calls(&self, verb: &str, suffix: &str) -> usize {
         let requests = self.server.received_requests().await.unwrap_or_default();
         requests
             .iter()
@@ -299,7 +296,7 @@ impl World {
             .count()
     }
 
-    pub fn promotion(&self, moves: &[(Uuid, Uuid)]) -> Value {
+    pub(crate) fn promotion(&self, moves: &[(Uuid, Uuid)]) -> Value {
         let students: Vec<Value> = moves
             .iter()
             .map(|(student, target)| {
@@ -318,7 +315,11 @@ impl World {
         })
     }
 
-    pub async fn prepare(&self, entry: Entry, class: (Uuid, &str)) -> TestResult<PlacementRequest> {
+    pub(crate) async fn prepare(
+        &self,
+        entry: Entry,
+        class: (Uuid, &str),
+    ) -> TestResult<PlacementRequest> {
         let (uri, body) = match entry {
             Entry::BulkCreate | Entry::Transfer | Entry::BulkTransfer | Entry::Promotion => {
                 self.registered_request(entry, class.0).await?
@@ -365,7 +366,7 @@ impl World {
     ) -> TestResult<(String, Value)> {
         let number = format!("{:010}", Uuid::new_v4().as_u128() % 10_000_000_000);
         let mut person = json!({
-            "username": format!("u{number}"), "password": "SantriPass2026!", "name": "Santri Baru",
+            "username": format!("u{number}"), "password": "SantriPass2026!", "name": "Siswa Baru",
             "nik": format!("320401{number}"), "gender": "MALE", "birthPlace": "Bandung",
             "birthDate": "2011-04-12", "nis": number, "nisn": number, "parents": [],
             "classroomId": class.0, "classroomCode": class.1
@@ -393,7 +394,7 @@ impl World {
         Ok((uri.to_owned(), person))
     }
 
-    pub async fn attempt(
+    pub(crate) async fn attempt(
         &self,
         request: &PlacementRequest,
     ) -> TestResult<Result<(), (u16, String)>> {
@@ -409,7 +410,7 @@ impl World {
             .map_or(Ok(()), |error| Err((0, error.to_string()))))
     }
 
-    pub async fn post(&self, uri: &str, body: &Value) -> TestResult<(StatusCode, Value)> {
+    pub(crate) async fn post(&self, uri: &str, body: &Value) -> TestResult<(StatusCode, Value)> {
         self.call(Method::POST, uri, body).await
     }
 
@@ -423,7 +424,7 @@ impl World {
         self.send(request).await
     }
 
-    pub async fn send(&self, request: Request<Body>) -> TestResult<(StatusCode, Value)> {
+    pub(crate) async fn send(&self, request: Request<Body>) -> TestResult<(StatusCode, Value)> {
         let response = self.app.clone().oneshot(request).await?;
         let status = response.status();
         let bytes = to_bytes(response.into_body(), 1024 * 1024).await?;

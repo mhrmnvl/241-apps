@@ -97,11 +97,14 @@ pub(crate) async fn save_manual_scores_tx(
 
 pub(crate) async fn create_submission(
     pool: &PgPool,
+    class: &ClassScope,
     teaching_assignment_id: Uuid,
     submitted_by_id: Uuid,
     weights: &[SubmissionWeight],
     rows: &[SubmittedScoreRow],
 ) -> Result<Timestamp, AppError> {
+    let mut tx = pool.begin().await?;
+    ensure_class_unlocked_tx(&mut tx, class).await?;
     let submitted_at: jiff_sqlx::Timestamp = sqlx::query_scalar(
         "INSERT INTO score_submissions \
          (teaching_assignment_id, submitted_by_id, weights, rows) \
@@ -112,7 +115,8 @@ pub(crate) async fn create_submission(
     .bind(submitted_by_id)
     .bind(Json(weights))
     .bind(Json(rows))
-    .fetch_one(pool)
+    .fetch_one(&mut *tx)
     .await?;
+    tx.commit().await?;
     Ok(submitted_at.to_jiff())
 }

@@ -82,7 +82,7 @@ const emit = defineEmits<{
     >
       <FormControl>
         <SelectTrigger class="w-full">
-          <SelectValue placeholder="Pilih santri atau pegawai" />
+          <SelectValue placeholder="Pilih siswa atau pegawai" />
         </SelectTrigger>
       </FormControl>
       <SelectContent>

@@ -35,7 +35,7 @@ const COORDINATE_FIELDS = [
 ] as const
 
 const { handleSubmit, resetForm } = useForm({
-  validationSchema: schoolUnitAddressSchema,
+  validationSchema: schoolUnitAddressSchema(() => props.address),
   initialValues: {
     street: '',
     rt: '',

@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use jiff::civil::Date;
 use platform_core::error::AppError;
-use platform_core::storage::ObjectStoragePort;
+use platform_core::storage::delete_or_log;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -16,9 +16,10 @@ use crate::modules::transfer_confirmations::domain::{
 };
 use crate::modules::transfer_confirmations::dto::TransferConfirmationDto;
 use crate::modules::transfer_confirmations::repo::{
-    CreateConfirmationRepoInput, NewConfirmationItemRepoInput, NewProofRepoInput, writer,
+    CreateConfirmationRepoInput, NewConfirmationItemRepoInput, writer,
 };
 use crate::shared::enums::DocPrefix;
+use crate::shared::proof_store::NewProofFile;
 use crate::shared::proof_upload::{build_proof_storage_key, validate_proof_upload};
 use crate::state::FinanceState;
 
@@ -55,7 +56,7 @@ pub(in crate::modules::transfer_confirmations) async fn execute(
         bank.id,
         total_amount,
         note,
-        NewProofRepoInput {
+        NewProofFile {
             id: proof_id,
             original_name: validated_proof.original_name,
             mime_type: validated_proof.mime_type.to_owned(),
@@ -96,7 +97,7 @@ async fn upload_and_persist(
     match persist_confirmation(state, repo_input).await {
         Ok(row) => Ok(row),
         Err(err) => {
-            delete_object_safely(state.storage.as_ref(), &storage_key).await;
+            delete_or_log(state.storage.as_ref(), &storage_key, "transfer proof").await;
             Err(err)
         }
     }
@@ -123,7 +124,7 @@ fn build_repo_input(
     target_cash_account_id: Uuid,
     amount: i64,
     note: Option<String>,
-    proof_file: NewProofRepoInput,
+    proof_file: NewProofFile,
 ) -> CreateConfirmationRepoInput {
     CreateConfirmationRepoInput {
         id: Uuid::new_v4(),
@@ -157,10 +158,4 @@ async fn persist_confirmation(
     let created = writer::create_with_proof_and_items_tx(&mut tx, &repo_input).await?;
     tx.commit().await?;
     Ok(created)
-}
-
-async fn delete_object_safely(storage: &dyn ObjectStoragePort, key: &str) {
-    if let Err(err) = storage.delete(key).await {
-        tracing::error!(storage_key = %key, error = %err, "failed to delete transfer confirmation proof object");
-    }
 }

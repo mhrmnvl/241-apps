@@ -1,35 +1,74 @@
 use platform_core::error::AppError;
-use sqlx::PgPool;
+use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::ParentRow;
+use super::queries::find_by_id;
 use crate::modules::parents::domain::{IncomeRange, ValidatedCreateParent, ValidatedUpdateParent};
 
 pub(crate) async fn create(
     pool: &PgPool,
     input: &ValidatedCreateParent,
 ) -> Result<ParentRow, AppError> {
-    let income = input.income.map(IncomeRange::as_str);
-    sqlx::query_as::<_, ParentRow>(
+    let mut tx = pool.begin().await?;
+    let id = insert_in_tx(&mut tx, input).await?;
+    tx.commit().await?;
+    find_by_id(pool, id)
+        .await?
+        .ok_or_else(|| AppError::not_found("PARENT_NOT_FOUND"))
+}
+
+pub(crate) async fn insert_in_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    parent: &ValidatedCreateParent,
+) -> Result<Uuid, AppError> {
+    insert_if_absent_in_tx(tx, parent)
+        .await?
+        .ok_or_else(|| duplicate_nik(&parent.nik))
+}
+
+pub(crate) async fn find_or_insert_in_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    parent: &ValidatedCreateParent,
+) -> Result<Uuid, AppError> {
+    if let Some(id) = insert_if_absent_in_tx(tx, parent).await? {
+        return Ok(id);
+    }
+    sqlx::query_scalar("SELECT id FROM parents WHERE nik = $1 AND deleted_at IS NULL")
+        .bind(&parent.nik)
+        .fetch_optional(&mut **tx)
+        .await?
+        .ok_or_else(|| duplicate_nik(&parent.nik))
+}
+
+async fn insert_if_absent_in_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    parent: &ValidatedCreateParent,
+) -> Result<Option<Uuid>, AppError> {
+    let inserted = sqlx::query_scalar(
         "INSERT INTO parents ( \
            name, nik, birth_place, birth_date, email, phone, occupation_id, education_id, income \
          ) \
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) \
-         RETURNING id, name, nik, birth_place, birth_date, email, phone, \
-                   occupation_id, education_id, income, 0::bigint AS student_parents_count",
+         ON CONFLICT (nik) WHERE deleted_at IS NULL DO NOTHING \
+         RETURNING id",
     )
-    .bind(&input.name)
-    .bind(&input.nik)
-    .bind(&input.birth_place)
-    .bind(jiff_sqlx::Date::from(input.birth_date))
-    .bind(input.email.as_deref())
-    .bind(input.phone.as_deref())
-    .bind(input.occupation_id)
-    .bind(input.education_id)
-    .bind(income)
-    .fetch_one(pool)
-    .await
-    .map_err(|err| map_nik_conflict(err, &input.nik))
+    .bind(&parent.name)
+    .bind(&parent.nik)
+    .bind(&parent.birth_place)
+    .bind(jiff_sqlx::Date::from(parent.birth_date))
+    .bind(parent.email.as_deref())
+    .bind(parent.phone.as_deref())
+    .bind(parent.occupation_id)
+    .bind(parent.education_id)
+    .bind(parent.income.map(IncomeRange::as_str))
+    .fetch_optional(&mut **tx)
+    .await?;
+    Ok(inserted)
+}
+
+fn duplicate_nik(nik: &str) -> AppError {
+    AppError::conflict("DUPLICATE_NIK").with("nik", nik)
 }
 
 const UPDATE_PARENT_SQL: &str = "UPDATE parents p \
@@ -111,7 +150,7 @@ fn map_nik_conflict(err: sqlx::Error, nik: &str) -> AppError {
         && db_err.code().as_deref() == Some("23505")
         && db_err.constraint() == Some("parents_nik_active_key")
     {
-        return AppError::conflict("DUPLICATE_NIK").with("nik", nik);
+        return duplicate_nik(nik);
     }
     AppError::from(err)
 }

@@ -7,9 +7,9 @@ use platform_core::provisioning::HasProvisioningToken;
 use platform_core::storage::{HttpS3Storage, ObjectStoragePort};
 use sqlx::PgPool;
 
+use crate::clients::google_oauth::{GoogleOAuthPort, HttpGoogleOAuthClient};
+use crate::clients::resend_email::{EmailSenderPort, ResendEmailClient};
 use crate::config::{IdentityConfig, S3PresignConfig};
-use crate::platform::google_oauth::{GoogleOAuthPort, HttpGoogleOAuthClient};
-use crate::platform::resend_email::{EmailSenderPort, ResendEmailClient};
 use crate::shared::identity_port::LocalIdentityPort;
 use crate::shared::jwt::JwtManager;
 use crate::shared::password::PasswordHasher;

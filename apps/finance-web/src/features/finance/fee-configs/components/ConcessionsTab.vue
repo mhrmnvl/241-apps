@@ -90,17 +90,16 @@ const columns = computed(() =>
     <ServiceUnavailable
       v-if="isError"
       subject="Daftar keringanan"
-      message="Terjadi gangguan saat mengambil data keringanan santri."
+      message="Terjadi gangguan saat mengambil data keringanan siswa."
       :retry="() => emit('retry')"
     />
-
     <DataTable
       v-else
       mobile="cards"
       :columns="columns"
       :data="filteredConcessions"
       :is-loading="isLoading"
-      item-label="keringanan santri"
+      item-label="keringanan siswa"
     >
       <template #filters>
         <ConcessionsFilterFields
@@ -110,15 +109,13 @@ const columns = computed(() =>
           inline
         />
       </template>
-
       <template #header-right>
         <SearchInput
           v-model="search"
           class="sm:w-44"
-          label="Cari santri atau alasan"
+          label="Cari siswa atau alasan"
         />
       </template>
-
       <template #mobile-filter>
         <Button
           type="button"
@@ -127,8 +124,7 @@ const columns = computed(() =>
           data-testid="concessions-mobile-filter"
           @click="filterOpen = true"
         >
-          <Filter aria-hidden="true" />
-          Filter
+          <Filter aria-hidden="true" /> Filter
           <span
             v-if="activeFiltersCount"
             class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
@@ -137,15 +133,13 @@ const columns = computed(() =>
           </span>
         </Button>
       </template>
-
       <template #mobile-toolbar>
         <SearchInput
           v-model="search"
           class="w-full"
-          label="Cari santri atau alasan"
+          label="Cari siswa atau alasan"
         />
       </template>
-
       <template #mobile-chips>
         <div
           v-if="activeFiltersCount"
@@ -160,13 +154,12 @@ const columns = computed(() =>
           </Button>
         </div>
       </template>
-
       <template #empty>
         <DataTableEmpty
           :message="
             activeFiltersCount || search
               ? 'Tidak ada keringanan yang cocok dengan filter.'
-              : 'Belum ada keringanan santri yang terdaftar.'
+              : 'Belum ada keringanan siswa yang terdaftar.'
           "
         >
           <Button
@@ -180,10 +173,9 @@ const columns = computed(() =>
         </DataTableEmpty>
       </template>
     </DataTable>
-
     <FilterDialog
       v-model:open="filterOpen"
-      title="Filter Keringanan Santri"
+      title="Filter Keringanan Siswa"
       description="Saring daftar keringanan berdasarkan jenis biaya dan status aktif."
       @reset="resetFilters"
     >

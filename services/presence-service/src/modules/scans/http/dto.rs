@@ -4,13 +4,13 @@ use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
 use super::super::domain::{ScanDirection, ScanOutcome, ScanReplayRow, ScanWithDeviceRow};
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::credentials::PresenceSubjectType;
 use crate::modules::daily_records::{DailyPresenceRow, PresenceDayStatus};
-use crate::platform::profile_lookup::ProfileSummary;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct RecordScanInput {
+pub(crate) struct RecordScanInput {
     pub code: String,
     pub client_event_id: Uuid,
     #[serde(default)]
@@ -21,20 +21,23 @@ pub struct RecordScanInput {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct RecordBatchScansInput {
+pub(crate) struct RecordBatchScansInput {
     pub scans: Vec<RecordScanInput>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ScanPersonDto {
+pub(crate) struct ScanPersonDto {
     pub display_name: Option<String>,
     pub subject_type: PresenceSubjectType,
     pub photo_url: Option<String>,
 }
 
 impl ScanPersonDto {
-    pub fn from_profile(subject_type: PresenceSubjectType, profile: &ProfileSummary) -> Self {
+    pub(crate) fn from_profile(
+        subject_type: PresenceSubjectType,
+        profile: &ProfileSummary,
+    ) -> Self {
         Self {
             display_name: Some(profile.name.clone()),
             subject_type,
@@ -49,7 +52,7 @@ impl ScanPersonDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ScanResultDto {
+pub(crate) struct ScanResultDto {
     pub outcome: ScanOutcome,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub person: Option<ScanPersonDto>,
@@ -141,7 +144,7 @@ impl ScanResultDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct BatchScanResultDto {
+pub(crate) struct BatchScanResultDto {
     pub client_event_id: Uuid,
     pub outcome: ScanOutcome,
     pub accepted: bool,
@@ -149,14 +152,14 @@ pub struct BatchScanResultDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ScanDeviceDto {
+pub(crate) struct ScanDeviceDto {
     pub id: Uuid,
     pub name: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ScanListItemDto {
+pub(crate) struct ScanListItemDto {
     pub id: Uuid,
     pub device_id: Uuid,
     pub credential_id: Option<Uuid>,

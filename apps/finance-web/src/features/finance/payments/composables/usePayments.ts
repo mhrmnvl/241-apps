@@ -1,7 +1,7 @@
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { accountsService } from '../../settings/services/accountsService'
 import { PAYER_KINDS } from '../../shared/config'
 import { referencesService } from '../../shared/services/referencesService'
@@ -13,6 +13,7 @@ import type {
 } from '../../shared/types'
 import { paymentsService } from '../services/paymentsService'
 import { usePaymentsMutations } from './usePaymentsMutations'
+import { queryKeys } from '@/shared/queryKeys'
 
 export type PaymentSortState = { id: string; desc: boolean } | null
 
@@ -26,15 +27,13 @@ export interface PayerDirectoryEntry {
 }
 
 export function usePayments() {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
 
-  const canRead = computed(() => hasPermission('finance-payments.read'))
-  const canCreate = computed(() => hasPermission('finance-payments.create'))
-  const canVoid = computed(() => hasPermission('finance-payments.void'))
-  const canReadBills = computed(() => hasPermission('finance-bills.read'))
-  const canReadReferences = computed(() =>
-    hasPermission('finance-reports.read'),
-  )
+  const canRead = computed(() => can('finance-payments.read'))
+  const canCreate = computed(() => can('finance-payments.create'))
+  const canVoid = computed(() => can('finance-payments.void'))
+  const canReadBills = computed(() => can('finance-bills.read'))
+  const canReadReferences = computed(() => can('finance-reports.read'))
 
   const page = ref(1)
   const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
@@ -91,31 +90,31 @@ export function usePayments() {
   })
 
   const paymentsQuery = useQuery({
-    queryKey: ['finance', 'payments', queryParams],
+    queryKey: queryKeys.payments(queryParams),
     queryFn: () => paymentsService.list(queryParams.value),
     enabled: canRead,
   })
 
   const cashAccountsQuery = useQuery({
-    queryKey: ['finance', 'cash-accounts'],
+    queryKey: queryKeys.cashAccounts,
     queryFn: () => accountsService.listCashAccounts(),
   })
 
   const gradesQuery = useQuery({
-    queryKey: ['finance', 'references', 'grades'],
+    queryKey: queryKeys.referencesGrades,
     queryFn: () => referencesService.listGrades(),
     enabled: canReadReferences,
   })
 
   const studentsQuery = useQuery({
-    queryKey: ['finance', 'references', 'students', 'all'],
-    queryFn: () => referencesService.searchStudents({ limit: 1000 }),
+    queryKey: queryKeys.referencesStudentsAll,
+    queryFn: () => referencesService.searchStudents(),
     enabled: canReadReferences,
   })
 
   const applicantsQuery = useQuery({
-    queryKey: ['finance', 'references', 'applicants', 'all'],
-    queryFn: () => referencesService.searchApplicants({ limit: 1000 }),
+    queryKey: queryKeys.referencesApplicantsAll,
+    queryFn: () => referencesService.searchApplicants(),
     enabled: canReadReferences,
   })
 

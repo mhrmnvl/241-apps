@@ -28,7 +28,7 @@ const emit = defineEmits<{
     <AlertDescription class="flex items-center justify-between gap-2">
       <span>
         Anda memerlukan izin finance-savings.read untuk melihat mutasi tabungan
-        santri.
+        siswa.
       </span>
       <Button
         type="button"
@@ -39,22 +39,18 @@ const emit = defineEmits<{
       </Button>
     </AlertDescription>
   </Alert>
-
   <div
     v-else-if="isPending"
     class="shrink-0 space-y-3"
   >
-    <Skeleton class="h-20 w-full" />
-    <Skeleton class="h-48 w-full" />
+    <Skeleton class="h-20 w-full" /> <Skeleton class="h-48 w-full" />
   </div>
-
   <ServiceUnavailable
     v-else-if="isError && !hasAccountMeta"
-    subject="Detail tabungan santri"
-    message="Data rekening tabungan santri tidak ditemukan atau gagal diambil."
+    subject="Detail tabungan siswa"
+    message="Data rekening tabungan siswa tidak ditemukan atau gagal diambil."
     :retry="() => emit('refetch')"
   />
-
   <Alert
     v-else-if="isError && hasAccountMeta"
     variant="destructive"

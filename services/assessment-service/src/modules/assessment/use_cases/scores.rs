@@ -8,9 +8,9 @@ use super::auth_scope::{
     readable_assignments,
 };
 use super::decorate_scores::decorate_scores;
+use crate::clients::enrollment_lookup::EnrollmentSearchQuery;
 use crate::modules::assessment::models_scores::StudentScoreDto;
 use crate::modules::assessment::repo::{items, scores};
-use crate::platform::enrollment_lookup::EnrollmentSearchQuery;
 use crate::state::AssessmentState;
 
 #[derive(Debug, Clone, Default)]

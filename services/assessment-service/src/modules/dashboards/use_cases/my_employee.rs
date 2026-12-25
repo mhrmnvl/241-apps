@@ -4,12 +4,12 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::super::domain::filter_ungraded_assessments;
-use super::super::dtos::{
+use super::super::dto::{
     DashboardLessonDto, DashboardSupervisedClassroomDto, DashboardTeachingLoadDto,
     DashboardUngradedAssessmentDto, MyEmployeeDashboardDto,
 };
 use super::super::repo;
-use crate::platform::academic_lookup::LessonScope;
+use crate::clients::academic_lookup::LessonScope;
 use crate::state::AssessmentState;
 
 pub(super) async fn load_employee_half(

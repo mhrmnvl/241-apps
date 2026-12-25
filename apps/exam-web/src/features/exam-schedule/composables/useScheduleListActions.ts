@@ -1,6 +1,6 @@
 import { computed, ref, type ComputedRef } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import type { ExamCategory } from '@/features/exam-shared/examType'
 import {
   canManageMakeup,
@@ -22,7 +22,7 @@ export function useScheduleListActions(options: {
   refresh: () => Promise<void>
 }) {
   const router = useRouter()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
 
   const formOpen = ref(false)
   const editing = ref<ExamSchedule | null>(null)
@@ -54,31 +54,25 @@ export function useScheduleListActions(options: {
 
   const isClasswork = computed(() => options.category.value === 'NON_EXAM')
   const canWriteExam = computed(
-    () =>
-      hasPermission('exam-schedules.manage-all') ||
-      hasPermission('exam-events.manage'),
+    () => can('exam-schedules.manage-all') || can('exam-events.manage'),
   )
   const canWriteInCategory = computed(
     () => isClasswork.value || canWriteExam.value,
   )
   const canCreate = computed(
-    () => hasPermission('exam-schedules.manage') && canWriteInCategory.value,
+    () => can('exam-schedules.manage') && canWriteInCategory.value,
   )
 
   const scheduleOptions = computed<ScheduleColumnOptions>(() => ({
     subjectName: options.subjectName,
-    canUpdate:
-      canWriteInCategory.value && hasPermission('exam-schedules.update'),
-    canCancel:
-      canWriteInCategory.value && hasPermission('exam-schedules.cancel'),
-    canAccessCode:
-      isClasswork.value && hasPermission('exam-schedules.access-code'),
-    canSessions: isClasswork.value && hasPermission('exam-sessions.read'),
+    canUpdate: canWriteInCategory.value && can('exam-schedules.update'),
+    canCancel: canWriteInCategory.value && can('exam-schedules.cancel'),
+    canAccessCode: isClasswork.value && can('exam-schedules.access-code'),
+    canSessions: isClasswork.value && can('exam-sessions.read'),
     canMakeup:
       options.category.value !== undefined &&
-      canManageMakeup(options.category.value, hasPermission),
-    canParticipants:
-      options.category.value !== undefined && canReadMakeup(hasPermission),
+      canManageMakeup(options.category.value, can),
+    canParticipants: options.category.value !== undefined && canReadMakeup(can),
     onEdit: openEdit,
     onCancel: (schedule) => {
       cancelTarget.value = schedule

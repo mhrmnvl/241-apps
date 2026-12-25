@@ -1,20 +1,25 @@
+use std::fmt::Display;
+
 use async_trait::async_trait;
-use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
+use platform_core::audit_log::{AuditLogClient, AuditLogEntry, audit};
+use platform_core::auth::AuthenticatedUser;
 use platform_core::change_log::mark_change_recorded;
 use platform_core::error::AppError;
+use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::modules::audit_logs::domain::{AuditLogEntryResponseDto, IngestAuditLogDto};
 use crate::modules::audit_logs::repo;
+use crate::state::IdentityState;
 
-pub struct LocalAuditLog {
+pub(crate) struct LocalAuditLog {
     pool: PgPool,
 }
 
 impl LocalAuditLog {
     #[must_use]
-    pub const fn new(pool: PgPool) -> Self {
+    pub(crate) const fn new(pool: PgPool) -> Self {
         Self { pool }
     }
 }
@@ -48,4 +53,15 @@ pub async fn record_audit_log<'c>(
         return Err(AppError::bad_request("INVALID_AUDIT_ENTRY"));
     }
     repo::insert_audit_log(pool, dto).await
+}
+
+pub async fn audit_change(
+    state: &IdentityState,
+    user: AuthenticatedUser,
+    action: &str,
+    id: impl Display,
+    metadata: Option<Value>,
+) {
+    let (client, actor) = (LocalAuditLog::new(state.pool.clone()), Some(user.user_id));
+    audit(&client, actor, action, Some(id.to_string()), metadata).await;
 }

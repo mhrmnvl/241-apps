@@ -1,4 +1,7 @@
-import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
+import {
+  compareGrades,
+  gradeText,
+} from '@mts241alikhlash/web-shared/utils/grade'
 import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
 
 export interface GradeRef {
@@ -20,20 +23,6 @@ export function gradeLevelOf(classroom: GradeRef | undefined): number {
   return classroom?.grade?.level ?? classroom?.classroomLevel?.level ?? 0
 }
 
-export function sortClassrooms<
-  T extends {
-    code?: string | null
-    displayName?: string | null
-    name?: string | null
-  },
->(classrooms: T[]): T[] {
-  return [...classrooms].sort((a, b) => {
-    const labelA = a.displayName ?? a.code ?? a.name ?? ''
-    const labelB = b.displayName ?? b.code ?? b.name ?? ''
-    return labelA.localeCompare(labelB, 'id', { numeric: true })
-  })
-}
-
 export function buildGradeFilterOptions(
   classrooms: (GradeRef & { id: string })[],
   allowedClassroomIds: Set<string>,
@@ -53,11 +42,7 @@ export function buildGradeFilterOptions(
     })
   }
   return [...grades.values()]
-    .sort(
-      (a, b) =>
-        a.level - b.level ||
-        a.label.localeCompare(b.label, 'id', { numeric: true }),
-    )
+    .sort((a, b) => a.level - b.level || compareGrades(a.label, b.label))
     .map(({ value, label }) => ({ value, label }))
 }
 

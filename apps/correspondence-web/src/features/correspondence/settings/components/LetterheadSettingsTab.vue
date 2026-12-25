@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+import { computed, watch } from 'vue'
 import { Save } from '@lucide/vue'
 import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -33,14 +33,17 @@ const emit = defineEmits<{
   retry: []
 }>()
 
+const contact = computed(() =>
+  [props.setting?.addressLines, props.setting?.phone, props.setting?.email]
+    .filter(Boolean)
+    .join(' · '),
+)
+
 const { handleSubmit, resetForm } = useForm({
   validationSchema: letterheadFormSchema,
   initialValues: {
     institutionTitle: '',
     arabicInstitutionName: '',
-    addressLines: '',
-    phone: '',
-    email: '',
     accreditationBar: '',
     institutionCode: '',
     defaultCity: '',
@@ -57,9 +60,6 @@ watch(
       values: {
         institutionTitle: setting.institutionTitle,
         arabicInstitutionName: setting.arabicInstitutionName,
-        addressLines: setting.addressLines,
-        phone: setting.phone ?? '',
-        email: setting.email ?? '',
         accreditationBar: setting.accreditationBar ?? '',
         institutionCode: setting.institutionCode,
         defaultCity: setting.defaultCity,
@@ -76,9 +76,6 @@ const onSubmit = handleSubmit((form) => {
   emit('save', {
     institutionTitle: form.institutionTitle.trim(),
     arabicInstitutionName: form.arabicInstitutionName.trim(),
-    addressLines: form.addressLines.trim(),
-    phone: form.phone.trim() || null,
-    email: form.email.trim() || null,
     accreditationBar: form.accreditationBar.trim() || null,
     institutionCode: form.institutionCode.trim(),
     defaultCity: form.defaultCity.trim(),
@@ -102,30 +99,29 @@ const onSubmit = handleSubmit((form) => {
           variant="standard"
           class="space-y-3"
         >
-          <Skeleton class="h-6 w-48" />
-          <Skeleton class="h-10 w-full" />
+          <Skeleton class="h-6 w-48" /> <Skeleton class="h-10 w-full" />
           <Skeleton class="h-10 w-full" />
         </CardContent>
       </Card>
     </div>
-
     <ServiceUnavailable
       v-else-if="isError"
       subject="Pengaturan kop surat"
       message="Terjadi gangguan saat mengambil pengaturan persuratan."
       :retry="() => emit('retry')"
     />
-
     <template v-else-if="setting">
       <form
         class="space-y-4"
         @submit.prevent="onSubmit"
       >
         <div class="grid gap-4 lg:grid-cols-2">
-          <LetterheadIdentityCard :disabled="!canManage || saving" />
+          <LetterheadIdentityCard
+            :disabled="!canManage || saving"
+            :contact="contact"
+          />
           <LetterheadNumberingCard :disabled="!canManage || saving" />
         </div>
-
         <div
           v-if="canManage"
           class="flex justify-end"
@@ -140,7 +136,6 @@ const onSubmit = handleSubmit((form) => {
           </Button>
         </div>
       </form>
-
       <LetterheadAssetsCard
         :can-manage="canManage"
         :uploading-slot="uploadingSlot"

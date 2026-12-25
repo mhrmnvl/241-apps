@@ -4,6 +4,7 @@ use platform_core::error::AppError;
 use sqlx::{FromRow, Postgres, Transaction};
 use uuid::Uuid;
 
+use crate::modules::schedules::place_schedule_tx;
 use crate::modules::semester_rollovers::domain::RolloverCountsDto;
 
 #[derive(FromRow)]
@@ -98,19 +99,15 @@ async fn copy_schedules_for_ta_tx(
     counts: &mut RolloverCountsDto,
 ) -> Result<(), AppError> {
     for sch in schedules {
-        let res = sqlx::query(
-            "INSERT INTO schedules (teaching_assignment_id, time_slot_id, day, room)
-             VALUES ($1, $2, $3, $4)
-             ON CONFLICT (teaching_assignment_id, day, time_slot_id)
-                WHERE deleted_at IS NULL DO NOTHING",
+        let placed = place_schedule_tx(
+            tx,
+            target_ta_id,
+            sch.time_slot_id,
+            &sch.day,
+            sch.room.as_deref(),
         )
-        .bind(target_ta_id)
-        .bind(sch.time_slot_id)
-        .bind(&sch.day)
-        .bind(&sch.room)
-        .execute(&mut **tx)
         .await?;
-        counts.record(res.rows_affected() > 0);
+        counts.record(placed);
     }
     Ok(())
 }

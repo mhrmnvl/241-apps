@@ -2,8 +2,8 @@ use platform_core::error::AppError;
 use rust_xlsxwriter::Workbook;
 
 use super::builder::SheetCursor;
+use crate::clients::identity_lookup::SchoolProfileRef;
 use crate::modules::reports::domain::{ArrearsReport, SavingsRecapReport};
-use crate::platform::identity_lookup::SchoolProfileRef;
 use crate::shared::enums::PayerKind;
 
 const ARREARS_WIDTHS: [f64; 9] = [6.0, 14.0, 18.0, 32.0, 18.0, 14.0, 22.0, 22.0, 22.0];
@@ -23,7 +23,7 @@ const SAVINGS_WIDTHS: [f64; 7] = [6.0, 16.0, 32.0, 14.0, 20.0, 20.0, 20.0];
 const SAVINGS_HEADERS: [&str; 7] = [
     "No",
     "NIS",
-    "Nama Santri",
+    "Nama Siswa",
     "Status",
     "Total Setoran (Rp)",
     "Total Penarikan (Rp)",
@@ -33,7 +33,7 @@ const SAVINGS_HEADERS: [&str; 7] = [
 pub(super) fn write_arrears_sheet(
     workbook: &mut Workbook,
     report: &ArrearsReport,
-    profile: Option<&SchoolProfileRef>,
+    profile: &SchoolProfileRef,
 ) -> Result<(), AppError> {
     let sheet = workbook.add_worksheet();
     let subtitle = format!("Per Tanggal: {}", report.as_of_date);
@@ -42,7 +42,7 @@ pub(super) fn write_arrears_sheet(
         "Rekap Tunggakan",
         &ARREARS_WIDTHS,
         profile,
-        "REKAP PIUTANG & TUNGGAKAN SANTRI / PPDB",
+        "REKAP PIUTANG & TUNGGAKAN SISWA / PPDB",
         &subtitle,
     )?;
     cur.write_header_row(&ARREARS_HEADERS)?;
@@ -50,7 +50,7 @@ pub(super) fn write_arrears_sheet(
     for (idx, item) in report.items.iter().enumerate() {
         let kind_label = match item.payer_kind {
             PayerKind::Applicant => "CALON PPDB",
-            PayerKind::Student => "SANTRI",
+            PayerKind::Student => "SISWA",
         };
         let group = item
             .grade_name
@@ -83,7 +83,7 @@ pub(super) fn write_arrears_sheet(
 pub(super) fn write_savings_recap_sheet(
     workbook: &mut Workbook,
     report: &SavingsRecapReport,
-    profile: Option<&SchoolProfileRef>,
+    profile: &SchoolProfileRef,
 ) -> Result<(), AppError> {
     let sheet = workbook.add_worksheet();
     let subtitle = format!("Per Tanggal: {}", report.as_of_date);
@@ -92,7 +92,7 @@ pub(super) fn write_savings_recap_sheet(
         "Rekap Tabungan",
         &SAVINGS_WIDTHS,
         profile,
-        "REKAP TABUNGAN SANTRI",
+        "REKAP TABUNGAN SISWA",
         &subtitle,
     )?;
     cur.write_header_row(&SAVINGS_HEADERS)?;

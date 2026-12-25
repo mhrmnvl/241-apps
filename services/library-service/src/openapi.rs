@@ -1,5 +1,6 @@
 use utoipa::OpenApi;
 
+use crate::clients::academic_lookup::{ClassroomRef, SemesterRef};
 use crate::modules::catalog::domain::{
     AcquisitionSource, BookCategory, BookCopy, BookTitle, CopyCondition, CopyStatus, TitleSortBy,
 };
@@ -21,7 +22,6 @@ use crate::modules::clearance::http::BatchClearanceInput;
 use crate::modules::dashboard::http::{DashboardDto, TopBorrowedTitle};
 use crate::modules::policy::domain::{BorrowerType, LibraryPolicy, UpdatePolicyInput};
 use crate::modules::references::http::BorrowerSearchItem;
-use crate::platform::academic_lookup::{ClassroomRef, SemesterRef};
 use platform_core::error::ErrorEnvelope;
 use platform_core::health::{HealthInfo, HealthResponse, HealthStatusDetail};
 use platform_core::pagination::SortOrder;

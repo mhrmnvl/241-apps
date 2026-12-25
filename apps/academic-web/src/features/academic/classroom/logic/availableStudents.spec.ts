@@ -14,16 +14,10 @@ function makeStudent(id: string, name: string, nis: string): StudentRosterItem {
     nisn: `00${nis}`,
     status: 'ACTIVE',
     gradeId: 'g-7',
-    enrollments: [{ classroom: { code: '7A' } }],
-    user: {
-      id: `u-${id}`,
-      username: nis,
-      isActive: true,
-      profile: {
-        name,
-        gender: 'MALE',
-      },
-    },
+    name,
+    username: nis,
+    gender: 'MALE',
+    isActive: true,
   }
 }
 

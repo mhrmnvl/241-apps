@@ -844,6 +844,16 @@
               "category": {
                 "$ref": "#/components/schemas/PositionCategoryDto"
               },
+              "code": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/OfficialCode"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "id": {
                 "format": "uuid",
                 "type": "string"
@@ -1326,6 +1336,57 @@
         ],
         "type": "object"
       },
+      "ApiResponse_Vec_OfficialDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "code": {
+                  "$ref": "#/components/schemas/OfficialCode"
+                },
+                "employeeId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "nip": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "employeeId",
+                "name",
+                "title"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ApiResponse_Vec_PayrollRunDto": {
         "properties": {
           "data": {
@@ -1632,30 +1693,6 @@
         ],
         "type": "object"
       },
-      "ApiResponse_Vec_String": {
-        "properties": {
-          "data": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
       "AttendanceDriver": {
         "enum": [
           "PRESENT_DAYS",
@@ -1834,6 +1871,7 @@
       "CreateEmployeeInput": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": "string"
           },
           "birthPlace": {
@@ -1909,6 +1947,7 @@
       "CreateEmployeePositionInput": {
         "properties": {
           "hireDate": {
+            "format": "date",
             "type": "string"
           },
           "isPrimary": {
@@ -1996,6 +2035,16 @@
           "categoryId": {
             "format": "uuid",
             "type": "string"
+          },
+          "code": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OfficialCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "isActive": {
             "type": [
@@ -2225,6 +2274,45 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "EmployeeOptionDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nip": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "isActive"
+        ],
         "type": "object"
       },
       "EmployeePositionDto": {
@@ -2510,6 +2598,45 @@
         ],
         "type": "object"
       },
+      "OfficialCode": {
+        "enum": [
+          "PRINCIPAL",
+          "VICE_PRINCIPAL_CURRICULUM",
+          "VICE_PRINCIPAL_STUDENT_AFFAIRS",
+          "TREASURER"
+        ],
+        "type": "string"
+      },
+      "OfficialDto": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/OfficialCode"
+          },
+          "employeeId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nip": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "employeeId",
+          "name",
+          "title"
+        ],
+        "type": "object"
+      },
       "PaginatedResponse_EmployeeDto": {
         "properties": {
           "data": {
@@ -2575,6 +2702,70 @@
                 "employmentTypeId",
                 "employmentType",
                 "positions"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "PaginatedResponse_EmployeeOptionDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "isActive": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "nip": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "userId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "username": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "userId",
+                "isActive"
               ],
               "type": "object"
             },
@@ -2697,6 +2888,16 @@
               "properties": {
                 "category": {
                   "$ref": "#/components/schemas/PositionCategoryDto"
+                },
+                "code": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OfficialCode"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 },
                 "id": {
                   "format": "uuid",
@@ -3217,6 +3418,16 @@
           "category": {
             "$ref": "#/components/schemas/PositionCategoryDto"
           },
+          "code": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OfficialCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "format": "uuid",
             "type": "string"
@@ -3424,9 +3635,14 @@
           },
           "existingId": {
             "type": "string"
+          },
+          "index": {
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
+          "index",
           "existingId",
           "error"
         ],
@@ -3653,6 +3869,7 @@
       "UpdateEmployeePositionInput": {
         "properties": {
           "hireDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -3670,6 +3887,7 @@
       "UpdateEmployeeProfileInput": {
         "properties": {
           "birthDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -3743,6 +3961,16 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "code": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OfficialCode"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "isActive": {
@@ -4779,15 +5007,35 @@
         ]
       }
     },
-    "/employees/public-summary": {
+    "/employees/officials": {
       "get": {
-        "operationId": "handle_public_summary",
+        "operationId": "handle_officials",
+        "parameters": [
+          {
+            "example": "PRINCIPAL,VICE_PRINCIPAL_CURRICULUM",
+            "in": "query",
+            "name": "codes",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_EmployeePublicSummaryDto"
+                  "$ref": "#/components/schemas/ApiResponse_Vec_OfficialDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -4800,22 +5048,125 @@
                 }
               }
             }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
-          "Employees Internal"
+          "Employees"
         ]
       }
     },
-    "/employees/roster": {
+    "/employees/options": {
       "get": {
-        "operationId": "handle_roster",
+        "operationId": "handle_employee_options",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "isActive",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_String"
+                  "$ref": "#/components/schemas/PaginatedResponse_EmployeeOptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Employees"
+        ]
+      }
+    },
+    "/employees/public-summary": {
+      "get": {
+        "operationId": "handle_public_summary",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_EmployeePublicSummaryDto"
                 }
               }
             }
@@ -5801,7 +6152,7 @@
         ]
       }
     },
-    "/payroll/assignments/user/{userId}": {
+    "/payroll/assignments/by-user/{userId}": {
       "get": {
         "operationId": "handle_list_user_assignments",
         "parameters": [
@@ -5873,15 +6224,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_SalaryAssignmentDto"
-                }
-              }
-            }
-          },
+          "204": {},
           "401": {
             "content": {
               "application/json": {
@@ -6061,15 +6404,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_SalaryComponentDto"
-                }
-              }
-            }
-          },
+          "204": {},
           "401": {
             "content": {
               "application/json": {

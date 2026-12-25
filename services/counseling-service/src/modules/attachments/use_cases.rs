@@ -2,7 +2,7 @@ use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use platform_core::multipart::MultipartFailure;
-use platform_core::storage::{UploadPolicy, validate_upload};
+use platform_core::storage::{UploadPolicy, delete_or_log, validate_upload};
 use uuid::Uuid;
 
 use crate::modules::attachments::repo::{self, NewAttachment};
@@ -27,17 +27,6 @@ fn build_storage_key(category_prefix: &str, id: Uuid, extension: &str) -> String
         format!("counseling/{id}.{extension}")
     } else {
         format!("counseling/{clean_prefix}/{id}.{extension}")
-    }
-}
-
-async fn delete_storage_best_effort(state: &CounselingState, storage_key: &str, context: &str) {
-    if let Err(err) = state.storage.delete(storage_key).await {
-        tracing::error!(
-            storage_key = %storage_key,
-            context,
-            error = %err,
-            "failed to delete S3 object"
-        );
     }
 }
 
@@ -74,7 +63,7 @@ pub(crate) async fn store_attachment(
     match repo::insert(&state.pool, &new_row).await {
         Ok(record) => Ok(record),
         Err(err) => {
-            delete_storage_best_effort(state, &storage_key, "rollback_after_db_error").await;
+            delete_or_log(state.storage.as_ref(), &storage_key, "unsaved attachment").await;
             Err(err)
         }
     }
@@ -88,7 +77,7 @@ pub(crate) async fn delete_if_unreferenced(
     else {
         return Ok(false);
     };
-    delete_storage_best_effort(state, &storage_key, "post_commit_cleanup").await;
+    delete_or_log(state.storage.as_ref(), &storage_key, "removed attachment").await;
     Ok(true)
 }
 
@@ -153,13 +142,13 @@ mod tests {
     use tokio::sync::Mutex;
     use uuid::Uuid;
 
+    use crate::clients::academic_lookup::HttpAcademicLookup;
+    use crate::clients::employee_lookup::HttpEmployeeLookup;
+    use crate::clients::profile_lookup::HttpProfileLookup;
+    use crate::clients::student_lookup::HttpStudentLookup;
     use crate::modules::attachments::{
         OwnerModule, delete_if_unreferenced, lock_active_attachment_in_tx, store_attachment,
     };
-    use crate::platform::academic_lookup::HttpAcademicLookup;
-    use crate::platform::employee_lookup::HttpEmployeeLookup;
-    use crate::platform::profile_lookup::HttpProfileLookup;
-    use crate::platform::student_lookup::HttpStudentLookup;
     use crate::state::CounselingState;
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;

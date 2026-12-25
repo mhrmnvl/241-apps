@@ -12,7 +12,7 @@ export const userAccountSchema = z
     confirmPassword: z.string().optional().or(z.literal('')),
   })
   .refine((v) => (v.password ?? '') === (v.confirmPassword ?? ''), {
-    message: 'Konfirmasi password tidak cocok.',
+    message: 'Konfirmasi kata sandi tidak cocok.',
     path: ['confirmPassword'],
   })
 

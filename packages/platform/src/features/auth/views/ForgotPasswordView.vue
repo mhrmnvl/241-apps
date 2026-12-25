@@ -45,14 +45,14 @@ const onSubmit = handleSubmit(async (values) => {
     const msg = res.data?.message
     successMessage.value = Array.isArray(msg)
       ? msg.join(', ')
-      : (msg ?? 'Instruksi reset password telah dikirim ke email Anda.')
+      : (msg ?? 'Instruksi atur ulang kata sandi telah dikirim ke email Anda.')
     if (res.data && 'debugToken' in res.data) {
       debugToken.value =
         (res.data as { debugToken?: string }).debugToken ?? null
     }
-    toast.success('Permintaan reset password berhasil diajukan')
+    toast.success('Permintaan atur ulang kata sandi berhasil diajukan')
   } catch (error) {
-    notifyError(error, 'Gagal mengajukan reset password.')
+    notifyError(error, 'Gagal mengajukan atur ulang kata sandi.')
   } finally {
     isSubmitting.value = false
   }
@@ -112,7 +112,7 @@ const onSubmit = handleSubmit(async (values) => {
                 :to="`/reset-password?token=${debugToken}`"
                 class="block underline text-primary font-semibold truncate hover:text-primary/80"
               >
-                Reset Password Tautan
+                Tautan Atur Ulang Kata Sandi
               </router-link>
             </div>
 
@@ -132,10 +132,10 @@ const onSubmit = handleSubmit(async (values) => {
             @submit.prevent="onSubmit"
           >
             <div class="flex flex-col items-center gap-1 text-center">
-              <h1 class="text-2xl font-semibold">Lupa Password?</h1>
+              <h1 class="text-2xl font-semibold">Lupa Kata Sandi?</h1>
               <p class="text-muted-foreground text-sm text-balance">
                 Masukkan {{ authConfig.usernameLabel }} Anda untuk menerima
-                tautan reset password
+                tautan atur ulang kata sandi
               </p>
             </div>
 
@@ -166,7 +166,7 @@ const onSubmit = handleSubmit(async (values) => {
                 v-if="isSubmitting"
                 class="h-4 w-4 animate-spin"
               />
-              {{ isSubmitting ? 'Memproses...' : 'Kirim Tautan Reset' }}
+              {{ isSubmitting ? 'Memproses...' : 'Kirim Tautan Atur Ulang' }}
             </Button>
 
             <Button

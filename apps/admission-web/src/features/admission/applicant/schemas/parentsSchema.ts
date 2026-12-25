@@ -1,12 +1,10 @@
+import { optionalField } from '@mts241alikhlash/web-shared/utils/fields'
 import * as z from 'zod'
 import { LIFE_STATUS } from '../../shared/constants'
 import {
   addressOwnerOf,
   isGone,
-  nikSchema,
-  optionalPostalCodeSchema,
   optionalRtRw,
-  phoneSchema,
   resolveOptions,
 } from './commonSchemas'
 import type { OptionSource } from './commonSchemas'
@@ -14,10 +12,10 @@ import type { OptionSource } from './commonSchemas'
 const parentEntrySchema = z.object({
   relation: z.enum(['FATHER', 'MOTHER', 'GUARDIAN']),
   name: z.string().trim().max(100),
-  nik: nikSchema,
+  nik: optionalField('nik'),
   birthPlace: z.string().max(100).optional().default(''),
   birthDate: z.string().optional().default(''),
-  phone: phoneSchema,
+  phone: optionalField('phone'),
   occupationId: z.string().optional().default(''),
   educationId: z.string().optional().default(''),
   incomeRangeId: z.string().optional().default(''),
@@ -28,7 +26,7 @@ const parentEntrySchema = z.object({
   street: z.string().max(255).optional().default(''),
   rt: optionalRtRw('RT'),
   rw: optionalRtRw('RW'),
-  postalCode: optionalPostalCodeSchema,
+  postalCode: optionalField('postalCode'),
   provinceCode: z.string().optional().default(''),
   regencyCode: z.string().optional().default(''),
   districtCode: z.string().optional().default(''),
@@ -112,14 +110,7 @@ export function parentsSchemaFor(
             if (!parent.street.trim()) issue('street', 'Alamat wajib diisi')
             if (!parent.rt) issue('rt', 'RT wajib diisi')
             if (!parent.rw) issue('rw', 'RW wajib diisi')
-            if (!/^\d{5}$/.test(parent.postalCode.trim())) {
-              issue(
-                'postalCode',
-                parent.postalCode.trim()
-                  ? 'Kode pos harus 5 digit angka'
-                  : 'Kode pos wajib diisi',
-              )
-            }
+            if (!parent.postalCode) issue('postalCode', 'Kode pos wajib diisi')
             if (!parent.provinceCode)
               issue('provinceCode', 'Provinsi wajib dipilih')
             if (!parent.regencyCode) {

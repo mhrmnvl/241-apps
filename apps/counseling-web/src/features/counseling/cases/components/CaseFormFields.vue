@@ -19,7 +19,7 @@ defineProps<{
     v-if="isEditing"
     class="rounded-md border bg-muted/30 px-3 py-2 text-sm"
   >
-    <p class="text-xs text-muted-foreground">Santri</p>
+    <p class="text-xs text-muted-foreground">Siswa</p>
     <p class="font-medium">{{ studentLabel || '-' }}</p>
   </div>
   <StudentPickerField

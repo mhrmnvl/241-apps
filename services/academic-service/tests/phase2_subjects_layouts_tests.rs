@@ -7,8 +7,8 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use academic_service::platform::employee_lookup::EmployeeRef;
-use academic_service::platform::profile_lookup::ProfileSummary;
+use academic_service::clients::employee_lookup::EmployeeRef;
+use academic_service::clients::profile_lookup::ProfileSummary;
 
 async fn grant_subject_perms(app: &TestApp) {
     app.identity.grant("read", &["subjects.read"]).await;
@@ -291,7 +291,7 @@ async fn assert_enriched_list_and_search(
     ta_b: Uuid,
 ) -> TestResult {
     let (st_list, body_list) = app
-        .bearer(Method::GET, "/subjects?limit=250", "read", None)
+        .bearer(Method::GET, "/subjects?limit=100", "read", None)
         .await?;
     assert_eq!(st_list, StatusCode::OK);
     assert_eq!(body_list["meta"]["total"], json!(2));
@@ -365,15 +365,6 @@ async fn assert_internal_by_ids(app: &TestApp, fiqh_id: Uuid, mtk_id: Uuid) -> T
     assert_eq!(st_empty, StatusCode::OK);
     assert_eq!(body_empty["data"], json!([]));
 
-    let too_many: Vec<Uuid> = (0..201).map(|_| Uuid::new_v4()).collect();
-    let (st_over, _) = app
-        .internal(
-            Method::POST,
-            "/subjects/by-ids",
-            Some(json!({ "ids": too_many })),
-        )
-        .await?;
-    assert_eq!(st_over, StatusCode::BAD_REQUEST);
     Ok(())
 }
 

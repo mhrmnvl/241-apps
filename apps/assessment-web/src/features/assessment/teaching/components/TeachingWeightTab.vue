@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ASSESSMENT_TYPE_LABELS } from '@/features/assessment/assessment-item/constants/category'
 import { computed, ref } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { SlidersHorizontal } from '@lucide/vue'
@@ -19,7 +20,6 @@ import {
 import {
   DEFAULT_PART_WEIGHTS,
   SUMATIF_TYPES,
-  SUMATIF_TYPE_LABELS,
   toSumatifShares,
 } from '@/features/assessment/assessment-weight/types'
 import AssessmentWeightDialog from '@/features/assessment/assessment-weight/components/AssessmentWeightDialog.vue'
@@ -88,7 +88,7 @@ const visibleRows = computed<WeightRow[]>(() => {
       rows.push({
         id: `sumatif-${type}`,
         no: `${String.fromCharCode(97 + idx)}.`,
-        name: SUMATIF_TYPE_LABELS[type],
+        name: ASSESSMENT_TYPE_LABELS[type],
         weight: share > 0 ? `${share}%` : '-',
         isGroup: false,
         isChild: true,

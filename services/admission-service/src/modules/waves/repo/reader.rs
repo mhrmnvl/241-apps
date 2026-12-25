@@ -9,7 +9,7 @@ use uuid::Uuid;
 use super::{WAVE_COLS, WaveDbRow, WaveWithCountDbRow};
 use crate::modules::waves::domain::{WaveCapacity, WaveRow, is_wave_full};
 
-pub async fn count_filled_by_wave<'e, E>(
+pub(crate) async fn count_filled_by_wave<'e, E>(
     executor: E,
     wave_ids: &[Uuid],
 ) -> Result<HashMap<Uuid, i64>, AppError>
@@ -35,7 +35,7 @@ where
     Ok(rows.into_iter().collect())
 }
 
-pub async fn is_wave_full_by_id<'e, E>(executor: E, wave_id: Uuid) -> Result<bool, AppError>
+pub(crate) async fn is_wave_full_by_id<'e, E>(executor: E, wave_id: Uuid) -> Result<bool, AppError>
 where
     E: PgExecutor<'e>,
 {
@@ -59,7 +59,7 @@ where
     }))
 }
 
-pub async fn is_wave_unexpired<'e, E>(
+pub(crate) async fn is_wave_unexpired<'e, E>(
     executor: E,
     wave_id: Uuid,
     today: Date,
@@ -80,7 +80,7 @@ where
     Ok(open)
 }
 
-pub async fn find_open_wave<'e, E>(
+pub(crate) async fn find_open_wave<'e, E>(
     executor: E,
     wave_id: Uuid,
     today: Date,
@@ -101,7 +101,10 @@ where
     Ok(row.map(WaveRow::from))
 }
 
-pub async fn find_active_wave(pool: &PgPool, today: Date) -> Result<Option<WaveRow>, AppError> {
+pub(crate) async fn find_active_wave(
+    pool: &PgPool,
+    today: Date,
+) -> Result<Option<WaveRow>, AppError> {
     let waves = find_active_open_waves(pool, today).await?;
     let ids: Vec<Uuid> = waves.iter().map(|w| w.id).collect();
     let counts = count_filled_by_wave(pool, &ids).await?;
@@ -295,7 +298,7 @@ mod tests {
             .execute(&pool)
             .await?;
         assert!(is_wave_unexpired(&pool, w2, today).await?);
-        sqlx::query("UPDATE admission_waves SET deleted_at = NOW() WHERE id = $1")
+        sqlx::query("UPDATE admission_waves SET deleted_at = now() WHERE id = $1")
             .bind(w2)
             .execute(&pool)
             .await?;

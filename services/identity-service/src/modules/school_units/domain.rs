@@ -74,6 +74,8 @@ pub struct SchoolUnitDetailResponseDto {
 pub struct SchoolUnitLetterheadResponseDto {
     pub name: String,
     pub address: String,
+    pub phone: Option<String>,
+    pub email: Option<String>,
     pub nsm: Option<String>,
     pub npsn: Option<String>,
 }
@@ -119,32 +121,24 @@ pub fn validate_school_status(raw: &str) -> Result<String, AppError> {
     Ok(up)
 }
 
-pub fn format_letterhead_address(addr: Option<&SchoolUnitAddressResponseDto>) -> String {
-    let Some(a) = addr else {
-        return String::new();
-    };
-    let street = if a.street.trim().is_empty() {
+pub fn format_school_address(address: &SchoolUnitAddressResponseDto) -> String {
+    let neighborhood = if address.rt.trim().is_empty() || address.rw.trim().is_empty() {
         String::new()
     } else {
-        format!("Jl. {}", a.street.trim())
+        format!("RT {}/RW {}", address.rt.trim(), address.rw.trim())
     };
-    let neighborhood = if a.rt.trim().is_empty() || a.rw.trim().is_empty() {
-        String::new()
-    } else {
-        format!("RT {}/RW {}", a.rt.trim(), a.rw.trim())
-    };
-    let parts = [
-        street,
-        neighborhood,
-        a.village.trim().to_owned(),
-        a.district.trim().to_owned(),
-        a.city.trim().to_owned(),
-        a.province.trim().to_owned(),
-        a.postal_code.trim().to_owned(),
-    ];
-    parts
-        .into_iter()
-        .filter(|s| !s.is_empty())
-        .collect::<Vec<_>>()
-        .join(", ")
+    [
+        address.street.as_str(),
+        &neighborhood,
+        &address.village,
+        &address.district,
+        &address.city,
+        &address.province,
+        &address.postal_code,
+    ]
+    .into_iter()
+    .map(str::trim)
+    .filter(|part| !part.is_empty())
+    .collect::<Vec<_>>()
+    .join(", ")
 }

@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { defineComponent, h } from 'vue'
+import { reportFormatApi } from '@/features/assessment/rapor-format'
 import HomeroomStudentForm from './HomeroomStudentForm.vue'
 import type { HomeroomStudentDto, StudentBiodataDto } from '../types'
 
@@ -63,6 +65,16 @@ const baseBiodata: StudentBiodataDto = {
 }
 
 function mountForm() {
+  vi.spyOn(reportFormatApi, 'getSettings').mockResolvedValue({
+    printPlace: null,
+    printDate: null,
+    conductScale: [
+      { letter: 'A', label: 'Istimewa' },
+      { letter: 'B', label: 'Baik' },
+      { letter: 'C', label: 'Cukup' },
+      { letter: 'D', label: 'Kurang' },
+    ],
+  })
   const onSave = { calls: [] as HomeroomStudentDto[] }
   const onSelect = { calls: [] as string[] }
   const Host = defineComponent({
@@ -95,6 +107,7 @@ function mountForm() {
   })
   const wrapper = mount(Host, {
     global: {
+      plugins: [[VueQueryPlugin, { queryClient: new QueryClient() }]],
       stubs: {
         AlertDialogPortal: { template: '<div><slot /></div>' },
       },
@@ -109,6 +122,12 @@ describe('HomeroomStudentForm', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('Telepon Ayah')
     expect(wrapper.text()).toContain('081234567890 (Budi)')
+  })
+
+  it('shows the extracurricular word of the report settings', async () => {
+    const { wrapper } = mountForm()
+    await flushPromises()
+    expect(wrapper.text()).toContain('Istimewa')
   })
 
   it('renders Sekolah Asal from biodata and emits filtered extracurriculars on save', async () => {

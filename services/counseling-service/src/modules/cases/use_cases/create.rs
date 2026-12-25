@@ -48,11 +48,7 @@ async fn resolve_student_snapshot(
         .into_iter()
         .find(|s| s.id == student_id)
         .ok_or_else(|| AppError::bad_request("STUDENT_NOT_FOUND"))?;
-    let directory = state.student_lookup.list_active_directory().await?;
-    let classroom_id = directory
-        .into_iter()
-        .find(|entry| entry.id == student_id)
-        .and_then(|entry| entry.active_classroom_id);
+    let classroom_id = student.active_classroom_id;
     let classroom_name = resolve_classroom_name(state, classroom_id).await?;
     Ok(ResolvedStudentSnapshot {
         user_id: student.user_id,
@@ -125,8 +121,7 @@ pub(crate) async fn execute(
     write_case_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.case.created",
-        "counseling_case",
+        "counseling-cases.create",
         created.id,
         Some(build_case_audit_meta(&created)),
     )

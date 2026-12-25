@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { buildOfflineEntryColumns } from '../components/offlineScoreColumns'
 import { examOfflineService } from '../services/examOfflineService'
@@ -23,12 +23,10 @@ function focusNextScoreInput(event: KeyboardEvent) {
 export function useOfflineEntryPage() {
   const route = useRoute()
   const router = useRouter()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const scheduleId = computed(() => String(route.params.scheduleId ?? ''))
   const canWrite = computed(
-    () =>
-      hasPermission('exam-grading.grade') ||
-      hasPermission('exam-grading.manage-all'),
+    () => can('exam-grading.grade') || can('exam-grading.manage-all'),
   )
 
   const entry = useOfflineScoreEntry(scheduleId)

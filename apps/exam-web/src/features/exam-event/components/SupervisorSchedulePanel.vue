@@ -10,7 +10,7 @@ import {
   DataTableEmpty,
   ServiceUnavailable,
 } from '@mts241alikhlash/ui'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   groupReports,
   type RoomReportSummary,
@@ -37,7 +37,7 @@ const emit = defineEmits<{
   levelChange: [title: string | null]
 }>()
 
-const { hasPermission } = useAuthSession()
+const { can } = useRoleGuard()
 const reports = ref<RoomReportSummary[]>([])
 const teachers = ref<UserOption[]>([])
 const loading = ref(false)
@@ -136,7 +136,7 @@ defineExpose({ generateSlots, openAdd, generating })
 watch(() => props.eventId, load)
 
 onMounted(async () => {
-  teachers.value = hasPermission('users.read')
+  teachers.value = can('users.read')
     ? await examEventService.loadStaff('EXAM_SUPERVISOR', true)
     : []
   await load()
@@ -150,7 +150,6 @@ onMounted(async () => {
       :message="error"
       :retry="() => void load()"
     />
-
     <DataTable
       v-else-if="activeSubject"
       mobile="cards"
@@ -164,7 +163,6 @@ onMounted(async () => {
         <DataTableEmpty message="Belum ada jadwal pengawas." />
       </template>
     </DataTable>
-
     <DataTable
       v-else-if="activeDay"
       mobile="cards"
@@ -178,7 +176,6 @@ onMounted(async () => {
         <DataTableEmpty message="Belum ada jadwal pengawas." />
       </template>
     </DataTable>
-
     <DataTable
       v-else
       mobile="cards"
@@ -198,14 +195,12 @@ onMounted(async () => {
         />
       </template>
     </DataTable>
-
     <SupervisorSubstituteDialog
       v-model:open="substituteOpen"
       :target="target"
       :people="teachers"
       @saved="load()"
     />
-
     <SupervisorAddDialog
       v-model:open="addOpen"
       :rooms="groupRooms"

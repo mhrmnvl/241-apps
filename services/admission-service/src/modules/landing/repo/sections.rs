@@ -50,9 +50,9 @@ pub(in crate::modules::landing) async fn save_draft(
 ) -> Result<(), AppError> {
     sqlx::query(
         "INSERT INTO admission_landing_sections (key, draft, draft_updated_at, draft_updated_by_id) \
-         VALUES ($1, $2, NOW(), $3) \
+         VALUES ($1, $2, now(), $3) \
          ON CONFLICT (key) DO UPDATE \
-         SET draft = EXCLUDED.draft, draft_updated_at = NOW(), draft_updated_by_id = EXCLUDED.draft_updated_by_id",
+         SET draft = EXCLUDED.draft, draft_updated_at = now(), draft_updated_by_id = EXCLUDED.draft_updated_by_id",
     )
     .bind(key.as_str())
     .bind(document)
@@ -68,7 +68,7 @@ pub(in crate::modules::landing) async fn publish_all(
 ) -> Result<u64, AppError> {
     let res = sqlx::query(
         "UPDATE admission_landing_sections \
-         SET published = draft, draft = NULL, published_at = NOW(), published_by_id = $1 \
+         SET published = draft, draft = NULL, published_at = now(), published_by_id = $1 \
          WHERE draft IS NOT NULL",
     )
     .bind(user_id)

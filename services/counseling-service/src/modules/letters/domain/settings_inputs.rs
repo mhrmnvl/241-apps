@@ -16,9 +16,6 @@ pub(crate) struct UpdateLetterSettingsInput {
     pub default_city: String,
     pub arabic_institution_name: String,
     pub institution_title: String,
-    pub address_lines: String,
-    pub phone: Option<String>,
-    pub email: Option<String>,
     pub accreditation_bar: Option<String>,
     pub closing_motto_arabic: String,
 }
@@ -81,9 +78,6 @@ impl UpdateLetterSettingsInput {
         )?;
         self.institution_title =
             require_text(&self.institution_title, "letterheadTitle", Some(200))?;
-        self.address_lines = require_text(&self.address_lines, "letterheadAddress", Some(1000))?;
-        self.phone = trim_opt(self.phone, "phone", 40)?;
-        self.email = trim_opt(self.email, "email", 150)?;
         self.accreditation_bar = trim_opt(self.accreditation_bar, "accreditationLine", 255)?;
         self.closing_motto_arabic =
             require_text(&self.closing_motto_arabic, "arabicMotto", Some(1000))?;

@@ -3,13 +3,13 @@ import { h } from 'vue'
 import { Trash2 } from '@lucide/vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import type { NonWorkingDay } from '../types'
+import type { Holiday } from '../types'
 
 export function createNonWorkingDayColumns(
   canDelete: boolean,
-  onDelete: (day: NonWorkingDay) => void,
-): DataTableColumnDef<NonWorkingDay>[] {
-  const columns: DataTableColumnDef<NonWorkingDay>[] = [
+  onDelete: (day: Holiday) => void,
+): DataTableColumnDef<Holiday>[] {
+  const columns: DataTableColumnDef<Holiday>[] = [
     {
       id: 'date',
       header: 'Tanggal',
@@ -22,6 +22,13 @@ export function createNonWorkingDayColumns(
       meta: { align: 'left' },
       cell: ({ row }) => row.original.name,
     },
+    {
+      id: 'source',
+      header: 'Berlaku Untuk',
+      meta: { align: 'left' },
+      cell: ({ row }) =>
+        row.original.sourceCalendarId ? 'Semua (Kalender Akademik)' : 'Pegawai',
+    },
   ]
 
   if (canDelete) {
@@ -31,6 +38,7 @@ export function createNonWorkingDayColumns(
       meta: { align: 'center' },
       cell: ({ row }) => {
         const day = row.original
+        if (!day.id) return '-'
         return h(
           Button,
           {

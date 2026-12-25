@@ -24,10 +24,10 @@ use utoipa::OpenApi;
 use uuid::Uuid;
 
 use portal_service::app::build_router;
+use portal_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
+use portal_service::clients::school_snapshot::{SchoolSnapshot, SchoolSnapshotPort};
 use portal_service::config::PortalConfig;
 use portal_service::modules::merge_openapi;
-use portal_service::platform::profile_lookup::{ProfileLookupPort, ProfileSummary};
-use portal_service::platform::school_snapshot::{SchoolSnapshot, SchoolSnapshotPort};
 use portal_service::shared::public_cache::PublicCache;
 use portal_service::state::{PortalState, S3PresignConfig};
 
@@ -933,7 +933,7 @@ async fn seed_discovery_fixtures(
     let (page_id, page_slug) = create_page(
         app,
         "Program Khataman",
-        "<p>Panduan lengkap program khataman santri madrasah.</p>",
+        "<p>Panduan lengkap program khataman siswa madrasah.</p>",
         None,
     )
     .await?;
@@ -1508,7 +1508,7 @@ async fn apply_page_state(app: &Router, pool: &PgPool, id: &str, state: VisState
         VisState::Scheduled => {
             publish_page(app, id).await?;
             sqlx::query(
-                "UPDATE portal_pages SET status = 'SCHEDULED', published_at = NOW() + INTERVAL '2 days' WHERE id = $1::uuid",
+                "UPDATE portal_pages SET status = 'SCHEDULED', published_at = now() + INTERVAL '2 days' WHERE id = $1::uuid",
             )
             .bind(id)
             .execute(pool)

@@ -2,12 +2,14 @@ use axum::Json;
 use axum::extract::{Query, State};
 use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
+use serde_json::json;
 use uuid::Uuid;
 
-use super::dtos::{ExamScoreAdjustmentScopeQuery, SaveExamScoreAdjustmentsRequest};
+use super::dto::{ExamScoreAdjustmentScopeQuery, SaveExamScoreAdjustmentsRequest};
 use crate::modules::assessment::domain_exam::validate_adjustment_scope;
 use crate::modules::assessment::models_scores::ExamScoreAdjustmentsDto;
 use crate::modules::assessment::use_cases::exam_adjustments;
@@ -79,5 +81,7 @@ pub(crate) async fn handle_save_adjustments(
         .map(|row| (row.student_id, row.adjusted_score))
         .collect();
     exam_adjustments::save_adjustments(&state, &user, scope, &entries).await?;
+    let student_ids: Vec<Uuid> = entries.iter().map(|(student_id, _)| *student_id).collect();
+    audit(state.audit_log.as_ref(), Some(user.user_id), "exam-scores.adjust", None, Some(json!({ "count": student_ids.len(), "studentIds": student_ids, "classroomId": body.classroom_id, "subjectId": body.subject_id, "semesterId": body.semester_id }))).await;
     Ok(StatusCode::NO_CONTENT)
 }

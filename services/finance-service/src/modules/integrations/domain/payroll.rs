@@ -5,43 +5,41 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::PostedIntegrationJournalRef;
-pub use super::payroll_lines::{
-    MAX_RECOVERY_CODE_LEN, PAYROLL_EXPENSE_COA_CODE, PREFERRED_PAYROLL_CATEGORY_CODES,
-    PayrollLineAllocation, build_payroll_import_journal_lines, build_payroll_journal_description,
-    normalize_recovery_account_code, pick_payroll_category_id_for_fund,
+pub(crate) use super::payroll_lines::{
+    PAYROLL_EXPENSE_COA_CODE, PayrollLineAllocation, build_payroll_import_journal_lines,
+    build_payroll_journal_description, normalize_recovery_account_code,
     resolve_payroll_line_allocations, validate_payroll_contra_account,
 };
-pub use super::payroll_queue::{
-    PAYROLL_SOURCE_REF_PREFIX, build_payroll_run_queue, compare_payroll_run_order,
-    format_payroll_period_label, payroll_kind_label, payroll_source_ref, sum_i64_checked,
+pub(crate) use super::payroll_queue::{
+    build_payroll_run_queue, compare_payroll_run_order, payroll_source_ref, sum_i64_checked,
     validate_payroll_year_filter,
 };
+use crate::clients::payroll_runs::{PayrollRunRef, PayrollRunStatus};
 use crate::modules::cash_accounts::CashAccountRow;
 use crate::modules::funds::FundRow;
-use crate::platform::payroll_runs::{PayrollRunRef, PayrollRunStatus};
 use crate::shared::enums::FundKind;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct PayrollFundAllocationInput {
+pub(crate) struct PayrollFundAllocationInput {
     pub fund_id: Uuid,
     pub amount: i64,
 }
 
 #[derive(Debug, Clone)]
-pub struct ResolvedPayrollFundAllocation {
+pub(crate) struct ResolvedPayrollFundAllocation {
     pub fund: FundRow,
     pub amount: i64,
 }
 
 #[derive(Debug, Clone)]
-pub struct ValidatedPayrollPost {
+pub(crate) struct ValidatedPayrollPost {
     pub posted_net_before: i64,
     pub delta_net: i64,
     pub cash_account: CashAccountRow,
     pub resolved_allocations: Vec<ResolvedPayrollFundAllocation>,
 }
 
-pub fn validate_payroll_allocation_inputs(
+pub(crate) fn validate_payroll_allocation_inputs(
     allocations: &[PayrollFundAllocationInput],
 ) -> Result<(), AppError> {
     if allocations.is_empty() {
@@ -59,7 +57,7 @@ pub fn validate_payroll_allocation_inputs(
     Ok(())
 }
 
-pub fn validate_payroll_post_target(
+pub(crate) fn validate_payroll_post_target(
     runs: &[PayrollRunRef],
     payroll_run_id: Uuid,
 ) -> Result<(&PayrollRunRef, Vec<&PayrollRunRef>), AppError> {
@@ -89,7 +87,7 @@ pub fn validate_payroll_post_target(
     Ok((target, same_period))
 }
 
-pub fn validate_payroll_delta_and_funds<S: BuildHasher>(
+pub(crate) fn validate_payroll_delta_and_funds<S: BuildHasher>(
     target_run: &PayrollRunRef,
     posted_entries: &[PostedIntegrationJournalRef],
     allocations: &[PayrollFundAllocationInput],
@@ -165,7 +163,7 @@ fn resolve_payroll_funds<S: BuildHasher>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::platform::payroll_runs::{PayrollRunKind, PayrollRunTotalsRef};
+    use crate::clients::payroll_runs::{PayrollRunKind, PayrollRunTotalsRef};
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
 

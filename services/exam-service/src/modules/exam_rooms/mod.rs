@@ -1,5 +1,5 @@
 pub mod domain;
-pub mod dtos;
+pub mod dto;
 mod http;
 mod repo;
 mod seat_apportion;
@@ -17,9 +17,8 @@ pub use domain::attendance_scope::{
     truncate_original_name, validate_report_upload, wib_day,
 };
 pub use domain::monitor::{
-    ExamRoomActivityRef, MONITOR_DEFAULT_LIMIT, MONITOR_MAX_LIMIT, MONITOR_MIN_LIMIT,
-    MONITOR_STALE_MS, MonitorSessionRecord, MonitorStatus, SessionEventSummary,
-    clamp_monitor_limit, exam_window_of, is_offline_or_unsynced, schedule_to_show,
+    ExamRoomActivityRef, MONITOR_STALE_MS, MonitorSessionRecord, MonitorStatus,
+    SessionEventSummary, exam_window_of, is_offline_or_unsynced, schedule_to_show,
 };
 pub use domain::report_rules::{
     MAX_ABSENCE_NOTE_LENGTH, MAX_FIELD_NOTE_CATEGORY_LENGTH, MAX_FIELD_NOTE_LENGTH,
@@ -39,7 +38,7 @@ pub use domain::{
     assert_extra_minutes, assert_recovery_reason, assert_total_extra_minutes,
     interleave_by_classroom, past_end_limit, room_scope,
 };
-pub use dtos::{
+pub use dto::{
     AssignSeatsRequest, AssignSupervisorRequest, AttendanceFileDto, AttendanceListQuery,
     AttendanceUploadForm, AuditLogDto, CreateExamEventRequest, CreateExamRoomRequest, ExamEventDto,
     ExamEventQuery, ExamRoomDto, ExamRoomSeatInput, ExamRoomSeatResponseDto, ExtendRoomTimeRequest,

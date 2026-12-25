@@ -2,14 +2,16 @@ use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
+use crate::clients::profile_lookup::SchoolProfileRef;
 use crate::modules::attachments::lock_active_attachment_in_tx;
 use crate::modules::letters::domain::{
-    LetterNumberParams, LetterStatus, LetterType, LetterheadDto, format_letter_number,
+    LetterNumberParams, LetterStatus, LetterType, format_letter_number,
 };
 use crate::modules::letters::repo::LetterRecord;
 use crate::modules::letters::repo::LetterSettingsRecord;
 use crate::modules::letters::repo::issue_signers::resolve_signers_snapshot_in_tx;
 use crate::modules::letters::repo::queries::find_letter_by_id;
+use crate::modules::letters::use_cases::signer_people::SignerPeople;
 
 #[derive(FromRow)]
 struct LockedLetterIssueRow {
@@ -26,7 +28,7 @@ async fn load_and_lock_settings(
 ) -> Result<LetterSettingsRecord, AppError> {
     let settings: Option<LetterSettingsRecord> = sqlx::query_as(
         "SELECT id, institution_code, academic_year_code, number_pattern, default_city,
-                arabic_institution_name, institution_title, address_lines, phone, email,
+                arabic_institution_name, institution_title,
                 accreditation_bar, closing_motto_arabic, logo_attachment_id, stamp_attachment_id,
                 updated_by_id, updated_at
          FROM counseling_letter_settings
@@ -120,6 +122,8 @@ async fn prepare_issued_mutation(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     row: &LockedLetterIssueRow,
+    school: &SchoolProfileRef,
+    people: &SignerPeople,
 ) -> Result<IssuedLetterMutation, AppError> {
     let letter_type = LetterType::from_db(&row.letter_type)?;
     let settings = load_and_lock_settings(tx).await?;
@@ -129,6 +133,7 @@ async fn prepare_issued_mutation(
         letter_type,
         row.primary_signer_id,
         row.secondary_signer_id,
+        people,
     )
     .await?;
     let seq = allocate_sequence_in_tx(tx, letter_type, row.letter_year).await?;
@@ -140,7 +145,7 @@ async fn prepare_issued_mutation(
         letter_type,
         letter_date: row.letter_date.to_jiff(),
     })?;
-    let lh_json = serde_json::to_value(LetterheadDto::from(&settings))
+    let lh_json = serde_json::to_value(settings.letterhead(school))
         .map_err(|e| AppError::internal(format!("failed to serialize letterhead_snapshot: {e}")))?;
     let sg_json = serde_json::to_value(&signers)
         .map_err(|e| AppError::internal(format!("failed to serialize signers_snapshot: {e}")))?;
@@ -158,6 +163,8 @@ pub(in crate::modules::letters) async fn issue_letter(
     pool: &PgPool,
     id: Uuid,
     actor_uuid: Uuid,
+    school: &SchoolProfileRef,
+    people: &SignerPeople,
 ) -> Result<LetterRecord, AppError> {
     let mut tx = pool.begin().await?;
     let row: Option<LockedLetterIssueRow> = sqlx::query_as(
@@ -171,7 +178,7 @@ pub(in crate::modules::letters) async fn issue_letter(
     if !LetterStatus::from_db(&row.status)?.can_edit_draft() {
         return Err(AppError::conflict("LETTER_NOT_DRAFT"));
     }
-    let mutation = prepare_issued_mutation(&mut tx, id, &row).await?;
+    let mutation = prepare_issued_mutation(&mut tx, id, &row, school, people).await?;
     apply_issued_update(&mut tx, id, actor_uuid, mutation).await?;
     tx.commit().await?;
     find_letter_by_id(pool, id).await

@@ -1,6 +1,8 @@
-import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
+import {
+  currentYearWib,
+  todayWib,
+} from '@mts241alikhlash/web-shared/utils/format'
 import * as z from 'zod'
-import { normalizePhone } from '@/shared/format'
 import { LIFE_STATUS } from '../../shared/constants'
 
 export interface NamedOption {
@@ -13,21 +15,6 @@ export type OptionSource = NamedOption[] | (() => NamedOption[])
 export function resolveOptions(source: OptionSource): NamedOption[] {
   return typeof source === 'function' ? source() : source
 }
-
-export const requiredPostalCodeSchema = z
-  .string()
-  .trim()
-  .refine((v) => /^\d{5}$/.test(v), {
-    error: (issue) =>
-      issue.input ? 'Kode pos harus 5 digit angka' : 'Kode pos wajib diisi',
-  })
-
-export const optionalPostalCodeSchema = z
-  .string()
-  .max(10)
-  .optional()
-  .default('')
-  .refine((v) => !v || /^\d{5}$/.test(v), 'Kode pos harus 5 digit angka')
 
 export const optionalRtRw = (label: string) =>
   z
@@ -45,22 +32,6 @@ export const requiredRtRw = (label: string) =>
         issue.input ? `${label} harus 1–3 digit angka` : `${label} wajib diisi`,
     })
 
-export const nikSchema = z
-  .string()
-  .optional()
-  .default('')
-  .refine((v) => !v || /^\d{16}$/.test(v), 'NIK harus 16 digit angka')
-
-export const phoneSchema = z
-  .string()
-  .max(20)
-  .optional()
-  .default('')
-  .refine(
-    (v) => !v || /^(\+62|0)8\d{8,11}$/.test(normalizePhone(v)),
-    'Nomor HP harus nomor seluler (08… atau +628…)',
-  )
-
 export function countSchema(min: number, message: string) {
   return z
     .string()
@@ -73,7 +44,7 @@ export function countSchema(min: number, message: string) {
 }
 
 export function currentYear(): number {
-  return new Date().getFullYear()
+  return currentYearWib()
 }
 
 export function todayJakarta(): string {

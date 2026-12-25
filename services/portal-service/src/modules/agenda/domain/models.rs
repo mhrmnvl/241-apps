@@ -7,14 +7,14 @@ use crate::shared::visibility::{ContentStatus, PUBLIC_MEDIA_PATH};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
-pub enum AgendaScope {
+pub(crate) enum AgendaScope {
     #[default]
     Upcoming,
     Past,
 }
 
 impl AgendaScope {
-    pub fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             Self::Upcoming => "upcoming",
             Self::Past => "past",
@@ -38,7 +38,7 @@ pub struct AgendaSummaryDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AgendaAdminDto {
+pub(crate) struct AgendaAdminDto {
     pub id: Uuid,
     pub title: String,
     pub slug: String,

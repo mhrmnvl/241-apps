@@ -1,4 +1,5 @@
 import { computed, reactive, ref, watch } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useRoute, useRouter } from 'vue-router'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { placeholdersForEntitySource } from '@/features/correspondence/templates/config/placeholders'
@@ -109,7 +110,8 @@ export function useOutgoingEditorState() {
   function defaultActiveSigner() {
     return (
       data.signers.value.find((item) => item.isDefault && item.isActive) ??
-      data.signers.value.find((item) => item.isActive)
+      findActive(data.signers.value) ??
+      undefined
     )
   }
 

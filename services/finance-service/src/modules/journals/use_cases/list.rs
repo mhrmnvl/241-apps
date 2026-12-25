@@ -22,7 +22,7 @@ pub(crate) async fn execute(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
 
     let search_pattern = contains_pattern(query.search.as_deref());
 

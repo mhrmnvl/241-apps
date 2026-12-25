@@ -3,12 +3,12 @@ import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages
 import type {
   Attendance,
   AttendanceQueryParams,
-  AttendanceRecapItem,
   AttendanceRecapQueryParams,
   AttendanceSuggestionResult,
   AttendanceTrendPoint,
   AttendanceTrendQueryParams,
   BulkUpsertAttendancePayload,
+  ClassAttendanceRecap,
   BulkUpsertAttendanceResult,
 } from '../types'
 
@@ -38,7 +38,7 @@ export const attendanceApi = {
 
   getRecap: (
     params: AttendanceRecapQueryParams,
-  ): Promise<AttendanceRecapItem[]> =>
+  ): Promise<ClassAttendanceRecap> =>
     unwrap(
       assessmentClient.GET('/attendances/recap', {
         params: { query: params },

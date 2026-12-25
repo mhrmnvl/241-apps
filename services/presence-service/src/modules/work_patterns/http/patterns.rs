@@ -1,4 +1,5 @@
 use axum::extract::{Path, State};
+use axum::http::StatusCode;
 use axum::routing::{get, patch, put};
 use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
@@ -93,7 +94,7 @@ pub(crate) async fn handle_update_pattern(
     delete, path = "/presence/work-patterns/{id}", tag = "Work Patterns",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 200, body = ApiResponse<WorkPatternDto>),
+        (status = 204),
         (status = 401, body = ErrorEnvelope), (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope)
     )
@@ -102,11 +103,10 @@ pub(crate) async fn handle_delete_pattern(
     user: AuthenticatedUser,
     State(state): State<PresenceState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<WorkPatternDto>, AppError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["work-patterns.delete"])?;
-    Ok(ApiResponse::ok(
-        use_cases::patterns::soft_delete(&state.pool, id).await?,
-    ))
+    use_cases::patterns::soft_delete(&state.pool, id).await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 #[utoipa::path(

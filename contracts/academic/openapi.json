@@ -266,18 +266,6 @@
             "format": "uuid",
             "type": "string"
           },
-          "schoolAddress": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "schoolName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "updatedAt": {
             "format": "date-time",
             "type": "string"
@@ -304,18 +292,6 @@
           "defaultPassingScore": {
             "format": "int32",
             "type": "integer"
-          },
-          "schoolAddress": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "schoolName": {
-            "type": [
-              "string",
-              "null"
-            ]
           },
           "weeklyHolidays": {
             "items": {
@@ -671,18 +647,6 @@
                 "format": "uuid",
                 "type": "string"
               },
-              "schoolAddress": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "schoolName": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
               "updatedAt": {
                 "format": "date-time",
                 "type": "string"
@@ -843,6 +807,9 @@
               "isActive": {
                 "type": "boolean"
               },
+              "isHoliday": {
+                "type": "boolean"
+              },
               "name": {
                 "type": "string"
               }
@@ -850,6 +817,7 @@
             "required": [
               "id",
               "name",
+              "isHoliday",
               "isActive"
             ],
             "type": "object"
@@ -1520,18 +1488,6 @@
                     "format": "int32",
                     "type": "integer"
                   },
-                  "schoolAddress": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "schoolName": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
                   "weeklyHolidays": {
                     "items": {
                       "format": "int32",
@@ -1688,6 +1644,9 @@
                   "code": {
                     "type": "string"
                   },
+                  "displayName": {
+                    "type": "string"
+                  },
                   "gradeId": {
                     "format": "uuid",
                     "type": "string"
@@ -1719,6 +1678,7 @@
                 "required": [
                   "id",
                   "code",
+                  "displayName",
                   "gradeId",
                   "academicYearId",
                   "capacity"
@@ -1769,52 +1729,6 @@
                 "required": [
                   "id",
                   "code"
-                ],
-                "type": "object"
-              }
-            ]
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
-      "ApiResponse_Option_GradeSummaryDto": {
-        "properties": {
-          "data": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "properties": {
-                  "id": {
-                    "format": "uuid",
-                    "type": "string"
-                  },
-                  "level": {
-                    "format": "int32",
-                    "type": "integer"
-                  },
-                  "name": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "id",
-                  "level",
-                  "name"
                 ],
                 "type": "object"
               }
@@ -2830,6 +2744,9 @@
                 "code": {
                   "type": "string"
                 },
+                "displayName": {
+                  "type": "string"
+                },
                 "gradeId": {
                   "format": "uuid",
                   "type": "string"
@@ -2861,6 +2778,7 @@
               "required": [
                 "id",
                 "code",
+                "displayName",
                 "gradeId",
                 "academicYearId",
                 "capacity"
@@ -3211,6 +3129,53 @@
                 "id",
                 "teachingAssignmentId",
                 "timeSlotId"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_Vec_SchoolHolidayDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "endDate": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "startDate": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "startDate",
+                "endDate"
               ],
               "type": "object"
             },
@@ -3748,31 +3713,6 @@
         ],
         "type": "object"
       },
-      "ApiResponse_Vec_i32": {
-        "properties": {
-          "data": {
-            "items": {
-              "format": "int32",
-              "type": "integer"
-            },
-            "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
       "AssignCurriculumInput": {
         "properties": {
           "academicYearId": {
@@ -4012,6 +3952,9 @@
           "isActive": {
             "type": "boolean"
           },
+          "isHoliday": {
+            "type": "boolean"
+          },
           "name": {
             "type": "string"
           }
@@ -4019,6 +3962,7 @@
         "required": [
           "id",
           "name",
+          "isHoliday",
           "isActive"
         ],
         "type": "object"
@@ -4462,6 +4406,9 @@
           "code": {
             "type": "string"
           },
+          "displayName": {
+            "type": "string"
+          },
           "gradeId": {
             "format": "uuid",
             "type": "string"
@@ -4493,6 +4440,7 @@
         "required": [
           "id",
           "code",
+          "displayName",
           "gradeId",
           "academicYearId",
           "capacity"
@@ -4715,6 +4663,7 @@
             ]
           },
           "endDate": {
+            "format": "date",
             "type": "string"
           },
           "endTime": {
@@ -4731,6 +4680,7 @@
             ]
           },
           "startDate": {
+            "format": "date",
             "type": "string"
           },
           "startTime": {
@@ -4781,6 +4731,12 @@
       "CreateCalendarTypeInput": {
         "properties": {
           "isActive": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "isHoliday": {
             "type": [
               "boolean",
               "null"
@@ -4982,6 +4938,7 @@
             "type": "string"
           },
           "endDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -4994,6 +4951,7 @@
             ]
           },
           "startDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -6005,6 +5963,9 @@
                 "isActive": {
                   "type": "boolean"
                 },
+                "isHoliday": {
+                  "type": "boolean"
+                },
                 "name": {
                   "type": "string"
                 }
@@ -6012,6 +5973,7 @@
               "required": [
                 "id",
                 "name",
+                "isHoliday",
                 "isActive"
               ],
               "type": "object"
@@ -7540,6 +7502,32 @@
         ],
         "type": "object"
       },
+      "SchoolHolidayDto": {
+        "properties": {
+          "endDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "startDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "startDate",
+          "endDate"
+        ],
+        "type": "object"
+      },
       "SemesterAcademicYearRefDto": {
         "properties": {
           "id": {
@@ -8705,6 +8693,7 @@
             ]
           },
           "endDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -8724,6 +8713,7 @@
             ]
           },
           "startDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -8757,18 +8747,6 @@
             "format": "int32",
             "type": [
               "integer",
-              "null"
-            ]
-          },
-          "schoolAddress": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "schoolName": {
-            "type": [
-              "string",
               "null"
             ]
           },
@@ -8807,6 +8785,12 @@
       "UpdateCalendarTypeInput": {
         "properties": {
           "isActive": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "isHoliday": {
             "type": [
               "boolean",
               "null"
@@ -9030,12 +9014,14 @@
             ]
           },
           "endDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
             ]
           },
           "startDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -9792,6 +9778,63 @@
             }
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Academic Calendar"
+        ]
+      }
+    },
+    "/academic-calendars/holidays": {
+      "get": {
+        "operationId": "handle_list_school_holidays",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "fromDate",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "toDate",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_SchoolHolidayDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
             "content": {
               "application/json": {
                 "schema": {
@@ -11778,44 +11821,6 @@
         ]
       }
     },
-    "/classrooms/by-code/{code}": {
-      "get": {
-        "operationId": "handle_get_classroom_by_code",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "code",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Option_ClassroomSummaryDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Classrooms Internal"
-        ]
-      }
-    },
     "/classrooms/by-ids": {
       "post": {
         "operationId": "handle_list_classrooms_by_ids",
@@ -11844,34 +11849,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Classrooms Internal"
-        ]
-      }
-    },
-    "/classrooms/codes": {
-      "get": {
-        "operationId": "handle_list_classroom_codes",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_String"
                 }
               }
             }
@@ -17021,73 +16998,6 @@
         ]
       }
     },
-    "/grades/by-level/{level}": {
-      "get": {
-        "operationId": "handle_get_grade_by_level",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "level",
-            "required": true,
-            "schema": {
-              "format": "int32",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Option_GradeSummaryDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Grades Internal"
-        ]
-      }
-    },
-    "/grades/levels": {
-      "get": {
-        "operationId": "handle_list_grade_levels",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_i32"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Grades Internal"
-        ]
-      }
-    },
     "/grades/{id}": {
       "delete": {
         "operationId": "handle_delete_grade",
@@ -19425,54 +19335,7 @@
         ]
       }
     },
-    "/schedules/by-ids": {
-      "post": {
-        "operationId": "handle_list_schedules_by_ids",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ScheduleIdsRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_ScheduleRefDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Schedules Internal"
-        ]
-      }
-    },
-    "/schedules/classroom/{classroomId}": {
+    "/schedules/by-classroom/{classroomId}": {
       "get": {
         "operationId": "handle_list_classroom_schedules",
         "parameters": [
@@ -19520,7 +19383,7 @@
         ]
       }
     },
-    "/schedules/classroom/{classroomId}/batch": {
+    "/schedules/by-classroom/{classroomId}/batch": {
       "put": {
         "operationId": "handle_batch_upsert_schedules",
         "parameters": [
@@ -19602,6 +19465,53 @@
         },
         "tags": [
           "Schedules"
+        ]
+      }
+    },
+    "/schedules/by-ids": {
+      "post": {
+        "operationId": "handle_list_schedules_by_ids",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleIdsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_ScheduleRefDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Schedules Internal"
         ]
       }
     },

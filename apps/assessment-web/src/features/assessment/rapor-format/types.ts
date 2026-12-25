@@ -1,7 +1,7 @@
 import type { components } from '@mts241alikhlash/assessment-api'
 
 export type PredicateLetter = components['schemas']['PredicateLetter']
-export type ScaleBand = components['schemas']['ScaleBand']
+export type PredicateWord = components['schemas']['PredicateWord']
 export type RaporFormatSettingsDto =
   components['schemas']['RaporFormatSettingsDto']
 export type SaveRaporFormatSettingsRequest =

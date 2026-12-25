@@ -5,7 +5,7 @@ use crate::modules::exam_rooms::domain::attendance_scope::AttendanceKind;
 use crate::modules::exam_rooms::domain::monitor::MonitorStatus;
 use crate::modules::exam_rooms::domain::reports::{RoomExecutionCondition, RoomReportStatus};
 use crate::modules::exam_rooms::domain::{ExamEventStatus, ExamSessionStatus, SessionAuditAction};
-use crate::modules::exam_rooms::dtos::{
+use crate::modules::exam_rooms::dto::{
     AssignSeatsRequest, AssignSupervisorRequest, AttendanceFileDto, AttendanceUploadForm,
     AuditLogDto, CreateExamEventRequest, CreateExamRoomRequest, ExamEventDto, ExamRoomDto,
     ExamRoomSeatInput, ExamRoomSeatResponseDto, ExtendRoomTimeRequest,

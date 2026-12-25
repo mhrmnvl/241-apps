@@ -70,7 +70,7 @@ const ATTENTION_SQL: &str = "
     )
     SELECT a.student_id,
            sn.student_nis_snapshot AS student_nis,
-           COALESCE(sn.student_name_snapshot, 'Santri') AS student_name,
+           COALESCE(sn.student_name_snapshot, 'Siswa') AS student_name,
            sn.classroom_name_snapshot AS classroom_name,
            a.violation_count,
            a.tardiness_count,

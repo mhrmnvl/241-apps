@@ -1,5 +1,6 @@
 use axum::Json;
 use axum::extract::{Path, State};
+use axum::http::StatusCode;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
@@ -7,8 +8,7 @@ use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use crate::modules::school_units::sub_domain::{
-    CreateSchoolUnitTypeDto, SchoolUnitTypeDeletedResponseDto, SchoolUnitTypeItemResponseDto,
-    UpdateSchoolUnitTypeDto,
+    CreateSchoolUnitTypeDto, SchoolUnitTypeItemResponseDto, UpdateSchoolUnitTypeDto,
 };
 use crate::modules::school_units::use_cases::manage_unit_types;
 use crate::state::IdentityState;
@@ -18,7 +18,7 @@ use crate::state::IdentityState;
     security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<Vec<SchoolUnitTypeItemResponseDto>>), (status = 401), (status = 403))
 )]
-pub async fn list_types(
+pub async fn handle_list_types(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
 ) -> Result<ApiResponse<Vec<SchoolUnitTypeItemResponseDto>>, AppError> {
@@ -31,7 +31,7 @@ pub async fn list_types(
     security(("bearer_auth" = [])), request_body = CreateSchoolUnitTypeDto,
     responses((status = 201, body = ApiResponse<SchoolUnitTypeItemResponseDto>), (status = 401), (status = 403), (status = 409))
 )]
-pub async fn create_type(
+pub async fn handle_create_type(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Json(dto): Json<CreateSchoolUnitTypeDto>,
@@ -47,7 +47,7 @@ pub async fn create_type(
     security(("bearer_auth" = [])), params(("id" = Uuid, Path, description = "School unit type UUID")),
     responses((status = 200, body = ApiResponse<SchoolUnitTypeItemResponseDto>), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn get_type(
+pub async fn handle_get_type(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -64,7 +64,7 @@ pub async fn get_type(
     request_body = UpdateSchoolUnitTypeDto,
     responses((status = 200, body = ApiResponse<SchoolUnitTypeItemResponseDto>), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn update_type(
+pub async fn handle_update_type(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
@@ -79,15 +79,14 @@ pub async fn update_type(
 #[utoipa::path(
     delete, path = "/school-unit-types/{id}", operation_id = "delete_school_unit_type", tag = "School Unit Types",
     security(("bearer_auth" = [])), params(("id" = Uuid, Path, description = "School unit type UUID")),
-    responses((status = 200, body = ApiResponse<SchoolUnitTypeDeletedResponseDto>), (status = 401), (status = 403), (status = 404))
+    responses((status = 204), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn delete_type(
+pub async fn handle_delete_type(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<SchoolUnitTypeDeletedResponseDto>, AppError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["school-units.update"])?;
-    Ok(ApiResponse::ok(
-        manage_unit_types::remove(&state.pool, id).await?,
-    ))
+    manage_unit_types::remove(&state.pool, id).await?;
+    Ok(StatusCode::NO_CONTENT)
 }

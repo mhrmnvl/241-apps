@@ -8,6 +8,7 @@ import {
   resolvePrintSigner,
   useLetterSnapshotAssets,
 } from './useLetterSnapshotAssets'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useOutgoingPrintData(letterId: ComputedRef<string>) {
   const letterQuery = useQuery({
@@ -26,7 +27,7 @@ export function useOutgoingPrintData(letterId: ComputedRef<string>) {
   })
 
   const settingQuery = useQuery({
-    queryKey: ['correspondence', 'settings'],
+    queryKey: queryKeys.settings,
     queryFn: () => settingsService.getSetting(),
     enabled: computed(
       () => Boolean(letterQuery.data.value) && !isFrozenSnapshot.value,
@@ -34,7 +35,7 @@ export function useOutgoingPrintData(letterId: ComputedRef<string>) {
   })
 
   const signersQuery = useQuery({
-    queryKey: ['correspondence', 'signers'],
+    queryKey: queryKeys.signers,
     queryFn: () => settingsService.listSigners(),
     enabled: computed(
       () => Boolean(letterQuery.data.value) && !isFrozenSnapshot.value,

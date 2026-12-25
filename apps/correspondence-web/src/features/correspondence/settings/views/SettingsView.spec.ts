@@ -11,9 +11,8 @@ import SettingsView from './SettingsView.vue'
 const held = vi.hoisted(() => ({ codes: [] as string[] }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => held.codes.includes(code),
-    hasAnyPermission: (...codes: string[]) =>
+  useRoleGuard: () => ({
+    can: (...codes: string[]) =>
       codes.some((code) => held.codes.includes(code)),
   }),
 }))
@@ -182,6 +181,10 @@ describe('SettingsView', () => {
     ]
     const { wrapper } = await mountSettingsView()
 
+    expect(wrapper.text()).toContain(
+      'Bandung, Jawa Barat · 022-5550101 · surat@mts241.sch.id',
+    )
+    expect(wrapper.find('[name="addressLines"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="save-settings-button"]').exists()).toBe(
       true,
     )

@@ -1,8 +1,8 @@
 mod common;
 
-use academic_service::platform::employee_lookup::EmployeeRef;
-use academic_service::platform::profile_lookup::ProfileSummary;
-use academic_service::platform::student_lookup::StudentRef;
+use academic_service::clients::employee_lookup::EmployeeRef;
+use academic_service::clients::profile_lookup::ProfileSummary;
+use academic_service::clients::student_lookup::StudentRef;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use common::semester_types::insert_semester_type;
@@ -168,6 +168,7 @@ async fn seed_student(app: &TestApp, nis: &str, username: &str, name: &str) -> (
             id: student_id,
             user_id,
             nis: nis.to_owned(),
+            ..StudentRef::default()
         })
         .await;
     app.profile_lookup
@@ -464,7 +465,7 @@ async fn assert_public_list_and_get(app: &TestApp, c_7a: Uuid, c_8a: Uuid) -> Te
     let (st_list, body_list) = app
         .bearer(
             Method::GET,
-            "/classrooms?isActive=true&limit=250",
+            "/classrooms?isActive=true&limit=100",
             "read",
             None,
         )
@@ -605,11 +606,7 @@ async fn assert_internal_list_and_by_year(
     Ok(())
 }
 
-async fn assert_internal_codes_and_grades(app: &TestApp, year_old: Uuid) -> TestResult {
-    let (st_codes, body_codes) = app.internal(Method::GET, "/classrooms/codes", None).await?;
-    assert_eq!(st_codes, StatusCode::OK);
-    assert_eq!(body_codes["data"], json!(["VII-A", "VIII-A"]));
-
+async fn assert_internal_grade_levels(app: &TestApp, year_old: Uuid) -> TestResult {
     let (st_gl, body_gl) = app
         .internal(Method::GET, "/classrooms/grade-levels", None)
         .await?;
@@ -670,7 +667,7 @@ async fn assert_internal_by_ids(app: &TestApp, c_7a: Uuid, c_old: Uuid) -> TestR
     Ok(())
 }
 
-async fn assert_internal_detail_summary_and_by_code(app: &TestApp, c_7a: Uuid) -> TestResult {
+async fn assert_internal_detail_and_summary(app: &TestApp, c_7a: Uuid) -> TestResult {
     let (st_det, body_det) = app
         .internal(Method::GET, &format!("/classrooms/{c_7a}/detail"), None)
         .await?;
@@ -701,13 +698,6 @@ async fn assert_internal_detail_summary_and_by_code(app: &TestApp, c_7a: Uuid) -
         .await?;
     assert_eq!(st_none, StatusCode::OK);
     assert!(body_none["data"].is_null());
-
-    let (st_code, body_code) = app
-        .internal(Method::GET, "/classrooms/by-code/vii-a", None)
-        .await?;
-    assert_eq!(st_code, StatusCode::OK);
-    let by_code: Option<ClassroomSummaryWire> = serde_json::from_value(body_code["data"].clone())?;
-    assert_eq!(by_code.map(|c| c.id), Some(c_7a));
     Ok(())
 }
 
@@ -764,7 +754,7 @@ async fn seed_context_records(
     sem_active: Uuid,
     emp_id: Uuid,
 ) -> TestResult {
-    let (stu_id, _) = seed_student(app, "2025001", "santri.ketua", "Ahmad Santri").await;
+    let (stu_id, _) = seed_student(app, "2025001", "siswa.ketua", "Ahmad Siswa").await;
     sqlx::query(
         "INSERT INTO classroom_structures (classroom_id, semester_id, president_id)
          VALUES ($1, $2, $3)",
@@ -830,7 +820,7 @@ async fn assert_context_payload(
     );
     assert_eq!(
         body_ctx["data"]["structure"]["president"]["user"]["profile"]["name"],
-        json!("Ahmad Santri")
+        json!("Ahmad Siswa")
     );
     assert_eq!(
         body_ctx["data"]["subjects"].as_array().map(Vec::len),
@@ -909,9 +899,9 @@ async fn classrooms_11_internal_endpoints_wire_compat_and_zero_overfetch(
     .await?;
 
     assert_internal_list_and_by_year(&app, year_active, grade_7, c_7a, c_8a).await?;
-    assert_internal_codes_and_grades(&app, year_old).await?;
+    assert_internal_grade_levels(&app, year_old).await?;
     assert_internal_by_ids(&app, c_7a, c_old).await?;
-    assert_internal_detail_summary_and_by_code(&app, c_7a).await?;
+    assert_internal_detail_and_summary(&app, c_7a).await?;
     assert_internal_supervisors(&app, c_7a, emp_id, sem_active).await?;
 
     sqlx::query("UPDATE academic_years SET is_active = false WHERE id = $1")
@@ -980,7 +970,7 @@ async fn app_router_mounts_health_request_id_body_limit_and_classrooms_openapi(
                 .count()
         })
         .sum();
-    assert_eq!(classroom_ops, 17);
+    assert_eq!(classroom_ops, 15);
     Ok(())
 }
 

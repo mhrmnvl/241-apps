@@ -4,14 +4,13 @@ use std::io::{Cursor, Read, Write};
 use std::sync::Arc;
 
 use assessment_service::app::build_router;
-use assessment_service::platform::academic_lookup::TeachingAssignmentDetail;
-use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
+use assessment_service::clients::academic_lookup::TeachingAssignmentDetail;
+use assessment_service::clients::enrollment_lookup::EnrollmentSummary;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, Method, Request, StatusCode};
-use rust_xlsxwriter::{
-    DataValidation, DataValidationRule, Format, FormatAlign, ProtectionOptions, Workbook,
-};
+use rust_xlsxwriter::{DataValidation, DataValidationRule, Format, FormatAlign};
+use rust_xlsxwriter::{ProtectionOptions, Workbook};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt as _;
@@ -23,19 +22,20 @@ use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
 use crate::common::{MockIdentityPort, TestResult, build_single_server_state};
 
-pub const XLSX_MIME: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-pub const TEACHER_TOKEN: &str = "teacher-tok";
-pub const OTHER_TOKEN: &str = "other-tok";
-pub const NO_EMP_TOKEN: &str = "no-emp-tok";
-pub const SETTINGS_TOKEN: &str = "settings-tok";
+pub(crate) const XLSX_MIME: &str =
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+pub(crate) const TEACHER_TOKEN: &str = "teacher-tok";
+pub(crate) const OTHER_TOKEN: &str = "other-tok";
+pub(crate) const NO_EMP_TOKEN: &str = "no-emp-tok";
+pub(crate) const SETTINGS_TOKEN: &str = "settings-tok";
 
-pub struct RdmTestEnv {
+pub(crate) struct RdmTestEnv {
     pub app: Router,
     pub server: MockServer,
     pub ta_id: Uuid,
 }
 
-pub fn make_enrollment(
+pub(crate) fn make_enrollment(
     classroom_id: Uuid,
     semester_id: Uuid,
     nis: Option<&str>,
@@ -82,7 +82,7 @@ fn build_test_identity(
     )
 }
 
-pub async fn setup_rdm_env(
+pub(crate) async fn setup_rdm_env(
     pool: PgPool,
     classroom_code: &str,
     subject_name: &str,
@@ -225,7 +225,7 @@ async fn mount_academic_and_enrollment_mocks(
         .await;
 }
 
-pub async fn seed_item(
+pub(crate) async fn seed_item(
     pool: &PgPool,
     ta_id: Uuid,
     name: &str,
@@ -250,7 +250,7 @@ pub async fn seed_item(
     Ok(id)
 }
 
-pub async fn seed_score(
+pub(crate) async fn seed_score(
     pool: &PgPool,
     enrollment_id: Uuid,
     item_id: Uuid,
@@ -270,7 +270,7 @@ pub async fn seed_score(
     Ok(())
 }
 
-pub async fn send_raw(
+pub(crate) async fn send_raw(
     app: &Router,
     uri: &str,
     bearer: &str,
@@ -287,7 +287,7 @@ pub async fn send_raw(
     Ok((status, headers, bytes))
 }
 
-pub fn build_multipart_body(
+pub(crate) fn build_multipart_body(
     boundary: &str,
     text_fields: &[(&str, &str)],
     file: Option<(&str, &str, &str, &[u8])>,
@@ -317,7 +317,7 @@ pub fn build_multipart_body(
     body
 }
 
-pub async fn send_multipart(
+pub(crate) async fn send_multipart(
     app: &Router,
     uri: &str,
     bearer: &str,
@@ -327,7 +327,7 @@ pub async fn send_multipart(
     send_multipart_inner(app, uri, bearer, text_fields, file, true).await
 }
 
-pub async fn send_multipart_chunked(
+pub(crate) async fn send_multipart_chunked(
     app: &Router,
     uri: &str,
     bearer: &str,
@@ -428,7 +428,7 @@ fn write_template_students(
     Ok(())
 }
 
-pub fn build_styled_template(
+pub(crate) fn build_styled_template(
     kind: &str,
     class_subject: &str,
     students: &[(&str, &str, &str)],
@@ -436,7 +436,7 @@ pub fn build_styled_template(
     build_styled_template_sheets(kind, class_subject, students, 15)
 }
 
-pub fn build_styled_template_sheets(
+pub(crate) fn build_styled_template_sheets(
     kind: &str,
     class_subject: &str,
     students: &[(&str, &str, &str)],
@@ -462,7 +462,7 @@ pub fn build_styled_template_sheets(
     Ok(wb.save_to_buffer()?)
 }
 
-pub fn upsert_zip_entries(
+pub(crate) fn upsert_zip_entries(
     zip_bytes: &[u8],
     replacements: &[(&str, &[u8])],
 ) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
@@ -493,7 +493,7 @@ pub fn upsert_zip_entries(
     Ok(out.into_inner())
 }
 
-pub fn extract_cell_style_attr(sheet_xml: &str, cell_ref: &str) -> Option<String> {
+pub(crate) fn extract_cell_style_attr(sheet_xml: &str, cell_ref: &str) -> Option<String> {
     let needle = format!("r=\"{cell_ref}\"");
     let start = sheet_xml.find(&needle)?;
     let tail = &sheet_xml[start..];
@@ -505,7 +505,7 @@ pub fn extract_cell_style_attr(sheet_xml: &str, cell_ref: &str) -> Option<String
     Some(rest[..end].to_owned())
 }
 
-pub fn replace_zip_entry(
+pub(crate) fn replace_zip_entry(
     zip_bytes: &[u8],
     entry_name: &str,
     new_content: &[u8],
@@ -513,7 +513,7 @@ pub fn replace_zip_entry(
     upsert_zip_entries(zip_bytes, &[(entry_name, new_content)])
 }
 
-pub fn read_zip_entry_string(
+pub(crate) fn read_zip_entry_string(
     zip_bytes: &[u8],
     entry_name: &str,
 ) -> Result<String, Box<dyn std::error::Error>> {

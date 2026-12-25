@@ -7,7 +7,7 @@ use crate::modules::exam_activities::domain::{
     NewExamActivity, assert_activity_allowed, assert_package_status_ready,
     validate_create_activity,
 };
-use crate::modules::exam_activities::dtos::CreateActivityRequest;
+use crate::modules::exam_activities::dto::CreateActivityRequest;
 use crate::modules::exam_activities::repo;
 use crate::shared::policy::{ExamPolicy, ExamType, default_policy, parse_policy};
 use crate::shared::schedule_scope::ActivityScopeTarget;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, useId, watch } from 'vue'
 import { Loader2, Trash2 } from '@lucide/vue'
@@ -52,10 +53,9 @@ const members = computed(() =>
     .filter((e): e is ClassroomEnrollment => Boolean(e))
     .sort(
       (a, b) =>
-        classroomCode(a.classroomId).localeCompare(
+        compareGrades(
+          classroomCode(a.classroomId),
           classroomCode(b.classroomId),
-          'id',
-          { numeric: true },
         ) || nameOf(a).localeCompare(nameOf(b), 'id'),
     ),
 )

@@ -34,7 +34,7 @@ pub(crate) async fn handle_search_enrollments(
 
 #[utoipa::path(
     get,
-    path = "/student-enrollments/active/{studentId}",
+    path = "/student-enrollments/active/by-student/{studentId}",
     tag = "Student Enrollments",
     params(("studentId" = Uuid, Path), ActiveEnrollmentQuery),
     responses(

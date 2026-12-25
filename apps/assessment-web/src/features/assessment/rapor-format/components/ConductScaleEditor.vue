@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Loader2, Pencil, Plus, Save, Trash2 } from '@lucide/vue'
+import { Loader2, Pencil, Save } from '@lucide/vue'
 import { DataTable, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -10,19 +10,11 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
-import {
-  type AcceptableValue,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
-import type { PredicateLetter, ScaleBand } from '../types'
+import type { PredicateWord } from '../types'
 
 const props = defineProps<{
   title: string
-  bands: ScaleBand[]
+  words: PredicateWord[]
   editing: boolean
   saving: boolean
 }>()
@@ -31,18 +23,9 @@ const emit = defineEmits<{
   startEdit: []
   cancelEdit: []
   save: []
-  addBand: []
-  removeBand: [index: number]
 }>()
 
-const LETTERS: PredicateLetter[] = ['A', 'B', 'C', 'D']
-
-const SCALE_COLUMNS: DataTableColumnDef<ScaleBand>[] = [
-  {
-    accessorKey: 'minScore',
-    header: 'Minimum',
-    meta: { align: 'center', mobileLabel: 'Minimum' },
-  },
+const WORD_COLUMNS: DataTableColumnDef<PredicateWord>[] = [
   {
     accessorKey: 'letter',
     header: 'Huruf',
@@ -54,17 +37,11 @@ const SCALE_COLUMNS: DataTableColumnDef<ScaleBand>[] = [
     meta: {
       align: 'left',
       mobileLabel: 'Predikat',
-      mobileValue: (row: ScaleBand) => row.label || '-',
+      mobileValue: (row: PredicateWord) => row.label || '-',
     },
     cell: ({ row }) => row.original.label || '-',
   },
 ]
-
-function updateLetter(band: ScaleBand, value: AcceptableValue) {
-  if (value === 'A' || value === 'B' || value === 'C' || value === 'D') {
-    band.letter = value
-  }
-}
 </script>
 
 <template>
@@ -108,78 +85,28 @@ function updateLetter(band: ScaleBand, value: AcceptableValue) {
       variant="standard"
       class="space-y-4"
     >
-      <template v-if="editing">
-        <div
-          v-for="(band, index) in props.bands"
-          :key="index"
-          class="grid gap-2 md:grid-cols-[9rem_8rem_1fr_auto] md:items-end"
+      <div
+        v-if="editing"
+        class="grid gap-3 md:grid-cols-2"
+      >
+        <FloatingLabelField
+          v-for="word in props.words"
+          :key="word.letter"
+          :label="`Predikat ${word.letter}`"
+          floating
         >
-          <FloatingLabelField
-            label="Minimum"
-            floating
-          >
-            <Input
-              v-model.number="band.minScore"
-              type="number"
-              min="0"
-              max="100"
-            />
-          </FloatingLabelField>
-          <FloatingLabelField
-            label="Huruf"
-            floating
-          >
-            <Select
-              :model-value="band.letter"
-              @update:model-value="(v) => updateLetter(band, v)"
-            >
-              <SelectTrigger class="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem
-                  v-for="letter in LETTERS"
-                  :key="letter"
-                  :value="letter"
-                >
-                  {{ letter }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </FloatingLabelField>
-          <FloatingLabelField
-            label="Predikat"
-            floating
-          >
-            <Input
-              v-model="band.label"
-              maxlength="60"
-            />
-          </FloatingLabelField>
-          <Button
-            variant="outline"
-            @click="emit('removeBand', index)"
-          >
-            <Trash2 />
-            Hapus
-          </Button>
-        </div>
-        <div class="flex justify-end">
-          <Button
-            variant="outline"
-            @click="emit('addBand')"
-          >
-            <Plus />
-            Tambah Predikat
-          </Button>
-        </div>
-      </template>
+          <Input
+            v-model="word.label"
+            maxlength="60"
+          />
+        </FloatingLabelField>
+      </div>
 
       <DataTable
         v-else
         mobile="cards"
-        :columns="SCALE_COLUMNS"
-        :data="bands"
+        :columns="WORD_COLUMNS"
+        :data="words"
         hide-per-page
         hide-pagination
       />

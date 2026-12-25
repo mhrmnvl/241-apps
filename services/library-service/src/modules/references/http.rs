@@ -9,14 +9,14 @@ use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::{ClassroomRef, SemesterRef};
+use crate::clients::student_lookup::StudentSearchQuery;
 use crate::modules::policy::domain::BorrowerType;
-use crate::platform::academic_lookup::{ClassroomRef, SemesterRef};
-use crate::platform::student_lookup::StudentSearchQuery;
 use crate::state::LibraryState;
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct BorrowerSearchItem {
+pub(crate) struct BorrowerSearchItem {
     pub user_id: Uuid,
     pub borrower_type: BorrowerType,
     pub display_name: String,
@@ -25,7 +25,7 @@ pub struct BorrowerSearchItem {
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
-pub struct SearchBorrowersQuery {
+pub(crate) struct SearchBorrowersQuery {
     pub borrower_type: BorrowerType,
     pub search: Option<String>,
     pub limit: Option<u32>,

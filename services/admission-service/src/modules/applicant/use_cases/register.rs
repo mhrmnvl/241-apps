@@ -1,12 +1,12 @@
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::account_provisioning::ProvisionAccountInput;
 use crate::modules::applicant::domain::dto::{RegisterApplicantInput, RegisteredApplicantDto};
-use crate::modules::applicant::domain::validation::validate_register_input;
+use crate::modules::applicant::domain::validation::{RegisterContact, validate_register_input};
 use crate::modules::applicant::repo::draft::create_draft_application;
 use crate::modules::applicant::repo::models::CreateDraftInput;
 use crate::modules::waves::{WaveRow, find_active_wave, find_open_wave, is_wave_full_by_id};
-use crate::platform::account_provisioning::ProvisionAccountInput;
 use crate::shared::time::admission_today;
 use crate::state::AdmissionState;
 
@@ -42,24 +42,18 @@ async fn resolve_wave(state: &AdmissionState, wave_id: Option<Uuid>) -> Result<W
 fn build_draft_input(
     wave: &WaveRow,
     user_id: Uuid,
-    username: String,
+    contact: RegisterContact,
     grade: Option<(Uuid, i32)>,
     input: &RegisterApplicantInput,
 ) -> CreateDraftInput {
-    let phone = input
-        .phone
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(str::to_owned);
     CreateDraftInput {
         wave_id: wave.id,
         wave_code: wave.code.clone(),
         registration_fee: wave.registration_fee,
         user_id,
         full_name: input.full_name.trim().to_owned(),
-        username,
-        phone,
+        username: contact.username,
+        phone: contact.phone,
         admission_type: grade.and(input.admission_type),
         target_grade_id: grade.map(|(id, _)| id),
         target_grade_level: grade.map(|(_, lvl)| lvl),
@@ -70,11 +64,12 @@ async fn insert_draft_or_deprovision(
     state: &AdmissionState,
     wave: &WaveRow,
     user_id: Uuid,
-    username: String,
+    contact: RegisterContact,
     grade: Option<(Uuid, i32)>,
     input: &RegisterApplicantInput,
 ) -> Result<RegisteredApplicantDto, AppError> {
-    let draft_input = build_draft_input(wave, user_id, username.clone(), grade, input);
+    let username = contact.username.clone();
+    let draft_input = build_draft_input(wave, user_id, contact, grade, input);
     match create_draft_application(&state.pool, &draft_input).await {
         Ok(created) => Ok(RegisteredApplicantDto {
             id: created.id,
@@ -94,16 +89,15 @@ async fn insert_draft_or_deprovision(
     }
 }
 
-pub async fn register_applicant(
+pub(crate) async fn register_applicant(
     state: &AdmissionState,
     input: RegisterApplicantInput,
 ) -> Result<RegisteredApplicantDto, AppError> {
-    validate_register_input(&input)?;
+    let contact = validate_register_input(&input)?;
     let grade = resolve_target_grade(state, input.target_grade_id).await?;
     let wave = resolve_wave(state, input.wave_id).await?;
 
-    let username = input.email.trim().to_ascii_lowercase();
-    let lookup = state.account_provisioning.lookup(&username).await?;
+    let lookup = state.account_provisioning.lookup(&contact.username).await?;
     if lookup.username_taken {
         return Err(AppError::conflict("EMAIL_ALREADY_REGISTERED"));
     }
@@ -112,11 +106,11 @@ pub async fn register_applicant(
     let provisioned = state
         .account_provisioning
         .provision(&ProvisionAccountInput {
-            username: username.clone(),
+            username: contact.username.clone(),
             password_hash,
             role_code: Some("APPLICANT".to_owned()),
         })
         .await?;
 
-    insert_draft_or_deprovision(state, &wave, provisioned.id, username, grade, &input).await
+    insert_draft_or_deprovision(state, &wave, provisioned.id, contact, grade, &input).await
 }

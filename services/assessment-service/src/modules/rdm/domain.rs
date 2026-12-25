@@ -8,6 +8,7 @@ pub use super::domain_match::{RosterStudent, StudentMatchResult, StudentMatchRow
 pub use super::domain_naming::{build_filled_file_name, has_xlsx_extension};
 pub use crate::shared::grading_rdm::to_rdm_value;
 use crate::shared::types::AssessmentType;
+use crate::shared::xlsx::zip_archive::XlsxError;
 
 pub const RDM_MAX_UPLOAD_BYTES: usize = 2 * 1024 * 1024;
 pub const RDM_MAX_SUMATIF_SHEETS: usize = 15;
@@ -106,30 +107,14 @@ pub fn detect_rdm_kind(sheet_names: &[String]) -> Result<RdmKind, AppError> {
     Err(AppError::bad_request("NOT_RDM_TEMPLATE"))
 }
 
-pub fn normalize_student_id_str(raw: &str) -> String {
-    raw.trim().to_owned()
-}
-
-pub fn normalize_student_id_digits(raw: &str) -> String {
-    let trimmed = raw.trim();
-    if trimmed.is_empty() || !trimmed.bytes().all(|b| b.is_ascii_digit()) {
-        return String::new();
-    }
-    let stripped = trimmed.trim_start_matches('0');
-    if stripped.is_empty() {
-        "0".to_owned()
-    } else {
-        stripped.to_owned()
-    }
-}
-
-pub fn normalize_student_id_f64(raw: f64) -> String {
-    if !raw.is_finite() || raw < 0.0 || raw.fract() != 0.0 {
-        return String::new();
-    }
-    format!("{raw:.0}")
-}
-
 pub fn same_name(a: &str, b: &str) -> bool {
     a.trim().to_lowercase() == b.trim().to_lowercase()
+}
+
+pub(super) fn workbook_error(err: XlsxError) -> AppError {
+    match err {
+        XlsxError::Invalid => AppError::bad_request("NOT_RDM_TEMPLATE"),
+        XlsxError::TooLarge => AppError::bad_request("UNCOMPRESSED_FILE_TOO_LARGE"),
+        XlsxError::Write(reason) => AppError::internal(reason),
+    }
 }

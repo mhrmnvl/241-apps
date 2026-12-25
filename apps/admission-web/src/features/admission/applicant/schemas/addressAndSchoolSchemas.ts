@@ -1,15 +1,15 @@
-import * as z from 'zod'
 import {
-  currentYear,
-  requiredPostalCodeSchema,
-  requiredRtRw,
-} from './commonSchemas'
+  optionalField,
+  postalCodeSchema,
+} from '@mts241alikhlash/web-shared/utils/fields'
+import * as z from 'zod'
+import { currentYear, requiredRtRw } from './commonSchemas'
 
 export const addressSchema = z.object({
   street: z.string().trim().min(1, 'Alamat wajib diisi').max(255),
   rt: requiredRtRw('RT'),
   rw: requiredRtRw('RW'),
-  postalCode: requiredPostalCodeSchema,
+  postalCode: postalCodeSchema,
   provinceCode: z.string().min(1, 'Provinsi wajib dipilih'),
   regencyCode: z.string().min(1, 'Kabupaten/Kota wajib dipilih'),
   districtCode: z.string().min(1, 'Kecamatan wajib dipilih'),
@@ -26,11 +26,7 @@ export const schoolSchema = z.object({
     .trim()
     .min(1, 'Nama sekolah asal wajib diisi')
     .max(200),
-  previousSchoolNpsn: z
-    .string()
-    .optional()
-    .default('')
-    .refine((v) => !v || /^\d{8}$/.test(v), 'NPSN harus 8 digit angka'),
+  previousSchoolNpsn: optionalField('npsn'),
   previousSchoolAddress: z.string().max(255).optional().default(''),
   graduationYear: z
     .string()

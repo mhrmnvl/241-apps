@@ -3,13 +3,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import RichQuestionText from './RichQuestionText.vue'
 
-const { uploadImage, getImage, toastError } = vi.hoisted(() => ({
+const { uploadImage, getImage, toastError, compressImage } = vi.hoisted(() => ({
+  compressImage: vi.fn<(file: File) => Promise<File | null>>(),
   uploadImage: vi.fn(),
   getImage: vi.fn(),
   toastError: vi.fn(),
 }))
 vi.mock('../api/examBankApi', () => ({
   examBankApi: { uploadImage, getImage },
+}))
+vi.mock('@mts241alikhlash/web-shared/utils/compress-image', () => ({
+  compressImage,
 }))
 vi.mock('vue-sonner', () => ({
   toast: { error: toastError, success: vi.fn() },
@@ -36,6 +40,7 @@ describe('RichQuestionText', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     URL.createObjectURL = vi.fn(() => 'blob:x')
+    compressImage.mockImplementation((file) => Promise.resolve(file))
   })
 
   it('writes a formula as a data-latex span', async () => {
@@ -58,13 +63,18 @@ describe('RichQuestionText', () => {
       sizeBytes: 10,
     })
     getImage.mockResolvedValue(new Blob(['x']))
+    const smaller = new File(['y'], 'grafik.png', { type: 'image/png' })
+    compressImage.mockResolvedValueOnce(smaller)
     const wrapper = mountEditor()
     await flushPromises()
 
     await (wrapper.vm as unknown as Exposed).uploadImage(
-      new File(['x'], 'grafik.png', { type: 'image/png' }),
+      new File([new Uint8Array(3 * 1024 * 1024)], 'grafik.png', {
+        type: 'image/png',
+      }),
     )
     await flushPromises()
+    expect(uploadImage).toHaveBeenCalledWith(smaller)
 
     const html = String(wrapper.props('modelValue'))
     expect(html).toContain(

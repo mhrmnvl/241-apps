@@ -49,7 +49,7 @@ useBreadcrumbs(() => {
   const name = ctrl.application.value?.fullName
   if (!ctrl.isAdminForm.value || !name || !props.adminApplicationId) return null
   return [
-    { title: 'Admin PSB', href: '/admin' },
+    { title: 'Admin PPDB', href: '/admin' },
     { title: 'Pendaftar', href: '/admin/applicants' },
     { title: name, href: `/admin/applicants/${props.adminApplicationId}` },
     { title: 'Formulir' },

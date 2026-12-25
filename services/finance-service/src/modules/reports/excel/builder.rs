@@ -4,8 +4,8 @@ use platform_core::error::AppError;
 use rust_xlsxwriter::{Format, FormatBorder, Workbook, Worksheet};
 
 use super::{cash_flow_writer, cash_writers, gl_tb_writers, isak35_writers, stage2_writers};
+use crate::clients::identity_lookup::SchoolProfileRef;
 use crate::modules::reports::domain::ReportExportPayload;
-use crate::platform::identity_lookup::SchoolProfileRef;
 use crate::shared::excel::{
     bold_idr_format, finalize_workbook, header_format, idr_format, write_idr_amount,
     write_idr_header,
@@ -13,7 +13,7 @@ use crate::shared::excel::{
 
 pub(crate) fn build_report_workbook(
     payload: &ReportExportPayload,
-    profile: Option<&SchoolProfileRef>,
+    profile: &SchoolProfileRef,
 ) -> Result<Vec<u8>, AppError> {
     let mut workbook = Workbook::new();
     match payload {
@@ -63,7 +63,7 @@ impl<'a> SheetCursor<'a> {
         sheet: &'a mut Worksheet,
         name: &str,
         widths: &[f64],
-        profile: Option<&SchoolProfileRef>,
+        profile: &SchoolProfileRef,
         title: &str,
         subtitle: &str,
     ) -> Result<Self, AppError> {

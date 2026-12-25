@@ -139,7 +139,7 @@ pub(in crate::modules::work_patterns) async fn update_pattern(
 pub(in crate::modules::work_patterns) async fn soft_delete_pattern(
     pool: &PgPool,
     id: Uuid,
-) -> Result<WorkPatternDto, AppError> {
+) -> Result<(), AppError> {
     let mut tx = pool.begin().await?;
     if lock_active_pattern(&mut tx, id).await? {
         return Err(AppError::conflict("CANNOT_DELETE_DEFAULT_PATTERN"));
@@ -153,15 +153,12 @@ pub(in crate::modules::work_patterns) async fn soft_delete_pattern(
     if assigned_count > 0 {
         return Err(AppError::conflict("WORK_PATTERN_IN_USE"));
     }
-    let row: WorkPatternRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
-        "UPDATE work_patterns SET deleted_at = now(), updated_at = now() \
-         WHERE id = $1 RETURNING {PATTERN_COLUMNS}"
-    )))
-    .bind(id)
-    .fetch_one(&mut *tx)
-    .await?;
+    sqlx::query("UPDATE work_patterns SET deleted_at = now(), updated_at = now() WHERE id = $1")
+        .bind(id)
+        .execute(&mut *tx)
+        .await?;
     tx.commit().await?;
-    Ok(WorkPatternDto::from(row))
+    Ok(())
 }
 
 pub(in crate::modules::work_patterns) async fn replace_days(

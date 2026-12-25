@@ -5,7 +5,7 @@ use serde_json::json;
 use uuid::Uuid;
 
 use crate::modules::exam_activities::domain::PolicyPresetRecord;
-use crate::modules::exam_activities::dtos::UpdateActivityPolicyRequest;
+use crate::modules::exam_activities::dto::UpdateActivityPolicyRequest;
 use crate::modules::exam_activities::repo;
 use crate::shared::policy::ExamType;
 use crate::state::ExamState;

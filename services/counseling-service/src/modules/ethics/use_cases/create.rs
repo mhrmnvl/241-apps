@@ -17,7 +17,7 @@ pub(crate) async fn execute(
     write_ethics_audit(
         audit_log,
         actor_user_id,
-        "counseling.ethics.created",
+        "counseling-ethics.create",
         created.id,
         serde_json::to_value(&created).ok(),
     )

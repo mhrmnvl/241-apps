@@ -1,10 +1,10 @@
 mod decorate;
 mod domain;
 mod domain_reports;
-mod dtos;
+mod dto;
 mod http;
 mod http_crud;
-mod http_dtos;
+mod http_dto;
 mod http_reports;
 mod repo;
 mod repo_bulk;

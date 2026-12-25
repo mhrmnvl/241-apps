@@ -3,7 +3,7 @@ use uuid::Uuid;
 
 use crate::shared::enums::JournalSourceType;
 
-pub fn resolve_subledger_void_endpoint(
+pub(crate) fn resolve_subledger_void_endpoint(
     source_type: JournalSourceType,
     source_id: Option<Uuid>,
     entry_number: &str,
@@ -36,7 +36,7 @@ pub fn resolve_subledger_void_endpoint(
     }
 }
 
-pub fn assert_directly_reversible(
+pub(crate) fn assert_directly_reversible(
     source_type: JournalSourceType,
     source_id: Option<Uuid>,
     entry_number: &str,

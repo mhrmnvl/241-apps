@@ -7,6 +7,11 @@ import sys
 MAX_PROD_LINES = 200
 MAX_TEST_LINES = 400
 TEST_SIZE_BASELINE_PATH = pathlib.Path(__file__).with_name("test-size-baseline.json")
+TABLE_WRITERS_PATH = pathlib.Path(__file__).with_name("table-writers.json")
+REQUEST_NAMES_PATH = pathlib.Path(__file__).with_name("request-names.json")
+TABLE_WRITE_RE = re.compile(
+    r"(?<!FOR )(?<!KEY )(?<!DO )\b(?:INSERT\s+INTO|UPDATE)[\s\\]+(?!OF\b|SET\b|SKIP\b|NOWAIT\b)([a-z_]+)"
+)
 SUPER_ADMIN_ALLOWED = pathlib.PurePosixPath(
     "crates/platform-core/src/access_control.rs"
 )
@@ -32,7 +37,20 @@ ROLE_LITERAL_RE = re.compile(
     r'"(' + "|".join(FORBIDDEN_ROLE_LITERALS) + r')"'
 )
 ROLES_FIELD_RE = re.compile(r"\.roles\b")
+HANDLER_RE = re.compile(
+    r"#\[utoipa::path\(.*?\)\]\s*(?:#\[[^\]]*\]\s*)*pub(?:\([^)]*\))? (?:async )?fn (\w+)",
+    re.DOTALL,
+)
 STANDARD_LAYERS = ("envelope_rejection", "apply_standard_layers")
+SERVICE_CALL_RE = re.compile(
+    r"\.(get_data|get_optional|get_page|get_all|post_data|request|request_as)\("
+)
+PERSONAL_FIELDS = {"nik", "birthPlace", "birthDate", "email", "phone", "kkNumber", "npwp"}
+APPLICANT_FIELDS = {"nik", "birthPlace", "birthDate", "email", "phone"}
+PERSONAL_LIST_EXCEPTIONS = {
+    ("admission", "/admissions/applications"): APPLICANT_FIELDS,
+    ("correspondence", "/correspondence/lookups/students"): {"birthPlace", "birthDate"},
+}
 
 
 FILTER_NAMES = {
@@ -176,6 +194,134 @@ def check_test_file_size(
     return None
 
 
+def personal_fields(schema: dict, schemas: dict, seen: frozenset = frozenset()) -> set[str]:
+    if "$ref" in schema:
+        name = schema["$ref"].rsplit("/", 1)[-1]
+        if name in seen or name not in schemas:
+            return set()
+        return personal_fields(schemas[name], schemas, seen | {name})
+    found: set[str] = set()
+    for part in ("allOf", "oneOf", "anyOf"):
+        for option in schema.get(part, []):
+            found |= personal_fields(option, schemas, seen)
+    if isinstance(schema.get("items"), dict):
+        found |= personal_fields(schema["items"], schemas, seen)
+    for name, child in schema.get("properties", {}).items():
+        if name in PERSONAL_FIELDS:
+            found.add(name)
+        elif name not in ("personal", "letterheadSnapshot"):
+            found |= personal_fields(child, schemas, seen)
+    return found
+
+
+def check_personal_lists(
+    root: pathlib.Path, exceptions: dict[tuple[str, str], set[str]] | None = None
+) -> list[str]:
+    allowed = PERSONAL_LIST_EXCEPTIONS if exceptions is None else exceptions
+    errors: list[str] = []
+    returned: dict[tuple[str, str], set[str]] = {}
+    for contract in sorted((root / "contracts").glob("*/openapi.json")):
+        document = json.loads(contract.read_text(encoding="utf-8"))
+        schemas = document.get("components", {}).get("schemas", {})
+        service = contract.parent.name
+        for path, operations in document["paths"].items():
+            answer = operations.get("get", {}).get("responses", {}).get("200", {})
+            schema = answer.get("content", {}).get("application/json", {}).get("schema", {})
+            schema = schemas.get(schema.get("$ref", "").rsplit("/", 1)[-1], schema)
+            fields = schema.get("properties", {})
+            if "meta" not in fields or fields.get("data", {}).get("type") != "array":
+                continue
+            found = personal_fields(fields["data"], schemas)
+            returned[(service, path)] = found
+            extra = sorted(found - allowed.get((service, path), set()))
+            if extra:
+                errors.append(
+                    f"{service} GET {path}: a list must not return {', '.join(extra)} outside personal"
+                )
+    for (service, path), fields in sorted(allowed.items()):
+        gone = sorted(fields - returned.get((service, path), set()))
+        if gone and (root / "contracts" / service).exists():
+            errors.append(
+                f"{service} {path} no longer returns {', '.join(gone)}: remove the exception"
+            )
+    return errors
+
+
+def find_table_writers(root: pathlib.Path) -> dict[str, set[str]]:
+    writers: dict[str, set[str]] = {}
+    for path in sorted(root.glob("services/*/src/**/*.rs")):
+        service, _, *inside = path.relative_to(root / "services").parts
+        if inside[0] == "seeds":
+            continue
+        module = inside[1] if inside[0] == "modules" else inside[0]
+        source = path.read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+        for table in TABLE_WRITE_RE.findall(source):
+            writers.setdefault(f"{service}/{table}", set()).add(module.removesuffix(".rs"))
+    return writers
+
+
+def check_table_writers(root: pathlib.Path, listed: dict | None = None) -> list[str]:
+    if listed is None:
+        listed = json.loads(TABLE_WRITERS_PATH.read_text(encoding="utf-8"))
+    errors = []
+    found = find_table_writers(root)
+    for table, modules in sorted(found.items()):
+        if table not in listed:
+            if len(modules) > 1:
+                names = ", ".join(sorted(modules))
+                errors.append(f"{table} is written by {names}: use one module")
+            continue
+        owner, also = listed[table]["owner"], listed[table]["also"]
+        for module in sorted(modules - {owner} - also.keys()):
+            errors.append(f"{table} belongs to {owner}: {module} must not write it")
+    for table, entry in sorted(listed.items()):
+        for module, reason in sorted(entry["also"].items()):
+            if module not in found.get(table, set()):
+                errors.append(f"{table}: {module} no longer writes it")
+            elif not reason:
+                errors.append(f"{table}: {module} needs a reason")
+    return errors
+
+
+def check_file_name(rel: pathlib.PurePosixPath) -> str | None:
+    if rel.match("services/*/tests/*.rs") and not rel.stem.endswith("_tests"):
+        return f"{rel}: name an integration test file <subject>_tests.rs"
+    if "dtos" in rel.parts or re.search(r"(^|_)dtos$", rel.stem):
+        return f"{rel}: call the file or folder dto"
+    if rel.stem.endswith("_uc"):
+        return f"{rel}: name a use case after its action, without _uc"
+    if rel.parts[0] == "services" and rel.parts[2:4] == ("src", "platform"):
+        return f"{rel}: clients of other services live in src/clients"
+    return None
+
+
+def check_request_names(root: pathlib.Path, known: dict | None = None) -> list[str]:
+    if known is None:
+        known = json.loads(REQUEST_NAMES_PATH.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    for path in sorted((root / "contracts").glob("*/openapi.json")):
+        service = path.parent.name
+        found = set()
+        for methods in json.loads(path.read_text(encoding="utf-8"))["paths"].values():
+            for operation in methods.values():
+                content = operation.get("requestBody", {}).get("content", {})
+                if "$ref" in (schema := content.get("application/json", {}).get("schema", {})):
+                    found.add(schema["$ref"].rsplit("/", 1)[1])
+        old = {name for name in found if not name.endswith("Request")}
+        frozen = set(known.get(service, []))
+        errors += [f"{service}: name the request body {n} <Action><Resource>Request" for n in sorted(old - frozen)]
+        errors += [f"{service}: {n} is gone, take it out of request-names.json" for n in sorted(frozen - old)]
+    return errors
+
+
+def check_duration_names(root: pathlib.Path) -> list[str]:
+    return [
+        f"{path.relative_to(root)}: {name} has the unit in its name, write it in the value (60s, 15m)"
+        for path in sorted((root / "services").glob("*/.env.example"))
+        for name in re.findall(r"(?m)^#? ?([A-Z0-9_]+_(?:MS|SECS|SECONDS|MINUTES|HOURS|DAYS))=", path.read_text(encoding="utf-8"))
+    ]
+
+
 def check_filter_names(root: pathlib.Path) -> list[str]:
     errors = []
     for contract in sorted(root.glob("contracts/*/openapi.json")):
@@ -203,6 +349,9 @@ def check_workspace(
             rel = pathlib.PurePosixPath(rs_file.relative_to(root).as_posix())
             if "target" in rel.parts:
                 continue
+            name_error = check_file_name(rel)
+            if name_error is not None:
+                errors.append(name_error)
             source = rs_file.read_text(encoding="utf-8")
             comment_line = find_comment_line(source)
             if comment_line is not None:
@@ -226,6 +375,17 @@ def check_workspace(
                     errors.append(
                         f"{rel}: router needs envelope_rejection or apply_standard_layers"
                     )
+                if (
+                    rel.parts[0] == "services"
+                    and "ServiceClient" in source
+                    and SERVICE_CALL_RE.search(source)
+                ):
+                    errors.append(
+                        f"{rel}: call other services through crates/service-clients"
+                    )
+                for handler in HANDLER_RE.findall(source):
+                    if not handler.startswith("handle_"):
+                        errors.append(f"{rel}: handler {handler} must start with handle_")
                 if rel != SUPER_ADMIN_ALLOWED:
                     match = ROLE_LITERAL_RE.search(source)
                     if match is not None:
@@ -245,7 +405,14 @@ def main() -> int:
         if len(sys.argv) > 1
         else pathlib.Path(__file__).resolve().parent.parent
     )
-    errors = check_workspace(root) + check_filter_names(root)
+    errors = (
+        check_workspace(root)
+        + check_filter_names(root)
+        + check_personal_lists(root)
+        + check_table_writers(root)
+        + check_request_names(root)
+        + check_duration_names(root)
+    )
     if errors:
         for err in errors:
             print(err, file=sys.stderr)

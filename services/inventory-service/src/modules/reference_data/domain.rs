@@ -7,7 +7,7 @@ use uuid::Uuid;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum InventoryStatusKey {
+pub(crate) enum InventoryStatusKey {
     Available,
     LoanPending,
     LoanApproved,
@@ -17,7 +17,7 @@ pub enum InventoryStatusKey {
 }
 
 impl InventoryStatusKey {
-    pub fn as_db(self) -> &'static str {
+    pub(crate) fn as_db(self) -> &'static str {
         match self {
             Self::Available => "AVAILABLE",
             Self::LoanPending => "LOAN_PENDING",
@@ -28,7 +28,7 @@ impl InventoryStatusKey {
         }
     }
 
-    pub fn from_db(raw: &str) -> Result<Self, AppError> {
+    pub(crate) fn from_db(raw: &str) -> Result<Self, AppError> {
         match raw {
             "AVAILABLE" => Ok(Self::Available),
             "LOAN_PENDING" => Ok(Self::LoanPending),
@@ -43,13 +43,13 @@ impl InventoryStatusKey {
 
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
-pub struct SearchQuery {
+pub(crate) struct SearchQuery {
     pub search: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct InventoryCategoryDto {
+pub(crate) struct InventoryCategoryDto {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -60,7 +60,7 @@ pub struct InventoryCategoryDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct InventoryLocationDto {
+pub(crate) struct InventoryLocationDto {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -73,7 +73,7 @@ pub struct InventoryLocationDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct InventoryConditionDto {
+pub(crate) struct InventoryConditionDto {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -83,7 +83,7 @@ pub struct InventoryConditionDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct InventoryStatusDto {
+pub(crate) struct InventoryStatusDto {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -94,7 +94,7 @@ pub struct InventoryStatusDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct InventoryFundingSourceDto {
+pub(crate) struct InventoryFundingSourceDto {
     pub id: Uuid,
     pub code: String,
     pub name: String,
@@ -104,7 +104,7 @@ pub struct InventoryFundingSourceDto {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct InventoryMetadataDto {
+pub(crate) struct InventoryMetadataDto {
     pub categories: Vec<InventoryCategoryDto>,
     pub locations: Vec<InventoryLocationDto>,
     pub conditions: Vec<InventoryConditionDto>,
@@ -112,11 +112,11 @@ pub struct InventoryMetadataDto {
     pub funding_sources: Vec<InventoryFundingSourceDto>,
 }
 
-pub fn default_true() -> bool {
+pub(crate) fn default_true() -> bool {
     true
 }
 
-pub fn parse_optional_uuid_filter(
+pub(crate) fn parse_optional_uuid_filter(
     field: &str,
     raw: Option<&str>,
 ) -> Result<Option<Uuid>, AppError> {
@@ -131,7 +131,7 @@ pub fn parse_optional_uuid_filter(
         .map_err(|_| AppError::bad_request("INVALID_FILTER").with("field", field))
 }
 
-pub fn percent_to_bps(percent: f64) -> Result<i16, AppError> {
+pub(crate) fn percent_to_bps(percent: f64) -> Result<i16, AppError> {
     if !percent.is_finite() || !(0.0..=100.0).contains(&percent) {
         return Err(AppError::bad_request("DEPRECIATION_OUT_OF_RANGE"));
     }
@@ -148,11 +148,15 @@ pub fn percent_to_bps(percent: f64) -> Result<i16, AppError> {
         .map_err(|_| AppError::bad_request("INVALID_DEPRECIATION"))
 }
 
-pub fn bps_to_percent(bps: i16) -> f64 {
+pub(crate) fn bps_to_percent(bps: i16) -> f64 {
     f64::from(bps) / 100.0
 }
 
-pub fn require_trimmed_len(field: &str, raw: &str, max_len: usize) -> Result<String, AppError> {
+pub(crate) fn require_trimmed_len(
+    field: &str,
+    raw: &str,
+    max_len: usize,
+) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", field));
@@ -165,7 +169,7 @@ pub fn require_trimmed_len(field: &str, raw: &str, max_len: usize) -> Result<Str
     Ok(trimmed.to_owned())
 }
 
-pub fn optional_trimmed_len(
+pub(crate) fn optional_trimmed_len(
     field: &str,
     raw: Option<String>,
     max_len: Option<usize>,
@@ -187,7 +191,7 @@ pub fn optional_trimmed_len(
     Ok(Some(trimmed.to_owned()))
 }
 
-pub fn patch_trimmed_len(
+pub(crate) fn patch_trimmed_len(
     field: &str,
     raw: PatchField<String>,
     max_len: Option<usize>,

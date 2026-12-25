@@ -10,7 +10,7 @@ use uuid::Uuid;
 use crate::modules::schedules::domain::time_slots::{
     CreateTimeSlotInput, TimeSlotDto, UpdateTimeSlotInput,
 };
-use crate::modules::schedules::use_cases::time_slots_uc;
+use crate::modules::schedules::use_cases::time_slots;
 use crate::state::AcademicState;
 
 #[utoipa::path(
@@ -27,7 +27,7 @@ pub(crate) async fn handle_list_time_slots(
     State(state): State<AcademicState>,
 ) -> Result<PaginatedResponse<TimeSlotDto>, AppError> {
     assert_permissions(&user, &["time-slots.read"])?;
-    let rows = time_slots_uc::list_slots(&state.pool).await?;
+    let rows = time_slots::list_slots(&state.pool).await?;
     let total = i64::try_from(rows.len()).unwrap_or(i64::MAX);
     Ok(PaginatedResponse::new(rows, total, 1, total.max(10)))
 }
@@ -50,7 +50,7 @@ pub(crate) async fn handle_get_time_slot(
 ) -> Result<ApiResponse<TimeSlotDto>, AppError> {
     assert_permissions(&user, &["time-slots.read"])?;
     Ok(ApiResponse::ok(
-        time_slots_uc::get_slot(&state.pool, id).await?,
+        time_slots::get_slot(&state.pool, id).await?,
     ))
 }
 
@@ -74,7 +74,7 @@ pub(crate) async fn handle_create_time_slot(
 ) -> Result<ApiResponse<TimeSlotDto>, AppError> {
     assert_permissions(&user, &["time-slots.create"])?;
     Ok(ApiResponse::created(
-        time_slots_uc::create_slot(&state.pool, input).await?,
+        time_slots::create_slot(&state.pool, input).await?,
     ))
 }
 
@@ -100,7 +100,7 @@ pub(crate) async fn handle_update_time_slot(
 ) -> Result<ApiResponse<TimeSlotDto>, AppError> {
     assert_permissions(&user, &["time-slots.update"])?;
     Ok(ApiResponse::ok(
-        time_slots_uc::update_slot(&state.pool, id, input).await?,
+        time_slots::update_slot(&state.pool, id, input).await?,
     ))
 }
 
@@ -122,6 +122,6 @@ pub(crate) async fn handle_delete_time_slot(
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["time-slots.delete"])?;
-    time_slots_uc::delete_slot(&state.pool, id).await?;
+    time_slots::delete_slot(&state.pool, id).await?;
     Ok(StatusCode::NO_CONTENT)
 }

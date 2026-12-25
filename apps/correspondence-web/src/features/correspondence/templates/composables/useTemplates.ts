@@ -1,8 +1,9 @@
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { templatesService } from '../services/templatesService'
 import type {
   CreateCategoryPayload,
@@ -11,12 +12,13 @@ import type {
   UpdateCategoryPayload,
   UpdateTemplatePayload,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useTemplates() {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const queryClient = useQueryClient()
 
-  const currentYear = new Date().getFullYear()
+  const currentYear = currentYearWib()
   const selectedYear = ref<number>(currentYear)
 
   const yearOptions = computed(() => {
@@ -32,9 +34,7 @@ export function useTemplates() {
     return [...new Set(years)].sort((left, right) => right - left)
   })
 
-  const canManage = computed(() =>
-    hasPermission('correspondence-categories.manage'),
-  )
+  const canManage = computed(() => can('correspondence-categories.manage'))
 
   const categoriesQuery = useQuery({
     queryKey: computed(() => [
@@ -49,19 +49,19 @@ export function useTemplates() {
   })
 
   const templatesQuery = useQuery({
-    queryKey: ['correspondence', 'templates'],
+    queryKey: queryKeys.templates,
     queryFn: () => templatesService.listTemplates(),
   })
 
   function invalidateCategories(): void {
     void queryClient.invalidateQueries({
-      queryKey: ['correspondence', 'categories'],
+      queryKey: queryKeys.categories,
     })
   }
 
   function invalidateTemplates(): void {
     void queryClient.invalidateQueries({
-      queryKey: ['correspondence', 'templates'],
+      queryKey: queryKeys.templates,
     })
   }
 

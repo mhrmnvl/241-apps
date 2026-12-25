@@ -86,8 +86,7 @@ pub(crate) async fn upload(
     write_activity_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.activity_document.uploaded",
-        "activity_document",
+        "counseling-activities.upload-document",
         dto.id,
         Some(json!({
             "activityId": activity_id,
@@ -113,8 +112,7 @@ pub(crate) async fn delete(
     write_activity_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.activity_document.deleted",
-        "activity_document",
+        "counseling-activities.delete-document",
         doc_id,
         Some(json!({
             "activityId": activity_id,

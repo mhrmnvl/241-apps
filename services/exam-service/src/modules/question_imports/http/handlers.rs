@@ -15,7 +15,7 @@ use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::modules::question_imports::dtos::{
+use crate::modules::question_imports::dto::{
     ImportPreviewDto, ImportPreviewForm, ImportQuestionsForm, ImportResultDto, ImportTemplateQuery,
 };
 use crate::modules::question_imports::use_cases::{self, ImportInput, ImportPreview, ImportResult};

@@ -9,7 +9,9 @@ Applies to every HTTP handler, response DTO, and emitted OpenAPI contract in `co
 - Success is `{ "statusCode": 200, "message": "Success", "data": ... }`.
 - A list that can grow is paged and adds `"meta": { "page": 1, "limit": 20, "total": 0 }`. Numbers a screen needs besides the rows, such as `counts` or `summary`, also go into `meta`.
 - An error is `{ "statusCode": 409, "code": "CLASS_FULL", "message": "Class full", "data": { "name": "VII-A" } }` and nothing else. `data` holds the values of the refusal, or `null`. A 5xx answer has the same four fields and never tells the cause.
-- DELETE, and an action without a result, answer 204 without a body.
+- DELETE, and an action without a result, answer 204 without a body. A DELETE whose page needs what is left may return it; list it in `EXCEPTIONS` of `scripts/check-api-shape.py`.
+- `meta` never holds a page count; the reader computes it from `total` and `limit`.
+- A list searches with `search` and limits a period with `fromDate` and `toDate`. A date in a body or an answer states its format (`#[schema(format = Date)]`), and a request still accepts a full timestamp for it.
 - Write `message` in US English. Give each refusal that a user can read its own stable `code`; the web owns the Indonesian sentence for it in `packages/web-shared/src/errors/<service>.json`, or in `platform.json` when several services raise the code. `scripts/check-error-codes.py` fails on a code without a sentence, a sentence nobody raises and a value the sentence needs but the service does not give.
 - One code has one status in every service, except that 404 may stand next to it: 404 when the address names nothing, the other status when the body or the current data does. Pick the status by the cause; the same script refuses a code with two others.
   - 400: the request is wrong by itself, or its body names a record that does not exist.
@@ -27,11 +29,26 @@ Applies to every HTTP handler, response DTO, and emitted OpenAPI contract in `co
 - A class code repeats every academic year (`classrooms_year_code_active_key`), so it is never a key between services.
 - One record is `/<resource>/{id}`. A record by its owner is `/<resource>/by-<owner>/{<owner>Id}`. Many records at once are `POST /<resource>/by-ids`. Never call once per row.
 
-Endpoints older than these rules keep their shape until the planned contract cleanup. New and changed endpoints follow them.
+`scripts/check-api-shape.py` reads the contracts and fails on another form of a delete, search, period, date or owner path. An endpoint that must differ stands in its `EXCEPTIONS` with the reason.
+
+## One endpoint per question
+
+- `GET /<resource>/options` feeds a picker: ID, name, number and whether it is active, paged and searchable.
+- `POST /<resource>/by-ids` and `/by-user-ids` answer a known set of records, 1 to 500 IDs; more is `400 TOO_MANY_IDS` (`platform_core::ids::check_batch`).
+- `GET /<resource>/directory` returns every active record for a service that searches in fields of several services.
+- Before adding an endpoint between services, extend one of these with the missing field.
+
+## Personal data
+
+- NIK, birth place and date, email, phone, KK number and NPWP have their own permission (`students.read-personal`, `employees.read-personal`).
+- A response puts them in an object `personal`, which is `null` without the permission. A search by NIK without the permission finds nothing.
+- A list never returns them outside `personal`. `scripts/check-guardrails.py` reads the contracts and knows two exceptions: the applications that admission staff check, and the birth place and date that correspondence prints in a letter.
+- An endpoint between services returns only the fields its callers read.
 
 ## Pagination and Sorting
 
-- Paginated lists accept `page` (>= 1) and `limit` (1..=100).
+- Paginated lists accept `page` (>= 1) and `limit` (1..=100, default 20). `PaginationParams::validated()` is the only place with this rule: a value outside it is a `400 INVALID_PAGINATION`, never a silently shortened list. A service that needs every row calls `ServiceClient::get_all`, a web app calls `fetchAllPages`.
+- Exceptions: `/admissions/internal/payments` takes up to 1,000 rows because the finance queue shows its own notice at 500. The pickers of library and counseling and the blocks of the public site have smaller fixed sizes.
 - `sortBy` is a fixed Rust enum mapped to explicit static SQL columns, never raw user strings.
 - Every sorted query ends with `id ASC` as a deterministic tie-breaker.
 - One filter has one name in every service, checked by `scripts/check-guardrails.py`:

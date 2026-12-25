@@ -89,8 +89,8 @@ pub(super) async fn store_tx(
          (enrollment_id, assessment_item_id, score, adjusted_score, adjusted_by_id, adjusted_at, \
           note, corrected_by_id, corrected_at, updated_at) \
          VALUES ($1, $2, $3, $4, $5, \
-             CASE WHEN $6 AND $4 IS NOT NULL THEN NOW() END, \
-             $7, $8, CASE WHEN $9 THEN NOW() END, NOW()) \
+             CASE WHEN $6 AND $4 IS NOT NULL THEN now() END, \
+             $7, $8, CASE WHEN $9 THEN now() END, now()) \
          ON CONFLICT (enrollment_id, assessment_item_id) DO UPDATE SET \
              score = EXCLUDED.score, \
              adjusted_score = EXCLUDED.adjusted_score, \
@@ -101,7 +101,7 @@ pub(super) async fn store_tx(
              corrected_by_id = EXCLUDED.corrected_by_id, \
              corrected_at = CASE WHEN $9 THEN EXCLUDED.corrected_at \
                  ELSE student_scores.corrected_at END, \
-             updated_at = NOW() \
+             updated_at = now() \
          WHERE student_scores.deleted_at IS NULL",
     )
     .bind(enrollment_id)

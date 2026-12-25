@@ -4,15 +4,13 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::enrollment_lookup::EnrollmentSummary;
 use crate::modules::homeroom::access::{
     HomeroomScope, ensure_homeroom_access, resolve_print_header,
 };
 use crate::modules::homeroom::domain::{HOMEROOM_ENROLLMENT_LIMIT, cmp_name};
-use crate::modules::homeroom::dtos::{
-    AbsenceTotalsDto, LeggerDto, LeggerStudentDto, LeggerSubjectDto,
-};
-use crate::modules::homeroom::repo::homeroom_extras;
-use crate::platform::enrollment_lookup::EnrollmentSummary;
+use crate::modules::homeroom::dto::{LeggerDto, LeggerStudentDto, LeggerSubjectDto};
+use crate::shared::attendance_days::absence_days;
 use crate::shared::grading::{
     ReportCardScoreRow, SubjectGradeRow, calculate_subject_grades, class_averages,
     competition_rank, group_scores_by_subject, round2,
@@ -20,6 +18,7 @@ use crate::shared::grading::{
 use crate::shared::grading_query::resolve_passing_scores_for_rows;
 use crate::shared::rapor_builder::find_submitted_scores_batch;
 use crate::shared::rapor_layout::arrange_nilai_subjects;
+use crate::shared::rapor_types::PrintedAbsenceDto;
 use crate::shared::signers::resolve_homeroom_semester;
 use crate::state::AssessmentState;
 
@@ -27,7 +26,7 @@ struct GradedLeggerRow<'a> {
     enrollment: &'a EnrollmentSummary,
     grades: Vec<SubjectGradeRow>,
     average: Option<f64>,
-    absence: AbsenceTotalsDto,
+    absence: PrintedAbsenceDto,
 }
 
 async fn load_layout_subjects(
@@ -108,7 +107,7 @@ fn grade_enrollments<'a>(
     submitted: &HashMap<Uuid, Vec<ReportCardScoreRow>>,
     passing_map: &HashMap<(Uuid, Uuid, Uuid), i32>,
     default_passing: i32,
-    attendance_map: &HashMap<Uuid, AbsenceTotalsDto>,
+    attendance_map: &HashMap<Uuid, PrintedAbsenceDto>,
 ) -> Vec<GradedLeggerRow<'a>> {
     let mut rows: Vec<GradedLeggerRow<'a>> = enrollments
         .iter()
@@ -175,10 +174,10 @@ pub(crate) async fn get_legger(
         ),
     )?;
     let enrollment_ids: Vec<Uuid> = enrollments.iter().map(|e| e.id).collect();
-    let grade_id = header.classroom.as_ref().and_then(|c| c.grade_id);
+    let grade_id = header.classroom.as_ref().map(|c| c.grade_id);
     let (submitted, attendance_map, mut candidates) = tokio::try_join!(
         find_submitted_scores_batch(&state.pool, state.academic.as_ref(), &enrollment_ids),
-        homeroom_extras::get_attendance_counts_batch(&state.pool, &enrollment_ids),
+        absence_days(&state.pool, &enrollment_ids),
         load_layout_subjects(state, grade_id),
     )?;
     let flat_rows: Vec<ReportCardScoreRow> = submitted.values().flatten().cloned().collect();

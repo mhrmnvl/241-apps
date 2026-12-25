@@ -66,14 +66,7 @@ pub(crate) async fn handle_create_loan(
     assert_permissions(&user, &["inventory-loans.create"])?;
     let requester_id = user.user_uuid()?;
     let created = create_loan::execute(&state.pool, &state.tz, requester_id, input).await?;
-    write_circulation_audit(
-        &state,
-        user.user_id,
-        "inventory_loan.create",
-        "inventory_loan",
-        created.id,
-    )
-    .await;
+    write_circulation_audit(&state, user.user_id, "inventory-loans.create", created.id).await;
     Ok(ApiResponse::created(created))
 }
 
@@ -122,13 +115,6 @@ pub(crate) async fn handle_return_loan(
     assert_permissions(&user, &["inventory-loans.update"])?;
     let actor_id = user.user_uuid()?;
     let returned = return_loan::execute(&state.pool, &state.tz, actor_id, id, input).await?;
-    write_circulation_audit(
-        &state,
-        user.user_id,
-        "inventory_loan.return",
-        "inventory_loan",
-        returned.id,
-    )
-    .await;
+    write_circulation_audit(&state, user.user_id, "inventory-loans.return", returned.id).await;
     Ok(ApiResponse::ok(returned))
 }

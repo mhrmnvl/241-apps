@@ -87,7 +87,7 @@ const onSubmit = handleSubmit(async (values) => {
 <template>
   <FormDialog
     :open="open"
-    :title="`${initialData ? 'Edit' : 'Tambah'} Tipe Jam`"
+    :title="`${initialData ? 'Ubah' : 'Tambah'} Tipe Jam`"
     description="Atur kode, nama, durasi baku, jenis, dan hari berlaku tipe jam."
     :submit-label="initialData ? 'Simpan' : 'Tambah'"
     submitting-label="Menyimpan..."
@@ -108,7 +108,6 @@ const onSubmit = handleSubmit(async (values) => {
         />
       </FormControl>
     </FloatingField>
-
     <FloatingField
       v-slot="{ componentField }"
       name="name"
@@ -122,7 +121,6 @@ const onSubmit = handleSubmit(async (values) => {
         />
       </FormControl>
     </FloatingField>
-
     <FloatingField
       v-slot="{ componentField }"
       name="defaultDurationMinutes"
@@ -145,7 +143,6 @@ const onSubmit = handleSubmit(async (values) => {
         </p>
       </div>
     </FloatingField>
-
     <div class="space-y-2">
       <Label for="time-slot-type-is-lesson">Jenis</Label>
       <div class="flex items-center gap-3 rounded-md border p-3">
@@ -163,7 +160,6 @@ const onSubmit = handleSubmit(async (values) => {
         </div>
       </div>
     </div>
-
     <div class="space-y-2">
       <Label>Hari Berlaku</Label>
       <div class="flex flex-wrap gap-2">

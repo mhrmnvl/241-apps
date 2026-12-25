@@ -3,11 +3,11 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::student_lookup::{
+    EnrollmentSearchQuery, StudentLookupRef, StudentSearchQuery, StudentStatusFilter,
+};
 use crate::modules::bills::dto::BulkSppRequest;
 use crate::modules::fee_configs::{FeeTypeRow, find_fee_type_by_id};
-use crate::platform::student_lookup::{
-    EnrollmentSearchQuery, StudentSearchQuery, StudentStatusFilter,
-};
 use crate::shared::enums::BillingCycle;
 use crate::shared::money::assert_positive_rupiah;
 use crate::state::FinanceState;
@@ -34,6 +34,19 @@ pub(super) struct TargetStudent {
     pub user_id: Uuid,
     pub nis: String,
     pub full_name: String,
+}
+
+impl From<StudentLookupRef> for TargetStudent {
+    fn from(student: StudentLookupRef) -> Self {
+        let name = student.full_name.as_deref().map_or("", str::trim);
+        let full_name = if name.is_empty() { &student.nis } else { name }.to_owned();
+        Self {
+            student_id: student.id,
+            user_id: student.user_id,
+            nis: student.nis,
+            full_name,
+        }
+    }
 }
 
 pub(super) async fn resolve_targets(
@@ -125,7 +138,6 @@ async fn resolve_from_student_search(
             status: Some(StudentStatusFilter::Active),
             grade_id,
             classroom_id,
-            limit: Some(1000),
         })
         .await?;
     let mut seen = HashSet::new();
@@ -136,19 +148,7 @@ async fn resolve_from_student_search(
         {
             continue;
         }
-        let full_name = student
-            .full_name
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .unwrap_or(&student.nis)
-            .to_owned();
-        targets.push(TargetStudent {
-            student_id: student.id,
-            user_id: student.user_id,
-            nis: student.nis,
-            full_name,
-        });
+        targets.push(student.into());
     }
     Ok(targets)
 }
@@ -163,35 +163,18 @@ async fn resolve_from_explicit_user_ids(
         .copied()
         .filter(|id| seen.insert(*id))
         .collect();
-    let mut student_ids = Vec::with_capacity(unique_user_ids.len());
-    for &user_id in &unique_user_ids {
-        let student_id = state
-            .student_lookup
-            .find_student_id_by_user_id(user_id)
-            .await?
-            .ok_or_else(|| AppError::not_found("STUDENT_NOT_FOUND").with("userId", user_id))?;
-        student_ids.push(student_id);
-    }
-    let students = state.student_lookup.list_by_ids(&student_ids).await?;
-    let by_user: HashMap<Uuid, _> = students.into_iter().map(|s| (s.user_id, s)).collect();
-    let mut targets = Vec::with_capacity(unique_user_ids.len());
-    for user_id in unique_user_ids {
-        let student = by_user
-            .get(&user_id)
-            .ok_or_else(|| AppError::not_found("STUDENT_NOT_FOUND").with("userId", user_id))?;
-        let full_name = student
-            .full_name
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .unwrap_or(&student.nis)
-            .to_owned();
-        targets.push(TargetStudent {
-            student_id: student.id,
-            user_id: student.user_id,
-            nis: student.nis.clone(),
-            full_name,
-        });
-    }
-    Ok(targets)
+    let students = state
+        .student_lookup
+        .find_by_user_ids(&unique_user_ids)
+        .await?;
+    let mut by_user: HashMap<Uuid, _> = students.into_iter().map(|s| (s.user_id, s)).collect();
+    unique_user_ids
+        .into_iter()
+        .map(|user_id| {
+            by_user
+                .remove(&user_id)
+                .map(TargetStudent::from)
+                .ok_or_else(|| AppError::not_found("STUDENT_NOT_FOUND").with("userId", user_id))
+        })
+        .collect()
 }

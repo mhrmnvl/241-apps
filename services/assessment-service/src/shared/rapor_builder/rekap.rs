@@ -6,8 +6,7 @@ use tokio::task::JoinSet;
 use uuid::Uuid;
 
 use super::queries_scores::find_submitted_scores_batch;
-use crate::platform::academic_lookup::SemesterTypeCode;
-use crate::platform::enrollment_lookup::{
+use crate::clients::enrollment_lookup::{
     EnrollmentLookupPort, EnrollmentSearchQuery, EnrollmentSummary,
 };
 use crate::shared::grading::{
@@ -19,13 +18,6 @@ use crate::state::AssessmentState;
 
 const HISTORY_LIMIT: i64 = 50;
 const HISTORY_CONCURRENCY: usize = 4;
-
-const fn semester_kind(type_code: SemesterTypeCode) -> &'static str {
-    match type_code {
-        SemesterTypeCode::Even => "genap",
-        SemesterTypeCode::Odd => "ganjil",
-    }
-}
 
 async fn load_published_enrollment_ids(
     state: &AssessmentState,
@@ -157,7 +149,7 @@ fn assemble_rekap_matrices(
     out
 }
 
-pub async fn build_rekap_for_students(
+pub(super) async fn build_rekap_for_students(
     state: &AssessmentState,
     student_ids: &[Uuid],
     default_passing_score: i32,
@@ -191,7 +183,7 @@ pub async fn build_rekap_for_students(
         .collect();
     let kind_map: HashMap<Uuid, &'static str> = semesters
         .into_iter()
-        .map(|s| (s.id, semester_kind(s.type_code)))
+        .map(|s| (s.id, if s.is_even() { "genap" } else { "ganjil" }))
         .collect();
     Ok(assemble_rekap_matrices(
         histories,
@@ -212,7 +204,7 @@ mod tests {
     use async_trait::async_trait;
 
     use super::*;
-    use crate::platform::enrollment_lookup::ClassroomEnrollmentCount;
+    use crate::clients::enrollment_lookup::ClassroomEnrollmentCount;
 
     struct DelayedEnrollmentPort {
         inflight: AtomicUsize,

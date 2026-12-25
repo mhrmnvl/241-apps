@@ -1,4 +1,5 @@
 import { computed, ref, watch, type Ref } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useQuery } from '@tanstack/vue-query'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { useSemestersQuery } from '@/features/lookup/semester'
@@ -26,7 +27,7 @@ export function useScoreExport() {
     semesters,
     (list) => {
       if (list.length === 0 || semesterId.value) return
-      const active = list.find((s) => s.isActive) ?? list[0]
+      const active = findActive(list)
       if (active) semesterId.value = active.id
     },
     { immediate: true },

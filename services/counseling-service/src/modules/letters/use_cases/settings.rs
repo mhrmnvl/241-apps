@@ -21,8 +21,11 @@ async fn hydrate_settings(
     let mut ids = Vec::new();
     ids.extend(record.logo_attachment_id);
     ids.extend(record.stamp_attachment_id);
-    let att_map = repo::relations::find_attachments_map_by_ids(&state.pool, &ids).await?;
-    Ok(map_settings_dto(record, &att_map))
+    let (att_map, school) = tokio::try_join!(
+        repo::relations::find_attachments_map_by_ids(&state.pool, &ids),
+        state.profile_lookup.get_school_profile(),
+    )?;
+    Ok(map_settings_dto(record, school, &att_map))
 }
 
 pub(crate) async fn get_settings(state: &CounselingState) -> Result<LetterSettingsDto, AppError> {
@@ -42,8 +45,7 @@ pub(crate) async fn update_settings(
     write_letter_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.letter_settings.updated",
-        "counseling_letter_settings",
+        "counseling-letters.update-settings",
         dto.id,
         Some(json!({
             "institutionCode": dto.institution_code,
@@ -91,8 +93,7 @@ pub(crate) async fn upload_asset(
     write_letter_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.letter_settings.asset_updated",
-        "counseling_letter_settings",
+        "counseling-letters.upload-asset",
         dto.id,
         Some(json!({ "kind": kind, "attachmentId": new_id })),
     )
@@ -123,8 +124,7 @@ pub(crate) async fn update_counter(
     write_letter_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.letter_counter.updated",
-        "counseling_sequence_counter",
+        "counseling-letters.update-counter",
         Uuid::nil(),
         Some(json!({
             "letterType": dto.letter_type,

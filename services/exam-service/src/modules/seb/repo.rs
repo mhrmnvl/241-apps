@@ -133,7 +133,7 @@ pub(super) async fn update(
         "UPDATE seb_configs \
          SET name = COALESCE($2, name), \
              is_active = COALESCE($3, is_active), \
-             updated_at = NOW() \
+             updated_at = now() \
          WHERE id = $1 \
          RETURNING id, name, config_key, storage_key, is_active, created_by_id, created_at, updated_at",
     )

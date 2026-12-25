@@ -17,6 +17,7 @@ import type {
   TitleSortBy,
   UpdateTitleInput,
 } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const SORT_COLUMN_MAP: Record<string, TitleSortBy> = {
   title: 'TITLE',
@@ -49,19 +50,19 @@ export function useTitles() {
   }))
 
   const titlesQuery = useQuery({
-    queryKey: ['library', 'titles', queryParams],
+    queryKey: queryKeys.titlesList(queryParams),
     queryFn: () => catalogService.listTitles(queryParams.value),
   })
 
   const categoriesQuery = useQuery({
-    queryKey: ['library', 'categories'],
+    queryKey: queryKeys.categories,
     queryFn: () => catalogService.listCategories(),
   })
 
   async function invalidate() {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['library', 'titles'] }),
-      queryClient.invalidateQueries({ queryKey: ['library', 'dashboard'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.titles }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
     ])
   }
 

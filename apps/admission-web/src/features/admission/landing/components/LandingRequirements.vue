@@ -52,7 +52,7 @@ const { target, visible } = useInView()
           <p class="font-semibold text-[#203f73]">Tips menyiapkan berkas</p>
           <p class="mt-1">
             Foto atau pindai berkasmu sampai tulisannya terbaca jelas, lalu
-            simpan sebagai JPG, PNG, atau PDF dengan ukuran di bawah 5 MB.
+            simpan sebagai JPG, PNG, atau PDF dengan ukuran di bawah 10 MB.
             Tenang, kalau ada yang perlu diperbaiki, panitia akan memberi tahu
             lewat akunmu.
           </p>

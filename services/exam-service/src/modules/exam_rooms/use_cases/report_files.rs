@@ -11,7 +11,7 @@ use crate::modules::exam_rooms::domain::attendance_scope::{
 };
 use crate::modules::exam_rooms::domain::report_rules::assert_replaceable_status;
 use crate::modules::exam_rooms::domain::reports::ExamRoomReportAttachment;
-use crate::modules::exam_rooms::dtos::RoomReportDto;
+use crate::modules::exam_rooms::dto::RoomReportDto;
 use crate::modules::exam_rooms::repo;
 use crate::shared::multipart::UploadedFilePart;
 use crate::shared::teacher_scope::has_permission;
@@ -20,18 +20,12 @@ use crate::state::ExamState;
 
 use super::report_context::{load_editable_context, load_report_context, report_audit_reason};
 use super::report_view::get_room_report;
-use super::{PERM_MANAGE_ALL, audit_mirror};
+use super::{PERM_MANAGE_ALL, audit_mirror, settle_upload};
 
 pub(crate) struct DownloadedReportFile {
     pub(crate) bytes: Vec<u8>,
     pub(crate) attachment: ExamRoomReportAttachment,
     pub(crate) room: ExamRoom,
-}
-
-pub(crate) async fn discard_object(state: &ExamState, key: &str) {
-    if let Err(err) = state.storage.delete(key).await {
-        tracing::warn!(storage_key = %key, error = %err, "failed best-effort S3 object delete");
-    }
 }
 
 async fn upload_report_attachment(
@@ -80,23 +74,11 @@ pub(crate) async fn submit_room_report(
         &reason,
     )
     .await;
-    let (submitted, previous_key) = match result {
-        Ok(pair) => pair,
-        Err(err) => {
-            discard_object(state, &attachment.storage_key).await;
-            return Err(err);
-        }
-    };
-    if let Some(old_key) = previous_key
-        && old_key != attachment.storage_key
-    {
-        discard_object(state, &old_key).await;
-    }
+    let submitted = settle_upload(state, &attachment.storage_key, result).await?;
     audit_mirror(
         state,
         actor_id,
-        "exam.room_report.submit",
-        "exam_room_report",
+        "exam-rooms.submit-report",
         submitted.id,
         json!({
             "roomId": ctx.room.id,
@@ -134,23 +116,11 @@ pub(crate) async fn replace_room_report_file(
         &reason,
     )
     .await;
-    let (replaced, previous_key) = match result {
-        Ok(pair) => pair,
-        Err(err) => {
-            discard_object(state, &attachment.storage_key).await;
-            return Err(err);
-        }
-    };
-    if let Some(old_key) = previous_key
-        && old_key != attachment.storage_key
-    {
-        discard_object(state, &old_key).await;
-    }
+    let replaced = settle_upload(state, &attachment.storage_key, result).await?;
     audit_mirror(
         state,
         actor_id,
-        "exam.room_report.replace_file",
-        "exam_room_report",
+        "exam-rooms.replace-report-file",
         replaced.id,
         json!({
             "roomId": ctx.room.id,

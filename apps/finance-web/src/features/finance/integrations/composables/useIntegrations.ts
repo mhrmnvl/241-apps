@@ -2,7 +2,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
@@ -11,14 +11,15 @@ import type {
   PostPayrollRunPayload,
 } from '../../shared/types'
 import { integrationsService } from '../services/integrationsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export const ADMISSION_QUEUE_LIMIT = 500
 
 export function useIntegrations() {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const queryClient = useQueryClient()
 
-  const canPost = computed(() => hasPermission('finance-integrations.post'))
+  const canPost = computed(() => can('finance-integrations.post'))
   const canAccess = canPost
 
   const payrollYearFilter = ref<string>('ALL')
@@ -53,19 +54,19 @@ export function useIntegrations() {
   })
 
   const cashAccountsQuery = useQuery({
-    queryKey: ['finance', 'cash-accounts'],
+    queryKey: queryKeys.cashAccounts,
     queryFn: () => accountsService.listCashAccounts(),
     enabled: canAccess,
   })
 
   const accountsQuery = useQuery({
-    queryKey: ['finance', 'accounts'],
+    queryKey: queryKeys.accounts,
     queryFn: () => accountsService.listAccounts(),
     enabled: canAccess,
   })
 
   const fundsQuery = useQuery({
-    queryKey: ['finance', 'funds'],
+    queryKey: queryKeys.funds,
     queryFn: () => fundsService.listFunds(),
     enabled: canAccess,
   })

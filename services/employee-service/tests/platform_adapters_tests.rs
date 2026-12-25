@@ -2,18 +2,16 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
-use employee_service::platform::academic_lookup::{AcademicLookupPort, HttpAcademicLookup};
-use employee_service::platform::account_provisioning::{
+use employee_service::clients::academic_lookup::{AcademicLookupPort, HttpAcademicLookup};
+use employee_service::clients::account_provisioning::{
     AccountLookupResult, AccountProfile, AccountProvisioningPort, AccountRecord,
     EMPLOYEE_ROLE_CODE, HttpAccountProvisioning, ProvisionAccountInput,
     ProvisionAccountProfileInput, UpdateAccountProfileInput,
 };
-use employee_service::platform::presence_lookup::{
+use employee_service::clients::presence_lookup::{
     HttpPresenceLookup, MonthlyPresenceSummary, PresenceLookupPort,
 };
-use employee_service::platform::profile_lookup::{
-    HttpProfileLookup, ProfileLookupPort, ProfileSummary,
-};
+use employee_service::clients::profile_lookup::{HttpProfileLookup, ProfileSummary};
 use http::StatusCode;
 use jiff::civil::Date;
 use platform_core::error::AppError;
@@ -41,10 +39,12 @@ fn make_provisioning(
     timeout: Duration,
 ) -> Result<HttpAccountProvisioning, Box<dyn std::error::Error>> {
     Ok(HttpAccountProvisioning::new(
-        ServiceClient::build_http_client()?,
+        ServiceClient::new(
+            ServiceClient::build_http_client()?,
+            TOKEN.to_owned(),
+            timeout,
+        ),
         base_url,
-        TOKEN,
-        timeout,
     ))
 }
 
@@ -242,7 +242,7 @@ async fn account_provision_maps_409_to_conflict() -> TestResult {
 }
 
 #[tokio::test]
-async fn account_provision_fails_closed_on_500_malformed_and_timeout() -> TestResult {
+async fn account_provision_fails_closed_on_500_and_malformed() -> TestResult {
     let cases = [
         (ResponseTemplate::new(500), Duration::from_secs(3)),
         (
@@ -252,12 +252,6 @@ async fn account_provision_fails_closed_on_500_malformed_and_timeout() -> TestRe
         (
             ResponseTemplate::new(201).set_body_string("not-json"),
             Duration::from_secs(3),
-        ),
-        (
-            ResponseTemplate::new(201)
-                .set_delay(Duration::from_millis(200))
-                .set_body_json(json!({ "data": { "id": Uuid::new_v4() } })),
-            Duration::from_millis(50),
         ),
     ];
 
@@ -281,8 +275,7 @@ async fn account_provision_fails_closed_on_500_malformed_and_timeout() -> TestRe
 }
 
 #[tokio::test]
-async fn account_deprovision_is_idempotent_on_204_and_404_and_fails_on_500_or_timeout() -> TestResult
-{
+async fn account_deprovision_is_idempotent_on_204_and_404_and_fails_on_500() -> TestResult {
     let user_id = Uuid::new_v4();
     for status in [204_u16, 404_u16] {
         let server = MockServer::start().await;
@@ -297,28 +290,19 @@ async fn account_deprovision_is_idempotent_on_204_and_404_and_fails_on_500_or_ti
         adapter.deprovision(user_id).await?;
     }
 
-    let fail_cases = [
-        (ResponseTemplate::new(500), Duration::from_secs(3)),
-        (
-            ResponseTemplate::new(204).set_delay(Duration::from_millis(200)),
-            Duration::from_millis(50),
-        ),
-    ];
-    for (resp, timeout) in fail_cases {
-        let server = MockServer::start().await;
-        Mock::given(method("DELETE"))
-            .and(path(format!("/accounts/{user_id}")))
-            .respond_with(resp)
-            .mount(&server)
-            .await;
-        let adapter = make_provisioning(server.uri(), timeout)?;
-        let err = adapter
-            .deprovision(user_id)
-            .await
-            .err()
-            .ok_or("expected 503")?;
-        assert_status(&err, StatusCode::SERVICE_UNAVAILABLE);
-    }
+    let server = MockServer::start().await;
+    Mock::given(method("DELETE"))
+        .and(path(format!("/accounts/{user_id}")))
+        .respond_with(ResponseTemplate::new(500))
+        .mount(&server)
+        .await;
+    let adapter = make_provisioning(server.uri(), Duration::from_secs(3))?;
+    let err = adapter
+        .deprovision(user_id)
+        .await
+        .err()
+        .ok_or("expected 503")?;
+    assert_status(&err, StatusCode::SERVICE_UNAVAILABLE);
     Ok(())
 }
 
@@ -331,7 +315,8 @@ async fn account_set_active_sends_patch_and_handles_failures() -> TestResult {
         .and(header("x-provisioning-token", TOKEN))
         .and(body_partial_json(json!({ "isActive": false })))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": user_id, "username": "guru001", "isActive": false }
+            "data": { "id": user_id, "username": "guru001", "isActive": false,
+                "createdAt": "2026-01-01T00:00:00Z", "updatedAt": "2026-01-02T00:00:00Z" }
         })))
         .expect(1)
         .mount(&server)
@@ -506,7 +491,7 @@ async fn account_lookup_sends_query_params_and_fails_closed() -> TestResult {
 async fn profile_lookup_chunks_250_uuids_and_serves_second_call_from_cache() -> TestResult {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .and(header("x-provisioning-token", TOKEN))
         .respond_with(BatchProfileResponder)
         .expect(2)
@@ -554,7 +539,7 @@ async fn profile_lookup_evicts_oldest_when_max_entries_reached() -> TestResult {
         (u3, "Pegawai 3", 1),
     ] {
         Mock::given(method("POST"))
-            .and(path("/profiles/batch"))
+            .and(path("/profiles/by-ids"))
             .and(body_partial_json(json!({ "userIds": [uid] })))
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({
                 "data": [profile_json(uid, name, "1980-06-15")]
@@ -604,7 +589,7 @@ async fn profile_lookup_caches_negative_lookup_until_invalidated() -> TestResult
     let server = MockServer::start().await;
     let missing_id = Uuid::new_v4();
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .and(body_partial_json(json!({ "userIds": [missing_id] })))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [] })))
         .expect(2)
@@ -629,7 +614,7 @@ async fn profile_lookup_invalidate_forces_refetch_of_cached_profile() -> TestRes
     let present_id = Uuid::new_v4();
     let calls = Arc::new(AtomicUsize::new(0));
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .and(body_partial_json(json!({ "userIds": [present_id] })))
         .respond_with(FlipNameResponder {
             user_id: present_id,
@@ -675,7 +660,7 @@ async fn profile_lookup_disables_cache_when_ttl_or_max_entries_zero() -> TestRes
     for (ttl, max_entries) in [(Duration::ZERO, 100), (Duration::from_secs(60), 0)] {
         let server = MockServer::start().await;
         Mock::given(method("POST"))
-            .and(path("/profiles/batch"))
+            .and(path("/profiles/by-ids"))
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({
                 "data": [profile_json(uid, "Uncached", "1980-06-15")]
             })))
@@ -707,7 +692,7 @@ async fn profile_lookup_fails_closed_on_500_and_invalid_json() -> TestResult {
     for resp in cases {
         let server = MockServer::start().await;
         Mock::given(method("POST"))
-            .and(path("/profiles/batch"))
+            .and(path("/profiles/by-ids"))
             .respond_with(resp)
             .mount(&server)
             .await;

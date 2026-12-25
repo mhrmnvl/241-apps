@@ -9,10 +9,10 @@ use super::reader_queries::{
     load_wave,
 };
 use super::row_app::{APP_SELECT_COLS, AppDbRow, build_detail_base};
+use crate::clients::reference_lookup::ReferenceLookupPort;
 use crate::modules::applicant::domain::dto_detail::ApplicationDetailDto;
 use crate::modules::applicant::domain::dto_parts::NamedRefDto;
 use crate::modules::waves::dto::AcademicYearRefDto;
-use crate::platform::reference_lookup::ReferenceLookupPort;
 
 async fn attach_refs(
     detail: &mut ApplicationDetailDto,
@@ -81,7 +81,7 @@ async fn hydrate_detail(
     Ok(detail)
 }
 
-pub async fn find_application_detail_by_user(
+pub(crate) async fn find_application_detail_by_user(
     pool: &PgPool,
     lookup: &dyn ReferenceLookupPort,
     user_id: Uuid,
@@ -101,7 +101,7 @@ pub async fn find_application_detail_by_user(
     Ok(Some(detail))
 }
 
-pub async fn find_application_detail_by_id(
+pub(crate) async fn find_application_detail_by_id(
     pool: &PgPool,
     lookup: &dyn ReferenceLookupPort,
     application_id: Uuid,

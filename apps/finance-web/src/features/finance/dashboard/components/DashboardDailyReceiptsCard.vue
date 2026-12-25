@@ -65,7 +65,7 @@ const dateInputId = useId()
         </div>
 
         <div class="rounded-md border bg-muted/20 p-3">
-          <p class="text-xs text-muted-foreground">Tabungan Santri</p>
+          <p class="text-xs text-muted-foreground">Tabungan Siswa</p>
           <p class="mt-1 text-lg font-semibold text-foreground tabular-nums">
             {{ formatRupiah(dailyReceipts.savings) }}
           </p>

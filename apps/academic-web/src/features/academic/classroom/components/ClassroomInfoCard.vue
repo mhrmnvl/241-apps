@@ -34,8 +34,7 @@ const emit = defineEmits<{
         size="sm"
         @click="emit('manage')"
       >
-        <Pencil class="size-3.5" />
-        Edit
+        <Pencil class="size-3.5" /> Ubah
       </Button>
     </CardHeader>
     <CardContent variant="standard">
@@ -48,9 +47,7 @@ const emit = defineEmits<{
         </div>
         <div>
           <dt class="text-muted-foreground">Alias</dt>
-          <dd class="font-medium">
-            {{ currentClassroom?.name || '-' }}
-          </dd>
+          <dd class="font-medium">{{ currentClassroom?.name || '-' }}</dd>
         </div>
         <div>
           <dt class="text-muted-foreground">Tingkat</dt>
@@ -62,9 +59,7 @@ const emit = defineEmits<{
         </div>
         <div>
           <dt class="text-muted-foreground">Kapasitas</dt>
-          <dd class="font-medium">
-            {{ currentClassroom?.capacity ?? '-' }}
-          </dd>
+          <dd class="font-medium">{{ currentClassroom?.capacity ?? '-' }}</dd>
         </div>
         <div>
           <dt class="text-muted-foreground">Tahun Ajaran</dt>

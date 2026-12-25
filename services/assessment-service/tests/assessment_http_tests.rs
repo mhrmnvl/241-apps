@@ -358,18 +358,10 @@ async fn assessment_items_list_excludes_final_override_and_soft_deleted(
     assert_eq!(patched["data"]["name"], "uh 1");
     assert_eq!(patched["data"]["kktp"], 80);
 
-    assert_eq!(
-        del(&ctx, &format!("/assessment-items/{id1}"), "t2")
-            .await?
-            .0,
-        StatusCode::FORBIDDEN
-    );
-    assert_eq!(
-        del(&ctx, &format!("/assessment-items/{id1}"), "t1")
-            .await?
-            .0,
-        StatusCode::NO_CONTENT
-    );
+    let (status, _) = del(&ctx, &format!("/assessment-items/{id1}"), "t2").await?;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    let (status, _) = del(&ctx, &format!("/assessment-items/{id1}"), "t1").await?;
+    assert_eq!(status, StatusCode::NO_CONTENT);
     assert_eq!(
         get(&ctx, &format!("/assessment-items/{id1}"), "t1")
             .await?
@@ -385,6 +377,15 @@ async fn assessment_items_list_excludes_final_override_and_soft_deleted(
         .await?
         .1["meta"]["total"],
         0
+    );
+    assert_eq!(
+        common::recorded_actions(&ctx.server).await?,
+        [
+            "assessment-items.create",
+            "assessment-items.create",
+            "assessment-items.update",
+            "assessment-items.delete"
+        ]
     );
     Ok(())
 }
@@ -657,6 +658,16 @@ async fn student_scores_bulk_tristate_roster_and_assigned_homeroom(pool: PgPool)
         .ok_or("enr2")?;
     assert_eq!(row2["correctedById"], homeroom_user.to_string());
     assert!(!row2["correctedAt"].is_null());
+    assert_eq!(
+        common::recorded_actions(&ctx.server).await?,
+        [
+            "assessment-items.create",
+            "student-scores.save",
+            "student-scores.save",
+            "student-scores.save",
+            "student-scores.save"
+        ]
+    );
     Ok(())
 }
 
@@ -833,6 +844,14 @@ async fn exam_item_imports_and_adjustments_flows(pool: PgPool) -> TestResult {
             adj_after["data"]["rows"][0]["adjustedScore"].as_f64()
         ),
         (Some(true), Some(64.0), Some(75.0))
+    );
+    assert_eq!(
+        common::recorded_actions(&ctx.server).await?,
+        [
+            "student-scores.import-exam",
+            "assessment-items.create",
+            "exam-scores.adjust"
+        ]
     );
     Ok(())
 }

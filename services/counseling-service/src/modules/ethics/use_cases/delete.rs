@@ -16,7 +16,7 @@ pub(crate) async fn execute(
     write_ethics_audit(
         audit_log,
         actor_user_id,
-        "counseling.ethics.deleted",
+        "counseling-ethics.delete",
         id,
         None,
     )

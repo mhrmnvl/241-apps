@@ -39,7 +39,6 @@ describe('academic router landingPath and guards', () => {
     for (const [path, name] of [
       ['/setting/weekly-holiday', 'weekly-holiday'],
       ['/setting/passing-score', 'passing-score'],
-      ['/setting/school-identity', 'school-identity'],
     ] as const) {
       const resolved = router.resolve(path)
       expect(resolved.name, path).toBe(name)
@@ -184,7 +183,7 @@ describe('academic router landingPath and guards', () => {
     expect(parentRelation.meta.requiredPermission).toBe('students.update')
   })
 
-  it('registers graduation, alumni, extracurricular, and achievement routes completing the full 55-route matrix', () => {
+  it('registers graduation, alumni, extracurricular, and achievement routes completing the full 54-route matrix', () => {
     const graduation = router.resolve('/academic/graduation')
     expect(graduation.name).toBe('graduation')
     expect(graduation.meta.requiredPermission).toBe('graduations.read')
@@ -207,7 +206,6 @@ describe('academic router landingPath and guards', () => {
       '/academic/info',
       '/setting/weekly-holiday',
       '/setting/passing-score',
-      '/setting/school-identity',
       '/setting/academic-calendar-type',
       '/setting/semester-type',
       ...REFERENCE_LISTS.map((list) => `/setting/${list.path}`),
@@ -245,7 +243,7 @@ describe('academic router landingPath and guards', () => {
       '/student/achievement',
     ]
 
-    expect(allPaths).toHaveLength(55)
+    expect(allPaths).toHaveLength(54)
     for (const path of allPaths) {
       expect(router.resolve(path).name, `route ${path}`).not.toBe('not-found')
     }

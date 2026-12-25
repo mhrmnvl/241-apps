@@ -1,6 +1,7 @@
 use axum::Json;
-use axum::extract::{Path, State};
+use axum::extract::State;
 use platform_core::error::AppError;
+use platform_core::ids::check_batch;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use serde::{Deserialize, Serialize};
@@ -11,8 +12,6 @@ use crate::modules::profiles::address_policy::{CreateAddressDto, ProfileAddressR
 use crate::modules::profiles::repo::batch_repo;
 use crate::modules::profiles::use_cases::manage_addresses;
 use crate::state::IdentityState;
-
-const MAX_BATCH_USERS: usize = 200;
 
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -36,24 +35,6 @@ pub struct AddressesForUserDto {
 }
 
 #[utoipa::path(
-    get,
-    path = "/profiles/by-role/{roleCode}",
-    operation_id = "list_user_ids_by_role",
-    tag = "Profiles",
-    security(("provisioning_token" = [])),
-    params(("roleCode" = String, Path, description = "Role code")),
-    responses((status = 200, body = ApiResponse<Vec<String>>), (status = 401))
-)]
-pub async fn list_by_role(
-    State(state): State<IdentityState>,
-    _prov: ProvisioningToken,
-    Path(role_code): Path<String>,
-) -> Result<ApiResponse<Vec<String>>, AppError> {
-    let ids = batch_repo::find_user_ids_by_role(&state.pool, &role_code).await?;
-    Ok(ApiResponse::ok(ids))
-}
-
-#[utoipa::path(
     post,
     path = "/addresses",
     operation_id = "record_address",
@@ -62,7 +43,7 @@ pub async fn list_by_role(
     request_body = RecordAddressDto,
     responses((status = 201, body = ApiResponse<ProfileAddressResponseDto>), (status = 400), (status = 401), (status = 404))
 )]
-pub async fn record_address(
+pub async fn handle_record_address(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Json(dto): Json<RecordAddressDto>,
@@ -80,14 +61,12 @@ pub async fn record_address(
     request_body = BatchAddressLookupDto,
     responses((status = 200, body = ApiResponse<Vec<AddressesForUserDto>>), (status = 400), (status = 401))
 )]
-pub async fn batch_addresses(
+pub async fn handle_batch_addresses(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
     Json(dto): Json<BatchAddressLookupDto>,
 ) -> Result<ApiResponse<Vec<AddressesForUserDto>>, AppError> {
-    if dto.user_ids.len() > MAX_BATCH_USERS {
-        return Err(AppError::bad_request("TOO_MANY_USER_IDS").with("max", 200));
-    }
+    check_batch(dto.user_ids.len())?;
     let rows = batch_repo::find_addresses_by_user_ids(&state.pool, &dto.user_ids).await?;
     let data = rows
         .into_iter()

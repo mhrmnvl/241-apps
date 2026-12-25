@@ -1,22 +1,20 @@
 use std::fmt::Display;
 use std::str::FromStr;
 
-use platform_core::error::AppError;
 use serde::de::value::StrDeserializer;
 use serde::{Deserialize, Deserializer, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
-pub use crate::platform::academic_lookup::{AcademicYearRef, ClassroomRef, GradeRef, SemesterRef};
-pub use crate::platform::admission_lookup::{AdmissionApplicationRef, AdmissionStatusFilter};
-pub use crate::platform::student_lookup::{StudentLookupRef, StudentStatusFilter};
-
-pub const MIN_REFERENCE_LIMIT: i64 = 1;
-pub const MAX_REFERENCE_LIMIT: i64 = 1000;
+pub(crate) use crate::clients::academic_lookup::{
+    AcademicYearRef, ClassroomRef, GradeRef, SemesterRef,
+};
+pub(crate) use crate::clients::admission_lookup::{AdmissionApplicationRef, AdmissionStatusFilter};
+pub(crate) use crate::clients::student_lookup::{StudentLookupRef, StudentStatusFilter};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AcademicYearRefDto {
+pub(crate) struct AcademicYearRefDto {
     pub id: Uuid,
     pub name: String,
     pub is_active: bool,
@@ -24,7 +22,7 @@ pub struct AcademicYearRefDto {
 
 impl AcademicYearRefDto {
     #[must_use]
-    pub fn from_ref(item: AcademicYearRef, is_active: bool) -> Self {
+    pub(crate) fn from_ref(item: AcademicYearRef, is_active: bool) -> Self {
         Self {
             id: item.id,
             name: item.name,
@@ -36,7 +34,7 @@ impl AcademicYearRefDto {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct ListClassroomsQuery {
+pub(crate) struct ListClassroomsQuery {
     #[serde(default, deserialize_with = "deserialize_opt_from_str")]
     pub academic_year_id: Option<Uuid>,
     #[serde(default, deserialize_with = "deserialize_opt_from_str")]
@@ -46,7 +44,7 @@ pub struct ListClassroomsQuery {
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct SearchStudentsQuery {
+pub(crate) struct SearchStudentsQuery {
     #[serde(default, deserialize_with = "deserialize_opt_string")]
     pub search: Option<String>,
     #[serde(default, deserialize_with = "deserialize_opt_enum")]
@@ -56,13 +54,15 @@ pub struct SearchStudentsQuery {
     #[serde(default, deserialize_with = "deserialize_opt_from_str")]
     pub classroom_id: Option<Uuid>,
     #[serde(default, deserialize_with = "deserialize_opt_from_str")]
+    pub page: Option<i64>,
+    #[serde(default, deserialize_with = "deserialize_opt_from_str")]
     pub limit: Option<i64>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct SearchApplicantsQuery {
+pub(crate) struct SearchApplicantsQuery {
     #[serde(default, deserialize_with = "deserialize_opt_string")]
     pub search: Option<String>,
     #[serde(default, deserialize_with = "deserialize_opt_enum")]
@@ -70,19 +70,9 @@ pub struct SearchApplicantsQuery {
     #[serde(default, deserialize_with = "deserialize_opt_from_str")]
     pub wave_id: Option<Uuid>,
     #[serde(default, deserialize_with = "deserialize_opt_from_str")]
+    pub page: Option<i64>,
+    #[serde(default, deserialize_with = "deserialize_opt_from_str")]
     pub limit: Option<i64>,
-}
-
-pub(super) fn validate_optional_limit(limit: Option<i64>) -> Result<Option<i64>, AppError> {
-    if let Some(val) = limit
-        && !(MIN_REFERENCE_LIMIT..=MAX_REFERENCE_LIMIT).contains(&val)
-    {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
-            .with("field", "limit")
-            .with("min", MIN_REFERENCE_LIMIT)
-            .with("max", MAX_REFERENCE_LIMIT));
-    }
-    Ok(limit)
 }
 
 fn deserialize_opt_string<'de, D>(deserializer: D) -> Result<Option<String>, D::Error>
@@ -136,16 +126,6 @@ mod tests {
     use super::*;
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
-
-    #[test]
-    fn validates_reference_limit_bounds() -> TestResult {
-        assert_eq!(validate_optional_limit(None)?, None);
-        assert_eq!(validate_optional_limit(Some(1))?, Some(1));
-        assert_eq!(validate_optional_limit(Some(1000))?, Some(1000));
-        assert!(validate_optional_limit(Some(0)).is_err());
-        assert!(validate_optional_limit(Some(1001)).is_err());
-        Ok(())
-    }
 
     #[test]
     fn deserializes_blank_query_values_as_none() -> TestResult {

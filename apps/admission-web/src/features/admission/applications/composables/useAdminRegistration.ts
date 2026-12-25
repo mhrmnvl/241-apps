@@ -55,7 +55,7 @@ export function useAdminRegistration() {
     onError: (err: unknown) => {
       registerError.value = readServiceError(
         err,
-        'Gagal mendaftarkan calon santri.',
+        'Gagal mendaftarkan calon siswa.',
       )
     },
   })

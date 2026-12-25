@@ -24,7 +24,7 @@ pub(crate) struct ListAnnouncementsQuery {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AnnouncementWaveDto {
+pub(crate) struct AnnouncementWaveDto {
     pub id: Uuid,
     pub name: String,
     pub code: String,
@@ -42,7 +42,7 @@ impl From<AnnouncementWaveInfo> for AnnouncementWaveDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct AnnouncementDto {
+pub(crate) struct AnnouncementDto {
     pub id: Uuid,
     pub title: String,
     pub content: String,

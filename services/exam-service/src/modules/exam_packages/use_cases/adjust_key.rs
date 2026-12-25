@@ -6,7 +6,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::modules::exam_packages::domain::AdjustedPackageItemKey;
-use crate::modules::exam_packages::dtos::AdjustPackageItemKeyRequest;
+use crate::modules::exam_packages::dto::AdjustPackageItemKeyRequest;
 use crate::modules::exam_packages::repo;
 use crate::modules::exam_packages::repo::rescore::ItemKeyAdjustment;
 use crate::modules::exam_packages::use_cases::audit_package_action;
@@ -103,7 +103,7 @@ pub(crate) async fn adjust_item_key(
     audit_package_action(
         state,
         actor_id,
-        "exam.package.adjust_key",
+        "exam-packages.adjust-key",
         package_id,
         json!({
             "packageId": package_id,

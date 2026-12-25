@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import type { Semester } from '../types'
 
 export function getRolloverSourceSemesters(
@@ -31,7 +32,7 @@ export function resolveDefaultRolloverPair(semesters: readonly Semester[]): {
 
   const activeOdd = semesters.find((s) => s.isActive && s.type.code === 'ODD')
 
-  const activeSemester = semesters.find((s) => s.isActive)
+  const activeSemester = findActive(semesters)
   const sameYearOdd = activeSemester
     ? semesters.find(
         (s) =>

@@ -20,9 +20,9 @@ function makeEditorial(
         {
           fileId: null,
           builtInSrc: '/hero/baiat.webp',
-          title: 'Baiat Santri',
-          caption: 'Kegiatan santri.',
-          alt: 'Santri mengikuti baiat',
+          title: 'Baiat Siswa',
+          caption: 'Kegiatan siswa.',
+          alt: 'Siswa mengikuti baiat',
         },
       ],
     },

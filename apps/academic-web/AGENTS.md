@@ -1,6 +1,6 @@
 # academic-web
 
-Vue 3 + Vite SPA for 241 Academic in the Rust + Bun `241-apps` monorepo.
+Vue 3 + Vite SPA for Akademik in the Rust + Bun `241-apps` monorepo.
 
 - Read [README.md](README.md) and root [AGENTS.md](../../AGENTS.md) before editing.
 - Run `bun run --filter academic-web validate` before claiming done.

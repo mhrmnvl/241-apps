@@ -21,7 +21,7 @@ use crate::modules::{
 };
 use crate::state::AdmissionState;
 
-pub const MAX_UPLOAD_BODY_BYTES: usize = 6 * 1024 * 1024;
+pub const MAX_UPLOAD_BODY_BYTES: usize = 11 * 1024 * 1024;
 pub const UPLOAD_REQUEST_TIMEOUT_SECS: u64 = 30;
 
 pub fn build_router(state: AdmissionState) -> Router {

@@ -1,6 +1,7 @@
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   queryEnum,
   queryInt,
@@ -20,6 +21,7 @@ import type {
 } from '../types'
 import { downloadLetterArchiveWithToast } from './downloadArchive'
 import { useOutgoingMutations } from './useOutgoingMutations'
+import { queryKeys } from '@/shared/queryKeys'
 
 const STATUS_FILTER_VALUES = [
   'ALL',
@@ -47,10 +49,10 @@ function resolveSortField(id: string | undefined): OutgoingLetterSortField {
 }
 
 export function useOutgoingLetters() {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const mutations = useOutgoingMutations()
 
-  const currentYear = new Date().getFullYear()
+  const currentYear = currentYearWib()
   const page = useQueryState('page', queryInt(1))
   const pageSize = useQueryState('limit', queryPageSize())
   const yearFilter = useQueryState('year', yearCodec)
@@ -76,16 +78,10 @@ export function useOutgoingLetters() {
     ].sort((left, right) => right - left),
   )
 
-  const canCreate = computed(() =>
-    hasPermission('correspondence-letters.create'),
-  )
-  const canUpdate = computed(() =>
-    hasPermission('correspondence-letters.update'),
-  )
-  const canDelete = computed(() =>
-    hasPermission('correspondence-letters.delete'),
-  )
-  const canVoid = computed(() => hasPermission('correspondence-letters.void'))
+  const canCreate = computed(() => can('correspondence-letters.create'))
+  const canUpdate = computed(() => can('correspondence-letters.update'))
+  const canDelete = computed(() => can('correspondence-letters.delete'))
+  const canVoid = computed(() => can('correspondence-letters.void'))
 
   const listQueryParams = computed<ListOutgoingLettersQuery>(() => ({
     page: page.value,
@@ -109,12 +105,12 @@ export function useOutgoingLetters() {
   })
 
   const categoriesQuery = useQuery({
-    queryKey: ['correspondence', 'categories', 'outgoing'],
+    queryKey: queryKeys.categoriesOutgoing,
     queryFn: () => templatesService.listCategories(),
   })
 
   const settingQuery = useQuery({
-    queryKey: ['correspondence', 'settings'],
+    queryKey: queryKeys.settings,
     queryFn: () => settingsService.getSetting(),
   })
 

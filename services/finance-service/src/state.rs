@@ -8,12 +8,12 @@ use platform_core::identity::IdentityPort;
 use platform_core::storage::ObjectStoragePort;
 use sqlx::PgPool;
 
-use crate::platform::academic_lookup::AcademicLookupPort;
-use crate::platform::admission_lookup::AdmissionLookupPort;
-use crate::platform::admission_payments::AdmissionPaymentsPort;
-use crate::platform::identity_lookup::IdentityLookupPort;
-use crate::platform::payroll_runs::PayrollRunsPort;
-use crate::platform::student_lookup::StudentLookupPort;
+use crate::clients::academic_lookup::AcademicLookupPort;
+use crate::clients::admission_lookup::AdmissionLookupPort;
+use crate::clients::admission_payments::AdmissionPaymentsPort;
+use crate::clients::identity_lookup::IdentityLookupPort;
+use crate::clients::payroll_runs::PayrollRunsPort;
+use crate::clients::student_lookup::StudentLookupPort;
 
 #[derive(Clone)]
 pub struct FinanceState {

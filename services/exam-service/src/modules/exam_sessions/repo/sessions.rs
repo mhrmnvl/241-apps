@@ -6,13 +6,13 @@ use uuid::Uuid;
 use crate::modules::exam_sessions::domain::{ExamClient, ExamSession};
 use crate::shared::policy::ExamPolicy;
 
-pub use super::session_queries::{
+pub(crate) use super::session_queries::{
     StudentSeatInfo, find_due_ids, find_event_names_by_ids, find_in_progress_ids_by_activity,
     find_page_by_schedule, find_seat_with_room, list_by_student_and_schedules,
 };
 use super::{SESSION_COLS, SessionRow, is_pg_unique_violation};
 
-pub struct NewExamSession {
+pub(crate) struct NewExamSession {
     pub schedule_id: Uuid,
     pub student_id: Uuid,
     pub user_id: Uuid,
@@ -29,7 +29,7 @@ pub struct NewExamSession {
     pub policy: ExamPolicy,
 }
 
-pub async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ExamSession>, AppError> {
+pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ExamSession>, AppError> {
     let sql = format!("SELECT {SESSION_COLS} FROM exam_sessions WHERE id = $1");
     let row: Option<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
@@ -38,7 +38,7 @@ pub async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ExamSession>, 
     row.map(TryInto::try_into).transpose()
 }
 
-pub async fn find_by_schedule_and_student(
+pub(crate) async fn find_by_schedule_and_student(
     pool: &PgPool,
     schedule_id: Uuid,
     student_id: Uuid,
@@ -54,7 +54,7 @@ pub async fn find_by_schedule_and_student(
     row.map(TryInto::try_into).transpose()
 }
 
-pub async fn create_initial(
+pub(crate) async fn create_initial(
     pool: &PgPool,
     input: &NewExamSession,
 ) -> Result<Option<ExamSession>, AppError> {
@@ -91,10 +91,10 @@ pub async fn create_initial(
     }
 }
 
-pub async fn record_violations(pool: &PgPool, id: Uuid, count: i32) -> Result<(), AppError> {
+pub(crate) async fn record_violations(pool: &PgPool, id: Uuid, count: i32) -> Result<(), AppError> {
     sqlx::query(
         "UPDATE exam_sessions
-         SET violation_count = $2, updated_at = NOW()
+         SET violation_count = $2, updated_at = now()
          WHERE id = $1 AND status = 'IN_PROGRESS' AND violation_count < $2",
     )
     .bind(id)

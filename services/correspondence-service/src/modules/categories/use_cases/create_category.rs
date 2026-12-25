@@ -1,4 +1,4 @@
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::error::AppError;
 use serde_json::json;
 
@@ -13,21 +13,16 @@ pub(crate) async fn execute(
 ) -> Result<LetterCategory, AppError> {
     let validated = input.validate()?;
     let created = repo::create(&state.pool, &validated).await?;
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(actor_user_id.to_owned()),
-            action: "correspondence-categories.create".to_owned(),
-            resource: "letter_category".to_owned(),
-            resource_id: Some(created.id.to_string()),
-            metadata: Some(json!({
-                "name": created.name,
-                "code": created.code,
-                "defaultLayout": created.default_layout,
-            })),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_user_id.to_owned()),
+        "correspondence-categories.create",
+        Some(created.id.to_string()),
+        Some(json!({
+            "name": created.name,
+            "code": created.code,
+            "defaultLayout": created.default_layout,
+        })),
     )
     .await;
     Ok(created)

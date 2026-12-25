@@ -9,7 +9,7 @@ use crate::shared::date::require_date;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct EmployeePositionDto {
+pub(crate) struct EmployeePositionDto {
     pub id: Uuid,
     pub position_id: Uuid,
     pub hire_date: Date,
@@ -19,15 +19,17 @@ pub struct EmployeePositionDto {
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateEmployeePositionInput {
+pub(crate) struct CreateEmployeePositionInput {
     pub position_id: Uuid,
+    #[schema(format = Date)]
     pub hire_date: String,
     pub is_primary: Option<bool>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateEmployeePositionInput {
+pub(crate) struct UpdateEmployeePositionInput {
+    #[schema(format = Date)]
     pub hire_date: Option<String>,
     pub is_primary: Option<bool>,
 }

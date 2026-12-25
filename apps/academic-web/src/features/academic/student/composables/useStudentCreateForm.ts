@@ -28,6 +28,7 @@ import {
   isValidParent,
   type FieldName,
 } from './studentWizardSteps'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useStudentCreateForm() {
   const router = useRouter()
@@ -36,7 +37,7 @@ export function useStudentCreateForm() {
 
   const canReadClassrooms = computed(() => can('classrooms.read'))
   const canReadOccupations = computed(() => can('occupations.read'))
-  const canReadProfiles = computed(() => can('profiles.read'))
+  const canReadProfiles = computed(() => can('users.read'))
 
   const { values, validateField, setFieldValue } = useForm({
     validationSchema: toTypedSchema(studentCreateSchema),
@@ -85,20 +86,20 @@ export function useStudentCreateForm() {
   })
 
   const gradesQuery = useQuery({
-    queryKey: ['academic', 'grades', 'active'],
+    queryKey: queryKeys.gradesActive,
     queryFn: async () =>
       (await gradeApi.list()).filter((grade) => grade.isActive),
     enabled: canReadClassrooms,
   })
 
   const classroomsQuery = useQuery({
-    queryKey: ['academic', 'classrooms', 'active', 'all'],
+    queryKey: queryKeys.classroomsActiveAll,
     queryFn: () => classroomApi.list({ isActive: true }),
     enabled: canReadClassrooms,
   })
 
   const occupationsQuery = useQuery({
-    queryKey: ['academic', 'reference-list', OCCUPATIONS.path],
+    queryKey: queryKeys.referenceList(OCCUPATIONS.path),
     queryFn: () => referenceListApi.list(OCCUPATIONS),
     enabled: computed(
       () => canReadOccupations.value && wizard.activeStep.value >= 4,
@@ -173,7 +174,7 @@ export function useStudentCreateForm() {
           isPrimary: parent.isPrimary,
         })),
       })
-      void queryClient.invalidateQueries({ queryKey: ['academic', 'students'] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.students })
       toast.success('Siswa baru berhasil disimpan.')
       void router.push(
         resolvePostCreatePath(created.userId, canReadProfiles.value),

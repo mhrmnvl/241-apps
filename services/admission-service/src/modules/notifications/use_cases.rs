@@ -7,7 +7,7 @@ use super::repo;
 use crate::shared::enums::AdmissionNotificationType;
 use crate::shared::response::QueueResponse;
 
-pub async fn notify(
+pub(crate) async fn notify(
     pool: &PgPool,
     application_id: Uuid,
     kind: AdmissionNotificationType,
@@ -18,7 +18,7 @@ pub async fn notify(
     Ok(())
 }
 
-pub async fn notify_best_effort(
+pub(crate) async fn notify_best_effort(
     pool: &PgPool,
     application_id: Uuid,
     kind: AdmissionNotificationType,
@@ -35,16 +35,7 @@ pub async fn notify_best_effort(
     }
 }
 
-pub async fn notify_scope(
-    pool: &PgPool,
-    wave_id: Option<Uuid>,
-    title: &str,
-    message: &str,
-) -> Result<u64, AppError> {
-    repo::create_for_scope(pool, wave_id, title, message).await
-}
-
-pub async fn notify_scope_in_tx(
+pub(crate) async fn notify_scope_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     wave_id: Option<Uuid>,
     title: &str,

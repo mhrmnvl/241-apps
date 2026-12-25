@@ -5,11 +5,11 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::final_scores_build::blank_subject_shell;
+use crate::clients::academic_lookup::{PassingScoreQuery, TeachingAssignmentDetail};
 use crate::modules::homeroom::access::{
     PERM_HOMEROOM_READ_ALL, PERM_SCORES_MANAGE, PERM_SCORES_UPDATE, has_permission,
 };
 use crate::modules::homeroom::dtos_final::FinalScoreSubjectDto;
-use crate::platform::academic_lookup::{PassingScoreQuery, TeachingAssignmentDetail};
 use crate::state::AssessmentState;
 
 pub(super) struct EditableScope(HashSet<Uuid>);

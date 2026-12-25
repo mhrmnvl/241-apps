@@ -57,7 +57,6 @@ const {
           </Button>
         </AlertDescription>
       </Alert>
-
       <FloatingField
         v-slot="{ componentField }"
         name="title"
@@ -68,11 +67,10 @@ const {
           <Input
             v-bind="componentField"
             name="title"
-            placeholder="mis. Rapat Komite & Orang Tua Santri"
+            placeholder="mis. Rapat Komite & Orang Tua Siswa"
           />
         </FormControl>
       </FloatingField>
-
       <AgendaScheduleFields
         :start-time="values.startTime ?? ''"
         :end-time="values.endTime ?? ''"
@@ -81,7 +79,6 @@ const {
         @update:start-time="setFieldValue('startTime', $event)"
         @update:end-time="setFieldValue('endTime', $event)"
       />
-
       <FloatingField
         v-slot="{ componentField }"
         name="location"
@@ -96,7 +93,6 @@ const {
           />
         </FormControl>
       </FloatingField>
-
       <div class="space-y-1.5">
         <Label>Keterangan</Label>
         <RichTextEditor
@@ -105,7 +101,6 @@ const {
         />
       </div>
     </div>
-
     <template #footer>
       <Button
         type="button"

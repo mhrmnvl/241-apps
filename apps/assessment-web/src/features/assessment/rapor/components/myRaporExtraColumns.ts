@@ -80,9 +80,10 @@ export const myRaporPersonalityColumns: DataTableColumnDef<ReportCardPersonality
       meta: {
         align: 'center',
         mobileLabel: 'Predikat',
-        mobileValue: (row: ReportCardPersonalityDto) => row.letter ?? '-',
+        mobileValue: (row: ReportCardPersonalityDto) =>
+          row.word ?? row.letter ?? '-',
       },
-      cell: ({ row }) => mutedDash(row.original.letter),
+      cell: ({ row }) => mutedDash(row.original.word ?? row.original.letter),
     },
     {
       accessorKey: 'description',
@@ -112,9 +113,9 @@ export const myRaporExtracurricularColumns: DataTableColumnDef<ReportCardExtracu
         align: 'center',
         mobileLabel: 'Predikat',
         mobileValue: (row: ReportCardExtracurricularDto) =>
-          row.predicate ?? '-',
+          row.word ?? row.predicate ?? '-',
       },
-      cell: ({ row }) => mutedDash(row.original.predicate),
+      cell: ({ row }) => mutedDash(row.original.word ?? row.original.predicate),
     },
     {
       accessorKey: 'description',

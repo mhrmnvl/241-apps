@@ -1,5 +1,5 @@
 import { computed, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useAuthSession, useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   examPackageService,
   type ChangeResult,
@@ -13,7 +13,8 @@ import type {
 const EDITABLE: ExamPackageStatus[] = ['DRAFT', 'RETURNED', 'APPROVED']
 
 export function usePackageBuilder(id: MaybeRefOrGetter<string>) {
-  const { user, hasPermission } = useAuthSession()
+  const { user } = useAuthSession()
+  const { can } = useRoleGuard()
   const pkg = ref<ExamPackageView | null>(null)
   const loading = ref(true)
   const loadFailed = ref(false)
@@ -25,12 +26,12 @@ export function usePackageBuilder(id: MaybeRefOrGetter<string>) {
     () =>
       pkg.value !== null &&
       (pkg.value.createdById === user.value?.id ||
-        hasPermission('exam-questions.manage-all')),
+        can('exam-questions.manage-all')),
   )
 
   const canEdit = computed(() => {
     const current = pkg.value
-    if (current === null || !hasPermission('exam-packages.update')) {
+    if (current === null || !can('exam-packages.update')) {
       return false
     }
     return EDITABLE.includes(current.status) && owns.value

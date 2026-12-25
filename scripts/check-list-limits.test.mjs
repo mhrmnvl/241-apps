@@ -44,12 +44,10 @@ describe('listLimitProblems', () => {
     expect(listLimitProblems(FILE, source)).toEqual([])
   })
 
-  test('accepts the finance pickers until their endpoints page', () => {
+  test('refuses a large limit in the finance pickers too', () => {
     const file =
       'apps/finance-web/src/features/finance/bills/composables/useBillsReferences.ts'
     const picker = 'referencesService.searchStudents({ limit: 1000 })'
-    expect(listLimitProblems(file, picker)).toEqual([])
-    expect(listLimitProblems(FILE, picker)).toHaveLength(1)
-    expect(listLimitProblems(file, 'list({ limit: 1000 })')).toHaveLength(1)
+    expect(listLimitProblems(file, picker)).toHaveLength(1)
   })
 })

@@ -4,7 +4,7 @@ import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { AlertTriangle } from '@lucide/vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { ServiceUnavailable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import {
@@ -23,6 +23,7 @@ import {
 } from '../utils/billingRecap'
 import ArrearsFeeTypeProgressCard from './ArrearsFeeTypeProgressCard.vue'
 import ArrearsGradeProgressCard from './ArrearsGradeProgressCard.vue'
+import { queryKeys } from '@/shared/queryKeys'
 
 const props = defineProps<{
   active: boolean
@@ -30,12 +31,10 @@ const props = defineProps<{
   academicYearId: string
 }>()
 
-const { hasPermission } = useAuthSession()
-const canReadBills = computed(() => hasPermission('finance-bills.read'))
+const { can } = useRoleGuard()
+const canReadBills = computed(() => can('finance-bills.read'))
 const canReadFeeConfigs = computed(
-  () =>
-    hasPermission('finance-fee-configs.read') ||
-    hasPermission('finance-fee-configs.manage'),
+  () => can('finance-fee-configs.read') || can('finance-fee-configs.manage'),
 )
 
 const queryParams = computed(() => ({
@@ -46,19 +45,19 @@ const queryParams = computed(() => ({
 }))
 
 const billsQuery = useQuery({
-  queryKey: ['finance', 'reports', 'billing-recap-bills', queryParams],
+  queryKey: queryKeys.reportsBillingRecapBills(queryParams),
   queryFn: () => billsService.listAllForRecap(queryParams.value),
   enabled: computed(() => props.active && canReadBills.value),
 })
 
 const studentsQuery = useQuery({
-  queryKey: ['finance', 'references', 'students', 'all'],
-  queryFn: () => referencesService.searchStudents({ limit: 1000 }),
+  queryKey: queryKeys.referencesStudentsAll,
+  queryFn: () => referencesService.searchStudents(),
   enabled: computed(() => props.active && canReadBills.value),
 })
 
 const feeTypesQuery = useQuery({
-  queryKey: ['finance', 'fee-configs', 'types'],
+  queryKey: queryKeys.feeConfigsTypes,
   queryFn: () => feeConfigsService.listFeeTypes(),
   enabled: computed(() => props.active && canReadFeeConfigs.value),
 })
@@ -98,7 +97,7 @@ function exportGradeRecap() {
     'rekap-progres-per-kelas.csv',
     [
       'Tingkat / Kelas',
-      'Jumlah Santri',
+      'Jumlah Siswa',
       'Jumlah Tagihan',
       'Total Tagihan',
       'Terbayar',
@@ -155,15 +154,12 @@ function exportFeeTypeRecap() {
         tagihan dan realisasi pembayaran.
       </AlertDescription>
     </Alert>
-
     <div
       v-else-if="billsQuery.isPending.value"
       class="space-y-3"
     >
-      <Skeleton class="h-32 w-full" />
-      <Skeleton class="h-32 w-full" />
+      <Skeleton class="h-32 w-full" /> <Skeleton class="h-32 w-full" />
     </div>
-
     <ServiceUnavailable
       v-else-if="billsQuery.isError.value"
       subject="Rekap progres tagihan"
@@ -171,7 +167,6 @@ function exportFeeTypeRecap() {
       :retry="() => void billsQuery.refetch()"
       :is-retrying="billsQuery.isFetching.value"
     />
-
     <Empty
       v-else-if="bills.length === 0"
       class="border"
@@ -184,7 +179,6 @@ function exportFeeTypeRecap() {
         </EmptyDescription>
       </EmptyHeader>
     </Empty>
-
     <template v-else>
       <Alert
         v-if="isTruncated"
@@ -193,20 +187,17 @@ function exportFeeTypeRecap() {
         <AlertTriangle aria-hidden="true" />
         <AlertTitle>Batas Pengambilan Data Tercapai</AlertTitle>
         <AlertDescription>
-          Rekap progres menghitung
-          {{ formatNumber(bills.length) }} dari total
+          Rekap progres menghitung {{ formatNumber(bills.length) }} dari total
           {{ formatNumber(totalBillsCount) }} tagihan (maksimal 1.000 tagihan
           pertama). Persempit filter pos dana atau tahun ajaran untuk melihat
           seluruh data.
         </AlertDescription>
       </Alert>
-
       <ArrearsGradeProgressCard
         :rows="gradeProgress.rows"
         :totals="gradeProgress.totals"
         @export="exportGradeRecap"
       />
-
       <ArrearsFeeTypeProgressCard
         :rows="feeTypeProgress.rows"
         :totals="feeTypeProgress.totals"

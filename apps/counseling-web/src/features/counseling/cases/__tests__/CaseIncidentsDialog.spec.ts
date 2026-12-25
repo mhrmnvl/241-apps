@@ -87,9 +87,9 @@ describe('CaseIncidentsDialog error handling', () => {
     await flushPromises()
 
     const dialogBodyText = document.body.textContent ?? ''
-    expect(dialogBodyText).toContain('Daftar insiden santri belum bisa dimuat')
+    expect(dialogBodyText).toContain('Daftar insiden siswa belum bisa dimuat')
     expect(dialogBodyText).not.toContain(
-      'Belum ada catatan pelanggaran atau kesiangan untuk santri ini.',
+      'Belum ada catatan pelanggaran atau kesiangan untuk siswa ini.',
     )
 
     const saveBtn = Array.from(document.body.querySelectorAll('button')).find(

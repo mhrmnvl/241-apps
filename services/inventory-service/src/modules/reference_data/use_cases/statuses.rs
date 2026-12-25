@@ -12,7 +12,7 @@ use crate::modules::reference_data::repo;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CreateStatusInput {
+pub(crate) struct CreateStatusInput {
     pub code: String,
     pub name: String,
     #[serde(default = "default_true")]
@@ -22,7 +22,7 @@ pub struct CreateStatusInput {
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct UpdateStatusInput {
+pub(crate) struct UpdateStatusInput {
     pub code: Option<String>,
     pub name: Option<String>,
     pub allow_transactions: Option<bool>,

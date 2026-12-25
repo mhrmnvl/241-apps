@@ -138,22 +138,10 @@ pub(super) async fn precompute_judgement(
     if recent.is_some_and(|ts| is_duplicate_scan(occurred_at, ts)) {
         return Ok(None);
     }
-    let arrival = daily_records::judge_arrival(
-        &state.pool,
-        &state.tz,
-        holder.user_id,
-        local_date,
-        occurred_at,
-    )
-    .await?;
-    let early_leave_minutes = daily_records::judge_departure(
-        &state.pool,
-        &state.tz,
-        holder.user_id,
-        local_date,
-        occurred_at,
-    )
-    .await?;
+    let arrival =
+        daily_records::judge_arrival(state, holder.user_id, local_date, occurred_at).await?;
+    let early_leave_minutes =
+        daily_records::judge_departure(state, holder.user_id, local_date, occurred_at).await?;
     Ok(Some(Judgement {
         arrival,
         early_leave_minutes,

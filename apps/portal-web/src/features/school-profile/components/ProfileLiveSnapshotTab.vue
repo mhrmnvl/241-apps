@@ -93,7 +93,7 @@ const studentRows = computed(() => {
   if (!st) return null
   return [
     {
-      label: 'Santri Aktif',
+      label: 'Siswa Aktif',
       value: String(st.activeStudentCount),
       tabular: true,
     },

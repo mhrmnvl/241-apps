@@ -1,8 +1,7 @@
 use platform_core::error::AppError;
-use platform_core::storage::upload_guard::file_too_large;
+use platform_core::storage::{delete_or_log, upload_guard::file_too_large};
 use uuid::Uuid;
 
-use super::best_effort_delete_s3;
 use crate::modules::applicant::domain::dto_parts::AdmissionDocumentDto;
 use crate::modules::applicant::repo::models::{ApplicationRef, SaveDocumentDbInput};
 use crate::modules::applicant::repo::reader_refs::{
@@ -56,13 +55,13 @@ async fn upload_for_ref(
     match save_document_tx(&state.pool, &db_input).await {
         Ok(dto) => Ok(dto),
         Err(err) => {
-            best_effort_delete_s3(state, &storage_key).await;
+            delete_or_log(state.storage.as_ref(), &storage_key, "unsaved document").await;
             Err(err)
         }
     }
 }
 
-pub async fn upload_my_document(
+pub(crate) async fn upload_my_document(
     state: &AdmissionState,
     user_id: Uuid,
     type_code: &str,
@@ -74,7 +73,7 @@ pub async fn upload_my_document(
     upload_for_ref(state, app, user_id, type_code, file).await
 }
 
-pub async fn upload_document_for_application(
+pub(crate) async fn upload_document_for_application(
     state: &AdmissionState,
     application_id: Uuid,
     uploaded_by_id: Uuid,

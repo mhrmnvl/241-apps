@@ -4,10 +4,10 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::SupervisedClassroom;
 use crate::modules::homeroom::access::{
     PERM_HOMEROOM_READ_ALL, PERM_SCORES_MANAGE, has_permission,
 };
-use crate::platform::academic_lookup::SupervisedClassroom;
 use crate::shared::signers::resolve_homeroom_semester;
 use crate::state::AssessmentState;
 

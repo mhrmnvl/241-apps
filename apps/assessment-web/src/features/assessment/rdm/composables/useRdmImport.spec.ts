@@ -22,6 +22,7 @@ describe('useRdmImport', () => {
     vi.clearAllMocks()
     vi.mocked(rdmApi.previewImport).mockResolvedValue({
       invalidValues: [],
+      refusedRows: [],
       sheets: [],
       unmatchedRows: [],
     })

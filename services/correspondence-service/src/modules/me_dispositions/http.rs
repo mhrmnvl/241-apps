@@ -5,6 +5,7 @@ use axum::{Json, Router};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::pagination::PaginationParams;
 use platform_core::profiles::with_actor_names;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use serde::Deserialize;
@@ -20,9 +21,6 @@ use crate::modules::me_dispositions::use_cases::{
 };
 use crate::shared::upload::attachment_binary_response;
 use crate::state::CorrespondenceState;
-
-const DEFAULT_PAGE: i64 = 1;
-const DEFAULT_LIMIT: i64 = 10;
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
@@ -66,10 +64,15 @@ pub(crate) async fn handle_list_my_dispositions(
     Query(query): Query<ListMyDispositionsQuery>,
 ) -> Result<PaginatedResponse<MyDisposition>, AppError> {
     assert_permissions(&user, &["correspondence-dispositions.read-own"])?;
+    let page = PaginationParams {
+        page: query.page,
+        limit: query.limit,
+    }
+    .validated()?;
     let filter = ListMyDispositionsFilter {
-        page: query.page.unwrap_or(DEFAULT_PAGE),
-        limit: query.limit.unwrap_or(DEFAULT_LIMIT),
-        offset: 0,
+        page: page.page,
+        limit: page.limit,
+        offset: page.offset,
         status: query.status,
         search: query.search,
         search_agenda_number: None,

@@ -5,7 +5,7 @@
 
 mod audit;
 mod identity;
-pub mod semester_types;
+pub(crate) mod semester_types;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -13,9 +13,9 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
 use academic_service::app::build_router;
-use academic_service::platform::employee_lookup::{EmployeeLookupPort, EmployeeRef};
-use academic_service::platform::profile_lookup::{ProfileLookupPort, ProfileSummary};
-use academic_service::platform::student_lookup::{RolloverCounts, StudentLookupPort, StudentRef};
+use academic_service::clients::employee_lookup::{EmployeeLookupPort, EmployeeRef};
+use academic_service::clients::profile_lookup::{ProfileLookupPort, ProfileSummary};
+use academic_service::clients::student_lookup::{RolloverCounts, StudentLookupPort, StudentRef};
 use academic_service::state::AcademicState;
 use async_trait::async_trait;
 use axum::Router;
@@ -31,34 +31,34 @@ use tokio::sync::RwLock;
 use tower::ServiceExt;
 use uuid::Uuid;
 
-pub use audit::RecordedAuditLog;
-pub use identity::StubIdentityPort;
+pub(crate) use audit::RecordedAuditLog;
+pub(crate) use identity::StubIdentityPort;
 
-pub type TestResult = Result<(), Box<dyn std::error::Error>>;
+pub(crate) type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-pub const TEST_PROV_TOKEN: &str = "test-prov-token";
+pub(crate) const TEST_PROV_TOKEN: &str = "test-prov-token";
 
 #[derive(Default)]
-pub struct MockProfileLookup {
+pub(crate) struct MockProfileLookup {
     profiles: RwLock<HashMap<Uuid, ProfileSummary>>,
     fail_503: AtomicBool,
     calls: AtomicUsize,
 }
 
 impl MockProfileLookup {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self::default()
     }
 
-    pub async fn insert(&self, profile: ProfileSummary) {
+    pub(crate) async fn insert(&self, profile: ProfileSummary) {
         self.profiles.write().await.insert(profile.user_id, profile);
     }
 
-    pub fn call_count(&self) -> usize {
+    pub(crate) fn call_count(&self) -> usize {
         self.calls.load(Ordering::SeqCst)
     }
 
-    pub fn set_fail_503(&self, fail: bool) {
+    pub(crate) fn set_fail_503(&self, fail: bool) {
         self.fail_503.store(fail, Ordering::SeqCst);
     }
 }
@@ -85,7 +85,7 @@ impl ProfileLookupPort for MockProfileLookup {
 }
 
 #[derive(Default)]
-pub struct MockEmployeeLookup {
+pub(crate) struct MockEmployeeLookup {
     by_user: RwLock<HashMap<Uuid, Uuid>>,
     existing: RwLock<HashSet<Uuid>>,
     employees: RwLock<HashMap<Uuid, EmployeeRef>>,
@@ -94,11 +94,11 @@ pub struct MockEmployeeLookup {
 }
 
 impl MockEmployeeLookup {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self::default()
     }
 
-    pub async fn insert(&self, employee: EmployeeRef) {
+    pub(crate) async fn insert(&self, employee: EmployeeRef) {
         self.by_user
             .write()
             .await
@@ -107,11 +107,11 @@ impl MockEmployeeLookup {
         self.employees.write().await.insert(employee.id, employee);
     }
 
-    pub fn call_count(&self) -> usize {
+    pub(crate) fn call_count(&self) -> usize {
         self.calls.load(Ordering::SeqCst)
     }
 
-    pub fn set_fail_503(&self, fail: bool) {
+    pub(crate) fn set_fail_503(&self, fail: bool) {
         self.fail_503.store(fail, Ordering::SeqCst);
     }
 }
@@ -145,13 +145,13 @@ impl EmployeeLookupPort for MockEmployeeLookup {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RolloverCall {
+pub(crate) struct RolloverCall {
     pub source_semester_id: Uuid,
     pub target_semester_id: Uuid,
     pub classroom_id_map: HashMap<Uuid, Uuid>,
 }
 
-pub struct MockStudentLookup {
+pub(crate) struct MockStudentLookup {
     by_user: RwLock<HashMap<Uuid, Uuid>>,
     students: RwLock<HashMap<Uuid, StudentRef>>,
     active_classrooms: RwLock<HashMap<Uuid, Uuid>>,
@@ -185,11 +185,11 @@ impl Default for MockStudentLookup {
 }
 
 impl MockStudentLookup {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self::default()
     }
 
-    pub async fn insert_student(&self, student: StudentRef) {
+    pub(crate) async fn insert_student(&self, student: StudentRef) {
         self.by_user
             .write()
             .await
@@ -197,47 +197,47 @@ impl MockStudentLookup {
         self.students.write().await.insert(student.id, student);
     }
 
-    pub async fn set_active_classroom(&self, student_id: Uuid, classroom_id: Uuid) {
+    pub(crate) async fn set_active_classroom(&self, student_id: Uuid, classroom_id: Uuid) {
         self.active_classrooms
             .write()
             .await
             .insert(student_id, classroom_id);
     }
 
-    pub async fn set_semester_enrollments(&self, semester_id: Uuid, count: i64) {
+    pub(crate) async fn set_semester_enrollments(&self, semester_id: Uuid, count: i64) {
         self.semester_counts
             .write()
             .await
             .insert(semester_id, count);
     }
 
-    pub async fn set_classroom_enrollments(&self, classroom_id: Uuid, count: i64) {
+    pub(crate) async fn set_classroom_enrollments(&self, classroom_id: Uuid, count: i64) {
         self.classroom_counts
             .write()
             .await
             .insert(classroom_id, count);
     }
 
-    pub async fn set_occupation_parents(&self, occupation_id: Uuid, count: i64) {
+    pub(crate) async fn set_occupation_parents(&self, occupation_id: Uuid, count: i64) {
         self.occupation_counts
             .write()
             .await
             .insert(occupation_id, count);
     }
 
-    pub async fn set_rollover_counts(&self, counts: RolloverCounts) {
+    pub(crate) async fn set_rollover_counts(&self, counts: RolloverCounts) {
         *self.rollover.write().await = counts;
     }
 
-    pub async fn rollover_calls(&self) -> Vec<RolloverCall> {
+    pub(crate) async fn rollover_calls(&self) -> Vec<RolloverCall> {
         self.rollover_calls.read().await.clone()
     }
 
-    pub fn call_count(&self) -> usize {
+    pub(crate) fn call_count(&self) -> usize {
         self.calls.load(Ordering::SeqCst)
     }
 
-    pub fn set_fail_503(&self, fail: bool) {
+    pub(crate) fn set_fail_503(&self, fail: bool) {
         self.fail_503.store(fail, Ordering::SeqCst);
     }
 
@@ -340,7 +340,7 @@ impl StudentLookupPort for MockStudentLookup {
     }
 }
 
-pub struct TestApp {
+pub(crate) struct TestApp {
     pub router: Router,
     pub identity: Arc<StubIdentityPort>,
     pub audit_log: Arc<RecordedAuditLog>,
@@ -350,7 +350,7 @@ pub struct TestApp {
 }
 
 impl TestApp {
-    pub fn new(pool: PgPool) -> Self {
+    pub(crate) fn new(pool: PgPool) -> Self {
         let identity = Arc::new(StubIdentityPort::new());
         let audit_log = RecordedAuditLog::shared();
         let profile_lookup = Arc::new(MockProfileLookup::new());
@@ -378,7 +378,7 @@ impl TestApp {
         }
     }
 
-    pub async fn bearer(
+    pub(crate) async fn bearer(
         &self,
         method: Method,
         uri: &str,
@@ -388,7 +388,7 @@ impl TestApp {
         send_json(&self.router, method, uri, Some(token), None, body).await
     }
 
-    pub async fn internal(
+    pub(crate) async fn internal(
         &self,
         method: Method,
         uri: &str,
@@ -398,7 +398,7 @@ impl TestApp {
     }
 }
 
-pub fn json_request(
+pub(crate) fn json_request(
     method: Method,
     uri: &str,
     bearer: Option<&str>,
@@ -421,7 +421,7 @@ pub fn json_request(
     Ok(req.body(payload)?)
 }
 
-pub async fn send_json(
+pub(crate) async fn send_json(
     app: &Router,
     method: Method,
     uri: &str,

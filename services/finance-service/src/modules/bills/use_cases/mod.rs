@@ -10,7 +10,7 @@ mod issue_resolver;
 pub(in crate::modules::bills) mod list;
 pub(in crate::modules::bills) mod void;
 
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -23,17 +23,12 @@ pub(super) async fn write_bill_audit(
     resource_id: Option<Uuid>,
     metadata: Value,
 ) {
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(actor_id.to_string()),
-            action: action.to_owned(),
-            resource: "finance-bills".to_owned(),
-            resource_id: resource_id.map(|id| id.to_string()),
-            metadata: Some(metadata),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_id.to_string()),
+        action,
+        resource_id.map(|id| id.to_string()),
+        Some(metadata),
     )
     .await;
 }

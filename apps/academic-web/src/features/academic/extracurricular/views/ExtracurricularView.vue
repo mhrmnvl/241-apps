@@ -44,9 +44,7 @@ const active = ref<Extracurricular | null>(null)
 
 function employeeName(employeeId: string | null | undefined): string {
   if (!employeeId) return '-'
-  return (
-    employees.value.find((e) => e.id === employeeId)?.user?.profile?.name ?? '-'
-  )
+  return employees.value.find((e) => e.id === employeeId)?.name ?? '-'
 }
 
 function openForm(item: Extracurricular | null) {
@@ -94,11 +92,9 @@ const columns = computed(() =>
         class="shrink-0"
         @click="openForm(null)"
       >
-        <Plus class="size-4" />
-        Tambah
+        <Plus class="size-4" /> Tambah
       </Button>
     </template>
-
     <Alert
       v-if="!canReadSemesters"
       role="status"
@@ -109,7 +105,6 @@ const columns = computed(() =>
         membaca data semester.
       </AlertDescription>
     </Alert>
-
     <ServiceUnavailable
       v-if="isError"
       subject="Data ekstrakurikuler"
@@ -117,7 +112,6 @@ const columns = computed(() =>
       :retry="() => void refetch()"
       :is-retrying="isFetching"
     />
-
     <DataTable
       v-else
       mobile="cards"
@@ -142,7 +136,6 @@ const columns = computed(() =>
         <DataTableEmpty message="Belum ada ekstrakurikuler." />
       </template>
     </DataTable>
-
     <template #dialogs>
       <ExtracurricularFormDialog
         v-model:open="formOpen"
@@ -151,7 +144,6 @@ const columns = computed(() =>
         :can-read-employees="canReadEmployees"
         @saved="invalidate"
       />
-
       <ExtracurricularMembersDialog
         v-model:open="membersOpen"
         :item="active"

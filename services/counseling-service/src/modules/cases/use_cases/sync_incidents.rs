@@ -19,8 +19,7 @@ pub(crate) async fn execute(
     write_case_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.case.incidents_synced",
-        "counseling_case",
+        "counseling-cases.sync-incidents",
         updated.id,
         Some(json!({
             "caseNumber": updated.case_number,

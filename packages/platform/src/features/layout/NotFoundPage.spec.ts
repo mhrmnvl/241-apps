@@ -48,8 +48,7 @@ async function mountPage(
         pinia,
         router,
         {
-          install: (app: App) =>
-            provideAppShell(app, { name: 'x', menuSections: [] }),
+          install: (app: App) => provideAppShell(app, { menuSections: [] }),
         },
       ],
     },

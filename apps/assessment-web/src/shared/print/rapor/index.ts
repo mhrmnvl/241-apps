@@ -34,7 +34,7 @@ export function buildRaporHtml(
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <title>Laporan Hasil Pendidikan Santri</title>
+  <title>Laporan Hasil Pendidikan Siswa</title>
   <style>${RAPOR_BASE_CSS}${RAPOR_SAMPUL_BIO_CSS}</style>
 </head>
 <body>${pages}</body>

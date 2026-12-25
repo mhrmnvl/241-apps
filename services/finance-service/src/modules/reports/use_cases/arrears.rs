@@ -3,9 +3,9 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::payer_directory::resolve_for_bills;
+use crate::clients::student_lookup::StudentStatusFilter;
 use crate::modules::reports::domain::{ArrearsReport, build_arrears_report, resolve_as_of_date};
 use crate::modules::reports::repo::stage2_bills_reader::{UnpaidBillsFilter, read_unpaid_bills};
-use crate::platform::student_lookup::StudentStatusFilter;
 use crate::shared::enums::PayerKind;
 use crate::shared::search::search_pattern;
 use crate::state::FinanceState;
@@ -42,7 +42,7 @@ pub(crate) async fn execute(
     )
     .await?;
 
-    let directory = resolve_for_bills(state, &bills, input.student_status).await;
+    let directory = resolve_for_bills(state, &bills).await;
     Ok(build_arrears_report(
         as_of_date,
         &bills,

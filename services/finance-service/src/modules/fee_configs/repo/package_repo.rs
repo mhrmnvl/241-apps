@@ -143,7 +143,7 @@ pub(in crate::modules::fee_configs) async fn update_package_tx(
     let sql = format!(
         "UPDATE fee_packages \
          SET code = $2, name = $3, description = $4, max_installment_semesters = $5, \
-             is_active = $6, updated_at = NOW() \
+             is_active = $6, updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {PKG_COLS}"
     );

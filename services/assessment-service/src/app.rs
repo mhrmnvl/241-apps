@@ -19,6 +19,7 @@ use crate::modules;
 use crate::state::AssessmentState;
 
 const MAX_UPLOAD_BODY_BYTES: usize = 3 * 1024 * 1024;
+const MAX_PACKAGE_BODY_BYTES: usize = 6 * 1024 * 1024;
 
 pub fn build_router(state: AssessmentState) -> Router {
     let audit_log = Arc::clone(&state.audit_log);
@@ -37,21 +38,27 @@ pub fn build_router(state: AssessmentState) -> Router {
             standard_timeout,
         ));
 
-    let bulk_routes = modules::bulk_router()
-        .layer(DefaultBodyLimit::max(DEFAULT_BODY_LIMIT_BYTES))
-        .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
-        .layer(TimeoutLayer::with_status_code(
+    let with_bulk_timeout = |routes: Router<AssessmentState>| {
+        routes.layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,
             bulk_timeout,
-        ));
-
-    let upload_routes = with_upload_limits(modules::upload_router(), MAX_UPLOAD_BODY_BYTES).layer(
-        TimeoutLayer::with_status_code(StatusCode::REQUEST_TIMEOUT, bulk_timeout),
-    );
+        ))
+    };
 
     let router = standard_routes
-        .merge(bulk_routes)
-        .merge(upload_routes)
+        .merge(with_bulk_timeout(
+            modules::bulk_router()
+                .layer(DefaultBodyLimit::max(DEFAULT_BODY_LIMIT_BYTES))
+                .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES)),
+        ))
+        .merge(with_bulk_timeout(with_upload_limits(
+            modules::upload_router(),
+            MAX_UPLOAD_BODY_BYTES,
+        )))
+        .merge(with_bulk_timeout(with_upload_limits(
+            modules::package_router(),
+            MAX_PACKAGE_BODY_BYTES,
+        )))
         .with_state(state)
         .merge(health);
 

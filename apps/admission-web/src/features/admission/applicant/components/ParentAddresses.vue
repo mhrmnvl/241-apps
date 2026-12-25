@@ -18,7 +18,7 @@ import { computed, ref, useId, watch } from 'vue'
 import AdmissionField from '../../shared/components/AdmissionField.vue'
 import RegionSelect from '../../shared/components/RegionSelect.vue'
 import { useFormOptions } from '../../shared/composables/useFormOptions'
-import { RELATION_LABELS } from '../../shared/constants'
+import { PARENT_RELATION_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
 import type { RegionCodes } from '../../shared/types'
 import { normalizeParentForm } from '../domain/blankForms'
 import { addressOwnerOf, isGone } from '../schemas/commonSchemas'
@@ -118,7 +118,7 @@ defineExpose({ validate: validateAll })
       >
         <CardHeader standard>
           <CardTitle size="md">
-            Alamat {{ RELATION_LABELS[parent.relation] }}
+            Alamat {{ PARENT_RELATION_LABELS[parent.relation] }}
           </CardTitle>
         </CardHeader>
         <CardContent
@@ -143,7 +143,7 @@ defineExpose({ validate: validateAll })
                 @update:model-value="handleChange($event === true)"
               />
               Alamat sama dengan alamat
-              {{ (RELATION_LABELS[owner] ?? 'ayah').toLowerCase() }}
+              {{ (PARENT_RELATION_LABELS[owner] ?? 'ayah').toLowerCase() }}
             </label>
           </FormField>
 

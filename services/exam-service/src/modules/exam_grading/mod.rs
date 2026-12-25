@@ -1,5 +1,5 @@
 pub mod domain;
-pub mod dtos;
+pub mod dto;
 mod http;
 mod repo;
 mod use_cases;
@@ -11,7 +11,7 @@ pub use domain::{
     by_position, format_schedule_title, is_blank_answer, is_manual_question, publication_wait_ms,
     to_grading_item, to_grading_session_detail, validate_grade_input, without_superseded_sessions,
 };
-pub use dtos::{
+pub use dto::{
     GradeAnswerRequest, GradingChoiceDto, GradingItemDto, GradingScheduleDto, GradingScheduleQuery,
     GradingSessionDetailDto, GradingSessionQuery, GradingSessionRowDto, GradingSessionSummaryDto,
 };

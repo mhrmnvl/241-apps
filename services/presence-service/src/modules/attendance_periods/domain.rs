@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::platform::profile_lookup::ProfileSummary;
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::shared::date::month_bounds;
 
 pub const MIN_YEAR: i32 = 2000;

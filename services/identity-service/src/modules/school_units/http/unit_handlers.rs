@@ -18,7 +18,7 @@ use crate::state::IdentityState;
     security(("provisioning_token" = [])),
     responses((status = 200, body = ApiResponse<Option<SchoolUnitProfileResponseDto>>), (status = 401))
 )]
-pub async fn get_profile(
+pub async fn handle_get_profile(
     State(state): State<IdentityState>,
     _prov: ProvisioningToken,
 ) -> Result<ApiResponse<Option<SchoolUnitProfileResponseDto>>, AppError> {
@@ -32,7 +32,7 @@ pub async fn get_profile(
     security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<SchoolUnitLetterheadResponseDto>), (status = 401), (status = 404))
 )]
-pub async fn get_letterhead(
+pub async fn handle_get_letterhead(
     State(state): State<IdentityState>,
     _user: AuthenticatedUser,
 ) -> Result<ApiResponse<SchoolUnitLetterheadResponseDto>, AppError> {
@@ -44,7 +44,7 @@ pub async fn get_letterhead(
     security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<SchoolUnitDetailResponseDto>), (status = 401), (status = 403), (status = 404))
 )]
-pub async fn get_unit(
+pub async fn handle_get_unit(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
 ) -> Result<ApiResponse<SchoolUnitDetailResponseDto>, AppError> {
@@ -57,14 +57,14 @@ pub async fn get_unit(
     security(("bearer_auth" = [])), request_body = CreateSchoolUnitDto,
     responses((status = 201, body = ApiResponse<SchoolUnitDetailResponseDto>), (status = 401), (status = 403), (status = 409))
 )]
-pub async fn create_unit(
+pub async fn handle_create_unit(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Json(dto): Json<CreateSchoolUnitDto>,
 ) -> Result<ApiResponse<SchoolUnitDetailResponseDto>, AppError> {
     assert_permissions(&user, &["school-units.create"])?;
     Ok(ApiResponse::created(
-        manage_unit::create(&state.pool, &dto).await?,
+        manage_unit::create(&state.pool, dto).await?,
     ))
 }
 
@@ -73,13 +73,13 @@ pub async fn create_unit(
     security(("bearer_auth" = [])), request_body = UpdateSchoolUnitDto,
     responses((status = 200, body = ApiResponse<SchoolUnitDetailResponseDto>), (status = 401), (status = 403), (status = 404), (status = 409))
 )]
-pub async fn update_unit(
+pub async fn handle_update_unit(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
     Json(dto): Json<UpdateSchoolUnitDto>,
 ) -> Result<ApiResponse<SchoolUnitDetailResponseDto>, AppError> {
     assert_permissions(&user, &["school-units.update"])?;
     Ok(ApiResponse::ok(
-        manage_unit::update(&state.pool, &dto).await?,
+        manage_unit::update(&state.pool, dto).await?,
     ))
 }

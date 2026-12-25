@@ -1,5 +1,5 @@
 mod domain;
-mod dtos;
+mod dto;
 mod http;
 mod repo;
 mod use_cases;
@@ -14,7 +14,7 @@ pub use domain::{
     assert_editable, assert_not_own_review, assert_override_matches_type, normalize_title,
     question_marker,
 };
-pub use dtos::{
+pub use dto::{
     AddPackageQuestionRequest, AdjustPackageItemKeyRequest, AdjustedPackageItemKeyDto,
     ApproveExamPackageRequest, CreateExamPackageRequest, ExamPackageDetailDto, ExamPackageItemDto,
     ExamPackageItemViewDto, ExamPackagePrintDto, ExamPackagePrintItemDto, ExamPackageQuery,

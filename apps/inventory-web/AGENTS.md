@@ -1,6 +1,6 @@
 # inventory-web
 
-Vue 3 + Vite SPA for 241 Inventory in the Rust + Bun `241-apps` monorepo.
+Vue 3 + Vite SPA for Inventaris in the Rust + Bun `241-apps` monorepo.
 
 - Read [README.md](README.md) and root [AGENTS.md](../../AGENTS.md) before editing.
 - Run `bun run --filter inventory-web validate` before claiming done.

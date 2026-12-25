@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use uuid::Uuid;
 
+use crate::clients::profile_lookup::SchoolProfileRef;
 use crate::modules::attachments::{AttachmentRecord, AttachmentSummaryDto};
 use crate::modules::letters::repo::{
     LetterAttachmentRecord, LetterCounterRecord, LetterRecord, LetterSettingsRecord,
@@ -16,6 +17,7 @@ use crate::modules::letters::use_cases::settings_dto::{
 
 pub(super) fn map_settings_dto(
     s: LetterSettingsRecord,
+    school: SchoolProfileRef,
     att_map: &HashMap<Uuid, AttachmentRecord>,
 ) -> LetterSettingsDto {
     let logo_attachment = s
@@ -34,9 +36,9 @@ pub(super) fn map_settings_dto(
         default_city: s.default_city,
         arabic_institution_name: s.arabic_institution_name,
         institution_title: s.institution_title,
-        address_lines: s.address_lines,
-        phone: s.phone,
-        email: s.email,
+        address_lines: school.address.unwrap_or_default(),
+        phone: school.phone,
+        email: school.email,
         accreditation_bar: s.accreditation_bar,
         closing_motto_arabic: s.closing_motto_arabic,
         logo_attachment_id: s.logo_attachment_id,

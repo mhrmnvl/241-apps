@@ -32,6 +32,7 @@ import { buildStudentMonthlyMatrix } from '../utils/billingRecap'
 import StudentBillsSummaryStrip from './StudentBillsSummaryStrip.vue'
 import StudentBillsTable from './StudentBillsTable.vue'
 import StudentMonthlyMatrix from './StudentMonthlyMatrix.vue'
+import { queryKeys } from '@/shared/queryKeys'
 
 const props = defineProps<{
   open: boolean
@@ -50,13 +51,10 @@ const emit = defineEmits<{
 const { printReport } = usePrintReport()
 
 const detailQuery = useQuery({
-  queryKey: [
-    'finance',
-    'reports',
-    'student-bills',
+  queryKey: queryKeys.reportsStudentBills(
     computed(() => props.userId),
     computed(() => props.filters),
-  ],
+  ),
   queryFn: () =>
     reportsService.getStudentBills(props.userId ?? '', props.filters),
   enabled: computed(() => props.open && Boolean(props.userId)),

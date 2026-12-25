@@ -33,7 +33,7 @@ OLD = {
     "S3_BUCKET": "made-up-bucket",
     "S3_ACCESS_KEY_ID": "made-up-key-id",
     "S3_SECRET_ACCESS_KEY": "'made-up $ecret # \\ \"key'",
-    "S3_SIGNED_URL_EXPIRY_SECONDS": "77",
+    "THROTTLE_TTL": "77000",
     "RDM_BASE_URL": "http://made-up-rdm  # comment",
     "RDM_CREDENTIAL_KEY": "made-up-rdm-key=",
     "EXAM_ACCESS_CODE_SECRET": "made-up-exam-secret",
@@ -148,10 +148,9 @@ class WriteEnv(unittest.TestCase):
         self.assertEqual({self.values(name)["SCHOOL_TIME_ZONE"] for name in LIVE}, {"Asia/Jakarta"})
         self.assertEqual([name for name in LIVE if self.values(name).get("TRUST_PROXY") == "3"], ["admission", "identity"])
         self.assertEqual([name for name in LIVE if self.values(name).get("COOKIE_SECURE") == "true"], ["presence"])
-        self.assertEqual([name for name in LIVE if self.values(name).get("PRINCIPAL_ROLE_CODE") == "PRINCIPAL"], ["assessment"])
         self.assertEqual([name for name in LIVE if self.values(name).get("ENABLE_BACKGROUND_JOBS") == "true"], ["exam"])
         for name in LIVE:
-            for absent in ("PORT", "RUST_LOG", "DB_MAX_CONNECTIONS", "S3_SIGNED_URL_EXPIRY_SECONDS", "SEED_ADMIN_PASSWORD", "DIRECT_URL"):
+            for absent in ("PORT", "RUST_LOG", "DB_MAX_CONNECTIONS", "THROTTLE_TTL", "SEED_ADMIN_PASSWORD", "DIRECT_URL"):
                 self.assertNotIn(absent, self.values(name))
         self.assertEqual(stat.S_IMODE(self.new.stat().st_mode), 0o750)
         self.assertEqual(stat.S_IMODE((self.new / "identity-service.env").stat().st_mode), 0o640)
@@ -177,7 +176,7 @@ class WriteEnv(unittest.TestCase):
             "TRUST_PROXY": "derived, same as before",
             "FRONTEND_URL": "derived, different",
             "PORT": "default",
-            "S3_SIGNED_URL_EXPIRY_SECONDS": "default, old value not copied",
+            "THROTTLE_TTL": "default, old value not copied",
             "GOOGLE_HOSTED_DOMAIN": "default",
             "DIRECT_URL": "dropped",
             "SEED_ADMIN_PASSWORD": "dropped",
@@ -292,6 +291,24 @@ class WriteEnv(unittest.TestCase):
         self.assertEqual(seen["S3_SECRET_ACCESS_KEY"].replace("$$", "$"), OLD["S3_SECRET_ACCESS_KEY"][1:-1])
         self.assertEqual(seen["RESEND_FROM_EMAIL"], OLD["RESEND_FROM_EMAIL"])
         self.assertEqual(seen["JWT_SECRET"], self.values("identity")["JWT_SECRET"])
+
+
+class ExampleAddressesTest(unittest.TestCase):
+    def test_every_service_address_has_the_port_of_that_service(self):
+        texts = {
+            path.parent.name.upper().replace("-", "_"): path.read_text()
+            for path in (ROOT / "services").glob("*/.env.example")
+        }
+        ports = {
+            name: re.search(r"^PORT=(\d+)$", text, re.M).group(1)
+            for name, text in texts.items()
+        }
+        seen = 0
+        for owner, text in texts.items():
+            for name, port in re.findall(r"^([A-Z]+_SERVICE)_URL=http://[^:]+:(\d+)$", text, re.M):
+                seen += 1
+                self.assertEqual(ports[name], port, f"{name}_URL in {owner}")
+        self.assertGreater(seen, 20)
 
 
 if __name__ == "__main__":

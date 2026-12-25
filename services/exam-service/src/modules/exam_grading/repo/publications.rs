@@ -62,7 +62,7 @@ pub(crate) async fn mark_sent(
     }
     let res = sqlx::query(
         "UPDATE score_publications
-         SET status = 'SENT', sent_at = $2, last_attempt_at = $2, last_error = NULL, updated_at = NOW()
+         SET status = 'SENT', sent_at = $2, last_attempt_at = $2, last_error = NULL, updated_at = now()
          WHERE session_id = $1 AND status = 'PENDING'",
     )
     .bind(session_id)
@@ -97,7 +97,7 @@ pub(crate) async fn mark_failed(
              permanent_failures = permanent_failures + $3,
              last_attempt_at = $2,
              last_error = $4,
-             updated_at = NOW()
+             updated_at = now()
          WHERE session_id = $1 AND status = 'PENDING'",
     )
     .bind(session_id)

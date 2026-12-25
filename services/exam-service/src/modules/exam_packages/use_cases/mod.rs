@@ -6,7 +6,7 @@ mod review;
 
 use std::collections::HashMap;
 
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use serde_json::Value;
@@ -134,17 +134,12 @@ pub(crate) async fn audit_package_action(
     package_id: Uuid,
     metadata: Value,
 ) {
-    safe_write_audit(
+    audit(
         &*state.audit_log,
-        AuditLogEntry {
-            user_id: Some(actor_id.to_string()),
-            action: action.to_owned(),
-            resource: "exam_package".to_owned(),
-            resource_id: Some(package_id.to_string()),
-            metadata: Some(metadata),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_id.to_string()),
+        action,
+        Some(package_id.to_string()),
+        Some(metadata),
     )
     .await;
 }

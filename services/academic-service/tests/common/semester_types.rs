@@ -1,7 +1,7 @@
 use sqlx::PgPool;
 use uuid::Uuid;
 
-pub async fn insert_semester_type(
+pub(crate) async fn insert_semester_type(
     pool: &PgPool,
     name: &str,
     sequence: i32,

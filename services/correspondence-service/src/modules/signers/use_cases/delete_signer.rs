@@ -1,4 +1,4 @@
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
@@ -12,20 +12,15 @@ pub(crate) async fn execute(
     id: Uuid,
 ) -> Result<(), AppError> {
     let (name, title) = repo::soft_delete(&state.pool, id).await?;
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(actor_user_id.to_owned()),
-            action: "correspondence-signers.delete".to_owned(),
-            resource: "correspondence_signer".to_owned(),
-            resource_id: Some(id.to_string()),
-            metadata: Some(json!({
-                "name": name,
-                "title": title,
-            })),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_user_id.to_owned()),
+        "correspondence-signers.delete",
+        Some(id.to_string()),
+        Some(json!({
+            "name": name,
+            "title": title,
+        })),
     )
     .await;
     Ok(())

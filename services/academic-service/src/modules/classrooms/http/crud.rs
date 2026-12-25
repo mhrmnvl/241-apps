@@ -38,7 +38,7 @@ pub(crate) async fn handle_list_classrooms(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ClassroomListFilter {
         academic_year_id: query.academic_year_id,
         grade_id: query.grade_id,

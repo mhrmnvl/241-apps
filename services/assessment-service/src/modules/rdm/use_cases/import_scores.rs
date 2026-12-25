@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, HashMap};
 use uuid::Uuid;
 
 use super::super::domain::{from_rdm_value, is_rdm_no_op};
-use super::super::dtos::RdmImportRowIssueDto;
+use super::super::dto::RdmImportRowIssueDto;
 use super::super::workbook_reader::{RdmParsedCellValue, RdmWorkbookRow};
 use crate::modules::assessment::score_writer::ScoreRow;
 
@@ -11,6 +11,7 @@ pub(super) struct SheetScoreSummary {
     pub has_valid_score: bool,
     pub unchanged: usize,
     pub scores: Vec<ScoreRow>,
+    pub score_rows: Vec<u32>,
 }
 
 pub(super) fn collect_sheet_scores(
@@ -24,6 +25,7 @@ pub(super) fn collect_sheet_scores(
     let mut has_valid_score = false;
     let mut unchanged = 0_usize;
     let mut scores = Vec::new();
+    let mut score_rows = Vec::new();
     for row in rows {
         match row.score {
             RdmParsedCellValue::Empty => {}
@@ -41,6 +43,7 @@ pub(super) fn collect_sheet_scores(
                         unchanged += 1;
                     } else {
                         scores.push(ScoreRow::score(enr_id, from_rdm_value(value, max_score)));
+                        score_rows.push(row.row);
                     }
                 }
             }
@@ -50,5 +53,6 @@ pub(super) fn collect_sheet_scores(
         has_valid_score,
         unchanged,
         scores,
+        score_rows,
     }
 }

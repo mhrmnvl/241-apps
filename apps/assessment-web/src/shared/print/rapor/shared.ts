@@ -60,7 +60,7 @@ export function signBlock(data: RaporPrintDataDto): string {
   const principal = data.signers.principal
   return `<table class="sign two">
         <tr>
-          <td class="left"><span class="sign-box">&nbsp;<br>Orang Tua/Wali Santri<br><br><br><br><br><span class="sign-line"></span></span></td>
+          <td class="left"><span class="sign-box">&nbsp;<br>Orang Tua/Wali Siswa<br><br><br><br><br><span class="sign-line"></span></span></td>
           <td class="right"><span class="sign-box">${place}, ${date}<br>Wali Kelas<br><br><br><br><br><b>${escapeHtml(data.signers.homeroom.name ?? '')}</b><br>${numberLine(data.signers.homeroom)}</span></td>
         </tr>
       </table>

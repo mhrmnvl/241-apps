@@ -3,11 +3,11 @@ use std::collections::HashMap;
 use uuid::Uuid;
 
 use super::final_scores_scope::EditableScope;
+use crate::clients::enrollment_lookup::EnrollmentSummary;
 use crate::modules::homeroom::domain_final::calculated_of;
 use crate::modules::homeroom::dtos_final::{
     FinalScoreItemDto, FinalScoreStudentDto, FinalScoreSubjectDto, FinalScoreWeightsDto,
 };
-use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::shared::grading::{
     ReportCardScoreRow, ReportCardTeachingAssignment, ScoredAssessment, SubjectGradeInput,
     calculate_subject_grades, final_weights_of, group_scores_by_subject, rdm_parts,

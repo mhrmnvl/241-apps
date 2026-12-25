@@ -74,8 +74,8 @@ export const REFERENCE_LISTS: ReferenceList[] = [
   {
     key: 'studentResidences',
     path: 'student-residences',
-    singular: 'Status Tempat Tinggal Santri',
-    menuLabel: 'Tempat Tinggal Santri',
+    singular: 'Status Tempat Tinggal Siswa',
+    menuLabel: 'Tempat Tinggal Siswa',
   },
   {
     key: 'parentResidences',

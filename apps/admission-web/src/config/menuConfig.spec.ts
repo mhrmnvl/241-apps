@@ -16,7 +16,7 @@ describe('admission menuConfig', () => {
     expect(texts.some((t) => t.startsWith('menu.'))).toBe(false)
     expect(admissionMenuSections.map((s) => s.label)).toEqual([
       'Pendaftaran',
-      'Admin PSB',
+      'Admin PPDB',
       'Pengaturan',
     ])
   })
@@ -77,7 +77,7 @@ describe('admission menuConfig', () => {
     ])
 
     const settings = admissionMenuSections.find((s) => s.key === 'settings')
-    expect(settings?.requiredPermission).toBe('profiles.read')
+    expect(settings?.requiredPermission).toBe('users.read')
     expect(settings?.items[0]?.title).toBe('Sistem')
     expect(settings?.items[0]?.items?.[0]).toEqual({
       title: 'Profil Saya',

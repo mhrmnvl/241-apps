@@ -5,27 +5,27 @@ use crate::shared::enums::AdmissionDocumentStatus;
 use crate::shared::response::normalize_optional_note;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SendType {
+pub(crate) struct SendType {
     pub id: Uuid,
     pub name: String,
     pub is_required: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SendDoc {
+pub(crate) struct SendDoc {
     pub document_type_id: Uuid,
     pub status: AdmissionDocumentStatus,
     pub note: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum SendPlan {
+pub(crate) enum SendPlan {
     Blocked,
     Revision { revision_note: String },
     Approved,
 }
 
-pub fn summarize_documents(
+pub(crate) fn summarize_documents(
     required_type_ids: &[Uuid],
     documents: &[(Uuid, AdmissionDocumentStatus)],
 ) -> DocumentSummaryDto {
@@ -54,7 +54,7 @@ pub fn summarize_documents(
     }
 }
 
-pub fn format_revision_note(
+pub(crate) fn format_revision_note(
     rejected: &[(String, Option<String>)],
     data_note: Option<&str>,
 ) -> Option<String> {
@@ -82,7 +82,11 @@ pub fn format_revision_note(
     Some(parts.join("\n\n"))
 }
 
-pub fn plan_send(types: &[SendType], documents: &[SendDoc], data_note: Option<&str>) -> SendPlan {
+pub(crate) fn plan_send(
+    types: &[SendType],
+    documents: &[SendDoc],
+    data_note: Option<&str>,
+) -> SendPlan {
     let note = normalize_optional_note(data_note);
     let doc_of = |type_id: Uuid| documents.iter().find(|d| d.document_type_id == type_id);
     let has_undecided_required = types.iter().any(|t| {

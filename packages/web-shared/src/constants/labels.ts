@@ -43,6 +43,26 @@ export const GENDER_LABELS: Record<string, string> = {
   FEMALE: 'Perempuan',
 }
 
+export const ATTENDANCE_STATUS_LABELS: Record<
+  'PRESENT' | 'LATE' | 'SICK' | 'EXCUSED' | 'ABSENT',
+  string
+> = {
+  PRESENT: 'Hadir',
+  LATE: 'Terlambat',
+  SICK: 'Sakit',
+  EXCUSED: 'Izin',
+  ABSENT: 'Alpa',
+}
+
+export const PARENT_RELATION_LABELS: Record<
+  'FATHER' | 'MOTHER' | 'GUARDIAN',
+  string
+> = {
+  FATHER: 'Ayah',
+  MOTHER: 'Ibu',
+  GUARDIAN: 'Wali',
+}
+
 export function genderInitial(gender: string | null | undefined): string {
   return GENDER_LABELS[gender ?? '']?.charAt(0) ?? '-'
 }

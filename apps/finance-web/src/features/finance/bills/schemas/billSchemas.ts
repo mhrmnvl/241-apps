@@ -1,3 +1,4 @@
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import * as z from 'zod'
 import { PAYER_KIND_VALUES } from '../../shared/config'
@@ -16,7 +17,7 @@ export const issueBillFormSchema = toTypedSchema(
       academicYearId: z.string().min(1, 'Tahun ajaran wajib dipilih'),
       semesterId: z.string().optional().default(''),
       periodMonth: z.string().optional().default('NONE'),
-      periodYear: z.number().optional().default(new Date().getFullYear()),
+      periodYear: z.number().optional().default(currentYearWib()),
       issueDate: z.string().min(1, 'Tanggal terbit wajib diisi'),
       dueDate: z.string().optional().default(''),
       isOpeningBalance: z.boolean(),
@@ -114,7 +115,7 @@ export const bulkSppFormSchema = toTypedSchema(
         ctx.addIssue({
           code: 'custom',
           path: ['userIds'],
-          message: 'Pilih minimal 1 santri untuk target manual',
+          message: 'Pilih minimal 1 siswa untuk target manual',
         })
       }
     }),

@@ -48,7 +48,7 @@ function addStudentSubject(student: StudentSearchItem | null) {
   pendingStudentId.value = ''
   if (!student) return
   if (props.subjects.some((item) => item.studentId === student.id)) {
-    toast.info('Santri tersebut sudah ada dalam daftar subjek.')
+    toast.info('Siswa tersebut sudah ada dalam daftar subjek.')
     return
   }
   emit('update:subjects', [
@@ -106,7 +106,7 @@ function removeRow(index: number) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="STUDENT">Santri Madrasah</SelectItem>
+            <SelectItem value="STUDENT">Siswa Madrasah</SelectItem>
             <SelectItem value="EXTERNAL_PERSON">Pihak Eksternal</SelectItem>
           </SelectContent>
         </Select>
@@ -115,10 +115,10 @@ function removeRow(index: number) {
       <StudentPickerField
         v-if="subjectKind === 'STUDENT'"
         name="_dispensationStudentAdd"
-        label="Tambah Santri ke Daftar"
+        label="Tambah Siswa ke Daftar"
         :model-value="pendingStudentId"
         :disabled="disabled"
-        placeholder="Pilih santri untuk ditambahkan"
+        placeholder="Pilih siswa untuk ditambahkan"
         @select="addStudentSubject"
       />
 

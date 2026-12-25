@@ -3,15 +3,14 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::{ClassroomDetail, SemesterContext};
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::enrollments::domain::{
     ActiveEnrollmentSummaryDto, EnrollmentClassroomDto, EnrollmentClassroomGradeDto, EnrollmentDto,
     EnrollmentSemesterAcademicYearDto, EnrollmentSemesterDto, EnrollmentSemesterTypeDto,
     EnrollmentStatus, EnrollmentStudentDto, EnrollmentStudentProfileDto, EnrollmentStudentUserDto,
-    classroom_display_name,
 };
 use crate::modules::enrollments::repo::EnrollmentRow;
-use crate::platform::academic_types::{ClassroomDetail, SemesterContext};
-use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::StudentState;
 
 pub(crate) async fn decorate_enrollments(
@@ -151,10 +150,7 @@ fn to_classroom_dto(classroom: ClassroomDetail) -> EnrollmentClassroomDto {
             name: classroom.grade_name.clone().unwrap_or_default(),
         })
     };
-    let display_name = classroom_display_name(
-        grade.as_ref().map(|g| g.name.as_str()),
-        classroom.name.as_deref(),
-    );
+    let display_name = classroom.display_name();
     EnrollmentClassroomDto {
         id: classroom.id,
         code: classroom.code,

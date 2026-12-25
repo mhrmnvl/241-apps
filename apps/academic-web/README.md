@@ -2,7 +2,7 @@
 
 ## Purpose
 
-241 Academic SPA for MTs Persis 241 Al-Ikhlash: academic period management, education calendar, grades, curricula, subjects, time slots, classrooms, teaching assignments, class schedules, student and parent records, promotion, graduation, extracurriculars, achievements, and academic reference data.
+Akademik SPA for MTs Persis 241 Al-Ikhlash: academic period management, education calendar, grades, curricula, subjects, time slots, classrooms, teaching assignments, class schedules, student and parent records, promotion, graduation, extracurriculars, achievements, and academic reference data.
 
 ## Depends on
 

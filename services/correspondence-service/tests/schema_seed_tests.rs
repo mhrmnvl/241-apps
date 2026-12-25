@@ -1,7 +1,8 @@
 use std::collections::HashSet;
+use std::time::Duration;
 
 use correspondence_service::config::{
-    DEFAULT_LOOKUP_CACHE_TTL_MS, DEFAULT_LOOKUP_TIMEOUT_MS, DEFAULT_PORT, parse_optional_url,
+    DEFAULT_LOOKUP_CACHE_TTL, DEFAULT_LOOKUP_TIMEOUT, DEFAULT_PORT, parse_optional_url,
 };
 use correspondence_service::state::CorrespondenceState;
 use platform_core::auth::HasIdentityPort;
@@ -260,8 +261,8 @@ async fn enforces_partial_unique_indexes_for_signer_category_and_outgoing_seq(
 fn config_optional_urls_handle_unset_and_whitespace() {
     assert_state_traits::<CorrespondenceState>();
     assert_eq!(DEFAULT_PORT, 4400);
-    assert_eq!(DEFAULT_LOOKUP_TIMEOUT_MS, 3_000);
-    assert_eq!(DEFAULT_LOOKUP_CACHE_TTL_MS, 60_000);
+    assert_eq!(DEFAULT_LOOKUP_TIMEOUT, Duration::from_secs(3));
+    assert_eq!(DEFAULT_LOOKUP_CACHE_TTL, Duration::from_mins(1));
     assert_eq!(parse_optional_url(None), None);
     assert_eq!(parse_optional_url(Some("")), None);
     assert_eq!(parse_optional_url(Some("   \t\n ")), None);

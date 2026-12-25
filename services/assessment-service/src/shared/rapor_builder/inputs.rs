@@ -4,8 +4,8 @@ use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
 
 use super::lookups::IdentitasLookups;
-use crate::platform::academic_lookup::ExtracurricularRoster;
-use crate::platform::enrollment_lookup::EnrollmentSummary;
+use crate::clients::academic_lookup::ExtracurricularRoster;
+use crate::clients::enrollment_lookup::EnrollmentSummary;
 use crate::shared::grading::{
     ReportCardScoreRow, calculate_subject_grades, group_scores_by_subject,
 };
@@ -113,7 +113,6 @@ fn reconcile_extras(enr_id: Uuid, inputs: &BuildInputs) -> Vec<RaporExtracurricu
                 .unwrap_or((None, None));
             RaporExtracurricularInput {
                 name: roster.name.clone(),
-                score: None,
                 grade,
                 description,
             }

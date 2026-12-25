@@ -9,13 +9,13 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::clients::academic_lookup::OptionSummary;
+use crate::clients::profile_lookup::ProfileSummary;
 use crate::modules::student_parents::domain::{
     ParentRelation, StudentParentDto, StudentParentNamedRefDto, StudentParentParentDto,
     StudentParentStudentDto, StudentParentStudentUserDto, StudentParentStudentUserProfileDto,
 };
 use crate::modules::student_parents::repo::StudentParentRow;
-use crate::platform::academic_types::{EducationSummary, OccupationSummary};
-use crate::platform::profile_lookup::ProfileSummary;
 use crate::shared::personal::PersonalDto;
 use crate::state::StudentState;
 
@@ -84,8 +84,8 @@ pub(crate) fn unique_ids(iter: impl Iterator<Item = Uuid>) -> Vec<Uuid> {
 fn assemble_dtos(
     rows: Vec<StudentParentRow>,
     profiles: &HashMap<Uuid, ProfileSummary>,
-    occupations: Vec<OccupationSummary>,
-    educations: Vec<EducationSummary>,
+    occupations: Vec<OptionSummary>,
+    educations: Vec<OptionSummary>,
 ) -> Result<Vec<StudentParentDto>, AppError> {
     let occ_map: HashMap<Uuid, StudentParentNamedRefDto> = occupations
         .into_iter()

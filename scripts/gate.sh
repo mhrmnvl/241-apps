@@ -12,12 +12,20 @@ lint() {
   cargo clippy --workspace --all-targets -- -D warnings
   python3 scripts/test_check_guardrails.py
   python3 scripts/check-guardrails.py
+  python3 scripts/test_check_service_graph.py
+  python3 scripts/check-service-graph.py
+  python3 scripts/test_check_permissions.py
+  python3 scripts/check-permissions.py
+  python3 scripts/test_check_api_shape.py
+  python3 scripts/check-api-shape.py
   python3 scripts/test_check_error_codes.py
   python3 scripts/check-error-codes.py
   python3 scripts/test_check_clones.py
   python3 scripts/check-clones.py
   python3 scripts/test_check_english_names.py
   python3 scripts/check-english-names.py
+  python3 scripts/test_check_wording.py
+  python3 scripts/check-wording.py
   if command -v cargo-deny >/dev/null 2>&1; then
     cargo deny check
   fi

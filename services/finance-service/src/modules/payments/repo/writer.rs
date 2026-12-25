@@ -62,8 +62,8 @@ pub(in crate::modules::payments) async fn mark_voided_tx(
     actor_id: Uuid,
 ) -> Result<PaymentRow, AppError> {
     sqlx::query(
-        "UPDATE student_payments SET status = 'VOIDED', void_reason = $2, voided_by_id = $3, voided_at = NOW(), \
-             updated_at = NOW() \
+        "UPDATE student_payments SET status = 'VOIDED', void_reason = $2, voided_by_id = $3, voided_at = now(), \
+             updated_at = now() \
          WHERE id = $1",
     )
     .bind(id)

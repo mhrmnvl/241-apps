@@ -1,4 +1,5 @@
 import { computed, ref, watch, type Ref } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { classroomApi } from '@/features/lookup/classroom'
@@ -16,6 +17,7 @@ import {
   buildSubjectOptions,
   periodKeyOf,
 } from './scoreFilterOptions'
+import { queryKeys } from '@/shared/queryKeys'
 
 function pick(target: Ref<string>, options: ExamScoreOption[]) {
   const first = options[0]
@@ -47,7 +49,7 @@ export function useScoreLookups(
   const subjectId = ref('')
 
   const semestersQuery = useQuery({
-    queryKey: ['exam-score', 'lookups', 'semesters'] as const,
+    queryKey: queryKeys.examScoreLookupsSemesters,
     queryFn: () => semesterApi.listAll(),
     enabled: canSemesters,
   })
@@ -55,7 +57,7 @@ export function useScoreLookups(
     () => semestersQuery.data.value,
     (list) => {
       if (!list || semesterId.value) return
-      const chosen = list.find((item) => item.isActive) ?? list[0]
+      const chosen = findActive(list)
       if (chosen) semesterId.value = chosen.id
     },
     { immediate: true },

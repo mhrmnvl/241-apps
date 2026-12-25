@@ -28,8 +28,7 @@ pub(crate) async fn execute(
     write_incident_audit(
         state.audit_log.as_ref(),
         actor_user_id,
-        "counseling.incident.updated",
-        "student_incident",
+        "counseling-incidents.update",
         detail.id,
         serde_json::to_value(&detail).ok(),
     )

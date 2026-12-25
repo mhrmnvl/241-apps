@@ -9,7 +9,7 @@ use uuid::Uuid;
 
 use super::dto::ListGradeAcademicYearsQuery;
 use crate::modules::grades::domain::{AssignCurriculumInput, GradeAcademicYearDto};
-use crate::modules::grades::use_cases::grade_years_uc;
+use crate::modules::grades::use_cases::grade_years;
 use crate::state::AcademicState;
 
 #[utoipa::path(
@@ -29,7 +29,7 @@ pub(crate) async fn handle_list_grade_academic_years(
     Query(query): Query<ListGradeAcademicYearsQuery>,
 ) -> Result<PaginatedResponse<GradeAcademicYearDto>, AppError> {
     assert_permissions(&user, &["curricula.read"])?;
-    let rows = grade_years_uc::list_all(&state.pool, query.academic_year_id).await?;
+    let rows = grade_years::list_all(&state.pool, query.academic_year_id).await?;
     let total = i64::try_from(rows.len()).unwrap_or(i64::MAX);
     Ok(PaginatedResponse::new(rows, total, 1, total.max(10)))
 }
@@ -53,7 +53,7 @@ pub(crate) async fn handle_assign_curriculum(
 ) -> Result<ApiResponse<GradeAcademicYearDto>, AppError> {
     assert_permissions(&user, &["curricula.update"])?;
     Ok(ApiResponse::created(
-        grade_years_uc::assign(&state.pool, &input).await?,
+        grade_years::assign(&state.pool, &input).await?,
     ))
 }
 
@@ -74,6 +74,6 @@ pub(crate) async fn handle_delete_grade_academic_year(
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["curricula.update"])?;
-    grade_years_uc::remove(&state.pool, id).await?;
+    grade_years::remove(&state.pool, id).await?;
     Ok(StatusCode::NO_CONTENT)
 }

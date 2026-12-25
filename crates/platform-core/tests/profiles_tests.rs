@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 use platform_core::actor_names;
 use platform_core::auth::HasIdentityPort;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig, IdentityPort};
-use platform_core::profiles::{HasUserId, ProfileBatchClient, ProfileView, with_actor_names};
+use platform_core::profiles::{Profile, ProfileBatchClient, ProfileView, with_actor_names};
 use platform_core::response::ApiResponse;
 use platform_core::service_client::ServiceClient;
 use serde::Deserialize;
@@ -13,17 +13,33 @@ use uuid::Uuid;
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, Request, ResponseTemplate};
 
+const MINUTE: Duration = Duration::from_secs(60);
+
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct Row {
+struct NameRow {
     user_id: Uuid,
 }
 
-impl HasUserId for Row {
+impl Profile for NameRow {
+    const VIEW: ProfileView = ProfileView::Names;
+
     fn user_id(&self) -> Uuid {
         self.user_id
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(transparent)]
+struct FullRow(NameRow);
+
+impl Profile for FullRow {
+    const VIEW: ProfileView = ProfileView::Full;
+
+    fn user_id(&self) -> Uuid {
+        self.0.user_id
     }
 }
 
@@ -41,18 +57,12 @@ fn echo(skip: Uuid) -> impl Fn(&Request) -> ResponseTemplate {
     }
 }
 
-fn client(
-    server: &MockServer,
-    view: ProfileView,
-) -> Result<ProfileBatchClient<Row>, reqwest::Error> {
+fn client() -> Result<ServiceClient, reqwest::Error> {
     let http = ServiceClient::build_http_client()?;
-    let service = ServiceClient::new(http, "token".to_owned(), Duration::from_secs(3));
-    Ok(ProfileBatchClient::new(
-        service,
-        server.uri(),
-        view,
-        Duration::from_secs(60),
-        1_000,
+    Ok(ServiceClient::new(
+        http,
+        "token".to_owned(),
+        Duration::from_secs(3),
     ))
 }
 
@@ -77,7 +87,7 @@ async fn chunks_deduplicates_and_caches_found_and_missing() -> TestResult {
         .respond_with(echo(unknown))
         .mount(&server)
         .await;
-    let profiles = client(&server, ProfileView::Names)?;
+    let profiles = ProfileBatchClient::<NameRow>::new(client()?, server.uri(), MINUTE);
     let mut ids: Vec<Uuid> = (1..=401).map(Uuid::from_u128).collect();
     ids.push(Uuid::from_u128(1));
 
@@ -99,17 +109,17 @@ async fn chunks_deduplicates_and_caches_found_and_missing() -> TestResult {
 async fn upstream_failure_returns_the_error_and_caches_nothing() -> TestResult {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(503))
         .up_to_n_times(1)
         .mount(&server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(echo(Uuid::nil()))
         .mount(&server)
         .await;
-    let profiles = client(&server, ProfileView::Full)?;
+    let profiles = ProfileBatchClient::<FullRow>::new(client()?, server.uri(), MINUTE);
     let id = Uuid::from_u128(1);
 
     assert!(profiles.find_by_user_ids(&[id]).await.is_err());

@@ -8,7 +8,7 @@ const props = withDefaults(
     ctaUrl?: string
   }>(),
   {
-    ctaLabel: 'Daftar Santri Baru',
+    ctaLabel: 'Daftar Siswa Baru',
     ctaUrl: ADMISSION_URL,
   },
 )
@@ -24,7 +24,7 @@ const isExternal = computed(() => /^https?:\/\//i.test(resolvedUrl.value))
   >
     <div class="cta-inner">
       <div class="cta-copy">
-        <p class="cta-kicker">Penerimaan Santri Baru</p>
+        <p class="cta-kicker">Penerimaan Siswa Baru</p>
         <h2
           id="closing-cta-heading"
           class="cta-heading"
@@ -32,7 +32,7 @@ const isExternal = computed(() => /^https?:\/\//i.test(resolvedUrl.value))
           Bergabung bersama keluarga besar MTs Persis 241 Al-Ikhlash
         </h2>
         <p class="cta-desc">
-          Pendaftaran calon santri baru dilakukan langsung melalui portal resmi
+          Pendaftaran calon siswa baru dilakukan langsung melalui portal resmi
           PPDB 241 Apps dengan alur berkas dan seleksi yang transparan.
         </p>
       </div>

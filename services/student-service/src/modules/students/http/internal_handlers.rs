@@ -5,52 +5,14 @@ use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::modules::students::domain::update_inputs::InternalSearchFilter;
 use crate::modules::students::domain::{
-    StudentByUserDto, StudentDirectoryItemDto, StudentIdsInput, StudentInternalSearchItemDto,
-    StudentPersonalDataDto, StudentPublicSummaryDto, StudentRefDto,
+    StudentByUserDto, StudentDirectoryItemDto, StudentIdsInput, StudentPersonalDataDto,
+    StudentPublicSummaryDto,
 };
-use crate::modules::students::http::dto::{
-    parse_optional_limit, parse_optional_status, parse_optional_uuid,
-};
-use crate::modules::students::http::internal_dto::{DirectoryQuery, InternalSearchQuery};
-use crate::modules::students::use_cases::{internal_reads, internal_search, personal_data};
+use crate::modules::students::http::dto::parse_optional_status;
+use crate::modules::students::http::internal_dto::DirectoryQuery;
+use crate::modules::students::use_cases::{internal_reads, personal_data};
 use crate::state::StudentState;
-
-const INTERNAL_SEARCH_DEFAULT_LIMIT: usize = 50;
-const INTERNAL_SEARCH_MAX_LIMIT: usize = 1000;
-
-#[utoipa::path(
-    get,
-    path = "/students/internal/search",
-    tag = "Students",
-    params(InternalSearchQuery),
-    responses(
-        (status = 200, body = ApiResponse<Vec<StudentInternalSearchItemDto>>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 401, body = ErrorEnvelope)
-    )
-)]
-pub(crate) async fn handle_internal_search(
-    _token: ProvisioningToken,
-    State(state): State<StudentState>,
-    Query(query): Query<InternalSearchQuery>,
-) -> Result<ApiResponse<Vec<StudentInternalSearchItemDto>>, AppError> {
-    let filter = InternalSearchFilter {
-        search: query.search,
-        status: parse_optional_status(query.status.as_deref())?,
-        grade_id: parse_optional_uuid(query.grade_id.as_deref(), "gradeId")?,
-        classroom_id: parse_optional_uuid(query.classroom_id.as_deref(), "classroomId")?,
-        limit: parse_optional_limit(
-            query.limit.as_deref(),
-            INTERNAL_SEARCH_DEFAULT_LIMIT,
-            INTERNAL_SEARCH_MAX_LIMIT,
-        )?,
-    };
-    Ok(ApiResponse::ok(
-        internal_search::execute(&state, &filter).await?,
-    ))
-}
 
 #[utoipa::path(
     get,
@@ -98,7 +60,7 @@ pub(crate) async fn handle_directory(
     tag = "Students",
     request_body = StudentIdsInput,
     responses(
-        (status = 200, body = ApiResponse<Vec<StudentRefDto>>),
+        (status = 200, body = ApiResponse<Vec<StudentDirectoryItemDto>>),
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope)
     )
@@ -107,7 +69,7 @@ pub(crate) async fn handle_by_ids(
     _token: ProvisioningToken,
     State(state): State<StudentState>,
     Json(input): Json<StudentIdsInput>,
-) -> Result<ApiResponse<Vec<StudentRefDto>>, AppError> {
+) -> Result<ApiResponse<Vec<StudentDirectoryItemDto>>, AppError> {
     Ok(ApiResponse::ok(
         internal_reads::by_ids(&state, &input).await?,
     ))

@@ -121,7 +121,7 @@ async fn mount_semester_context(
             "academicYearId": Uuid::new_v4(),
             "academicYearName": academic_year_name,
             "typeId": Uuid::new_v4(),
-            "typeName": "Ganjil",
+            "typeCode": "ODD", "typeName": "Ganjil",
             "isActive": true,
             "sequence": sequence
         }
@@ -151,7 +151,7 @@ async fn mount_issue_lookups(
     grades: Vec<Value>,
 ) {
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "data": profiles

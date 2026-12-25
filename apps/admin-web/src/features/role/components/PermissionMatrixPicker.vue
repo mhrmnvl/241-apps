@@ -12,7 +12,6 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
-import { translatePermission } from '../constants/permissionLabels'
 import { usePermissionMatrix } from '../composables/usePermissionMatrix'
 import type { PermissionCatalogItem } from '../types'
 
@@ -52,7 +51,6 @@ const {
       <CardTitle size="md">
         Hak Akses - {{ permissionIds.length }} Terpilih
       </CardTitle>
-
       <div class="flex items-center gap-2">
         <Button
           type="button"
@@ -72,7 +70,6 @@ const {
         </Button>
       </div>
     </CardHeader>
-
     <CardContent
       variant="standard"
       class="space-y-4"
@@ -82,7 +79,6 @@ const {
         label="Cari modul atau hak akses"
         class="sm:w-full"
       />
-
       <div
         v-if="appBuckets.length > 0"
         class="flex flex-wrap gap-2"
@@ -113,7 +109,6 @@ const {
           </Badge>
         </Button>
       </div>
-
       <div
         v-if="loading"
         class="space-y-4"
@@ -124,7 +119,6 @@ const {
           class="h-12 w-full rounded-md"
         />
       </div>
-
       <p
         v-else-if="totalFilteredPermissionsCount === 0"
         class="py-12 text-center text-muted-foreground"
@@ -135,7 +129,6 @@ const {
             : `Tidak ada hak akses yang cocok dengan pencarian "${searchQuery}".`
         }}
       </p>
-
       <div
         v-else
         class="space-y-4 max-h-[500px] overflow-y-auto pr-1"
@@ -171,7 +164,6 @@ const {
                 / {{ modulePerms.length }}
               </Badge>
             </div>
-
             <Button
               type="button"
               variant="ghost"
@@ -191,7 +183,6 @@ const {
               />
             </Button>
           </div>
-
           <div
             v-show="expandedGroups[groupKey]"
             class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3"
@@ -211,12 +202,7 @@ const {
               />
               <div class="select-none flex-1 min-w-0">
                 <div class="text-xs font-semibold truncate">
-                  {{
-                    translatePermission(
-                      perm.code,
-                      perm.description ?? undefined,
-                    )
-                  }}
+                  {{ perm.actionLabel }}
                 </div>
                 <div class="text-xs text-muted-foreground truncate">
                   {{ perm.code }}

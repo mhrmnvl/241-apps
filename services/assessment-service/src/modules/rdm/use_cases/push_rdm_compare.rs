@@ -7,7 +7,7 @@ use super::super::domain::{RosterStudent, StudentMatchRow, match_students};
 use super::super::dtos_push::{RdmPushDifferenceDto, RdmPushStep};
 use super::super::gateway::{RdmReportRow, RdmSession};
 use super::push_rdm_helpers::{ManualOverride, PushFailure, PushStop};
-use crate::platform::academic_lookup::TeachingAssignmentDetail;
+use crate::clients::academic_lookup::TeachingAssignmentDetail;
 use crate::shared::grading::{calculate_subject_score, group_scores_by_subject, round_half_up};
 use crate::shared::submission_rows::{ScoreSubmissionRecord, to_report_card_rows};
 

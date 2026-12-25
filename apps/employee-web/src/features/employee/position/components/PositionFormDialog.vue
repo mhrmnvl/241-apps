@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { useAllPositionCategories } from '../../position-category/composables/usePositionCategories'
+import { NO_OFFICIAL_CODE, OFFICIAL_CODE_LABELS } from '../constants'
 import { positionFormTypedSchema } from '../schemas/positionSchema'
 import type { CreatePositionInput, Position } from '../types'
 
@@ -35,6 +36,7 @@ const { handleSubmit, resetForm } = useForm({
   initialValues: {
     name: '',
     categoryId: '',
+    code: NO_OFFICIAL_CODE,
     isActive: true,
   },
 })
@@ -47,6 +49,7 @@ watch(
       values: {
         name: item?.name ?? '',
         categoryId: item?.category?.id ?? '',
+        code: item?.code ?? NO_OFFICIAL_CODE,
         isActive: item?.isActive ?? true,
       },
     })
@@ -58,6 +61,7 @@ const onSubmit = handleSubmit((values) => {
   emit('submit', {
     name: values.name.trim(),
     categoryId: values.categoryId,
+    code: values.code === NO_OFFICIAL_CODE ? null : values.code,
     isActive: values.isActive,
   })
 })
@@ -66,7 +70,7 @@ const onSubmit = handleSubmit((values) => {
 <template>
   <FormDialog
     :open="open"
-    :title="`${isEdit ? 'Edit' : 'Tambah'} Jabatan`"
+    :title="`${isEdit ? 'Ubah' : 'Tambah'} Jabatan`"
     description="Isi detail jabatan pegawai."
     :submit-label="isEdit ? 'Simpan' : 'Tambah'"
     submitting-label="Menyimpan..."
@@ -88,7 +92,6 @@ const onSubmit = handleSubmit((values) => {
         />
       </FormControl>
     </FloatingField>
-
     <FloatingField
       v-slot="{ value, handleChange }"
       name="categoryId"
@@ -116,7 +119,34 @@ const onSubmit = handleSubmit((values) => {
         </SelectContent>
       </Select>
     </FloatingField>
-
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="code"
+      label="Jabatan Resmi"
+      always-float
+    >
+      <Select
+        :model-value="String(value ?? NO_OFFICIAL_CODE)"
+        :disabled="isSaving"
+        @update:model-value="handleChange"
+      >
+        <FormControl>
+          <SelectTrigger class="w-full">
+            <SelectValue placeholder="Pilih jabatan resmi" />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent>
+          <SelectItem :value="NO_OFFICIAL_CODE">Bukan</SelectItem>
+          <SelectItem
+            v-for="(label, code) in OFFICIAL_CODE_LABELS"
+            :key="code"
+            :value="code"
+          >
+            {{ label }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </FloatingField>
     <FloatingField
       v-slot="{ rawValue, handleChange }"
       name="isActive"

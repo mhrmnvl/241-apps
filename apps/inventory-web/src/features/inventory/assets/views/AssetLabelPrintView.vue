@@ -95,7 +95,7 @@ async function printSelectedLabels() {
           variant="outline"
           @click="selection.clear()"
         >
-          Reset Pilihan
+          Atur Ulang Pilihan
         </Button>
         <Button
           :disabled="
@@ -103,12 +103,10 @@ async function printSelectedLabels() {
           "
           @click="void printSelectedLabels()"
         >
-          <Printer class="size-4" />
-          Cetak Label ({{ selectedUnitCount }} unit)
+          <Printer class="size-4" /> Cetak Label ({{ selectedUnitCount }} unit)
         </Button>
       </div>
     </template>
-
     <p class="text-sm text-muted-foreground">
       <template v-if="selectedUnitCount > 0">
         {{ sheetPlan.paper.label.split(' (')[0] }}:
@@ -123,7 +121,6 @@ async function printSelectedLabels() {
         sekaligus.
       </template>
     </p>
-
     <ServiceUnavailable
       v-if="loadError"
       subject="Daftar aset"
@@ -131,7 +128,6 @@ async function printSelectedLabels() {
       :retry="() => void refetch()"
       :is-retrying="isFetching"
     />
-
     <DataTable
       v-else
       mobile="cards"
@@ -165,7 +161,6 @@ async function printSelectedLabels() {
         <DataTableEmpty message="Belum ada aset yang sesuai." />
       </template>
     </DataTable>
-
     <template #dialogs>
       <UnitLabelSheet
         ref="labelSheetRef"

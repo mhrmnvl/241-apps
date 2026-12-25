@@ -77,9 +77,6 @@ actor_names!(MyDisposition { assigned_by_id => assigned_by_name, updated_by_id =
 
 impl ListMyDispositionsFilter {
     pub fn normalize(mut self) -> Result<Self, AppError> {
-        self.page = self.page.max(1);
-        self.limit = self.limit.clamp(1, 100);
-        self.offset = (self.page - 1).saturating_mul(self.limit);
         self.search_agenda_number = None;
         if let Some(raw) = self.search {
             let trimmed = raw.trim();

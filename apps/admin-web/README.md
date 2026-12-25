@@ -2,7 +2,7 @@
 
 ## Purpose
 
-**241 Console** — platform administration SPA for MTs Persis 241 Al-Ikhlash covering dashboard summaries, user accounts & role assignments, role management with a 13-app permission matrix, permission catalog sync, school unit profile & Leaflet location map, master reference data (school unit types, religions, blood types), uploaded files, and audit logs.
+**Administrasi** — platform administration SPA for MTs Persis 241 Al-Ikhlash covering dashboard summaries, user accounts & role assignments, role management with a 13-app permission matrix, permission catalog sync, school unit profile & Leaflet location map, master reference data (school unit types, religions, blood types), uploaded files, and audit logs.
 
 ## Depends on
 

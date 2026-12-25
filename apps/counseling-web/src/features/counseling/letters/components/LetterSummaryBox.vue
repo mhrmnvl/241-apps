@@ -95,7 +95,7 @@ defineProps<{
       class="grid gap-3 rounded-md border p-4 text-sm sm:grid-cols-2 lg:grid-cols-4"
     >
       <div>
-        <dt class="text-xs text-muted-foreground">Subjek / Santri</dt>
+        <dt class="text-xs text-muted-foreground">Subjek / Siswa</dt>
         <dd class="font-medium">
           <RouterLink
             v-if="letter.studentId && letter.studentName"

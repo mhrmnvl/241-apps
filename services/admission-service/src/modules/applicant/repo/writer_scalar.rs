@@ -20,7 +20,7 @@ fn patch_gender(field: &PatchField<UserGender>) -> (bool, Option<&'static str>) 
     )
 }
 
-pub async fn update_identity_tx(
+pub(crate) async fn update_identity_tx(
     tx: &mut Transaction<'_, Postgres>,
     input: &UpdateApplicationDbInput,
 ) -> Result<(), AppError> {
@@ -69,7 +69,7 @@ pub async fn update_identity_tx(
     Ok(())
 }
 
-pub async fn update_family_address_tx(
+pub(crate) async fn update_family_address_tx(
     tx: &mut Transaction<'_, Postgres>,
     input: &UpdateApplicationDbInput,
 ) -> Result<(), AppError> {
@@ -88,7 +88,7 @@ pub async fn update_family_address_tx(
             rt = CASE WHEN $8 THEN $9 ELSE rt END, \
             rw = CASE WHEN $10 THEN $11 ELSE rw END, \
             postal_code = CASE WHEN $12 THEN $13 ELSE postal_code END, \
-            updated_at = NOW() \
+            updated_at = now() \
          WHERE id = $1",
     )
     .bind(input.application_id)
@@ -109,7 +109,7 @@ pub async fn update_family_address_tx(
     Ok(())
 }
 
-pub async fn update_background_refs_tx(
+pub(crate) async fn update_background_refs_tx(
     tx: &mut Transaction<'_, Postgres>,
     input: &UpdateApplicationDbInput,
 ) -> Result<(), AppError> {
@@ -160,7 +160,7 @@ pub async fn update_background_refs_tx(
     Ok(())
 }
 
-pub async fn update_previous_school_tx(
+pub(crate) async fn update_previous_school_tx(
     tx: &mut Transaction<'_, Postgres>,
     input: &UpdateApplicationDbInput,
 ) -> Result<(), AppError> {

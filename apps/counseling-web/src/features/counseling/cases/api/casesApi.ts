@@ -39,7 +39,7 @@ export const casesApi = {
     ),
 
   remove: (id: string) =>
-    unwrap(
+    unwrap<void>(
       counselingClient.DELETE('/counseling-cases/{id}', {
         params: { path: { id } },
       }),
@@ -77,7 +77,7 @@ export const casesApi = {
     ),
 
   deleteSession: (id: string, sessionId: string) =>
-    unwrap(
+    unwrap<void>(
       counselingClient.DELETE('/counseling-cases/{id}/sessions/{sessionId}', {
         params: { path: { id, sessionId } },
       }),

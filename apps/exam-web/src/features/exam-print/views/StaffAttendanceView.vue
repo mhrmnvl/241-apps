@@ -24,6 +24,7 @@ const {
   previewOpen,
   daySheet,
   printList,
+  signers,
   printingAll,
   goTo,
   reloadCurrent,
@@ -61,11 +62,9 @@ const dayColumns = buildStaffDayColumns({
         :disabled="loading || filteredDays.length === 0 || printingAll"
         @click="printAll"
       >
-        <Printer class="size-4" />
-        {{ printingAll ? 'Menyiapkan…' : 'Cetak' }}
+        <Printer class="size-4" /> {{ printingAll ? 'Menyiapkan…' : 'Cetak' }}
       </Button>
     </template>
-
     <ServiceUnavailable
       v-if="error"
       subject="Daftar hadir pengawas"
@@ -117,7 +116,6 @@ const dayColumns = buildStaffDayColumns({
       "
       @row-click="openPreview"
     />
-
     <template #dialogs>
       <PrintPreviewDialog
         v-model:open="previewOpen"
@@ -131,6 +129,7 @@ const dayColumns = buildStaffDayColumns({
           :date="daySheet.date"
           :supervisors="daySheet.supervisors"
           :technicians="daySheet.technicians"
+          :signers="signers"
         />
         <p
           v-else
@@ -151,6 +150,7 @@ const dayColumns = buildStaffDayColumns({
             :date="sheet.date"
             :supervisors="sheet.supervisors"
             :technicians="sheet.technicians"
+            :signers="signers"
           />
         </div>
       </div>

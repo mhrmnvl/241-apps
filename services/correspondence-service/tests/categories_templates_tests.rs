@@ -6,19 +6,19 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::header::{AUTHORIZATION, CONTENT_TYPE};
 use axum::http::{Method, Request, StatusCode};
+use correspondence_service::clients::LookupOutcome;
+use correspondence_service::clients::academic_lookup::{
+    AcademicLookupPort, AcademicYearSummary, ClassroomDetail,
+};
+use correspondence_service::clients::employee_lookup::{EmployeeDirectoryRow, EmployeeLookupPort};
+use correspondence_service::clients::identity_lookup::{
+    IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
+};
+use correspondence_service::clients::student_lookup::{StudentLookupPort, StudentRef};
 use correspondence_service::modules::categories::{
     self, allocate_next_sequence, find_category_by_id,
 };
 use correspondence_service::modules::templates;
-use correspondence_service::platform::LookupOutcome;
-use correspondence_service::platform::academic_lookup::{
-    AcademicLookupPort, ActiveAcademicYearRef, ClassroomRef,
-};
-use correspondence_service::platform::employee_lookup::{EmployeeDirectoryRow, EmployeeLookupPort};
-use correspondence_service::platform::identity_lookup::{
-    IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
-};
-use correspondence_service::platform::student_lookup::{StudentDirectoryRow, StudentLookupPort};
 use correspondence_service::state::CorrespondenceState;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
@@ -121,11 +121,11 @@ struct StubAcademicLookup;
 
 #[async_trait]
 impl AcademicLookupPort for StubAcademicLookup {
-    async fn get_active_academic_year(&self) -> LookupOutcome<Option<ActiveAcademicYearRef>> {
+    async fn get_active_academic_year(&self) -> LookupOutcome<Option<AcademicYearSummary>> {
         LookupOutcome::ok(None)
     }
 
-    async fn list_classrooms(&self, _academic_year_id: Uuid) -> LookupOutcome<Vec<ClassroomRef>> {
+    async fn list_classrooms(&self, _year: Uuid) -> LookupOutcome<Vec<ClassroomDetail>> {
         LookupOutcome::ok(Vec::new())
     }
 }
@@ -143,7 +143,7 @@ struct StubStudentLookup;
 
 #[async_trait]
 impl StudentLookupPort for StubStudentLookup {
-    async fn list_active_students(&self) -> LookupOutcome<Vec<StudentDirectoryRow>> {
+    async fn list_active_students(&self) -> LookupOutcome<Vec<StudentRef>> {
         LookupOutcome::ok(Vec::new())
     }
 }
@@ -469,19 +469,19 @@ async fn create_category_enforces_active_code_uniqueness_and_allows_reuse_after_
         vec![
             (
                 "correspondence-categories.create".to_owned(),
-                "letter_category".to_owned()
+                "correspondence-categories".to_owned()
             ),
             (
                 "correspondence-categories.update".to_owned(),
-                "letter_category".to_owned()
+                "correspondence-categories".to_owned()
             ),
             (
                 "correspondence-categories.delete".to_owned(),
-                "letter_category".to_owned()
+                "correspondence-categories".to_owned()
             ),
             (
                 "correspondence-categories.create".to_owned(),
-                "letter_category".to_owned()
+                "correspondence-categories".to_owned()
             ),
         ]
     );
@@ -577,11 +577,11 @@ async fn set_sequence_rejects_value_below_max_used_sequence(pool: PgPool) -> Tes
         vec![
             (
                 "correspondence-categories.set-sequence".to_owned(),
-                "letter_sequence_counter".to_owned()
+                "correspondence-categories".to_owned()
             ),
             (
                 "correspondence-categories.set-sequence".to_owned(),
-                "letter_sequence_counter".to_owned()
+                "correspondence-categories".to_owned()
             ),
         ]
     );
@@ -884,7 +884,7 @@ async fn duplicate_template_appends_salinan_and_truncates_to_150_chars(pool: PgP
     let actions = h.audit_log.actions().await;
     assert!(actions.contains(&(
         "correspondence-templates.duplicate".to_owned(),
-        "letter_template".to_owned()
+        "correspondence-templates".to_owned()
     )));
     Ok(())
 }

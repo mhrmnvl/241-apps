@@ -40,14 +40,14 @@ describe('mountApp', () => {
     const restore = vi
       .spyOn(authService, 'restoreSession')
       .mockImplementation(() => {
-        expect(authConfig.value.ssoApp).toBe('uji')
+        expect(authConfig.value.ssoApp).toBe('employee')
         expect(document.querySelector('p')).toBeNull()
         return Promise.resolve(true)
       })
 
     await mountApp({
       router: testRouter(),
-      auth: { ssoApp: 'uji' },
+      auth: { ssoApp: 'employee' },
       setup: (app) => app.provide('label', 'halaman'),
     })
 

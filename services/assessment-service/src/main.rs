@@ -4,16 +4,16 @@ use sqlx::migrate::Migrator;
 use std::sync::Arc;
 
 use assessment_service::app::build_router;
+use assessment_service::clients::academic_lookup::HttpAcademicLookup;
+use assessment_service::clients::employee_lookup::HttpEmployeeLookup;
+use assessment_service::clients::enrollment_lookup::HttpEnrollmentLookup;
+use assessment_service::clients::presence_lookup::HttpPresenceLookup;
+use assessment_service::clients::profile_lookup::HttpProfileLookup;
+use assessment_service::clients::student_identity::HttpStudentIdentity;
 use assessment_service::config::{AssessmentConfig, DEFAULT_PORT};
 use assessment_service::modules::rdm::gateway::{RdmGateway, UnconfiguredRdmGateway};
 use assessment_service::modules::rdm::gateway_http::HttpRdmGateway;
 use assessment_service::modules::rdm::push_lock::SingleFlightPushLock;
-use assessment_service::platform::academic_lookup::HttpAcademicLookup;
-use assessment_service::platform::employee_lookup::HttpEmployeeLookup;
-use assessment_service::platform::enrollment_lookup::HttpEnrollmentLookup;
-use assessment_service::platform::presence_lookup::HttpPresenceLookup;
-use assessment_service::platform::profile_lookup::HttpProfileLookup;
-use assessment_service::platform::student_identity::HttpStudentIdentity;
 use assessment_service::state::AssessmentState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::config::PlatformConfig;
@@ -81,7 +81,6 @@ async fn build_state(cfg: AssessmentConfig) -> Result<AssessmentState, Box<dyn s
         pool,
         tz: cfg.platform.school_time_zone,
         provisioning_token: cfg.platform.provisioning_service_token,
-        principal_role_code: cfg.principal_role_code,
         bulk_request_timeout: cfg.bulk_request_timeout,
         identity,
         audit_log,

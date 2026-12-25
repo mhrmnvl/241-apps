@@ -7,7 +7,7 @@ use crate::modules::exam_sessions::domain::session_times::{
     earliest_submit_at, effective_min_submit,
 };
 use crate::modules::exam_sessions::domain::{ExamSession, ExamSessionStatus};
-use crate::modules::exam_sessions::dtos::{
+use crate::modules::exam_sessions::dto::{
     SaveAnswersBatchRequest, SubmitSessionRequest, SubmitSessionResponseDto,
 };
 use crate::modules::exam_sessions::repo;
@@ -67,7 +67,7 @@ async fn flush_pending_and_count(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,
-    pending_answers: Option<Vec<crate::modules::exam_sessions::dtos::SaveAnswerItemRequest>>,
+    pending_answers: Option<Vec<crate::modules::exam_sessions::dto::SaveAnswerItemRequest>>,
     now: Timestamp,
 ) -> Result<i64, AppError> {
     let Some(pending) = pending_answers.filter(|v| !v.is_empty()) else {
@@ -131,7 +131,7 @@ async fn submit_inner(
     })
 }
 
-pub async fn submit_exam_session(
+pub(crate) async fn submit_exam_session(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,

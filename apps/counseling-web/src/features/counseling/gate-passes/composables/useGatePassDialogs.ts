@@ -89,10 +89,7 @@ export function useGatePassDialogs(mutations: GatePassDialogMutations) {
       await mutations.update(payload)
       returnOpen.value = false
     } catch (err: unknown) {
-      returnError.value = readServiceError(
-        err,
-        'Gagal menandai santri kembali.',
-      )
+      returnError.value = readServiceError(err, 'Gagal menandai siswa kembali.')
     }
   }
 

@@ -4,7 +4,7 @@ use axum::Router;
 use axum::http::header::{AUTHORIZATION, COOKIE, SET_COOKIE};
 use axum::http::{HeaderName, Method, StatusCode};
 use common::{
-    TestHarness, TestResult, mock_introspect, mock_profiles_batch, send_json, send_request,
+    TestHarness, TestResult, mock_introspect, mock_neighbours, send_json, send_request,
     send_request_raw,
 };
 use jiff::civil::Date;
@@ -12,7 +12,7 @@ use jiff::{SignedDuration, Timestamp};
 use platform_core::identity::Identity;
 use platform_core::time::jakarta_tz;
 use presence_service::app::build_router;
-use presence_service::platform::profile_lookup::ProfileSummary;
+use presence_service::clients::profile_lookup::ProfileSummary;
 use presence_service::shared::device_auth::{DEVICE_TOKEN_COOKIE, issue_device_token};
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -1298,7 +1298,7 @@ async fn scan_log_enforces_permissions_jakarta_bounds_filters_and_tie_breaker(
 #[sqlx::test(migrations = "./migrations")]
 async fn scan_validation_boundaries_and_wiremock_flow_work(pool: PgPool) -> TestResult {
     let server = MockServer::start().await;
-    mock_profiles_batch(&server).await;
+    mock_neighbours(&server).await;
     let admin_id = Uuid::new_v4();
     mock_introspect(&server, "wire-reader", admin_id, &["presence-scans.read"]).await;
     let harness = TestHarness::with_wiremock(pool.clone(), &server.uri())?;

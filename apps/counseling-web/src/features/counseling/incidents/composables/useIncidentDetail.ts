@@ -2,33 +2,32 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { ethicsService } from '@/features/counseling/ethics/services/ethicsService'
 import { useSchoolProfileQuery } from '@/features/counseling/references/composables/useCounselingReferences'
 import { incidentsService } from '../services/incidentsService'
 import type { UpdateIncidentInput, UploadEvidenceInput } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useIncidentDetail(incidentId: MaybeRefOrGetter<string>) {
   const queryClient = useQueryClient()
   const resolvedId = computed(() => toValue(incidentId).trim())
 
   const detailQuery = useQuery({
-    queryKey: ['counseling', 'incident', resolvedId],
+    queryKey: queryKeys.incident(resolvedId),
     queryFn: () => incidentsService.getById(resolvedId.value),
     enabled: computed(() => resolvedId.value.length > 0),
   })
 
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const canLoadEthicsRules = computed(
-    () =>
-      hasPermission('counseling-incidents.update') &&
-      hasPermission('counseling-ethics.read'),
+    () => can('counseling-incidents.update') && can('counseling-ethics.read'),
   )
 
   const schoolProfileQuery = useSchoolProfileQuery()
   const ethicsRulesQuery = useQuery({
-    queryKey: ['counseling', 'ethics', 'active-options'],
+    queryKey: queryKeys.ethicsActiveOptions,
     queryFn: () => ethicsService.listActive(),
     enabled: canLoadEthicsRules,
     staleTime: 5 * 60_000,
@@ -37,10 +36,10 @@ export function useIncidentDetail(incidentId: MaybeRefOrGetter<string>) {
   async function invalidate() {
     await Promise.all([
       queryClient.invalidateQueries({
-        queryKey: ['counseling', 'incident', resolvedId.value],
+        queryKey: queryKeys.incident(resolvedId.value),
       }),
       queryClient.invalidateQueries({
-        queryKey: ['counseling', 'incidents'],
+        queryKey: queryKeys.incidents,
       }),
     ])
   }

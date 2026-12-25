@@ -4,6 +4,10 @@ import type { HTMLAttributes } from 'vue'
 import { FileText, UploadCloud, XCircle } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import { cn } from '@mts241alikhlash/ui/utils'
+import {
+  compressImage,
+  isCompressibleImage,
+} from '@mts241alikhlash/web-shared/utils/compress-image'
 
 const props = withDefaults(
   defineProps<{
@@ -30,6 +34,30 @@ const emit = defineEmits<{ change: [event: Event]; clear: [] }>()
 
 const input = ref<HTMLInputElement | null>(null)
 const dragging = ref(false)
+const compressing = ref(false)
+let latestPick = 0
+
+async function onChange(event: Event) {
+  const pick = ++latestPick
+  const element = input.value
+  const picked = element?.files?.[0]
+  compressing.value = Boolean(picked && isCompressibleImage(picked))
+  if (element && picked && compressing.value) {
+    const file = await compressImage(picked)
+    if (pick !== latestPick) return
+    compressing.value = false
+    if (!file) {
+      element.value = ''
+      return
+    }
+    if (file !== picked) {
+      const box = new DataTransfer()
+      box.items.add(file)
+      element.files = box.files
+    }
+  }
+  emit('change', event)
+}
 
 function onDrop(event: DragEvent) {
   dragging.value = false
@@ -86,7 +114,7 @@ function onDrop(event: DragEvent) {
       <UploadCloud class="size-5" />
     </span>
     <span class="min-w-0 break-all font-medium">{{
-      fileName || placeholder
+      compressing ? 'Mengompres gambar…' : fileName || placeholder
     }}</span>
     <span
       v-if="hint"
@@ -101,7 +129,7 @@ function onDrop(event: DragEvent) {
       :disabled="disabled"
       :aria-label="ariaLabel"
       :aria-invalid="invalid || undefined"
-      @change="emit('change', $event)"
+      @change="onChange"
     />
   </label>
 </template>

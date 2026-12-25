@@ -12,6 +12,7 @@ import {
 import { toast } from 'vue-sonner'
 import { lettersService } from '../services/lettersService'
 import type { LetterSortBy, ListLettersQuery } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 const SORT_COLUMN_MAP: Record<string, LetterSortBy> = {
   letterDate: 'LETTER_DATE',
@@ -76,7 +77,7 @@ export function useLetters() {
   })
 
   const listQuery = useQuery({
-    queryKey: ['counseling', 'letters', queryParams],
+    queryKey: queryKeys.lettersList(queryParams),
     queryFn: () => lettersService.list(queryParams.value),
   })
 
@@ -85,7 +86,7 @@ export function useLetters() {
     onSuccess: async () => {
       toast.success('Draf surat berhasil dihapus.')
       await queryClient.invalidateQueries({
-        queryKey: ['counseling', 'letters'],
+        queryKey: queryKeys.letters,
       })
     },
     onError: (err: unknown) => {

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  currentMonthWib,
+  currentYearWib,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { CalendarDays, Download, Lock, Unlock } from '@lucide/vue'
 import {
@@ -15,12 +19,11 @@ import { MONTH_OPTIONS, yearOptions } from '@/shared/period'
 import { recapColumns } from '../components/recapColumns'
 import { useMonthlyRecap } from '../composables/useEmployeeAttendance'
 
-const now = new Date()
-const currentYear = now.getFullYear()
+const currentYear = currentYearWib()
 const YEAR_OPTIONS = yearOptions(currentYear)
 
 const year = ref(currentYear)
-const month = ref(now.getMonth() + 1)
+const month = ref(currentMonthWib())
 
 const recapQuery = useMonthlyRecap(year, month)
 const recap = computed(() => recapQuery.data.value ?? null)
@@ -78,11 +81,9 @@ function handleExport() {
         :disabled="(recap?.rows.length ?? 0) === 0"
         @click="handleExport"
       >
-        <Download class="h-4 w-4" />
-        Ekspor CSV
+        <Download class="h-4 w-4" /> Ekspor CSV
       </Button>
     </template>
-
     <div
       v-if="recap"
       class="flex flex-wrap items-center gap-2"
@@ -91,14 +92,16 @@ function handleExport() {
         class="flex items-center gap-1.5 rounded-md border bg-muted/40 px-2.5 py-1 text-xs font-medium text-muted-foreground"
       >
         <CalendarDays class="h-3.5 w-3.5 text-foreground/70" />
-        <span>
+        <span v-if="recap.period.workingDays == null">
+          Hari kerja belum diketahui (kalender akademik tidak terbaca)
+        </span>
+        <span v-else>
           Total:
           <strong class="font-semibold text-foreground">
             {{ recap.period.workingDays }} Hari Kerja
           </strong>
         </span>
       </div>
-
       <Badge
         :variant="recap.period.status === 'CLOSED' ? 'warning' : 'success'"
       >
@@ -115,7 +118,6 @@ function handleExport() {
         </span>
       </Badge>
     </div>
-
     <ServiceUnavailable
       v-if="recapQuery.isError.value"
       subject="Rekap kehadiran"
@@ -123,7 +125,6 @@ function handleExport() {
       :retry="() => void recapQuery.refetch()"
       :is-retrying="recapQuery.isFetching.value"
     />
-
     <DataTable
       v-else
       mobile="cards"

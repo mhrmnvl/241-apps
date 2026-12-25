@@ -3,12 +3,12 @@ use platform_core::pagination::{NormalizedPagination, PaginationParams, SortOrde
 use uuid::Uuid;
 
 use super::refs::{find_optional_student_fail_soft, find_optional_student_strict};
+use crate::clients::student_lookup::StudentLookupRef;
 use crate::modules::savings::dto::{
     ListSavingsTransactionsQuery, StudentSavingsTransactionDto,
     StudentSavingsTransactionListResponse, StudentSavingsTransactionsMetaDto,
 };
 use crate::modules::savings::repo::{ListSavingsTransactionsFilter, reader, tx_reader};
-use crate::platform::student_lookup::StudentRef;
 use crate::state::FinanceState;
 
 #[derive(Debug, Clone)]
@@ -28,7 +28,7 @@ pub(in crate::modules::savings) async fn execute(
     user_id: Uuid,
     query: ListSavingsTransactionsQuery,
 ) -> Result<StudentSavingsTransactionListResponse, AppError> {
-    let pagination = normalize_pagination(&query);
+    let pagination = normalize_pagination(&query)?;
     let account = reader::find_account_by_user_id(&state.pool, user_id).await?;
     let student = if account.is_some() {
         find_optional_student_fail_soft(state, user_id).await
@@ -68,7 +68,7 @@ pub async fn get_savings_for_payer(
     user_id: Uuid,
     query: ListSavingsTransactionsQuery,
 ) -> Result<PayerSavingsPage, AppError> {
-    let pagination = normalize_pagination(&query);
+    let pagination = normalize_pagination(&query)?;
     let Some(account) = reader::find_account_by_user_id(&state.pool, user_id).await? else {
         return Ok(PayerSavingsPage {
             data: Vec::new(),
@@ -98,12 +98,14 @@ pub async fn get_savings_for_payer(
     })
 }
 
-fn normalize_pagination(query: &ListSavingsTransactionsQuery) -> NormalizedPagination {
+fn normalize_pagination(
+    query: &ListSavingsTransactionsQuery,
+) -> Result<NormalizedPagination, AppError> {
     PaginationParams {
         page: query.page,
         limit: query.limit,
     }
-    .normalize()
+    .validated()
 }
 
 fn build_tx_filter(
@@ -126,7 +128,7 @@ fn build_tx_filter(
 
 fn build_empty_account_response(
     user_id: Uuid,
-    student: Option<StudentRef>,
+    student: Option<StudentLookupRef>,
     pagination: NormalizedPagination,
 ) -> Result<StudentSavingsTransactionListResponse, AppError> {
     let Some(student) = student else {

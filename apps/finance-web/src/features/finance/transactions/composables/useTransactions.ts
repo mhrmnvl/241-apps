@@ -3,7 +3,7 @@ import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
@@ -14,17 +14,18 @@ import type {
   ListCashTransactionsQuery,
 } from '../../shared/types'
 import { transactionsService } from '../services/transactionsService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export type TransactionSortState = { id: string; desc: boolean } | null
 
 export function useTransactions() {
   const queryClient = useQueryClient()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
 
-  const canRead = computed(() => hasPermission('finance-transactions.read'))
-  const canCreate = computed(() => hasPermission('finance-transactions.create'))
-  const canSubmit = computed(() => hasPermission('finance-transactions.submit'))
-  const canVoid = computed(() => hasPermission('finance-transactions.void'))
+  const canRead = computed(() => can('finance-transactions.read'))
+  const canCreate = computed(() => can('finance-transactions.create'))
+  const canSubmit = computed(() => can('finance-transactions.submit'))
+  const canVoid = computed(() => can('finance-transactions.void'))
 
   const page = ref(1)
   const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
@@ -73,18 +74,18 @@ export function useTransactions() {
   })
 
   const transactionsQuery = useQuery({
-    queryKey: ['finance', 'transactions', queryParams],
+    queryKey: queryKeys.transactions(queryParams),
     queryFn: () => transactionsService.list(queryParams.value),
     enabled: canRead,
   })
 
   const cashAccountsQuery = useQuery({
-    queryKey: ['finance', 'cash-accounts'],
+    queryKey: queryKeys.cashAccounts,
     queryFn: () => accountsService.listCashAccounts(),
   })
 
   const fundsQuery = useQuery({
-    queryKey: ['finance', 'funds'],
+    queryKey: queryKeys.funds,
     queryFn: () => fundsService.listFunds(),
   })
 

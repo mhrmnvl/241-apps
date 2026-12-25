@@ -1298,6 +1298,7 @@ export interface components {
         };
         LookupListResponse_StudentLookupItem: {
             data: {
+                /** Format: date */
                 birthDate?: string | null;
                 birthPlace?: string | null;
                 classroomName?: string | null;
@@ -1640,6 +1641,7 @@ export interface components {
         /** @enum {string} */
         SortOrder: "asc" | "desc";
         StudentLookupItem: {
+            /** Format: date */
             birthDate?: string | null;
             birthPlace?: string | null;
             classroomName?: string | null;
@@ -1723,15 +1725,12 @@ export interface components {
         };
         UpdateSettingInput: {
             accreditationBar?: string | null;
-            addressLines?: string | null;
             arabicInstitutionName?: string | null;
             closingMottoArabic?: string | null;
             defaultCity?: string | null;
             defaultNumberPattern?: string | null;
-            email?: string | null;
             institutionCode?: string | null;
             institutionTitle?: string | null;
-            phone?: string | null;
         };
         UpdateSignerInput: {
             /** Format: uuid */

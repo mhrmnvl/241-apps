@@ -100,7 +100,7 @@ pub(super) async fn fetch_classroom_names(
     match state.academic.list_classrooms(ids).await {
         Ok(rooms) => rooms
             .into_iter()
-            .filter_map(|room| room.name.or(room.code).map(|label| (room.id, label)))
+            .map(|room| (room.id, room.name.unwrap_or(room.code)))
             .collect(),
         Err(err) => {
             tracing::warn!(error = %err, "classroom names unavailable for exam scores");

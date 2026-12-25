@@ -11,16 +11,16 @@ use axum::http::header::{
     AUTHORIZATION, CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS,
 };
 use axum::http::{Method, Request, StatusCode};
-use correspondence_service::modules::{dashboard, incoming, lookups, me_dispositions, outgoing};
-use correspondence_service::platform::LookupOutcome;
-use correspondence_service::platform::academic_lookup::{
-    AcademicLookupPort, ActiveAcademicYearRef, ClassroomRef,
+use correspondence_service::clients::LookupOutcome;
+use correspondence_service::clients::academic_lookup::{
+    AcademicLookupPort, AcademicYearSummary, ClassroomDetail,
 };
-use correspondence_service::platform::employee_lookup::{EmployeeDirectoryRow, EmployeeLookupPort};
-use correspondence_service::platform::identity_lookup::{
+use correspondence_service::clients::employee_lookup::{EmployeeDirectoryRow, EmployeeLookupPort};
+use correspondence_service::clients::identity_lookup::{
     IdentityLookupPort, PersonProfileRef, SchoolProfileRef,
 };
-use correspondence_service::platform::student_lookup::{StudentDirectoryRow, StudentLookupPort};
+use correspondence_service::clients::student_lookup::{StudentLookupPort, StudentRef};
+use correspondence_service::modules::{dashboard, incoming, lookups, me_dispositions, outgoing};
 use correspondence_service::state::CorrespondenceState;
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
@@ -128,15 +128,15 @@ impl IdentityLookupPort for MockIdentityLookup {
 
 #[derive(Default)]
 struct MockAcademicLookup {
-    active_year: Option<ActiveAcademicYearRef>,
+    active_year: Option<AcademicYearSummary>,
     year_degraded: bool,
-    classrooms: Vec<ClassroomRef>,
+    classrooms: Vec<ClassroomDetail>,
     classrooms_degraded: bool,
 }
 
 #[async_trait]
 impl AcademicLookupPort for MockAcademicLookup {
-    async fn get_active_academic_year(&self) -> LookupOutcome<Option<ActiveAcademicYearRef>> {
+    async fn get_active_academic_year(&self) -> LookupOutcome<Option<AcademicYearSummary>> {
         if self.year_degraded {
             LookupOutcome::degraded(None)
         } else {
@@ -144,7 +144,7 @@ impl AcademicLookupPort for MockAcademicLookup {
         }
     }
 
-    async fn list_classrooms(&self, _academic_year_id: Uuid) -> LookupOutcome<Vec<ClassroomRef>> {
+    async fn list_classrooms(&self, _year: Uuid) -> LookupOutcome<Vec<ClassroomDetail>> {
         if self.classrooms_degraded {
             LookupOutcome::degraded(Vec::new())
         } else {
@@ -172,13 +172,13 @@ impl EmployeeLookupPort for MockEmployeeLookup {
 
 #[derive(Default)]
 struct MockStudentLookup {
-    students: Vec<StudentDirectoryRow>,
+    students: Vec<StudentRef>,
     degraded: bool,
 }
 
 #[async_trait]
 impl StudentLookupPort for MockStudentLookup {
-    async fn list_active_students(&self) -> LookupOutcome<Vec<StudentDirectoryRow>> {
+    async fn list_active_students(&self) -> LookupOutcome<Vec<StudentRef>> {
         if self.degraded {
             LookupOutcome::degraded(Vec::new())
         } else {
@@ -780,7 +780,7 @@ async fn soft_deleting_incoming_cascades_to_active_dispositions(pool: PgPool) ->
     let actions = harness.audit_log.actions().await;
     assert!(actions.contains(&(
         "correspondence-incoming.delete".to_owned(),
-        "incoming_letter".to_owned()
+        "correspondence-incoming".to_owned()
     )));
     Ok(())
 }
@@ -1196,14 +1196,14 @@ fn build_healthy_directories(
     };
     let students = MockStudentLookup {
         students: vec![
-            StudentDirectoryRow {
+            StudentRef {
                 id: Uuid::new_v4(),
                 user_id: s1_user,
                 nis: "241001".to_owned(),
                 nisn: "00112233".to_owned(),
                 active_classroom_id: Some(class_id),
             },
-            StudentDirectoryRow {
+            StudentRef {
                 id: Uuid::new_v4(),
                 user_id: s2_user,
                 nis: "241002".to_owned(),
@@ -1237,16 +1237,16 @@ fn build_healthy_lookup_harness(pool: PgPool) -> TestHarness {
         ..Default::default()
     };
     let academic = MockAcademicLookup {
-        active_year: Some(ActiveAcademicYearRef {
+        active_year: Some(AcademicYearSummary {
             id: year_id,
             name: "2026/2027".to_owned(),
         }),
-        classrooms: vec![ClassroomRef {
+        classrooms: vec![ClassroomDetail {
             id: class_id,
             code: "7A".to_owned(),
             name: Some("VII-A".to_owned()),
             grade_level: Some(7),
-            grade_name: None,
+            ..ClassroomDetail::default()
         }],
         ..Default::default()
     };

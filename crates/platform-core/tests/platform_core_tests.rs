@@ -7,9 +7,7 @@ use axum::response::IntoResponse;
 use jiff::Timestamp;
 use jiff::civil::date;
 use platform_core::access_control::{assert_any_permission, assert_permissions};
-use platform_core::audit_log::{
-    AuditLogClient, AuditLogEntry, HttpAuditLogClient, safe_write_audit,
-};
+use platform_core::audit_log::{HttpAuditLogClient, audit};
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig, IdentityPort};
@@ -17,7 +15,7 @@ use platform_core::provisioning::verify_provisioning_token;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use platform_core::time::{jakarta_date, jakarta_tz};
 use serde_json::{Value, json};
-use wiremock::matchers::{header, method, path};
+use wiremock::matchers::{body_json, header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -180,52 +178,38 @@ fn provisioning_token_verification_checks_exact_secret() -> TestResult {
 }
 
 #[tokio::test]
-async fn safe_write_audit_logs_and_does_not_fail_when_identity_is_down() -> TestResult {
+async fn audit_takes_the_resource_from_the_action_and_survives_an_outage() -> TestResult {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
         .and(path("/audit-logs"))
-        .respond_with(ResponseTemplate::new(500))
+        .and(body_json(json!({
+            "userId": "u1",
+            "action": "library-loans.create",
+            "resource": "library-loans",
+            "resourceId": "l1",
+            "metadata": { "copyCode": "BK-001" },
+            "ipAddress": null,
+            "userAgent": null,
+        })))
+        .respond_with(ResponseTemplate::new(503))
         .expect(1)
         .mount(&server)
         .await;
-
     let client = HttpAuditLogClient::new(
         reqwest::Client::new(),
         &server.uri(),
         "prov-secret".to_owned(),
         Duration::from_secs(3),
     );
-    let entry = AuditLogEntry {
-        user_id: Some("u1".to_owned()),
-        action: "library.loan.created".to_owned(),
-        resource: "book_loan".to_owned(),
-        resource_id: Some("l1".to_owned()),
-        metadata: Some(json!({ "copyCode": "BK-001" })),
-        ip_address: None,
-        user_agent: None,
-    };
 
-    let err = client
-        .create(entry.clone())
-        .await
-        .err()
-        .ok_or("expected error")?;
-    assert_eq!(err.status_code(), StatusCode::SERVICE_UNAVAILABLE);
-
-    let server2 = MockServer::start().await;
-    Mock::given(method("POST"))
-        .and(path("/audit-logs"))
-        .respond_with(ResponseTemplate::new(503))
-        .expect(1)
-        .mount(&server2)
-        .await;
-    let client2 = HttpAuditLogClient::new(
-        reqwest::Client::new(),
-        &server2.uri(),
-        "prov-secret".to_owned(),
-        Duration::from_secs(3),
-    );
-    safe_write_audit(&client2, entry).await;
+    audit(
+        &client,
+        Some("u1".to_owned()),
+        "library-loans.create",
+        Some("l1".to_owned()),
+        Some(json!({ "copyCode": "BK-001" })),
+    )
+    .await;
     Ok(())
 }
 

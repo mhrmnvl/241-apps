@@ -16,7 +16,6 @@ export {
 } from './composables/usePublicPosts'
 export { portalPostRoutes, portalPublicPostRoutes } from './routes'
 export {
-  CONTENT_STATUS_LABELS,
   POST_MISSING_FIELD_LABELS,
   POST_TYPE_ADMIN_ROUTES,
   POST_TYPE_API_SLUGS,

@@ -2,7 +2,7 @@
 import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { PageCard, ServiceUnavailable } from '@mts241alikhlash/ui'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import RoomDrilldownTable from '../components/RoomDrilldownTable.vue'
 import RoomsLiveBody from '../components/RoomsLiveBody.vue'
 import RoomsLiveDialogs from '../components/RoomsLiveDialogs.vue'
@@ -12,8 +12,8 @@ import { useRoomsLive } from '../composables/useRoomsLive'
 import { abilitiesFor, examRoomService } from '../services/examRoomService'
 
 const router = useRouter()
-const { hasPermission } = useAuthSession()
-const abilities = computed(() => abilitiesFor(hasPermission))
+const { can } = useRoleGuard()
+const abilities = computed(() => abilitiesFor(can))
 
 function goTo(
   nextEventId: string | null,
@@ -169,7 +169,6 @@ function openRoom(roomId: string) {
       @add-note="live.notePicker.value = true"
       @open-filter="live.filterOpen.value = true"
     />
-
     <template #dialogs>
       <RoomsLiveDialogs
         v-model:filter-open="live.filterOpen.value"

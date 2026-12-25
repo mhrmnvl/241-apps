@@ -95,7 +95,7 @@ const onSubmit = handleSubmit((form) => {
   <FormDialog
     :open="open"
     :title="editing ? 'Ubah Catatan Kesiangan' : 'Catat Kesiangan Pagi'"
-    description="Pencatatan cepat keterlambatan hadir santri untuk diterbitkan Slip Izin Masuk Kelas."
+    description="Pencatatan cepat keterlambatan hadir siswa untuk diterbitkan Slip Izin Masuk Kelas."
     size="xl"
     submit-label="Simpan"
     submitting-label="Menyimpan..."

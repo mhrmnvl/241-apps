@@ -83,23 +83,6 @@ pub(crate) async fn has_active_duplicate(
     Ok(exists)
 }
 
-pub(crate) async fn find_soft_deleted_id(
-    pool: &PgPool,
-    curriculum_id: Uuid,
-    subject_id: Uuid,
-) -> Result<Option<Uuid>, AppError> {
-    let id: Option<Uuid> = sqlx::query_scalar(
-        "SELECT id FROM curriculum_subjects
-         WHERE curriculum_id = $1 AND subject_id = $2 AND deleted_at IS NOT NULL
-         ORDER BY deleted_at DESC, id ASC LIMIT 1",
-    )
-    .bind(curriculum_id)
-    .bind(subject_id)
-    .fetch_optional(pool)
-    .await?;
-    Ok(id)
-}
-
 pub(crate) async fn list_paged(
     pool: &PgPool,
     curriculum_id: Option<Uuid>,

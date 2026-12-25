@@ -11,7 +11,7 @@ export function createAttentionStudentColumns(
   return [
     {
       accessorKey: 'studentName',
-      header: 'Nama Santri',
+      header: 'Nama Siswa',
       meta: { strong: true, mobile: 'title' },
       cell: ({ row }) =>
         h('div', { class: 'flex flex-col gap-0.5' }, [

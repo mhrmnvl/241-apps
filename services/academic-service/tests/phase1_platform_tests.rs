@@ -5,13 +5,11 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use academic_service::platform::employee_lookup::{
+use academic_service::clients::employee_lookup::{
     EmployeeLookupPort, EmployeeRef, HttpEmployeeLookup,
 };
-use academic_service::platform::profile_lookup::{
-    HttpProfileLookup, ProfileLookupPort, ProfileSummary,
-};
-use academic_service::platform::student_lookup::{
+use academic_service::clients::profile_lookup::{HttpProfileLookup, ProfileSummary};
+use academic_service::clients::student_lookup::{
     HttpStudentLookup, RolloverCounts, StudentLookupPort, StudentRef,
 };
 use academic_service::shared::person_refs::{
@@ -21,6 +19,7 @@ use academic_service::shared::person_refs::{
 use academic_service::state::AcademicState;
 use async_trait::async_trait;
 use axum::http::StatusCode;
+
 use platform_core::auth::HasIdentityPort;
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
@@ -369,8 +368,11 @@ struct StudentFixture {
 
 async fn mount_student_read_mocks(server: &MockServer, fx: &StudentFixture) {
     let by_user = format!("/students/by-user/{}", fx.user_id);
-    let active_ok = format!("/student-enrollments/active/{}", fx.student_id);
-    let active_none = format!("/student-enrollments/active/{}", fx.inactive_student);
+    let active_ok = format!("/student-enrollments/active/by-student/{}", fx.student_id);
+    let active_none = format!(
+        "/student-enrollments/active/by-student/{}",
+        fx.inactive_student
+    );
     let by_class = format!(
         "/student-enrollments/count-by-classroom/{}",
         fx.classroom_id
@@ -386,7 +388,10 @@ async fn mount_student_read_mocks(server: &MockServer, fx: &StudentFixture) {
     mount_get(
         server,
         &active_ok,
-        json!({ "classroomId": fx.classroom_id }),
+        json!({
+            "id": Uuid::new_v4(), "studentId": fx.student_id,
+            "classroomId": fx.classroom_id, "semesterId": fx.sem_a
+        }),
     )
     .await;
     mount_get(server, &active_none, Value::Null).await;
@@ -411,38 +416,23 @@ async fn mount_student_read_mocks(server: &MockServer, fx: &StudentFixture) {
     .await;
 }
 
-async fn mount_student_delay_mocks(
+async fn mount_student_rollover(
     server: &MockServer,
     fx: &StudentFixture,
     map: &HashMap<Uuid, Uuid>,
 ) {
-    Mock::given(method("POST"))
-        .and(path("/student-enrollments/rollover"))
-        .and(header("x-provisioning-token", PROV_TOKEN))
-        .and(body_json(json!({
+    mount_post_expect(
+        server,
+        "/student-enrollments/rollover",
+        json!({
             "sourceSemesterId": fx.sem_a,
             "targetSemesterId": fx.sem_b,
             "classroomIdMap": map,
-        })))
-        .respond_with(
-            ResponseTemplate::new(200)
-                .set_delay(Duration::from_millis(250))
-                .set_body_json(json!({ "data": { "created": 120, "skipped": 8 } })),
-        )
-        .mount(server)
-        .await;
-    Mock::given(method("GET"))
-        .and(path(format!(
-            "/student-enrollments/count-by-semester/{}",
-            fx.sem_b
-        )))
-        .respond_with(
-            ResponseTemplate::new(200)
-                .set_delay(Duration::from_millis(250))
-                .set_body_json(json!({ "data": { "count": 1 } })),
-        )
-        .mount(server)
-        .await;
+        }),
+        json!({ "created": 120, "skipped": 8 }),
+        1,
+    )
+    .await;
 }
 
 async fn assert_student_identity_and_active(
@@ -460,6 +450,7 @@ async fn assert_student_identity_and_active(
             id: fx.student_id,
             user_id: fx.user_id,
             nis: "241001".to_owned(),
+            ..StudentRef::default()
         }]
     );
     assert_eq!(
@@ -504,7 +495,7 @@ async fn assert_student_read_methods(
 }
 
 #[tokio::test]
-async fn student_lookup_endpoints_and_separate_rollover_timeout() -> TestResult {
+async fn student_lookup_asks_the_right_endpoints() -> TestResult {
     let server = MockServer::start().await;
     let fx = StudentFixture {
         user_id: Uuid::new_v4(),
@@ -517,13 +508,9 @@ async fn student_lookup_endpoints_and_separate_rollover_timeout() -> TestResult 
     };
     let classroom_map = HashMap::from([(fx.classroom_id, fx.classroom_id)]);
     mount_student_read_mocks(&server, &fx).await;
-    mount_student_delay_mocks(&server, &fx, &classroom_map).await;
+    mount_student_rollover(&server, &fx, &classroom_map).await;
 
-    let adapter = HttpStudentLookup::new(
-        make_client(Duration::from_millis(100))?,
-        make_client(Duration::from_secs(2))?,
-        server.uri(),
-    );
+    let adapter = HttpStudentLookup::new(default_client()?, server.uri());
     assert_student_read_methods(&adapter, &fx).await?;
     assert_eq!(
         adapter
@@ -534,20 +521,14 @@ async fn student_lookup_endpoints_and_separate_rollover_timeout() -> TestResult 
             skipped: 8,
         }
     );
-    let timed_out = adapter
-        .count_enrollments_by_semester(fx.sem_b)
-        .await
-        .err()
-        .ok_or("expected normal client timeout 503")?;
-    assert_eq!(timed_out.status_code(), StatusCode::SERVICE_UNAVAILABLE);
     Ok(())
 }
 
 #[tokio::test]
-async fn student_lookup_chunks_by_500_and_200() -> TestResult {
+async fn student_lookup_chunks_by_500() -> TestResult {
     let server = MockServer::start().await;
     let student_ids: Vec<Uuid> = (0..501).map(|_| Uuid::new_v4()).collect();
-    let sem_ids: Vec<Uuid> = (0..201).map(|_| Uuid::new_v4()).collect();
+    let sem_ids: Vec<Uuid> = (0..501).map(|_| Uuid::new_v4()).collect();
     let u0 = Uuid::new_v4();
 
     mount_post_expect(
@@ -569,7 +550,7 @@ async fn student_lookup_chunks_by_500_and_200() -> TestResult {
     mount_post_expect(
         &server,
         "/student-enrollments/count-by-semesters",
-        json!({ "semesterIds": &sem_ids[..200] }),
+        json!({ "semesterIds": &sem_ids[..500] }),
         json!([{ "semesterId": sem_ids[0], "count": 10 }]),
         1,
     )
@@ -577,17 +558,17 @@ async fn student_lookup_chunks_by_500_and_200() -> TestResult {
     mount_post_expect(
         &server,
         "/student-enrollments/count-by-semesters",
-        json!({ "semesterIds": &sem_ids[200..] }),
-        json!([{ "semesterId": sem_ids[200], "count": 20 }]),
+        json!({ "semesterIds": &sem_ids[500..] }),
+        json!([{ "semesterId": sem_ids[500], "count": 20 }]),
         1,
     )
     .await;
 
-    let adapter = HttpStudentLookup::new(default_client()?, default_client()?, server.uri());
+    let adapter = HttpStudentLookup::new(default_client()?, server.uri());
     assert_eq!(adapter.list_students_by_ids(&student_ids).await?.len(), 1);
     let counts = adapter.count_enrollments_by_semesters(&sem_ids).await?;
     assert_eq!(counts.get(&sem_ids[0]), Some(&10));
-    assert_eq!(counts.get(&sem_ids[200]), Some(&20));
+    assert_eq!(counts.get(&sem_ids[500]), Some(&20));
     Ok(())
 }
 
@@ -600,7 +581,7 @@ async fn student_lookup_fails_closed_503() -> TestResult {
         .respond_with(ResponseTemplate::new(500))
         .mount(&err_server)
         .await;
-    let failing = HttpStudentLookup::new(default_client()?, default_client()?, err_server.uri());
+    let failing = HttpStudentLookup::new(default_client()?, err_server.uri());
     let err = failing
         .count_parents_by_occupation(occ_id)
         .await
@@ -614,7 +595,7 @@ async fn student_lookup_fails_closed_503() -> TestResult {
         .respond_with(ResponseTemplate::new(200).set_body_string("{not-json"))
         .mount(&bad_server)
         .await;
-    let bad = HttpStudentLookup::new(default_client()?, default_client()?, bad_server.uri());
+    let bad = HttpStudentLookup::new(default_client()?, bad_server.uri());
     let err = bad
         .find_student_id_by_user_id(occ_id)
         .await
@@ -730,7 +711,7 @@ async fn person_refs_resolves_students_with_camel_case_json() -> TestResult {
     )
     .await;
 
-    let student = HttpStudentLookup::new(default_client()?, default_client()?, server.uri());
+    let student = HttpStudentLookup::new(default_client()?, server.uri());
     let profile = HttpProfileLookup::new(default_client()?, server.uri(), Duration::from_secs(60));
     assert!(
         resolve_student_refs(&[], &student, &profile)
@@ -779,7 +760,6 @@ async fn academic_state_implements_identity_and_provisioning_traits() -> TestRes
             "http://127.0.0.1:1".to_owned(),
         )),
         student_lookup: Arc::new(HttpStudentLookup::new(
-            client.clone(),
             client,
             "http://127.0.0.1:1".to_owned(),
         )),

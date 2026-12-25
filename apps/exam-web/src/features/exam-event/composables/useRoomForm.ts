@@ -1,7 +1,7 @@
 import { onMounted, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { useForm } from '@mts241alikhlash/ui/form'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { roomFormSchema } from '../schemas/roomFormSchema'
 import { examEventService } from '../services/examEventService'
 import type { ExamRoom, UserOption } from '../types'
@@ -11,7 +11,7 @@ export function useRoomForm(
   room: () => ExamRoom | null | undefined,
   onDone: () => void,
 ) {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const initialRoom = room()
   const saveError = ref<string | null>(null)
   const technicians = ref<UserOption[]>([])
@@ -56,7 +56,7 @@ export function useRoomForm(
   })
 
   onMounted(async () => {
-    technicians.value = hasPermission('users.read')
+    technicians.value = can('users.read')
       ? await examEventService.loadStaff('EXAM_TECHNICIAN', true)
       : []
   })

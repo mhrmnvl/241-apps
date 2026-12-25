@@ -5,10 +5,10 @@ mod helpers;
 use std::sync::atomic::Ordering;
 
 use crate::common::semesters::semester;
-use assessment_service::openapi::build_openapi_document;
-use assessment_service::platform::academic_lookup::{
-    AcademicSettingSummary, SemesterSummary, SupervisedClassroom, TeachingLoad, TimetableLesson,
+use assessment_service::clients::academic_lookup::{
+    AcademicSettingSummary, SemesterContext, SupervisedClassroom, TeachingLoad, TimetableLesson,
 };
+use assessment_service::openapi::build_openapi_document;
 use axum::http::{Method, StatusCode};
 use common::{MockIdentityPort, TestResult, send_json};
 use helpers::{
@@ -81,8 +81,6 @@ async fn me_neither_student_nor_employee_and_jakarta_holiday_flag(pool: PgPool) 
         setting: Some(AcademicSettingSummary {
             default_passing_score: Some(75),
             weekly_holidays: vec![today_wd],
-            school_name: None,
-            school_address: None,
         }),
         ..DashboardsWorld::default()
     };
@@ -116,8 +114,6 @@ async fn me_neither_student_nor_employee_and_jakarta_holiday_flag(pool: PgPool) 
         setting: Some(AcademicSettingSummary {
             default_passing_score: Some(75),
             weekly_holidays: vec![(today_wd + 1) % 7],
-            school_name: None,
-            school_address: None,
         }),
         ..DashboardsWorld::default()
     };
@@ -198,9 +194,10 @@ fn build_student_world(tz: &TimeZone, user_id: Uuid, ids: &StudentFixtureIds) ->
         ids.cls,
         make_classroom(ids.cls, Some("VIII-A"), Some("Kelas VIII A")),
     );
-    world
-        .semesters
-        .insert(ids.sem_old, semester(ids.sem_old, "Genap", "2025/2026"));
+    world.semesters.insert(
+        ids.sem_old,
+        semester(ids.sem_old, Uuid::new_v4(), "Genap", "2025/2026"),
+    );
     world.assignments.push(make_assignment(
         ids.ta,
         Uuid::new_v4(),
@@ -574,9 +571,9 @@ async fn me_dual_student_employee_and_between_semesters(pool: PgPool) -> TestRes
         .push(make_enrollment(enr_old, stu_id, cls_id, sem_old));
     world.semesters.insert(
         sem_old,
-        SemesterSummary {
+        SemesterContext {
             academic_year_name: None,
-            ..semester(sem_old, "Ganjil", "")
+            ..make_semester(sem_old, "Ganjil")
         },
     );
     insert_report_card(&pool, rc_id, enr_old, true, Timestamp::now(), false).await?;

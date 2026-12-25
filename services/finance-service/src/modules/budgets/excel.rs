@@ -3,10 +3,10 @@ use std::fmt::Display;
 use platform_core::error::AppError;
 use rust_xlsxwriter::{Format, FormatBorder, Workbook, Worksheet};
 
+use crate::clients::identity_lookup::SchoolProfileRef;
 use crate::modules::budgets::domain::{
     BudgetPlanRecord, BudgetRealizationLine, BudgetRealizationReport,
 };
-use crate::platform::identity_lookup::SchoolProfileRef;
 use crate::shared::enums::CategoryDirection;
 use crate::shared::excel::{
     bold_idr_format, finalize_workbook, header_format, idr_format, write_idr_amount,
@@ -34,7 +34,7 @@ pub(super) fn realization_export_filename(plan: &BudgetPlanRecord) -> String {
 
 pub(super) fn build_realization_workbook(
     report: &BudgetRealizationReport,
-    profile: Option<&SchoolProfileRef>,
+    profile: &SchoolProfileRef,
 ) -> Result<Vec<u8>, AppError> {
     let mut workbook = Workbook::new();
     let sheet = workbook.add_worksheet();
@@ -71,7 +71,7 @@ impl<'a> SheetWriter<'a> {
     fn new(
         sheet: &'a mut Worksheet,
         report: &BudgetRealizationReport,
-        profile: Option<&SchoolProfileRef>,
+        profile: &SchoolProfileRef,
     ) -> Result<Self, AppError> {
         sheet.set_name("Realisasi RAPBM").map_err(xlsx_err)?;
         for (i, &width) in COL_WIDTHS.iter().enumerate() {

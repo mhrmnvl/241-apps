@@ -1,26 +1,26 @@
-pub mod admin_read;
-pub mod admin_recovery;
-pub mod admin_reopen_reset;
-pub mod answers;
-pub mod finalize;
-pub mod heartbeat;
-pub mod lifecycle_gate;
-pub mod list_my_exams;
-pub mod my_exam_mapper;
-pub mod my_exam_planner;
-pub mod paper_and_files;
-pub mod resume;
-pub mod session_access;
-pub mod start_guards;
-pub mod start_session;
-pub mod start_setup;
-pub mod submit;
-pub mod suspension;
-pub mod telemetry;
+pub(super) mod admin_read;
+pub(super) mod admin_recovery;
+pub(super) mod admin_reopen_reset;
+pub(super) mod answers;
+pub(super) mod finalize;
+pub(super) mod heartbeat;
+pub(super) mod lifecycle_gate;
+pub(super) mod list_my_exams;
+pub(super) mod my_exam_mapper;
+pub(super) mod my_exam_planner;
+pub(super) mod paper_and_files;
+pub(super) mod resume;
+pub(super) mod session_access;
+pub(super) mod start_guards;
+pub(super) mod start_session;
+pub(super) mod start_setup;
+pub(super) mod submit;
+pub(super) mod suspension;
+pub(super) mod telemetry;
 
 use async_trait::async_trait;
 use jiff::Timestamp;
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::PgPool;
@@ -43,17 +43,12 @@ pub(crate) async fn audit_session_mirror(
     session_id: Uuid,
     metadata: Value,
 ) {
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: (actor_id != SYSTEM_ACTOR_ID).then(|| actor_id.to_string()),
-            action: action.to_owned(),
-            resource: "exam_session".to_owned(),
-            resource_id: Some(session_id.to_string()),
-            metadata: Some(metadata),
-            ip_address: None,
-            user_agent: None,
-        },
+        (actor_id != SYSTEM_ACTOR_ID).then(|| actor_id.to_string()),
+        action,
+        Some(session_id.to_string()),
+        Some(metadata),
     )
     .await;
 }

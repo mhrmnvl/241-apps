@@ -11,7 +11,7 @@ use identity_service::modules::auth;
 use identity_service::shared::password::hash_argon2id_sync;
 use identity_service::state::IdentityState;
 use platform_core::config::{ConfigError, DbConfig};
-use platform_core::db::create_pool;
+use platform_core::db::{create_command_pool, create_pool};
 use platform_core::middleware::{build_runtime, init_tracing};
 use platform_core::service_client::ServiceClient;
 
@@ -47,14 +47,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 async fn report_password_hashes() -> Result<(), Box<dyn std::error::Error>> {
-    let pool = create_pool(&DbConfig::from_env()?).await?;
+    let pool = create_command_pool(&DbConfig::from_env()?).await?;
     let (argon2id, bcrypt, none) = auth::repo::queries::password_hash_counts(&pool).await?;
     println!("argon2id={argon2id} bcrypt={bcrypt} none={none}");
     Ok(())
 }
 
 async fn run_migrate() -> Result<(), Box<dyn std::error::Error>> {
-    let pool = create_pool(&DbConfig::from_env()?).await?;
+    let pool = create_command_pool(&DbConfig::from_env()?).await?;
     MIGRATOR.run(&pool).await?;
     let summary = catalog::sync::sync_catalog(&pool).await?;
     tracing::info!(
@@ -66,7 +66,7 @@ async fn run_migrate() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 async fn run_seed_admin() -> Result<(), Box<dyn std::error::Error>> {
-    let pool = create_pool(&DbConfig::from_env()?).await?;
+    let pool = create_command_pool(&DbConfig::from_env()?).await?;
     let password = std::env::var("SEED_ADMIN_PASSWORD")
         .map_err(|_| ConfigError::Missing("SEED_ADMIN_PASSWORD"))?;
     let reset = std::env::var("SEED_ADMIN_RESET").is_ok_and(|v| v.trim() == "true");
@@ -78,7 +78,7 @@ async fn run_seed_admin() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 async fn run_seed_regions(path: &str) -> Result<(), Box<dyn std::error::Error>> {
-    let pool = create_pool(&DbConfig::from_env()?).await?;
+    let pool = create_command_pool(&DbConfig::from_env()?).await?;
     let file = File::open(path)?;
     let count =
         catalog::seed_regions::seed_regions_from_reader(&pool, BufReader::new(file)).await?;

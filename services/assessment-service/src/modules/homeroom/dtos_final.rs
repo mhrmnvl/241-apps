@@ -36,6 +36,7 @@ pub(crate) struct FinalScoreStudentDto {
     pub student_nisn: Option<String>,
     pub student_gender: Option<String>,
     pub student_birth_place: Option<String>,
+    #[schema(format = Date)]
     pub student_birth_date: Option<String>,
     pub sumatif: Option<i32>,
     pub sas: Option<i32>,

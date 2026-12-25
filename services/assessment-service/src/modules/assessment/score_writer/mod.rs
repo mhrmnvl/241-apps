@@ -1,9 +1,9 @@
 mod rules;
 mod store;
 
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use platform_core::patch::PatchField;
-use sqlx::{Postgres, Transaction};
+use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use self::rules::{WriteContext, validate_rows};
@@ -55,6 +55,33 @@ impl ScoreRow {
             || self.adjusted_score.value().is_some()
             || self.note.value().is_some()
     }
+}
+
+pub(crate) async fn find_refused_rows(
+    pool: &PgPool,
+    item_id: Uuid,
+    source: ScoreSource,
+    rows: &[ScoreRow],
+) -> Result<Vec<(usize, Refusal)>, AppError> {
+    let mut tx = pool.begin().await?;
+    let context = WriteContext {
+        source,
+        actor_id: None,
+        item: load_item_tx(&mut tx, item_id).await?,
+    };
+    let stored = load_stored_tx(&mut tx, item_id, rows).await?;
+    let mut refused = Vec::new();
+    for (position, row) in rows.iter().enumerate() {
+        let Some(current) = stored.get(&row.enrollment_id) else {
+            continue;
+        };
+        match context.next_score(current, row) {
+            Ok(_) => {}
+            Err(AppError::Conflict(refusal)) => refused.push((position, refusal)),
+            Err(other) => return Err(other),
+        }
+    }
+    Ok(refused)
 }
 
 pub async fn write_scores_tx(

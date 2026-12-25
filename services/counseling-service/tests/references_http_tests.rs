@@ -7,10 +7,10 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use counseling_service::app::build_router;
-use counseling_service::platform::academic_lookup::HttpAcademicLookup;
-use counseling_service::platform::employee_lookup::HttpEmployeeLookup;
-use counseling_service::platform::profile_lookup::HttpProfileLookup;
-use counseling_service::platform::student_lookup::HttpStudentLookup;
+use counseling_service::clients::academic_lookup::HttpAcademicLookup;
+use counseling_service::clients::employee_lookup::HttpEmployeeLookup;
+use counseling_service::clients::profile_lookup::HttpProfileLookup;
+use counseling_service::clients::student_lookup::HttpStudentLookup;
 use counseling_service::state::CounselingState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
@@ -163,7 +163,7 @@ async fn mount_tokens(server: &MockServer, ids: &RefTestIds) {
 
 async fn mount_student_mocks(server: &MockServer, ids: &RefTestIds) {
     Mock::given(method("GET"))
-        .and(path("/students/internal/search"))
+        .and(path("/students/options"))
         .and(query_param("search", "Ahmad"))
         .and(query_param("limit", "50"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
@@ -171,24 +171,13 @@ async fn mount_student_mocks(server: &MockServer, ids: &RefTestIds) {
                 {
                     "id": ids.student_id, "userId": ids.student_user_id,
                     "nis": "241001", "nisn": "001122", "status": "ACTIVE",
-                    "gradeName": "Kelas 8", "fullName": "Ahmad Fauzi"
+                    "gradeName": "Kelas 8", "name": "Ahmad Fauzi"
                 },
                 {
                     "id": ids.student_no_class_id, "userId": ids.student_no_class_user_id,
-                    "nis": "241002", "status": "ACTIVE", "fullName": "Ahmad Zaki"
+                    "nis": "241002", "status": "ACTIVE", "name": "Ahmad Zaki"
                 }
             ]
-        })))
-        .mount(server)
-        .await;
-    Mock::given(method("GET"))
-        .and(path("/students/directory"))
-        .and(query_param("status", "ACTIVE"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{
-                "id": ids.student_id, "userId": ids.student_user_id,
-                "nis": "241001", "nisn": "001122", "activeClassroomId": ids.classroom_id
-            }]
         })))
         .mount(server)
         .await;
@@ -197,9 +186,8 @@ async fn mount_student_mocks(server: &MockServer, ids: &RefTestIds) {
 async fn mount_student_personal_data_mocks(server: &MockServer, ids: &RefTestIds) {
     Mock::given(method("POST"))
         .and(path("/students/by-ids"))
-        .and(body_json(json!({ "ids": [ids.student_id] })))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": ids.student_id, "userId": ids.student_user_id, "nis": "241001" }]
+            "data": [{ "id": ids.student_id, "userId": ids.student_user_id, "nis": "241001", "activeClassroomId": ids.classroom_id }]
         })))
         .mount(server)
         .await;
@@ -222,7 +210,7 @@ async fn mount_employee_and_profile_mocks(server: &MockServer, ids: &RefTestIds)
     Mock::given(method("GET"))
         .and(path("/classrooms/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": ids.classroom_id, "code": "8A", "name": "VIII-A" }]
+            "data": [{ "id": ids.classroom_id, "code": "8A", "name": "VIII-A", "displayName": "VIII-A", "gradeId": Uuid::new_v4(), "academicYearId": Uuid::new_v4() }]
         })))
         .mount(server)
         .await;
@@ -230,8 +218,8 @@ async fn mount_employee_and_profile_mocks(server: &MockServer, ids: &RefTestIds)
         .and(path("/semesters/list"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
-                "id": ids.semester_id, "academicYearName": "2026/2027",
-                "typeName": "Ganjil", "isActive": true
+                "id": ids.semester_id, "academicYearId": Uuid::new_v4(), "academicYearName": "2026/2027",
+                "typeCode": "ODD", "typeName": "Ganjil", "isActive": true
             }]
         })))
         .mount(server)

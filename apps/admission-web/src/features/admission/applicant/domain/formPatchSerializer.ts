@@ -1,4 +1,3 @@
-import { normalizePhone } from '@/shared/format'
 import {
   addressOwnerOf,
   isGone,
@@ -59,7 +58,7 @@ export function serializeParents(
       const living = !isGone(lifeStatuses, p.lifeStatusId)
       const sameAddressAsStudent =
         p.relation === owner || p.sameAddressAsStudent
-      const phone = living && p.phone.trim() ? normalizePhone(p.phone) : null
+      const phone = living ? nullableStr(p.phone) : null
       return {
         relation: p.relation,
         name: p.name.trim(),
@@ -103,7 +102,7 @@ export function serializeStepPatch(
       birthDate: nullableStr(p.birthDate),
       nik: nullableStr(p.nik),
       nisn: nullableStr(p.nisn),
-      phone: p.phone.trim() ? normalizePhone(p.phone) : null,
+      phone: nullableStr(p.phone),
       hobby: nullableStr(p.hobby),
       aspiration: nullableStr(p.aspiration),
       financingSourceId: nullableStr(p.financingSourceId),

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { FormDialog } from '@mts241alikhlash/ui'
 import { computed, watch } from 'vue'
 import { AlertCircle } from '@lucide/vue'
@@ -14,7 +15,6 @@ import {
 import type { SemesterType } from '@/features/academic/semester-type'
 import {
   initialSemesterFormValues,
-  resolveDefaultAcademicYearId,
   semesterFormSchema,
 } from '../schemas/semesterSchema'
 import type { SemesterFormValues } from '../schemas/semesterSchema'
@@ -75,11 +75,7 @@ watch(
   (years) => {
     if (!props.open || props.editData || values.academicYearId) return
     if (years.length > 0) {
-      setFieldValue(
-        'academicYearId',
-        resolveDefaultAcademicYearId(years),
-        false,
-      )
+      setFieldValue('academicYearId', findActive(years)?.id ?? '', false)
     }
   },
 )

@@ -20,22 +20,22 @@ use crate::state::IdentityState;
 
 pub fn router() -> Router<IdentityState> {
     Router::new()
-        .route("/sso/login", post(session_handlers::login))
-        .route("/sso/google", get(google))
-        .route("/sso/start", get(start))
-        .route("/sso/authorize", get(authorize))
-        .route("/sso/accounts", get(accounts))
-        .route("/sso/exchange", post(session_handlers::exchange))
-        .route("/sso/apps", get(apps))
+        .route("/sso/login", post(session_handlers::handle_login))
+        .route("/sso/google", get(handle_google))
+        .route("/sso/start", get(handle_start))
+        .route("/sso/authorize", get(handle_authorize))
+        .route("/sso/accounts", get(handle_accounts))
+        .route("/sso/exchange", post(session_handlers::handle_exchange))
+        .route("/sso/apps", get(handle_apps))
 }
 
 #[utoipa::path(
     get,
-    path = "/sso/google",
+    path = "/sso/google", operation_id = "google",
     tag = "Single sign-on",
     responses((status = 302), (status = 503))
 )]
-pub async fn google(
+pub async fn handle_google(
     State(state): State<IdentityState>,
     OptionalPeerIp(peer_ip): OptionalPeerIp,
     headers: HeaderMap,
@@ -58,8 +58,11 @@ pub async fn google(
     }
 }
 
-#[utoipa::path(get, path = "/sso/start", tag = "Single sign-on", responses((status = 302)))]
-pub async fn start(State(state): State<IdentityState>, OriginalUri(uri): OriginalUri) -> Response {
+#[utoipa::path(get, path = "/sso/start", operation_id = "start", tag = "Single sign-on", responses((status = 302)))]
+pub async fn handle_start(
+    State(state): State<IdentityState>,
+    OriginalUri(uri): OriginalUri,
+) -> Response {
     let query = uri.query().map_or_default(|q| format!("?{q}"));
     let target = format!("{}/sso/authorize{query}", state.config.sso_accounts_origin);
     redirect_302(&target, None)
@@ -67,7 +70,7 @@ pub async fn start(State(state): State<IdentityState>, OriginalUri(uri): Origina
 
 #[utoipa::path(
     get,
-    path = "/sso/authorize",
+    path = "/sso/authorize", operation_id = "authorize",
     tag = "Single sign-on",
     params(
         ("app" = String, Query, description = "Registered SSO app key"),
@@ -77,7 +80,7 @@ pub async fn start(State(state): State<IdentityState>, OriginalUri(uri): Origina
     ),
     responses((status = 302), (status = 400))
 )]
-pub async fn authorize(
+pub async fn handle_authorize(
     State(state): State<IdentityState>,
     OriginalUri(uri): OriginalUri,
     headers: HeaderMap,
@@ -96,12 +99,12 @@ pub async fn authorize(
 
 #[utoipa::path(
     get,
-    path = "/sso/accounts",
+    path = "/sso/accounts", operation_id = "accounts",
     tag = "Single sign-on",
     params(("path" = Option<String>, Query, description = "Relative path on accounts host")),
     responses((status = 302))
 )]
-pub async fn accounts(
+pub async fn handle_accounts(
     State(state): State<IdentityState>,
     Query(query): Query<SsoAccountsQuery>,
 ) -> Response {
@@ -112,12 +115,12 @@ pub async fn accounts(
 
 #[utoipa::path(
     get,
-    path = "/sso/apps",
+    path = "/sso/apps", operation_id = "apps",
     tag = "Single sign-on",
     security(("bearer_auth" = [])),
     responses((status = 200, body = ApiResponse<Vec<SsoAppResponseDto>>), (status = 401))
 )]
-pub async fn apps(
+pub async fn handle_apps(
     State(state): State<IdentityState>,
     user: AuthenticatedUser,
 ) -> Result<ApiResponse<Vec<SsoAppResponseDto>>, AppError> {

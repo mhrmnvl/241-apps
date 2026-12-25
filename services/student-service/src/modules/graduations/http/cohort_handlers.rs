@@ -1,9 +1,12 @@
 use axum::Json;
 use axum::extract::{Query, State};
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
+use serde_json::json;
+use uuid::Uuid;
 
 use crate::modules::graduations::domain::{
     BulkGraduateInput, BulkGraduationResultDto, GraduationCandidateListDto, GraduationHoldDto,
@@ -68,7 +71,15 @@ pub(crate) async fn handle_bulk_graduate(
     Json(input): Json<BulkGraduateInput>,
 ) -> Result<ApiResponse<BulkGraduationResultDto>, AppError> {
     assert_permissions(&user, &["graduations.create"])?;
-    Ok(ApiResponse::created(
-        bulk_graduate::execute(&state, input).await?,
-    ))
+    let student_ids: Vec<Uuid> = input.students.iter().map(|row| row.student_id).collect();
+    let result = bulk_graduate::execute(&state, input).await?;
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "graduations.create",
+        None,
+        Some(json!({ "count": result.graduated, "held": result.held, "studentIds": student_ids })),
+    )
+    .await;
+    Ok(ApiResponse::created(result))
 }

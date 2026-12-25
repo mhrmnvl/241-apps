@@ -1,9 +1,12 @@
 use axum::Json;
 use axum::extract::State;
 use platform_core::access_control::assert_permissions;
+use platform_core::audit_log::audit;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
+use serde_json::json;
+use uuid::Uuid;
 
 use crate::modules::promotions::domain::{
     GenerateRecommendationInput, PromotionInput, PromotionPreviewDto, PromotionRecommendationDto,
@@ -72,5 +75,15 @@ pub(crate) async fn handle_execute_promotions(
     Json(input): Json<PromotionInput>,
 ) -> Result<ApiResponse<PromotionResultDto>, AppError> {
     assert_permissions(&user, &["semesters.create"])?;
-    Ok(ApiResponse::ok(promote::execute(&state, &input).await?))
+    let result = promote::execute(&state, &input).await?;
+    let student_ids: Vec<Uuid> = input.students.iter().map(|row| row.student_id).collect();
+    audit(
+        state.audit_log.as_ref(),
+        Some(user.user_id),
+        "enrollments.promote",
+        None,
+        Some(json!({ "count": result.promoted + result.repeated, "studentIds": student_ids })),
+    )
+    .await;
+    Ok(ApiResponse::ok(result))
 }

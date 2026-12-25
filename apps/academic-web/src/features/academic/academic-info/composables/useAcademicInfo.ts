@@ -12,6 +12,7 @@ import { useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { academicInfoApi } from '../api/academicInfoApi'
 import type { ScheduleItem } from '../api/academicInfoApi'
+import { queryKeys } from '@/shared/queryKeys'
 
 const API_WEEKDAYS = [
   'SUNDAY',
@@ -72,19 +73,19 @@ export function useAcademicInfo() {
     API_WEEKDAYS[WEEKDAY_NAMES.findIndex((name) => name === todayLabel)]
 
   const schedulesQuery = useQuery({
-    queryKey: ['academic', 'info', 'my-schedules'],
+    queryKey: queryKeys.infoMySchedules,
     queryFn: () => academicInfoApi.getMySchedules(),
     enabled: canReadOwnSchedules,
   })
 
   const timeSlotsQuery = useQuery({
-    queryKey: ['academic', 'info', 'time-slots'],
+    queryKey: queryKeys.infoTimeSlots,
     queryFn: () => academicInfoApi.getTimeSlots(),
     enabled: canReadTimeSlots,
   })
 
   const calendarsQuery = useQuery({
-    queryKey: ['academic', 'info', 'calendars'],
+    queryKey: queryKeys.infoCalendars,
     queryFn: () => academicInfoApi.getCalendars(),
   })
 

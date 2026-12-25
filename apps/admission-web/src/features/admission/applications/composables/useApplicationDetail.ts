@@ -111,7 +111,7 @@ export function useApplicationDetail(applicationId: ComputedRef<string>) {
   const enrollApp = makeAction(
     (body: EnrollApplicantRequest) =>
       enrollApplication(applicationId.value, body),
-    'Pendaftar berhasil didaftarkan sebagai santri.',
+    'Pendaftar berhasil didaftarkan sebagai siswa.',
     'Gagal memproses daftar ulang.',
   )
 

@@ -71,7 +71,7 @@ export const BUILT_IN_HERO_OPTIONS: readonly {
   label: string
   src: string
 }[] = [
-  { label: "Bai'at Santri", src: '/hero/baiat.webp' },
+  { label: "Bai'at Siswa", src: '/hero/baiat.webp' },
   { label: "Tahfidz Al-Qur'an", src: '/hero/tahfidz.webp' },
   { label: 'Mabit Rijaalul Ghad', src: '/hero/mabit-rg.webp' },
   { label: 'Mabit Ummahatul Ghad', src: '/hero/mabit-ug.webp' },

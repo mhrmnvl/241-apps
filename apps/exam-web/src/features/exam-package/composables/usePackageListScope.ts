@@ -1,7 +1,7 @@
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { examBankService } from '@/features/exam-bank/services/examBankService'
 import { useExamBankStore } from '@/features/exam-bank/stores/examBankStore'
@@ -10,7 +10,7 @@ import { useExamPackageStore } from '../stores/examPackageStore'
 
 export function usePackageListScope() {
   const route = useRoute()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const store = useExamPackageStore()
   const bankStore = useExamBankStore()
 
@@ -52,7 +52,7 @@ export function usePackageListScope() {
   })
 
   const isManager = computed(
-    () => bankStore.manageAll || hasPermission('exam-questions.manage-all'),
+    () => bankStore.manageAll || can('exam-questions.manage-all'),
   )
 
   const showBack = computed(() => scopedBySubject.value && isManager.value)

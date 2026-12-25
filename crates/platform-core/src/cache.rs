@@ -56,6 +56,19 @@ where
         None
     }
 
+    pub async fn get_or_fetch<E>(
+        &self,
+        key: K,
+        fetch: impl Future<Output = Result<V, E>>,
+    ) -> Result<V, E> {
+        if let Some(kept) = self.get(&key).await {
+            return Ok(kept);
+        }
+        let fetched = fetch.await?;
+        self.insert(key, fetched.clone()).await;
+        Ok(fetched)
+    }
+
     pub async fn get_many(&self, keys: &[K]) -> (HashMap<K, V>, Vec<K>) {
         let mut seen = HashSet::with_capacity(keys.len());
         if !self.enabled() {

@@ -110,7 +110,7 @@ pub(super) async fn create_schedules_tx(
 ) -> Result<(), AppError> {
     if let Some(pid) = package_id {
         sqlx::query(
-            "UPDATE exam_packages SET status = 'LOCKED', locked_at = NOW(), updated_at = NOW()
+            "UPDATE exam_packages SET status = 'LOCKED', locked_at = now(), updated_at = now()
              WHERE id = $1 AND status = 'APPROVED' AND deleted_at IS NULL",
         )
         .bind(pid)

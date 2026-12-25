@@ -11,9 +11,7 @@ import { transactionsApi } from '../api/transactionsApi'
 import ApprovalsView from './ApprovalsView.vue'
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: () => true,
-  }),
+  useRoleGuard: () => ({ can: () => true }),
 }))
 
 vi.mock('../api/transactionsApi', () => ({

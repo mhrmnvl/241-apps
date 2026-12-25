@@ -22,6 +22,8 @@ Apply to changed behavior in web apps and shared packages. The [root rules](../.
 
 Look here before writing a helper, dialog or table part. Move code here in the same change that gives it a second app.
 
+Pass a picture through `compressImage` (`web-shared/utils/compress-image`) before its size check and upload. `FileDropzone` already does this.
+
 | Location               | Holds                                                                                                                                                                                                                                                     |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/web-shared`  | Rules without a screen: dates, times, money and file sizes (`utils/format`), grades (`utils/grade`), labels, error messages, list reading, uploads and downloads                                                                                          |
@@ -30,6 +32,12 @@ Look here before writing a helper, dialog or table part. Move code here in the s
 | `packages/vite-config` | Build settings and the table of service routes                                                                                                                                                                                                            |
 
 `scripts/check-clones.py` compares blocks of eight or more equal lines between apps and packages and fails when the total in `scripts/clone-baseline.json` grows. Share the new copy. When two files look alike but follow different rules, add them to `allow` with the reason. After removing copies run `python3 scripts/check-clones.py --update`.
+
+Three things have one form, and ESLint rejects the others:
+
+- A query key comes from `queryKeys.ts`: `src/shared/queryKeys.ts` of the app, or the file of a feature that nothing else reads. A mutation refreshes a list through the same key.
+- A permission is asked with `can(...)` from `useRoleGuard`; several names mean any of them.
+- A question before an action is a `ConfirmDialog`. A form page that can lose changes adds `UnsavedChangesDialog` from `platform/layout`.
 
 ## Rendering, lifetime and network
 
@@ -48,7 +56,7 @@ Every app and shared package marks its modules as free of side effects (`sideEff
 
 Use the [measurement protocol](performance.md) for performance claims and cross-app changes. For implementation-only work preserve layout, labels, focus, navigation, event ordering and existing user actions. Record any required behavior change as a separate decision.
 
-Avoid per-row requests. Batch distinct keys and request only necessary fields. Keep heavy optional editors and print tools outside unrelated entry paths. Before sharing code, compare behavior, ownership, cleanup and all consumers.
+Avoid per-row requests. Batch distinct keys and request only necessary fields. A page about several classes, funds or students sends one request with the whole list; the service adds the results up. Keep heavy optional editors and print tools outside unrelated entry paths. Before sharing code, compare behavior, ownership, cleanup and all consumers.
 
 Isolate component tests from live services. Stub the transport, including secondary lookups and background refreshes. Fail the affected test on unexpected requests. Exercise expected errors explicitly. Restore clocks, unsubscribe listeners, stop polling and dispose query clients after each test. Report any unexpected network activity even when the suite exits successfully.
 

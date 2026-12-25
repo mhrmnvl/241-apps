@@ -77,10 +77,8 @@ export const studentEnrollmentApi = {
       }),
     ),
 
-  remove: (id: string): Promise<void> =>
+  removeBulk: (ids: string[]): Promise<void> =>
     unwrap<void>(
-      studentClient.DELETE('/student-enrollments/{id}', {
-        params: { path: { id } },
-      }),
+      studentClient.DELETE('/student-enrollments/bulk', { body: { ids } }),
     ),
 }

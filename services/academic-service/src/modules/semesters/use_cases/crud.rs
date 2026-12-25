@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::ids::unique_batch;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -7,7 +8,7 @@ use super::dependents;
 use crate::modules::semesters::domain::{
     CreateSemesterInput, PagedSemesters, SemesterContextDto, SemesterCountDto, SemesterDto,
     SemesterListFilter, SemesterSummaryDto, UpdateSemesterInput, ValidatedUpdateSemester,
-    merge_patch_date, validate_date_range, validate_ids_batch,
+    merge_patch_date, validate_date_range,
 };
 use crate::modules::semesters::repo::{commands, queries};
 use crate::state::AcademicState;
@@ -139,7 +140,7 @@ pub(crate) async fn list_contexts_by_ids(
     pool: &PgPool,
     ids: &[Uuid],
 ) -> Result<Vec<SemesterContextDto>, AppError> {
-    let unique = validate_ids_batch(ids)?;
+    let unique = unique_batch(ids)?;
     if unique.is_empty() {
         return Ok(Vec::new());
     }

@@ -41,7 +41,7 @@ const emit = defineEmits<{
       @click="emit('edit')"
     >
       <Pencil aria-hidden="true" />
-      Edit Draf
+      Ubah Draf
     </Button>
     <Button
       v-if="canApprove && plan.status === 'DRAFT'"

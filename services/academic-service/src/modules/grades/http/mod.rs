@@ -24,9 +24,7 @@ use crate::state::AcademicState;
         grades::handle_update_grade,
         grades::handle_delete_grade,
         internal::handle_list_active_grades,
-        internal::handle_list_grade_levels,
         internal::handle_list_grades_by_ids,
-        internal::handle_get_grade_by_level,
         academic_years::handle_list_grade_academic_years,
         academic_years::handle_assign_curriculum,
         academic_years::handle_delete_grade_academic_year,
@@ -53,12 +51,7 @@ pub(crate) fn router() -> Router<AcademicState> {
             get(grades::handle_list_grades).post(grades::handle_create_grade),
         )
         .route("/grades/active", get(internal::handle_list_active_grades))
-        .route("/grades/levels", get(internal::handle_list_grade_levels))
         .route("/grades/by-ids", post(internal::handle_list_grades_by_ids))
-        .route(
-            "/grades/by-level/{level}",
-            get(internal::handle_get_grade_by_level),
-        )
         .route(
             "/grades/{id}",
             get(grades::handle_get_grade)

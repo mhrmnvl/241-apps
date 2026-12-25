@@ -3,6 +3,7 @@ import { toast } from 'vue-sonner'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { rolesApi } from '../api/rolesApi'
 import type { CreateRolePayload, RoleUsage, UpdateRolePayload } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 async function safeRoleUsage(): Promise<RoleUsage[]> {
   try {
@@ -16,20 +17,20 @@ export function useRoles(options: { loadList?: boolean } = {}) {
   const queryClient = useQueryClient()
 
   const rolesQuery = useQuery({
-    queryKey: ['roles'],
+    queryKey: queryKeys.roles,
     queryFn: rolesApi.listRoles,
     enabled: options.loadList ?? true,
   })
 
   const usageQuery = useQuery({
-    queryKey: ['roles', 'inventory-usage'],
+    queryKey: queryKeys.rolesInventoryUsage,
     queryFn: safeRoleUsage,
   })
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => rolesApi.deleteRole(id),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['roles'] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.roles })
       toast.success('Berhasil menghapus role')
     },
     onError: (error: unknown) => {
@@ -40,7 +41,7 @@ export function useRoles(options: { loadList?: boolean } = {}) {
   const createMutation = useMutation({
     mutationFn: (payload: CreateRolePayload) => rolesApi.createRole(payload),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['roles'] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.roles })
     },
   })
 
@@ -48,7 +49,7 @@ export function useRoles(options: { loadList?: boolean } = {}) {
     mutationFn: ({ id, data }: { id: string; data: UpdateRolePayload }) =>
       rolesApi.updateRole(id, data),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['roles'] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.roles })
     },
   })
 

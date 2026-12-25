@@ -1,7 +1,7 @@
-pub mod commands;
-pub mod decision_commands;
-pub mod enroll_commands;
-pub mod queries;
-pub mod queries_detail;
-pub mod queries_rows;
-pub mod verify_commands;
+pub(super) mod commands;
+pub(super) mod decision_commands;
+pub(super) mod enroll_commands;
+pub(super) mod queries;
+pub(super) mod queries_detail;
+pub(super) mod queries_rows;
+pub(super) mod verify_commands;

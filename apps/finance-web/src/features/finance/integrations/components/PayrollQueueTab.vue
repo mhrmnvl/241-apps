@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, useId } from 'vue'
 import { RefreshCw } from '@lucide/vue'
 import { ServiceUnavailable } from '@mts241alikhlash/ui'
@@ -31,7 +32,7 @@ const emit = defineEmits<{
 const yearSelectId = useId()
 
 const yearOptions = computed(() => {
-  const currentYear = new Date().getFullYear()
+  const currentYear = currentYearWib()
   const years = new Set<number>([currentYear, currentYear - 1, currentYear + 1])
   for (const run of props.runs) {
     years.add(run.year)

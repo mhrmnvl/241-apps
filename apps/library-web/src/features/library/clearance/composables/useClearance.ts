@@ -1,18 +1,20 @@
 import { computed, ref, watch } from 'vue'
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import { useQuery } from '@tanstack/vue-query'
 import { clearanceService } from '../services/clearanceService'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useClearance() {
   const selectedSemesterId = ref<string>('')
   const selectedClassroomId = ref<string>('')
 
   const semestersQuery = useQuery({
-    queryKey: ['library', 'ref-semesters'],
+    queryKey: queryKeys.refSemesters,
     queryFn: () => clearanceService.listSemesters(),
   })
 
   const classroomsQuery = useQuery({
-    queryKey: ['library', 'ref-classrooms'],
+    queryKey: queryKeys.refClassrooms,
     queryFn: () => clearanceService.listClassrooms(),
   })
 
@@ -20,8 +22,8 @@ export function useClearance() {
     () => semestersQuery.data.value,
     (list) => {
       if (!list?.length || selectedSemesterId.value) return
-      const active = list.find((item) => item.isActive) ?? list[0]
-      selectedSemesterId.value = active.id
+      const active = findActive(list)
+      if (active) selectedSemesterId.value = active.id
     },
     { immediate: true },
   )
@@ -36,12 +38,10 @@ export function useClearance() {
   )
 
   const reportQuery = useQuery({
-    queryKey: [
-      'library',
-      'classroom-clearance',
+    queryKey: queryKeys.classroomClearanceById(
       selectedClassroomId,
       selectedSemesterId,
-    ],
+    ),
     queryFn: () =>
       clearanceService.getClassroom(
         selectedClassroomId.value,

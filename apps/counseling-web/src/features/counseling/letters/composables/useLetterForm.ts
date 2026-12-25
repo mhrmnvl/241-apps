@@ -3,7 +3,7 @@ import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages
 import { computed, toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { casesService } from '@/features/counseling/cases/services/casesService'
 import { incidentsService } from '@/features/counseling/incidents/services/incidentsService'
@@ -11,6 +11,7 @@ import { letterSettingsService } from '@/features/counseling/letter-settings/ser
 import { referencesApi } from '@/features/counseling/references/api/referencesApi'
 import { lettersService } from '../services/lettersService'
 import type { CreateLetterInput, UpdateLetterInput } from '../types'
+import { queryKeys } from '@/shared/queryKeys'
 
 export function useLetterForm(
   letterId: MaybeRefOrGetter<string>,
@@ -22,46 +23,38 @@ export function useLetterForm(
   } = {},
 ) {
   const queryClient = useQueryClient()
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const resolvedId = computed(() => toValue(letterId).trim())
   const isEditing = computed(() => resolvedId.value.length > 0)
 
-  const canReadDashboard = computed(() =>
-    hasPermission('counseling-dashboard.read'),
-  )
-  const canReadLetters = computed(() =>
-    hasPermission('counseling-letters.read'),
-  )
-  const canReadIncidents = computed(() =>
-    hasPermission('counseling-incidents.read'),
-  )
-  const canReadCases = computed(() => hasPermission('counseling-cases.read'))
-  const canReadActivities = computed(() =>
-    hasPermission('counseling-activities.read'),
-  )
+  const canReadDashboard = computed(() => can('counseling-dashboard.read'))
+  const canReadLetters = computed(() => can('counseling-letters.read'))
+  const canReadIncidents = computed(() => can('counseling-incidents.read'))
+  const canReadCases = computed(() => can('counseling-cases.read'))
+  const canReadActivities = computed(() => can('counseling-activities.read'))
 
   const detailQuery = useQuery({
-    queryKey: ['counseling', 'letter', resolvedId],
+    queryKey: queryKeys.letter(resolvedId),
     queryFn: () => lettersService.getById(resolvedId.value),
     enabled: isEditing,
   })
 
   const settingsQuery = useQuery({
-    queryKey: ['counseling', 'letter-settings'],
+    queryKey: queryKeys.letterSettings,
     queryFn: () => letterSettingsService.getSettings(),
     enabled: canReadLetters,
     staleTime: 5 * 60_000,
   })
 
   const signersQuery = useQuery({
-    queryKey: ['counseling', 'letter-signers', { isActive: true }],
+    queryKey: queryKeys.letterSignersList({ isActive: true }),
     queryFn: () => letterSettingsService.listSigners({ isActive: true }),
     enabled: canReadLetters,
     staleTime: 5 * 60_000,
   })
 
   const semestersQuery = useQuery({
-    queryKey: ['counseling', 'references', 'semesters'],
+    queryKey: queryKeys.referencesSemesters,
     queryFn: () => referencesApi.listSemesters(),
     enabled: canReadDashboard,
     staleTime: 5 * 60_000,
@@ -71,12 +64,7 @@ export function useLetterForm(
     (toValue(prefillQuery.studentId) ?? '').trim(),
   )
   const studentContextQuery = useQuery({
-    queryKey: [
-      'counseling',
-      'references',
-      'student-context',
-      selectedStudentId,
-    ],
+    queryKey: queryKeys.referencesStudentContext(selectedStudentId),
     queryFn: () => referencesApi.getStudentContext(selectedStudentId.value),
     enabled: computed(
       () => canReadDashboard.value && selectedStudentId.value.length > 0,
@@ -87,7 +75,7 @@ export function useLetterForm(
     (toValue(prefillQuery.incidentId) ?? '').trim(),
   )
   const prefillIncidentQuery = useQuery({
-    queryKey: ['counseling', 'incident', prefillIncidentId],
+    queryKey: queryKeys.incident(prefillIncidentId),
     queryFn: () => incidentsService.getById(prefillIncidentId.value),
     enabled: computed(
       () =>
@@ -101,7 +89,7 @@ export function useLetterForm(
     (toValue(prefillQuery.caseId) ?? '').trim(),
   )
   const prefillCaseQuery = useQuery({
-    queryKey: ['counseling', 'case', prefillCaseId],
+    queryKey: queryKeys.case(prefillCaseId),
     queryFn: () => casesService.getById(prefillCaseId.value),
     enabled: computed(
       () =>
@@ -115,7 +103,7 @@ export function useLetterForm(
     (toValue(prefillQuery.activityId) ?? '').trim(),
   )
   const prefillActivityQuery = useQuery({
-    queryKey: ['counseling', 'activity', prefillActivityId],
+    queryKey: queryKeys.activity(prefillActivityId),
     queryFn: () => lettersService.getActivityById(prefillActivityId.value),
     enabled: computed(
       () =>
@@ -126,7 +114,7 @@ export function useLetterForm(
   })
 
   const activitiesQuery = useQuery({
-    queryKey: ['counseling', 'activities', 'options'],
+    queryKey: queryKeys.activitiesOptions,
     queryFn: () =>
       fetchAllPages((page, limit) =>
         lettersService.listActivities({ page, limit }),
@@ -140,7 +128,7 @@ export function useLetterForm(
     onSuccess: async () => {
       toast.success('Draf surat internal berhasil dibuat.')
       await queryClient.invalidateQueries({
-        queryKey: ['counseling', 'letters'],
+        queryKey: queryKeys.letters,
       })
     },
     onError: (err: unknown) => {
@@ -155,9 +143,9 @@ export function useLetterForm(
       toast.success('Draf surat internal berhasil diperbarui.')
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: ['counseling', 'letter', resolvedId.value],
+          queryKey: queryKeys.letter(resolvedId.value),
         }),
-        queryClient.invalidateQueries({ queryKey: ['counseling', 'letters'] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.letters }),
       ])
     },
     onError: (err: unknown) => {

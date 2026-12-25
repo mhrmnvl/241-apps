@@ -7,16 +7,17 @@ use crate::state::FinanceState;
 
 pub(crate) async fn execute(
     state: &FinanceState,
-    fund_id: Uuid,
+    fund_id: Option<Uuid>,
     query: ListCategoriesQuery,
 ) -> Result<Vec<TransactionCategoryDto>, AppError> {
-    if fund_repo::find_fund_by_id_tx(&state.pool, fund_id)
-        .await?
-        .is_none()
+    if let Some(id) = fund_id
+        && fund_repo::find_fund_by_id_tx(&state.pool, id)
+            .await?
+            .is_none()
     {
         return Err(AppError::not_found("FUND_NOT_FOUND"));
     }
-    let rows = category_repo::find_all_by_fund(
+    let rows = category_repo::list_categories(
         &state.pool,
         fund_id,
         query.direction,

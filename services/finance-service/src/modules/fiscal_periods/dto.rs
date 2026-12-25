@@ -10,19 +10,19 @@ use crate::shared::enums::FiscalPeriodStatus;
 #[derive(Debug, Clone, Copy, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
-pub struct ListFiscalPeriodsQuery {
+pub(crate) struct ListFiscalPeriodsQuery {
     pub year: Option<i32>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct ReopenFiscalPeriodRequest {
+pub(crate) struct ReopenFiscalPeriodRequest {
     pub reopen_reason: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct FiscalPeriodDto {
+pub(crate) struct FiscalPeriodDto {
     pub id: Uuid,
     pub year: i32,
     pub month: i32,

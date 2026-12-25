@@ -1,11 +1,12 @@
 export { raporFormatRoutes } from './routes'
-export { raporFormatApi } from './api/raporFormatApi'
-export { raporFormatKeys } from './queryKeys'
+export { reportFormatApi } from './api/reportFormatApi'
+export { reportFormatKeys } from './queryKeys'
+export { usePredicateWords } from './composables/usePredicateWords'
 export type {
   PredicateLetter,
+  PredicateWord,
   RaporFormatSettingsDto,
   RaporPrintDataDto,
   RaporPrintPart,
-  ScaleBand,
   StudentBiodataDto,
 } from './types'

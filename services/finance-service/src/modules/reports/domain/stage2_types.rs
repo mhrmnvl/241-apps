@@ -2,14 +2,14 @@ use jiff::Timestamp;
 use jiff::civil::Date;
 use uuid::Uuid;
 
+use crate::clients::student_lookup::StudentStatusFilter;
 use crate::modules::bills::BillRow;
 use crate::modules::payments::PaymentRow;
 use crate::modules::savings::SavingsTransactionRow;
-use crate::platform::student_lookup::StudentStatusFilter;
 use crate::shared::enums::PayerKind;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ResolvedStudent {
+pub(crate) struct ResolvedStudent {
     pub id: Uuid,
     pub user_id: Uuid,
     pub nis: String,
@@ -19,7 +19,7 @@ pub struct ResolvedStudent {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PayerDirectoryEntry {
+pub(crate) struct PayerDirectoryEntry {
     pub user_id: Uuid,
     pub payer_kind: PayerKind,
     pub name: String,
@@ -34,7 +34,7 @@ pub struct PayerDirectoryEntry {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ArrearsPayerItem {
+pub(crate) struct ArrearsPayerItem {
     pub payer_user_id: Uuid,
     pub payer_kind: PayerKind,
     pub payer_name: String,
@@ -51,7 +51,7 @@ pub struct ArrearsPayerItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ArrearsReportTotals {
+pub(crate) struct ArrearsReportTotals {
     pub payer_count: usize,
     pub open_bill_count: usize,
     pub running_installment_remaining: i64,
@@ -60,21 +60,21 @@ pub struct ArrearsReportTotals {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ArrearsReport {
+pub(crate) struct ArrearsReport {
     pub as_of_date: Date,
     pub items: Vec<ArrearsPayerItem>,
     pub totals: ArrearsReportTotals,
 }
 
 #[derive(Debug, Clone)]
-pub struct StudentLedgerBillItem {
+pub(crate) struct StudentLedgerBillItem {
     pub bill: BillRow,
     pub remaining_amount: i64,
     pub is_overdue: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct StudentBillsReportSummary {
+pub(crate) struct StudentBillsReportSummary {
     pub total_billed: i64,
     pub total_waived: i64,
     pub total_written_off: i64,
@@ -86,7 +86,7 @@ pub struct StudentBillsReportSummary {
 }
 
 #[derive(Debug, Clone)]
-pub struct StudentBillsPaymentsSummary {
+pub(crate) struct StudentBillsPaymentsSummary {
     pub total_posted_amount: i64,
     pub posted_count: usize,
     pub voided_count: usize,
@@ -94,7 +94,7 @@ pub struct StudentBillsPaymentsSummary {
 }
 
 #[derive(Debug, Clone)]
-pub struct StudentBillsReport {
+pub(crate) struct StudentBillsReport {
     pub as_of_date: Date,
     pub payer_info: PayerDirectoryEntry,
     pub summary: StudentBillsReportSummary,
@@ -103,7 +103,7 @@ pub struct StudentBillsReport {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SavingsAccountTotalsRecord {
+pub(crate) struct SavingsAccountTotalsRecord {
     pub id: Uuid,
     pub user_id: Uuid,
     pub current_balance: i64,
@@ -115,7 +115,7 @@ pub struct SavingsAccountTotalsRecord {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SavingsRecapItem {
+pub(crate) struct SavingsRecapItem {
     pub account_id: Uuid,
     pub user_id: Uuid,
     pub student_id: Option<Uuid>,
@@ -129,7 +129,7 @@ pub struct SavingsRecapItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SavingsRecapTotals {
+pub(crate) struct SavingsRecapTotals {
     pub account_count: usize,
     pub total_deposits: i64,
     pub total_withdrawals: i64,
@@ -137,14 +137,14 @@ pub struct SavingsRecapTotals {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SavingsRecapReport {
+pub(crate) struct SavingsRecapReport {
     pub as_of_date: Date,
     pub items: Vec<SavingsRecapItem>,
     pub totals: SavingsRecapTotals,
 }
 
 #[derive(Debug, Clone)]
-pub struct SavingsCardReport {
+pub(crate) struct SavingsCardReport {
     pub as_of_date: Date,
     pub account_id: Option<Uuid>,
     pub user_id: Uuid,

@@ -1,19 +1,15 @@
-use axum::body::Body;
 use axum::extract::{Query, State};
-use axum::http::header::{
-    CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS,
-};
-use axum::http::{HeaderName, HeaderValue, StatusCode};
-use axum::response::{IntoResponse, Response};
+use axum::http::{HeaderName, HeaderValue};
+use axum::response::Response;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 
 use super::super::domain::RDM_XLSX_MIME;
-use super::super::domain_naming::content_disposition_attachment;
-use super::super::dtos::{DownloadRdmWorkbookQuery, RdmCandidatesQuery, RdmCandidatesResponseDto};
+use super::super::dto::{DownloadRdmWorkbookQuery, RdmCandidatesQuery, RdmCandidatesResponseDto};
 use super::super::use_cases::{candidates, download_workbook};
+use crate::shared::attachment::attachment;
 use crate::state::AssessmentState;
 
 const HEADER_ITEMS_NOT_INCLUDED: HeaderName = HeaderName::from_static("x-rdm-items-not-included");
@@ -68,21 +64,7 @@ pub(super) async fn handle_download_workbook(
     assert_permissions(&user, &["assessment-items.rdm"])?;
     let result =
         download_workbook::execute(&state, &user, query.teaching_assignment_id, query.kind).await?;
-    let disposition = content_disposition_attachment(&result.file_name);
-    let disp_value = HeaderValue::from_str(&disposition)
-        .map_err(|e| AppError::internal(format!("invalid content-disposition: {e}")))?;
-
-    let mut response = (
-        StatusCode::OK,
-        [
-            (CONTENT_TYPE, HeaderValue::from_static(RDM_XLSX_MIME)),
-            (CONTENT_DISPOSITION, disp_value),
-            (X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff")),
-            (CACHE_CONTROL, HeaderValue::from_static("private, no-store")),
-        ],
-        Body::from(result.bytes),
-    )
-        .into_response();
+    let mut response = attachment(result.bytes, RDM_XLSX_MIME, &result.file_name)?;
 
     if result.items_not_included > 0 {
         let count_val = HeaderValue::from_str(&result.items_not_included.to_string())

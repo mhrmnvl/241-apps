@@ -8,6 +8,7 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { toast } from 'vue-sonner'
 import { METADATA_QUERY_KEY } from './useInventoryMetadata'
+import { queryKeys } from '@/shared/queryKeys'
 
 export interface ReferenceResource<TItem, TCreate, TUpdate> {
   key: string
@@ -41,7 +42,7 @@ export function useReferenceCrud<TItem, TCreate, TUpdate>(
   async function invalidate() {
     await Promise.all([
       queryClient.invalidateQueries({
-        queryKey: ['inventory', 'reference-data', config.key],
+        queryKey: queryKeys.referenceData(config.key),
       }),
       queryClient.invalidateQueries({ queryKey: METADATA_QUERY_KEY }),
     ])

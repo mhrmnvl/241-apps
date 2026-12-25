@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { currentYearWib } from '@mts241alikhlash/web-shared/utils/format'
 import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { ref, useId } from 'vue'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
@@ -22,7 +23,7 @@ const isDetailOpen = ref(false)
 const selectedDayAttendances = ref<Attendance[]>([])
 const selectedDate = ref<Date | null>(null)
 
-const currentYearNum = new Date().getFullYear()
+const currentYearNum = currentYearWib()
 const years = Array.from({ length: 7 }, (_, i) =>
   String(currentYearNum - 3 + i),
 )

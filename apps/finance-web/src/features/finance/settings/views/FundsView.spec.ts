@@ -106,7 +106,7 @@ const sampleFunds = [
   {
     id: 'fund-tab',
     code: 'TABUNGAN',
-    name: 'Tabungan Santri',
+    name: 'Tabungan Siswa',
     restriction: 'RESTRICTED' as const,
     kind: 'SAVINGS' as const,
     description: 'Dana sistem tabungan',
@@ -200,7 +200,7 @@ describe('FundsView', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('Dana SPP')
-    expect(wrapper.text()).toContain('Tabungan Santri')
+    expect(wrapper.text()).toContain('Tabungan Siswa')
     expect(wrapper.text()).toContain('Terikat')
 
     const actionCells = wrapper.findAllComponents(ActionCell)
@@ -272,7 +272,7 @@ describe('FundsView', () => {
     expect(wrapper.text()).toContain('Uang SPP Bulanan')
 
     expect(findNameSpan('Dana SPP')?.classes()).toContain('text-primary')
-    expect(findNameSpan('Tabungan Santri')?.classes()).not.toContain(
+    expect(findNameSpan('Tabungan Siswa')?.classes()).not.toContain(
       'text-primary',
     )
 
@@ -295,7 +295,7 @@ describe('FundsView', () => {
     expect(
       wrapper.find('[data-testid="fund-categories-expanded"]').exists(),
     ).toBe(true)
-    expect(findNameSpan('Tabungan Santri')?.classes()).toContain('text-primary')
+    expect(findNameSpan('Tabungan Siswa')?.classes()).toContain('text-primary')
     expect(findNameSpan('Dana SPP')?.classes()).not.toContain('text-primary')
 
     const tabCell = wrapper

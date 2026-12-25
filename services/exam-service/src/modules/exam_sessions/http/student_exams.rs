@@ -9,7 +9,7 @@ use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use crate::modules::exam_sessions::domain::client_gate::platform_from_headers;
-use crate::modules::exam_sessions::dtos::{MyExamDto, StartSessionRequest, StartedSessionDto};
+use crate::modules::exam_sessions::dto::{MyExamDto, StartSessionRequest, StartedSessionDto};
 use crate::modules::exam_sessions::use_cases;
 use crate::state::ExamState;
 

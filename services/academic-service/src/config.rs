@@ -1,14 +1,13 @@
 use std::time::Duration;
 
-use platform_core::config::{ConfigError, PlatformConfig, optional_parsed, required_string};
+use platform_core::config::{ConfigError, EnvReader, PlatformConfig};
 
 pub const DEFAULT_PORT: u16 = 3200;
-pub const DEFAULT_PROFILE_LOOKUP_CACHE_TTL_MS: u64 = 60_000;
+pub const DEFAULT_PROFILE_LOOKUP_CACHE_TTL: Duration = Duration::from_mins(1);
 pub const DEFAULT_PROFILE_LOOKUP_CACHE_MAX_ENTRIES: usize = 2_000;
-pub const DEFAULT_UPSTREAM_TIMEOUT_MS: u64 = 10_000;
-pub const DEFAULT_ROLLOVER_REQUEST_TIMEOUT_SECS: u64 = 60;
-pub const MIN_ROLLOVER_REQUEST_TIMEOUT_SECS: u64 = 15;
-pub const MAX_ROLLOVER_REQUEST_TIMEOUT_SECS: u64 = 300;
+pub const DEFAULT_ROLLOVER_REQUEST_TIMEOUT: Duration = Duration::from_mins(1);
+pub const MIN_ROLLOVER_REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
+pub const MAX_ROLLOVER_REQUEST_TIMEOUT: Duration = Duration::from_mins(5);
 
 #[derive(Debug, Clone)]
 pub struct AcademicConfig {
@@ -21,34 +20,25 @@ pub struct AcademicConfig {
     pub rollover_request_timeout: Duration,
 }
 
-pub fn clamp_rollover_timeout_secs(secs: u64) -> Duration {
-    Duration::from_secs(secs.clamp(
-        MIN_ROLLOVER_REQUEST_TIMEOUT_SECS,
-        MAX_ROLLOVER_REQUEST_TIMEOUT_SECS,
-    ))
+pub fn clamp_rollover_timeout(timeout: Duration) -> Duration {
+    timeout.clamp(MIN_ROLLOVER_REQUEST_TIMEOUT, MAX_ROLLOVER_REQUEST_TIMEOUT)
 }
 
 impl AcademicConfig {
     pub fn from_env() -> Result<Self, ConfigError> {
-        let platform = PlatformConfig::from_env(DEFAULT_PORT)?;
-        let employee_service_url = required_string("EMPLOYEE_SERVICE_URL")?;
-        let student_service_url = required_string("STUDENT_SERVICE_URL")?;
-        let profile_lookup_cache_ttl = Duration::from_millis(optional_parsed(
-            "PROFILE_LOOKUP_CACHE_TTL_MS",
-            DEFAULT_PROFILE_LOOKUP_CACHE_TTL_MS,
-        )?);
-        let profile_lookup_cache_max_entries = optional_parsed(
+        let env = EnvReader::process();
+        let platform = PlatformConfig::from_reader(&env, DEFAULT_PORT)?;
+        let employee_service_url = env.required("EMPLOYEE_SERVICE_URL")?;
+        let student_service_url = env.required("STUDENT_SERVICE_URL")?;
+        let profile_lookup_cache_ttl =
+            env.duration("PROFILE_LOOKUP_CACHE_TTL", DEFAULT_PROFILE_LOOKUP_CACHE_TTL)?;
+        let profile_lookup_cache_max_entries = env.parsed(
             "PROFILE_LOOKUP_CACHE_MAX_ENTRIES",
             DEFAULT_PROFILE_LOOKUP_CACHE_MAX_ENTRIES,
         )?;
-        let upstream_timeout = Duration::from_millis(optional_parsed(
-            "UPSTREAM_TIMEOUT_MS",
-            DEFAULT_UPSTREAM_TIMEOUT_MS,
-        )?);
-        let rollover_secs = optional_parsed(
-            "ROLLOVER_REQUEST_TIMEOUT_SECS",
-            DEFAULT_ROLLOVER_REQUEST_TIMEOUT_SECS,
-        )?;
+        let upstream_timeout = env.upstream_timeout()?;
+        let rollover_timeout =
+            env.duration("ROLLOVER_REQUEST_TIMEOUT", DEFAULT_ROLLOVER_REQUEST_TIMEOUT)?;
         Ok(Self {
             platform,
             employee_service_url,
@@ -56,7 +46,7 @@ impl AcademicConfig {
             profile_lookup_cache_ttl,
             profile_lookup_cache_max_entries,
             upstream_timeout,
-            rollover_request_timeout: clamp_rollover_timeout_secs(rollover_secs),
+            rollover_request_timeout: clamp_rollover_timeout(rollover_timeout),
         })
     }
 }

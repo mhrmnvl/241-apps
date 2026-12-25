@@ -2,6 +2,7 @@ use platform_core::sql::contains_pattern;
 use std::collections::HashMap;
 
 use platform_core::error::AppError;
+use platform_core::pagination::NormalizedPagination;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -173,8 +174,7 @@ pub(in crate::modules::enrollments) async fn find_queue(
     tab: EnrollmentTab,
     search: Option<&str>,
     wave_id: Option<Uuid>,
-    page: i64,
-    limit: i64,
+    page: NormalizedPagination,
 ) -> Result<
     (
         Vec<EnrollmentRowDto>,
@@ -188,10 +188,7 @@ pub(in crate::modules::enrollments) async fn find_queue(
     let counts = count_tabs(pool, wave_id, pattern.as_deref()).await?;
     let years = find_enrollment_years(pool).await?;
     let ordered_ids = load_ordered_ids(pool, tab, wave_id, pattern.as_deref()).await?;
-    let total = i64::try_from(ordered_ids.len()).unwrap_or(i64::MAX);
-    let start = usize::try_from((page - 1).saturating_mul(limit)).unwrap_or(0);
-    let take = usize::try_from(limit).unwrap_or(0);
-    let page_ids: Vec<Uuid> = ordered_ids.into_iter().skip(start).take(take).collect();
+    let (page_ids, total) = page.slice(ordered_ids);
     let records = load_ordered_page(pool, &page_ids).await?;
     Ok((records, total, counts, years))
 }

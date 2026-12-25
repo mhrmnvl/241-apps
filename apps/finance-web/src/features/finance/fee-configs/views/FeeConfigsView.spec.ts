@@ -7,15 +7,14 @@ import { ActionCell } from '@mts241alikhlash/ui'
 import { accountsApi } from '../../settings/api/accountsApi'
 import { fundsApi } from '../../settings/api/fundsApi'
 import { referencesApi } from '../../shared/api/referencesApi'
+import { pageOf } from '@/features/finance/shared/testing/pageOf'
 import { feeConfigsApi } from '../api/feeConfigsApi'
 import FeeConfigsView from './FeeConfigsView.vue'
 
 const held = vi.hoisted(() => ({ codes: [] as string[] }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useAuthSession: () => ({
-    hasPermission: (code: string) => held.codes.includes(code),
-  }),
+  useRoleGuard: () => ({ can: (code: string) => held.codes.includes(code) }),
 }))
 
 vi.mock('../api/feeConfigsApi', () => ({
@@ -171,7 +170,7 @@ const sampleFunds = [
   {
     id: 'fund-tab',
     code: 'TABUNGAN',
-    name: 'Tabungan Santri',
+    name: 'Tabungan Siswa',
     restriction: 'RESTRICTED' as const,
     kind: 'SAVINGS' as const,
     description: null,
@@ -227,7 +226,7 @@ const sampleAccounts = [
   {
     id: 'coa-1121',
     code: '1121',
-    name: 'Piutang Santri',
+    name: 'Piutang Siswa',
     type: 'ASSET' as const,
     normalBalance: 'DEBIT' as const,
     restriction: null,
@@ -286,7 +285,7 @@ const sampleFeeTypes = [
   {
     id: 'ft-seragam',
     code: 'SERAGAM_PPDB',
-    name: 'Seragam Santri Baru',
+    name: 'Seragam Siswa Baru',
     fundId: 'fund-ppdb',
     categoryId: 'cat-ppdb',
     receivableCoaId: 'coa-1121',
@@ -304,7 +303,7 @@ const sampleFeePackages = [
     id: 'pkg-ppdb',
     code: 'PAKET_PPDB_2026',
     name: 'Paket Daftar Ulang PPDB',
-    description: 'Paket masuk santri baru',
+    description: 'Paket masuk siswa baru',
     maxInstallmentSemesters: 4,
     isActive: true,
     createdAt: '2026-12-01T00:00:00.000Z',
@@ -374,30 +373,34 @@ describe('FeeConfigsView', () => {
       Promise.resolve(sampleCategories.filter((cat) => cat.fundId === fundId)),
     )
     vi.mocked(accountsApi.listAccounts).mockResolvedValue(sampleAccounts)
-    vi.mocked(referencesApi.searchStudents).mockResolvedValue([
-      {
-        id: 'stu-1',
-        userId: 'user-stu-1',
-        nis: '241001',
-        nisn: '001',
-        status: 'ACTIVE',
-        gradeId: 'g-7',
-        gradeName: 'Kelas VII',
-        fullName: 'Ahmad Zaki',
-      },
-    ])
-    vi.mocked(referencesApi.searchApplicants).mockResolvedValue([
-      {
-        id: 'app-1',
-        userId: 'user-app-1',
-        registrationNumber: 'PSB-2026-001',
-        fullName: 'Bilal Hakim',
-        status: 'ACCEPTED',
-        waveId: 'w-1',
-        waveName: 'Gelombang 1',
-        targetGradeId: 'g-7',
-      },
-    ])
+    vi.mocked(referencesApi.searchStudents).mockResolvedValue(
+      pageOf([
+        {
+          id: 'stu-1',
+          userId: 'user-stu-1',
+          nis: '241001',
+          nisn: '001',
+          status: 'ACTIVE',
+          gradeId: 'g-7',
+          gradeName: 'Kelas VII',
+          fullName: 'Ahmad Zaki',
+        },
+      ]),
+    )
+    vi.mocked(referencesApi.searchApplicants).mockResolvedValue(
+      pageOf([
+        {
+          id: 'app-1',
+          userId: 'user-app-1',
+          registrationNumber: 'PSB-2026-001',
+          fullName: 'Bilal Hakim',
+          status: 'ACCEPTED',
+          waveId: 'w-1',
+          waveName: 'Gelombang 1',
+          targetGradeId: 'g-7',
+        },
+      ]),
+    )
   })
 
   it('excludes SAVINGS funds and OUTFLOW categories and filters ASSET/REVENUE COAs when creating a fee type', async () => {
@@ -413,7 +416,7 @@ describe('FeeConfigsView', () => {
 
     expect(wrapper.text()).toContain('Jenis Biaya')
     expect(wrapper.text()).toContain('Paket Biaya PPDB')
-    expect(wrapper.text()).toContain('Keringanan Santri')
+    expect(wrapper.text()).toContain('Keringanan Siswa')
     expect(wrapper.text()).toContain('SPP Bulanan MTs')
 
     await wrapper.get('[data-testid="add-fee-type-button"]').trigger('click')
@@ -422,12 +425,12 @@ describe('FeeConfigsView', () => {
     const dialog = wrapper.get('[data-testid="fee-type-form-dialog"]')
     const fundSelect = dialog.get('[data-testid="fee-type-fund-select"]')
     expect(fundSelect.text()).toContain('Dana SPP')
-    expect(fundSelect.text()).not.toContain('Tabungan Santri')
+    expect(fundSelect.text()).not.toContain('Tabungan Siswa')
 
     const recCoaSelect = dialog.get(
       '[data-testid="fee-type-receivable-coa-select"]',
     )
-    expect(recCoaSelect.text()).toContain('1121 - Piutang Santri')
+    expect(recCoaSelect.text()).toContain('1121 - Piutang Siswa')
     expect(recCoaSelect.text()).not.toContain('4101 - Pendapatan SPP')
     expect(recCoaSelect.text()).not.toContain('5101 - Beban ATK')
 
@@ -435,7 +438,7 @@ describe('FeeConfigsView', () => {
       '[data-testid="fee-type-revenue-coa-select"]',
     )
     expect(revCoaSelect.text()).toContain('4101 - Pendapatan SPP')
-    expect(revCoaSelect.text()).not.toContain('1121 - Piutang Santri')
+    expect(revCoaSelect.text()).not.toContain('1121 - Piutang Siswa')
     expect(revCoaSelect.text()).not.toContain('5101 - Beban ATK')
 
     await dialog.get('input[name="code"]').setValue('ASRAMA')
@@ -495,7 +498,7 @@ describe('FeeConfigsView', () => {
 
     const dialog = wrapper.get('[data-testid="fee-package-form-dialog"]')
     await dialog.get('input[name="code"]').setValue('PAKET_MASUK')
-    await dialog.get('input[name="name"]').setValue('Paket Santri Baru')
+    await dialog.get('input[name="name"]').setValue('Paket Siswa Baru')
     await dialog
       .get('[data-testid="fee-package-max-semesters-input"]')
       .setValue('0')
@@ -533,7 +536,7 @@ describe('FeeConfigsView', () => {
     expect(feeConfigsApi.createFeePackage).toHaveBeenCalledWith(
       expect.objectContaining({
         code: 'PAKET_MASUK',
-        name: 'Paket Santri Baru',
+        name: 'Paket Siswa Baru',
         maxInstallmentSemesters: 3,
         items: [
           expect.objectContaining({ feeTypeId: 'ft-spp', amount: 150000 }),
@@ -555,7 +558,7 @@ describe('FeeConfigsView', () => {
 
     const concTab = wrapper
       .findAll('[role="tab"]')
-      .find((tab) => tab.text().includes('Keringanan Santri'))
+      .find((tab) => tab.text().includes('Keringanan Siswa'))
     await concTab!.trigger('mousedown')
     await flushPromises()
 

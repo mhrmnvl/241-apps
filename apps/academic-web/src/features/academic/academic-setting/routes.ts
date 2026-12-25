@@ -32,18 +32,4 @@ export const academicSettingRoutes: RouteRecordRaw[] = [
       ],
     },
   },
-  {
-    path: '/setting/school-identity',
-    name: 'school-identity',
-    component: () => import('./views/SchoolIdentityView.vue'),
-    meta: {
-      requiresAuth: true,
-      requiredPermission: 'academic-settings.read',
-      title: 'Identitas Madrasah',
-      breadcrumbs: [
-        { title: 'Data Akademik', href: '#' },
-        { title: 'Identitas Madrasah', href: '/setting/school-identity' },
-      ],
-    },
-  },
 ]

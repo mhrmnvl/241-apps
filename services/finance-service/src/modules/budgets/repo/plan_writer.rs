@@ -44,7 +44,7 @@ pub(in crate::modules::budgets) async fn update_draft_tx(
 ) -> Result<BudgetPlanRecord, AppError> {
     let sql = format!(
         "UPDATE budget_plans \
-         SET name = $2, start_date = $3, end_date = $4, updated_at = NOW() \
+         SET name = $2, start_date = $3, end_date = $4, updated_at = now() \
          WHERE id = $1 \
          RETURNING {PLAN_SELECT_COLS}"
     );
@@ -76,7 +76,7 @@ pub(in crate::modules::budgets) async fn supersede_approved_for_year_tx(
 ) -> Result<(), AppError> {
     sqlx::query(
         "UPDATE budget_plans \
-         SET status = 'SUPERSEDED', updated_at = NOW() \
+         SET status = 'SUPERSEDED', updated_at = now() \
          WHERE academic_year_id = $1 AND status = 'APPROVED'",
     )
     .bind(academic_year_id)
@@ -93,7 +93,7 @@ pub(in crate::modules::budgets) async fn mark_approved_tx(
 ) -> Result<BudgetPlanRecord, AppError> {
     let sql = format!(
         "UPDATE budget_plans \
-         SET status = 'APPROVED', approved_by_id = $2, approved_at = $3, updated_at = NOW() \
+         SET status = 'APPROVED', approved_by_id = $2, approved_at = $3, updated_at = now() \
          WHERE id = $1 \
          RETURNING {PLAN_SELECT_COLS}"
     );

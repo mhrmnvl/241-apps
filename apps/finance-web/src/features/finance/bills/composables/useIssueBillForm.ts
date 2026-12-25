@@ -1,3 +1,4 @@
+import { findActive } from '@mts241alikhlash/web-shared/utils/academic-period'
 import {
   formatRupiah,
   todayWib,
@@ -123,7 +124,9 @@ export function useIssueBillForm(
     () => props.open,
     (isOpen) => {
       if (!isOpen) return
-      resetForm({ values: blankBillValues(props.academicYears[0]?.id) })
+      resetForm({
+        values: blankBillValues(findActive(props.academicYears)?.id),
+      })
     },
     { immediate: true },
   )

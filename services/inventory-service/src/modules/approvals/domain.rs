@@ -1,7 +1,7 @@
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-pub use super::dto::{
+pub(crate) use super::dto::{
     APPROVE_ACTION_ID, ApprovalConsequenceDto, ApprovalConsequenceStatus, ApprovalConsequenceType,
     ApprovalDecision, ApprovalLogDto, ApprovalProcessAction, ApprovalProcessResultDto,
     ApprovalStepDto, ApprovalWorkflowDto, CreateWorkflowStepInput, PendingApprovalDto,
@@ -10,7 +10,7 @@ pub use super::dto::{
 };
 
 impl ApprovalConsequenceType {
-    pub fn as_db(self) -> &'static str {
+    pub(crate) fn as_db(self) -> &'static str {
         match self {
             Self::None => "NONE",
             Self::FinalApproval => "FINAL_APPROVAL",
@@ -18,7 +18,7 @@ impl ApprovalConsequenceType {
         }
     }
 
-    pub fn from_db(raw: &str) -> Result<Self, AppError> {
+    pub(crate) fn from_db(raw: &str) -> Result<Self, AppError> {
         match raw {
             "NONE" => Ok(Self::None),
             "FINAL_APPROVAL" => Ok(Self::FinalApproval),
@@ -31,7 +31,7 @@ impl ApprovalConsequenceType {
 }
 
 impl ApprovalConsequenceStatus {
-    pub fn as_db(self) -> &'static str {
+    pub(crate) fn as_db(self) -> &'static str {
         match self {
             Self::NotRequired => "NOT_REQUIRED",
             Self::Pending => "PENDING",
@@ -40,7 +40,7 @@ impl ApprovalConsequenceStatus {
         }
     }
 
-    pub fn from_db(raw: &str) -> Result<Self, AppError> {
+    pub(crate) fn from_db(raw: &str) -> Result<Self, AppError> {
         match raw {
             "NOT_REQUIRED" => Ok(Self::NotRequired),
             "PENDING" => Ok(Self::Pending),
@@ -54,21 +54,21 @@ impl ApprovalConsequenceStatus {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NormalizedWorkflowStep {
+pub(crate) struct NormalizedWorkflowStep {
     pub step_sequence: i32,
     pub approver_role_code: String,
     pub is_mandatory: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum PlannedOutcome {
+pub(crate) enum PlannedOutcome {
     Reject,
     ApproveStep,
     ApproveFinal,
 }
 
 impl PlannedOutcome {
-    pub fn process_action(self) -> ApprovalProcessAction {
+    pub(crate) fn process_action(self) -> ApprovalProcessAction {
         match self {
             Self::Reject => ApprovalProcessAction::Reject,
             Self::ApproveStep => ApprovalProcessAction::ApproveStep,
@@ -76,14 +76,14 @@ impl PlannedOutcome {
         }
     }
 
-    pub fn action_id(self) -> Uuid {
+    pub(crate) fn action_id(self) -> Uuid {
         match self {
             Self::Reject => REJECT_ACTION_ID,
             Self::ApproveStep | Self::ApproveFinal => APPROVE_ACTION_ID,
         }
     }
 
-    pub fn consequence_type(self) -> ApprovalConsequenceType {
+    pub(crate) fn consequence_type(self) -> ApprovalConsequenceType {
         match self {
             Self::Reject => ApprovalConsequenceType::Rejection,
             Self::ApproveStep => ApprovalConsequenceType::None,
@@ -91,7 +91,7 @@ impl PlannedOutcome {
         }
     }
 
-    pub fn consequence_status(self) -> ApprovalConsequenceStatus {
+    pub(crate) fn consequence_status(self) -> ApprovalConsequenceStatus {
         match self {
             Self::ApproveStep => ApprovalConsequenceStatus::NotRequired,
             Self::Reject | Self::ApproveFinal => ApprovalConsequenceStatus::Completed,
@@ -114,7 +114,7 @@ fn normalize_step(step: &CreateWorkflowStepInput) -> Result<NormalizedWorkflowSt
     })
 }
 
-pub fn validate_workflow_steps(
+pub(crate) fn validate_workflow_steps(
     steps: &[CreateWorkflowStepInput],
 ) -> Result<Vec<NormalizedWorkflowStep>, AppError> {
     if steps.is_empty() {
@@ -145,7 +145,7 @@ pub fn validate_workflow_steps(
     Ok(normalized)
 }
 
-pub fn plan_approval_outcome(
+pub(crate) fn plan_approval_outcome(
     decision: ApprovalDecision,
     forward_to_next: Option<bool>,
     next_step_mandatory: Option<bool>,
@@ -160,7 +160,7 @@ pub fn plan_approval_outcome(
     }
 }
 
-pub fn check_separation_of_duties(
+pub(crate) fn check_separation_of_duties(
     requester_id: Option<Uuid>,
     prior_approvers: &[Uuid],
     caller_id: Uuid,

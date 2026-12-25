@@ -62,7 +62,7 @@ async fn record_gap_event_tx(
     Ok(())
 }
 
-pub async fn heartbeat_tx(
+pub(crate) async fn heartbeat_tx(
     pool: &PgPool,
     session_id: Uuid,
     now: Timestamp,

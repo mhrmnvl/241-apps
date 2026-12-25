@@ -34,7 +34,7 @@ const metrics = computed<MetricTile[]>(() => {
     list.push({
       id: 'students',
       value: props.student.activeStudentCount,
-      label: 'Santri aktif',
+      label: 'Siswa aktif',
       detail:
         props.student.graduatedStudentCount > 0
           ? `${props.student.graduatedStudentCount} alumni tercatat`

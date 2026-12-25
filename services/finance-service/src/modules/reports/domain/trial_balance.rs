@@ -5,7 +5,7 @@ use super::types::{TrialBalanceReport, TrialBalanceRow};
 use crate::shared::enums::{AccountType, NormalBalance};
 
 #[derive(Debug, Clone)]
-pub struct RawTrialBalanceRow {
+pub(crate) struct RawTrialBalanceRow {
     pub account_id: Uuid,
     pub account_code: String,
     pub account_name: String,
@@ -18,7 +18,7 @@ pub struct RawTrialBalanceRow {
 }
 
 #[must_use]
-pub fn build_trial_balance_report(
+pub(crate) fn build_trial_balance_report(
     from_date: Option<Date>,
     as_of_date: Date,
     fund_id: Option<Uuid>,

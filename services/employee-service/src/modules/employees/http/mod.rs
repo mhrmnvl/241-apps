@@ -3,6 +3,8 @@ pub(crate) mod dto;
 pub(crate) mod import_export;
 pub(crate) mod internal;
 pub(crate) mod me;
+pub(crate) mod officials;
+pub(crate) mod options;
 
 use axum::Router;
 use axum::extract::DefaultBodyLimit;
@@ -20,13 +22,14 @@ pub(super) fn router() -> Router<EmployeeState> {
             "/employees",
             get(crud::handle_list_employees).post(crud::handle_create_employee),
         )
+        .route("/employees/options", get(options::handle_employee_options))
+        .route("/employees/officials", get(officials::handle_officials))
         .route("/employees/me", get(me::handle_get_my_employee))
         .route("/employees/summary", get(me::handle_get_employee_summary))
         .route(
             "/employees/public-summary",
             get(internal::handle_public_summary),
         )
-        .route("/employees/roster", get(internal::handle_roster))
         .route("/employees/directory", get(internal::handle_directory))
         .route("/employees/by-ids", post(internal::handle_by_ids))
         .route(

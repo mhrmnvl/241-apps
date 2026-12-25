@@ -345,6 +345,7 @@
             "type": "boolean"
           },
           "transferDate": {
+            "format": "date-time",
             "type": [
               "string",
               "null"
@@ -406,6 +407,7 @@
             "$ref": "#/components/schemas/AdmissionPaymentStatus"
           },
           "transferDate": {
+            "format": "date-time",
             "type": [
               "string",
               "null"
@@ -4074,74 +4076,6 @@
         ],
         "type": "object"
       },
-      "ApiResponse_Vec_AdmissionApplicationRef": {
-        "properties": {
-          "data": {
-            "items": {
-              "properties": {
-                "fullName": {
-                  "type": "string"
-                },
-                "id": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "registrationNumber": {
-                  "type": "string"
-                },
-                "status": {
-                  "$ref": "#/components/schemas/AdmissionStatusFilter"
-                },
-                "targetGradeId": {
-                  "format": "uuid",
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "userId": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "waveId": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "waveName": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
-              },
-              "required": [
-                "id",
-                "userId",
-                "registrationNumber",
-                "fullName",
-                "status",
-                "waveId"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
       "ApiResponse_Vec_AdmissionPaymentIntegrationItemDto": {
         "properties": {
           "data": {
@@ -4195,6 +4129,7 @@
                   "type": "boolean"
                 },
                 "transferDate": {
+                  "format": "date-time",
                   "type": [
                     "string",
                     "null"
@@ -5092,6 +5027,7 @@
                   ]
                 },
                 "endDate": {
+                  "format": "date",
                   "type": [
                     "string",
                     "null"
@@ -5109,6 +5045,7 @@
                   "type": "integer"
                 },
                 "startDate": {
+                  "format": "date",
                   "type": [
                     "string",
                     "null"
@@ -5226,75 +5163,6 @@
                 "approvedById",
                 "createdAt",
                 "updatedAt"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
-      "ApiResponse_Vec_StudentLookupRef": {
-        "properties": {
-          "data": {
-            "items": {
-              "properties": {
-                "fullName": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "gradeId": {
-                  "format": "uuid",
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "gradeName": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "id": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "nis": {
-                  "type": "string"
-                },
-                "nisn": {
-                  "type": "string"
-                },
-                "status": {
-                  "$ref": "#/components/schemas/StudentStatusFilter"
-                },
-                "userId": {
-                  "format": "uuid",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "id",
-                "userId",
-                "nis",
-                "nisn",
-                "status"
               ],
               "type": "object"
             },
@@ -9772,6 +9640,78 @@
         ],
         "type": "object"
       },
+      "PaginatedResponse_AdmissionApplicationRef": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "fullName": {
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "registrationNumber": {
+                  "type": "string"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/AdmissionStatusFilter"
+                },
+                "targetGradeId": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "userId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "waveId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "waveName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "userId",
+                "registrationNumber",
+                "fullName",
+                "status",
+                "waveId"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
       "PaginatedResponse_CashTransactionDto": {
         "properties": {
           "data": {
@@ -10660,6 +10600,79 @@
                 "updatedAt",
                 "items",
                 "adjustments"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "PaginatedResponse_StudentLookupRef": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "fullName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gradeId": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gradeName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "nis": {
+                  "type": "string"
+                },
+                "nisn": {
+                  "type": "string"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/StudentStatusFilter"
+                },
+                "userId": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "userId",
+                "nis",
+                "nisn",
+                "status"
               ],
               "type": "object"
             },
@@ -12153,6 +12166,7 @@
             ]
           },
           "endDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -12170,6 +12184,7 @@
             "type": "integer"
           },
           "startDate": {
+            "format": "date",
             "type": [
               "string",
               "null"
@@ -12923,33 +12938,6 @@
           "createdAt",
           "updatedAt",
           "allocations"
-        ],
-        "type": "object"
-      },
-      "StudentRef": {
-        "properties": {
-          "fullName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "nis": {
-            "type": "string"
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "userId",
-          "nis"
         ],
         "type": "object"
       },
@@ -17690,6 +17678,79 @@
         ]
       }
     },
+    "/finance-funds/categories": {
+      "get": {
+        "operationId": "handle_list_all_categories",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/CategoryDirection"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/CategoryScope"
+            }
+          },
+          {
+            "in": "query",
+            "name": "isActive",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_TransactionCategoryDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Categories of every fund",
+        "tags": [
+          "Finance Funds"
+        ]
+      }
+    },
     "/finance-funds/{fundId}/categories": {
       "get": {
         "operationId": "handle_list_categories",
@@ -20847,6 +20908,15 @@
           },
           {
             "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
@@ -20860,7 +20930,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_AdmissionApplicationRef"
+                  "$ref": "#/components/schemas/PaginatedResponse_AdmissionApplicationRef"
                 }
               }
             }
@@ -21114,6 +21184,15 @@
           },
           {
             "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
@@ -21127,7 +21206,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_StudentLookupRef"
+                  "$ref": "#/components/schemas/PaginatedResponse_StudentLookupRef"
                 }
               }
             }

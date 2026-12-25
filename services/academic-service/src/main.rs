@@ -3,15 +3,15 @@ use sqlx::migrate::Migrator;
 use std::sync::Arc;
 
 use academic_service::app::build_router;
+use academic_service::clients::employee_lookup::HttpEmployeeLookup;
+use academic_service::clients::profile_lookup::HttpProfileLookup;
+use academic_service::clients::student_lookup::HttpStudentLookup;
 use academic_service::config::{AcademicConfig, DEFAULT_PORT};
-use academic_service::platform::employee_lookup::HttpEmployeeLookup;
-use academic_service::platform::profile_lookup::HttpProfileLookup;
-use academic_service::platform::student_lookup::HttpStudentLookup;
 use academic_service::seeds;
 use academic_service::state::AcademicState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::config::DbConfig;
-use platform_core::db::create_pool;
+use platform_core::db::{create_command_pool, create_pool};
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::middleware::build_runtime;
 use platform_core::service_client::ServiceClient;
@@ -39,7 +39,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 async fn run_seed_reference_data(db: &DbConfig) -> Result<(), Box<dyn std::error::Error>> {
-    let pool = create_pool(db).await?;
+    let pool = create_command_pool(db).await?;
     let report = seeds::reference_data::run(&pool).await?;
     tracing::info!(
         academic_year = %report.academic_year_name,
@@ -56,7 +56,7 @@ async fn run_seed_timetable(
     db: &DbConfig,
     employee_ids: &[Uuid],
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let pool = create_pool(db).await?;
+    let pool = create_command_pool(db).await?;
     let report = seeds::timetable::run(&pool, employee_ids).await?;
     tracing::info!(
         semester_id = %report.semester_id,
@@ -83,9 +83,7 @@ async fn build_state(cfg: AcademicConfig) -> Result<AcademicState, Box<dyn std::
     let pool = create_pool(&cfg.platform.db).await?;
     let http = ServiceClient::build_http_client()?;
     let token = cfg.platform.provisioning_service_token.clone();
-    let normal_client = ServiceClient::new(http.clone(), token.clone(), cfg.upstream_timeout);
-    let rollover_client =
-        ServiceClient::new(http.clone(), token.clone(), cfg.rollover_request_timeout);
+    let service_client = ServiceClient::new(http.clone(), token.clone(), cfg.upstream_timeout);
 
     Ok(AcademicState {
         pool,
@@ -96,7 +94,7 @@ async fn build_state(cfg: AcademicConfig) -> Result<AcademicState, Box<dyn std::
             http.clone(),
             &cfg.platform.identity_service_url,
             token.clone(),
-            cfg.upstream_timeout,
+            cfg.platform.identity_timeout,
         )),
         identity: Arc::new(HttpIdentityClient::new(
             http,
@@ -105,18 +103,17 @@ async fn build_state(cfg: AcademicConfig) -> Result<AcademicState, Box<dyn std::
             IdentityCacheConfig::from(&cfg.platform),
         )),
         profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
-            normal_client.clone(),
+            service_client.clone(),
             cfg.platform.identity_service_url,
             cfg.profile_lookup_cache_ttl,
             cfg.profile_lookup_cache_max_entries,
         )),
         employee_lookup: Arc::new(HttpEmployeeLookup::new(
-            normal_client.clone(),
+            service_client.clone(),
             cfg.employee_service_url,
         )),
         student_lookup: Arc::new(HttpStudentLookup::new(
-            normal_client,
-            rollover_client,
+            service_client,
             cfg.student_service_url,
         )),
     })

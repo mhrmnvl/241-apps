@@ -26,14 +26,14 @@ defineProps<{
       data-testid="dashboard-active-receivables-card"
     >
       <CardHeader standard>
-        <CardTitle size="md">Tunggakan Santri Aktif &amp; PSB</CardTitle>
+        <CardTitle size="md">Tunggakan Siswa Aktif &amp; PPDB</CardTitle>
       </CardHeader>
       <CardContent variant="standard">
         <p class="text-2xl font-semibold text-foreground tabular-nums">
           {{ formatRupiah(activeStudentReceivables) }}
         </p>
         <p class="mt-1 text-control text-muted-foreground">
-          Sisa tagihan terbuka santri aktif dan pendaftar PSB.
+          Sisa tagihan terbuka siswa aktif dan pendaftar PPDB.
         </p>
       </CardContent>
     </Card>

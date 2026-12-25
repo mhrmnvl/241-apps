@@ -1,5 +1,5 @@
 import { computed, ref, type ComputedRef } from 'vue'
-import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   buildDayColumns,
   buildRoomReportColumns,
@@ -17,13 +17,11 @@ export function useRoomReportActions(options: {
   submission: ReportSubmission
   loadReports: () => Promise<void>
 }) {
-  const { hasPermission } = useAuthSession()
+  const { can } = useRoleGuard()
   const canSubmitReport: ComputedRef<boolean> = computed(
-    () =>
-      hasPermission('exam-rooms.supervise') ||
-      hasPermission('exam-rooms.manage-all'),
+    () => can('exam-rooms.supervise') || can('exam-rooms.manage-all'),
   )
-  const canReplaceFile = computed(() => hasPermission('exam-rooms.manage-all'))
+  const canReplaceFile = computed(() => can('exam-rooms.manage-all'))
 
   const replaceTarget = ref<RoomReportSummary | null>(null)
   const replaceBusy = ref(false)

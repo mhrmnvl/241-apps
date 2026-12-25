@@ -1,4 +1,4 @@
-use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::audit_log::audit;
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
@@ -19,21 +19,16 @@ pub(crate) async fn execute(
         .ok_or_else(|| AppError::not_found("LETTER_CATEGORY_NOT_FOUND"))?;
     let validated = input.validate()?;
     let created = repo::create(&state.pool, actor_id, &validated).await?;
-    safe_write_audit(
+    audit(
         state.audit_log.as_ref(),
-        AuditLogEntry {
-            user_id: Some(actor_user_id.to_owned()),
-            action: "correspondence-templates.create".to_owned(),
-            resource: "letter_template".to_owned(),
-            resource_id: Some(created.id.to_string()),
-            metadata: Some(json!({
-                "name": created.name,
-                "categoryId": created.category_id,
-                "layoutType": created.layout_type,
-            })),
-            ip_address: None,
-            user_agent: None,
-        },
+        Some(actor_user_id.to_owned()),
+        "correspondence-templates.create",
+        Some(created.id.to_string()),
+        Some(json!({
+            "name": created.name,
+            "categoryId": created.category_id,
+            "layoutType": created.layout_type,
+        })),
     )
     .await;
     Ok(created)
