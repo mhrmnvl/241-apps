@@ -3,10 +3,10 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
+use crate::common::semesters::{active_semester, semester};
 use assessment_service::app::build_router;
 use assessment_service::platform::academic_lookup::{
-    ActiveSemester, ClassroomSummary, ExtracurricularRoster, SemesterSummary, SemesterTypeCode,
-    SupervisedClassroom,
+    ActiveSemester, ClassroomSummary, ExtracurricularRoster, SemesterSummary, SupervisedClassroom,
 };
 use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
 use axum::Router;
@@ -269,29 +269,12 @@ pub fn register_semester(
     type_name: &str,
     active: bool,
 ) {
-    let type_code = if type_name == "Genap" {
-        SemesterTypeCode::Even
-    } else {
-        SemesterTypeCode::Odd
-    };
-    world.semesters.insert(
-        sem_id,
-        SemesterSummary {
-            id: sem_id,
-            type_code,
-            type_name: Some(type_name.to_owned()),
-            academic_year_name: Some("2026/2027".to_owned()),
-        },
-    );
+    world
+        .semesters
+        .insert(sem_id, semester(sem_id, type_name, "2026/2027"));
     world.semester_academic_year.insert(sem_id, ay_id);
     if active {
-        world.active_semester = Some(ActiveSemester {
-            id: sem_id,
-            academic_year_id: ay_id,
-            type_code,
-            type_name: Some(type_name.to_owned()),
-            academic_year_name: Some("2026/2027".to_owned()),
-        });
+        world.active_semester = Some(active_semester(sem_id, ay_id, type_name, "2026/2027"));
     }
 }
 

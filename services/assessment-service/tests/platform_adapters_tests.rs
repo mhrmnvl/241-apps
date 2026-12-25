@@ -730,7 +730,6 @@ async fn mount_academic_semesters(server: &MockServer, ids: &AcademicIds) {
         "id": ids.semester,
         "academicYearId": ids.year,
         "academicYearName": "2026/2027",
-        "typeId": Uuid::new_v4(),
         "typeCode": "ODD",
         "typeName": "Ganjil",
         "isActive": true,

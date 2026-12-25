@@ -4,11 +4,12 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
+use crate::common::semesters::{active_semester, semester};
 use assessment_service::app::build_router;
 use assessment_service::platform::academic_lookup::{
     AcademicSettingSummary, ActiveSemester, ClassroomSummary, ExtracurricularRoster,
-    HomeroomSupervisor, ResolvedPassingScore, SemesterSummary, SemesterTypeCode,
-    StudentAchievement, SubjectNameRef, SubjectPlacementRef, TeachingAssignmentDetail,
+    HomeroomSupervisor, ResolvedPassingScore, SemesterSummary, StudentAchievement, SubjectNameRef,
+    SubjectPlacementRef, TeachingAssignmentDetail,
 };
 use assessment_service::platform::employee_lookup::EmployeeNumbers;
 use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
@@ -480,28 +481,11 @@ pub fn register_semester(
     year_name: &str,
     active: bool,
 ) {
-    let type_code = if type_name == "Genap" {
-        SemesterTypeCode::Even
-    } else {
-        SemesterTypeCode::Odd
-    };
-    world.semesters.insert(
-        sem_id,
-        SemesterSummary {
-            id: sem_id,
-            type_code,
-            type_name: Some(type_name.to_owned()),
-            academic_year_name: Some(year_name.to_owned()),
-        },
-    );
+    world
+        .semesters
+        .insert(sem_id, semester(sem_id, type_name, year_name));
     if active {
-        world.active_semester = Some(ActiveSemester {
-            id: sem_id,
-            academic_year_id: ay_id,
-            type_code,
-            type_name: Some(type_name.to_owned()),
-            academic_year_name: Some(year_name.to_owned()),
-        });
+        world.active_semester = Some(active_semester(sem_id, ay_id, type_name, year_name));
     }
 }
 

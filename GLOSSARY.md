@@ -80,7 +80,7 @@ Indonesian domain terms for MTs Persis 241 Al-Ikhlash Rust services, the English
 
 - **Pengaturan Akademik** — `AcademicSettingDto` (`academic_settings`) — singleton (`singleton = true`) madrasah academic configuration with `defaultPassingScore`, `weeklyHolidays`, `schoolName`, and `schoolAddress`.
 - **Tahun Ajaran** — `AcademicYearDto` (`academic_years`) — school year record (`name` in `YYYY/YYYY`, `startYear`, `isActive`) where at most one academic year is active at a time.
-- **Semester** — `SemesterDto` (`semesters`) & `SemesterTypeDto` (`semester_types`) — term (`Ganjil` / `Genap`, `startDate`, `endDate`) within an academic year where at most one semester is active, supporting atomic rollover via `POST /semester-rollovers`.
+- **Semester** — `SemesterDto` (`semesters`) & `SemesterTypeDto` (`semester_types`) — term (`Ganjil` / `Genap` on screen, `code` `ODD` / `EVEN` for programs, `startDate`, `endDate`) within an academic year where at most one semester is active, supporting atomic rollover via `POST /semester-rollovers`.
 - **Tingkat** — `GradeDto` (`grades`) & `GradeAcademicYearDto` (`grade_academic_years`) — grade level (e.g., VII, VIII, IX) mapped to an active curriculum per academic year.
 - **Kelas** — `ClassroomDto` (`classrooms`) — homeroom class section (`code`, `name`, `capacity`) tied to a grade and academic year, supporting copy-across-year and rich context lookups.
 - **Wali Kelas** — `ClassroomContextSupervisorDto` (`classroom_supervisors`) — homeroom teacher assignment linking an employee to a classroom for a semester.

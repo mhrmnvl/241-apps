@@ -4,10 +4,10 @@ mod helpers;
 
 use std::sync::atomic::Ordering;
 
+use crate::common::semesters::semester;
 use assessment_service::openapi::build_openapi_document;
 use assessment_service::platform::academic_lookup::{
-    AcademicSettingSummary, SemesterSummary, SemesterTypeCode, SupervisedClassroom, TeachingLoad,
-    TimetableLesson,
+    AcademicSettingSummary, SemesterSummary, SupervisedClassroom, TeachingLoad, TimetableLesson,
 };
 use axum::http::{Method, StatusCode};
 use common::{MockIdentityPort, TestResult, send_json};
@@ -198,15 +198,9 @@ fn build_student_world(tz: &TimeZone, user_id: Uuid, ids: &StudentFixtureIds) ->
         ids.cls,
         make_classroom(ids.cls, Some("VIII-A"), Some("Kelas VIII A")),
     );
-    world.semesters.insert(
-        ids.sem_old,
-        SemesterSummary {
-            id: ids.sem_old,
-            type_code: SemesterTypeCode::Even,
-            type_name: Some("Genap".to_owned()),
-            academic_year_name: Some("2025/2026".to_owned()),
-        },
-    );
+    world
+        .semesters
+        .insert(ids.sem_old, semester(ids.sem_old, "Genap", "2025/2026"));
     world.assignments.push(make_assignment(
         ids.ta,
         Uuid::new_v4(),
@@ -581,10 +575,8 @@ async fn me_dual_student_employee_and_between_semesters(pool: PgPool) -> TestRes
     world.semesters.insert(
         sem_old,
         SemesterSummary {
-            id: sem_old,
-            type_code: SemesterTypeCode::Odd,
-            type_name: Some("Ganjil".to_owned()),
             academic_year_name: None,
+            ..semester(sem_old, "Ganjil", "")
         },
     );
     insert_report_card(&pool, rc_id, enr_old, true, Timestamp::now(), false).await?;
