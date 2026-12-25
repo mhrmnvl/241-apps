@@ -37,7 +37,7 @@ pub fn validate_create_activity(input: &CreateValidationInput<'_>) -> Result<f64
             return Err(AppError::bad_request("OFFLINE_KIND_REQUIRED"));
         }
         if input.package_id.is_some() {
-            return Err(AppError::bad_request("OFFLINE_NO_PACKAGE"));
+            return Err(AppError::conflict("OFFLINE_NO_PACKAGE"));
         }
         if !max_score.is_finite()
             || max_score.fract() != 0.0
@@ -60,7 +60,7 @@ pub fn assert_package_status_ready(status: Option<ExamPackageStatus>) -> Result<
     match status {
         None => Err(AppError::not_found("EXAM_PACKAGE_NOT_FOUND")),
         Some(ExamPackageStatus::Approved | ExamPackageStatus::Locked) => Ok(()),
-        Some(_) => Err(AppError::unprocessable("PACKAGE_NOT_APPROVED")),
+        Some(_) => Err(AppError::conflict("PACKAGE_NOT_APPROVED")),
     }
 }
 
@@ -159,7 +159,7 @@ mod tests {
         ));
         assert!(matches!(
             assert_package_status_ready(Some(ExamPackageStatus::Draft)),
-            Err(AppError::Unprocessable(_))
+            Err(AppError::Conflict(_))
         ));
         assert!(assert_package_status_ready(Some(ExamPackageStatus::Approved)).is_ok());
         assert!(assert_package_status_ready(Some(ExamPackageStatus::Locked)).is_ok());

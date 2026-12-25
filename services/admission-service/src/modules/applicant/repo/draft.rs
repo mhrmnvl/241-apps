@@ -46,7 +46,7 @@ async fn insert_draft_in_tx(
     .bind(input.wave_id)
     .fetch_optional(&mut **tx)
     .await?;
-    let (quota, seq) = wave_row.ok_or_else(|| AppError::bad_request("NO_OPEN_WAVE"))?;
+    let (quota, seq) = wave_row.ok_or_else(|| AppError::conflict("NO_OPEN_WAVE"))?;
 
     let counts = count_filled_by_wave(&mut **tx, &[input.wave_id]).await?;
     let filled_count = counts.get(&input.wave_id).copied().unwrap_or(0);

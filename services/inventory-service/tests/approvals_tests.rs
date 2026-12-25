@@ -842,7 +842,7 @@ async fn mandatory_two_step_always_forwards_and_rejection_restores_units_with_ca
         Some(json!({ "action": "APPROVE" })),
     )
     .await?;
-    assert_eq!(st_again, StatusCode::BAD_REQUEST);
+    assert_eq!(st_again, StatusCode::CONFLICT);
     assert_eq!(body_again["code"], "APPROVAL_NOT_PENDING");
 
     let entries = h.audit.entries.lock().await;
@@ -899,9 +899,7 @@ async fn process_approval_concurrent_race_allows_only_one_winner(pool: PgPool) -
         .count();
     let losers = results
         .iter()
-        .filter(|(st, body)| {
-            *st == StatusCode::BAD_REQUEST && body["code"] == "APPROVAL_NOT_PENDING"
-        })
+        .filter(|(st, body)| *st == StatusCode::CONFLICT && body["code"] == "APPROVAL_NOT_PENDING")
         .count();
     assert_eq!(winners, 1);
     assert_eq!(losers, 1);

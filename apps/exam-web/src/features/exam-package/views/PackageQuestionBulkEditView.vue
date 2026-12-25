@@ -40,7 +40,7 @@ const {
   setDraft,
   resetAll,
   save,
-} = usePackageBulkEdit(packageId, pkg)
+} = usePackageBulkEdit(packageId)
 
 useBreadcrumbs(() => [
   { title: 'Paket Soal', href: '/exam/packages' },
@@ -94,14 +94,14 @@ onMounted(init)
       </div>
 
       <p
-        v-else-if="cards.length === 0"
+        v-else-if="pkg?.items.length === 0"
         class="text-control text-muted-foreground"
       >
         Paket ini belum berisi soal.
       </p>
 
       <div
-        v-else
+        v-else-if="cards.length > 0"
         class="grid gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
       >
         <Card

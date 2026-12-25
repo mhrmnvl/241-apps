@@ -13,7 +13,7 @@ const {
   push,
   replace,
   loadPackage,
-  loadQuestion,
+  loadQuestions,
   approve,
   returnPackage,
   loadReferences,
@@ -21,7 +21,7 @@ const {
   push: vi.fn(),
   replace: vi.fn(),
   loadPackage: vi.fn(),
-  loadQuestion: vi.fn(),
+  loadQuestions: vi.fn(),
   approve: vi.fn(),
   returnPackage: vi.fn(),
   loadReferences: vi.fn(),
@@ -49,7 +49,7 @@ vi.mock('vue-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('../services/examPackageService', () => ({
   examPackageService: {
     loadPackage,
-    loadQuestion,
+    loadQuestions,
     approve,
     returnPackage,
     loadReferences,
@@ -135,23 +135,21 @@ const questionButtons = (wrapper: ReturnType<typeof mount>) =>
     .filter((button) => button.attributes('type') === 'button')
     .filter((button) => /^\d/.test(button.text().trim()))
 
+const question = (questionId: string) => ({
+  questionId,
+  type: 'TRUE_FALSE',
+  bodyHtml: `<p>Isi ${questionId}</p>`,
+  content: { answer: { value: true } },
+  points: 2,
+})
+
 describe('PackageReviewView', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     useExamPackageStore().subjects = [{ id: 'math', name: 'Matematika' }]
     vi.clearAllMocks()
     loadPackage.mockResolvedValue(view())
-    loadQuestion.mockImplementation((_id: string, questionId: string) =>
-      Promise.resolve({
-        id: questionId,
-        type: 'TRUE_FALSE',
-        current: {
-          bodyHtml: `<p>Isi ${questionId}</p>`,
-          content: { answer: { value: true } },
-          points: 2,
-        },
-      }),
-    )
+    loadQuestions.mockResolvedValue(['q1', 'q2', 'q3'].map(question))
   })
 
   it('reads every question of the package with its origin', async () => {
@@ -269,19 +267,7 @@ describe('PackageReviewView', () => {
   })
 
   it('holds back both decisions and says so when a question cannot be loaded', async () => {
-    loadQuestion.mockImplementation((_id: string, questionId: string) =>
-      questionId === 'q2'
-        ? Promise.reject(new Error('down'))
-        : Promise.resolve({
-            id: questionId,
-            type: 'TRUE_FALSE',
-            current: {
-              bodyHtml: '<p>x</p>',
-              content: { answer: { value: true } },
-              points: 2,
-            },
-          }),
-    )
+    loadQuestions.mockResolvedValue(['q1', 'q3'].map(question))
     const wrapper = await mountView()
 
     expect(wrapper.text()).toContain('1 soal tidak bisa dimuat')

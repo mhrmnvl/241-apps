@@ -22,6 +22,12 @@ export interface FetchApiResponse<T> {
   status: number
 }
 
+const SIGNED_IN_AUTH_PATHS = ['/auth/logout', '/auth/change-password']
+
+function usesSession(path: string): boolean {
+  return !path.includes('/auth/') || SIGNED_IN_AUTH_PATHS.includes(path)
+}
+
 function buildUrl(path: string, params?: FetchApiConfig['params']): string {
   const base = /^https?:\/\//i.test(path)
     ? path
@@ -103,7 +109,7 @@ async function request<T>(
   const url = buildUrl(path, config?.params)
   let response = await sendOnce(method, url, body, config, getAccessToken())
 
-  if (response.status === 401 && !path.includes('/auth/')) {
+  if (response.status === 401 && usesSession(path)) {
     let newToken: string
     try {
       newToken = await refreshAccessToken()

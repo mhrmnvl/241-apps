@@ -1,3 +1,5 @@
+import { escapeHtml } from '@mts241alikhlash/web-shared/utils/escape-html'
+
 const IMAGE_TIMEOUT_MS = 8000
 
 const TAB_STYLE =
@@ -55,7 +57,7 @@ export async function printDocument(
     .join('')
   tab.document.open()
   tab.document.write(
-    `<!doctype html><html lang="id"><head><meta charset="utf-8"><base href="${window.location.origin}/"><title>${document.title}</title>${styles}${TAB_STYLE}</head><body class="${bodyClass}">${root.outerHTML}</body></html>`,
+    `<!doctype html><html lang="id"><head><meta charset="utf-8"><base href="${window.location.origin}/"><title>${escapeHtml(document.title)}</title>${styles}${TAB_STYLE}</head><body class="${bodyClass}">${root.outerHTML}</body></html>`,
   )
   tab.document.close()
   await imagesLoaded(tab.document)

@@ -10,12 +10,16 @@ import {
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import QuestionPreview from '@/features/exam-bank/components/QuestionPreview.vue'
-import type { QuestionDetail } from '@/features/exam-bank/types'
-import { markerLabel, markerVariant, type ExamPackageItemView } from '../types'
+import {
+  markerLabel,
+  markerVariant,
+  type ExamPackageItemView,
+  type ExamPackagePrintItem,
+} from '../types'
 
 defineProps<{
   item: ExamPackageItemView
-  question: QuestionDetail | undefined
+  question: ExamPackagePrintItem | undefined
   canReview: boolean
   note: string
 }>()
@@ -45,9 +49,9 @@ const fieldId = useId()
       <QuestionPreview
         v-if="question"
         :type="question.type"
-        :body-html="question.current.bodyHtml"
-        :content="question.current.content"
-        :points="question.current.points"
+        :body-html="question.bodyHtml"
+        :content="question.content"
+        :points="question.points"
       />
       <p
         v-else

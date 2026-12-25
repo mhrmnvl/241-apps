@@ -496,7 +496,7 @@ async fn full_activity_crud_package_classrooms_policy_token_and_presets_flow(
         })),
     )
     .await?;
-    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(status, StatusCode::CONFLICT);
     assert_eq!(unapproved_err["code"], "PACKAGE_NOT_APPROVED");
 
     let (status, created) = send_json(

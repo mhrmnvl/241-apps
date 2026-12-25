@@ -86,7 +86,7 @@ fn guard_system_status_update(
         PatchField::Set(new_key) => *new_key != existing_key,
     };
     if mutating_key {
-        return Err(AppError::bad_request("SYSTEM_STATUS_LOCKED"));
+        return Err(AppError::conflict("SYSTEM_STATUS_LOCKED"));
     }
     if existing_key != InventoryStatusKey::Available && allow_transactions == Some(true) {
         return Err(AppError::bad_request("LOAN_STATUS_NOT_LENDABLE"));

@@ -95,7 +95,7 @@ pub fn assert_openable(
     now: Timestamp,
 ) -> Result<(), AppError> {
     if schedule.status != ExamScheduleStatus::Scheduled {
-        return Err(AppError::forbidden("SCHEDULE_CANCELLED"));
+        return Err(AppError::conflict("SCHEDULE_CANCELLED"));
     }
     if schedule.delivery_mode == ExamDeliveryMode::Offline {
         return Err(AppError::conflict("OFFLINE_NOT_STARTABLE"));
@@ -181,7 +181,7 @@ mod tests {
         };
         assert!(matches!(
             assert_openable(&cancelled, Some(ActivityStatus::Active), inside),
-            Err(AppError::Forbidden(refusal)) if refusal.code == "SCHEDULE_CANCELLED"
+            Err(AppError::Conflict(refusal)) if refusal.code == "SCHEDULE_CANCELLED"
         ));
 
         let offline = OpenableSchedule {

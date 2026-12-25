@@ -127,7 +127,7 @@ pub(crate) async fn handle_bulk_import(
     let multipart =
         multipart.map_err(|err| MultipartFailure::from(err).into_error(MAX_IMPORT_BYTES))?;
     let bytes = extract_xlsx_file(multipart).await?;
-    let report = use_cases::bulk_import::execute(&state, &bytes).await?;
+    let report = use_cases::bulk_import::execute(&state, bytes).await?;
     let mut resp = ApiResponse::created(report).into_response();
     resp.headers_mut()
         .insert(CACHE_CONTROL, HeaderValue::from_static("private, no-store"));

@@ -3,6 +3,7 @@ use axum::extract::DefaultBodyLimit;
 use platform_core::health::health_router;
 use platform_core::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, apply_standard_layers_without_body_limit, body_limit_layer,
+    with_upload_limits,
 };
 
 use crate::modules::{
@@ -20,15 +21,6 @@ where
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
 }
 
-pub fn apply_upload_body_limit<S>(router: Router<S>) -> Router<S>
-where
-    S: Clone + Send + Sync + 'static,
-{
-    router
-        .layer(DefaultBodyLimit::max(MAX_UPLOAD_BODY_BYTES))
-        .layer(body_limit_layer(MAX_UPLOAD_BODY_BYTES))
-}
-
 pub fn build_router_with_routes(
     state: PortalState,
     json_routes: Router<PortalState>,
@@ -37,7 +29,7 @@ pub fn build_router_with_routes(
     let health =
         health_router(state.pool.clone()).layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES));
     let json = apply_json_body_limit(json_routes);
-    let uploads = apply_upload_body_limit(upload_routes);
+    let uploads = with_upload_limits(upload_routes, MAX_UPLOAD_BODY_BYTES);
     let crawler = apply_json_body_limit(homepage::crawler_router());
     let router = json
         .merge(uploads)

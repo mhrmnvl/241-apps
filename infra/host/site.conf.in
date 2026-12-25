@@ -75,6 +75,6 @@ server {
     location @too_many {
         default_type application/json;
         add_header Retry-After 5 always;
-        return 429 '{"statusCode":429,"code":"TOO_MANY_REQUESTS","message":"Terlalu banyak percobaan. Coba lagi sebentar lagi.","data":null}';
+        return 429 '{"statusCode":429,"code":"TOO_MANY_REQUESTS","message":"Too many requests","data":null}';
     }
 }

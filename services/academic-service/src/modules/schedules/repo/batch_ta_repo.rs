@@ -26,7 +26,7 @@ pub(super) async fn resolve_active_semester_tx(
     )
     .fetch_optional(&mut **tx)
     .await?;
-    sem.ok_or_else(|| AppError::bad_request("NO_ACTIVE_SEMESTER"))
+    sem.ok_or_else(|| AppError::conflict("NO_ACTIVE_SEMESTER"))
 }
 
 pub(super) async fn validate_classroom_and_slots_tx(

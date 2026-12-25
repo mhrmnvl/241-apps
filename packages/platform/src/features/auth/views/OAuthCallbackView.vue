@@ -112,8 +112,9 @@ async function handleSignOutAndExit() {
   isExiting.value = true
   try {
     await authService.logoutUser()
-  } finally {
     window.location.assign(ssoService.accountsUrl('/login'))
+  } catch {
+    isExiting.value = false
   }
 }
 

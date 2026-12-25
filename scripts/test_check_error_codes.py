@@ -50,6 +50,21 @@ class ErrorCodesTest(unittest.TestCase):
         for part in parts:
             self.assertIn(part, errors[0])
 
+    def test_refuses_one_code_with_two_statuses(self):
+        self.catalog("platform", {"CLASS_FULL": "Kelas penuh."})
+        self.rust("a", 'fn f() { AppError::conflict("CLASS_FULL") }')
+        self.rust("b", 'fn f() { AppError::bad_request("CLASS_FULL") }')
+        self.assert_one("CLASS_FULL has more than one status", "a-service", "b-service")
+
+    def test_accepts_not_found_next_to_one_other_status(self):
+        self.catalog("a", {"CLASS_NOT_FOUND": "Kelas tidak ditemukan."})
+        self.rust(
+            "a",
+            'fn f() { AppError::not_found("CLASS_NOT_FOUND") }\n'
+            'fn g() { AppError::bad_request("CLASS_NOT_FOUND") }\n',
+        )
+        self.assertEqual(self.errors(), [])
+
     def test_accepts_a_code_with_its_sentence_and_values(self):
         self.catalog("a", {"CLASS_FULL": "Kelas {name} penuh ({capacity:number} siswa)."})
         self.rust(

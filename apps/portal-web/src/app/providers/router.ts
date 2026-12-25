@@ -54,6 +54,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: () => import('@/layouts/PublicLayout.vue'),
+    meta: { isPublic: true },
     children: [
       ...portalHomeRoutes,
       ...portalPublicPostRoutes,

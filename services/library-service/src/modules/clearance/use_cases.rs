@@ -96,7 +96,7 @@ pub(super) async fn check_classroom(
         None => academic
             .active_semester_id()
             .await?
-            .ok_or_else(|| AppError::bad_request("NO_ACTIVE_SEMESTER"))?,
+            .ok_or_else(|| AppError::conflict("NO_ACTIVE_SEMESTER"))?,
     };
     let enrolled = students
         .list_active_by_classroom(classroom_id, resolved_semester)

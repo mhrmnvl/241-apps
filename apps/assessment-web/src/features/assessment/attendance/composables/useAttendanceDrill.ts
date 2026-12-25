@@ -94,10 +94,10 @@ export function useAttendanceDrill(options: {
       ),
     ),
     queryFn: async () => {
-      const lists = await Promise.all(
+      const totals = await Promise.all(
         classroomRows.value.map((row) =>
           studentApi
-            .listAll({
+            .count({
               classroomId: row.id,
               semesterId: options.selectedSemesterId.value,
             })
@@ -105,9 +105,9 @@ export function useAttendanceDrill(options: {
         ),
       )
       const counts = new Map<string, number>()
-      lists.forEach((list, idx) => {
+      totals.forEach((total, idx) => {
         const row = classroomRows.value[idx]
-        if (row && list) counts.set(row.id, list.length)
+        if (row && total !== null) counts.set(row.id, total)
       })
       return counts
     },

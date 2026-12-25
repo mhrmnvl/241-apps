@@ -5,7 +5,9 @@ use uuid::Uuid;
 use crate::modules::assessment::score_writer::{ScoreRow, ScoreSource, write_scores_tx};
 use crate::platform::academic_lookup::AcademicLookupPort;
 use crate::platform::enrollment_lookup::EnrollmentLookupPort;
-use crate::shared::classroom_lock::{ensure_class_unlocked_tx, load_class_scope};
+use crate::shared::classroom_lock::{
+    ensure_class_unlocked_tx, load_class_scope, lock_assignment_items_tx,
+};
 use crate::shared::types::AssessmentType;
 
 const ITEM_NAME_MAX_LENGTH: usize = 100;
@@ -126,10 +128,7 @@ pub async fn exam_item_for(
     teaching_assignment_id: Uuid,
     period: &ExamPeriod,
 ) -> Result<Uuid, AppError> {
-    sqlx::query("SELECT pg_advisory_xact_lock(hashtext($1)::bigint)")
-        .bind(teaching_assignment_id.to_string())
-        .execute(&mut **tx)
-        .await?;
+    lock_assignment_items_tx(tx, teaching_assignment_id).await?;
     let candidates = load_exam_candidates_tx(tx, teaching_assignment_id).await?;
     if let Some(existing) = find_exam_item(&candidates, period) {
         if let Some(event_id) = period.event_id

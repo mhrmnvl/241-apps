@@ -49,7 +49,7 @@ pub fn school_year_code(name: &str) -> Result<String, AppError> {
         }
     }
     if years.len() < 2 {
-        return Err(AppError::conflict("INVALID_ACADEMIC_YEAR_NAME"));
+        return Err(AppError::unprocessable("INVALID_ACADEMIC_YEAR_NAME"));
     }
     Ok(format!("{}{}", &years[0][2..4], &years[1][2..4]))
 }
@@ -204,7 +204,7 @@ mod tests {
         assert_eq!(school_year_code("TA 2025 - 2026 Ganjil")?, "2526");
         assert!(matches!(
             school_year_code("2026"),
-            Err(AppError::Conflict { .. })
+            Err(AppError::Unprocessable { .. })
         ));
         Ok(())
     }

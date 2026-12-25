@@ -10,6 +10,7 @@ use platform_core::error::AppError;
 use platform_core::health::health_router;
 use platform_core::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, DEFAULT_REQUEST_TIMEOUT_SECS, body_limit_layer, envelope_rejection,
+    parallel_uploads_layer,
 };
 use platform_core::storage::upload_guard::file_too_large;
 use tower_http::catch_panic::CatchPanicLayer;
@@ -77,6 +78,7 @@ where
 }
 
 fn build_api_routes(standard_timeout: Duration, bulk_timeout: Duration) -> Router<ExamState> {
+    let uploads = parallel_uploads_layer();
     let tiers = [
         (
             modules::public_router(),
@@ -97,19 +99,19 @@ fn build_api_routes(standard_timeout: Duration, bulk_timeout: Duration) -> Route
             None,
         ),
         (
-            modules::upload_1mb_router(),
+            modules::upload_1mb_router().layer(uploads.clone()),
             UPLOAD_1MB_BODY_LIMIT_BYTES,
             bulk_timeout,
             Some(MB),
         ),
         (
-            modules::upload_2mb_router(),
+            modules::upload_2mb_router().layer(uploads.clone()),
             UPLOAD_2MB_BODY_LIMIT_BYTES,
             bulk_timeout,
             Some(2 * MB),
         ),
         (
-            modules::upload_10mb_router(),
+            modules::upload_10mb_router().layer(uploads.clone()),
             UPLOAD_10MB_BODY_LIMIT_BYTES,
             bulk_timeout,
             Some(10 * MB),

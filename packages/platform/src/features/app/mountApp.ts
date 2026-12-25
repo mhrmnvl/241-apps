@@ -22,11 +22,16 @@ export async function mountApp({
 }: MountOptions): Promise<void> {
   addErrorSentences(identityErrors)
   configureAuth(auth)
-  await authService.restoreSession().catch((error) => console.error(error))
 
   const app = createApp(AppRoot as Component)
   app.config.errorHandler = (error) => console.error(error)
   app.use(createPinia()).use(VueQueryPlugin, { queryClient })
   setup?.(app)
+
+  const restored = authService
+    .restoreSession()
+    .catch((error) => console.error(error))
+  const firstPage = router.resolve(router.options.history.location)
+  if (!firstPage.meta.isPublic) await restored
   app.use(router).mount('#app')
 }

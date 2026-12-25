@@ -160,7 +160,8 @@ pub(crate) async fn handle_update_semester_type(
         (status = 204, description = "Semester type deleted"),
         (status = 400, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404, body = ErrorEnvelope),
+        (status = 409, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_delete_semester_type(

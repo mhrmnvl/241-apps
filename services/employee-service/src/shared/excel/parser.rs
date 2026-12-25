@@ -1,8 +1,6 @@
-use std::io::Cursor;
-
-use calamine::{Data, Reader, Xlsx};
+use calamine::Data;
 use platform_core::error::AppError;
-use platform_core::storage::upload_guard::file_too_large;
+use platform_core::spreadsheet::{is_blank, read_first_sheet};
 use platform_core::time::{excel_days_to_iso_date, excel_serial_to_iso_date};
 
 use crate::shared::date::require_date;
@@ -10,8 +8,6 @@ use platform_core::password::random_password;
 
 pub const MAX_IMPORT_BYTES: usize = 5 * 1024 * 1024;
 pub const MAX_IMPORT_ROWS: usize = 1_000;
-
-const ZIP_MAGIC: &[u8; 4] = b"PK\x03\x04";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParsedEmployeeRow {
@@ -30,63 +26,15 @@ pub struct ParsedEmployeeRow {
 }
 
 pub fn parse_employees_xlsx(bytes: &[u8]) -> Result<Vec<ParsedEmployeeRow>, AppError> {
-    validate_upload_bytes(bytes)?;
-    let mut workbook = Xlsx::new(Cursor::new(bytes)).map_err(|_| invalid_excel())?;
-    let range = workbook
-        .worksheet_range_at(0)
-        .ok_or_else(empty_sheet_err)?
-        .map_err(|_| invalid_excel())?;
-    let mut row_iter = range.rows();
-    let header_row = match range.start() {
-        Some((0, _)) => row_iter.next().ok_or_else(empty_sheet_err)?,
-        _ => return Err(empty_sheet_err()),
-    };
-    let headers = build_headers(header_row);
-    if headers.is_empty() {
-        return Err(empty_sheet_err());
-    }
-    collect_rows(row_iter, &headers)
-}
-
-fn empty_sheet_err() -> AppError {
-    AppError::bad_request("EMPTY_SPREADSHEET")
-}
-
-fn invalid_excel() -> AppError {
-    AppError::bad_request("INVALID_EXCEL_FILE")
-}
-
-fn validate_upload_bytes(bytes: &[u8]) -> Result<(), AppError> {
-    if bytes.is_empty() {
-        return Err(AppError::bad_request("EMPTY_SPREADSHEET"));
-    }
-    if bytes.len() > MAX_IMPORT_BYTES {
-        return Err(file_too_large(MAX_IMPORT_BYTES));
-    }
-    if !bytes.starts_with(ZIP_MAGIC) {
-        return Err(AppError::bad_request("INVALID_EXCEL_FILE"));
-    }
-    Ok(())
-}
-
-fn collect_rows<'a>(
-    row_iter: impl Iterator<Item = &'a [Data]>,
-    headers: &[(String, usize)],
-) -> Result<Vec<ParsedEmployeeRow>, AppError> {
-    let mut parsed = Vec::new();
-    for row in row_iter {
-        if row.iter().all(is_blank_cell) {
-            continue;
-        }
-        if parsed.len() >= MAX_IMPORT_ROWS {
-            return Err(AppError::bad_request("TOO_MANY_ROWS").with("max", MAX_IMPORT_ROWS));
-        }
-        parsed.push(map_row(row, headers));
-    }
-    if parsed.is_empty() {
-        return Err(empty_sheet_err());
-    }
-    Ok(parsed)
+    let rows = read_first_sheet(bytes, MAX_IMPORT_BYTES, MAX_IMPORT_ROWS)?;
+    let headers = rows
+        .first()
+        .map_or_default(|header_row| build_headers(header_row));
+    Ok(rows
+        .iter()
+        .skip(1)
+        .map(|row| map_row(row, &headers))
+        .collect())
 }
 
 fn build_headers(header_row: &[Data]) -> Vec<(String, usize)> {
@@ -98,10 +46,6 @@ fn build_headers(header_row: &[Data]) -> Vec<(String, usize)> {
             (!text.is_empty()).then_some((text, idx))
         })
         .collect()
-}
-
-fn is_blank_cell(cell: &Data) -> bool {
-    matches!(cell, Data::Empty) || matches!(cell, Data::String(text) if text.trim().is_empty())
 }
 
 fn cell_to_string(cell: &Data) -> String {
@@ -138,7 +82,7 @@ fn find_cell<'a>(
         for (header, col) in headers {
             if header.eq_ignore_ascii_case(alias)
                 && let Some(cell) = row.get(*col)
-                && (alias.eq_ignore_ascii_case("password") || !is_blank_cell(cell))
+                && (alias.eq_ignore_ascii_case("password") || !is_blank(cell))
             {
                 return Some(cell);
             }

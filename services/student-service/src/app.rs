@@ -1,11 +1,11 @@
 use std::time::Duration;
 
 use axum::Router;
-use axum::extract::DefaultBodyLimit;
 use axum::http::{HeaderName, StatusCode};
 use platform_core::health::health_router;
 use platform_core::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, DEFAULT_REQUEST_TIMEOUT_SECS, body_limit_layer, envelope_rejection,
+    with_upload_limits,
 };
 use tower_http::catch_panic::CatchPanicLayer;
 use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer};
@@ -41,13 +41,9 @@ pub fn build_router(state: StudentState) -> Router {
             standard_timeout,
         ));
 
-    let upload_routes = students::upload_router()
-        .layer(DefaultBodyLimit::max(MAX_UPLOAD_BODY_BYTES))
-        .layer(body_limit_layer(MAX_UPLOAD_BODY_BYTES))
-        .layer(TimeoutLayer::with_status_code(
-            StatusCode::REQUEST_TIMEOUT,
-            standard_timeout,
-        ));
+    let upload_routes = with_upload_limits(students::upload_router(), MAX_UPLOAD_BODY_BYTES).layer(
+        TimeoutLayer::with_status_code(StatusCode::REQUEST_TIMEOUT, standard_timeout),
+    );
 
     let bulk_routes = students::bulk_router()
         .merge(enrollments::bulk_router())

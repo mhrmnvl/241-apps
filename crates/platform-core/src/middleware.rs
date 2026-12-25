@@ -1,10 +1,12 @@
 use std::time::Duration;
 
+use axum::extract::DefaultBodyLimit;
 use axum::http::StatusCode;
 use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE};
 use axum::middleware::map_response;
 use axum::response::{IntoResponse, Response};
 use axum::{Json, Router};
+use tower::limit::GlobalConcurrencyLimitLayer;
 use tower_http::catch_panic::CatchPanicLayer;
 use tower_http::limit::RequestBodyLimitLayer;
 use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer};
@@ -16,6 +18,7 @@ use crate::error::{ErrorEnvelope, Refusal};
 
 pub const DEFAULT_BODY_LIMIT_BYTES: usize = 1024 * 1024;
 pub const DEFAULT_REQUEST_TIMEOUT_SECS: u64 = 15;
+pub const MAX_PARALLEL_UPLOADS: usize = 6;
 
 pub fn build_runtime(worker_threads: usize) -> std::io::Result<tokio::runtime::Runtime> {
     tokio::runtime::Builder::new_multi_thread()
@@ -34,6 +37,21 @@ pub fn init_tracing() {
 
 pub fn body_limit_layer(max_bytes: usize) -> RequestBodyLimitLayer {
     RequestBodyLimitLayer::new(max_bytes)
+}
+
+#[must_use]
+pub fn parallel_uploads_layer() -> GlobalConcurrencyLimitLayer {
+    GlobalConcurrencyLimitLayer::new(MAX_PARALLEL_UPLOADS)
+}
+
+pub fn with_upload_limits<S>(routes: Router<S>, max_body_bytes: usize) -> Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+{
+    routes
+        .layer(DefaultBodyLimit::max(max_body_bytes))
+        .layer(body_limit_layer(max_body_bytes))
+        .layer(parallel_uploads_layer())
 }
 
 pub async fn envelope_rejection(response: Response) -> Response {
