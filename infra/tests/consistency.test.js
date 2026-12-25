@@ -222,15 +222,13 @@ describe('the dev site', () => {
 
 test('Bun has one version', () => {
   const version = JSON.parse(read('package.json')).packageManager.split('@')[1]
-  const uses = [
-    read('apps/Dockerfile').match(/oven\/bun:([\d.]+)/)[1],
-    ...readdirSync(path.join(ROOT, '.github/workflows')).flatMap((file) =>
-      [
-        ...read(`.github/workflows/${file}`).matchAll(/bun-version: (\S+)/g),
-      ].map((match) => match[1]),
-    ),
-  ]
-  expect(new Set(uses)).toEqual(new Set([version]))
+  expect(read('apps/Dockerfile')).toContain(`FROM oven/bun:${version}-alpine@`)
+  for (const file of readdirSync(path.join(ROOT, '.github/workflows'))) {
+    const workflow = read(`.github/workflows/${file}`)
+    expect(workflow.match(/bun-version-file: package\.json/g)?.length).toBe(
+      workflow.match(/oven-sh\/setup-bun@/g)?.length,
+    )
+  }
 })
 
 test('services give the memory of a password hash back', () => {
