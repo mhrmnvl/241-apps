@@ -63,6 +63,7 @@ check "route map" pull_request true "$all" true packages/vite-config/service-rou
 check "image files" pull_request false '[]' true services/Dockerfile
 check "web server settings" pull_request true '[]' true apps/nginx.conf
 check "settings example" pull_request false '[]' true services/employee-service/.env.example
+check "service port" pull_request false '[]' true services/employee-service/src/config.rs
 check "database change" pull_request false '[]' true services/employee-service/migrations/0002_x.sql
 check "deploy workflow" pull_request false '[]' true .github/workflows/deploy.yml
 check "push to dev" push true "$all" true services/employee-service/src/a.rs
